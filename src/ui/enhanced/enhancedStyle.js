@@ -3662,6 +3662,20 @@ ${paceControlsCss('tview')}
 .hud-temp[data-level="danger"]::after, .hst-cell.hst-cost .hst-tile::after { content: '!'; position: absolute; top: -7px; right: -7px;
   min-width: 7px; padding: 1px 2px; font-size: 11px; line-height: 1; text-align: center; color: rgb(243,239,44);
   background: rgba(5,6,8,0.92); border: 1px solid #ff9a7a; text-shadow: 1px 1px 0 rgb(93,77,12); pointer-events: none; }
+.hud-clock, .hud-arrows { position: relative; display: flex; align-items: center; gap: 5px; padding: 2px 8px 2px 5px;
+  white-space: nowrap; background: rgba(10,12,17,0.75); border: 2px solid;
+  border-color: #c2b79a #3a352a #3a352a #c2b79a; box-shadow: 0 0 0 1px #050608; }
+.hud-clockglyph, .hud-arrowglyph { display: block; width: 16px; height: 16px; image-rendering: pixelated; }
+.hud-clocktime, .hud-arrowtext { font-size: 13px; line-height: 1; color: #efe6cf; font-variant-numeric: tabular-nums;
+  text-shadow: 1px 1px 0 #050608; }
+.hud-arrows[data-kind="conjured"] { border-color: #7eb6f2 #28466e #28466e #7eb6f2; }
+.hud-arrows[data-kind="conjured"] .hud-arrowtext { color: #9fd0ff; }
+.hud-arrows[data-kind="infinite"] { border-color: #f3cf86 #7a5424 #7a5424 #f3cf86; }
+.hud-arrows[data-kind="infinite"] .hud-arrowtext { color: #f7c95c; }
+.hb-slot.hb-spell .hb-count { color: #8cc8ff; }
+.hb-slot.hb-spell .hb-count.hb-hpcost { color: #ff8e8e; }
+.hb-slot.hb-short { opacity: 0.62; }
+.hb-slot.hb-short .hb-count { color: #ff7a7a; }
 
 /* THE TARGET. Hidden until you strike something, and it fades. */
 .hud-foe { display: none; flex-direction: column; align-items: center; gap: 4px; }
@@ -4297,6 +4311,12 @@ ${paceControlsCss('tview')}
 .trade-shell .trade-fig:first-child b { color: rgb(243,239,44); }
 .trade-shell .trade-steal { margin-right: 18px; }
 .trade-shell .trade-ownhead { margin-bottom: 8px; }
+.trade-shell .trade-search { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.trade-shell .trade-search .storesearch { flex: 1 1 auto; min-width: 0; }
+.trade-shell .packtabs.filtering .packtab { opacity: 0.65; }
+.trade-shell .packtabs.filtering .packtab:hover { opacity: 1; }
+.cr-search, .pq-search { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.cr-search .storesearch, .pq-search .storesearch { flex: 1 1 auto; min-width: 0; }
 /* MENU-ORDER: a row's own price; the lists as lines or as pictures - the header's switch */
 .trade-shell .itemprice { flex: 0 0 auto; margin-left: 12px; font-size: 13px; color: rgb(243,239,44); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .trade-shell .trade-view { display: flex; gap: 4px; justify-self: start; }
@@ -5696,6 +5716,17 @@ ${paceControlsCss('tview')}
 .storecat option, .storerarity option, .storemat option { color: #d8cfae; background: #10141a; }
 .storesearch::placeholder { color: #9c937d; }
 .storesearch:focus, .storecat:focus, .storerarity:focus, .storemat:focus { outline: none; border-color: var(--brass); }
+.packfilter { padding: 6px 14px; border-bottom: 1px solid rgba(125,116,96,0.28); background: rgba(0,0,0,0.18); }
+.packsearch-wrap { position: relative; display: flex; align-items: center; gap: 6px; flex: 999 1 180px; min-width: 0; }
+.packsearch-wrap .packsearch { flex: 1 1 auto; width: 100%; }
+.packsearch-count { font-size: 11px; color: var(--brass); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.packsearch-clear { min-height: 26px; min-width: 26px; padding: 0 6px; font-size: 14px; line-height: 1; }
+.packcats.filtering .packtab { opacity: 0.65; }
+.packcats.filtering .packtab:hover { opacity: 1; }
+.sortmode { min-height: 32px; padding: 0 8px; font: inherit; font-size: 12px; color: #d8cfae;
+  background: rgba(0,0,0,0.35); border: 1px solid rgba(125,116,96,0.45); border-radius: 0; }
+.sortmode option { color: #d8cfae; background: #10141a; }
+.sortmode:focus { outline: none; border-color: var(--brass); }
 /* SHIFT-STOW's line: its own element, so hiding it leaves no band - on a touch screen (no Shift) and a short screen
    (the list first) */
 .storehint { margin: 0; padding: 4px 10px 0; flex: 0 0 auto; font-size: 11px; letter-spacing: 0.06em; color: #9c937d;

@@ -606,6 +606,111 @@ export const STATUS_GLYPHS = Object.freeze({
       '......kkkk......',
     ],
   }),
+  encumbrance: Object.freeze({
+    pal: { a: '#d49a4a', b: '#ffe2a8', c: '#7a4f22', d: '#3b2410' },
+    rows: [
+      '......kkkk......',
+      '.....kbbbbk.....',
+      '....kbaaaabk....',
+      '....kacccca k...'.replace(' ', ''),
+      '...kkcccccckk...',
+      '..kbaaaaaaaabk..',
+      '.kbaaaaaaaaaabk.',
+      '.kbaabbbbbbaabk.',
+      '.kbaaccccccbaak.',
+      '.kcaaaaaaaaaack.',
+      '.kcaaaaaaaaaack.',
+      '.kcccccccccccck.',
+      '.kddddddddddddk.',
+      '..kkkkkkkkkkkk..',
+      '................',
+      '................',
+    ],
+  }),
+  worn_gear: Object.freeze({
+    pal: { a: '#e07a5f', b: '#ffd1a8', c: '#8f3028', d: '#b3b9c4' },
+    rows: [
+      '..kkkkkkkkkkkk..',
+      '.kddddddddddddk.',
+      '.kdddaaaaaddddk.',
+      '.kddabbbbbadddk.',
+      '.kddabkddkbadkk.',
+      '.kddackddkcadk..',
+      '..kddkddddkddk..',
+      '..kddkddddkddk..',
+      '...kdkddddkdk...',
+      '...kdkddddkdk...',
+      '....kkddddkk....',
+      '.....kddddk.....',
+      '......kddk......',
+      '.......kk.......',
+      '................',
+      '................',
+    ],
+  }),
+  clock_day: Object.freeze({
+    pal: { a: '#f4c84a', b: '#fff4b8', c: '#b87a1c' },
+    rows: [
+      '.......kk.......',
+      '..k....kbk...k..',
+      '..kk..kbbk..kk..',
+      '...kk.kbbk.kk...',
+      '....kbaaaabk....',
+      '..kkbaaaaaabkk..',
+      '.kbbbaabbbbaabk.',
+      '.kbbbaabbbbaabk.',
+      '..kkbaaaaaabkk..',
+      '....kbaaaabk....',
+      '...kk.kbbk.kk...',
+      '..kk..kbbk..kk..',
+      '..k....kbk...k..',
+      '.......kk.......',
+      '................',
+      '................',
+    ],
+  }),
+  clock_night: Object.freeze({
+    pal: { a: '#b8ccff', b: '#eef4ff', c: '#5c74b8' },
+    rows: [
+      '......kkkkk.....',
+      '....kkbbbcck....',
+      '...kbbbaacck....',
+      '..kbbbaack......',
+      '.kbbbaak........',
+      '.kbbaak....k....',
+      '.kbbaak...kbk...',
+      '.kbbaak....k....',
+      '.kbbaak.........',
+      '.kbbbaak........',
+      '..kbbbaack......',
+      '...kbbbaacck....',
+      '....kkbbbcck....',
+      '......kkkkk.....',
+      '................',
+      '................',
+    ],
+  }),
+  arrow: Object.freeze({
+    pal: { a: '#d8cfae', b: '#ffffff', c: '#8c6a3e', d: '#b83c2e' },
+    rows: [
+      '..........kkkk..',
+      '.........kbbbk..',
+      '........kbaabk..',
+      '.......kbaabk...',
+      '......kbaak.....',
+      '.....kccck......',
+      '....kccck.......',
+      '...kccck........',
+      '..kccck.........',
+      '.kddck..........',
+      'kddck...........',
+      'kddk............',
+      '.kk.............',
+      '................',
+      '................',
+      '................',
+    ],
+  }),
 });
 
 export const MOD_STATUS_GLYPHS = Object.freeze({
@@ -776,7 +881,7 @@ export function needGlyph(chip) {
 /**
  * The widget's tiles, in the order the foot row read them: the spells (mine, then others'), the set powers, the
  * poisons and diseases, the needs.
- * @param {{ spells?: any[], powers?: any[], afflictions?: any[], needs?: any[], rested?: { minutes: number }|null, zone?: { name: string, foot?: string|null }|null, rules?: { level: string, name: string, foot?: string|null }|null, mentor?: { name: string, foot?: string|null }|null, blessing?: any, roadIntel?: any, modChips?: any[] }} lists - `spells` ui/enhanced/enhancedHud.js
+ * @param {{ spells?: any[], powers?: any[], afflictions?: any[], needs?: any[], rested?: { minutes: number }|null, zone?: { name: string, foot?: string|null }|null, rules?: { level: string, name: string, foot?: string|null }|null, mentor?: { name: string, foot?: string|null }|null, blessing?: any, roadIntel?: any, encumbrance?: any, wornGear?: any, modChips?: any[] }} lists - `spells` ui/enhanced/enhancedHud.js
  *   effectRows, `powers` the host's set chips (systems/sigil/sigilSetPowers.js setHudChips), `afflictions` afflictionRows,
  *   `needs` survivalHudChips, `rested` REST1's night interval (its real minutes left), `zone` WILD1's open zone (its
  *   tile first), `rules` EVENT-RULES' made level (ui/hud/statusTips.js madeRulesTile - first), `mentor` MENTOR2's
@@ -793,6 +898,8 @@ export function statusTiles({
   mentor = null,
   blessing = null,
   roadIntel = null,
+  encumbrance = null,
+  wornGear = null,
   modChips = [],
 } = {}) {
   /** @type {StatusTile[]} */
@@ -900,6 +1007,35 @@ export function statusTiles({
   // beside Boons' Well rested, a bank of sleep and not a countdown; this is the wait until a night can pass again
   if (rested?.minutes > 0)
     tile({ key: 'rested', kind: 'buff', name: 'Next night', foot: `${rested.minutes}m`, glyph: 'rested' });
+  if (encumbrance) {
+    tile({
+      key: 'encumbrance',
+      kind: encumbrance.level === 'danger' ? 'danger' : 'warn',
+      name: String(encumbrance.name ?? ''),
+      glyph: 'encumbrance',
+      foot: encumbrance.foot ?? null,
+      say: encumbrance.say ?? null,
+      cost: encumbrance.level === 'danger',
+      modMeta: encumbrance.meta ?? null,
+      modLines: Array.isArray(encumbrance.lines) ? encumbrance.lines : null,
+      modFoot: encumbrance.tipFoot ?? null,
+    });
+  }
+  if (wornGear) {
+    tile({
+      key: 'worn_gear',
+      kind: wornGear.level === 'danger' ? 'danger' : 'warn',
+      name: String(wornGear.name ?? ''),
+      glyph: 'worn_gear',
+      foot: wornGear.foot ?? null,
+      say: wornGear.say ?? null,
+      cost: wornGear.level === 'danger',
+      blink: wornGear.level === 'danger',
+      modMeta: wornGear.meta ?? null,
+      modLines: Array.isArray(wornGear.lines) ? wornGear.lines : null,
+      modFoot: wornGear.tipFoot ?? null,
+    });
+  }
   for (const c of modChips) {
     if (!c) continue;
     const glyph = typeof c.glyph === 'string' && resolveGlyph(c.glyph) ? c.glyph : 'blessing';
