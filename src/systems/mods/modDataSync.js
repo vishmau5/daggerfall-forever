@@ -325,10 +325,15 @@ export function syncModData() {
           isIngredient: true,
           stackable: true,
           ...row,
+          group,
           worldTextureArchive: texArchive,
           worldTextureRecord: texRecord,
           name,
         };
+        const prevItem = _modItemsByIndex.get(row.index);
+        if (prevItem && prevItem.modId !== mod.id) {
+          console.warn(`[ModDataSync] Item template index collision on ${row.index}: "${prevItem.name}" (${prevItem.modId}) overwritten by "${name}" (${mod.id})`);
+        }
         _itemBridge?.registerCustomTemplates?.([normalizedRow], { allowOverride: true });
         if (row.loreKey || row.lore) {
           const lore = row.loreKey ? t(row.loreKey, row.lore || '') : String(row.lore);
@@ -450,8 +455,13 @@ export function syncModData() {
           worldTextureArchive: 205,
           worldTextureRecord: 0,
           ...row,
+          group: row.group || 'MiscItems',
           name,
         };
+        const prevItem = _modItemsByIndex.get(row.index);
+        if (prevItem && prevItem.modId !== mod.id) {
+          console.warn(`[ModDataSync] Item template index collision on ${row.index}: "${prevItem.name}" (${prevItem.modId}) overwritten by "${name}" (${mod.id})`);
+        }
         _itemBridge?.registerCustomTemplates?.([normalizedRow], { allowOverride: true });
         if (row.loreKey || row.lore) {
           const lore = row.loreKey ? t(row.loreKey, row.lore || '') : String(row.lore);
