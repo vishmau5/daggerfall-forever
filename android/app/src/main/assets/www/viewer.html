@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Paperdoll Viewer</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}html,body{touch-action:none;background:#14141a;height:100%;font-family:-apple-system,system-ui,sans-serif;overflow:hidden}#c{width:100vw;height:100vh;display:block}#hud{top:env(safe-area-inset-top,8px);text-align:center;color:#8a8a99;pointer-events:none;padding-top:8px;font-size:12px;position:fixed;left:0;right:0}#swordinfo{top:calc(env(safe-area-inset-top,8px) + 26px);text-align:center;color:#b8b8c8;pointer-events:none;font-size:12px;position:fixed;left:0;right:0}#bar{bottom:env(safe-area-inset-bottom,0);touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:8px;padding:12px;display:flex;position:fixed;left:0;right:0;overflow:auto hidden}#bar::-webkit-scrollbar{display:none}#bar button{flex:none}button{color:#cfcfda;white-space:nowrap;-webkit-tap-highlight-color:transparent;background:#23232e;border:1px solid #34343f;border-radius:999px;padding:12px 18px;font-size:14px}button:active{background:#2e2e3a}#tunertab{pointer-events:auto;padding:8px 16px;font-size:12px}#tunerbody{flex-direction:column;align-items:center;gap:8px;width:100%;max-height:0;transition:max-height .25s;display:flex;overflow:hidden}#pxrow.open #tunerbody{pointer-events:auto;touch-action:pan-y;max-height:55vh;overflow-y:auto}button.on{color:#fff;background:#3a3a48}</style>
+  <script type="module" crossorigin src="./assets/viewer-LtlE-7Ft.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
+  <link rel="modulepreload" crossorigin href="./assets/preload-helper-CRzLMJPS.js">
+  <link rel="modulepreload" crossorigin href="./assets/appStorage-Eo-z80jk.js">
+  <link rel="modulepreload" crossorigin href="./assets/onlineLane-DFnFhb69.js">
+  <link rel="modulepreload" crossorigin href="./assets/textManager-CYUoU-tF.js">
+  <link rel="modulepreload" crossorigin href="./assets/modSettings-soi_nbb7.js">
+  <link rel="modulepreload" crossorigin href="./assets/settings-DYOxLxMV.js">
+  <link rel="modulepreload" crossorigin href="./assets/uiPrefs-BuY4rgsM.js">
+  <link rel="modulepreload" crossorigin href="./assets/forkFlags-CmtPTIKA.js">
+  <link rel="modulepreload" crossorigin href="./assets/modRegistry-BjhQ59BE.js">
+  <link rel="modulepreload" crossorigin href="./assets/armorMaterials-E88HzFUq.js">
+  <link rel="modulepreload" crossorigin href="./assets/touchDevice-5D3lZdzc.js">
+  <link rel="modulepreload" crossorigin href="./assets/color32Order-XBVosQHw.js">
+  <link rel="modulepreload" crossorigin href="./assets/textureReplacement-DEoSINbP.js">
+  <link rel="modulepreload" crossorigin href="./assets/mentorMode-R6zs7DzF.js">
+  <link rel="modulepreload" crossorigin href="./assets/soundClips-BBUzgMV0.js">
+  <link rel="modulepreload" crossorigin href="./assets/races-CTF7QhTt.js">
+  <link rel="modulepreload" crossorigin href="./assets/modDataSync-si7Xe6PM.js">
+  <link rel="modulepreload" crossorigin href="./assets/mobileTypes-CJkcl5fQ.js">
+  <link rel="modulepreload" crossorigin href="./assets/mat4-CuDlCH0c.js">
+  <link rel="modulepreload" crossorigin href="./assets/mapsTables-DHMw6sIB.js">
+  <link rel="modulepreload" crossorigin href="./assets/enemyBasics-CjlsCbJF.js">
+  <link rel="modulepreload" crossorigin href="./assets/mathf-C9GB9SoK.js">
+  <link rel="modulepreload" crossorigin href="./assets/professionLaw-CLLeexm-.js">
+  <link rel="modulepreload" crossorigin href="./assets/natureArchives-BiXovY15.js">
+  <link rel="modulepreload" crossorigin href="./assets/statMods-xJb6SnR7.js">
+  <link rel="modulepreload" crossorigin href="./assets/meshReader-DvJxhGCD.js">
+  <link rel="modulepreload" crossorigin href="./assets/uiSkin-BEyP8OlQ.js">
+  <link rel="modulepreload" crossorigin href="./assets/terrainSampler-QiuZ27Y2.js">
+  <link rel="modulepreload" crossorigin href="./assets/hitFlash-DZYuYlzw.js">
+  <link rel="modulepreload" crossorigin href="./assets/appRoot-A_HwtKoc.js">
+  <link rel="modulepreload" crossorigin href="./assets/equipRules-DMdnNTFt.js">
+  <link rel="modulepreload" crossorigin href="./assets/equipTable-Cb-dB_IR.js">
+  <link rel="modulepreload" crossorigin href="./assets/blowShapes-D8l0lq6F.js">
+  <link rel="modulepreload" crossorigin href="./assets/dfRandom-BuyvaUcI.js">
+  <link rel="modulepreload" crossorigin href="./assets/playerEntity-D558vUDR.js">
+  <link rel="modulepreload" crossorigin href="./assets/travelPace-BS50kXrd.js">
+  <link rel="modulepreload" crossorigin href="./assets/glyphFace-Bvdc3BCC.js">
+  <link rel="modulepreload" crossorigin href="./assets/text-BDWgIr-F.js">
+  <link rel="modulepreload" crossorigin href="./assets/dragonMount-BuonM0zP.js">
+  <link rel="modulepreload" crossorigin href="./assets/tactics-IZsgWcDR.js">
+  <link rel="modulepreload" crossorigin href="./assets/puddleMask-BM3SuGro.js">
+  <link rel="modulepreload" crossorigin href="./assets/bsaFile-D_I4YvPW.js">
+  <link rel="modulepreload" crossorigin href="./assets/blocksFile-Bw1D534O.js">
+  <link rel="modulepreload" crossorigin href="./assets/mapsFile-BKr83BGu.js">
+  <link rel="modulepreload" crossorigin href="./assets/gameDate-ewXOTlQ1.js">
+  <link rel="modulepreload" crossorigin href="./assets/equip-Bv_OyKiF.js">
+  <link rel="modulepreload" crossorigin href="./assets/classFile-DAlQfhxz.js">
+  <link rel="modulepreload" crossorigin href="./assets/spellcast-C2ayBJhv.js">
+  <link rel="modulepreload" crossorigin href="./assets/neutralBody-D688Sg_q.js">
+  <link rel="modulepreload" crossorigin href="./assets/anims-Bbe_sxg8.js">
+  <link rel="modulepreload" crossorigin href="./assets/bodyScales-CNBAwbA6.js">
+  <link rel="modulepreload" crossorigin href="./assets/poses-NFELwGI3.js">
+  <link rel="modulepreload" crossorigin href="./assets/animate-C3wH1h46.js">
+  <meta name="build-tag" content="25730cf04b96">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">NEUTRAL POSE prototype &middot; drag to rotate &middot; pinch to zoom</div>
+<div id="swordinfo"></div>
+<div id="bar">
+  <button id="spin" class="on">auto-spin</button>
+  <button id="reset">reset view</button>
+  <button id="wire">wireframe</button>
+  <button id="bg">bg</button>
+  <button id="walk">walk</button>
+  <button id="pose">pose: none</button>
+  <select id="wpn"></select>\n  <button id="fpv">view: orbit</button>
+  <button id="hurt">hurt</button>
+  <button id="sword">sword: off</button>
+  <button id="atkdir">dir: Down</button>
+  <button id="strike">strike</button>
+  <span id="spdv">SPD 50</span><input id="spd" type="range" min="10" max="100" value="50" style="width:70px">
+  <button id="pauldrons" class="on">pauldrons</button>
+  <button id="helm" class="on">helm</button>
+  <button id="race">race: Human</button>
+  <button id="tone">tone: Pale</button>
+  <button id="hairstyle">hair: short</button>
+  <button id="drape">drape: None</button>
+  <select id="villager" title="villager design (editor only - no game wiring)"></select>
+  <select id="orc" title="orc line (editor only - no game wiring)"></select>
+  <select id="undead" title="undead line (editor only - no game wiring)"></select>
+  <select id="classes" title="human class enemies (editor only - no game wiring)"></select>
+  <select id="atronach" title="atronachs (editor only - no game wiring)"></select>
+  <select id="beast" title="beasts (editor only - no game wiring)"></select>
+  <select id="daedra" title="daedra (editor only - no game wiring)"></select>
+</div>
+<div id="pxrow" style="position:fixed; bottom:calc(env(safe-area-inset-bottom,0) + 72px); left:0; right:0; display:flex; flex-direction:column; gap:8px; align-items:center; color:#8a8a99; font-size:12px; pointer-events:none;">
+  <button id="tunertab">tuners &#9650;</button>
+  <div id="tunerbody">
+  <div style="display:flex; gap:8px; align-items:center;"><span id="pxlab" style="width:120px; text-align:right;">pixelize: 9x</span><input id="px" type="range" min="1" max="16" step="1" value="9" style="touch-action:pan-x; pointer-events:auto; width:min(46vw,300px);"></div>
+  <div style="display:flex; gap:8px; align-items:center;"><span id="cdlab" style="width:120px; text-align:right;">color: full</span><input id="cd" type="range" min="1" max="9" step="1" value="9" style="touch-action:pan-x; pointer-events:auto; width:min(46vw,300px);"></div>
+  <div style="display:flex; gap:8px; align-items:center;"><span id="ap_lab" style="width:120px; text-align:right;">arm pitch: 0</span><input id="ap" type="range" min="-100" max="100" step="1" value="0" style="touch-action:pan-x; pointer-events:auto; width:min(46vw,300px);"></div>
+  <div style="display:flex; gap:8px; align-items:center;"><span id="as_lab" style="width:120px; text-align:right;">arm spread: 0</span><input id="as" type="range" min="-100" max="100" step="1" value="0" style="touch-action:pan-x; pointer-events:auto; width:min(46vw,300px);"></div>
+  <div style="display:flex; gap:8px; align-items:center;"><span id="ae_lab" style="width:120px; text-align:right;">elbow: 0</span><input id="ae" type="range" min="0" max="100" step="1" value="0" style="touch-action:pan-x; pointer-events:auto; width:min(46vw,300px);"></div>
+  <div style="display:flex; gap:8px; align-items:center;"><span id="ah_lab" style="width:120px; text-align:right;">hand roll: 0</span><input id="ah" type="range" min="-100" max="100" step="1" value="0" style="touch-action:pan-x; pointer-events:auto; width:min(46vw,300px);"></div>
+  <div style="display:flex; gap:8px; align-items:center;"><span id="ahp_lab" style="width:120px; text-align:right;">hand pitch: 0</span><input id="ahp" type="range" min="-100" max="100" step="1" value="0" style="touch-action:pan-x; pointer-events:auto; width:min(46vw,300px);"></div>
+  <div style="display:flex; gap:8px; align-items:center;"><span id="ahy_lab" style="width:120px; text-align:right;">hand yaw: 0</span><input id="ahy" type="range" min="-100" max="100" step="1" value="0" style="touch-action:pan-x; pointer-events:auto; width:min(46vw,300px);"></div>
+  <div style="display:flex; gap:8px; align-items:center;"><span id="sp_lab" style="width:120px; text-align:right;">swd pitch: 0&deg;</span><input id="sp" type="range" min="-100" max="100" step="1" value="0" style="touch-action:pan-x; pointer-events:auto; width:min(46vw,300px);"></div>
+  <div style="display:flex; gap:8px; align-items:center;"><span id="sf_lab" style="width:120px; text-align:right;">swd fwd: 0</span><input id="sf" type="range" min="-100" max="100" step="1" value="0" style="touch-action:pan-x; pointer-events:auto; width:min(46vw,300px);"></div>
+  <div style="display:flex; gap:8px; align-items:center;"><span id="su_lab" style="width:120px; text-align:right;">swd up: 0</span><input id="su" type="range" min="-100" max="100" step="1" value="0" style="touch-action:pan-x; pointer-events:auto; width:min(46vw,300px);"></div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+export{t as ImgFile,n as PALETTIZED_FILENAMES,r as UNSUPPORTED_IMG_FILENAMES,i as getHeaderlessFileImageDimensions}from"./imgFile-gKExGWX2.js";

@@ -1,0 +1,1 @@
+var e=e=>e>=500&&e<=511;export{e as t};

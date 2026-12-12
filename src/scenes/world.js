@@ -19529,7 +19529,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // (Mouse2, the wheel) and the drawn bow's ActivateCenterObject
   // un-draw (Mouse0) could never read true. mouseCode owns the
   // Unity/DOM middle-button crossover; the RELEASE is unconditional.
-  registerWeaponSheathedReader(() => !naval?.atGuns && !dragonMounted() && !!(modes?.liveArm?.()?.rig ?? weaponRig)?.playerWeapon?.sheathed);
+  registerWeaponSheathedReader(globalThis.__dffSheathed = () => !naval?.atGuns && !dragonMounted() && !!(modes?.liveArm?.()?.rig ?? weaponRig)?.playerWeapon?.sheathed);
   let swingDownBtn = -1;
   addEventListener('mousedown', (e) => { if (isSwingButton(e.button)) { swingDownBtn = e.button; rightHeld = true; } const mc = mouseCode(e.button); if (mc) { keys.add(mc); noteKeyDown(latch.edge, mc); } if (isSwingButton(e.button) && !townTalk.overlayActive && !isTacticalSimPaused() && walkMode && modeNow() === 'exterior') { if (gatherHost?.acting()) return; if (magic.interceptAttack(true)) return; if (naval?.attackInput(true)) return; weaponRig.attackInput(0, 0, true); } });   // PROF1: an act's press is the act's   // M2; FIX-F: the swing's button is the registry's (Mouse1 -> SwingWeapon by default); NAV-H: held at a helm with guns, they are laid
   // VIEW-TOGGLE (from VOICE1, which is reverted): the mouse's side buttons are the bindings' in the world - never the browser's Back/Forward

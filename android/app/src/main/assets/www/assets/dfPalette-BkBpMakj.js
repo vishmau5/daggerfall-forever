@@ -1,0 +1,1 @@
+export{t as DFPalette}from"./dfPalette-BaApOC0u.js";

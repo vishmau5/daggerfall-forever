@@ -9,7 +9,7 @@ import { appStorage } from '../systems/appStorage.js';
 /** The private server this page plays on - `{ url }` - or null for the main servers.
  *  @param {any} [shell] the desktop shell's bridge (window.daggerShell) */
 export function privateServer(shell = /** @type {any} */ (globalThis).daggerShell) {
-  const url = relayUrl(shell?.privateServer?.url);
+  const url = relayUrl(shell?.privateServer?.url ?? /** @type {any} */ (globalThis).__dffPrivateServer);
   return url && url.startsWith('ws://') ? { url } : null;
 }
 

@@ -1,0 +1,1 @@
+export{t as HEAD_RECORD,n as _setHeadDataForTests,r as headCanvas,i as headDataStamp,a as npcHeadImage,o as playerHeadImage,s as playerHeadKey,c as poseHeadImage,l as residentHeadLook}from"./headPortraits-Djue0vY1.js";

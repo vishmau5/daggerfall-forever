@@ -1,0 +1,1 @@
+export{Dl as testStartLocation,Ol as testStartsOutdoors}from"./worldTick-CtDralj3.js";

@@ -1,0 +1,1 @@
+var e=null;function t(t){let n=String(t??``),r=globalThis.Intl?.Segmenter;return r?(e??=new r(void 0,{granularity:`grapheme`}),Array.from(e.segment(n),e=>e.segment)):Array.from(n)}export{t};

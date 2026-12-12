@@ -1,0 +1,1 @@
+import{o as e}from"./terrainSampler-QiuZ27Y2.js";function t(...e){let t=2166136261;for(let n of e)t^=n>>>0,t=Math.imul(t,16777619),t^=t>>>15,t=Math.imul(t,739982445),t^=t>>>12;return t>>>0}var n=e/8;export{t as n,n as t};

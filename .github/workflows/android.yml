@@ -1,0 +1,46 @@
+name: Android APK
+
+# Builds the web game from source, wraps it in the android/ WebView shell,
+# and uploads a debug-signed APK you can sideload.
+# Run it from the Actions tab ("Run workflow") on your own fork.
+on:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      # If the repo's build script has another name, change it here
+      # (see the "scripts" block in package.json).
+      - run: npm run build
+
+      - name: Copy built game into the app
+        run: |
+          rm -rf android/app/src/main/assets/www
+          mkdir -p android/app/src/main/assets
+          cp -r dist android/app/src/main/assets/www
+          test -f android/app/src/main/assets/www/play/index.html
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - run: gradle -p android assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DaggerfallForever-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk

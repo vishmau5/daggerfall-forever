@@ -1,0 +1,1 @@
+import"./modulepreload-polyfill-P2Xu9kJm.js";import{rt as e}from"./enhancedMenu-CP2h9aYd.js";e(document.getElementById(`app`),{onAction:e=>console.log(`[menu prototype]`,e)});

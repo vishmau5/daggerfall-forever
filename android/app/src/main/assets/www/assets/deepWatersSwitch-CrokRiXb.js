@@ -1,0 +1,1 @@
+import{_ as e}from"./modSettings-soi_nbb7.js";var t=`iliac-puddle-no-more`;function n(){return e(t,`Enabled`)===!0}export{n,t};

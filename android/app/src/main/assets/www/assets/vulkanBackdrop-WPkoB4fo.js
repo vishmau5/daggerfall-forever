@@ -1,0 +1,1 @@
+var e=(e,t)=>!!t&&/\bvulkan\b/i.test(String(e??``));function t(t,n,r){if(!t||!e(n,r))return!1;if(t.getElementById(`vk-backdrop-css`))return!0;let i=t.createElement(`style`);return i.id=`vk-backdrop-css`,i.textContent=`*, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }`,t.head?.append(i),!0}export{t as guardBackdrops};

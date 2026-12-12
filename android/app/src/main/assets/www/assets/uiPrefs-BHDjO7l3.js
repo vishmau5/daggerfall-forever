@@ -1,0 +1,1 @@
+export{r as getPref}from"./uiPrefs-BuY4rgsM.js";

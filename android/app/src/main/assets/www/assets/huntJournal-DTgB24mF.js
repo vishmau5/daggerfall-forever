@@ -1,0 +1,1 @@
+var e=null;function t(t){e=t&&typeof t==`object`?t:null}var n=`hunt:`,r=e=>typeof e==`string`&&e.startsWith(`hunt:`);function i(t){if(!r(t)||!e)return!1;try{return!!e.abandon(t.slice(5))}catch{return!1}}export{t as i,i as n,r,n as t};

@@ -3980,7 +3980,7 @@ export async function bootExterior(canvas, renderer, params, status) {
   // TECH1: the mouse's side buttons are the game's (Mouse3 the weapon's technique, Mouse4 the view) - never the browser's Back
   // or Forward, which would leave the page (world.js has stopped them since VIEW-TOGGLE)
   for (const kind of ['mousedown', 'mouseup']) addEventListener(kind, (e) => { if (e.button === 3 || e.button === 4) e.preventDefault(); });
-  registerWeaponSheathedReader(() => !!(modes?.liveArm?.()?.rig ?? weaponRig)?.playerWeapon?.sheathed);
+  registerWeaponSheathedReader(globalThis.__dffSheathed = (globalThis.__dffWeapon = () => (modes?.liveArm?.()?.rig ?? weaponRig)?.playerWeapon, () => !!(modes?.liveArm?.()?.rig ?? weaponRig)?.playerWeapon?.sheathed));
   let swingDownBtn = -1;
   addEventListener('mousedown', (e) => { if (isSwingButton(e.button)) { swingDownBtn = e.button; rightHeld = true; } const mc = mouseCode(e.button); if (mc) { keys.add(mc); noteKeyDown(latch.edge, mc); } if (isSwingButton(e.button) && !townTalk.overlayActive && !isTacticalSimPaused() && walkMode && modeNow() === 'exterior') { if (magic.interceptAttack(true)) return; weaponRig.attackInput(0, 0, true); } });   // M2; FIX-F: the swing's button is the registry's
   addEventListener('mouseup', (e) => { const wasSwing = (swingDownBtn >= 0 && e.button === swingDownBtn) || isSwingButton(e.button); if (wasSwing) { swingDownBtn = -1; rightHeld = false; } const mc = mouseCode(e.button); if (mc) { keys.delete(mc); noteKeyUp(latch.edge, mc); } if (wasSwing && walkMode && modeNow() === 'exterior') weaponRig.attackInput(0, 0, false); });   // the RELEASE is never gated - a window opened mid-swing must still let go

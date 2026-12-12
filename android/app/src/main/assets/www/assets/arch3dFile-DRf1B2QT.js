@@ -1,0 +1,1 @@
+export{t as Arch3dFile,n as MESH_VERSIONS,r as UV_GENERATION_METHODS,i as uvUnpack}from"./arch3dFile-2JoXKHKV.js";

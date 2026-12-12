@@ -1,0 +1,71 @@
+name: Publish web game
+
+# Builds the game from this repo and publishes it on GitHub Pages.
+# Run it from the Actions tab ("Run workflow"). Needs:
+#   Settings > Pages > Build and deployment > Source: GitHub Actions
+on:
+  workflow_dispatch:
+    inputs:
+      strip_bethesda:
+        description: "Leave out the .nif/.dds model and texture files (Morrowind-style assets)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # The Android patches only add small hooks the web page ignores; applying
+      # them keeps the web build the same game as the APK.
+      - name: Apply port patches
+        run: |
+          [ -f patch-coop.sh ] && bash patch-coop.sh || true
+          [ -f patch-combat.sh ] && bash patch-combat.sh || true
+
+      - run: npm run build
+
+      - name: Clean the site
+        run: |
+          # The private multiplayer server script is not part of the web page.
+          rm -rf dist/private
+          if [ "${{ inputs.strip_bethesda }}" != "false" ]; then
+            n=$(find dist -type f \( -iname '*.nif' -o -iname '*.dds' \) | wc -l)
+            find dist -type f \( -iname '*.nif' -o -iname '*.dds' \) -delete
+            echo "Left out $n .nif/.dds files"
+          fi
+          # Tell GitHub Pages not to hide files and folders that start with _
+          touch dist/.nojekyll
+          du -sh dist
+          echo "files: $(find dist -type f | wc -l)"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,8 @@
+import{o as e}from"./uiSkin-BEyP8OlQ.js";import{t}from"./appRoot-A_HwtKoc.js";var n=Object.freeze({day:{color:[89,154,178],intensity:.5},night:{color:[255,182,56],intensity:.8},fog:{color:[117,117,117],intensity:.5},custom:{color:[200,0,200],intensity:1},disabled:{color:[0,0,0],intensity:0}});function r(e){let t=n[e]||n.day;return new Float32Array([t.color[0]/255*t.intensity,t.color[1]/255*t.intensity,t.color[2]/255*t.intensity])}var i=`art/dfu-cursor/Cursor2.png`,a=Object.freeze([0,0]),o=(e=t??globalThis.document?.baseURI??`http://localhost/`)=>new URL(i,e).href,s=(e=o())=>`
+html, html *, html *::before, html *::after { cursor: ${`url("${e}") ${a[0]} ${a[1]}, auto`} !important; }
+html canvas[style*="cursor: none"] { cursor: none !important; }
+html input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]), html textarea, html [contenteditable="true"] { cursor: text !important; }
+`,c=`@media (any-pointer: fine) {
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); }
+::-webkit-scrollbar-thumb { background: rgba(125,116,96,0.5); border: 2px solid rgba(0,0,0,0.3); border-radius: 0; } }`,l=`df-classic-cursor`,u=`df-cursor-scrollbars`;function d(t=globalThis.document,{classic:n=!e()}={}){if(!n||!t?.head||!t.createElement)return!1;let r=(e,n)=>{if(t.getElementById?.(e))return;let r=t.createElement(`style`);r.id=e,r.textContent=n,t.head.append(r)};return r(l,s()),r(u,c),!0}export{d as n,r,o as t};

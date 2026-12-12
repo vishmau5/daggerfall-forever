@@ -1,0 +1,1 @@
+var e=1;function t(t){e=t>>>0}function n(){return e}function r(t){e=t>>>0}function i(e){r(n()+e|0)}function a(){return e=Math.imul(e,1103515245)+12345>>>0,e>>>16&32767}function o(e,t){return a()%(t-e+1)+e}function s(e,t){return a()%(t-e)+e}export{o as a,s as i,n,r as o,a as r,t as s,i as t};

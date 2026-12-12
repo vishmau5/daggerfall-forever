@@ -115,4 +115,10 @@ logs/
 .dff_logs/
 
 # Private bundles
-app/private/
+app/private//android/app/src/main/assets/www/
+/build-apk/
+/coop-server/
+/dist/
+/.dff-debug.keystore
+/node_modules/
+*.apk

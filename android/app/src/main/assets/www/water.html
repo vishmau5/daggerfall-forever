@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Water lab</title>
+  <style>html,body{color:#e9e4d9;background:#000;height:100%;margin:0;font:13px system-ui,sans-serif}#c{width:100vw;height:100vh;display:block}#panel{background:#0e1013d9;border:1px solid #2b323b;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px;padding:10px 12px;display:grid;position:fixed;top:10px;left:10px}#panel input[type=range]{width:180px}#panel .v{text-align:right;color:#c08a3e;min-width:4ch}</style>
+  <script type="module" crossorigin src="./assets/water-BILtu-eb.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
+  <link rel="modulepreload" crossorigin href="./assets/renderTarget-ARA6ixun.js">
+  <link rel="modulepreload" crossorigin href="./assets/onlineLane-DFnFhb69.js">
+  <link rel="modulepreload" crossorigin href="./assets/appStorage-Eo-z80jk.js">
+  <link rel="modulepreload" crossorigin href="./assets/settings-DYOxLxMV.js">
+  <link rel="modulepreload" crossorigin href="./assets/textManager-CYUoU-tF.js">
+  <link rel="modulepreload" crossorigin href="./assets/modSettings-soi_nbb7.js">
+  <link rel="modulepreload" crossorigin href="./assets/uiPrefs-BuY4rgsM.js">
+  <link rel="modulepreload" crossorigin href="./assets/uiSkin-BEyP8OlQ.js">
+  <link rel="modulepreload" crossorigin href="./assets/meshReader-DvJxhGCD.js">
+  <link rel="modulepreload" crossorigin href="./assets/terrainSampler-QiuZ27Y2.js">
+  <link rel="modulepreload" crossorigin href="./assets/puddleMask-BM3SuGro.js">
+  <link rel="modulepreload" crossorigin href="./assets/mat4-CuDlCH0c.js">
+  <link rel="modulepreload" crossorigin href="./assets/snowCapGlsl-DVN2PSgT.js">
+  <link rel="modulepreload" crossorigin href="./assets/glProgram-BzEJvude.js">
+  <link rel="modulepreload" crossorigin href="./assets/bloodDecals-DAW-wUxe.js">
+  <link rel="modulepreload" crossorigin href="./assets/bloodArt-DxD48M0G.js">
+  <link rel="modulepreload" crossorigin href="./assets/hitFlash-DZYuYlzw.js">
+  <link rel="modulepreload" crossorigin href="./assets/dfPalette-BaApOC0u.js">
+  <link rel="modulepreload" crossorigin href="./assets/baseImageFile-D7dMa3Rh.js">
+  <link rel="modulepreload" crossorigin href="./assets/textureFile-DCLMGAvh.js">
+  <link rel="modulepreload" crossorigin href="./assets/wind-BOhAu9DB.js">
+  <link rel="modulepreload" crossorigin href="./assets/weaponGlowGlsl-m8zS5-Zu.js">
+  <link rel="modulepreload" crossorigin href="./assets/preload-helper-CRzLMJPS.js">
+  <link rel="modulepreload" crossorigin href="./assets/renderer-DwZCOtVi.js">
+  <link rel="modulepreload" crossorigin href="./assets/gameDate-ewXOTlQ1.js">
+  <link rel="modulepreload" crossorigin href="./assets/worldClock-DWZ_GadU.js">
+  <link rel="modulepreload" crossorigin href="./assets/forkFlags-CmtPTIKA.js">
+  <link rel="modulepreload" crossorigin href="./assets/modRegistry-BjhQ59BE.js">
+  <link rel="modulepreload" crossorigin href="./assets/armorMaterials-E88HzFUq.js">
+  <link rel="modulepreload" crossorigin href="./assets/touchDevice-5D3lZdzc.js">
+  <link rel="modulepreload" crossorigin href="./assets/color32Order-XBVosQHw.js">
+  <link rel="modulepreload" crossorigin href="./assets/textureReplacement-DEoSINbP.js">
+  <link rel="modulepreload" crossorigin href="./assets/mentorMode-R6zs7DzF.js">
+  <link rel="modulepreload" crossorigin href="./assets/soundClips-BBUzgMV0.js">
+  <link rel="modulepreload" crossorigin href="./assets/races-CTF7QhTt.js">
+  <link rel="modulepreload" crossorigin href="./assets/modDataSync-si7Xe6PM.js">
+  <link rel="modulepreload" crossorigin href="./assets/mobileTypes-CJkcl5fQ.js">
+  <link rel="modulepreload" crossorigin href="./assets/mapsTables-DHMw6sIB.js">
+  <link rel="modulepreload" crossorigin href="./assets/enemyBasics-CjlsCbJF.js">
+  <link rel="modulepreload" crossorigin href="./assets/mathf-C9GB9SoK.js">
+  <link rel="modulepreload" crossorigin href="./assets/professionLaw-CLLeexm-.js">
+  <link rel="modulepreload" crossorigin href="./assets/natureArchives-BiXovY15.js">
+  <link rel="modulepreload" crossorigin href="./assets/statMods-xJb6SnR7.js">
+  <link rel="modulepreload" crossorigin href="./assets/dfRandom-BuyvaUcI.js">
+  <link rel="modulepreload" crossorigin href="./assets/equipRules-DMdnNTFt.js">
+  <link rel="modulepreload" crossorigin href="./assets/equipTable-Cb-dB_IR.js">
+  <link rel="modulepreload" crossorigin href="./assets/bsaFile-D_I4YvPW.js">
+  <link rel="modulepreload" crossorigin href="./assets/blocksFile-Bw1D534O.js">
+  <link rel="modulepreload" crossorigin href="./assets/mapsFile-BKr83BGu.js">
+  <link rel="modulepreload" crossorigin href="./assets/equip-Bv_OyKiF.js">
+  <link rel="modulepreload" crossorigin href="./assets/soundReplacer-7h9p3a7C.js">
+  <link rel="modulepreload" crossorigin href="./assets/audio-B7iw_8V3.js">
+  <link rel="modulepreload" crossorigin href="./assets/skyLaw-CvxNSmzZ.js">
+  <link rel="modulepreload" crossorigin href="./assets/segment-Dg1JyCFe.js">
+  <link rel="modulepreload" crossorigin href="./assets/tamrielFrame-Cgg41PG6.js">
+  <link rel="modulepreload" crossorigin href="./assets/tamrielBiomes-CS5f-5_O.js">
+  <link rel="modulepreload" crossorigin href="./assets/weatherMap-BklqZwEI.js">
+  <link rel="modulepreload" crossorigin href="./assets/sdBrassSky-CMnRktzQ.js">
+  <link rel="modulepreload" crossorigin href="./assets/enhancedSky-BXUqM8eY.js">
+  <link rel="modulepreload" crossorigin href="./assets/auroraPass-nhFhuEgl.js">
+  <link rel="modulepreload" crossorigin href="./assets/worldGrid-Bk9gntCa.js">
+  <link rel="modulepreload" crossorigin href="./assets/blockHash-BJmxIwTQ.js">
+  <link rel="modulepreload" crossorigin href="./assets/translationPacks-CRKxJs1i.js">
+  <link rel="modulepreload" crossorigin href="./assets/nameHelper-CFZ7hdr8.js">
+  <link rel="modulepreload" crossorigin href="./assets/provinceFolk-BwhWHj7O.js">
+  <link rel="modulepreload" crossorigin href="./assets/auroraHost-BBytBkdW.js">
+  <link rel="modulepreload" crossorigin href="./assets/waterBed-CKDuhmvD.js">
+  <meta name="build-tag" content="25730cf04b96">
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="panel">
+    <label for="hour">Hour</label><input id="hour" type="range" min="0" max="24" step="0.05" value="10" /><span class="v" id="hourV"></span>
+    <label for="weather">Weather</label><select id="weather"><option>sunny</option><option>cloudy</option><option>overcast</option><option>fog</option><option>rain</option><option>snow</option><option>thunder</option></select><span></span>
+    <label for="wind">Wind</label><input id="wind" type="range" min="0" max="1" step="0.01" value="0.4" /><span class="v" id="windV"></span>
+    <label for="rain">Rain</label><input id="rain" type="range" min="0" max="1" step="0.01" value="0" /><span class="v" id="rainV"></span>
+    <label for="yaw">Yaw</label><input id="yaw" type="range" min="-180" max="180" step="1" value="0" /><span class="v" id="yawV"></span>
+    <label for="pitch">Pitch</label><input id="pitch" type="range" min="-60" max="30" step="1" value="-14" /><span class="v" id="pitchV"></span>
+    <label for="height">Eye height</label><input id="height" type="range" min="2" max="120" step="1" value="14" /><span class="v" id="heightV"></span>
+    <label for="water">Water</label><input id="water" type="checkbox" checked /><span class="v">the pass (<code>?water=off</code>)</span>
+  </div>
+</body>
+</html>

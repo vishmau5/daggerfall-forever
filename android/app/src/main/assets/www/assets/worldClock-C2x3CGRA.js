@@ -1,0 +1,1 @@
+import"./puddleMask-CfYanGas.js";import{r as e}from"./gameDate-CeYUK2jq.js";Object.freeze([.8161765,.954361,1]),Object.freeze([.7058824,.7058824,.7058824]),Object.freeze([.9,.9,.9]),Object.freeze([.25,.25,.25]);function t(t){return Math.floor((t%e+e)%e/60)}function n(e){let n=t(e);return n<6||n>=18}export{n as t};

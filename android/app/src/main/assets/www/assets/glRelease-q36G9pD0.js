@@ -1,0 +1,1 @@
+function e(e){try{e?.getExtension?.(`WEBGL_lose_context`)?.loseContext()}catch{}}var t=new Set;function n(e){return t.add(e),()=>t.delete(e)}function r(){let e=[...t];t.clear();for(let t of e)try{t()}catch{}}export{n,r,e as t};

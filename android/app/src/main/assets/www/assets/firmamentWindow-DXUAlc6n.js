@@ -1,0 +1,1 @@
+export{s as mountFirmamentWindow}from"./firmamentWindow-CUYyqG8J.js";

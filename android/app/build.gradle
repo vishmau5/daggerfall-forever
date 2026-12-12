@@ -1,0 +1,31 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.daggerfallforever.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.daggerfallforever.app'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '0.8.5-android'
+    }
+
+    buildTypes {
+        release { minifyEnabled false }
+    }
+
+    // Keep every game file: the default ignore list would also be fine,
+    // but spelling it out guarantees files like assets/_STARTBM-*.js ship.
+    androidResources {
+        ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
