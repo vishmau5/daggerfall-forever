@@ -1,1 +1,0 @@
-import"./modDataSync-si7Xe6PM.js";import"./statMods-xJb6SnR7.js";import"./spellcast-C2ayBJhv.js";export{m as applySpell}from"./effects-XL1YU-0h.js";

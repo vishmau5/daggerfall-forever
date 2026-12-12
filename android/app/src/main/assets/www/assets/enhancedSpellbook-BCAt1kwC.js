@@ -1,1 +1,0 @@
-export{t as bookModel,n as effectWords,r as mountEnhancedSpellbook,i as spellFrame}from"./enhancedSpellbook-yXI1AvnH.js";

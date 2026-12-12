@@ -1,1 +1,0 @@
-export{s as inflictPoison}from"./poisons-D_t_6Y3x.js";
