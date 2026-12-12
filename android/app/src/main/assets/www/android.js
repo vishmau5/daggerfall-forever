@@ -454,9 +454,11 @@
     '#dff-fn,#dff-panel{position:fixed;z-index:2147483000;font:600 13px/1.15 system-ui,sans-serif;',
     'color:#e9e4d9;-webkit-user-select:none;user-select:none}',
     '#dff-fn{left:50%;top:22px;transform:translate(-50%,-50%);',
-    'min-width:52px;height:30px;padding:0 12px;border-radius:15px;border:1px solid #c08a3e88;',
-    'background:#0e1013b3;opacity:var(--dff-op,.8);color:#e9e4d9;font:600 13px/1 system-ui,sans-serif;touch-action:none}',
-    '#dff-fn[aria-expanded=true]{opacity:1;background:#2b323b}',
+    'min-width:52px;height:48px;padding:0 8px;border-radius:14px;border:1px solid rgba(255,255,255,.22);',
+    'background:rgba(14,16,19,.55);box-shadow:0 2px 8px rgba(0,0,0,.35);',
+    '-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);',
+    'opacity:var(--dff-op,.8);color:#eee;font:600 13px/1 system-ui,sans-serif;touch-action:none}',
+    '#dff-fn[aria-expanded=true]{opacity:1;background:rgba(120,120,120,.6)}',
     '#dff-panel{top:calc(env(safe-area-inset-top,0px) + 42px);left:50%;transform:translateX(-50%);',
     'width:min(640px,calc(100vw - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));',
     'max-height:calc(100vh - 56px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));',
@@ -512,17 +514,21 @@
     '#dff-grid .slider label{flex:none;width:68px;font-weight:600}',
     '#dff-grid .slider input{flex:1;accent-color:#c08a3e;touch-action:none;height:32px}',
     '#dff-grid .slider output{flex:none;width:44px;text-align:right;color:#9a9486;font-weight:400}',
-    '#dff-custom button{position:fixed;z-index:2147482900;min-width:56px;height:56px;padding:0 8px;',
-    'border-radius:28px;border:2px solid #c08a3e99;background:#0e1013b3;color:#e9e4d9;',
-    'opacity:var(--dff-op,.8);font:600 12px/1.1 system-ui,sans-serif;touch-action:none;',
+    '#dff-custom button{position:fixed;z-index:2147482900;min-width:64px;height:48px;padding:0 10px;',
+    'border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.55);color:#eee;',
+    'box-shadow:0 2px 8px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);',
+    'opacity:var(--dff-op,.8);font:600 13px/1.1 system-ui,sans-serif;touch-action:none;',
     '-webkit-user-select:none;user-select:none;display:flex;flex-direction:column;',
     'align-items:center;justify-content:center;gap:2px}',
-    '#dff-custom button small{font-weight:400;font-size:10px;color:#9a9486}',
-    '#dff-custom button.hit{background:#c08a3e;color:#0e1013}',
+    '#dff-custom button small{display:none}',
+    '#dff-custom button.hit{background:rgba(120,120,120,.6)}',
     '#dff-custom button.hit small{color:#0e1013}',
-    '#dff-custom button.latched{background:#c08a3e;color:#0e1013;opacity:1}',
+    '#dff-custom button.latched{background:rgba(192,138,62,.75);border-color:#c08a3e;color:#0e1013;opacity:1}',
     '#dff-custom button.latched small{color:#0e1013}',
     '#dff-panel.open~#dff-custom{display:none}',
+    'html.dff-menu:not(.dff-editing) #dff-fn,',
+    'html.dff-menu:not(.dff-editing) #dff-custom,',
+    'html.dff-menu:not(.dff-editing) #dff-fight{display:none !important}',
     'html:not(.dff-ingame):not(.dff-editing) #dff-fn,',
     'html:not(.dff-ingame):not(.dff-editing) #dff-custom,',
     'html:not(.dff-ingame):not(.dff-editing) #dff-panel{display:none !important}',
@@ -553,7 +559,7 @@
   var LAYOUT_KEY = 'dff.android.layout';
   var LAYOUT_DEFAULT = {
     opacity: 0.8, size: 1,
-    pos: { fn: [0.5, 0.06], tech: [0.93, 0.3], atk: [0.92, 0.5], block: [0.93, 0.7] },
+    pos: { fn: [0.072, 0.22], tech: [0.93, 0.14], atk: [0.92, 0.34], block: [0.93, 0.55] },
     op: {},      // per-button opacity: key -> 0.1..1 (missing = use the global one)
     custom: []   // buttons the player added: {id, label, target, pos: [x, y]}
   };
@@ -1012,7 +1018,7 @@
 
     // Tabs left out of the panel (the game's own touch controls and the
     // combat buttons cover them). Their actions stay in Layout > Add button.
-    var HIDDEN_TABS = { keys: 1, move: 1, fight: 1 };
+    var HIDDEN_TABS = { keys: 1, move: 1, fight: 1, bar: 1 };
     TABS.forEach(function (tab) {
       if (HIDDEN_TABS[tab[0]]) return;
       var t = document.createElement('button');
@@ -1157,6 +1163,28 @@
       remember('dff.android.layoutV2', '1');
       remember('dff.android.crouchAdded', '1');
     }
+    // Layout v3 (update 19), applied once: the game's Jump button moved up in
+    // update 17 and now sits where Block was, so move Tech / Attack / Block up
+    // to clear it (only if they are still in their old default places).
+    if (recall('dff.android.layoutV3') !== '1') {
+      var H3 = window.innerHeight || 390;
+      var olds = { tech: [0.93, 0.3], atk: [0.92, 0.5], block: [0.93, 0.7] };
+      var blockY = Math.max(0.3, (H3 - 84 - 48 - 16 - 32) / H3);
+      var news = { block: [0.93, blockY], atk: [0.92, blockY - 82 / H3], tech: [0.93, Math.max(0.1, blockY - 164 / H3)] };
+      Object.keys(olds).forEach(function (k) {
+        var p = layout.pos[k];
+        if (Math.abs(p[0] - olds[k][0]) < 0.01 && Math.abs(p[1] - olds[k][1]) < 0.01) layout.pos[k] = news[k];
+      });
+      saveLayout();
+      remember('dff.android.layoutV3', '1');
+    }
+    // Layout v4 (update 21): Tool now has the game's button shape, so nudge it
+    // left of the smiley if it is still in the v2 place.
+    if (recall('dff.android.layoutV4') !== '1') {
+      var f4 = layout.pos.fn;
+      if (Math.abs(f4[0] - 0.087) < 0.005 && Math.abs(f4[1] - 0.22) < 0.01) { layout.pos.fn = [0.072, 0.22]; saveLayout(); }
+      remember('dff.android.layoutV4', '1');
+    }
     layout.custom.forEach(addCustom);
 
     var editbar = document.createElement('div');
@@ -1292,10 +1320,33 @@
       }
     }
 
+    // A game menu (inventory, character sheet, map, shops...) is open when
+    // something covers the game's own Action button: then our buttons hide
+    // too, the same way the game's own buttons disappear behind the menu.
+    function gameMenuOpen(touchUi) {
+      var probe = null, list = touchUi.querySelectorAll('.dftouch-btn[data-dff]');
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].textContent === 'Action' || list[i].textContent === 'Atk') { probe = list[i]; break; }
+      }
+      if (!probe) return false;
+      var r = probe.getBoundingClientRect();
+      if (!r.width || !r.height) return true; // hidden by the game
+      var hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (!hit) return false;
+      if (probe === hit || probe.contains(hit)) return false;
+      // Our own panels and buttons do not count as a game menu.
+      return !(hit.closest && hit.closest('#dff-panel,#dff-custom,#dff-fight,#dff-fn,#dff-editbar,#dff-hud'));
+    }
+
     var inGame = false;
     function refreshInGame() {
       var touchUi = document.getElementById('touch-ui');
       if (touchUi) tuneGameTouch(touchUi);
+      var menu = !!touchUi && !editing && !panel.classList.contains('open') && gameMenuOpen(touchUi);
+      if (document.documentElement.classList.contains('dff-menu') !== menu) {
+        document.documentElement.classList.toggle('dff-menu', menu);
+        if (menu) latchers.forEach(function (f) { f(); });
+      }
       var now = !!touchUi;
       if (now === inGame) return;
       inGame = now;
