@@ -41,7 +41,7 @@ try {
 console.log('');
 console.log(`Co-op server "${name}" is running on port ${h.port} (up to ${h.max} players).`);
 if (ips.length) console.log('Friends join with: ' + ips.map((ip) => `${ip}:${h.port}`).join('  or  '));
-console.log('On this phone, pick Fn > Co-op > Host in the game.');
+console.log('On this phone, pick Tool > Co-op > Host in the game.');
 console.log('Leave this running while you play. Press Ctrl+C to stop.');
 
 let stopping = false;

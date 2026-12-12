@@ -2,7 +2,7 @@
  * Loaded by play/index.html before the game starts (injected by build-apk.sh).
  *  1. Heat presets (Cool / Balanced / Full) for the game's graphics options.
  *  2. A frame limiter so the whole game loop, not just drawing, runs at the cap.
- *  3. An "Fn" button that opens the F1-F12 key bar and the heat presets.
+ *  3. A "Tool" button that opens the key panel, Cmd, Co-op, Layout and Heat.
  */
 (function () {
   'use strict';
@@ -520,6 +520,8 @@
     '#dff-custom button small{font-weight:400;font-size:10px;color:#9a9486}',
     '#dff-custom button.hit{background:#c08a3e;color:#0e1013}',
     '#dff-custom button.hit small{color:#0e1013}',
+    '#dff-custom button.latched{background:#c08a3e;color:#0e1013;opacity:1}',
+    '#dff-custom button.latched small{color:#0e1013}',
     '#dff-panel.open~#dff-custom{display:none}',
     'html:not(.dff-ingame):not(.dff-editing) #dff-fn,',
     'html:not(.dff-ingame):not(.dff-editing) #dff-custom,',
@@ -576,7 +578,7 @@
           saved.custom.forEach(function (c) {
             if (c && typeof c.id === 'string' && typeof c.target === 'string' && okPos(c.pos)) {
               l.custom.push({ id: c.id, label: String(c.label || c.target).slice(0, 24),
-                target: c.target, pos: [c.pos[0], c.pos[1]] });
+                target: c.target, pos: [c.pos[0], c.pos[1]], toggle: !!c.toggle });
             }
           });
         }
@@ -661,7 +663,7 @@
     var fn = document.createElement('button');
     fn.id = 'dff-fn';
     fn.type = 'button';
-    fn.textContent = 'Fn';
+    fn.textContent = 'Tool';
     fn.setAttribute('aria-expanded', 'false');
 
     var panel = document.createElement('div');
@@ -677,7 +679,10 @@
       if (open === undefined) open = !panel.classList.contains('open');
       panel.classList.toggle('open', open);
       fn.setAttribute('aria-expanded', String(open));
-      if (open) show(recall('dff.android.tab') || 'keys');
+      if (open) {
+        var last = recall('dff.android.tab');
+        show(last && !HIDDEN_TABS[last] ? last : 'act');
+      }
     }
 
     function actionButton(item) {
@@ -814,7 +819,7 @@
       var note = document.createElement('div');
       note.className = 'note';
       note.textContent = 'Game console. Type a command (try "help"), or tap a quick one. ' +
-        'The ` key (Fn > Actions > Cancel spell) opens the full console.';
+        'The ` key (Tool > Actions > Cancel spell) opens the full console.';
       grid.appendChild(note);
 
       var row = document.createElement('div');
@@ -1005,7 +1010,11 @@
       });
     }
 
+    // Tabs left out of the panel (the game's own touch controls and the
+    // combat buttons cover them). Their actions stay in Layout > Add button.
+    var HIDDEN_TABS = { keys: 1, move: 1, fight: 1 };
     TABS.forEach(function (tab) {
+      if (HIDDEN_TABS[tab[0]]) return;
       var t = document.createElement('button');
       t.type = 'button';
       t.textContent = tab[1];
@@ -1059,6 +1068,7 @@
     custom.id = 'dff-custom';
     shield(custom);
     document.body.appendChild(custom);
+    var latchers = []; // let go of tapped-on (toggle) buttons, e.g. when leaving a scene
     function addCustom(c) {
       var key = 'c_' + c.id;
       var b = document.createElement('button');
@@ -1067,22 +1077,45 @@
       b.innerHTML = c.label + '<small>' + nice(code0) + '</small>';
       makeMovable(key, b);
       var code = null;
-      b.addEventListener('pointerdown', function (e) {
-        if (editing) return;
-        try { b.setPointerCapture(e.pointerId); } catch (err) { }
-        code = c.target.indexOf('key:') === 0 ? c.target.slice(4) : keyFor(c.target);
-        if (!code) return;
-        b.classList.add('hit');
-        down(code);
-      });
-      function release() {
-        if (!b.classList.contains('hit')) return;
-        b.classList.remove('hit');
-        up(code);
+      function codeNow() {
+        return c.target.indexOf('key:') === 0 ? c.target.slice(4) : keyFor(c.target);
       }
-      b.addEventListener('pointerup', release);
-      b.addEventListener('pointercancel', release);
-      b.addEventListener('lostpointercapture', release);
+      if (c.toggle) {
+        // Tap once to hold the key down (e.g. keep sprinting while the other
+        // thumb steers), tap again to let go.
+        b.addEventListener('pointerdown', function () {
+          if (editing) return;
+          if (b.classList.contains('latched')) {
+            b.classList.remove('latched');
+            up(code);
+          } else {
+            code = codeNow();
+            if (!code) return;
+            b.classList.add('latched');
+            down(code);
+          }
+        });
+        latchers.push(function () {
+          if (b.classList.contains('latched')) { b.classList.remove('latched'); up(code); }
+        });
+      } else {
+        b.addEventListener('pointerdown', function (e) {
+          if (editing) return;
+          try { b.setPointerCapture(e.pointerId); } catch (err) { }
+          code = codeNow();
+          if (!code) return;
+          b.classList.add('hit');
+          down(code);
+        });
+        var release = function () {
+          if (!b.classList.contains('hit')) return;
+          b.classList.remove('hit');
+          up(code);
+        };
+        b.addEventListener('pointerup', release);
+        b.addEventListener('pointercancel', release);
+        b.addEventListener('lostpointercapture', release);
+      }
       custom.appendChild(b);
     }
     function removeCustom(key) {
@@ -1092,6 +1125,37 @@
       delete layout.op[key];
       layout.custom = layout.custom.filter(function (c) { return 'c_' + c.id !== key; });
       saveLayout();
+    }
+    // First start of update 16: add a Crouch button above the game's own
+    // buttons (Jump already exists there). It can be moved or deleted in Layout.
+    if (recall('dff.android.crouchAdded') !== '1') {
+      var hasCrouch = layout.custom.some(function (c) { return c.target === 'Crouch'; });
+      if (!hasCrouch) {
+        layout.custom.push({ id: 'crouch', label: 'Crouch', target: 'Crouch', pos: [0.8, 0.72] });
+        saveLayout();
+      }
+      remember('dff.android.crouchAdded', '1');
+    }
+    // Layout v2 (update 17), applied once: Tool button under the two top-left
+    // game buttons, Crouch in the bottom-right corner (Jump moves up above it),
+    // Sprint in the lower-left corner next to the movement area.
+    if (recall('dff.android.layoutV2') !== '1') {
+      var W = window.innerWidth || 844, H = window.innerHeight || 390;
+      var p0 = layout.pos.fn;
+      if (Math.abs(p0[0] - 0.5) < 0.01 && Math.abs(p0[1] - 0.06) < 0.01) layout.pos.fn = [0.087, 0.22];
+      var corner = [1 - 48 / W, 1 - 44 / H];
+      var crouch = null;
+      layout.custom.forEach(function (c) { if (c.target === 'Crouch') crouch = c; });
+      if (crouch) crouch.pos = corner;
+      else layout.custom.push({ id: 'crouch', label: 'Crouch', target: 'Crouch', pos: corner });
+      var hasSprint = layout.custom.some(function (c) { return c.target === 'Run'; });
+      if (!hasSprint) {
+        layout.custom.push({ id: 'sprint', label: 'Sprint', target: 'Run', toggle: true,
+          pos: [44 / W, 1 - 44 / H] });
+      }
+      saveLayout();
+      remember('dff.android.layoutV2', '1');
+      remember('dff.android.crouchAdded', '1');
     }
     layout.custom.forEach(addCustom);
 
@@ -1120,7 +1184,7 @@
     document.body.appendChild(editbar);
 
     var selected = null;
-    var NAMES = { fn: 'Fn', tech: 'Tech', atk: 'Attack', block: 'Block' };
+    var NAMES = { fn: 'Tool', tech: 'Tech', atk: 'Attack', block: 'Block' };
     function select(key) {
       if (selected && movable[selected]) movable[selected].classList.remove('dff-sel');
       selected = key && movable[key] ? key : null;
@@ -1190,13 +1254,54 @@
     // (#touch-ui) when a scene starts and removes them when it ends, so the Fn
     // button and the added buttons only show while that element exists
     // (not on the title screen, loading or character creation).
+    // The game's own touch buttons (div.dftouch-btn inside #touch-ui): relabel
+    // E -> Action, Z -> Atk, the double-arrow -> Jump, and move the smiley
+    // (interact with another player) to the lower-left corner. They are found
+    // by their original text and marked, so each is changed once per scene.
+    var GAME_BUTTONS = {
+      'E': { label: 'Action' },
+      'Z': { label: 'Atk' },
+      '\u2191\u2191': { label: 'Jump', raise: true },
+      '\u263A': { underMenu: true }
+    };
+    function tuneGameTouch(root) {
+      var btns = root.querySelectorAll('.dftouch-btn:not([data-dff])');
+      for (var i = 0; i < btns.length; i++) {
+        var b = btns[i];
+        var rule = GAME_BUTTONS[(b.textContent || '').trim()];
+        if (!rule) continue;
+        b.setAttribute('data-dff', '1');
+        if (rule.label) {
+          b.textContent = rule.label;
+          b.style.fontSize = '13px';
+          b.style.fontWeight = '600';
+          b.style.whiteSpace = 'nowrap';
+          b.style.overflow = 'hidden';
+        }
+        if (rule.underMenu) {
+          // Under the second of the game's two top-left buttons (the menu).
+          b.style.right = 'auto';
+          b.style.bottom = 'auto';
+          b.style.left = 'calc(14.5vw - 24px)';
+          b.style.top = 'calc(22vh - 24px)';
+        }
+        if (rule.raise) {
+          // Up one row, so the Crouch button can take the corner below it.
+          b.style.bottom = 'calc(env(safe-area-inset-bottom, 0px) + 84px)';
+        }
+      }
+    }
+
     var inGame = false;
     function refreshInGame() {
-      var now = !!document.getElementById('touch-ui');
+      var touchUi = document.getElementById('touch-ui');
+      if (touchUi) tuneGameTouch(touchUi);
+      var now = !!touchUi;
       if (now === inGame) return;
       inGame = now;
       document.documentElement.classList.toggle('dff-ingame', inGame);
       if (!inGame && !editing) toggle(false);
+      if (!inGame) latchers.forEach(function (f) { f(); });
     }
     refreshInGame();
     setInterval(refreshInGame, 300);

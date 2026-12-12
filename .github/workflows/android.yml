@@ -1,10 +1,18 @@
 name: Android APK
 
-# Builds the web game from source, wraps it in the android/ WebView shell,
-# and uploads a debug-signed APK you can sideload.
-# Run it from the Actions tab ("Run workflow") on your own fork.
+# Builds the APK in the cloud, the same way build-apk.sh does on the phone:
+# game build + port patches + the Android layer (android/web/android.js).
+# Run it from the Actions tab ("Run workflow"). The APK appears under
+# Releases as "Android build" (and as a run artifact).
+#
+# To install it OVER the app you built on your phone (keeping saves), add your
+# phone's signing key as a secret once, from the repo folder in Termux:
+#   base64 -w0 .dff-debug.keystore | gh secret set DFF_KEYSTORE_B64
 on:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   apk:
@@ -18,16 +26,28 @@ jobs:
           cache: npm
 
       - run: npm ci
-      # If the repo's build script has another name, change it here
-      # (see the "scripts" block in package.json).
+
+      - name: Apply port patches
+        run: |
+          [ -f patch-coop.sh ] && bash patch-coop.sh || true
+          [ -f patch-combat.sh ] && bash patch-combat.sh || true
+
       - run: npm run build
 
-      - name: Copy built game into the app
+      - name: Put the game and the Android layer into the app
         run: |
-          rm -rf android/app/src/main/assets/www
+          WWW=android/app/src/main/assets/www
+          rm -rf "$WWW"
           mkdir -p android/app/src/main/assets
-          cp -r dist android/app/src/main/assets/www
-          test -f android/app/src/main/assets/www/play/index.html
+          cp -r dist "$WWW"
+          rm -rf "$WWW/private"
+          test -f "$WWW/play/index.html"
+          if [ -f android/web/android.js ]; then
+            cp android/web/android.js "$WWW/android.js"
+            grep -q 'src="../android.js"' "$WWW/play/index.html" || \
+              sed -i 's|<head>|<head>\n  <script src="../android.js"></script>|' "$WWW/play/index.html"
+            grep -q 'src="../android.js"' "$WWW/play/index.html"
+          fi
 
       - uses: actions/setup-java@v4
         with:
@@ -38,9 +58,39 @@ jobs:
         with:
           gradle-version: 8.9
 
-      - run: gradle -p android assembleDebug
+      - run: gradle -p android assembleDebug --no-daemon
+
+      - name: Sign with your phone's key (if the secret is set)
+        env:
+          KS: ${{ secrets.DFF_KEYSTORE_B64 }}
+        run: |
+          NAME=$( [ -f .dff-brand ] && tr -cd 'A-Za-z0-9' < .dff-brand || echo DaggerfallForever )
+          [ -n "$NAME" ] || NAME=DaggerfallForever
+          IN=$(ls android/app/build/outputs/apk/debug/*.apk | head -1)
+          mkdir -p out
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > ks.jks
+            BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+            "$BT/apksigner" sign --ks ks.jks --ks-pass pass:android --key-pass pass:android \
+              --ks-key-alias dff --out "out/$NAME.apk" "$IN"
+            rm -f ks.jks
+            echo "Signed with your phone's key: installs over your current app."
+          else
+            cp "$IN" "out/$NAME.apk"
+            echo "::warning::No DFF_KEYSTORE_B64 secret: signed with a throwaway key. Uninstall the phone-built app before installing (saves are lost)."
+          fi
+          ls -la out
 
       - uses: actions/upload-artifact@v4
         with:
-          name: DaggerfallForever-debug-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: apk
+          path: out/*.apk
+
+      - name: Publish as the "Android build" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-build -y --cleanup-tag || true
+          gh release create android-build out/*.apk \
+            --title "Android build" \
+            --notes "Built from ${GITHUB_SHA::7} by run ${GITHUB_RUN_NUMBER}. Download the .apk on your phone and install it."
