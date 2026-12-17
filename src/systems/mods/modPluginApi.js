@@ -46,7 +46,7 @@ import { getInteractionMode, setInteractionMode, interactionModeText, onInteract
 import { onMotorStep } from '../../player/motor.js';
 import { currentWeather, currentWeatherEnum } from '../weather/weatherSim.js';
 import { dateFromClassicMinutes } from '../gameDate.js';
-import { getModSetting, setModSetting, getModSettingsSchema, readModFile } from './modRegistry.js';
+import { getMod, getModSetting, setModSetting, getModSettingsSchema, readModFile, readModFileBytes, listModFiles } from './modRegistry.js';
 import { registerItemUseHandler, itemUseHandler, setItemFields, mintCondition, templateByIndex } from '../item/itemTemplates.js';
 import { legendaryById, applyRarity } from '../loot/lootRarity.js';
 import {
@@ -73,6 +73,20 @@ import { registerStatusTip, unregisterStatusTip } from '../../ui/hud/statusTips.
 import { registerBeneficialEffectKey, unregisterBeneficialEffectKey } from '../allyCast.js';
 import { clearBleed } from '../blowEffects.js';
 import { ENEMY_GROUPS, enemyEntityGroup } from '../../combat/enemyGroups.js';
+import {
+  parseKfBytes,
+  registerModAnimSource,
+  unregisterModAnimSource,
+  listModAnimSources,
+  setModAnimOverride,
+  clearModAnimOverride,
+  getModAnimOverrides,
+  playModAnimOverlay,
+  stopModAnimOverlay,
+  clearModAnimationsForMod,
+  getModAnimRigState,
+  _resetModAnimationRegistry,
+} from './modAnimationRegistry.js';
 
 /** @type {Map<string, Record<string, any>>} */
 const _modStorageStore = new Map();
@@ -164,6 +178,34 @@ const _modCleanups = new Map();
 /** @type {Map<string, Map<string, any>>} */
 const _modStatusChips = new Map();
 let _modStatusChipsVersion = 0;
+
+/** @type {Map<string, Map<string, { modId: string, id: string, label: string, labelKey: string|null, mount: Function, unmount: Function|null }>>} */
+const _modPanels = new Map();
+/** @type {((modId: string, panelId: string) => void) | null} */
+let _onModPanelUnregistered = null;
+
+/** @type {Map<string, Set<string>>} */
+const _modAudioChannels = new Map();
+
+/** @type {((req: any) => Promise<any>) | null} */
+let _localFetchBridge = null;
+
+/**
+ * Injectable loopback fetch bridge for unit tests.
+ * @param {((req: any) => Promise<any>) | null} fn
+ */
+export function _setModLocalFetchBridge(fn) {
+  _localFetchBridge = typeof fn === 'function' ? fn : null;
+}
+
+export function getModPanels(modId) {
+  const m = _modPanels.get(modId);
+  return m ? Array.from(m.values()) : [];
+}
+
+export function setModPanelUnmountHook(fn) {
+  _onModPanelUnregistered = typeof fn === 'function' ? fn : null;
+}
 
 /** @type {Set<string>} */
 var _activeModCommands;
@@ -345,6 +387,14 @@ export function cleanupModResources(modId, { preserveActiveEffects = false } = {
   modSettingListeners().delete(modId);
   unregisterModSkills(modId);
   unregisterRuntimeOfferedSpells(modId);
+  clearModAnimationsForMod(modId, { origin: 'plugin' });
+  const audioChannels = _modAudioChannels.get(modId);
+  if (audioChannels) {
+    for (const ch of audioChannels) {
+      try { audio?.stopChannel?.(ch); } catch { /* ignore */ }
+    }
+    _modAudioChannels.delete(modId);
+  }
   const cleanups = _modCleanups.get(modId);
   if (cleanups) {
     const prevSkip = _skipActiveEffectCleanup;
@@ -635,6 +685,76 @@ export function createModApi(modId) {
           _modStatusChipsVersion++;
         }
       },
+      /**
+       * Register a custom UI panel inside Pause / Main Menu -> System -> Mods.
+       * @param {{ id: string, label?: string, labelKey?: string, mount: (container: HTMLElement) => (void|(() => void)), unmount?: () => void }} def
+       * @returns {() => void}
+       */
+      registerPanel: (def) => {
+        if (!def || typeof def !== 'object' || typeof def.id !== 'string' || !def.id.trim() || typeof def.mount !== 'function') {
+          throw new TypeError('api.ui.registerPanel: requires { id: string, mount: Function }.');
+        }
+        const id = def.id.trim();
+        const record = {
+          modId,
+          id,
+          label: typeof def.label === 'string' && def.label.trim() ? def.label.trim() : id,
+          labelKey: typeof def.labelKey === 'string' && def.labelKey.trim() ? def.labelKey.trim() : null,
+          mount: def.mount,
+          unmount: typeof def.unmount === 'function' ? def.unmount : null,
+        };
+        let map = _modPanels.get(modId);
+        if (!map) {
+          map = new Map();
+          _modPanels.set(modId, map);
+        }
+        map.set(id, record);
+        const unregister = () => {
+          _onModPanelUnregistered?.(modId, id);
+          const m = _modPanels.get(modId);
+          if (m) {
+            m.delete(id);
+            if (m.size === 0) _modPanels.delete(modId);
+          }
+        };
+        addModCleanup(modId, unregister);
+        return unregister;
+      },
+    },
+
+    animations: {
+      parseKf: (bytes, name) => parseKfBytes(bytes, name),
+      registerSource: (sourceId, bytesOrParsed, opts) => {
+        const res = registerModAnimSource(modId, sourceId, bytesOrParsed, { ...opts, origin: 'plugin' });
+        if (res.ok) addModCleanup(modId, () => unregisterModAnimSource(modId, sourceId, { origin: 'plugin' }));
+        return res;
+      },
+      unregisterSource: (sourceId) => unregisterModAnimSource(modId, sourceId, { origin: 'plugin' }),
+      listSources: (opts = {}) => listModAnimSources(opts?.all ? null : modId),
+      setOverride: (opts) => {
+        const res = setModAnimOverride(modId, { ...opts, origin: 'plugin' });
+        if (res.ok) {
+          addModCleanup(modId, () =>
+            clearModAnimOverride(modId, opts?.nativeGroup, { target: opts?.target || 'thirdPerson', origin: 'plugin' }),
+          );
+        }
+        return res;
+      },
+      clearOverride: (nativeGroup, opts) => clearModAnimOverride(modId, nativeGroup, { ...opts, origin: 'plugin' }),
+      getOverrides: (opts = {}) => getModAnimOverrides(opts?.all ? null : modId),
+      playOverlay: (opts) => {
+        const res = playModAnimOverlay(modId, opts);
+        if (res.ok) addModCleanup(modId, () => stopModAnimOverlay(modId, res.id));
+        return res;
+      },
+      stopOverlay: (overlayId) => stopModAnimOverlay(modId, overlayId),
+      getState: () => getModAnimRigState(),
+      getNativeGroups: (target = 'thirdPerson') => {
+        const st = getModAnimRigState();
+        return target === 'firstPerson'
+          ? [...(st.nativeGroups?.firstPerson ?? [])]
+          : [...(st.nativeGroups?.thirdPerson ?? [])];
+      },
     },
 
     audio: {
@@ -647,6 +767,94 @@ export function createModApi(modId) {
         } catch {
           return false;
         }
+      },
+      /**
+       * Ephemerally decode and play audio bytes (e.g. TTS WAV) without caching in `audio.buffers`.
+       * @param {Uint8Array|ArrayBuffer|ArrayBufferView} bytes
+       * @param {{ volume?: number, pitch?: number, channel?: string, interrupt?: boolean }} [opts]
+       */
+      playBuffer: async (bytes, opts = {}) => {
+        if (typeof audio?.playBuffer !== 'function') {
+          return { ok: false, error: 'Audio buffer playback is unavailable.' };
+        }
+        const rawCh = typeof opts?.channel === 'string' && opts.channel.trim() ? opts.channel.trim() : 'default';
+        const nsChannel = `mod:${modId}:${rawCh}`;
+        let set = _modAudioChannels.get(modId);
+        if (!set) {
+          set = new Set();
+          _modAudioChannels.set(modId, set);
+        }
+        set.add(nsChannel);
+        return audio.playBuffer(bytes, { ...opts, channel: nsChannel });
+      },
+      /**
+       * Stop any active ephemeral audio playback on a mod-scoped channel.
+       * @param {string} [channel='default']
+       */
+      stopChannel: (channel = 'default') => {
+        const rawCh = typeof channel === 'string' && channel.trim() ? channel.trim() : 'default';
+        audio?.stopChannel?.(`mod:${modId}:${rawCh}`);
+      },
+    },
+
+    net: {
+      /**
+       * Perform a strictly loopback-only (127.0.0.1) HTTP request to a port declared in manifest.json `localPorts`.
+       * Desktop-only; disabled in online sessions.
+       * @param {number} port
+       * @param {string} reqPath
+       * @param {{ method?: 'GET'|'POST', headers?: Record<string, string>, body?: string|Uint8Array|Record<string, any>, timeoutMs?: number }} [opts]
+       */
+      fetchLocal: async (port, reqPath, opts = {}) => {
+        if (_worldRef?.isOnline || (typeof window !== 'undefined' && /** @type {any} */ (window).__dffOnline)) {
+          return { ok: false, status: 0, contentType: '', bytes: new Uint8Array(0), error: 'Local network requests are disabled in online mode.' };
+        }
+        const mod = getMod(modId);
+        const declared = Array.isArray(/** @type {any} */ (mod?.manifest)?.localPorts)
+          ? /** @type {any} */ (mod.manifest).localPorts
+          : [];
+        if (!Number.isInteger(port) || port < 1024 || port > 65535 || !declared.includes(port)) {
+          return { ok: false, status: 0, contentType: '', bytes: new Uint8Array(0), error: `Port ${port} is not declared in manifest.json localPorts.` };
+        }
+        const shellMods = typeof window !== 'undefined' ? /** @type {any} */ (window).daggerShell?.mods : null;
+        const fetcher = _localFetchBridge
+          ?? (typeof shellMods?.fetchLocal === 'function'
+            ? (req) => shellMods.fetchLocal(req)
+            : null);
+        if (!fetcher) {
+          return { ok: false, status: 0, contentType: '', bytes: new Uint8Array(0), error: 'Local service bridge is only available in the desktop app.' };
+        }
+        const reqHeaders = { ...(opts?.headers || {}) };
+        let body = opts?.body ?? null;
+        if (body != null && typeof body === 'object' && !(body instanceof Uint8Array) && !(body instanceof ArrayBuffer) && !ArrayBuffer.isView(body)) {
+          body = JSON.stringify(body);
+          if (!Object.keys(reqHeaders).some((k) => k.toLowerCase() === 'content-type')) {
+            reqHeaders['Content-Type'] = 'application/json';
+          }
+        }
+        const res = await fetcher({
+          modId,
+          port,
+          path: reqPath,
+          method: opts?.method || 'GET',
+          headers: reqHeaders,
+          body,
+          timeoutMs: opts?.timeoutMs,
+        });
+        if (!res || typeof res !== 'object') {
+          return { ok: false, status: 0, contentType: '', bytes: new Uint8Array(0), error: 'Invalid response from local fetch bridge.' };
+        }
+        const bytes = res.bytes instanceof Uint8Array ? res.bytes : (res.bytes ? new Uint8Array(res.bytes) : new Uint8Array(0));
+        const decoder = new TextDecoder();
+        return {
+          ok: Boolean(res.ok),
+          status: Number(res.status) || 0,
+          contentType: String(res.contentType || ''),
+          error: res.error || null,
+          bytes,
+          text: () => decoder.decode(bytes),
+          json: () => JSON.parse(decoder.decode(bytes)),
+        };
       },
     },
 
@@ -1368,6 +1576,28 @@ export function createModApi(modId) {
           return null;
         }
       },
+      /**
+       * Read a binary file strictly inside this mod's folder.
+       * @param {string} relPath
+       * @returns {Uint8Array|null}
+       */
+      readBytes: (relPath) => {
+        if (typeof relPath !== 'string' || !relPath.trim()) return null;
+        const clean = relPath.replace(/\\/g, '/').trim();
+        if (clean.startsWith('/') || clean.split('/').includes('..')) return null;
+        return readModFileBytes(modId, clean);
+      },
+      /**
+       * List relative POSIX file paths strictly inside this mod's folder.
+       * @param {string} [subDir='']
+       * @returns {string[]}
+       */
+      list: (subDir = '') => {
+        if (subDir != null && typeof subDir !== 'string') return [];
+        const clean = String(subDir ?? '').replace(/\\/g, '/').trim();
+        if (clean.startsWith('/') || clean.split('/').includes('..')) return [];
+        return listModFiles(modId, clean);
+      },
     },
 
     storage: {
@@ -1407,6 +1637,15 @@ export function _resetModPluginApi() {
   _modCleanups.clear();
   _modStatusChips.clear();
   _modStatusChipsVersion++;
+  _modPanels.clear();
+  for (const channels of _modAudioChannels.values()) {
+    for (const ch of channels) {
+      try { audio?.stopChannel?.(ch); } catch { /* ignore */ }
+    }
+  }
+  _modAudioChannels.clear();
+  _localFetchBridge = null;
+  _resetModAnimationRegistry();
   activeModCommands().clear();
   pendingModCommands().length = 0;
   modSettingListeners().clear();

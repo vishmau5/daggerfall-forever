@@ -4715,7 +4715,7 @@ export function createWorldModes(host) {
       // after the session's first question opened on the follow-up
       // record. talkToNpc is TalkToNpc alone; this is the other member.
       npcSession?.startNewConversation();
-      townTalk.openTalkWindow(talk.greeting, { npcSeed: npcData.nameSeed, npcName: officeName(pn) ?? npcShownName(npcData), portrait: staticNpcPortrait(npcData) });   // the DERIVED seed (StaticNPC.Data), as the engine's own reads are; ARENA-FIX 2: an office's name where one stands; L10N3e: else the plate shows TalkManager.NameNPC, the name as shown (DaggerfallTalkWindow.cs:390) - the partner's nameNPC above stays canonical
+      townTalk.openTalkWindow(talk.greeting, { npcSeed: npcData.nameSeed, npcName: officeName(pn) ?? npcShownName(npcData), portrait: staticNpcPortrait(npcData), isStatic: true, npcGender: npcData?.gender ?? null });   // the DERIVED seed (StaticNPC.Data), as the engine's own reads are; ARENA-FIX 2: an office's name where one stands; L10N3e: else the plate shows TalkManager.NameNPC, the name as shown (DaggerfallTalkWindow.cs:390) - the partner's nameNPC above stays canonical
       return;
     }
     townTalk?.say?.(localizedText('youGetNoResponse', 'You get no response.'));
@@ -6075,6 +6075,8 @@ export function createWorldModes(host) {
         npcName: npcShownName(npcData),   // L10N3e: the plate, as shown (DaggerfallTalkWindow.cs:390); displayName2 stays the partner's canonical nameNPC
         portrait: staticNpcPortrait(npcData),
         push: pushed,
+        isStatic: true,
+        npcGender: npcData?.gender ?? null,
         onClosed: keepUnder && !pushed ? () => { if (!keepUnder.done) mountServiceWindow(keepUnder); } : null,
       });
       return;
@@ -9182,6 +9184,7 @@ export function createWorldModes(host) {
         makeEnemiesHostile: () => makeEnemiesHostile(interiorEnemyDatabase()),
         openCompanion: (rec) => !!host.openCompanionPack?.(rec),   // COMPANION-KIT: my companion's pack
         openFate: (rec) => !!host.openRevenantFate?.(rec),   // REVENANT-FATE: a beaten revenant's choice
+        openParley: (rec, ctx) => !!host.openParley?.(rec, { ...ctx, inDungeon: false, foes: interiorFoePool(), showOverlay: (w) => mountInterior(w) }),
         playerFeet: player.pos,
         nothingText: () => townTalk?.randomText?.(FOUND_NOTHING_VALUABLE_TEXT_ID) || 'You found nothing valuable.',
       }) : false);
@@ -10665,6 +10668,13 @@ export function createWorldModes(host) {
         openCompanion: (rec) => !!host.openCompanionPack?.(rec),   // COMPANION-KIT: my companion's pack, underground
         openFate: (rec) => !!host.openRevenantFate?.(rec),   // REVENANT-FATE: a beaten revenant's choice, underground
         openLiving: (rec) => !!host.openLivingDiver?.(rec),   // LW14: a company of the living world's door, underground
+        openParley: (rec, ctx) => !!host.openParley?.(rec, {
+          ...ctx,
+          inDungeon: true,
+          foes: dungeonCtx.foes,
+          dungeonInfo: dungeonCtx.getParleyGuidanceData?.() ?? null,
+          showOverlay: (w) => dungeonCtx.showOverlay(w),
+        }),
         // AUDIT 65 HP-2/HP-3: the sinks are the DUNGEON'S, not the
         // building's. DaggerfallUI.MessageBox builds on uiManager's
         // TopWindow (PlayerActivate.cs:1640/:1646 -> DaggerfallUI.cs:1328-1330)
@@ -13714,6 +13724,7 @@ export function createWorldModes(host) {
     // CSA-H: a window pushed over whatever the mode draws (X11b's slot-picker - the street's, the building's, the
     // dungeon's), and taken off it: Come Sail Away's boat cargo and variant picker open wherever the boat stands
     mountWindow: (win) => mountSpellWindow(win),
+    replaceWindow: (win) => mountServiceWindow(win),
     closeWindow: (win) => closeSpellWindow(win),
     /** WERE-FRIGHT: a beast's roar that worked (scenes/arrestFlow.js) reaches the watch called into a building as it
      *  reaches the street's - the world host's arrest flow asks through here. Answers how many ran. */

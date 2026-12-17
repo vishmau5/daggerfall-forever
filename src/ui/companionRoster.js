@@ -88,6 +88,18 @@ import { artWords } from '../systems/revenant/revenantArts.js'; // RVN-ARTS: its
 import { itemLongName } from '../systems/item/itemInfo.js';
 import { itemValueOf } from '../systems/item/itemTemplates.js';
 import { rarityOf, RARITIES } from '../systems/loot/lootRarity.js';
+import { playerEntity } from '../characters/playerEntity.js';
+import {
+  getParleyCompanions,
+  parleyPersonalityCap,
+  parleyDisplayName,
+  parleyStanceLabel,
+  callParleyCompanion,
+  sendParleyCompanionAway,
+  dismissParleyCompanion,
+  parleyWaitingReason,
+} from '../systems/parley/parleyParty.js';
+import { parleyArchetypeLabel } from '../systems/parley/parleyCore.js';
 
 /** The rail's row, its word read when it is read (AUDIT RVN-STARS S23: a level reached names "the Companions page" in the
  *  player's language - the rail said it in English). */
@@ -112,7 +124,8 @@ export function _setCompanionRosterIconForTests(fn) {
 }
 
 /** The rail shows the page while anyone is sworn to the player, or anyone walks at its side. */
-export const companionPageShown = () => retinue().length > 0 || companionsWithYou() > 0;
+export const companionPageShown = () =>
+  retinue().length > 0 || companionsWithYou() > 0 || getParleyCompanions().length > 0;
 
 export const COMPANION_PAGE_CSS = `
 .px-sys .cmp-slots { display: flex; gap: 8px; margin: 6px 0 4px; }
@@ -232,6 +245,8 @@ export function loyaltyRow(el, r, meter) {
 
 let _confirm = null; // the sworn one whose release is being asked (its id)
 let _notice = null; // the last refusal, said under its row ({ id, text })
+/** @type {{ id: string, text: string } | null} */
+let _parleyNotice = null;
 let _sheet = null; // RVN-GEAR / RVN-ERRAND: the sheet open under a row ({ id, kind: 'gear'|'errand' })
 let _venture = 'plunder'; // RVN-ERRAND: the venture the mission sheet would send it on
 let _recall = null; // AUDIT RVN D9: the one abroad whose recall is being asked (its id) - a recall forfeits its haul
@@ -782,12 +797,122 @@ export function drawCompanionsPage(
         `Sworn to you: ${n} of ${REVENANT_RETINUE_MAX}.${n >= REVENANT_RETINUE_MAX ? ' Release one to make room for another.' : ''}`,
       ),
     );
+
+  // PARLEY COMPANIONS (independent Personality + Language slot pool)
+  const parleyList = getParleyCompanions();
+  if (parleyList.length > 0) {
+    const pCap = parleyPersonalityCap(playerEntity);
+    detail.append(
+      divider(
+        t('parley.roster.head', 'Parley Companions ({used} of {cap} · Personality)', {
+          used: parleyList.length,
+          cap: pCap,
+        }),
+      ),
+    );
+    const plist = el('div', 'cmp-list');
+    for (const pc of parleyList) {
+      const card = el('div', 'cmp-row');
+      const face = el('div', 'cmp-face');
+      face.append(el('span', 'cmp-glyph', parleyDisplayName(pc).charAt(0).toUpperCase()));
+      card.append(face);
+      const body = el('div', 'cmp-text');
+      const head = el('div', 'cmp-head');
+      head.append(el('span', 'cmp-name', parleyDisplayName(pc)));
+      const waitWhy = pc.state === 'with' ? parleyWaitingReason(pc) : null;
+      const isWaiting = pc.state === 'with' && (waitWhy === 'town' || waitWhy === 'interior');
+      const stLabel = isWaiting
+        ? t('parley.roster.waiting', 'Waiting outside')
+        : pc.state === 'with'
+          ? t('parley.roster.with', 'At your side')
+          : pc.state === 'resting'
+            ? t('parley.roster.resting', 'Recovering')
+            : t('parley.roster.away', 'Away');
+      const stSpan = el(
+        'span',
+        `cmp-state${isWaiting || pc.state === 'away' ? ' is-away' : pc.state === 'resting' ? ' is-resting' : ''}`,
+        stLabel,
+      );
+      head.append(stSpan);
+      body.append(head);
+      body.append(
+        el(
+          'span',
+          'cmp-sub',
+          `${parleyArchetypeLabel(pc.archetype)} · Lv.${pc.level} · HP ${pc.health ?? pc.maxHealth}/${pc.maxHealth} · ${t('parley.roster.loyalty', 'Loyalty {n}%', { n: pc.loyalty })} · ${parleyStanceLabel(pc.stance)}`,
+        ),
+      );
+      if (isWaiting) {
+        body.append(
+          el(
+            'span',
+            'cmp-why',
+            waitWhy === 'town'
+              ? t('parley.roster.waitTown', 'Waiting outside town gates (Monster Companions in Towns).')
+              : t('parley.roster.waitInterior', 'Waiting outside this building.'),
+          ),
+        );
+      } else if (_parleyNotice?.id === pc.id) {
+        body.append(el('span', 'cmp-why', _parleyNotice.text));
+      }
+      const btns = el('div', 'cmp-acts');
+      if (pc.state === 'with') {
+        const bAway = el('button', 'act', t('parley.roster.sendAway', 'Send Away'));
+        bAway.onclick = () => {
+          _parleyNotice = null;
+          sendParleyCompanionAway(pc.id);
+          rerender();
+        };
+        btns.append(bAway);
+      } else {
+        const restingNow = pc.state === 'resting' && pc.until != null && now < pc.until;
+        const hrsLeft = restingNow ? Math.max(1, Math.ceil((pc.until - now) / 60)) : 0;
+        const bCall = el(
+          'button',
+          'act primary',
+          restingNow ? `${t('parley.roster.resting', 'Recovering')} (${hrsLeft}h)` : t('parley.roster.call', 'Call'),
+        );
+        bCall.disabled = restingNow;
+        bCall.onclick = () => {
+          callParleyCompanion(pc.id, now);
+          const nextWait = pc.state === 'with' ? parleyWaitingReason(pc) : null;
+          if (nextWait === 'town') {
+            _parleyNotice = {
+              id: pc.id,
+              text: t('parley.roster.waitTown', 'Waiting outside town gates (Monster Companions in Towns).'),
+            };
+          } else if (nextWait === 'interior') {
+            _parleyNotice = {
+              id: pc.id,
+              text: t('parley.roster.waitInterior', 'Waiting outside this building.'),
+            };
+          } else {
+            _parleyNotice = null;
+          }
+          rerender();
+        };
+        btns.append(bCall);
+      }
+      const bDismiss = el('button', 'act warn', t('parley.roster.dismiss', 'Dismiss'));
+      bDismiss.onclick = () => {
+        _parleyNotice = null;
+        dismissParleyCompanion(pc.id, playerEntity);
+        rerender();
+      };
+      btns.append(bDismiss);
+      body.append(btns);
+      card.append(body);
+      plist.append(card);
+    }
+    detail.append(plist);
+  }
 }
 /** A visit's asks forgotten (an armed Release, a refusal's words) - the pause menu's every mount (AUDIT 2026-10-02:
  *  an armed Release outlived the visit, as no armed press may). */
 export function resetCompanionRoster() {
   _confirm = null;
   _notice = null;
+  _parleyNotice = null;
   _sheet = null;
   _venture = 'plunder';
   _recall = null;

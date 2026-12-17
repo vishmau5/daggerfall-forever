@@ -68,8 +68,9 @@ Every mod must declare a `manifest.json` at its root:
 | `description` | No | Summary displayed in the Mod Manager. |
 | `enabled` | No | Default enabled state (`true` or `false`). |
 | `locales` | No | Relative path to an autonomous `locales.json` mapping language codes (`en`, `ru`, `de`, `ja`, etc.) to `{ key: text }`. |
-| `data` | No | Map of data categories (`combat`, `potions`, `ingredients`, `alchemyEffects`, `materials`, `quality`, `items`, `spells`, `legendaries`) to relative JSON paths. |
+| `data` | No | Map of data categories (`combat`, `potions`, `ingredients`, `alchemyEffects`, `materials`, `quality`, `items`, `spells`, `legendaries`, `animations`) to relative JSON paths. |
 | `settings` | No | Array of Mini-MCM setting schemas (`boolean`, `number`, `select`) rendered under **⚙ Settings** in the Mod Manager. |
+| `localPorts` | No | Array of desktop-only `127.0.0.1` ports (`1024..65535`) authorized for `api.net.fetchLocal`, badged in the Mod Manager. |
 | `entry` | No | Relative path to the JS plugin entrypoint (e.g. `"plugin.js"`). |
 
 ### Data Categories (`manifest.json → data`)
@@ -82,6 +83,7 @@ Every mod must declare a `manifest.json` at its root:
 * `items` — Array of custom item templates. **Custom `index` must be an integer `>= 9000`** (indices `< 9000` are reserved for vanilla and built-in DFF items and will be skipped). Supports `nameKey` and `loreKey`.
 * `spells` — Array of `SpellRecords.json`-compatible spell definitions merged into `SPELLS.STD` and offered by spell vendors (`vendorGroups`, e.g. `["MagesGuild"]` or `["Temples"]`). Supports `nameKey`, `customSchool`, `castMeta`, `tags`, Chain targeting (`rangeType: 5`), and namespaced custom effects (`{ "type": -1, "subType": -1, "key": "modId:slug", ... }`). Spells registered via `data.spells` or `api.spells.registerOffered` are automatically tagged `modSpell: true`.
 * `legendaries` — Array of legendary item records (`id`, `name`, `group`, `templates`, `affixes`, `enchantment?`, `power?`, `lore?`). Supports `nameKey`, `loreKey`, and `power.nameKey`/`briefKey`/`textKey`.
+* `animations` — `.kf` animation sources and group overrides for `thirdPerson`, `firstPerson`, or `both` without JavaScript.
 
 ### Mini-MCM Settings Schema (`manifest.json → settings`)
 Each entry in `settings` supports:
@@ -130,6 +132,7 @@ export default function init(api) {
   * Tick & time: `worldTick`, `secondTick`, `magicRound`
   * Combat: `combatAttackResolved`, `combat:enemyKill`, `weaponWallClank`, `playerCast`, `spellLanded`, `playerKill`, `playerStruck`
   * Inventory & movement: `itemTaken`, `player:crouchChanged`, `player:sneakChanged`, `player:interactionModeChanged`
+  * Dialogue: `dialogue:npcSpoke` (`{ kind, question, answer, npcName, npcRace, npcGender, npcSeed, isStatic, regionIndex, timestamp }`), `dialogue:closed`
   * Skills & Perks: `skillRaised`, `perk:unlocked`
 
 ### `api.modifiers`
@@ -166,9 +169,12 @@ All registered modifiers are tracked per mod and **automatically removed** when 
 * `api.ui.t(key, fallbackEn, vars)` — Translate a key across the 26-language text core (reads your mod's `locales.json` first).
 * `api.ui.setStatusChip(chipId, { name, kind?, glyph?, foot?, blink?, meta?, lines?, tipFoot? })` — Render a live HUD status chip with hover tooltip. `kind`: `'buff' | 'debuff' | 'set' | 'warn' | 'danger'`.
 * `api.ui.clearStatusChip(chipId)` — Remove a HUD status chip (also auto-cleared on mod unload).
+* `api.ui.registerPanel({ id, label?, labelKey?, mount, unmount? })` — Register a custom panel inside **Main Menu / Pause → System → Mods** (disabled in online sessions, with guaranteed teardown on close/rerender/unload and error isolation).
 
 ### `api.audio`
 * `api.audio.play(clipName, volume = 0.7)` — Play a built-in `SOUND` clip safely.
+* `api.audio.playBuffer(bytes, { volume?, pitch?, channel?, interrupt? })` — Ephemerally decode and play audio bytes (e.g. WAV/TTS) without retaining buffers in memory; supports channel interruption and returns `{ ok, duration, stop }`.
+* `api.audio.stopChannel(channel = 'default')` — Stop active ephemeral playback and cancel in-flight decodes on a mod-scoped channel.
 
 ### `api.console`
 * `api.console.register(name, description, usage, fn)` — Register a console command (auto-unregistered on mod unload).
@@ -203,6 +209,19 @@ Skills registered via `api.skills.register` are owned by `modId` and automatical
 ### `api.files`
 * `api.files.read(relPath)` — Read a UTF-8 file strictly inside this mod's folder (`..` and absolute paths are blocked).
 * `api.files.readJson(relPath)` — Read and parse a JSON file strictly inside this mod's folder.
+* `api.files.readBytes(relPath)` — Read a binary file strictly inside this mod's folder as a `Uint8Array` (symlink-safe, capped at 16 MB).
+* `api.files.list(subDir = '')` — List sorted relative POSIX file paths inside this mod's folder.
+
+### `api.animations` (Animation SDK & `data.animations`)
+* `api.animations.parseKf(bytes, name?)` — Parse raw `.kf` bytes into `{ ok, name, keys, groups, groupSet, trackMap }`.
+* `api.animations.registerSource(sourceId, bytesOrParsed, { target?, priority? })` / `unregisterSource(sourceId)` / `listSources({ all? })` — Register `.kf` animation sources (`target`: `'thirdPerson' | 'firstPerson' | 'both'`; pass `{ all: true }` to inspect sources across all enabled mods).
+* `api.animations.setOverride({ nativeGroup, sourceId, group, target?, priority? })` / `clearOverride(nativeGroup, { target? })` / `getOverrides({ all? })` — Override native player animation groups on the local `fpArm` rig (auto-cleaned on unload; pass `{ all: true }` to inspect active overrides across all mods).
+* `api.animations.playOverlay({ sourceId, group, target?, layer?, looping?, priority?, speed? })` / `stopOverlay(overlayId)` — Play layered overlays (`layer`: `'full' | 'upper' | 'lower'`).
+* `api.animations.getState()` / `getNativeGroups(target?)` — Read-only snapshot of the local player's rig state and available native groups.
+* **Data-driven `animations.json`:** Set `"data": { "animations": "animations.json" }` in `manifest.json` with `{ "sources": [{ "id": "pack", "file": "anims/pack.kf", "target": "thirdPerson" }], "overrides": [{ "nativeGroup": "walkforward", "source": "pack", "group": "walkforward", "target": "thirdPerson" }] }` to apply `.kf` overrides with zero JavaScript.
+
+### `api.net` (Desktop Loopback Services)
+* `api.net.fetchLocal(port, path, { method?, headers?, body?, timeoutMs? })` — Desktop-only, strictly `127.0.0.1` HTTP bridge (`GET`/`POST` only, no DNS, no redirects, 25 MB response cap, disabled in online sessions). Requires `"localPorts": [5000]` (`1024..65535`) in `manifest.json`, shown as a `Localhost :5000` badge in the Mod Manager.
 
 ### `api.perks` & `api.storage` & `api.onCleanup`
 * `api.perks.register({ id, name, desc, icon?, check? })` / `has(id)` / `unlock(id)` / `getAll()`
