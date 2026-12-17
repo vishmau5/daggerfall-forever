@@ -3376,11 +3376,11 @@ function portRowsControls() {
   out.push(prefRow('bfBlockSlow', 'Block: slower while blocking', 'Move 50% slower with the guard up; Running skill takes it back.'));   // BF-AB1
   out.push(prefRow('bfBlockDeflect', 'Block: Deflected!', 'A frontal blow that misses your raised guard says Deflected!'));   // BF-AB1
   out.push(prefRow('bfArrowfall', 'Arrowfall: ricochet and shatter', 'Your missed arrows skip off walls they graze and tumble to the floor, and now and then break on a straight hit.'));   // KIT78
-  out.push(prefRow('bfStaminaRefill', 'Stamina refill', 'Stamina climbs back on its own, 3 seconds after you last spent it: empty to full in 90 seconds.'));   // KIT81
+  out.push(prefRow('bfStaminaRefill', 'Stamina refill', 'Stamina climbs back on its own, 3 seconds after you last spent it: empty to full in 180 seconds.'));   // KIT81
   out.push(prefRow('bfStrikeAnyone', 'Strike anyone', 'Your blows, arrows and spells hit the city watch and townsfolk even during a fight or a raid (crimes still count). Off: they pass them by.'));   // KIT84
   out.push(prefRow('bfSwingStamina', 'Swings cost stamina', 'Each swing costs stamina: short weapons (dagger, tanto, shortsword, wakazashi) and fists half a point, axes 0.76, other weapons 1; a bow 5 a shot and 1 a second while drawn. Never your last point.'));   // KIT85
   out.push(prefRow('bfSwipeAttack', 'Swipe to attack (touch)', 'Hold and drag on the screen to swing, draw a bow or aim a spell. Off: touching the screen only looks around and taps activate; attack with the buttons.'));   // KIT86
-  out.push(prefRow('bfRunStamina', 'Running costs stamina', 'Sprinting (the stick pushed all the way) drains a quarter of a stamina point a second; walking and running drain nothing and let stamina refill.'));   // KIT92
+  out.push(prefRow('bfRunStamina', 'Running costs stamina', 'Sprinting (the stick pushed all the way) drains half a stamina point a second, a jump 1 point; walking and running drain nothing and let stamina refill.'));   // KIT92
   out.push(prefRow('bfWodPhoneRocks', 'Fewer rocks', 'World of Daggerfall rock fields and foothills: every eighth on a phone (and half the farms), every fifth on a computer - far less heat. Off: all of them.'));   // KIT93
   out.push(prefRow('bfSolidProps', 'Solid trees and rocks', 'Trees, rocks, stumps, crates and statues are real obstacles: you can stand on them, foes cannot walk through them, and arrows and spells stop on them.'));   // KIT111
   out.push(prefRow('bfClimbProps', 'Climb trees and rocks', 'Push into a tree or a boulder taller than a metre to climb it (Climbing skill), then stand on top. Needs Solid trees and rocks.'));   // KIT111

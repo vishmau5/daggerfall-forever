@@ -2049,7 +2049,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       const blkInputHeld = blockHeld ? !!blockHeld() : !!actionDown?.('BlockParry');
       if (blkInputHeld && isTacticalCasting()) cancelTacticalCast();
       const blk = stepActiveBlock(dt, {
-        inputHeld: blkInputHeld,
+        inputHeld: bfBlockIsGuard(entity) ? false : blkInputHeld,   // BF-REN2: with a shield the Block key is the Bunnyfall guard
         attackHeld: _held,
         entity,
         weapon: playerWeapon.weapon,

@@ -855,7 +855,7 @@ function tickPlayerMinutesOnce({
   const pace = Math.max(1, timeScale());
   const effectiveDrainScale = FATIGUE_DRAIN_SCALE * getModArmorFatigueScale(entity);
   if (activity.jumped) {
-    sinks.drainFatigue?.(Math.trunc(FATIGUE_LOSS.Jumping * fatigueMultiplier * effectiveDrainScale));   // BALANCE1: exertion's scale
+    sinks.drainFatigue?.(fatigueMultiplier);   // KIT112: a jump costs one stamina point (was FATIGUE_LOSS.Jumping x the multiplier x exertion's scale)
     entity._jumpTallyAcc = (entity._jumpTallyAcc ?? 0) + 1 / pace;
     if (entity._jumpTallyAcc >= 1) { entity._jumpTallyAcc -= 1; tallyMovementSkill(entity, SKILLS.Jumping); }
   }
