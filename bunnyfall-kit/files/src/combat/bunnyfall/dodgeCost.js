@@ -6,35 +6,41 @@
 // stops whenever the game holds the motor (menus, the pause, the death screen).
 import { maxFatigue } from '../../systems/statMods.js';
 
-export const DODGE_COOLDOWN_MS = 3000;
-export const DODGE_STAMINA_POINTS = 5;
-export const REFILL_DELAY_S = 2;
-export const REFILL_FULL_S = 180;
+export const DODGE_COOLDOWN_MS = 1000;   // KIT107: a second
+export const DODGE_STAMINA_POINTS = 0.5;   // KIT106: a tenth of kit 83's 5
+export const REFILL_DELAY_S = 3;   // KIT108: 3 s after the last spend
+export const REFILL_FULL_S = 180;   // KIT108: twice as fast (was 180) - KIT112: half as fast again (the user: "Stamina regen 0.5 x current")
 const FATIGUE_MULTIPLIER = 64;
 let _lastMs = -Infinity;
 const nowMs = () => (globalThis.performance?.now?.() ?? Date.now());
-export const dodgeCost = () => DODGE_STAMINA_POINTS * FATIGUE_MULTIPLIER;
+/** KIT107: 1% of the full stamina bar (never under 1 fatigue unit). */
+export const DODGE_SHARE = 0.01;
+export const dodgeCost = (entity = null) => Math.max(1, Math.round(((entity ? maxFatigue(entity) : 0) || 3200) * DODGE_SHARE));
 /** May the player dodge now? Off its cooldown, with the stamina to pay. */
 export function dodgeReady(entity) {
   if (nowMs() - _lastMs < DODGE_COOLDOWN_MS) return false;
-  return (entity?.fatigue ?? 0) >= dodgeCost();
+  return (entity?.fatigue ?? 0) >= dodgeCost(entity);
 }
 /** A dodge made: its stamina paid, its cooldown begun. */
 export function dodgeSpent(entity) {
   _lastMs = nowMs();
-  if (entity) entity.fatigue = Math.max(0, (entity.fatigue ?? 0) - dodgeCost());
+  if (entity) entity.fatigue = Math.max(0, (entity.fatigue ?? 0) - dodgeCost(entity));
 }
 export const dodgeWait = () => Math.max(0, DODGE_COOLDOWN_MS - (nowMs() - _lastMs));
 
 // KIT92 (the user: "Running and sprint reduce fatigue more"): RUNNING DRAINS AS IT GOES - RUN_POINTS_PER_S points a second
 // while the player runs (the motor's isRunning and not standing), never taking the last point, on top of the game's own
 // per-minute run drain; and no refill while running. Under pref bfRunStamina (on).
-export const RUN_POINTS_PER_S = 0.2;
+export const RUN_POINTS_PER_S = 0.5;   // KIT107: a sprint costs 1 point a second - KIT110: a quarter - KIT112: half a point
+// KIT105 (the user: "sprint takes less, running 50% less than sprint, walk 50% less"): the motor hands a tier - 3 sprint
+// (the Run key, a full stick), 2 run (most of the stick), 1 walk, 0 still - and each tier drains half the one above.
+export const MOVE_TIER_SHARE = Object.freeze([0, 0, 0, 1]);   /* KIT108: only a sprint drains */   // KIT106: walking drains nothing - it refills; KIT107: a run keeps kit 106's 0.006 a second
 let _running = false, _runCarry = 0;
 export function staminaRun(entity, running, dt) {
-  _running = !!running;
-  if (!entity || !_running || !(dt > 0)) { _runCarry = 0; return; }
-  _runCarry += RUN_POINTS_PER_S * FATIGUE_MULTIPLIER * dt;
+  const tier = running === true ? 3 : Math.max(0, Math.min(3, Number(running) || 0));
+  _running = tier >= 3;   // KIT108: no refill only while sprinting; walking and running let it come back
+  if (!entity || !tier || !(dt > 0)) { _runCarry = 0; return; }
+  _runCarry += RUN_POINTS_PER_S * MOVE_TIER_SHARE[tier] * FATIGUE_MULTIPLIER * dt;
   const take = Math.floor(_runCarry);
   if (take <= 0) return;
   _runCarry -= take;
@@ -59,4 +65,20 @@ export function staminaTick(entity, dt) {
 
 let _entity = null;
 export function bindDodgeEntity(e) { _entity = e; }
-globalThis.__dffDodgeState = () => ({ wait: dodgeWait(), tired: _entity ? (_entity.fatigue ?? 0) < dodgeCost() : false });
+globalThis.__dffDodgeState = () => ({ wait: dodgeWait(), tired: _entity ? (_entity.fatigue ?? 0) < dodgeCost(_entity) : false });
+
+// KIT110: A BOW HELD DRAWN drains 1 stamina point a second (never the last point) - stepFullDraw asks every frame.
+export const BOW_HOLD_POINTS_PER_S = 1;
+let _bowAt = 0, _bowCarry = 0;
+export function bowHoldDrain(holding) {
+  const now = nowMs();
+  const dt = _bowAt ? Math.min(0.25, (now - _bowAt) / 1000) : 0;
+  _bowAt = now;
+  if (!holding || !_entity || !(dt > 0)) { _bowCarry = 0; return; }
+  _bowCarry += BOW_HOLD_POINTS_PER_S * FATIGUE_MULTIPLIER * dt;
+  const take = Math.floor(_bowCarry);
+  if (take <= 0) return;
+  _bowCarry -= take;
+  const f = Number(_entity.fatigue) || 0;
+  _entity.fatigue = Math.max(Math.min(f, FATIGUE_MULTIPLIER), f - take);
+}

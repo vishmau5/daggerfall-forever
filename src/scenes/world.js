@@ -6253,8 +6253,8 @@ export async function bootWorld(canvas, renderer, params, status) {
   // resolution at every distance, exactly as DFU draws it. The ring
   // test reads the LIVE player pixel, so a pixel's class follows the
   // walk (restrideTerrain below swaps a built pixel's surface).
-  const LOD_STRIDE = 4;
-  const LOD_NEAR = 3;   // chebyshev distance where the far ring starts
+  const LOD_STRIDE = globalThis.DffAndroid ? 2 : 4;   // KIT104: a phone's far ring at stride 2
+  const LOD_NEAR = globalThis.DffAndroid ? 3 : 3;   /* KIT105: full ground detail again */   // chebyshev distance where the far ring starts - KIT103: a phone's far ring starts at 2
   const lodOn = isEnhanced();
   const TERRAIN_INDICES_LOD = lodOn ? buildTerrainIndices(LOD_STRIDE) : null;   // AUDIT EV: the 1:1 lane never pays for the strided twin
   const lodStride = lodOn ? LOD_STRIDE : 1;   // FLORA-GROUND, THE RINGS: the far ring's class, its plants' lifts made ahead in a near pixel's build

@@ -3,7 +3,7 @@
 // AGPL-3.0): the bolt flies on an arc under gravity and bursts where it lands, striking up to three more bodies within
 // 3.5 m (walls stop the burst). Both of Daggerfall Forever's arrow lanes ask it (combat/arrowFlight.js and
 // scenes/dungeonContext.js, BF-GEAR2). Bunnyfall's ability-burst arms stay (no ability ever rides here yet).
-import { coverDistance } from '../../../ai/cover.js';
+import { solidCoverDistance as coverDistance } from '../solidProps.js';   // KIT111: trees and rocks stop a bolt
 import { rayHit } from '../../../player/groundRay.js';
 import { techniqueMotion } from '../../technique/techniqueFx.js';
 import { ARROW_FLIGHT_SPEED, BODY_CAPSULE_RADIUS, MISSILE_LIFESPAN_S, missileHitsCapsule, playerShotOrigin } from '../../../systems/spellcast.js';

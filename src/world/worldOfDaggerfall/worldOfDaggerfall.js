@@ -383,7 +383,7 @@ export class WodWorld {
       locationID: session.locationID[pick.index],
       name: session.name[pick.index],
       prefabName: session.prefab[pick.index],
-    })).filter((p) => !((p.name === 'Rocks' || p.name === 'Foothills') && kit93Pref('bfWodPhoneRocks') !== false && ((p.locationID >>> 0) % 5) !== 0)); // KIT93: a phone stands every third rock field   // FOREST1: and its prefab's name - a site or a rock field   // PROF2: the instance's name - its Rocks and Mountains pieces anchor Mining's nodes
+    })).filter((p) => !((p.name === 'Rocks' || p.name === 'Foothills') && kit93Pref('bfWodPhoneRocks') !== false && (((p.locationID >>> 0) % (globalThis.DffAndroid ? 8 : 5)) !== 0)) && !(globalThis.DffAndroid && /^WOD_Farm/.test(p.name ?? '') && kit93Pref('bfWodPhoneRocks') !== false && ((p.locationID >>> 0) % 2) !== 0)); // KIT93 KIT95: a phone stands every third rock field   // FOREST1: and its prefab's name - a site or a rock field   // PROF2: the instance's name - its Rocks and Mountains pieces anchor Mining's nodes
   }
 
   /**

@@ -261,18 +261,23 @@ export function stepActiveBlock(dt, {
         _state.parriedThisBlock = false;
         _state.parryRemaining = _state.parryRearmCooldown <= 0 ? profile.parryWindow : 0;
         if (entity && typeof entity.fatigue === 'number') {
-          const raiseCost = Math.max(1, Math.round(entityMaxFatigue(entity) * 0.02));
+          const raiseCost = Math.max(1, Math.round(entityMaxFatigue(entity) * 0.005));   // KIT105: raising the guard costs half
           entity.fatigue = Math.max(0, entity.fatigue - raiseCost);
         }
       }
       if (_state.active) {
         _state.blockElapsed += stepDt;
+        if (entity && typeof entity.fatigue === 'number' && stepDt > 0) {   // KIT109: held, 0.5 points a second
+          _state.holdOwed = (_state.holdOwed || 0) + 0.5 * 64 * stepDt;
+          const take = Math.floor(_state.holdOwed);
+          if (take > 0) { _state.holdOwed -= take; entity.fatigue = Math.max(0, entity.fatigue - take); }
+        }
         if (_state.parryRemaining > 0) _state.parryRemaining = Math.max(0, _state.parryRemaining - stepDt);
         _state.hudFade = HUD_FADE_S;
 
         if (freshAttack && _state.shoveCooldown <= 0 && entity) {
           const maxF = entityMaxFatigue(entity);
-          const cost = Math.max(1, Math.round(maxF * profile.shoveShare));
+          const cost = Math.max(1, Math.round(maxF * profile.shoveShare * 0.25));   // KIT105: a shove costs half
           if ((Number(entity.fatigue) || 0) >= cost * 0.5) {
             entity.fatigue = Math.max(0, (Number(entity.fatigue) || 0) - cost);
             _state.shoveCooldown = SHOVE_COOLDOWN_S;
@@ -586,7 +591,7 @@ export function resolveIncomingBlock({
   const maxF = entityMaxFatigue(playerEntity);
   const maxHp = Math.max(15, Number(playerEntity.maxHealth) || 60);
   const dmgRatio = Math.min(1.5, Math.max(0.12, damage / maxHp));
-  const fatigueCost = Math.max(bfAB.abRulesOn() ? 0 : 1, Math.round(maxF * profile.fatigueScale * (0.65 + dmgRatio) * (rear ? 2 : 1)
+  const fatigueCost = Math.max(bfAB.abRulesOn() ? 0 : 1, Math.round(0.5 * maxF * profile.fatigueScale * 0.5 * (0.65 + dmgRatio) * (rear ? 2 : 1)
     * (bfAB.abRulesOn() ? bfAB.abFatigueMult(playerEntity) : 1)));   // BF-AB1: Endurance cuts it, 1% a point
   const currentFat = Number(playerEntity.fatigue) || 0;
 

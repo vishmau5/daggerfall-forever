@@ -80,8 +80,16 @@
     dualKawaseBloom: false, filmicGrading: false, fxaa: false,
     casSharpening: false, atmosphericFog: 'sun', foliageBacklight: false,
     moddedLighting: 'off', cloudQuality: 'lo', realWindows: 'rooms',
-    surfaceDetail: false, floraSway: false
+    surfaceDetail: false, floraSway: false,
+    // Update 96 (optimization pass): the heavy switches added to the game since these presets were written
+    // (0.8.6-0.8.8 and the port's own) - the shadow pass, character shading, the dense real forests, the jungle, the
+    // wind wisps - off; the land seen two map squares out (5 x 5 squares built, was 7 x 7) and less grass.
+    steadyShadows: false, characterShading: false, realForests: false, banthaJungle: false, windWisps: false
   };
+  COOL_PREFS.landViewDistance = 2;
+  COOL_PREFS.grassDensity = 0.15;
+  // Keys the newer presets set, put back to the game's own default by Balanced and Full.
+  var NEW_KEYS = ['steadyShadows', 'characterShading', 'realForests', 'banthaJungle', 'windWisps', 'enhancedLighting'];
   function withPrefs(base, over) {
     var o = {};
     for (var k in base) o[k] = base[k];
@@ -91,10 +99,10 @@
   var PRESETS = {
     saver: {
       label: 'Battery saver', note: '20 fps, low pixels, effects off', fps: '30', afps: 20, dpr: 1,
-      prefs: withPrefs(COOL_PREFS, { renderScale: 0.67, landViewDistance: 2 })
+      prefs: withPrefs(COOL_PREFS, { renderScale: 0.6, landViewDistance: 2, grassDensity: 0, enhancedLighting: false })
     },
     cool: {
-      label: 'Cool', note: '30 fps, low pixels, effects off', fps: '30', afps: 0, dpr: 1,
+      label: 'Cool', note: '30 fps, low pixels, effects, shadows and dense forests off', fps: '30', afps: 0, dpr: 1,
       prefs: COOL_PREFS
     },
     balanced: {
@@ -123,6 +131,11 @@
     }
   };
   var PRESET_ORDER = ['saver', 'cool', 'balanced', 'full'];
+  // Update 99: update 98 removed. Its Living Tamriel and wildlife settings go back to the game's own, in every preset.
+  ['livingAdventurers', 'livingRoadAdventurers', 'livingWilderness', 'livingCamps', 'livingNaval', 'livingUrban', 'livingTravel', 'ambientLife']
+    .forEach(function (k) { PRESET_ORDER.forEach(function (n) { PRESETS[n].prefs[k] = null; }); });
+  ['balanced', 'full'].forEach(function (n) { NEW_KEYS.forEach(function (k) { if (!(k in PRESETS[n].prefs)) PRESETS[n].prefs[k] = null; }); });
+  PRESETS.balanced.prefs.realForests = false; PRESETS.balanced.prefs.steadyShadows = false;
 
   function setItem(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { } }
   function getItem(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -155,7 +168,7 @@
 
   // First launch: start in Cool. Presets changed in update 10 (pixel-density
   // cap, Battery saver), so an older choice is applied again once.
-  var PRESET_VER = '2';
+  var PRESET_VER = '5';   // update 99: re-applied once to undo update 98   // update 96: the optimization pass re-applies the chosen preset once
   if (!currentPreset()) applyPreset('cool');
   else if (getItem('dff.android.presetVer') !== PRESET_VER) applyPreset(currentPreset());
   setItem('dff.android.presetVer', PRESET_VER);
@@ -192,7 +205,7 @@
   setInterval(readCap, 2000);
 
   // Update 93 (the phone at 48 C): cool-down starts earlier and has a second, harder step.
-  var HOT_C = 39, COOLED_C = 36, HOT_FPS = 20, VERY_HOT_C = 42, VERY_HOT_FPS = 15;
+  var HOT_C = 37, COOLED_C = 35, HOT_FPS = 20, VERY_HOT_C = 40, VERY_HOT_FPS = 15;   // update 95: earlier still
   var veryHot = false;
   if (getItem('dff.android.autocoolV93') !== '1') { setItem('dff.android.autocool', '1'); setItem('dff.android.autocoolV93', '1'); }   // update 93: switched back on once
   var autoCool = getItem('dff.android.autocool') !== '0';
@@ -219,6 +232,107 @@
     return c;
   }
 
+  // ---- 2a. Sound power saver (update 101) -------------------------------
+  // The phone stayed at 45 C even held at 15 fps on an empty snowfield, so much of the heat is work that does not
+  // follow the frame cap. The game's sound runs on its own audio thread the whole time: a WebAudio context asking for
+  // the shortest latency wakes the processor hundreds of times a second, and its room echo is a convolution reverb (an
+  // FFT on every sound, all the time). Here the context asks for 'playback' latency (bigger buffers, far fewer
+  // wake-ups - nothing you can hear in a game like this) and, unless "Echo" is turned on in Fn > Heat, a reverb is a
+  // silent pass instead of a convolver. Applied before the game makes its audio context.
+  var reverbOn = getItem('dff.android.reverb') === '1';
+  (function () {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || AC.__dffWrapped) return;
+    var Wrapped = function (opts) {
+      var o = {};
+      if (opts) for (var k in opts) o[k] = opts[k];
+      if (!o.latencyHint) o.latencyHint = 'playback';
+      return new AC(o);
+    };
+    Wrapped.prototype = AC.prototype;
+    Wrapped.__dffWrapped = true;
+    try { window.AudioContext = Wrapped; if (window.webkitAudioContext) window.webkitAudioContext = Wrapped; } catch (e) { }
+    if (!reverbOn) {
+      var BP = (window.BaseAudioContext && window.BaseAudioContext.prototype) || AC.prototype;
+      BP.createConvolver = function () { var g = this.createGain(); g.gain.value = 0; return g; };
+    }
+  })();
+
+  // ---- 2b. Performance probe (update 97) ---------------------------------
+  // To optimise the engine where it really costs, the phone measures it: the game's own frame work (the time its
+  // animation-frame callbacks take on the CPU), the WebGL draw calls and triangles each frame sends to the GPU, the long
+  // tasks (over 50 ms: a map square being built, a save, garbage collection), the JS heap, the canvas size. Every 5 s a
+  // window is summed up; the last 24 (2 minutes) make the Perf report in Fn > Heat. Counting costs a few additions a draw.
+  var perf = { frames: 0, cpu: 0, cpuMax: 0, draws: 0, tris: 0, longN: 0, longMs: 0, longMax: 0, t0: performance.now() };
+  var perfHist = [], perfLast = null, totalFrames = 0;
+  // Update 103: draws and triangles by shader program, each named by its uniforms - which part of the scene costs.
+  var progByGl = new WeakMap(), progStats = new Map(), curProg = null, progSeq = 0;
+  function progOf(gl, p) {
+    var st = progByGl.get(p);
+    if (st) return st;
+    var name = 'prog' + (++progSeq);
+    try {
+      var n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0, us = [];
+      for (var i = 0; i < n && us.length < 4; i++) { var u = gl.getActiveUniform(p, i); if (u && !/^(u_?)?(model|view|proj|mvp|time)/i.test(u.name)) us.push(u.name.replace(/\[0\]$/, '')); }
+      if (us.length) name += ' ' + us.join(',');
+    } catch (e) { }
+    st = { name: name, draws: 0, tris: 0 };
+    progByGl.set(p, st);
+    return st;
+  }
+  function countDraw(mode, count, inst) {
+    perf.draws++;
+    if (curProg) { curProg.draws++; if (mode === 4) curProg.tris += Math.floor((count || 0) / 3) * (inst || 1); }
+    if (mode === 4) perf.tris += Math.floor((count || 0) / 3) * (inst || 1);   // gl.TRIANGLES
+    else if (mode === 5 || mode === 6) perf.tris += Math.max(0, (count || 0) - 2) * (inst || 1);
+  }
+  [window.WebGL2RenderingContext, window.WebGLRenderingContext].forEach(function (C) {
+    if (!C || !C.prototype || C.prototype.__dffCounted) return;
+    var P = C.prototype;
+    P.__dffCounted = true;
+    var de = P.drawElements, da = P.drawArrays, dei = P.drawElementsInstanced, dai = P.drawArraysInstanced, dre = P.drawRangeElements;
+    if (de) P.drawElements = function (m, n, t, o) { countDraw(m, n, 1); return de.apply(this, arguments); };
+    if (da) P.drawArrays = function (m, f, n) { countDraw(m, n, 1); return da.apply(this, arguments); };
+    if (dei) P.drawElementsInstanced = function (m, n, t, o, i) { countDraw(m, n, i); return dei.apply(this, arguments); };
+    if (dai) P.drawArraysInstanced = function (m, f, n, i) { countDraw(m, n, i); return dai.apply(this, arguments); };
+    if (dre) P.drawRangeElements = function (m, a, b, n) { countDraw(m, n, 1); return dre.apply(this, arguments); };
+    var up = P.useProgram;
+    if (up) P.useProgram = function (p) { curProg = p ? progOf(this, p) : null; if (curProg) progStats.set(curProg.name, curProg); return up.apply(this, arguments); };
+  });
+  try {
+    new PerformanceObserver(function (list) {
+      list.getEntries().forEach(function (e) { perf.longN++; perf.longMs += e.duration; if (e.duration > perf.longMax) perf.longMax = e.duration; });
+    }).observe({ entryTypes: ['longtask'] });
+  } catch (e) { }
+  function perfWindow() {
+    var now = performance.now(), secs = (now - perf.t0) / 1000, f = Math.max(1, perf.frames);
+    var c = document.querySelector('canvas');
+    var w = {
+      at: new Date().toTimeString().slice(0, 8), fps: Math.round(perf.frames / Math.max(0.001, secs)),
+      cpu: Math.round(perf.cpu / f * 10) / 10, cpuMax: Math.round(perf.cpuMax), draws: Math.round(perf.draws / f),
+      ktris: Math.round(perf.tris / f / 1000), longN: perf.longN, longMs: Math.round(perf.longMs), longMax: Math.round(perf.longMax),
+      heapMb: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : -1,
+      canvas: c ? c.width + 'x' + c.height : '-', temp: tempC > 0 ? tempC.toFixed(1) : '-', cap: effectiveCap()
+    };
+    perfLast = w; perfHist.push(w); if (perfHist.length > 24) perfHist.shift();
+    perf = { frames: 0, cpu: 0, cpuMax: 0, draws: 0, tris: 0, longN: 0, longMs: 0, longMax: 0, t0: now };
+  }
+  setInterval(perfWindow, 5000);
+  globalThis.__dffPerfReport = function () { return perfReport(); };
+  function perfLine(w) {
+    return w.at + '  ' + w.fps + 'fps  cpu ' + w.cpu + 'ms (max ' + w.cpuMax + ')  draws ' + w.draws + '  tris ' + w.ktris + 'k  long ' +
+      w.longN + 'x/' + w.longMs + 'ms (max ' + w.longMax + ')  heap ' + w.heapMb + 'MB  ' + w.canvas + '  ' + w.temp + 'C  cap ' + w.cap;
+  }
+  function perfReport() {
+    var p = {}; try { p = load(PREFS) || {}; } catch (e) { }
+    var head = 'Daggerfall Ultimate perf report  preset ' + (currentPreset() || '-') + '  dpr ' + usedDpr + '  renderScale ' + (p.renderScale != null ? p.renderScale : 'default') +
+      '  view ' + (p.landViewDistance != null ? p.landViewDistance : 'default') + '  charging ' + charging;
+    var progs = Array.from(progStats.values()).sort(function (a, b) { return b.draws - a.draws; }).slice(0, 10);
+    var since = Math.max(1, totalFrames);
+    var plines = progs.map(function (p) { return '  ' + Math.round(p.draws / since) + ' draws  ' + Math.round(p.tris / since / 1000) + 'k tris  ' + p.name; });
+    return [head].concat(perfHist.map(perfLine), ['Per frame by shader (since start):'], plines).join('\n');
+  }
+
   var nativeRaf = window.requestAnimationFrame.bind(window);
   var queue = new Map();
   var nextId = 1;
@@ -243,9 +357,13 @@
     }
     var run = Array.from(queue.values());
     queue.clear();
+    var pt0 = performance.now();
     for (var i = 0; i < run.length; i++) {
       try { run[i](ts); } catch (e) { setTimeout(function (err) { throw err; }, 0, e); }
     }
+    var pdt = performance.now() - pt0;
+    perf.frames++; perf.cpu += pdt; if (pdt > perf.cpuMax) perf.cpuMax = pdt;
+    totalFrames++;
   }
   window.requestAnimationFrame = function (cb) {
     var id = nextId++;
@@ -260,6 +378,7 @@
     if (tempC > 0) parts.push(tempC.toFixed(1) + ' C' + (hot && autoCool ? ' (cooling down)' : ''));
     parts.push('pixels x' + (Math.round(usedDpr * 100) / 100));
     if (charging) parts.push('charging');
+    if (perfLast) parts.push('cpu ' + perfLast.cpu + 'ms  draws ' + perfLast.draws + '  tris ' + perfLast.ktris + 'k  long ' + perfLast.longMs + 'ms/5s');
     return parts.join('  |  ');
   }
 
@@ -1205,6 +1324,24 @@
       toggleButton('Show fps & temp', 'on screen', 'hidden',
         function () { return hudOn; },
         function () { setHud(!hudOn); });
+      toggleButton('Echo (reverb)', 'on: restart to apply', 'off: less heat',
+        function () { return reverbOn; },
+        function () { reverbOn = !reverbOn; remember('dff.android.reverb', reverbOn ? '1' : '0'); });
+      // Update 97: the Perf report - the last 2 minutes, 5 s a line, to screenshot or copy and send.
+      var pr = document.createElement('button');
+      pr.type = 'button';
+      pr.innerHTML = 'Perf report<small>last 2 minutes</small>';
+      var box = document.createElement('textarea');
+      box.readOnly = true;
+      box.style.cssText = 'display:none;grid-column:1/-1;width:100%;height:46vh;font:11px monospace;background:#111;color:#cfc;border:1px solid #555;white-space:pre;overflow:auto';
+      pr.addEventListener('click', function () {
+        box.value = perfReport();
+        box.style.display = 'block';
+        box.focus(); box.select();
+        try { navigator.clipboard && navigator.clipboard.writeText(box.value); } catch (e) { }
+      });
+      grid.appendChild(pr);
+      grid.appendChild(box);
     }
 
     function coopButtons() {

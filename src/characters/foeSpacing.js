@@ -10,6 +10,7 @@
 import { worldAabb } from '../player/activate.js'; // AUDIT TACT C6: an action door's box
 import { CAPSULE_HEIGHT, CAPSULE_RADIUS, STEP_OFFSET } from '../player/motor.js'; // FIELD BUGS 2026-10-04d CRATE-FREE: a freed body keeps its own floor, a step at most
 import { FALL_CHECK_DROP } from './enemy/enemyMotor.js';
+import { solidOn as kit111Solid } from '../combat/bunnyfall/solidProps.js';   // KIT111
 
 /** How fast a body is pushed out of another, metres a second. */
 export const FOE_SPACING_SPEED = 3;
@@ -143,7 +144,7 @@ export function keepFoesOffBodies(foes, collider, skip = spacingSkips) {
       rad = ai.radius ?? CAPSULE_RADIUS,
       tall = ai.height ?? CAPSULE_HEIGHT; // its full height: the duck is the Move's alone
     cover.near(feet, rad, (it, cx, cy, cz) => {
-      if (!it.nature || cy >= feet[1] + tall || cy + it.h <= feet[1]) return; // over its head, or under its feet
+      if ((!it.nature && !kit111Solid()) || cy >= feet[1] + tall || cy + it.h <= feet[1]) return; // over its head, or under its feet
       const R = it.r + rad,
         dx = feet[0] - cx,
         dz = feet[2] - cz,

@@ -456,7 +456,7 @@ import { TRANSPORT_MODES, isRiding, rideBaseFor, canRunUnlessRiding, rideWalks }
 import { timeScale } from '../systems/timeScale.js';   // TO1: Unity's Time.fixedDeltaTime rides Time.timeScale (see update())
 import { CLIMB_MOVE_KINDS, CLIMB_MOVE_RISE_MAX, CLIMB_MOVE_TIME_MAX } from '../net/wire.js';   // CLIMB6: a move on the wire, its kinds and bounds the wire's
 import { clampToRing } from '../net/duel/duelSession.js';   // AUDIT DUEL1 D4: the ring's one clamp
-import { keepOffBodies } from './bodyClamp.js';   // PROP-BODIES: the flats' bodies, kept out of after the collider's move
+import { keepOffBodies, bodyClimbProbe } from '../combat/bunnyfall/solidProps.js';   // KIT111   // PROP-BODIES: the flats' bodies, kept out of after the collider's move
 import { MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE } from '../world/terrain/terrainSampler.js';   // FALL-KEPT: the world's tallest drop bounds a carried fall
 import { staffNoclip } from '../characters/playerEntity.js';
 
@@ -1762,7 +1762,7 @@ export class PlayerMotor {
     // and the ToggleAutorun clear - runs BEFORE and OUTSIDE the
     // levitation gate below, because InputManager has none.
     this._captureDodge(input.directions, yaw);   // BF-DODGE
-    this.stats.staminaRun?.(this.isRunning && !this.standing && this.grounded, Math.min(dt, MAX_FRAME_DT));   // KIT92: a run drains as it goes
+    this.stats.staminaRun?.(!this.grounded || this.standing ? 0 : this.isRunning ? 3 : (Math.hypot(input.forward || 0, input.strafe || 0) >= 0.6 ? 2 : 1), Math.min(dt, MAX_FRAME_DT));   // KIT92: a run drains as it goes
     this.stats.staminaTick?.(Math.min(dt, MAX_FRAME_DT));   // KIT81: the stamina refill, real time, only on frames the motor runs
     this._captureInputActions(input);
     this._heightAction(frameDt, input);
@@ -1913,6 +1913,8 @@ export class PlayerMotor {
         return { touching: true, wallDir: this._climbWallDir ?? dir };
       }
     }
+    const kit111 = bodyClimbProbe(this, dir, CAPSULE_RADIUS);   // KIT111: a tree, a boulder - climbed as a wall
+    if (kit111) { this._climbWallDir = kit111; return { touching: true, wallDir: kit111 }; }
     if (!this.climb.isClimbing) this._climbWallDir = null;   // the not-climbing cleanup (:483-486)
     return { touching: false, wallDir: null };
   }

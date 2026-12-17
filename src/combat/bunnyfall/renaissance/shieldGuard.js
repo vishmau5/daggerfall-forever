@@ -21,7 +21,7 @@ import { setCrosshairGuard } from './bfReticle.js';
 export const SHIELD_GUARD = Object.freeze({
   keep: Object.freeze({ 109: 0.55, 110: 0.45, 111: 0.35, 112: 0.25 }),
   poise: 100, poisePerHealth: 400, ironPoise: 2, regenPerS: 30, regenDelayS: 1, brokenS: 1.5,
-  blockFatigue: 24, holdFatiguePerS: 16,   // classic fatigue units (a swing costs 8); x64 in the game's own
+  blockFatigue: 24, holdFatiguePerS: 2,   // KIT109: held, 0.5 stamina points a second (2 x 64 x the 0.25 of kit 107); classic fatigue units (a swing costs 8); x64 in the game's own
   parryS: 0.2, rearmS: 0.5, holdS: 1,
 });
 const P = SHIELD_GUARD;
@@ -59,7 +59,7 @@ export function stepGuard(/** @type {any} */ entity, /** @type {{ want: boolean,
 }
 function lower(/** @type {number} */ now) { G.up = false; G.downAt = now; G.parryUntil = -Infinity; }
 function spendFatigue(/** @type {any} */ entity, /** @type {number} */ n) {
-  G.owed += n * FATIGUE_UNIT;
+  G.owed += n * FATIGUE_UNIT * 0.25;   // KIT105 (the user: block takes 50% less); KIT107: half again
   const whole = Math.floor(G.owed);
   if (whole > 0) { G.owed -= whole; entity.fatigue = Math.max(0, (entity.fatigue ?? 0) - whole); }
 }

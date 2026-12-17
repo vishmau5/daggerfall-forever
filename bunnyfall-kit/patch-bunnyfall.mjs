@@ -1466,6 +1466,12 @@ edit('src/combat/weapon/weaponRig.js', "bfBlockIsGuard(entity) && (blockHeld",
   "want: !!actionDown?.('Guard') || touchHeld('Guard'), able:",
   "want: !!actionDown?.('Guard') || touchHeld('Guard') || (bfBlockIsGuard(entity) && (blockHeld ? !!blockHeld() : !!actionDown?.('BlockParry'))), able:",
   'the Block key raises the shield guard');
+if (read('src/combat/weapon/weaponRig.js').includes("        inputHeld: blkInputHeld,\n"))   // KIT112: 0.8.9 reads the Block key once, as blkInputHeld (Tactical Spellcasting)
+  edit('src/combat/weapon/weaponRig.js', "bfBlockIsGuard(entity) ? false",
+    "        inputHeld: blkInputHeld,\n",
+    "        inputHeld: bfBlockIsGuard(entity) ? false : blkInputHeld,   // BF-REN2: with a shield the Block key is the Bunnyfall guard\n",
+    "the game's block stands down while the shield guards");
+else
 edit('src/combat/weapon/weaponRig.js', "bfBlockIsGuard(entity) ? false",
   "        inputHeld: blockHeld ? !!blockHeld() : !!actionDown?.('BlockParry'),\n",
   "        inputHeld: bfBlockIsGuard(entity) ? false : (blockHeld ? !!blockHeld() : !!actionDown?.('BlockParry')),   // BF-REN2: with a shield the Block key is the Bunnyfall guard\n",
@@ -2261,7 +2267,7 @@ copyTree('src/systems/gear');
 // bfWodPhoneRocks (on). Mountains, camps, farms and the rest are kept whole.
 {
   const W = 'src/world/worldOfDaggerfall/worldOfDaggerfall.js';
-  edit(W, "KIT93: a phone stands every third rock field",
+  edit(W, "kit93Pref('bfWodPhoneRocks') !== false",
     "    })); // FOREST1: and its prefab's name - a site or a rock field",
     "    })).filter((p) => !(globalThis.DffAndroid && (p.name === 'Rocks' || p.name === 'Foothills') && kit93Pref('bfWodPhoneRocks') !== false && ((p.locationID >>> 0) % 3) !== 0)); // KIT93: a phone stands every third rock field   // FOREST1: and its prefab's name - a site or a rock field",
     'phone: thin rocks');
@@ -2295,6 +2301,219 @@ copyTree('src/systems/gear');
   { const was = read(M);
     const now = was.replace("Running drains stamina as you go (about 1 point every 2 seconds, never the last one)", "Running drains stamina as you go (about 1 point every 5 seconds, never the last one)").replace("'Fewer rocks on phone', 'On a phone, only every third World of Daggerfall rock field and foothill is built - far less heat. Off: all of them.'", "'Fewer rocks', 'Only every fifth World of Daggerfall rock field and foothill is built - far less heat. Off: all of them.'");
     if (now !== was) { write(M, now); changed++; say('  ok the menu rows'); } }
+}
+
+// Kit 95: the phone still too hot. On a phone (DffAndroid), with "Fewer rocks" on: no World of Daggerfall rock fields or
+// foothills at all, and every second farm (each a whole RMB block of models); elsewhere every fifth rock field as before.
+{
+  const W = 'src/world/worldOfDaggerfall/worldOfDaggerfall.js';
+  const was = read(W);
+  const now = was.replace(
+    ".filter((p) => !((p.name === 'Rocks' || p.name === 'Foothills') && kit93Pref('bfWodPhoneRocks') !== false && ((p.locationID >>> 0) % 5) !== 0)); // KIT93",
+    ".filter((p) => !((p.name === 'Rocks' || p.name === 'Foothills') && kit93Pref('bfWodPhoneRocks') !== false && (globalThis.DffAndroid || ((p.locationID >>> 0) % 5) !== 0)) && !(globalThis.DffAndroid && /^WOD_Farm/.test(p.name ?? '') && kit93Pref('bfWodPhoneRocks') !== false && ((p.locationID >>> 0) % 2) !== 0)); // KIT93 KIT95");
+  if (now !== was) { write(W, now); changed++; say('  ok phone: no rocks, half the farms'); }
+  const M = 'src/ui/enhanced/enhancedMenu.js';
+  const m0 = read(M);
+  const m1 = m0.replace("'Fewer rocks', 'Only every fifth World of Daggerfall rock field and foothill is built - far less heat. Off: all of them.'", "'Fewer rocks', 'World of Daggerfall rock fields and foothills: none on a phone (and half the farms), every fifth on a computer - far less heat. Off: all of them.'");
+  if (m1 !== m0) { write(M, m1); changed++; say('  ok the menu row'); }
+}
+
+// Kit 103: THE PERF REPORT (12:40, Cool, 15 fps): 800-975 draws and 1.06-1.19 million triangles a frame. Land view 2 builds
+// 5 x 5 map squares and the far-ring LOD started at 3, so all 25 squares drew their full 128 x 128 terrain - ~820k
+// triangles of ground alone. On a phone the far ring now starts at 2: the 3 x 3 around the player full, the 16 beyond
+// at stride 4 (a sixteenth of the triangles each, skirts hiding the seams, as the game's own far ring always has).
+{
+  edit('src/scenes/world.js', "KIT103: a phone's far ring starts at 2",
+    "  const LOD_NEAR = 3;   // chebyshev distance where the far ring starts",
+    "  const LOD_NEAR = globalThis.DffAndroid ? 2 : 3;   // chebyshev distance where the far ring starts - KIT103: a phone's far ring starts at 2",
+    'phone: terrain LOD');
+}
+
+// Kit 104: the user - "a bit more detail ground", "fewer rocks" back. A phone's far ring (beyond the 3 x 3) is drawn at
+// stride 2 (a quarter of the triangles, was a sixteenth at stride 4); and every eighth World of Daggerfall rock field
+// and foothill stands on a phone again (none since kit 95), every fifth on a computer as before.
+{
+  edit('src/scenes/world.js', "KIT104: a phone's far ring at stride 2",
+    "  const LOD_STRIDE = 4;",
+    "  const LOD_STRIDE = globalThis.DffAndroid ? 2 : 4;   // KIT104: a phone's far ring at stride 2",
+    'phone: ground detail');
+  const W = 'src/world/worldOfDaggerfall/worldOfDaggerfall.js';
+  const was = read(W);
+  const now = was.replace("(globalThis.DffAndroid || ((p.locationID >>> 0) % 5) !== 0))", "(((p.locationID >>> 0) % (globalThis.DffAndroid ? 8 : 5)) !== 0))");
+  if (now !== was) { write(W, now); changed++; say('  ok phone: every eighth rock field'); }
+  const M = 'src/ui/enhanced/enhancedMenu.js';
+  const m0 = read(M);
+  const m1 = m0.replace("World of Daggerfall rock fields and foothills: none on a phone (and half the farms), every fifth on a computer - far less heat. Off: all of them.", "World of Daggerfall rock fields and foothills: every eighth on a phone (and half the farms), every fifth on a computer - far less heat. Off: all of them.");
+  if (m1 !== m0) { write(M, m1); changed++; say('  ok the menu row'); }
+}
+
+// Kit 105: the user - "more triangles" (the phone's ground back to full detail at land view 2), swinging and sprinting
+// cost less, running half of sprinting and walking half of running, blocking half. swingStamina.js / dodgeCost.js /
+// shieldGuard.js carry their halves; here the motor hands its move tier and the game's own block costs are halved.
+{
+  const WS = 'src/scenes/world.js';
+  { const was = read(WS); const now = was.replace("const LOD_NEAR = globalThis.DffAndroid ? 2 : 3;", "const LOD_NEAR = globalThis.DffAndroid ? 3 : 3;   /* KIT105: full ground detail again */");
+    if (now !== was) { write(WS, now); changed++; say('  ok phone: full ground detail'); } }
+  const MO = 'src/player/motor.js';
+  { const was = read(MO); const now = was.replace("this.stats.staminaRun?.(this.isRunning && !this.standing && this.grounded, ", "this.stats.staminaRun?.(!this.grounded || this.standing ? 0 : this.isRunning ? 3 : (Math.hypot(input.forward || 0, input.strafe || 0) >= 0.6 ? 2 : 1), ");
+    if (now !== was) { write(MO, now); changed++; say('  ok stamina: the move tier'); } }
+  const AB = 'src/combat/activeBlock.js';
+  edit(AB, "KIT105: raising the guard costs half",
+    "          const raiseCost = Math.max(1, Math.round(entityMaxFatigue(entity) * 0.02));",
+    "          const raiseCost = Math.max(1, Math.round(entityMaxFatigue(entity) * 0.01));   // KIT105: raising the guard costs half",
+    'block: raise');
+  edit(AB, "KIT105: a shove costs half",
+    "          const cost = Math.max(1, Math.round(maxF * profile.shoveShare));",
+    "          const cost = Math.max(1, Math.round(maxF * profile.shoveShare * 0.5));   // KIT105: a shove costs half",
+    'block: shove');
+  edit(AB, "Math.round(0.5 * maxF * profile.fatigueScale",
+    "  const fatigueCost = Math.max(bfAB.abRulesOn() ? 0 : 1, Math.round(maxF * profile.fatigueScale",
+    "  const fatigueCost = Math.max(bfAB.abRulesOn() ? 0 : 1, Math.round(0.5 * maxF * profile.fatigueScale",
+    'block: a blocked blow');
+  const M = 'src/ui/enhanced/enhancedMenu.js';
+  { const was = read(M); const now = was
+      .replace("'Each swing or shot costs stamina: daggers and fists 1 point, most weapons 2, two-handed weapons 3. A swing never takes your last point.'", "'Each swing or shot costs stamina: daggers and fists half a point, most weapons 1, two-handed weapons 1.5. A swing never takes your last point.'")
+      .replace("Running drains stamina as you go (about 1 point every 5 seconds, never the last one), and stamina does not refill while you run.", "Moving drains stamina as you go - sprinting about 1 point every 8 seconds, running half that, walking half again (never the last point); no refill while running or sprinting.");
+    if (now !== was) { write(M, now); changed++; say('  ok the menu rows'); } }
+}
+
+// Kit 106: the user - walking refills stamina instead of draining it; swings, dodges and running cost a tenth of what
+// they did (dodgeCost.js, swingStamina.js carry theirs). The game's own per-minute charges: nothing for walking, a
+// tenth for running.
+{
+  const WT = 'src/systems/worldTick.js';
+  edit(WT, "KIT106: walking charges nothing",
+    "    let loss = activity.standing && !activity.swimming ? 0 : FATIGUE_LOSS.Default;",
+    "    let loss = activity.swimming ? FATIGUE_LOSS.Default : 0;   // KIT106: walking charges nothing (the stamina refill brings it back)",
+    'stamina: walking free');
+  edit(WT, "KIT106: running a tenth",
+    "    else if (activity.running) loss = FATIGUE_LOSS.Running;",
+    "    else if (activity.running) loss = Math.round(FATIGUE_LOSS.Running * 0.1);   // KIT106: running a tenth",
+    'stamina: running a tenth');
+  const M = 'src/ui/enhanced/enhancedMenu.js';
+  { const was = read(M); const now = was
+      .replace("'Each swing or shot costs stamina: daggers and fists half a point, most weapons 1, two-handed weapons 1.5. A swing never takes your last point.'", "'Each swing or shot costs a little stamina: a twentieth of a point with a dagger, a tenth with most weapons, 0.15 two-handed. A swing never takes your last point.'")
+      .replace("Moving drains stamina as you go - sprinting about 1 point every 8 seconds, running half that, walking half again (never the last point); no refill while running or sprinting.", "Running drains a little stamina as you go (sprinting about 1 point every 80 seconds, running half that); walking drains nothing and lets stamina refill; no refill while running or sprinting.");
+    if (now !== was) { write(M, now); changed++; say('  ok the menu rows'); } }
+}
+
+// Kit 107: the user - blocking half again (a quarter of the game's own), a dodge 1% of the stamina bar and a second
+// apart, a sprint 1 point a second (dodgeCost.js, shieldGuard.js carry theirs).
+{
+  const AB = 'src/combat/activeBlock.js';
+  edit(AB, "entityMaxFatigue(entity) * 0.005))",
+    "entityMaxFatigue(entity) * 0.01));",
+    "entityMaxFatigue(entity) * 0.005));",
+    'block: raise, half again');
+  edit(AB, "profile.shoveShare * 0.25))",
+    "profile.shoveShare * 0.5));",
+    "profile.shoveShare * 0.25));",
+    'block: shove, half again');
+  edit(AB, "profile.fatigueScale * 0.5 * (0.65",
+    "Math.round(0.5 * maxF * profile.fatigueScale * (0.65",
+    "Math.round(0.5 * maxF * profile.fatigueScale * 0.5 * (0.65",
+    'block: a blocked blow, half again');
+  const M = 'src/ui/enhanced/enhancedMenu.js';
+  { const was = read(M); const now = was.replace("Running drains a little stamina as you go (sprinting about 1 point every 80 seconds, running half that); walking drains nothing and lets stamina refill; no refill while running or sprinting.", "Sprinting drains 1 stamina point a second, running very little; walking drains nothing and lets stamina refill; no refill while running or sprinting.");
+    if (now !== was) { write(M, now); changed++; say('  ok the menu row'); } }
+}
+
+// Kit 108: the user - walking (any push short of a sprint) never costs stamina and lets it refill; the refill waits 3 s
+// after the last spend and runs twice as fast (dodgeCost.js). The game's own per-minute run charge goes too: only the
+// sprint's own drain (1 point a second) is left for moving.
+{
+  const WT = 'src/systems/worldTick.js';
+  edit(WT, "KIT108: and running nothing",
+    "    else if (activity.running) loss = Math.round(FATIGUE_LOSS.Running * 0.1);   // KIT106: running a tenth",
+    "    else if (activity.running) loss = 0;   // KIT106: running a tenth - KIT108: and running nothing (the sprint's own drain is the cost)",
+    'stamina: running per-minute nothing');
+  const M = 'src/ui/enhanced/enhancedMenu.js';
+  { const was = read(M); const now = was
+      .replace("Sprinting drains 1 stamina point a second, running very little; walking drains nothing and lets stamina refill; no refill while running or sprinting.", "Sprinting (the stick pushed all the way) drains 1 stamina point a second; walking and running drain nothing and let stamina refill.")
+      .replace("Stamina climbs back on its own, 2 seconds after you last spent it: empty to full in 180 seconds.", "Stamina climbs back on its own, 3 seconds after you last spent it: empty to full in 90 seconds.");
+    if (now !== was) { write(M, now); changed++; say('  ok the menu rows'); } }
+}
+
+// Kit 109: the user - "When block mode on hold reduce fatigue 0.5/sec". The game's block (no shield) now drains 0.5
+// stamina points a second while held (on top of raising it); the shield guard's hold is set to the same 0.5 a second
+// (shieldGuard.js; it was 4).
+{
+  edit('src/combat/activeBlock.js', "KIT109: held, 0.5 points a second",
+    "        _state.blockElapsed += stepDt;\n",
+    "        _state.blockElapsed += stepDt;\n        if (entity && typeof entity.fatigue === 'number' && stepDt > 0) {   // KIT109: held, 0.5 points a second\n          _state.holdOwed = (_state.holdOwed || 0) + 0.5 * 64 * stepDt;\n          const take = Math.floor(_state.holdOwed);\n          if (take > 0) { _state.holdOwed -= take; entity.fatigue = Math.max(0, entity.fatigue - take); }\n        }\n",
+    'block: hold drain');
+}
+
+// Kit 110: the user's weapon costs - short weapons 0.5 a swing, axes 0.76, other weapons 1, a bow 5 a shot and 1 a second
+// while drawn; a sprint 0.25 a second (swingStamina.js, dodgeCost.js, fullDraw.js carry them).
+{
+  const M = 'src/ui/enhanced/enhancedMenu.js';
+  const was = read(M);
+  const now = was
+    .replace("'Each swing or shot costs a little stamina: a twentieth of a point with a dagger, a tenth with most weapons, 0.15 two-handed. A swing never takes your last point.'", "'Each swing costs stamina: short weapons (dagger, tanto, shortsword, wakazashi) and fists half a point, axes 0.76, other weapons 1; a bow 5 a shot and 1 a second while drawn. Never your last point.'")
+    .replace("Sprinting (the stick pushed all the way) drains 1 stamina point a second; walking and running drain nothing and let stamina refill.", "Sprinting (the stick pushed all the way) drains a quarter of a stamina point a second; walking and running drain nothing and let stamina refill.");
+  if (now !== was) { write(M, now); changed++; say('  ok the menu rows'); }
+}
+
+// Kit 111: SOLID TREES AND ROCKS (the user: "Make object like tree rock etc behave like obstacle, can climb, impermeable,
+// block magic and arrow and better collision") - src/combat/bunnyfall/solidProps.js: a flat's body is stood on,
+// climbed, kept out of on a climb, keeps every foe out, and stops arrows and spells; prefs bfSolidProps, bfClimbProps.
+{
+  edit('src/player/motor.js', "solidProps.js';   // KIT111",
+    "import { keepOffBodies } from './bodyClamp.js';",
+    "import { keepOffBodies, bodyClimbProbe } from '../combat/bunnyfall/solidProps.js';   // KIT111",
+    'solid props: motor import');
+  edit('src/player/motor.js', 'bodyClimbProbe(this, dir, CAPSULE_RADIUS)',
+    "    if (!this.climb.isClimbing) this._climbWallDir = null;   // the not-climbing cleanup (:483-486)",
+    "    const kit111 = bodyClimbProbe(this, dir, CAPSULE_RADIUS);   // KIT111: a tree, a boulder - climbed as a wall\n    if (kit111) { this._climbWallDir = kit111; return { touching: true, wallDir: kit111 }; }\n    if (!this.climb.isClimbing) this._climbWallDir = null;   // the not-climbing cleanup (:483-486)",
+    'solid props: climb a body');
+  edit('src/characters/foeSpacing.js', "solidOn as kit111Solid",
+    "import { FALL_CHECK_DROP } from './enemy/enemyMotor.js';",
+    "import { FALL_CHECK_DROP } from './enemy/enemyMotor.js';\nimport { solidOn as kit111Solid } from '../combat/bunnyfall/solidProps.js';   // KIT111",
+    'solid props: foes import');
+  edit('src/characters/foeSpacing.js', "(!it.nature && !kit111Solid())",
+    "if (!it.nature || cy >= feet[1] + tall",
+    "if ((!it.nature && !kit111Solid()) || cy >= feet[1] + tall",
+    'solid props: every body keeps foes out');
+  edit('src/combat/arrowFlight.js', "solidCoverDistance } from './bunnyfall/solidProps.js'",
+    "import { coverDistance, coverStep } from '../ai/cover.js';",
+    "import { coverDistance, coverStep } from '../ai/cover.js';\nimport { solidCoverDistance } from './bunnyfall/solidProps.js';   // KIT111",
+    'solid props: arrows import');
+  edit('src/combat/arrowFlight.js', "coverStep(solidCoverDistance(c, m.pos",
+    "coverStep(coverDistance(c, m.pos",
+    "coverStep(solidCoverDistance(c, m.pos",
+    'solid props: arrows stop on trees and rocks');
+  edit('src/scenes/hostMagic.js', "solidCoverDistance } from '../combat/bunnyfall/solidProps.js'",
+    "import { coverDistance, coverStep } from '../ai/cover.js';",
+    "import { coverDistance, coverStep } from '../ai/cover.js';\nimport { solidCoverDistance } from '../combat/bunnyfall/solidProps.js';   // KIT111",
+    'solid props: spells import');
+  edit('src/scenes/hostMagic.js', "coverStep(solidCoverDistance(collider, pos, unit",
+    "coverStep(coverDistance(collider, pos, unit",
+    "coverStep(solidCoverDistance(collider, pos, unit",
+    'solid props: spells stop on trees and rocks');
+  edit('src/systems/uiPrefs.js', 'bfSolidProps:',
+    "  bfSoloGates: true,",
+    "  bfSolidProps: true,   // KIT111: trees and rocks are solid - stood on, arrows and spells stopped, foes kept out\n  bfClimbProps: true,   // KIT111: trees and boulders climbed\n  bfSoloGates: true,",
+    'solid props: the settings');
+  edit('src/ui/enhanced/enhancedMenu.js', "prefRow('bfSolidProps'",
+    "  out.push(prefRow('bfSoloGates',",
+    "  out.push(prefRow('bfSolidProps', 'Solid trees and rocks', 'Trees, rocks, stumps, crates and statues are real obstacles: you can stand on them, foes cannot walk through them, and arrows and spells stop on them.'));   // KIT111\n  out.push(prefRow('bfClimbProps', 'Climb trees and rocks', 'Push into a tree or a boulder taller than a metre to climb it (Climbing skill), then stand on top. Needs Solid trees and rocks.'));   // KIT111\n  out.push(prefRow('bfSoloGates',",
+    'solid props: the setting rows');
+}
+
+// Kit 112: the user's "Stamina regen 0.5 x current / Sprint cost 2x current / Jump cost 1 stamina" - the refill 180 s
+// empty to full and the sprint half a point a second (dodgeCost.js); a jump costs exactly 1 stamina point (worldTick).
+{
+  edit('src/systems/worldTick.js', 'KIT112: a jump costs one stamina point',
+    "    sinks.drainFatigue?.(Math.trunc(FATIGUE_LOSS.Jumping * fatigueMultiplier * effectiveDrainScale));   // BALANCE1: exertion's scale",
+    "    sinks.drainFatigue?.(fatigueMultiplier);   // KIT112: a jump costs one stamina point (was FATIGUE_LOSS.Jumping x the multiplier x exertion's scale)",
+    'stamina: jump 1 point');
+  const M = 'src/ui/enhanced/enhancedMenu.js';
+  const was = read(M);
+  const now = was
+    .replace("Sprinting (the stick pushed all the way) drains a quarter of a stamina point a second; walking and running drain nothing and let stamina refill.", "Sprinting (the stick pushed all the way) drains half a stamina point a second, a jump 1 point; walking and running drain nothing and let stamina refill.")
+    .replace("Stamina climbs back on its own, 3 seconds after you last spent it: empty to full in 90 seconds.", "Stamina climbs back on its own, 3 seconds after you last spent it: empty to full in 180 seconds.");
+  if (now !== was) { write(M, now); changed++; say('  ok the menu rows (kit 112)'); }
 }
 
 // Kit 54 repair: before update 54 the kit added the dungeon's falling-bodies line again on every rebuild. Keep one.

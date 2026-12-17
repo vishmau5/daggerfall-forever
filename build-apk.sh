@@ -7,6 +7,21 @@
 # because Termux's own Java crashes on this phone ("ProtoLogNative").
 set -euo pipefail
 
+# BUILD-ALL (update 100): run on its own, build-apk.sh first does everything rebuild.sh does - the patches, the
+# game kit, the web build and the copy into the app - then builds the APK. rebuild.sh sets DFF_FROM_REBUILD so the
+# work is not done twice. To package the APK from the files already built:  bash build-apk.sh --apk-only
+if [ -z "${DFF_FROM_REBUILD:-}" ] && [ "${1:-}" != "--apk-only" ]; then
+  export DFF_FROM_REBUILD=1
+  echo "== Building the game (patches, kit, web build) =="
+  [ -f patch-coop.sh ] && bash patch-coop.sh
+  [ -f patch-combat.sh ] && bash patch-combat.sh
+  [ -f bunnyfall-kit/patch-bunnyfall.mjs ] && node bunnyfall-kit/patch-bunnyfall.mjs
+  npm run build
+  rm -rf android/app/src/main/assets/www
+  cp -r dist android/app/src/main/assets/www
+  rm -rf android/app/src/main/assets/www/private
+fi
+
 APP=android/app/src/main
 OUT=build-apk
 PKG=com.daggerfallforever.app

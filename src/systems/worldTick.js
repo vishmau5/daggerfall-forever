@@ -902,14 +902,14 @@ function tickPlayerMinutesOnce({
     // `standing` is the motor's IsStandingStill term (grounded, no move input - player/motor.js); the arms below still
     // price a climb and a swim, whose passed roll pays the walk (treading water is not standing on the ground).
     // Roleplay Realism's overload is its own round and keeps the mod's rule. A departure: Ledger A, FATIGUE-IDLE.
-    let loss = activity.standing && !activity.swimming ? 0 : FATIGUE_LOSS.Default;
+    let loss = activity.swimming ? FATIGUE_LOSS.Default : 0;   // KIT106: walking charges nothing (the stamina refill brings it back)
     // AUDIT 26 F083: the CLIMBING arm heads DFU's band
     // (PlayerEntity.cs:405-408 - climbing, else running, else the
     // swimming arms; ClimbingFatigueLoss 22 at :110). The port tested
     // running and swimming alone and FATIGUE_LOSS.Climbing had zero
     // consumers - a climber paid half the classic drain per minute.
     if (activity.climbing) loss = FATIGUE_LOSS.Climbing;
-    else if (activity.running) loss = FATIGUE_LOSS.Running;
+    else if (activity.running) loss = 0;   // KIT106: running a tenth - KIT108: and running nothing (the sprint's own drain is the cost)
     else if (activity.swimming) {
       // AUDIT 21 F8: THE ARGONIAN EXEMPTION, and its short-circuit.
       //     if (Race != Races.Argonian && Dice100.FailedRoll(...Swimming))

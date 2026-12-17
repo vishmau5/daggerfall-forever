@@ -111,7 +111,8 @@ import { knockedDown, playerStaggerLocked } from '../systems/blowEffects.js';   
 import { isTacticalConsuming } from '../combat/tacticalConsume.js';
 import { sparedByPlayer, isShipmate, boutTeammates, isAoeAlly, aoeSelfFriendlyFireEnabled, aoeAllyFriendlyFireEnabled } from '../combat/friendlyFire.js';   // SHIPMATES: who the player's spells pass by, and whose blasts pass the player by
 import { isSparProtected } from '../systems/living/sparSurrender.js';
-import { coverDistance, coverStep } from '../ai/cover.js';   // TACT1: billboards are cover; AUDIT TACT B5: met by touch
+import { coverDistance, coverStep } from '../ai/cover.js';
+import { solidCoverDistance } from '../combat/bunnyfall/solidProps.js';   // KIT111   // TACT1: billboards are cover; AUDIT TACT B5: met by touch
 import { groundAt, groundHit, rayHit } from '../player/groundRay.js';   // GROUND-BOLT: the terrain along a ray, the one march (AUDIT TECH1's)
 import { blowTaken } from '../systems/blowTaken.js';   // TELL1: what a spell's target takes (a staggered foe a quarter more)
 import { noteFeudHarm, elementFeudClass } from '../systems/feudLedger.js';   // RVN1: my spell, in its fight's ledger (a leaf)
@@ -176,7 +177,7 @@ const _struck = [];   // TRUNK-FOES: a step's struck points
 export function flightStop(collider, pos, unit, reach, stepLen, swept = false, bodies = null) {
   const radius = reach - stepLen;
   const holds = bodies?.length && collider.cover?.on() ? struckPoints(pos, unit, bodies, _struck) : null;   // TRUNK-FOES: `bodies` (spellcast.js flightBodies) - cover a body the line strikes stands in stops it short of none
-  const cs = coverStep(coverDistance(collider, pos, unit, reach, false, holds), collider.raycast(pos, unit, reach), reach, radius, stepLen, swept);   // WALL-SHAFT: `swept`, the bodies tested along the step - a wall met by touch too
+  const cs = coverStep(solidCoverDistance(collider, pos, unit, reach, false, holds), collider.raycast(pos, unit, reach), reach, radius, stepLen, swept);   // WALL-SHAFT: `swept`, the bodies tested along the step - a wall met by touch too
   const g = groundHit(pos, unit, Math.min(reach, cs.stop), collider);
   if (!(g < cs.stop)) return cs;   // no ground in reach, or a wall or cover met first
   if (g <= radius + GROUND_TOUCH_M) return { stop: g, advance: 1 };
