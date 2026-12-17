@@ -53,6 +53,7 @@ import { setBestiaryFetchBytes } from '../ui/bestiary/bestiaryPane.js';
 import { attachTouch } from '../ui/touch/touch.js';
 import { attachGamepad, GLASS_PAD_ZOOM } from '../ui/gamepadInput.js';   // GP1: the pad speaks the same hooks - AUDIT CAPTAIN'S SEA S3: the glass's magnifying click
 import { BlocksFile } from '../formats/blocksFile.js';
+import { applyWodTerrain } from '../world/worldOfDaggerfall/wodTerrain.js';   // KIT91
 import { bindWorldDataBlocks, worldDataBlocksServing } from '../formats/worldData/worldDataReplacement.js';   // RR3b
 import { customModelFor, hasCustomModel, customModelNeeds, classicModelIdOf } from '../world/customModels.js';   // ARENA1: RuntimeMaterials' ApplyClimate 0 - the colosseum wears its own pictures; AUDIT MERCHANT-YARDS G1: the yards measure the registered models
 import { isUndercroftDoor, undercroftLocation, isArenaUndercroft, standsArena, inArenaCell, ARENA_REGION, ARENA_LOCATION, ARENA_BLOCK, ARENA_GATE_PEOPLE } from '../world/arena/arenaCity.js';   // ARENA1: the undercroft's stair and its record, the city's cell; ARENA2: the colosseum's block in a built pixel, the Herald's place; ARENA-MAP: its name on the town map
@@ -1727,6 +1728,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   let _questRegionPin = null;
   let woods = new WoodsFile();   // TAMRIEL2: rebound below to the reader with the continent round it, when the land beyond the Bay is on
   if (!woods.load(woodsBytes)) throw new Error('WOODS.WLD failed to load');
+  await applyWodTerrain(woods);   // KIT91: World of Daggerfall's hand-made land, before the smoothing and the worker's copy
   // W1: the window reads the map through ContentReader's own
   // dictionary - one MapSummary per location, keyed by map pixel.
   // AUDIT 58 F4: hoisted here from the travel block below because
@@ -1881,6 +1883,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // loads the room's list instead (worldOfDaggerfall.js says why). A
   // failure here costs the world its camps, never the stream.
   const wod = wodOn() ? openWodWorld({ online: params.has('online') }) : null;
+  if (wod) wod.rmbBlock = (n) => { try { return blocks.getBlockByName(n); } catch { return null; } };   // KIT89: World of Daggerfall's RMB objects
   // FOREST1: REAL FORESTS (world/terrain/terrainNature.js layoutForests) - read
   // once, as the world mounts: every pixel of a world stands one forest,
   // and a flip of the row reaches the next world.
@@ -35720,7 +35723,12 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
         // DISC8-G: the season gate alone missed the pausing windows (the
         // death screen above all); holdFrame() above now clears the report
         // on EVERY held frame, whatever held it.
-        if (!_seasonHeld) applyFallLanding(playerEntity, player.landedFallDistance, {
+        {   // KIT92: a jump of the player's place this big (fast travel, a teleport) buys 15 s without fall damage
+          const _wc = state.worldCoords(player.pos), _pv = globalThis.__kit92Prev;
+          globalThis.__kit92Prev = _wc;
+          if (_pv && Math.hypot(_wc.x - _pv.x, _wc.z - _pv.z) > 16384) globalThis.__kit92Grace = performance.now() + 15000;
+        }
+        if (!_seasonHeld && !(performance.now() < (globalThis.__kit92Grace ?? 0))) applyFallLanding(playerEntity, player.landedFallDistance, {   // _kit92Grace
           sound: immersiveFootsteps.fallSoundSink((id, vol) => audio.playOneShot(id, vol)),   // AUDIT 58: the caller's FootstepVolumeScale rides through; IF1: the mod's own landing when it owns the stride
           inOutdoorWater: isOutdoorWaterTile(playerGroundTile()),
         });

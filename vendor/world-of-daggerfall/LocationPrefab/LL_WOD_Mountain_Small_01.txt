@@ -1,0 +1,34 @@
+<locationPrefab>
+	<height>257</height>
+	<width>281</width>
+	<object>
+		<type>0</type>
+		<objectID>2</objectID>
+		<name>990018</name>
+		<posX>-209.785</posX>
+		<posY>-51</posY>
+		<posZ>33.092</posZ>
+		<scaleX>15.24373</scaleX>
+		<scaleY>15.24373</scaleY>
+		<scaleZ>15.24373</scaleZ>
+		<rotW>0.9932994</rotW>
+		<rotX>0</rotX>
+		<rotY>0.1155701</rotY>
+		<rotZ>0</rotZ>
+	</object>
+	<object>
+		<type>0</type>
+		<objectID>0</objectID>
+		<name>990018</name>
+		<posX>235</posX>
+		<posY>-51</posY>
+		<posZ>-116</posZ>
+		<scaleX>15.24373</scaleX>
+		<scaleY>15.24373</scaleY>
+		<scaleZ>15.24373</scaleZ>
+		<rotW>0.9152731</rotW>
+		<rotX>0</rotX>
+		<rotY>-0.402834</rotY>
+		<rotZ>0</rotZ>
+	</object>
+</locationPrefab>

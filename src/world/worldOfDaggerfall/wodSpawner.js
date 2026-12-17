@@ -103,6 +103,7 @@ export class WodSpawner {
       case WOD_SPAWN_TYPE.Quest:
         return this._quest(rolls);
       case WOD_SPAWN_TYPE.Enemy:
+        if (this.enemyID >= 1000) { this.spawnFinished = true; this.active = false; return this._foe(this.enemyID - 1000, true, rolls); }   // KIT87: a marker's own enemy (Location Loader)
         if (this.enemyID === WOD_ENEMY_ID.Bandits) return this._thieves(rolls, true);
         if (this.enemyID === WOD_ENEMY_ID.Bears) return this._bears(rolls);
         if (this.enemyID === WOD_ENEMY_ID.Warriors) return this._warriors(rolls);

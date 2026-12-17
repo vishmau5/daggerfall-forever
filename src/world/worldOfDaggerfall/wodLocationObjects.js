@@ -44,7 +44,7 @@ export const WOD_BUSH_MODEL = 60610;
  *  no instance names) - boulders scaled 5.6 to 95 and set into the outcrops on purpose, 63 of them more than 50 m deep,
  *  which WOD-BUSH stood on their lowest corner: 70 raised more than 100 m, as shards up to 377 m tall. Mining's rock
  *  pieces are these sites' too. */
-export const WOD_ROCK_SITES = Object.freeze(['Rocks', 'Mountains']);
+export const WOD_ROCK_SITES = Object.freeze(['Rocks', 'Mountains', 'Mountain', 'Foothills', 'Desert Mountain']);   // KIT88: 0.4.0's names
 /** WOD-BUSH, ROCK-SUNK: is this piece the camps' shrub (stood on the drawn ground), never a rock field's boulder? */
 export const isWodShrub = (modelId, siteName) => modelId === WOD_BUSH_MODEL && !WOD_ROCK_SITES.includes(siteName);
 

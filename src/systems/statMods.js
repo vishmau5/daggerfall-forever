@@ -262,4 +262,4 @@ export const FATIGUE_LOSS = Object.freeze({
  *  (spells, poisons, diseases), training's fixed cost, survival's needs
  *  (their own tier setting) and the deep's swim stroke (a burst bought on
  *  purpose). A departure: Ledger A, BALANCE1. */
-export const FATIGUE_DRAIN_SCALE = 0.75;
+export const FATIGUE_DRAIN_SCALE = 0.4;   // KIT94: walking and running cost less (was 0.75)

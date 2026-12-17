@@ -28,6 +28,7 @@
 // A LEAF: no imports.
 // ═══════════════════════════════════════════════════════════════════
 
+import { WOD_PACK_COLUMNS_V2 } from './wodLL.js';   // KIT87
 export const WOD_PACK_MAGIC = 'WODL';
 export const WOD_PACK_VERSION = 1;
 /** The instance fields, in the order the pack stores their columns.
@@ -147,7 +148,8 @@ export function decodeRegionPack(bytes) {
   if (magic !== WOD_PACK_MAGIC) throw new Error('WOD pack: bad magic');
   const version = dv.getUint16(o, true);
   o += 2;
-  if (version !== WOD_PACK_VERSION) throw new Error(`WOD pack: version ${version}`);
+  if (version !== WOD_PACK_VERSION && version !== 2) throw new Error(`WOD pack: version ${version}`);   // KIT87: version 2 - the Location Loader's columns
+  const COLS = version === 2 ? WOD_PACK_COLUMNS_V2 : WOD_PACK_COLUMNS;
   const region = dv.getInt16(o, true);
   o += 2;
   const count = dv.getUint32(o, true);
@@ -172,9 +174,9 @@ export function decodeRegionPack(bytes) {
     o += 4;
   }
   const widths = [];
-  for (let i = 0; i < WOD_PACK_COLUMNS.length; i++) widths.push(bytes[o++]);
+  for (let i = 0; i < COLS.length; i++) widths.push(bytes[o++]);
   const out = { region, count, files };
-  WOD_PACK_COLUMNS.forEach((c, ci) => {
+  COLS.forEach((c, ci) => {
     const w = widths[ci];
     const a = new Int32Array(count);
     for (let i = 0; i < count; i++) {

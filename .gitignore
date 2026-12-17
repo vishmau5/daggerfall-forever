@@ -1,125 +1,115 @@
-# Dependencies
-node_modules/
-app/node_modules/
-.pnp
-.pnp.js
 
-# FIRST-VISIT: each kept answer's computation pin, generated at install and build (scripts/firstVisitPins.mjs)
-src/firstVisitPins.js
-
-# Build artifacts (Vite, Gun lab, Electron)
-dist/
-dist-ssr/
-dist-gun/
-dist-pistol/
-app/game/
-app/release/
-dagger-viewer.html
-docs/.vitepress/dist/
-docs/.vitepress/cache/
-
-# DA13: the bundled game's index, written by the release workflow before electron-builder packs it.
-app/game-seed.json
-app/launcher/menuPad.js
-app/launcher/dfo-online.png
-app/mods/
-
-# Original game data - freeware but not redistributable. NEVER commit.
-ARENA2/
-arena2/
-*.BSA
-*.bsa
-DAGGER.SND
-*.SND
-test-harness/
-back-drafts/
-
-# Local saves and settings (never commit player data)
-Saves/
-Prefs/
-
-# TESA1 / AUDIT-TESA A1-3: The Elder Scrolls: Arena's files
-/ARENA/
-CITYDATA.*
-A.EXE
-ACD.EXE
-
-# Disposable agent worktrees & IDE configs
-.claude/worktrees/
-.idea/
-.vscode/
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-
-# Environment variables & local secrets
-.env
-.env.local
-.env.*.local
-.dev.vars
-.dev.vars.*
-
-# Tools & Parity (DFU parity out reaches ~2.4GB)
-tools/parity/dfu/
-tools/parity/cs/api/
-tools/parity/cs/*.exe
-tools/parity/out/
-tools/mutation/*.jsonl
-tools/mutation/*.log
-.mutaudit/
-
-# AUDIT 21: visual probe screenshots
-public/visual-changes/
-.ast*.mjs
-.eslint.audit*.config.js
-firsthour-shots/
-castle-shots/
-maplane-shots/
-midi-out/
-*.tmp.html
-scratch/
-artifacts/
-tools/shots/
-*.mutbak
-tamriel-shots/
-weapon-glow-probe/
-/studio-templates/
-
-# THE ONE ALLOWED .BSA: MW fixture archive (Port-Doctrine exception)
 !test/fixtures/mw/fixture.bsa
-
-# Python bytecode
-__pycache__/
-*.pyc
-prototype/
-
+# AUDIT 21: visual probe screenshots
+# Build artifacts (Vite, Gun lab, Electron)
 # Cloudflare / Relay state
-server/.wrangler/
-.wrangler/
-
+# DA13: the bundled game's index, written by the release workflow before electron-builder packs it.
+# Dependencies
+# Disposable agent worktrees & IDE configs
+# Environment variables & local secrets
+# FIRST-VISIT: each kept answer's computation pin, generated at install and build (scripts/firstVisitPins.mjs)
+# Local saves and settings (never commit player data)
+# Logs
+# Original game data - freeware but not redistributable. NEVER commit.
+# Private bundles
+# Python bytecode
 # System files & OS junk
+# TESA1 / AUDIT-TESA A1-3: The Elder Scrolls: Arena's files
+# THE ONE ALLOWED .BSA: MW fixture archive (Port-Doctrine exception)
+# Tools & Parity (DFU parity out reaches ~2.4GB)
+*.BSA
+*.SND
+*.apk
+*.bsa
+*.mutbak
+*.njsproj
+*.ntvs*
+*.pyc
+*.sln
+*.suo
+*.sw?
+*.tmp.html
 .DS_Store
 ._*
-Thumbs.db
-desktop.ini
-
-# Logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-logs/
+.ast*.mjs
+.claude/worktrees/
+.dev.vars
+.dev.vars.*
+.dff-debug.keystore
 .dff_logs/
-
-# Private bundles
-app/private//android/app/src/main/assets/www/
+.env
+.env.*.local
+.env.local
+.eslint.audit*.config.js
+.idea/
+.mutaudit/
+.pnp
+.pnp.js
+.vscode/
+.wrangler/
+/.dff-debug.keystore
+/ARENA/
+/android/app/src/main/assets/www/
 /build-apk/
 /coop-server/
 /dist/
-/.dff-debug.keystore
 /node_modules/
-*.apk
-/android/app/src/main/assets/www/
+/studio-templates/
+A.EXE
+ACD.EXE
+ARENA2/
+CITYDATA.*
+DAGGER.SND
+Prefs/
+Saves/
+Thumbs.db
+__pycache__/
+android/app/src/main/assets/www/
+app/game-seed.json
+app/game/
+app/launcher/dfo-online.png
+app/launcher/menuPad.js
+app/mods/
+app/node_modules/
+app/private//android/app/src/main/assets/www/
+app/release/
+arena2/
+artifacts/
+back-drafts/
+build-apk/
+castle-shots/
+coop-server/
+dagger-viewer.html
+desktop.ini
+dff-update-*.zip
+dist-gun/
+dist-pistol/
+dist-ssr/
+dist/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+firsthour-shots/
+lerna-debug.log*
+logs/
+maplane-shots/
+midi-out/
+node_modules/
+npm-debug.log*
+pnpm-debug.log*
+prototype/
+public/visual-changes/
+scratch/
+server/.wrangler/
+src/firstVisitPins.js
+tamriel-shots/
+test-harness/
+tools/mutation/*.jsonl
+tools/mutation/*.log
+tools/parity/cs/*.exe
+tools/parity/cs/api/
+tools/parity/dfu/
+tools/parity/out/
+tools/shots/
+weapon-glow-probe/
+yarn-debug.log*
+yarn-error.log*

@@ -64,7 +64,7 @@ export const isRefugee = (t) => !!t && t.refugee === true && !t.dead && t.entity
 export const sparedBySwing = (t) => isShipmate(t) || isRefugee(t) || isSparProtected(t);
 
 /** Whether the player's own harm passes `t` by: a town's defender, a shipmate, or a refugee. */
-export const sparedByPlayer = (t) => !!t && (t.defender === true || sparedBySwing(t));
+export const sparedByPlayer = (t) => !!t && ((t.defender === true && getPref('bfStrikeAnyone') === false) || sparedBySwing(t));   // KIT84: arrows and spells too
 
 /** ARENA-TEAMS (FIELD BUGS 2026-10-04e, Discord: "The multiple npc arena fights will target each other despite being
  *  on the same team"): two fighters of ONE bout on ONE side (characters/enemy/enemyTargets.js boutGate's `entity.bout`) - the

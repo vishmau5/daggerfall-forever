@@ -360,7 +360,11 @@ export function getNatureArchive(baseNatureArchive, season) {
  *  the ground-plane member, so a winter boot - classic starts 4th
  *  Morning Star, WINTER - put snow under every desert and the wrong
  *  archive family under MountainWoods. */
+let _terrainGroundHook = null;   // KIT90: a mod's ground set for a climate (World of Daggerfall - Biomes)
+export function setTerrainGroundHook(fn) { _terrainGroundHook = typeof fn === 'function' ? fn : null; }
 export function getTerrainGroundArchive(climateSettings, season) {
+  const hooked = _terrainGroundHook?.(climateSettings, season);   // KIT90
+  if (hooked != null) return hooked;
   return climateSettings.groundArchive + (groundIsSnowy(climateSettings, season) ? 1 : 0);
 }
 

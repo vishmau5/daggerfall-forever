@@ -1004,7 +1004,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
   function damageGuard(g, damage, playerFeet, knockDir, { fromPlayer = true, bypassShield = false, peer = false, kind = 'melee', weapon = null, round = false, striker = null, wc = null } = {}) {   // TELL8: `wc` a peer's blow's class   // TELL1: the blow's kind, the player's weapon, a spell's later round and the striking foe - its weight on a wind-up's poise
     if (g.dead) return;   // AUDIT 68 S20-foe-dies-twice: a corpse takes no blow - a magic round after the killing one tallied a second Murder and minted a second body
     damage = hunterTaken(g.entity, damage);   // PVP-GUARDS: a villain's hunter takes 5% of every hit, whoever strikes
-    if (fromPlayer && !peer && g.defender && raidHere()) return;   // RAID-GUARDS: whatever road a blow of the player's takes to the door, a raid's defender takes none of it - and no Assault comes of one
+    if (fromPlayer && !peer && g.defender && raidHere() && getPref('bfStrikeAnyone') === false) return;   // KIT84   // RAID-GUARDS: whatever road a blow of the player's takes to the door, a raid's defender takes none of it - and no Assault comes of one
     // AUDIT WATCH1 A4: a PEER's blow (WATCH1's net seam) is the encounter pool's peer law (AUDIT WORLD6b B2): no
     // reveal of this player's and no kill notice of this player's - the striker's own rang at the striker.
     if (damage > 0 && !peer) markConcealedHit(g, _ecvT);   // ECV1: a hit on an unseen watchman flashes him
@@ -1608,6 +1608,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
    *  defender by (AUDIT DISC19 W4); the damage door below holds the raid's half against any other road. The crime
    *  watch is never spared. */
   function playerSpares(g) {
+    if (getPref('bfStrikeAnyone') !== false) return false;   // KIT84: strike anyone - a defender takes the swing
     return !!g?.defender && (getBool('MeleeAttacks', 'MeleeAttackFriendlyProtection') || !!raidHere());
   }
 
@@ -1632,6 +1633,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
    *  read as a swing that met nobody and hand to the door behind him (a bash, and in town a break-in). */
   const SWING_SPARED = Object.freeze({ spared: true });
   function playerSparesPerson(person) {
+    if (getPref('bfStrikeAnyone') !== false) return false;   // KIT84: strike anyone - a townsperson takes the swing
     return !!person && (!!raidHere() || (getBool('MeleeAttacks', 'MeleeAttackFriendlyProtection') && !!fightHere()));
   }
 

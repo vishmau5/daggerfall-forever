@@ -636,6 +636,9 @@ export function attachTouch(canvas, hooks = {}) {
       if (table) { if (ev.type === 'swipe' && swiping) { swiping = false; hooks.attack?.(0, 0, false); } continue; }
       if (ev.type === 'look') {
         if (!paused) hooks.look?.(ev.dx * TOUCH_LOOK_GAIN * lookNorm(), ev.dy * TOUCH_LOOK_GAIN * lookNorm());   // dropped, never accumulated
+      } else if (ev.type === 'swipe' && getPref('bfSwipeAttack') !== true && !hooks.aimHold?.()) {   // KIT86: a drag on the screen is a look, never a swing
+        if (swiping) { swiping = false; hooks.attack?.(0, 0, false); }
+        if (ev.held && !paused) hooks.look?.(ev.dx * TOUCH_LOOK_GAIN * lookNorm(), ev.dy * TOUCH_LOOK_GAIN * lookNorm());
       } else if (ev.type === 'swipe') {
         if (ev.held) {
           if (paused) { if (swiping) { swiping = false; hooks.attack?.(0, 0, false); } continue; }

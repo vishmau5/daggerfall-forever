@@ -3376,7 +3376,12 @@ function portRowsControls() {
   out.push(prefRow('bfBlockSlow', 'Block: slower while blocking', 'Move 50% slower with the guard up; Running skill takes it back.'));   // BF-AB1
   out.push(prefRow('bfBlockDeflect', 'Block: Deflected!', 'A frontal blow that misses your raised guard says Deflected!'));   // BF-AB1
   out.push(prefRow('bfArrowfall', 'Arrowfall: ricochet and shatter', 'Your missed arrows skip off walls they graze and tumble to the floor, and now and then break on a straight hit.'));   // KIT78
-  out.push(prefRow('bfStaminaRefill', 'Stamina refill', 'Stamina climbs back on its own, 2 seconds after you last spent it: empty to full in 60 seconds.'));   // KIT81
+  out.push(prefRow('bfStaminaRefill', 'Stamina refill', 'Stamina climbs back on its own, 2 seconds after you last spent it: empty to full in 180 seconds.'));   // KIT81
+  out.push(prefRow('bfStrikeAnyone', 'Strike anyone', 'Your blows, arrows and spells hit the city watch and townsfolk even during a fight or a raid (crimes still count). Off: they pass them by.'));   // KIT84
+  out.push(prefRow('bfSwingStamina', 'Swings cost stamina', 'Each swing or shot costs stamina: daggers and fists 1 point, most weapons 2, two-handed weapons 3. A swing never takes your last point.'));   // KIT85
+  out.push(prefRow('bfSwipeAttack', 'Swipe to attack (touch)', 'Hold and drag on the screen to swing, draw a bow or aim a spell. Off: touching the screen only looks around and taps activate; attack with the buttons.'));   // KIT86
+  out.push(prefRow('bfRunStamina', 'Running costs stamina', 'Running drains stamina as you go (about 1 point every 5 seconds, never the last one), and stamina does not refill while you run.'));   // KIT92
+  out.push(prefRow('bfWodPhoneRocks', 'Fewer rocks', 'Only every fifth World of Daggerfall rock field and foothill is built - far less heat. Off: all of them.'));   // KIT93
   out.push(prefRow('bfSoloGates', 'Oblivion Gates in single player', 'A gate rises every game day at 19:00, opens 20:00-22:00, and closes at midnight. Takes effect when you next load the game.'));   // BF-GATES1
   out.push(prefRow('bfShieldGuard', 'Bunnyfall shield guard',   // BF-REN1
     'Hold the Guard key (G on Android) with a shield and your weapon drawn: the shield takes most of a blow. Raise it just before a blow lands to parry (not the red hatched ones).'));

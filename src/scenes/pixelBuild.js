@@ -127,6 +127,7 @@ import { windfallResponse } from '../systems/windfall.js';
 import { FORK_FLAGS } from '../config/forkFlags.js';
 import { colliderBlocked, dryGround, witchesDressingBreathing } from '../world/witchesDecor.js';   // WITCH1: the Witches' Festival's dressing and its Wyrd Sisters
 import { wodRockUvs } from '../world/worldOfDaggerfall/wodRockUv.js';
+import { isWodModel } from '../world/worldOfDaggerfall/wodModels.js';   // KIT88
 import { WodSpawner } from '../world/worldOfDaggerfall/wodSpawner.js';
 import { lateSolidsOf } from '../player/lateSolid.js';   // ROCK-CLEAR: a pixel's statics built round a body already standing are withheld until it is clear
 import { standBridges } from '../world/road/bridgeModels.js';   // ROAD-LOOK: a road over a river wider than a ford crosses on a bridge
@@ -1068,7 +1069,7 @@ export function createPixelBuild(host) {
     if (wodPicks && wodAverages) {
       // GATE-AGREE: the picks whose objects stand - a pick a clearing withholds levelled the ground above and stands nothing
       const stood = wodPicks.filter((_, i) => !wodHeld[i]);
-      const place = wod.placements(stood, wodAverages.filter((_, i) => !wodHeld[i]));
+      const place = wod.placements(stood, wodAverages.filter((_, i) => !wodHeld[i]), { natureArchive });   // KIT89
       const rockPick = (i) => WOD_ROCK_SITES.includes(stood[i]?.name);   // PROF2's rock sites; ROCK-SUNK: and the sites whose 60610 is a boulder
       const _roadsNow = terrainGen.roads();   // ROADS-CLEAR: null until the network lands - the roads sweep rebuilds this pixel then
       let _wodOffRoad = 0, _wodOffGate = wodPicks.length - stood.length;
@@ -1077,7 +1078,7 @@ export function createPixelBuild(host) {
       for (const m of place.models) {
         const gpu = await getGpuMesh(m.modelId);
         if (!gpu) continue;   // a model ARCH3D does not carry stands empty in DFU (no mesh, no collider)
-        const cpu = wodRockUvs(cpuModels.get(m.modelId), m.matrix, m.modelId);   // FB1001-WODROCK (Mac: "Retexture them to be as detailed as possible"): a piece stretched 4x or more draws its planes unfolded at its pebble's own texel density (world/worldOfDaggerfall/wodRockUv.js) - new UVs only, its positions and indices the model's own arrays; a camp or a house is the same object
+        const cpu = isWodModel(m.modelId) ? cpuModels.get(m.modelId) : wodRockUvs(cpuModels.get(m.modelId), m.matrix, m.modelId);   // KIT88: the mod's own models keep their own UVs   // FB1001-WODROCK (Mac: "Retexture them to be as detailed as possible"): a piece stretched 4x or more draws its planes unfolded at its pebble's own texel density (world/worldOfDaggerfall/wodRockUv.js) - new UVs only, its positions and indices the model's own arrays; a camp or a house is the same object
         const box = transformedAabb(archAabb(m.modelId, cpu.positions), m.matrix);
         // WOD-BUSH (2026-10-01, Mac: "World of daggerfall bush props float above the ground in bandit camps"): the
         // layouts' shrub stands on the DRAWN ground. The mod stands every object on the site's average plus the

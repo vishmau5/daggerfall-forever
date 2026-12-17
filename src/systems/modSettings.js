@@ -275,6 +275,10 @@ export const MOD_SETTINGS = Object.freeze({
         default: false,
         description: 'Adds the mod’s mountains: giant, sharp rock spires. Off, the land has rounded mountains instead.',
       }),
+      Terrain: Object.freeze({   // KIT91: the lite map
+        default: true,
+        description: 'The World of Daggerfall Project’s hand-made land: its coastlines, rivers, valleys and heights. Takes effect when a world loads.',
+      }),
     }),
   }),
   // WD3 (2026-10-01): BEAUTIFUL VILLAGES OF DAGGERFALL 1.4.2 and BEAUTIFUL

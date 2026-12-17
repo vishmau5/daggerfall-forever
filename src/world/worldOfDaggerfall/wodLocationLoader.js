@@ -48,6 +48,7 @@ import {
   SCALED_OCEAN_ELEVATION,
 } from '../terrain/terrainSampler.js';
 
+import { llRect, llPlaceObjects, llGroundAverage } from './wodLL.js';   // KIT87
 /** LocationLoader.cs:14 - the tile's heightmap span in samples. */
 export const WOD_TERRAIN_SIZE = 128;
 /** :19 - TERRAINPIXELSIZE, one map pixel in Unity units. */
@@ -114,6 +115,7 @@ export class LocationSession {
     this.terrainY = new Int32Array(0);
     this.type = new Int32Array(0);
     this.locationID = new Int32Array(0);
+    this.rotY = new Int32Array(0); this.scale = new Int32Array(0); this.sink = new Int32Array(0); this.ll = new Int32Array(0);   // KIT87
     this.name = []; // string per instance
     this.prefab = []; // string per instance
     this.regions = []; // folder order, as loaded
@@ -148,7 +150,7 @@ export class LocationSession {
     const need = this.count + extra;
     if (need <= this._cap) return;
     const cap = Math.max(need, this._cap * 2, 1024);
-    for (const k of ['worldX', 'worldY', 'terrainX', 'terrainY', 'type', 'locationID']) {
+    for (const k of ['worldX', 'worldY', 'terrainX', 'terrainY', 'type', 'locationID', 'rotY', 'scale', 'sink', 'll']) {   // KIT87
       const a = new Int32Array(cap);
       a.set(this[k].subarray(0, this.count));
       this[k] = a;
@@ -176,6 +178,7 @@ export class LocationSession {
       this.terrainY[o + i] = cols.terrainY[i];
       this.type[o + i] = cols.type[i];
       this.locationID[o + i] = cols.locationID[i];
+      this.rotY[o + i] = cols.rotY ? cols.rotY[i] : 0; this.scale[o + i] = cols.scale ? cols.scale[i] : 1000; this.sink[o + i] = cols.sink ? cols.sink[i] : 0; this.ll[o + i] = cols.ll ? cols.ll[i] : 0;   // KIT87
       this.name.push(cols.name[i]);
       this.prefab.push(cols.prefab[i]);
     }
@@ -237,11 +240,11 @@ export function pickLocations(tile, session, getPrefab, pathsPoint = null, siteC
     // the scan's instances between this pixel's last and this one stand on other pixels: of those only a type 0 acts
     // (:103-134 - it ends the call once the tile holds a location, or is sea); a type 2 there is skipped either way,
     // and every other type fails the pixel test (:136-137)
-    if ((st.hasLocation || st.ocean) && type0Between(idx.type0, prev, i)) return st.out;
+    if ((st.hasLocation || st.ocean) && !st.llOnly && type0Between(idx.type0, prev, i)) return st.out;   // KIT87
     prev = i;
     const t = type[i];
     if (st.hasLocation) {
-      if (t === 0) return st.out;
+      if (t === 0 && !(st.llOnly && session.ll && session.ll[i])) return st.out;   // KIT87
       else if (t === 2) continue;
     }
     if (st.ocean) {
@@ -321,6 +324,21 @@ function considerInstance(st, session, i, t) {
   // :154-160
   const prefab = st.getPrefab(session.prefab[i]);
   if (prefab == null) return;
+  if (session.ll && session.ll[i]) {   // KIT87: a Location Loader instance - centred, turned and scaled (wodLL.js)
+    const rot = session.rotY[i] / 100, scale = session.scale[i] / 1000;
+    const rect = llRect(tx, ty, prefab, rot, scale, t !== 0);   // KIT88: a rock field spills over the edge
+    if (!rect) return;
+    if (st.siteClear && !st.siteClear(session.prefab[i], prefab, rect)) return;
+    const flatten = t === 0;
+    if (flatten) {
+      if (st.hasLocation && !st.llOnly) return;
+      for (const q of st.out) if (q.flatten && rect.x < q.rect.x + q.rect.width && q.rect.x < rect.x + rect.width && rect.y < q.rect.y + q.rect.height && q.rect.y < rect.y + rect.height) return;
+      if (!st.hasLocation) st.llOnly = true;
+      st.hasLocation = true;
+    }
+    st.out.push({ index: i, prefab, flatten, rect, ll: { cx: tx, cy: ty, rot, scale, sink: session.sink[i] / 1000, sea: t === 2 || t === 3 } });   // KIT89: docks and bridges stand at sea level
+    return;
+  }
   // :162-172 - NB the C# pairs terrainX with the prefab's HEIGHT and
   // terrainY with its WIDTH here, the transpose of the rect below.
   if (tx + prefab.height > 128 || ty + prefab.width > 128) return;
@@ -427,7 +445,7 @@ export function applyPicks(samples, picks, initialAverage = 0) {
         yMax: p.rect.y + p.rect.height,
       };
     }
-    averages.push(average);
+    averages.push(p.ll && p.ll.sea ? SEA_SAMPLE : p.ll && !p.flatten ? llGroundAverage(samples, p.rect, p.ll.sink) : average);   // KIT88: a type 1 on its own ground
   }
   return { averages, locationRect };
 }
@@ -448,6 +466,7 @@ export function placeObjects(pick, averageHeight, validate) {
   const baseX = f32(pick.rect.x * WOD_TERRAIN_SIZE_MULTI);
   const baseY = f32(averageHeight * WOD_TERRAIN_HEIGHT_MAX);
   const baseZ = f32(pick.rect.y * WOD_TERRAIN_SIZE_MULTI);
+  if (pick.ll) return llPlaceObjects(pick, averageHeight, validate);   // KIT87
   for (const obj of pick.prefab.obj) {
     if (!validate(obj.type, obj.name)) continue;
     out.push({ obj, pos: [f32(baseX + obj.pos.x), f32(baseY + obj.pos.y), f32(baseZ + obj.pos.z)] });

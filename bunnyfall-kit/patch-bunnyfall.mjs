@@ -1897,7 +1897,7 @@ copyTree('src/systems/gear');
     "    dodgeReady: () => { bindDodgeEntity(entity); return dodgeReady(entity); },",
     "    dodgeReady: () => { bindDodgeEntity(entity); return dodgeReady(entity); },\n    staminaTick: (dt) => { bindDodgeEntity(entity); if (getPref('bfStaminaRefill') !== false) staminaTick(entity, dt); },   // KIT81: the stamina refill",
     'stamina: the refill');
-  edit(S, "bindDodgeEntity, staminaTick }",
+  edit(S, "bindDodgeEntity, staminaTick",
     "import { dodgeReady, dodgeSpent, bindDodgeEntity } from '../combat/bunnyfall/dodgeCost.js';",
     "import { dodgeReady, dodgeSpent, bindDodgeEntity, staminaTick } from '../combat/bunnyfall/dodgeCost.js';",
     'stamina: import');
@@ -1911,10 +1911,390 @@ copyTree('src/systems/gear');
     'stamina: the setting');
   edit('src/ui/enhanced/enhancedMenu.js', "prefRow('bfStaminaRefill'",
     "  out.push(prefRow('bfSoloGates',",
-    "  out.push(prefRow('bfStaminaRefill', 'Stamina refill', 'Stamina climbs back on its own, 2 seconds after you last spent it: empty to full in 60 seconds.'));   // KIT81\n  out.push(prefRow('bfSoloGates',",
+    "  out.push(prefRow('bfStaminaRefill', 'Stamina refill', 'Stamina climbs back on its own, 2 seconds after you last spent it: empty to full in 180 seconds.'));   // KIT81\n  out.push(prefRow('bfSoloGates',",
     'stamina: the setting row');
   // Update 82: the refill's slower (60 s), and the row says so on a tree that has update 81's wording
-  edit('src/ui/enhanced/enhancedMenu.js', "empty to full in 60 seconds.", "empty to full in 30 seconds.", "empty to full in 60 seconds.", 'stamina: the row\'s 60 s');
+  { // the row's wording from update 81 (30 s), 82 (60 s) or 83 (120 s) becomes 180 s
+    const M = 'src/ui/enhanced/enhancedMenu.js';
+    const was = read(M);
+    const now = was.replace(/empty to full in (30|60|120) seconds\./, 'empty to full in 180 seconds.');
+    if (now !== was) write(M, now);
+  }
+}
+
+// Kit 84: STRIKE ANYONE (the user: "allow attack npc citywatch etc"). Under pref bfStrikeAnyone (on by default) the
+// player's blows no longer pass the town by: the watch fighting beside the player (a defender), a raid's guards, and
+// the street's townsfolk while a fight or a raid is on all take the swing, the arrow and the spell - with the crime
+// that comes of it. Off, the game's sparing rules stand (Protect Bystanders, RAID-GUARDS, DISC19-F).
+{
+  const G = 'src/scenes/cityGuards.js';
+  edit(G, "KIT84: strike anyone - a defender",
+    "    return !!g?.defender && (getBool('MeleeAttacks', 'MeleeAttackFriendlyProtection') || !!raidHere());",
+    "    if (getPref('bfStrikeAnyone') !== false) return false;   // KIT84: strike anyone - a defender takes the swing\n    return !!g?.defender && (getBool('MeleeAttacks', 'MeleeAttackFriendlyProtection') || !!raidHere());",
+    'strike anyone: the watch');
+  edit(G, "KIT84: strike anyone - a townsperson",
+    "    return !!person && (!!raidHere() || (getBool('MeleeAttacks', 'MeleeAttackFriendlyProtection') && !!fightHere()));",
+    "    if (getPref('bfStrikeAnyone') !== false) return false;   // KIT84: strike anyone - a townsperson takes the swing\n    return !!person && (!!raidHere() || (getBool('MeleeAttacks', 'MeleeAttackFriendlyProtection') && !!fightHere()));",
+    'strike anyone: the townsfolk');
+  edit(G, "g.defender && raidHere() && getPref('bfStrikeAnyone') === false) return;",
+    "    if (fromPlayer && !peer && g.defender && raidHere()) return;",
+    "    if (fromPlayer && !peer && g.defender && raidHere() && getPref('bfStrikeAnyone') === false) return;   // KIT84",
+    'strike anyone: the raid door');
+  const F = 'src/combat/friendlyFire.js';
+  edit(F, "(t.defender === true && getPref('bfStrikeAnyone') === false)",
+    "export const sparedByPlayer = (t) => !!t && (t.defender === true || sparedBySwing(t));",
+    "export const sparedByPlayer = (t) => !!t && ((t.defender === true && getPref('bfStrikeAnyone') === false) || sparedBySwing(t));   // KIT84: arrows and spells too",
+    'strike anyone: shafts and spells');
+  edit('src/systems/uiPrefs.js', 'bfStrikeAnyone:',
+    "  bfSoloGates: true,",
+    "  bfStrikeAnyone: true,   // KIT84: the watch and the townsfolk take the player's blows, fight or raid\n  bfSoloGates: true,",
+    'strike anyone: the setting');
+  edit('src/ui/enhanced/enhancedMenu.js', "prefRow('bfStrikeAnyone'",
+    "  out.push(prefRow('bfSoloGates',",
+    "  out.push(prefRow('bfStrikeAnyone', 'Strike anyone', 'Your blows, arrows and spells hit the city watch and townsfolk even during a fight or a raid (crimes still count). Off: they pass them by.'));   // KIT84\n  out.push(prefRow('bfSoloGates',",
+    'strike anyone: the setting row');
+}
+
+// Kit 85: every swing costs stamina points (src/combat/bunnyfall/swingStamina.js), pref bfSwingStamina.
+{
+  const H = 'src/scenes/hostCombat.js';
+  edit(H, "KIT85: whole stamina points",
+    "  const mult = weapon?.material !== undefined ? getMaterialFatigueCostMultiplier(weapon.material) : 1.0;\n  return Math.max(1, Math.round(SWING_FATIGUE_COST * mult * racialSwingFatigueMult(entity)));",
+    "  const mult = weapon?.material !== undefined ? getMaterialFatigueCostMultiplier(weapon.material) : 1.0;\n  if (kit85Pref('bfSwingStamina') !== false) return swingStaminaCost(weapon, entity, mult * racialSwingFatigueMult(entity));   // KIT85: whole stamina points a swing\n  return Math.max(1, Math.round(SWING_FATIGUE_COST * mult * racialSwingFatigueMult(entity)));",
+    'swing stamina: the cost');
+  edit(H, "from '../combat/bunnyfall/swingStamina.js'",
+    "import { racialSwingFatigueMult } from '../systems/racialOverhaulData.js';",
+    "import { racialSwingFatigueMult } from '../systems/racialOverhaulData.js';\nimport { swingStaminaCost } from '../combat/bunnyfall/swingStamina.js';   // KIT85\nimport { getPref as kit85Pref } from '../systems/uiPrefs.js';   // KIT85",
+    'swing stamina: import');
+  edit('src/systems/uiPrefs.js', 'bfSwingStamina:',
+    "  bfSoloGates: true,",
+    "  bfSwingStamina: true,   // KIT85: every swing costs 1-3 stamina points\n  bfSoloGates: true,",
+    'swing stamina: the setting');
+  edit('src/ui/enhanced/enhancedMenu.js', "prefRow('bfSwingStamina'",
+    "  out.push(prefRow('bfSoloGates',",
+    "  out.push(prefRow('bfSwingStamina', 'Swings cost stamina', 'Each swing or shot costs stamina: daggers and fists 1 point, most weapons 2, two-handed weapons 3. A swing never takes your last point.'));   // KIT85\n  out.push(prefRow('bfSoloGates',",
+    'swing stamina: the setting row');
+}
+
+// Kit 86: A FINGER ON THE SCREEN NEVER SWINGS (the user: "Onscreen touch only use action key not atk"). The game's
+// touch layer turns a hold-then-drag - and ANY drag while a target is locked - into a swing (bow draw, spell aim).
+// Under pref bfSwipeAttack (off by default) that stays; off, such a drag is a look like any other, a tap is still the
+// action (activate), and attacking is the Attack / Atk buttons' alone. A helm's guns (aimHold) keep their held aim.
+{
+  edit('src/ui/touch/touch.js', "KIT86: a drag on the screen is a look",
+    "      } else if (ev.type === 'swipe') {",
+    "      } else if (ev.type === 'swipe' && getPref('bfSwipeAttack') !== true && !hooks.aimHold?.()) {   // KIT86: a drag on the screen is a look, never a swing\n        if (swiping) { swiping = false; hooks.attack?.(0, 0, false); }\n        if (ev.held && !paused) hooks.look?.(ev.dx * TOUCH_LOOK_GAIN * lookNorm(), ev.dy * TOUCH_LOOK_GAIN * lookNorm());\n      } else if (ev.type === 'swipe') {",
+    'touch: no swipe swing');
+  edit('src/systems/uiPrefs.js', 'bfSwipeAttack:',
+    "  bfSoloGates: true,",
+    "  bfSwipeAttack: false,   // KIT86: a hold-and-drag on the screen swings (off: the screen only looks and activates)\n  bfSoloGates: true,",
+    'touch: the setting');
+  edit('src/ui/enhanced/enhancedMenu.js', "prefRow('bfSwipeAttack'",
+    "  out.push(prefRow('bfSoloGates',",
+    "  out.push(prefRow('bfSwipeAttack', 'Swipe to attack (touch)', 'Hold and drag on the screen to swing, draw a bow or aim a spell. Off: touching the screen only looks around and taps activate; attack with the buttons.'));   // KIT86\n  out.push(prefRow('bfSoloGates',",
+    'touch: the setting row');
+}
+
+// Kit 87: WORLD OF DAGGERFALL PROJECT 0.4.0, part 1a (the user's own dfmod, Nexus 249): the Location Loader's new places
+// that stand from classic models, flats, DET ids and markers - farms-less, rocks still 2.0's (phase 1b: the custom meshes;
+// 1c: the RMB farms and docks). The region packs are rebuilt (pack v2: + rotY, scale, sink, ll) and replace 2.0's; the
+// 223 prefabs ride beside 2.0's as LL_*. src/world/worldOfDaggerfall/wodLL.js carries the Location Loader's own law.
+{
+  copyTree('src/world/worldOfDaggerfall/wodLL.js');
+  copyTree('vendor/world-of-daggerfall/Locations');
+  copyTree('vendor/world-of-daggerfall/LocationPrefab');
+  const PK = 'src/world/worldOfDaggerfall/wodLocationPack.js';
+  edit(PK, "KIT87: version 2",
+    "  if (version !== WOD_PACK_VERSION) throw new Error(`WOD pack: version ${version}`);",
+    "  if (version !== WOD_PACK_VERSION && version !== 2) throw new Error(`WOD pack: version ${version}`);   // KIT87: version 2 - the Location Loader's columns\n  const COLS = version === 2 ? WOD_PACK_COLUMNS_V2 : WOD_PACK_COLUMNS;",
+    'wod04: pack v2');
+  edit(PK, "for (let i = 0; i < COLS.length; i++) widths.push(bytes[o++]);",
+    "  for (let i = 0; i < WOD_PACK_COLUMNS.length; i++) widths.push(bytes[o++]);",
+    "  for (let i = 0; i < COLS.length; i++) widths.push(bytes[o++]);",
+    'wod04: pack v2 widths');
+  edit(PK, "  COLS.forEach((c, ci) => {",
+    "  WOD_PACK_COLUMNS.forEach((c, ci) => {",
+    "  COLS.forEach((c, ci) => {",
+    'wod04: pack v2 columns');
+  edit(PK, "import { WOD_PACK_COLUMNS_V2 } from './wodLL.js';",
+    "export const WOD_PACK_MAGIC = 'WODL';",
+    "import { WOD_PACK_COLUMNS_V2 } from './wodLL.js';   // KIT87\nexport const WOD_PACK_MAGIC = 'WODL';",
+    'wod04: pack import');
+  const LD = 'src/world/worldOfDaggerfall/wodLocationLoader.js';
+  edit(LD, "this.rotY = new Int32Array(0);",
+    "    this.locationID = new Int32Array(0);",
+    "    this.locationID = new Int32Array(0);\n    this.rotY = new Int32Array(0); this.scale = new Int32Array(0); this.sink = new Int32Array(0); this.ll = new Int32Array(0);   // KIT87",
+    'wod04: session columns');
+  edit(LD, "'type', 'locationID', 'rotY', 'scale', 'sink', 'll']",
+    "    for (const k of ['worldX', 'worldY', 'terrainX', 'terrainY', 'type', 'locationID']) {",
+    "    for (const k of ['worldX', 'worldY', 'terrainX', 'terrainY', 'type', 'locationID', 'rotY', 'scale', 'sink', 'll']) {   // KIT87",
+    'wod04: session grow');
+  edit(LD, "this.scale[o + i] = cols.scale ? cols.scale[i] : 1000;",
+    "      this.locationID[o + i] = cols.locationID[i];",
+    "      this.locationID[o + i] = cols.locationID[i];\n      this.rotY[o + i] = cols.rotY ? cols.rotY[i] : 0; this.scale[o + i] = cols.scale ? cols.scale[i] : 1000; this.sink[o + i] = cols.sink ? cols.sink[i] : 0; this.ll[o + i] = cols.ll ? cols.ll[i] : 0;   // KIT87",
+    'wod04: session append');
+  edit(LD, "KIT87: a Location Loader instance",
+    "  const prefab = st.getPrefab(session.prefab[i]);\n  if (prefab == null) return;\n",
+    "  const prefab = st.getPrefab(session.prefab[i]);\n  if (prefab == null) return;\n  if (session.ll && session.ll[i]) {   // KIT87: a Location Loader instance - centred, turned and scaled (wodLL.js)\n    const rot = session.rotY[i] / 100, scale = session.scale[i] / 1000;\n    const rect = llRect(tx, ty, prefab, rot, scale);\n    if (!rect) return;\n    if (st.siteClear && !st.siteClear(session.prefab[i], prefab, rect)) return;\n    const flatten = t === 0;\n    if (flatten) {\n      if (st.hasLocation && !st.llOnly) return;\n      for (const q of st.out) if (q.flatten && rect.x < q.rect.x + q.rect.width && q.rect.x < rect.x + rect.width && rect.y < q.rect.y + q.rect.height && q.rect.y < rect.y + rect.height) return;\n      if (!st.hasLocation) st.llOnly = true;\n      st.hasLocation = true;\n    }\n    st.out.push({ index: i, prefab, flatten, rect, ll: { cx: tx, cy: ty, rot, scale, sink: session.sink[i] / 1000 } });\n    return;\n  }\n",
+    'wod04: the pick');
+  // KIT87: Location Loader lays several sites on one map pixel, each clear of the others (its overlap test) - the 2.0
+  // walk ended the pixel at its first flattened site, so a pixel's second camp never stood.
+  edit(LD, "&& !st.llOnly && type0Between(idx.type0, prev, i)) return st.out;",
+    "    if ((st.hasLocation || st.ocean) && type0Between(idx.type0, prev, i)) return st.out;\n    prev = i;\n    const t = type[i];\n    if (st.hasLocation) {\n      if (t === 0) return st.out;",
+    "    if ((st.hasLocation || st.ocean) && !st.llOnly && type0Between(idx.type0, prev, i)) return st.out;   // KIT87\n    prev = i;\n    const t = type[i];\n    if (st.hasLocation) {\n      if (t === 0 && !(st.llOnly && session.ll && session.ll[i])) return st.out;   // KIT87",
+    'wod04: several sites a pixel');
+  edit(LD, "if (pick.ll) return llPlaceObjects(pick, averageHeight, validate);",
+    "  for (const obj of pick.prefab.obj) {",
+    "  if (pick.ll) return llPlaceObjects(pick, averageHeight, validate);   // KIT87\n  for (const obj of pick.prefab.obj) {",
+    'wod04: the objects');
+  edit(LD, "from './wodLL.js';   // KIT87",
+    "/** LocationLoader.cs:14 - the tile's heightmap span in samples. */",
+    "import { llRect, llPlaceObjects } from './wodLL.js';   // KIT87\n/** LocationLoader.cs:14 - the tile's heightmap span in samples. */",
+    'wod04: loader import');
+  const DA = 'src/world/worldOfDaggerfall/wodLocationData.js';
+  edit(DA, "KIT87: an editor marker",
+    "    return arg.length === 2 && parseInt32OrNull(arg[0]) !== null && parseInt32OrNull(arg[1]) !== null;\n  }\n  return false;",
+    "    return arg.length === 2 && parseInt32OrNull(arg[0]) !== null && parseInt32OrNull(arg[1]) !== null;\n  }\n  if (type === 2) return llValidMarker(name);   // KIT87: an editor marker (Location Loader)\n  return false;",
+    'wod04: markers valid');
+  edit(DA, "from './wodLL.js';   // KIT87",
+    "/** LocationData.cs:9-13 - a fresh LocationPrefab (8x8, no objects). */",
+    "import { llValidMarker } from './wodLL.js';   // KIT87\n/** LocationData.cs:9-13 - a fresh LocationPrefab (8x8, no objects). */",
+    'wod04: data import');
+  const W = 'src/world/worldOfDaggerfall/worldOfDaggerfall.js';
+  edit(W, "pick.ll ? llClassify(obj, classifyObject, WOD_SPAWN_TYPE)",
+    "        const c = classifyObject(obj);",
+    "        const c = pick.ll ? llClassify(obj, classifyObject, WOD_SPAWN_TYPE) : classifyObject(obj);   // KIT87",
+    'wod04: classify');
+  edit(W, "import { llClassify } from './wodLL.js';",
+    "import { classifyObject, objectMatrix, objectNormalMatrix } from './wodLocationObjects.js';",
+    "import { classifyObject, objectMatrix, objectNormalMatrix, WOD_SPAWN_TYPE } from './wodLocationObjects.js';\nimport { llClassify } from './wodLL.js';   // KIT87\nimport { installDetStandIns } from '../detStandIns.js';   // KIT87: the border towers' banners",
+    'wod04: imports');
+  edit(W, "installDetStandIns(() => wodOn());",
+    "export function openWodWorld({ online = false, sources = browserWodSources, mountains = wodMountainsOn() } = {}) {",
+    "export function openWodWorld({ online = false, sources = browserWodSources, mountains = wodMountainsOn() } = {}) {\n  try { installDetStandIns(() => wodOn()); } catch (e) { console.warn('[wod] DET stand-ins', e); }   // KIT87",
+    'wod04: DET');
+  const SP = 'src/world/worldOfDaggerfall/wodSpawner.js';
+  edit(SP, "KIT87: a marker's own enemy",
+    "        if (this.enemyID === WOD_ENEMY_ID.Bandits) return this._thieves(rolls, true);",
+    "        if (this.enemyID >= 1000) { this.spawnFinished = true; this.active = false; return this._foe(this.enemyID - 1000, true, rolls); }   // KIT87: a marker's own enemy (Location Loader)\n        if (this.enemyID === WOD_ENEMY_ID.Bandits) return this._thieves(rolls, true);",
+    'wod04: explicit enemy');
+}
+
+// Kit 88: WORLD OF DAGGERFALL PROJECT 0.4.0, part 1b - the mod's own rocks, mountains and bridges (wodModels.js, the
+// 118 Unity prefabs baked to custom models 990000 up), and with them its 171,000 rock fields, 18,000 mountains, 12,000
+// foothills and the orc camps built on them; the packs are rebuilt again (2.0's rocks gone, 0.4.0's in). A type 1
+// spills past its tile's edge as Location Loader lets it, and stands on the ground under it, sunk by its `sink`.
+{
+  copyTree('src/world/worldOfDaggerfall/wodModels.js');
+  copyTree('vendor/wod-models');
+  const LD = 'src/world/worldOfDaggerfall/wodLocationLoader.js';
+  edit(LD, "const rect = llRect(tx, ty, prefab, rot, scale, t !== 0);",
+    "    const rect = llRect(tx, ty, prefab, rot, scale);",
+    "    const rect = llRect(tx, ty, prefab, rot, scale, t !== 0);   // KIT88: a rock field spills over the edge",
+    'wod04b: overflow');
+  edit(LD, "p.ll && !p.flatten ? llGroundAverage(samples, p.rect, p.ll.sink) : average",
+    "    averages.push(average);",
+    "    averages.push(p.ll && !p.flatten ? llGroundAverage(samples, p.rect, p.ll.sink) : average);   // KIT88: a type 1 on its own ground",
+    'wod04b: ground');
+  edit(LD, "import { llRect, llPlaceObjects, llGroundAverage } from './wodLL.js';",
+    "import { llRect, llPlaceObjects } from './wodLL.js';",
+    "import { llRect, llPlaceObjects, llGroundAverage } from './wodLL.js';",
+    'wod04b: loader import');
+  edit('src/world/worldOfDaggerfall/wodLocationObjects.js', "'Foothills', 'Desert Mountain'",
+    "export const WOD_ROCK_SITES = Object.freeze(['Rocks', 'Mountains']);",
+    "export const WOD_ROCK_SITES = Object.freeze(['Rocks', 'Mountains', 'Mountain', 'Foothills', 'Desert Mountain']);   // KIT88: 0.4.0's names",
+    'wod04b: rock sites');
+  const PB = 'src/scenes/pixelBuild.js';
+  edit(PB, "isWodModel(m.modelId) ? cpuModels.get(m.modelId) : wodRockUvs(",
+    "        const cpu = wodRockUvs(cpuModels.get(m.modelId), m.matrix, m.modelId);",
+    "        const cpu = isWodModel(m.modelId) ? cpuModels.get(m.modelId) : wodRockUvs(cpuModels.get(m.modelId), m.matrix, m.modelId);   // KIT88: the mod's own models keep their own UVs",
+    'wod04b: own uvs');
+  edit(PB, "import { isWodModel } from '../world/worldOfDaggerfall/wodModels.js';",
+    "import { wodRockUvs } from '../world/worldOfDaggerfall/wodRockUv.js';",
+    "import { wodRockUvs } from '../world/worldOfDaggerfall/wodRockUv.js';\nimport { isWodModel } from '../world/worldOfDaggerfall/wodModels.js';   // KIT88",
+    'wod04b: pixelBuild import');
+  const W = 'src/world/worldOfDaggerfall/worldOfDaggerfall.js';
+  edit(W, "await loadWodModels(() => wodOn());",
+    "      const texts = await this.sources.prefabs();",
+    "      await loadWodModels(() => wodOn());   // KIT88: the mod's own models, before any pixel asks for one\n      const texts = await this.sources.prefabs();",
+    'wod04b: load models');
+  edit(W, "import { loadWodModels } from './wodModels.js';",
+    "import { llClassify } from './wodLL.js';   // KIT87",
+    "import { llClassify } from './wodLL.js';   // KIT87\nimport { loadWodModels } from './wodModels.js';   // KIT88",
+    'wod04b: import');
+}
+
+// Kit 89: WORLD OF DAGGERFALL PROJECT 0.4.0, part 1c - the RMB-block places (32,000 farms, dungeon entrances, the docks'
+// alchemists and banks) and the docks and bridges at sea level. A prefab's RMB object stands the block's exterior models
+// and flats (llExpandRmb); the mod's own 22 blocks are port blocks WODB_<name> (vendor/wod-rmb).
+{
+  copyTree('vendor/wod-rmb');
+  const DA = 'src/world/worldOfDaggerfall/wodLocationData.js';
+  edit(DA, "if (type === 5) return llValidRmb(name);",
+    "  if (type === 2) return llValidMarker(name);",
+    "  if (type === 2) return llValidMarker(name);\n  if (type === 5) return llValidRmb(name);   // KIT89: an RMB block",
+    'wod04c: rmb valid');
+  edit(DA, "import { llValidMarker, llValidRmb }",
+    "import { llValidMarker } from './wodLL.js';",
+    "import { llValidMarker, llValidRmb } from './wodLL.js';",
+    'wod04c: data import');
+  const LD = 'src/world/worldOfDaggerfall/wodLocationLoader.js';
+  edit(LD, "sink: session.sink[i] / 1000, sea: t === 2 || t === 3 }",
+    "sink: session.sink[i] / 1000 } });",
+    "sink: session.sink[i] / 1000, sea: t === 2 || t === 3 } });   // KIT89: docks and bridges stand at sea level",
+    'wod04c: sea pick');
+  edit(LD, "averages.push(p.ll && p.ll.sea ? SEA_SAMPLE : p.ll && !p.flatten",
+    "    averages.push(p.ll && !p.flatten ? llGroundAverage(",
+    "    averages.push(p.ll && p.ll.sea ? SEA_SAMPLE : p.ll && !p.flatten ? llGroundAverage(",
+    'wod04c: sea height');
+  const W = 'src/world/worldOfDaggerfall/worldOfDaggerfall.js';
+  edit(W, "placements(picks, averages, ctx = {}) {",
+    "  placements(picks, averages) {",
+    "  placements(picks, averages, ctx = {}) {   // KIT89: ctx.natureArchive for an RMB block's scenery",
+    'wod04c: placements ctx');
+  edit(W, "if (obj.type === 5) { if (pick.ll) llExpandRmb(",
+    "      for (const { obj, pos } of placeObjects(pick, averages[i], validateValue)) {\n",
+    "      for (const { obj, pos } of placeObjects(pick, averages[i], validateValue)) {\n        if (obj.type === 5) { if (pick.ll) llExpandRmb(this.rmbBlock?.(obj.name), obj, pos, i, out, ctx.natureArchive ?? 504, { layoutRmbBlock, collectBlockFlats, objectMatrix, multiply: mat4Multiply }); continue; }   // KIT89\n",
+    'wod04c: expand rmb');
+  edit(W, "import { llExpandRmb } from './wodLL.js';",
+    "import { loadWodModels } from './wodModels.js';   // KIT88",
+    "import { loadWodModels } from './wodModels.js';   // KIT88\nimport { llExpandRmb } from './wodLL.js';   // KIT89\nimport { layoutRmbBlock } from '../rmbLayout.js';\nimport { collectBlockFlats } from '../rmbFlats.js';\nimport { multiply as mat4Multiply } from '../mat4.js';",
+    'wod04c: imports');
+  edit('src/scenes/world.js', "wod.rmbBlock = (n) =>",
+    "  const wod = wodOn() ? openWodWorld({ online: params.has('online') }) : null;",
+    "  const wod = wodOn() ? openWodWorld({ online: params.has('online') }) : null;\n  if (wod) wod.rmbBlock = (n) => { try { return blocks.getBlockByName(n); } catch { return null; } };   // KIT89: World of Daggerfall's RMB objects",
+    'wod04c: blocks');
+  edit('src/scenes/pixelBuild.js', "wodAverages.filter((_, i) => !wodHeld[i]), { natureArchive })",
+    "      const place = wod.placements(stood, wodAverages.filter((_, i) => !wodHeld[i]));",
+    "      const place = wod.placements(stood, wodAverages.filter((_, i) => !wodHeld[i]), { natureArchive });   // KIT89",
+    'wod04c: nature');
+}
+
+// Kit 90: WORLD OF DAGGERFALL - BIOMES, part 2 - the terrain's ground set by climate (wodBiomes.js, a hook in
+// climateSwaps.getTerrainGroundArchive) and the mod's four tile sets as a shipped loose pack (on by default, like Sands
+// of the Alik'r). Kit 88's mountain pictures re-cut the right way up.
+{
+  copyTree('src/world/worldOfDaggerfall/wodBiomes.js');
+  copyTree('vendor/wod-biomes');
+  copyTree('public/art/wod-biomes');
+  copyTree('vendor/wod-models');
+  const CS = 'src/world/climateSwaps.js';
+  edit(CS, "export function setTerrainGroundHook(",
+    "export function getTerrainGroundArchive(climateSettings, season) {\n",
+    "let _terrainGroundHook = null;   // KIT90: a mod's ground set for a climate (World of Daggerfall - Biomes)\nexport function setTerrainGroundHook(fn) { _terrainGroundHook = typeof fn === 'function' ? fn : null; }\nexport function getTerrainGroundArchive(climateSettings, season) {\n  const hooked = _terrainGroundHook?.(climateSettings, season);   // KIT90\n  if (hooked != null) return hooked;\n",
+    'biomes: the hook');
+  const VE = 'src/systems/vanillaEnhanced/vanillaEnhancedPack.js';
+  edit(VE, "[sandsPack, snowfallPack, wodBiomesPack]",
+    "  [sandsPack, snowfallPack].flatMap(",
+    "  [sandsPack, snowfallPack, wodBiomesPack].flatMap(",
+    'biomes: the pack');
+  edit(VE, "import wodBiomesPack from",
+    "import snowfallPack from '../../../vendor/snowfall/snowfall.index.json' with { type: 'json' };",
+    "import snowfallPack from '../../../vendor/snowfall/snowfall.index.json' with { type: 'json' };\nimport wodBiomesPack from '../../../vendor/wod-biomes/wod-biomes.index.json' with { type: 'json' };   // KIT90",
+    'biomes: pack import');
+  const W = 'src/world/worldOfDaggerfall/worldOfDaggerfall.js';
+  edit(W, "setWodRegion(region);",
+    "  noteRegion(region) {\n",
+    "  noteRegion(region) {\n    setWodRegion(region);   // KIT90: the Biomes' Hammerfell mountains\n",
+    'biomes: region');
+  edit(W, "import { setWodRegion } from './wodBiomes.js';",
+    "import { llExpandRmb } from './wodLL.js';   // KIT89",
+    "import { llExpandRmb } from './wodLL.js';   // KIT89\nimport { setWodRegion } from './wodBiomes.js';   // KIT90",
+    'biomes: import');
+}
+
+// Kit 91: WORLD OF DAGGERFALL - TERRAIN, the lite map (part 3): the mod's hand-made heightmap laid over WOODS.WLD as the
+// world mounts (wodTerrain.js), behind a new `Terrain` key of the World of Daggerfall mod settings (on).
+{
+  copyTree('src/world/worldOfDaggerfall/wodTerrain.js');
+  copyTree('vendor/wod-terrain');
+  edit('src/systems/modSettings.js', "KIT91: the lite map",
+    "        description: 'Adds the mod’s mountains: giant, sharp rock spires. Off, the land has rounded mountains instead.',\n      }),\n",
+    "        description: 'Adds the mod’s mountains: giant, sharp rock spires. Off, the land has rounded mountains instead.',\n      }),\n      Terrain: Object.freeze({   // KIT91: the lite map\n        default: true,\n        description: 'The World of Daggerfall Project’s hand-made land: its coastlines, rivers, valleys and heights. Takes effect when a world loads.',\n      }),\n",
+    'wod terrain: the setting');
+  const WS = 'src/scenes/world.js';
+  edit(WS, "await applyWodTerrain(woods);",
+    "  if (!woods.load(woodsBytes)) throw new Error('WOODS.WLD failed to load');\n",
+    "  if (!woods.load(woodsBytes)) throw new Error('WOODS.WLD failed to load');\n  await applyWodTerrain(woods);   // KIT91: World of Daggerfall's hand-made land, before the smoothing and the worker's copy\n",
+    'wod terrain: laid');
+  edit(WS, "import { applyWodTerrain } from",
+    "import { BlocksFile } from '../formats/blocksFile.js';",
+    "import { BlocksFile } from '../formats/blocksFile.js';\nimport { applyWodTerrain } from '../world/worldOfDaggerfall/wodTerrain.js';   // KIT91",
+    'wod terrain: import');
+}
+
+// Kit 92: the user's three - the World of Daggerfall land gentler (vendor/wod-terrain re-cut: heights to 55% and
+// blurred), no fall damage for 15 s after a long jump of the player's place (fast travel, a teleport - the land the
+// arrival was reckoned on is not always the land that streams in), and running draining stamina as it goes.
+{
+  copyTree('vendor/wod-terrain');
+  edit('src/player/motor.js', "this.stats.staminaRun?.(",
+    "    this.stats.staminaTick?.(Math.min(dt, MAX_FRAME_DT));",
+    "    this.stats.staminaRun?.(this.isRunning && !this.standing && this.grounded, Math.min(dt, MAX_FRAME_DT));   // KIT92: a run drains as it goes\n    this.stats.staminaTick?.(Math.min(dt, MAX_FRAME_DT));",
+    'run stamina: the motor');
+  const S = 'src/scenes/shared.js';
+  edit(S, "staminaRun: (r, dt) =>",
+    "    staminaTick: (dt) => {",
+    "    staminaRun: (r, dt) => { if (getPref('bfRunStamina') !== false) staminaRun(entity, r, dt); else staminaRun(null, false, 0); },   // KIT92\n    staminaTick: (dt) => {",
+    'run stamina: the stats');
+  edit(S, "bindDodgeEntity, staminaTick, staminaRun }",
+    "import { dodgeReady, dodgeSpent, bindDodgeEntity, staminaTick } from '../combat/bunnyfall/dodgeCost.js';",
+    "import { dodgeReady, dodgeSpent, bindDodgeEntity, staminaTick, staminaRun } from '../combat/bunnyfall/dodgeCost.js';",
+    'run stamina: import');
+  edit('src/systems/uiPrefs.js', 'bfRunStamina:',
+    "  bfSoloGates: true,",
+    "  bfRunStamina: true,   // KIT92: running drains stamina as it goes\n  bfSoloGates: true,",
+    'run stamina: the setting');
+  edit('src/ui/enhanced/enhancedMenu.js', "prefRow('bfRunStamina'",
+    "  out.push(prefRow('bfSoloGates',",
+    "  out.push(prefRow('bfRunStamina', 'Running costs stamina', 'Running drains stamina as you go (about 1 point every 2 seconds, never the last one), and stamina does not refill while you run.'));   // KIT92\n  out.push(prefRow('bfSoloGates',",
+    'run stamina: the setting row');
+  const WS = 'src/scenes/world.js';
+  edit(WS, "_kit92Grace",
+    "        if (!_seasonHeld) applyFallLanding(playerEntity, player.landedFallDistance, {",
+    "        {   // KIT92: a jump of the player's place this big (fast travel, a teleport) buys 15 s without fall damage\n          const _wc = state.worldCoords(player.pos), _pv = globalThis.__kit92Prev;\n          globalThis.__kit92Prev = _wc;\n          if (_pv && Math.hypot(_wc.x - _pv.x, _wc.z - _pv.z) > 16384) globalThis.__kit92Grace = performance.now() + 15000;\n        }\n        if (!_seasonHeld && !(performance.now() < (globalThis.__kit92Grace ?? 0))) applyFallLanding(playerEntity, player.landedFallDistance, {   // _kit92Grace",
+    'travel fall: grace');
+}
+
+// Kit 93: THE PHONE AT 48 C. World of Daggerfall's rock fields are 171,000 places of up to two hundred pieces each, every
+// one a mesh, a collider and a draw: on a phone (DffAndroid) only every third rock field and foothill stands, under pref
+// bfWodPhoneRocks (on). Mountains, camps, farms and the rest are kept whole.
+{
+  const W = 'src/world/worldOfDaggerfall/worldOfDaggerfall.js';
+  edit(W, "KIT93: a phone stands every third rock field",
+    "    })); // FOREST1: and its prefab's name - a site or a rock field",
+    "    })).filter((p) => !(globalThis.DffAndroid && (p.name === 'Rocks' || p.name === 'Foothills') && kit93Pref('bfWodPhoneRocks') !== false && ((p.locationID >>> 0) % 3) !== 0)); // KIT93: a phone stands every third rock field   // FOREST1: and its prefab's name - a site or a rock field",
+    'phone: thin rocks');
+  edit(W, "import { getPref as kit93Pref }",
+    "import { setWodRegion } from './wodBiomes.js';   // KIT90",
+    "import { setWodRegion } from './wodBiomes.js';   // KIT90\nimport { getPref as kit93Pref } from '../../systems/uiPrefs.js';   // KIT93",
+    'phone: import');
+  edit('src/systems/uiPrefs.js', 'bfWodPhoneRocks:',
+    "  bfSoloGates: true,",
+    "  bfWodPhoneRocks: true,   // KIT93: a phone stands every third World of Daggerfall rock field\n  bfSoloGates: true,",
+    'phone: the setting');
+  edit('src/ui/enhanced/enhancedMenu.js', "prefRow('bfWodPhoneRocks'",
+    "  out.push(prefRow('bfSoloGates',",
+    "  out.push(prefRow('bfWodPhoneRocks', 'Fewer rocks on phone', 'On a phone, only every third World of Daggerfall rock field and foothill is built - far less heat. Off: all of them.'));   // KIT93\n  out.push(prefRow('bfSoloGates',",
+    'phone: the setting row');
+}
+
+// Kit 94: the user - "less rock" and "sprint and walk reduce less fatigue". Every fifth World of Daggerfall rock field
+// and foothill stands now, on every device; the run's own drain is 0.2 points a second (was 0.6); the game's per-minute
+// walk/run/climb/jump charges are 40% of DFU's (FATIGUE_DRAIN_SCALE 0.75 -> 0.4).
+{
+  const W = 'src/world/worldOfDaggerfall/worldOfDaggerfall.js';
+  { const was = read(W);
+    const now = was.replace("!(globalThis.DffAndroid && (p.name === 'Rocks' || p.name === 'Foothills')", "!((p.name === 'Rocks' || p.name === 'Foothills')").replace("((p.locationID >>> 0) % 3) !== 0)); // KIT93", "((p.locationID >>> 0) % 5) !== 0)); // KIT93");
+    if (now !== was) { write(W, now); changed++; say('  ok rocks: every fifth, every device'); } }
+  edit('src/systems/statMods.js', "FATIGUE_DRAIN_SCALE = 0.4;",
+    "export const FATIGUE_DRAIN_SCALE = 0.75;",
+    "export const FATIGUE_DRAIN_SCALE = 0.4;   // KIT94: walking and running cost less (was 0.75)",
+    'fatigue: walk and run');
+  const M = 'src/ui/enhanced/enhancedMenu.js';
+  { const was = read(M);
+    const now = was.replace("Running drains stamina as you go (about 1 point every 2 seconds, never the last one)", "Running drains stamina as you go (about 1 point every 5 seconds, never the last one)").replace("'Fewer rocks on phone', 'On a phone, only every third World of Daggerfall rock field and foothill is built - far less heat. Off: all of them.'", "'Fewer rocks', 'Only every fifth World of Daggerfall rock field and foothill is built - far less heat. Off: all of them.'");
+    if (now !== was) { write(M, now); changed++; say('  ok the menu rows'); } }
 }
 
 // Kit 54 repair: before update 54 the kit added the dungeon's falling-bodies line again on every rebuild. Keep one.

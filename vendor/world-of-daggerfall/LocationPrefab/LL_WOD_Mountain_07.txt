@@ -1,0 +1,19 @@
+<locationPrefab>
+	<height>499</height>
+	<width>515</width>
+	<object>
+		<type>0</type>
+		<objectID>9</objectID>
+		<name>990011</name>
+		<posX>18</posX>
+		<posY>-158</posY>
+		<posZ>24</posZ>
+		<scaleX>35.22429</scaleX>
+		<scaleY>35.22429</scaleY>
+		<scaleZ>35.22429</scaleZ>
+		<rotW>1</rotW>
+		<rotX>0</rotX>
+		<rotY>0</rotY>
+		<rotZ>0</rotZ>
+	</object>
+</locationPrefab>

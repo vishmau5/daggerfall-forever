@@ -51,6 +51,7 @@ export function newLocationInstance() {
   };
 }
 
+import { llValidMarker, llValidRmb } from './wodLL.js';   // KIT87
 /** LocationData.cs:9-13 - a fresh LocationPrefab (8x8, no objects). */
 export function newLocationPrefab() {
   return { height: 8, width: 8, obj: [] };
@@ -295,6 +296,8 @@ export function validateValue(type, name) {
     const arg = name.split('.');
     return arg.length === 2 && parseInt32OrNull(arg[0]) !== null && parseInt32OrNull(arg[1]) !== null;
   }
+  if (type === 2) return llValidMarker(name);
+  if (type === 5) return llValidRmb(name);   // KIT89: an RMB block   // KIT87: an editor marker (Location Loader)
   return false;
 }
 

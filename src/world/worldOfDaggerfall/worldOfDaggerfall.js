@@ -47,7 +47,16 @@ import {
   WOD_AWAKE_REGION,
   WOD_REFUSED_REGION,
 } from './wodLocationLoader.js';
-import { classifyObject, objectMatrix, objectNormalMatrix } from './wodLocationObjects.js';
+import { classifyObject, objectMatrix, objectNormalMatrix, WOD_SPAWN_TYPE } from './wodLocationObjects.js';
+import { llClassify } from './wodLL.js';   // KIT87
+import { loadWodModels } from './wodModels.js';   // KIT88
+import { llExpandRmb } from './wodLL.js';   // KIT89
+import { setWodRegion } from './wodBiomes.js';   // KIT90
+import { getPref as kit93Pref } from '../../systems/uiPrefs.js';   // KIT93
+import { layoutRmbBlock } from '../rmbLayout.js';
+import { collectBlockFlats } from '../rmbFlats.js';
+import { multiply as mat4Multiply } from '../mat4.js';
+import { installDetStandIns } from '../detStandIns.js';   // KIT87: the border towers' banners
 
 export const WOD_VENDOR = 'world-of-daggerfall';
 /** The mod's switch, read where the world mounts (the loader is built
@@ -220,6 +229,7 @@ export class WodWorld {
   /** Awake: the prefabs, then region 17 (online: every folder). */
   open() {
     this._opened ??= (async () => {
+      await loadWodModels(() => wodOn());   // KIT88: the mod's own models, before any pixel asks for one
       const texts = await this.sources.prefabs();
       for (const [name, text] of texts) {
         if (text == null) {
@@ -335,6 +345,7 @@ export class WodWorld {
    * differs from the last one.
    */
   noteRegion(region) {
+    setWodRegion(region);   // KIT90: the Biomes' Hammerfell mountains
     if (region === this._lastRegion) return;
     this._lastRegion = region;
     if (region === WOD_REFUSED_REGION) return; // :76-80
@@ -372,7 +383,7 @@ export class WodWorld {
       locationID: session.locationID[pick.index],
       name: session.name[pick.index],
       prefabName: session.prefab[pick.index],
-    })); // FOREST1: and its prefab's name - a site or a rock field   // PROF2: the instance's name - its Rocks and Mountains pieces anchor Mining's nodes
+    })).filter((p) => !((p.name === 'Rocks' || p.name === 'Foothills') && kit93Pref('bfWodPhoneRocks') !== false && ((p.locationID >>> 0) % 5) !== 0)); // KIT93: a phone stands every third rock field   // FOREST1: and its prefab's name - a site or a rock field   // PROF2: the instance's name - its Rocks and Mountains pieces anchor Mining's nodes
   }
 
   /**
@@ -407,12 +418,13 @@ export class WodWorld {
     return table;
   }
 
-  placements(picks, averages) {
+  placements(picks, averages, ctx = {}) {   // KIT89: ctx.natureArchive for an RMB block's scenery
     const out = { models: [], flats: [], lights: [], animals: [], spawners: [], stopped: false };
     picks.forEach((pick, i) => {
       if (out.stopped) return;
       for (const { obj, pos } of placeObjects(pick, averages[i], validateValue)) {
-        const c = classifyObject(obj);
+        if (obj.type === 5) { if (pick.ll) llExpandRmb(this.rmbBlock?.(obj.name), obj, pos, i, out, ctx.natureArchive ?? 504, { layoutRmbBlock, collectBlockFlats, objectMatrix, multiply: mat4Multiply }); continue; }   // KIT89
+        const c = pick.ll ? llClassify(obj, classifyObject, WOD_SPAWN_TYPE) : classifyObject(obj);   // KIT87
         if (c.kind === 'model') {
           if (c.modelId == null) {
             out.stopped = true;
@@ -477,6 +489,7 @@ let _world = null;
 /** The page's one loader (LocationModLoader's GameObject), made on the
  *  first world that mounts with the mod on and kept for the page. */
 export function openWodWorld({ online = false, sources = browserWodSources, mountains = wodMountainsOn() } = {}) {
+  try { installDetStandIns(() => wodOn()); } catch (e) { console.warn('[wod] DET stand-ins', e); }   // KIT87
   if (!_world || _world.online !== online || _world.mountains !== !!mountains)
     _world = new WodWorld(sources, { online, mountains }); // WOD-PEAKS: a flip of the Mountains switch is a new list's world
   return _world;

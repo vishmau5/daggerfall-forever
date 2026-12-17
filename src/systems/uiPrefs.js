@@ -185,6 +185,11 @@ export const PREF_DEFAULTS = Object.freeze({
   bfBlockDeflect: true,   // BF-AB1: Deflected! on a frontal miss
   bfArrowfall: true,   // KIT78: missed arrows ricochet and shatter
   bfStaminaRefill: true,   // KIT81: stamina refills on its own
+  bfStrikeAnyone: true,   // KIT84: the watch and the townsfolk take the player's blows, fight or raid
+  bfSwingStamina: true,   // KIT85: every swing costs 1-3 stamina points
+  bfSwipeAttack: false,   // KIT86: a hold-and-drag on the screen swings (off: the screen only looks and activates)
+  bfRunStamina: true,   // KIT92: running drains stamina as it goes
+  bfWodPhoneRocks: true,   // KIT93: a phone stands every third World of Daggerfall rock field
   bfSoloGates: true,   // BF-GATES1: Oblivion Gates in single player, on the game's clock
   bfSpellTells: true,   // BF-REN1: enemy spells wind up first (with Enhanced AI)
   bfFoeTells: true,   // BF-REN1: every creature telegraphs; beasts and brutes from level 1, blades from 5

@@ -1762,6 +1762,7 @@ export class PlayerMotor {
     // and the ToggleAutorun clear - runs BEFORE and OUTSIDE the
     // levitation gate below, because InputManager has none.
     this._captureDodge(input.directions, yaw);   // BF-DODGE
+    this.stats.staminaRun?.(this.isRunning && !this.standing && this.grounded, Math.min(dt, MAX_FRAME_DT));   // KIT92: a run drains as it goes
     this.stats.staminaTick?.(Math.min(dt, MAX_FRAME_DT));   // KIT81: the stamina refill, real time, only on frames the motor runs
     this._captureInputActions(input);
     this._heightAction(frameDt, input);

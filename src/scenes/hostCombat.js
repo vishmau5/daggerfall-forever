@@ -36,6 +36,8 @@ import { bonusShare, rollBonusSupplies, ROOM_BASE_QUARTERS } from '../systems/ro
 import { wildFoeLoot } from '../systems/wild/wildZone.js';   // WILD1: the open zone's gold (wildLootAfter)
 import { getMaterialFatigueCostMultiplier } from '../systems/mods/modDataSync.js';
 import { racialSwingFatigueMult } from '../systems/racialOverhaulData.js';
+import { swingStaminaCost } from '../combat/bunnyfall/swingStamina.js';   // KIT85
+import { getPref as kit85Pref } from '../systems/uiPrefs.js';   // KIT85
 import { liveStat, FATIGUE_DRAIN_SCALE } from '../systems/statMods.js';   // RF2: the player's live luck for the roll   // AUDIT 58: ItemHelper's EquipItem half - a foe's equip table is what DamageEquipment's struck side reads
 import { GLOBAL_SCALE } from '../world/meshReader.js';
 import { swingSoundFor, hitSoundFor, ENEMY_HIT_VOLUME, SOUND } from '../systems/soundClips.js';
@@ -313,6 +315,7 @@ export const SWING_FATIGUE_COST = Math.trunc(SWING_WEAPON_FATIGUE_LOSS * FATIGUE
  */
 export function swingFatigueCost(weapon = null, entity = null) {
   const mult = weapon?.material !== undefined ? getMaterialFatigueCostMultiplier(weapon.material) : 1.0;
+  if (kit85Pref('bfSwingStamina') !== false) return swingStaminaCost(weapon, entity, mult * racialSwingFatigueMult(entity));   // KIT85: whole stamina points a swing
   return Math.max(1, Math.round(SWING_FATIGUE_COST * mult * racialSwingFatigueMult(entity)));
 }
 

@@ -191,7 +191,10 @@
   readCap();
   setInterval(readCap, 2000);
 
-  var HOT_C = 41, COOLED_C = 38, HOT_FPS = 20;
+  // Update 93 (the phone at 48 C): cool-down starts earlier and has a second, harder step.
+  var HOT_C = 39, COOLED_C = 36, HOT_FPS = 20, VERY_HOT_C = 42, VERY_HOT_FPS = 15;
+  var veryHot = false;
+  if (getItem('dff.android.autocoolV93') !== '1') { setItem('dff.android.autocool', '1'); setItem('dff.android.autocoolV93', '1'); }   // update 93: switched back on once
   var autoCool = getItem('dff.android.autocool') !== '0';
   var hot = false, tempC = -1, charging = false;
   function bridge() { return window.DffAndroid || null; }
@@ -202,6 +205,8 @@
     if (!(tempC > 0)) return;
     if (!hot && tempC >= HOT_C) hot = true;
     else if (hot && tempC <= COOLED_C) hot = false;
+    if (!veryHot && tempC >= VERY_HOT_C) veryHot = true;
+    else if (veryHot && tempC <= HOT_C) veryHot = false;
   }
   readTemp();
   setInterval(readTemp, 10000);
@@ -210,6 +215,7 @@
     var c = cap;
     if (androidCap > 0) c = c > 0 ? Math.min(c, androidCap) : androidCap;
     if (autoCool && hot) c = c > 0 ? Math.min(c, HOT_FPS) : HOT_FPS;
+    if (autoCool && veryHot) c = c > 0 ? Math.min(c, VERY_HOT_FPS) : VERY_HOT_FPS;
     return c;
   }
 
@@ -608,6 +614,7 @@
     '#dff-custom button.dff-walk{border-color:#7fa7c9;color:#cfe3f5}',
     '#dff-panel.open~#dff-custom{display:none}',
     'html.dff-zoomui #enhanced-menu,html.dff-zoomui #enhanced-pause{zoom:var(--dff-menu-z,1)}',
+    '#touch-ui .dftouch-btn.dff-modebtn{left:calc(env(safe-area-inset-left,0px) + 16px)!important;right:auto!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 16px)!important;font-size:12px!important;white-space:nowrap;overflow:hidden}',
     'html.dff-zoomui #enhanced-menu .px-home.px-title>.px-stage:not(.px-acctstage){padding-top:calc(var(--intro-doors-top,62dvh) / var(--dff-menu-z,1) + 6px)}',
     'html.dff-menu:not(.dff-editing) #dff-fn,',
     'html.dff-menu:not(.dff-editing) #dff-custom,',
@@ -2221,6 +2228,13 @@
       var btns = root.querySelectorAll('.dftouch-btn:not([data-dff])');
       for (var i = 0; i < btns.length; i++) {
         var b = btns[i];
+        // Update 84: the game's interaction-mode button (its label is the live mode: steal / grab / info / dialogue)
+        // goes to the lower-left corner, off the Fatigue bar (CSS .dff-modebtn wins over the game's own placing).
+        if (/^(steal|grab|info|dialogue|talk)$/i.test((b.textContent || '').trim())) {
+          b.setAttribute('data-dff', '1');
+          b.classList.add('dff-modebtn');
+          continue;
+        }
         var rule = GAME_BUTTONS[(b.textContent || '').trim()];
         if (!rule) continue;
         b.setAttribute('data-dff', '1');

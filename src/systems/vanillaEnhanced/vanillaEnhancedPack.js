@@ -35,6 +35,7 @@
 import pack from '../../../vendor/vanilla-enhanced/vanilla-enhanced.index.json' with { type: 'json' };
 import sandsPack from '../../../vendor/sands-of-the-alikr/sands-of-the-alikr.index.json' with { type: 'json' };
 import snowfallPack from '../../../vendor/snowfall/snowfall.index.json' with { type: 'json' };
+import wodBiomesPack from '../../../vendor/wod-biomes/wod-biomes.index.json' with { type: 'json' };   // KIT90
 import { setShippedDfmods } from '../dfmodTextures.js';
 import { decodePng, PRELOAD_CONCURRENCY } from '../textureReplacement.js';
 import { resampleRgba, mipFitSize } from '../../formats/resample.js';
@@ -201,7 +202,7 @@ export function vePackClient(mod) {
 /** ALIKR1 / SNOWFALL1: the environment packs - each `{ key, dir, index, root }`, on by default (Mac: "These should be
  *  on by default"). */
 export const ENVIRONMENT_PACK_MODS = Object.freeze(
-  [sandsPack, snowfallPack].flatMap((p) => p.Mods.map((m) => Object.freeze({ ...m, root: p.Root }))),
+  [sandsPack, snowfallPack, wodBiomesPack].flatMap((p) => p.Mods.map((m) => Object.freeze({ ...m, root: p.Root }))),
 );
 const SHIPPED = Object.freeze([
   ...VE_PACK_MODS.map((m) =>
