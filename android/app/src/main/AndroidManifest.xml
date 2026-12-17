@@ -8,7 +8,7 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <application
-        android:label="Dreaded Quest"
+        android:label="Daggerfall Ultimate"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:largeHeap="true"

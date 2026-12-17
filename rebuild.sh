@@ -4,6 +4,7 @@
 set -euo pipefail
 [ -f patch-coop.sh ] && bash patch-coop.sh
 [ -f patch-combat.sh ] && bash patch-combat.sh
+[ -f bunnyfall-kit/patch-bunnyfall.mjs ] && node bunnyfall-kit/patch-bunnyfall.mjs
 npm run build
 rm -rf android/app/src/main/assets/www
 cp -r dist android/app/src/main/assets/www

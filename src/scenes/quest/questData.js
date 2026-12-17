@@ -29,6 +29,8 @@ const modQuestFiles = {
   ...import.meta.glob('../../../vendor/warm-ashes-ships/Quests/*.txt', { query: '?raw', import: 'default' }),
   // FORAGE1: Foraging's list and its 22 quests, verbatim - FORAGE-FIX's patches applied as they are read (below)
   ...import.meta.glob('../../../vendor/foraging/Quests/*.txt', { query: '?raw', import: 'default' }),
+  // BF-FORTS4 (Bunnyfall kit): Forts of Daggerfall's guild and noble quests and their list
+  ...import.meta.glob('../../../vendor/fortsofdaggerfall/Quests/*.txt', { query: '?raw', import: 'default' }),
   // QL12-QL16: the questlines' own quests (systems/questlines/qlLines.js), the port's scripts on DFU's machine
   ...import.meta.glob('../../systems/questlines/quests/*.txt', { query: '?raw', import: 'default' }),
   // START1: the starts' own quests (systems/starts/starts.js), the port's scripts on DFU's machine

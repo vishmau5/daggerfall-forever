@@ -852,6 +852,17 @@ export const CREDITS = Object.freeze({
       vendor: Object.freeze(['warm-ashes-ships']),
       link: 'https://www.nexusmods.com/daggerfallunity/mods/985',
     }),
+    // BF-FORTS (Bunnyfall kit)
+    Object.freeze({
+      title: 'Forts of Daggerfall',
+      version: '1.3.0',
+      author: 'ojgoat11',
+      get what() { return 'Forts and fortified towns across High Rock and western Hammerfell, with dungeons. Walls, towers, gates, keeps, fort towns and dungeons; people and quests not yet. Imported by the Bunnyfall project.'; },
+      get terms() { return 'The mod ships no licence; check its Nexus page before sharing a build.'; },
+      contact: 'Nexus Mods',
+      vendor: Object.freeze(['fortsofdaggerfall']),
+      link: 'https://www.nexusmods.com/daggerfallunity/',
+    }),
     // RAID1: Kamer's fourth, and the first he made for this port - no public
     // page to link.
     Object.freeze({

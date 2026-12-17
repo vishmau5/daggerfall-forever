@@ -14,6 +14,7 @@
 
 import { weaponSkillUsed } from '../characters/weapons.js';
 import { SKILLS } from '../systems/skills.js';
+import { getPref as bfGetPref } from '../systems/uiPrefs.js';   // BF-REN1
 import { getItemHands, ITEM_HANDS } from '../characters/equipTable.js';
 import {
   TELL_NOW,
@@ -285,6 +286,7 @@ export function windupSeconds(
   const [lo, hi] = ent?.revenant?.edge?.wind ?? TELL.WINDUP_VARY; // A Patient revenant's wider band
   let w = base * (roll == null ? 1 : lo + (hi - lo) * roll);
   if (isElite(ent)) w *= TELL.WINDUP_ELITE;
+  else if (Number.isFinite(ent?.level) && ent.level < 5 && bfGetPref('bfFoeTells') !== false) w *= 1.2;   // BF-REN1: a young foe's wind-ups, 1.2x longer below level 5
   const rank = revenantRank(ent);
   if (rank > 0) w *= 1 - TELL.WINDUP_RANK * rank;
   if (ent?.revenant?.p2?.windup > 0) w *= ent.revenant.p2.windup; // Phase two's quicker wind-ups

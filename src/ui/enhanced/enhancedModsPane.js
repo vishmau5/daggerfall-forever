@@ -109,8 +109,9 @@ export function drawModsPane(body, rerender, opts = {}) {
   const openFolderBtn = el('button', 'act', t('menu.mods.openFolder', 'Open Mods Folder'));
   openFolderBtn.type = 'button';
   openFolderBtn.onclick = () => {
-    if (typeof window !== 'undefined' && window.daggerShell?.mods?.openFolder) {
-      window.daggerShell.mods.openFolder();
+    const shell = typeof window !== 'undefined' ? (window.daggerShell?.mods ?? globalThis.__dffAndroidMods ?? null) : null;   // DFF-ANDROID: __dffAndroidMods?.openFolder picks the phone folder
+    if (shell?.openFolder) {
+      shell.openFolder();
     } else {
       alert(t('menu.mods.webFolderNotice', 'Mods folder is located in your application data directory.'));
     }

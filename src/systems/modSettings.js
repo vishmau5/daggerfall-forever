@@ -1532,6 +1532,32 @@ export const MOD_SETTINGS = Object.freeze({
       }),
     }),
   }),
+  // BF-FORTS (Bunnyfall kit): Forts of Daggerfall by ojgoat11 - its places and town blocks through the world-data
+  // door (scenes/modWorldData.js reads vendor/fortsofdaggerfall/WorldData). Walls, people and quests not ported yet.
+  fortsofdaggerfall: Object.freeze({
+    title: 'Forts of Daggerfall',
+    author: 'ojgoat11',
+    keys: Object.freeze({
+      Enabled: Object.freeze({
+        default: true,
+        get description() {
+          return t('mods.fortsOfDaggerfall.Enabled.description', 'Adds 258 forts and fortified towns across High Rock and western Hammerfell, walled keeps, fort towns and their dungeons. (Their people and quests are not in this version yet.)');
+        },
+      }),
+      Quests: Object.freeze({   // BF-FORTS4: the fort quests the guilds and nobles give (mods/forts/quests/)
+        default: true,
+        get description() {
+          return t('mods.fortsOfDaggerfall.Quests.description', 'Guilds, temples and nobles give quests at the forts: bounties on bandit lords and outlaws, captives to free, forts to cleanse, orders and supplies to deliver. Needs People on. Takes effect when the game next loads.');
+        },
+      }),
+      People: Object.freeze({   // BF-FORTS3: the forts' garrisons (mods/forts/people/), their own switch
+        default: true,
+        get description() {
+          return t('mods.fortsOfDaggerfall.People.description', 'Soldiers of the region hold the fort towns and keeps; raiders, bandits and orcs hold the rest, with archers on the walls, lords, hounds and prisoners. Takes effect when the game next loads.');
+        },
+      }),
+    }),
+  }),
   'roleplay-realism': Object.freeze({
     title: 'Roleplay & Realism',
     author: 'Hazelnut',
@@ -1937,7 +1963,7 @@ export const MOD_SETTINGS = Object.freeze({
         },
       }),
       'Modules.Recoil': Object.freeze({
-        default: false,
+        default: true,   // BF-REN1: on by default, so the shield's share of a blow is seen and heard (Bunnyfall 0.2.239)
         get description() {
           return t(
             'mods.shieldWidget.Modules.Recoil.description',
@@ -2150,7 +2176,7 @@ export const MOD_SETTINGS = Object.freeze({
         },
       }),
       'Recoil.Condition': Object.freeze({
-        default: 2,
+        default: 3,   // BF-REN1: Any Hit
         options: lazyWords(
           () => t('mods.shieldWidget.option.hitOnShield', 'Hit On Shield'),
           () => t('mods.shieldWidget.option.missOnShield', 'Miss On Shield'),

@@ -17,6 +17,7 @@
 // GetClassCareerTemplate), which a module-level literal cannot await
 // - and nothing reads these once chargen resolves. armor 0 until
 // player equipment. LiveSpeed lives in PlayerMotor stats.
+import { shieldGateTakes as bfShieldGateTakes, shieldGateLeft as bfShieldGateLeft } from '../combat/bunnyfall/shieldGate.js';   // BF-COMBAT2
 import { pvpLevitateBarred } from '../systems/wild/pvpRules.js';   // PVP-RULES: no Levitate under the flag
 import { SKILL_COUNT, SKILLS_RECENTLY_RAISED_WORDS } from '../systems/skills.js';
 import { SOCIAL_GROUP_COUNT } from '../formats/factionFile.js';   // AUDIT 65 SL-4: PlayerEntity.cs:128's socialGroupCount = 11
@@ -204,7 +205,13 @@ export function damageShieldPool(entity, dmg) {
       a.shieldRemaining = 0;
       a.ended = true;
       a.roundsRemaining = 0;
-      return k === 1 ? overflow : Math.round(overflow * k);   // only the excess gets through
+      const _left = k === 1 ? overflow : Math.round(overflow * k);   // only the excess gets through
+      // BF-COMBAT2: Bunnyfall's Spell Shield gate - the LAST Spell Shield breaking swallows the rest, up to twice its start
+      if (a.kind === 'shield' && _left > 0 && !(entity.activeEffects ?? []).some((b) => b !== a && b.kind === 'shield' && !b.ended && b.shieldRemaining > 0)) {
+        const start = Number(a.startingShield) * k;
+        if (start > 0 && bfShieldGateTakes(entity, _left)) return bfShieldGateLeft(_left, start);
+      }
+      return _left;
     }
     return 0;            // fully absorbed
   }

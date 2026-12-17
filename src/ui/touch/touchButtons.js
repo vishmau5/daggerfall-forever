@@ -51,6 +51,18 @@ export const TOUCH_BUTTON_ACTIONS = Object.freeze([
   { id: 'Spyglass', label: 'Spyglass (aboard)', glyph: 'Glass', kind: 'tap', w: 64 },
   // TECH-KEY2: the held martial path's signature - it ships with no key, so the rig reads the button itself (touchHeld.js)
   { id: 'SignatureTechnique', label: 'Martial technique (hold to aim)', glyph: 'Path', kind: 'hold', w: 60 },
+  // BF-GEAR1 (Bunnyfall kit): Dungeon Systems' Grappling Hook - a tap throws it
+  { id: 'GrapplingHook', label: 'Throw the grappling hook', glyph: 'Hook', kind: 'tap', w: 60 },
+  // BF-ABIL1: Bunnyfall's weapon abilities - held while an aiming one aims, as the technique key is
+  { id: 'Ability1', label: 'Ability 1 (rank 25)', glyph: 'A1', kind: 'hold', w: 52 },
+  { id: 'Ability2', label: 'Ability 2 (rank 50)', glyph: 'A2', kind: 'hold', w: 52 },
+  { id: 'Ability3', label: 'Ability 3 (rank 75)', glyph: 'A3', kind: 'hold', w: 52 },
+  { id: 'Ability4', label: 'Ability 4 (rank 100)', glyph: 'A4', kind: 'hold', w: 52 },
+  { id: 'Ability5', label: 'Combination (rank 75)', glyph: 'C1', kind: 'hold', w: 52 },   // BF-ABIL5
+  { id: 'Ability6', label: 'Combination (rank 100)', glyph: 'C2', kind: 'hold', w: 52 },
+  { id: 'Ability7', label: 'Racial ability', glyph: 'R', kind: 'hold', w: 52 },   // BF-RACE1
+  { id: 'Ability8', label: 'Utility ability', glyph: 'U', kind: 'hold', w: 52 },   // BF-UTIL1
+  { id: 'Guard', label: 'Raise shield', glyph: 'G', kind: 'hold', w: 52 },   // BF-REN1
 ]);
 const BY_ID = new Map(TOUCH_BUTTON_ACTIONS.map((a) => [a.id, a]));
 

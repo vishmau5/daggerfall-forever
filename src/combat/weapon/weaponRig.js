@@ -23,11 +23,26 @@
 // optional environment-attack ray (interiors: bash/Receive on action
 // objects; open exteriors have nothing in reach).
 
+import { stepGrappleRig as bfStepGrappleRig, cancelGrapple as bfCancelGrapple } from '../bunnyfall/heavyGear/grapple.js';   // BF-GEAR1
+import { BF_ABILITY_ACTIONS, bindBfAbilitySay } from '../bunnyfall/abilities/bfAbilities.js';   // BF-ABIL1
+import { bindBfAbilityView } from '../bunnyfall/abilities/bfAbilities.js';   // BF-ABIL4
+import { bindBfRaceView } from '../bunnyfall/abilities/bfRacial.js';   // BF-RACE1
+import { stepBfUtility } from '../bunnyfall/abilities/bfUtility.js';   // BF-UTIL1
+import { stepBfKits } from '../bunnyfall/kits/bfKits.js';   // BF-KIT1
+import { stepGuard as bfStepGuard } from '../bunnyfall/renaissance/shieldGuard.js';   // BF-REN1
+import { bfBlockIsGuard } from '../bunnyfall/renaissance/shieldGuard.js';   // BF-REN2
+import { guardPips as bfGuardPips, bfGuardUp } from '../bunnyfall/renaissance/shieldGuard.js';   // BF-REN3
+import { setBlockPipSource as bfSetBlockPipSource } from '../activeBlock.js';   // BF-REN3
+try { bfSetBlockPipSource(bfGuardPips); } catch { queueMicrotask(() => bfSetBlockPipSource(bfGuardPips)); }   // BF-REN3: the shield guard shows on the stamina pips
+import { stepFullDraw as bfStepFullDraw } from '../bunnyfall/renaissance/fullDraw.js';   // BF-REN1
+import { loadBallistaArt as bfLoadBallistaArt, stepBallistaRig as bfStepBallistaRig } from '../bunnyfall/heavyGear/ballistaRig.js';   // BF-GEAR2
+import { stepHeavyGearView as bfStepHeavyGearView, hideHeavyGearOverlay as bfHideHeavyGearOverlay } from '../bunnyfall/heavyGear/heavyGearOverlay.js';
 import { PlayerWeapon, WEAPON_REACH, setWeaponPoseProbe, weaponPoseOf, USING_RIGHT_HAND_TEXT, handDesc } from '../playerWeapon.js';   // RR1: the rig's drawn state and weapon type, for laws that ask off-rig
 import { applyBlockPose } from './blockPose.js';
 import { eotbBody } from '../../player/eyeOfTheBeholder/eotbBody.js';   // EOTB5: the sprite body, for a player with no Morrowind data
 import { eotbCamera } from '../../player/eyeOfTheBeholder/eotbCamera.js';
-import { racialFpsWeapon } from '../../systems/lycanthropy.js';   // V4: the transformed rig's claws
+import { racialFpsWeapon } from '../../systems/lycanthropy.js';
+import { registerMovementRig } from '../weaponMovement.js';   // BF-DODGE   // V4: the transformed rig's claws
 import { EQUIP_SLOTS, equipTableOf, fillEquipTable } from '../../systems/equip.js';   // AUDIT 17e F17; MW-D32 the worn read; MW-EARLY: a save's worn set
 import { drawnEquipTable } from '../../systems/capeShown.js';   // CAPE-TOGGLE: the worn read as the body is drawn
 import { swapPace } from './swapPace.js';   // SWAP-PACE: the swap pause's drain, halved outside the open PvP zone
@@ -478,6 +493,7 @@ export function techniqueDipRect(rect, dip, screenH) {
 
 export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, entity, camera = null, say = () => {}, spellArmed = () => false, readiedSpell = () => null, abortSpell = () => {}, bindWorn = true, activateHeld = () => false, envHit = null, missEffect = null, collider = null, actionDown = null, blockHeld = null, torches = () => null, sheetWindowUp = () => false, dropRefusal = () => null, actTool = () => null, technique = null }) {   // TECH1: `technique` the host's door for a weapon's technique (combat/techniques.js: motor, fireArrow, drainFatigue, face)   // HT1 (KB1): whether a registry action is held, and the hosts' dropped-torch pool   // MAP-WEAPON: whether the travel map window holds the screen   // AUDIT 28 W12: HasAction(ActivateCenterObject) - the drawn bow's un-draw; WW1: the widget's recoil doors
   const playerWeapon = new PlayerWeapon({ liveSpeed: () => (entity ? liveStat(entity, 'speed') : 50) });   // DISC28-D: the swing clock reads the live Speed (FPSWeapon.cs:431/549-556), as the body and the widget already did
+  registerMovementRig(entity, playerWeapon);   // BF-DODGE: the motor's dodge reads the drawn weapon's grip
   playerWeapon.gunReady = () => !pelletsOwed();   // MIXED-PAIR: a blade-and-gun pair's gun fires only with a Pellet for it - else its pull is the blade's
   playerWeapon.shotHeld = () => _heldHit;   // MIXED-PAIR: and its shot is in flight until the arm lets its held hit go (MW-D42) - the blade's turn waits for it
   playerWeapon.animCtx = () => playerWeapon.swingCtx(entity);   // TWO-HANDS: the hand in use (the striking one). AUDIT-RR F1: GetMeleeWeaponAnimTime(player, weaponType, weaponHands) - the swing clock's own ask, so RR's weaponSpeed and RRI's weaponBalance time the blow that lands, not only the widget's clone
@@ -982,6 +998,13 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     // this test sits ahead of the palette guard: a Thunderlock draws
     // in a host that has not loaded ARENA2's palette yet, and a
     // classic weapon still cannot.
+    if (item?.templateIndex === 5864) {   // BF-GEAR2: the Royal Ballista's own strip
+      if (!cache.has('bf-ballista')) {
+        cache.set('bf-ballista', null);
+        bfLoadBallistaArt(renderer).then((art) => cache.set('bf-ballista', art)).catch((e) => console.warn('[weaponRig] ballista art failed', e));
+      }
+      return cache.get('bf-ballista');
+    }
     const thunderlock = isGunType(type);   // PISTOLET: either gun
     if (!thunderlock && !palette) return null;
     // DW1: the key carries the name the atlas is ASKED by. Under Diverse
@@ -1967,6 +1990,11 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       // BOW-CLOCK: no shot starts the arm cannot draw (armLoosing, above) - gesture() is not asked, so its button
       // latch keeps the press made while waiting.
       const armLoosing = armCannotDraw();
+      // BF-GEAR1 (Bunnyfall kit): the Grappling Hook's key - a throw starts when the hands are free
+      try { bfStepBallistaRig({ weapon: playerWeapon.weapon, sheathed: playerWeapon.sheathed, paralyzed }); } catch { /* the feet are not the frame's problem */ }   // BF-GEAR2
+      try { bfStepHeavyGearView({ canvas, renderer, camera, collider, weapon: playerWeapon.weapon, aiming: canAttack && !playerWeapon.sheathed && !paralyzed }); } catch { /* a drawing is not the frame's problem */ }   // BF-GEAR2: the bolt's arc, the hook's rope
+      try { bfStepGrappleRig({ dt, entity, paralyzed, down: !!actionDown?.('GrapplingHook'), say,
+        ready: !armLoosing && !fpsSpellCasting.isPlayingAnim && !climbing && !actTool() && playerWeapon.machine.state === 'Idle' && (entity?.equipCountdown ?? 0) <= 0 }); } catch (e) { console.warn('[grapple]', e); }
       // TECH1 (bible/05-Combat/Weapon-Techniques.md): THE TECHNIQUE KEY, stepped by the rig that owns the frame - every
       // host's - AHEAD of the gesture: a technique's strike and a click's are one machine, and the first to start it holds
       // it. Its gate is the swing's own (drawn, no spell, no cast, no climb, no equip pause, no act's tool, no arm still
@@ -1982,6 +2010,14 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       if (camNow?.pos && camNow?.feet) { _techCam.pos = camNow.pos; _techCam.yaw = camNow.yaw ?? 0; _techCam.pitch = camNow.pitch ?? 0; _techCam.feet = camNow.feet; tc.cam = _techCam; } else tc.cam = null;
       tc.collider = collider?.() ?? null;
       tc.held = !!actionDown?.(TECHNIQUE_ACTION);
+      tc.bfHeld = BF_ABILITY_ACTIONS.map((a) => !!actionDown?.(a) || touchHeld(a));   // BF-ABIL1: Ability 1-4
+      bindBfAbilitySay(say);
+      bindBfAbilityView(entity, playerWeapon);   // BF-ABIL4: the Android Abilities tab reads the weapon in hand
+      bindBfRaceView(entity, playerWeapon, () => technique?.motor?.() ?? null, () => readiedSpell?.() ?? null);   // BF-RACE1: the racial conditions
+      stepBfUtility(entity, !!tc.bfHeld?.[7], say);   // BF-UTIL1: the Utility key, and Trailblazer's end near an enemy
+      stepBfKits(entity, playerWeapon, dt, tc.cam?.feet ?? null, tc.cam?.yaw ?? 0, () => technique?.motor?.() ?? null);   // BF-KIT1: kit timers, bleeds, Focus, Momentum
+      bfStepGuard(entity, { want: !!actionDown?.('Guard') || touchHeld('Guard') || (bfBlockIsGuard(entity) && (blockHeld ? !!blockHeld() : !!actionDown?.('BlockParry'))), able: !paralyzed && !climbing && !playerWeapon.sheathed && playerWeapon.machine.state === 'Idle' && !fpsSpellCasting.isPlayingAnim && (entity?.equipCountdown ?? 0) <= 0, dt });   // BF-REN1: the shield guard
+      bfStepFullDraw(playerWeapon, audio);   // BF-REN1: a bow's full draw creaks and flashes the crosshair
       tc.held2 = !!actionDown?.(SIGNATURE_ACTION) || touchHeld(SIGNATURE_ACTION);   // TECH-KEY2: the martial path's own key - or its touch button (AUDIT TECH-FEEDBACK II F6)
       tc.ready = !paralyzed && !!c && canAttack && !armLoosing && !_heldHit && !!camNow?.pos && !!camNow?.feet;   // AUDIT TECH1: and no plain shot's hit still held for the arm (MW-D42) - the click path's own gate
       tc.cancel = !!activateHeld();
@@ -1991,7 +2027,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       stepTechnique(dt, _techCtx);
       // STAGE 3: Active Block, Parry, and Shove
       const blk = stepActiveBlock(dt, {
-        inputHeld: blockHeld ? !!blockHeld() : !!actionDown?.('BlockParry'),
+        inputHeld: bfBlockIsGuard(entity) ? false : (blockHeld ? !!blockHeld() : !!actionDown?.('BlockParry')),   // BF-REN2: with a shield the Block key is the Bunnyfall guard
         attackHeld: _held,
         entity,
         weapon: playerWeapon.weapon,
@@ -2004,7 +2040,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
         paused: !!technique?.blocked?.(),
       });
       const bv = blockVisualState();
-      if (shieldOn()) shield.setManualBlock?.(blk.blocking, bv.recoil, bv.shove);
+      if (shieldOn()) shield.setManualBlock?.(blk.blocking || bfGuardUp(), bv.recoil, bv.shove);   // BF-REN3: the shield rises for the guard too
       if (fpArm.ready()) {
         fpArm.setBlockState?.(
           bv.guard > 0.005 || bv.shove > 0.005
@@ -2327,7 +2363,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     handheld,   // HT1: Handheld Torches' component, for the pins and the pool
     /** AUDIT 66 F8: the host's teardown - every long-lived thing this
      *  rig owns is freed here, as the hosts free their pools. */
-    dispose() { handheld.dispose(); _handheldWasOn = false; },
+    dispose() { handheld.dispose(); _handheldWasOn = false; bfCancelGrapple(); try { bfHideHeavyGearOverlay(); } catch { /* gone */ } },
     /** DISC6: the rig's frame is handed to another mode's rig - its torch loop falls silent (handheldTorches silence). */
     silenceTorch() { handheld.silence(); },
   };

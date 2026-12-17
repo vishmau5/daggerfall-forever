@@ -318,6 +318,7 @@ import { setBatchDissolve } from '../systems/dissolve.js';   // DISSOLVE
 import { createPortalSet } from './portalFx.js';   // COMPANION-PORTAL   // REVENANT-DUNGEON: a special foe of mine alone may run, and get away
 import { bloodDecalDeps } from '../combat/blood/bloodSwitch.js';   // BLOOD1a
 import { createBloodMarks } from '../combat/blood/bloodMarks.js';   // BLOOD1a: HARD1 - the ring is this context's to own and to end
+import { boltMeta as bfDungeonBoltMeta, bendBolt as bfDungeonBendBolt, ballistaBurst as bfDungeonBallistaBurst } from '../combat/bunnyfall/heavyGear/ballistaFlight.js';   // BF-GEAR2
 import { createHitEffects, bloodCentre } from './hitEffects.js';
 import { orbArchiveFor, ORB_RECORD, noteOrbColour, ORB_SCALE } from '../characters/thunderlockIds.js';   // FIELD-GUN14: what this weapon's shot LOOKS like - the leaf, so no cycle   // FIELD-GUN17: ...and its colour   // FIELD-GUN18: ...and how big it is drawn
 import { bloodHit } from '../combat/blood/bloodDecals.js';   // BLOOD1b: the blow, in the shape the mark's ladder reads
@@ -401,6 +402,8 @@ import { isAbyssMapId } from '../world/oceanHoles.js';   // PITS-WORLD: an Ocean
 import { dungeonIdentity } from './dungeonIdentity.js';   // AUDIT TAMRIEL-WIDE C3: the professions' name for a dungeon, past the Bay too
 import { standAurumCache } from './aurumCacheHost.js';   // AURUM-CACHES: today's Aurum coffer, where this dungeon holds one
 import { FORK_FLAGS } from '../config/forkFlags.js';
+import { startDeathFall as bfStartDeathFall, holdCorpse as bfHoldCorpse, deathFallBatches as bfDeathFallBatches } from '../combat/bunnyfall/deathFall.js';   // BF-COMBAT1
+import { setCleaveDoor as bfSetCleaveDoor } from '../combat/bunnyfall/meleeCleave.js';
 import { bowShotAim, bowShotExtra } from '../ui/bowBloomRing.js';   // BOW-BLOOM: the player's bow shot inside its circle; BOW-FAST: its stacks
 
 
@@ -1315,6 +1318,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // morphologies are authored (E4, rewrite/ bench). Flag off = C3
   // verbatim, untouched.
   const foes = [];
+  const _bfCleaveDoor = { foes: () => foes, hurt: (f, n) => damageFoe(f, n, null, null, { kind: 'melee' }) };   // BF-COMBAT1: the cleave's door here
   // OH-E: GameManager.OnEnemySpawn for the foes stood after the layout (the layout's own are the build's, and There's a
   // Hole in the Bottom of the Ocean - the one listener - reads those at OnSetDungeon), and their LoadID:
   // DaggerfallUnity.NextUID's, here the context's own count (a layout foe's is its block position + marker's)
@@ -4248,7 +4252,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     const pos = fromPlayer
       ? playerShotOrigin(from, dir, muzzle)   // AUDIT FIELD-GUN-MW F2: the one fork, so a world muzzle lands here too
       : [...from];
-    missiles.push({ arrow: true, flatArchive: orbArchiveFor(weapon), weapon, fromPlayer, shooterFoe, aimFoe, pos, dir: [...dir], age: 0, batch: null, draw: null, ...(extra ?? {}) });   // ROAD-H H1c: a PLAYER shaft leaves the BOW HAND - GetAimPosition (DaggerfallMissile.cs:540-550) offsets the camera position 0.11 DOWN the camera's own up and 0.15 to the hand (the other way under FPSWeapon.FlipHorizontal), and it runs INSIDE the missile in DFU (:471), so it runs here rather than at each host's loose; an ENEMY shaft arrives with its own origin already applied (enemyTargets.enemyArrowOrigin)
+    missiles.push({ arrow: true, flatArchive: orbArchiveFor(weapon), weapon, fromPlayer, shooterFoe, aimFoe, pos, dir: [...dir], age: 0, batch: null, draw: null, ...(extra ?? {}), ...(fromPlayer && !extra?.technique?.linearRadius ? bfDungeonBoltMeta(weapon, dir) : null) });   // BF-GEAR2: a ballista's bolt arcs   // ROAD-H H1c: a PLAYER shaft leaves the BOW HAND - GetAimPosition (DaggerfallMissile.cs:540-550) offsets the camera position 0.11 DOWN the camera's own up and 0.15 to the hand (the other way under FPSWeapon.FlipHorizontal), and it runs INSIDE the missile in DFU (:471), so it runs here rather than at each host's loose; an ENEMY shaft arrives with its own origin already applied (enemyTargets.enemyArrowOrigin)
   }
   // S16: the enemy cast - "enemies always cast ready spell instantly
   // once queued" (EntityEffectManager.Update): spend the S10 cost
@@ -4728,6 +4732,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // billboard and lets the data decide, and so does this.
     armFlatAnim(batch, t, ct.archive, ct.record, flatAnims, uploadRecordFrame);
     if (isEliteCorpse(f.entity)) markEliteCorpseBatch(batch, Math.random(), !!f.entity.staffBoss);   // ELITE FOES: the blue outline stays, the embers stop
+    bfHoldCorpse(batch, f._fallUntil); f._fallUntil = 0;   // BF-COMBAT1: unseen until the body has landed
     f.corpseBatch = batch;   // SL2: the rewind frees a corpse BY ITS FOE
     batch.castOnly = !!_npcLane?.has('foe', foeId(f));   // AUDIT MW-NPC II H3: the body stands from the kill - the flat minted under it casts alone from its first frame (the level's pass draws it before drawFoes marks it)
     billboardBatches.push(batch);   // hosts draw + destroy() frees
@@ -5126,6 +5131,21 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     hitEffects?.showImpactFlash(missileArchive(m.spell.element), pos);
   }
   function retireMissile(m) {
+    // BF-GEAR2: a ballista's bolt bursts where it ended, striking up to three more of the dungeon's foes near it
+    if (m.arc && !m.burst) {
+      try {
+        bfDungeonBallistaBurst(m, {
+          targets: foes.filter((f) => f.companion == null),
+          hit: (bolt, f) => playerArrowHitFoe(bolt, f, {
+            playerEntity, playerWeapon, playerFeet: lastPlayerFeet, audio, hitEffects, say: (l) => hudText.add(l),
+            dealDamage: (t, d) => damageFoe(t, d, lastPlayerFeet, bolt.dir, { kind: 'arrow', weapon: bolt.weapon ?? null }),
+            onInflictPoison: (att, tgt, pt) => poisonFoe(f, pt),
+            onAttackFromPlayer: (t, landed) => attackFromPlayer(t, lastPlayerFeet, 'arrow', landed),
+          }),
+          effects: hitEffects, collider,
+        });
+      } catch (e) { console.warn('[ballista]', e); }
+    }
     if (m.draw && m.draw.object) {
       const di = dynamicDraws.indexOf(m.draw);
       if (di >= 0) dynamicDraws.splice(di, 1);
@@ -5178,6 +5198,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       }
       m.age += dt;
       if (m.age > MISSILE_LIFESPAN_S) { retireMissile(m); continue; }
+      bfDungeonBendBolt(m, dt);   // BF-GEAR2: a ballista's bolt falls as it flies
       const step = (m.arrow && !m.flatArchive ? ARROW_FLIGHT_SPEED : MISSILE_SPEED) * (m.speedScale ?? 1) * dt;   // TELL6d: an aimed shot flies x1.3 as fast; BAL-ARCHERY: a shaft, not a spell or an orb
       const { unit: _unit, reach } = missileReach(m.dir, step);   // ROAD-H tail: DaggerfallMissile.cs:333/:337-339's reach along the normalised direction
       // TACT1: cover stops a bolt, and an area spell bursts on it; AUDIT TACT B5: by touch, the bodies before it tested first
@@ -7411,6 +7432,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         spawnCorpse(foe);
         return;
       }
+      try { foe._fallUntil = bfStartDeathFall(renderer, foe.batch, null, { ground: (p) => floorLanding(collider, [p[0], p[1] + 0.2, p[2]]) }); } catch { foe._fallUntil = 0; }   // BF-COMBAT1: the body falls before its corpse shows
       const _roomBody = roomLootOn() && roomCanonOfFoe(foe) != null;
       if (!_roomBody) rollCorpseKit(foe.entity, { luck: liveStat(playerEntity, 'luck') });   // KIT-ROLL: a plain foe's kit, worn by nobody now, on its ladder - before the chime and the sigils read the body (Math.random, as its spawn loot's)
       if (foe._advRecord || foe.livingRole === 'wandering_adventurer' || foe.livingRole === 'rival_adventurer') {
@@ -8282,6 +8304,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     const stepFoes = (stepDt) => {
     dt = stepDt;   // the call's time in the frame's own name - the loop's text as it stood, and no binding shadowing the frame's (MAC-L1b's no-shadow)
     _mobileBatches.length = 0;
+    bfSetCleaveDoor(_bfCleaveDoor);   // BF-COMBAT1: the dungeon's foes take the cleave while it runs
     _npcStood.length = 0;
     npcLane?.begin();
     let _fi = -1;
@@ -8783,6 +8806,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // every chunk TWICE a frame, and the standalone host drew them only
     // while a foe, a drop or a spell was alive: clear the level and the
     // floor went clean. The host owns the pass, as the other three do.
+    _mobileBatches.push(...bfDeathFallBatches(renderer));   // BF-COMBAT1: the falling bodies, with the foes
     if (_mobileBatches.length || _dropBatches.length || _spellBatches.length) {
       renderer.drawBillboards([..._mobileBatches, ..._dropBatches, ..._spellBatches],
         _bbRight, UP_Y);

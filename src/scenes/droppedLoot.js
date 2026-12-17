@@ -263,7 +263,8 @@ export function createDroppedLoot({ renderer, getTexture, uploadRecordFrame, pic
    *  so a pile survives every floating-origin recenter - the same
    *  law the player half of the envelope rides. */
   function snapshotWorld(toNative) {
-    return piles.filter((p) => p.items.length && !p.unsaved).map((p) => {   // WOD5: a LoadID-0 container is never registered
+    return piles.filter((p) => p.items.length && !p.unsaved && !p.placed).map((p) => {   // KIT73: a placed piece is its registry's (systems/gear/placeGear.js)
+         // WOD5: a LoadID-0 container is never registered
       const wc = toNative(p.pos);
       // G5: `archive` rides beside `record` because DFU's
       // LootContainerData_v1 carries BOTH (textureArchive/textureRecord,
@@ -301,7 +302,7 @@ export function createDroppedLoot({ renderer, getTexture, uploadRecordFrame, pic
    *  container's identity travels beside them, DFU's loadID
    *  (DaggerfallInterior.cs:885-889). */
   function snapshotScene() {
-    return piles.filter((p) => (p.items.length || p.container) && p.owner !== 'wild' && !p.unsaved).map((p) => ({   // STUCK-ARROWS: nor a LoadID-0 container (WOD5: "no save and no scene cache carries it") - a stuck shaft   // WILD1: a body's remains are the room's (net/wild/wildRemains.js), never a scene cache's - a copy at every re-entry
+    return piles.filter((p) => (p.items.length || p.container) && p.owner !== 'wild' && !p.unsaved && !p.placed).map((p) => ({   // STUCK-ARROWS: nor a LoadID-0 container (WOD5: "no save and no scene cache carries it") - a stuck shaft   // WILD1: a body's remains are the room's (net/wild/wildRemains.js), never a scene cache's - a copy at every re-entry
       pos: [...p.pos], archive: p.archive, record: p.record,
       container: !!p.container, containerKey: p.containerKey ?? null,
       items: p.items.map((it) => ({ ...it })),
@@ -385,7 +386,7 @@ export function createDroppedLoot({ renderer, getTexture, uploadRecordFrame, pic
   function lootTargets() {
     const out = [];
     piles.forEach((p) => {
-      if (!alive(p) || presented(p)) return;   // PI1: a presented shift-drop is pressed as its item (the layer's own target)
+      if (!alive(p) || presented(p) || p.ghost) return;   // KIT73: the placement's ghost is no container   // PI1: a presented shift-drop is pressed as its item (the layer's own target)
       out.push({ key: `droppedLoot:${p.id}`, aabb: { min: [p.pos[0] - 0.5, p.pos[1], p.pos[2] - 0.5], max: [p.pos[0] + 0.5, p.pos[1] + 0.6, p.pos[2] + 0.5] }, distance: RAY_DISTANCE, reach: TREASURE_ACTIVATION_DISTANCE });
     });
     for (const t of physical.targets()) out.push(t);   // PI1: every item standing as itself

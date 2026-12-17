@@ -23,6 +23,7 @@
 
 import { CLASSIC_UPDATE_INTERVAL } from '../weaponStates.js';
 import { MELEE_DISTANCE, withinYaw } from './enemyMotor.js';
+import { startCastTell as bfStartCastTell, castTellState as bfCastTellState } from '../../combat/bunnyfall/renaissance/castTell.js';   // BF-REN1
 import { resetMeleeTimer } from './enemyAttack.js';
 import { effectsAlreadyOnTarget } from '../../systems/effects.js';
 // SetReadySpell's silence refusal (EntityEffectManager.cs:314-316):
@@ -165,7 +166,23 @@ export class EnemyCaster {
    *   activeEffects)
    * @returns { spell, touch } once per decision, or null
    */
-  update(dt, ai, attack, playerFeet, playerEntity) {
+  update(dt, ai, attack, playerFeet, playerEntity) {   // BF-REN1: a held decision is cast when its wind-up lands
+    const held = this._bfHeld;
+    if (held) {
+      const fate = bfCastTellState(ai, held, MELEE_DISTANCE);
+      if (fate === 'hold') return null;
+      this._bfHeld = null;
+      if (fate === 'cast') return { spell: held.spell, touch: held.touch };
+      return null;   // a broken wind-up casts nothing this frame
+    }
+    const dec = this.bfDecide(dt, ai, attack, playerFeet, playerEntity);
+    const blow = dec ? bfStartCastTell(ai, dec, playerFeet) : null;
+    if (!blow) return dec;
+    this._bfHeld = { spell: dec.spell, touch: dec.touch, blow };
+    return null;
+  }
+
+  bfDecide(dt, ai, attack, playerFeet, playerEntity) {
     const ent = this.entity;
     if (!ent.spells?.length || ai?._pilot?.cast) return null;   // STAFF-PILOT (systems/staffBossPilot.js): a boss a staff member steers casts only after their right click
     const dist = ai._dist;

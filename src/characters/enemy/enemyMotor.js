@@ -87,6 +87,7 @@ import { wrapAngle } from '../../world/mat4.js';   // ONCRASH1: the port's one a
 import { MOBILE_TYPES } from '../mobile/mobileTypes.js';
 import { coverDistance } from '../../ai/cover.js';   // TACT1: billboards are cover (sight, the clear shot)
 import { groundHit } from '../../player/groundRay.js';   // AUDIT GROUND-BOLT C1: the clear shot meets the terrain, as the shot does
+import { vanishedFrom as bfVanishedFrom } from '../../combat/bunnyfall/kits/vanish.js';   // BF-KIT1
 import { tacticsStep, tacticsNow, breakWindup } from '../../ai/tactics.js';   // TACT2: the tactics brain; TELL1: its clock, for the stagger's end
 
 // C15 knockback (EnemyMotor.KnockbackMovement): classic units through
@@ -695,7 +696,7 @@ export class EnemyAI {
     // card's pick "Monsters ignore hidden staff"): a departure from DFU - a staff member hidden from players is no one to
     // a foe either. Never seen, never heard, never stealth-detected, and the blind pursuit given up at once (no
     // giveUpTimer to spend, so no TakeAction); a seer sees no more of them than anyone does
-    if (senses?.playerUnseen && this.targetIsLocalPlayer) { this.inSight = false; this.detected = false; this.giveUpTimer = 0; return; }
+    if ((senses?.playerUnseen || (senses && bfVanishedFrom(this))) && this.targetIsLocalPlayer) {   /* BF-KIT1: a short blade's Vanish */ this.inSight = false; this.detected = false; this.giveUpTimer = 0; return; }
     // C-slice: EnemySenses clears actionDoor at every CanSeeTarget
     // (:879) and records the ray's blocking door; the host resolves
     // the key against its action registry for OpenDoors.

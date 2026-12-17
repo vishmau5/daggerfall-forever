@@ -76,6 +76,7 @@ export const wearableItem = (item) => !!item && createEquipTable().getEquipSlot(
  *  per hand); the port's single entity.equipCountdown sums them,
  *  the CH3 collapse kept. */
 export function equipDelayFor(item) {
+  if (item?.templateIndex === 5864) return 6000;   // BF-GEAR2: the Royal Ballista takes six seconds to ready
   // AUDIT-RR2 G8: `EquipDelayTimes[item.GroupIndex]` (DaggerfallInventoryWindow.cs:1168-1182) - a custom class answers its
   // own GroupIndex virtual (ItemArchersAxe.cs:28-31 -> 3, ItemLightFlail.cs:28-31 -> 6); 513 - 113 fell off the table
   const gi = customItemClass(item?.templateIndex)?.groupIndex

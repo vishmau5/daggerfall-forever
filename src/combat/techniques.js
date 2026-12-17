@@ -41,6 +41,12 @@ import {
 } from './technique/techniqueRoster.js';
 import { signatureFor, signatureById, SIGNATURE_IDS, SIGNATURE_TECHNIQUES } from '../systems/martialPaths.js'; // MARTIAL3: a martial path's signature - the key's answer when the weapon carries no line
 import { techniqueLineOf, lootRarityOn, rarityKnown } from '../systems/loot/lootRarity.js';
+import { BF_ABILITY_IDS } from './bunnyfall/abilities/bfAbilityTechniques.js';   // BF-ABIL1
+import { bfAbilityHand, bfAbilityRefusalText } from './bunnyfall/abilities/bfAbilities.js';
+import { bfBeatBlow, bfNextBeat } from './bunnyfall/abilities/bfAbilities.js';   // BF-ABIL2
+import { bfStageHand } from './bunnyfall/abilities/bfAbilities.js';   // BF-ABIL3
+import { bindBfAbilityWait } from './bunnyfall/abilities/bfAbilities.js';   // BF-ABIL4
+import { setKitWaitCutter } from './bunnyfall/kits/kitHooks.js';   // BF-KIT1
 import { EQUIP_SLOTS } from '../systems/equip.js';
 import { sigilDueling } from '../systems/sigil/sigil.js';
 import { FATIGUE_MULTIPLIER } from '../systems/statMods.js';
@@ -98,7 +104,7 @@ export const readyAgainText = (name) => `${name} is ready again.`;
  *  a martial path's signature after them (`sig:<path>`), which its forms share - a Ranger's shot and pounce are one
  *  cooldown, whichever weapon is in hand. */
 const SIGNATURE_PATHS = Object.freeze([...new Set(SIGNATURE_IDS.map((id) => SIGNATURE_TECHNIQUES[id].path))]);
-const TECH_IDS = Object.freeze([...Object.keys(TECHNIQUES), ...SIGNATURE_PATHS.map((p) => `sig:${p}`)]);
+const TECH_IDS = Object.freeze([...Object.keys(TECHNIQUES), ...SIGNATURE_PATHS.map((p) => `sig:${p}`), ...BF_ABILITY_IDS]);   // BF-ABIL1: each ability its own cooldown
 const TECH_INDEX = Object.freeze(
   Object.fromEntries([
     ...TECH_IDS.map((id, i) => [id, i]),
@@ -126,6 +132,9 @@ const fresh = () => ({
   restores: null,
 });
 let _s = fresh();
+/** BF-ABIL1: the four ability keys' last frame. */
+const _bfPrev = [false, false, false, false];
+const BF_NONE = Object.freeze([false, false, false, false]);
 
 /** The item a technique is read from: the weapon in the hand that swings (DFU's used hand - PlayerWeapon.weapon, the equip
  *  table's own object), or bare-handed the Gauntlets worn. The beast's claws have none. TWO-HANDS (AUDIT): with both hands
@@ -181,12 +190,15 @@ function signatureInHand(entity, pw, item) {
 /** TECH-KEY2: the technique a key answers - the technique key's (a line first, a signature when free), or the signature
  *  key's: the held path's signature for the weapon in hand, whatever line it carries. */
 export const handOfKey = (key, entity, pw) =>
-  key === 2 ? signatureInHand(entity, pw, techniqueItem(entity, pw)) : techniqueInHand(entity, pw);
+  key >= 3 ? bfAbilityHand(key - 2, entity, pw)   // BF-ABIL1: keys 3-6 are Ability 1-4
+  : key === 2 ? signatureInHand(entity, pw, techniqueItem(entity, pw)) : techniqueInHand(entity, pw);
 /** The name a technique is said by: its own once its piece is known, else UNKNOWN_TECHNIQUE (AUDIT TECH1). */
 export const techniqueName = (hand) =>
   hand?.known === false ? UNKNOWN_TECHNIQUE : (hand?.tech?.name ?? UNKNOWN_TECHNIQUE);
 /** Seconds left on a technique's cooldown (0 ready). */
 export const techniqueWait = (id) => Math.max(0, _s.wait[TECH_INDEX[id]] ?? 0);
+bindBfAbilityWait(techniqueWait);   // BF-ABIL4: the ability list reads each ability's cooldown
+setKitWaitCutter((ids, s) => { for (const id of ids) { const i = TECH_INDEX[id]; if (i != null && _s.wait[i] > 0) _s.wait[i] = Math.max(0, _s.wait[i] - s); } });   // BF-KIT1: Bloodrush
 /** The fatigue a technique costs, in the entity's own units (the sheet's points x FATIGUE_MULTIPLIER). A technique is a
  *  burst bought on purpose, so BALANCE1's drain scale is not on it (statMods.js FATIGUE_DRAIN_SCALE's own exception). */
 export const techniqueFatigue = (tech) => Math.max(0, Math.round((tech?.fatigue ?? 0) * FATIGUE_MULTIPLIER));
@@ -425,6 +437,7 @@ export function flightApex(from, to, apex, bodyH, collider) {
  * apex that fits the room over its path (flightApex), or is no aim at all (NO_ROOM_TEXT).
  */
 export function aimFor(tech, cam, collider, foes = undefined) {
+  if (foes === undefined && typeof tech?.bfFoes === 'function') foes = tech.bfFoes();   // BF-ABIL5: a marked enemy is the one aimed at
   const res = aimAt(tech, cam, collider, foes);
   if (!res.ok || !res.point || (tech.mech !== 'leap' && tech.mech !== 'dash') || !cam?.feet || !cam?.pos) return res;
   const apex = flightApex(
@@ -609,6 +622,22 @@ export function stepTechnique(dt, ctx) {
     released2 = !held2 && _s.prev2;
   _s.prev = held;
   _s.prev2 = held2;
+  // BF-ABIL1: the four ability keys - the first newly pressed one is the press
+  const bfHeld = ctx.bfHeld ?? BF_NONE;
+  let bfPressed = 0;
+  const bfReleased = [false, false, false, false];
+  for (let i = 0; i < 4; i++) {
+    const h = !!bfHeld[i];
+    if (h && !_bfPrev[i] && !bfPressed) bfPressed = 3 + i;
+    if (!h && _bfPrev[i]) bfReleased[i] = true;
+    _bfPrev[i] = h;
+  }
+  for (let i = 4; i < 7; i++) {   /* BF-RACE1: and key 9, the racial ability */   // BF-ABIL5: keys 7 and 8 are Ability 5 and 6 (the combinations)
+    const h = !!bfHeld[i];
+    if (h && !_bfPrev[i] && !bfPressed) bfPressed = 3 + i;
+    if (!h && _bfPrev[i]) bfReleased[i] = true;
+    _bfPrev[i] = h;
+  }
   if (_s.act) stepAct(step, ctx); // AUDIT TECH-FX: no act, no call (its number boxed a frame at rest)
   if (_s.aim) {
     const a = _s.aim;
@@ -619,7 +648,7 @@ export function stepTechnique(dt, ctx) {
       return;
     } // the weapon changed, sheathed, a spell readied - or set aside
     a.target = aimFor(hand.tech, ctx.cam, ctx.collider);
-    if (!(a.key === 2 ? released2 : released)) return;
+    if (!(a.key >= 3 ? bfReleased[a.key - 3] : a.key === 2 ? released2 : released)) return;   // BF-ABIL1
     _s.aim = null;
     const why = refusal(hand, ctx, a.key); // asked again at the release: a run may have spent the fatigue, a duel begun
     if (why) {
@@ -633,8 +662,8 @@ export function stepTechnique(dt, ctx) {
     execute(hand, ctx, a.target);
     return;
   }
-  if (!pressed && !pressed2) return;
-  const key = pressed ? 1 : 2;
+  if (!pressed && !pressed2 && !bfPressed) return;
+  const key = pressed ? 1 : pressed2 ? 2 : bfPressed;   // BF-ABIL1
   const hand = handOfKey(key, ctx.entity, ctx.pw);
   const why = refusal(hand, ctx, key);
   if (why) {
@@ -652,6 +681,7 @@ export function stepTechnique(dt, ctx) {
 export function refusal(hand, ctx, key = 1) {
   const pw = ctx.pw;
   if (pw?.weapon?.werecreatureClaws) return BEAST_TEXT;
+  if (!hand && key >= 3) return bfAbilityRefusalText(key - 2, ctx.entity, pw);   // BF-ABIL1: not learned, or none for this weapon
   if (!hand && key === 2) return noSignatureText(); // TECH-KEY2: no path held, or the weapon is not one of its pair
   if (!hand)
     return pw?.weapon && techniqueLineOf(ctx.entity?.equip?.slots?.[EQUIP_SLOTS.Gloves])
@@ -706,6 +736,7 @@ export function refusal(hand, ctx, key = 1) {
 /** Pay a technique's price: its fatigue through the host's drain (or the entity, with no door), its cooldown - and the
  *  press told (AUDIT MARTIAL L1 L3: a path's window opens as the press goes, `use` its token). */
 function pay(hand, ctx, use) {
+  if (hand.bfFree) return;   // BF-ABIL3: a combo's later stage - its price was paid with the first
   const n = techniqueFatigue(hand.tech);
   if (ctx.door?.drainFatigue) ctx.door.drainFatigue(n);
   else ctx.entity.fatigue = Math.max(0, (ctx.entity.fatigue ?? 0) - n);
@@ -718,15 +749,20 @@ function execute(hand, ctx, target) {
   const t = hand.tech,
     pw = ctx.pw;
   const use = { id: hand.id }; // MARTIAL3: ONE PRESS - the token its every blow and shaft carries (techniqueBlow.js tellTechniqueLanded)
+  if (t.mech === 'self') {   // BF-RACE1: a stance - no strike; its price paid, its buffs taken by the used listeners
+    pay(hand, ctx, use);
+    return;
+  }
   if (t.mech === 'swing') {
     const blow = swingBlow(hand.id, hand.value, ctx.cam, { use, backs: backsAt(ctx.cam?.feet) }); // TECH-BACKSTAB: read at the press
+    bfBeatBlow(hand, blow, 0);   // BF-ABIL2: a combo's first beat carries its own share
     pw.techniqueBlow = blow;
     if (!ctx.startSwing?.(t.strike)) {
       pw.techniqueBlow = null;
       return;
     }
     pay(hand, ctx, use);
-    _s.act = { kind: 'swing', hand, blow, pw, t: 0 };
+    _s.act = { kind: 'swing', hand, blow, pw, t: 0, use, beat: 0 };   // BF-ABIL2: the press's token and the beat, for the next
     cue(hand, 'release', ctx); // TECH-FX
     return;
   }
@@ -793,7 +829,22 @@ function stepAct(dt, ctx) {
       a.blow.feet = [...ctx.cam.feet];
       if (a.blow.arc !== 'all' && !a.blow.target) a.blow.yaw = ctx.cam.yaw ?? a.blow.yaw;
     }
-    if ((a.t > 0 && pw.machine?.state === 'Idle') || a.t > SWING_GIVE_UP_S) endAct(pw);
+    if ((a.t > 0 && pw.machine?.state === 'Idle') || a.t > SWING_GIVE_UP_S) {
+      // BF-ABIL2: a Bunnyfall combo strikes its next beat as the last one ends, while the same weapon is still ready
+      const nx = a.t <= SWING_GIVE_UP_S && ctx.ready && (pw.restingWeapon ?? pw.weapon ?? null) === a.hand.item ? bfNextBeat(a.hand, a.beat ?? 0) : null;
+      endAct(pw);
+      if (nx?.stage) {   // BF-ABIL3: a later stage that moves - a second dash or hop - flies, then strikes
+        const h2 = bfStageHand(a.hand, nx);
+        const tg = aimFor(h2.tech, ctx.cam, ctx.collider);
+        if (tg?.ok) { execute(h2, ctx, tg); return; }
+      }
+      if (nx) {
+        const blow = bfBeatBlow(a.hand, swingBlow(a.hand.id, a.hand.value, ctx.cam, { use: a.use, backs: backsAt(ctx.cam?.feet) }), nx.beat);
+        pw.techniqueBlow = blow;
+        if (ctx.startSwing?.(nx.strike)) _s.act = { kind: 'swing', hand: a.hand, blow, pw, t: 0, use: a.use, beat: nx.beat };
+        else pw.techniqueBlow = null;
+      }
+    }
     return;
   }
   if (a.kind === 'shot') {
@@ -834,7 +885,7 @@ function stepAct(dt, ctx) {
       a.struck = true;
       // AUDIT TECH1: the swing's own gate at the strike, as at the press - sheathed, a spell readied, paralyzed, the weapon
       // changed in the air: no blow (a bow swapped in would have looked a plain shot on landing)
-      if (!ctx.ready || techniqueInHand(ctx.entity, pw)?.item !== a.hand.item) {
+      if (!ctx.ready || (a.hand.signature === 'bunnyfall' ? (pw.restingWeapon ?? pw.weapon ?? null) : techniqueInHand(ctx.entity, pw)?.item) !== a.hand.item) {   // BF-ABIL3: an ability's weapon is the one in hand, not a found line's
         endAct(pw);
         return;
       }
@@ -854,7 +905,8 @@ function stepAct(dt, ctx) {
       );
       pw.techniqueBlow = blow;
       // TECH-FX: the landing's strike knows where the body left (`from` - a Lunge's trail runs from it)
-      if (ctx.startSwing?.(a.hand.tech.strike)) _s.act = { kind: 'swing', hand: a.hand, blow, pw, t: 0, from: a.from };
+      bfBeatBlow(a.hand, blow, 0);   // BF-ABIL2: a flight's strike is a combo's first beat
+      if (ctx.startSwing?.(a.hand.tech.strike)) _s.act = { kind: 'swing', hand: a.hand, blow, pw, t: 0, from: a.from, use: a.use, beat: 0 };
       else {
         pw.techniqueBlow = null;
         _s.act = null;
@@ -929,6 +981,15 @@ function loose(a, ctx) {
     ctx.noteShot?.(weapon);
     // TECH-FX: the shot's kick, its flare and its tracer - laid down the look the shaft flies, to the first thing it meets
     // there (AUDIT TECH-FX: the aim's lane was the release's, flat, and the player may turn before the string goes)
+    // BF-ABIL3: a Bunnyfall volley (Ghost Volley 2, Broadhead Barrage 3) looses its other arrows in a tight fan
+    for (let k = 1; k < (t.bf?.arrows ?? 1); k++) {
+      const s2 = { summoned: false };
+      if (!spendAmmoFor(items, weapon, s2)) break;
+      const yaw = (ctx.cam.yaw ?? 0) + (t.bf.spread ?? 0.04) * (k % 2 ? 1 : -1) * Math.ceil(k / 2), pit = ctx.cam.pitch ?? 0;
+      ctx.door?.fireArrow?.(ctx.cam.pos, [Math.sin(yaw) * Math.cos(pit), Math.sin(pit), Math.cos(yaw) * Math.cos(pit)], {
+        sky: false, weapon, technique: { id: hand.id, mult, pierce: t.through, use: a.use }, speedScale: t.speed, summoned: s2.summoned,
+      });
+    }
     const reach = rayHit(ctx.cam.pos, look, t.length, ctx.collider);
     cue(hand, 'loose', ctx, { len: Number.isFinite(reach) ? reach : t.length });
     _s.act = null;

@@ -221,8 +221,8 @@ export function entityResistMod(entity, elements) {
 }
 /** The weapon's rolled damage through every registered modifier, in
  *  registration order. */
-export function weaponDamageMods(weapon, damage) {
+export function weaponDamageMods(weapon, damage, attacker = null) {   // BF-COMBAT2: the attacker too (Bunnyfall's steady roll asks)
   let d = damage;
-  for (const fn of _weaponMods.values()) d = fn(weapon, d);
+  for (const fn of _weaponMods.values()) d = fn(weapon, d, attacker);
   return d;
 }

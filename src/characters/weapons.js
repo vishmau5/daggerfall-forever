@@ -133,6 +133,7 @@ const MIN_DAMAGE = new Map(
   ].flatMap(([ws, v]) => ws.map((w) => [w, v])),
 );
 export function weaponMinDamage(weapon) {
+  if (weapon === 5864) return 7;   // BF-GEAR2: the Royal Ballista, 5-19 x1.4 (Dungeon Systems)
   if (weapon === THUNDERLOCK_TEMPLATE) return THUNDERLOCK_SPAN.min; // THE DEPARTURE, below
   if (weapon === PISTOLET_TEMPLATE) return PISTOLET_SPAN.min; // PISTOLET: the second gun's, the same departure
   const cls = customItemClass(weapon); // RRI1: GetBaseDamageMin
@@ -169,6 +170,7 @@ const MAX_DAMAGE = new Map(
   ].flatMap(([ws, v]) => ws.map((w) => [w, v])),
 );
 export function weaponMaxDamage(weapon) {
+  if (weapon === 5864) return 27;   // BF-GEAR2: the Royal Ballista
   if (weapon === THUNDERLOCK_TEMPLATE) return THUNDERLOCK_SPAN.max; // THE DEPARTURE, below
   if (weapon === PISTOLET_TEMPLATE) return PISTOLET_SPAN.max; // PISTOLET
   const cls = customItemClass(weapon); // RRI1: GetBaseDamageMax
@@ -226,6 +228,7 @@ export function weaponSkillUsed(templateIndex) {
   // rather than swung and it spends ammunition, so every law that asks
   // which skill a hit was scored on answers Archery from here, without
   // any of them learning that a new weapon exists.
+  if (templateIndex === 5864) return SKILLS.Archery;   // BF-GEAR2: the Royal Ballista is a bow
   if (templateIndex === THUNDERLOCK_TEMPLATE) return SKILLS.Archery;
   if (templateIndex === PISTOLET_TEMPLATE) return SKILLS.Archery; // PISTOLET: fired, and it spends the Pellet - the same answer
   if (templateIndex === HAND_WRAPS_TEMPLATE) return SKILLS.HandToHand; // HAND-WRAPS: the fists' own skill

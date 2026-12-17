@@ -227,6 +227,12 @@ export const ACTIONS = Object.freeze([
   'BlockParry',
   // TACTICAL-PAUSE & UNIT-INSPECT: toggle tactical pause (unlock cursor, read tooltips, pick 3D units) & inspect target/Bestiary
   'TacticalPause', 'InspectTarget',
+  'GrapplingHook',   // BF-GEAR1: Dungeon Systems' Grappling Hook (Bunnyfall kit)
+  'Ability1', 'Ability2', 'Ability3', 'Ability4',   // BF-ABIL1: Bunnyfall's weapon abilities, by rank
+  'Ability5', 'Ability6',   // BF-ABIL5: Bunnyfall's combinations, rank 75 and 100
+  'Ability7',   // BF-RACE1: the racial ability
+  'Ability8',   // BF-UTIL1: the utility ability
+  'Guard',   // BF-REN1: raise the shield (hold; raise it just before a blow to parry)
 ]);
 
 /** AUDIT SOC D3: THE PORT'S OWN ROWS, NAMED SO THE CLASSIC WINDOWS CAN YIELD THEM.
@@ -246,7 +252,11 @@ export const PORT_ACTIONS = Object.freeze(['SocialInteract', 'QuickUse1', 'Quick
   'BoatTimeScaleUp', 'BoatTimeScaleDown', 'BoatTimeScaleReset', 'TravelView', 'WalkMode', 'TogglePerspective', 'ActChoice', 'BoatSailUp', 'BoatSailDown', 'Professions',
   'LegacyFamily', 'ModeWheel', 'WeaponTechnique', 'Spyglass', 'SaddlePanel', 'ShipHold', 'ShotCycle', 'PartyPing', 'Decorate', 'SignatureTechnique', 'PvpFlag', 'HoldFreeMouse',
   'UndeadNexus', 'UndeadFollow', 'UndeadGuard', 'UndeadAttack', 'UndeadFeignDeath', 'UndeadRecall', 'UndeadDismiss', 'UndeadDetonate', 'BlockParry',
-  'TacticalPause', 'InspectTarget']);   // HOLD-FREE-MOUSE   // PARTY-PING: the party's ping   // the decorator, unbound   // SHOT-KINDS: the guns' load   // CARGO-ANYWHERE: the ship's hold   // SPYGLASS: the captain's glass   // TECH1: the weapon's technique   // LEGACY1: Project Legacy's family tree; MODE-WHEEL: the mode wheel   // KB1; TV1; PADWALK; VIEW-TOGGLE; PROF1   // QUICK-LOOT B4: the plaque's two, drawn in the enhanced pane under their own heading - the classic windows cannot draw them at all
+  'Guard',   // BF-REN1: yields
+  'Ability8',   // BF-UTIL1: yields
+  'Ability7',   // BF-RACE1: yields
+  'Ability5', 'Ability6',   // BF-ABIL5: the port's own rows yield
+  'TacticalPause', 'InspectTarget', 'GrapplingHook', 'Ability1', 'Ability2', 'Ability3', 'Ability4']);   // HOLD-FREE-MOUSE   // PARTY-PING: the party's ping   // the decorator, unbound   // SHOT-KINDS: the guns' load   // CARGO-ANYWHERE: the ship's hold   // SPYGLASS: the captain's glass   // TECH1: the weapon's technique   // LEGACY1: Project Legacy's family tree; MODE-WHEEL: the mode wheel   // KB1; TV1; PADWALK; VIEW-TOGGLE; PROF1   // QUICK-LOOT B4: the plaque's two, drawn in the enhanced pane under their own heading - the classic windows cannot draw them at all
 
 const ACTION_SET = new Set(ACTIONS);
 
@@ -580,6 +590,12 @@ export const ACTION_GROUPS = Object.freeze([
   g('Combat', [
     ['ReadyWeapon', 'Ready or sheathe weapon'], ['SwingWeapon', 'Swing weapon'], ['BlockParry', t('input.action.blockParry', 'Block / Parry (hold to block, tap to parry)')], ['SwitchHand', 'Switch hand'],
     ['WeaponTechnique', 'Weapon technique (hold to aim)'],   // TECH1
+    ['GrapplingHook', 'Throw the grappling hook'],   // BF-GEAR1
+    ['Ability1', 'Ability 1 (rank 25)'], ['Ability2', 'Ability 2 (rank 50)'], ['Ability3', 'Ability 3 (rank 75)'], ['Ability4', 'Ability 4 (rank 100)'],   // BF-ABIL1
+    ['Ability5', 'Combination (rank 75)'], ['Ability6', 'Combination (rank 100)'],   // BF-ABIL5
+    ['Ability7', 'Racial ability'],   // BF-RACE1
+    ['Ability8', 'Utility ability'],   // BF-UTIL1
+    ['Guard', 'Raise shield (hold; just before a blow to parry)'],   // BF-REN1
     ['SignatureTechnique', 'Martial technique (hold to aim)'],   // TECH-KEY2: the held path's signature
     ['ShotCycle', 'Shot (aboard)'],   // SHOT-KINDS: the guns' load at a helm, stepped on
   ]),

@@ -9,6 +9,7 @@
 import { wireDelve } from '../net/delve/delveLink.js';   // DELVE II (DLV3): the session's doors to a dungeon's encounters
 import { hasCrimeWitness } from '../systems/witnesses.js';
 import { coverDistance } from '../ai/cover.js';
+import { bindBfOutdoors } from '../combat/bunnyfall/abilities/bfRacial.js';   // BF-RACE1
 import { DecisionBoxWindow } from '../ui/decisionBox.js';   // REST-WARN2: the Plus decision box
 import { wildGiantsAt, WILD_GIANT_STAND_M, WILD_GIANT_RESPAWN_MS, giantGroundBlocked } from '../systems/wild/wildGiants.js';   // ZONE-GIANTS
 import { cyrodiilMask } from '../systems/wild/cyrodiilZone.js';   // WW-C2: the open zone is Cyrodiil's
@@ -357,7 +358,12 @@ import { faunaBandAt, installTamrielFauna, bandGroundPastBay } from '../systems/
 import { etherWoods, etherClimateIndex, etherPoliticIndex, etherFrame, inEther, inEtherLaw, onBayOrEther, isleAt, islesNear, veilhaven, ETHER_SEA_NAME, ETHER_SEA_TITLE, CROSS_X, etherLight, ETHER_KEY_TINT } from '../world/ethericSea.js';   // ETHER-SEA: the Eltheric Ocean's ground and its box
 import { etherTemplates, etherTemplateOf, synthesizeEtherLocation, etherPlaceIsle, etherPlaceRows, ETHER_REGION, ETHER_REGION_NAME, isEtherPlaceId } from '../world/etherPlaces.js';   // ETHER-PLACES: the isles' towns and ruins; ETHER-OW: their pixels and far rows, the Overworld's
 import { tamrielFrameInBay, inBay, inBay as onTheBay } from '../world/tamriel/tamrielFrame.js';   // TAMRIEL2: the frame the world streams over, and the Bay's own ground (WW3 reads it as inBay, TESA as onTheBay)
-import { createLandforms, landformSites, landformClimates } from '../world/landforms.js';   // LANDFORM1-3: the shaped ground, and what it lifts a point by; AUDIT LANDFORMS II I1: the lift's fade beside the sea
+import { createLandforms, landformSites, landformClimates } from '../world/landforms.js';
+import { fortPlaces as bfFortPlaces } from '../world/forts/fortWorld.js';   // BF-FORTS2
+import { setCleaveDoor as bfSetCleaveDoor } from '../combat/bunnyfall/meleeCleave.js';   // BF-COMBAT1
+import { setShieldGateClock as bfSetShieldGateClock } from '../combat/bunnyfall/shieldGate.js';   // BF-COMBAT2
+import { createDffFortPeople as bfCreateFortPeople } from '../mods/forts/people/fortPeopleHost.js';   // BF-FORTS3
+import { fortRecords as bfFortRecords } from '../world/forts/fortPixel.js';   // LANDFORM1-3: the shaped ground, and what it lifts a point by; AUDIT LANDFORMS II I1: the lift's fade beside the sea
 import { ecotoneOwner } from '../world/ecotone.js'; import { MAP_W, MAP_H } from '../world/road/roadNetwork.js';   // ECOTONE1: a border point's owner, the pixel's lattice origin, the map's edges
 import { trackerMarks } from './huntHost.js';   // PROF7: Hunting's bodies - a kind in it, the kills that stamp them, a Tracker's marks; INDOOR-SKIN: the pool by the mode
 import { freePull } from '../systems/travel/freePull.js';   // OW-FREE-STRAIGHT, moved out (HOST-SPLIT)
@@ -568,6 +574,7 @@ import { egSpoilsDay, egSpoilsList, egSpoilsSeedOf, EG_SPOILS_TEXT } from '../sy
 import { egReliquaryGrant } from '../systems/eliteGates/egSpoils.js';   // AUDIT EG III (Elite-Gates.md section 16.3): an end's Reliquaries opened
 import { createSdSpoils, clearOfPillars } from './superDungeon/sdSpoils.js';   // SD9e: thrown from where it fell; AUDIT SD: the way home clear of the arena's pillars
 import { slainLine, serpentBossOf, serpentBossById, sameSerpentSite, SERPENT_NATIVE_PER_M } from '../net/serpent/serpentLaw.js';   // SERPENT1: the hub's word of its kill, in the chat (AUDIT SERPENT S1: my own site's alone)
+import { createSoloGateRoom, soloSub } from '../systems/gate/solo/soloGateRoom.js';   // BF-GATES1: offline Oblivion Gates
 import { createGateCourt, courtSaySeconds } from './gate/gateCourt.js';   // WB4: the fight on this screen - the boss drawn, heard and read, and his blows on me
 import { arsenalSeams } from './gate/gateArsenal.js';   // WB14a: the arsenal's seams on my peer id and my body, wired in one entry
 import { DeadlandsRenderer, skyGain, anchoredClock } from '../render/deadlands.js';   // WB6a: the Deadlands' sky and sea round the Burning Court
@@ -1567,6 +1574,11 @@ export async function bootWorld(canvas, renderer, params, status) {
   // mod's four-valued one, both off worldMinutes()), so an online boot dressed the world in the session clock's
   // season and the shared clock's turned it over on the first frame.
   // TIME1: and the SKY beside the shared clock - the hour, the date and the moons at their own rate (net/skyLaw.js), through the same offset
+  // BF-GATES1: OFFLINE GATES - a single-player game's gate on the game's own clock (the gate law is game minutes, so the
+  // game's clock read as the relay-clock instant the online world would read it at); the court's fight on this device
+  const _soloGates = !params.has('online') && getPref('bfSoloGates') !== false;
+  globalThis.__dffSoloGates = _soloGates;   // BF-GATES1: the omen's lines say game time, not "your time"
+  const gateNowMs = () => (_soloGates ? Math.floor(wallMsForClassicMinutes(worldMinutes())) : Date.now() + _sharedOffsetMs);
   let _sharedOffsetMs = 0;   // the relay's clock minus this machine's, heard when the session's welcome arrives
   if (params.has('online')) { setSharedClock(() => sharedClassicMinutes(Date.now() + _sharedOffsetMs), (m) => wallMsForClassicMinutes(m) - _sharedOffsetMs, { sky: () => skyClassicMinutes(Date.now() + _sharedOffsetMs), skyWall: (m) => wallMsForSkyMinutes(m) - _sharedOffsetMs }); setSharedWeather(true); }   // and the day picks the sky from here on (weatherSim); OL3: the inverse beside it, for the prices said in real time
   let _sharedClockHeard = false;   // AUDIT ONLINE2 F2: whether it has been - a receipt's life is the relay's, never this device's
@@ -2055,7 +2067,8 @@ export async function bootWorld(canvas, renderer, params, status) {
   let _classicRows = landform || params.has('online') ? _hubRows.map(classicRow).filter(Boolean) : null;
   _idxMark('classicRows');
   if (landform) {
-    _landformSites = landformSites(_classicRows.map((loc) => { const p = longitudeLatitudeToMapPixel(loc.mapTableData.longitude, loc.mapTableData.latitude); return { px: p.x, py: p.y, loc }; }));
+    // BF-FORTS2: cliffs and hills fade out round a fort as round a town
+    _landformSites = landformSites([..._classicRows, ...bfFortPlaces(maps)].map((loc) => { const p = longitudeLatitudeToMapPixel(loc.mapTableData.longitude, loc.mapTableData.latitude); return { px: p.x, py: p.y, loc }; }));
     _landformClimates = landformClimates((x, y) => maps.getClimateIndex(x, y));   // LANDFORM6: after the boot's coastal dilation (above), as every pixel streams them
     terrainGen.setLandformTables({ sites: _landformSites, climates: _landformClimates });
   }
@@ -7994,6 +8007,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   };
   const camps = createCamps({
     renderer, getTexture, uploadRecordFrame, meshes: { getGpuMesh, cpuModels }, entity: playerEntity,
+    gearHost: { pool: () => droppedLoot, toNatives: (p) => campToNatives(p), fromNatives: (n) => campFromNatives(n), collider: () => collider, meshes: { getGpuMesh, cpuModels } },   // KIT74; KIT73: place anywhere, outdoors
     hearths: hearthsNear,   // HEARTH1
     camera: () => ({ feet: walkMode && playerSpawned ? player.pos : cam.pos, yaw: cam.yaw }), collider: () => collider,
     place: () => ({ insideBuilding: _mode() === 'interior', insideDungeon: _mode() === 'dungeon', inTown: _isPlayerInTownStrict(), enemiesNearby: areEnemiesNearby(exteriorFoePool(), { resting: true }), inWater: !!player.isPlayerSwimming }),
@@ -15560,6 +15574,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     return [lx, restandHeight(a.y ?? 2, lx, lz, scaleOf(a.terrainScale), a.groundFrame) + state.compensation[1], lz];   // TERRAIN-SCALE1: an anchor set before the stamp stood on the prefab's 1.5; LANDFORM1: and the row's lift put back on
   };
 
+  globalThis.__dffBfRecall = { mark: () => setRecallAnchor(), recall: () => recallToAnchor() };   // BF-UTIL1: Wayfarer's Anchor
   let _recalling = false;
   /** RVN10 (bible/12-Enhanced-AI/Feud-Arc.md 21.2): ROUTED BY A JUMP - a Recall or a teleport taking me out of a fight:
    *  each engaged special of the pool I leave (the door's) routed and told, before its sweep takes it. A respawn's jump
@@ -24656,15 +24671,25 @@ export async function bootWorld(canvas, renderer, params, status) {
       }, (e) => console.warn('[silver] a find', e?.message ?? e));
     });
   }
-  const gateLink = params.has('online') ? createGateLink({
-    now: () => Date.now() + _sharedOffsetMs,
+  const gateLink = (params.has('online') || _soloGates) ? createGateLink({
+    now: () => gateNowMs(),   // BF-GATES1
     say: (text) => setMidScreenText(text),
     onFell: (day, f) => { const site = gateOmen?.siteOf?.(day); eventNotice('gate', (f.c != null ? courtFellLine : fellLine)({ ...f, near: site?.day === day ? site.near : null, boss: gateBossOf(day).name }), gateLineId(day)); },   // WB13b: no place found - "in the wilds"; AUDIT WW F5: on its own gate's card; GATE-COURTS: a court's fall its own line
     onReceipt: (r) => { gateClaims?.add(r); grantSpoilsOutside(r); },   // WB5b: to the account service, kept until it is counted; AUDIT WB A2: and its spoils, when no court's floor will give them
     onRefused: (why) => { if (modes?.gateArenaDay?.() != null) ejectFromCourt(gateRefusalText(why)); },   // AUDIT WB B5: the relay will not have me in this fight - out before the gate, not left in an empty court; GATE-RELOAD: in what its word means (an outdated game is told to reload, never that an open gate is closed)
     place: bossPlace, watches: () => !!online?.courtWatchOk,   // AUDIT WBX F3: his fall frozen where he fell, as the court draws him; AUDIT PLAN-1000 G3: a watcher only on a relay that says `me`
   }) : null;
-  let _gateInFor = -1;   // WB3b: the welcome my level claim was said for - once per welcome of the court's room
+  let _gateInFor = -1;
+  // BF-GATES1: the relay's gate room, on this device - the court's blows answered by the same boss brain
+  const soloGateRoom = _soloGates && gateLink ? createSoloGateRoom({
+    now: gateNowMs, word: (g) => gateLink.word(g),
+    pos: () => (playerSpawned && modes?.gateArenaDay?.() != null ? player.pos : null),
+    dead: () => !(playerEntity.health > 0), level: () => playerEntity.level ?? 1, name: () => String(playerEntity.name ?? 'You'),
+    sub: () => soloSub(characterIdOf(playerEntity)),
+    store: (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })(),
+  }) : null;
+  const gateSend = (fr) => (soloGateRoom ? soloGateRoom.send(fr) : !!online?.sendGate?.(fr));   // BF-GATES1
+   // WB3b: the welcome my level claim was said for - once per welcome of the court's room
   /** WB4: THE FIGHT ON THIS SCREEN (scenes/gate/gateCourt.js) - the boss where the relay says he stands, his telegraphs, his
    *  voice and his bar, and the player's own side of every attack: judged against these feet, taken through the
    *  dungeon context's door as any foe's blow is. */
@@ -24895,7 +24920,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   const _realmArenaBridged = realmArena([...SD_REALM_FLOORS, ...SD_HALL_FLOORS, ...SD_STEPS_FLOORS]);   // SD6c: and with the Concord, the bridge and the first step; SD7b: and past it the Steps' band - the void's to take, the cast-back its edge - and the arena
   const gateCourt = gateLink ? createGateCourt({
     renderer, gl: renderer.gl, getTexture, uploadRecordFrame, audio, link: gateLink, spoils: spoilsPool,
-    now: () => Date.now() + _sharedOffsetMs, door: () => online?.busyAt ?? null,   // GATE-DOOR: and the court's door answering busy - a word of it, not a silence
+    now: () => gateNowMs(), door: () => online?.busyAt ?? null,   // BF-GATES1   // GATE-DOOR: and the court's door answering busy - a word of it, not a silence
     cam: () => cam.pos,
     feet: () => (playerSpawned && modes?.gateArenaDay?.() != null ? player.feetAt() : null),
     player: () => playerEntity,
@@ -24904,9 +24929,9 @@ export async function bootWorld(canvas, renderer, params, status) {
     say: (text) => setMidScreenText(text, courtSaySeconds(text)),   // WB13e: a line stands for its length
     hudHidden: () => gamePaused() || !!townTalk.hudHidden,
     veiled: () => !!gateVeil?.busy,   // WB9a: the marks' card waits under the step's fire (the veil is made just below - read at a frame, never at the build)
-    send: (hit) => !!online?.sendGate?.({ k: 'hit', ...hit }),   // WB4b: a blow of mine on him, to the court's room
-    sendCrystal: (hit) => !!online?.sendGate?.({ k: 'xhit', ...hit }),   // WB9c: a blow of mine on a crystal of Oblivion
-    sendHost: (hit) => !!online?.sendGate?.({ k: 'ahit', ...hit }),   // WB11c: a blow of mine on one of his host
+    send: (hit) => gateSend({ k: 'hit', ...hit }),   // BF-GATES1   // WB4b: a blow of mine on him, to the court's room
+    sendCrystal: (hit) => gateSend({ k: 'xhit', ...hit }),   // BF-GATES1   // WB9c: a blow of mine on a crystal of Oblivion
+    sendHost: (hit) => gateSend({ k: 'ahit', ...hit }),   // BF-GATES1   // WB11c: a blow of mine on one of his host
     sendHeal: (heal) => !!online?.sendGate?.({ k: 'heal', ...heal }),   // GATE-HEAL: what my mates' spells healed in me, and whose
     sendBody: (v) => !!online?.bossOk && !!online?.sendGate?.({ k: 'vt', v }),   // INT15: my body, to a relay that counts it
     portalDoor: (door) => { modes?.dungeonCtx?.exitDoors?.push?.(door); },   // WBX2: its door, for the exit's ray and name - and (SS3) its press, the one way through it
@@ -24917,9 +24942,9 @@ export async function bootWorld(canvas, renderer, params, status) {
       if (r.alert && SOUL_TRAP_TEXT[r.alert]) setMidScreenText(SOUL_TRAP_TEXT[r.alert]);
       if (r.filled) surfacePlayer();
     },
-    me: () => online?.name ?? null,   // GATE-UX: my row of the damage chart - the relay's name for me (ACC1g: the issued one)
+    me: () => online?.name ?? (soloGateRoom ? String(playerEntity.name ?? 'You').slice(0, 24) : null),   // BF-GATES1; GATE-UX: my row of the damage chart - the relay's name for me (ACC1g: the issued one)
     yaw: () => cam.yaw,   // WB13a: the way out of a blow on me, turned as the screen is
-    ...arsenalSeams(player, () => online, BLOW_PUSH_DECAY),   // WB14a: the marked blows name my peer id; the Chains reel my body (the motor's blow push)
+    ...arsenalSeams(player, () => online ?? soloGateRoom?.peer ?? null, BLOW_PUSH_DECAY),   // BF-GATES1: my peer id in a solo court   // WB14a: the marked blows name my peer id; the Chains reel my body (the motor's blow push)
     shake: (amount) => betterAmbience.weaponKick(amount),   // WB13d: his landings near me felt, under the player's own maxShake
   }) : null;
   // EG-PLAY (bible/11-Multiplayer/Elite-Gates.md section 31, EG-PLAY): AN ELITE BREACH ON THIS SCREEN (scenes/eliteGates/egClient.js) -
@@ -25128,15 +25153,15 @@ export async function bootWorld(canvas, renderer, params, status) {
     places: worldPlaces, spawnSalt: _spawnSalt, land: tamrielLandVersion,
     wet: (x, y) => gateSeaPixel(tamrielClimateAt(x, y), (woods.isTamrielGround ? woods : (_gateGround ??= groundWoods(woods))).getHeightMapValue(x, y)),
   }) : null;
-  const gateOmen = params.has('online') ? createGateLanes({
+  const gateOmen = (params.has('online') || _soloGates) ? createGateLanes({
     omen: {
-      now: () => Date.now() + _sharedOffsetMs,
+      now: () => gateNowMs(),   // BF-GATES1
       say: (text, n) => eventNotice('gate', text, gateLineId(n)),   // EVENTS1: in the event board's news - every screen's, as the chat's every tab was; WW2: each lane's lines on its own gate's card
-      localTime: eventLocalTime,
+      localTime: _soloGates ? (m) => `${String(Math.floor((m % 1440) / 60)).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}` : eventLocalTime,   // BF-GATES1: game time offline
       fellAt: (day) => gateLink?.fellAt(day) ?? null,   // WB3b: the relay's word of the kill
       // AUDIT WB C4: nothing said and no gate stood before the relay's clock is read and the hub has welcomed this player
       // (its word of a kill comes just behind) - or, a hub that never answers, eight seconds on the relay's clock alone
-      ready: () => { if (!online?.clockRead) { _omenClockAt = null; return false; } if (_omenClockAt == null) { _omenClockAt = performance.now(); warmGateScan(); } return !!socialLink()?.clockRead || performance.now() - _omenClockAt > 8000; },
+      ready: () => { if (_soloGates) { warmGateScan(); return !!_gateScan; } if (!online?.clockRead) { _omenClockAt = null; return false; } if (_omenClockAt == null) { _omenClockAt = performance.now(); warmGateScan(); } return !!socialLink()?.clockRead || performance.now() - _omenClockAt > 8000; },
       settleMs: OMEN_SETTLE_MS,
       riteBroken: (day, s) => !!riteHost?.isBroken(day, s?.px, s?.py),   // AUDIT WB12d (C8): the hub's word came first - its order is no order
       riteReady: () => !!online?.riteOk,   // AUDIT WB12d (L5): a relay that keeps the rite
@@ -25157,7 +25182,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   const _gateClearSetOf = gateClearMemo();   // EG-F: the set last made, made again only when what it is made of moves
   if (gateOmen) _gateClearNow = () => {
     if (!_gateScan) return null;
-    const day = gateAt(Date.now() + _sharedOffsetMs).day;
+    const day = gateAt(gateNowMs()).day;   // BF-GATES1
     if (_gateClearOf.day !== day) {
       let site = null;
       try { site = findGateSite(day, _gateScan); } catch (e) { console.warn('[gate] no clearing', e?.message ?? e); }
@@ -25219,7 +25244,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     // WB3b: the court stands until its gate's day is over - then it comes apart around whoever is in it, who land
     // before the gate; out of it, its state is forgotten (its falls and receipts are kept)
     const courtDay = modes?.gateArenaDay?.() ?? null;
-    if (courtDay != null && Date.now() + _sharedOffsetMs >= gateTimes(courtDay).wrathAt + GATE_COLLAPSE_MS) {
+    if (courtDay != null && gateNowMs() >= gateTimes(courtDay).wrathAt + GATE_COLLAPSE_MS) {   // BF-GATES1
       // AUDIT WBX F10: a screen asleep through midnight and the collapse lands the Wrath first (the court's own frame,
       // once) - the collapse carried it out of the court alive; now it goes by the death's own door (ejectFromCourt)
       try { gateCourt?.frame(); } catch (e) { console.warn('[gate] court', e?.message ?? e); }
@@ -25228,6 +25253,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     else if (courtDay != null && online?.terminal) ejectFromCourt(GATE_NO_TEXT[online.error] ?? COURT_TEXT.lost);   // AUDIT WB B5: a socket closed for good (a hello refused - its own words - or replaced) holds no fight: its boss would stand frozen
     else if (courtDay != null && gateCourt?.silent()) ejectFromCourt(COURT_TEXT.lost);   // AUDIT GATE-FBX C1: a court gone silent (a stalled relay, a room that never answered, a socket still retrying) - no door stands in it until he falls
     else if (courtDay == null && gateLink && gateLink.state().day != null) gateLink.leave();
+    try { soloGateRoom?.tick(courtDay); } catch (e) { console.warn('[solo gate] tick', e?.message ?? e); }   // BF-GATES1: the room's beat
     try { gateCourt?.frame(); } catch (e) { console.warn('[gate] court', e?.message ?? e); }   // WB4: the fight on this screen (out of the court it puts itself away)
     courtAloneFrame();   // GATE-ALONE: my companions wait outside - said as I step in
   };
@@ -25390,7 +25416,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     }
     if (!_scoreMade) { _scoreMade = true; for (const song of Object.values(gateScoreSongs())) music.registerSong(song.name, song); }
     _scoreHeld = true;
-    const want = _courtScore.want(gateLink?.state?.() ?? null, Date.now() + _sharedOffsetMs) ?? GATE_SONGS.war1;   // the court before its fight's first word: the fight is there all the same
+    const want = _courtScore.want(gateLink?.state?.() ?? null, gateNowMs()) ?? GATE_SONGS.war1;   // the court before its fight's first word: the fight is there all the same
     if (want === SCORE_SILENCE) { if (music.current !== null) music.fadeOut(); } else music.playSong(want);   // AUDIT WB D2: the quiet after the fanfare is its ending, faded - not a cut
     return true;
   };
@@ -25483,12 +25509,12 @@ export async function bootWorld(canvas, renderer, params, status) {
     pixelTranslation: (px, py) => state.pixelTranslation(px, py),
     heightAt: (x, z) => heightAt(x, z),
     groundAt: (px, py, x, z) => gateGroundAt(px, py, x, z),   // GATE-SEEN: the beacon beyond the streamed grid
-    now: () => Date.now() + _sharedOffsetMs,
+    now: () => gateNowMs(),   // BF-GATES1: the pool
     feet: () => (walkMode && playerSpawned ? player.feetAt() : null),
     say: (text) => setMidScreenText(text),
     banner: (text) => { _gateBannerWish = text; },   // AUDIT WB C5: never over the step's fire - SD19: shared with a Hollow's door (presenceFrame)
     marks: (card) => { _gateMarksWish = card; },   // WB9a: tonight's marks beside the countdown - never over the step's fire (SD19: presenceFrame)
-    ready: () => !!online?.gateOk,   // WB3b: a relay that runs a gate's boss room (net/wire.js relaySupportsGate)
+    ready: () => _soloGates || !!online?.gateOk,   // BF-GATES1; WB3b: a relay that runs a gate's boss room (net/wire.js relaySupportsGate)
     landBefore: (g) => landBeforeGate(g),   // AUDIT WBX W1: a player sealed in the stone as it stands whole, set down before the gate
     enter: (g) => { modes?.enterGateArena?.(g); },   // WB3b: into the Burning Court (scenes/worldModes.js)
     arches: egArchPool,   // EG-F: the Elite Breaches' arches, stood, drawn and pressed beside the gate
@@ -25496,7 +25522,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   /** WB12d: THE FAITHFUL'S RITE (scenes/riteHost.js) - online alone, as the gate is: each breach's circle from the omen to
    *  its collapse, its smoke until the breach opens, its faithful shared by the World of Daggerfall camps' law (one site,
    *  `px,py:rite.<day>`), the rite's word to its cell, the hub's broken word, and the casket's pile once it is broken. */
-  const riteHost = gateOmen ? createRiteHost({
+  const riteHost = gateOmen && params.has('online') ? createRiteHost({   // BF-GATES1: the faithful's rite stays online
     renderer, gl: renderer.gl, meshes: { getGpuMesh, cpuModels }, getTexture, uploadRecordFrame,
     collider: () => collider,   // AUDIT WB12d (G4): its altar, casket and braziers stand in the world
     onBare: (x0, z0, x1, z1) => labGrassField?.invalidate(x0, z0, x1, z1),   // AUDIT WB12d (G2): the grass placed again round its burned earth
@@ -26350,7 +26376,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       } catch { return { ok: false, text: accountRefusalText('offline') }; } finally { _insignia.busy = false; }
     },
   };
-  const sigilBroker = gateOmen ? createSigilBroker({
+  const sigilBroker = gateOmen && params.has('online') ? createSigilBroker({   // BF-GATES1: the Broker stays online
     renderer, getTexture, uploadRecordFrame, collider: () => collider,
     site: () => gateOmen.cageSite(),   // BROKER-CAGE: the breach the clock is about, omen to midnight - a Warden fallen early never takes her
     pixelTranslation: (px, py, out) => state.pixelTranslation(px, py, out),
@@ -26677,7 +26703,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     if (royalRing) player.arena = { centre: campToScene([royalRing.centre[0], campToWire(player.feetAt())[1], royalRing.centre[1]]), radius: royalRing.radius };
     // WB3b: the court's floor is a ring the body cannot leave - WB9b: the three courts' floor, as far as the walkways
     // between them are laid (one arena, its crossings and clock refilled each frame)
-    if (!player.arena && modes?.gateArenaDay?.() != null) player.arena = courtArenaAt(_courtArena, gateLink?.state()?.xa ?? _gateFloor.none, Date.now() + _sharedOffsetMs, modes?.gateArenaDay?.());   // WB9b: the one arena refilled a frame; WB14b: and the night whose plan holds me (world/gate/gateArena.js courtArenaAt)
+    if (!player.arena && modes?.gateArenaDay?.() != null) player.arena = courtArenaAt(_courtArena, gateLink?.state()?.xa ?? _gateFloor.none, gateNowMs(), modes?.gateArenaDay?.());   // WB9b: the one arena refilled a frame; WB14b: and the night whose plan holds me (world/gate/gateArena.js courtArenaAt)
     if (!player.arena && modes?.sdRealmSlot?.() != null) player.arena = sdArenaHeld() ? _realmArenaHeld : sdConcordHere() ? _realmArenaBridged : _realmArena;   // AUDIT SD III (F2): standing in it, joined to its living fight, the arena's rim holds me   // SD5a: the Hour's floors are an edge the body cannot leave - the void under them; SD6c: with the Concord, the bridge and the first step among them
     if (!player.arena) player.arena = arenaBouts.ring(); if (!player.arena) { const s = arenaOnline?.session?.(); player.arena = standsRail(modes?.arenaFloorStage?.()?.centre?.() ?? null, player.feetAt()[1], !!s && (s.state ? s.state.h === 1 : !!s.host)); }   // ARENA2: my bout's ring on the arena's sand (the duel's clamp); HOTFIX 1003i: else the stands' rail - no watcher jumps down onto the sand (the session's host may)
     duelPrompt?.render();
@@ -30368,7 +30394,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     raidLate: (quest, f) => raidAshore.late(quest, f),   // RAID-WON (AUDIT FB1019 D1): a raid's wave landing below deck after its raid ended, withdrawn (scenes/raidAshore.js)
     gateCourtLights: () => gateCourt?.lights() ?? [],   // WB4: the glow on him, in the court's light channel
     gateBoss: () => gateCourt?.target() ?? null,   // WB4b: him as a body my blows meet
-    gateFloor: () => { _gateFloor.xa = gateLink?.state()?.xa ?? _gateFloor.none; _gateFloor.now = Date.now() + _sharedOffsetMs; return _gateFloor; },   // WB9b: the walkways laid between the courts, on the relay's clock (one object, refilled - AUDIT WB D10's law)
+    gateFloor: () => { _gateFloor.xa = gateLink?.state()?.xa ?? _gateFloor.none; _gateFloor.now = gateNowMs(); return _gateFloor; },   // WB9b: the walkways laid between the courts, on the relay's clock (one object, refilled - AUDIT WB D10's law)
     onBossHit: (hit) => !!gateCourt?.hit(hit),   // WB4b: a blow's number on him, out to the room
     onBossTrap: (trap) => !!gateCourt?.trapped(trap),   // WBX7: a soul trap laid on him - the court rolls it at his fall
     bossTrapNow: () => gateCourt?.trapNow?.() ?? null,   // AUDIT WBX F6: my trap running on him, for a recast to renew (STACK-CAP)
@@ -30473,9 +30499,9 @@ export async function bootWorld(canvas, renderer, params, status) {
     gateVeil: () => gateVeil,   // WB6c: the step through the gate's fire, both ways
     // AUDIT WB B5: why the gate's door refuses the step now it has closed, or null - no relay to hold the court, its
     // master fallen, or sealed while the fire burned (the pool's own words where it has them)
-    gateRefusal: (g) => (!online?.gateOk || online?.terminal || (!!gatePortentsOf(g.day) && !online?.portentsOk) ? GATE_TEXT.notYet   // AUDIT WB14 (WIRE-1): a portent night on a relay from before them
+    gateRefusal: (g) => (!_soloGates && (!online?.gateOk || online?.terminal || (!!gatePortentsOf(g.day) && !online?.portentsOk)) ? GATE_TEXT.notYet   // BF-GATES1   // AUDIT WB14 (WIRE-1): a portent night on a relay from before them
       : Number.isFinite(gateLink?.fellAt(g.day)) ? GATE_NO_TEXT['the gate is closing']
-        : !gateAdmits(g.day, Date.now() + _sharedOffsetMs) ? GATE_TEXT.sealed : null),
+        : !gateAdmits(g.day, gateNowMs()) ? GATE_TEXT.sealed : null),
     drawPeerNames: ({ proj, view, eye }) => drawPeerNames(proj, view, eye),
     drawCompanionBars: ({ proj, view, eye }) => navalCrewBars(proj, view, eye),   // CREW-COMPANIONS: my companions' green bars indoors and underground
     drawPeerBodies: ({ proj, view, eye }) => drawPeerBodies(proj, view, eye),
@@ -31444,6 +31470,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // file, and `discoverLocation` is PlayerGPS's, the same throwing
   // resolver questWorld hands the quest engine.
   registerExteriorAutomapConsoleCommands({ isPlayerInside: () => (modes?.mode ?? 'exterior') !== 'exterior' });
+  bindBfOutdoors(() => (modes?.mode ?? 'exterior') === 'exterior');   // BF-RACE1: the Wood Elf's run outdoors
   registerTravelMapConsoleCommands({
     isPlayerInside: () => (modes?.mode ?? 'exterior') !== 'exterior',
     discoverLocation: (regionName, locationName) => questWorld.discoverLocation(regionName, locationName),
@@ -35286,6 +35313,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
         if (!gamePaused()) playerBlowFrame({ motor: player, entity: playerEntity, shake: (k) => betterAmbience.weaponKick(k), hurt: (n) => { hurtPlayer(playerEntity, n); flashPlayerDamage(n); surfacePlayer(); } });   // TELL6e: a landing's push, rattle, knockdown and bleed
         if (_overlayHeld || _seasonHeld || _rideHeld) player.holdFrame();   // DISC8-G: a held motor reports no landing and no jump
         if (!_overlayHeld && !_seasonHeld && !_rideHeld) player.update(dt, paralyzed ? { forward: 0, strafe: 0, run: held(keys, 'Run'), autoRun: held(keys, 'AutoRun'), back: mv.backwards, sneak: held(keys, 'Sneak') || walkModeOn(), jump: false, up: false, down: false, crouch: crouchPress } : {
+        directions: mv,   // BF-DODGE: the held directions, for the motor's double tap
           forward: axes.forward,   // TO1: the autopilot's force while a journey runs, else the player's own   // AUDIT 28 W8: InputManager's axes - accelerated under MovementAcceleration, the held difference without
           strafe: axes.strafe,
           run: held(keys, 'Run'),
@@ -35665,6 +35693,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
           // it hit, and that is the whole of the arm. F33's second,
           // bottom-of-the-ladder call ran with `nearerThan` Infinity,
           // so a foe 20 units off ate a click DFU gives a door at 5.
+          else if (exteriorFoes._bfFortPeople?.press(cam.pos, useFwd, _rivalDist, (t) => setMidScreenText(t))) { /* BF-FORTS4: a fort noble, a quest captive or a cage lever */ }
           else if (_enemyArm(RAY_DISTANCE, _rivalDist)) { /* the enemy was the nearest hit */ }
           else if (!townTalk.tryActivate(cam.pos, useFwd, _talkPersons(), _nonPersonRival)) {   // LW3: the road's people beside the town's
             const lootKey = _lootPick?.key ?? null;
@@ -36391,7 +36420,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     const frameGateStorm = () => {   // PERF-V8
     {
       if (gateSky) { _gateStormC[0] = gateSky.x; _gateStormC[2] = gateSky.z; }
-      const gs = gateStorm.tick({ sharedMs: Date.now() + _sharedOffsetMs, eye: tvStand, weight: gateSky?.weight ?? 0, centre: gateSky ? _gateStormC : null });
+      const gs = gateStorm.tick({ sharedMs: gateNowMs(), eye: tvStand, weight: gateSky?.weight ?? 0, centre: gateSky ? _gateStormC : null });
       if (isEnhanced()) for (const s of gs.strikes) struckFar.push({ ...s, flashColor: DREAD_FLASH_COLOR });
       for (const s of gs.sounds) audio.play3d(s.clip, thunderSourceAt(cam.pos, s.x, s.z), s.volume, { refDistance: THUNDER_SOURCE_M, maxDistance: THUNDER_SOURCE_M * 8, far: true });
     }
@@ -37224,7 +37253,30 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     if ((modes?.mode ?? 'exterior') !== 'exterior' && direnniSiege?.active) direnniSiege.abandon();
     if ((modes?.mode ?? 'exterior') === 'exterior') {
       if (_deckBodies.size) navalCarry();   // DECK-WALK: the bodies on a ship's deck carried by her - after the ships moved, before the foes do
-      exteriorFoes.update(foeDt, _pf, cam.pos, _foeSenses());   // WINFOE1: a window no longer zeroes the foes' clock (QUEST-POPUP-PAUSE: offline, a quest box does)
+      exteriorFoes.update(foeDt, _pf, cam.pos, _foeSenses());
+      bfSetShieldGateClock(() => worldMinutes());   // BF-COMBAT2: the Spell Shield gate rests on the game clock
+      bfSetCleaveDoor(exteriorFoes._bfCleaveDoor ??= { foes: () => exteriorFoes.foes, hurt: (f, n) => exteriorFoes.damageFoe(f, n, null, null, { kind: 'melee' }) });   // BF-COMBAT1: the street's foes take the cleave
+      // BF-FORTS3 (Bunnyfall kit): the forts' people - garrisons, archers, raiders, lords (mods/forts/people/)
+      (exteriorFoes._bfFortPeople ??= bfCreateFortPeople({
+        records: bfFortRecords,
+        foes: { list: () => exteriorFoes.foes, remove: (f) => exteriorFoes.removeFoe(f), drop: (site) => exteriorFoes.dropSiteFoes(site), reclaim: (site) => exteriorFoes.reclaimSite(site),
+          spawn: (type, feet, o) => exteriorFoes.spawnFoe(type, feet, { ...o, placed: !o.managed, feetGiven: true }) },
+        ready: () => !params.has('nofoes') && walkMode && playerSpawned && _bootLoaded && !_loading && !_teleporting && !modes?.transitioning && !gamePaused(),
+        feet: () => player.feetAt(),
+        translation: (px, py) => state.pixelTranslation(px, py),
+        ground: (x, z) => surfaceAt(x, z),
+        collider: () => collider,
+        encounter: () => effectiveLevel(playerEntity),
+        day: () => Math.floor(worldMinutes() / 1440),
+        say: (text) => setMidScreenText(text),
+        saved: () => saveSoon.changed(),
+        peerSites: () => _wodPeerSprung, peerHeldAgo: (s) => wodPeerHeldAgo(s), forgetPeer: (s) => wodForgetPeer(s), sprang: (s) => wodSprang(s), unsprang: (s) => wodUnsprang(s),
+        // BF-FORTS4: the fort quests' world
+        region: () => { const i = _questRegionIndex(); return { name: maps.getRegionName(i) ?? '', index: i }; }, pixel: () => playerTravelPixel(), night: () => isNight(minuteNow()),
+        questBridge: () => questBridge, entity: playerEntity, regionName: (i) => maps.getRegionName(i) ?? '',
+        box: (text) => townTalk.showOverlay(new ActionTextBox(String(text).split('\n'))),
+        gold: { amount: () => goldAmount(playerEntity), take: (n) => deductGoldPieces(playerEntity, n) },
+      })).exteriorSim(performance.now(), foeDt);   // WINFOE1: a window no longer zeroes the foes' clock (QUEST-POPUP-PAUSE: offline, a quest box does)
       if (direnniSiege?.active) direnniSiege.tick(foeDt);
       if (_deckBodies.size) navalLeash();   // DECK-WALK: the bodies on a ship's deck kept on it - after they moved, before they are drawn
       // TACT3 (bible/12-Enhanced-AI/Tactics-Arc.md; Mac's call: the classic lane too): the watch and the street's foes keep

@@ -48,7 +48,8 @@ import { isBedroll, isEmberJar, isFirewood, spendCharge, REST_ITEM_TEXT, FIREWOO
 import { REST_KIND } from '../systems/survival/rest.js';   // AUDIT SURV-TIERS (the third pass): a camp's rest tends its tent's fire
 import { hearthNear, hearthAabb } from '../systems/survival/hearth.js';   // HEARTH1: the world's own fires answer the same question this pool does
 import { adoptLight } from '../render/lightId.js';   // LIGHT-ID: a camp's fire named by its camp
-import { hasBag } from '../net/bagLaw.js';   // FB1020c BAG-COOK: the Materials Bag's raw food at the fire
+import { hasBag } from '../net/bagLaw.js';
+import { isGearItem, beginGearPlacement, tickGear, gearLights, drawGear } from '../systems/gear/placeGear.js';   // KIT73: place anywhere; KIT74: and build   // FB1020c BAG-COOK: the Materials Bag's raw food at the fire
 
 /** The light hangs this far over the flame's base. */
 export const FIRE_LIGHT_UP = 0.6;
@@ -92,6 +93,7 @@ export function createCamps({
   // seen, { hidden: true } while she is out of sight or not known yet, { gone: true } once she is no more. A host that
   // passes none (a dungeon's, the standalone street's) stands every camp where it was placed.
   deck = null,
+  gearHost = null,   // KIT73: the world host's door for placed pieces (none underground)
 } = {}) {
   const camps = [];   // { rec, batch, anim, pixelKey, mine }
   let _nextId = 0;
@@ -230,6 +232,7 @@ export function createCamps({
 
   /** THE PLACING: the pack's use of Camping Equipment or a Campfire Kit lands here (useItem's 'pitchCamp' / 'placeFire'). */
   function placeItem(item, list) {
+    if (isGearItem(item)) return beginGearPlacement(item, list, { host: gearHost, camera, probe: groundProbe(collider?.()), place, say, entity });   // KIT73
     // REST6: the Bedroll and Firewood are uses, not camps - the Bedroll's spot and its rest, Firewood's fire
     if (isFirewood(item)) return feedFire(item, list);
     if (isBedroll(item)) return layBedroll(item, list);
@@ -408,6 +411,7 @@ export function createCamps({
   function tick(dt) {
     const t = now();
     tendWhileResting(t);
+    try { tickGear(gearHost, camera); } catch (e) { console.warn('[gear] tick', e?.message ?? e); }   // KIT73
     for (let i = camps.length - 1; i >= 0; i--) {
       const c = camps[i];
       if (c.owner == null && campExpired(c.rec, t)) { drop(c); onChanged?.(); continue; }   // AUDIT REST F12: mine - a peer's goes with its owner's word
@@ -455,7 +459,9 @@ export function createCamps({
     const near = feet
       ? lit.map((c) => [c, Math.hypot(c.rec.pos[0] - feet[0], c.rec.pos[1] - feet[1], c.rec.pos[2] - feet[2])]).filter(([, d]) => d <= CAMP_LIGHT_REACH).sort((a, b) => a[1] - b[1]).map(([c]) => c)
       : lit;
-    return near.slice(0, CAMP_LIGHTS_MAX).map((c) => adoptLight({ x: c.rec.pos[0], y: c.rec.pos[1] + FIRE_LIGHT_UP, z: c.rec.pos[2], range: FIRE_LIGHT_RANGE }, c.rec));   // LIGHT-ID: the camp's fire, frame to frame
+    const fires = near.slice(0, CAMP_LIGHTS_MAX).map((c) => adoptLight({ x: c.rec.pos[0], y: c.rec.pos[1] + FIRE_LIGHT_UP, z: c.rec.pos[2], range: FIRE_LIGHT_RANGE }, c.rec));
+    const gl = gearHost ? gearLights(gearHost, feet) : [];   // KIT73: the placed lanterns, candles and torches
+    return gl.length ? fires.concat(gl.map((l) => adoptLight({ x: l.x, y: l.y, z: l.z, range: l.range }, l.key))) : fires;   // LIGHT-ID: the camp's fire, frame to frame
   }
   /** A tent's matrix. DECK-CAMP: on a deck, laid in her frame - she rolls and pitches it with her. */
   function tentMatrix(c) {
@@ -479,6 +485,7 @@ export function createCamps({
    *  stands - the model's own, its target's (decorRoom.js drawSeen: drawn, cast alone or neither); none, or no box,
    *  every tent drawn as before. Answers how many were drawn on screen. */
   function draw(r = renderer, texRemap = null, cull = null) {
+    if (gearHost) { try { drawGear(gearHost, r, camera?.()?.feet); } catch (e) { console.warn('[gear] draw', e?.message ?? e); } }   // KIT74: the building pieces
     if (!_tent?.gpu || !r?.drawMesh) return 0;
     let n = 0;
     for (const c of seen()) if (c.rec.kind === CAMP_KIND.Tent) {

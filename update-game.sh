@@ -48,6 +48,7 @@ done
 step "4/6 Re-apply the port's patches and your game name"
 [ -f patch-coop.sh ] && bash patch-coop.sh
 [ -f patch-combat.sh ] && bash patch-combat.sh
+[ -f bunnyfall-kit/patch-bunnyfall.mjs ] && node bunnyfall-kit/patch-bunnyfall.mjs
 if [ -f .dff-brand ] && [ -f rebrand.sh ]; then
   NAME="$(cat .dff-brand)"
   # New code from Chuz13 says "Daggerfall Forever" again in some places.

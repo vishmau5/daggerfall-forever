@@ -63,6 +63,7 @@ export function getItemHands(item, { bowLeftHand = getBool('Enhancements', 'BowL
   // line. Not a wrong hand: NO hand, and so no slot and no way to
   // hold it. It is two-handed (the template's `isOneHanded: false`),
   // which is what a gun this size and this heavy has to be.
+  if (group === ITEM_GROUPS.Weapons && item.templateIndex === 5864) return ITEM_HANDS.Both;   // BF-GEAR2: the Royal Ballista takes both hands
   if (group === ITEM_GROUPS.Weapons && item.templateIndex === THUNDERLOCK_TEMPLATE) return ITEM_HANDS.Both;
   // PISTOLET: the same arm for the second gun - Either, a one-handed weapon's hand, so it is worn in either hand and a
   // second one in the other makes a pair (combat/twoHands/handsLaw.js DUAL_GUN_TYPES)
@@ -89,6 +90,7 @@ export function createEquipTable() {
   };
 
   const getEquipSlot = (item) => {
+    if (item?.templateIndex === 5865) return EQUIP_SLOTS.None;   // BF-GEAR1: the Grappling Hook is thrown from the pack, never held
     // RRI1: a custom armor class names its slot (GetEquipSlot, a virtual)
     const cls = item.group === ITEM_GROUPS.Armor ? customItemClass(item.templateIndex) : null;
     if (cls?.equipSlot) return EQUIP_SLOTS[cls.equipSlot];

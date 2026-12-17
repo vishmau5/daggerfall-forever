@@ -20,6 +20,7 @@
 // biography adjustments and per-part armor SHIPPED - the first two
 // live in this very file.)
 
+import { glanceBlow as bfGlanceBlow } from './bunnyfall/glance.js';   // BF-COMBAT1: Bunnyfall's glancing blows
 import { MELEE_DISTANCE } from '../characters/enemy/enemyMotor.js';   // single source (EnemyAttack.cs:30)
 import { CLASSIC_TO_UNITY_RATIO } from '../player/motor.js';   // C15 knockback units
 import { rand } from '../formats/dfRandom.js';
@@ -524,7 +525,7 @@ export function silverDoubles(target) {
  *  NOTHING in the codebase mints - as this arm's fallback. */
 export function weaponAttackDamage(attacker, target, damageMod, weapon, rolls = Math.random, weaponAnimTime = 0, info = undefined) {
   const wMin = baseDamageMin(weapon), wMax = baseDamageMax(weapon);
-  let damage = weaponDamageMods(weapon, wMin + Math.floor(rolls() * (wMax + 1 - wMin))) + damageMod;   // RF1: the weapon's own modifiers over ITS roll, before the swing's mods
+  let damage = weaponDamageMods(weapon, wMin + Math.floor(rolls() * (wMax + 1 - wMin)), attacker) + damageMod;   // RF1: the weapon's own modifiers over ITS roll, before the swing's mods
   if (!target.isPlayer && isSkeletalTarget(target)) {   // DEX4b: a mod's skeletal enemy too
     if ((weapon.flags & 0x10) === 0) damage = Math.trunc(damage / 2);   // edged-weapon rule
     const modMult = getMaterialDamageMultiplier(weapon?.material, target);
@@ -1079,6 +1080,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // conditions, and a blow that rang off the shield without hurting is
   // exactly the moment the mod wants. The struck part rides along
   // because three of the six ask whether the shield covers it.
+  if (target?.isPlayer && !attacker.isPlayer && damage > 0) damage = bfGlanceBlow(attacker, target, damage, rolls, say);   // BF-COMBAT1: a foe's landed blow may glance
   if (target?.isPlayer && !attacker.isPlayer) {
     _attackOnPlayerHook?.(attacker, target, damage, struckPart);
   }

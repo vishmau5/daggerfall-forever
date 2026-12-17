@@ -739,6 +739,9 @@ export function attachTouch(canvas, hooks = {}) {
   };
   canvas.addEventListener('touchend', endTouch, { passive: false });
   canvas.addEventListener('touchcancel', endTouch, { passive: false });
+  // DFF-ANDROID: the Android layer's X Attack button turns the camera with the finger that holds it - the same look,
+  // gain and sensitivity a drag on the screen has (android.js)
+  globalThis.__dffTouchLook = (dx, dy) => { if (!hooks.paused?.()) hooks.look?.(dx * TOUCH_LOOK_GAIN * lookNorm(), dy * TOUCH_LOOK_GAIN * lookNorm()); };
 
   return {
     el: ui,

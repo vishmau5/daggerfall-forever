@@ -39,6 +39,7 @@
 // certified, and it is what kept the ungated MagicItems arm (F104)
 // from being read as the bug it was.
 
+import { heavyGearShelfStock as bfHeavyGearShelfStock } from '../combat/bunnyfall/heavyGear/heavyGear.js';   // BF-GEAR1
 import { dice100 } from '../combat/formulas.js';
 import { rand } from '../formats/dfRandom.js'; // F209: StockHouseContainer's one classic-stream draw
 import { randomMaterial, randomArmorMaterial, createWeapon } from '../combat/enemyEquipment.js';
@@ -699,6 +700,8 @@ export function stockShopShelf(
   // day's restock
   if (shelfIndex === 0 && (buildingType === BUILDING_TYPES.GeneralStore || buildingType === BUILDING_TYPES.PawnShop))
     ensureEndlessLockpicks(items);
+  // BF-GEAR1 (Bunnyfall kit): a Grappling Hook on a general store's or pawn shop's counter (quality 5 and up)
+  try { for (const it of bfHeavyGearShelfStock(buildingType === BUILDING_TYPES.WeaponSmith ? 'WeaponSmith' : buildingType === BUILDING_TYPES.GeneralStore ? 'GeneralStore' : buildingType === BUILDING_TYPES.PawnShop ? 'PawnShop' : null, shelfIndex, quality, rolls)) items.push(it); } catch { /* a shelf is not the hook's problem */ }
   // SHOP-ARROWS (above): a quiver on the counter of every shop that sells weapons - after DFU's draws, from no roll; minted
   // as the shelf mints its own (CreateWeapon's arrow arm, its stack roll answered by a constant), so the two are one stack
   // ENDLESS-ARROWS: a General Store's a full quiver at any quality (merged into DFU's drawn arrows as SHOP-ARROWS' is)

@@ -18,10 +18,15 @@ import { crosshairCentreY } from '../ui/hud/hudCrosshair.js';
 import { multiply } from '../world/mat4.js';
 import { projectToScreen } from '../player/tapRay.js';
 import { isLocalPlayerTarget } from '../characters/enemy/enemyTargets.js';
+import * as bfAB from './bunnyfall/activeBlockRules.js';   // BF-AB1: gloomWOLF's Active Block rules
 
 registerModernMouseReader(() => getPref('modernMouseCombat') === true);
 
 export const activeBlockOn = () => getPref('activeBlock') !== false;
+// BF-REN3: another guard may show on these pips (combat/bunnyfall/renaissance/shieldGuard.js guardPips): a function of
+// the player giving { pips, fill 0..1, alpha, parry, broken } while it is in play, else null
+let _bfPipSource = null;
+export function setBlockPipSource(fn) { _bfPipSource = typeof fn === 'function' ? fn : null; }
 
 var _parryListeners;
 function parryListenersMap() {
@@ -139,6 +144,11 @@ export function blockProfileFor(entity = null, weapon = null, shield = null, {
   if (weapon) {
     const wt = weaponTypeForItem(weapon);
     if (wt === WEAPON_TYPES.Bow || isGunType(wt)) return null;
+  }
+  if (bfAB.abRulesOn()) {   // BF-AB1: who can block, and the 0.40 s parry, by Active Block's rules
+    bfAB.bindAbPlayer(entity);
+    const kind = bfAB.abGuardKind(entity, weapon, shield, !!weapon && isTwoHandedMelee(weapon));
+    return kind ? bfAB.abProfile(kind, shield, BLOCK_PROFILES) : null;
   }
   if (shield?.isShield) {
     const idx = Number(shield.templateIndex) | 0;
@@ -298,6 +308,7 @@ export function stepActiveBlock(dt, {
 }
 
 export const isPlayerBlocking = () => activeBlockOn() && _state.active;
+bfAB.bindAbBlocking(isPlayerBlocking);   // BF-AB1: the slower step while the guard is up
 export const isRiposteReady = () => activeBlockOn() && _state.riposteRemaining > 0;
 
 export function consumeRiposteWindow() {
@@ -482,7 +493,7 @@ function isRearAttack(attackerPos, playerPos, playerYaw) {
 export function willParryIncoming({ attackerPos, playerPos, playerYaw, playerEntity } = {}) {
   if (!activeBlockOn() || !_state.active || !_state.profile || _state.parryRemaining <= 0) return false;
   if (!playerEntity || (Number(playerEntity.fatigue) || 0) <= 0) return false;
-  return !isRearAttack(attackerPos, playerPos, playerYaw);
+  return !isRearAttack(attackerPos, playerPos, playerYaw) && !(bfAB.abArcOn() && bfAB.abOutsideArc(attackerPos, playerPos, playerYaw));
 }
 
 /**
@@ -506,6 +517,11 @@ export function resolveIncomingBlock({
   say = null,
   shake = null,
 } = {}) {
+  if (bfAB.abDeflectOn() && activeBlockOn() && _state.active && playerEntity && !(damage > 0)   // BF-AB1: a frontal miss on the raised guard
+      && !isRearAttack(attackerPos, playerPos, playerYaw) && !(bfAB.abArcOn() && bfAB.abOutsideArc(attackerPos, playerPos, playerYaw))) {
+    showWord('Deflected!', 'word');
+    _state.hudFade = HUD_FADE_S;
+  }
   if (!activeBlockOn() || !_state.active || !(damage > 0) || !playerEntity) {
     return { handled: false, damage, outcome: 'none', staggered: false, guardBroken: false };
   }
@@ -516,6 +532,7 @@ export function resolveIncomingBlock({
   }
 
   const rear = isRearAttack(attackerPos, playerPos, playerYaw);
+  if (bfAB.abArcOn() && bfAB.abOutsideArc(attackerPos, playerPos, playerYaw)) return { handled: false, damage, outcome: 'none', staggered: false, guardBroken: false };   // BF-AB1: the 160-degree front
   const fxAt = hitPos ?? attackerPos ?? playerPos;
 
   // Timed Parry (frontal arc only, inside parry window)
@@ -561,14 +578,16 @@ export function resolveIncomingBlock({
   }
 
   // Standard Block / Guard Break
-  const effReduction = rear ? profile.reduction * 0.5 : profile.reduction;
+  const effReduction = bfAB.abRulesOn() ? bfAB.abReduction(playerEntity, profile.abKind ?? 'shield', weapon, shield) * (rear ? 0.5 : 1)   // BF-AB1: gear + body, capped 55%
+    : rear ? profile.reduction * 0.5 : profile.reduction;
   const mitigated = Math.max(0, Math.round(damage * effReduction));
   const remainingDamage = Math.max(0, damage - mitigated);
 
   const maxF = entityMaxFatigue(playerEntity);
   const maxHp = Math.max(15, Number(playerEntity.maxHealth) || 60);
   const dmgRatio = Math.min(1.5, Math.max(0.12, damage / maxHp));
-  const fatigueCost = Math.max(1, Math.round(maxF * profile.fatigueScale * (0.65 + dmgRatio) * (rear ? 2 : 1)));
+  const fatigueCost = Math.max(bfAB.abRulesOn() ? 0 : 1, Math.round(maxF * profile.fatigueScale * (0.65 + dmgRatio) * (rear ? 2 : 1)
+    * (bfAB.abRulesOn() ? bfAB.abFatigueMult(playerEntity) : 1)));   // BF-AB1: Endurance cuts it, 1% a point
   const currentFat = Number(playerEntity.fatigue) || 0;
 
   if (currentFat <= fatigueCost) {
@@ -674,18 +693,20 @@ export function drawBlockHud(renderer, canvas, {
   largeHudHeight = 0,
   scale = 1,
 } = {}) {
-  if (!activeBlockOn() || cursorActive) return;
-  if (!_state.active && _state.hudFade <= 0 && !isRiposteReady()) return;
+  let bfPips = null;
+  try { bfPips = _bfPipSource ? _bfPipSource(entity) : null; } catch { bfPips = null; }   // BF-REN3: the shield guard's pips
+  if ((!activeBlockOn() && !bfPips) || cursorActive) return;
+  if (!bfPips && !_state.active && _state.hudFade <= 0 && !isRiposteReady()) return;
   if (!renderer?.drawScreenQuad || !canvas) return;
 
   const w = Number(canvas.width) || 320;
   const h = Number(canvas.height) || 200;
   const s = Math.max(0.75, Number(scale) || 1);
-  const pips = _state.profile?.pips ?? 3;
+  const pips = bfPips?.pips ?? _state.profile?.pips ?? 3;
   const maxF = entityMaxFatigue(entity);
-  const fatRatio = entity ? Math.max(0, Math.min(1, (Number(entity.fatigue) || 0) / maxF)) : 1;
+  const fatRatio = bfPips ? bfPips.fill : entity ? Math.max(0, Math.min(1, (Number(entity.fatigue) || 0) / maxF)) : 1;
 
-  const alpha = _state.active ? 1 : Math.max(0, Math.min(1, _state.hudFade / HUD_FADE_S));
+  const alpha = bfPips ? bfPips.alpha : _state.active ? 1 : Math.max(0, Math.min(1, _state.hudFade / HUD_FADE_S));
   const pipW = Math.round(13 * s);
   const pipH = Math.round(14 * s);
   const gap = Math.round(5 * s);
@@ -694,8 +715,8 @@ export function drawBlockHud(renderer, canvas, {
   const cy = Math.round(crosshairCentreY(h, largeHudHeight) + 26 * s);
   const startX = Math.round(cx - totalW * 0.5);
 
-  const parryHot = (_state.active && _state.parryRemaining > 0) || _state.flashTimer > 0 || isRiposteReady();
-  const brokenHot = _state.flashTimer < 0;
+  const parryHot = bfPips ? !!bfPips.parry : (_state.active && _state.parryRemaining > 0) || _state.flashTimer > 0 || isRiposteReady();
+  const brokenHot = bfPips ? !!bfPips.broken : _state.flashTimer < 0;
   const borderCol = brokenHot ? _cBroken : parryHot ? _cParry : _cBorder;
   const fillCol = fatRatio < 0.28 ? _cFillLow : _cFillFull;
 

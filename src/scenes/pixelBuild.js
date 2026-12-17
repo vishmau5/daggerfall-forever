@@ -102,6 +102,11 @@ import { folkOfLocation, folkKeyOf } from '../characters/provinceFolk.js';   // 
 import { multiply, trs } from '../world/mat4.js';
 import { naturePicture, junglePicture } from '../world/naturePicture.js';
 import { onFloatingFrame } from '../player/collider.js';
+import { fortOf, raiseFort } from '../world/forts/fortPixel.js';   // BF-FORTS2 import (Bunnyfall kit): Forts of Daggerfall's walls
+import { uploadFortPictures } from '../world/forts/fortPictures.js';
+import { isFortPlace } from '../mods/forts/fortSites.js';
+import { modSetting as bfModSetting } from '../systems/modSettings.js';
+const bfFortsOn = () => { try { return bfModSetting('fortsofdaggerfall', 'Enabled') === true; } catch { return false; } };
 import { inBay as onTheBay } from '../world/tamriel/tamrielFrame.js';
 import { standGhostfence, fireClearing, clearedLandProps } from './ghostfenceBuild.js';   // GHOSTFENCE: the Tribunal's fence round Red Mountain; LAVA-CLEAR, FENCE-CLEAR: nothing stood in its lava or its line
 import { arenaRoadsLayer } from '../world/arenaRoads.js';   // TESA4: the roads past the Bay's layer
@@ -546,13 +551,14 @@ export function createPixelBuild(host) {
       setLastLocationKeyTo(dfLocation.regionIndex, dfLocation.locationIndex ?? 0);   // AUDIT-RR F32: WorldDataVariants' last key is THIS location's before its blocks are read - DFU reads the DFLocation right before RMBLayout (MapsFile.cs:999 sets it); the boot index here read every location and left the key on the last
       const loc = await stepsBreathing(layoutLocationSteps(dfLocation, maps, blocks, { enhanced: isEnhanced(), windmills: windmillsOn() }), () => breather.breathe());   // WM3: the pack's own switch; IC-STUTTER: a block a step
       locBlocks = loc.blocks;
-      const fabric = await townFabricFor(dfLocation, loc.blocks, { px, py, breathe: () => breather.breathe(), ground: townGround, paths });   // URBANIZER U3 (world/urban/townFabricStand.js): planned before its yards and its walkers are placed - TOWN-BOARDS: on the town's ground, the outline TS2 flattens, its painted roads its roads (TS10)
+      const bfFortHere = !farView && isFortPlace(dfLocation) && bfFortsOn();   // BF-FORTS2: a fort town has no town fabric, yards or port
+      const fabric = bfFortHere ? null : await townFabricFor(dfLocation, loc.blocks, { px, py, breathe: () => breather.breathe(), ground: townGround, paths });   // URBANIZER U3 (world/urban/townFabricStand.js): planned before its yards and its walkers are placed - TOWN-BOARDS: on the town's ground, the outline TS2 flattens, its painted roads its roads (TS10)
       // GOTHWAY-MONUMENT, STEWART-MONUMENT: a monument's spot, a function of the layout alone - found before the yards, which keep off it
       lefaySpot = farView ? null : monumentSpotOf(dfLocation, loc);
       if (isLefayTown(dfLocation) && !lefaySpot) console.warn('[lefay] no open ground for the monument in Gothway Garden');   // AUDIT FIVE-ASKS B8: never silent
       // MERCHANT-YARDS: the town's open ground, clear of its buildings, roads and lots; SHIPYARDS: and a port town's seaward
       // ground, on what the yards left - one pass (AUDIT SHIPYARDS L3-3: the yards' and the port's each asked it whole)
-      const yardTown = !farView && isYardTown(dfLocation), portTown = !farView && isPortTown(dfLocation, portOnSea(dfLocation));
+      const yardTown = !bfFortHere && !farView && isYardTown(dfLocation), portTown = !bfFortHere && !farView && isPortTown(dfLocation, portOnSea(dfLocation));
       const places = yardTown || portTown ? await townPlacesFor(dfLocation, lefaySpot, climate?.people, loc, yardShut, () => breather.breathe()) : null;   // TS7: on the town's own ground; IC-STUTTER: a step at a time through the build's breather
       if (yardTown) yardSites = places.yards;
       if (portTown) portSites = places.ports;
@@ -577,7 +583,9 @@ export function createPixelBuild(host) {
         townHomes = onlineHomes.homesIn(homeTown);
         homeLookRead = onlineHomes.version() * 1024 + host._lookPreviewGen;
       }
+      const bfFort = bfFortHere ? await fortOf(dfLocation, loc) : null;   // BF-FORTS2: the fort on its block (world/forts/fortPixel.js)
       for (const b of loc.blocks) {
+        if (bfFort?.hides(b)) continue;   // BF-FORTS2: a dungeon keep replaces its template block
         // SOLITUDE-RELIEF (world/tamrielCapitals.js capitalBlockLift): a block on a capital's upper tier stands its tier's
         // height over the location's flatten - its models, doors, flats, people and lights with it (0 everywhere else)
         const blockY = locLocal[1] + capitalBlockLift(dfLocation, b.x, b.y);
@@ -859,6 +867,26 @@ export function createPixelBuild(host) {
           // height - pixel-local like the rest, for the eye's box.
           if (isHearthFlat(LIGHTS_ARCHIVE, light.record)) pixelHearths.push([lp[0], lp[1], lp[2], blockY + light.foot, light.w, light.h]);
         }
+      }
+
+      // BF-FORTS2 (Bunnyfall kit): build the fort - curtain walls, towers, gates, keep, cellar door - on its block
+      if (bfFort) {
+        const bfOwn = [];
+        const bfFloat = { translation: onFloatingFrame(host.state, ((o) => () => host.state.pixelTranslation(px, py, o))([0, 0, 0])) };
+        try {
+          const rec = await raiseFort(bfFort, {
+            dfLocation, locLocal, groundAt: () => 0, climate: townClimateBase, unionBox, addFlat, getTexture,
+            addStatic: (cpu, M, own) => { if (own) bfOwn.push(cpu); addStatic(cpu, M, own); },
+            collide: (P, I, M) => late.add(key, P, I, M, bfFloat),
+            loadModel: async (id) => (await getGpuMesh(id, () => breather.breathe()), cpuModels.get(id) ?? null),
+            addDoor: (door) => { host.doorGeneration += 1; (key === pkey ? buildingDoors : (made.doors ??= [])).push({ door, pixelKey: key, dfBlock: bfFort.block.dfBlock, blockX: bfFort.block.x, blockY: bfFort.block.y, recordIndex: 0, climateBase: townClimateBase, season: INTERIOR_SEASON }); },
+            addDungeonDoor: (d) => pixelDungeonDoors.push(d),
+          });
+          if (rec) {
+            made.fort = rec;
+            await uploadFortPictures(bfOwn, { getTexture, uploadRecord, has: (k) => renderer.textures.has(k) || renderer.textures.has(`${k}#opaque`) });
+          }
+        } catch (e) { console.error('[forts] fort build failed', e); }
       }
 
       // URBANIZER U3 (world/urban/townFabricModel.js): the town's own fabric - its main streets' setts and pavements, its side

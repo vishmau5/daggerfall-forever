@@ -18,6 +18,7 @@
 //   single   the nearest foe it reaches alone
 //   feet     where the strike is made from, in the host's frame; `yaw` the look's
 
+import { kitBlowPower } from '../bunnyfall/kits/kitHooks.js';   // BF-KIT1: Edge and Seals strengthen an ability's blows
 import { healthShare } from '../healthShare.js'; // AUDIT FB1018f L3-5: Headsman's Chop reads a body's share by the one law
 
 /** A foe's capsule (the DaggerfallEnemy prefab's controller radius) when its record states none. */
@@ -78,6 +79,8 @@ export function blowReaches(blow, foe, sight) {
  *  stand-in's 1e9 placeholder (whole, so the Chop gave nothing on any of them); none heard, whole, as before. */
 export function blowMult(blow, foe) {
   let m = Number.isFinite(blow?.mult) ? blow.mult : 1;
+  m *= kitBlowPower(blow);   // BF-KIT1: the resource the ability spent (1 with none)
+  if (blow?.bfUnaware > 0 && foe?.ai && foe.ai.detected === false) m *= 1 + blow.bfUnaware;   // BF-ABIL3: Bunnyfall's sneak bonus on a foe that has not noticed you
   if (blow?.wounded > 0) m += blow.wounded * Math.max(0, Math.min(1, 1 - (healthShare(foe?.entity) ?? 1)));
   return m;
 }

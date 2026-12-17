@@ -89,6 +89,14 @@ export class Table {
     return this.columns[this.columnIndexDict.get(columnName)].values[valueIndex];
   }
 
+  /** BF-FORTS4 (Bunnyfall kit): Table.SetValue - a mod points a fixed place row elsewhere (Forts of Daggerfall's fort rows). */
+  setValue(columnName, key, value) {
+    if (!this.hasColumn(columnName)) throw new Error(`SetValue() columnName '${columnName}' does not exist.`);
+    if (!this.hasValue(key)) throw new Error(`SetValue() key '${key}' does not exist.`);
+    const valueIndex = this.columns[this.primaryColumnIndex].keyIndexDict.get(key);
+    this.columns[this.columnIndexDict.get(columnName)].values[valueIndex] = String(value);
+  }
+
   /** int.TryParse fail -> -1 (Table.cs GetInt). */
   getInt(columnName, key) {
     return intTryParse(this.getValue(columnName, key)) ?? -1;

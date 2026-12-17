@@ -17,6 +17,7 @@
 // CalculateAttackDamage for the weapon in hand (the skill, the material, the to-hit roll, the armour, a backstab, the
 // Physical Combat overhaul's model when it is on) - never a flat damage. A miss is still a miss.
 
+import { BF_ABILITY_TECHNIQUES } from '../bunnyfall/abilities/bfAbilityTechniques.js';   // BF-ABIL1: data only, a leaf
 import { weaponSkillUsed } from '../../characters/weapons.js';
 import { isGunTemplate } from '../../characters/thunderlockIds.js';
 import { SKILLS } from '../../systems/skills.js';
@@ -283,7 +284,8 @@ export const TECHNIQUES = Object.freeze({
 });
 /** The ids, in the roster's order - the line's params. */
 export const TECHNIQUE_IDS = Object.freeze(Object.keys(TECHNIQUES));
-export const techniqueById = (id) => (typeof id === 'string' && Object.hasOwn(TECHNIQUES, id) ? TECHNIQUES[id] : null);
+export const techniqueById = (id) => (typeof id === 'string' && Object.hasOwn(TECHNIQUES, id) ? TECHNIQUES[id]
+  : typeof id === 'string' && Object.hasOwn(BF_ABILITY_TECHNIQUES, id) ? BF_ABILITY_TECHNIQUES[id] : null);   // BF-ABIL1: and Bunnyfall's abilities (never rolled: TECHNIQUE_IDS is the roster's alone)
 
 /** The techniques a piece may roll - its family's, in the roster's order; [] for a piece with no family. */
 export function techniquesFor(item) {

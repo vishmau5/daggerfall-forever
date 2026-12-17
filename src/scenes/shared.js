@@ -87,6 +87,11 @@ import { FALL_DAMAGE_THRESHOLD, FALL_HP_PER_METRE, CAPSULE_HEIGHT } from '../pla
 import { FOOTSTEP_VOLUME } from '../systems/footsteps.js';   // AUDIT 58: PlayerFootsteps.FootstepVolumeScale (:30), which its one-shots carry too
 import { flashPlayerDamage } from '../ui/damageFlash.js';   // AUDIT 24 (wave 39): ShowPlayerDamage
 import { SOUND } from '../systems/soundClips.js';
+import { movementGrip } from '../combat/weaponMovement.js';   // BF-DODGE import
+import { installFortPeopleIfOn } from '../mods/forts/people/fortInstall.js';   // BF-FORTS3
+import { installHeavyGear as bfInstallHeavyGear } from '../combat/bunnyfall/heavyGear/heavyGear.js';   // BF-GEAR1
+import '../combat/bunnyfall/meleeRework.js';   // BF-COMBAT2: Bunnyfall's weapon rework registers its blow mods as it loads
+import '../combat/bunnyfall/meleeCleave.js';   // BF-COMBAT1: and the cleave its strike listener
 import { surfacePlayer, hurtPlayer, duelSpare, staffFly, staffNoclip, levitateWarded, freeFlight } from '../characters/playerEntity.js';   // DUEL1: the duel's floor, for its damage over time   // AUDIT-SEATS G5: a siege's ward on Levitate   // AUDIT-SEATS G4: a spectator's flight
 import { dragonAloft } from '../player/dragonRide.js';   // DRAGON5: the tamed dragon's flight, one home
 import { standardSpellsByIndex } from '../systems/spell/standardSpells.js';   // G4: the two magic registries, one home; DEX4a: a mod's SpellRecords.json merged, as RebuildClassicSpellsDict merges it
@@ -892,12 +897,19 @@ export function createSkyController(gl, params) {
  *  CharacterDocument and always has a Speed, so for any chargen'd or
  *  loaded entity the LIVE arm is the only one taken - and that arm is
  *  :389/:400/:418 verbatim. Nothing diverges here. */
+import { dodgeReady, dodgeSpent, bindDodgeEntity, staminaTick } from '../combat/bunnyfall/dodgeCost.js';   // KIT79
 export function motorStats(entity) {
   return {
     get speed() { return entity.stats?.speed != null ? liveStat(entity, 'speed') : 50; },
     get running() { return skillValue(entity, SKILLS.Running); },
     get swimming() { return skillValue(entity, SKILLS.Swimming); },
     get swimSpeedMult() { return racialSwimSpeedMult(entity); },
+    // BF-DODGE (Bunnyfall): the drawn weapon's grip, the setting, and the whoosh
+    weaponGrip: () => movementGrip(entity),
+    dodgeTap: () => getPref('dodgeTap') !== false,
+    dodged: () => { dodgeSpent(entity); try { audio.playOneShot(SOUND.SwingLowPitch, 0.35); } catch { } },   // KIT79: paid in stamina
+    dodgeReady: () => { bindDodgeEntity(entity); return dodgeReady(entity); },
+    staminaTick: (dt) => { bindDodgeEntity(entity); if (getPref('bfStaminaRefill') !== false) staminaTick(entity, dt); },   // KIT81: the stamina refill   // KIT79: three seconds apart, and the stamina to pay
   };
 }
 
@@ -1524,6 +1536,8 @@ export function ensureAudio(fetch = fetchBytes) {
   installDiverseWeaponsIcons();   // DW3: before the archives load, so 233/234's preload carries the mod's icons
   installRoleplayRealismItems();
   installRoleplayRealism();   // RR1: the formula overrides, the guild classes, the hooks - once, in InitMod's order   // RRI1: the fourteen rows and the twenty patches before anything mints, the 280 sprites on the door
+  bfInstallHeavyGear();   // BF-GEAR1: the Grappling Hook's template, icon, shelves and dungeon piles
+  installFortPeopleIfOn();   // BF-FORTS3: the forts' people, their sprites and the raiders' heads, before the enemy expansion
   installEnemyExpansion();   // DEX1: BestiaryMod.Start - after every Init above (RR's enemy appearance among them), as DFU runs a MonoBehaviour's Start
   installMorrowindBestiary();
   // AUDIT VE R2: the texture store's ONE registration (dataSource.js registerTextureStore) - the loose pack, Seasons of

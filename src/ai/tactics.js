@@ -1028,6 +1028,18 @@ function windupTurn(ai, s, now, skipped) {
   // My feet, sampled once - the first turn inside TELL_LATE of the landing
   if (tf && s.blow.lateIn == null && now >= s.blow.land - TELL.TELL_LATE && now < s.blow.land)
     s.blow.lateIn = inBlow(s.blow, tf[0], tf[2]);
+  if (b0.bfCast) {   // BF-REN1: a spell's wind-up (combat/bunnyfall/renaissance/castTell.js) - its lane follows the target; its landing casts
+    if (tf) {
+      const y = Math.atan2(tf[0] - b0.origin[0], tf[2] - b0.origin[2]);
+      b0.ahead = Math.hypot(tf[0] - b0.origin[0], tf[2] - b0.origin[2]);
+      if (Math.abs(y - b0.yaw) > 0.02) { b0.yaw = ai.yaw = y; fitBlowToGround(b0, ai.collider); }
+    }
+    ai._tacStrike = false; ai._tacShoot = false; ai.moving = false;
+    if (now < b0.land) return true;
+    ai._blowLandedAt = now; s.landed = { blow: b0, at: now }; b0.castAt = now;
+    s.blowReady = cooled; s.state = 'engage'; s.blow = null;
+    return false;
+  }
   if (b0.kind === 'leap' && now >= b0.jumpAt && now < b0.land) return leapStep(ai, b0); // The jump
   if (now >= s.blow.land && b0.kind === 'aimed') {
     // Loosed along its line - the arrow's flight decides; no verdict, no window

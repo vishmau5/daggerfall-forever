@@ -149,6 +149,7 @@ import { isBodyFoe, foeActor, foeFx, foeWireLook, applyWireLook, kitWire } from 
 import { raidLeaderNameOf } from '../systems/raidKinds.js';   // RAID5: a raid's leader, by its party's word
 import { huntMarkSeen } from '../systems/hunt/namedMark.js';   // HUNTERS-MARK-II: a hunter's named mark, read off its record
 import { elitesAllowed, promoteEliteFoe, promoteRaidLeader, rollOverworldElite, grantEliteLoot, eliteLoot, eliteGlow, setBatchEliteGlow, eliteSize, isEliteCorpse, markEliteCorpseBatch, isStaffBoss, promoteStaffBoss, STAFF_BOSS_SPELL_TAKEN, staffBossHit, STAFF_BOSS_FIGHTERS_MAX } from '../systems/eliteFoes.js';   // ELITE FOES: 5% of the wilds' foes   // HITFLASH1
+import { startDeathFall as bfStartDeathFall, holdCorpse as bfHoldCorpse, deathFallBatches as bfDeathFallBatches } from '../combat/bunnyfall/deathFall.js';   // BF-COMBAT1
 import { grantKindOf, grantElite } from '../net/grantLaw.js';   // GRANT3-GRANT4: a stand's grant - its kind, its member's elite (bible/11-Multiplayer/Spawn-Grants.md)
 
 // The port's allocation-owner guards (classic self-limits through the
@@ -804,6 +805,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     // AUDIT WORLD6b B7: and a record that ENDED while the art loaded (a puppet swept by the prune or the room change)
     // takes its body with it - the marker landed in corpseBatches owned by nothing
     if (_corpseGen !== epoch || f._gone || f.corpseDestroyed) { renderer.destroyBillboardBatch(c.batch); return; }   // DEX5b: ...or a body a prefab took while its art loaded (a copy told so at once)
+    bfHoldCorpse(c.batch, f._fallUntil);   // BF-COMBAT1: unseen until the body has landed
     f.corpseMarker = c;   // the loot seam reads the GROUND position from here
     // TrackLooseObject's stamp: the streamer's pixel at the death,
     // not the corpse's own position.
@@ -1247,6 +1249,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       if (fromPlayer && !peer) reportPlayerKill(f.entity, { kind, fx: killFxOf(f) });   // SET2: MY blow killed it (a set's "each kill"); STOREFRONT: and where it falls, before its flat goes
       renownFoeDied(f);   // RENOWN1: whoever struck last - it pays me if a blow of mine is recent
       f.corpse = true;
+      try { f._fallUntil = bfStartDeathFall(renderer, f.batch, striker?.ai?.feet ?? (fromPlayer ? playerFeet : null), { ground: (p) => (collider ? floorLanding(collider, [p[0], p[1] + 0.1, p[2]]) : null) }); } catch { f._fallUntil = 0; }   // BF-COMBAT1: the body falls before its corpse shows
       f._diedAt = _now();   // AUDIT WORLD6b-iii(c) C5: the roll keeps the newest bodies
       // the LIVE batch is finished the moment the foe is - batches()
       // skips every dead foe, and the corpse draws from its own batch
@@ -2702,7 +2705,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     // MWNPC5c: the dead from the kill until the corpse is collected, the corpse flat casting alone under the body
     for (const c of corpseBatches) c.batch.castOnly = false;
     if (npcLane) for (const f of foes) if (f.dead && f.corpse && !f.corpseDestroyed && isBodyFoe(f) && f.ai) { npcLane.stand('foe', foeActor(f, idOf(f), { scale: eliteSize(f.entity) * wildGiantSize(f.entity) }), null, 0, foeFx(f, f.corpseMarker?.batch)); _npcStood.push(f); }   // as large as its corpse (the marker's sizeScale)
-    return [...out, ...corpseBatches.map((c) => c.batch), ...portals.batches()];   // COMPANION-PORTAL: and the portals
+    return [...out, ...corpseBatches.map((c) => c.batch), ...portals.batches(), ...bfDeathFallBatches(renderer)];   // BF-COMBAT1: the falling bodies   // COMPANION-PORTAL: and the portals
   }
 
   /** CollectLooseObjects (StreamingWorld.cs:1040-1052), the corpse

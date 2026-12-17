@@ -7,6 +7,7 @@
 import { setAirGround } from '../systems/weather/airTemperature.js';   // PRECIP1: the air's map (none here)
 import { hasCrimeWitness } from '../systems/witnesses.js';
 import { coverDistance } from '../ai/cover.js';
+import { bindBfOutdoors } from '../combat/bunnyfall/abilities/bfRacial.js';   // BF-RACE1
 import { customModelWaterSources } from '../world/capitalModels.js';
 import { walkModeOn, bindWalkMode } from '../player/walkMode.js';   // PADWALK: walk mode, one button on and off
 import { YesNoBoxWindow } from '../ui/yesNoBox.js';   // SOFTCAP3: the Master Skills offer
@@ -2827,6 +2828,7 @@ export async function bootExterior(canvas, renderer, params, status) {
       interior: inside.interior,
     });
   }
+  globalThis.__dffBfRecall = { mark: () => setRecallAnchor(), recall: () => recallToAnchor() };   // BF-UTIL1: Wayfarer's Anchor
   let _recalling = false;
   /** TeleportPlayer (:119-164) + the respawner's tail (:228-256), the
    *  arms that land inside this route's one loaded city. */
@@ -4949,6 +4951,7 @@ export async function bootExterior(canvas, renderer, params, status) {
   // commands are still REACHABLE from here, because the database is one
   // static class in DFU and one module here.
   registerExteriorAutomapConsoleCommands({ isPlayerInside: () => (modes?.mode ?? 'exterior') !== 'exterior' });
+  bindBfOutdoors(() => (modes?.mode ?? 'exterior') === 'exterior');   // BF-RACE1: the Wood Elf's run outdoors
   installConsoleProbe();
   setDebugSceneContext({
     setPlayerPos: (x, y, z) => {
@@ -5597,6 +5600,7 @@ export async function bootExterior(canvas, renderer, params, status) {
       if (!gamePaused()) playerBlowFrame({ motor: player, entity: playerEntity, shake: (k) => betterAmbience.weaponKick(k), hurt: (n) => { hurtPlayer(playerEntity, n); flashPlayerDamage(n); surfacePlayer(); } });   // TELL6e: a landing's push, rattle, knockdown and bleed
       if (_overlayHeld) player.holdFrame();   // DISC8-G: a held motor reports no landing and no jump
       if (!_overlayHeld) player.update(dt, paralyzed ? { forward: 0, strafe: 0, run: held(keys, 'Run'), autoRun: held(keys, 'AutoRun'), back: mv.backwards, sneak: held(keys, 'Sneak') || walkModeOn(), jump: false, up: false, down: false, crouch: crouchPress } : {
+        directions: mv,   // BF-DODGE: the held directions, for the motor's double tap
         forward: axes.forward,   // AUDIT 28 W8: InputManager's axes - accelerated under MovementAcceleration, the held difference without
         strafe: axes.strafe,
         run: held(keys, 'Run'),

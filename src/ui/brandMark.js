@@ -19,7 +19,7 @@ export const BRAND_LOGO_URL = new URL('../assets/branding/dfo-online.png', impor
 // centre line and the dragon hangs to its left. test/ui/brand.test.js measures it from the file, so the next logo
 // reddens there rather than in a layout. The launcher sets the mark at its left edge and is not moved.
 export const BRAND_LOGO_OPTICAL_SHIFT = 0.1;
-export const BRAND_LOGO_ALT = 'Dreaded Quest';
+export const BRAND_LOGO_ALT = 'Daggerfall Ultimate';
 /** L10N4: the alt text a screen reader hears, in the player's language (BRAND_LOGO_ALT stays the English). */
 export const brandLogoAlt = () => t('menu.brand.alt', BRAND_LOGO_ALT);
 
@@ -28,6 +28,11 @@ export function brandMark(doc = document, { textOnly = FORK_FLAGS.TEXT_BRAND_MAR
     const text = doc.createElement('span');
     text.className = 'brand-text';
     text.textContent = brandLogoAlt();
+    const by = doc.createElement('span');   // KIT70: the port's byline, under the name
+    by.className = 'brand-byline';
+    by.textContent = 'Ported by Vishesh';
+    by.style.cssText = 'display:block;font-size:0.3em;line-height:1.3;margin-top:0.25em;letter-spacing:0.08em;opacity:0.85;font-family:Georgia,serif;font-style:italic;text-shadow:inherit';
+    text.append(by);
     return text;
   }
   const image = doc.createElement('img');

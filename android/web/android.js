@@ -1,11 +1,45 @@
-/* Daggerfall Forever - Android additions.
+/* Daggerfall Ultimate (from Daggerfall Forever) - Android additions.
  * Loaded by play/index.html before the game starts (injected by build-apk.sh).
  *  1. Heat presets (Cool / Balanced / Full) for the game's graphics options.
  *  2. A frame limiter so the whole game loop, not just drawing, runs at the cap.
- *  3. A "Tool" button that opens the key panel, Cmd, Co-op, Layout and Heat.
+ *  3. A "Tool" button that opens the key panel, Saves, Cmd, Co-op, Layout and Heat.
+ *  6. Console helper: keyboard + extra keys for the game's console.
+ *  5. Shop helper: the shop window laid out for a landscape phone, and a Move button.
+ *  4. Save backup: the game's saves are copied to a phone folder the player
+ *     picked (dreaded-quest-saves.json), so uninstalling does not lose them.
  */
 (function () {
   'use strict';
+
+  // ---- Update 61: mods from a folder on the phone ----------------------
+  // The game reads mods through the desktop app's bridge (daggerShell.mods: list, readFile, openFolder). On the phone
+  // the same three come from a folder the player picks (MainActivity modsList / modsRead / pickModsFolder): each
+  // sub-folder with a manifest.json is one mod. Set before the game loads, so its first scan sees them.
+  var MODS_BRIDGE = window.DffAndroid || null;
+  if (MODS_BRIDGE && typeof MODS_BRIDGE.modsList === 'function') {
+    var modsPicked = [];
+    globalThis.__dffAndroidMods = {
+      list: function () {
+        try { var a = JSON.parse(MODS_BRIDGE.modsList() || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+      },
+      readFile: function (folder, rel) {
+        try { var t = MODS_BRIDGE.modsRead(String(folder), String(rel)); return t == null ? null : String(t); } catch (e) { return null; }
+      },
+      openFolder: function (then) {
+        if (typeof then === 'function') modsPicked.push(then);
+        try { MODS_BRIDGE.pickModsFolder(); } catch (e) { }
+      },
+      folder: function () { try { return String(MODS_BRIDGE.modsFolder() || ''); } catch (e) { return ''; } }
+    };
+    globalThis.__dffModsFolderPicked = function (label) {
+      var h = modsPicked.slice(); modsPicked.length = 0;
+      var n = label ? globalThis.__dffAndroidMods.list().length : 0;
+      var text = label ? 'Mods folder: ' + label + ' (' + n + ' mod' + (n === 1 ? '' : 's') + ' found). In the main menu, open Mods and press Rescan.'
+        : 'No mods folder chosen.';
+      if (!h.length) { try { window.alert(text); } catch (e) { } }
+      h.forEach(function (f) { try { f(String(label || ''), n, text); } catch (e) { } });
+    };
+  }
 
   var SETTINGS = 'dagger.settings.v1'; // { Video: { TargetFrameRate: "30" }, ... }
   var PREFS = 'dagger.ui.v1';          // { renderScale: 0.75, fxaa: false, ... }
@@ -239,7 +273,7 @@
       ['Forward', '', 'MoveForwards'], ['Back', '', 'MoveBackwards'],
       ['Left', '', 'MoveLeft'], ['Right', '', 'MoveRight'],
       ['Turn left', '', 'TurnLeft'], ['Turn right', '', 'TurnRight'],
-      ['Jump', '', 'Jump'], ['Crouch', '', 'Crouch'], ['Run', '', 'Run'],
+      ['Jump', '', 'Jump'], ['Crouch', '', 'Crouch'],
       ['Auto run', '', 'AutoRun'], ['Float up', '', 'FloatUp'], ['Float down', '', 'FloatDown'],
       ['Follow path', '', 'FollowPaths']
     ]],
@@ -252,6 +286,14 @@
       ['Tactical pause', '', 'TacticalPause'], ['Inspect', '', 'InspectTarget']
     ]],
     ['act', 'Actions', [
+      ['Dodge', 'the way you move', 'dodge'], ['Swap weapon', 'other weapon', 'QuickSwap'],
+      ['Slide', 'while running', 'Slide'], ['Grappling hook', 'throw from pack', 'GrapplingHook'],
+      ['Ability 1', 'skill 25', 'Ability1'], ['Ability 2', 'skill 50', 'Ability2'],
+      ['Ability 3', 'skill 75', 'Ability3'], ['Ability 4', 'skill 100', 'Ability4'],
+      ['Combination 1', 'two skills 75', 'Ability5'], ['Combination 2', 'two skills 100', 'Ability6'],
+      ['Racial ability', 'your race', 'Ability7'],
+      ['Utility ability', 'chosen in Abilities', 'Ability8'],
+      ['Guard', 'raise shield (hold)', 'Guard'],
       ['Interact', '', 'Interact'], ['Activate', '', 'ActivateCenterObject'],
       ['Use cursor', '', 'ActivateCursor'], ['Rest', '', 'Rest'],
       ['Loot all', '', 'QuickLootAll'], ['Open loot', '', 'QuickLootOpen'],
@@ -265,7 +307,8 @@
       ['Map', '', 'AutoMap'], ['Travel map', '', 'TravelMap'], ['Travel view', '', 'TravelView'],
       ['Quick save', '', 'QuickSave'], ['Quick load', '', 'QuickLoad'],
       ['Screenshot', '', 'PrintScreen'], ['Menu', '', 'key:Escape'],
-      ['HUD layout', 'move HUD pieces', 'key:AltLeft+KeyU']
+      ['HUD layout', 'move HUD pieces', 'key:AltLeft+KeyU'],
+      ['Command', 'open Cmd', 'tab:cmd'], ['Console', 'game console', 'key:Backquote']
     ]],
     ['bar', 'Hotbar', [
       ['Quick use 1', '', 'QuickUse1'], ['Quick use 2', '', 'QuickUse2'],
@@ -293,6 +336,8 @@
       ['Nexus', '', 'UndeadNexus'], ['Recall', '', 'UndeadRecall'], ['Attack', '', 'UndeadAttack'],
       ['Feign death', '', 'UndeadFeignDeath']
     ]],
+    ['abil', 'Abilities', null],
+    ['saves', 'Saves', null],
     ['cmd', 'Cmd', null],
     ['coop', 'Co-op', null],
     ['layout', 'Layout', null],
@@ -324,8 +369,39 @@
     BlockParry: 'Mouse2', AutoRun: 'F3', TravelView: 'Slash', UndeadNexus: 'Numpad6',
     UndeadRecall: 'Numpad7', UndeadAttack: 'Numpad8', UndeadFeignDeath: 'Numpad9',
     UndeadFollow: 'Numpad1', UndeadGuard: 'Numpad2', UndeadDismiss: 'Numpad3',
-    TacticalPause: 'F1', InspectTarget: 'F6'
+    TacticalPause: 'F1', InspectTarget: 'F6',
+    WalkMode: 'F13', QuickSwap: 'F14', Slide: 'F15', GrapplingHook: 'F16',
+    Ability1: 'F17', Ability2: 'F18', Ability3: 'F19', Ability4: 'F20',
+    Ability5: 'F21', Ability6: 'F22', Ability7: 'F23', Ability8: 'F24', Guard: 'F25'
   };
+
+  // Walk mode and Swap weapon have no key in the game by default, and Slide
+  // only shares Crouch's key, so a button could not press them. Give each a
+  // spare key (F13-F15, not on a phone keyboard) in the game's saved
+  // bindings before the game reads them. The game fills in all its other
+  // default keys itself. A key the player set in Controls is kept.
+  (function extraBinds() {
+    var want = [['WalkMode', 'F13'], ['QuickSwap', 'F14'], ['Slide', 'F15'], ['GrapplingHook', 'F16'],
+      ['Ability1', 'F17'], ['Ability2', 'F18'], ['Ability3', 'F19'], ['Ability4', 'F20'],
+      ['Ability5', 'F21'], ['Ability6', 'F22'], ['Ability7', 'F23'], ['Ability8', 'F24'], ['Guard', 'F25']];
+    try {
+      var raw = localStorage.getItem('dagger.keybinds');
+      var kb = raw ? JSON.parse(raw) : null;
+      if (!kb || typeof kb !== 'object') kb = { version: 5, actionKeyBinds: {}, secondaryActionKeyBinds: {} };
+      var pri = kb.actionKeyBinds = kb.actionKeyBinds || {};
+      var removed = kb.removedPrimaryActions || [];
+      var changed = false;
+      want.forEach(function (w) {
+        var action = w[0], key = w[1];
+        if (removed.indexOf(action) >= 0) return;
+        for (var k in pri) if (pri[k] === action && !/^Joystick/.test(k)) return;
+        if (pri[key]) return;   // the player put something else on that key
+        pri[key] = action;
+        changed = true;
+      });
+      if (changed) localStorage.setItem('dagger.keybinds', JSON.stringify(kb));
+    } catch (e) { }
+  })();
 
   // Saved bindings may use the game's older (Unity-style) key names.
   var UNITY = {
@@ -529,7 +605,10 @@
     '#dff-custom button.hit small{color:#0e1013}',
     '#dff-custom button.latched{background:rgba(192,138,62,.75);border-color:#c08a3e;color:#0e1013;opacity:1}',
     '#dff-custom button.latched small{color:#0e1013}',
+    '#dff-custom button.dff-walk{border-color:#7fa7c9;color:#cfe3f5}',
     '#dff-panel.open~#dff-custom{display:none}',
+    'html.dff-zoomui #enhanced-menu,html.dff-zoomui #enhanced-pause{zoom:var(--dff-menu-z,1)}',
+    'html.dff-zoomui #enhanced-menu .px-home.px-title>.px-stage:not(.px-acctstage){padding-top:calc(var(--intro-doors-top,62dvh) / var(--dff-menu-z,1) + 6px)}',
     'html.dff-menu:not(.dff-editing) #dff-fn,',
     'html.dff-menu:not(.dff-editing) #dff-custom,',
     'html.dff-menu:not(.dff-editing) #dff-fight{display:none !important}',
@@ -543,6 +622,57 @@
     '#dff-editbar .sel b{max-width:110px;overflow:hidden;text-overflow:ellipsis}',
     '#dff-editbar input{width:110px;accent-color:#c08a3e;touch-action:none}',
     '#dff-editbar button.del{border-color:#8c3a32;color:#e9a49a}',
+    '#dff-savebar{position:fixed;z-index:2147483002;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);',
+    'transform:translateX(-50%);display:none;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;',
+    'max-width:calc(100vw - 24px);padding:8px 10px;border-radius:12px;background:#0e1013f0;',
+    'border:1px solid #c08a3e88;color:#e9e4d9;font:600 13px/1.25 system-ui,sans-serif;',
+    '-webkit-user-select:none;user-select:none}',
+    '#dff-savebar.show{display:flex}',
+    '#dff-savebar span{font-weight:400;color:#cfc8b8;padding:0 4px;max-width:420px}',
+    '#dff-savebar button{height:40px;padding:0 14px;border-radius:8px;border:1px solid #2b323b;',
+    'background:#171b21;color:inherit;font:inherit}',
+    '#dff-savebar button.main{background:#c08a3e;border-color:#c08a3e;color:#0e1013}',
+    /* Shop on a phone: the game stacks its two lists under 1100px wide, which
+       leaves a landscape phone one line of each. Side by side, full screen. */
+    '@media (max-height:600px){',
+    '#enhanced-trade .trade-shell .px-win{width:calc(100vw - 8px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)) !important;',
+    'height:calc(100dvh - 8px) !important;max-width:none !important;max-height:none !important}',
+    '#enhanced-trade .trade-shell .sb-top{padding:4px 10px !important;grid-template-columns:auto minmax(0,1fr) auto !important;',
+    'grid-template-areas:none !important;gap:8px}',
+    '#enhanced-trade .trade-shell .sb-top>*{grid-area:auto !important}',
+    '#enhanced-trade .trade-shell .sb-who h2{font-size:15px !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '#enhanced-trade .trade-shell .sb-top .act{min-height:40px !important;padding:2px 12px !important;font-size:12px !important}',
+    '#enhanced-trade .trade-shell .px-body{padding:6px 8px 0 !important}',
+    '#enhanced-trade .trade-shell .packlists{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;',
+    'grid-auto-rows:minmax(0,1fr) !important;overflow:hidden !important;gap:8px !important}',
+    '#enhanced-trade .trade-shell .packcol{overflow-y:auto !important;padding:0 2px 8px !important;overscroll-behavior:contain}',
+    '#enhanced-trade .trade-shell .remotehead{padding:4px 6px !important;margin:0 0 4px !important}',
+    '#enhanced-trade .trade-shell .remotewho{display:flex;align-items:baseline;gap:8px}',
+    '#enhanced-trade .trade-shell .remotewho h3{font-size:13px !important;margin:0 !important}',
+    '#enhanced-trade .trade-shell .remotewho .meta{margin:0 !important;font-size:12px}',
+    '#enhanced-trade .trade-shell .packtabs{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto;gap:4px !important;',
+    'margin-bottom:4px;scrollbar-width:none}',
+    '#enhanced-trade .trade-shell .packtab{min-height:38px !important;font-size:11px !important;padding:4px 10px !important;flex:none !important}',
+    '#enhanced-trade .trade-shell .itemrow{min-height:52px !important}',
+    '#enhanced-trade .trade-shell .itemprice{font-size:14px !important}',
+    '#enhanced-trade .trade-shell .trade-detail{min-height:0 !important;padding:6px 8px !important;margin-top:6px !important;',
+    'max-height:38vh;overflow:auto;align-items:center;gap:10px}',
+    '#enhanced-trade .trade-shell .trade-detail-empty{padding:4px 8px !important}',
+    '#enhanced-trade .trade-shell .trade-detail-empty .meta{font-size:12px !important}',
+    '#enhanced-trade .trade-shell .trade-detail .act{min-height:44px;flex:none}',
+    '#enhanced-trade .trade-shell .trade-qtyin,#enhanced-trade .trade-shell .trade-qtyall{min-height:40px !important}',
+    '#enhanced-trade .trade-shell .trade-footer{padding:6px 10px !important;gap:8px !important}',
+    '#enhanced-trade .trade-shell .trade-footer .act{min-height:46px !important;padding:4px 16px !important}',
+    '#enhanced-trade .trade-shell .trade-fig b{font-size:15px !important}',
+    '#enhanced-trade .trade-shell .trade-steal{margin-right:0 !important}',
+    '}',
+    '#enhanced-trade .dff-move{white-space:nowrap}',
+    '#df-debug-console .dff-conkeys{display:flex;gap:6px;padding:6px 10px;flex:none;',
+    'background:rgba(14,20,32,.95);border-top:1px solid rgba(100,150,210,.25)}',
+    '#df-debug-console .dff-conkeys button{flex:1;min-height:40px;border-radius:8px;border:1px solid rgba(100,150,210,.35);',
+    'background:rgba(30,40,60,.9);color:#dfe8f5;font:600 13px/1 system-ui,sans-serif;touch-action:manipulation}',
+    '#df-debug-console .dff-conkeys button:active{background:rgba(72,187,120,.35)}',
+    '#df-debug-console .dff-conkeys button.close{flex:0 0 auto;padding:0 14px;border-color:#8c3a32;color:#f0b3aa}',
     '#dff-hud{position:fixed;z-index:2147482800;left:calc(env(safe-area-inset-left,0px) + 8px);',
     'top:calc(env(safe-area-inset-top,0px) + 6px);display:none;padding:3px 8px;border-radius:6px;',
     'background:#0e1013a0;color:#e9e4d9;font:600 11px/1.3 ui-monospace,monospace;pointer-events:none}',
@@ -568,6 +698,21 @@
     custom: []   // buttons the player added: {id, label, target, pos: [x, y]}
   };
   function okPos(p) { return p && p.length === 2 && isFinite(p[0]) && isFinite(p[1]); }
+  // Update 71: the game's menus (main menu, settings, About, pause menu) drawn smaller to fit a phone. Auto: the
+  // screen's height over 520 px (a 390 px tall landscape phone gets 75%), or the size set in Tool > Layout.
+  var MENU_SIZE_KEY = 'dff.android.menuSize';
+  function menuSizeSaved() {
+    var v = parseFloat(localStorage.getItem(MENU_SIZE_KEY) || '');
+    return v >= 0.5 && v <= 1.2 ? v : null;
+  }
+  function menuSizeAuto() { return Math.max(0.6, Math.min(1, (window.innerHeight || 390) / 520)); }
+  function applyMenuSize() {
+    var z = menuSizeSaved() || menuSizeAuto();
+    document.documentElement.style.setProperty('--dff-menu-z', String(Math.round(z * 100) / 100));
+    document.documentElement.classList.add('dff-zoomui');
+  }
+  try { applyMenuSize(); window.addEventListener('resize', applyMenuSize); } catch (e) { }
+  var NO_SPEED_BUTTONS = ['cycle:speed', 'Run', 'WalkMode', 'followers'];   // update 77: followers undone too
   function loadLayout() {
     var l = JSON.parse(JSON.stringify(LAYOUT_DEFAULT));
     try {
@@ -586,6 +731,8 @@
         }
         if (Array.isArray(saved.custom)) {
           saved.custom.forEach(function (c) {
+            // Update 69: no Walk, Run, Sprint or Walk / Run / Sprint button any more (the stick runs, and sprints past 80%)
+            if (c && typeof c.target === 'string' && NO_SPEED_BUTTONS.indexOf(c.target) >= 0) return;
             if (c && typeof c.id === 'string' && typeof c.target === 'string' && okPos(c.pos)) {
               l.custom.push({ id: c.id, label: String(c.label || c.target).slice(0, 24),
                 target: c.target, pos: [c.pos[0], c.pos[1]], toggle: !!c.toggle });
@@ -597,6 +744,7 @@
     return l;
   }
   var layout = loadLayout();
+  try { if (/"target":"(cycle:speed|Run|WalkMode)"/.test(localStorage.getItem(LAYOUT_KEY) || '')) localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout)); } catch (e) { }
   function saveLayout() {
     try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout)); } catch (e) { }
   }
@@ -661,11 +809,254 @@
     el.addEventListener('pointercancel', end);
   }
 
+
+  // ---- 4. Save backup to a phone folder --------------------------------
+  // The game keeps saves in localStorage (dagger.save.N, dagger.saveinfo.N,
+  // dagger.saveshot.N, dagger.quicksave). The app (MainActivity.DffBridge)
+  // writes them as one JSON file into a folder picked with Android's folder
+  // picker; the file it replaces is kept once per run as ...-previous.json.
+  var BRIDGE = window.DffAndroid || null;
+  var canBackup = !!(BRIDGE && typeof BRIDGE.writeSaves === 'function');
+  var SAVE_RE = /^dagger\.(save|saveinfo|saveshot)\.|^dagger\.quicksave$/;
+  var AUTO_KEY = 'dff.android.autobackup', LAST_KEY = 'dff.android.backupLast';
+  var ASK_KEY = 'dff.android.backupAsk';
+  var backupTimer = null, backupNote = '';
+  var savesListeners = [];
+  function savesChanged() { savesListeners.forEach(function (f) { try { f(); } catch (e) { } }); }
+
+  function keepKey(k) {
+    if (!k || /^dagger\.(account|online)/.test(k)) return false;   // sign-in secrets stay out
+    if (k === LAST_KEY || k === ASK_KEY) return false;
+    return /^dagger\.|^dff\./.test(k);
+  }
+  function countSaves(keys) {
+    var n = 0;
+    keys.forEach(function (k) { if (/^dagger\.saveinfo\.|^dagger\.quicksave$/.test(k)) n++; });
+    return n;
+  }
+  function localKeys() {
+    var out = [];
+    try { for (var i = 0; i < localStorage.length; i++) out.push(localStorage.key(i)); } catch (e) { }
+    return out;
+  }
+  function localSaveCount() { return countSaves(localKeys()); }
+  function saveFolder() {
+    if (!canBackup) return '';
+    try { return String(BRIDGE.saveFolder() || ''); } catch (e) { return ''; }
+  }
+  function autoBackup() { return recall(AUTO_KEY) !== '0'; }
+
+  function backupNow() {
+    if (!canBackup) return 'Needs the new app build.';
+    if (!saveFolder()) return 'Choose a folder first.';
+    var keys = {}, names = localKeys().filter(keepKey);
+    var n = countSaves(names);
+    if (!n) return 'No saves to back up yet.';
+    names.forEach(function (k) { try { keys[k] = localStorage.getItem(k); } catch (e) { } });
+    var json = JSON.stringify({ app: 'Daggerfall Ultimate', kind: 'saves', version: 1,
+      time: new Date().toISOString(), saves: n, keys: keys });
+    var r = '';
+    try { r = String(BRIDGE.writeSaves(json)); } catch (e) { r = 'error: ' + e; }
+    if (r === 'ok') {
+      remember(LAST_KEY, String(Date.now()));
+      backupNote = 'Backed up ' + n + (n === 1 ? ' save' : ' saves') + ' at ' + new Date().toLocaleTimeString() + '.';
+    } else {
+      backupNote = 'Backup failed (' + r + '). Choose the folder again.';
+    }
+    savesChanged();
+    return backupNote;
+  }
+  function scheduleBackup() {
+    if (!canBackup || !autoBackup()) return;
+    clearTimeout(backupTimer);
+    backupTimer = setTimeout(function () { backupTimer = null; if (saveFolder()) backupNow(); }, 3000);
+  }
+  function flushBackup() {
+    if (backupTimer) { clearTimeout(backupTimer); backupTimer = null; if (saveFolder()) backupNow(); }
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) flushBackup(); });
+
+  // Watch the game write or delete saves.
+  var rawSet = Storage.prototype.setItem, rawRemove = Storage.prototype.removeItem;
+  if (canBackup) {
+    Storage.prototype.setItem = function (k, v) {
+      rawSet.call(this, k, v);
+      try { if (this === localStorage && SAVE_RE.test(String(k))) scheduleBackup(); } catch (e) { }
+    };
+    Storage.prototype.removeItem = function (k) {
+      rawRemove.call(this, k);
+      try { if (this === localStorage && SAVE_RE.test(String(k))) scheduleBackup(); } catch (e) { }
+    };
+  }
+
+  function readBackup() {
+    if (!canBackup) return null;
+    var t = '';
+    try { t = String(BRIDGE.readSaves() || ''); } catch (e) { return null; }
+    if (!t) return null;
+    try {
+      var o = JSON.parse(t);
+      if (o && o.keys && typeof o.keys === 'object') { o.count = countSaves(Object.keys(o.keys)); return o; }
+    } catch (e) { }
+    return null;
+  }
+  // Copies every save from the backup in (same slots are replaced, others
+  // kept), then reloads so the game reads them.
+  function restoreBackup(o) {
+    var failed = 0;
+    Object.keys(o.keys).forEach(function (k) {
+      if (!keepKey(k) || typeof o.keys[k] !== 'string') return;
+      try { rawSet.call(localStorage, k, o.keys[k]); } catch (e) { failed++; }
+    });
+    if (failed) return 'Restored, but ' + failed + ' entries did not fit in the game storage.';
+    setTimeout(function () { location.reload(); }, 300);
+    return 'Restored ' + o.count + (o.count === 1 ? ' save' : ' saves') + '. Reloading...';
+  }
+  function backupAge(o) {
+    var t = o && Date.parse(o.time);
+    return t ? new Date(t).toLocaleString() : 'unknown time';
+  }
+
+  // Called by MainActivity after the folder picker closes.
+  var pickedHandlers = [];
+  globalThis.__dffSaveFolderPicked = function (label) {
+    var h = pickedHandlers.slice(); pickedHandlers.length = 0;
+    h.forEach(function (f) { try { f(String(label || '')); } catch (e) { } });
+    savesChanged();
+  };
+  function pickFolder(then) {
+    if (!canBackup) return;
+    if (then) pickedHandlers.push(then);
+    try { BRIDGE.pickSaveFolder(); } catch (e) { }
+  }
+  // After a folder is picked: back up if there are saves, else offer what is there.
+  function afterPick(label, say) {
+    if (!label) { say('No folder chosen.'); return; }
+    remember(ASK_KEY, 'done');
+    if (localSaveCount()) { say('Folder: ' + label + '. ' + backupNow()); return; }
+    var o = readBackup();
+    if (o && o.count) offerRestore(o, label);
+    else say('Folder: ' + label + '. Saves will be copied there every time the game saves.');
+  }
+  var offerRestore = function () { };
+
+
+  // ---- 5. Shop helper ---------------------------------------------------
+  // The game's own shop window (#enhanced-trade) moves an item on a
+  // double-click, or when the footer's main button is pressed while an item
+  // is picked - and then that button still reads "Buy" or "Sell". After a
+  // tap, a clear "Move to <other list>" button is added next to the item.
+  function tradeHelper() {
+    var host = null, obs = null;
+    function title(t) { t = String(t || '').toLowerCase(); return t.replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }); }
+    function touchUp() {
+      if (!host) return;
+      var empty = host.querySelector('.trade-detail-empty .meta');
+      if (empty && !empty.dataset.dff) {
+        empty.dataset.dff = '1';
+        empty.textContent = 'Tap an item to see it, then Move. Double-tap moves it at once.';
+      }
+      var detail = host.querySelector('.trade-detail:not(.trade-detail-empty)');
+      if (!detail || detail.querySelector('.dff-move')) return;
+      var picked = host.querySelector('.itemrow.picked');
+      var main = host.querySelector('.trade-footer .act.primary');
+      if (!picked || !main) return;
+      var cols = host.querySelectorAll('.packcol');
+      var mine = picked.closest('.packcol');
+      var other = null;
+      for (var i = 0; i < cols.length; i++) if (cols[i] !== mine) other = cols[i];
+      var head = other && other.querySelector('.remotewho h3');
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'act primary dff-move';
+      b.textContent = head ? 'Move to ' + title(head.textContent) : 'Move';
+      b.disabled = main.disabled;
+      b.addEventListener('click', function (e) { e.stopPropagation(); if (!main.disabled) main.click(); });
+      var close = detail.querySelector(':scope > .act');
+      detail.insertBefore(b, close || null);
+    }
+    function attach(el) {
+      host = el;
+      if (obs) obs.disconnect();
+      obs = new MutationObserver(touchUp);
+      obs.observe(el, { childList: true, subtree: true });
+      touchUp();
+    }
+    new MutationObserver(function () {
+      var el = document.getElementById('enhanced-trade');
+      if (el && el !== host) attach(el);
+      else if (!el && host) { if (obs) obs.disconnect(); obs = null; host = null; }
+    }).observe(document.body, { childList: true });
+  }
+
+
+  // ---- 6. Game console helper (update 39) ---------------------------------
+  // When the game's console (#df-debug-console, opened with the ` key) opens:
+  // bring up the phone keyboard and add a row of keys a phone keyboard does
+  // not have (history up / down, clear, run, close). Closing it hides the
+  // keyboard again.
+  function consoleHelper() {
+    var wasOpen = false;
+    function box() { return document.getElementById('df-debug-console'); }
+    function field() { return document.getElementById('df-debug-input'); }
+    function isOpen() {
+      var c = box();
+      if (!c || getComputedStyle(c).display === 'none') return false;
+      return c.getBoundingClientRect().height > 0;   // (fixed elements have no offsetParent)
+    }
+    function kb(show) {
+      try { if (window.DffAndroid && DffAndroid[show ? 'showKeyboard' : 'hideKeyboard']) DffAndroid[show ? 'showKeyboard' : 'hideKeyboard'](); } catch (e) { }
+    }
+    function press(code, key, keyCode) {
+      var t = field() || document.body;
+      var o = { key: key, code: code, keyCode: keyCode, which: keyCode, bubbles: true, cancelable: true };
+      t.dispatchEvent(new KeyboardEvent('keydown', o));
+      t.dispatchEvent(new KeyboardEvent('keyup', o));
+    }
+    function addBar(c) {
+      if (c.querySelector('.dff-conkeys')) return;
+      var bar = document.createElement('div');
+      bar.className = 'dff-conkeys';
+      [['\u2191 Prev', function () { press('ArrowUp', 'ArrowUp', 38); }],
+       ['\u2193 Next', function () { press('ArrowDown', 'ArrowDown', 40); }],
+       ['Clear', function () { var f = field(); if (f) { f.value = ''; f.focus(); } }],
+       ['Run \u21b5', function () { press('Enter', 'Enter', 13); }],
+       ['\u2715 Close', function () { press('Escape', 'Escape', 27); }]
+      ].forEach(function (k) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = k[0];
+        if (/Close/.test(k[0])) b.className = 'close';
+        // keep the text field focused so the keyboard stays up
+        b.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+        b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+        b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); k[1](); });
+        bar.appendChild(b);
+      });
+      c.appendChild(bar);
+    }
+    setInterval(function () {
+      var open = isOpen();
+      if (open === wasOpen) return;
+      wasOpen = open;
+      if (open) {
+        addBar(box());
+        var f = field();
+        if (f) { try { f.focus(); } catch (e) { } }
+        kb(true);
+      } else {
+        kb(false);
+      }
+    }, 200);
+  }
+
   function remember(key, val) { try { localStorage.setItem(key, val); } catch (e) { } }
   function recall(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
 
   function build() {
     if (document.getElementById('dff-fn')) return;
+    try { tradeHelper(); } catch (e) { }
+    try { consoleHelper(); } catch (e) { }
     var style = document.createElement('style');
     style.textContent = CSS;
     document.head.appendChild(style);
@@ -695,8 +1086,41 @@
       }
     }
 
+    // Opens the Tool panel on one tab (the Command button uses it for Cmd).
+    function openTab(id) {
+      if (panel.classList.contains('open') && recall('dff.android.tab') === id) { toggle(false); return; }
+      remember('dff.android.tab', id);
+      toggle(true);
+      if (id === 'cmd') {
+        var inp = grid.querySelector('.cmdrow input');
+        if (inp) setTimeout(function () { try { inp.focus(); } catch (e) { } }, 50);
+      }
+    }
+
     function actionButton(item) {
       var label = item[0], target = item[2];
+      if (target === 'dodge') {
+        var db = document.createElement('button');
+        db.type = 'button';
+        db.innerHTML = label + '<small>' + (item[1] || '') + '</small>';
+        db.addEventListener('click', function () { toggle(false); setTimeout(doDodge, 50); });
+        return db;
+      }
+      if (target === 'cycle:speed') {
+        var cb = document.createElement('button');
+        cb.type = 'button';
+        var paintCb = function () { cb.innerHTML = label + '<small>now: ' + SPEED_NAMES[speed] + '</small>'; };
+        paintCb(); speedViews.push(paintCb);
+        cb.addEventListener('click', cycleSpeed);
+        return cb;
+      }
+      if (target.indexOf('tab:') === 0) {
+        var tb = document.createElement('button');
+        tb.type = 'button';
+        tb.innerHTML = label + '<small>' + (item[1] || '') + '</small>';
+        tb.addEventListener('click', function () { openTab(target.slice(4)); });
+        return tb;
+      }
       var code = target.indexOf('key:') === 0 ? target.slice(4) : keyFor(target);
       var b = document.createElement('button');
       b.type = 'button';
@@ -825,12 +1249,279 @@
     }
 
     var cmdLog = [];
+    // Update 53: Bunnyfall weapon abilities for the weapon in hand (the bunnyfall kit sets __dffAbilities).
+    function abilButtons() {
+      var head = document.createElement('div');
+      head.className = 'pickhead';
+      var help = document.createElement('div');
+      help.className = 'note';
+      var get = window.__dffAbilities;
+      var v = null;
+      try { v = typeof get === 'function' ? get() : null; } catch (e) { v = null; }
+      if (!v) {
+        head.textContent = 'Abilities';
+        help.textContent = 'Weapon abilities come with the bunnyfall kit (update 50 and later). Rebuild after installing it.';
+        grid.appendChild(head); grid.appendChild(help);
+        return;
+      }
+      head.textContent = (v.weapon || 'Weapon') + (v.afterimages ? '  -  afterimages: ' + v.afterimages : '');
+      grid.appendChild(head);
+      if (v.on === false) {
+        help.textContent = 'Bunnyfall weapon abilities are off (game Settings > Controls).';
+        grid.appendChild(help);
+        return;
+      }
+      if (!v.list.length) {
+        help.textContent = 'This weapon has no abilities.';
+        grid.appendChild(help);
+        return;
+      }
+      v.list.forEach(function (a) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        var state = !a.learned ? 'needs ' + a.skills + ' ' + a.rank : a.wait > 0 ? 'ready in ' + a.wait + 's' : 'ready';
+        b.innerHTML = 'A' + a.slot + ' ' + a.name + '<small>' + state + ' | ' + a.cooldown + 's | ' + a.fatigue + ' fatigue' + (a.beats > 1 ? ' | ' + a.beats + ' hits' : '') + '</small>';
+        if (!a.learned) b.style.opacity = '0.5';
+        b.addEventListener('click', function () { help.textContent = a.name + ': ' + (a.description || ''); });
+        grid.appendChild(b);
+      });
+      help.textContent = 'Tap an ability to read it. Use it with A' + v.list.map(function (a) { return a.slot; }).join(' / A') + ' (or the Ability keys).';
+      grid.appendChild(help);
+      // Update 55: the race's own ability (R) and trait.
+      if (v.racial) {
+        var rh = document.createElement('div');
+        rh.className = 'pickhead';
+        rh.textContent = 'Racial' + (v.racial.stance > 0 ? '  -  stance ' + v.racial.stance + 's' : '');
+        grid.appendChild(rh);
+        var rb = document.createElement('button');
+        rb.type = 'button';
+        var rstate = !v.racial.fits ? (v.racial.equipment === 'ranged' ? 'needs a bow' : 'needs a melee weapon or bare hands')
+          : v.racial.wait > 0 ? 'ready in ' + v.racial.wait + 's' : 'ready';
+        rb.innerHTML = 'R ' + v.racial.name + '<small>' + rstate + ' | ' + v.racial.cooldown + 's | fatigue ' + v.racial.fatigue + '</small>';
+        if (!v.racial.fits) rb.style.opacity = '0.5';
+        var rnote = document.createElement('div');
+        rnote.className = 'note';
+        rnote.textContent = v.racial.trait ? 'Trait: ' + v.racial.trait : '';
+        rb.addEventListener('click', function () { rnote.textContent = v.racial.name + ': ' + (v.racial.description || ''); });
+        grid.appendChild(rb);
+        grid.appendChild(rnote);
+      }
+      // Update 56: the utility abilities - tap one to use it now; U then uses the last one tapped.
+      var ulist = null;
+      try { ulist = typeof window.__dffUtilities === 'function' ? window.__dffUtilities() : null; } catch (e) { ulist = null; }
+      if (ulist && ulist.length) {
+        var uh = document.createElement('div');
+        uh.className = 'pickhead';
+        uh.textContent = 'Utility (any weapon skill at the rank)';
+        grid.appendChild(uh);
+        var unote = document.createElement('div');
+        unote.className = 'note';
+        unote.textContent = 'Tap to use it now. The U button then uses the one marked U.';
+        ulist.forEach(function (u) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          var st = !u.learned ? 'needs a weapon skill ' + u.rank : u.wait > 0 ? 'ready in ' + u.wait + 's' : 'ready';
+          b.innerHTML = (u.picked ? 'U: ' : '') + u.name + '<small>' + st + ' | ' + u.cooldown + 's' + (u.anchor === false ? ' | no anchor' : '') + '</small>';
+          if (!u.learned) b.style.opacity = '0.5';
+          if (u.picked) b.style.borderColor = '#e0b050';
+          b.addEventListener('click', function () {
+            var used = false;
+            try { if (u.learned && typeof window.__dffPickUtility === 'function') window.__dffPickUtility(u.id); } catch (e) { /* the pick */ }
+            try { used = typeof window.__dffUseUtility === 'function' && window.__dffUseUtility(u.id); } catch (e) { used = false; }
+            show('abil');
+            var n = grid.querySelector('.note.util');
+            if (n) n.textContent = u.name + ': ' + (u.description || '') + (used ? ' (used)' : '');
+          });
+          grid.appendChild(b);
+        });
+        unote.className = 'note util';
+        grid.appendChild(unote);
+      }
+      // Update 54: the weapon's combinations. C1 uses the rank 75 one marked "C1 uses", C2 the rank 100 one.
+      if (v.combos && v.combos.length) {
+        var ch = document.createElement('div');
+        ch.className = 'pickhead';
+        ch.textContent = 'Combinations' + (v.mark ? '  -  mark: ' + v.mark.left + 's' : '');
+        grid.appendChild(ch);
+        var chelp = document.createElement('div');
+        chelp.className = 'note';
+        chelp.textContent = 'A combination needs two weapon skills at its rank. Tap one to read it and make C' +
+          '1 (rank 75) or C2 (rank 100) use it.';
+        v.combos.forEach(function (c) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          var cs = c.slot === 5 ? 'C1' : 'C2';
+          var state = !c.learned ? 'needs ' + c.skills + ' ' + c.rank : c.wait > 0 ? 'ready in ' + c.wait + 's' : 'ready';
+          b.innerHTML = (c.active ? cs + ' uses: ' : cs + ' ') + c.name + '<small>' + c.skills + ' | ' + state + ' | ' + c.cooldown + 's' +
+            (c.link === 'mark' ? ' | bow: marks' : c.link === 'follow' ? ' | after the bow mark' : '') + '</small>';
+          if (!c.learned) b.style.opacity = '0.5';
+          if (c.active) b.style.borderColor = '#e0b050';
+          b.addEventListener('click', function () {
+            var ok = false;
+            try { ok = typeof window.__dffComboPick === 'function' && window.__dffComboPick(c.combo); } catch (e) { ok = false; }
+            show('abil');
+            var n = grid.querySelector('.note.combo');
+            if (n) n.textContent = c.name + ': ' + (c.description || '') + (ok ? ' (' + cs + ' now uses it.)' : '');
+          });
+          grid.appendChild(b);
+        });
+        chelp.className = 'note combo';
+        grid.appendChild(chelp);
+      }
+      var again = document.createElement('button');
+      again.type = 'button';
+      again.innerHTML = 'Refresh<small>after switching weapon</small>';
+      again.addEventListener('click', function () { show('abil'); });
+      grid.appendChild(again);
+    }
+
+    function savesButtons() {
+      var note = document.createElement('div');
+      note.className = 'note';
+      grid.appendChild(note);
+      if (!canBackup) {
+        note.textContent = 'Saving to a phone folder needs the new app build (update 32). Rebuild the APK.';
+        return;
+      }
+      var folderBtn = document.createElement('button');
+      folderBtn.type = 'button';
+      var autoBtn = document.createElement('button');
+      autoBtn.type = 'button';
+      var nowBtn = document.createElement('button');
+      nowBtn.type = 'button';
+      nowBtn.innerHTML = 'Back up now<small>write the file</small>';
+      var restoreBtn = document.createElement('button');
+      restoreBtn.type = 'button';
+      var armed = null;
+      var help = document.createElement('div');
+      help.className = 'note';
+      help.textContent = 'Saves go into dreaded-quest-saves.json in that folder (the one before it is kept as ' +
+        'dreaded-quest-saves-previous.json). After a reinstall, choose the same folder to get them back. ' +
+        'Sign-in data is never written.';
+
+      function paint() {
+        if (!grid.contains(note)) return;
+        var f = saveFolder(), last = recall(LAST_KEY), n = localSaveCount();
+        note.textContent = (f ? 'Folder: ' + f : 'No folder chosen yet.') + ' Saves in the game: ' + n + '. ' +
+          (backupNote || (last ? 'Last backup: ' + new Date(+last).toLocaleString() + '.' : ''));
+        folderBtn.innerHTML = (f ? 'Change folder' : 'Choose folder') + '<small>' + (f ? f.replace(/^.*\//, '') : 'on your phone') + '</small>';
+        autoBtn.className = autoBackup() ? 'on' : '';
+        autoBtn.innerHTML = 'Auto backup<small>' + (autoBackup() ? 'on: after each save' : 'off') + '</small>';
+        nowBtn.disabled = !f;
+        restoreBtn.disabled = !f;
+        restoreBtn.innerHTML = armed ? 'Tap again<small>restore ' + armed.count + ' saves</small>'
+          : 'Restore<small>from the folder</small>';
+        restoreBtn.className = armed ? 'on' : '';
+      }
+      folderBtn.addEventListener('click', function () {
+        pickFolder(function (label) { afterPick(label, function (t) { backupNote = t; }); });
+      });
+      autoBtn.addEventListener('click', function () {
+        remember(AUTO_KEY, autoBackup() ? '0' : '1'); paint();
+      });
+      nowBtn.addEventListener('click', function () { backupNote = backupNow(); paint(); });
+      restoreBtn.addEventListener('click', function () {
+        if (armed) { backupNote = restoreBackup(armed); armed = null; paint(); return; }
+        var o = readBackup();
+        if (!o || !o.count) { backupNote = 'No backup in that folder yet.'; paint(); return; }
+        armed = o;
+        backupNote = 'Backup from ' + backupAge(o) + ' has ' + o.count + ' saves. Saves in the same slots are replaced.';
+        paint();
+        setTimeout(function () { if (armed === o) { armed = null; paint(); } }, 6000);
+      });
+      [folderBtn, autoBtn, nowBtn, restoreBtn].forEach(function (b) { grid.appendChild(b); });
+      grid.appendChild(help);
+      // Update 61: the mods folder.
+      var mods = globalThis.__dffAndroidMods;
+      if (mods) {
+        var mh = document.createElement('div');
+        mh.className = 'pickhead';
+        mh.textContent = 'Mods';
+        var modsBtn = document.createElement('button');
+        modsBtn.type = 'button';
+        var modsNote = document.createElement('div');
+        modsNote.className = 'note';
+        var paintMods = function (text) {
+          var f = mods.folder(), n = f ? mods.list().length : 0;
+          modsBtn.innerHTML = (f ? 'Change mods folder' : 'Choose mods folder') + '<small>' + (f ? f.replace(/^.*\//, '') + ': ' + n + ' mod' + (n === 1 ? '' : 's') : 'on your phone') + '</small>';
+          modsNote.textContent = text || ('Put each mod in its own folder (with its manifest.json) inside the folder you choose, e.g. ' +
+            'Download/DaggerfallUltimate-mods/duelists-flow/. Then in the main menu open Mods and press Rescan; turn mods on or off there.');
+        };
+        modsBtn.addEventListener('click', function () { mods.openFolder(function (label, n, text) { paintMods(text); }); });
+        grid.appendChild(mh); grid.appendChild(modsBtn); grid.appendChild(modsNote);
+        paintMods('');
+      }
+      savesListeners.push(paint);
+      paint();
+    }
+
+    // Title-screen offer: get saves back after a reinstall, or start backing up.
+    var bar = document.createElement('div');
+    bar.id = 'dff-savebar';
+    document.body.appendChild(bar);
+    function showBar(text, buttons) {
+      bar.innerHTML = '';
+      var sp = document.createElement('span');
+      sp.textContent = text;
+      bar.appendChild(sp);
+      (buttons || [['OK', null, true]]).forEach(function (b) {
+        var el = document.createElement('button');
+        el.type = 'button';
+        el.textContent = b[0];
+        if (b[2]) el.className = 'main';
+        el.addEventListener('click', function () { bar.classList.remove('show'); if (b[1]) b[1](); });
+        bar.appendChild(el);
+      });
+      bar.classList.add('show');
+    }
+    function say(text) { showBar(text, [['OK', null, true]]); setTimeout(function () { bar.classList.remove('show'); }, 6000); }
+    offerRestore = function (o, label) {
+      showBar('Found ' + o.count + (o.count === 1 ? ' save' : ' saves') + ' in ' + label + ' (backup from ' + backupAge(o) + '). Restore them?',
+        [['Restore', function () { showBar(restoreBackup(o), []); }, true], ['Not now', null]]);
+    };
+    function askLater() { remember(ASK_KEY, 'never'); }
+    function checkBar() {
+      if (!canBackup || document.documentElement.classList.contains('dff-ingame')) return;
+      var f = saveFolder(), n = localSaveCount(), ask = recall(ASK_KEY);
+      if (f && !n) {
+        var o = readBackup();
+        if (o && o.count) offerRestore(o, f);
+        return;
+      }
+      if (f || ask === 'never' || ask === 'done') return;
+      var choose = function () { pickFolder(function (label) { afterPick(label, say); }); };
+      if (n) {
+        showBar('Keep your saves safe: copy them to a folder on your phone, so uninstalling the app does not lose them.',
+          [['Choose folder', choose, true], ['Later', null], ['Never', askLater]]);
+      } else {
+        showBar('Reinstalled? Get your saves back from your backup folder.',
+          [['Choose folder', choose, true], ['Later', null], ['Never', askLater]]);
+      }
+    }
+    setTimeout(checkBar, 2500);
+
     function cmdButtons() {
       var note = document.createElement('div');
       note.className = 'note';
       note.textContent = 'Game console. Type a command (try "help"), or tap a quick one. ' +
         'The ` key (Tool > Actions > Cancel spell) opens the full console.';
       grid.appendChild(note);
+
+      var regenBtn = document.createElement('button');
+      regenBtn.type = 'button';
+      function paintRegen() {
+        regenBtn.className = regenMode === 'off' ? '' : 'on';
+        regenBtn.innerHTML = 'Magicka regen<small>' + REGEN_NAMES[regenMode] +
+          (regenMode === 'off' ? '' : ' (' + (REGEN_RATES[regenMode] * 100) + '%/s)') + '</small>';
+      }
+      paintRegen();
+      regenBtn.addEventListener('click', function () {
+        var order = ['off', 'slow', 'normal', 'fast'];
+        regenMode = order[(order.indexOf(regenMode) + 1) % order.length];
+        remember('dff.android.regen', regenMode);
+        paintRegen();
+      });
+      grid.appendChild(regenBtn);
 
       var row = document.createElement('div');
       row.className = 'cmdrow';
@@ -953,6 +1644,7 @@
         row.appendChild(l); row.appendChild(input); row.appendChild(out);
         grid.appendChild(row);
       }
+
       function pct(v) { return Math.round(v * 100) + '%'; }
       slider('Opacity', 0.2, 1, 0.05, layout.opacity, pct, function (v) {
         layout.opacity = v; applyLayout();
@@ -960,6 +1652,18 @@
       slider('Size', 0.6, 1.6, 0.05, layout.size, pct, function (v) {
         layout.size = v; applyLayout();
       });
+      slider('Menu size', 0.5, 1.2, 0.05, menuSizeSaved() || menuSizeAuto(), pct, function (v) {
+        try { localStorage.setItem(MENU_SIZE_KEY, String(v)); } catch (e) { }
+        applyMenuSize();
+      });
+      var autoBtn = document.createElement('button');
+      autoBtn.type = 'button';
+      autoBtn.innerHTML = 'Menu size: auto<small>fit the screen</small>';
+      autoBtn.addEventListener('click', function () {
+        try { localStorage.removeItem(MENU_SIZE_KEY); } catch (e) { }
+        applyMenuSize(); show('layout');
+      });
+      grid.appendChild(autoBtn);
     }
 
     // Picker for a new on-screen button: every action from the tabs above.
@@ -1014,6 +1718,8 @@
         if (tab[0] !== id) return;
         if (tab[0] === 'coop') { coopButtons(); return; }
         if (tab[0] === 'cmd') { cmdButtons(); return; }
+        if (tab[0] === 'abil') { abilButtons(); return; }
+        if (tab[0] === 'saves') { savesButtons(); return; }
         if (tab[0] === 'layout') { layoutButtons(); return; }
         if (!tab[2]) { heatButtons(); return; }
         tab[2].forEach(function (item) { grid.appendChild(actionButton(item)); });
@@ -1052,15 +1758,27 @@
       b.innerHTML = '<b>' + f[1] + '</b>' + f[0];
       var code = null;
       makeMovable(f[4], b);
+      var lookAt = null; // update 60: the X Attack button turns the camera with the finger holding it
       b.addEventListener('pointerdown', function (e) {
         if (editing) return;
         try { b.setPointerCapture(e.pointerId); } catch (err) { }
         code = keyFor(f[2]);
         if (!code) return;
         b.classList.add('hit');
+        if (f[4] === 'atk') lookAt = { id: e.pointerId, x: e.clientX, y: e.clientY };
         down(code);
       });
+      if (f[4] === 'atk') {
+        b.addEventListener('pointermove', function (e) {
+          if (editing || !lookAt || e.pointerId !== lookAt.id) return;
+          var dx = e.clientX - lookAt.x, dy = e.clientY - lookAt.y;
+          lookAt.x = e.clientX; lookAt.y = e.clientY;
+          if (!dx && !dy) return;
+          try { if (typeof globalThis.__dffTouchLook === 'function') globalThis.__dffTouchLook(dx, dy); } catch (err) { }
+        });
+      }
       function release() {
+        lookAt = null;
         if (!b.classList.contains('hit')) return;
         b.classList.remove('hit');
         up(code);
@@ -1070,6 +1788,8 @@
       b.addEventListener('lostpointercapture', release);
       fight.appendChild(b);
     });
+
+
     shield(fight);
     document.body.appendChild(fight);
 
@@ -1079,6 +1799,56 @@
     shield(custom);
     document.body.appendChild(custom);
     var latchers = []; // let go of tapped-on (toggle) buttons, e.g. when leaving a scene
+
+    // Walk / Run / Sprint in one button (update 36). The game's walk mode is
+    // a toggle that starts off on every app start (deepWaterRuntime: a
+    // WalkMode key press flips it, a Run key press turns it off), so it can be
+    // tracked here. Run = walk mode off; Sprint = Run key held; Walk = walk
+    // mode on.
+    var SPEEDS = ['run', 'sprint', 'walk'];
+    var SPEED_NAMES = { walk: 'Walk', run: 'Run', sprint: 'Sprint' };
+    var speed = 'run', speedViews = [];
+    function paintSpeed() { speedViews.forEach(function (f) { try { f(); } catch (e) { } }); }
+    function tapKey(code) { if (!code) return false; down(code); up(code); return true; }
+    function setSpeed(next) {
+      var walkKey = keyFor('WalkMode'), runKey = keyFor('Run') || 'ShiftLeft';
+      if (speed === 'sprint') up(runKey);           // leaving sprint: let go of Run
+      if (speed === 'walk' && next !== 'walk') {    // leaving walk: walk mode off
+        if (next === 'sprint') { /* holding Run turns walk mode off by itself */ }
+        else if (!tapKey(walkKey)) return;
+      }
+      if (next === 'walk' && speed !== 'walk') {
+        if (!walkKey) return;
+        // let a released Run key land first, then switch walk mode on
+        setTimeout(function () { tapKey(walkKey); }, speed === 'sprint' ? 160 : 0);
+      }
+      if (next === 'sprint') down(runKey);
+      speed = next;
+      paintSpeed();
+    }
+    // Dodge button (update 42): asks the game's motor (bunnyfall kit, globalThis.__dffDodge) for a dodge the way the
+    // movement keys / stick point now - sideways first, then back, then forward - or backwards when standing still.
+    var moveDown = {};
+    function trackMove(e, on) {
+      var map = { MoveForwards: 'forwards', MoveBackwards: 'backwards', MoveLeft: 'left', MoveRight: 'right' };
+      for (var a in map) if (e.code && e.code === keyFor(a)) moveDown[map[a]] = on;
+    }
+    addEventListener('keydown', function (e) { trackMove(e, true); }, true);
+    addEventListener('keyup', function (e) { trackMove(e, false); }, true);
+    addEventListener('blur', function () { moveDown = {}; });
+    function dodgeDir() {
+      if (moveDown.left && !moveDown.right) return 'left';
+      if (moveDown.right && !moveDown.left) return 'right';
+      if (moveDown.backwards) return 'backwards';
+      if (moveDown.forwards) return 'forwards';
+      return 'backwards';
+    }
+    function doDodge() {
+      if (typeof globalThis.__dffDodge !== 'function') return false;
+      try { globalThis.__dffDodge(dodgeDir()); return true; } catch (e) { return false; }
+    }
+    function cycleSpeed() { setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]); }
+    latchers.push(function () { if (speed === 'sprint') { up(keyFor('Run') || 'ShiftLeft'); speed = 'run'; paintSpeed(); } });
     function addCustom(c) {
       var key = 'c_' + c.id;
       var b = document.createElement('button');
@@ -1087,6 +1857,33 @@
       b.innerHTML = c.label + '<small>' + nice(code0) + '</small>';
       makeMovable(key, b);
       var code = null;
+      if (c.target === 'dodge') {
+        b.innerHTML = c.label + '<small>dodge</small>';
+        b.addEventListener('pointerdown', function () {
+          if (editing) return;
+          b.classList.add('hit');
+          if (!doDodge()) b.classList.add('dff-nododge');
+          setTimeout(function () { b.classList.remove('hit'); }, 150);
+        });
+        custom.appendChild(b);
+        return;
+      }
+      if (c.target === 'cycle:speed') {
+        var paintB = function () {
+          b.innerHTML = SPEED_NAMES[speed] + '<small>speed</small>';
+          b.classList.toggle('latched', speed === 'sprint');
+          b.classList.toggle('dff-walk', speed === 'walk');
+        };
+        paintB(); speedViews.push(paintB);
+        b.addEventListener('pointerdown', function () { if (!editing) cycleSpeed(); });
+        custom.appendChild(b);
+        return;
+      }
+      if (c.target.indexOf('tab:') === 0) {
+        b.addEventListener('pointerup', function () { if (!editing) openTab(c.target.slice(4)); });
+        custom.appendChild(b);
+        return;
+      }
       function codeNow() {
         return c.target.indexOf('key:') === 0 ? c.target.slice(4) : keyFor(c.target);
       }
@@ -1188,6 +1985,130 @@
       var f4 = layout.pos.fn;
       if (Math.abs(f4[0] - 0.087) < 0.005 && Math.abs(f4[1] - 0.22) < 0.01) { layout.pos.fn = [0.072, 0.22]; saveLayout(); }
       remember('dff.android.layoutV4', '1');
+    }
+    // Update 34, once: on-screen Walk (above Sprint), Swap and Slide (left of
+    // the combat buttons). Move or delete them in Tool > Layout.
+    if (recall('dff.android.moreButtons') !== '1') {
+      var W5 = window.innerWidth || 844, H5 = window.innerHeight || 390;
+      var addOnce = function (id, label, target, pos) {
+        if (layout.custom.some(function (c) { return c.target === target; })) return;
+        layout.custom.push({ id: id, label: label, target: target, pos: pos });
+      };
+      addOnce('walk', 'Walk', 'WalkMode', [44 / W5, 1 - 104 / H5]);
+      addOnce('swap', 'Swap', 'QuickSwap', [0.8, 0.14]);
+      saveLayout();
+      remember('dff.android.moreButtons', '1');
+    }
+    // Update 36, once: Sprint and Walk become one Walk / Run / Sprint button
+    // where Sprint was.
+    if (recall('dff.android.speedCycle') !== '1') {
+      var Wd = window.innerWidth || 844, Hd = window.innerHeight || 390;
+      var spot = [44 / Wd, 1 - 44 / Hd];
+      layout.custom = layout.custom.filter(function (c) {
+        if (c.target === 'Run' && c.toggle) { spot = c.pos; return false; }
+        if (c.target === 'WalkMode' && c.id === 'walk') return false;
+        return true;
+      });
+      if (!layout.custom.some(function (c) { return c.target === 'cycle:speed'; })) {
+        layout.custom.push({ id: 'speed', label: 'Speed', target: 'cycle:speed', pos: spot });
+      }
+      saveLayout();
+      remember('dff.android.speedCycle', '1');
+    }
+    // Update 37, once: a Console button that opens the game's own console
+    // (the ` key). While it is open the game blocks taps outside it, so it
+    // is closed with Android's Back button (= Escape).
+    if (recall('dff.android.consoleButton') !== '1') {
+      if (!layout.custom.some(function (c) { return c.target === 'key:Backquote'; })) {
+        layout.custom.push({ id: 'console', label: 'Console', target: 'key:Backquote', pos: [0.072, 0.38] });
+        saveLayout();
+      }
+      remember('dff.android.consoleButton', '1');
+    }
+    // Update 42, once: a Dodge button left of Block (shown in game; works once the bunnyfall kit is in the game).
+    if (recall('dff.android.dodgeButton') !== '1') {
+      if (!layout.custom.some(function (c) { return c.target === 'dodge'; })) {
+        layout.custom.push({ id: 'dodge', label: 'Dodge', target: 'dodge', pos: [0.8, 0.55] });
+        saveLayout();
+      }
+      remember('dff.android.dodgeButton', '1');
+    }
+    // Update 48, once: a Hook button above Dodge (throws the Grappling Hook from the pack; the bunnyfall kit adds it).
+    if (recall('dff.android.hookButton') !== '1') {
+      if (!layout.custom.some(function (c) { return c.target === 'GrapplingHook'; })) {
+        layout.custom.push({ id: 'hook', label: 'Hook', target: 'GrapplingHook', pos: [0.8, 0.42] });
+        saveLayout();
+      }
+      remember('dff.android.hookButton', '1');
+    }
+    // Update 50, once: four ability buttons (Bunnyfall weapon abilities, by weapon skill 25 / 50 / 75 / 100).
+    if (recall('dff.android.abilityButtons') !== '1') {
+      [['ab1', 'A1', 'Ability1', [0.8, 0.17]], ['ab2', 'A2', 'Ability2', [0.8, 0.29]],
+       ['ab3', 'A3', 'Ability3', [0.68, 0.17]], ['ab4', 'A4', 'Ability4', [0.68, 0.29]]].forEach(function (b) {
+        if (!layout.custom.some(function (c) { return c.target === b[2]; })) layout.custom.push({ id: b[0], label: b[1], target: b[2], pos: b[3] });
+      });
+      saveLayout();
+      remember('dff.android.abilityButtons', '1');
+    }
+    // Update 54, once: two combination buttons (Bunnyfall combinations, two weapon skills at 75 / 100).
+    if (recall('dff.android.comboButtons') !== '1') {
+      [['cb1', 'C1', 'Ability5', [0.56, 0.17]], ['cb2', 'C2', 'Ability6', [0.56, 0.29]]].forEach(function (b) {
+        if (!layout.custom.some(function (c) { return c.target === b[2]; })) layout.custom.push({ id: b[0], label: b[1], target: b[2], pos: b[3] });
+      });
+      saveLayout();
+      remember('dff.android.comboButtons', '1');
+    }
+    // Update 55, once: the racial ability button.
+    if (recall('dff.android.racialButton') !== '1') {
+      if (!layout.custom.some(function (c) { return c.target === 'Ability7'; })) layout.custom.push({ id: 'rb1', label: 'R', target: 'Ability7', pos: [0.68, 0.41] });
+      saveLayout();
+      remember('dff.android.racialButton', '1');
+    }
+    // Update 56, once: the utility ability button.
+    if (recall('dff.android.utilityButton') !== '1') {
+      if (!layout.custom.some(function (c) { return c.target === 'Ability8'; })) layout.custom.push({ id: 'ub1', label: 'U', target: 'Ability8', pos: [0.56, 0.41] });
+      saveLayout();
+      remember('dff.android.utilityButton', '1');
+    }
+    // Update 58, once: the Swap button goes (it sat on top of A1). Tool > Actions can still add one.
+    if (recall('dff.android.noSwap') !== '1') {
+      layout.custom = layout.custom.filter(function (c) { return c.target !== 'QuickSwap'; });
+      saveLayout();
+      remember('dff.android.noSwap', '1');
+    }
+    // Update 62, once: the shield Guard button (Bunnyfall 0.2.239), left of Dodge.
+    if (recall('dff.android.guardButton') !== '1') {
+      if (!layout.custom.some(function (c) { return c.target === 'Guard'; })) layout.custom.push({ id: 'gd1', label: 'G', target: 'Guard', pos: [0.68, 0.55] });
+      saveLayout();
+      remember('dff.android.guardButton', '1');
+    }
+    // Update 64, once: Block and Guard are one button (with a shield, Block raises the guard), so G goes; and the
+    // Walk / Run / Sprint button goes (the stick sprints past 80% of its throw). Both stay in Tool > Layout > Add.
+    if (recall('dff.android.merge64') !== '1') {
+      layout.custom = layout.custom.filter(function (c) { return c.target !== 'Guard' && c.target !== 'cycle:speed'; });
+      saveLayout();
+      remember('dff.android.merge64', '1');
+    }
+    // Update 69: never a Walk, Run, Sprint or Walk / Run / Sprint button (any older step above that added one)
+    if (layout.custom.some(function (c) { return NO_SPEED_BUTTONS.indexOf(c.target) >= 0; })) {
+      layout.custom = layout.custom.filter(function (c) { return NO_SPEED_BUTTONS.indexOf(c.target) < 0; });
+      saveLayout();
+    }
+    // Update 35, once: a Command button under Tool that opens the Cmd tab.
+    if (recall('dff.android.cmdButton') !== '1') {
+      remember('dff.android.cmdButton', '1');   // (the on-screen Cmd button was removed in update 38)
+    }
+    // Update 38, once: take the on-screen Slide and Cmd buttons away (both stay
+    // in Tool and in Layout > Add).
+    if (recall('dff.android.trim38') !== '1') {
+      layout.custom = layout.custom.filter(function (c) {
+        return !((c.id === 'slide' && c.target === 'Slide') || (c.id === 'cmd' && c.target === 'tab:cmd'));
+      });
+      layout.custom.forEach(function (c) {   // Console moves into Cmd's place under Tool
+        if (c.id === 'console' && Math.abs(c.pos[0] - 0.15) < 0.01 && Math.abs(c.pos[1] - 0.38) < 0.01) c.pos = [0.072, 0.38];
+      });
+      saveLayout();
+      remember('dff.android.trim38', '1');
     }
     layout.custom.forEach(addCustom);
 
@@ -1361,14 +2282,106 @@
     refreshInGame();
     setInterval(refreshInGame, 300);
 
+    // Magicka regeneration. The game only restores magicka by resting; this
+    // adds a steady trickle. Every 2 s it reads magicka with the console's
+    // read-only "raceaudit" command (it prints mp=current/max) and tops it up
+    // with "setmp". Half speed in combat. Paused while a menu or the Tool
+    // panel is open. Rate is a share of max magicka per second.
+    var REGEN_RATES = { off: 0, slow: 0.005, normal: 0.01, fast: 0.025 };
+    var REGEN_NAMES = { off: 'Off', slow: 'Slow', normal: 'Normal', fast: 'Fast' };
+    var regenMode = recall('dff.android.regen') || 'normal';
+    if (!(regenMode in REGEN_RATES)) regenMode = 'normal';
+    var regenCarry = 0, regenLast = 0;
+    function regenTick() {
+      var rate = REGEN_RATES[regenMode];
+      var now = Date.now();
+      var dt = regenLast ? Math.min(5, (now - regenLast) / 1000) : 0;
+      regenLast = now;
+      if (!rate || !dt || !inGame || editing || panel.classList.contains('open') ||
+          document.documentElement.classList.contains('dff-menu') ||
+          typeof globalThis.__console !== 'function') { regenCarry = 0; return; }
+      var out;
+      try { out = String(globalThis.__console('raceaudit') || ''); } catch (e) { return; }
+      var m = /mp=(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)/.exec(out);
+      if (!m) return;
+      var cur = parseFloat(m[1]), max = parseFloat(m[2]);
+      if (!(max > 0) || cur >= max) { regenCarry = 0; return; }
+      var fighting = false;
+      try { fighting = typeof globalThis.__dffIsInCombat === 'function' && !!globalThis.__dffIsInCombat(); } catch (e) { }
+      regenCarry += max * rate * dt * (fighting ? 0.5 : 1);
+      var add = Math.floor(regenCarry);
+      if (add < 1) return;
+      regenCarry -= add;
+      try { globalThis.__console('setmp ' + Math.min(max, Math.round(cur) + add)); } catch (e) { }
+    }
+    setInterval(regenTick, 2000);
+
+    // Which of A1-A4 (slots 1-4) and C1 / C2 (5, 6) the weapon in hand can use now, read from the game at most
+    // every 0.6 s (the list is rebuilt only then, to keep the phone cool).
+    var slotsAt = 0, slotsCache = null;
+    function abilitySlots() {
+      var now = Date.now();
+      if (slotsCache && now - slotsAt < 600) return slotsCache;
+      slotsAt = now;
+      var out = {};
+      try {
+        var v = typeof window.__dffAbilities === 'function' ? window.__dffAbilities() : null;
+        if (v && v.on !== false) {
+          (v.list || []).forEach(function (a) { if (a && a.learned) out[a.slot] = true; });
+          (v.combos || []).forEach(function (c) { if (c && c.learned) out[c.slot] = true; });
+        }
+      } catch (e) { out = {}; }
+      slotsCache = out;
+      return out;
+    }
     function refreshFight() {
       var show = editing || (inGame && weaponOut() && !panel.classList.contains('open'));
+      // Swap weapon buttons only show while the weapon is drawn (update 38); so do the ability buttons A1-A4, C1, C2,
+      // R and U (update 58), and Dodge and Hook (update 59). Atk (draw / sheathe) always shows: it is the way back.
+      // Update 63: A1-A4 and C1 / C2 show only when the weapon in hand has a learned ability for that button.
+      var have = show && !editing ? abilitySlots() : null;
+      layout.custom.forEach(function (c) {
+        if (c.target !== 'QuickSwap' && c.target !== 'dodge' && c.target !== 'GrapplingHook' && c.target !== 'Guard' && !/^Ability[1-8]$/.test(c.target)) return;
+        var el = movable['c_' + c.id];
+        var on = show, m = /^Ability([1-6])$/.exec(c.target);
+        if (c.target === 'GrapplingHook') on = true;   // update 72: Hook always shows, weapon drawn or not
+        if (c.target === 'dodge') {   // update 79: Dodge always shows; dim while it waits its 3 s or the stamina is short
+          on = true;
+          var ds = null; try { ds = globalThis.__dffDodgeState ? globalThis.__dffDodgeState() : null; } catch (e) { ds = null; }
+          var dim = !editing && ds && (ds.wait > 0 || ds.tired) ? '0.35' : '';
+          if (el && el.style.opacity !== dim) el.style.opacity = dim;
+        }
+        if (on && have && m) on = !!have[m[1]];
+        if (el) {
+          var want = on ? '' : 'none';
+          if (el.style.display !== want) {
+            el.style.display = want;
+            if (!on && m) { var k = keyFor(c.target); if (k && held[k]) up(k); }
+          }
+        }
+      });
       if (fight.classList.contains('show') !== show) {
         fight.classList.toggle('show', show);
-        if (!show) Object.keys(held).forEach(function (c) { if (/^Mouse/.test(c)) up(c); });
+        if (!show) Object.keys(held).forEach(function (c) { if (/^(Mouse.*|F14|F1[7-9]|F2[0-5])$/.test(c)) up(c); });
       }
     }
     setInterval(refreshFight, 200);
+
+    // Update 57: the weapon kit meter (Edge, Fury, Daze, Focus, Momentum, Seals) under the crosshair. Read 3 times a
+    // second and written only when it changes, so it costs nothing while it shows nothing.
+    var kitStrip = document.createElement('div');
+    kitStrip.style.cssText = 'position:fixed;left:50%;top:58%;transform:translateX(-50%);z-index:5;pointer-events:none;' +
+      'font:bold 12px sans-serif;color:#f0d890;text-shadow:0 0 3px #000,0 0 2px #000;white-space:nowrap;display:none';
+    document.body.appendChild(kitStrip);
+    var kitLast = '';
+    setInterval(function () {
+      var t = '';
+      try { t = inGame && typeof window.__dffKitLine === 'function' ? window.__dffKitLine() || '' : ''; } catch (e) { t = ''; }
+      if (t === kitLast) return;
+      kitLast = t;
+      kitStrip.textContent = t;
+      kitStrip.style.display = t ? '' : 'none';
+    }, 330);
   }
 
   if (document.readyState === 'loading') {

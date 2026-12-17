@@ -19,6 +19,7 @@
 // player is standing. The player arm and its damage law live here
 // now, one copy for the three hosts that share this flight.
 
+import { boltMeta as bfBoltMeta, bendBolt as bfBendBolt, ballistaBurst as bfBallistaBurst } from './bunnyfall/heavyGear/ballistaFlight.js';   // BF-GEAR2
 import { MISSILE_SPEED, ARROW_FLIGHT_SPEED, MISSILE_COLLIDER_RADIUS, MISSILE_LIFESPAN_S, playerShotOrigin, missileHitsCapsule, missileReach, PLAYER_BODY_RADIUS, sweepFrom, struckPoints } from '../systems/spellcast.js';   // FIELD-GUN17: playerMuzzleOrigin - the gun's own barrel, where GetAimPosition speaks for the bow   // AUDIT 65 CV-2: the player's own controller radius
 import { CAPSULE_HEIGHT } from '../player/motor.js';   // ROAD-H tail: the standing capsule, the contact's default height   // ROAD-H H1c: GetAimPosition's player arrow arm
 import { trs } from '../world/mat4.js';
@@ -44,7 +45,8 @@ import { isSparProtected, isSparPeaceful, isPlayerAllyFoe } from '../systems/liv
 import { coverDistance, coverStep } from '../ai/cover.js';   // TACT1: billboards are cover; AUDIT TACT B5: met by touch
 import { blowMult, scaleBlowDamage, playerBody, tellTechniqueLanded } from './technique/techniqueBlow.js';   // TECH1: a technique's shaft - its weight, and never a player's body
 import { takeOwed } from '../systems/playerDoor.js';   // AUDIT MARTIAL L2 F5: the follow-ups a shaft owes a body the relay runs
-import { monsterVolume } from '../systems/monsterVolume.js';   // MONSTER-VOL: a monster's pain cry rides the Audio tab's Monster Volume
+import { monsterVolume } from '../systems/monsterVolume.js';
+import { afImpact, afTumble, afFlat, AF } from '../combat/bunnyfall/arrowfall.js';   // KIT78: Arrowfall   // MONSTER-VOL: a monster's pain cry rides the Audio tab's Monster Volume
 
 export const ARROW_MODEL_ID = 99800;
 
@@ -255,7 +257,7 @@ export class ArrowFlight {
     const origin = meta.fromPlayer
       ? playerShotOrigin(from, dir, meta.muzzle)
       : [...from];
-    this.arrows.push({ pos: origin, dir: [...dir], age: 0, gpu: null, dead: false, orb, orbFlat: null, ...meta });   // ROAD-H H1c: a PLAYER shaft leaves the BOW HAND - GetAimPosition (DaggerfallMissile.cs:540-550) offsets the camera position 0.11 DOWN the camera's own up and 0.15 to the hand (the other way under FPSWeapon.FlipHorizontal), and it runs INSIDE the missile in DFU (:471), so it runs here rather than at each host's loose; an ENEMY shaft arrives with its own origin already applied (enemyTargets.enemyArrowOrigin)
+    this.arrows.push({ pos: origin, dir: [...dir], age: 0, gpu: null, dead: false, orb, orbFlat: null, ...meta, ...(meta.technique?.linearRadius ? null : bfBoltMeta(meta.weapon, dir, !!meta.peerBolt)) });   // BF-GEAR2: a ballista's bolt arcs   // ROAD-H H1c: a PLAYER shaft leaves the BOW HAND - GetAimPosition (DaggerfallMissile.cs:540-550) offsets the camera position 0.11 DOWN the camera's own up and 0.15 to the hand (the other way under FPSWeapon.FlipHorizontal), and it runs INSIDE the missile in DFU (:471), so it runs here rather than at each host's loose; an ENEMY shaft arrives with its own origin already applied (enemyTargets.enemyArrowOrigin)
   }
 
   update(dt, { playerFeet = null, playerHeight = CAPSULE_HEIGHT, onPlayerHit = null, foeTargets = null, onFoeHit = null,
@@ -289,12 +291,15 @@ export class ArrowFlight {
       }
       m.age += dt;
       if (m.age > MISSILE_LIFESPAN_S) { m.dead = true; continue; }
+      bfBendBolt(m, dt);
+      afTumble(m, dt);   // KIT78: a skipped shaft falls
+      if (m.tumble && m.tumbleAge > AF.tumbleS) { this._stick(m, [m.pos[0], m.pos[1], m.pos[2]], afFlat(m.dir)); m.dead = true; continue; }   // BF-GEAR2: a ballista's bolt falls as it flies
       const step = (m.orb ? MISSILE_SPEED : ARROW_FLIGHT_SPEED) * (m.speedScale ?? 1) * dt;   // TELL6d: an aimed shot flies x1.3 as fast; BAL-ARCHERY: a shaft, not a gun's orb
       const { unit, reach } = missileReach(m.dir, step);   // ROAD-H tail: displacement.magnitude + ColliderRadius along the NORMALISED direction (DaggerfallMissile.cs:333 builds the displacement, :337 casts it - an ARROW always takes that Raycast arm, never the :339 SphereCast) - a crouch-dipped shaft carries |dir| > 1
       // TACT1: a tree, a crate - cover stops a shaft; AUDIT TACT B5: by touch, the bodies before it tested first
       const struckBy = c?.cover?.on() ? shaftBodies(m, foeTargets, playerFeet, playerHeight, !!onPlayerHit, !!(m.enemy ? onFoeHit : m.fromPlayer && onPlayerArrowHitFoe)) : null;   // TRUNK-FOES: the bodies it may strike (AUDIT FB1031 F2: this shaft's own)
       const cs = c ? coverStep(coverDistance(c, m.pos, unit, reach, false, struckBy?.length ? struckPoints(m.pos, unit, struckBy, _struck) : null), c.raycast(m.pos, unit, reach), reach, reach - step * Math.hypot(m.dir[0], m.dir[1], m.dir[2]), step * Math.hypot(m.dir[0], m.dir[1], m.dir[2]), !!m.fromPlayer) : null;   // WALL-SHAFT: a player's shaft is swept (SHAFT-SWEEP), so a wall is met by touch and a foe before it first
-      if (cs && Number.isFinite(cs.stop)) { this._stick(m, [m.pos[0] + unit[0] * cs.stop, m.pos[1] + unit[1] * cs.stop, m.pos[2] + unit[2] * cs.stop], unit); m.dead = true; continue; }   // met geometry: the arrow is LOST (DFU); STUCK-ARROWS: the player's stays where it struck - the RAY's point (`unit`, the collider's units)
+      if (cs && Number.isFinite(cs.stop)) { const af = afImpact(m, c, unit, cs.stop); if (af === 'bounce') continue; if (af !== 'break') this._stick(m, [m.pos[0] + unit[0] * cs.stop, m.pos[1] + unit[1] * cs.stop, m.pos[2] + unit[2] * cs.stop], m.tumble ? afFlat(unit) : unit); m.dead = true; continue; }   // KIT78: Arrowfall - a skip, a shatter, or the stick   // met geometry: the arrow is LOST (DFU); STUCK-ARROWS: the player's stays where it struck - the RAY's point (`unit`, the collider's units)
       const adv = cs ? step * cs.advance : step;
       const from = m.fromPlayer ? sweepFrom(m.pos, c) : null;   // STUCK-ARROWS: the step's start, for the ground's crossing (AUDIT WALL-SHAFT W1: and the sweep, never through a wall)
       const was = boxTargets?.length && m.fromPlayer ? [m.pos[0], m.pos[1], m.pos[2]] : null;   // SERPENT4: the step's start, for a box
@@ -345,7 +350,7 @@ export class ArrowFlight {
         continue;
       }
       const foeImpact = m.enemy ? onFoeHit : (m.fromPlayer ? onPlayerArrowHitFoe : null);
-      if (foeImpact && foeTargets) {
+      if (foeImpact && foeTargets && !m.tumble) {   // KIT78: a tumbling shaft is spent
         for (const t of foeTargets) {
           if (!t?.feet || t.ref === m.shooterFoe || t.ref?.dead) continue;
           if (m.enemy && (isSparProtected(t.ref) || (isSparPeaceful(t.ref) && isPlayerAllyFoe(m.shooterFoe)))) continue;
@@ -375,8 +380,10 @@ export class ArrowFlight {
       }
       // The mesh raycast never sees bare TERRAIN (the collider's
       // heightAt fallback floor) - an arrow at or under it has landed.
-      if (c && m.pos[1] <= c.heightAt(m.pos[0], m.pos[2])) { if (from) this._stick(m, groundEntry(from, m.pos, c), m.dir); m.dead = true; }   // STUCK-ARROWS: in the ground where the step crossed it
+      if (c && m.pos[1] <= c.heightAt(m.pos[0], m.pos[2])) { if (from) this._stick(m, groundEntry(from, m.pos, c), m.tumble ? afFlat(m.dir) : m.dir); m.dead = true; }   // STUCK-ARROWS: in the ground where the step crossed it
     }
+    // BF-GEAR2: a ballista's bolt bursts where it ended, striking up to three more bodies near it
+    for (const m of this.arrows) if (m.dead && m.arc && !m.burst) { try { bfBallistaBurst(m, { targets: foeTargets ?? [], hit: onPlayerArrowHitFoe, effects: this._effects, collider: c }); } catch (e) { console.warn('[ballista]', e); } }
     if (!live && this.arrows.length) { for (const m of this.arrows) this._releaseOrb(m); this.arrows.length = 0; }
   }
 

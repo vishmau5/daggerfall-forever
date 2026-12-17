@@ -44,7 +44,7 @@ export const PREF_DEFAULTS = Object.freeze({
   // real DFU setting". This one is not - DFU has no HUD of this shape
   // to scale - so it belongs in the port's own prefs, beside the other
   // things only this port has.
-  hudScale: 1,
+  hudScale: globalThis.DffAndroid ? 0.8 : 1,   // KIT71: a phone's HUD starts smaller
   // L10N1b (2026-09-27, Mac: "a proper localization/translation integration"): the language the game's text is shown
   // in - a systems/localeCatalog.js tag, 'en' the port's own. Read at boot (scenes/localeData.js initLocale; ?lang=
   // overrides it for one visit). `languageOffered`: the front door has offered the browser's own language once and
@@ -168,6 +168,27 @@ export const PREF_DEFAULTS = Object.freeze({
   // PAD-CURSOR: the controller cursor's assisted feel (systems/padCursor.js) - its curve, ramp, boost and the pull to
   // a control; off is DFU's linear cursor, on both skins
   padCursorAssist: true,
+  dodgeTap: true,   // BF-DODGE: double-tap a direction to dodge
+  bfDeathFall: true,   // BF-COMBAT1: a slain enemy tips over before its corpse shows (combat/bunnyfall/deathFall.js)
+  bfGlance: true,   // BF-COMBAT1: Dodging and Agility turn some landed blows into glances (combat/bunnyfall/glance.js)
+  bfCleave: true,   // BF-COMBAT1: a two-handed blow carries into the bodies beside (combat/bunnyfall/meleeCleave.js)
+  bfMeleeRework: true,   // BF-COMBAT2: each weapon's own blow and trait, shields and the staff block a share (combat/bunnyfall/meleeRework.js)
+  bfShieldGate: true,   // BF-COMBAT2: a breaking last Spell Shield swallows the rest of the blow (combat/bunnyfall/shieldGate.js)
+  bfGrapple: true,   // BF-GEAR1: the Grappling Hook's key throws it (combat/bunnyfall/heavyGear/grapple.js)
+  bfAbilities: true,   // BF-ABIL1: Bunnyfall's weapon abilities on the Ability 1-4 keys (combat/bunnyfall/abilities/)
+  bfRacialTraits: true,   // BF-RACE1: Bunnyfall's racial guard and pace (combat/bunnyfall/abilities/bfRacial.js)
+  bfKits: true,   // BF-KIT1: Bunnyfall's weapon kits and short-blade seals (combat/bunnyfall/kits/)
+  bfShieldGuard: true,   // BF-REN1: Bunnyfall's shield guard and parry (the Guard key)
+  bfActiveBlockRules: true,   // BF-AB1: gloomWOLF's Active Block rules for the one Block button (stands the Bunnyfall guard down)
+  bfBlockArc: true,   // BF-AB1: the guard covers a 160-degree front
+  bfBlockSlow: true,   // BF-AB1: 50% slower while blocking (Running skill offsets)
+  bfBlockDeflect: true,   // BF-AB1: Deflected! on a frontal miss
+  bfArrowfall: true,   // KIT78: missed arrows ricochet and shatter
+  bfStaminaRefill: true,   // KIT81: stamina refills on its own
+  bfSoloGates: true,   // BF-GATES1: Oblivion Gates in single player, on the game's clock
+  bfSpellTells: true,   // BF-REN1: enemy spells wind up first (with Enhanced AI)
+  bfFoeTells: true,   // BF-REN1: every creature telegraphs; beasts and brutes from level 1, blades from 5
+  bfFullDrawCue: true,   // BF-REN1: a bow's full draw creaks and flashes the crosshair
   // TECH-FX (bible/05-Combat/Weapon-Techniques.md THE FEEL): how much a weapon technique moves the screen - its camera
   // springs, its shake and the hands' dip (combat/technique/techniqueFx.js techniqueMotion); 0 moves nothing on the screen (its
   // burst and its sound stay). GATHER-FEEL II: and a gathering tool's landed blow (systems/gatherBlow.js gatherBlowFeel)

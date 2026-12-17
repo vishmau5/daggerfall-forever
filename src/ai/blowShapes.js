@@ -79,6 +79,16 @@ export const BLOW_FAMILY = Object.freeze(
     [26, BLADE],
     [29, BLADE],
     [42, BLADE],
+    // BF-REN1: the monsters that had no family (Bunnyfall 0.2.239, E1): classic beasts, blades and brutes - the Horse (39)
+    // never fights - and Enemy Expansion's 256-290 (systems/enemyExpansion/dexNames.js), by body
+    [0, BEAST], [1, BEAST], [3, BEAST], [11, BEAST], [13, BEAST], [10, BLADE], [18, BLADE], [21, BLADE], [23, BLADE],
+    [2, BRUTE], [17, BRUTE], [32, BRUTE], [33, BRUTE], [35, BRUTE], [38, BRUTE],
+    [257, BEAST], [260, BEAST], [262, BEAST], [263, BEAST], [264, BEAST], [267, BEAST], [271, BEAST], [277, BEAST],
+    [278, BEAST], [280, BEAST], [281, BEAST], [283, BEAST], [287, BEAST], [288, BEAST],
+    [256, BLADE], [258, BLADE], [259, BLADE], [261, BLADE], [266, BLADE], [268, BLADE], [273, BLADE], [274, BLADE],
+    [275, BLADE], [285, BLADE],
+    [265, BRUTE], [269, BRUTE], [270, BRUTE], [272, BRUTE], [276, BRUTE], [279, BRUTE], [282, BRUTE], [284, BRUTE],
+    [286, BRUTE], [289, BRUTE], [290, BRUTE],
   ]),
 );
 /** The casters among the classes - Mage 128, Sorcerer 131, Healer 132 - throw none. */
@@ -109,9 +119,9 @@ export const wholeSet = (ent) => isElite(ent) || !!ent?.champion || !!ent?.reven
  *  chargers: GrizzlyBear 4, SabertoothTiger 5, Wereboar 14, Centaur 8, OrcWarlord 24), the leap (the leapers: Spider 6,
  *  Werewolf 9, SabertoothTiger 5, Vampire 28). A shape joins only once it exists (TELL6 brings them; `BLOW` is their one
  *  home). The archers' aimed shot is a ranged token's, not a family's. */
-const RING_KINDS = Object.freeze(new Set([16, 36, 37, 31]));
-const CHARGERS = Object.freeze(new Set([4, 5, 14, 8, 24]));
-const LEAPERS = Object.freeze(new Set([6, 9, 5, 28]));
+const RING_KINDS = Object.freeze(new Set([16, 36, 37, 31, 270, 272, 282, 284, 286]));   // BF-REN1
+const CHARGERS = Object.freeze(new Set([4, 5, 14, 8, 24, 269, 278]));   // BF-REN1
+const LEAPERS = Object.freeze(new Set([6, 9, 5, 28, 262, 263, 264, 280]));   // BF-REN1
 /** TELL7: the shapes the whole set adds to this kind's family, whether or not they exist yet. */
 export function extraShapesOf(mobileType) {
   const out = [];

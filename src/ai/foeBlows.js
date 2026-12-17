@@ -30,6 +30,9 @@ import {
   TELL_FEINT_FADE as FEINT_FADE,
 } from './blowShapes.js';
 import { getPref } from '../systems/uiPrefs.js';
+import { blowFamily as bfBlowFamily } from './blowShapes.js';   // BF-REN1
+/** @type {Record<string, number>} BF-REN1: the level from which an ordinary foe throws blows, by family */
+const BF_BLOW_TIER_BY_FAMILY = Object.freeze({ beast: 1, brute: 1, blade: 5 });
 import { isOnlinePage } from '../systems/online/onlineLane.js';
 
 export const TACTICAL_STAGGER_PREF = 'tacticalStagger';
@@ -58,7 +61,9 @@ export const BLOW_STALE = 0.3; // AUDIT TACT D4: a blow whose foe the brain has 
  *  at any level; the level is the entity's live one (Meaner Monsters' too, after its row). */
 export function blowTier(entity) {
   if (!entity) return false;
-  return (entity.level ?? 0) >= blowTierLevel() || isElite(entity) || !!entity.champion || !!entity.revenant;
+  // BF-REN1 (Bunnyfall 0.2.239, E1): with tactical stagger on, beasts and brutes throw blows from level 1, blades from 5
+  const fam = getPref('bfFoeTells') !== false && isTacticalStaggerOn() ? BF_BLOW_TIER_BY_FAMILY[bfBlowFamily(entity.mobileType) ?? ''] : null;
+  return (entity.level ?? 0) >= (fam ?? blowTierLevel()) || isElite(entity) || !!entity.champion || !!entity.revenant;
 }
 /** Does this foe telegraph at all? */
 export const throwsBlows = (entity) => blowTier(entity) && blowShapesOf(entity.mobileType, entity).length > 0;

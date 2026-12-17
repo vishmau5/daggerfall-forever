@@ -52,13 +52,13 @@ import { RITE_OMEN_LINE, cageStands } from '../../net/gate/gateRite.js'; // BROK
 // happened anyway; the rise, the wrath and the marks name no time and are still its.
 /** The omen: where, and when it opens - local time. */
 export const omenTimeLine = ({ place, at }) =>
-  `The sky burns near ${place}. Dagon's faithful open a breach at ${at} your time.`;
+  `The sky burns near ${place}. Dagon's faithful open a breach at ${at}${globalThis.__dffSoloGates ? '' : ' your time'}.`;
 /** The opening: when the Covenant seals it - local time. */
 export const openTimeLine = ({ near, at }) =>
-  `Dagon's Breach near ${near} is open. The Covenant seals it at ${at} your time.`;
+  `Dagon's Breach near ${near} is open. The Covenant seals it at ${at}${globalThis.__dffSoloGates ? '' : ' your time'}.`;
 /** The seal: when it collapses - local time (GATE-COLLAPSE). */
 export const sealTimeLine = ({ near, at }) =>
-  `The Covenant has sealed Dagon's Breach near ${near}. It collapses at ${at} your time.`;
+  `The Covenant has sealed Dagon's Breach near ${near}. It collapses at ${at}${globalThis.__dffSoloGates ? '' : ' your time'}.`;
 
 /** Is map pixel (px, py) within the omen's ring, give or take `slack` pixels? The compass carries the gate only here:
  *  inside the area the map drew, where the player has come looking. */

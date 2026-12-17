@@ -4,16 +4,22 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
+import android.database.Cursor;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.DocumentsContract;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputConnection;
+import android.view.inputmethod.InputMethodManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.MimeTypeMap;
 import android.webkit.ValueCallback;
@@ -25,8 +31,10 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -43,6 +51,10 @@ public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + HOST + "/play/index.html";
     private static final int REQ_FILE = 1001;
+    private static final int REQ_SAVE_DIR = 1002;
+    private static final int REQ_MODS_DIR = 1003;   // update 61: the mods folder
+    private static final String SAVE_FILE = "dreaded-quest-saves.json";
+    private static final String SAVE_PREV = "dreaded-quest-saves-previous.json";
 
     private WebView web;
     private ValueCallback<Uri[]> pendingChooser;
@@ -69,7 +81,7 @@ public class MainActivity extends Activity {
             w.setAttributes(lp);
         }
 
-        web = new WebView(this);
+        web = new DffWebView(this);
         web.setBackgroundColor(Color.BLACK);
         setContentView(web);
 
@@ -160,6 +172,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
+        if (req == REQ_SAVE_DIR) { saveFolderPicked(res, data); return; }
+        if (req == REQ_MODS_DIR) { modsFolderPicked(res, data); return; }
         if (req != REQ_FILE) { super.onActivityResult(req, res, data); return; }
         ValueCallback<Uri[]> cb = pendingChooser;
         pendingChooser = null;
@@ -175,6 +189,176 @@ public class MainActivity extends Activity {
             }
         }
         cb.onReceiveValue(out);
+    }
+
+    // ---- save backup folder (Storage Access Framework) ---------------
+    // The game keeps saves in the WebView's localStorage, which is lost when
+    // the app is uninstalled or its data cleared. android.js sends them here
+    // and they are written as one JSON file in a folder the player picked.
+
+    private boolean rotatedThisRun = false;
+
+    private SharedPreferences prefs() { return getSharedPreferences("dff", MODE_PRIVATE); }
+
+    private Uri saveTree() {
+        String t = prefs().getString("saveTree", null);
+        return t == null ? null : Uri.parse(t);
+    }
+
+    private String folderLabel(Uri tree) {
+        if (tree == null) return "";
+        String id = DocumentsContract.getTreeDocumentId(tree);
+        int c = id.indexOf(':');
+        String path = c >= 0 ? id.substring(c + 1) : id;
+        return path.isEmpty() ? "phone storage" : path;
+    }
+
+    private Uri findChild(Uri tree, String name) {
+        Uri kids = DocumentsContract.buildChildDocumentsUriUsingTree(tree,
+            DocumentsContract.getTreeDocumentId(tree));
+        Cursor c = getContentResolver().query(kids, new String[]{
+            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME }, null, null, null);
+        if (c == null) return null;
+        try {
+            while (c.moveToNext()) {
+                if (name.equals(c.getString(1))) {
+                    return DocumentsContract.buildDocumentUriUsingTree(tree, c.getString(0));
+                }
+            }
+        } finally { c.close(); }
+        return null;
+    }
+
+    private String readDoc(Uri doc) throws IOException {
+        InputStream in = getContentResolver().openInputStream(doc);
+        if (in == null) return "";
+        try {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            return out.toString("UTF-8");
+        } finally { in.close(); }
+    }
+
+    private void writeDoc(Uri tree, String name, String text) throws Exception {
+        Uri doc = findChild(tree, name);
+        if (doc == null) {
+            Uri dir = DocumentsContract.buildDocumentUriUsingTree(tree,
+                DocumentsContract.getTreeDocumentId(tree));
+            doc = DocumentsContract.createDocument(getContentResolver(), dir, "application/json", name);
+            if (doc == null) throw new IOException("could not create " + name);
+        }
+        OutputStream o = getContentResolver().openOutputStream(doc, "wt");
+        if (o == null) throw new IOException("could not open " + name);
+        try { o.write(text.getBytes("UTF-8")); } finally { o.close(); }
+    }
+
+    private void saveFolderPicked(int res, Intent data) {
+        String label = "";
+        if (res == RESULT_OK && data != null && data.getData() != null) {
+            Uri tree = data.getData();
+            try {
+                getContentResolver().takePersistableUriPermission(tree,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                prefs().edit().putString("saveTree", tree.toString()).apply();
+                rotatedThisRun = false;
+                label = folderLabel(tree);
+            } catch (Exception e) { label = ""; }
+        }
+        if (web != null) {
+            web.evaluateJavascript("window.__dffSaveFolderPicked&&window.__dffSaveFolderPicked("
+                + org.json.JSONObject.quote(label) + ")", null);
+        }
+    }
+
+    // ---- update 61: mods from a folder on the phone -------------------------
+    // The player picks a folder (Android's folder picker); each sub-folder with a manifest.json in it is one mod, as in
+    // the desktop app's Mods folder (a manifest.json in the picked folder itself makes it one mod). android.js hands the
+    // game a stand-in for the desktop bridge (list / readFile) built on modsList and modsRead below.
+
+    private Uri modsTree() {
+        String t = prefs().getString("modsTree", null);
+        return t == null ? null : Uri.parse(t);
+    }
+
+    /** The children of a folder document: [documentId, name, mimeType] each. */
+    private java.util.List<String[]> childrenOf(Uri tree, String docId) {
+        java.util.List<String[]> out = new java.util.ArrayList<>();
+        Uri kids = DocumentsContract.buildChildDocumentsUriUsingTree(tree, docId);
+        Cursor c = null;
+        try {
+            c = getContentResolver().query(kids, new String[]{
+                DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                DocumentsContract.Document.COLUMN_MIME_TYPE }, null, null, null);
+            if (c == null) return out;
+            while (c.moveToNext()) out.add(new String[]{ c.getString(0), c.getString(1), c.getString(2) });
+        } catch (Exception e) { /* an unreadable folder lists nothing */ }
+        finally { if (c != null) c.close(); }
+        return out;
+    }
+
+    private String childId(Uri tree, String docId, String name) {
+        for (String[] k : childrenOf(tree, docId)) if (name.equals(k[1])) return k[0];
+        return null;
+    }
+
+    /** One mod folder as the desktop bridge lists it: { id, folder, manifest } or { id, folder, error }. */
+    private org.json.JSONObject modEntry(Uri tree, String docId, String name) throws Exception {
+        String man = childId(tree, docId, "manifest.json");
+        if (man == null) return null;
+        org.json.JSONObject o = new org.json.JSONObject();
+        o.put("folder", docId);
+        try {
+            org.json.JSONObject m = new org.json.JSONObject(readDoc(DocumentsContract.buildDocumentUriUsingTree(tree, man)));
+            if (!m.has("id")) m.put("id", name);
+            o.put("id", m.getString("id"));
+            o.put("manifest", m);
+        } catch (Exception e) {
+            o.put("id", name);
+            o.put("error", "manifest.json: " + e.getMessage());
+        }
+        return o;
+    }
+
+    private void modsFolderPicked(int res, Intent data) {
+        String label = "";
+        if (res == RESULT_OK && data != null && data.getData() != null) {
+            Uri tree = data.getData();
+            try {
+                getContentResolver().takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                prefs().edit().putString("modsTree", tree.toString()).apply();
+                label = folderLabel(tree);
+            } catch (Exception e) { label = ""; }
+        }
+        if (web != null) {
+            web.evaluateJavascript("window.__dffModsFolderPicked&&window.__dffModsFolderPicked("
+                + org.json.JSONObject.quote(label) + ")", null);
+        }
+    }
+
+    class PickModsFolder implements Runnable {
+        @Override
+        public void run() {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+            try { startActivityForResult(i, REQ_MODS_DIR); }
+            catch (Exception e) { modsFolderPicked(RESULT_CANCELED, null); }
+        }
+    }
+
+    class PickFolder implements Runnable {
+        @Override
+        public void run() {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+            try { startActivityForResult(i, REQ_SAVE_DIR); }
+            catch (Exception e) { saveFolderPicked(RESULT_CANCELED, null); }
+        }
     }
 
     // ---- back button, lifecycle, immersive mode ----------------------
@@ -264,6 +448,143 @@ public class MainActivity extends Activity {
         public boolean charging() {
             Intent i = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
             return i != null && i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
+        }
+
+        /** Folder chosen for save backups ("" = none yet, or access was lost). */
+        @JavascriptInterface
+        public String saveFolder() {
+            Uri t = saveTree();
+            if (t == null) return "";
+            for (android.content.UriPermission p : getContentResolver().getPersistedUriPermissions()) {
+                if (p.getUri().equals(t) && p.isWritePermission()) return folderLabel(t);
+            }
+            return "";
+        }
+
+        /** Opens Android's folder picker; the answer comes back in __dffSaveFolderPicked. */
+        @JavascriptInterface
+        public void pickSaveFolder() { runOnUiThread(new PickFolder()); }
+
+        /** Writes the backup; the file it replaces is kept once per run as ...-previous.json. */
+        @JavascriptInterface
+        public String writeSaves(String json) {
+            Uri t = saveTree();
+            if (t == null) return "no folder";
+            try {
+                if (!rotatedThisRun) {
+                    Uri old = findChild(t, SAVE_FILE);
+                    if (old != null) {
+                        String prev = readDoc(old);
+                        if (prev.length() > 0) writeDoc(t, SAVE_PREV, prev);
+                    }
+                    rotatedThisRun = true;
+                }
+                writeDoc(t, SAVE_FILE, json);
+                return "ok";
+            } catch (Exception e) {
+                return "error: " + e.getMessage();
+            }
+        }
+
+        @JavascriptInterface
+        public void showKeyboard() { runOnUiThread(new Keyboard(true)); }
+
+        @JavascriptInterface
+        public void hideKeyboard() { runOnUiThread(new Keyboard(false)); }
+
+        /** Update 61: the picked mods folder's name, or "" when none is picked (or its permission is gone). */
+        @JavascriptInterface
+        public String modsFolder() {
+            Uri t = modsTree();
+            if (t == null) return "";
+            for (android.content.UriPermission p : getContentResolver().getPersistedUriPermissions()) {
+                if (p.getUri().equals(t) && p.isReadPermission()) return folderLabel(t);
+            }
+            return "";
+        }
+
+        /** Opens Android's folder picker for the mods folder; the answer comes back in __dffModsFolderPicked. */
+        @JavascriptInterface
+        public void pickModsFolder() { runOnUiThread(new PickModsFolder()); }
+
+        /** Every mod in the mods folder, as a JSON array (the desktop bridge's mods.list()). */
+        @JavascriptInterface
+        public String modsList() {
+            org.json.JSONArray out = new org.json.JSONArray();
+            Uri t = modsTree();
+            if (t == null) return out.toString();
+            try {
+                String root = DocumentsContract.getTreeDocumentId(t);
+                org.json.JSONObject self = modEntry(t, root, "mod");
+                if (self != null) { out.put(self); return out.toString(); }
+                for (String[] k : childrenOf(t, root)) {
+                    if (!DocumentsContract.Document.MIME_TYPE_DIR.equals(k[2])) continue;
+                    org.json.JSONObject e = modEntry(t, k[0], k[1]);
+                    if (e != null) out.put(e);
+                }
+            } catch (Exception e) { /* what was listed */ }
+            return out.toString();
+        }
+
+        /** A mod file's text (the desktop bridge's mods.readFile(folder, path)), or null when it is not there. */
+        @JavascriptInterface
+        public String modsRead(String folder, String rel) {
+            Uri t = modsTree();
+            if (t == null || folder == null || rel == null) return null;
+            try {
+                String id = folder;
+                for (String part : rel.replace('\\', '/').split("/")) {
+                    if (part.isEmpty() || part.equals(".")) continue;
+                    if (part.equals("..")) return null;
+                    id = childId(t, id, part);
+                    if (id == null) return null;
+                }
+                return readDoc(DocumentsContract.buildDocumentUriUsingTree(t, id));
+            } catch (Exception e) { return null; }
+        }
+
+        /** The backup's text, or "" when there is none. */
+        @JavascriptInterface
+        public String readSaves() {
+            Uri t = saveTree();
+            if (t == null) return "";
+            try {
+                Uri doc = findChild(t, SAVE_FILE);
+                return doc == null ? "" : readDoc(doc);
+            } catch (Exception e) { return ""; }
+        }
+    }
+
+    /** Keeps the keyboard from going full screen in landscape (the game's
+     *  console stays visible above it while typing). */
+    static class DffWebView extends WebView {
+        DffWebView(android.content.Context c) { super(c); }
+        @Override
+        public InputConnection onCreateInputConnection(EditorInfo out) {
+            InputConnection ic = super.onCreateInputConnection(out);
+            if (out != null) {
+                out.imeOptions |= EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_FULLSCREEN;
+            }
+            return ic;
+        }
+    }
+
+    /** Shows or hides the phone keyboard (used by the game's console). */
+    class Keyboard implements Runnable {
+        private final boolean show;
+        Keyboard(boolean show) { this.show = show; }
+        @Override
+        public void run() {
+            if (web == null) return;
+            InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (imm == null) return;
+            if (show) {
+                web.requestFocus();
+                imm.showSoftInput(web, InputMethodManager.SHOW_IMPLICIT);
+            } else {
+                imm.hideSoftInputFromWindow(web.getWindowToken(), 0);
+                hideSystemUi();
+            }
         }
     }
 

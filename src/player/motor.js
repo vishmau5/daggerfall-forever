@@ -421,6 +421,7 @@ export function isStaticGeometryKey(key) {
 // classic arm). The import is a cycle with climbing.js's divisor
 // import - both are runtime-only references, which ESM live bindings
 // resolve.
+import { grappleStep as bfGrappleStep } from '../combat/bunnyfall/heavyGear/grapple.js';   // BF-GEAR1
 import { ClimbingState, climbingSpeed, CONTINUE_CLIMBING_SKILL_CHECK_FREQUENCY, START_CLIMB_HORIZONTAL_TOLERANCE } from './climbing.js';
 // CLIMB1: the enhanced climb's ledge sensor and its moves (the Enhanced
 // Climbing arc). The same runtime-only cycle shape: parkour.js imports
@@ -563,6 +564,11 @@ export function startRestGroundedCheck(grounded, feet, collider) {
  * Grounded first-person motor. Feeds a wish direction to the collider
  * and integrates AcrobatMotor-style vertical motion.
  */
+// BF-DODGE2: the Android app's Dodge button asks for a dodge in a direction (globalThis.__dffDodge).
+let _dodgeAsk = null;
+export function requestDodge(dir = 'backwards') { _dodgeAsk = ['forwards', 'backwards', 'left', 'right'].includes(dir) ? dir : 'backwards'; }
+try { globalThis.__dffDodge = requestDodge; } catch { }
+
 export class PlayerMotor {
   /** EV1: the longest span one 1/60 step can honestly cover, with
    *  headroom (sprint tops out well under 1 unit/step; 2 units in a
@@ -1330,7 +1336,54 @@ export class PlayerMotor {
    *  damage ... I spawn in the air, and fall down and die"). DFU cannot
    *  do this: its FixedUpdate does not run under PauseGame's timeScale
    *  0, and CheckFallingDamage bills a landing once. */
+  // BF-DODGE (Bunnyfall, Killbow/bunnyfall src/player/motor.js): tap a direction twice within 250 ms for a short dash,
+  // 0.16 s long; twice as far with a one-handed weapon drawn. Not while swimming, levitating, riding, climbing,
+  // knocked down, paralyzed or in a parkour move.
+  _captureDodge(keys, yaw) {
+    const allowed = this.grounded && !this.swimming && !this.levitating && !this.riding && !this.paralyzed
+      && !this.freezeMotor && !this.isDown() && !this._wall && !this._pkMove && !this.climb?.isClimbing
+      && this.stats.dodgeTap?.() !== false;
+    if (!allowed) _dodgeAsk = null;   // BF-DODGE2
+    if (!keys || !allowed) { this._dodgeTap = null; this._dodgeHeld = keys; this._dodge = null; return; }
+    const now = performance.now();
+    const win = globalThis.matchMedia?.('(pointer: coarse)')?.matches ? 400 : 250;   // BF-DODGE2: a thumb on a stick is slower than a key
+    if (_dodgeAsk) {   // BF-DODGE2: a requested dodge goes off at once, the way the double tap's does
+      const d = _dodgeAsk; _dodgeAsk = null;
+      if (this.stats.dodgeReady?.() === false) { this._dodgeTap = null; this._dodgeHeld = keys; return; }   // KIT79: on its cooldown, or too tired
+      const angle = yaw + { forwards: 0, backwards: Math.PI, left: -Math.PI / 2, right: Math.PI / 2 }[d];
+      const grip = this.stats.weaponGrip?.() ?? 0;
+      const distance = (0.6 + Math.min(150, Math.max(0, this.stats.speed ?? 50)) * 0.012) * (grip === 1 ? 2 : 1);
+      this._dodge = { x: Math.sin(angle) * distance, z: Math.cos(angle) * distance, left: 0.16 };
+      this.stats.dodged?.();
+      this._dodgeTap = null;
+      this._dodgeHeld = keys;
+      return;
+    }
+    for (const dir of ['forwards', 'backwards', 'left', 'right']) {
+      if (!keys[dir] || this._dodgeHeld?.[dir]) continue;
+      if (this._dodgeTap?.dir === dir && now - this._dodgeTap.time <= win && this.stats.dodgeReady?.() !== false) {   // KIT79
+        const angle = yaw + { forwards: 0, backwards: Math.PI, left: -Math.PI / 2, right: Math.PI / 2 }[dir];
+        const grip = this.stats.weaponGrip?.() ?? 0;
+        const distance = (0.6 + Math.min(150, Math.max(0, this.stats.speed ?? 50)) * 0.012) * (grip === 1 ? 2 : 1);
+        this._dodge = { x: Math.sin(angle) * distance, z: Math.cos(angle) * distance, left: 0.16 };
+        this.stats.dodged?.();
+        this._dodgeTap = null;
+      } else this._dodgeTap = { dir, time: now };
+    }
+    this._dodgeHeld = keys;
+  }
+
+  _stepDodge(dt) {
+    const dodge = this._dodge;
+    if (!dodge) return;
+    const step = Math.min(dt, dodge.left);
+    this.collider.move(this.pos, dodge.x * step / 0.16, 0, dodge.z * step / 0.16, this.height, this.grounded);
+    dodge.left -= step;
+    if (dodge.left <= 0) this._dodge = null;
+  }
+
   holdFrame() {
+    this._dodgeTap = null; this._dodgeHeld = null; this._dodge = null;   // BF-DODGE
     this.jumped = false;
     this.parkoured = null;
     this.landedFallDistance = 0;
@@ -1708,6 +1761,8 @@ export class PlayerMotor {
     // InputManager.Update's half of the input capture - press edges
     // and the ToggleAutorun clear - runs BEFORE and OUTSIDE the
     // levitation gate below, because InputManager has none.
+    this._captureDodge(input.directions, yaw);   // BF-DODGE
+    this.stats.staminaTick?.(Math.min(dt, MAX_FRAME_DT));   // KIT81: the stamina refill, real time, only on frames the motor runs
     this._captureInputActions(input);
     this._heightAction(frameDt, input);
     // AUDIT 39r: CaptureInputSpeedAdjustment is PlayerMotor.Update's
@@ -1749,6 +1804,7 @@ export class PlayerMotor {
       this._prevPos[0] = this.pos[0]; this._prevPos[1] = this.pos[1]; this._prevPos[2] = this.pos[2];
       this._travelPrev[0] = this.travel[0]; this._travelPrev[1] = this.travel[1]; this._travelPrev[2] = this.travel[2];   // AUDIT BODY-MOTION GAIT-9
       this._step(step, moveInput, yaw, pitch);
+      this._stepDodge(step);   // BF-DODGE
       this._pushStep(step);   // TELL6e: a blow's push, after the step's own move
       if (this.arena) this._keepInArena();   // DUEL1: after the collider's move, so both ends of the span stand inside
       keepOffBodies(this, CAPSULE_RADIUS);   // PROP-BODIES: a tree's trunk, a rock, a barrel - walked round, never through
@@ -3173,6 +3229,7 @@ export class PlayerMotor {
     // CLIMB1: the enhanced climb's move, or its start - above the classic
     // climb, whose top-out it is (a lip coming within reach of a climber's
     // hands is climbed over, not shoved over).
+    if (bfGrappleStep(this, dt, input, yaw, pitch)) return;   // BF-GEAR1: the hook's flight and pull own the body while they run
     if (this._parkourStep(dt, input, yaw)) return;
     // M3 CLIMBING: the check + (while climbing) the movement - before
     // the swim/levitate branch, exactly DFU's order (:319-326; the

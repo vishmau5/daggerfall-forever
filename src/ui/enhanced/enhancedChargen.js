@@ -1685,7 +1685,7 @@ function paintInto() {
   const side = el('aside', 'side');
   const brand = el('div', 'brand');
   brand.append(el('h1', null, 'New Character'));
-  brand.append(el('div', 'sub', 'Dreaded Quest'));
+  brand.append(el('div', 'sub', 'Daggerfall Ultimate'));
   side.append(brand);
 
   const here = stageOf(flow.state), stages = railOf();

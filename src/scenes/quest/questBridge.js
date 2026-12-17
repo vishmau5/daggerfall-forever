@@ -376,6 +376,8 @@ export function reportUnwiredSeams(ctx, contract, label = 'host') {
   return absent;
 }
 
+import { fortQuestActionTemplates as bfFortQuestActionTemplates } from '../../mods/forts/quests/fortQuestActions.js';   // BF-FORTS4
+import { installFortQuests as bfInstallFortQuests } from '../../mods/forts/quests/fortQuestOffers.js';
 export function createQuestBridge(ctx, { label = 'host' } = {}) {
   // F1: the charter's "loudly", made true - one line, at construction.
   reportUnwiredSeams(ctx, QUEST_CTX_CONTRACT, label);
@@ -509,6 +511,9 @@ export function createQuestBridge(ctx, { label = 'host' } = {}) {
   // these lines - test/systems/questlines/ql4_actions.test.js).
   for (const template of questlineActionTemplates()) machine.registerAction(template);
   for (const template of apotheosisActionTemplates()) machine.registerAction(template);
+  // BF-FORTS4 (Bunnyfall kit): Forts of Daggerfall's quest actions, its quest list and the list's pool thinning
+  for (const template of bfFortQuestActionTemplates()) machine.registerAction(template);
+  bfInstallFortQuests();
   // MACRO-ONE: this machine's hooks are the page's GameManager for every
   // macro walk that is not handed a context of its own (questMacros.js
   // setMacroWorld) - one registration, every window, every host.

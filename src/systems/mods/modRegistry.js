@@ -6,6 +6,8 @@
 
 import { FORK_FLAGS } from '../../config/forkFlags.js';
 import { appStorage } from '../appStorage.js';
+// DFF-ANDROID: the desktop app's mods bridge, or the Android app's stand-in (android.js: a folder picked on the phone)
+const shellMods = () => (typeof window !== 'undefined' ? (window.daggerShell?.mods ?? globalThis.__dffAndroidMods ?? null) : null);
 
 /**
  * @typedef {Object} ModManifest
@@ -203,9 +205,9 @@ export function readModFile(modId, relPath) {
   }
 
   // Desktop electron bridge
-  if (typeof window !== 'undefined' && window.daggerShell?.mods?.readFile) {
+  if (shellMods()?.readFile) {
     try {
-      return window.daggerShell.mods.readFile(mod.folder, relPath);
+      return shellMods().readFile(mod.folder, relPath);
     } catch (e) {
       console.error(`[ModRegistry] Failed to read mod file ${modId}/${relPath}:`, e);
       return null;
@@ -228,9 +230,9 @@ export function discoverMods() {
   }
 
   // 1. Scan desktop disk mods if running inside Electron shell
-  if (typeof window !== 'undefined' && window.daggerShell?.mods?.list) {
+  if (shellMods()?.list) {
     try {
-      const scanned = window.daggerShell.mods.list();
+      const scanned = shellMods().list();
       for (const item of scanned) {
         if (!item || !item.id) continue;
         if (item.error) {

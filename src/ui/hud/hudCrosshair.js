@@ -41,6 +41,7 @@
 //   replace it. The port keeps the branch and the scales; only the
 //   pictures differ.
 import { drawText, measureText } from '../text.js';
+import { crosshairFlashing as bfCrosshairFlashing, crosshairGuard as bfCrosshairGuard, CROSSHAIR_FLASH_COLOR as BF_FLASH_COLOR, CROSSHAIR_GUARD_COLOR as BF_GUARD_COLOR } from '../../combat/bunnyfall/renaissance/bfReticle.js';   // BF-REN1
 import { getBool, getString } from '../../systems/settings/settings.js';
 import { getInteractionMode } from '../../player/interactionMode.js';
 import { modeIcon } from '../modeIcons.js';   // HUD-ICON1: DFU's own pictures
@@ -164,10 +165,16 @@ export function drawCrosshairAndModeIcon(renderer, canvas, font,
         drawText(renderer, font, label, cx - w / 2, cy - 4 * scale, scale, CROSSHAIR_COLOR);
       }
     } else {
-      const arm = CROSSHAIR_ARM * scale, th = CROSSHAIR_THICK * scale;
-      const quad = (x, y, w, h) => renderer.drawScreenQuad(null, { x, y, w, h }, undefined, CROSSHAIR_COLOR);
+      const bfFlash = bfCrosshairFlashing();   // BF-REN1: a bow's full draw
+      const arm = (CROSSHAIR_ARM + (bfFlash ? 1 : 0)) * scale, th = CROSSHAIR_THICK * scale;
+      const quad = (x, y, w, h) => renderer.drawScreenQuad(null, { x, y, w, h }, undefined, bfFlash ? BF_FLASH_COLOR : CROSSHAIR_COLOR);
       quad(cx - arm, cy - th / 2, arm * 2, th);
       quad(cx - th / 2, cy - arm, th, arm * 2);
+      const bfGuard = bfCrosshairGuard();   // BF-REN1: the raised shield guard's two bars
+      if (bfGuard.up) {
+        const gap = (CROSSHAIR_ARM + 3) * scale, len = (CROSSHAIR_ARM + 2) * scale;
+        for (const side of [-1, 1]) renderer.drawScreenQuad(null, { x: cx + side * gap - th / 2, y: cy - len, w: th, h: len * 2 }, undefined, bfGuard.parry ? BF_FLASH_COLOR : BF_GUARD_COLOR);
+      }
     }
   }
 

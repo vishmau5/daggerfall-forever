@@ -80,6 +80,7 @@
 // console line. Recorded in Combat-Arc PCO1.
 // ═══════════════════════════════════════════════════════════════════
 
+import { armorPierceShare as bfArmorPierceShare } from './bunnyfall/armorPierce.js';   // BF-COMBAT2
 import { modSetting, modSettingIfDeclared } from '../systems/modSettings.js';
 import { liveStat } from '../systems/statMods.js';
 import { skillValue, SKILLS } from '../systems/skills.js';
@@ -602,6 +603,7 @@ export function pcaaoWeaponAttackDamage(
     weaponDamageMods(
       weapon,
       range(weaponMinDamage(weapon.templateIndex), weaponMaxDamage(weapon.templateIndex), rolls),
+      attacker,   // BF-COMBAT2: the weapon damage mods know the attacker
     ) + damageModifier;
   if (!isPlayer(target)) {
     const modMult = getMaterialDamageMultiplier(weapon?.material, target);
@@ -1919,6 +1921,10 @@ export function pcaaoAttackDamage(
       naturalDamResist,
       modules,
     );
+  }
+  if (weaponAttack && damage < preArmor) {   // BF-COMBAT2: maces and flails take part of what the armour kept back
+    const p = bfArmorPierceShare(attacker, target, weapon);
+    if (p > 0) damage = Math.round(damage + (preArmor - damage) * p);
   }
   const postArmor = damage;
   if (notes?.diag?.damage) {

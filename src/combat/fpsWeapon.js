@@ -288,6 +288,7 @@ export function weaponTypeForItem(item) {
   // promotion the classic weapons take - there is no WEAPO1xx sheet
   // for it, so the magic art is the same sheet through a shimmer
   // (combat/thunderlockArt.js) rather than a second set of frames.
+  if (item.templateIndex === 5864) return T.Bow;   // BF-GEAR2: the Royal Ballista runs the bow's machine
   if (item.templateIndex === THUNDERLOCK_TEMPLATE) {
     return isEnchanted(item) ? T.Thunderlock_Magic : T.Thunderlock;
   }

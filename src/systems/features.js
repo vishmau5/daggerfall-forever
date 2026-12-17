@@ -1657,6 +1657,7 @@ export const FEATURES = Object.freeze([
   // WA1 (2026-09-25): WARM ASHES - SHIPS - `world`, the sea voyage. The travel
   // hook reads the switch as a journey starts; an ambush already at sea
   // finishes either way.
+  modFeature('fortsofdaggerfall', () => t('features.effect.worldLoads', 'Takes effect when the world next loads.'), 'world'),   // BF-FORTS
   modFeature('warm-ashes-ships', () => t('features.mod.warmAshesShips.effect', 'Takes effect on your next sea voyage.'), 'world'),
   // RAID1 (2026-09-27): WORLD EVENTS - RAIDING PARTIES - `world`, the towns'
   // raids. The runner reads the switch every frame: off, nothing is rolled,

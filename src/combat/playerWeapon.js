@@ -1142,7 +1142,7 @@ export class PlayerWeapon {
     if (pistols && !blade) return this._pistolsStep(dt); // PISTOL-PORT: a Pistolet steps on the pistol lab's machines
     (pistols ?? this._pistolsAway)?.step(dt); // and pistols put by for another weapon reload on (MIXED-PAIR: the pair's gun beside its blade)
     this._tuneClassic(t);
-    const evs = machineStep(this.machine, dt, this.liveSpeed, this.animCtx?.() ?? null);
+    const evs = machineStep(this.machine, dt * (this.techniqueBlow?.tempo > 1 ? this.techniqueBlow.tempo : 1), this.liveSpeed, this.animCtx?.() ?? null);   // BF-ABIL2: a combo's beats run at its tempo
     // TWO-HANDS: a strike that ends is the one the next alternates from - its hand, and the machine time it ended
     if (evs.includes('done')) {
       this._lastHand = this.strike?.hand ?? this.leadHand;
@@ -1175,7 +1175,7 @@ export class PlayerWeapon {
     this.machine.cooldown = thunderlock
       ? thunderlockReloadSeconds(this.liveSpeed)
       : t === WEAPON_TYPES.Bow
-        ? bowReloadSeconds(this.liveSpeed, this.animCtx?.() ?? null)
+        ? bowReloadSeconds(this.liveSpeed, this.animCtx?.() ?? null) * (this.weapon?.templateIndex === 5864 ? 3 : 1)   // BF-GEAR2: the Royal Ballista winds three times as long
         : null;
     this.machine.hitFrame = thunderlock ? GUN_FEEL.hitFrame : null;
   }
