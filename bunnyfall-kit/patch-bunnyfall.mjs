@@ -620,6 +620,20 @@ edit('src/ui/enhanced/enhancedMenu.js', "prefRow('bfGrapple'",
   "    'With a Grappling Hook in your pack (general stores and pawn shops sell them), its key throws it at a wall, ledge or the ground within 32 m and pulls you there. Jump lets go.'));",
   'grappling hook row in Controls');
 
+// Kit 114 (DFF 0.8.10): upstream appended Multi-Hotbar and Camera Orbit actions after 'TacticalPause', 'InspectTarget' in
+// both action lists; they are moved in front of that line (order carries no meaning: bindings are kept by name), so the
+// kit's key edits below keep their anchors on 0.8.9 and 0.8.10 alike.
+{
+  const IA = 'src/systems/inputActions.js';
+  const was = read(IA);
+  const now = was
+    .replace("  'TacticalPause', 'InspectTarget',\n  // MULTI-HB: switch active hotbar, cycle pages, and optional held modifier for secondary bar\n  'HotbarFlip', 'HotbarPrev', 'HotbarNext', 'HotbarModifier',\n  // CAMERA-ORBIT: hold to orbit camera around 3D hero in third person\n  'CameraOrbit',\n",
+      "  // MULTI-HB: switch active hotbar, cycle pages, and optional held modifier for secondary bar\n  'HotbarFlip', 'HotbarPrev', 'HotbarNext', 'HotbarModifier',\n  // CAMERA-ORBIT: hold to orbit camera around 3D hero in third person\n  'CameraOrbit',\n  'TacticalPause', 'InspectTarget',\n")
+    .replace("  'TacticalPause', 'InspectTarget',\n  'HotbarFlip', 'HotbarPrev', 'HotbarNext', 'HotbarModifier', 'CameraOrbit']);",
+      "  'HotbarFlip', 'HotbarPrev', 'HotbarNext', 'HotbarModifier', 'CameraOrbit',   // KIT114: 0.8.10's, in front\n  'TacticalPause', 'InspectTarget']);");
+  if (now !== was) { write(IA, now); changed++; say('  ok 0.8.10 action lists put in the kit\'s order'); }
+}
+
 // the key
 edit('src/systems/inputActions.js', "  'TacticalPause', 'InspectTarget',\n  'GrapplingHook',",
   "  'TacticalPause', 'InspectTarget',\n]);",
@@ -2514,6 +2528,126 @@ copyTree('src/systems/gear');
     .replace("Sprinting (the stick pushed all the way) drains a quarter of a stamina point a second; walking and running drain nothing and let stamina refill.", "Sprinting (the stick pushed all the way) drains half a stamina point a second, a jump 1 point; walking and running drain nothing and let stamina refill.")
     .replace("Stamina climbs back on its own, 3 seconds after you last spent it: empty to full in 90 seconds.", "Stamina climbs back on its own, 3 seconds after you last spent it: empty to full in 180 seconds.");
   if (now !== was) { write(M, now); changed++; say('  ok the menu rows (kit 112)'); }
+}
+
+// Kit 113: BUNNYFALL app-v0.1.14679 (the "gameplay and roleplay renaissance, all lanes" release) - the parts that fit
+// DFF: E6 fight profiles (renaissance/fightProfiles.js into ai/tactics.js and tells.js blowCooldown), D-18 the massive
+// foe's blow-weight cap, F1 the melee press buffer and F2 the bow press through recovery (combat/playerWeapon.js), and a
+// ranged foe on an Enhanced AI route facing its target (ai/enhancedMotor.js).
+{
+  const T = 'src/ai/tactics.js';
+  edit(T, "renaissance/fightProfiles.js';   // KIT113",
+    "import { noteFeud } from '../systems/feudLedger.js';",
+    "import { noteFeud } from '../systems/feudLedger.js';\nimport { profileTokens, profileCoward, backsOffHurt, kiteBand, feintsAlways, afterBlow, holdsBlow, offFacing, profileHold, profileBreaks, profileWindup, BREAK_SECONDS } from '../combat/bunnyfall/renaissance/fightProfiles.js';   // KIT113",
+    'profiles: tactics import');
+  edit(T, "afterBlow(s, ai.vitals?.(), now, TACT);   // KIT113",
+    "    s.backUntil = now + TACT.RECOVER_HOP;\n    handOn(ai, s, now);",
+    "    s.backUntil = now + TACT.RECOVER_HOP;\n    afterBlow(s, ai.vitals?.(), now, TACT);   // KIT113: a brute stands, a stalker slips out\n    handOn(ai, s, now);",
+    'profiles: after an overreach');
+  edit(T, "(dist >= kiteBand(ai.vitals?.(), TACT.KITE_IN, TACT.KITE_OUT)[0] || s.kiting",
+    "(dist >= TACT.KITE_IN || s.kiting",
+    "(dist >= kiteBand(ai.vitals?.(), TACT.KITE_IN, TACT.KITE_OUT)[0] || s.kiting",
+    'profiles: a caster shoots from further');
+  edit(T, "const kit113Broke =",
+    "    if (!v.fearless && !v.shadowBoss && !s.fled && share < TACT.FLEE_SHARE && isCoward(v.mobileType) && ai.predictedTargetPos) {",
+    "    const kit113Broke = !v.fearless && !v.shadowBoss && !s.fled && profileBreaks(ai, b, v, now);   // KIT113: a broken pack, a swarm's last\n    if (ai.predictedTargetPos && (kit113Broke || (!v.fearless && !v.shadowBoss && !s.fled && share < TACT.FLEE_SHARE && profileCoward(v, isCoward(v.mobileType))))) {",
+    'profiles: a pack breaks');
+  edit(T, "kit113Broke ? BREAK_SECONDS",
+    "      ai.flee(from, TACT.FLEE_SECONDS);",
+    "      ai.flee(from, kit113Broke ? BREAK_SECONDS : TACT.FLEE_SECONDS);",
+    'profiles: a broken pack runs longer');
+  edit(T, "backsOffHurt(v) &&",
+    "      !v.shadowBoss &&\n      s.hp.length > 1 &&",
+    "      !v.shadowBoss &&\n      backsOffHurt(v) &&\n      s.hp.length > 1 &&",
+    'profiles: a brute never backs off hurt');
+  edit(T, "afterBlow(s, v, now, TACT);   // KIT113",
+    "    s.backUntil = now + TACT.RECOVER_HOP; // FEEDBACK: a hop out, not a retreat\n",
+    "    s.backUntil = now + TACT.RECOVER_HOP; // FEEDBACK: a hop out, not a retreat\n    afterBlow(s, v, now, TACT);   // KIT113\n",
+    'profiles: after a swing');
+  edit(T, "kiteBand(v, TACT.KITE_IN, TACT.KITE_OUT)[1]",
+    "    if (s.kiting ? dist < TACT.KITE_OUT : dist < TACT.KITE_IN) {",
+    "    if (s.kiting ? dist < kiteBand(v, TACT.KITE_IN, TACT.KITE_OUT)[1] : dist < kiteBand(v, TACT.KITE_IN, TACT.KITE_OUT)[0]) {   // KIT113: a caster's band",
+    'profiles: the kite band');
+  edit(T, "TACT.MELEE_TOKENS) + profileTokens(v)",
+    "  const maxMelee = v?.apotheosisAvatar ? 8 : TACT.MELEE_TOKENS;",
+    "  const maxMelee = (v?.apotheosisAvatar ? 8 : TACT.MELEE_TOKENS) + profileTokens(v);   // KIT113: a swarm, one more",
+    'profiles: tokens');
+  edit(T, "const kit113Stalk =",
+    "  if (s.state === 'engage' && b.melee.has(ai) && tf && ai.canAct !== false && now >= (s.blowReady ?? 0)) {",
+    "  const kit113Stalk = s.state === 'engage' && holdsBlow(s, v, now, key === LOCAL && _me ? offFacing(ai.feet, _me.feet, [_me.fx, 0, _me.fz]) : null, b.melee.size + b.waiting.size + b.ranged.size > 1);   // KIT113: a stalker waits for a back, a pack hunter for a side\n  if (s.state === 'engage' && !kit113Stalk && b.melee.has(ai) && tf && ai.canAct !== false && now >= (s.blowReady ?? 0)) {",
+    'profiles: holding the blow');
+  edit(T, "if (s.state === 'engage' && !kit113Stalk) {",
+    "  if (s.state === 'engage') {\n    ai._tacStrike = true;\n    return false;\n  } // the classic walk in and swing",
+    "  if (s.state === 'engage' && !kit113Stalk) {\n    ai._tacStrike = true;\n    return false;\n  } // the classic walk in and swing",
+    'profiles: no walk-in while stalking');
+  edit(T, "profileHold(ai, v, targetFeet(ai, key)",
+    "  return holdRing(ai, s, b, ux, uz, dist, hold, now, face);\n}",
+    "  return ((s.state === 'wait' || s.state === 'engage') && profileHold(ai, v, targetFeet(ai, key), key === LOCAL && _me ? [_me.fx, 0, _me.fz] : null, walkAway)) || holdRing(ai, s, b, ux, uz, dist, hold, now, face);   // KIT113: flanks, stalks\n}",
+    'profiles: stances');
+  edit(T, "* (sig ? 1 : profileWindup(ent))",
+    "      : windupSeconds(BLOW[shape].windup, ent, { guard, reflexes: liveReflexes() });",
+    "      : windupSeconds(BLOW[shape].windup, ent, { guard, reflexes: liveReflexes() }) * (sig ? 1 : profileWindup(ent));   // KIT113",
+    'profiles: wind-ups');
+  edit(T, "|| feintsAlways(ent,",
+    "    feints(blowFamily(ent.mobileType), ent, n - (s.lastFeint ?? -Infinity)) &&",
+    "    (feints(blowFamily(ent.mobileType), ent, n - (s.lastFeint ?? -Infinity)) || feintsAlways(ent, n - (s.lastFeint ?? -Infinity), TELL.FEINT_GAP)) &&   // KIT113: a duelist feints at any level",
+    'profiles: feints');
+  edit(T, "s.blow = b;\n  s.stalkFrom = null;",
+    "  s.blow = b;\n  setLiveBlow(ai, b);\n  s.state = 'windup';\n  const swings",
+    "  s.blow = b;\n  s.stalkFrom = null;\n  setLiveBlow(ai, b);\n  s.state = 'windup';\n  const swings",
+    'profiles: a wind-up ends the stalk');
+  edit(T, "if (afterBlow(s, ai.vitals?.(), now, TACT))",
+    "  } // AUDIT TELL O5: a peer's perfect dodge is the peer's to see\n  s.state = 'engage';",
+    "  } // AUDIT TELL O5: a peer's perfect dodge is the peer's to see\n  if (afterBlow(s, ai.vitals?.(), now, TACT)) { handOn(ai, s, now); ai._tacStrike = false; ai._tacShoot = false; ai.moving = false; return true; }   // KIT113\n  s.state = 'engage';",
+    'profiles: after a landed blow');
+  edit('src/ai/tells.js', "profileCadence as kit113Cadence",
+    "import { getItemHands, ITEM_HANDS } from '../characters/equipTable.js';",
+    "import { getItemHands, ITEM_HANDS } from '../characters/equipTable.js';\nimport { profileCadence as kit113Cadence } from '../combat/bunnyfall/renaissance/fightProfiles.js';   // KIT113",
+    'profiles: tells import');
+  edit('src/ai/tells.js', "reflexesCooldownMult(reflexes) *\n    kit113Cadence(ent)",
+    "    reflexesCooldownMult(reflexes)\n  );",
+    "    reflexesCooldownMult(reflexes) *\n    kit113Cadence(ent)   // KIT113: an archetype's cadence\n  );",
+    'profiles: cooldown cadence');
+  edit('src/ui/enhanced/enhancedMenu.js', "prefRow('bfFightProfiles'",
+    "  out.push(prefRow('bfSoloGates',",
+    "  out.push(prefRow('bfFightProfiles', 'Enemy fight styles', 'With Enhanced AI, each creature fights as a brute, duelist, pack hunter, caster, swarm or stalker: packs flank and break at half, stalkers go for your back, brutes stand still after a blow.'));   // KIT113\n  out.push(prefRow('bfSoloGates',",
+    'profiles: the setting row');
+  edit('src/systems/uiPrefs.js', 'bfFightProfiles:',
+    "  bfSoloGates: true,",
+    "  bfFightProfiles: true,   // KIT113: Bunnyfall's six fight archetypes\n  bfSoloGates: true,",
+    'profiles: the setting');
+  // D-18: a massive foe caps a blow's weight stack
+  edit('src/scenes/hostCombat.js', "weightClass as kit113WeightClass",
+    "import { blowK, blowWeight, behind, TELL } from '../ai/tells.js';",
+    "import { blowK, blowWeight, behind, TELL, weightClass as kit113WeightClass } from '../ai/tells.js';",
+    'massive cap: import');
+  edit('src/scenes/hostCombat.js', "kit113WeightClass(w) === 'massive'",
+    "  const v = blowWeight(damage, k, { back: back && !watchful, weak });\n  const w = typeof weight === 'function' ? weight() : weight;",
+    "  const w = typeof weight === 'function' ? weight() : weight;\n  const v = blowWeight(damage, kit113WeightClass(w) === 'massive' ? Math.min(k, 0.95) : k, { back: back && !watchful, weak });   // KIT113 (Bunnyfall D-18): no single front blow breaks a massive foe's poise floor",
+    'massive cap: the blow');
+  // F2: a bow press during recovery draws on the first legal frame while held; F1: a refused melee press waits 0.2 s
+  const W = 'src/combat/playerWeapon.js';
+  edit(W, "this._bowPressPending = false;   // KIT113",
+    "        if (rise && m.state !== 'StrikeUp' && machineAttack(m, 'StrikeUp')) return 'StrikeUp';",
+    "        if (!held) this._bowPressPending = false;   // KIT113 (Bunnyfall F2): a press the recovering bow refuses is kept while held\n        if ((rise || this._bowPressPending) && m.state !== 'StrikeUp') {\n          if (machineAttack(m, 'StrikeUp')) { this._bowPressPending = false; return 'StrikeUp'; }\n          if (rise) this._bowPressPending = true;\n        }",
+    'press buffer: bow');
+  edit(W, "KIT113 (Bunnyfall F1)",
+    "    this._bowHeld = false;\n    // AUDIT 28 W11",
+    "    this._bowHeld = false;\n    // KIT113 (Bunnyfall F1): a melee press the busy weapon refused waits MELEE_PRESS_BUFFER_S for the first free frame, one deep\n    if (this._kitBuf) {\n      if (!(this.machine.now - this._kitBuf.at <= 0.2)) this._kitBuf = null;\n      else if (this._attack(this._kitBuf.strike)) { const s = this._kitBuf.strike; this._kitBuf = null; this._clickHeld = held; this._gestureClear(); return s; }\n    }\n    // AUDIT 28 W11",
+    'press buffer: the retry');
+  edit(W, "if (rise) this._kitBuf = { strike, at: this.machine.now };",
+    "      const strike = this._rollClickStrike(rolls);\n      return this._attack(strike) ? strike : null; // TWO-HANDS: the law picks the hand\n    }\n    this._clickHeld = false;",
+    "      const strike = this._rollClickStrike(rolls);\n      if (this._attack(strike)) return strike; // TWO-HANDS: the law picks the hand\n      if (rise) this._kitBuf = { strike, at: this.machine.now };   // KIT113: kept 0.2 s\n      return null;\n    }\n    this._clickHeld = false;",
+    'press buffer: a click');
+  edit(W, "if (strike) this._kitBuf = { strike, at: this.machine.now };",
+    "    if (strike && this._attack(strike)) return strike; // TWO-HANDS: the law picks the hand\n    return null;\n  }",
+    "    if (strike && this._attack(strike)) return strike; // TWO-HANDS: the law picks the hand\n    if (strike) this._kitBuf = { strike, at: this.machine.now };   // KIT113: kept 0.2 s\n    return null;\n  }",
+    'press buffer: a drag');
+  // a ranged foe on an Enhanced AI route faces its target, so it shoots and casts
+  edit('src/ai/enhancedMotor.js', "this.hasBowAttack || this.hasMagickaToCast?.()",
+    "    if (!last && p && this.inSight && this._dist <= this.stopDistance) {",
+    "    if (!last && p && this.inSight && (this._dist <= this.stopDistance || this.hasBowAttack || this.hasMagickaToCast?.())) {   // KIT113 (Bunnyfall): a ranged foe in sight takes its target, not the route's corner",
+    'ranged foes face their target');
 }
 
 // Kit 54 repair: before update 54 the kit added the dungeon's falling-bodies line again on every rebuild. Keep one.

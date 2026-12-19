@@ -440,7 +440,8 @@
       ['Quick spell', '', 'QuickSpell'], ['Off hand', '', 'QuickOffHand'],
       ['Slot 5', '', 'Hotbar5'], ['Slot 6', '', 'Hotbar6'], ['Slot 7', '', 'Hotbar7'],
       ['Slot 8', '', 'Hotbar8'], ['Slot 9', '', 'Hotbar9'], ['Slot 10', '', 'Hotbar10'],
-      ['Quick dial', '', 'QuickDial']
+      ['Quick dial', '', 'QuickDial'],
+      ['Next bar', 'hotbar page', 'HotbarNext'], ['Prev bar', 'hotbar page', 'HotbarPrev'], ['Switch bar', 'active hotbar', 'HotbarFlip']
     ]],
     ['cam', 'Camera', [
       ['Look up', '', 'LookUp'], ['Look down', '', 'LookDown'], ['Center view', '', 'CenterView'],
@@ -482,6 +483,7 @@
     QuickSave: 'F5', QuickLoad: 'F9', HoldFreeMouse: 'KeyF', QuickLootAll: 'KeyP',
     QuickLootOpen: 'KeyJ', FreeMouse: 'KeyY', TogglePerspective: 'Mouse4', QuickUse1: 'Digit1',
     QuickUse2: 'Digit2', QuickSpell: 'Digit3', QuickOffHand: 'Digit4', Interact: 'KeyE',
+    HotbarFlip: 'CapsLock', HotbarPrev: 'Minus', HotbarNext: 'Equal', CameraOrbit: 'AltRight',
     QuickDial: 'Tab', Hotbar5: 'Digit5', Hotbar6: 'Digit6', Hotbar7: 'Digit7', Hotbar8: 'Digit8',
     Hotbar9: 'Digit9', Hotbar10: 'Digit0', TorchToggleLight: 'KeyO', TorchDrop: 'KeyG',
     TorchThrow: 'KeyX', ShoulderSwitch: 'KeyB', AutoPerspective: 'NumpadAdd', FollowPaths: 'KeyK',

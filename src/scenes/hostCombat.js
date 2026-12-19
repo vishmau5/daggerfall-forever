@@ -48,7 +48,7 @@ import { ATTRACT_RADIUS, ignoreHumanSounds, attractStep } from '../characters/en
 import { enemyDisplayName, ENEMY_BASICS, isClassEnemyId } from '../characters/enemy/enemyBasics.js';   // AUDIT 24 (wave 42); TELL1: the bark a breaking blow wrings out
 import { getLocalizedEnemyName } from '../systems/textManager.js';   // L10N3e: the enemy's name in the player's language
 import { windupHolds, windupStruck, tacticsNow, overreachOpen, poiseTrack, LOCAL_TARGET } from '../ai/tactics.js';   // TELL1: poise and the stagger (bible/12-Enhanced-AI/Feud-Arc.md section 3); TELL2: the cues' clock; TELL4: the punish window
-import { blowK, blowWeight, behind, TELL } from '../ai/tells.js';   // TELL1: a blow's weight on the poise meter; TELL2: the cues' numbers
+import { blowK, blowWeight, behind, TELL, weightClass as kit113WeightClass } from '../ai/tells.js';   // TELL1: a blow's weight on the poise meter; TELL2: the cues' numbers
 import { noteFeud, feudWeakBlow } from '../systems/feudLedger.js';   // RVN1: my staggers and back hits, in a fight's ledger (a leaf); RVN3: a blow of its weakness
 import { BLOW } from '../ai/blowShapes.js';   // TELL6d: the aimed shot's speed
 import { blowEffectOf, queueBlowEffect, drainBlowEffects, tickBleed } from '../systems/blowEffects.js';   // TELL6e: what a landing does to the player
@@ -785,8 +785,8 @@ export function windupDoor(f, damage, { kind = 'melee', weapon = null, round = f
   const watchful = f.entity?.revenant?.edge?.watchful === true;   // RVN2: a Watchful revenant's poise takes no back multiplier
   // RVN3 (Feud-Arc.md 14.1): a blow of its weakness weighs x POISE_WEAK - a peer's as it judged it, mine or a foe's here
   const weak = peer ? !!wc?.weak : !round && feudWeakBlow(f.entity, { kind, weapon: striker ? (striker.entity?.weapon ?? null) : weapon, element, attacker: striker?.entity ?? (fromPlayer ? { isPlayer: true } : null) });
-  const v = blowWeight(damage, k, { back: back && !watchful, weak });
   const w = typeof weight === 'function' ? weight() : weight;
+  const v = blowWeight(damage, kit113WeightClass(w) === 'massive' ? Math.min(k, 0.95) : k, { back: back && !watchful, weak });   // KIT113 (Bunnyfall D-18): no single front blow breaks a massive foe's poise floor
   const word = windupStruck(f.ai, f.entity, w, v);
   windupFeedback(word, f, fx);
   if (mine) { windupTag(word, f, false); feudNoteWord(word, f, back); }   // TELL9: my blow's word; RVN1: its ledger

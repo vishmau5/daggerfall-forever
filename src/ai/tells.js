@@ -16,6 +16,7 @@ import { weaponSkillUsed } from '../characters/weapons.js';
 import { SKILLS } from '../systems/skills.js';
 import { getPref as bfGetPref } from '../systems/uiPrefs.js';   // BF-REN1
 import { getItemHands, ITEM_HANDS } from '../characters/equipTable.js';
+import { profileCadence as kit113Cadence } from '../combat/bunnyfall/renaissance/fightProfiles.js';   // KIT113
 import {
   TELL_NOW,
   TELL_NEAR_M,
@@ -341,6 +342,7 @@ export function blowCooldown(ent = null, roll = Math.random(), reflexes = 2) {
     (rank > 0 ? 1 - TELL.COOLDOWN_RANK * rank : 1) *
     (ent?.revenant?.p2?.cooldown > 0 ? ent.revenant.p2.cooldown : 1) *
     (ent?.shadowBoss ? 1 / 3 : 1) *
-    reflexesCooldownMult(reflexes)
+    reflexesCooldownMult(reflexes) *
+    kit113Cadence(ent)   // KIT113: an archetype's cadence
   ); // Phase two's x0.7; Shadow Boss x3 frequency (1/3 cooldown)
 }

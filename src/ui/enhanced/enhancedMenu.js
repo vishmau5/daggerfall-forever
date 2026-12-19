@@ -3384,6 +3384,7 @@ function portRowsControls() {
   out.push(prefRow('bfWodPhoneRocks', 'Fewer rocks', 'World of Daggerfall rock fields and foothills: every eighth on a phone (and half the farms), every fifth on a computer - far less heat. Off: all of them.'));   // KIT93
   out.push(prefRow('bfSolidProps', 'Solid trees and rocks', 'Trees, rocks, stumps, crates and statues are real obstacles: you can stand on them, foes cannot walk through them, and arrows and spells stop on them.'));   // KIT111
   out.push(prefRow('bfClimbProps', 'Climb trees and rocks', 'Push into a tree or a boulder taller than a metre to climb it (Climbing skill), then stand on top. Needs Solid trees and rocks.'));   // KIT111
+  out.push(prefRow('bfFightProfiles', 'Enemy fight styles', 'With Enhanced AI, each creature fights as a brute, duelist, pack hunter, caster, swarm or stalker: packs flank and break at half, stalkers go for your back, brutes stand still after a blow.'));   // KIT113
   out.push(prefRow('bfSoloGates', 'Oblivion Gates in single player', 'A gate rises every game day at 19:00, opens 20:00-22:00, and closes at midnight. Takes effect when you next load the game.'));   // BF-GATES1
   out.push(prefRow('bfShieldGuard', 'Bunnyfall shield guard',   // BF-REN1
     'Hold the Guard key (G on Android) with a shield and your weapon drawn: the shield takes most of a blow. Raise it just before a blow lands to parry (not the red hatched ones).'));

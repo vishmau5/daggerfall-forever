@@ -341,7 +341,7 @@ export class EnhancedEnemyAI extends EnemyAI {
     // with a corner still ahead (the mouth of the aisle it was walked in by) faced the corner, and the swing's 22.5
     // degree gate (enemyAttack.js ATTACK_YAW_DEG) never opened. Stopped on the target, it faces the target.
     const p = this.predictedTargetPos;
-    if (!last && p && this.inSight && this._dist <= this.stopDistance) {
+    if (!last && p && this.inSight && (this._dist <= this.stopDistance || this.hasBowAttack || this.hasMagickaToCast?.())) {   // KIT113 (Bunnyfall): a ranged foe in sight takes its target, not the route's corner
       this.destination = [p[0], this._aimY(p[1]), p[2]];
       return;
     }

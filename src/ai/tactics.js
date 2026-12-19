@@ -74,7 +74,8 @@ import {
   chainMax,
 } from './tells.js'; // Poise and the stagger; TELL3: a blow's guard; TELL4: the punish window; TELL5: patterns; TELL7: the cooldowns
 import { registerBlowTakenMod } from '../systems/blowTaken.js'; // A staggered foe takes more - the leaf the formulas read
-import { noteFeud } from '../systems/feudLedger.js'; // A blow of its I dodged, in its fight's ledger (a leaf - the brain brings no revenant system)
+import { noteFeud } from '../systems/feudLedger.js';
+import { profileTokens, profileCoward, backsOffHurt, kiteBand, feintsAlways, afterBlow, holdsBlow, offFacing, profileHold, profileBreaks, profileWindup, BREAK_SECONDS } from '../combat/bunnyfall/renaissance/fightProfiles.js';   // KIT113 // A blow of its I dodged, in its fight's ledger (a leaf - the brain brings no revenant system)
 
 export const tacticsSwitchOn = () => getPref('enhancedAI') === true;
 
@@ -608,6 +609,7 @@ export function tacticsStep(ai, dx, dz) {
     s.state = 'recover';
     s.until = now + TACT.RECOVER_MIN + Math.random() * (TACT.RECOVER_MAX - TACT.RECOVER_MIN);
     s.backUntil = now + TACT.RECOVER_HOP;
+    afterBlow(s, ai.vitals?.(), now, TACT);   // KIT113: a brute stands, a stalker slips out
     handOn(ai, s, now);
   }
   // A chain - its landing's strike drawn, the next blow winds up from the new facing (it keeps its token)
@@ -645,7 +647,7 @@ export function tacticsStep(ai, dx, dz) {
   // AUDIT TACT A1: a cornered shooter fights hand to hand a while. FEEDBACK: so does one inside its bow band's near edge
   // whose kite is spent - DFU's own fallback, a bow foe out of its band is a melee fighter - until the kite is back
   s.kind =
-    shooter(ai) && now >= s.meleeUntil && (dist >= TACT.KITE_IN || s.kiting || now >= (s.kiteReady ?? 0))
+    shooter(ai) && now >= s.meleeUntil && (dist >= kiteBand(ai.vitals?.(), TACT.KITE_IN, TACT.KITE_OUT)[0] || s.kiting || now >= (s.kiteReady ?? 0))
       ? 'ranged'
       : 'melee';
   if (s.kind === 'ranged') b.melee.delete(ai);
@@ -658,18 +660,20 @@ export function tacticsStep(ai, dx, dz) {
     s.hp.push([now, v.health]);
     while (s.hp.length && now - s.hp[0][0] > TACT.HURT_WINDOW) s.hp.shift();
     const share = v.health / v.maxHealth;
-    if (!v.fearless && !v.shadowBoss && !s.fled && share < TACT.FLEE_SHARE && isCoward(v.mobileType) && ai.predictedTargetPos) {
+    const kit113Broke = !v.fearless && !v.shadowBoss && !s.fled && profileBreaks(ai, b, v, now);   // KIT113: a broken pack, a swarm's last
+    if (ai.predictedTargetPos && (kit113Broke || (!v.fearless && !v.shadowBoss && !s.fled && share < TACT.FLEE_SHARE && profileCoward(v, isCoward(v.mobileType))))) {
       s.fled = true;
       const from = ai.predictedTargetPos;
       releaseTactics(ai);
       ai._tac = s;
       s.key = null;
-      ai.flee(from, TACT.FLEE_SECONDS);
+      ai.flee(from, kit113Broke ? BREAK_SECONDS : TACT.FLEE_SECONDS);
       return true;
     }
     if (
       !v.fearless &&
       !v.shadowBoss &&
+      backsOffHurt(v) &&
       s.hp.length > 1 &&
       (s.hp[0][1] - v.health) / v.maxHealth >= TACT.HURT_SHARE &&
       s.state !== 'backoff' &&
@@ -699,6 +703,7 @@ export function tacticsStep(ai, dx, dz) {
     s.state = 'recover';
     s.until = now + TACT.RECOVER_MIN + Math.random() * (TACT.RECOVER_MAX - TACT.RECOVER_MIN);
     s.backUntil = now + TACT.RECOVER_HOP; // FEEDBACK: a hop out, not a retreat
+    afterBlow(s, v, now, TACT);   // KIT113
     b.melee.delete(ai);
     b.waiting.set(ai, now);
   }
@@ -735,7 +740,7 @@ export function tacticsStep(ai, dx, dz) {
     // AUDIT TACT A1: inside the bow band's near edge it backs out, past the edge, and only then stands to shoot.
     // FEEDBACK: with or without a token (the token is the shot's, not the step's), it turns and walks out, one burst of
     // at most KITE_MAX - caught, or a wall at its back, and it fights hand to hand until its kite is back
-    if (s.kiting ? dist < TACT.KITE_OUT : dist < TACT.KITE_IN) {
+    if (s.kiting ? dist < kiteBand(v, TACT.KITE_IN, TACT.KITE_OUT)[1] : dist < kiteBand(v, TACT.KITE_IN, TACT.KITE_OUT)[0]) {   // KIT113: a caster's band
       if (!s.kiting) {
         s.kiting = true;
         s.kiteUntil = now + TACT.KITE_MAX;
@@ -809,7 +814,7 @@ export function tacticsStep(ai, dx, dz) {
   // FEEDBACK: a target inside the ring's near edge has walked up to a foe that keeps off it - pressed, it fights back
   // rather than backpedalling ahead of it; the tokens ration who comes IN, never who answers
   const open = (backTurned && dist <= ring + TACT.RING_SLACK) || dist < ring - TACT.RING_SLACK;
-  const maxMelee = v?.apotheosisAvatar ? 8 : TACT.MELEE_TOKENS;
+  const maxMelee = (v?.apotheosisAvatar ? 8 : TACT.MELEE_TOKENS) + profileTokens(v);   // KIT113: a swarm, one more
   if (s.state === 'wait' && (take(b, 'melee', ai, now, maxMelee) || open)) {
     s.state = 'engage';
   }
@@ -819,7 +824,8 @@ export function tacticsStep(ai, dx, dz) {
   // TELL8 (10.2): at a peer it hunts as at me - one wind-up near each target, the peer's own feet its judge; AUDIT
   // ARENA-LADDER: on the sand at a bout-mate (targetFeet)
   const tf = s.state === 'engage' ? targetFeet(ai, key) : null;
-  if (s.state === 'engage' && b.melee.has(ai) && tf && ai.canAct !== false && now >= (s.blowReady ?? 0)) {
+  const kit113Stalk = s.state === 'engage' && holdsBlow(s, v, now, key === LOCAL && _me ? offFacing(ai.feet, _me.feet, [_me.fx, 0, _me.fz]) : null, b.melee.size + b.waiting.size + b.ranged.size > 1);   // KIT113: a stalker waits for a back, a pack hunter for a side
+  if (s.state === 'engage' && !kit113Stalk && b.melee.has(ai) && tf && ai.canAct !== false && now >= (s.blowReady ?? 0)) {
     // AUDIT TACT: a token holder's, never an opportunist's
     const ent = ai.vitals?.();
     // AUDIT TELL B7: aimed at its TARGET's feet - the motor's (dx, dz) is its destination, a detour's point or a search's
@@ -852,7 +858,7 @@ export function tacticsStep(ai, dx, dz) {
     }
   }
   if (s.state === 'windup') return windupTurn(ai, s, now, skipped);
-  if (s.state === 'engage') {
+  if (s.state === 'engage' && !kit113Stalk) {
     ai._tacStrike = true;
     return false;
   } // the classic walk in and swing
@@ -866,7 +872,7 @@ export function tacticsStep(ai, dx, dz) {
   // AUDIT TACT A5: a foe backing off holds its OWN farther ring - out of reach, circling - not the waiting ring it
   // would be walked back in to the moment it got there
   const hold = s.state === 'backoff' ? ring + TACT.BACKOFF_GAP : ring;
-  return holdRing(ai, s, b, ux, uz, dist, hold, now, face);
+  return ((s.state === 'wait' || s.state === 'engage') && profileHold(ai, v, targetFeet(ai, key), key === LOCAL && _me ? [_me.fx, 0, _me.fz] : null, walkAway)) || holdRing(ai, s, b, ux, uz, dist, hold, now, face);   // KIT113: flanks, stalks
 }
 
 /** FEEDBACK: walk the way it faces - turn toward `wx, wz` first (in place, as the classic motor turns), then step. */
@@ -892,7 +898,7 @@ function beginWindup(ai, s, ent, shape, dx, dz, now, chain = 0, sig = null) {
   const windup =
     chain > 0
       ? windupSeconds(TELL.CHAIN_WINDUP, ent, { guard, roll: null, floor: TELL.CHAIN_FLOOR, reflexes: liveReflexes() })
-      : windupSeconds(BLOW[shape].windup, ent, { guard, reflexes: liveReflexes() });
+      : windupSeconds(BLOW[shape].windup, ent, { guard, reflexes: liveReflexes() }) * (sig ? 1 : profileWindup(ent));   // KIT113
   const b = fitBlowToGround(
     makeBlow(
       shape,
@@ -934,7 +940,7 @@ function beginWindup(ai, s, ent, shape, dx, dz, now, chain = 0, sig = null) {
     shape !== 'aimed' &&
     shape !== 'pyre' &&
     !GAP_CLOSERS.includes(shape) &&
-    feints(blowFamily(ent.mobileType), ent, n - (s.lastFeint ?? -Infinity)) &&
+    (feints(blowFamily(ent.mobileType), ent, n - (s.lastFeint ?? -Infinity)) || feintsAlways(ent, n - (s.lastFeint ?? -Infinity), TELL.FEINT_GAP)) &&   // KIT113: a duelist feints at any level
     Math.random() < feintChance(ent)
   ) {
     // A Patient one's one in three
@@ -943,6 +949,7 @@ function beginWindup(ai, s, ent, shape, dx, dz, now, chain = 0, sig = null) {
     s.lastFeint = n;
   }
   s.blow = b;
+  s.stalkFrom = null;
   setLiveBlow(ai, b);
   s.state = 'windup';
   const swings = shape !== 'aimed' && shape !== 'pyre'; // A shot draws no held swing - its landing looses it (ai._blowShot); RVN5: nor a pyre - its landing is a spell
@@ -1162,6 +1169,7 @@ function resolveLanding(ai, s, b, verdict, now, cooled, atMe = true, judged = at
     beginOverreach(ai, s, b, now, b.lateIn === true && !(tfo && inBlow(b, tfo[0], tfo[2])), atMe);
     return true;
   } // AUDIT TELL O5: a peer's perfect dodge is the peer's to see
+  if (afterBlow(s, ai.vitals?.(), now, TACT)) { handOn(ai, s, now); ai._tacStrike = false; ai._tacShoot = false; ai.moving = false; return true; }   // KIT113
   s.state = 'engage';
   ai._tacStrike = true;
   return false;

@@ -957,7 +957,11 @@ export class PlayerWeapon {
           }
           return null;
         }
-        if (rise && m.state !== 'StrikeUp' && machineAttack(m, 'StrikeUp')) return 'StrikeUp';
+        if (!held) this._bowPressPending = false;   // KIT113 (Bunnyfall F2): a press the recovering bow refuses is kept while held
+        if ((rise || this._bowPressPending) && m.state !== 'StrikeUp') {
+          if (machineAttack(m, 'StrikeUp')) { this._bowPressPending = false; return 'StrikeUp'; }
+          if (rise) this._bowPressPending = true;
+        }
         return null;
       }
       // BOW-CLOCK (FIELD BUGS 2026-10-09g, the owner's call on a player's "there is no way to actually just 'hold
@@ -973,6 +977,11 @@ export class PlayerWeapon {
       return null;
     }
     this._bowHeld = false;
+    // KIT113 (Bunnyfall F1): a melee press the busy weapon refused waits MELEE_PRESS_BUFFER_S for the first free frame, one deep
+    if (this._kitBuf) {
+      if (!(this.machine.now - this._kitBuf.at <= 0.2)) this._kitBuf = null;
+      else if (this._attack(this._kitBuf.strike)) { const s = this._kitBuf.strike; this._kitBuf = null; this._clickHeld = held; this._gestureClear(); return s; }
+    }
     // AUDIT 28 W11 (WeaponManager.cs:316-350): WeaponSwingMode 1 is
     // CLICK to attack, 2 is click OR hold - either way no swing is
     // tracked; the direction is Random.Range(UpRight, DownRight + 1),
@@ -990,7 +999,9 @@ export class PlayerWeapon {
         return null;
       }
       const strike = this._rollClickStrike(rolls);
-      return this._attack(strike) ? strike : null; // TWO-HANDS: the law picks the hand
+      if (this._attack(strike)) return strike; // TWO-HANDS: the law picks the hand
+      if (rise) this._kitBuf = { strike, at: this.machine.now };   // KIT113: kept 0.2 s
+      return null;
     }
     this._clickHeld = false;
     // Gesture.Clear (:149-154) on release, and on the frame tracking
@@ -1023,6 +1034,7 @@ export class PlayerWeapon {
     const strike = DIRECTION_TO_STRIKE[gestureDirection(angle)];
     this._gestureClear();
     if (strike && this._attack(strike)) return strike; // TWO-HANDS: the law picks the hand
+    if (strike) this._kitBuf = { strike, at: this.machine.now };   // KIT113: kept 0.2 s
     return null;
   }
 

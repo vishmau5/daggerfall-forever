@@ -192,6 +192,7 @@ export const PREF_DEFAULTS = Object.freeze({
   bfWodPhoneRocks: true,   // KIT93: a phone stands every third World of Daggerfall rock field
   bfSolidProps: true,   // KIT111: trees and rocks are solid - stood on, arrows and spells stopped, foes kept out
   bfClimbProps: true,   // KIT111: trees and boulders climbed
+  bfFightProfiles: true,   // KIT113: Bunnyfall's six fight archetypes
   bfSoloGates: true,   // BF-GATES1: Oblivion Gates in single player, on the game's clock
   bfSpellTells: true,   // BF-REN1: enemy spells wind up first (with Enhanced AI)
   bfFoeTells: true,   // BF-REN1: every creature telegraphs; beasts and brutes from level 1, blades from 5
