@@ -33,6 +33,8 @@ import { standDungeonFlora } from '../world/dungeon/dungeonFlora.js';   // the s
 import { withFireMarks } from '../ui/nodeMarks.js';   // REST3: the campfires on the compass
 import { expandMacros } from '../systems/talk/talkSession.js';   // MACRO1: the global symbols every TEXT.RSC box passes through (MacroHelper)
 import { executeConsoleCommand } from '../systems/consoleCommands.js';   // E3: the probe door runs the real database
+import { createMwPropsLayer } from './mwProps3d.js';
+import { mwPropSpecOf } from '../formats/morrowind/mwPropsMap.js';
 import { isTacticalPaused, isTacticalSimPaused, exitTacticalPause } from '../player/tacticalPause.js';
 import { enterDungeonAutomap, exitDungeonAutomap, detachedAutomapRecord, buildRevealIndex, bindAutomapLayout, automapRevealTick, automapEntranceTick, automapTrailTick, automapWaySteps, capsuleCentreFromEye, SCAN_INTERVAL_S, recordTeleporterConnection, teleporterConnection, registerAutomapConsoleCommands } from '../systems/automap/automap.js';   // A1; ROAD-C c2/S8 the teleport listener + the three console verbs, ROAD-E E3 on the command database
 import { automapKeyOf } from '../systems/automap/automap.js';   // TESA8: a dungeon's automap key by its location - a lair past the Bay its own
@@ -145,7 +147,7 @@ import {
   hasBowAttack, isBowWeapon, backstabChanceOf,
   tallySwingSkills, zeroDamageHitSound, SWING_FATIGUE_COST, swingFatigueCost,
   CORPSE_ACTIVATION_DISTANCE,
-  enemyMissSound, enemyAttackVoice, enemyPainVoice, playerAttackGrunt,   // C2-slice (combat-9/17)
+  enemyMissSound, enemyAttackVoice, enemyPainVoice, playEnemyVoiceClip, playerAttackGrunt,   // C2-slice (combat-9/17)
   tickEnemySound, playEnemyClip,   // AUDIT 24 (wave 41): EnemySounds through the host's devices
   tryLanguagePacification,         // AUDIT 24 (wave 42): EnemySenses:504-527
   playerPainVoice, playPlayerVoice,   // AUDIT 24 (wave 46): PlayerFootsteps.RemoveHealth's 40% cry
@@ -4396,6 +4398,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
 
   const flatAnims = new FlatAnimator();   // FA1
   const billboardBatches = [];
+  const mwProps = createMwPropsLayer(renderer);
   // AUDIT 24 (wave 39): the blood pool registers into the SAME
   // persistent draw list the missile impact uses (:1395/:1404), so a
   // splash appears and disappears the way an impact flash does.
@@ -4430,9 +4433,18 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     if (!t || record >= t.recordCount) continue;
     uploadRecord(archive, record);
     size = billboardSize(t, record);
-    const batch = renderer.createBillboardBatch(archive, record, size, based);
-    armFlatAnim(batch, t, archive, record, flatAnims, uploadRecordFrame);
-    billboardBatches.push(batch);
+    if (mwPropSpecOf(archive, record)) {
+      for (const c of based) {
+        const batch = renderer.createBillboardBatch(archive, record, size, [c]);
+        armFlatAnim(batch, t, archive, record, flatAnims, uploadRecordFrame);
+        billboardBatches.push(batch);
+        mwProps.add(archive, record, batch, c, size);
+      }
+    } else {
+      const batch = renderer.createBillboardBatch(archive, record, size, based);
+      armFlatAnim(batch, t, archive, record, flatAnims, uploadRecordFrame);
+      billboardBatches.push(batch);
+    }
     coverItems.push(...flatBodies(t, archive, record, size, based));   // PROP-BODIES (a person's none: its noCover)
     if (isCoverFlat(archive, record, size)) for (const c of based) coverItems.push(coverProxy(c, size));
   }
@@ -5019,7 +5031,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // C2-slice (combat-17): a damaged CLASS foe cries out 40% of
       // the time (heavyDamage = a quarter of max health in one hit).
       const pain = enemyPainVoice(foe, damage);
-      if (pain && pain.clip >= 0) audio.play3d(pain.clip, [foe.ai.feet[0], foe.ai.feet[1] + 0.9, foe.ai.feet[2]], monsterVolume(), { maxDistance: 16, pitch: 1 + pain.pitchLift });   // AUDIT 58: EnemySounds.cs:172-175
+      if (pain && pain.clip >= 0) playEnemyVoiceClip(audio, pain, [foe.ai.feet[0], foe.ai.feet[1] + 0.9, foe.ai.feet[2]], monsterVolume(), { maxDistance: 16 });   // AUDIT 58: EnemySounds.cs:172-175
       damageFoe(foe, damage, playerFeet, lookDir, { weapon: playerWeapon.strikingWeapon });   // C15: the attack ray knocks back; rigs also stagger (HurtFront/Back); TELL1: the blow's weapon weighs it on a wind-up's poise
       playerWeaponHitEntity(playerEntity, foe.entity, { mobileType: foe.mobileType });   // DISC10-D H1: OnWeaponHitEntity, after DecreaseHealth and HandleAttackFromSource (WeaponManager.cs:627-635) - every connect, the zero-damage one too
       feelHits.push({ foe, damage, critical: !!hitMeta?.critical, backstab: !!hitMeta?.backstab, ineffective: !!hitMeta?.ineffective, kill: !!(foe.dead || (foe.entity?.health ?? 0) <= 0), staggered: !!foe.ai?.staggered, hitPos, bloodIndex: bi, dist: hDist });
@@ -6344,7 +6356,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       audio.play3d(hitSoundFor(null), f.ai.feet, ENEMY_HIT_VOLUME, { maxDistance: 16 });
       hitEffects?.showBloodSplash(ENEMY_BASICS[f.mobileType]?.bloodIndex ?? 0, bloodCentre(f.ai.feet, f.ai.height), null, bloodHit(dmg, f.entity));   // BLOOD1b: a peer's blow is still a blow
       const pain = enemyPainVoice(f, dmg);
-      if (pain && pain.clip >= 0) audio.play3d(pain.clip, [f.ai.feet[0], f.ai.feet[1] + 0.9, f.ai.feet[2]], monsterVolume(), { maxDistance: 16, pitch: 1 + pain.pitchLift });
+      if (pain && pain.clip >= 0) playEnemyVoiceClip(audio, pain, [f.ai.feet[0], f.ai.feet[1] + 0.9, f.ai.feet[2]], monsterVolume(), { maxDistance: 16 });
     }
     if (pt != null) inflictPoison(f.entity, pt, false, { currentMinute: Math.floor(classicMinutesRef.value) });   // WORLD6b-iii(e): the dose lands on the host's foe as FormulaHelper lands it - inside the blow, before the health moves, the foe's own saving throw rolled here; AUDIT WORLD6b-iii(e) A3: on the striker's word, whatever the number
     damageFoe(f, dmg, at, dir, { fromPlayer: true, peer: true, kind, peerId: id, whole: data.z === 1, ...(data.wc != null ? { wc: hitClassOf(data) } : {}) });   // AUDIT PSCALE1 DOORS-1: a joiner's kill is a kill; TELL8: its blow's class
@@ -7516,7 +7528,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
    *  melee damage frame, whatever the outcome (MeleeDamage's tail). */
   function foeAttackVoice(f) {
     const v = enemyAttackVoice(f);
-    if (v && v.clip >= 0) audio.play3d(v.clip, [f.ai.feet[0], f.ai.feet[1] + 0.9, f.ai.feet[2]], monsterVolume(), { maxDistance: 16, pitch: 1 + v.pitchLift });   // AUDIT 58: EnemySounds.cs:172-175
+    if (v && v.clip >= 0) playEnemyVoiceClip(audio, v, [f.ai.feet[0], f.ai.feet[1] + 0.9, f.ai.feet[2]], monsterVolume(), { maxDistance: 16 });   // AUDIT 58: EnemySounds.cs:172-175
   }
 
   /** MT-iv: MeleeDamage's TWO-ARM SPLIT (EnemyAttack.cs:199-209) -
@@ -9590,6 +9602,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     navMesh: () => enhancedNav.chf,
     texRemap,
     billboardBatches,
+    drawMwProps: (eye) => mwProps.draw(eye),
     flatAnims,   // FA1: the host ticks the flats it draws
     hitEffects,  // AUDIT 24 (wave 39): and the blood splashes it draws
     bloodMarks,  // BLOOD1a: the marks under them, for the world host’s own pass
@@ -9607,6 +9620,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
      *  engine is not updated underground - reading that one lit
      *  nothing, or a candle left at the street it was cast on. */
     candleLight: () => magic.candleLight(),
+    boltLights: (eye) => magic.boltLights(eye),
     /** X11 probe seams: the FOE cast door and the per-foe sinks. Both
      *  halves of a reflection live here - the spell going out and the
      *  caster's own vitals doors it comes back through. */
@@ -11577,6 +11591,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // once, by whichever of the two reaches it first, and every
       // warming entry is dead before the room is.
       hitEffects.clear();
+      mwProps.destroy();
       for (const b of billboardBatches) renderer.destroyBatch(b);
       if (staticBatch) { renderer.destroyMesh(staticBatch); staticBatch = null; }   // PERF5
       // AUDIT 17e F29 / EVERY ALLOCATION HAS AN OWNER: a foe's LIVE

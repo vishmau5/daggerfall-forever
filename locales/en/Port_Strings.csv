@@ -4416,7 +4416,7 @@ features.mwInventoryBody.follow,"Follow Third Person"
 features.mwInventoryBody.note,"Choose how your character appears in the inventory: follow third person, always 3D with Morrowind data, or always the 2D paperdoll."
 features.mwInventoryBody.paperdoll,"Always Paperdoll"
 features.mwInventoryBody.title,"Inventory Player Figure"
-features.mwItemIcons.note,"With Morrowind data, items in your inventory and quickslots are shown as rendered 3D ground meshes. Off shows classic 2D item sprites."
+features.mwItemIcons.note,"With Morrowind data, choose how inventory and quickslot item icons appear: classic sprites (Off), 3D gear meshes (3D Gear), 3D meshes for all mapped items (3D All), or Morrowind's painted 2D icons (2D Painted)."
 features.mwItemIcons.title,"Morrowind Item Icons"
 features.mwModelDetail.note,"With the Morrowind body, Pixelated draws bodies, horses and your arms in large pixels like the classic sprites. Sharp draws them at your screen’s full resolution and uses more video memory."
 features.mwModelDetail.pixel,"Pixelated"
@@ -5316,6 +5316,7 @@ icmap.university,"Arcane University"
 icmap.way,"Green Emperor Way"
 input.action.blockParry,"Block / Parry (hold to block, tap to parry)"
 input.action.decorate,"Decorate this room"
+input.action.cameraOrbit,"Orbit camera around hero (3rd person, hold)"
 input.action.holdFreeMouse,"Hold to free the mouse (release to look)"
 input.action.professions,"Open your Professions page, or the Crafting page at a station"
 input.action.pvpFlag,"PvP on / off"
@@ -12746,3 +12747,113 @@ features.tacticalSpellcasting.hard,"Tactical (Hard)"
 tacticalCast.holdToFire,"Hold button to cast spell."
 tacticalCast.interrupted,"Casting interrupted!"
 tacticalCast.noTouchTarget,"No target in touch range."
+features.mwArtifactModels.title,"Morrowind Artifact Models"
+features.mwArtifactModels.note,"With Morrowind data, iconic Elder Scrolls artifacts use their unique Morrowind 3D models and icons in your hands, on your body, in inventory, and on wall mounts. Off uses standard material models."
+menu.mw.media,"Audio"
+menu.mw.mediaSummary,"{sounds} sounds · {music} tracks"
+"features.mwSpellLights.title","Morrowind Spell Bolt Lights"
+"features.mwSpellLights.note","With Morrowind data, flying spell bolts cast colored dynamic light on nearby walls and floors (up to 4 nearest bolts). Off disables spell bolt lights."
+features.mwItemIcons.3dEquip,"3D Gear"
+features.mwItemIcons.3dAll,"3D All"
+features.mwItemIcons.2d,"2D Painted"
+features.mwBooks.title,"Morrowind Library"
+features.mwBooks.note,"With Morrowind data, add 300+ Morrowind lore books with illustrations to bookstores, bookshelves, and loot: Off, Morrowind regions only, or all 71 Tamriel regions."
+features.mwBooks.morrowind,"Morrowind Only"
+features.mwBooks.all,"All Tamriel"
+features.mwGearSets.title,Morrowind Regional Gear Sets
+features.mwGearSets.note,"With Morrowind data, add regional Morrowind, Imperial, and Nordic armor and weapon sets to shops, guards, NPCs, and enemies: Off, Regional provinces, or all 71 Tamriel regions."
+features.mwGearSets.regional,Regional
+features.mwGearSets.all,All Tamriel
+mwgear.style.imperial_steel,Imperial Steel
+mwgear.style.imperial_templar,Imperial Templar
+mwgear.style.imperial_studded,Imperial Studded
+mwgear.style.bonemold,Bonemold
+mwgear.style.bonemold_armun,Armun-An Bonemold
+mwgear.style.bonemold_gah,Gah-Julan Bonemold
+mwgear.style.chitin,Chitin
+mwgear.style.indoril,Indoril
+mwgear.style.glass,Glass
+mwgear.style.nordic_fur,Nordic Fur
+mwgear.style.dreugh,Dreugh
+mwgear.style.dragonscale,Dragonscale
+mwgear.style.royal_guard,Royal Guard
+mwgear.style.dark_brotherhood,Dark Brotherhood
+mwgear.style.nordic_mail,Nordic Mail
+mwgear.style.stalhrim,Stalhrim
+mwgear.style.imperial,Imperial
+mwgear.style.nordic,Nordic
+settings.sec.morrowindAudio,With Morrowind audio
+features.mwCreatureSounds.title,Morrowind Creature Sounds
+features.mwCreatureSounds.note,"With Morrowind data, replace matching monster roars, growls, and attack sounds with Morrowind creature audio."
+features.mwSfx.title,Morrowind Spell & UI SFX
+features.mwSfx.note,"With Morrowind data, replace spell casts, impacts, book, gold, door, and item sounds with Morrowind sound effects."
+features.mwVoices.title,Morrowind NPC & Combat Voices
+features.mwVoices.note,"With Morrowind data, replace enemy combat cries and add racial NPC greetings and Ordinator voices."
+features.mwMusic.title,Morrowind Music
+features.mwMusic.note,"With Morrowind data, stream the Morrowind soundtrack for exploration, combat, and special moments: Off, Morrowind regions only, or everywhere in Tamriel."
+features.mwMusic.morrowind,Morrowind
+features.mwMusic.everywhere,Everywhere
+features.mwProps3d.title,Morrowind 3D Props
+features.mwProps3d.note,"With Morrowind data, render nearby barrels, sacks, baskets, urns, braziers, campfires, and skulls as static 3D meshes without altering collisions or loot: Off, Near (32), or Full (64)."
+features.mwProps3d.near,Near (32)
+features.mwProps3d.full,Full (64)
+"features.dffHotbarBars.title","Hotbar bars"
+"features.dffHotbarBars.note","How many 10-slot hotbars are available (1 to 4). Switch the active bar with CapsLock or - / =, or click any visible bar in Tactical Pause."
+"features.dffHotbarBars.b1","1 bar"
+"features.dffHotbarBars.b2","2 bars"
+"features.dffHotbarBars.b3","3 bars"
+"features.dffHotbarBars.b4","4 bars"
+"features.dffHotbarLayout.title","Multi-hotbar layout"
+"features.dffHotbarLayout.note","Show two hotbars stacked above your vitals at once, or show only the active bar with page tabs."
+"features.dffHotbarLayout.stacked","2 rows stacked"
+"features.dffHotbarLayout.paged","1 row (paged)"
+"features.dffHotbarChord.title","Second hotbar modifier"
+"features.dffHotbarChord.note","Hold this modifier with keys 1 to 0 to trigger the second hotbar directly without switching bars. Alt + 1..0 suppresses the mode wheel."
+"features.dffHotbarChord.alt","Alt + 1..0"
+"features.dffHotbarChord.shift","Shift + 1..0"
+"features.dffHotbarChord.ctrl","Ctrl + 1..0"
+"features.dffHotbarChord.custom","Custom key (Controls)"
+"features.dffHotbarChord.off","Off (switch / click only)"
+"input.action.hotbarFlip","Switch active hotbar"
+"input.action.hotbarPrev","Previous hotbar page"
+"input.action.hotbarNext","Next hotbar page"
+"input.action.hotbarModifier","Second hotbar modifier (hold + 1..0)"
+"hotbar.pageCaption","Hotbar {0}"
+"naval.boarding.quartermaster","Quartermaster"
+"naval.boarding.lieutenant","Lieutenant"
+"naval.boarding.firstMate","First Mate"
+"naval.boarding.duelTitle","Captain's Duel: {name}"
+"naval.boarding.duelSub","Captain {captain} challenges you alone!"
+"naval.boarding.duelState","Defeat Captain {captain} in single combat"
+"naval.boarding.duelStart","All hands gone - Captain {captain} steps forward for a duel! Your crew holds back."
+"naval.boarding.duelPureWon","Honorable duel! You bested Captain {captain} single-handedly (+bonus plunder & renown)."
+"naval.boarding.duelPureLog","Won a pure Captain's Duel aboard {name}."
+"naval.boarding.wonLog","Captured {name} by boarding."
+"naval.boarding.captainFellSurge","Captain {captain} has fallen! The remaining crew surges from below, wavering!"
+"naval.boarding.reinforce","Reinforcements surge up from below decks! ({n} more)"
+"naval.boarding.belowDecks","{n} below decks"
+"naval.spyglass.boarders","Boarders"
+"naval.spyglass.duel","Captain's Duel (1v1)"
+"naval.spyglass.boardersEst","~{n} defenders"
+"naval.map.legendCache","Treasure / Sea Site"
+"naval.charts.showOnMap","Show on map"
+"naval.charts.discard","Discard"
+"naval.charts.here","In these waters"
+"naval.charts.liveDist","{dist} {dir} of you"
+"naval.site.cacheTag","Treasure Cache"
+"naval.site.cacheNear","Treasure ({near})"
+"naval.site.salvageTag","Wreck Salvage"
+"naval.site.strandTag","Shore Haul"
+"naval.site.cacheSpotted","Lookout: Treasure cache spotted ~{dist} m {dir}!"
+"naval.site.salvageSpotted","Lookout: Wreckage spotted ~{dist} m {dir}!"
+"naval.site.cacheSub","Floating treasure cache"
+"naval.site.salvageSub","Floating wreckage"
+"naval.site.spyglassPickup","Sail within 10 m to haul aboard"
+"naval.site.cacheRaisedLog","Raised a treasure cache ({gold} gold, {n} items)."
+"menu.test.seaSandboxTitle","Sea Sandbox (On Ship)"
+"menu.test.seaSandboxBlurb","Level 15 captain directly at the helm of an armed Galleon in open Iliac Bay with full crew, 10,000 gold, Treasure Charts, and console tools (type: sea help)."
+"menu.test.enterSeaSandbox","Board Ship (Sandbox)"
+naval.mat.timberHint,"Wood Bundles (Wood-Axe), planks or logs, or Carpenter's Stores (shipwrights)"
+naval.mat.ironHint,"Iron (alchemists or port Exchanges), iron/steel ingots, or plain iron weapons/plate melted down"
+naval.mat.pitchHint,"Oil (general stores), Pine Branches or Amber (alchemists), Resin (woodcutting), or Carpenter's Stores (shipwrights)"
+naval.refit.whereToFind,"Where to find missing materials:"

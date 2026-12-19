@@ -4416,7 +4416,7 @@ features.mwInventoryBody.follow,"Ikuti Orang Ketiga"
 features.mwInventoryBody.note,"Pilih tampilan karakter di inventaris: ikuti orang ketiga, selalu 3D dengan data Morrowind, atau selalu boneka kertas 2D."
 features.mwInventoryBody.paperdoll,"Selalu Paperdoll"
 features.mwInventoryBody.title,"Sosok Pemain di Inventaris"
-features.mwItemIcons.note,"With Morrowind data, items in your inventory and quickslots are shown as rendered 3D ground meshes. Off shows classic 2D item sprites."
+features.mwItemIcons.note,"Dengan data Morrowind, pilih tampilan ikon item di inventaris dan slot cepat: sprite klasik (Mati), model 3D perlengkapan (3D Perlengkapan), model 3D untuk semua item terpetakan (3D Semua), atau ikon 2D lukisan Morrowind (2D Lukisan)."
 features.mwItemIcons.title,"Morrowind Item Icons"
 features.mwModelDetail.note,"Dengan tubuh Morrowind, Berpiksel menggambar tubuh, kuda, dan lenganmu dengan piksel besar seperti sprite klasik. Tajam menggambarnya pada resolusi penuh layarmu dan memakai lebih banyak memori video."
 features.mwModelDetail.pixel,"Berpiksel"
@@ -5316,6 +5316,7 @@ icmap.university,"Universitas Arkana"
 icmap.way,"Jalan Kaisar Hijau"
 input.action.blockParry,"Block / Parry (hold to block, tap to parry)"
 input.action.decorate,"Tata ruangan ini"
+input.action.cameraOrbit,"Putar kamera mengelilingi pahlawan (orang ke-3, tahan)"
 input.action.holdFreeMouse,"Tahan untuk membebaskan kursor (lepaskan untuk melihat)"
 input.action.professions,"Buka halaman Profesi, atau halaman Kerajinan di sebuah stasiun"
 input.action.pvpFlag,"PvP aktif / mati"
@@ -12746,3 +12747,113 @@ features.tacticalSpellcasting.hard,"Taktis (Keras)"
 tacticalCast.holdToFire,"Tahan tombol untuk merapal mantra."
 tacticalCast.interrupted,"Perapalan terputus!"
 tacticalCast.noTouchTarget,"Tidak ada target dalam jangkauan sentuh."
+features.mwArtifactModels.title,"Model Artefak Morrowind"
+features.mwArtifactModels.note,"Dengan data Morrowind, artefak ikonik Elder Scrolls memakai model 3D dan ikon unik Morrowind di tangan, tubuh, inventaris, dan pajangan dinding. Mati memakai model material standar."
+menu.mw.media,"Audio"
+menu.mw.mediaSummary,"{sounds} suara · {music} lagu"
+"features.mwSpellLights.title","Cahaya Proyektil Sihir (Morrowind)"
+"features.mwSpellLights.note","Dengan data Morrowind, proyektil sihir yang terbang memancarkan cahaya dinamis berwarna ke dinding dan lantai terdekat (hingga 4 proyektil terdekat). Nonaktif mematikan cahaya proyektil."
+features.mwItemIcons.3dEquip,"3D Perlengkapan"
+features.mwItemIcons.3dAll,"3D Semua"
+features.mwItemIcons.2d,"2D Lukisan"
+features.mwBooks.title,"Perpustakaan Morrowind"
+features.mwBooks.note,"Dengan data Morrowind, tambahkan 300+ buku cerita Morrowind bergambar ke toko buku, rak buku, dan jarahan: Mati, hanya wilayah Morrowind, atau seluruh 71 wilayah Tamriel."
+features.mwBooks.morrowind,"Hanya Morrowind"
+features.mwBooks.all,"Seluruh Tamriel"
+features.mwGearSets.title,Set Perlengkapan Regional Morrowind
+features.mwGearSets.note,"Dengan data Morrowind, menambahkan set zirah dan senjata regional Morrowind, Imperial, dan Nordik ke toko, penjaga, NPC, dan musuh: Mati, Regional, atau seluruh 71 wilayah Tamriel."
+features.mwGearSets.regional,Regional
+features.mwGearSets.all,Seluruh Tamriel
+mwgear.style.imperial_steel,Baja Imperial
+mwgear.style.imperial_templar,Templar Imperial
+mwgear.style.imperial_studded,Kulit Paku Imperial
+mwgear.style.bonemold,Tulang Cetak
+mwgear.style.bonemold_armun,Tulang Armun-An
+mwgear.style.bonemold_gah,Tulang Gah-Julan
+mwgear.style.chitin,Kitin
+mwgear.style.indoril,Indoril
+mwgear.style.glass,Kaca
+mwgear.style.nordic_fur,Bulu Nordik
+mwgear.style.dreugh,Dreugh
+mwgear.style.dragonscale,Sisik Naga
+mwgear.style.royal_guard,Pengawal Kerajaan
+mwgear.style.dark_brotherhood,Dark Brotherhood
+mwgear.style.nordic_mail,Zirah Rantai Nordik
+mwgear.style.stalhrim,Stalhrim
+mwgear.style.imperial,Imperial
+mwgear.style.nordic,Nordik
+settings.sec.morrowindAudio,Dengan audio Morrowind
+features.mwCreatureSounds.title,Suara Makhluk Morrowind
+features.mwCreatureSounds.note,"Dengan data Morrowind, mengganti auman, geraman, dan suara serangan monster yang cocok dengan audio makhluk Morrowind."
+features.mwSfx.title,Efek Sihir & Antarmuka Morrowind
+features.mwSfx.note,"Dengan data Morrowind, mengganti suara mantra, tumbukan, buku, emas, pintu, dan barang dengan efek suara Morrowind."
+features.mwVoices.title,Suara NPC & Pertarungan Morrowind
+features.mwVoices.note,"Dengan data Morrowind, mengganti teriakan tempur musuh serta menambahkan sapaan NPC rasial dan suara Ordinator."
+features.mwMusic.title,Musik Morrowind
+features.mwMusic.note,"Dengan data Morrowind, memutar jalur suara Morrowind saat menjelajah, bertempur, dan momen khusus: Mati, hanya Morrowind, atau di seluruh Tamriel."
+features.mwMusic.morrowind,Morrowind
+features.mwMusic.everywhere,Di mana saja
+features.mwProps3d.title,Properti 3D Morrowind
+features.mwProps3d.note,"Dengan data Morrowind, menampilkan tong, karung, keranjang, guci, anglo, api unggun, dan tengkorak terdekat sebagai model 3D statis tanpa mengubah tabrakan atau jarahan: Mati, Dekat (32), atau Penuh (64)."
+features.mwProps3d.near,Dekat (32)
+features.mwProps3d.full,Penuh (64)
+"features.dffHotbarBars.title","Jumlah bilah pintas"
+"features.dffHotbarBars.note","Berapa banyak bilah 10-slot yang tersedia (1 hingga 4). Ganti bilah aktif dengan CapsLock atau - / =, atau klik saat Jeda Taktis."
+"features.dffHotbarBars.b1","1 bilah"
+"features.dffHotbarBars.b2","2 bilah"
+"features.dffHotbarBars.b3","3 bilah"
+"features.dffHotbarBars.b4","4 bilah"
+"features.dffHotbarLayout.title","Tata letak multi-bilah"
+"features.dffHotbarLayout.note","Tampilkan dua bilah bertumpuk di atas bar vital sekaligus, atau tampilkan bilah aktif saja dengan tab halaman."
+"features.dffHotbarLayout.stacked","2 baris bertumpuk"
+"features.dffHotbarLayout.paged","1 baris (halaman)"
+"features.dffHotbarChord.title","Pengubah bilah kedua"
+"features.dffHotbarChord.note","Tahan tombol ini bersama angka 1–0 untuk memicu bilah kedua secara langsung. Alt + 1..0 menahan roda mode."
+"features.dffHotbarChord.alt","Alt + 1..0"
+"features.dffHotbarChord.shift","Shift + 1..0"
+"features.dffHotbarChord.ctrl","Ctrl + 1..0"
+"features.dffHotbarChord.custom","Tombol kustom (Kontrol)"
+"features.dffHotbarChord.off","Mati (ganti / klik saja)"
+"input.action.hotbarFlip","Ganti bilah aktif"
+"input.action.hotbarPrev","Halaman bilah sebelumnya"
+"input.action.hotbarNext","Halaman bilah berikutnya"
+"input.action.hotbarModifier","Pengubah bilah kedua (tahan + 1..0)"
+"hotbar.pageCaption","Bilah {0}"
+"naval.boarding.quartermaster","Jurumudi"
+"naval.boarding.lieutenant","Letnan"
+"naval.boarding.firstMate","Mualim I"
+"naval.boarding.duelTitle","Duel Kapten: {name}"
+"naval.boarding.duelSub","Kapten {captain} menantangmu seorang diri!"
+"naval.boarding.duelState","Kalahkan Kapten {captain} dalam duel satu lawan satu"
+"naval.boarding.duelStart","Awak habis — Kapten {captain} maju berduel! Awakmu mundur."
+"naval.boarding.duelPureWon","Duel terhormat! Kamu mengalahkan Kapten {captain} seorang diri (+bonus jarahan & reputasi)."
+"naval.boarding.duelPureLog","Memenangkan Duel Kapten murni di atas {name}."
+"naval.boarding.wonLog","Merebut {name} lewat penyerbuan."
+"naval.boarding.captainFellSurge","Kapten {captain} gugur! Sisa awak menyerbu ragu-ragu dari bawah!"
+"naval.boarding.reinforce","Bala bantuan muncul dari dek bawah! (+{n})"
+"naval.boarding.belowDecks","{n} di bawah dek"
+"naval.spyglass.boarders","Pasukan serbu"
+"naval.spyglass.duel","Duel Kapten (1v1)"
+"naval.spyglass.boardersEst","~{n} pembela"
+"naval.map.legendCache","Harta / Titik Laut"
+"naval.charts.showOnMap","Tampilkan di peta"
+"naval.charts.discard","Buang"
+"naval.charts.here","Di perairan ini"
+"naval.charts.liveDist","{dist} {dir} darimu"
+"naval.site.cacheTag","Peti Harta"
+"naval.site.cacheNear","Harta ({near})"
+"naval.site.salvageTag","Bangkai Kapal"
+"naval.site.strandTag","Jarahan Pantai"
+"naval.site.cacheSpotted","Pengintai: Peti harta terlihat ~{dist} m ({dir})!"
+"naval.site.salvageSpotted","Pengintai: Bangkai kapal terlihat ~{dist} m ({dir})!"
+"naval.site.cacheSub","Peti harta terapung"
+"naval.site.salvageSub","Puing terapung"
+"naval.site.spyglassPickup","Berlayar dalam 10 m untuk mengangkut"
+"naval.site.cacheRaisedLog","Mengangkat harta karun ({gold} emas, {n} barang)."
+"menu.test.seaSandboxTitle","Sandbox Laut (Di Kapal)"
+"menu.test.seaSandboxBlurb","Kapten Level 15 langsung di kemudi Galleon bersenjata di Teluk Iliac terbuka dengan awak penuh, 10.000 emas, Peta Harta, dan perintah konsol (sea help)."
+"menu.test.enterSeaSandbox","Naik Kapal (Sandbox)"
+naval.mat.timberHint,"Ikat Kayu (Kapak Kayu), papan atau gelondongan, atau Persediaan Tukang Kayu (di pembuat kapal)"
+naval.mat.ironHint,"Besi (alkemis atau Bursa pelabuhan), batangan besi/baja, atau senjata/zirah pelat besi biasa untuk dilebur"
+naval.mat.pitchHint,"Minyak (toko kelontong), Ranting Pinus atau Ambar (alkemis), Resin (penebangan), atau Persediaan Tukang Kayu (pembuat kapal)"
+naval.refit.whereToFind,"Tempat menemukan bahan yang kurang:"

@@ -46,6 +46,7 @@ import { alchemyEffectById, alchemyEffectName } from '../alchemy/alchemyEffects.
 import { ingredientEffectsOf } from '../alchemy/alchemyIngredients.js';
 import { isEffectKnown } from '../alchemy/alchemyStore.js';
 import { bookTitle } from '../books.js';   // IM1: GetBookTitle's legacy-data arm
+import { mwBookTitle } from '../mwBooks.js';
 import { skillBooksEnabled, skillBookCardLines } from '../skillBooks.js';
 import { dfRandPick } from '../../formats/textRsc.js';   // ROAD-A7: GetRandomTokens' dfRand draw
 import { hasArtifactEffect, hasArtifactSubtype, ARTIFACTS } from '../artifactEffects.js';
@@ -71,6 +72,7 @@ import { isInfiniteArrow } from '../../characters/infiniteArrowIds.js';
 import { isEsRelic, esRelicRecordOf } from '../esRelics/esRelicsData.js';
 import { esRelicCardLines } from '../esRelics/esRelicsStore.js';
 import { itemArmorSkillInfo, formatArmorSkillBonusText } from '../skills/builtinArmorSkills.js';
+import { mwStyleDisplayName } from '../../formats/morrowind/mwGearStyles.js';
 /** RPT1026-CLIENT (private reports: Weir Keys that seemed to vanish, and one back again at the next sign-in): the Weir Keys are the
  *  account's balance (Elite-Gates.md section 5), shared by every character on it, and nothing the player saw said so. The
  *  card's second line - EG_TEXT's own lines ride the relay's bundle, so this one is the card's. */
@@ -129,6 +131,7 @@ export function armorShouldShowMaterial(item, setting = getInt('GUI', 'HelmAndSh
   // identities it used to sit beside are no longer booleans at all -
   // ROAD-U keys them on the enchantment, as DFU does.
   if (item?.artifact) return false;
+  if (item?.mwStyle && mwStyleDisplayName(item.mwStyle)) return true;
   const isHelmOrShield = isShieldTemplate(item?.templateIndex) || item?.templateIndex === TEMPLATES.Helm;
   if (isHelmOrShield) {
     const m = item?.material ?? ARMOR_MATERIAL.None;
@@ -701,7 +704,7 @@ export function resolveItemName(item) {
   if (!itemIsIdentified(item)) return templateName;
   const short = shownItemName(item) ?? templateName;
   if (item?.artifact) return short;
-  if (item?.group === 'Books') return bookTitle(item?.message ?? -1) ?? short;
+  if (item?.group === 'Books') return (item?.mwBookId ? (mwBookTitle(item.mwBookId) ?? item?.mwBookTitle) : null) ?? bookTitle(item?.message ?? -1) ?? short;
   if (isSpellTome(item)) return spellTomeDisplayName(item);
   if (isIliacCard(item)) return iliacCardName(item);   // CARDS8: "Card: Rat" - the catalog's, never stored (a split mints a fresh record)
   return templateName ? short.replaceAll('%it', () => templateName) : short;
@@ -779,6 +782,10 @@ export function itemNameParts(item, opts = {}) {
 /** The metal a weapon or a piece of armour says, or '' where DFU's own gates withhold it (an arrow, a helm
  *  or shield under HelmAndShieldMaterialDisplay). */
 function gearMaterialText(item) {
+  if (item?.mwStyle) {
+    const sName = mwStyleDisplayName(item.mwStyle);
+    if (sName) return sName;
+  }
   if (item?.group === 'Weapons' && !isAmmunition(item) && !isHandWraps(item)) return materialText(item);   // HAND-WRAPS: cloth, no metal
   if (item?.group === 'Armor' && armorShouldShowMaterial(item)) return materialText(item);
   return '';
@@ -850,7 +857,7 @@ export function expandItemInfo(text, item, { name = null, soul = null, potion = 
   // the item's own (shownItemName) and the soul's (:361, and %hs at
   // DaggerfallUnityItemMCP.cs:227).
   const itemName = !identified ? templateText(t)
-    : item?.group === 'Books' ? (bookTitle(item?.message ?? -1) ?? name ?? shownItemName(item) ?? templateText(t))
+    : item?.group === 'Books' ? ((item?.mwBookId ? (mwBookTitle(item.mwBookId) ?? item?.mwBookTitle) : null) ?? bookTitle(item?.message ?? -1) ?? name ?? shownItemName(item) ?? templateText(t))
       : (name ?? shownItemName(item) ?? templateText(t)) + soulTrapNameSuffix(item, shownSoulName);
   const soulName = soul ?? (item?.trappedSoulType != null ? shownSoulName(item.trappedSoulType) : null);
   // IM1 - Potion() (DaggerfallUnityItemMCP.cs:230-241): the recipe by

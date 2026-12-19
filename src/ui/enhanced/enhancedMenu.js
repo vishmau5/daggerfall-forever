@@ -109,7 +109,7 @@ import { drawLichdomPane, releaseLichdomPane, lichdomTabShown } from '../lichdom
 import { drawGameLogPane, releaseGameLogPane } from '../gameLogPane.js';
 import { drawBestiaryPane, releaseBestiaryPane } from '../bestiary/bestiaryPane.js';
 import { drawShotsPane, releaseShotsPane } from '../shotsPane.js';   // LOAD1: the Screenshots pane - the gallery the PrintScreen key keeps
-import { TEST_PRESETS, TEST_RIDE, TEST_SEA, TEST_LOOT, TEST_GOD, TEST_ASCENSION, TEST_RACE_PREFIX, TEST_RACE_LEVELS } from '../../systems/testRoom.js';   // TR3: the one home the pane shows; TSR4: the ride; LR3: the loot ladder
+import { TEST_PRESETS, TEST_RIDE, TEST_SEA, TEST_SEA_SANDBOX, TEST_LOOT, TEST_GOD, TEST_ASCENSION, TEST_RACE_PREFIX, TEST_RACE_LEVELS } from '../../systems/testRoom.js';   // TR3: the one home the pane shows; TSR4: the ride; LR3: the loot ladder
 import { RACE_TEMPLATES } from '../../systems/races.js';
 import { raceDisplayName } from '../../systems/talk/talkSession.js';
 import { mwRaceId } from '../../formats/morrowind/mwNpc.js';
@@ -119,7 +119,7 @@ import { statTooltip, skillTooltip } from '../../systems/chargenTooltips.js';
 import { skillBibliographySummary } from '../../systems/skillBooks.js';
 import { dfWornEquipment } from '../../formats/morrowind/mwItemMap.js';
 import { ARMOR_ENUM } from '../../combat/enemyEquipment.js';
-import { morrowindDataCount, morrowindDataCounted, countMorrowindArchives, assetPickerOpen, textureStoreRegistered, textureStoreSettled } from '../../scenes/dataSource.js';   // MAC1: the boot door counts the store itself; AUDIT 65 XL-6: by NAME - it never reads a stored file   // MW-IMPORT: the attach door; MWFIX: and the modal it opens owns the keyboard
+import { morrowindDataCount, morrowindDataCounted, countMorrowindArchives, morrowindMediaCounts, assetPickerOpen, textureStoreRegistered, textureStoreSettled } from '../../scenes/dataSource.js';   // MAC1: the boot door counts the store itself; AUDIT 65 XL-6: by NAME - it never reads a stored file   // MW-IMPORT: the attach door; MWFIX: and the modal it opens owns the keyboard
 import { CATEGORIES, keysOf, isSettingItem, optionPath, whereIs } from '../settings/settingsMap.js';   // ORG2: the one map of every option
 import { GRAPHICS_PRESETS, PRESET_ROWS, PRESET_PARTS, presetNow } from '../../systems/graphicsPresets.js';   // ORG2; MEM-AUDIT: and its parts
 import { DIFFICULTY_PRESETS, DIFFICULTY_PRESET_ROWS, difficultyPresetNow } from '../../systems/difficultyPresets.js';
@@ -1161,6 +1161,11 @@ function paneTest(body) {
   sea.append(el('p', 'meta', TEST_SEA.blurb));
   sea.append(acts([{ label: t('menu.test.setSail', 'Set sail'), primary: true, onClick: () => onAction(`test:${TEST_SEA.id}`) }]));
   body.append(sea);
+  const seaSandbox = el('div', 'card');
+  seaSandbox.append(el('h3', null, TEST_SEA_SANDBOX.label));
+  seaSandbox.append(el('p', 'meta', TEST_SEA_SANDBOX.blurb));
+  seaSandbox.append(acts([{ label: t('menu.test.enterSeaSandbox', 'Board Ship (Sandbox)'), primary: true, onClick: () => onAction(`test:${TEST_SEA_SANDBOX.id}`) }]));
+  body.append(seaSandbox);
   // LR3: the loot ladder - one of everything Loot rarity can mint, in
   // the pack, through the same `test:<id>` door.
   const loot = el('div', 'card');
@@ -3809,7 +3814,7 @@ export function morrowindTroubleLines(armState) {
 }
 /** The Morrowind assets card, at the head of the features list (MW-IMPORT, MW-D8, MWA1, MWA4). `count` and
  *  `armState` are the live reads; a test hands its own. */
-export function morrowindCard({ count = morrowindDataCount(), armState = fpArm.status() } = {}) {
+export function morrowindCard({ count = morrowindDataCount(), armState = fpArm.status(), mediaCounts = morrowindMediaCounts() } = {}) {
   // MW-IMPORT: the attach door, ON THIS SURFACE - the launcher window has its M key, but the enhanced skin never
   // routes through it.
   //
@@ -3826,9 +3831,11 @@ export function morrowindCard({ count = morrowindDataCount(), armState = fpArm.s
   const mw = el('div', 'card');
   mw.append(el('h3', null, t('menu.mw.title', 'Morrowind assets')));
   mw.append(el('p', 'meta', mwCardLine()));
+  const hasMedia = mediaCounts && (mediaCounts.sounds > 0 || mediaCounts.music > 0);
   mw.append(stats([
     [t('menu.mw.data', 'Data'), t('menu.mw.archives', '{n, plural, =0 {none attached} one {# archive attached} other {# archives attached}}', { n: count || 0 })],
     ...(count ? [[t('menu.mw.arms', 'Arms'), morrowindArmsLine(armState)]] : []),
+    ...(hasMedia ? [[t('menu.mw.media', 'Audio'), t('menu.mw.mediaSummary', '{sounds} sounds · {music} tracks', { sounds: mediaCounts.sounds, music: mediaCounts.music })]] : []),
   ]));
   const attach = async () => {
     const ds = await import('../../scenes/dataSource.js');
@@ -4253,6 +4260,7 @@ const TILE_AFTER = Object.freeze({
   mwPlayerTp: () => { render(); },
   mwInventoryBody: () => { render(); },
   mwItemIcons: () => { render(); },
+  mwArtifactModels: rebuildMorrowindBody,
 });
 
 /**

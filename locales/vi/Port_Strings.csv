@@ -4416,7 +4416,7 @@ features.mwInventoryBody.follow,"Theo góc nhìn thứ ba"
 features.mwInventoryBody.note,"Chọn cách hiển thị nhân vật trong túi đồ: theo góc nhìn thứ ba, luôn dùng 3D khi có dữ liệu Morrowind, hoặc luôn dùng hình nộm 2D."
 features.mwInventoryBody.paperdoll,"Luôn Paperdoll"
 features.mwInventoryBody.title,"Hình nhân vật trong túi đồ"
-features.mwItemIcons.note,"With Morrowind data, items in your inventory and quickslots are shown as rendered 3D ground meshes. Off shows classic 2D item sprites."
+features.mwItemIcons.note,"Với dữ liệu Morrowind, hãy chọn kiểu hiển thị biểu tượng vật phẩm trong túi đồ và ô nhanh: sprite cổ điển (Tắt), mô hình 3D trang bị (3D Trang bị), mô hình 3D cho mọi vật phẩm đã ánh xạ (3D Tất cả), hoặc biểu tượng 2D vẽ tay của Morrowind (2D Vẽ tay)."
 features.mwItemIcons.title,"Morrowind Item Icons"
 features.mwModelDetail.note,"With the Morrowind body, Pixelated draws bodies, horses and your arms in large pixels like the classic sprites. Sharp draws them at your screen’s full resolution and uses more video memory."
 features.mwModelDetail.pixel,"Pixelated"
@@ -5316,6 +5316,7 @@ icmap.university,"Arcane University"
 icmap.way,"Green Emperor Way"
 input.action.blockParry,"Block / Parry (hold to block, tap to parry)"
 input.action.decorate,"Decorate this room"
+input.action.cameraOrbit,"Xoay camera quanh anh hùng (góc nhìn thứ 3, giữ)"
 input.action.holdFreeMouse,"Giữ để giải phóng chuột (thả ra để nhìn)"
 input.action.professions,"Open your Professions page, or the Crafting page at a station"
 input.action.pvpFlag,"PvP bật / tắt"
@@ -12746,3 +12747,113 @@ features.tacticalSpellcasting.hard,"Chiến thuật (Khó)"
 tacticalCast.holdToFire,"Giữ nút để thi triển phép."
 tacticalCast.interrupted,"Thi triển bị gián đoạn!"
 tacticalCast.noTouchTarget,"Không có mục tiêu trong tầm chạm."
+features.mwArtifactModels.title,"Mô hình cổ vật Morrowind"
+features.mwArtifactModels.note,"Khi có dữ liệu Morrowind, các cổ vật Elder Scrolls biểu tượng sẽ dùng mô hình 3D và biểu tượng độc bản của Morrowind trên tay, trên cơ thể, trong túi đồ và trên giá treo tường. Tắt sẽ dùng mô hình vật liệu tiêu chuẩn."
+menu.mw.media,"Âm thanh"
+menu.mw.mediaSummary,"{sounds} âm thanh · {music} bản nhạc"
+"features.mwSpellLights.title","Ánh sáng đạn phép thuật (Morrowind)"
+"features.mwSpellLights.note","Khi có dữ liệu Morrowind, đạn phép đang bay chiếu ánh sáng động có màu lên tường và sàn gần đó (tối đa 4 viên gần nhất). Tắt sẽ vô hiệu hóa ánh sáng đạn phép."
+features.mwItemIcons.3dEquip,"3D Trang bị"
+features.mwItemIcons.3dAll,"3D Tất cả"
+features.mwItemIcons.2d,"2D Vẽ tay"
+features.mwBooks.title,"Thư viện Morrowind"
+features.mwBooks.note,"Với dữ liệu Morrowind, thêm hơn 300 cuốn sách minh họa của Morrowind vào hiệu sách, kệ sách và chiến lợi phẩm: Tắt, chỉ tại các vùng Morrowind hoặc toàn bộ 71 vùng của Tamriel."
+features.mwBooks.morrowind,"Chỉ Morrowind"
+features.mwBooks.all,"Toàn Tamriel"
+features.mwGearSets.title,Bộ trang bị vùng Morrowind
+features.mwGearSets.note,"Khi có dữ liệu Morrowind, thêm các bộ giáp và vũ khí vùng Morrowind, Đế chế và Nordic vào cửa hàng, lính canh, NPC và kẻ địch: Tắt, Theo vùng hoặc toàn bộ 71 vùng Tamriel."
+features.mwGearSets.regional,Theo vùng
+features.mwGearSets.all,Toàn Tamriel
+mwgear.style.imperial_steel,Thép Đế chế
+mwgear.style.imperial_templar,Hiệp sĩ Đền Đế chế
+mwgear.style.imperial_studded,Da đinh Đế chế
+mwgear.style.bonemold,Xương đúc
+mwgear.style.bonemold_armun,Xương Armun-An
+mwgear.style.bonemold_gah,Xương Gah-Julan
+mwgear.style.chitin,Giáp xác
+mwgear.style.indoril,Indoril
+mwgear.style.glass,Thủy tinh
+mwgear.style.nordic_fur,Lông thú Nordic
+mwgear.style.dreugh,Dreugh
+mwgear.style.dragonscale,Vảy rồng
+mwgear.style.royal_guard,Cận vệ Hoàng gia
+mwgear.style.dark_brotherhood,Hắc Huynh Đệ
+mwgear.style.nordic_mail,Giáp xích Nordic
+mwgear.style.stalhrim,Stalhrim
+mwgear.style.imperial,Đế chế
+mwgear.style.nordic,Nordic
+settings.sec.morrowindAudio,Kèm âm thanh Morrowind
+features.mwCreatureSounds.title,Âm thanh sinh vật Morrowind
+features.mwCreatureSounds.note,"Khi có dữ liệu Morrowind, thay thế tiếng gầm, gừ và âm thanh tấn công của quái vật tương ứng bằng âm thanh sinh vật Morrowind."
+features.mwSfx.title,Hiệu ứng phép & giao diện Morrowind
+features.mwSfx.note,"Khi có dữ liệu Morrowind, thay thế âm thanh thi triển và trúng phép, sách, vàng, cửa và vật phẩm bằng hiệu ứng của Morrowind."
+features.mwVoices.title,Giọng NPC & chiến đấu Morrowind
+features.mwVoices.note,"Khi có dữ liệu Morrowind, thay thế tiếng hô chiến đấu của kẻ địch và thêm lời chào theo chủng tộc của NPC cùng giọng Ordinator."
+features.mwMusic.title,Nhạc Morrowind
+features.mwMusic.note,"Khi có dữ liệu Morrowind, phát nhạc nền Morrowind khi khám phá, chiến đấu và khoảnh khắc đặc biệt: Tắt, chỉ tại Morrowind hoặc khắp Tamriel."
+features.mwMusic.morrowind,Morrowind
+features.mwMusic.everywhere,Mọi nơi
+features.mwProps3d.title,Vật thể 3D Morrowind
+features.mwProps3d.note,"Khi có dữ liệu Morrowind, hiển thị thùng, bao tải, giỏ, bình, lò than, lửa trại và đầu lâu gần đó dưới dạng mô hình 3D tĩnh mà không đổi va chạm hay chiến lợi phẩm: Tắt, Gần (32) hoặc Đầy đủ (64)."
+features.mwProps3d.near,Gần (32)
+features.mwProps3d.full,Đầy đủ (64)
+"features.dffHotbarBars.title","Số thanh phím tắt"
+"features.dffHotbarBars.note","Số lượng thanh 10 ô khả dụng (1 đến 4). Đổi thanh đang dùng bằng CapsLock hoặc - / =, hoặc nhấp trực tiếp khi Tạm dừng chiến thuật."
+"features.dffHotbarBars.b1","1 thanh"
+"features.dffHotbarBars.b2","2 thanh"
+"features.dffHotbarBars.b3","3 thanh"
+"features.dffHotbarBars.b4","4 thanh"
+"features.dffHotbarLayout.title","Bố cục nhiều thanh"
+"features.dffHotbarLayout.note","Hiển thị hai thanh xếp chồng phía trên thanh sinh lực, hoặc chỉ hiển thị thanh đang dùng kèm thẻ trang."
+"features.dffHotbarLayout.stacked","2 hàng xếp chồng"
+"features.dffHotbarLayout.paged","1 hàng (theo trang)"
+"features.dffHotbarChord.title","Phím bổ trợ thanh 2"
+"features.dffHotbarChord.note","Giữ phím này cùng phím số 1–0 để kích hoạt ngay thanh thứ hai mà không cần chuyển. Alt + 1..0 sẽ ẩn vòng chọn chế độ."
+"features.dffHotbarChord.alt","Alt + 1..0"
+"features.dffHotbarChord.shift","Shift + 1..0"
+"features.dffHotbarChord.ctrl","Ctrl + 1..0"
+"features.dffHotbarChord.custom","Phím tùy chỉnh (Điều khiển)"
+"features.dffHotbarChord.off","Tắt (chỉ chuyển / nhấp)"
+"input.action.hotbarFlip","Chuyển thanh đang dùng"
+"input.action.hotbarPrev","Trang thanh trước"
+"input.action.hotbarNext","Trang thanh sau"
+"input.action.hotbarModifier","Phím bổ trợ thanh 2 (giữ + 1..0)"
+"hotbar.pageCaption","Thanh {0}"
+"naval.boarding.quartermaster","Hậu cần trưởng"
+"naval.boarding.lieutenant","Trung úy"
+"naval.boarding.firstMate","Phó thuyền trưởng"
+"naval.boarding.duelTitle","Đấu tay đôi Thuyền trưởng: {name}"
+"naval.boarding.duelSub","Thuyền trưởng {captain} thách đấu một mình với bạn!"
+"naval.boarding.duelState","Đánh bại Thuyền trưởng {captain} trong trận quyết đấu"
+"naval.boarding.duelStart","Thủy thủ đã gục hết — Thuyền trưởng {captain} bước ra quyết đấu! Thủy thủ của bạn lùi lại."
+"naval.boarding.duelPureWon","Trận đấu danh dự! Bạn đã đơn độc hạ gục Thuyền trưởng {captain} (+thưởng chiến lợi phẩm & danh vọng)."
+"naval.boarding.duelPureLog","Thắng trận Đấu tay đôi Thuyền trưởng thuần túy trên {name}."
+"naval.boarding.wonLog","Chiếm được {name} bằng đổ bộ."
+"naval.boarding.captainFellSurge","Thuyền trưởng {captain} đã ngã xuống! Số thủy thủ còn lại lao lên từ khoang dưới đầy hoang mang!"
+"naval.boarding.reinforce","Quân tiếp viện tràn lên từ boong dưới! (+{n})"
+"naval.boarding.belowDecks","{n} dưới boong"
+"naval.spyglass.boarders","Đổ bộ"
+"naval.spyglass.duel","Đấu tay đôi Thuyền trưởng (1v1)"
+"naval.spyglass.boardersEst","~{n} lính thủ"
+"naval.map.legendCache","Kho báu / Điểm biển"
+"naval.charts.showOnMap","Hiện trên bản đồ"
+"naval.charts.discard","Bỏ đi"
+"naval.charts.here","Tại vùng biển này"
+"naval.charts.liveDist","Cách bạn {dist} hướng {dir}"
+"naval.site.cacheTag","Kho báu"
+"naval.site.cacheNear","Kho báu ({near})"
+"naval.site.salvageTag","Xác tàu đắm"
+"naval.site.strandTag","Chiến lợi phẩm bờ biển"
+"naval.site.cacheSpotted","Hoa tiêu: Phát hiện rương kho báu cách ~{dist} m ({dir})!"
+"naval.site.salvageSpotted","Hoa tiêu: Phát hiện xác tàu cách ~{dist} m ({dir})!"
+"naval.site.cacheSub","Rương kho báu trôi nổi"
+"naval.site.salvageSub","Mảnh vỡ trôi nổi"
+"naval.site.spyglassPickup","Lại gần trong 10 m để vớt lên tàu"
+"naval.site.cacheRaisedLog","Đã vớt kho báu ({gold} vàng, {n} vật phẩm)."
+"menu.test.seaSandboxTitle","Sa bàn Biển (Trên tàu)"
+"menu.test.seaSandboxBlurb","Thuyền trưởng cấp 15 đứng ngay bánh lái thuyền Galleon vũ trang ở Vịnh Iliac với đủ thủy thủ, 10.000 vàng, Bản đồ kho báu và lệnh console (sea help)."
+"menu.test.enterSeaSandbox","Lên tàu (Sa bàn)"
+naval.mat.timberHint,"Bó gỗ (bằng rìu), ván hoặc khúc gỗ, hoặc Vật tư thợ mộc (tại xưởng đóng tàu)"
+naval.mat.ironHint,"Sắt (thầy giả kim hoặc sàn giao dịch cảng), thỏi sắt/thép, hoặc vũ khí/giáp sắt thường để nấu chảy"
+naval.mat.pitchHint,"Dầu (cửa hàng tạp hóa), cành thông hoặc hổ phách (thầy giả kim), nhựa cây (đốn gỗ) hoặc Vật tư thợ mộc (xưởng đóng tàu)"
+naval.refit.whereToFind,"Nơi tìm nguyên liệu còn thiếu:"

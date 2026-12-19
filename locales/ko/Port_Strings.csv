@@ -4416,7 +4416,7 @@ features.mwInventoryBody.follow,"3인칭 설정 따르기"
 features.mwInventoryBody.note,"인벤토리의 캐릭터 표시 방식을 선택합니다: 3인칭 따르기, Morrowind 데이터 시 항상 3D, 또는 항상 2D 종이인형."
 features.mwInventoryBody.paperdoll,"항상 페이퍼돌"
 features.mwInventoryBody.title,"인벤토리 플레이어 모습"
-features.mwItemIcons.note,"With Morrowind data, items in your inventory and quickslots are shown as rendered 3D ground meshes. Off shows classic 2D item sprites."
+features.mwItemIcons.note,"Morrowind 데이터로 인벤토리와 퀵슬롯 아이템 아이콘 표시 방식을 선택합니다: 클래식 스프라이트(끄기), 3D 장비 모델(3D 장비), 매핑된 모든 아이템 3D 모델(3D 전체), 또는 Morrowind 2D 페인팅 아이콘(2D 페인팅)."
 features.mwItemIcons.title,"Morrowind Item Icons"
 features.mwModelDetail.note,"Morrowind 몸을 쓰면 픽셀화는 몸과 말, 팔을 클래식 스프라이트처럼 큰 픽셀로 그립니다. 선명은 화면의 전체 해상도로 그리며 비디오 메모리를 더 많이 사용합니다."
 features.mwModelDetail.pixel,"픽셀화"
@@ -5316,6 +5316,7 @@ icmap.university,"비전 대학"
 icmap.way,"녹색 황제의 길"
 input.action.blockParry,"Block / Parry (hold to block, tap to parry)"
 input.action.decorate,"이 방 꾸미기"
+input.action.cameraOrbit,"영웅 주위로 카메라 회전 (3인칭, 누르기 유지)"
 input.action.holdFreeMouse,"마우스 커서 자유 (누르고 있기, 떼면 시점 전환)"
 input.action.professions,"직업 페이지를 열거나, 작업대에서는 제작 페이지를 엽니다"
 input.action.pvpFlag,"PvP 켜기 / 끄기"
@@ -12746,3 +12747,113 @@ features.tacticalSpellcasting.hard,"전술 (무거움)"
 tacticalCast.holdToFire,"버튼을 길게 눌러 시전하세요."
 tacticalCast.interrupted,"시전이 중단되었습니다!"
 tacticalCast.noTouchTarget,"접촉 거리에 대상이 없습니다."
+features.mwArtifactModels.title,"Morrowind 아티팩트 모델"
+features.mwArtifactModels.note,"Morrowind 데이터가 있으면 상징적인 Elder Scrolls 아티팩트가 손, 신체, 인벤토리 및 벽면 거치대에서 고유한 Morrowind 3D 모델과 아이콘을 사용합니다. 끄면 기본 재질 모델을 사용합니다."
+menu.mw.media,"오디오"
+menu.mw.mediaSummary,"효과음 {sounds}개 · 음악 {music}곡"
+"features.mwSpellLights.title","Morrowind 마법 투사체 조명"
+"features.mwSpellLights.note","Morrowind 데이터 사용 시 날아가는 마법 투사체가 주변 벽과 바닥에 색상이 있는 동적 빛을 비춥니다(가장 가까운 최대 4발). 끄면 투사체 조명이 비활성화됩니다."
+features.mwItemIcons.3dEquip,"3D 장비"
+features.mwItemIcons.3dAll,"3D 전체"
+features.mwItemIcons.2d,"2D 페인팅"
+features.mwBooks.title,"모로윈드 도서관"
+features.mwBooks.note,"Morrowind 데이터로 삽화가 포함된 300권 이상의 모로윈드 서적을 서점, 책장, 전리품에 추가합니다: 끄기, 모로윈드 지역만, 또는 탐리엘 71개 전체 지역."
+features.mwBooks.morrowind,"모로윈드만"
+features.mwBooks.all,"탐리엘 전역"
+features.mwGearSets.title,모로윈드 지역 장비 세트
+features.mwGearSets.note,"Morrowind 데이터가 있을 때 모로윈드·제국·노드 지역 방어구 및 무기 세트를 상점, 경비병, NPC, 적에게 추가합니다(끄기 / 지역별 / 탐리엘 71개 전 지역)."
+features.mwGearSets.regional,지역별
+features.mwGearSets.all,탐리엘 전역
+mwgear.style.imperial_steel,제국 강철
+mwgear.style.imperial_templar,제국 템플러
+mwgear.style.imperial_studded,제국 징박힌 가죽
+mwgear.style.bonemold,본몰드
+mwgear.style.bonemold_armun,아르문안 본몰드
+mwgear.style.bonemold_gah,가줄란 본몰드
+mwgear.style.chitin,키틴
+mwgear.style.indoril,인도릴
+mwgear.style.glass,유리
+mwgear.style.nordic_fur,노드 모피
+mwgear.style.dreugh,드루그
+mwgear.style.dragonscale,드래곤스케일
+mwgear.style.royal_guard,왕실 근위대
+mwgear.style.dark_brotherhood,다크 브라더후드
+mwgear.style.nordic_mail,노드 메일
+mwgear.style.stalhrim,스탈림
+mwgear.style.imperial,제국
+mwgear.style.nordic,노드
+settings.sec.morrowindAudio,Morrowind 오디오 사용
+features.mwCreatureSounds.title,Morrowind 생물 사운드
+features.mwCreatureSounds.note,"Morrowind 데이터가 있으면 일치하는 괴물의 포효, 으르렁거림, 공격 소리를 Morrowind 생물 오디오로 대체합니다."
+features.mwSfx.title,Morrowind 마법 및 UI 효과음
+features.mwSfx.note,"Morrowind 데이터가 있으면 주문 시전·적중, 책, 금화, 문, 아이템 소리를 Morrowind 효과음으로 대체합니다."
+features.mwVoices.title,Morrowind NPC 및 전투 음성
+features.mwVoices.note,Morrowind 데이터가 있으면 적의 전투 함성을 대체하고 종족별 NPC 인사와 오디네이터 음성을 추가합니다.
+features.mwMusic.title,Morrowind 음악
+features.mwMusic.note,"Morrowind 데이터가 있으면 탐험, 전투 및 특별한 순간에 Morrowind 사운드트랙을 재생합니다: 끔, Morrowind 지역만, 또는 탐리엘 전역."
+features.mwMusic.morrowind,Morrowind
+features.mwMusic.everywhere,전역
+features.mwProps3d.title,Morrowind 3D 소품
+features.mwProps3d.note,"Morrowind 데이터가 있으면 충돌이나 전리품을 바꾸지 않고 가까운 통, 자루, 바구니, 항아리, 화로, 모닥불, 해골을 정적 3D 모델로 표시합니다: 끔, 근거리 (32), 전체 (64)."
+features.mwProps3d.near,근거리 (32)
+features.mwProps3d.full,전체 (64)
+"features.dffHotbarBars.title","단축바 개수"
+"features.dffHotbarBars.note","사용할 수 있는 10칸 단축바 수(1~4개)입니다. CapsLock 또는 - / = 로 전환하거나 전술 일시정지에서 바로 클릭할 수 있습니다."
+"features.dffHotbarBars.b1","1줄"
+"features.dffHotbarBars.b2","2줄"
+"features.dffHotbarBars.b3","3줄"
+"features.dffHotbarBars.b4","4줄"
+"features.dffHotbarLayout.title","다중 단축바 배치"
+"features.dffHotbarLayout.note","상태 막대 위에 두 줄을 겹쳐 표시하거나 페이지 탭이 있는 활성 줄 하나만 표시합니다."
+"features.dffHotbarLayout.stacked","2줄 겹쳐 표시"
+"features.dffHotbarLayout.paged","1줄 (페이지)"
+"features.dffHotbarChord.title","2번 바 보조 키"
+"features.dffHotbarChord.note","숫자 1~0과 함께 누르면 바를 전환하지 않고 두 번째 바를 바로 실행합니다. Alt + 1..0 은 모드 휠을 억제합니다."
+"features.dffHotbarChord.alt","Alt + 1..0"
+"features.dffHotbarChord.shift","Shift + 1..0"
+"features.dffHotbarChord.ctrl","Ctrl + 1..0"
+"features.dffHotbarChord.custom","사용자 지정 키 (조작)"
+"features.dffHotbarChord.off","끄기 (전환 / 클릭만)"
+"input.action.hotbarFlip","활성 단축바 전환"
+"input.action.hotbarPrev","이전 단축바 페이지"
+"input.action.hotbarNext","다음 단축바 페이지"
+"input.action.hotbarModifier","2번 바 보조 키 (누르기 + 1..0)"
+"hotbar.pageCaption","단축바 {0}"
+"naval.boarding.quartermaster","갑판장"
+"naval.boarding.lieutenant","해군 중위"
+"naval.boarding.firstMate","일등항해사"
+"naval.boarding.duelTitle","선장의 결투: {name}"
+"naval.boarding.duelSub","선장 {captain}이(가) 단독 결투를 신청합니다!"
+"naval.boarding.duelState","일대일 결투에서 선장 {captain}을(를) 쓰러뜨리세요"
+"naval.boarding.duelStart","선원이 모두 쓰러졌습니다 — 선장 {captain}이(가) 결투를 위해 나섭니다! 아군은 물러납니다."
+"naval.boarding.duelPureWon","명예로운 결투! 홀로 선장 {captain}을(를) 꺾었습니다 (+전리품 및 명성 보너스)."
+"naval.boarding.duelPureLog","{name} 선상에서 순수 선장 결투에 승리했습니다."
+"naval.boarding.wonLog","승선 전투로 {name}을(를) 나포했습니다."
+"naval.boarding.captainFellSurge","선장 {captain}이(가) 쓰러졌습니다! 남은 선원들이 동요하며 선창에서 몰려나옵니다!"
+"naval.boarding.reinforce","갑판 아래에서 증원군이 올라옵니다! (+{n}명)"
+"naval.boarding.belowDecks","갑판 아래 {n}명"
+"naval.spyglass.boarders","승선 방어"
+"naval.spyglass.duel","선장의 결투 (1v1)"
+"naval.spyglass.boardersEst","약 {n}명"
+"naval.map.legendCache","보물 / 해상 지점"
+"naval.charts.showOnMap","지도에 표시"
+"naval.charts.discard","버리기"
+"naval.charts.here","이 해역"
+"naval.charts.liveDist","현재 위치에서 {dir} {dist}"
+"naval.site.cacheTag","보물 상자"
+"naval.site.cacheNear","보물 ({near})"
+"naval.site.salvageTag","난파선 잔해"
+"naval.site.strandTag","해안 전리품"
+"naval.site.cacheSpotted","망루: 약 {dist}m {dir} 방향에 보물 상자 발견!"
+"naval.site.salvageSpotted","망루: 약 {dist}m {dir} 방향에 난파선 잔해 발견!"
+"naval.site.cacheSub","떠다니는 보물 상자"
+"naval.site.salvageSub","떠다니는 잔해"
+"naval.site.spyglassPickup","10m 이내로 항해하여 인양"
+"naval.site.cacheRaisedLog","보물을 인양했습니다 ({gold} 골드, {n}개 아이템)."
+"menu.test.seaSandboxTitle","해상 샌드박스 (선박 탑승)"
+"menu.test.seaSandboxBlurb","일리악 만의 무장 갤리온 조타석에서 레벨 15 선장으로 즉시 시작. 정원 선원, 10,000 골드, 보물 지도 및 콘솔 명령(sea help) 제공."
+"menu.test.enterSeaSandbox","승선하기 (샌드박스)"
+naval.mat.timberHint,"나무 다발(나무 도끼), 판자나 통나무, 또는 목수의 자재(조선공)"
+naval.mat.ironHint,"철(연금술사 또는 항구 거래소), 철/강철 주괴, 또는 일반 철 무기/판금 갑옷 용해"
+naval.mat.pitchHint,"기름(잡화점), 소나무 가지 또는 호박(연금술사), 수지(벌목), 또는 목수의 자재(조선공)"
+naval.refit.whereToFind,"부족한 자재 구하는 곳:"

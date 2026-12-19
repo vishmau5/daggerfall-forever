@@ -4416,7 +4416,7 @@ features.mwInventoryBody.follow,"Suivre la troisième personne"
 features.mwInventoryBody.note,"Choisissez l’affichage du personnage dans l’inventaire : suivre la troisième personne, toujours en 3D avec les données Morrowind, ou toujours la poupée 2D."
 features.mwInventoryBody.paperdoll,"Toujours poupée 2D"
 features.mwInventoryBody.title,"Silhouette du joueur dans l’inventaire"
-features.mwItemIcons.note,"With Morrowind data, items in your inventory and quickslots are shown as rendered 3D ground meshes. Off shows classic 2D item sprites."
+features.mwItemIcons.note,"Avec les données de Morrowind, choisissez l'apparence des icônes d'objets dans l'inventaire et les raccourcis : sprites classiques (Désactivé), modèles 3D d'équipement (3D Équipement), modèles 3D pour tous les objets pris en charge (3D Tout) ou icônes 2D peintes de Morrowind (2D Peintes)."
 features.mwItemIcons.title,"Morrowind Item Icons"
 features.mwModelDetail.note,"Avec le corps de Morrowind, Pixelisé dessine les corps, les chevaux et vos bras en gros pixels comme les sprites classiques. Net les dessine à la pleine résolution de votre écran et utilise plus de mémoire vidéo."
 features.mwModelDetail.pixel,"Pixelisé"
@@ -5316,6 +5316,7 @@ icmap.university,"Université des Arcanes"
 icmap.way,"Voie de l’Empereur Vert"
 input.action.blockParry,"Bloquer / Parer (maintenir pour bloquer, taper pour parer)"
 input.action.decorate,"Meubler cette pièce"
+input.action.cameraOrbit,"Tourner la caméra autour du héros (3e personne, maintenir)"
 input.action.holdFreeMouse,"Maintenir pour libérer la souris (relâcher pour regarder)"
 input.action.professions,"Ouvrir votre page Métiers, ou la page Artisanat devant un poste"
 input.action.pvpFlag,"JcJ activer / désactiver"
@@ -12746,3 +12747,113 @@ features.tacticalSpellcasting.hard,"Tactique (strict)"
 tacticalCast.holdToFire,"Maintenez le bouton pour lancer le sort."
 tacticalCast.interrupted,"Incantation interrompue !"
 tacticalCast.noTouchTarget,"Aucune cible à portée de contact."
+features.mwArtifactModels.title,"Modèles d’artefacts de Morrowind"
+features.mwArtifactModels.note,"Avec les données de Morrowind, les artefacts emblématiques d’Elder Scrolls utilisent leurs modèles 3D et icônes uniques de Morrowind en main, sur le corps, dans l’inventaire et sur les supports muraux. Désactivé utilise les modèles standards par matériau."
+menu.mw.media,"Audio"
+menu.mw.mediaSummary,"{sounds} sons · {music} pistes"
+"features.mwSpellLights.title","Lumières des projectiles magiques (Morrowind)"
+"features.mwSpellLights.note","Avec les données de Morrowind, les projectiles magiques en vol projettent une lumière dynamique colorée sur les murs et sols proches (jusqu’à 4 projectiles). Désactivé coupe cette lumière."
+features.mwItemIcons.3dEquip,"3D Équipement"
+features.mwItemIcons.3dAll,"3D Tout"
+features.mwItemIcons.2d,"2D Peintes"
+features.mwBooks.title,"Bibliothèque de Morrowind"
+features.mwBooks.note,"Avec les données de Morrowind, ajoute plus de 300 livres illustrés de Morrowind aux librairies, étagères et butins : Désactivé, régions de Morrowind uniquement ou les 71 régions de Tamriel."
+features.mwBooks.morrowind,"Morrowind seul"
+features.mwBooks.all,"Tout Tamriel"
+features.mwGearSets.title,Ensembles d’équipement régionaux de Morrowind
+features.mwGearSets.note,"Avec les données de Morrowind, ajoute des ensembles d’armures et d’armes régionaux (Morrowind, Impérial, Nordique) aux boutiques, gardes, PNJ et ennemis : Désactivé, Régional ou les 71 régions de Tamriel."
+features.mwGearSets.regional,Régional
+features.mwGearSets.all,Tout Tamriel
+mwgear.style.imperial_steel,Acier impérial
+mwgear.style.imperial_templar,Templier impérial
+mwgear.style.imperial_studded,Clouté impérial
+mwgear.style.bonemold,Ossements
+mwgear.style.bonemold_armun,Ossements d’Armun-An
+mwgear.style.bonemold_gah,Ossements de Gah-Julan
+mwgear.style.chitin,Chitine
+mwgear.style.indoril,Indoril
+mwgear.style.glass,Verre
+mwgear.style.nordic_fur,Fourrure nordique
+mwgear.style.dreugh,Dreugh
+mwgear.style.dragonscale,Écailles de dragon
+mwgear.style.royal_guard,Garde royale
+mwgear.style.dark_brotherhood,Confrérie noire
+mwgear.style.nordic_mail,Mailles nordiques
+mwgear.style.stalhrim,Stalhrim
+mwgear.style.imperial,Impérial
+mwgear.style.nordic,Nordique
+settings.sec.morrowindAudio,Avec l’audio de Morrowind
+features.mwCreatureSounds.title,Sons de créatures de Morrowind
+features.mwCreatureSounds.note,"Avec les données de Morrowind, remplace les rugissements, grognements et bruits d’attaque des monstres correspondants par l’audio de Morrowind."
+features.mwSfx.title,Effets sonores de sorts et d’interface de Morrowind
+features.mwSfx.note,"Avec les données de Morrowind, remplace les sons de sorts, d’impacts, de livres, d’or, de portes et d’objets par les effets de Morrowind."
+features.mwVoices.title,Voix de PNJ et de combat de Morrowind
+features.mwVoices.note,"Avec les données de Morrowind, remplace les cris de combat ennemis et ajoute les salutations raciales des PNJ et les voix d’Ordonnateurs."
+features.mwMusic.title,Musique de Morrowind
+features.mwMusic.note,"Avec les données de Morrowind, diffuse la bande-son de Morrowind pour l’exploration, le combat et les moments spéciaux : Désactivé, Morrowind seul ou partout en Tamriel."
+features.mwMusic.morrowind,Morrowind
+features.mwMusic.everywhere,Partout
+features.mwProps3d.title,Objets 3D de Morrowind
+features.mwProps3d.note,"Avec les données de Morrowind, affiche tonneaux, sacs, paniers, urnes, braseros, feux de camp et crânes proches en 3D statique sans modifier collisions ni butin : Désactivé, Proche (32) ou Complet (64)."
+features.mwProps3d.near,Proche (32)
+features.mwProps3d.full,Complet (64)
+"features.dffHotbarBars.title","Barres de raccourcis"
+"features.dffHotbarBars.note","Nombre de barres à 10 emplacements disponibles (1 à 4). Changez de barre avec Verr. Maj ou - / =, ou cliquez directement en pause tactique."
+"features.dffHotbarBars.b1","1 barre"
+"features.dffHotbarBars.b2","2 barres"
+"features.dffHotbarBars.b3","3 barres"
+"features.dffHotbarBars.b4","4 barres"
+"features.dffHotbarLayout.title","Disposition multi-barres"
+"features.dffHotbarLayout.note","Afficher deux barres empilées au-dessus des jauges ou uniquement la barre active avec onglets."
+"features.dffHotbarLayout.stacked","2 rangées empilées"
+"features.dffHotbarLayout.paged","1 rangée (pages)"
+"features.dffHotbarChord.title","Modificateur 2e barre"
+"features.dffHotbarChord.note","Maintenez ce modificateur avec les touches 1 à 0 pour activer la 2e barre sans changer. Alt + 1..0 masque la roue de mode."
+"features.dffHotbarChord.alt","Alt + 1..0"
+"features.dffHotbarChord.shift","Maj + 1..0"
+"features.dffHotbarChord.ctrl","Ctrl + 1..0"
+"features.dffHotbarChord.custom","Touche perso (Commandes)"
+"features.dffHotbarChord.off","Désactivé (basculer / clic)"
+"input.action.hotbarFlip","Changer de barre active"
+"input.action.hotbarPrev","Page de barre précédente"
+"input.action.hotbarNext","Page de barre suivante"
+"input.action.hotbarModifier","Modificateur 2e barre (maintenir + 1..0)"
+"hotbar.pageCaption","Barre {0}"
+"naval.boarding.quartermaster","Quartier-maître"
+"naval.boarding.lieutenant","Lieutenant"
+"naval.boarding.firstMate","Second"
+"naval.boarding.duelTitle","Duel de capitaine : {name}"
+"naval.boarding.duelSub","Le capitaine {captain} vous défie en duel !"
+"naval.boarding.duelState","Vainquez le capitaine {captain} en combat singulier"
+"naval.boarding.duelStart","Plus d'équipage - le capitaine {captain} s'avance pour un duel ! Vos hommes restent en retrait."
+"naval.boarding.duelPureWon","Duel honorable ! Vous avez vaincu le capitaine {captain} seul (+butin et renommée)."
+"naval.boarding.duelPureLog","Duel de capitaine pur remporté à bord de {name}."
+"naval.boarding.wonLog","{name} capturé à l’abordage."
+"naval.boarding.captainFellSurge","Le capitaine {captain} est tombé ! Le reste de l’équipage surgit de la cale, ébranlé !"
+"naval.boarding.reinforce","Des renforts surgissent des ponts inférieurs ! (+{n})"
+"naval.boarding.belowDecks","{n} en cale"
+"naval.spyglass.boarders","Abordage"
+"naval.spyglass.duel","Duel de capitaine (1c1)"
+"naval.spyglass.boardersEst","~{n} défenseurs"
+"naval.map.legendCache","Trésor / Point marin"
+"naval.charts.showOnMap","Voir sur la carte"
+"naval.charts.discard","Jeter"
+"naval.charts.here","Dans ces eaux"
+"naval.charts.liveDist","{dist} {dir} de vous"
+"naval.site.cacheTag","Trésor"
+"naval.site.cacheNear","Trésor ({near})"
+"naval.site.salvageTag","Épave"
+"naval.site.strandTag","Butin côtier"
+"naval.site.cacheSpotted","Vigie : coffre au trésor repéré à ~{dist} m ({dir}) !"
+"naval.site.salvageSpotted","Vigie : épave repérée à ~{dist} m ({dir}) !"
+"naval.site.cacheSub","Trésor flottant"
+"naval.site.salvageSub","Épave flottante"
+"naval.site.spyglassPickup","Approchez à moins de 10 m pour hisser"
+"naval.site.cacheRaisedLog","Trésor repêché ({gold} or, {n} objets)."
+"menu.test.seaSandboxTitle","Bac à sable naval (À bord)"
+"menu.test.seaSandboxBlurb","Capitaine niveau 15 directement à la barre d’un galion armé dans la baie d’Iliac avec équipage complet, 10 000 or, cartes au trésor et commandes console (sea help)."
+"menu.test.enterSeaSandbox","Embarquer (Bac à sable)"
+naval.mat.timberHint,"Fagots de bois (hache), planches ou rondins, ou Réserves de charpentier (chez les charpentiers navals)"
+naval.mat.ironHint,"Fer (alchimistes ou bourses portuaires), lingots de fer/acier, ou armes/armures en fer ordinaires fondues"
+naval.mat.pitchHint,"Huile (magasins généraux), branches de pin ou ambre (alchimistes), résine (bûcheronnage) ou Réserves de charpentier (chantiers navals)"
+naval.refit.whereToFind,"Où trouver les matériaux manquants :"

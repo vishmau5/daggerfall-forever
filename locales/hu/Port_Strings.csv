@@ -4416,7 +4416,7 @@ features.mwInventoryBody.follow,"Külső nézet követése"
 features.mwInventoryBody.note,"Válaszd ki a karakter megjelenítését a felszerelésben: külső nézet követése, mindig 3D Morrowind adatokkal, vagy mindig 2D papírbaba."
 features.mwInventoryBody.paperdoll,"Mindig papírbaba"
 features.mwInventoryBody.title,"Játékos alakja a felszerelésben"
-features.mwItemIcons.note,"With Morrowind data, items in your inventory and quickslots are shown as rendered 3D ground meshes. Off shows classic 2D item sprites."
+features.mwItemIcons.note,"Morrowind-adatokkal válassza ki a tárgyikonok megjelenését a leltárban és a gyorshelyeken: klasszikus sprite-ok (Ki), 3D felszerelésmodellek (3D Felszerelés), 3D modellek minden leképezett tárgyhoz (3D Mind) vagy a Morrowind festett 2D ikonjai (2D Festett)."
 features.mwItemIcons.title,"Morrowind Item Icons"
 features.mwModelDetail.note,"With the Morrowind body, Pixelated draws bodies, horses and your arms in large pixels like the classic sprites. Sharp draws them at your screen’s full resolution and uses more video memory."
 features.mwModelDetail.pixel,"Pixelated"
@@ -5316,6 +5316,7 @@ icmap.university,"Arcane University"
 icmap.way,"Green Emperor Way"
 input.action.blockParry,"Block / Parry (hold to block, tap to parry)"
 input.action.decorate,"Decorate this room"
+input.action.cameraOrbit,"Kamera forgatása a hős körül (3. személy, nyomva tartás)"
 input.action.holdFreeMouse,"Egér feloldása nyomva tartással (felengedéssel nézelődés)"
 input.action.professions,"Open your Professions page, or the Crafting page at a station"
 input.action.pvpFlag,"PvP be / ki"
@@ -12746,3 +12747,113 @@ features.tacticalSpellcasting.hard,"Taktikai (keményebb)"
 tacticalCast.holdToFire,"Tartsd nyomva a gombot a varázsláshoz."
 tacticalCast.interrupted,"Varázslás megszakítva!"
 tacticalCast.noTouchTarget,"Nincs célpont érintési távolságon belül."
+features.mwArtifactModels.title,"Morrowind-ereklyemodellek"
+features.mwArtifactModels.note,"Morrowind-adatokkal az ikonikus Elder Scrolls-ereklyék az egyedi Morrowind 3D-s modelljeiket és ikonjaikat használják kézben, testen, leltárban és fali tartókon. Kikapcsolva az alapértelmezett anyagmodelleket használja."
+menu.mw.media,"Hang"
+menu.mw.mediaSummary,"{sounds} hang · {music} szám"
+"features.mwSpellLights.title","Morrowind varázslövedék-fények"
+"features.mwSpellLights.note","Morrowind-adatokkal a repülő varázslövedékek színes dinamikus fényt vetnek a közeli falakra és padlóra (legfeljebb 4 legközelebbi lövedék). Kikapcsolva tiltja a lövedékfényeket."
+features.mwItemIcons.3dEquip,"3D Felszerelés"
+features.mwItemIcons.3dAll,"3D Mind"
+features.mwItemIcons.2d,"2D Festett"
+features.mwBooks.title,"Morrowind könyvtár"
+features.mwBooks.note,"Morrowind-adatokkal több mint 300 illusztrált Morrowind-könyvet ad a könyvesboltokhoz, polcokhoz és zsákmányhoz: Ki, csak Morrowind régióiban vagy Tamriel mind a 71 régiójában."
+features.mwBooks.morrowind,"Csak Morrowind"
+features.mwBooks.all,"Egész Tamriel"
+features.mwGearSets.title,Morrowindi regionális felszereléskészletek
+features.mwGearSets.note,"Morrowind adatokkal regionális morrowindi, birodalmi és nord páncél- és fegyverkészleteket ad a boltokhoz, őrökhöz, NPC-khez és ellenségekhez: Ki, Regionális vagy Tamriel mind a 71 régiója."
+features.mwGearSets.regional,Regionális
+features.mwGearSets.all,Egész Tamriel
+mwgear.style.imperial_steel,Birodalmi acél
+mwgear.style.imperial_templar,Birodalmi templomos
+mwgear.style.imperial_studded,Birodalmi szegecselt
+mwgear.style.bonemold,Csontöntött
+mwgear.style.bonemold_armun,Armun-An csont
+mwgear.style.bonemold_gah,Gah-Julan csont
+mwgear.style.chitin,Kitin
+mwgear.style.indoril,Indoril
+mwgear.style.glass,Üveg
+mwgear.style.nordic_fur,Nord prém
+mwgear.style.dreugh,Dreugh
+mwgear.style.dragonscale,Sárkánypikkely
+mwgear.style.royal_guard,Királyi Gárda
+mwgear.style.dark_brotherhood,Sötét Testvériség
+mwgear.style.nordic_mail,Nord láncvért
+mwgear.style.stalhrim,Stalhrim
+mwgear.style.imperial,Birodalmi
+mwgear.style.nordic,Nord
+settings.sec.morrowindAudio,Morrowind hanggal
+features.mwCreatureSounds.title,Morrowind lényhangok
+features.mwCreatureSounds.note,"Morrowind-adatokkal lecseréli az illeszkedő szörnyek üvöltését, morgását és támadáshangjait a Morrowind lényhangjaira."
+features.mwSfx.title,Morrowind varázslat- és felülethangok
+features.mwSfx.note,"Morrowind-adatokkal lecseréli a varázslatok, találatok, könyvek, arany, ajtók és tárgyak hangjait Morrowind hangeffektekre."
+features.mwVoices.title,Morrowind NPC- és harci hangok
+features.mwVoices.note,"Morrowind-adatokkal lecseréli az ellenségek harci kiáltásait, és faji NPC-köszönéseket valamint Ordinátor hangokat ad hozzá."
+features.mwMusic.title,Morrowind-zene
+features.mwMusic.note,"Morrowind-adatokkal lejátssza a Morrowind zenéjét felfedezés, harc és különleges pillanatok során: Ki, csak Morrowindben vagy egész Tamrielben."
+features.mwMusic.morrowind,Morrowind
+features.mwMusic.everywhere,Mindenhol
+features.mwProps3d.title,Morrowind 3D kellékek
+features.mwProps3d.note,"Morrowind-adatokkal a közeli hordókat, zsákokat, kosarakat, urnákat, parázstartókat, tábortüzeket és koponyákat statikus 3D modellekként jeleníti meg ütközés és zsákmány módosítása nélkül: Ki, Közeli (32) vagy Teljes (64)."
+features.mwProps3d.near,Közeli (32)
+features.mwProps3d.full,Teljes (64)
+"features.dffHotbarBars.title","Gyorselérési sávok"
+"features.dffHotbarBars.note","Hány 10 helyes gyorselérési sáv érhető el (1–4). Válts aktív sávot a CapsLock vagy - / = gombbal, vagy kattints taktikai szünetben."
+"features.dffHotbarBars.b1","1 sáv"
+"features.dffHotbarBars.b2","2 sáv"
+"features.dffHotbarBars.b3","3 sáv"
+"features.dffHotbarBars.b4","4 sáv"
+"features.dffHotbarLayout.title","Többsávos elrendezés"
+"features.dffHotbarLayout.note","Két egymás feletti sáv megjelenítése az életerő felett, vagy csak az aktív sáv oldalfülekkel."
+"features.dffHotbarLayout.stacked","2 sor egymás felett"
+"features.dffHotbarLayout.paged","1 sor (lapozható)"
+"features.dffHotbarChord.title","2. sáv módosító"
+"features.dffHotbarChord.note","Tartsd lenyomva az 1–0 gombokkal a második sáv közvetlen aktiválásához. Az Alt + 1..0 elrejti a módkereket."
+"features.dffHotbarChord.alt","Alt + 1..0"
+"features.dffHotbarChord.shift","Shift + 1..0"
+"features.dffHotbarChord.ctrl","Ctrl + 1..0"
+"features.dffHotbarChord.custom","Egyéni gomb (Irányítás)"
+"features.dffHotbarChord.off","Ki (csak váltás / kattintás)"
+"input.action.hotbarFlip","Aktív gyorselérési sáv váltása"
+"input.action.hotbarPrev","Előző sávoldal"
+"input.action.hotbarNext","Következő sávoldal"
+"input.action.hotbarModifier","2. sáv módosító (tartás + 1..0)"
+"hotbar.pageCaption","Gyorsáv {0}"
+"naval.boarding.quartermaster","Szállásmester"
+"naval.boarding.lieutenant","Hadnagy"
+"naval.boarding.firstMate","Első tiszt"
+"naval.boarding.duelTitle","Kapitánypárbaj: {name}"
+"naval.boarding.duelSub","{captain} kapitány egyedül hív ki!"
+"naval.boarding.duelState","Győzd le {captain} kapitányt párbajban"
+"naval.boarding.duelStart","Elfogyott a legénység — {captain} kapitány párbajra lép elő! A legénységed visszahúzódik."
+"naval.boarding.duelPureWon","Becsületes párbaj! Egyedül győzted le {captain} kapitányt (+bónusz zsákmány és hírnév)."
+"naval.boarding.duelPureLog","Tiszta kapitánypárbaj megnyerve a(z) {name} fedélzetén."
+"naval.boarding.wonLog","{name} elfoglalva csáklyázással."
+"naval.boarding.captainFellSurge","{captain} kapitány elesett! A maradék legénység tétovázva tódul fel alulról!"
+"naval.boarding.reinforce","Erősítés tör elő a fedélzet alól! (+{n})"
+"naval.boarding.belowDecks","{n} a fedélzet alatt"
+"naval.spyglass.boarders","Csáklyázók"
+"naval.spyglass.duel","Kapitánypárbaj (1v1)"
+"naval.spyglass.boardersEst","~{n} védő"
+"naval.map.legendCache","Kincs / Tengeri pont"
+"naval.charts.showOnMap","Mutatás a térképen"
+"naval.charts.discard","Eldobás"
+"naval.charts.here","Ezeken a vizeken"
+"naval.charts.liveDist","{dist} {dir} tőled"
+"naval.site.cacheTag","Kincsesláda"
+"naval.site.cacheNear","Kincs ({near})"
+"naval.site.salvageTag","Roncsmentés"
+"naval.site.strandTag","Parti zsákmány"
+"naval.site.cacheSpotted","Őrszem: Kincsesláda észlelve ~{dist} m ({dir})!"
+"naval.site.salvageSpotted","Őrszem: Hajóroncs észlelve ~{dist} m ({dir})!"
+"naval.site.cacheSub","Lebegő kincsesláda"
+"naval.site.salvageSub","Lebegő roncs"
+"naval.site.spyglassPickup","Hajózz 10 m-en belülre a kiemeléshez"
+"naval.site.cacheRaisedLog","Kincs kiemelve ({gold} arany, {n} tárgy)."
+"menu.test.seaSandboxTitle","Tengeri homokozó (Hajón)"
+"menu.test.seaSandboxBlurb","15. szintű kapitány közvetlenül egy felfegyverzett galleon kormányánál a nyílt Iliac-öbölben teljes legénységgel, 10 000 arannyal, kincstérképekkel és konzolparancsokkal (sea help)."
+"menu.test.enterSeaSandbox","Fedélzetre (Homokozó)"
+naval.mat.timberHint,"Fakötegek (favágófejszével), deszkák vagy rönkök, vagy Ácskészletek (hajóácsoknál)"
+naval.mat.ironHint,"Vas (alkimistáktól vagy kikötői tőzsdékről), vas-/acélöntvények, vagy egyszerű vasfegyverek/lemezek beolvasztva"
+naval.mat.pitchHint,"Olaj (vegyeskereskedések), fenyőágak vagy borostyán (alkimisták), gyanta (favágás) vagy Ácskészletek (hajóácsok)"
+naval.refit.whereToFind,"Hol találhatók a hiányzó anyagok:"

@@ -44,6 +44,8 @@ import { waterBedOf, flatGrid } from '../world/water/waterBed.js';   // WATER-NE
 import { createRipples, createRippleStir, RIPPLE_SPAN, RIPPLE_CELLS } from '../world/water/waterRipples.js';   // AUDIT WATER-NEXT m12: the rings round a wading player, the streaming world's own stir
 import { GROUND_OFFSET, GROUND_TILE_DIM } from '../world/rmbLayout.js';
 import { GROUND_RECORD_LIMIT } from '../world/terrain/terrainTiles.js';   // AUDIT WATER-NEXT m8: MeshReader.cs:487's marker, one home
+import { createMwPropsLayer } from './mwProps3d.js';
+import { mwPropSpecOf } from '../formats/morrowind/mwPropsMap.js';
 import { climbRigInput } from '../player/climb/climbPose.js';   // CLIMB6: the body's limbs on the climb
 import { PlayerMotor, startRestGroundedCheck, motionBagOf, CAPSULE_RADIUS } from '../player/motor.js';   // the rest gate's grounded input, one home; WW2: the one motion bag
 import { exteriorSurfaces, downProbe, rayDistanceFor, ON_EXTERIOR_WATER, exteriorSwimming } from '../player/exteriorSurface.js';   // ROAD-B (b3): PlayerMotor's three exterior surface methods; OT1: IsPlayerSwimming above ground
@@ -74,7 +76,7 @@ import { composeContents } from '../systems/worldHover.js';   // WORLD-HOVER: th
 import { mobilePersonName, lootPileName } from '../systems/worldTooltips.js';   // WORLD-HOVER H2: MobilePersonNPC.NameNPC (.cs:299-302); M5: a dropped pile's word (.cs:534-548), outdoors too
 import { wagonHoverName } from '../player/eyeOfTheBeholder/eotbWagon.js';   // WORLD-HOVER M6: the cart's word, beside its producer
 import { waterSourceHoverName } from '../systems/survival/items.js';   // WORLD-HOVER M6: a water source's word, beside its producer
-import { mwViewFrame, mwViewWheel, mwViewDrawBody, mwViewFootstep, mwViewAttachWagon, mwViewDrawWagon, mwViewWagonTargets, setEotbCartYields, mwViewWagonActivate, mwViewFirstPerson } from '../player/mwView.js';   // MW-D25: the Morrowind camera; AUDIT-EOTB2: the sprite's stride
+import { mwViewFrame, mwViewWheel, mwViewDrawBody, mwViewFootstep, mwViewAttachWagon, mwViewDrawWagon, mwViewWagonTargets, setEotbCartYields, mwViewWagonActivate, mwViewFirstPerson, mwViewStepOrbitInput, mwViewOrbitDelta } from '../player/mwView.js';   // MW-D25: the Morrowind camera; AUDIT-EOTB2: the sprite's stride
 import { mwViewAttachHorse, mwViewSaddle, mwViewHorseRig } from '../player/mwView.js';   // COATS3D: the 3D horse under the Morrowind body - its rig, the saddle the body sits
 import { PITCH_LIMIT } from '../player/mwCamera.js';   // MW-D30: camera.cpp:323-331's own clamp
 import { getStaticDoors } from '../world/staticDoors.js';
@@ -88,7 +90,7 @@ import { realWindowsMode, clockFogColor } from '../render/realWindows.js';   // 
 import { CITY_LIGHT_COLOR, LIGHTS_ARCHIVE, collectCityLights, nearestLights, streetLanternAnimator, streetLightRange } from '../world/city/cityLights.js';
 import { isHearthFlat } from '../systems/survival/hearth.js';   // HEARTH1: which of those lanterns is a fire you could cook on
 import { syncLightingLane, lanternColor } from '../render/enhancedLighting.js';   // EL1
-import { withPlayerLights } from './magicCandle.js';   // X11/T1: the lights the PLAYER carries
+import { withPlayerLights, playerLightColors } from './magicCandle.js';   // X11/T1: the lights the PLAYER carries
 import { playerTorchLight } from '../systems/playerTorch.js';   // T1
 import { thunderlockMuzzleLight } from '../systems/thunderlock.js';   // FIELD-GUN13: the muzzle flash is a light the player carries, the torch's own shape
 import { applyClimate, getTerrainGroundArchive, getNatureArchive, climateSeasonFromMinutes, INTERIOR_SEASON } from '../world/climateSwaps.js';   // A1: the season is the calendar's, and an interior's is Summer whatever the date
@@ -1196,6 +1198,7 @@ export async function bootExterior(canvas, renderer, params, status) {
     seasonal: seasons ? { key: (a) => (seasons.lookup(a, 1) ? `s${seasons.installedSeason}.${seasons.generation}` : ''), picture: (a, r) => seasons.lookup(a, r)?.texture ?? null, generation: () => seasons.generation } : null,   // AUDIT LPT C2: the season only where it re-skins the tree's own archive (world.js)
   }) : null;
   const lptHandles = [], lptGroups = [], lptSway = new Map(), lptWindfall = new Map();   // WINDFALL1: and its share under Windfall's law
+  const mwProps = createMwPropsLayer(renderer);
   for (const [key, centers] of flatGroups) {
     const [archive, record] = key.split('_').map(Number);
     const t = textureFiles.get(archive);
@@ -1231,12 +1234,25 @@ export async function bootExterior(canvas, renderer, params, status) {
       continue;
     }
     const size = plain;   // the record, uploaded (world/naturePicture.js)
-    const batch = renderer.createBillboardBatch(archive, record, size, centers);
-    batch._box = flatBatchAabb(centers, size);   // EV3: world-space here - this host has no floating origin
-    batch.sway = floraSwayOf(archive, natureArchive, size.h);   // WIND3: the flora lean with the wind, nothing else does
-    batch.windfall = windfallResponse(archive, record);   // WINDFALL1: its record's wind mask (every nature batch, as the mod patches them)
-    armFlatAnim(batch, t, archive, record, flatAnims, uploadRecordFrame);
-    billboardBatches.push(batch);
+    if (mwPropSpecOf(archive, record)) {
+      for (const c of centers) {
+        const single = [c];
+        const batch = renderer.createBillboardBatch(archive, record, size, single);
+        batch._box = flatBatchAabb(single, size);
+        batch.sway = floraSwayOf(archive, natureArchive, size.h);
+        batch.windfall = windfallResponse(archive, record);
+        armFlatAnim(batch, t, archive, record, flatAnims, uploadRecordFrame);
+        billboardBatches.push(batch);
+        mwProps.add(archive, record, batch, c, size);
+      }
+    } else {
+      const batch = renderer.createBillboardBatch(archive, record, size, centers);
+      batch._box = flatBatchAabb(centers, size);   // EV3: world-space here - this host has no floating origin
+      batch.sway = floraSwayOf(archive, natureArchive, size.h);   // WIND3: the flora lean with the wind, nothing else does
+      batch.windfall = windfallResponse(archive, record);   // WINDFALL1: its record's wind mask (every nature batch, as the mod patches them)
+      armFlatAnim(batch, t, archive, record, flatAnims, uploadRecordFrame);
+      billboardBatches.push(batch);
+    }
     flatCount += centers.length;
     if (isCoverFlat(archive, record, size)) collider.cover.add('tact1:flats', centers.flatMap((c) => coverProxies(c, size, { tree: archive === natureArchive && isTreeRecord(natureArchive, record) })));   // TACT1; AUDIT TACT B2: a tree's trunk and crown
   }
@@ -3667,7 +3683,7 @@ export async function bootExterior(canvas, renderer, params, status) {
       if (!upBefore && windowUp()) break;
     }
     if (spent) return;
-    if (e.code === 'AltLeft') e.preventDefault();
+    if (e.code === 'AltLeft' || e.key === 'Alt' || e.key === 'AltGraph') e.preventDefault();
     // DFU parity: mouselook is the resting state - any gameplay
     // keypress re-engages a dropped lock (no click-to-look mode).
     if (!gamePaused() && document.pointerLockElement !== canvas) requestLook(canvas);
@@ -3836,7 +3852,7 @@ export async function bootExterior(canvas, renderer, params, status) {
   // anything; DFU's buttons hear both edges (Button.cs:79-92) and the
   // travel popup's EXIT is the deferral that needs the release.
   letGoOnBlur(keys, latch.edge);   // KEYS-BLUR: a key held as the page lost focus is let go
-  addEventListener('keyup', (e) => { keys.delete(e.code); noteKeyUp(latch.edge, e.code); if (e.code === 'Escape') backButtonHeld = false; if (e.code === 'AltLeft') e.preventDefault(); townTalk.keyup(e); modes?.keyup?.(e); });   // ROAD-E E1: the up seam reaches BOTH slots this host feeds - the outer overlay and the mode machine's
+  addEventListener('keyup', (e) => { keys.delete(e.code); noteKeyUp(latch.edge, e.code); if (e.code === 'Escape') backButtonHeld = false; if (e.code === 'AltLeft' || e.key === 'Alt' || e.key === 'AltGraph') e.preventDefault(); townTalk.keyup(e); modes?.keyup?.(e); });   // ROAD-E E1: the up seam reaches BOTH slots this host feeds - the outer overlay and the mode machine's
   // U45: Actions.ActivateCursor (Enter) frees the mouse during play
   // and takes it back - PlayerMouseLook.cursorActive, which had been
   // bound since I1 with no consumer at all. Without it the large HUD
@@ -3966,7 +3982,9 @@ export async function bootExterior(canvas, renderer, params, status) {
     // camera - PlayerMouseLook.ApplyLook (:126); the frame pays it out
     // at MouseLookSmoothingFactor. HANDEDNESS (mat4's law): mouse-right
     // turns toward +x = screen-right; the pitch clamp is the filter's.
-    lookFilter.add(e.movementX * lookScale(), -e.movementY * lookScale() * lookInvert());
+    const _ldx = e.movementX * lookScale();
+    const _ldy = -e.movementY * lookScale() * lookInvert();
+    if (!mwViewOrbitDelta(_ldx, _ldy)) lookFilter.add(_ldx, _ldy);
   });
   // U41: `!townTalk.overlayActive` is the dungeon host's own gate
   // (dungeon.js:"MWCROUCH: the frame's", "a right-click on a window is the window's...
@@ -3990,7 +4008,9 @@ export async function bootExterior(canvas, renderer, params, status) {
   addEventListener('mouseup', (e) => { const wasSwing = (swingDownBtn >= 0 && e.button === swingDownBtn) || isSwingButton(e.button); if (wasSwing) { swingDownBtn = -1; rightHeld = false; } const mc = mouseCode(e.button); if (mc) { keys.delete(mc); noteKeyUp(latch.edge, mc); } if (wasSwing && walkMode && modeNow() === 'exterior') weaponRig.attackInput(0, 0, false); });   // the RELEASE is never gated - a window opened mid-swing must still let go
   const inputHooks = {   // GP1: one hooks object for the finger AND the pad   // mobile: stick synthesizes WASD; the right half is classified (TI1)
     look: (dx, dy) => {
-      lookFilter.add(dx * lookScale(), -dy * lookScale() * lookInvert());   // AUDIT 28 W7: through the look filter (HANDEDNESS, mat4's law)
+      const _ldx = dx * lookScale();
+      const _ldy = -dy * lookScale() * lookInvert();
+      if (!mwViewOrbitDelta(_ldx, _ldy)) lookFilter.add(_ldx, _ldy);   // AUDIT 28 W7: through the look filter (HANDEDNESS, mat4's law)
     },
     // TI1: the swipe is the RMB drag - the mousemove arm above, on a
     // finger: this host's rig on the street, the modal rig through
@@ -5403,6 +5423,8 @@ export async function bootExterior(canvas, renderer, params, status) {
       // UpdatePlayerMusicArrested (:568-571). Checked FIRST in
       // AssignPlaylist and overrides the environment entirely.
       arrested: Boolean(playerEntity.arrested),
+      regionIndex: playerEntity.regionIndex,
+      inCombat: Boolean(areEnemiesNearby(exteriorFoePool()) || playerHarmedWithin(TACTICAL_CONSUME_HARM_TAIL_MS)),
     }, modes?.musicContext?.() ?? null);
 
     // AUDIT 64 F10 - PlayerEnterExit.Update's holiday-text drain
@@ -5457,6 +5479,12 @@ export async function bootExterior(canvas, renderer, params, status) {
     noteLocalPlayer(walkMode ? player.pos : cam.pos, [Math.sin(cam.yaw), 0, Math.cos(cam.yaw)], playerEntity?.reflexes);   // TACT2: where I stand and face - AUDIT TACT D2: before the building's and the dungeon's frames too
     tickTactics(foeFrameDt(gamePaused() || _questBoxHoldsFoes() || (_mode() === 'dungeon' && !!modes?.dungeonCtx?.uiOverlayActive) ? 0 : dt * combatSimScale()));   // AUDIT TACT D10/A3: the brain's clock is the foes' own step; AUDIT TELL H1: a dungeon's window holds its foes, and their wind-ups with them
     if (_mode() !== _torchesMode) { droppedTorches.destroyAll(); weaponRig.silenceTorch();   /* DISC6: the street's rig leaves (or retakes) the frame - its torch loop falls silent, and the rig that ticks starts its own */ if (_torchesMode === 'exterior') lefay.destroyAll();   /* LEFAY1: its collider down, never carried in */ _torchesMode = _mode(); }   // HT1
+    mwViewStepOrbitInput({
+      toggleHeld: held(keys, 'TogglePerspective'),
+      orbitKeyHeld: held(keys, 'CameraOrbit'),
+      blocked: !walkMode || gamePaused() || (modes?.overlayHeld ?? false) || modeWheel.isOpen() || (tpMode && !!rig),
+      dt,
+    });
     if (modes.frame(dt, now)) {
       if (!skyInside) { skyInside = true; sky.setInside(true); }   // DS1: InteriorTransitionEvent
       // WM4c: inside a building or a dungeon the exterior parent is
@@ -5947,11 +5975,12 @@ export async function bootExterior(canvas, renderer, params, status) {
           raycast: (o, d, m) => Math.min(collider.raycast(o, d, m), hcc.cameraHit(o, d, m)),   // WAGONS3: my driven wagon's body a wall to the camera on its bench
           spherecast: (o, r, d, m) => { const h = Math.min(collider.sphereCast(o, r, d, m).dist, hcc.cameraHit(o, d, m, r)); return Number.isFinite(h) ? h : null; } })   // MAC-A: castSphere's seam beside the ray - the camera's two obstacle guards are sphere casts (camera.cpp:186, :200)
       : { eye: cam.pos, thirdPerson: false };
+    const _viewFwd = mwv.look ?? fwd;
     const target = shotMode && !walkMode && !_shotPosed
       ? [extentX * 0.46, 6, extentZ * 0.5]
       : riding
         ? [cam.pos[0] + fwd[0], cam.pos[1] + fwd[1], cam.pos[2] + fwd[2]]
-        : [mwv.eye[0] + fwd[0], mwv.eye[1] + fwd[1], mwv.eye[2] + fwd[2]];   // MW-D25: ahead of the machine's eye
+        : [mwv.eye[0] + _viewFwd[0], mwv.eye[1] + _viewFwd[1], mwv.eye[2] + _viewFwd[2]];   // MW-D25: ahead of the machine's eye
     const eye = shotMode && !walkMode && !_shotPosed
       ? [extentX * 0.565, 11, extentZ * 0.72]
       : riding
@@ -6124,17 +6153,17 @@ export async function bootExterior(canvas, renderer, params, status) {
     const lit = withPlayerLights(holdSel ? holdSel.data : lightsOn
       ? nearestLights(cityLights, eye, renderer.maxPointLights, lightAnimator.ranges)   // EL1: the installed set's cap
       : new Float32Array(0),
-    magic?.candleLight(), playerTorchLight(playerEntity, player.feetAt(), cam.yaw), thunderlockMuzzleLight(playerEntity, player.feetAt(), cam.yaw), ...camps.lights(), ...droppedTorches.lights());   // X11: the candle burns by day too - the effect has no time gate; T1: so does the torch; HT1 the dropped lights; FIELD-GUN13 the muzzle flash; DISC13-A the hand lights ride the render feet (feetAt), as the camera does
+    magic?.candleLight(), ...(magic?.boltLights?.(cam.pos) ?? []), playerTorchLight(playerEntity, player.feetAt(), cam.yaw), thunderlockMuzzleLight(playerEntity, player.feetAt(), cam.yaw), ...camps.lights(), ...droppedTorches.lights());   // X11: the candle burns by day too - the effect has no time gate; T1: so does the torch; HT1 the dropped lights; FIELD-GUN13 the muzzle flash; DISC13-A the hand lights ride the render feet (feetAt), as the camera does
     // WOD4: what withPlayerLights prepended wears the shared colour, the selection its own (world.js's _wodSetLights)
-    renderer.setPointLights(lit, CITY_LIGHT_COLOR_F32,
-      holdSel ? wodLightColors(lit.length / 4, lit.length / 4 - holdSel.data.length / 4, holdSel.colors, CITY_LIGHT_COLOR_F32) : null);
+    const baseCols = holdSel ? wodLightColors(lit.length / 4, lit.length / 4 - holdSel.data.length / 4, holdSel.colors, CITY_LIGHT_COLOR_F32) : null;
+    renderer.setPointLights(lit, CITY_LIGHT_COLOR_F32, playerLightColors(lit, baseCols, CITY_LIGHT_COLOR_F32));
     renderer.setClearColor(SKY_CLEAR);   // INCIDENT 2026-09-04 / REVIEW 2026-09-05: this frame is the EXTERIOR's (the mode frames returned above and clear black in worldModes) - CameraClearManager.cs:51-57
     renderer.setFlashLight(sky.lightningLight() ?? boltFrame.flash);   // DS1: Dynamic Skies' LightningFlash, composed first on the point-light channel just stored; BOLT: else a near ground strike's own light
     renderer.setWorldViewport(worldViewportRect(canvas.clientWidth, canvas.clientHeight));   // E5: ViewportChanger.Update, every frame
     renderer.beginFrame(proj, view, sunDirection(minute), WORLD_FRAME);   // AUDIT-EL F5: a WORLD frame - the lane replays its records for this one
     renderer.setWet(wetGround.tick({ minutes: playerTicker.classicMinutes, shown: fx.shown, intensity: fx.intensity, snow: fx.snow, tsec: now / 1000 }));   // after beginFrame, which dries it
     renderer.setCloudShadow(sky?.cloudShadow ?? null);   // VC4: the frame's deck, for the body and everything before the terrain
-    mwViewDrawBody(canvas, { proj, view, eye, feet: player.bodyFeetAt(), yaw: player.bodyYawFor(cam.yaw), viewYaw: cam.yaw });   // MW-D24; DISC18: the body at the capsule's own feet, not the camera's smoothed ones
+    mwViewDrawBody(canvas, { proj, view, eye, feet: player.bodyFeetAt(), yaw: player.bodyYawFor(cam.yaw), viewYaw: mwv.viewYaw ?? cam.yaw });   // MW-D24; DISC18: the body at the capsule's own feet, not the camera's smoothed ones
     hcc.draw3d(canvas, { eye, proj, view });   // COATS3D: Horse Cart and Cargo's horses, 3D on the Morrowind lane
     mwViewDrawWagon(renderer, texRemap, streetCull);   // EOTB-IL: the cart, when the transport is the cart; PERF-WAGON: by the street's view test
     camps.draw(renderer, texRemap, streetCull);   // SURV3: the tents; PERF-WAGON: by the street's view test
@@ -6228,7 +6257,8 @@ export async function bootExterior(canvas, renderer, params, status) {
     }
     // Classic Daggerfall billboards rotate about Y only: right from the view,
     // up stays world-Y.
-    const camRight = new Float32Array([Math.cos(cam.yaw), 0, -Math.sin(cam.yaw)]);
+    const _bbYaw = mwv.viewYaw ?? cam.yaw;
+    const camRight = new Float32Array([Math.cos(_bbYaw), 0, -Math.sin(_bbYaw)]);
     if (shotMode) {
       const dx = target[0] - eye[0];
       const dz = target[2] - eye[2];
@@ -6371,6 +6401,7 @@ export async function bootExterior(canvas, renderer, params, status) {
     bloodMarks.draw(camRight, UP_Y);   // BLOOD1a: the marks go down BEFORE the billboards, so a body standing in its own blood is over it and not under it. ABOVE setFlatWind for the reason its own neighbour gives: WIND3 pins the wind and the draw as ADJACENT.
     if (lowPolyTrees && lptSets.length) { if (cullOn) spherePlanes(_pv, _lptPlanes); lowPolyTrees.frame(lptSets, cam.pos[0], cam.pos[1], cam.pos[2], lptOpts); }   // LPT1: the near 3D trees, for the flats' call below - culled to the frame's view (AUDIT LPT B4)
     renderer.setFlatWind(floraSwayOn() && wd.on ? [wd.windV[0], wd.windV[1], now / 1000, wd.gust] : null, floraSwayOn() && wd.on ? windfallLaw : null);   // WIND3: the flats lean with the one wind; the flora batches carry their share (sway); WINDFALL1: by the mod's law while it is on
+    mwProps.draw(cam.pos);
     renderer.drawBillboards(_visBatches, camRight, UP_Y);
     if (_castBatches.length) renderer.recordShadowBillboards(_castBatches, camRight, UP_Y);   // SHADOW-REACH: for the maps alone, on the same wind
     if (magic.batches().length) renderer.drawBillboards(magic.batches(), camRight, UP_Y);   // M2: spell missiles in flight

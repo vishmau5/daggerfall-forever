@@ -4416,7 +4416,7 @@ features.mwInventoryBody.follow,"Urmează persoana a treia"
 features.mwInventoryBody.note,"Alege cum apare personajul în inventar: urmează persoana a treia, mereu 3D cu date Morrowind sau mereu păpușa 2D."
 features.mwInventoryBody.paperdoll,"Mereu Paperdoll"
 features.mwInventoryBody.title,"Figura jucătorului în inventar"
-features.mwItemIcons.note,"With Morrowind data, items in your inventory and quickslots are shown as rendered 3D ground meshes. Off shows classic 2D item sprites."
+features.mwItemIcons.note,"Cu datele Morrowind, alegeți cum apar pictogramele obiectelor în inventar și sloturile rapide: sprite-uri clasice (Oprit), modele 3D pentru echipament (3D Echipament), modele 3D pentru toate obiectele mapate (3D Toate) sau pictogramele 2D pictate din Morrowind (2D Pictat)."
 features.mwItemIcons.title,"Morrowind Item Icons"
 features.mwModelDetail.note,"Cu corpul Morrowind, Pixelat desenează corpurile, caii și brațele tale în pixeli mari, ca sprite-urile clasice. Clar le desenează la rezoluția completă a ecranului tău și folosește mai multă memorie video."
 features.mwModelDetail.pixel,"Pixelat"
@@ -5316,6 +5316,7 @@ icmap.university,"Universitatea Arcană"
 icmap.way,"Calea Împăratului Verde"
 input.action.blockParry,"Block / Parry (hold to block, tap to parry)"
 input.action.decorate,"Mobilează această cameră"
+input.action.cameraOrbit,"Rotește camera în jurul eroului (pers. a 3-a, ține apăsat)"
 input.action.holdFreeMouse,"Ține apăsat pentru cursor liber (eliberează pentru privire)"
 input.action.professions,"Deschide pagina Profesii, sau pagina Meșteșuguri la o stație"
 input.action.pvpFlag,"PvP pornit / oprit"
@@ -12746,3 +12747,113 @@ features.tacticalSpellcasting.hard,"Tactic (dur)"
 tacticalCast.holdToFire,"Țineți butonul apăsat pentru a lansa."
 tacticalCast.interrupted,"Lansare întreruptă!"
 tacticalCast.noTouchTarget,"Nicio țintă la distanță de atingere."
+features.mwArtifactModels.title,"Modele de artefacte Morrowind"
+features.mwArtifactModels.note,"Cu datele din Morrowind, artefactele emblematice Elder Scrolls folosesc modelele 3D și pictogramele lor unice din Morrowind în mâini, pe corp, în inventar și pe suporturile de perete. Oprit folosește modele standard după material."
+menu.mw.media,"Audio"
+menu.mw.mediaSummary,"{sounds} sunete · {music} piese"
+"features.mwSpellLights.title","Luminile proiectilelor magice (Morrowind)"
+"features.mwSpellLights.note","Cu datele Morrowind, proiectilele magice în zbor proiectează lumină dinamică colorată pe pereții și podelele apropiate (până la 4 proiectile). Oprit dezactivează aceste lumini."
+features.mwItemIcons.3dEquip,"3D Echipament"
+features.mwItemIcons.3dAll,"3D Toate"
+features.mwItemIcons.2d,"2D Pictat"
+features.mwBooks.title,"Biblioteca Morrowind"
+features.mwBooks.note,"Cu datele Morrowind, adaugă peste 300 de cărți ilustrate din Morrowind în librării, pe rafturi și în pradă: Oprit, doar în regiunile Morrowind sau în toate cele 71 de regiuni ale Tamrielului."
+features.mwBooks.morrowind,"Doar Morrowind"
+features.mwBooks.all,"Tot Tamrielul"
+features.mwGearSets.title,Seturi regionale de echipament din Morrowind
+features.mwGearSets.note,"Cu datele Morrowind, adaugă seturi regionale de armuri și arme din Morrowind, Imperiale și Nordice în magazine, la gărzi, NPC-uri și inamici: Oprit, Regional sau toate cele 71 de regiuni din Tamriel."
+features.mwGearSets.regional,Regional
+features.mwGearSets.all,Tot Tamrielul
+mwgear.style.imperial_steel,Oțel imperial
+mwgear.style.imperial_templar,Templier imperial
+mwgear.style.imperial_studded,Cu ținte imperial
+mwgear.style.bonemold,Os modelat
+mwgear.style.bonemold_armun,Os Armun-An
+mwgear.style.bonemold_gah,Os Gah-Julan
+mwgear.style.chitin,Chitină
+mwgear.style.indoril,Indoril
+mwgear.style.glass,Sticlă
+mwgear.style.nordic_fur,Blană nordică
+mwgear.style.dreugh,Dreugh
+mwgear.style.dragonscale,Solzi de dragon
+mwgear.style.royal_guard,Garda Regală
+mwgear.style.dark_brotherhood,Frăția Întunecată
+mwgear.style.nordic_mail,Zale nordice
+mwgear.style.stalhrim,Stalhrim
+mwgear.style.imperial,Imperial
+mwgear.style.nordic,Nordic
+settings.sec.morrowindAudio,Cu audio din Morrowind
+features.mwCreatureSounds.title,Sunete de creaturi din Morrowind
+features.mwCreatureSounds.note,"Cu datele Morrowind, înlocuiește răgetele, mârâiturile și sunetele de atac ale monștrilor compatibili cu sunete din Morrowind."
+features.mwSfx.title,Efecte de vrăji și interfață din Morrowind
+features.mwSfx.note,"Cu datele Morrowind, înlocuiește sunetele de lansare și impact al vrăjilor, cărților, aurului, ușilor și obiectelor cu efecte din Morrowind."
+features.mwVoices.title,Voci NPC și de luptă din Morrowind
+features.mwVoices.note,"Cu datele Morrowind, înlocuiește strigătele de luptă ale inamicilor și adaugă saluturi rasiale ale NPC-urilor și voci de Ordinatori."
+features.mwMusic.title,Muzică din Morrowind
+features.mwMusic.note,"Cu datele Morrowind, redă coloana sonoră din Morrowind pentru explorare, luptă și momente speciale: Oprit, doar în Morrowind sau oriunde în Tamriel."
+features.mwMusic.morrowind,Morrowind
+features.mwMusic.everywhere,Oriunde
+features.mwProps3d.title,Obiecte 3D din Morrowind
+features.mwProps3d.note,"Cu datele Morrowind, afișează butoaiele, sacii, coșurile, urnele, mangalele, focurile de tabără și craniile apropiate ca modele 3D statice fără a modifica coliziunile sau prada: Oprit, Aproape (32) sau Complet (64)."
+features.mwProps3d.near,Aproape (32)
+features.mwProps3d.full,Complet (64)
+"features.dffHotbarBars.title","Bare rapide"
+"features.dffHotbarBars.note","Câte bare de 10 sloturi sunt disponibile (1 până la 4). Schimbă bara activă cu CapsLock sau - / =, ori dă clic în pauza tactică."
+"features.dffHotbarBars.b1","1 bară"
+"features.dffHotbarBars.b2","2 bare"
+"features.dffHotbarBars.b3","3 bare"
+"features.dffHotbarBars.b4","4 bare"
+"features.dffHotbarLayout.title","Aspect multi-bară"
+"features.dffHotbarLayout.note","Afișează două bare suprapuse deasupra indicatorilor vitali sau doar bara activă cu file."
+"features.dffHotbarLayout.stacked","2 rânduri suprapuse"
+"features.dffHotbarLayout.paged","1 rând (pagini)"
+"features.dffHotbarChord.title","Modificator a 2-a bară"
+"features.dffHotbarChord.note","Ține apăsat acest modificator cu tastele 1–0 pentru a activa direct a doua bară. Alt + 1..0 suprimă roata de mod."
+"features.dffHotbarChord.alt","Alt + 1..0"
+"features.dffHotbarChord.shift","Shift + 1..0"
+"features.dffHotbarChord.ctrl","Ctrl + 1..0"
+"features.dffHotbarChord.custom","Tastă proprie (Controale)"
+"features.dffHotbarChord.off","Oprit (doar schimbare / clic)"
+"input.action.hotbarFlip","Schimbă bara activă"
+"input.action.hotbarPrev","Pagina anterioară a barei"
+"input.action.hotbarNext","Pagina următoare a barei"
+"input.action.hotbarModifier","Modificator a 2-a bară (ține + 1..0)"
+"hotbar.pageCaption","Bară {0}"
+"naval.boarding.quartermaster","Intendent"
+"naval.boarding.lieutenant","Locotenent"
+"naval.boarding.firstMate","Secund"
+"naval.boarding.duelTitle","Duelul căpitanului: {name}"
+"naval.boarding.duelSub","Căpitanul {captain} te provoacă singur!"
+"naval.boarding.duelState","Învinge-l pe căpitanul {captain} în duel"
+"naval.boarding.duelStart","Echipajul a căzut — căpitanul {captain} iese la duel! Echipajul tău stă deoparte."
+"naval.boarding.duelPureWon","Duel de onoare! L-ai învins pe căpitanul {captain} singur (+pradă și renume bonus)."
+"naval.boarding.duelPureLog","Duel pur al căpitanului câștigat la bordul {name}."
+"naval.boarding.wonLog","{name} capturată prin abordaj."
+"naval.boarding.captainFellSurge","Căpitanul {captain} a căzut! Restul echipajului năvălește șovăitor de jos!"
+"naval.boarding.reinforce","Întăriri urcă de sub punte! (+{n})"
+"naval.boarding.belowDecks","{n} sub punte"
+"naval.spyglass.boarders","Abordaj"
+"naval.spyglass.duel","Duelul căpitanului (1v1)"
+"naval.spyglass.boardersEst","~{n} apărători"
+"naval.map.legendCache","Comoară / Punct marin"
+"naval.charts.showOnMap","Arată pe hartă"
+"naval.charts.discard","Aruncă"
+"naval.charts.here","În aceste ape"
+"naval.charts.liveDist","{dist} {dir} de tine"
+"naval.site.cacheTag","Comoară"
+"naval.site.cacheNear","Comoară ({near})"
+"naval.site.salvageTag","Epavă"
+"naval.site.strandTag","Pradă de coastă"
+"naval.site.cacheSpotted","Veghe: Cufăr cu comoară zărit la ~{dist} m ({dir})!"
+"naval.site.salvageSpotted","Veghe: Epavă zărită la ~{dist} m ({dir})!"
+"naval.site.cacheSub","Comoară plutitoare"
+"naval.site.salvageSub","Epavă plutitoare"
+"naval.site.spyglassPickup","Apropie-te la 10 m pentru a ridica"
+"naval.site.cacheRaisedLog","Comoară ridicată ({gold} aur, {n} obiecte)."
+"menu.test.seaSandboxTitle","Sandbox naval (Pe navă)"
+"menu.test.seaSandboxBlurb","Căpitan nivel 15 direct la cârma unui galion înarmat în Golful Iliac cu echipaj complet, 10.000 aur, hărți de comori și comenzi consolă (sea help)."
+"menu.test.enterSeaSandbox","La bord (Sandbox)"
+naval.mat.timberHint,"Legături de lemn (cu toporul), scânduri sau bușteni, ori Provizii de dulgher (la constructori navali)"
+naval.mat.ironHint,"Fier (alchimiști sau burse portuare), lingouri de fier/oțel, ori arme/armuri simple de fier topite"
+naval.mat.pitchHint,"Ulei (magazine generale), crengi de pin sau chihlimbar (alchimiști), rășină (tăiat lemne) ori Provizii de dulgher (constructori navali)"
+naval.refit.whereToFind,"Unde găsești materialele lipsă:"

@@ -4416,7 +4416,7 @@ features.mwInventoryBody.follow,"Podle třetí osoby"
 features.mwInventoryBody.note,"Zvolte zobrazení postavy v inventáři: podle třetí osoby, vždy 3D s daty Morrowindu, nebo vždy klasická 2D figurína."
 features.mwInventoryBody.paperdoll,"Vždy 2D panenka"
 features.mwInventoryBody.title,"Postava hráče v inventáři"
-features.mwItemIcons.note,"With Morrowind data, items in your inventory and quickslots are shown as rendered 3D ground meshes. Off shows classic 2D item sprites."
+features.mwItemIcons.note,"S daty Morrowindu zvolte podobu ikon předmětů v inventáři a rychlých slotech: klasické sprity (Vyp.), 3D modely výbavy (3D Výbava), 3D modely všech mapovaných předmětů (3D Vše) nebo malované 2D ikony z Morrowindu (2D Malované)."
 features.mwItemIcons.title,"Morrowind Item Icons"
 features.mwModelDetail.note,"S tělem Morrowindu kreslí Pixelové těla, koně a tvé paže ve velkých pixelech jako klasické sprity. Ostré je kreslí v plném rozlišení tvé obrazovky a spotřebuje víc videopaměti."
 features.mwModelDetail.pixel,"Pixelové"
@@ -5316,6 +5316,7 @@ icmap.university,"Tajemná univerzita"
 icmap.way,"Cesta Zeleného císaře"
 input.action.blockParry,"Block / Parry (hold to block, tap to parry)"
 input.action.decorate,"Zařídit tuto místnost"
+input.action.cameraOrbit,"Otáčet kameru kolem hrdiny (3. osoba, podržet)"
 input.action.holdFreeMouse,"Držením uvolnit myš (uvolněním rozhlížení)"
 input.action.professions,"Otevřít stránku Profese, nebo u stanoviště stránku Výroba"
 input.action.pvpFlag,"PvP zapnout / vypnout"
@@ -12746,3 +12747,113 @@ features.tacticalSpellcasting.hard,"Taktické (těžší)"
 tacticalCast.holdToFire,"Podržte tlačítko pro seslání."
 tacticalCast.interrupted,"Sesílání přerušeno!"
 tacticalCast.noTouchTarget,"Žádný cíl v dosahu dotyku."
+features.mwArtifactModels.title,"Modely artefaktů z Morrowindu"
+features.mwArtifactModels.note,"S daty z Morrowindu používají legendární artefakty Elder Scrolls své jedinečné 3D modely a ikony v rukou, na těle, v inventáři i na nástěnných držácích. Vypnuto používá standardní modely podle materiálu."
+menu.mw.media,"Zvuk"
+menu.mw.mediaSummary,"{sounds} zvuků · {music} skladeb"
+"features.mwSpellLights.title","Světla kouzelných střel (Morrowind)"
+"features.mwSpellLights.note","S daty Morrowindu vrhají letící kouzelné střely barevné dynamické světlo na okolní stěny a podlahy (až 4 nejbližší střely). Vypnuto světla střel vypne."
+features.mwItemIcons.3dEquip,"3D Výbava"
+features.mwItemIcons.3dAll,"3D Vše"
+features.mwItemIcons.2d,"2D Malované"
+features.mwBooks.title,"Knihovna Morrowindu"
+features.mwBooks.note,"S daty Morrowindu přidává přes 300 ilustrovaných knih z Morrowindu do knihkupectví, knihoven a kořisti: Vyp., pouze v oblastech Morrowindu nebo ve všech 71 oblastech Tamrielu."
+features.mwBooks.morrowind,"Jen Morrowind"
+features.mwBooks.all,"Celý Tamriel"
+features.mwGearSets.title,Regionální sady vybavení z Morrowindu
+features.mwGearSets.note,"S daty Morrowindu přidává regionální sady zbroje a zbraní z Morrowindu, Císařství a Skyrimu do obchodů, strážím, NPC a nepřátelům: Vyp., Regionálně nebo všech 71 oblastí Tamrielu."
+features.mwGearSets.regional,Regionálně
+features.mwGearSets.all,Celý Tamriel
+mwgear.style.imperial_steel,Císařská ocel
+mwgear.style.imperial_templar,Císařský templář
+mwgear.style.imperial_studded,Císařská pobíjená
+mwgear.style.bonemold,Kostěná
+mwgear.style.bonemold_armun,Armun-An kostěná
+mwgear.style.bonemold_gah,Gah-Julan kostěná
+mwgear.style.chitin,Chitinová
+mwgear.style.indoril,Indorilská
+mwgear.style.glass,Skleněná
+mwgear.style.nordic_fur,Nordská kožešina
+mwgear.style.dreugh,Dreughská
+mwgear.style.dragonscale,Dračí šupiny
+mwgear.style.royal_guard,Královská stráž
+mwgear.style.dark_brotherhood,Temné bratrstvo
+mwgear.style.nordic_mail,Nordská kroužková
+mwgear.style.stalhrim,Stalhrimová
+mwgear.style.imperial,Císařská
+mwgear.style.nordic,Nordská
+settings.sec.morrowindAudio,Se zvukem z Morrowindu
+features.mwCreatureSounds.title,Zvuky tvorů z Morrowindu
+features.mwCreatureSounds.note,"S daty Morrowindu nahradí řev, vrčení a zvuky útoků odpovídajících příšer zvukem tvorů z Morrowindu."
+features.mwSfx.title,Kouzelné a herní efekty z Morrowindu
+features.mwSfx.note,"S daty Morrowindu nahradí zvuky sesílání a zásahů kouzel, knih, zlata, dveří a předmětů efekty z Morrowindu."
+features.mwVoices.title,Hlasy NPC a boje z Morrowindu
+features.mwVoices.note,S daty Morrowindu nahradí bojové výkřiky nepřátel a přidá rasové pozdravy NPC a hlasy Ordinátorů.
+features.mwMusic.title,Hudba z Morrowindu
+features.mwMusic.note,"S daty Morrowindu přehrává soundtrack Morrowindu při průzkumu, boji a zvláštních chvílích: Vypnuto, pouze v Morrowindu nebo po celém Tamrielu."
+features.mwMusic.morrowind,Morrowind
+features.mwMusic.everywhere,Všude
+features.mwProps3d.title,3D objekty z Morrowindu
+features.mwProps3d.note,"S daty Morrowindu vykreslí okolní sudy, pytle, koše, urny, ohniště, táboráky a lebky jako statické 3D modely beze změny kolizí a kořisti: Vypnuto, Blízko (32) nebo Plný (64)."
+features.mwProps3d.near,Blízko (32)
+features.mwProps3d.full,Plný (64)
+"features.dffHotbarBars.title","Lišty rychlé volby"
+"features.dffHotbarBars.note","Kolik 10slotových lišt je k dispozici (1 až 4). Aktivní lištu přepnete klávesou CapsLock nebo - / =, případně kliknutím v taktické pauze."
+"features.dffHotbarBars.b1","1 lišta"
+"features.dffHotbarBars.b2","2 lišty"
+"features.dffHotbarBars.b3","3 lišty"
+"features.dffHotbarBars.b4","4 lišty"
+"features.dffHotbarLayout.title","Rozvržení více lišt"
+"features.dffHotbarLayout.note","Zobrazit dvě lišty nad sebou nad ukazateli stavu, nebo jen aktivní lištu se záložkami stránek."
+"features.dffHotbarLayout.stacked","2 řádky nad sebou"
+"features.dffHotbarLayout.paged","1 řádek (stránky)"
+"features.dffHotbarChord.title","Modifikátor 2. lišty"
+"features.dffHotbarChord.note","Podržte tento modifikátor s klávesami 1–0 pro přímé spuštění druhé lišty. Alt + 1..0 potlačí kruhové menu režimů."
+"features.dffHotbarChord.alt","Alt + 1..0"
+"features.dffHotbarChord.shift","Shift + 1..0"
+"features.dffHotbarChord.ctrl","Ctrl + 1..0"
+"features.dffHotbarChord.custom","Vlastní klávesa (Ovládání)"
+"features.dffHotbarChord.off","Vypnuto (přepnutí / klik)"
+"input.action.hotbarFlip","Přepnout aktivní lištu"
+"input.action.hotbarPrev","Předchozí stránka lišty"
+"input.action.hotbarNext","Další stránka lišty"
+"input.action.hotbarModifier","Modifikátor 2. lišty (držet + 1..0)"
+"hotbar.pageCaption","Lišta {0}"
+"naval.boarding.quartermaster","Ubytovatel"
+"naval.boarding.lieutenant","Poručík"
+"naval.boarding.firstMate","První důstojník"
+"naval.boarding.duelTitle","Kapitánský duel: {name}"
+"naval.boarding.duelSub","Kapitán {captain} vás vyzývá sám!"
+"naval.boarding.duelState","Porazte kapitána {captain} v souboji muže proti muži"
+"naval.boarding.duelStart","Posádka padla — kapitán {captain} vystupuje k duelu! Vaše posádka ustupuje."
+"naval.boarding.duelPureWon","Čestný duel! Porazil jste kapitána {captain} sám (+bonusová kořist a věhlas)."
+"naval.boarding.duelPureLog","Vyhrán čistý kapitánský duel na palubě {name}."
+"naval.boarding.wonLog","Loď {name} zajata abordáží."
+"naval.boarding.captainFellSurge","Kapitán {captain} padl! Zbytek posádky váhavě vybíhá z podpalubí!"
+"naval.boarding.reinforce","Posily se hrnou z podpalubí! (+{n})"
+"naval.boarding.belowDecks","{n} v podpalubí"
+"naval.spyglass.boarders","Abordáž"
+"naval.spyglass.duel","Kapitánský duel (1v1)"
+"naval.spyglass.boardersEst","~{n} obránců"
+"naval.map.legendCache","Poklad / Mořský bod"
+"naval.charts.showOnMap","Ukázat na mapě"
+"naval.charts.discard","Zahodit"
+"naval.charts.here","V těchto vodách"
+"naval.charts.liveDist","{dist} {dir} od vás"
+"naval.site.cacheTag","Poklad"
+"naval.site.cacheNear","Poklad ({near})"
+"naval.site.salvageTag","Vrak"
+"naval.site.strandTag","Pobřežní kořist"
+"naval.site.cacheSpotted","Hlídka: truhla s pokladem ~{dist} m ({dir})!"
+"naval.site.salvageSpotted","Hlídka: trosky vraku ~{dist} m ({dir})!"
+"naval.site.cacheSub","Plovoucí poklad"
+"naval.site.salvageSub","Plovoucí trosky"
+"naval.site.spyglassPickup","Připlujte na 10 m k vytažení na palubu"
+"naval.site.cacheRaisedLog","Vyloven poklad ({gold} zl., {n} předm.)."
+"menu.test.seaSandboxTitle","Mořské pískoviště (Na lodi)"
+"menu.test.seaSandboxBlurb","Kapitán 15. úrovně přímo u kormidla ozbrojené galeony v Iliackém zálivu s plnou posádkou, 10 000 zlatými, mapami pokladů a příkazy konzole (sea help)."
+"menu.test.enterSeaSandbox","Nalodit se (Sandbox)"
+naval.mat.timberHint,"Svazky dřeva (sekerou), prkna či klády, nebo Tesařské zásoby (u loďařů)"
+naval.mat.ironHint,"Železo (u alchymistů či na přístavních burzách), železné/ocelové ingoty, nebo běžné železné zbraně/pláty k roztavení"
+naval.mat.pitchHint,"Olej (smíšené zboží), borové větve či jantar (alchymisté), pryskyřice (těžba dřeva) nebo Tesařské zásoby (loďaři)"
+naval.refit.whereToFind,"Kde najít chybějící materiály:"

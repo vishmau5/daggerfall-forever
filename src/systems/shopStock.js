@@ -43,6 +43,14 @@ import { heavyGearShelfStock as bfHeavyGearShelfStock } from '../combat/bunnyfal
 import { dice100 } from '../combat/formulas.js';
 import { rand } from '../formats/dfRandom.js'; // F209: StockHouseContainer's one classic-stream draw
 import { randomMaterial, randomArmorMaterial, createWeapon } from '../combat/enemyEquipment.js';
+import {
+  mwGearSetsMode,
+  pickRegionalArmorStyle,
+  pickRegionalWeaponStyle,
+  createMwStyledArmor,
+  createMwStyledWeapon,
+  provinceTagOfRegion,
+} from './mwGearSets.js';
 import { rollShopItemQuality } from './mods/modDataSync.js';
 import {
   groupTemplates,
@@ -58,6 +66,7 @@ import {
 } from './item/itemTemplates.js'; // MAC-N1: SetItem's name + value, the one export
 import { customItemsForGroup } from './item/itemTemplates.js'; // AUDIT-RR F3: GetCustomItemsForGroup - the shelf's second loop (DaggerfallLoot.cs:255-287); FORAGE1: every mod's, from its one home
 import { createRandomBook, createShelfBook } from './books.js'; // B1; A2: CreateRandomBook whole, priced off the book FILE
+import { mwBooksActiveInRegion, mwBookCount, pickRandomMwBookId, createMwBookItem, isMorrowindRegion } from './mwBooks.js';
 import { isLeather, isPlate } from './armorMaterials.js';
 import { CLOTHING_DYES } from '../characters/dyes.js';
 import { BUILDING_TYPES } from '../world/buildingNames.js';
@@ -579,7 +588,16 @@ export function stockShopShelf(
       let qualityMod = Math.trunc((quality + 3) / 5);
       if (qualityMod >= 4) --qualityMod;
       qualityMod++;
+      const mwActive = mwBooksActiveInRegion(playerEntity?.regionIndex) && mwBookCount() > 0;
+      const mwChance = isMorrowindRegion(playerEntity?.regionIndex) ? 0.75 : 0.50;
       for (let j = 0; j <= qualityMod; ++j) {
+        if (mwActive && rolls() < mwChance) {
+          const mwItem = createMwBookItem(pickRandomMwBookId(rolls), rolls);
+          if (mwItem) {
+            add(mwItem);
+            continue;
+          }
+        }
         // CreateRandomBook whole (books.js): the id, then Range(0,
         // book.TotalVariants) - the template's variant count (2), NOT
         // the 4 Books enum names - then `value = bookFile.Price`. A2:
@@ -615,6 +633,18 @@ export function stockShopShelf(
         const templateIndex = GROUP_TEMPLATE_INDICES.Weapons[j];
         const material = randomMaterial(level, rolls); // the ARGUMENT, drawn before the call - arrows included
         const itemQuality = rollShopItemQuality(quality, rolls);
+        if (mwGearSetsMode() !== 'off') {
+          const prov = provinceTagOfRegion(playerEntity?.regionIndex);
+          const chance = prov === 'bay' ? 0.15 : 0.30;
+          if (rolls() < chance) {
+            const wStyle = pickRegionalWeaponStyle({ regionIndex: playerEntity?.regionIndex, level, templateIndex, rolls });
+            const styled = wStyle ? createMwStyledWeapon(wStyle, templateIndex, { quality: itemQuality }) : null;
+            if (styled) {
+              addItem(items, styled);
+              continue;
+            }
+          }
+        }
         add(createWeapon(templateIndex, material, rolls, itemQuality));
       } else if (group === 'Armor') {
         // CreateArmor(gender, race, piece, RandomArmorMaterial(level))
@@ -622,6 +652,18 @@ export function stockShopShelf(
         const templateIndex = GROUP_TEMPLATE_INDICES.Armor[j];
         const material = randomArmorMaterial(level, rolls);
         const itemQuality = rollShopItemQuality(quality, rolls);
+        if (mwGearSetsMode() !== 'off') {
+          const prov = provinceTagOfRegion(playerEntity?.regionIndex);
+          const chance = prov === 'bay' ? 0.15 : 0.30;
+          if (rolls() < chance) {
+            const aStyle = pickRegionalArmorStyle({ regionIndex: playerEntity?.regionIndex, level, templateIndex, rolls });
+            const styled = aStyle ? createMwStyledArmor(aStyle, templateIndex, { quality: itemQuality, rolls }) : null;
+            if (styled) {
+              addItem(items, styled);
+              continue;
+            }
+          }
+        }
         add({
           group: 'Armor',
           templateIndex,

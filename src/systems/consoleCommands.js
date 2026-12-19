@@ -1415,6 +1415,7 @@ export function findItemTemplate(query) {
 
 const TEMPLATE_TO_GROUP = new Map();
 for (const [groupName, indices] of Object.entries(GROUP_TEMPLATE_INDICES || {})) {
+  if (groupName === 'Deeds') continue; // Legacy 0..2 deed enum collides with Gems (0: Ruby, 1: Emerald, 2: Sapphire)
   for (const idx of indices) {
     TEMPLATE_TO_GROUP.set(idx, groupName);
   }
@@ -6758,6 +6759,315 @@ registerCommand(
       );
     }
     return lines.join('\n');
+  },
+);
+
+registerCommand(
+  'mwbook',
+  'Inspect or spawn Morrowind Library books: status | search <query> | give <id|random|illustrated|skill [name]>',
+  'mwbook <status|search|give>',
+  async (args = []) => {
+    const mw = await import('./mwBooks.js');
+    await mw.warmMwBookIndex();
+    const sub = String(args[0] || 'status').toLowerCase();
+    const list = mw.mwBookList();
+    if (sub === 'status') {
+      const illus = list.filter((b) => b.hasImg).length;
+      const skillCount = mw.mwSkillBookList().length;
+      return `Morrowind Library: mode=${mw.mwBooksMode()}, indexed=${list.length}, skillBooks=${skillCount}, illustrated=${illus}`;
+    }
+    if (sub === 'search') {
+      const q = args.slice(1).join(' ').trim().toLowerCase();
+      if (!q) return 'Usage: mwbook search <query>';
+      const hits = list
+        .filter((b) => b.id.includes(q) || b.title.toLowerCase().includes(q))
+        .slice(0, 10);
+      if (!hits.length) return `No Morrowind books matching "${q}".`;
+      return hits.map((b) => `${b.id} — ${b.title}${b.hasImg ? ' [illustrated]' : ''}`).join('\n');
+    }
+    if (sub === 'give') {
+      const target = args.slice(1).join(' ').trim().toLowerCase();
+      if (!target) return 'Usage: mwbook give <id|random|illustrated|skill [name]>';
+      let id = null;
+      let skillInfo = '';
+      if (target === 'random') {
+        id = mw.pickRandomMwBookId();
+      } else if (target === 'illustrated') {
+        const illus = list.filter((b) => b.hasImg);
+        id = (illus.find((b) => /firmament|barbarian|eggoftime/i.test(b.id)) ?? illus[0] ?? list[0])?.id ?? null;
+      } else if (target === 'skill' || target.startsWith('skill ')) {
+        const q = target.slice(5).trim();
+        const skillsMod = await import('./skills.js');
+        const skillList = mw.mwSkillBookList();
+        const matches = q
+          ? skillList.filter((b) => {
+              const meta = mw.resolveMwSkillBookMeta(b.id);
+              const sName = meta ? skillsMod.displaySkillName(meta.skillId).toLowerCase() : '';
+              return sName.includes(q) || b.title.toLowerCase().includes(q) || b.id.includes(q);
+            })
+          : skillList;
+        const pick = matches.length ? matches[Math.floor(Math.random() * matches.length)] : null;
+        id = pick?.id ?? null;
+      } else {
+        id = mw.mwBookMeta(target)?.id ?? list.find((b) => b.id.includes(target) || b.title.toLowerCase().includes(target))?.id ?? null;
+      }
+      if (!id) return `Morrowind book "${target}" not found (indexed=${list.length}).`;
+      const item = mw.createMwBookItem(id);
+      if (!item) return `Failed to create Morrowind book "${id}".`;
+      const meta = mw.resolveMwSkillBookMeta(id);
+      if (meta) {
+        const { displaySkillName } = await import('./skills.js');
+        skillInfo = ` [${displaySkillName(meta.skillId)} · T${meta.tier}]`;
+      }
+      const actor = getDebugSceneContext()?.playerEntity ?? playerEntity;
+      if (!actor.items) actor.items = [];
+      addItem(actor.items, item);
+      surfacePlayer?.();
+      return `Added Morrowind book "${item.mwBookTitle}" (${id})${skillInfo} to inventory.`;
+    }
+    return 'Usage: mwbook <status|search <query>|give <id|random|illustrated|skill [name]>>';
+  },
+);
+
+registerCommand(
+  'mwgear',
+  'Inspect or spawn Morrowind Regional Gear Sets: status | list | set <style> | give <style> [slot] | weapon <style> [type]',
+  'mwgear <status|list|set|give|weapon>',
+  async (args = []) => {
+    const [gs, st, eq] = await Promise.all([
+      import('./mwGearSets.js'),
+      import('../formats/morrowind/mwGearStyles.js'),
+      import('../combat/enemyEquipment.js'),
+    ]);
+    const sub = String(args[0] || 'status').toLowerCase();
+    const actor = getDebugSceneContext()?.playerEntity ?? playerEntity;
+    if (sub === 'status') {
+      const avail = Object.keys(st.MW_ARMOR_STYLES).filter((id) => gs.isMwArmorStyleAvailable(id));
+      return `Morrowind Gear Sets: mode=${gs.mwGearSetsMode()}, catalogReady=${gs.hasMwGearCatalog()}, styles=${avail.length}/${Object.keys(st.MW_ARMOR_STYLES).length}`;
+    }
+    if (sub === 'list') {
+      const aLines = Object.values(st.MW_ARMOR_STYLES).map(
+        (d) => `  armor: ${d.id} (${st.mwStyleDisplayName(d.id)}, AC ${d.ac}, Lv ${d.minLevel}+, slots=${gs.availableMwArmorSlots(d.id).length})`,
+      );
+      const wLines = Object.values(st.MW_WEAPON_STYLES).map(
+        (d) => `  weapon: ${d.id} (${st.mwStyleDisplayName(d.id)}, Lv ${d.minLevel}+, types=${gs.availableMwWeaponTemplates(d.id).length})`,
+      );
+      return [...aLines, ...wLines].join('\n');
+    }
+    if (sub === 'set') {
+      const styleId = String(args[1] || '').toLowerCase();
+      if (!st.mwArmorStyleDef(styleId)) return `Unknown armor style "${styleId}". Run "mwgear list".`;
+      const items = gs.createMwArmorSet(styleId);
+      if (!items.length) return `Style "${styleId}" has no available slots in loaded Morrowind data.`;
+      if (!actor.items) actor.items = [];
+      for (const it of items) addItem(actor.items, it);
+      surfacePlayer?.();
+      return `Added ${items.length} pieces of ${st.mwStyleDisplayName(styleId)} (${styleId}) to inventory.`;
+    }
+    if (sub === 'give') {
+      const styleId = String(args[1] || '').toLowerCase();
+      const slotArg = String(args[2] || 'cuirass').toLowerCase();
+      if (!st.mwArmorStyleDef(styleId)) return `Unknown armor style "${styleId}". Run "mwgear list".`;
+      const SLOT_MAP = {
+        cuirass: eq.ARMOR_ENUM.Cuirass,
+        greaves: eq.ARMOR_ENUM.Greaves,
+        helm: eq.ARMOR_ENUM.Helm,
+        helmet: eq.ARMOR_ENUM.Helm,
+        boots: eq.ARMOR_ENUM.Boots,
+        gauntlets: eq.ARMOR_ENUM.Gauntlets,
+        bracers: eq.ARMOR_ENUM.Gauntlets,
+        left_pauldron: eq.ARMOR_ENUM.Left_Pauldron,
+        right_pauldron: eq.ARMOR_ENUM.Right_Pauldron,
+        shield: eq.ARMOR_ENUM.Round_Shield,
+        towershield: eq.ARMOR_ENUM.Tower_Shield,
+      };
+      const tmpl = SLOT_MAP[slotArg];
+      if (!tmpl) return `Unknown slot "${slotArg}". Try cuirass, helm, greaves, boots, gauntlets, shield, towershield.`;
+      const item = gs.createMwStyledArmor(styleId, tmpl);
+      if (!item) return `Style "${styleId}" does not include slot "${slotArg}".`;
+      if (!actor.items) actor.items = [];
+      addItem(actor.items, item);
+      surfacePlayer?.();
+      return `Added ${st.mwStyleDisplayName(styleId)} ${item.name} to inventory.`;
+    }
+    if (sub === 'weapon') {
+      const styleId = String(args[1] || '').toLowerCase();
+      const typeArg = args.slice(2).join(' ').trim().toLowerCase();
+      const def = st.mwWeaponStyleDef(styleId);
+      if (!def) return `Unknown weapon style "${styleId}". Run "mwgear list".`;
+      const avail = gs.availableMwWeaponTemplates(styleId);
+      if (!avail.length) return `Weapon style "${styleId}" has no available templates.`;
+      let tmpl = avail[0];
+      if (typeArg) {
+        const match = Object.entries(eq.WEAPONS_ENUM).find(([name, idx]) => name.toLowerCase().includes(typeArg) && avail.includes(idx));
+        if (!match) return `Weapon style "${styleId}" does not include "${typeArg}".`;
+        tmpl = match[1];
+      }
+      const item = gs.createMwStyledWeapon(styleId, tmpl);
+      if (!item) return `Failed to create ${styleId} weapon.`;
+      if (!actor.items) actor.items = [];
+      addItem(actor.items, item);
+      surfacePlayer?.();
+      return `Added ${st.mwStyleDisplayName(styleId)} ${item.name} to inventory.`;
+    }
+    return 'Usage: mwgear <status|list|set <style>|give <style> [slot]|weapon <style> [type]>';
+  },
+);
+
+registerCommand(
+  'mwaudio',
+  'Morrowind audio layer diagnostics and testing: status | warm | test <creature|spell|voice> [arg]',
+  'mwaudio <status|warm|test <creature|spell|voice> [arg]>',
+  async (args = []) => {
+    const [mwAudio, mwMap, audioMod] = await Promise.all([
+      import('./mwAudio.js'),
+      import('../formats/morrowind/mwAudioMap.js'),
+      import('./audio.js'),
+    ]);
+    const sub = String(args[0] ?? 'status').toLowerCase();
+    await mwAudio.warmMwAudioIndex(audioMod.audio);
+    if (sub === 'status') {
+      const s = mwAudio.mwAudioStatus();
+      return `Morrowind Audio: creatures=${s.enabled.creatures}, sfx=${s.enabled.sfx}, voices=${s.enabled.voices} | indexed=${s.indexed} (Cr=${s.cr}, Fx=${s.fx}, Vo=${s.vo}, buckets=${s.voBuckets}) | cached=${s.cached}, failed=${s.failed}, inFlight=${s.inFlight}`;
+    }
+    if (sub === 'warm') {
+      let ok = 0;
+      for (const k of mwMap.MW_CORE_PREWARM_SFX) {
+        if (await mwAudio.warmAudioKey(audioMod.audio, k)) ok++;
+      }
+      const s = mwAudio.mwAudioStatus();
+      return `Morrowind Audio warmed: ${ok}/${mwMap.MW_CORE_PREWARM_SFX.length} core spell SFX decoded (cached=${s.cached}, indexed=${s.indexed}).`;
+    }
+    if (sub === 'test') {
+      const cat = String(args[1] ?? '').toLowerCase();
+      if (cat === 'creature') {
+        const arg = String(args[2] ?? '0').toLowerCase();
+        const kind = String(args[3] ?? 'bark').toLowerCase();
+        const aliases = { rat: 0, imp: 1, spriggan: 2, bear: 4, spider: 6, werewolf: 9, harpy: 13, skel: 15, skeleton: 15, giant: 16, zombie: 17, ghost: 18, mummy: 19, gargoyle: 22, wraith: 23, frost: 25, fire: 26, daedroth: 27, dremora: 31, lich: 32, atronach: 35, dreugh: 41 };
+        const mobileType = Number.isFinite(Number(arg)) && /^\d+$/.test(arg) ? Number(arg) : (aliases[arg] ?? 0);
+        const list = mwMap.MW_CREATURE_AUDIO[mobileType];
+        const key = list?.[0]?.[kind === 'move' || kind === 'attack' ? kind : 'bark'];
+        if (!key) return `No Morrowind creature sound mapped for "${arg}".`;
+        const buf = await mwAudio.warmAudioKey(audioMod.audio, key);
+        if (!buf) return `Creature sound "${key}" unavailable or failed to decode.`;
+        audioMod.audio.playDecodedBuffer(buf, { volume: 1 });
+        return `Played Morrowind creature sound: ${key} (mobileType=${mobileType}, kind=${kind}).`;
+      }
+      if (cat === 'spell') {
+        const el = String(args[2] ?? 'fire').toLowerCase();
+        const phase = String(args[3] ?? 'cast').toLowerCase();
+        const castIds = { fire: 352, frost: 353, cold: 353, poison: 350, shock: 351, magic: 349 };
+        const key = phase === 'hit' || el === 'heal'
+          ? mwMap.MW_SPELL_IMPACT_KEY_SFX[`spellfx:${el === 'cold' ? 'frost' : el}`]
+          : mwMap.MW_SPELL_CAST_ID_SFX[castIds[el] ?? 352];
+        if (!key) return `Unknown spell element "${el}". Use fire|frost|poison|shock|magic|heal.`;
+        const buf = await mwAudio.warmAudioKey(audioMod.audio, key);
+        if (!buf) return `Spell SFX "${key}" unavailable or failed to decode.`;
+        audioMod.audio.playDecodedBuffer(buf, { volume: 1 });
+        return `Played Morrowind spell SFX: ${key}`;
+      }
+      if (cat === 'voice') {
+        const raceArg = String(args[2] ?? 'ord').toLowerCase();
+        const gender = mwMap.resolveMwVoGender(args[3] ?? 'm');
+        const kind = String(args[4] ?? 'hello').toLowerCase();
+        const isOrd = raceArg === 'ord' || raceArg === 'ordinator';
+        const raceCode = isOrd ? 'ord' : mwMap.resolveMwVoRaceCode(raceArg);
+        const bucketKey = isOrd ? (kind === 'attack' ? 'ord:attack' : 'ord:hello') : `${raceCode}:${gender}:${kind}`;
+        const status = mwAudio.mwAudioStatus();
+        if (status.vo === 0) return 'No Morrowind Sound/Vo/ files indexed.';
+        const pos = audioMod.audio.listenerPosition();
+        const played = isOrd || kind === 'attack' || kind === 'hit'
+          ? mwAudio.tryPlayMwVoice(audioMod.audio, { kind: kind === 'hello' ? 'halt' : kind, race: raceArg, gender, isOrdinator: isOrd, actorId: 'console-test' }, pos, 1)
+          : mwAudio.tryPlayMwNpcGreeting(audioMod.audio, { race: raceArg, gender, npcId: `console-${Date.now()}` });
+        if (!played) {
+          // Warm one sample clip if cold and play directly so console test is immediate
+          const { listMorrowindMedia } = await import('../scenes/dataSource.js');
+          const { sounds } = await listMorrowindMedia();
+          const buckets = mwMap.buildMwVoBuckets(sounds);
+          const list = buckets.get(bucketKey);
+          if (!list?.length) return `No voice lines found for bucket "${bucketKey}".`;
+          const buf = await mwAudio.warmAudioKey(audioMod.audio, list[0]);
+          if (!buf) return `Voice "${list[0]}" failed to decode.`;
+          audioMod.audio.playDecodedBuffer(buf, { volume: 1, channel: 'mw:npc-greeting', interrupt: true });
+          return `Warmed & played Morrowind voice: ${list[0]} (${bucketKey}).`;
+        }
+        return `Played Morrowind voice from bucket "${bucketKey}".`;
+      }
+      return 'Usage: mwaudio test <creature|spell|voice> [arg]';
+    }
+    return 'Usage: mwaudio <status|warm|test <creature|spell|voice> [arg]>';
+  },
+);
+
+registerCommand(
+  'mwmusic',
+  'Morrowind soundtrack control and diagnostics: status | next | explore | battle | special [title|death|triumph] | stop',
+  'mwmusic <status|next|explore|battle|special [kind]|stop>',
+  async (args = []) => {
+    const mwMusic = await import('./mwMusic.js');
+    await mwMusic.warmMwMusicIndex();
+    const sub = String(args[0] ?? 'status').toLowerCase();
+    if (sub === 'status') {
+      const s = mwMusic.mwMusicStatus();
+      return `Morrowind Music: mode=${s.mode}, active=${s.active}, playing=${s.playing}, cat=${s.category ?? 'none'}, track=${s.currentTrack ?? 'none'} | tracks=${s.counts.total} (Explore=${s.counts.explore}, Battle=${s.counts.battle}, Special=${s.counts.special}), failed=${s.failed}`;
+    }
+    if (sub === 'next') {
+      const ok = mwMusic.nextMwTrack();
+      const s = mwMusic.mwMusicStatus();
+      return ok ? `Switched Morrowind track (${s.category}): ${s.currentTrack}` : 'No Morrowind tracks available to play.';
+    }
+    if (sub === 'explore' || sub === 'battle') {
+      const ok = mwMusic.nextMwTrack(sub);
+      const s = mwMusic.mwMusicStatus();
+      return ok ? `Playing Morrowind ${sub} track: ${s.currentTrack}` : `No Morrowind ${sub} tracks available.`;
+    }
+    if (sub === 'special') {
+      const kind = String(args[1] ?? 'triumph').toLowerCase();
+      if (!['title', 'death', 'triumph'].includes(kind)) {
+        return 'Usage: mwmusic special <title|death|triumph>';
+      }
+      const ok = mwMusic.playMwSpecialTrack(/** @type {'title'|'death'|'triumph'} */ (kind), { regionIndex: playerEntity?.regionIndex ?? null });
+      return ok ? `Playing Morrowind special track: ${kind}` : `Morrowind special track "${kind}" unavailable or disabled in current mode.`;
+    }
+    if (sub === 'stop') {
+      mwMusic.stopMwMusic();
+      return 'Stopped Morrowind music.';
+    }
+    return 'Usage: mwmusic <status|next|explore|battle|special [title|death|triumph]|stop>';
+  },
+);
+
+registerCommand(
+  'mwprops',
+  'Morrowind 3D static props diagnostics, preview & mode switch: status | off | near | full | preview [lights|clutter|all] | clear',
+  'mwprops <status|off|near|full|preview|clear>',
+  async (args = []) => {
+    const [props3d, prefs] = await Promise.all([
+      import('../scenes/mwProps3d.js'),
+      import('./uiPrefs.js'),
+    ]);
+    const sub = String(args[0] ?? 'status').toLowerCase();
+    if (sub === 'preview') {
+      const group = String(args[1] ?? 'lights').toLowerCase();
+      const sc = getDebugSceneContext();
+      const pos = sc?.getPlayerPos?.() ?? null;
+      const yaw = sc?.getPlayerYaw?.() ?? 0;
+      const res = props3d.spawnMwPropsPreview(pos, yaw, group);
+      if (!res.ok) return `mwprops preview: ${res.error}`;
+      return `Spawned ${res.count} preview 3D props (${group}) in front of player: ${res.labels.join(', ')}`;
+    }
+    if (sub === 'clear') {
+      const removed = props3d.clearMwPropsPreview();
+      return `Cleared ${removed} preview 3D props.`;
+    }
+    if (sub === 'off' || sub === 'near' || sub === 'full') {
+      prefs.setPref('mwProps3d', sub);
+    } else if (sub !== 'status') {
+      return 'Usage: mwprops <status|off|near|full|preview|clear>';
+    }
+    const s = props3d.mwPropsStatus();
+    const errSuffix = s.templatesFailed > 0 && s.errors?.length ? ` [${s.errors.join('; ')}]` : '';
+    return `Morrowind 3D Props: mode=${s.mode}, budget=${s.budget}, radius=${s.radius}m, active=${s.active}/${s.total}, templates(ready=${s.templatesReady}, loading=${s.templatesLoading}, failed=${s.templatesFailed})${errSuffix}`;
   },
 );
 

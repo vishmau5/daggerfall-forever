@@ -97,7 +97,7 @@ import { realWindowsMode, VIEW_RINGS, clockFogColor } from '../render/realWindow
 import { CITY_LIGHT_COLOR, nearestLights, capFadeColors, capFadePairs, fillLanternPool, rangesFor, streetLanternAnimator, streetLightReach } from '../world/city/cityLights.js';
 import { adoptLight } from '../render/lightId.js';   // LIGHT-ID: a pooled light named by the light it stands for
 import { HEARTH_NEAR } from '../systems/survival/hearth.js';   // HEARTH1: which of those lanterns is a fire you could cook on, and how far one can matter
-import { withPlayerLights } from './magicCandle.js';   // X11/T1: the lights the PLAYER carries
+import { withPlayerLights, playerLightColors } from './magicCandle.js';   // X11/T1: the lights the PLAYER carries
 import { playerTorchLight, waistLanternPoseBit, torchPoseByte, peerTorchLight } from '../systems/playerTorch.js';   // T1; HT-WAIST-NET: the pose's lantern at the waist
 import { thunderlockMuzzleLight } from '../systems/thunderlock.js';   // FIELD-GUN13: the muzzle flash is a light the player carries, the torch's own shape
 import { applyClimate, groundIsSnowy, SEASON, climateSeasonFromMinutes, INTERIOR_SEASON } from '../world/climateSwaps.js';   // A1: the season is the calendar's, and an interior's is Summer whatever the date
@@ -682,7 +682,7 @@ import { composeContents } from '../systems/worldHover.js';   // WORLD-HOVER: th
 import { mobilePersonName, lootPileName } from '../systems/worldTooltips.js';   // WORLD-HOVER H2: MobilePersonNPC.NameNPC (.cs:299-302); M5: a dropped pile's word (.cs:534-548), outdoors too
 import { wagonHoverName } from '../player/eyeOfTheBeholder/eotbWagon.js';   // WORLD-HOVER M6: the cart's word, beside its producer
 import { waterSourceHoverName } from '../systems/survival/items.js';   // WORLD-HOVER M6: a water source's word, beside its producer
-import { mwViewFirstPerson, mwViewFrame, mwViewWheel, mwViewDrawBody, mwViewFootstep, mwViewLoadPose, mwViewNewGame, mwViewRebase, mwViewAttachWagon, mwViewDrawWagon, mwViewWagonTargets, setEotbCartYields, mwViewWagonActivate, setEotbComeSailAway, mwViewHoldThird, mwViewHoldChanged, mwViewTogglePerspective, mwViewHoldFirst, mwViewCanTogglePerspective } from '../player/mwView.js';   // MW-D25: the Morrowind camera; AUDIT-EOTB2: the sprite's stride and the load's POV; CSA-J: EOTB's boat
+import { mwViewFirstPerson, mwViewFrame, mwViewWheel, mwViewDrawBody, mwViewFootstep, mwViewLoadPose, mwViewNewGame, mwViewRebase, mwViewAttachWagon, mwViewDrawWagon, mwViewWagonTargets, setEotbCartYields, mwViewWagonActivate, setEotbComeSailAway, mwViewHoldThird, mwViewHoldChanged, mwViewTogglePerspective, mwViewHoldFirst, mwViewCanTogglePerspective, mwViewStepOrbitInput, mwViewOrbitDelta } from '../player/mwView.js';   // MW-D25: the Morrowind camera; AUDIT-EOTB2: the sprite's stride and the load's POV; CSA-J: EOTB's boat
 import { mwViewAttachHorse, mwViewSaddle, mwViewHorseRig } from '../player/mwView.js';   // COATS3D: the 3D horse under the Morrowind body - its rig, the saddle the body sits
 import { seaZoomReach } from '../player/seaZoom.js';   // FIELD BUGS 2026-09-29 (the sea) #3: the zoom at a helm
 import { mwCamera } from '../player/mwCamera.js';   // MW-D30: persistence
@@ -792,6 +792,8 @@ import { SURVEYOR } from '../net/professionLaw.js';   // MINE-PERKS: Mining 100'
 import { lodeMapMarks } from '../ui/lodeMapMark.js';   // MINE-PERKS: a Motherlode Sense's day's Motherlodes, on both maps and the Overworld
 import { witnessMapReader } from '../ui/witnessMapMark.js';   // the witnessed ground of the regions in view, on the held map
 import { seatEventBoard, eventNotice } from '../systems/eventNotices.js';   // EVENTS1: the event board's source, seated where it is made, and the one door an event's line goes through (never the chat)
+import { combatLethalityScale } from '../systems/combatLethality.js';
+import { recordWorldEvent } from '../systems/gameLog.js';
 import { EVENT_SOON_MS } from '../systems/eventBoard.js';   // AUDIT EVENTS1 A4: the board's horizon, the raids' look ahead
 import { localWhenText, gateEventId as gateLineId } from '../systems/eventTimers.js';   // AUDIT MINE-PERKS: a Motherlode's hour as the timers say a moment - this machine's clock, its weekday where it is not today
 import { takeFeastGift } from '../systems/cookItems.js';   // PROF9: a feast shared with the party at the table
@@ -821,6 +823,7 @@ import { windWidgetFrameUrl as csaWindWidgetFrameUrl, waveDerivedUrl as csaWaveD
 import { WAVE_FRAME_COUNT as CSA_WAVE_FRAME_COUNT, waveDitherOf as csaWaveDitherOf } from '../systems/comeSailAway/comeSailAwayWaves.js';   // CSA-F
 import { ComeSailAwayRenderer, softParticleTexture as csaSoftParticleTexture } from '../render/comeSailAwayRender.js';   // CSA-F: the waves' and the particles' passes
 import { createNavalHost, hullBoxOf as navalHullBoxOf, NAVAL_SAVE_VENDOR, NAVAL_TAG_RANGE } from './naval/navalHost.js';   // NAV-H: the sea fight - the Iliac Bay's ships, the guns, boarding, the law and the word
+import { seaSitesToMapMarks } from '../ui/naval/seaSiteMarks.js';
 import { spawnNavalSquadronShips } from './naval/navalSquadronBridge.js';
 import { peaceWayOf, heldPeaceWay } from '../systems/comeSailAway/peaceWay.js';   // PEACE-WAY: her way out of a fight (held a moment)
 import { createRaidAshore } from './raidAshore.js';   // RAID-ASHORE: a voyage's raid thrown back where I stand
@@ -836,7 +839,7 @@ import { createEtherHost } from './etherHost.js';   // ETHER-SEA: the Eltheric O
 import { createCrossingGate, crossingWayAt, crossingTarget, crossingRows, crossingWords, createCrossLand, createCrossSea, CROSS_DAYS, CROSS_CHECK_S, CROSS_REFUSED, CROSS_STALE, CROSS_FAILED } from '../systems/naval/etherCrossing.js';   // ETHER-CROSSING: the voyage across
 import { createVeilParty } from './naval/veilParty.js';   // VEIL-PARTY: a party crosses the Veil together
 import { mulberry32 } from '../combat/blood/bloodArt.js';   // CAPT-BOARD: a site's point off its seed
-import { CHART_TEMPLATE } from '../systems/naval/treasureCharts.js';   // CAPT-CHARTS: a treasure chart read   // CAPT-BOARD: the harbourmaster's board, the contracts, the letters
+import { CHART_TEMPLATE, mintChart } from '../systems/naval/treasureCharts.js';   // CAPT-CHARTS: a treasure chart read   // CAPT-BOARD: the harbourmaster's board, the contracts, the letters
 import { mintDeed } from '../systems/comeSailAway/comeSailAwayItems.js';   // CAPT-BOARD: the Admiralty's carrack's deed, the shelf's own mint   // CAPT-LOG: the captain's ledger - the log, the crowns' regard, the ranks, the letter of marque
 import { navalLootWorth } from '../systems/naval/navalTransfer.js';   // CAPT-LOG: what plunder is worth to the log
 import { watersOf } from '../systems/naval/navalDirector.js';   // CAPT-WATERS: the coast's waters, the open and the deep
@@ -863,7 +866,7 @@ import { registerConsoleSceneContext } from '../systems/consoleCommands.js';
 import { revenantParty, setRetinuePlayer, setRetinueListener, setRetinueBodies, revenantsWithYou, isRevenantCompanionKey, revenantIdOfKey, applySwornStrength, sendRevenantAway, forgetSwornMember, swornFightStep, swornFightWon, devotedWithYou } from '../systems/revenant/revenantCompanions.js';   // REVENANT-COMPANION: the sworn, stood by the same layer
 import { registerCompanionCount, registerCompanionRoster, companionsWithYou, COMPANION_SLOTS } from '../systems/companionSlots.js';   // COMPANION-SLOTS: the crew's hands ashore counted with the sworn
 import { PERSONALITIES } from '../systems/revenant/revenantPersonality.js';   // REVENANT-COMPANION: the party card's word for one
-import { hullBuild } from '../systems/naval/navalShips.js';   // LIVING CREW: a room's boat's crew, her hull's own
+import { hullBuild, classById, SHIP_CLASSES } from '../systems/naval/navalShips.js';   // LIVING CREW: a room's boat's crew, her hull's own
 import { sparedByPlayer, isShipmate } from '../combat/friendlyFire.js';   // SHIPMATES: the player's own crew, spared his blows and wearing their bars
 import { isSparProtected, isSparPeaceful } from '../systems/living/sparSurrender.js';
 import { padFamily } from '../ui/padGlyphs.js';   // AUDIT NAV1 (the presentation): the pad in hand's family - the readout names its buttons
@@ -7788,6 +7791,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // host's own door, spawnShip). A door that finds no sea fight to stand (Come Sail Away's boats unbuilt) says so and
   // leaves the player standing, never a half-made fight.
   let seaTestWanted = false, seaTestStage = 0;
+  let seaSandboxMode = false;
   const seaTest = () => {
     if (seaTestStage === 0) {
       if (!navalOn()) { seaTestWanted = false; townTalk.say(TEST_SEA_TEXT.refused); return; }
@@ -7812,6 +7816,19 @@ export async function bootWorld(canvas, renderer, params, status) {
     }
     if (!csaRuntime?.isSailing() || !naval) return;   // at her helm first
     seaTestWanted = false;
+    if (seaSandboxMode) {
+      const p = playerTravelPixel();
+      captainLedger.markChart({
+        id: 'chart:sandbox1',
+        seed: 0x5a9d0001,
+        px: p.x,
+        py: p.y,
+        near: 'Iliac Bay',
+        words: 'in these waters',
+      });
+      townTalk.say('Sea Sandbox ready! Console: sea help | sea spawn pirateFlagship 100 struck | sea spawn pirateBrig 80 duel | sea cache', 6);
+      return;
+    }
     const f = player.pos, heading = Math.atan2(csaRuntime.state.CurrentBoat.GameObject.worldMatrix()[8], csaRuntime.state.CurrentBoat.GameObject.worldMatrix()[10]);
     for (const off of [0.6, -0.6, 1.1, -1.1, 0, 1.6, -1.6, Math.PI]) {   // off her bow, on open water
       const b = heading + off;
@@ -7844,6 +7861,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     get legacyHost() { return legacyHost; },
     get rideOutWanted() { return rideOutWanted; }, set rideOutWanted(value) { rideOutWanted = value; },
     get seaTestWanted() { return seaTestWanted; }, set seaTestWanted(value) { seaTestWanted = value; },
+    get seaSandboxMode() { return seaSandboxMode; }, set seaSandboxMode(value) { seaSandboxMode = value; },
     get spellsByIndex() { return spellsByIndex; }, set spellsByIndex(value) { spellsByIndex = value; },
   });
   const droppedLoot = createDroppedLoot({ renderer, getTexture, uploadRecordFrame });   // U8e
@@ -10006,20 +10024,47 @@ export async function bootWorld(canvas, renderer, params, status) {
     return out;
   }
   /** A boarding's foe, stood where the host says, on the side it names - the handle fills when its stand lands. */
-  const navalSpawnFoe = (mobile, feet, yaw, side, { name = null, team = null, boat = null, gender = null } = {}) => {
+  const navalSpawnFoe = (mobile, feet, yaw, side, { name = null, team = null, boat = null, gender = null, levelBonus = 0, hpMult = 1, damageMult = 1, forcedBossTraits = null, isOfficer = false, isCaptain = false } = {}) => {
     const handle = { foe: null, gone: false, yielded: false };
+    const spawnLevel = levelBonus > 0 ? Math.max(1, (playerEntity?.level ?? 1) + levelBonus) : null;
+    const foeOpts = side === 'ally'
+      ? { yaw, feetGiven: true, loose: true, transient: true, allied: true, team: null, ...(gender ? { gender } : {}) }
+      : {
+          yaw,
+          feetGiven: true,
+          loose: true,
+          transient: true,
+          allied: false,
+          team,
+          eliteFoe: false,
+          champion: null,
+          traits: false,
+          allowEliteRoll: false,
+          allowChampionRoll: false,
+          ...(spawnLevel != null ? { level: spawnLevel } : {}),
+          ...(hpMult > 1 ? { hpMult } : {}),
+          ...(damageMult > 1 ? { damageMult } : {}),
+          ...(Array.isArray(forcedBossTraits) && forcedBossTraits.length ? { forcedBossTraits } : {}),
+          ...(gender ? { gender } : {}),
+        };
     // DECK-WALK: a muster stands as one crew (`team` - a pirate's Spellsword and her barbarians fought each other with
     // infighting on), and every body on the deck it stands on. AUDIT NAV2 F12 (Mac: "Share it now"): a boarding's bodies
     // ride the foes frame - `loose` (no encounter cap's), never PLACED (a placed foe rides to no peer, fights none and
     // is none's to strike), so the room sees her men and my crew (named in `cw`: its allies, green bars) and may join
     // the fight. F13: `transient` - no save carries one (a won prize's yielded men were saved at deck height and stood
     // over open water on a load)
-    exteriorFoes.spawnFoe(mobile, feet, { yaw, feetGiven: true, loose: true, transient: true, allied: side === 'ally', team: side === 'ally' ? null : team, ...(gender ? { gender } : {}) })   // LIVING CREW: a crewman stood as himself
+    exteriorFoes.spawnFoe(mobile, feet, foeOpts)   // LIVING CREW: a crewman stood as himself
       .then((f) => {
         if (!f) return;
         if (handle.gone) { exteriorFoes.removeFoe(f); return; }
         handle.foe = f;
         navalDeckBody(f, boat);
+        if (side !== 'ally' && f.entity) {
+          f.entity.pacifyImmune = true;
+          f.entity.boardingFoe = true;
+          if (isCaptain) f.entity.boardingCaptain = true;
+          if (isOfficer) f.entity.boardingOfficer = true;
+        }
         if (name && f.entity) f.entity.name = name;   // AUDIT NAV1 (B9): her captain by name - the target bar reads it (hudFoeTarget.js)
         if (handle.yielded) navalStandDown(handle);
       })
@@ -10181,6 +10226,14 @@ export async function bootWorld(canvas, renderer, params, status) {
     chartFor: (cls, seed, deep) => harbourOffice.chartFor(cls, seed, deep),   // CAPT-CHARTS: a chart among a pirate's papers
     raiseCache: (id) => harbourOffice.raiseCache(id),   // CAPT-CHARTS: a cache raised and paid
   };
+  const _navalSightSkip = new Set();
+  const _navalSightFilter = { skip: _navalSightSkip };
+  const navalSightFilter = () => {
+    if (!_csaBuckets.size) return null;
+    _navalSightSkip.clear();
+    for (const key of _csaBuckets.keys()) _navalSightSkip.add(key);
+    return _navalSightFilter;
+  };
   naval = createNavalHost({
     captain: captainDeps,   // CAPT-LOG: the ledger's door
     ether: etherSea ? {   // ETHER-SEA: the Eltheric Ocean's door - its legends, a corsair's papers, a strand's good
@@ -10192,7 +10245,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     } : null,
     bountyOf: (e) => (e?.bounty ? harbourOffice.bountyWords(e.bounty) : null),   // CAPT-BOARD: a bounty's purse on the glass's card
     sitePoint: (px, py, seed) => navalSitePoint(px, py, seed),   // CAPT-BOARD: a held contract's waters in the scene
-    sightBlocked: (id, point) => glassSight.blocked(player.collider, [cam.pos[0] + _dwEyeOffset[0], cam.pos[1] + _dwEyeOffset[1], cam.pos[2] + _dwEyeOffset[2]], id, point),   // AUDIT CAPTAIN'S SEA S6: the glass's own sight test, from the eye the look is
+    sightBlocked: (id, point) => glassSight.blocked(player.collider, [cam.pos[0] + _dwEyeOffset[0], cam.pos[1] + _dwEyeOffset[1], cam.pos[2] + _dwEyeOffset[2]], id, point, navalSightFilter()),   // AUDIT CAPTAIN'S SEA S6: the glass's own sight test, from the eye the look is
     worth: (items) => navalLootWorth(items),   // CAPT-LOG: plunder's worth to the log
     packedItems: packedItemsCodec,   // COMPANION-KIT: the companions' packs saved as the cargo's are - AUDIT WK-D11: the one codec
     pool: csa,
@@ -10232,6 +10285,30 @@ export async function bootWorld(canvas, renderer, params, status) {
       leaveHelm: () => { if (csaRuntime?.isSailing?.()) csaCall(() => csaRuntime.StopSailing?.()); },
       placePlayer: (feet, yaw) => { player.spawn(feet[0], feet[1], feet[2]); cam.yaw = yaw; lookFilter.settle(); },
       deckSpots: (boat, n) => navalDeckSpots(boat, n),
+      hatchSpot: (boat) => {
+        const spots = navalDeckSpots(boat, 12);
+        if (!spots.length || !boat) return spots;
+        const pos = boat.GameObject?.localPosition ?? boat.Position ?? [0, 0, 0];
+        return [...spots].sort((a, b) => {
+          const da = (a[0][0] - pos[0]) ** 2 + (a[0][2] - pos[2]) ** 2;
+          const db = (b[0][0] - pos[0]) ** 2 + (b[0][2] - pos[2]) ** 2;
+          return da - db;
+        });
+      },
+      duelAssisted: (handle) => {
+        const target = handle?.foe;
+        const tf = target?.ai?.feet;
+        if (!target || !tf) return false;
+        for (const a of exteriorFoes.foes) {
+          if (!a || a.dead || !a.allied || a === target || !a.ai?.feet) continue;
+          const dx = a.ai.feet[0] - tf[0], dz = a.ai.feet[2] - tf[2];
+          if (dx * dx + dz * dz > 22 * 22) continue;
+          if (a.ai.target === target || a.ai.target === target.entity || a.attack?.swinging) return true;
+        }
+        return false;
+      },
+      lethalityDamage: () => combatLethalityScale({ online: isOnlinePage() }).damage,
+      logEvent: (text) => { if (text) recordWorldEvent('naval', text); },
       // LIVING CREW (seamless boarding): a ship's standing crew taken off her deck where they stand, the landing across
       // from me, and her rail across from another ship
       crewOf: (boat, n, opts) => navalCrew.takeByBoat(boat, n, opts),
@@ -10415,7 +10492,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   }
   // CAPT-LOG / CAPTAIN-TREE: the Captain page's host half (scenes/captainPageHost.js)
   const captainPage = createCaptainPageHost({ ledger: captainLedger, naval: () => naval, office: () => harbourOffice, minutes: () => playerTicker.ownMinutes,
-    show: (w) => townTalk.showOverlay(w), changed: () => { fleetHost?.restat(); surfacePlayer(); } });
+    show: (w) => townTalk.showOverlay(w), changed: () => { fleetHost?.restat(); surfacePlayer(); }, pixel: playerTravelPixel, showOnMap: (px, py) => openMapAtPixel(px, py) });
   // PASSAGE (2026-10-19, bible/03-World/Passage.md): a berth's friendly ship booked to a port of my choosing and sailed
   // there - her boat at her berth, the Overworld's crossing at her helm (OWS2) - and the passage over when I step off her
   const passage = createPassageHost({ naval: () => naval, csa: () => (csaRuntime && csaOn() ? csaRuntime : null), ports: navalPortList, here: navalPortHere, pixel: playerTravelPixel,
@@ -10426,7 +10503,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     ...stableProviderFor({ runtime: hccRuntime, on: hccOn, hasHorse: () => hasTransport(TRANSPORT_HORSE), hasCart: () => hasTransport(TRANSPORT_SMALL_CART), wagonKind: () => activeWagonKind(playerEntity.items ?? []), items: () => playerEntity.items ?? [], onPainted: () => { _hccDirty = true; },
       upkeep, pass: upkeepPass }),   // WAGONS1: the Stable names the wagon driven - WAGONS2: and paints it; STEED1/WAGONS4: and keeps them (a kit's hour a skip, as a camp meal's)
     fleet: fleetHost ? { model: () => fleetHost.model(), offer: (uid) => fleetHost.offer(uid), act: (uid, verb, arg) => fleetHost.act(uid, verb, arg) } : null,
-    captain: fleetHost ? { model: () => captainPage.model(), openStars: () => captainPage.openStars(), stars: () => captainPage.stars() } : null,   // CAPTAIN-TREE: the stars' door (GROWTH3: and their deps, drawn in the Growth tab) - CAPT-LOG: the Captain page - the crowns' regard, the letter, the contracts, the log - AUDIT CAPTAIN'S SEA L15: beside the Fleet's, wherever there are ships to captain
+    captain: fleetHost ? { model: () => captainPage.model(), openStars: () => captainPage.openStars(), stars: () => captainPage.stars(), showOnMap: (px, py) => captainPage.showOnMap(px, py), discardChart: (id) => captainPage.discardChart(id) } : null,   // CAPTAIN-TREE: the stars' door (GROWTH3: and their deps, drawn in the Growth tab) - CAPT-LOG: the Captain page - the crowns' regard, the letter, the contracts, the log - AUDIT CAPTAIN'S SEA L15: beside the Fleet's, wherever there are ships to captain
   });
   /** The sea emptied: a transition, a teleport, the arc switched off - its window with it. */
   const navalClear = () => { naval?.clear(); navalFlames.clear(); navalCrew.clear(); closeNavalPlunder(); closeShipyard(); closeNavalYard(); closeEtherChart(); drawNavalHud(null); drawNavalTags([]); drawCrewBars([]); drawCrewLines([]); lowerGlass(); };   // AUDIT CAPTAIN'S SEA S1: and the glass; X15: and the Ether; SHIPYARDS: and the shipmaster's window
@@ -10688,7 +10765,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       const at = projectToScreen(t.point, w, h, proj, view, rect);
       if (!at.front || at.x < -60 || at.x > w + 60 || at.y < -40 || at.y > h + 40) continue;
       if (glassCuts(at)) continue;   // GLASS-CLEAR: nearer than the glass is focused
-      if (shipSight.blocked(player.collider, eye, t.id, t.point)) continue;
+      if (shipSight.blocked(player.collider, eye, t.id, t.point, navalSightFilter())) continue;
       points.push({ ...t, x: at.x, y: at.y });
     }
     const r = worldRectPx(rect, w, h);   // SHIP-CLUTTER: the crosshair - the world strip's middle - picks the one tag that reads her line
@@ -17124,6 +17201,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     get rumorMill() { return rumorMill; },
     get topicTree() { return topicTree; },
     get miniDungeonsHost() { return miniDungeonsHost; },
+    get livingSceneHost() { return _livingSceneHost; },
   });
   /** AUDIT 63r F24, the EXTERIOR half of SerializableEnemy.cs
    *  :206-217 - questFoeHost.reviveQuestBehaviour is the shared law,
@@ -17615,6 +17693,13 @@ export async function bootWorld(canvas, renderer, params, status) {
         exteriorFoes.restoreWorld(restandRows(w.foes), (nx, nz) => state.localFromWorld(nx, nz), state.compensation[1],
           { reviveQuestBehaviour: _reviveQuestBehaviour });
         cityGuards.restoreWorld(restandRows(w.guards), (nx, nz) => state.localFromWorld(nx, nz), state.compensation[1]);
+        if (!inside && w.livingSite) {
+          livingSceneHostOf().restoreActiveSite(w.livingSite, {
+            fromNative: (nx, nz) => state.localFromWorld(nx, nz),
+            restandY: (nx, nz, y) => (today ? y : restandNative(nx, nz, y)) + state.compensation[1],
+            pixel: w.pixel,
+          });
+        }
         // WOD6: SaveLoadManager.OnLoad, raised last - the markers hear it at the loaded player's centre
         { const s = walkMode && playerSpawned; const f = s ? player.pos : cam.pos; wodOnLoad([f[0], f[1] + (s ? player.height / 2 : 0), f[2]]); }
       } else if (String(extras.locationKey ?? '').startsWith('dungeon:')) {
@@ -18028,6 +18113,11 @@ export async function bootWorld(canvas, renderer, params, status) {
    *  face that has already said where: the map door with the quest lens's `find` (the find-place box's own payload,
    *  ui/quest/questLens.js entryTarget), which both maps read off `siteDetails`. Answers whether a map opened. */
   const showQuestPlace = (find) => toggleTravelMap({ siteDetails: find });
+  const openMapAtPixel = (px, py) => {
+    if (!toggleTravelMap(true)) return false;
+    _travelMap?.focusPixel?.(px, py);
+    return true;
+  };
   /** G5: the map the guild's TELEPORT service opens - the same
    *  window, armed. Only this host answers, because only this host
    *  has a streaming world to land in; the interior arm reads it off
@@ -18654,6 +18744,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       lodes: () => lodeMapMarksNow(),
       witnessed: profBook ? witnessMapReader(profBook) : null,   // the witnessed tiles in view, online with the professions open; tiles, never a region at a time
       pois: () => poiMapMarks(poiHost?.marks() ?? []),   // POI-2: the approved POIs that ask to be marked
+      seaSites: () => seaSitesToMapMarks(harbourOffice.sites()),
       // HOME-VENDOR: the trader's waypoint - its town's pixel, the house's owner and the town, on both maps (ui/vendor/vendorMapMark.js)
       vendor: () => { const wp = vendorWaypoint(); const t = wp ? _townOfMapId.get(wp.map) : null; return t ? { px: t.px, py: t.py, label: `Trader: ${wp.owner || 'a'}'s house`, town: t.name } : null; },
       // HUB1: each region's hub, marked and named - online alone (systems/region/regionHubs.js); offline the map is DFU's
@@ -19331,7 +19422,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       if (!upBefore && windowUp()) break;
     }
     if (spent) return;
-    if (e.code === 'AltLeft') e.preventDefault();
+    if (e.code === 'AltLeft' || e.key === 'Alt' || e.key === 'AltGraph') e.preventDefault();
     // DFU parity: mouselook is the resting state - any gameplay
     // keypress re-engages a dropped lock (no click-to-look mode).
     if (!gamePaused() && !pointerSurfaces.size && document.pointerLockElement !== canvas) requestLook(canvas);   // AUDIT SOC B6: never under an open chat, friends panel or F-menu - a key there is the surface's, and a relock under it is a dead panel
@@ -19532,7 +19623,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // anything; DFU's buttons hear both edges (Button.cs:79-92) and the
   // travel popup's EXIT is the deferral that needs the release.
   letGoOnBlur(keys, latch.edge);   // KEYS-BLUR: a key held as the page lost focus is let go
-  addEventListener('keyup', (e) => { keys.delete(e.code); noteKeyUp(latch.edge, e.code); peerMenuReader?.up(e.code); if (e.code === 'Escape') backButtonHeld = false; if (e.code === 'Escape' && escRelock) { const r = escRelock; escRelock = null; r(); } if (e.code === 'AltLeft') e.preventDefault(); townTalk.keyup(e); modes?.keyup?.(e); });   // ROAD-E E1: the up seam reaches BOTH slots this host feeds - the outer overlay and the mode machine's
+  addEventListener('keyup', (e) => { keys.delete(e.code); noteKeyUp(latch.edge, e.code); peerMenuReader?.up(e.code); if (e.code === 'Escape') backButtonHeld = false; if (e.code === 'Escape' && escRelock) { const r = escRelock; escRelock = null; r(); } if (e.code === 'AltLeft' || e.key === 'Alt' || e.key === 'AltGraph') e.preventDefault(); townTalk.keyup(e); modes?.keyup?.(e); });   // ROAD-E E1: the up seam reaches BOTH slots this host feeds - the outer overlay and the mode machine's
   // U45: Actions.ActivateCursor (Enter) - PlayerMouseLook.cursorActive,
   // bound since I1 with no consumer, and the flag the large HUD's
   // IsLargeHUDInteractable actually is.
@@ -19874,7 +19965,9 @@ export async function bootWorld(canvas, renderer, params, status) {
     // camera - PlayerMouseLook.ApplyLook (:126); the frame pays it out
     // at MouseLookSmoothingFactor. HANDEDNESS (mat4's law): mouse-right
     // turns toward +x = screen-right; the pitch clamp is the filter's.
-    lookFilter.add(e.movementX * lookScale() * glassLookScale(spyglass.lens), -e.movementY * lookScale() * lookInvert() * glassLookScale(spyglass.lens));   // SPYGLASS: slowed by the glass
+    const _ldx = e.movementX * lookScale() * glassLookScale(spyglass.lens);
+    const _ldy = -e.movementY * lookScale() * lookInvert() * glassLookScale(spyglass.lens);
+    if (!mwViewOrbitDelta(_ldx, _ldy)) lookFilter.add(_ldx, _ldy);   // SPYGLASS: slowed by the glass
   });
   // U41: `!townTalk.overlayActive` is the dungeon host's own gate
   // (dungeon.js:"latches this host used", "a right-click on a window is the window's...
@@ -19916,7 +20009,9 @@ export async function bootWorld(canvas, renderer, params, status) {
   bestiaryHost.bind();
   const inputHooks = {   // GP1: one hooks object for the finger AND the pad   // mobile: stick synthesizes WASD; the right half is classified (TI1)
     look: (dx, dy) => {
-      lookFilter.add(dx * lookScale() * glassLookScale(spyglass.lens), -dy * lookScale() * lookInvert() * glassLookScale(spyglass.lens));   // AUDIT 28 W7: through the look filter (HANDEDNESS, mat4's law) - SPYGLASS: slowed by the glass
+      const _ldx = dx * lookScale() * glassLookScale(spyglass.lens);
+      const _ldy = -dy * lookScale() * lookInvert() * glassLookScale(spyglass.lens);
+      if (!mwViewOrbitDelta(_ldx, _ldy)) lookFilter.add(_ldx, _ldy);   // AUDIT 28 W7: through the look filter (HANDEDNESS, mat4's law) - SPYGLASS: slowed by the glass
     },
     // TI1: the swipe is the RMB drag - the mousemove arm above, on a
     // finger: the exterior rig here, the modal rig through worldModes
@@ -31841,6 +31936,153 @@ export async function bootWorld(canvas, renderer, params, status) {
   };
   if (!params.has('online')) installConsoleProbe();
   registerCommand('bootprofile', 'Print boot & quickload profiling breakdown', 'bootprofile [index|init|pixel]', (args) => formatBootProfile(args?.[0] ?? ''));
+  const runSeaCommand = (args = []) => {
+    const sub = String(args[0] ?? 'help').toLowerCase();
+    if (sub === 'help' || sub === '?') {
+      return [
+        'sea commands:',
+        '  sea status                                 - ship, crew, shot, charts, boarding status',
+        '  sea spawn <classId> [range=100] [struck|duel] - spawn ship ahead (struck=boardable, duel=0 crew)',
+        '  sea crew <n|zero|full> [self]              - set crew on nearest ship (or your boat)',
+        '  sea shot <round|grape|chain|heated>        - load shot type on your broadsides',
+        '  sea repair                                 - restore your ship hull, sails, crew, and barrels',
+        '  sea chart [near|n]                         - give Treasure Charts or mark cache at current pixel',
+        '  sea cache                                  - drop nearest held Treasure Cache ~120m ahead',
+        '  sea mats                                   - grant ship refit materials (timber, oil, iron, stores, steel)',
+        '  sea goto <bay|cache>                       - warp to open Iliac Bay (aboard ship) or first cache pixel',
+        '  sea clear                                  - remove spawned AI ships',
+      ].join('\n');
+    }
+    if (!navalOn() || !naval) return 'Naval Combat is disabled (enable Naval Combat & Come Sail Away first).';
+    if (sub === 'status') {
+      const px = playerTravelPixel();
+      const hm = naval.hudModel();
+      const s = hm.ship;
+      const sites = harbourOffice.sites();
+      return [
+        `Pixel: (${px?.x ?? '?'}, ${px?.y ?? '?'}) | Afloat ships: ${naval._sea.size} | Active sites: ${sites.length}`,
+        s ? `Boat: hull=${Math.round(s.hull * 100)}% sail=${Math.round(s.sail * 100)}% crew=${Math.round(s.crew * 100)}%` : 'Boat: not at helm',
+        hm.boarding ? `Boarding: ${hm.boarding.phase} ${hm.boarding.name} (${hm.boarding.down}/${hm.boarding.total}, reserves=${hm.boarding.reserves ?? 0}, duel=${!!hm.boarding.duel})` : 'Boarding: none',
+      ].join('\n');
+    }
+    if (sub === 'spawn') {
+      const clsId = String(args[1] ?? 'pirateBrig');
+      const cls = classById(clsId) ?? SHIP_CLASSES.find((c) => c.id.toLowerCase() === clsId.toLowerCase());
+      if (!cls) return `Unknown ship class "${clsId}". Example: pirateSloop, pirateBrig, pirateGalley, pirateFlagship, navyCutter, navyGalley, merchantGalleon, legendQueen`;
+      const range = Math.max(25, Math.min(800, Number(args[2]) || 100));
+      const mode = String(args[3] ?? '').toLowerCase();
+      const boat = csaRuntime?.isSailing?.() ? csaRuntime.state.CurrentBoat : null;
+      const heading = boat ? Math.atan2(boat.GameObject.worldMatrix()[8], boat.GameObject.worldMatrix()[10]) : cam.yaw;
+      const id = naval.spawnShip(cls.id, { range, bearing: heading });
+      if (!id) return 'Could not spawn ship on open water here.';
+      const e = naval._sea.get(id);
+      if (e && (mode === 'struck' || mode === 'duel')) {
+        const dmgHull = Math.ceil(e.ship.damage.hull - e.ship.damage.maxHull * 0.24);
+        const dmgCrew = mode === 'duel' ? e.ship.damage.crew : 0;
+        e.ship.damage.apply({ hull: Math.max(0, dmgHull), sail: 0, crew: dmgCrew });
+      }
+      return `Spawned ${cls.id} (${id}) at ${range}m${mode ? ` [${mode}]` : ''}.`;
+    }
+    if (sub === 'crew') {
+      const val = String(args[1] ?? 'zero').toLowerCase();
+      const isSelf = String(args[2] ?? '').toLowerCase() === 'self';
+      if (isSelf) {
+        const hm = naval.hudModel();
+        if (!hm.ship) return 'Not aboard your boat.';
+        const boat = csaRuntime?.state?.CurrentBoat;
+        const st = boat ? naval._sea : null;
+        void st;
+        if (val === 'full') {
+          naval.repairAll?.();
+          return 'Restored your boat.';
+        }
+        return 'Use "sea repair" to restore your own crew.';
+      }
+      const f = player.feetAt();
+      let best = null, bestD = Infinity;
+      for (const e of naval._sea.values()) {
+        const d = Math.hypot(e.ship.pos[0] - f[0], e.ship.pos[2] - f[2]);
+        if (d < bestD) { bestD = d; best = e; }
+      }
+      if (!best) return 'No enemy/NPC ship nearby.';
+      const maxC = best.ship.damage.maxCrew;
+      const want = val === 'zero' ? 0 : val === 'full' ? maxC : Math.max(0, Math.min(maxC, Number(val) | 0));
+      const cur = best.ship.damage.crew;
+      if (want < cur) best.ship.damage.apply({ hull: 0, sail: 0, crew: cur - want });
+      return `Set ${best.ship.names?.name ?? best.id} crew to ${best.ship.damage.crew}/${maxC}.`;
+    }
+    if (sub === 'shot') {
+      const kind = String(args[1] ?? 'grape').toLowerCase();
+      if (!['round', 'grape', 'chain', 'heated'].includes(kind)) return 'Usage: sea shot <round|grape|chain|heated>';
+      if (typeof naval.setShot === 'function') {
+        naval.setShot(kind);
+        return `Loaded ${kind} shot on broadsides.`;
+      }
+      return 'Use the Shot Cycle key or broadside UI to switch shot.';
+    }
+    if (sub === 'repair') {
+      const boat = csaRuntime?.state?.CurrentBoat;
+      if (!boat) return 'Not aboard a boat.';
+      if (typeof naval.repairAll === 'function') {
+        naval.repairAll();
+        return 'Ship hull, sails, crew, and barrels restored.';
+      }
+      return 'Repair helper unavailable.';
+    }
+    if (sub === 'chart') {
+      const arg = String(args[1] ?? '1').toLowerCase();
+      if (arg === 'near') {
+        const p = playerTravelPixel();
+        const seed = (Date.now() >>> 0);
+        const site = { id: `chart:${seed}`, seed, px: p.x, py: p.y, near: 'Current Waters', words: 'in these waters' };
+        captainLedger.markChart(site);
+        return `Marked Treasure Cache directly at your pixel (${p.x}, ${p.y}). Type "sea cache" or sail to spawn it.`;
+      }
+      const n = Math.max(1, Math.min(5, Number(arg) || 1));
+      for (let i = 0; i < n; i++) addItem(playerEntity.items, mintChart(((Date.now() + i * 7919) >>> 0)));
+      surfacePlayer();
+      return `Added ${n} Treasure Chart(s) to your inventory.`;
+    }
+    if (sub === 'cache') {
+      const site = harbourOffice.sites().find((s) => s.kind === 'cache') ?? harbourOffice.sites()[0];
+      if (!site) return 'No active treasure chart/site. Run "sea chart near" first.';
+      const pos = naval.dropSiteNow?.(site);
+      return pos ? `Spawned ${site.kind} cache at [${Math.round(pos[0])}, ${Math.round(pos[2])}].` : 'Could not find open water nearby.';
+    }
+    if (sub === 'mats') {
+      playerEntity.items ??= [];
+      const grant = (group, templateIndex, stackCount) =>
+        addItem(playerEntity.items, mintCondition(setItemFields({ group, templateIndex, material: 0, flags: 0, variant: 0, message: 0, stackCount })));
+      grant('UselessItems2', 1604, 10);
+      grant('UselessItems2', 252, 10);
+      grant('MetalIngredients', 71, 10);
+      addItem(playerEntity.items, mintStores(10));
+      grant('UselessItems2', 621, 5);
+      surfacePlayer();
+      return 'Added ship refit materials: 10 Wood Bundles, 10 Oil, 10 Iron, 10 Carpenter\'s Stores, 5 Steel Ingots.';
+    }
+    if (sub === 'goto') {
+      const target = String(args[1] ?? 'bay').toLowerCase();
+      if (target === 'cache') {
+        const c = captainLedger.charts()[0];
+        if (!c) return 'No marked treasure chart. Use a Treasure Chart item or run "sea chart near".';
+        _teleportToPixel(c.px, c.py);
+        return `Teleporting to Treasure Cache at (${c.px}, ${c.py}).`;
+      }
+      seaSandboxMode = true;
+      seaTestWanted = true;
+      seaTestStage = 0;
+      return 'Warping to Iliac Bay Sandbox aboard ship...';
+    }
+    if (sub === 'clear') {
+      const n = naval._sea.size;
+      naval.clear();
+      return `Cleared ${n} ships from the sea.`;
+    }
+    return 'Unknown subcommand. Type "sea help".';
+  };
+  registerCommand('sea', 'Naval sandbox testing commands (spawn, crew, shot, chart, cache, goto)', 'sea <help|status|spawn|crew|shot|repair|chart|cache|goto|clear>', runSeaCommand);
+  registerCommand('naval', 'Alias for sea console command', 'naval <help|status|spawn|crew|shot|repair|chart|cache|goto|clear>', runSeaCommand);
   setDebugSceneContext({
     advanceTime: (minutes) => {
       setSyntheticTimeIncrease(true);
@@ -32726,8 +32968,8 @@ export async function bootWorld(canvas, renderer, params, status) {
     },
   });
   createWorldShotProbes({   // HOST-SPLIT: src/scenes/worldShotProbes.js
-    arrows, cam, exteriorFoes, installTownProbes, magic, mapDict, maps, modes, openTeleportMap, player, playerTicker,
-    playerTravelPixel, shotMode, townTalk, walkMode, worldQuickLoad,
+    arrows, cam, camps, exteriorFoes, installTownProbes, magic, mapDict, maps, modes, openTeleportMap, player, playerTicker,
+    playerTravelPixel, renderer, shotMode, townTalk, walkMode, worldQuickLoad,
     get _spellbook() { return _spellbook; },
     get _travelMap() { return _travelMap; }, set _travelMap(v) { _travelMap = v; },
     get playerSpawned() { return playerSpawned; },
@@ -32829,7 +33071,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
    *  LA-AUDIT F4: and on the lane each of the selection's lights its share of the cap's fade (capFadePairs). */
   const _wodSetLights = (data, sel) => {
     const lead = data.length / 4 - sel.data.length / 4;
-    const colors = wodLightColors(data.length / 4, lead, sel.colors, CITY_LIGHT_COLOR_F32);
+    const colors = playerLightColors(data, wodLightColors(data.length / 4, lead, sel.colors, CITY_LIGHT_COLOR_F32), CITY_LIGHT_COLOR_F32);
     renderer.setPointLights(data, CITY_LIGHT_COLOR_F32, (renderer.lightingLane && capFadePairs(data, lead, cam.pos, renderer.maxPointLights, colors)) || colors);
   };
   /**
@@ -33566,6 +33808,15 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     _tvAttack = null;   // OW-ATTACK: a journey elsewhere lets the attack go
     // AUDIT DEEP2 B-1: the journey's own flag - its place again, from where the traveller stands (a stop's resume)
     if (key.startsWith('bounty:')) { travelViewBountyWalk(key.slice(7)); return; }   // BOUNTY-SNAP: a bounty's ring - a walk to its hunt
+    if (key.startsWith('seasite:')) {
+      const id = key.slice(8);
+      const s = harbourOffice.sites().find((x) => x.id === id);
+      if (s && travelViewCanGo()) {
+        const o = mapPixelToWorldCoords(Math.floor(s.px), Math.floor(s.py));
+        travelViewWalkTo(tvSceneOf(o.x + 16384, o.z + 16384, 0), { x: Math.floor(s.px), y: Math.floor(s.py) });
+      }
+      return;
+    }
     if (key.startsWith('wp:')) { travelViewWaypointWalk(key.slice(3)); return; }   // WAYPOINTS: a flag - a walk to it
     if (key.startsWith('bld:')) { travelViewBuildingWalk(key); return; }
     if (key === 'dest') { const summary = tvTripLive() ? tvTrip.plan?.summary : null; if (summary && travelViewCanGo()) travelViewRouteTo(summary); return; }
@@ -34218,6 +34469,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     bandPlace, cam, carriageTown, csaOn, exteriorFoes, livingHideoutsHostOf, lodeSense, lodeWords, motherlodeBook,
     myGuildTag, owForecast, params, player, playerTravelPixel, questPixel, seaRaidPeerChase, townEcon, state, travelViewBands,
     travelViewBuildings,
+    seaSites: () => seaSitesToMapMarks(harbourOffice.sites()),
     travelViewCamps, travelViewDungeons, travelViewFarPlaces, travelViewPlaces, travelViewRaiders, travellerBook, tvPlaceRect, tvPlaceSummary,
     tvRaid, tvSceneKept, tvTrip, tvTripLive, walkMode, wildCampKeys, wildHidesPlayer,
     get _sharedOffsetMs() { return _sharedOffsetMs; },
@@ -34912,6 +35164,8 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       // AssignPlaylist and overrides the environment entirely.
       arrested: Boolean(playerEntity.arrested),
       festival: festivalStage?.festive(_musicLoc?.mapTableData?.mapId) === true,   // FESTIVAL-STAGE: a Festival town's streets hear the tavern
+      regionIndex: playerEntity.regionIndex,
+      inCombat: Boolean(areEnemiesNearby(exteriorFoePool()) || duelEnemyNear() || playerHarmedWithin(TACTICAL_CONSUME_HARM_TAIL_MS)),
     }, modes?.musicContext?.() ?? null);
     };
     frameMusic();
@@ -34982,6 +35236,12 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     if (restoresSoFar() !== _portalRestores) { _portalRestores = restoresSoFar(); portalGates.clear(); livingDivers?.clear(); livingRemains?.clear(); _livingRemainsPlace.clear(); }   // PORTAL1: A LOAD ENDS EVERY PORTAL STANDING - asked at the one door every load passes (save.js restorePlayer: the world's, a classic import, a dungeon's own), so no branch of any load keeps one (AUDIT PORTAL1 U9); the save's pack is the truth. AUDIT LW-II-2 D2: and LETS THE DEEP'S LAYERS GO - a same-dungeon load keeps the pool, so the divers read the bodies its rewind cut as cut down beside the player (a death, a slaying, in the loaded game) and the remains a pile it wiped as taken (spent); met and laid again from the save's world
     if (_bootLoaded) { const gift = takePortalGiftNotice(); if (gift) townTalk.say(PORTAL_TEXT.gift(gift)); }   // PORTAL-GIFT: the stones a load gave, said once the world stands - every load's (the boot's, F9's, a dungeon's own), in every mode
     if (_mode() !== _torchesMode) { droppedTorches.destroyAll(); weaponRig.silenceTorch();   /* DISC6: the street's rig leaves (or retakes) the frame - its torch loop falls silent, and the rig that ticks starts its own */ if (_torchesMode === 'exterior') { closeBrokerDoor(); sigilBroker?.destroyAll(); }   /* AUDIT SET W2: the street left (the gate's court entered under the veil's 1.2 s, an interior, a travel) - her window shut and her post down, never carried in */ if (_torchesMode === 'exterior') lefay?.destroyAll();   /* LEFAY1: the monument's collider down, never carried in */ if (_torchesMode === 'exterior') { roadShrinesHost?.destroyAll(); _travelIgnoredPositions.clear(); } if (_torchesMode === 'exterior') miniDungeonsHost?.standDown?.(); if (_torchesMode === 'exterior') poiHost?.standDown();   /* POI-2: the POIs' colliders down, never carried in - AUDIT POI R8: their models kept, placed again on the way out */ portalGates.forgetSteps(); _torchesMode = _mode(); }   // HT1; PORTAL1: the step forgotten at every change of place
+    mwViewStepOrbitInput({
+      toggleHeld: held(keys, 'TogglePerspective'),
+      orbitKeyHeld: held(keys, 'CameraOrbit'),
+      blocked: !walkMode || gamePaused() || pointerSurfaces.size > 0 || _loading || (modes?.overlayHeld ?? false) || modeWheel.isOpen() || !!travelView?.active || !!yards?.flying?.() || !!poiEditor?.active?.(),
+      dt,
+    });
     if (modes.frame(dt, now)) {
       if (_wodInside) { _wodInside = false; _wodArrival = wodArrivalOf([]); }   // WOD6: inside - the arrival's markers meet Start on the way out, from the player
       if (!skyInside) { skyInside = true; sky.setInside(true); }   // DS1: InteriorTransitionEvent
@@ -36527,7 +36787,6 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     // (the capsule stays at the puller, where the mod's horse is - the team stands round it); never over a death's sink
     _driverSeat = walkMode && playerSpawned && player.transportMode === TRANSPORT_MODES.Cart && !(townTalk.overlay instanceof DeathScreen) ? hcc.driverSeat() : null;
     if (_driverSeat) cam.pos = [_driverSeat.feet[0], _driverSeat.feet[1] + SEATED_EYE_HEIGHT, _driverSeat.feet[2]];
-    if (hccActionPressed('TogglePerspective')) mwViewTogglePerspective();
     // FIELD BUGS 2026-09-29 (the sea) #3: AT A HELM the wheel zooms out to frame the hull sailed (player/seaZoom.js) and
     // the camera's casts pass her own buckets by - her masts, rails and deckhouses pinned it at the wheel and held the
     // zoom (camera.lua:153's no-op while pinned); the world and every other boat still pull it in
@@ -36559,7 +36818,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     const tvHeadEye = mwViewHoldChanged() ? cam.pos : (mwv0.ownEye ?? mwv0.eye);
     const tvf = travelView?.frame(dt, { eye: tvHeadEye, fwd }) ?? null;
     const mwv = tvf ? { ...mwv0, eye: tvf.eye } : mwv0.ownEye ? { ...mwv0, eye: tvHeadEye } : mwv0;   // AUDIT TV B6: the frame the view came down in draws from the head, never from last frame's sky
-    const viewFwd = tvf ? tvf.fwd : fwd;
+    const viewFwd = tvf ? tvf.fwd : (mwv.look ?? fwd);
     const proj = horizonProj(glassFov(fieldOfView() + climbFeel.fovRad(), spyglass.lens), worldAspect, spyglass.near, tvf);   // HANDEDNESS (mat4's law)   // CLIMB4: a leap's kick   // SPYGLASS: the glass's lens   // GLASS-CLEAR: and its focus (GLASS_NEAR_MIN, the eye's own 0.2, while it is down)   // OW-HORIZON: under the travel view the planes hold the whole grid from the raised eye (scenes/travelHorizon.js) - after the view's frame, which says how far up it stands
     // WAGONS3: MY BODY ON MY BENCH - drawn on it as the wagon is drawn (grown with the rig under the Overworld), facing the
     // way it is driven, at the rig's grow (player/motor.js drawFeet / drawYaw / drawGrow - WAGONS2's seat in another's
@@ -36689,7 +36948,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     const windClock = gustClock(now / 1000, gustPhase);   // AUDIT MEADOW1: the gust wave's clock, carried across the crossings - the flats' and the grass's one
     // A3: the exterior ambience (WeatherAmbientEffects 5/25) - the
     // weather/time preset per WeatherManager.SetAmbientEffects.
-    audio.setListener(cam.pos, tvf ? [viewFwd[0], 0, viewFwd[2]] : fwd);   // TV1: the traveller's ears, the screen's left and right
+    audio.setListener(cam.pos, tvf ? [viewFwd[0], 0, viewFwd[2]] : (mwv.look ?? fwd));   // TV1: the traveller's ears, the screen's left and right
     // WX2: under the front the ear follows what is FALLING - the loop
     // fades with the drops and holds off with them; a rain word with
     // nothing down yet is a cloudy day. Classic: the word, verbatim.
@@ -36966,9 +37225,12 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       // DW-D: UnderwaterPresentationEffects.SuppressPlayerTorch - EnablePlayerTorch's light dark under the fog (the fuel burns on, the light is the only thing it takes)
       meterFor(renderer.gl)?.markCpu('lightset');   // PERF-SIM3: the hand lights, the peers' torches, the camps' fires added, the set handed to the renderer
       const lit = withPlayerLights(wodSel ? wodSel.data : _lanterns,   // EL1: the installed set's cap (16 classic, 48 on the lane); PERF-LIGHTS: `n` is how much of the pool is live
-        magic?.candleLight(), _dwFogP?.under ? null : playerTorchLight(playerEntity, player.feetAt(), cam.yaw), thunderlockMuzzleLight(playerEntity, player.feetAt(), cam.yaw), ...(naval?.enabled ? naval.lights() : []), ...peerTorchLights(), ...(gatePool?.lights() ?? []), ...(riteHost?.lights() ?? []), ...(starfall?.lights() ?? []), ...(passSeason?.lights() ?? []), ...camps.lights(), ...((typeof _livingSceneHost !== 'undefined' ? _livingSceneHost : null)?.lights() ?? []), ...droppedTorches.lights(), ...(miniDungeonsHost?.lights?.() ?? []));   // PEERLIGHT1: the others' torches, right after my own hand lights   // X11 candle; T1 torch; HT1 the dropped lights; FIELD-GUN13 the muzzle flash; DISC13-A the hand lights ride the render feet (feetAt), as the camera does; NAV-B the broadsides' flashes and the burning decks beside the Thunderlock's own flash - the brightest things for a frame, cut last by the cap
+        magic?.candleLight(), ...(magic?.boltLights?.(cam.pos) ?? []), _dwFogP?.under ? null : playerTorchLight(playerEntity, player.feetAt(), cam.yaw), thunderlockMuzzleLight(playerEntity, player.feetAt(), cam.yaw), ...(naval?.enabled ? naval.lights() : []), ...peerTorchLights(), ...(gatePool?.lights() ?? []), ...(riteHost?.lights() ?? []), ...(starfall?.lights() ?? []), ...(passSeason?.lights() ?? []), ...camps.lights(), ...((typeof _livingSceneHost !== 'undefined' ? _livingSceneHost : null)?.lights() ?? []), ...droppedTorches.lights(), ...(miniDungeonsHost?.lights?.() ?? []));   // PEERLIGHT1: the others' torches, right after my own hand lights   // X11 candle; T1 torch; HT1 the dropped lights; FIELD-GUN13 the muzzle flash; DISC13-A the hand lights ride the render feet (feetAt), as the camera does; NAV-B the broadsides' flashes and the burning decks beside the Thunderlock's own flash - the brightest things for a frame, cut last by the cap
       if (wodSel) _wodSetLights(lit, wodSel);
-      else renderer.setPointLights(lit, CITY_LIGHT_COLOR_F32, renderer.lightingLane ? capFadeColors(lit, lit.length / 4 - _lanterns.length / 4, cam.pos, renderer.maxPointLights, CITY_LIGHT_COLOR_F32) : null);   // LA-LIGHTS2
+      else {
+        const baseCols = renderer.lightingLane ? capFadeColors(lit, lit.length / 4 - _lanterns.length / 4, cam.pos, renderer.maxPointLights, CITY_LIGHT_COLOR_F32) : null;
+        renderer.setPointLights(lit, CITY_LIGHT_COLOR_F32, playerLightColors(lit, baseCols, CITY_LIGHT_COLOR_F32));   // LA-LIGHTS2
+      }
     } else {
       // X11: the candle burns by day too - StartLight has no time gate
       // (the lantern one is DaggerfallLight's, not the effect's), and
@@ -36977,9 +37239,9 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       // WOD2: ...and the mod's lights, which burn at every hour.
       const wodSel = wodLit || csaLit.length ? _wodSelect(0, _csaFill(wodLit ? _wodFill(0) : 0, csaLit)) : null;   // AUDIT PRE-MERGE 0928 R2: the boats' lanterns by day too (DungeonLightHandler lights them near)
       const lit = withPlayerLights(wodSel ? wodSel.data : new Float32Array(0),
-        magic?.candleLight(), _dwFogP?.under ? null : playerTorchLight(playerEntity, player.feetAt(), cam.yaw), thunderlockMuzzleLight(playerEntity, player.feetAt(), cam.yaw), ...(naval?.enabled ? naval.lights() : []), ...peerTorchLights(), ...(gatePool?.lights() ?? []), ...(riteHost?.lights() ?? []), ...(starfall?.lights() ?? []), ...(passSeason?.lights() ?? []), ...camps.lights(), ...((typeof _livingSceneHost !== 'undefined' ? _livingSceneHost : null)?.lights() ?? []), ...droppedTorches.lights(), ...(miniDungeonsHost?.lights?.() ?? []));   // PEERLIGHT1: the others' torches, right after my own hand lights   // HT1; FIELD-GUN13 the muzzle flash; DISC13-A the hand lights ride the render feet (feetAt), as the camera does; NAV-B the flashes by day too
+        magic?.candleLight(), ...(magic?.boltLights?.(cam.pos) ?? []), _dwFogP?.under ? null : playerTorchLight(playerEntity, player.feetAt(), cam.yaw), thunderlockMuzzleLight(playerEntity, player.feetAt(), cam.yaw), ...(naval?.enabled ? naval.lights() : []), ...peerTorchLights(), ...(gatePool?.lights() ?? []), ...(riteHost?.lights() ?? []), ...(starfall?.lights() ?? []), ...(passSeason?.lights() ?? []), ...camps.lights(), ...((typeof _livingSceneHost !== 'undefined' ? _livingSceneHost : null)?.lights() ?? []), ...droppedTorches.lights(), ...(miniDungeonsHost?.lights?.() ?? []));   // PEERLIGHT1: the others' torches, right after my own hand lights   // HT1; FIELD-GUN13 the muzzle flash; DISC13-A the hand lights ride the render feet (feetAt), as the camera does; NAV-B the flashes by day too
       if (wodSel) _wodSetLights(lit, wodSel);
-      else renderer.setPointLights(lit, CITY_LIGHT_COLOR_F32);
+      else renderer.setPointLights(lit, CITY_LIGHT_COLOR_F32, playerLightColors(lit, null, CITY_LIGHT_COLOR_F32));
     }
     };
     frameLanterns();
@@ -37001,7 +37263,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     try {
       renderer.setWet(wetGround.tick({ minutes: playerTicker.classicMinutes, shown: fx.shown, intensity: fx.intensity, snow: fx.snow, tsec: now / 1000 }));   // after beginFrame, which dries it
       renderer.setCloudShadow(sky?.cloudShadow ?? null);   // VC4: the frame's deck, for the body and everything before the pixel loop
-      mwViewDrawBody(canvas, { proj, view, eye: mwv.eye, feet: player.bodyFeetAt(), yaw: player.bodyYawFor(cam.yaw), viewYaw: cam.yaw, face: tvFace });   // DISC18: the body at the capsule's own feet, not the camera's smoothed ones
+      mwViewDrawBody(canvas, { proj, view, eye: mwv.eye, feet: player.bodyFeetAt(), yaw: player.bodyYawFor(cam.yaw), viewYaw: mwv.viewYaw ?? cam.yaw, face: tvFace });   // DISC18: the body at the capsule's own feet, not the camera's smoothed ones
       drawPeerBodies(proj, view, mwv.eye, tvf ? tvFace : null);   // MWBODY1: the others' bodies, the same pass; OW-PEERS: grown under the Overworld
       // COATS3D: the 3D horses (the Morrowind lane's) - Horse Cart and Cargo's, mine and the peers', and the road's teams
       hcc.draw3d(canvas, { eye: mwv.eye, proj, view, up: tvFace?.up ?? null });
@@ -37312,7 +37574,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     // the grass does
     if (!tvf) csaDrawWaves();
     csaDrawParticlesOpaque();   // CSA-F: its wakes, splashes and flags
-    const _bbYaw = tvf ? tvf.yaw : cam.yaw;   // TV1: the flats face the view's eye
+    const _bbYaw = tvf ? tvf.yaw : (mwv.viewYaw ?? cam.yaw);   // TV1: the flats face the view's eye
     _camRight[0] = Math.cos(_bbYaw); _camRight[1] = 0; _camRight[2] = -Math.sin(_bbYaw);
     const bbUp = tvf ? tvf.up : UP_Y;   // TV1: leaned back toward the raised eye (player/travelCamera.js leanedUp); the shadows keep UP_Y
     const camRight = _camRight;   // EV2: one scratch, refilled - not three allocations a frame
@@ -37330,7 +37592,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     // gl_FragDepth, which ran its shader before the test for every pixel
     // the streamed world covered). Same picture, a third to a half fewer
     // sky fragments on an open road.
-    sky.draw(tvf ? tvf.yaw : cam.yaw, tvf ? tvf.pitch : cam.pitch + climbFeel.pitch(), glassFov(fieldOfView() + climbFeel.fovRad(), spyglass.lens), worldAspect, renderer.worldViewportPx ?? [0, 0, renderer.gl.drawingBufferWidth, renderer.gl.drawingBufferHeight]);   // VC3: the clouds' map restores this rect
+    sky.draw(tvf ? tvf.yaw : (mwv.viewYaw ?? cam.yaw), tvf ? tvf.pitch : (mwv.viewPitch ?? cam.pitch) + climbFeel.pitch(), glassFov(fieldOfView() + climbFeel.fovRad(), spyglass.lens), worldAspect, renderer.worldViewportPx ?? [0, 0, renderer.gl.drawingBufferWidth, renderer.gl.drawingBufferHeight]);   // VC3: the clouds' map restores this rect
     meterFor(renderer.gl)?.markCpu('ring');   // PERF-ZONE2: the far province ring (its rebuild and its hole) and the water, after the sky hands the frame back
     // EV8: the far province ring - the horizon's actual mountains,
     // drawn while the depth buffer is still the sky's (the streamed
@@ -37584,7 +37846,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       livingSceneHostOf().frame(_modalActive ? 0 : dt);
       livePersonBatches.push(...livingSceneHostOf().batches());
     }   // LIVING-TAMRIEL: tick active 3D site & push campfire/brazier/horse/weapon-rack billboard batches
-    else _livingSceneHost?.clear();
+    else if (_mode() !== 'exterior') _livingSceneHost?.clear();
     if (livingWorldOn() && _mode() === 'exterior') livingPatronsStep(Date.now() / 1000, livingPatronsRegion);   // LW15: the region's patrons, now and then (AUDIT LW-II-2 W11: while a living town stands)
     if (livingWorldOn()) livingCarriedStep(LIVING_CARRIED_SLICE_MS);   // LW16: the word carried, worked a slice a frame
     if (livingWorldOn()) { livingWatchStep(); livingPeerWatchStep(); }   // LW7 / WATCH-FIX: the turned watch followed, mine and a peer's

@@ -872,6 +872,7 @@ function heldItemLists(snap) {
   }
   for (const foe of arrayOf(snap?.world?.foes)) if (!foe?.dead) out.push(...listsOf(foe?.items));
   for (const guard of arrayOf(snap?.world?.guards)) out.push(...listsOf(guard?.items));
+  for (const actor of arrayOf(snap?.world?.livingSite?.actors)) out.push(...listsOf(actor?.items));
   for (const foe of arrayOf(snap?.interior?.foes)) out.push(...listsOf(foe?.items));
   for (const guard of arrayOf(snap?.interior?.guards)) out.push(...listsOf(guard?.items));
   for (const r of arrayOf(snap?.modData?.[REVENANT_VENDOR]?.list)) out.push(...listsOf(r?.took));
@@ -1178,7 +1179,7 @@ export function restorePlayer(entity, snap, spellsByIndex = null, { dryRun = fal
   entity.totalKills = Number.isFinite(Number(snap.totalKills)) && Number(snap.totalKills) >= 0 ? Math.trunc(Number(snap.totalKills)) : 0;
   entity.booksRead = Array.isArray(snap.booksRead) ? [...snap.booksRead] : [];
   entity.booksStudied = Array.isArray(snap.booksStudied)
-    ? snap.booksStudied.filter((n) => Number.isInteger(n) && n >= 0)
+    ? snap.booksStudied.filter((n) => (Number.isInteger(n) && n >= 0) || (typeof n === 'string' && n.startsWith('mw:') && n.length > 3))
     : [];
   entity.pendingBookInsight =
     snap.pendingBookInsight && typeof snap.pendingBookInsight === 'object' && !Array.isArray(snap.pendingBookInsight)

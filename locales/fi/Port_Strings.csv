@@ -4416,7 +4416,7 @@ features.mwInventoryBody.follow,"Seuraa kolmatta persoonaa"
 features.mwInventoryBody.note,"Valitse hahmon esitystapa tavaraluettelossa: seuraa kolmatta persoonaa, aina 3D Morrowind-tiedostoilla tai aina klassinen 2D-paperinukke."
 features.mwInventoryBody.paperdoll,"Aina paperinukke"
 features.mwInventoryBody.title,"Pelaajahahmo tavaraluettelossa"
-features.mwItemIcons.note,"With Morrowind data, items in your inventory and quickslots are shown as rendered 3D ground meshes. Off shows classic 2D item sprites."
+features.mwItemIcons.note,"Morrowind-tiedostoilla voit valita tavaralistan ja pikapaikkojen kuvakkeiden tyylin: klassiset spritet (Pois), 3D-varustemallit (3D Varusteet), 3D-mallit kaikille tuetuille esineille (3D Kaikki) tai Morrowindin maalatut 2D-kuvakkeet (2D Maalattu)."
 features.mwItemIcons.title,"Morrowind Item Icons"
 features.mwModelDetail.note,"With the Morrowind body, Pixelated draws bodies, horses and your arms in large pixels like the classic sprites. Sharp draws them at your screen’s full resolution and uses more video memory."
 features.mwModelDetail.pixel,"Pixelated"
@@ -5316,6 +5316,7 @@ icmap.university,"Arcane University"
 icmap.way,"Green Emperor Way"
 input.action.blockParry,"Block / Parry (hold to block, tap to parry)"
 input.action.decorate,"Decorate this room"
+input.action.cameraOrbit,"Kierrä kameraa sankarin ympäri (3. persoona, pidä)"
 input.action.holdFreeMouse,"Pidä pohjassa vapauttaaksesi hiiren (vapauta katsoaksesi)"
 input.action.professions,"Open your Professions page, or the Crafting page at a station"
 input.action.pvpFlag,"PvP päälle / pois"
@@ -12746,3 +12747,113 @@ features.tacticalSpellcasting.hard,"Taktinen (vaativa)"
 tacticalCast.holdToFire,"Pidä painiketta pohjassa loitsiaksesi."
 tacticalCast.interrupted,"Loitsiminen keskeytyi!"
 tacticalCast.noTouchTarget,"Ei kohdetta kosketusetäisyydellä."
+features.mwArtifactModels.title,"Morrowindin artefaktimallit"
+features.mwArtifactModels.note,"Morrowind-datalla legendaariset Elder Scrolls -artefaktit käyttävät ainutlaatuisia Morrowindin 3D-mallejaan ja kuvakkeitaan käsissä, keholla, tavaraluettelossa ja seinätelineissä. Pois käyttää tavallisia materiaalimalleja."
+menu.mw.media,"Ääni"
+menu.mw.mediaSummary,"{sounds} ääntä · {music} raitaa"
+"features.mwSpellLights.title","Morrowind-loitsuammusten valot"
+"features.mwSpellLights.note","Morrowind-tiedostoilla lentävät loitsuammukset heijastavat värillistä dynaamista valoa lähiseiniin ja -lattioihin (enintään 4 lähintä ammusta). Pois kytkee ammusten valot pois."
+features.mwItemIcons.3dEquip,"3D Varusteet"
+features.mwItemIcons.3dAll,"3D Kaikki"
+features.mwItemIcons.2d,"2D Maalattu"
+features.mwBooks.title,"Morrowindin kirjasto"
+features.mwBooks.note,"Morrowind-tiedostoilla lisää yli 300 kuvitettua Morrowind-kirjaa kirjakauppoihin, kirjahyllyihin ja saaliiseen: Pois, vain Morrowindin alueilla tai kaikilla 71 Tamrielin alueella."
+features.mwBooks.morrowind,"Vain Morrowind"
+features.mwBooks.all,"Koko Tamriel"
+features.mwGearSets.title,Morrowindin alueelliset varustesarjat
+features.mwGearSets.note,"Lisää Morrowind-datalla alueellisia Morrowindin, Keisarikunnan ja Nordien haarniska- ja asesarjoja kauppoihin, vartijoille, NPC-hahmoille ja vihollisille: Pois, Alueellinen tai kaikki 71 Tamrielin aluetta."
+features.mwGearSets.regional,Alueellinen
+features.mwGearSets.all,Koko Tamriel
+mwgear.style.imperial_steel,Keisarillinen teräs
+mwgear.style.imperial_templar,Keisarillinen temppeliherra
+mwgear.style.imperial_studded,Keisarillinen niittinahka
+mwgear.style.bonemold,Luupanssari
+mwgear.style.bonemold_armun,Armun-An luupanssari
+mwgear.style.bonemold_gah,Gah-Julan luupanssari
+mwgear.style.chitin,Kitiini
+mwgear.style.indoril,Indoril
+mwgear.style.glass,Lasi
+mwgear.style.nordic_fur,Nordic-turkis
+mwgear.style.dreugh,Dreugh
+mwgear.style.dragonscale,Lohikäärmeensuomu
+mwgear.style.royal_guard,Kuninkaankaarti
+mwgear.style.dark_brotherhood,Pimeä veljeskunta
+mwgear.style.nordic_mail,Nordic-rengashaarniska
+mwgear.style.stalhrim,Stalhrim
+mwgear.style.imperial,Keisarillinen
+mwgear.style.nordic,Nordic
+settings.sec.morrowindAudio,Morrowind-äänillä
+features.mwCreatureSounds.title,Morrowindin olentoäänet
+features.mwCreatureSounds.note,"Morrowind-tiedoilla korvaa vastaavien hirviöiden karjunnan, murinan ja hyökkäysäänet Morrowindin olentoäänillä."
+features.mwSfx.title,Morrowindin loitsu- ja käyttöliittymätehosteet
+features.mwSfx.note,"Morrowind-tiedoilla korvaa loitsujen, osumien, kirjojen, kullan, ovien ja esineiden äänet Morrowindin äänitehosteilla."
+features.mwVoices.title,Morrowindin NPC- ja taisteluäänet
+features.mwVoices.note,Morrowind-tiedoilla korvaa vihollisten taisteluhuudot ja lisää rotukohtaiset NPC-tervehdykset sekä Ordinaattorien äänet.
+features.mwMusic.title,Morrowind-musiikki
+features.mwMusic.note,"Morrowind-tiedoilla toistaa Morrowindin ääniraidan tutkimiseen, taisteluun ja erikoishetkiin: Pois, vain Morrowindissa tai kaikkialla Tamrielissa."
+features.mwMusic.morrowind,Morrowind
+features.mwMusic.everywhere,Kaikkialla
+features.mwProps3d.title,Morrowindin 3D-esineet
+features.mwProps3d.note,"Morrowind-tiedoilla piirtää läheiset tynnyrit, säkit, korit, uurnat, hiiliastiat, nuotiot ja pääkallot staattisina 3D-malleina muuttamatta törmäyksiä tai saalista: Pois, Lähellä (32) tai Täysi (64)."
+features.mwProps3d.near,Lähellä (32)
+features.mwProps3d.full,Täysi (64)
+"features.dffHotbarBars.title","Pikapalkit"
+"features.dffHotbarBars.note","Kuinka monta 10-paikkaista pikapalkkia on käytössä (1–4). Vaihda aktiivista palkkia CapsLockilla tai - / = -näppäimillä, tai napsauta taktisessa tauossa."
+"features.dffHotbarBars.b1","1 palkki"
+"features.dffHotbarBars.b2","2 palkkia"
+"features.dffHotbarBars.b3","3 palkkia"
+"features.dffHotbarBars.b4","4 palkkia"
+"features.dffHotbarLayout.title","Monipalkkiasettelu"
+"features.dffHotbarLayout.note","Näytä kaksi palkkia päällekkäin mittareiden yllä, tai vain aktiivinen palkki sivuvälilehdillä."
+"features.dffHotbarLayout.stacked","2 riviä päällekkäin"
+"features.dffHotbarLayout.paged","1 rivi (sivut)"
+"features.dffHotbarChord.title","2. palkin muuntonäppäin"
+"features.dffHotbarChord.note","Pidä tätä näppäintä pohjassa numeroiden 1–0 kanssa käyttääksesi toista palkkia suoraan. Alt + 1..0 estää tilapyörän."
+"features.dffHotbarChord.alt","Alt + 1..0"
+"features.dffHotbarChord.shift","Vaihto + 1..0"
+"features.dffHotbarChord.ctrl","Ctrl + 1..0"
+"features.dffHotbarChord.custom","Oma näppäin (Ohjaus)"
+"features.dffHotbarChord.off","Pois (vain vaihto / klikkaus)"
+"input.action.hotbarFlip","Vaihda aktiivinen pikapalkki"
+"input.action.hotbarPrev","Edellinen pikapalkkisivu"
+"input.action.hotbarNext","Seuraava pikapalkkisivu"
+"input.action.hotbarModifier","2. palkin muuntonäppäin (pidä + 1..0)"
+"hotbar.pageCaption","Pikapalkki {0}"
+"naval.boarding.quartermaster","Majoitusmestari"
+"naval.boarding.lieutenant","Luutnantti"
+"naval.boarding.firstMate","Perämies"
+"naval.boarding.duelTitle","Kapteenin kaksintaistelu: {name}"
+"naval.boarding.duelSub","Kapteeni {captain} haastaa sinut yksin!"
+"naval.boarding.duelState","Voita kapteeni {captain} kaksintaistelussa"
+"naval.boarding.duelStart","Miehistö poissa — kapteeni {captain} astuu esiin kaksintaisteluun! Miehistösi pidättäytyy."
+"naval.boarding.duelPureWon","Kunniakas kaksintaistelu! Voitit kapteeni {captain} yksin (+lisäsaalis ja maine)."
+"naval.boarding.duelPureLog","Voitettu puhdas kapteenin kaksintaistelu aluksella {name}."
+"naval.boarding.wonLog","Alus {name} vallattiin valtaamalla."
+"naval.boarding.captainFellSurge","Kapteeni {captain} on kaatunut! Loput miehistöstä ryntäävät epäröiden alta!"
+"naval.boarding.reinforce","Vahvistuksia ryntää kannen alta! (+{n})"
+"naval.boarding.belowDecks","{n} kannen alla"
+"naval.spyglass.boarders","Valtausjoukko"
+"naval.spyglass.duel","Kapteenin kaksintaistelu (1v1)"
+"naval.spyglass.boardersEst","~{n} puolustajaa"
+"naval.map.legendCache","Aarre / Merikohde"
+"naval.charts.showOnMap","Näytä kartalla"
+"naval.charts.discard","Hylkää"
+"naval.charts.here","Näillä vesillä"
+"naval.charts.liveDist","{dist} {dir} sinusta"
+"naval.site.cacheTag","Aarrearkku"
+"naval.site.cacheNear","Aarre ({near})"
+"naval.site.salvageTag","Hylkytavara"
+"naval.site.strandTag","Rantasaalis"
+"naval.site.cacheSpotted","Tähystäjä: Aarrearkku havaittu ~{dist} m ({dir})!"
+"naval.site.salvageSpotted","Tähystäjä: Hylky havaittu ~{dist} m ({dir})!"
+"naval.site.cacheSub","Kelluva aarrearkku"
+"naval.site.salvageSub","Kelluva hylky"
+"naval.site.spyglassPickup","Purjehdi 10 m päähän nostaaksesi"
+"naval.site.cacheRaisedLog","Nostettu aarre ({gold} kultaa, {n} esinettä)."
+"menu.test.seaSandboxTitle","Merihiekkalaatikko (Laivalla)"
+"menu.test.seaSandboxBlurb","Tason 15 kapteeni suoraan aseistetun kaljuunan ruorissa avoimella Iliacinlahdella: täysi miehistö, 10 000 kultaa, aarrekarttoja ja konsolikomennot (sea help)."
+"menu.test.enterSeaSandbox","Laivaan (Hiekkalaatikko)"
+naval.mat.timberHint,"Puunippuja (kirveellä), lankkuja tai tukkeja, tai Puusepän tarvikkeita (laivanrakentajilta)"
+naval.mat.ironHint,"Rautaa (alkemisteilta tai satamapörsseistä), rauta-/teräsharkkoja, tai tavallisia rauta-aseita/-haarniskoja sulatettavaksi"
+naval.mat.pitchHint,"Öljyä (sekatavarakaupat), männynoksia tai meripihkaa (alkemistit), pihkaa (puunhakkuu) tai Puusepän tarvikkeita (laivanrakentajat)"
+naval.refit.whereToFind,"Mistä puuttuvat materiaalit löytyvät:"

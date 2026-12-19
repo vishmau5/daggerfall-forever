@@ -1829,6 +1829,15 @@ export const FEATURES = Object.freeze([
     kinds: Object.freeze(['enhanced']),
     control: Object.freeze({ store: 'prefs', key: 'mwSpellEffects', initial: true, online: 'player' }),
   }),
+  Object.freeze({
+    id: 'mw-spell-lights',
+    group: 'combat',
+    get title() { return t('features.mwSpellLights.title', 'Morrowind Spell Bolt Lights'); },
+    get note() { return t('features.mwSpellLights.note', 'With Morrowind data, flying spell bolts cast colored dynamic light on nearby walls and floors (up to 4 nearest bolts). Off disables spell bolt lights.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'mwSpellLights', initial: true, online: 'player' }),
+  }),
   // BODY-MOTION (2026-10-18, Mac: "I want to build improved animations for the morrowind rig (3rd person)"; bible/04-Characters/
   // Body-Motion.md): the Morrowind body's own motion in third person - its walk, run and sneak paced to its speed and its
   // race's leg, each weapon carried its own way, a blow thrown with the whole body while the legs keep moving
@@ -1904,15 +1913,149 @@ export const FEATURES = Object.freeze([
         tier('paperdoll', () => t('features.mwInventoryBody.paperdoll', 'Always Paperdoll')),
       ]) }),
   }),
-  // MW-ITEM-ICONS: 3D rendered item icons in inventory and quickslots
+  // MW-ITEM-ICONS: 4-mode Morrowind item icons (Off / 3D Gear / 3D All / 2D Painted)
   Object.freeze({
     id: 'mw-item-icons',
     group: 'world',
     get title() { return t('features.mwItemIcons.title', 'Morrowind Item Icons'); },
-    get note() { return t('features.mwItemIcons.note', 'With Morrowind data, items in your inventory and quickslots are shown as rendered 3D ground meshes. Off shows classic 2D item sprites.'); },
+    get note() { return t('features.mwItemIcons.note', "With Morrowind data, choose how inventory and quickslot item icons appear: classic sprites (Off), 3D gear meshes (3D Gear), 3D meshes for all mapped items (3D All), or Morrowind's painted 2D icons (2D Painted)."); },
     get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
     kinds: Object.freeze(['enhanced']),
-    control: Object.freeze({ store: 'prefs', key: 'mwItemIcons', initial: false, online: 'player' }),
+    control: Object.freeze({
+      store: 'prefs',
+      key: 'mwItemIcons',
+      initial: 'off',
+      classic: 'off',
+      online: 'player',
+      tiers: Object.freeze([
+        tier('off', OFF),
+        tier('3d-equip', () => t('features.mwItemIcons.3dEquip', '3D Gear')),
+        tier('3d-all', () => t('features.mwItemIcons.3dAll', '3D All')),
+        tier('2d', () => t('features.mwItemIcons.2d', '2D Painted')),
+      ]),
+    }),
+  }),
+  // MW-ARTIFACT-MODELS: Unique Morrowind 3D models & icons for iconic artifacts
+  Object.freeze({
+    id: 'mw-artifact-models',
+    group: 'world',
+    get title() { return t('features.mwArtifactModels.title', 'Morrowind Artifact Models'); },
+    get note() { return t('features.mwArtifactModels.note', 'With Morrowind data, iconic Elder Scrolls artifacts use their unique Morrowind 3D models and icons in your hands, on your body, in inventory, and on wall mounts. Off uses standard material models.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'mwArtifactModels', initial: true, online: 'player' }),
+  }),
+  // Stage 4: Morrowind Library (300+ lore books with bookart/ illustrations)
+  Object.freeze({
+    id: 'mw-books',
+    group: 'world',
+    get title() { return t('features.mwBooks.title', 'Morrowind Library'); },
+    get note() { return t('features.mwBooks.note', 'With Morrowind data, add 300+ Morrowind lore books with illustrations to bookstores, bookshelves, and loot: Off, Morrowind regions only, or all 71 Tamriel regions.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({
+      store: 'prefs',
+      key: 'mwBooks',
+      initial: 'all',
+      classic: 'off',
+      online: 'player',
+      tiers: Object.freeze([
+        tier('off', OFF),
+        tier('morrowind', () => t('features.mwBooks.morrowind', 'Morrowind Only')),
+        tier('all', () => t('features.mwBooks.all', 'All Tamriel')),
+      ]),
+    }),
+  }),
+  // Stage 5: Morrowind Regional Gear Sets (Imperial Legion, Bonemold, Chitin, Indoril, Glass, Stalhrim, etc.)
+  Object.freeze({
+    id: 'mw-gear-sets',
+    group: 'world',
+    get title() { return t('features.mwGearSets.title', 'Morrowind Regional Gear Sets'); },
+    get note() { return t('features.mwGearSets.note', 'With Morrowind data, add regional Morrowind, Imperial, and Nordic armor and weapon sets to shops, guards, NPCs, and enemies: Off, Regional provinces, or all 71 Tamriel regions.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({
+      store: 'prefs',
+      key: 'mwGearSets',
+      initial: 'regional',
+      classic: 'off',
+      online: 'player',
+      tiers: Object.freeze([
+        tier('off', OFF),
+        tier('regional', () => t('features.mwGearSets.regional', 'Regional')),
+        tier('all', () => t('features.mwGearSets.all', 'All Tamriel')),
+      ]),
+    }),
+  }),
+  // Stage 8: Morrowind 3D Props (Off / Near (32) / Full (64), default Near)
+  Object.freeze({
+    id: 'mw-props-3d',
+    group: 'world',
+    get title() { return t('features.mwProps3d.title', 'Morrowind 3D Props'); },
+    get note() { return t('features.mwProps3d.note', 'With Morrowind data, render nearby barrels, sacks, baskets, urns, braziers, campfires, and skulls as static 3D meshes without altering collisions or loot: Off, Near (32), or Full (64).'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({
+      store: 'prefs',
+      key: 'mwProps3d',
+      initial: 'near',
+      classic: 'off',
+      online: 'player',
+      tiers: Object.freeze([
+        tier('off', OFF),
+        tier('near', () => t('features.mwProps3d.near', 'Near (32)')),
+        tier('full', () => t('features.mwProps3d.full', 'Full (64)')),
+      ]),
+    }),
+  }),
+  // Stage 6: Morrowind Audio Layer (Creature Sounds, Spell/UI SFX, Combat & NPC Voices)
+  Object.freeze({
+    id: 'mw-creature-sounds',
+    group: 'sound',
+    get title() { return t('features.mwCreatureSounds.title', 'Morrowind Creature Sounds'); },
+    get note() { return t('features.mwCreatureSounds.note', 'With Morrowind data, replace matching monster roars, growls, and attack sounds with Morrowind creature audio.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'mwCreatureSounds', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
+    id: 'mw-sfx',
+    group: 'sound',
+    get title() { return t('features.mwSfx.title', 'Morrowind Spell & UI SFX'); },
+    get note() { return t('features.mwSfx.note', 'With Morrowind data, replace spell casts, impacts, book, gold, door, and item sounds with Morrowind sound effects.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'mwSfx', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
+    id: 'mw-voices',
+    group: 'sound',
+    get title() { return t('features.mwVoices.title', 'Morrowind NPC & Combat Voices'); },
+    get note() { return t('features.mwVoices.note', 'With Morrowind data, replace enemy combat cries and add racial NPC greetings and Ordinator voices.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'mwVoices', initial: true, online: 'player' }),
+  }),
+  // Stage 7: Morrowind Soundtrack (Off / Morrowind / Everywhere, default Everywhere)
+  Object.freeze({
+    id: 'mw-music',
+    group: 'sound',
+    get title() { return t('features.mwMusic.title', 'Morrowind Music'); },
+    get note() { return t('features.mwMusic.note', 'With Morrowind data, stream the Morrowind soundtrack for exploration, combat, and special moments: Off, Morrowind regions only, or everywhere in Tamriel.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({
+      store: 'prefs',
+      key: 'mwMusic',
+      initial: 'everywhere',
+      classic: 'off',
+      online: 'player',
+      tiers: Object.freeze([
+        tier('off', OFF),
+        tier('morrowind', () => t('features.mwMusic.morrowind', 'Morrowind')),
+        tier('everywhere', () => t('features.mwMusic.everywhere', 'Everywhere')),
+      ]),
+    }),
   }),
   // MW-FOE-BODIES: Mobs & Foes in Morrowind bodies
   Object.freeze({
@@ -2146,6 +2289,56 @@ export const FEATURES = Object.freeze([
       store: 'prefs', key: 'quickbarStyle', initial: 'hotbar', online: 'player', lane: 'quickSlots',   // HB1: ui/enhanced/enhancedHotbar.js HOTBAR_PREF
       also: Object.freeze([Object.freeze({ store: 'prefs', key: 'quickslots', initial: true, online: 'player' }),   // QS: ui/enhanced/enhancedHud.js hides the diamond on false
         Object.freeze({ store: 'prefs', key: 'hotbarShape', initial: 'square', online: 'player' })]),   // DIAMOND-HB: ui/enhanced/enhancedHotbar.js HOTBAR_SHAPE_PREF
+    }),
+  }),
+  Object.freeze({
+    id: 'dff-hotbar-bars',
+    group: 'interface',
+    get title() { return t('features.dffHotbarBars.title', 'Hotbar bars'); },
+    get note() { return t('features.dffHotbarBars.note', 'How many 10-slot hotbars are available (1 to 4). Switch the active bar with CapsLock or - / =, or click any visible bar in Tactical Pause.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({
+      store: 'prefs', key: 'hotbarBars', initial: 2, online: 'player',
+      tiers: Object.freeze([
+        tier(1, () => t('features.dffHotbarBars.b1', '1 bar')),
+        tier(2, () => t('features.dffHotbarBars.b2', '2 bars')),
+        tier(3, () => t('features.dffHotbarBars.b3', '3 bars')),
+        tier(4, () => t('features.dffHotbarBars.b4', '4 bars')),
+      ]),
+    }),
+  }),
+  Object.freeze({
+    id: 'dff-hotbar-layout',
+    group: 'interface',
+    get title() { return t('features.dffHotbarLayout.title', 'Multi-hotbar layout'); },
+    get note() { return t('features.dffHotbarLayout.note', 'Show two hotbars stacked above your vitals at once, or show only the active bar with page tabs.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({
+      store: 'prefs', key: 'hotbarLayout', initial: 'stacked', online: 'player',
+      tiers: Object.freeze([
+        tier('stacked', () => t('features.dffHotbarLayout.stacked', '2 rows stacked')),
+        tier('paged', () => t('features.dffHotbarLayout.paged', '1 row (paged)')),
+      ]),
+    }),
+  }),
+  Object.freeze({
+    id: 'dff-hotbar-chord',
+    group: 'interface',
+    get title() { return t('features.dffHotbarChord.title', 'Second hotbar modifier'); },
+    get note() { return t('features.dffHotbarChord.note', 'Hold this modifier with keys 1 to 0 to trigger the second hotbar directly without switching bars. Alt + 1..0 suppresses the mode wheel.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({
+      store: 'prefs', key: 'hotbarChord', initial: 'alt', online: 'player',
+      tiers: Object.freeze([
+        tier('alt', () => t('features.dffHotbarChord.alt', 'Alt + 1..0')),
+        tier('shift', () => t('features.dffHotbarChord.shift', 'Shift + 1..0')),
+        tier('ctrl', () => t('features.dffHotbarChord.ctrl', 'Ctrl + 1..0')),
+        tier('custom', () => t('features.dffHotbarChord.custom', 'Custom key (Controls)')),
+        tier('off', () => t('features.dffHotbarChord.off', 'Off (switch / click only)')),
+      ]),
     }),
   }),
   // LOAD1 (2026-10-05, Mac: "add loading screens where needed for the game in an enhanced UI type fashion, maybe make

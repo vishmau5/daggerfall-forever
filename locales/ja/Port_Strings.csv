@@ -4416,7 +4416,7 @@ features.mwInventoryBody.follow,"三人称設定に従う"
 features.mwInventoryBody.note,"インベントリでのプレイヤー表示を選びます：三人称に従う、Morrowindデータがある場合は常に3D、または常に2Dペーパードール。"
 features.mwInventoryBody.paperdoll,"常にペーパードール"
 features.mwInventoryBody.title,"インベントリのプレイヤー表示"
-features.mwItemIcons.note,"With Morrowind data, items in your inventory and quickslots are shown as rendered 3D ground meshes. Off shows classic 2D item sprites."
+features.mwItemIcons.note,"Morrowindのデータがある場合、インベントリとクイックスロットのアイテムアイコン表示を選択できます：クラシック（オフ）、3D装備モデル（3D装備）、対応する全アイテムの3Dモデル（3Dすべて）、またはMorrowindの手描き2Dアイコン（2D手描き）。"
 features.mwItemIcons.title,"Morrowind Item Icons"
 features.mwModelDetail.note,"With the Morrowind body, Pixelated draws bodies, horses and your arms in large pixels like the classic sprites. Sharp draws them at your screen’s full resolution and uses more video memory."
 features.mwModelDetail.pixel,"Pixelated"
@@ -5316,6 +5316,7 @@ icmap.university,"Arcane University"
 icmap.way,"Green Emperor Way"
 input.action.blockParry,"Block / Parry (hold to block, tap to parry)"
 input.action.decorate,"Decorate this room"
+input.action.cameraOrbit,"ヒーローの周囲でカメラを回転（三人称・長押し）"
 input.action.holdFreeMouse,"長押しでマウス解放（離して視点移動）"
 input.action.professions,"Open your Professions page, or the Crafting page at a station"
 input.action.pvpFlag,"PvPオン / オフ"
@@ -12746,3 +12747,113 @@ features.tacticalSpellcasting.hard,"タクティカル（重）"
 tacticalCast.holdToFire,"ボタンを長押しして詠唱します。"
 tacticalCast.interrupted,"詠唱が中断された！"
 tacticalCast.noTouchTarget,"接触範囲内に対象がいません。"
+features.mwArtifactModels.title,"Morrowind アーティファクトモデル"
+features.mwArtifactModels.note,"Morrowind のデータがある場合、象徴的な Elder Scrolls アーティファクトが手元・装備・インベントリ・壁掛けで固有の Morrowind 3D モデルとアイコンを使用します。オフでは通常の素材別モデルを使用します。"
+menu.mw.media,"オーディオ"
+menu.mw.mediaSummary,"{sounds} 効果音 · {music} 曲"
+"features.mwSpellLights.title","Morrowind魔法弾ライト"
+"features.mwSpellLights.note","Morrowindデータ使用時、飛翔中の魔法弾が近くの壁や床に色付きの動的ライトを投影します（最も近い最大4発）。オフで無効になります。"
+features.mwItemIcons.3dEquip,"3D装備"
+features.mwItemIcons.3dAll,"3Dすべて"
+features.mwItemIcons.2d,"2D手描き"
+features.mwBooks.title,"Morrowind図書館"
+features.mwBooks.note,"Morrowindのデータがある場合、挿絵付きの300冊以上のMorrowind伝承書を書店・本棚・戦利品に追加します：オフ、Morrowind地域のみ、またはタムリエル全71地域。"
+features.mwBooks.morrowind,"Morrowindのみ"
+features.mwBooks.all,"タムリエル全域"
+features.mwGearSets.title,モロウウィンド地域装備セット
+features.mwGearSets.note,Morrowindデータがある場合、モロウウィンド・帝国・ノルドの地域防具・武器セットを商店・衛兵・NPC・敵に追加します（オフ／地域別／タムリエル全71地域）。
+features.mwGearSets.regional,地域別
+features.mwGearSets.all,タムリエル全域
+mwgear.style.imperial_steel,帝国軍鋼鉄
+mwgear.style.imperial_templar,帝国テンプラー
+mwgear.style.imperial_studded,帝国軍鋲打ち
+mwgear.style.bonemold,ボーンモールド
+mwgear.style.bonemold_armun,アルムン・アン・ボーン
+mwgear.style.bonemold_gah,ガー・ジュラン・ボーン
+mwgear.style.chitin,キチン
+mwgear.style.indoril,インドリル
+mwgear.style.glass,グラス
+mwgear.style.nordic_fur,ノルド毛皮
+mwgear.style.dreugh,ドゥルー
+mwgear.style.dragonscale,ドラゴンスケイル
+mwgear.style.royal_guard,王室衛兵
+mwgear.style.dark_brotherhood,闇の一党
+mwgear.style.nordic_mail,ノルドメイル
+mwgear.style.stalhrim,スタルリム
+mwgear.style.imperial,帝国
+mwgear.style.nordic,ノルド
+settings.sec.morrowindAudio,Morrowindオーディオ併用
+features.mwCreatureSounds.title,Morrowindクリーチャー音声
+features.mwCreatureSounds.note,Morrowindデータがある場合、対応するモンスターの咆哮・うなり声・攻撃音をMorrowindのクリーチャー音声に置き換えます。
+features.mwSfx.title,Morrowind魔法・UI効果音
+features.mwSfx.note,Morrowindデータがある場合、呪文詠唱・着弾・本・金貨・扉・アイテムの効果音をMorrowindのものに置き換えます。
+features.mwVoices.title,Morrowind NPC・戦闘ボイス
+features.mwVoices.note,Morrowindデータがある場合、敵の戦闘時の掛け声を置き換え、種族別のNPC挨拶やオーディネーターの音声を追加します。
+features.mwMusic.title,Morrowind BGM
+features.mwMusic.note,Morrowindデータがある場合、探索・戦闘・特別な場面でMorrowindのサウンドトラックを再生します：オフ、Morrowind地域のみ、またはタムリエル全域。
+features.mwMusic.morrowind,Morrowind
+features.mwMusic.everywhere,全域
+features.mwProps3d.title,Morrowind 3D小物
+features.mwProps3d.note,Morrowindデータがある場合、近くの樽・袋・籠・壺・火鉢・焚き火・頭蓋骨を当たり判定や戦利品を変えずに静的3Dモデルで表示します：オフ、近距離 (32)、フル (64)。
+features.mwProps3d.near,近距離 (32)
+features.mwProps3d.full,フル (64)
+"features.dffHotbarBars.title","ホットバー本数"
+"features.dffHotbarBars.note","利用可能な10スロットバーの本数（1〜4本）。CapsLock または - / = で切り替え、タクティカルポーズ中は直接クリックできます。"
+"features.dffHotbarBars.b1","1本"
+"features.dffHotbarBars.b2","2本"
+"features.dffHotbarBars.b3","3本"
+"features.dffHotbarBars.b4","4本"
+"features.dffHotbarLayout.title","マルチバー配置"
+"features.dffHotbarLayout.note","体力バーの上に2本重ねて表示するか、ページタブ付きの1本のみを表示します。"
+"features.dffHotbarLayout.stacked","2段重ね表示"
+"features.dffHotbarLayout.paged","1段（ページ切替）"
+"features.dffHotbarChord.title","第2バー修飾キー"
+"features.dffHotbarChord.note","1〜0キーと同時に押すと、切り替えずに2本目のバーを直接発動します。Alt + 1..0 はモードホイールを抑止します。"
+"features.dffHotbarChord.alt","Alt + 1..0"
+"features.dffHotbarChord.shift","Shift + 1..0"
+"features.dffHotbarChord.ctrl","Ctrl + 1..0"
+"features.dffHotbarChord.custom","カスタムキー（操作設定）"
+"features.dffHotbarChord.off","オフ（切替 / クリックのみ）"
+"input.action.hotbarFlip","アクティブバー切替"
+"input.action.hotbarPrev","前のバーページ"
+"input.action.hotbarNext","次のバーページ"
+"input.action.hotbarModifier","第2バー修飾キー（長押し + 1..0）"
+"hotbar.pageCaption","ホットバー {0}"
+"naval.boarding.quartermaster","操舵長"
+"naval.boarding.lieutenant","海尉"
+"naval.boarding.firstMate","一等航海士"
+"naval.boarding.duelTitle","船長の一騎打ち: {name}"
+"naval.boarding.duelSub","船長{captain}が単独で勝負を挑んできた！"
+"naval.boarding.duelState","一騎打ちで船長{captain}を倒せ"
+"naval.boarding.duelStart","船員は全滅 — 船長{captain}が一騎打ちを挑んできた！味方は手を引いている。"
+"naval.boarding.duelPureWon","名誉ある決闘！単独で船長{captain}を打ち倒した（戦利品・名声ボーナス）。"
+"naval.boarding.duelPureLog","{name}の甲板で純粋な船長決闘に勝利した。"
+"naval.boarding.wonLog","移乗攻撃で{name}を拿捕した。"
+"naval.boarding.captainFellSurge","船長{captain}が倒れた！残りの船員が動揺しながら船倉から飛び出してくる！"
+"naval.boarding.reinforce","下甲板から増援が現れた！（+{n}人）"
+"naval.boarding.belowDecks","船倉に{n}人"
+"naval.spyglass.boarders","移乗戦力"
+"naval.spyglass.duel","船長の一騎打ち (1v1)"
+"naval.spyglass.boardersEst","約{n}人の防衛員"
+"naval.map.legendCache","財宝 / 海域目標"
+"naval.charts.showOnMap","地図に表示"
+"naval.charts.discard","破棄"
+"naval.charts.here","この海域"
+"naval.charts.liveDist","現在地から{dir}へ{dist}"
+"naval.site.cacheTag","財宝"
+"naval.site.cacheNear","財宝（{near}）"
+"naval.site.salvageTag","難破船"
+"naval.site.strandTag","沿岸の戦利品"
+"naval.site.cacheSpotted","見張り：約{dist}m先（{dir}）に財宝の宝箱を発見！"
+"naval.site.salvageSpotted","見張り：約{dist}m先（{dir}）に難破船の残骸を発見！"
+"naval.site.cacheSub","漂流中の財宝"
+"naval.site.salvageSub","漂流中の残骸"
+"naval.site.spyglassPickup","10m以内に近づくと引き揚げ可能"
+"naval.site.cacheRaisedLog","財宝を引き揚げた（{gold}ゴールド、{n}個のアイテム）。"
+"menu.test.seaSandboxTitle","海戦サンドボックス（乗船中）"
+"menu.test.seaSandboxBlurb","レベル15の船長としてイリアック湾の武装ガレオン船の舵を握った状態で開始。乗組員満員・10,000ゴールド・宝の地図・コンソールコマンド（sea help）付き。"
+"menu.test.enterSeaSandbox","乗船する（サンドボックス）"
+naval.mat.timberHint,"薪の束（木斧）、板材や丸太、または船大工の資材（造船所）"
+naval.mat.ironHint,"鉄（錬金術師や港の取引所）、鉄・鋼のインゴット、または通常の鉄製武器・防具の溶解"
+naval.mat.pitchHint,"油（雑貨店）、松の枝や琥珀（錬金術師）、樹脂（伐採）、または船大工の資材（造船所）"
+naval.refit.whereToFind,"不足している資材の入手先:"

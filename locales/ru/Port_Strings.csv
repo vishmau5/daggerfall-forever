@@ -4416,7 +4416,7 @@ features.mwInventoryBody.follow,"Как от 3-го лица"
 features.mwInventoryBody.note,"Выберите отображение персонажа в инвентаре: как от третьего лица, всегда 3D (при наличии данных Morrowind) или всегда 2D-кукла."
 features.mwInventoryBody.paperdoll,"Всегда кукла (2D)"
 features.mwInventoryBody.title,"Фигура игрока в инвентаре"
-features.mwItemIcons.note,"При наличии данных Morrowind предметы в инвентаре и быстрых слотах отображаются как 3D-модели. «Выкл.» сохраняет классические 2D-спрайты."
+features.mwItemIcons.note,"С файлами Morrowind выберите вид иконок предметов в инвентаре и быстрых слотах: классические спрайты (Выкл), 3D-модели экипировки (3D Экипировка), 3D-модели всех предметов (3D Все) или рисованные 2D-иконки Morrowind (2D Рисованные)."
 features.mwItemIcons.title,"Значки предметов Morrowind"
 features.mwModelDetail.note,"С телом Morrowind режим «Пиксельный» рисует тела, лошадей и ваши руки крупными пикселями, как классические спрайты. «Чёткий» рисует их в полном разрешении вашего экрана и расходует больше видеопамяти."
 features.mwModelDetail.pixel,"Пиксельный"
@@ -5316,6 +5316,7 @@ icmap.university,"Тайный университет"
 icmap.way,"Путь Зелёного Императора"
 input.action.blockParry,"Блок / парирование (удерж. — блок, нажатие — парирование)"
 input.action.decorate,"Обставить эту комнату"
+input.action.cameraOrbit,"Вращать камеру вокруг героя (3-е лицо, удержание)"
 input.action.holdFreeMouse,"Зажать для свободного курсора (отпустить для обзора)"
 input.action.professions,"Открыть страницу «Профессии», а у станка, страницу «Ремесло»"
 input.action.pvpFlag,"PvP вкл. / выкл."
@@ -12746,3 +12747,113 @@ features.tacticalSpellcasting.hard,"Тактикал (пожёстче)"
 tacticalCast.holdToFire,"Удерживайте кнопку для каста."
 tacticalCast.interrupted,"Каст прерван!"
 tacticalCast.noTouchTarget,"Нет цели на расстоянии касания."
+features.mwArtifactModels.title,"Модели артефактов Morrowind"
+features.mwArtifactModels.note,"При наличии данных Morrowind легендарные артефакты Elder Scrolls используют свои уникальные 3D-модели и иконки из Morrowind в руках, на теле, в инвентаре и на настенных стендах. Выкл. — стандартные модели по материалу."
+menu.mw.media,"Аудио"
+menu.mw.mediaSummary,"{sounds} зв. · {music} треков"
+"features.mwSpellLights.title","Динамический свет от заклинаний (Morrowind)"
+"features.mwSpellLights.note","При наличии данных Morrowind летящие магические снаряды отбрасывают цветной динамический свет на стены и пол (до 4 ближайших снарядов). Выкл отключает свет от снарядов."
+features.mwItemIcons.3dEquip,"3D Экипировка"
+features.mwItemIcons.3dAll,"3D Все"
+features.mwItemIcons.2d,"2D Рисованные"
+features.mwBooks.title,"Библиотека Morrowind"
+features.mwBooks.note,"С файлами Morrowind добавляет более 300 книг с иллюстрациями в книжные лавки, на полки и в лут: Выкл, только в регионах Морровинда или по всему Тамриэлю (все 71 регион)."
+features.mwBooks.morrowind,"Только Морровинд"
+features.mwBooks.all,"Весь Тамриэль"
+features.mwGearSets.title,Региональные комплекты снаряжения Морровинда
+features.mwGearSets.note,"При наличии данных Морровинда добавляет региональные комплекты брони и оружия Морровинда, Империи и нордов в магазины, страже, NPC и врагам: Выкл, По провинциям или Все 71 регион Тамриэля."
+features.mwGearSets.regional,По регионам
+features.mwGearSets.all,Весь Тамриэль
+mwgear.style.imperial_steel,Имперский стальной
+mwgear.style.imperial_templar,Имперский храмовник
+mwgear.style.imperial_studded,Имперский клёпаный
+mwgear.style.bonemold,Костяной
+mwgear.style.bonemold_armun,Костяной Армун-Ан
+mwgear.style.bonemold_gah,Костяной Гах-Джулан
+mwgear.style.chitin,Хитиновый
+mwgear.style.indoril,Индорильский
+mwgear.style.glass,Стеклянный
+mwgear.style.nordic_fur,Нордский меховой
+mwgear.style.dreugh,Дреугский
+mwgear.style.dragonscale,Драконья чешуя
+mwgear.style.royal_guard,Королевской стражи
+mwgear.style.dark_brotherhood,Тёмного Братства
+mwgear.style.nordic_mail,Нордская кольчуга
+mwgear.style.stalhrim,Сталгримовый
+mwgear.style.imperial,Имперский
+mwgear.style.nordic,Нордский
+settings.sec.morrowindAudio,Со звуком Morrowind
+features.mwCreatureSounds.title,Звуки существ Morrowind
+features.mwCreatureSounds.note,"При наличии данных Morrowind заменяет рык, ворчание и звуки атак подходящих монстров на аудио существ из Morrowind."
+features.mwSfx.title,Эффекты заклинаний и интерфейса Morrowind
+features.mwSfx.note,"При наличии данных Morrowind заменяет звуки чтения и попадания заклинаний, книг, золота, дверей и предметов на эффекты из Morrowind."
+features.mwVoices.title,Голоса NPC и боя Morrowind
+features.mwVoices.note,При наличии данных Morrowind заменяет боевые выкрики врагов и добавляет расовые приветствия NPC и голоса Ординаторов.
+features.mwMusic.title,Музыка Morrowind
+features.mwMusic.note,"При наличии данных Morrowind воспроизводит саундтрек Morrowind для исследования, боя и особых моментов: Выкл, только в Морровинде или по всему Тамриэлю."
+features.mwMusic.morrowind,Морровинд
+features.mwMusic.everywhere,Везде
+features.mwProps3d.title,3D-пропы Morrowind
+features.mwProps3d.note,"При наличии данных Morrowind отображает ближайшие бочки, мешки, корзины, урны, жаровни, костры и черепа в виде статичных 3D-моделей без изменения коллизий и лута: Выкл, Близко (32) или Полный (64)."
+features.mwProps3d.near,Близко (32)
+features.mwProps3d.full,Полный (64)
+"features.dffHotbarBars.title","Панели хотбара"
+"features.dffHotbarBars.note","Сколько панелей по 10 слотов доступно (от 1 до 4). Переключайте активную панель через CapsLock или - / =, либо кликайте по любой видимой панели в тактической паузе."
+"features.dffHotbarBars.b1","1 панель"
+"features.dffHotbarBars.b2","2 панели"
+"features.dffHotbarBars.b3","3 панели"
+"features.dffHotbarBars.b4","4 панели"
+"features.dffHotbarLayout.title","Вид мульти-хотбара"
+"features.dffHotbarLayout.note","Показывать две панели друг над другом над полосами здоровья или только активную панель со страницами."
+"features.dffHotbarLayout.stacked","2 строки сразу"
+"features.dffHotbarLayout.paged","1 строка (страницы)"
+"features.dffHotbarChord.title","Модификатор 2-го хотбара"
+"features.dffHotbarChord.note","Зажмите этот модификатор с клавишами 1–0, чтобы сразу нажать второй хотбар без переключения. Alt + 1..0 подавляет колесо режимов."
+"features.dffHotbarChord.alt","Alt + 1..0"
+"features.dffHotbarChord.shift","Shift + 1..0"
+"features.dffHotbarChord.ctrl","Ctrl + 1..0"
+"features.dffHotbarChord.custom","Своя клавиша (Управление)"
+"features.dffHotbarChord.off","Выкл (переключение / клик)"
+"input.action.hotbarFlip","Переключить активный хотбар"
+"input.action.hotbarPrev","Предыдущая страница хотбара"
+"input.action.hotbarNext","Следующая страница хотбара"
+"input.action.hotbarModifier","Модификатор 2-го хотбара (удерж. + 1..0)"
+"hotbar.pageCaption","Хотбар {0}"
+"naval.boarding.quartermaster","Квартирмейстер"
+"naval.boarding.lieutenant","Лейтенант"
+"naval.boarding.firstMate","Старпом"
+"naval.boarding.duelTitle","Дуэль капитана: {name}"
+"naval.boarding.duelSub","Капитан {captain} вызывает вас один на один!"
+"naval.boarding.duelState","Победите капитана {captain} в честном поединке"
+"naval.boarding.duelStart","Команда перебита — капитан {captain} выходит на дуэль! Ваш экипаж не вмешивается."
+"naval.boarding.duelPureWon","Честная дуэль! Вы одолели капитана {captain} в одиночку (+бонус к добыче и славе)."
+"naval.boarding.duelPureLog","Победа в чистой дуэли капитана на борту «{name}»."
+"naval.boarding.wonLog","Корабль «{name}» захвачен абордажем."
+"naval.boarding.captainFellSurge","Капитан {captain} пал! Остатки команды рвутся из трюма в смятении!"
+"naval.boarding.reinforce","Подкрепление вырывается из трюма! (+{n})"
+"naval.boarding.belowDecks","{n} в трюме"
+"naval.spyglass.boarders","Абордаж"
+"naval.spyglass.duel","Дуэль капитана (1 на 1)"
+"naval.spyglass.boardersEst","~{n} защитников"
+"naval.map.legendCache","Клад / Морская точка"
+"naval.charts.showOnMap","Показать на карте"
+"naval.charts.discard","Выбросить"
+"naval.charts.here","В этих водах"
+"naval.charts.liveDist","{dist} к {dir} от вас"
+"naval.site.cacheTag","Клад"
+"naval.site.cacheNear","Клад ({near})"
+"naval.site.salvageTag","Обломки"
+"naval.site.strandTag","Береговая добыча"
+"naval.site.cacheSpotted","Вперёдсмотрящий: сундук клада на воде в ~{dist} м ({dir})!"
+"naval.site.salvageSpotted","Вперёдсмотрящий: обломки крушения в ~{dist} м ({dir})!"
+"naval.site.cacheSub","Плавающий сундук с кладом"
+"naval.site.salvageSub","Плавающие обломки"
+"naval.site.spyglassPickup","Подойдите на 10 м, чтобы поднять на борт"
+"naval.site.cacheRaisedLog","Поднят клад ({gold} зол., {n} предм.)."
+"menu.test.seaSandboxTitle","Морская песочница (на корабле)"
+"menu.test.seaSandboxBlurb","Капитан 15-го уровня сразу за штурвалом вооружённого галеона в открытом Илиакском заливе: полный экипаж, 10 000 золота, карты сокровищ и консольные команды (sea help)."
+"menu.test.enterSeaSandbox","На мостик (Песочница)"
+naval.mat.timberHint,"Вязанки дров (топором), доски или брёвна, либо Плотничьи припасы (у корабелов)"
+naval.mat.ironHint,"Железо (у алхимиков или на портовых биржах), слитки железа/стали или обычное железное оружие/латы на переплавку"
+naval.mat.pitchHint,"Масло (в общих лавках), сосновые ветки или янтарь (у алхимиков), смола (лесозаготовка) или Плотничьи припасы (у корабелов)"
+naval.refit.whereToFind,"Где найти недостающие материалы:"

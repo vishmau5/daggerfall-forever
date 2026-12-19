@@ -4416,7 +4416,7 @@ features.mwInventoryBody.follow,"跟隨第三人稱"
 features.mwInventoryBody.note,"選擇角色在物品欄中的顯示方式：跟隨第三人稱設定、有 Morrowind 資料時始終 3D，或始終使用 2D 紙娃娃。"
 features.mwInventoryBody.paperdoll,"始終紙娃娃"
 features.mwInventoryBody.title,"物品欄玩家形象"
-features.mwItemIcons.note,"With Morrowind data, items in your inventory and quickslots are shown as rendered 3D ground meshes. Off shows classic 2D item sprites."
+features.mwItemIcons.note,"使用 Morrowind 資料時，可選擇背包與快捷欄物品圖示的顯示方式：經典圖示（關閉）、3D 裝備模型（3D 裝備）、所有已對應物品的 3D 模型（3D 全部），或 Morrowind 手繪 2D 圖示（2D 手繪）。"
 features.mwItemIcons.title,"Morrowind Item Icons"
 features.mwModelDetail.note,"With the Morrowind body, Pixelated draws bodies, horses and your arms in large pixels like the classic sprites. Sharp draws them at your screen’s full resolution and uses more video memory."
 features.mwModelDetail.pixel,"Pixelated"
@@ -5316,6 +5316,7 @@ icmap.university,"Arcane University"
 icmap.way,"Green Emperor Way"
 input.action.blockParry,"Block / Parry (hold to block, tap to parry)"
 input.action.decorate,"Decorate this room"
+input.action.cameraOrbit,"圍繞角色旋轉視角（第三人稱，按住）"
 input.action.holdFreeMouse,"按住自由移動游標（放開恢復視角）"
 input.action.professions,"Open your Professions page, or the Crafting page at a station"
 input.action.pvpFlag,"PvP 開啟 / 關閉"
@@ -12746,3 +12747,113 @@ features.tacticalSpellcasting.hard,"戰術（硬核）"
 tacticalCast.holdToFire,"按住按鍵以施放法術。"
 tacticalCast.interrupted,"施法被打斷！"
 tacticalCast.noTouchTarget,"接觸範圍內沒有目標。"
+features.mwArtifactModels.title,"Morrowind 神器模型"
+features.mwArtifactModels.note,"載入 Morrowind 資料後，經典的上古卷軸神器將在手中、身上、物品欄與牆面展示架上使用其獨特的 Morrowind 3D 模型與圖示。關閉則使用標準材質模型。"
+menu.mw.media,"音訊"
+menu.mw.mediaSummary,"{sounds} 個音效 · {music} 首樂曲"
+"features.mwSpellLights.title","Morrowind 法術彈動態光照"
+"features.mwSpellLights.note","擁有 Morrowind 資料時，飛行中的法術彈會在附近牆壁與地面投射彩色動態光照（最多 4 枚最近法術彈）。關閉可停用法術彈光照。"
+features.mwItemIcons.3dEquip,"3D 裝備"
+features.mwItemIcons.3dAll,"3D 全部"
+features.mwItemIcons.2d,"2D 手繪"
+features.mwBooks.title,"Morrowind 圖書館"
+features.mwBooks.note,"使用 Morrowind 資料時，將 300 多本附插圖的 Morrowind 典籍加入書店、書架與戰利品：關閉、僅限晨風地區，或涵蓋泰姆瑞爾全部 71 個地區。"
+features.mwBooks.morrowind,"僅限晨風"
+features.mwBooks.all,"泰姆瑞爾全境"
+features.mwGearSets.title,晨風地區裝備套裝
+features.mwGearSets.note,啟用晨風資料時，向商店、衛兵、NPC 與敵人加入晨風、帝國與諾德地區護甲及武器套裝：關閉、按行省或全部 71 個泰姆瑞爾地區。
+features.mwGearSets.regional,按地區
+features.mwGearSets.all,全泰姆瑞爾
+mwgear.style.imperial_steel,帝國精鋼
+mwgear.style.imperial_templar,帝國聖殿騎士
+mwgear.style.imperial_studded,帝國鑲釘皮
+mwgear.style.bonemold,骨模
+mwgear.style.bonemold_armun,阿蒙安骨模
+mwgear.style.bonemold_gah,加朱蘭骨模
+mwgear.style.chitin,幾丁質
+mwgear.style.indoril,因多瑞爾
+mwgear.style.glass,玻璃
+mwgear.style.nordic_fur,諾德毛皮
+mwgear.style.dreugh,德魯格
+mwgear.style.dragonscale,龍鱗
+mwgear.style.royal_guard,皇家衛士
+mwgear.style.dark_brotherhood,黑暗兄弟會
+mwgear.style.nordic_mail,諾德鎖甲
+mwgear.style.stalhrim,魔冰
+mwgear.style.imperial,帝國
+mwgear.style.nordic,諾德
+settings.sec.morrowindAudio,使用 Morrowind 音訊
+features.mwCreatureSounds.title,Morrowind 生物音效
+features.mwCreatureSounds.note,擁有 Morrowind 資料時，將對應怪物的咆哮、低吼與攻擊音效替換為 Morrowind 生物音訊。
+features.mwSfx.title,Morrowind 法術與介面音效
+features.mwSfx.note,擁有 Morrowind 資料時，將施法、命中、書籍、金幣、門與物品音效替換為 Morrowind 音效。
+features.mwVoices.title,Morrowind NPC 與戰鬥語音
+features.mwVoices.note,擁有 Morrowind 資料時，替換敵人戰鬥吶喊，並加入各種族 NPC 問候語與教團衛士語音。
+features.mwMusic.title,Morrowind 音樂
+features.mwMusic.note,擁有 Morrowind 資料時，在探索、戰鬥與特殊時刻播放 Morrowind 原聲音樂：關閉、僅限 Morrowind 地區，或全泰姆瑞爾。
+features.mwMusic.morrowind,Morrowind
+features.mwMusic.everywhere,隨處
+features.mwProps3d.title,Morrowind 3D 物件
+features.mwProps3d.note,擁有 Morrowind 資料時，將附近的木桶、麻袋、籃子、骨灰甕、火盆、營火與骷髏以靜態 3D 模型算繪，不改變碰撞或戰利品：關閉、近距離 (32) 或完整 (64)。
+features.mwProps3d.near,近距離 (32)
+features.mwProps3d.full,完整 (64)
+"features.dffHotbarBars.title","快捷列數量"
+"features.dffHotbarBars.note","可用的 10 格快捷列數量（1 至 4 組）。可用 CapsLock 或 - / = 切換啟用列，也可在戰術暫停時直接點擊。"
+"features.dffHotbarBars.b1","1 組"
+"features.dffHotbarBars.b2","2 組"
+"features.dffHotbarBars.b3","3 組"
+"features.dffHotbarBars.b4","4 組"
+"features.dffHotbarLayout.title","多快捷列版面"
+"features.dffHotbarLayout.note","在狀態條上方同時堆疊顯示兩行快捷列，或僅顯示目前啟用行並附帶分頁標籤。"
+"features.dffHotbarLayout.stacked","雙行堆疊顯示"
+"features.dffHotbarLayout.paged","單行（分頁）"
+"features.dffHotbarChord.title","第二快捷列修飾鍵"
+"features.dffHotbarChord.note","按住此修飾鍵再按 1–0 可直接觸發第二列而無需切換。Alt + 1..0 會抑制模式輪盤彈出。"
+"features.dffHotbarChord.alt","Alt + 1..0"
+"features.dffHotbarChord.shift","Shift + 1..0"
+"features.dffHotbarChord.ctrl","Ctrl + 1..0"
+"features.dffHotbarChord.custom","自訂按鍵（控制設定）"
+"features.dffHotbarChord.off","關閉（僅切換 / 點擊）"
+"input.action.hotbarFlip","切換啟用快捷列"
+"input.action.hotbarPrev","上一頁快捷列"
+"input.action.hotbarNext","下一頁快捷列"
+"input.action.hotbarModifier","第二列修飾鍵（按住 + 1..0）"
+"hotbar.pageCaption","快捷列 {0}"
+"naval.boarding.quartermaster","軍需官"
+"naval.boarding.lieutenant","海軍中尉"
+"naval.boarding.firstMate","大副"
+"naval.boarding.duelTitle","船長決鬥：{name}"
+"naval.boarding.duelSub","{captain}船長向你發起單挑！"
+"naval.boarding.duelState","在單挑中擊敗{captain}船長"
+"naval.boarding.duelStart","敵方水手已盡——{captain}船長獨自上前決鬥！你的船員退後觀戰。"
+"naval.boarding.duelPureWon","榮譽決鬥！你獨自擊敗了{captain}船長（獲得額外戰利品與聲望）。"
+"naval.boarding.duelPureLog","在{name}號上贏得了一場純粹的船長決鬥。"
+"naval.boarding.wonLog","透過接舷戰俘獲了{name}。"
+"naval.boarding.captainFellSurge","{captain}船長陣亡了！殘餘船員驚慌地從艙底湧出！"
+"naval.boarding.reinforce","援兵從下層甲板湧出！（+{n}人）"
+"naval.boarding.belowDecks","艙內{n}人"
+"naval.spyglass.boarders","接舷戰力"
+"naval.spyglass.duel","船長決鬥 (1v1)"
+"naval.spyglass.boardersEst","約{n}名守軍"
+"naval.map.legendCache","寶藏 / 海上目標"
+"naval.charts.showOnMap","在地圖上顯示"
+"naval.charts.discard","丟棄"
+"naval.charts.here","在此海域"
+"naval.charts.liveDist","位於你{dir}方{dist}"
+"naval.site.cacheTag","寶藏"
+"naval.site.cacheNear","寶藏（{near}）"
+"naval.site.salvageTag","沉船殘骸"
+"naval.site.strandTag","海岸戰利品"
+"naval.site.cacheSpotted","瞭望員：前方約{dist}公尺（{dir}）發現漂浮的寶箱！"
+"naval.site.salvageSpotted","瞭望員：前方約{dist}公尺（{dir}）發現沉船殘骸！"
+"naval.site.cacheSub","漂浮的寶箱"
+"naval.site.salvageSub","漂浮的殘骸"
+"naval.site.spyglassPickup","駛近至10公尺內即可打撈"
+"naval.site.cacheRaisedLog","打撈起一處寶藏（{gold}金幣，{n}件物品）。"
+"menu.test.seaSandboxTitle","海上沙盒（船上開局）"
+"menu.test.seaSandboxBlurb","15級船長直接立於伊利亞克灣武裝帆船舵盤前，滿編船員、10,000金幣、藏寶圖及控制台指令（sea help）。"
+"menu.test.enterSeaSandbox","登船測試（沙盒）"
+naval.mat.timberHint,"木捆（伐木斧砍伐）、木板或原木，或木匠儲備（造船匠處購買）"
+naval.mat.ironHint,"鐵塊（煉金術士或港口交易所）、鐵錠/鋼錠，或可熔煉的普通鐵製武器/板甲"
+naval.mat.pitchHint,"燈油（雜貨店）、松枝或琥珀（煉金術士）、樹脂（伐木）或木匠儲備（造船匠）"
+naval.refit.whereToFind,"缺少材料獲取途徑："

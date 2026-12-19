@@ -282,19 +282,20 @@ export function nameScaleFor(depth) {
  * not a silent one: it is the exterior's own shape, the same one player/socialPick.js records for the F-menu's
  * cylinder, and closing it would mean a terrain ray this engine does not have.
  *
- * @param {{raycast?: (o: number[], d: number[], m: number) => number}|null|undefined} collider the LIVE one
+ * @param {{raycast?: (o: number[], d: number[], m: number, filter?: any) => number}|null|undefined} collider the LIVE one
  * @param {number[]} eye
  * @param {number[]} head
  * @param {number} [skin]
+ * @param {any} [filter]
  * @returns {boolean} true when the name must not be drawn
  */
-export function sightBlockedBy(collider, eye, head, skin = NAME_SIGHT_SKIN) {
+export function sightBlockedBy(collider, eye, head, skin = NAME_SIGHT_SKIN, filter = null) {
   if (typeof collider?.raycast !== 'function' || !eye || !head) return false;   // no collider is no wall: a host without one draws every name, as it always did
   const dx = head[0] - eye[0], dy = head[1] - eye[1], dz = head[2] - eye[2];
   const d = Math.hypot(dx, dy, dz);
   const reach = d - skin;
   if (!(reach > 0)) return false;   // a head inside the skin is not behind anything
-  const hit = collider.raycast([eye[0], eye[1], eye[2]], [dx / d, dy / d, dz / d], reach);
+  const hit = collider.raycast([eye[0], eye[1], eye[2]], [dx / d, dy / d, dz / d], reach, filter);
   return Number.isFinite(hit) && hit < reach;
 }
 
@@ -321,7 +322,7 @@ export const NAME_SIGHT_TTL_MS = 5000;
  * over it, never the cache. `rays()` is the budget, readable by a pin or a probe.
  *
  * @param {{now?: () => number, every?: number, hold?: number, ttl?: number,
- *          cast?: (c: any, eye: number[], head: number[]) => boolean}} [opts]
+ *          cast?: (c: any, eye: number[], head: number[], skin?: number, filter?: any) => boolean}} [opts]
  */
 export function createSightCache({ now = () => Date.now(), every = NAME_SIGHT_MS, hold = NAME_SIGHT_HOLD_MS,
   ttl = NAME_SIGHT_TTL_MS, cast = sightBlockedBy } = {}) {
@@ -329,16 +330,16 @@ export function createSightCache({ now = () => Date.now(), every = NAME_SIGHT_MS
   const seen = new Map();
   let rays = 0;
   let sweptAt = -Infinity;
-  const blocked = (collider, eye, id, head) => {
+  const blocked = (collider, eye, id, head, filter = null) => {
     const t = now();
-    if (typeof id !== 'string' || !id) { rays++; return cast(collider, eye, head); }   // no identity is no cache: ask
+    if (typeof id !== 'string' || !id) { rays++; return filter != null ? cast(collider, eye, head, NAME_SIGHT_SKIN, filter) : cast(collider, eye, head); }   // no identity is no cache: ask
     let e = seen.get(id);
     if (!e) { e = { at: -Infinity, raw: false, since: null, touched: t }; seen.set(id, e); }
     e.touched = t;
     if (!(t - e.at < every)) {
       e.at = t;
       rays++;
-      const raw = !!cast(collider, eye, head);
+      const raw = !!(filter != null ? cast(collider, eye, head, NAME_SIGHT_SKIN, filter) : cast(collider, eye, head));
       e.since = raw ? (e.raw ? e.since : t) : null;   // the stamp survives a run of blocked answers and dies on a seen one
       e.raw = raw;
     }
@@ -411,6 +412,7 @@ export function composeLook(entity, { eotbSet = ownEotbSet(), layered = ownLayer
     if (!it) continue;
     const o = {};
     for (const k of LOOK_ITEM_FIELDS) if (it[k] != null) o[k] = it[k];
+    if (typeof it.mwStyle === 'string' && it.mwStyle) o.mwStyle = it.mwStyle;
     if (o.equipSlot == null) o.equipSlot = slot;
     // WEAPON-GLOW1: a weapon's glow as its owner's card knows it, whatever the owner's own switch says - each viewer's
     // switch is theirs (net/peer/peerBodies.js); OMITTED when none, so a plain weapon's item keeps its bytes. A PLAYER's look
@@ -443,7 +445,7 @@ export function composeLook(entity, { eotbSet = ownEotbSet(), layered = ownLayer
  *  never mutated (`_peer`, `_refresh`), so its identity is exactly the key's lifetime: a WeakMap holds the string for
  *  as long as the look lives and no longer. A null look has no identity and is one constant (SLAM14 B6). */
 const _keyOf = new WeakMap();
-const _computeLookKey = (look) => `${look?.race ?? 'Breton'}|${look?.gender ?? 'male'}|${look?.faceIndex ?? 0}|${JSON.stringify((look?.items ?? []).map((it) => { const row = LOOK_ITEM_FIELDS.map((k) => it[k] ?? null); return Array.isArray(it.ap) ? [...row, it.ap] : row; }))}`;   // APPEARANCES: and a worn look, so a peer re-dressed is drawn again - a look without one keeps its key
+const _computeLookKey = (look) => `${look?.race ?? 'Breton'}|${look?.gender ?? 'male'}|${look?.faceIndex ?? 0}|${JSON.stringify((look?.items ?? []).map((it) => { const row = LOOK_ITEM_FIELDS.map((k) => it[k] ?? null); if (typeof it.mwStyle === 'string' && it.mwStyle) row.push(it.mwStyle); return Array.isArray(it.ap) ? [...row, it.ap] : row; }))}`;   // APPEARANCES: and a worn look, so a peer re-dressed is drawn again - a look without one keeps its key
 const NULL_LOOK_KEY = _computeLookKey(null);   // SLAM14 (AUDIT SLAM FINAL B6): a look-less peer's key has no object to hang on - computed once, here
 export const lookKey = (look) => {
   if (!look || typeof look !== 'object') return NULL_LOOK_KEY;
@@ -471,6 +473,7 @@ export function peerStubEntity(look) {
     if (templateIndex == null || slot == null || slot >= slots || !LOOK_GROUPS.includes(it.group)) continue;   // a slot past the table is dropped, not clamped onto another
     const item = { templateIndex, group: it.group, equipSlot: slot };
     for (const k of ['material', 'dye', 'variant']) { const v = uint(it[k], 4095); if (v != null) item[k] = v; }
+    if (typeof it.mwStyle === 'string' && it.mwStyle.length > 0 && it.mwStyle.length <= 32) item.mwStyle = it.mwStyle;
     if (lookGlowOk({ ...item, glow: it.glow })) item.glow = it.glow;   // WEAPON-GLOW1: the word, as validLookItem keeps it - one law, net/wire.js
     const ap = validWireAppearance(item, it.ap);   // APPEARANCES: the look worn over it, as the item's own field - every renderer draws the stand-in through net/appearanceLaw.js drawnPiece
     if (ap) item.appearance = { t: ap[0], m: ap[1], v: ap[2] };

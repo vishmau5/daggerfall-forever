@@ -4416,7 +4416,7 @@ features.mwInventoryBody.follow,"Jak trzecia osoba"
 features.mwInventoryBody.note,"Wybierz sposób wyświetlania postaci w ekwipunku: zgodnie z trzecią osobą, zawsze 3D z danymi Morrowinda lub zawsze papierowa lalka 2D."
 features.mwInventoryBody.paperdoll,"Zawsze Paperdoll"
 features.mwInventoryBody.title,"Postać gracza w ekwipunku"
-features.mwItemIcons.note,"With Morrowind data, items in your inventory and quickslots are shown as rendered 3D ground meshes. Off shows classic 2D item sprites."
+features.mwItemIcons.note,"Z danymi Morrowinda wybierz wygląd ikon przedmiotów w ekwipunku i na pasku skrótów: klasyczne sprajty (Wył.), modele 3D ekwipunku (3D Sprzęt), modele 3D wszystkich obsługiwanych przedmiotów (3D Wszystkie) lub malowane ikony 2D z Morrowinda (2D Malowane)."
 features.mwItemIcons.title,"Morrowind Item Icons"
 features.mwModelDetail.note,"With the Morrowind body, Pixelated draws bodies, horses and your arms in large pixels like the classic sprites. Sharp draws them at your screen’s full resolution and uses more video memory."
 features.mwModelDetail.pixel,"Pixelated"
@@ -5316,6 +5316,7 @@ icmap.university,"Arcane University"
 icmap.way,"Green Emperor Way"
 input.action.blockParry,"Blok / Parowanie (przytrzymaj: blok, kliknij: parowanie)"
 input.action.decorate,"Decorate this room"
+input.action.cameraOrbit,"Obracaj kamerę wokół bohatera (3. osoba, przytrzymaj)"
 input.action.holdFreeMouse,"Przytrzymaj, aby uwolnić kursor (puść, aby się rozejrzeć)"
 input.action.professions,"Open your Professions page, or the Crafting page at a station"
 input.action.pvpFlag,"PvP wł. / wył."
@@ -12746,3 +12747,113 @@ features.tacticalSpellcasting.hard,"Taktyczne (cięższe)"
 tacticalCast.holdToFire,"Przytrzymaj przycisk, aby rzucić zaklęcie."
 tacticalCast.interrupted,"Rzucanie przerwane!"
 tacticalCast.noTouchTarget,"Brak celu w zasięgu dotyku."
+features.mwArtifactModels.title,"Modele artefaktów z Morrowind"
+features.mwArtifactModels.note,"Z danymi z Morrowind kultowe artefakty Elder Scrolls używają swoich unikalnych modeli 3D i ikon z Morrowind w dłoniach, na ciele, w ekwipunku i na uchwytach ściennych. Wyłączone używa standardowych modeli materiałowych."
+menu.mw.media,"Dźwięk"
+menu.mw.mediaSummary,"{sounds} dźwięków · {music} utworów"
+"features.mwSpellLights.title","Światła pocisków zaklęć (Morrowind)"
+"features.mwSpellLights.note","Z danymi Morrowind lecące pociski zaklęć rzucają kolorowe dynamiczne światło na pobliskie ściany i podłogi (do 4 najbliższych pocisków). Wył wyłącza światła pocisków."
+features.mwItemIcons.3dEquip,"3D Sprzęt"
+features.mwItemIcons.3dAll,"3D Wszystkie"
+features.mwItemIcons.2d,"2D Malowane"
+features.mwBooks.title,"Biblioteka Morrowind"
+features.mwBooks.note,"Z danymi Morrowinda dodaje ponad 300 ilustrowanych ksiąg z Morrowinda do księgarni, półek i łupów: Wył., tylko w regionach Morrowind lub we wszystkich 71 regionach Tamriel."
+features.mwBooks.morrowind,"Tylko Morrowind"
+features.mwBooks.all,"Całe Tamriel"
+features.mwGearSets.title,Regionalne zestawy ekwipunku z Morrowind
+features.mwGearSets.note,"Z danymi Morrowind dodaje regionalne zestawy pancerza i broni z Morrowind, Cesarskie i Nordyckie do sklepów, straży, BN i wrogów: Wył., Regionalnie lub wszystkie 71 regionów Tamriel."
+features.mwGearSets.regional,Regionalnie
+features.mwGearSets.all,Całe Tamriel
+mwgear.style.imperial_steel,Cesarska stal
+mwgear.style.imperial_templar,Cesarski templariusz
+mwgear.style.imperial_studded,Cesarska ćwiekowana
+mwgear.style.bonemold,Kościany
+mwgear.style.bonemold_armun,Kościany Armun-An
+mwgear.style.bonemold_gah,Kościany Gah-Julan
+mwgear.style.chitin,Chitynowy
+mwgear.style.indoril,Indorilski
+mwgear.style.glass,Szklany
+mwgear.style.nordic_fur,Nordyckie futro
+mwgear.style.dreugh,Dreugh
+mwgear.style.dragonscale,Smocza łuska
+mwgear.style.royal_guard,Gwardia Królewska
+mwgear.style.dark_brotherhood,Mroczne Bractwo
+mwgear.style.nordic_mail,Nordycka kolczuga
+mwgear.style.stalhrim,Stalhrim
+mwgear.style.imperial,Cesarski
+mwgear.style.nordic,Nordycki
+settings.sec.morrowindAudio,Z dźwiękiem z Morrowind
+features.mwCreatureSounds.title,Dźwięki stworzeń z Morrowind
+features.mwCreatureSounds.note,"Z danymi Morrowind zastępuje ryki, warknięcia i odgłosy ataków pasujących potworów dźwiękiem stworzeń z Morrowind."
+features.mwSfx.title,Efekty zaklęć i interfejsu z Morrowind
+features.mwSfx.note,"Z danymi Morrowind zastępuje dźwięki rzucania i trafień zaklęć, ksiąg, złota, drzwi i przedmiotów efektami z Morrowind."
+features.mwVoices.title,Głosy NPC i walki z Morrowind
+features.mwVoices.note,Z danymi Morrowind zastępuje okrzyki bojowe wrogów oraz dodaje rasowe powitania NPC i głosy Ordynatorów.
+features.mwMusic.title,Muzyka z Morrowind
+features.mwMusic.note,"Z danymi Morrowind odtwarza ścieżkę dźwiękową z Morrowind podczas eksploracji, walki i wyjątkowych chwil: Wył., tylko Morrowind lub wszędzie w Tamriel."
+features.mwMusic.morrowind,Morrowind
+features.mwMusic.everywhere,Wszędzie
+features.mwProps3d.title,Obiekty 3D z Morrowind
+features.mwProps3d.note,"Z danymi Morrowind wyświetla pobliskie beczki, worki, kosze, urny, koksowniki, ogniska i czaszki jako statyczne modele 3D bez zmiany kolizji i łupów: Wył., Blisko (32) lub Pełny (64)."
+features.mwProps3d.near,Blisko (32)
+features.mwProps3d.full,Pełny (64)
+"features.dffHotbarBars.title","Paski skrótów"
+"features.dffHotbarBars.note","Ile 10-slotowych pasków jest dostępnych (od 1 do 4). Przełączaj aktywny pasek klawiszem CapsLock lub - / = albo kliknij w pauzie taktycznej."
+"features.dffHotbarBars.b1","1 pasek"
+"features.dffHotbarBars.b2","2 paski"
+"features.dffHotbarBars.b3","3 paski"
+"features.dffHotbarBars.b4","4 paski"
+"features.dffHotbarLayout.title","Układ wielu pasków"
+"features.dffHotbarLayout.note","Pokazuj dwa paski jeden nad drugim nad wskaźnikami życia lub tylko aktywny pasek ze stronami."
+"features.dffHotbarLayout.stacked","2 rzędy naraz"
+"features.dffHotbarLayout.paged","1 rząd (strony)"
+"features.dffHotbarChord.title","Modyfikator 2. paska"
+"features.dffHotbarChord.note","Przytrzymaj ten modyfikator z klawiszami 1–0, aby od razu użyć drugiego paska. Alt + 1..0 tłumi koło trybów."
+"features.dffHotbarChord.alt","Alt + 1..0"
+"features.dffHotbarChord.shift","Shift + 1..0"
+"features.dffHotbarChord.ctrl","Ctrl + 1..0"
+"features.dffHotbarChord.custom","Własny klawisz (Sterowanie)"
+"features.dffHotbarChord.off","Wył. (przełączanie / klik)"
+"input.action.hotbarFlip","Przełącz aktywny pasek"
+"input.action.hotbarPrev","Poprzednia strona paska"
+"input.action.hotbarNext","Następna strona paska"
+"input.action.hotbarModifier","Modyfikator 2. paska (przytrzymaj + 1..0)"
+"hotbar.pageCaption","Pasek {0}"
+"naval.boarding.quartermaster","Kwatermistrz"
+"naval.boarding.lieutenant","Porucznik"
+"naval.boarding.firstMate","Pierwszy mat"
+"naval.boarding.duelTitle","Pojedynek kapitanów: {name}"
+"naval.boarding.duelSub","Kapitan {captain} wyzywa cię sam na sam!"
+"naval.boarding.duelState","Pokonaj kapitana {captain} w pojedynku"
+"naval.boarding.duelStart","Załoga wycięta — kapitan {captain} staje do pojedynku! Twoi ludzie nie wtrącają się."
+"naval.boarding.duelPureWon","Honorowy pojedynek! Pokonałeś kapitana {captain} w pojedynkę (+dodatkowy łup i sława)."
+"naval.boarding.duelPureLog","Wygrano czysty pojedynek kapitana na pokładzie {name}."
+"naval.boarding.wonLog","Zdobyto {name} przez abordaż."
+"naval.boarding.captainFellSurge","Kapitan {captain} poległ! Reszta załogi wybiega z ładowni z wahaniem!"
+"naval.boarding.reinforce","Posiłki wyłaniają się spod pokładu! (+{n})"
+"naval.boarding.belowDecks","{n} pod pokładem"
+"naval.spyglass.boarders","Abordaż"
+"naval.spyglass.duel","Pojedynek kapitana (1v1)"
+"naval.spyglass.boardersEst","~{n} obrońców"
+"naval.map.legendCache","Skarb / Punkt morski"
+"naval.charts.showOnMap","Pokaż na mapie"
+"naval.charts.discard","Wyrzuć"
+"naval.charts.here","Na tych wodach"
+"naval.charts.liveDist","{dist} {dir} od ciebie"
+"naval.site.cacheTag","Skarb"
+"naval.site.cacheNear","Skarb ({near})"
+"naval.site.salvageTag","Wrak"
+"naval.site.strandTag","Łup z brzegu"
+"naval.site.cacheSpotted","Obserwator: skrzynia ze skarbem ~{dist} m ({dir})!"
+"naval.site.salvageSpotted","Obserwator: wrak zauważony ~{dist} m ({dir})!"
+"naval.site.cacheSub","Unoszący się skarb"
+"naval.site.salvageSub","Unoszący się wrak"
+"naval.site.spyglassPickup","Podpłyń na 10 m, aby wciągnąć na pokład"
+"naval.site.cacheRaisedLog","Wyłowiono skarb ({gold} złota, {n} przedm.)."
+"menu.test.seaSandboxTitle","Piaskownica morska (Na statku)"
+"menu.test.seaSandboxBlurb","Kapitan poziomu 15 bezpośrednio za sterem uzbrojonego galeonu w Zatoce Iliackiej z pełną załogą, 10 000 złota, mapami skarbów i komendami konsoli (sea help)."
+"menu.test.enterSeaSandbox","Na pokład (Piaskownica)"
+naval.mat.timberHint,"Wiązki drewna (siekierą), deski lub kłody, albo Zapasy ciesielskie (u szkutników)"
+naval.mat.ironHint,"Żelazo (u alchemików lub na giełdach portowych), sztaby żelaza/stali albo zwykła żelazna broń/płyty do przetopienia"
+naval.mat.pitchHint,"Olej (sklepy wielobranżowe), gałęzie sosny lub bursztyn (alchemicy), żywica (wyrąb) albo Zapasy ciesielskie (szkutnicy)"
+naval.refit.whereToFind,"Gdzie znaleźć brakujące materiały:"

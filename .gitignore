@@ -1,4 +1,89 @@
 
+# FIRST-VISIT: each kept answer's computation pin, generated at install and build (scripts/firstVisitPins.mjs)
+src/firstVisitPins.js
+
+# Build artifacts (Vite, Gun lab, Electron)
+dist/
+dist-ssr/
+dist-gun/
+dist-pistol/
+app/game/
+app/release/
+dagger-viewer.html
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+
+# DA13: the bundled game's index, written by the release workflow before electron-builder packs it.
+app/game-seed.json
+app/launcher/menuPad.js
+app/launcher/dfo-online.png
+app/mods/
+
+# Original game data - freeware but not redistributable. NEVER commit.
+ARENA2/
+arena2/
+*.BSA
+*.bsa
+DAGGER.SND
+*.SND
+test-harness/
+back-drafts/
+
+# Local saves and settings (never commit player data)
+Saves/
+Prefs/
+
+# TESA1 / AUDIT-TESA A1-3: The Elder Scrolls: Arena's files
+/ARENA/
+CITYDATA.*
+A.EXE
+ACD.EXE
+
+# Disposable agent worktrees & IDE configs
+.claude/worktrees/
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Environment variables & local secrets
+.env
+.env.local
+.env.*.local
+.dev.vars
+.dev.vars.*
+
+# Tools & Parity (DFU parity out reaches ~2.4GB)
+tools/parity/dfu/
+tools/parity/cs/api/
+tools/parity/cs/*.exe
+tools/parity/out/
+tools/mutation/*.jsonl
+tools/mutation/*.log
+.mutaudit/
+
+# AUDIT 21: visual probe screenshots
+public/visual-changes/
+.ast*.mjs
+.eslint.audit*.config.js
+firsthour-shots/
+castle-shots/
+maplane-shots/
+midi-out/
+*.tmp.html
+scratch/
+artifacts/
+tools/shots/
+*.mutbak
+tamriel-shots/
+weapon-glow-probe/
+/studio-templates/
+/tmp/
+
+# THE ONE ALLOWED .BSA: MW fixture archive (Port-Doctrine exception)
 !test/fixtures/mw/fixture.bsa
 # AUDIT 21: visual probe screenshots
 # Build artifacts (Vite, Gun lab, Electron)

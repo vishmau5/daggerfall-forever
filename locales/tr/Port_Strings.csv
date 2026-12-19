@@ -4416,7 +4416,7 @@ features.mwInventoryBody.follow,"Üçüncü Şahsı İzle"
 features.mwInventoryBody.note,"Karakterinizin envanterde nasıl görüneceğini seçin: üçüncü şahsı izle, Morrowind verisiyle her zaman 3D ya da her zaman 2D kağıt bebek."
 features.mwInventoryBody.paperdoll,"Her Zaman Paperdoll"
 features.mwInventoryBody.title,"Envanter Oyuncu Figürü"
-features.mwItemIcons.note,"With Morrowind data, items in your inventory and quickslots are shown as rendered 3D ground meshes. Off shows classic 2D item sprites."
+features.mwItemIcons.note,"Morrowind verileriyle envanter ve hızlı yuva eşya simgelerinin görünümünü seçin: klasik sprite'lar (Kapalı), 3D ekipman modelleri (3D Ekipman), eşlenen tüm eşyalar için 3D modeller (3D Tümü) veya Morrowind'in boyalı 2D simgeleri (2D Boyalı)."
 features.mwItemIcons.title,"Morrowind Item Icons"
 features.mwModelDetail.note,"With the Morrowind body, Pixelated draws bodies, horses and your arms in large pixels like the classic sprites. Sharp draws them at your screen’s full resolution and uses more video memory."
 features.mwModelDetail.pixel,"Pixelated"
@@ -5316,6 +5316,7 @@ icmap.university,"Arcane University"
 icmap.way,"Green Emperor Way"
 input.action.blockParry,"Block / Parry (hold to block, tap to parry)"
 input.action.decorate,"Decorate this room"
+input.action.cameraOrbit,"Kamerayı kahraman etrafında döndür (3. şahıs, basılı tut)"
 input.action.holdFreeMouse,"İmleci serbest bırakmak için basılı tutun (bakmak için bırakın)"
 input.action.professions,"Open your Professions page, or the Crafting page at a station"
 input.action.pvpFlag,"PvP aç / kapat"
@@ -12746,3 +12747,113 @@ features.tacticalSpellcasting.hard,"Taktiksel (Sert)"
 tacticalCast.holdToFire,"Büyü yapmak için tuşu basılı tutun."
 tacticalCast.interrupted,"Büyü kesintiye uğradı!"
 tacticalCast.noTouchTarget,"Temas menzilinde hedef yok."
+features.mwArtifactModels.title,"Morrowind Eser Modelleri"
+features.mwArtifactModels.note,"Morrowind verileriyle ikonik Elder Scrolls eserleri elde, vücutta, envanterde ve duvar askılarında kendi özgün Morrowind 3D modellerini ve simgelerini kullanır. Kapalı seçeneği standart malzeme modellerini kullanır."
+menu.mw.media,"Ses"
+menu.mw.mediaSummary,"{sounds} ses · {music} parça"
+"features.mwSpellLights.title","Morrowind Büyü Mermisi Işıkları"
+"features.mwSpellLights.note","Morrowind verileriyle uçan büyü mermileri yakındaki duvarlara ve zeminlere renkli dinamik ışık yansıtır (en yakın 4 mermiye kadar). Kapalı mermi ışıklarını devre dışı bırakır."
+features.mwItemIcons.3dEquip,"3D Ekipman"
+features.mwItemIcons.3dAll,"3D Tümü"
+features.mwItemIcons.2d,"2D Boyalı"
+features.mwBooks.title,"Morrowind Kütüphanesi"
+features.mwBooks.note,"Morrowind verileriyle 300’den fazla resimli Morrowind kitabını kitapçılara, raflara ve ganimetlere ekler: Kapalı, yalnızca Morrowind bölgelerinde veya Tamriel’in tüm 71 bölgesinde."
+features.mwBooks.morrowind,"Sadece Morrowind"
+features.mwBooks.all,"Tüm Tamriel"
+features.mwGearSets.title,Morrowind Bölgesel Teçhizat Setleri
+features.mwGearSets.note,"Morrowind verileriyle dükkânlara, muhafızlara, NPC’lere ve düşmanlara bölgesel Morrowind, İmparatorluk ve Nord zırh ve silah setleri ekler: Kapalı, Bölgesel veya Tamriel’in tüm 71 bölgesi."
+features.mwGearSets.regional,Bölgesel
+features.mwGearSets.all,Tüm Tamriel
+mwgear.style.imperial_steel,İmparatorluk Çeliği
+mwgear.style.imperial_templar,İmparatorluk Tapınakçısı
+mwgear.style.imperial_studded,İmparatorluk Çivili Deri
+mwgear.style.bonemold,Kemik Kalıp
+mwgear.style.bonemold_armun,Armun-An Kemik
+mwgear.style.bonemold_gah,Gah-Julan Kemik
+mwgear.style.chitin,Kitin
+mwgear.style.indoril,Indoril
+mwgear.style.glass,Cam
+mwgear.style.nordic_fur,Nord Kürkü
+mwgear.style.dreugh,Dreugh
+mwgear.style.dragonscale,Ejderha Pulu
+mwgear.style.royal_guard,Kraliyet Muhafızı
+mwgear.style.dark_brotherhood,Karanlık Kardeşlik
+mwgear.style.nordic_mail,Nord Zırhı
+mwgear.style.stalhrim,Stalhrim
+mwgear.style.imperial,İmparatorluk
+mwgear.style.nordic,Nord
+settings.sec.morrowindAudio,Morrowind sesiyle
+features.mwCreatureSounds.title,Morrowind Yaratık Sesleri
+features.mwCreatureSounds.note,"Morrowind verileriyle uyumlu canavarların kükreme, hırıltı ve saldırı seslerini Morrowind yaratık sesleriyle değiştirir."
+features.mwSfx.title,Morrowind Büyü ve Arayüz Efektleri
+features.mwSfx.note,"Morrowind verileriyle büyü atma, isabet, kitap, altın, kapı ve eşya seslerini Morrowind ses efektleriyle değiştirir."
+features.mwVoices.title,Morrowind NPC ve Savaş Sesleri
+features.mwVoices.note,"Morrowind verileriyle düşman savaş naralarını değiştirir, ırka özel NPC selamlamaları ve Ordinator sesleri ekler."
+features.mwMusic.title,Morrowind Müziği
+features.mwMusic.note,"Morrowind verileriyle keşif, savaş ve özel anlar için Morrowind müziklerini çalar: Kapalı, yalnızca Morrowind bölgeleri veya Tamriel genelinde."
+features.mwMusic.morrowind,Morrowind
+features.mwMusic.everywhere,Her yerde
+features.mwProps3d.title,Morrowind 3B Nesneler
+features.mwProps3d.note,"Morrowind verileriyle yakındaki fıçı, çuval, sepet, vazo, mangal, kamp ateşi ve kafataslarını çarpışma veya ganimeti değiştirmeden statik 3B model olarak gösterir: Kapalı, Yakın (32) veya Tam (64)."
+features.mwProps3d.near,Yakın (32)
+features.mwProps3d.full,Tam (64)
+"features.dffHotbarBars.title","Hızlı erişim çubukları"
+"features.dffHotbarBars.note","Kaç adet 10 yuvalı çubuğun kullanılabilir olduğu (1 ila 4). Etkin çubuğu CapsLock veya - / = ile değiştirin ya da taktiksel duraklatmada tıklayın."
+"features.dffHotbarBars.b1","1 çubuk"
+"features.dffHotbarBars.b2","2 çubuk"
+"features.dffHotbarBars.b3","3 çubuk"
+"features.dffHotbarBars.b4","4 çubuk"
+"features.dffHotbarLayout.title","Çoklu çubuk düzeni"
+"features.dffHotbarLayout.note","Can göstergelerinin üzerinde üst üste iki çubuk gösterin veya yalnızca etkin çubuğu sayfa sekmeleriyle gösterin."
+"features.dffHotbarLayout.stacked","2 sıra üst üste"
+"features.dffHotbarLayout.paged","1 sıra (sayfalı)"
+"features.dffHotbarChord.title","2. çubuk değiştiricisi"
+"features.dffHotbarChord.note","İkinci çubuğu değiştirmeden doğrudan tetiklemek için bu tuşu 1–0 ile basılı tutun. Alt + 1..0 mod tekerini bastırır."
+"features.dffHotbarChord.alt","Alt + 1..0"
+"features.dffHotbarChord.shift","Shift + 1..0"
+"features.dffHotbarChord.ctrl","Ctrl + 1..0"
+"features.dffHotbarChord.custom","Özel tuş (Kontroller)"
+"features.dffHotbarChord.off","Kapalı (yalnızca geçiş / tık)"
+"input.action.hotbarFlip","Etkin çubuğu değiştir"
+"input.action.hotbarPrev","Önceki çubuk sayfası"
+"input.action.hotbarNext","Sonraki çubuk sayfası"
+"input.action.hotbarModifier","2. çubuk değiştiricisi (basılı tut + 1..0)"
+"hotbar.pageCaption","Çubuk {0}"
+"naval.boarding.quartermaster","Levazım Subayı"
+"naval.boarding.lieutenant","Teğmen"
+"naval.boarding.firstMate","İkinci Kaptan"
+"naval.boarding.duelTitle","Kaptan Düellosu: {name}"
+"naval.boarding.duelSub","Kaptan {captain} sana tek başına meydan okuyor!"
+"naval.boarding.duelState","Kaptan {captain} ile teke tek dövüşü kazan"
+"naval.boarding.duelStart","Mürettebat kalmadı — Kaptan {captain} düello için öne çıkıyor! Mürettebatın geri çekiliyor."
+"naval.boarding.duelPureWon","Onurlu düello! Kaptan {captain} tek başına yenildi (+bonus ganimet ve şöhret)."
+"naval.boarding.duelPureLog","{name} güvertesinde saf Kaptan Düellosu kazanıldı."
+"naval.boarding.wonLog","{name} borda edilerek ele geçirildi."
+"naval.boarding.captainFellSurge","Kaptan {captain} düştü! Kalan mürettebat tereddütle aşağıdan fırlıyor!"
+"naval.boarding.reinforce","Alt güverteden takviye geliyor! (+{n})"
+"naval.boarding.belowDecks","güverte altında {n}"
+"naval.spyglass.boarders","Borda"
+"naval.spyglass.duel","Kaptan Düellosu (1v1)"
+"naval.spyglass.boardersEst","~{n} savunmacı"
+"naval.map.legendCache","Hazine / Deniz Noktası"
+"naval.charts.showOnMap","Haritada göster"
+"naval.charts.discard","At"
+"naval.charts.here","Bu sularda"
+"naval.charts.liveDist","Senden {dist} {dir}"
+"naval.site.cacheTag","Hazine Sandığı"
+"naval.site.cacheNear","Hazine ({near})"
+"naval.site.salvageTag","Enkaz"
+"naval.site.strandTag","Kıyı Ganimeti"
+"naval.site.cacheSpotted","Gözcü: ~{dist} m ({dir}) yönünde hazine sandığı görüldü!"
+"naval.site.salvageSpotted","Gözcü: ~{dist} m ({dir}) yönünde enkaz görüldü!"
+"naval.site.cacheSub","Yüzen hazine sandığı"
+"naval.site.salvageSub","Yüzen enkaz"
+"naval.site.spyglassPickup","Almak için 10 m içine yaklaş"
+"naval.site.cacheRaisedLog","Hazine çıkarıldı ({gold} altın, {n} eşya)."
+"menu.test.seaSandboxTitle","Deniz Sandbox (Gemide)"
+"menu.test.seaSandboxBlurb","Açık Iliac Körfezi’nde tam mürettebatlı, 10.000 altınlı, Hazine Haritalı ve konsol araçlı (sea help) silahlı Kalyon dümeninde 15. seviye kaptan."
+"menu.test.enterSeaSandbox","Gemiye Bin (Sandbox)"
+naval.mat.timberHint,"Odun Demetleri (baltayla), kalaslar veya kütükler ya da Marangoz Malzemeleri (gemi yapımcılarında)"
+naval.mat.ironHint,"Demir (simyacılar veya liman borsaları), demir/çelik külçeler veya eritilecek sade demir silah/plaka zırhlar"
+naval.mat.pitchHint,"Yağ (genel dükkânlar), Çam Dalları veya Kehribar (simyacılar), Reçine (odunculuk) ya da Marangoz Malzemeleri (gemi yapımcıları)"
+naval.refit.whereToFind,"Eksik malzemeleri nerede bulabilirsiniz:"

@@ -4416,7 +4416,7 @@ features.mwInventoryBody.follow,"Följ tredjeperson"
 features.mwInventoryBody.note,"Välj hur karaktären visas i inventariet: följ tredjeperson, alltid 3D med Morrowind-data eller alltid den klassiska 2D-klippdockan."
 features.mwInventoryBody.paperdoll,"Alltid klippdocka"
 features.mwInventoryBody.title,"Spelarfigur i inventariet"
-features.mwItemIcons.note,"With Morrowind data, items in your inventory and quickslots are shown as rendered 3D ground meshes. Off shows classic 2D item sprites."
+features.mwItemIcons.note,"Med Morrowind-data kan du välja hur föremålsikoner visas i packning och snabbval: klassiska sprites (Av), 3D-utrustning (3D Utrustning), 3D-modeller för alla mappade föremål (3D Alla) eller Morrowinds målade 2D-ikoner (2D Målad)."
 features.mwItemIcons.title,"Morrowind Item Icons"
 features.mwModelDetail.note,"With the Morrowind body, Pixelated draws bodies, horses and your arms in large pixels like the classic sprites. Sharp draws them at your screen’s full resolution and uses more video memory."
 features.mwModelDetail.pixel,"Pixelated"
@@ -5316,6 +5316,7 @@ icmap.university,"Arcane University"
 icmap.way,"Green Emperor Way"
 input.action.blockParry,"Block / Parry (hold to block, tap to parry)"
 input.action.decorate,"Decorate this room"
+input.action.cameraOrbit,"Rotera kameran runt hjälten (3:e person, håll)"
 input.action.holdFreeMouse,"Håll för att frigöra musen (släpp för att se dig omkring)"
 input.action.professions,"Open your Professions page, or the Crafting page at a station"
 input.action.pvpFlag,"PvP på / av"
@@ -12746,3 +12747,113 @@ features.tacticalSpellcasting.hard,"Taktisk (hård)"
 tacticalCast.holdToFire,"Håll knappen intryckt för att kasta."
 tacticalCast.interrupted,"Besvärjelse avbruten!"
 tacticalCast.noTouchTarget,"Inget mål inom beröringsräckvidd."
+features.mwArtifactModels.title,"Morrowind-artefaktmodeller"
+features.mwArtifactModels.note,"Med Morrowind-data använder ikoniska Elder Scrolls-artefakter sina unika Morrowind 3D-modeller och ikoner i händerna, på kroppen, i inventariet och på väggfästen. Av använder vanliga materialmodeller."
+menu.mw.media,"Ljud"
+menu.mw.mediaSummary,"{sounds} ljud · {music} spår"
+"features.mwSpellLights.title","Morrowind-besvärjelseljus"
+"features.mwSpellLights.note","Med Morrowind-data kastar flygande besvärjelseprojektiler färgat dynamiskt ljus på närliggande väggar och golv (upp till 4 närmaste). Av inaktiverar projektilernas ljus."
+features.mwItemIcons.3dEquip,"3D Utrustning"
+features.mwItemIcons.3dAll,"3D Alla"
+features.mwItemIcons.2d,"2D Målad"
+features.mwBooks.title,"Morrowind-bibliotek"
+features.mwBooks.note,"Med Morrowind-data läggs över 300 illustrerade Morrowind-böcker till i bokhandlar, bokhyllor och byte: Av, endast i Morrowinds regioner eller i alla 71 regioner i Tamriel."
+features.mwBooks.morrowind,"Endast Morrowind"
+features.mwBooks.all,"Hela Tamriel"
+features.mwGearSets.title,Regionala utrustningsset från Morrowind
+features.mwGearSets.note,"Med Morrowind-data läggs regionala rustnings- och vapenset från Morrowind, Cyrodiil och Skyrim till i butiker, hos vakter, NPC:er och fiender: Av, Regionalt eller alla 71 regioner i Tamriel."
+features.mwGearSets.regional,Regionalt
+features.mwGearSets.all,Hela Tamriel
+mwgear.style.imperial_steel,Kejserligt stål
+mwgear.style.imperial_templar,Kejserlig tempelriddare
+mwgear.style.imperial_studded,Kejserligt nitat läder
+mwgear.style.bonemold,Benformad
+mwgear.style.bonemold_armun,Armun-An ben
+mwgear.style.bonemold_gah,Gah-Julan ben
+mwgear.style.chitin,Kitin
+mwgear.style.indoril,Indoril
+mwgear.style.glass,Glas
+mwgear.style.nordic_fur,Nordisk päls
+mwgear.style.dreugh,Dreugh
+mwgear.style.dragonscale,Drakfjäll
+mwgear.style.royal_guard,Kungliga gardet
+mwgear.style.dark_brotherhood,Mörka brödraskapet
+mwgear.style.nordic_mail,Nordisk ringbrynja
+mwgear.style.stalhrim,Stalhrim
+mwgear.style.imperial,Kejserlig
+mwgear.style.nordic,Nordisk
+settings.sec.morrowindAudio,Med Morrowind-ljud
+features.mwCreatureSounds.title,Varelseljud från Morrowind
+features.mwCreatureSounds.note,"Med Morrowind-data ersätts matchande monsters vrål, morrande och attackljud med varelseljud från Morrowind."
+features.mwSfx.title,Besvärjelse- och gränssnittseffekter från Morrowind
+features.mwSfx.note,"Med Morrowind-data ersätts ljud för besvärjelser, träffar, böcker, guld, dörrar och föremål med ljudeffekter från Morrowind."
+features.mwVoices.title,NPC- och stridsröster från Morrowind
+features.mwVoices.note,Med Morrowind-data ersätts fienders stridsrop och rasspecifika NPC-hälsningar samt Ordinator-röster läggs till.
+features.mwMusic.title,Morrowind-musik
+features.mwMusic.note,"Med Morrowind-data spelas Morrowinds soundtrack vid utforskning, strid och särskilda ögonblick: Av, endast i Morrowind eller överallt i Tamriel."
+features.mwMusic.morrowind,Morrowind
+features.mwMusic.everywhere,Överallt
+features.mwProps3d.title,3D-rekvisita från Morrowind
+features.mwProps3d.note,"Med Morrowind-data visas närliggande tunnor, säckar, korgar, urnor, fyrfat, lägereldar och kranier som statiska 3D-modeller utan att ändra kollisioner eller byte: Av, Nära (32) eller Full (64)."
+features.mwProps3d.near,Nära (32)
+features.mwProps3d.full,Full (64)
+"features.dffHotbarBars.title","Snabbfält"
+"features.dffHotbarBars.note","Hur många 10-platsers snabbfält som finns (1 till 4). Byt aktivt fält med CapsLock eller - / =, eller klicka direkt i taktisk paus."
+"features.dffHotbarBars.b1","1 fält"
+"features.dffHotbarBars.b2","2 fält"
+"features.dffHotbarBars.b3","3 fält"
+"features.dffHotbarBars.b4","4 fält"
+"features.dffHotbarLayout.title","Layout för flera fält"
+"features.dffHotbarLayout.note","Visa två fält staplade ovanför mätarna samtidigt, eller visa bara det aktiva fältet med sidflikar."
+"features.dffHotbarLayout.stacked","2 rader staplade"
+"features.dffHotbarLayout.paged","1 rad (sidor)"
+"features.dffHotbarChord.title","Modifierare för 2:a fältet"
+"features.dffHotbarChord.note","Håll in denna tangent med 1–0 för att aktivera andra fältet direkt. Alt + 1..0 döljer lägeshjulet."
+"features.dffHotbarChord.alt","Alt + 1..0"
+"features.dffHotbarChord.shift","Skift + 1..0"
+"features.dffHotbarChord.ctrl","Ctrl + 1..0"
+"features.dffHotbarChord.custom","Egen tangent (Kontroller)"
+"features.dffHotbarChord.off","Av (endast byte / klick)"
+"input.action.hotbarFlip","Byt aktivt snabbfält"
+"input.action.hotbarPrev","Föregående snabbfältssida"
+"input.action.hotbarNext","Nästa snabbfältssida"
+"input.action.hotbarModifier","2:a fältets modifierare (håll + 1..0)"
+"hotbar.pageCaption","Snabbfält {0}"
+"naval.boarding.quartermaster","Kvartermästare"
+"naval.boarding.lieutenant","Löjtnant"
+"naval.boarding.firstMate","Förste styrman"
+"naval.boarding.duelTitle","Kaptensduell: {name}"
+"naval.boarding.duelSub","Kapten {captain} utmanar dig ensam!"
+"naval.boarding.duelState","Besegra kapten {captain} i envig"
+"naval.boarding.duelStart","Hela besättningen borta — kapten {captain} kliver fram för en duell! Din besättning håller tillbaka."
+"naval.boarding.duelPureWon","Ärofylld duell! Du besegrade kapten {captain} på egen hand (+bonusbyte och rykte)."
+"naval.boarding.duelPureLog","Vann en ren kaptensduell ombord på {name}."
+"naval.boarding.wonLog","Erövrade {name} genom bordning."
+"naval.boarding.captainFellSurge","Kapten {captain} har fallit! Återstående besättning rusar tveksamt upp nedifrån!"
+"naval.boarding.reinforce","Förstärkningar väller upp från under däck! (+{n})"
+"naval.boarding.belowDecks","{n} under däck"
+"naval.spyglass.boarders","Bordning"
+"naval.spyglass.duel","Kaptensduell (1v1)"
+"naval.spyglass.boardersEst","~{n} försvarare"
+"naval.map.legendCache","Skatt / Havsplats"
+"naval.charts.showOnMap","Visa på karta"
+"naval.charts.discard","Kasta"
+"naval.charts.here","I dessa vatten"
+"naval.charts.liveDist","{dist} {dir} om dig"
+"naval.site.cacheTag","Skattkista"
+"naval.site.cacheNear","Skatt ({near})"
+"naval.site.salvageTag","Vrakbärgning"
+"naval.site.strandTag","Strandbyte"
+"naval.site.cacheSpotted","Utkik: Skattkista siktad ~{dist} m ({dir})!"
+"naval.site.salvageSpotted","Utkik: Vrakdelar siktade ~{dist} m ({dir})!"
+"naval.site.cacheSub","Flytande skattkista"
+"naval.site.salvageSub","Flytande vrak"
+"naval.site.spyglassPickup","Segla inom 10 m för att bärga"
+"naval.site.cacheRaisedLog","Bärgade skatt ({gold} guld, {n} föremål)."
+"menu.test.seaSandboxTitle","Havssandlåda (På skepp)"
+"menu.test.seaSandboxBlurb","Kapten nivå 15 direkt vid rodret på en beväpnad galeon i öppna Iliacbukten med full besättning, 10 000 guld, skattkartor och konsolkommandon (sea help)."
+"menu.test.enterSeaSandbox","Gå ombord (Sandlåda)"
+naval.mat.timberHint,"Vedbuntar (med yxa), plankor eller stockar, eller Timmermansförråd (hos skeppsbyggare)"
+naval.mat.ironHint,"Järn (alkemister eller hamnbörser), järn-/ståltackor, eller vanliga järnvapen/-plåtar att smälta ned"
+naval.mat.pitchHint,"Olja (diversehandlare), tallkvistar eller bärnsten (alkemister), kåda (skogsavverkning) eller Timmermansförråd (skeppsbyggare)"
+naval.refit.whereToFind,"Var du hittar saknade material:"

@@ -4416,7 +4416,7 @@ features.mwInventoryBody.follow,"Verfolgerperspektive folgen"
 features.mwInventoryBody.note,"Wähle die Darstellung im Inventar: der Verfolgerperspektive folgen, mit Morrowind-Daten immer 3D oder immer die klassische 2D-Anziehpuppe."
 features.mwInventoryBody.paperdoll,"Immer Paperdoll"
 features.mwInventoryBody.title,"Spielerfigur im Inventar"
-features.mwItemIcons.note,"With Morrowind data, items in your inventory and quickslots are shown as rendered 3D ground meshes. Off shows classic 2D item sprites."
+features.mwItemIcons.note,"Wählen Sie mit Morrowind-Daten, wie Gegenstandssymbole in Inventar und Schnellzugriff erscheinen: klassische Sprites (Aus), 3D-Ausrüstungsmodelle (3D Ausrüstung), 3D-Modelle für alle zugeordneten Gegenstände (3D Alle) oder die gemalten 2D-Symbole aus Morrowind (2D Gemalt)."
 features.mwItemIcons.title,"Morrowind Item Icons"
 features.mwModelDetail.note,"Mit dem Morrowind-Körper zeichnet „Verpixelt“ Körper, Pferde und deine Arme in großen Pixeln wie die klassischen Sprites. „Scharf“ zeichnet sie in der vollen Auflösung deines Bildschirms und braucht mehr Videospeicher."
 features.mwModelDetail.pixel,"Verpixelt"
@@ -5316,6 +5316,7 @@ icmap.university,"Arkane Universität"
 icmap.way,"Grüner Kaiserweg"
 input.action.blockParry,"Blocken / Parieren (halten zum Blocken, tippen zum Parieren)"
 input.action.decorate,"Diesen Raum einrichten"
+input.action.cameraOrbit,"Kamera um den Helden drehen (3. Person, halten)"
 input.action.holdFreeMouse,"Maus freigeben (halten zum Bewegen, loslassen zum Umsehen)"
 input.action.professions,"Öffne deine Berufeseite, oder an einer Station die Handwerksseite"
 input.action.pvpFlag,"PvP an / aus"
@@ -12746,3 +12747,113 @@ features.tacticalSpellcasting.hard,"Taktisch (Hart)"
 tacticalCast.holdToFire,"Taste zum Zaubern gedrückt halten."
 tacticalCast.interrupted,"Zaubern unterbrochen!"
 tacticalCast.noTouchTarget,"Kein Ziel in Berührungsreichweite."
+features.mwArtifactModels.title,"Morrowind-Artefaktmodelle"
+features.mwArtifactModels.note,"Mit Morrowind-Daten nutzen legendäre Elder-Scrolls-Artefakte ihre einzigartigen Morrowind-3D-Modelle und -Symbole in den Händen, am Körper, im Inventar und an Wandhalterungen. Aus verwendet Standard-Materialmodelle."
+menu.mw.media,"Audio"
+menu.mw.mediaSummary,"{sounds} Klänge · {music} Titel"
+"features.mwSpellLights.title","Morrowind-Zauberblitz-Lichter"
+"features.mwSpellLights.note","Mit Morrowind-Daten werfen fliegende Zauberprojektile farbiges dynamisches Licht auf nahe Wände und Böden (bis zu 4 nächste Projektile). Aus deaktiviert dieses Licht."
+features.mwItemIcons.3dEquip,"3D Ausrüstung"
+features.mwItemIcons.3dAll,"3D Alle"
+features.mwItemIcons.2d,"2D Gemalt"
+features.mwBooks.title,"Morrowind-Bibliothek"
+features.mwBooks.note,"Fügt mit Morrowind-Daten über 300 illustrierte Morrowind-Bücher zu Buchhandlungen, Bücherregalen und Beute hinzu: Aus, nur in Morrowind-Regionen oder in allen 71 Regionen Tamriels."
+features.mwBooks.morrowind,"Nur Morrowind"
+features.mwBooks.all,"Ganz Tamriel"
+features.mwGearSets.title,Regionale Morrowind-Ausrüstungssets
+features.mwGearSets.note,"Fügt mit Morrowind-Daten regionale Rüstungs- und Waffensets aus Morrowind, Cyrodiil und Himmelsrand zu Läden, Wachen, NSCs und Feinden hinzu: Aus, Regional oder alle 71 Regionen Tamriels."
+features.mwGearSets.regional,Regional
+features.mwGearSets.all,Ganz Tamriel
+mwgear.style.imperial_steel,Kaiserlicher Stahl
+mwgear.style.imperial_templar,Kaiserlicher Templer
+mwgear.style.imperial_studded,Kaiserliche Nietenrüstung
+mwgear.style.bonemold,Knochenrüstung
+mwgear.style.bonemold_armun,Armun-An-Knochen
+mwgear.style.bonemold_gah,Gah-Julan-Knochen
+mwgear.style.chitin,Chitin
+mwgear.style.indoril,Indoril
+mwgear.style.glass,Glas
+mwgear.style.nordic_fur,Nordischer Pelz
+mwgear.style.dreugh,Dreugh
+mwgear.style.dragonscale,Drachenschuppen
+mwgear.style.royal_guard,Königliche Wache
+mwgear.style.dark_brotherhood,Dunkle Bruderschaft
+mwgear.style.nordic_mail,Nordische Kettenrüstung
+mwgear.style.stalhrim,Stalhrim
+mwgear.style.imperial,Kaiserlich
+mwgear.style.nordic,Nordisch
+settings.sec.morrowindAudio,Mit Morrowind-Audio
+features.mwCreatureSounds.title,Morrowind-Kreaturengeräusche
+features.mwCreatureSounds.note,"Ersetzt mit Morrowind-Daten das Brüllen, Knurren und die Angriffsgeräusche passender Monster durch Morrowind-Kreaturenaudio."
+features.mwSfx.title,Morrowind-Zauber- & UI-Effekte
+features.mwSfx.note,"Ersetzt mit Morrowind-Daten Zauberwirk-, Treffer-, Buch-, Gold-, Tür- und Gegenstandsgeräusche durch Morrowind-Soundeffekte."
+features.mwVoices.title,Morrowind-NSC- & Kampfstimmen
+features.mwVoices.note,Ersetzt mit Morrowind-Daten feindliche Kampfschreie und fügt rassenspezifische NSC-Begrüßungen sowie Ordinatoren-Stimmen hinzu.
+features.mwMusic.title,Morrowind-Musik
+features.mwMusic.note,"Streamt mit Morrowind-Daten den Morrowind-Soundtrack für Erkundung, Kampf und besondere Momente: Aus, nur in Morrowind oder überall in Tamriel."
+features.mwMusic.morrowind,Morrowind
+features.mwMusic.everywhere,Überall
+features.mwProps3d.title,Morrowind-3D-Requisiten
+features.mwProps3d.note,"Stellt mit Morrowind-Daten nahe Fässer, Säcke, Körbe, Urnen, Feuerschalen, Lagerfeuer und Schädel als statische 3D-Modelle dar, ohne Kollisionen oder Beute zu ändern: Aus, Nah (32) oder Voll (64)."
+features.mwProps3d.near,Nah (32)
+features.mwProps3d.full,Voll (64)
+"features.dffHotbarBars.title","Aktionsleisten-Anzahl"
+"features.dffHotbarBars.note","Wie viele 10-Platz-Leisten verfügbar sind (1 bis 4). Mit CapsLock oder - / = wechseln oder in der taktischen Pause direkt anklicken."
+"features.dffHotbarBars.b1","1 Leiste"
+"features.dffHotbarBars.b2","2 Leisten"
+"features.dffHotbarBars.b3","3 Leisten"
+"features.dffHotbarBars.b4","4 Leisten"
+"features.dffHotbarLayout.title","Multi-Leisten-Layout"
+"features.dffHotbarLayout.note","Zwei Leisten übereinander über den Lebensbalken anzeigen oder nur die aktive Leiste mit Seitentabs."
+"features.dffHotbarLayout.stacked","2 Reihen gestapelt"
+"features.dffHotbarLayout.paged","1 Reihe (Seiten)"
+"features.dffHotbarChord.title","Modifikator für 2. Leiste"
+"features.dffHotbarChord.note","Diesen Modifikator mit den Tasten 1–0 halten, um die zweite Leiste direkt auszulösen. Alt + 1..0 unterdrückt das Modus-Rad."
+"features.dffHotbarChord.alt","Alt + 1..0"
+"features.dffHotbarChord.shift","Umschalt + 1..0"
+"features.dffHotbarChord.ctrl","Strg + 1..0"
+"features.dffHotbarChord.custom","Eigene Taste (Steuerung)"
+"features.dffHotbarChord.off","Aus (nur Wechsel / Klick)"
+"input.action.hotbarFlip","Aktive Aktionsleiste wechseln"
+"input.action.hotbarPrev","Vorherige Leistenseite"
+"input.action.hotbarNext","Nächste Leistenseite"
+"input.action.hotbarModifier","2.-Leisten-Modifikator (halten + 1..0)"
+"hotbar.pageCaption","Aktionsleiste {0}"
+"naval.boarding.quartermaster","Quartiermeister"
+"naval.boarding.lieutenant","Leutnant"
+"naval.boarding.firstMate","Erster Maat"
+"naval.boarding.duelTitle","Kapitänsduell: {name}"
+"naval.boarding.duelSub","Kapitän {captain} fordert Euch allein heraus!"
+"naval.boarding.duelState","Besiegt Kapitän {captain} im Zweikampf"
+"naval.boarding.duelStart","Keine Mannschaft übrig - Kapitän {captain} tritt zum Duell vor! Eure Crew hält sich zurück."
+"naval.boarding.duelPureWon","Ehrenhaftes Duell! Ihr habt Kapitän {captain} im Alleingang besiegt (+Bonusbeute & Ruhm)."
+"naval.boarding.duelPureLog","Reines Kapitänsduell an Bord der {name} gewonnen."
+"naval.boarding.wonLog","{name} durch Entern gekapert."
+"naval.boarding.captainFellSurge","Kapitän {captain} ist gefallen! Die restliche Crew stürmt wankend aus dem Unterdeck!"
+"naval.boarding.reinforce","Verstärkung stürmt aus dem Unterdeck! (+{n})"
+"naval.boarding.belowDecks","{n} unter Deck"
+"naval.spyglass.boarders","Entertrupp"
+"naval.spyglass.duel","Kapitänsduell (1v1)"
+"naval.spyglass.boardersEst","~{n} Verteidiger"
+"naval.map.legendCache","Schatz / Seepunkt"
+"naval.charts.showOnMap","Auf Karte zeigen"
+"naval.charts.discard","Verwerfen"
+"naval.charts.here","In diesen Gewässern"
+"naval.charts.liveDist","{dist} {dir} von Euch"
+"naval.site.cacheTag","Schatzversteck"
+"naval.site.cacheNear","Schatz ({near})"
+"naval.site.salvageTag","Wrackbergung"
+"naval.site.strandTag","Küstenfund"
+"naval.site.cacheSpotted","Ausguck: Schatzkiste gesichtet, ~{dist} m {dir}!"
+"naval.site.salvageSpotted","Ausguck: Wrackteile gesichtet, ~{dist} m {dir}!"
+"naval.site.cacheSub","Treibendes Schatzversteck"
+"naval.site.salvageSub","Treibendes Wrackgut"
+"naval.site.spyglassPickup","Auf 10 m heransegeln zum Bergen"
+"naval.site.cacheRaisedLog","Schatz gehoben ({gold} Gold, {n} Gegenstände)."
+"menu.test.seaSandboxTitle","See-Sandkasten (Auf Schiff)"
+"menu.test.seaSandboxBlurb","Kapitän Stufe 15 direkt am Steuer einer bewaffneten Galeone in der offenen Iliac-Bucht mit voller Crew, 10.000 Gold, Schatzkarten und Konsolenbefehlen (sea help)."
+"menu.test.enterSeaSandbox","An Bord (Sandkasten)"
+naval.mat.timberHint,"Holzbündel (Holzaxt), Planken oder Stämme, oder Zimmermannsvorräte (bei Schiffbauern)"
+naval.mat.ironHint,"Eisen (Alchemisten oder Hafenbörsen), Eisen-/Stahlbarren, oder schlichte Eisenwaffen/-platten zum Einschmelzen"
+naval.mat.pitchHint,"Öl (Gemischtwarenhändler), Kiefernzweige oder Bernstein (Alchemisten), Harz (Holzfällen) oder Zimmermannsvorräte (Schiffbauer)"
+naval.refit.whereToFind,"Wo fehlende Materialien zu finden sind:"

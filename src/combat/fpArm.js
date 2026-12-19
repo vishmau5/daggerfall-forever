@@ -66,7 +66,7 @@ import {
   weaponShortGroup, calculateWindUp, releaseStartPoint, EQUIP_KEYS, UNEQUIP_KEYS, isRealWeapon,
   aimingFactor, fpAnimSources, pickAnimSource, anySourceHasGroup, FP_BASE_MODEL, animSourceName,
   gmstValue, GMST_SNEAK_DELTA, sneakOffset,
-  lightRecords, pickTorchRecord, blendMaskBones, overlayTracks, overlaySampler, weaponFlags, MW_TWO_HANDED,   // MW-D51: the held torch
+  lightRecords, itemRecords, pickTorchRecord, blendMaskBones, overlayTracks, overlaySampler, weaponFlags, MW_TWO_HANDED,   // MW-D51: the held torch; Stage 3: itemRecords
   pickLanternRecord, hangAnchor, hookOnBone, hangAffine,   // HT-WAIST: the lantern at the waist, and the part that hangs
   tpAnimSources, TP_BASE_MODEL, playerBodyRows, werewolfHeadRows, MW_UNITS_PER_METER, resolveBodyParts, ARM_PARTS, raceRecords, armorRecords, clothingRecords,
   facePools, meshBounds, curatedAnswersFace,   // AUDIT MW-HEADS1: the match stands down where the curated table answers
@@ -89,10 +89,14 @@ import { drawBodyPicture, mwModelPixel } from '../render/characterSprite.js';
 import { WEAPONS } from '../characters/weapons.js';
 import { materialName } from '../systems/item/itemInfo.js';
 import { composeWornArmor, composeWornModest, shadowSkinRows, fpWornAdds, mwArmorRecords, mwClothingRecord, CLOTHING_NAME, werewolfRobeOf, firstPersonPartGroup } from '../formats/morrowind/mwItemMap.js';   // WEREWOLF1: the robe and its first-person ladder; NUDE-FLATS: the upper weld
+import { mwArtifactKeyOf, pickArtifactWeaponRecord, pickArtifactArmorRecords, pickArtifactClothingRecord } from '../formats/morrowind/mwArtifactMap.js';
+import { pickStyledArmorRecords, pickStyledWeaponRecord } from '../formats/morrowind/mwGearStyles.js';
+import { setAvailableMwGearIds } from '../systems/mwGearSets.js';
+import { mwCatalogItemRecord, mwCatalogAskDiscriminator } from '../formats/morrowind/mwItemCatalog.js';
 import { showNudity } from '../characters/nudeFlats.js';   // NUDE-FLATS: Show Nudity, the weld's switch
 import { getPref } from '../systems/uiPrefs.js';   // MW-STEEL1: the Steel Helm switch, read where the worn set is composed
 import { skinMips, skinUseOf, skinUseKey } from '../characters/werewolfSkin.js';   // SHADOW-FANG: the werewolf's skin, a law over its own textures
-import { correctTexturePath, correctActorModelPath, wrapModes, warningImage, decodeTextureImage } from '../formats/morrowind/mwTexture.js';
+import { correctTexturePath, correctIconPath, correctActorModelPath, wrapModes, warningImage, decodeTextureImage } from '../formats/morrowind/mwTexture.js';
 import { decodeTextureOffThread } from '../formats/morrowind/mwTextureClient.js';   // MW-TEXTHREAD: the preload's decodes, in the pool
 import { diffuseAt, emissiveAt } from '../formats/morrowind/mwNifMesh.js';   // MWT2: the emission the pass has always resolved and never read
 import { fpLightingOn } from './fpsWeapon.js';   // MAC-P: the first-person lighting switch, shared with the classic sprite it stands in for
@@ -164,7 +168,7 @@ import {
  *  Never throws - a path that will not load is reported by the read that
  *  follows, in that read's own words. An archive with no `load` door is
  *  already resident, which is the old two-door duck. */
-async function loadFromArchives(archives, paths) {
+export async function loadFromArchives(archives, paths) {
   const seen = new Set();
   const jobs = [];
   for (const path of paths ?? []) {
@@ -209,7 +213,7 @@ function findLoaded(archives, path) {
  *  answer with the warning image and its reason, exactly as it always
  *  has. Without a generation there is no memo to fill, and
  *  collectArmTextures decodes as before. */
-async function preloadArmTextures(pieces, archives, gen = null) {
+export async function preloadArmTextures(pieces, archives, gen = null) {
   const paths = [];
   const want = [];   // MW-TEXTHREAD: [file, path] - the memo is keyed by the file the piece names
   const seen = new Set();
@@ -1146,6 +1150,7 @@ export function armRecordsOf(records, kind) {
     case 'clothes': return records.clothes;
     case 'weapons': return records.weapons;
     case 'lights': return records.lights;   // MW-D51
+    case 'items': return records.items ?? [];   // Stage 3
     case 'magicEffects': return records.magicEffects ?? [];   // MW-SPELLFX1
     case 'statics': return records.statics ?? [];   // MW-SPELLFX1
     case 'creatures': return records.creatures ?? [];   // MWNPC9
@@ -1477,16 +1482,20 @@ export function wornVerdicts(pieces, worn) {
   return rows;
 }
 
-export function wornEquipKeyOf(pieces) {
+export function wornEquipKeyOf(pieces, { artifactModels = artifactModelsEnabled() } = {}) {
   // MW-D37: the dye is part of a garment's identity now - a re-dyed
   // shirt resolves to a different MW shirt, so it is a change.
-  return (pieces ?? []).map((p) => `${p.kind || 'armor'}:${p.templateIndex ?? p.id}:${p.material ?? ''}:${p.dye ?? ''}`).join('|');   // MW-FOLK1: an outfit by its id
+  return (pieces ?? []).map((p) => `${p.kind || 'armor'}:${p.templateIndex ?? p.id}:${p.material ?? ''}:${p.dye ?? ''}:${artifactModels ? (p.artifactKey ?? '') : ''}:${p.mwStyle ?? ''}`).join('|');   // MW-FOLK1: an outfit by its id
 }
+
+const artifactModelsEnabled = () => {
+  try { return getPref('mwArtifactModels') !== false; } catch { return true; }
+};
 
 /** APPEARANCES: a build's hands as they are drawn - its opts themselves where neither hand wears a look. */
 const mwWeaponMaterial = (item) => (item ? (item.mwMaterialOverride || materialName(item)) : null);
 const drawnOpts = (o) => (o && (drawnPiece(o.weapon) !== o.weapon || drawnPiece(o.offWeapon) !== o.offWeapon) ? { ...o, weapon: drawnPiece(o.weapon), offWeapon: drawnPiece(o.offWeapon) } : o);
-export function fpWeaponKey(item, hasAmmo) {
+export function fpWeaponKey(item, hasAmmo, { artifactModels = artifactModelsEnabled() } = {}) {
   // MW-D38: the MATERIAL IS READ, at last. `item.materialName` was a
   // field no item ever carried - the name lives behind itemInfo's
   // materialName(item) - so every weapon of a type keyed the same and
@@ -1498,7 +1507,11 @@ export function fpWeaponKey(item, hasAmmo) {
   // (lycanthropy.js WERECLAWS_ITEM, material 0) - to a Morrowind arm that is hand-to-hand, the bare fist - and keyed
   // as "Iron" they were a weapon swap on every transformation (the equip replayed on a body about to be replaced).
   const hand = item && (item.werecreatureClaws || isHandWraps(item)) ? null : item;   // HAND-WRAPS: the empty hand too - only a glow on the fists
-  return `${dfWeaponToMw(hand, WEAPONS)}:${hand ? mwWeaponMaterial(hand) : ''}:${hasAmmo ? 1 : 0}:${dfWeaponShape(hand, WEAPONS) ?? ''}`;
+  const base = `${dfWeaponToMw(hand, WEAPONS)}:${hand ? mwWeaponMaterial(hand) : ''}:${hasAmmo ? 1 : 0}:${dfWeaponShape(hand, WEAPONS) ?? ''}`;
+  const styleSuffix = hand?.mwStyle ? `:${hand.mwStyle}` : '';
+  const artKey = artifactModels && hand ? mwArtifactKeyOf(hand) : null;
+  const artSuffix = artKey ? `:${artKey}` : '';
+  return `${base}${styleSuffix}${artSuffix}`;
 }
 /** HAND-WRAPS: the key of the empty hand - what the arm holds with the Hand Wraps on, or nothing. */
 const EMPTY_HAND_KEY = fpWeaponKey(null, false);
@@ -1567,7 +1580,7 @@ export const hasAmmoFor = (items, weapon) => ammoCountFor(items, weapon) > 0;
  * branches - is answered off skeleton bytes the caller already holds and
  * needs nothing from an archive.
  */
-export function weaponPartPaths({ weapon, hasAmmo = false, allWeapons, has = null }) {
+export function weaponPartPaths({ weapon, hasAmmo = false, allWeapons, has = null, artifactModels = artifactModelsEnabled() }) {
   const paths = [];
   // FIELD-GUN-MW2: the same first question resolveWeaponParts asks, in
   // the same order. A preload that skipped this would leave the read
@@ -1578,7 +1591,9 @@ export function weaponPartPaths({ weapon, hasAmmo = false, allWeapons, has = nul
   if (own) return [`meshes/${own.model}`];
   const mwType = dfWeaponToMw(weapon, WEAPONS);
   if (mwType === MW_WEAPON_TYPE.None) return paths;
-  const rec = pickWeaponRecord(allWeapons, mwType, mwWeaponMaterial(weapon), { has, shape: dfWeaponShape(weapon, WEAPONS) });   // MW-D50: a record the archives carry
+  const rec = (artifactModels ? pickArtifactWeaponRecord(weapon, allWeapons, { has }) : null)
+    ?? (weapon?.mwStyle ? pickStyledWeaponRecord(weapon.mwStyle, weapon.templateIndex, allWeapons, { has }) : null)
+    ?? pickWeaponRecord(allWeapons, mwType, mwWeaponMaterial(weapon), { has, shape: dfWeaponShape(weapon, WEAPONS) });   // MW-D50: a record the archives carry
   if (rec) paths.push(`meshes/${rec.model}`);
   const ammoType = ammoTypeFor(mwType);
   if (ammoType !== MW_WEAPON_TYPE.None && hasAmmo) {
@@ -1969,7 +1984,7 @@ export function resolveOffWeaponParts({ weapon, allWeapons, find, skeletonBytes,
   return { parts: [{ slot: 'offweapon', bones: [OFF_WEAPON_BONE], bytes: main.bytes, ...(main.preTransform ? { preTransform: main.preTransform } : {}) }], info: { ...r.weaponInfo, bone: OFF_WEAPON_BONE }, notes };
 }
 
-export function resolveWeaponParts({ weapon, hasAmmo = false, allWeapons, find, skeletonBytes, has = null }) {
+export function resolveWeaponParts({ weapon, hasAmmo = false, allWeapons, find, skeletonBytes, has = null, artifactModels = artifactModelsEnabled() }) {
   const notes = [];
   const parts = [];
   let weaponInfo = null;
@@ -2014,7 +2029,9 @@ export function resolveWeaponParts({ weapon, hasAmmo = false, allWeapons, find, 
     return { mwType: own.animateAs, parts, weaponInfo, arrowInfo, notes };
   }
   if (mwType !== MW_WEAPON_TYPE.None) {
-    const rec = pickWeaponRecord(allWeapons, mwType, mwWeaponMaterial(weapon), { has, shape: dfWeaponShape(weapon, WEAPONS) });   // MW-D38; MW-D50: a record the archives carry
+    const rec = (artifactModels ? pickArtifactWeaponRecord(weapon, allWeapons, { has }) : null)
+      ?? (weapon?.mwStyle ? pickStyledWeaponRecord(weapon.mwStyle, weapon.templateIndex, allWeapons, { has }) : null)
+      ?? pickWeaponRecord(allWeapons, mwType, mwWeaponMaterial(weapon), { has, shape: dfWeaponShape(weapon, WEAPONS) });   // MW-D38; MW-D50: a record the archives carry
     if (!rec) {
       notes.push(`weapon: your archives carry no unenchanted Morrowind weapon of type ${mwType}`);
     } else {
@@ -2689,7 +2706,7 @@ export async function headPortrait({ renderer, race, female = false, faceIndex =
   // are no head's (a cloak, a robe: their dyes are measured for the body alone)
   const pieces = werewolf ? [] : (armor ?? []).filter((p) => p && p.kind !== 'clothing');
   const worn = pieces.length
-    ? composeWornArmor({ pieces, armors: cat.armors, clothes: [], bodyPool: cat.parts, female, helmStyle: getPref('mwSteelHelm'), beast, beastWear: beastWearPref() })
+    ? composeWornArmor({ pieces, armors: cat.armors, clothes: [], bodyPool: cat.parts, female, helmStyle: getPref('mwSteelHelm'), beast, beastWear: beastWearPref(), artifactModels: artifactModelsEnabled() })
     : { adds: [], shadows: [], notes: [] };
   const heads = worn.adds.filter((a) => capsHead(a) || (a.bones ?? []).some((b) => /^head$/i.test(b)));
   let skinRows = shadowSkinRows(rows.filter((r) => r.record).map((r) => ({ slot: r.slot, bones: PART_BONES[r.slot] ?? [], model: r.record.model })), worn.shadows);
@@ -2863,9 +2880,11 @@ export async function buildFpArm({
     // weapon and arrow meshes BEFORE resolveWeaponParts reads them -
     // and because one stage of the clock should hold every esm walk.
     const allWeapons = esmBytes.flatMap((e) => walk(e, 'weapons', weaponRecords));
+    setAvailableMwGearIds(armors.map((a) => a.id), allWeapons.map((w) => w.id));
     // MW-D51: THE LIGHT RECORDS, the same walk - a lit torch's mesh is
     // named by a LIGH record the way a blade's is by a WEAP.
     const allLights = esmBytes.flatMap((e) => walk(e, 'lights', lightRecords));
+    const allItems = esmBytes.flatMap((e) => walk(e, 'items', itemRecords));
     // MW-SPELLFX1: THE MAGIC EFFECTS AND THE STATICS THEIR VISUALS ARE, the same walk - a later master's record of an
     // index or an id replaces an earlier one's, which is the load order
     const magic = { effects: new Map(), statics: new Map() };
@@ -2915,16 +2934,17 @@ export async function buildFpArm({
     // resolver will hand it - the pool is discovered by running the
     // very same composition with a recording probe, so this file does
     // not carry a second copy of mwClothingRecord's pool law.
+    const artModels = artifactModelsEnabled();
     if (!werewolf) {
       await prepareClothingColours(
-        (probe) => composeWornArmor({ pieces: armor ?? [], armors: armors ?? [], clothes: clothes ?? [], bodyPool: parts, female, colourOf: probe, helmStyle, beast, beastWear }),
+        (probe) => composeWornArmor({ pieces: armor ?? [], armors: armors ?? [], clothes: clothes ?? [], bodyPool: parts, female, colourOf: probe, helmStyle, beast, beastWear, artifactModels: artModels }),
         parts, archives, gen);
     }
     // NUDE-FLATS: and a woman's bare chest wears the upper weld while Show Nudity is off - this body is the
     // player's own figure and every peer's, each drawn by the viewer's setting as the classic doll is.
     const worn = werewolf
-      ? composeWornArmor({ pieces: robe ? [{ kind: 'record', record: robe, reserve: 'robe' }] : [], armors: [], clothes: [], bodyPool: parts, female })
-      : composeWornModest({ pieces: armor ?? [], armors: armors ?? [], clothes: clothes ?? [], bodyPool: parts, female, colourOf, helmStyle, beast, beastWear }, showNudity());   // BEAST-BOOTS: a beast race wears what the beast switches draw of it
+      ? composeWornArmor({ pieces: robe ? [{ kind: 'record', record: robe, reserve: 'robe' }] : [], armors: [], clothes: [], bodyPool: parts, female, artifactModels: artModels })
+      : composeWornModest({ pieces: armor ?? [], armors: armors ?? [], clothes: clothes ?? [], bodyPool: parts, female, colourOf, helmStyle, beast, beastWear, artifactModels: artModels }, showNudity());   // BEAST-BOOTS: a beast race wears what the beast switches draw of it
     // AUDIT C7: which of the two it is - Bloodmoon.esm not attached, or attached and naming no robe (a mod's master)
     if (werewolf && !robe) {
       worn.notes.push(esmNames.some((n) => /^bloodmoon\.esm$/i.test(n))
@@ -3052,7 +3072,7 @@ export async function buildFpArm({
     // MW-D38: THE CATALOG the item icons resolve against - the same
     // archives and records this build used, kept on the result so an
     // icon never re-walks an esm.
-    const catalog = { archives, parts, armors, clothes, weapons: allWeapons, gen };
+    const catalog = { archives, parts, armors, clothes, weapons: allWeapons, lights: allLights, items: allItems, gen };
     catalog.magic = magic;   // MW-SPELLFX1: and the magic the world's spell effects draw with
     // MW-D24: the THIRD-PERSON BODY, while the same archives are open.
     // Its refusal is a note on the card, never the arm's refusal.
@@ -3066,7 +3086,7 @@ export async function buildFpArm({
     let wornBuilt = worn;
     const lost = third?.ok ? worn.adds.filter((a) => isOutfitSlot(a.slot) && !third.arm.pieces.some((p) => p.slot === a.slot)) : [];
     if (lost.length) {
-      const without = composeWornModest({ pieces: (armor ?? []).filter((p) => !lost.some((a) => a.piece === p)), armors: armors ?? [], clothes: clothes ?? [], bodyPool: parts, female, colourOf, helmStyle, beast, beastWear }, showNudity());
+      const without = composeWornModest({ pieces: (armor ?? []).filter((p) => !lost.some((a) => a.piece === p)), armors: armors ?? [], clothes: clothes ?? [], bodyPool: parts, female, colourOf, helmStyle, beast, beastWear, artifactModels: artModels }, showNudity());
       without.notes.push(...lost.map((a) => `outfit ${a.recordId}: ${t('body.outfit.unbound', 'none of it bound - drawn without it')}`));   // the label outside the language, as the composer's notes
       const again = await tpBody(without);
       if (again.ok) { third = again; wornBuilt = without; }
@@ -4164,33 +4184,57 @@ export function createFpArm({ allowModAnimations = false } = {}) {
    *  item map. Split out at MW-LOAD so the synchronous getter and the
    *  asynchronous preload in front of it ask the very same question of
    *  the very same catalogue, rather than two copies of it. */
-  function iconRecordOf(cat, item) {
+  function iconRecordOf(cat, item, { artifactModels = artifactModelsEnabled(), includeAll = false, needIcon = false } = {}) {
     try {
+      const has = archiveHas(cat.archives);
       if (item.group === 'Weapons') {
         // MW-ASSIGN (2026-09-27, Discord: "Some sprites not assigned morrowind skin"): a weapon of the port's OWN (the
         // Thunderlock) is its own shipped model on the icon and hung on a wall, as it is in the hand
         // (resolveWeaponParts) - Morrowind's records hold no type for it, so the ask below answered none and the
         // classic picture stood
         const own = ownWeaponModelFor(item);
-        if (own) return { id: own.id, model: own.model };
+        if (own) return needIcon ? null : { id: own.id, model: own.model };
+        const artWeap = artifactModels ? pickArtifactWeaponRecord(item, cat.weapons, { has }) : null;
+        if (artWeap) return artWeap;
+        if (item.mwStyle) {
+          const stWeap = pickStyledWeaponRecord(item.mwStyle, item.templateIndex, cat.weapons, { has });
+          if (stWeap) return stWeap;
+        }
         if (isInfiniteArrow(item)) {
-          return pickWeaponRecord(cat.weapons, MW_WEAPON_TYPE.Arrow, 'Daedric', { has: archiveHas(cat.archives) });
+          return pickWeaponRecord(cat.weapons, MW_WEAPON_TYPE.Arrow, 'Daedric', { has });
         }
         const mwType = dfWeaponToMw(item, WEAPONS);
-        return mwType !== MW_WEAPON_TYPE.None ? pickWeaponRecord(cat.weapons, mwType, mwWeaponMaterial(item), { has: archiveHas(cat.archives), shape: dfWeaponShape(item, WEAPONS) }) : null;
+        return mwType !== MW_WEAPON_TYPE.None ? pickWeaponRecord(cat.weapons, mwType, mwWeaponMaterial(item), { has, shape: dfWeaponShape(item, WEAPONS) }) : null;
       }
       if (item.group === 'Armor') {
+        const artArmor = artifactModels ? pickArtifactArmorRecords(item, cat.armors, { has }).records[0] : null;
+        if (artArmor) return artArmor;
+        if (item.mwStyle) {
+          const stArmor = pickStyledArmorRecords(item.mwStyle, item.templateIndex, cat.armors);
+          if (stArmor.matched && stArmor.records[0]) return stArmor.records[0];
+        }
         return mwArmorRecords(cat.armors, item.templateIndex, item.material ?? 0).records[0] ?? null;
       }
       if (item.group === 'MensClothing' || item.group === 'WomensClothing') {
+        const artCloth = artifactModels ? pickArtifactClothingRecord(item, cat.clothes, { has }) : null;
+        if (artCloth) return artCloth;
         // AUDIT MW-CLOAK: a cloak's picture is the cloak the body wears - the port's own, in its dye's painting - not the
         // Morrowind robe its row once dressed it as
         const cloak = ownCloakFor({ kind: 'clothing', name: CLOTHING_NAME[item.templateIndex], dye: item.dye ?? 0 });
-        if (cloak) return { id: `${cloak.id}_${cloak.painting}`, model: cloak.model };
+        if (cloak) return needIcon ? null : { id: `${cloak.id}_${cloak.painting}`, model: cloak.model };
         // AUDIT 34 F1: the icon measures through the same door the
         // build does, so the icon and the worn piece are ONE record.
         const colourOf = (c) => clothingColourOf(c, cat.parts, cat.archives, cat.gen);
         return mwClothingRecord(cat.clothes, CLOTHING_NAME[item.templateIndex], { dye: item.dye ?? 0, colourOf }).record;
+      }
+      if (item.group === 'Jewellery' && artifactModels) {
+        const artArmor = pickArtifactArmorRecords(item, cat.armors, { has }).records[0];
+        if (artArmor) return artArmor;
+        const artCloth = pickArtifactClothingRecord(item, cat.clothes, { has });
+        if (artCloth) return artCloth;
+      }
+      if (includeAll) {
+        return mwCatalogItemRecord(cat, item, { has, needIcon });
       }
     } catch { return null; }
     return null;
@@ -4217,20 +4261,30 @@ export function createFpArm({ allowModAnimations = false } = {}) {
   const iconPending = new Set();
   const iconReady = new Set();
   const archivesAreLazy = (archives) => (archives ?? []).some((a) => a && a.lazy === true);
-  function preloadIcon(cat, item, key) {
+  function preloadIcon(cat, item, key, { mode = '3d-equip' } = {}) {
     if (iconPending.has(key) || iconReady.has(key)) return;
     iconPending.add(key);
     (async () => {
       try {
-        if ((item.group === 'MensClothing' || item.group === 'WomensClothing') && !ownCloakFor({ kind: 'clothing', name: CLOTHING_NAME[item.templateIndex], dye: item.dye ?? 0 })) {
+        const artModels = artifactModelsEnabled();
+        const isArtCloth = artModels && (item.group === 'MensClothing' || item.group === 'WomensClothing')
+          && !!pickArtifactClothingRecord(item, cat.clothes, { has: archiveHas(cat.archives) });
+        if (!isArtCloth && (item.group === 'MensClothing' || item.group === 'WomensClothing') && !ownCloakFor({ kind: 'clothing', name: CLOTHING_NAME[item.templateIndex], dye: item.dye ?? 0 })) {
           // the dye pick measures textures; prepare its pool first, the
           // same probe run the build uses (a cloak picks no record: AUDIT MW-CLOAK)
           await prepareClothingColours(
             (probe) => mwClothingRecord(cat.clothes, CLOTHING_NAME[item.templateIndex], { dye: item.dye ?? 0, colourOf: probe }),
             cat.parts, cat.archives, cat.gen);
         }
-        const rec = iconRecordOf(cat, item);
-        if (rec && rec.model) {
+        const includeAll = mode === '3d-all' || mode === '2d';
+        const is2d = mode === '2d';
+        const rec = iconRecordOf(cat, item, { includeAll, needIcon: is2d });
+        if (is2d) {
+          if (rec?.icon) {
+            const iconPath = correctIconPath(rec.icon, archiveHas(cat.archives), { big: false });
+            if (iconPath) await loadFromArchives(cat.archives, [iconPath]);
+          }
+        } else if (rec && rec.model) {
           const path = `meshes/${rec.model}`;
           await loadFromArchives(cat.archives, [path]);
           const arc = cat.archives.find((a) => a.has(path));
@@ -7298,20 +7352,47 @@ export function createFpArm({ allowModAnimations = false } = {}) {
      *  onReady dance. Null when no build stands or nothing resolves:
      *  the classic icon stands (never traps). Cached per record, size
      *  and dye per data generation. */
-    itemIcon(item, { size = 96 } = {}) {
-      if (!(built && built.ok && built.catalog && renderer) || !item) return null;
+    itemIcon(item, { size = 96, mode = '3d-equip' } = {}) {
+      const is2d = mode === '2d';
+      if (!(built && built.ok && built.catalog && (is2d || renderer)) || !item) return null;
       const cat = built.catalog;
+      const includeAll = mode === '3d-all' || is2d;
       // MW-LOAD: the door above. A lazily opened archive holds none of
       // what this getter reads until it is asked to; the first ask kicks
       // those loads and answers null, and the repaint the kick triggers
       // asks again with everything in hand.
-      const askKey = `${cat.gen}:${item.group ?? ''}:${item.templateIndex}:${item.material ?? ''}:${item.dye ?? ''}`;
+      const artKey = artifactModelsEnabled() ? (mwArtifactKeyOf(item) ?? '') : 'noart';
+      const extraKey = includeAll ? mwCatalogAskDiscriminator(item) : '';
+      const askKey = `${cat.gen}:${mode}:${item.group ?? ''}:${item.templateIndex}:${item.material ?? ''}:${item.dye ?? ''}:${item.mwStyle ?? ''}:${artKey}:${extraKey}`;
       if (archivesAreLazy(cat.archives) && !iconReady.has(askKey)) {
-        preloadIcon(cat, item, askKey);
+        preloadIcon(cat, item, askKey, { mode });
         return null;
       }
+      const rec = iconRecordOf(cat, item, { includeAll, needIcon: is2d });
+      if (is2d) {
+        if (!rec || !rec.icon) return null;
+        const iconPath = correctIconPath(rec.icon, archiveHas(cat.archives), { big: false });
+        if (!iconPath) return null;
+        const ckey = `2d:${cat.gen}:${iconPath}`;
+        if (ITEM_ICON_CACHE.has(ckey)) return ITEM_ICON_CACHE.get(ckey);
+        let img = null;
+        try {
+          const arc = cat.archives.find((a) => a.has(iconPath));
+          if (arc) {
+            const dec = decodeTextureImage(iconPath, arc.get(iconPath).slice(), { levels: 1 });
+            const m0 = dec?.mips?.[0];
+            if (m0 && m0.width > 0 && m0.height > 0 && m0.rgba) {
+              const data = m0.rgba instanceof Uint8ClampedArray
+                ? m0.rgba
+                : new Uint8ClampedArray(m0.rgba.buffer, m0.rgba.byteOffset, m0.rgba.byteLength);
+              img = { width: m0.width, height: m0.height, data };
+            }
+          }
+        } catch { img = null; }
+        ITEM_ICON_CACHE.set(ckey, img);
+        return img;
+      }
       const dye = (item.group === 'MensClothing' || item.group === 'WomensClothing') ? String(item.dye ?? 0) : '';
-      const rec = iconRecordOf(cat, item);
       if (!rec || !rec.model) return null;
       const ckey = `${cat.gen}:${rec.id}:${size}:${dye}`;
       if (ITEM_ICON_CACHE.has(ckey)) return ITEM_ICON_CACHE.get(ckey);
