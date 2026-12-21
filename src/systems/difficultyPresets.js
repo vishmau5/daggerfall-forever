@@ -27,7 +27,7 @@ export const DIFFICULTY_PRESETS = Object.freeze([
   }),
   Object.freeze({
     id: 'balanced',
-    label: 'Balanced DFF',
+    label: 'Balanced DU',
     values: Object.freeze({
       'combat-lethality': 'classic',
       'regional-risk-zones': 'standard',

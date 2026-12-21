@@ -1,4 +1,4 @@
-# Daggerfall Forever
+# Daggerfall Ultimate
 
 > This project woudn't have existed without the original Daggerfall team, Interkarma, DFU modding community, and DFO team. Thank you all for gifting me a foundation for making my dream come true!
 
@@ -157,5 +157,5 @@ Additional spell icons:
 J. W. Bjerk (eleazzaar) -- www.jwbjerk.com/art 
 
 Inspired by:
-* Smooth Weapon Animation by Seluje (https://www.nexusmods.com/daggerfallunity/mods/1422) — independent clean-room reimplementation of the 2D weapon smoothing concept for Daggerfall Forever (no original code or assets included).
-* Language Skills Overhaul by Macadaynu (https://www.nexusmods.com/daggerfallunity/mods/257) — independent clean-room reimplementation of pacified enemy interactions and language-skill roleplay for Daggerfall Forever (no original code or assets included).
+* Smooth Weapon Animation by Seluje (https://www.nexusmods.com/daggerfallunity/mods/1422) — independent clean-room reimplementation of the 2D weapon smoothing concept for Daggerfall Ultimate (no original code or assets included).
+* Language Skills Overhaul by Macadaynu (https://www.nexusmods.com/daggerfallunity/mods/257) — independent clean-room reimplementation of pacified enemy interactions and language-skill roleplay for Daggerfall Ultimate (no original code or assets included).

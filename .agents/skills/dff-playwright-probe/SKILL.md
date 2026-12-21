@@ -1,11 +1,11 @@
 ---
 name: dff-playwright-probe
-description: Canonical Playwright E2E harness, presets, dynamic hotkey helpers, and authoring rules for Daggerfall Forever live-world probes.
+description: Canonical Playwright E2E harness, presets, dynamic hotkey helpers, and authoring rules for Daggerfall Ultimate live-world probes.
 ---
 
 # Playwright Live-World Probes (`tools/lib/liveE2e.mjs`)
 
-Follow these rules whenever creating or updating a Playwright probe in Daggerfall Forever.
+Follow these rules whenever creating or updating a Playwright probe in Daggerfall Ultimate.
 
 ## 1. Authorization Gate (Rule 4)
 - **NEVER run Playwright** (`node tools/*Probe.mjs`, `tools/screenshot.mjs`, or headless Chromium) without an explicit direct command from the lead.
@@ -38,7 +38,7 @@ Follow these rules whenever creating or updating a Playwright probe in Daggerfal
 
 ## 5. Dynamic Hotkeys (Never Hardcode Keys)
 - **NEVER hardcode** `'F1'`, `'F5'`, `'F6'`, `'F9'`, etc. for game actions.
-- Always use `await pressAction(page, '<ActionName>')` (or `probe.pressAction('<ActionName>')`), which resolves live Daggerfall Forever keybinds from `src/ui/input.js` + `src/systems/inputActions.js` (`codeForAction(bindings(), action)`), blurs active inputs, and handles keyboard combos and mouse buttons.
+- Always use `await pressAction(page, '<ActionName>')` (or `probe.pressAction('<ActionName>')`), which resolves live Daggerfall Ultimate keybinds from `src/ui/input.js` + `src/systems/inputActions.js` (`codeForAction(bindings(), action)`), blurs active inputs, and handles keyboard combos and mouse buttons.
 - Common canonical action names:
   `QuickSave`, `QuickLoad`, `TacticalPause`, `InspectTarget`, `Inventory`, `CharacterSheet`, `CastSpell`, `Rest`, `TravelMap`, `AutoMap`, `Interact`, `Escape`.
 - Note: The debug console (`src/ui/debugConsole.js`) intercepts `Backquote` directly in capture phase. Use `execConsole(page, 'cmd1; cmd2')` for fast setup, and `runDebugConsoleCommand(page, cmd)` only when specifically testing the console DOM UI.

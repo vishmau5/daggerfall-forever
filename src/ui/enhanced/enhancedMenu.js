@@ -2427,7 +2427,7 @@ const DIFF_PRESET_WORDS = {
 };
 const DIFF_PRESET_LABELS = {
   classic: () => t('menu.settings.diffPreset.classic', 'Classic DFU'),
-  balanced: () => t('menu.settings.diffPreset.balanced', 'Balanced DFF'),
+  balanced: () => t('menu.settings.diffPreset.balanced', 'Balanced DU'),
   veteran: () => t('menu.settings.diffPreset.veteran', 'Veteran'),
   hardcore: () => t('menu.settings.diffPreset.hardcore', 'Hardcore'),
 };
@@ -3369,14 +3369,14 @@ function portRowsControls() {
     'Dodging and Agility turn some blows that land on you into glances that do a quarter of the damage. Heavy armour stops it.'));
   out.push(prefRow('bfCleave', 'Two-handed cleave',
     'A two-handed weapon\u2019s blow also hits up to two enemies beside your target for half the damage (claymore: three for 60%).'));
-  out.push(prefRow('bfMeleeRework', 'Bunnyfall weapon rework',   // BF-COMBAT2
+  out.push(prefRow('bfMeleeRework', 'Daggerfall Ultimate weapon rework',   // BF-COMBAT2
     'Each weapon type hits its own way: daggers and bows harder, katanas cut deep on a fresh foe, sabers build up, axes finish, maces and flails break armour, shields and staffs block a share of each blow.'));
   out.push(prefRow('bfShieldGate', 'Spell Shield gate',
     'When your last Shield spell breaks, it swallows the rest of that blow (up to twice its strength). Then it rests for two rounds.'));
-  out.push(prefRow('bfAbilities', 'Bunnyfall weapon abilities',   // BF-ABIL1
+  out.push(prefRow('bfAbilities', 'Daggerfall Ultimate weapon abilities',   // BF-ABIL1
     'Each weapon type has four abilities, learned at weapon skill 25, 50, 75 and 100. The Ability 1-4 keys (A1-A4 on Android) use them for the weapon in hand.'));
   out.push(prefRow('bfActiveBlockRules', 'Active Block rules (one Block button)',   // BF-AB1
-    'gloomWOLF\'s Active Block: block with a shield, a two-hander, two weapons or bare fists; parry 0.4 s before the blow; the guard keeps off gear + Strength + Dodging (up to 55%); Endurance cuts the fatigue. Off: the game\'s block, and the Bunnyfall shield guard with a shield.'));
+    'gloomWOLF\'s Active Block: block with a shield, a two-hander, two weapons or bare fists; parry 0.4 s before the blow; the guard keeps off gear + Strength + Dodging (up to 55%); Endurance cuts the fatigue. Off: the game\'s block, and the Daggerfall Ultimate shield guard with a shield.'));
   out.push(prefRow('bfBlockArc', 'Block: 160-degree front', 'Blows from the side or behind pass your guard.'));   // BF-AB1
   out.push(prefRow('bfBlockSlow', 'Block: slower while blocking', 'Move 50% slower with the guard up; Running skill takes it back.'));   // BF-AB1
   out.push(prefRow('bfBlockDeflect', 'Block: Deflected!', 'A frontal blow that misses your raised guard says Deflected!'));   // BF-AB1
@@ -3391,17 +3391,17 @@ function portRowsControls() {
   out.push(prefRow('bfClimbProps', 'Climb trees and rocks', 'Push into a tree or a boulder taller than a metre to climb it (Climbing skill), then stand on top. Needs Solid trees and rocks.'));   // KIT111
   out.push(prefRow('bfFightProfiles', 'Enemy fight styles', 'With Enhanced AI, each creature fights as a brute, duelist, pack hunter, caster, swarm or stalker: packs flank and break at half, stalkers go for your back, brutes stand still after a blow.'));   // KIT113
   out.push(prefRow('bfSoloGates', 'Oblivion Gates in single player', 'A gate rises every game day at 19:00, opens 20:00-22:00, and closes at midnight. Takes effect when you next load the game.'));   // BF-GATES1
-  out.push(prefRow('bfShieldGuard', 'Bunnyfall shield guard',   // BF-REN1
+  out.push(prefRow('bfShieldGuard', 'Daggerfall Ultimate shield guard',   // BF-REN1
     'Hold the Guard key (G on Android) with a shield and your weapon drawn: the shield takes most of a blow. Raise it just before a blow lands to parry (not the red hatched ones).'));
-  out.push(prefRow('bfSpellTells', 'Bunnyfall spell wind-ups',   // BF-REN1
+  out.push(prefRow('bfSpellTells', 'Daggerfall Ultimate spell wind-ups',   // BF-REN1
     'With Enhanced AI, an enemy spell is shown as a line on the ground before it is cast. Hit or knock the caster back to cancel it; step out of a touch spell.'));
-  out.push(prefRow('bfFoeTells', 'Bunnyfall telegraphs for every creature',   // BF-REN1
+  out.push(prefRow('bfFoeTells', 'Daggerfall Ultimate telegraphs for every creature',   // BF-REN1
     'Every monster shows its heavy attacks before they land: beasts and brutes from level 1, armed foes from level 5, a little slower below level 5.'));
   out.push(prefRow('bfFullDrawCue', 'Bow full-draw cue',   // BF-REN1
     'A drawn bow creaks and the crosshair flashes when the draw reaches full power.'));
-  out.push(prefRow('bfKits', 'Bunnyfall weapon kits',   // BF-KIT1
+  out.push(prefRow('bfKits', 'Daggerfall Ultimate weapon kits',   // BF-KIT1
     'Each weapon family builds its own meter: Edge (long blades), Fury, Rend and Bloodrush (axes), Daze (blunt), Focus (bows), Momentum (bare hands), Seals (short blades). Abilities spend it.'));
-  out.push(prefRow('bfRacialTraits', 'Bunnyfall racial traits',   // BF-RACE1
+  out.push(prefRow('bfRacialTraits', 'Daggerfall Ultimate racial traits',   // BF-RACE1
     'Your race takes 15% less damage from some enemy blows, and walks or runs 15% faster, while its condition holds (Android: Tool > Abilities says which).'));
   out.push(prefRow('bfGrapple', 'Grappling Hook',   // BF-GEAR1
     'With a Grappling Hook in your pack (general stores and pawn shops sell them), its key throws it at a wall, ledge or the ground within 32 m and pulls you there. Jump lets go.'));
@@ -3602,7 +3602,7 @@ function portRowsGame({ pause = false } = {}) {
     rows.push(starfall);
   }
   rows.push(prefRow('offlineHousing', t('features.offlineHousing.title', 'Player Housing (Offline)'),
-    t('features.offlineHousing.note', 'Buy and sell homes at the front door across all towns and hamlets, as in online DFO. Off restores classic bank housing.')));
+    t('features.offlineHousing.note', 'Buy and sell homes at the front door across all towns and hamlets, as in Daggerfall Ultimate. Off restores classic bank housing.')));
   rows.push(prefRow('unifiedBank', t('features.unifiedBank.title', 'Unified Bank'),
     t('features.unifiedBank.note', 'Access your deposited gold and bank accounts across all regional bank branches in Tamriel.')));
   rows.push(prefRow('city247', t('features.city247.title', '24/7 City Infrastructure'),

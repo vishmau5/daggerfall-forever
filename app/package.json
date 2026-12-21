@@ -1,9 +1,9 @@
 {
   "name": "daggerfall-js-app",
-  "productName": "Daggerfall Forever",
+  "productName": "Daggerfall Ultimate",
   "private": true,
   "version": "0.8.10",
-  "description": "Daggerfall Forever - the downloadable desktop shell. Loads the same dist/ the website deploys; adds ARENA2-from-disk and file-backed saves.",
+  "description": "Daggerfall Ultimate - the downloadable desktop shell. Loads the same dist/ the website deploys; adds ARENA2-from-disk and file-backed saves.",
   "author": "Alex 13 Uslavtsev",
   "homepage": "https://daggerfalljs.dev/",
   "repository": {
@@ -23,11 +23,11 @@
   },
   "build": {
     "appId": "dev.chuz13.daggerfallforever",
-    "productName": "Daggerfall Forever",
+    "productName": "Daggerfall Ultimate",
     "copyright": "Copyright © 2026 13",
     "icon": "../public/icons/icon-512.png",
     "afterPack": "./afterPack.cjs",
-    "artifactName": "Daggerfall-Forever-${os}-${arch}.${ext}",
+    "artifactName": "Daggerfall-Ultimate-${os}-${arch}.${ext}",
     "directories": {
       "output": "release"
     },
@@ -69,13 +69,13 @@
       ]
     },
     "nsis": {
-      "artifactName": "Daggerfall-Forever-win-${arch}-setup.${ext}",
+      "artifactName": "Daggerfall-Ultimate-win-${arch}-setup.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "perMachine": false
     },
     "portable": {
-      "artifactName": "Daggerfall-Forever-win-${arch}-portable.${ext}"
+      "artifactName": "Daggerfall-Ultimate-win-${arch}-portable.${ext}"
     },
     "mac": {
       "target": [
@@ -84,10 +84,10 @@
       "category": "public.app-category.games",
       "extendInfo": {
         "NSHumanReadableCopyright": "Copyright © 2026 13",
-        "CFBundleGetInfoString": "Daggerfall Forever, Maintainer: Alex 13 Uslavtsev, © 2026 13",
-        "NSDownloadsFolderUsageDescription": "Daggerfall Forever looks here for the Daggerfall game files you unpacked, only when it found none elsewhere. Nothing is copied or uploaded.",
-        "NSDesktopFolderUsageDescription": "Daggerfall Forever looks here for the Daggerfall game files you unpacked, only when it found none elsewhere. Nothing is copied or uploaded.",
-        "NSDocumentsFolderUsageDescription": "Daggerfall Forever looks here for the Daggerfall game files you unpacked, only when it found none elsewhere. Nothing is copied or uploaded."
+        "CFBundleGetInfoString": "Daggerfall Ultimate, Maintainer: Alex 13 Uslavtsev, © 2026 13",
+        "NSDownloadsFolderUsageDescription": "Daggerfall Ultimate looks here for the Daggerfall game files you unpacked, only when it found none elsewhere. Nothing is copied or uploaded.",
+        "NSDesktopFolderUsageDescription": "Daggerfall Ultimate looks here for the Daggerfall game files you unpacked, only when it found none elsewhere. Nothing is copied or uploaded.",
+        "NSDocumentsFolderUsageDescription": "Daggerfall Ultimate looks here for the Daggerfall game files you unpacked, only when it found none elsewhere. Nothing is copied or uploaded."
       }
     },
     "asarUnpack": [

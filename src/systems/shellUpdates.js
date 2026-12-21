@@ -27,7 +27,7 @@ const versionOf = (info) =>
 /** The HUD line for an update the shell reports. */
 export function updateReadyText(info) {
   const v = versionOf(info);
-  const name = v ? `Daggerfall Ultimate ${v}` : 'A new version of Daggerfall Forever';
+  const name = v ? `Daggerfall Ultimate ${v}` : 'A new version of Daggerfall Ultimate';
   // DA13: "the next time you start" is true of both kinds of update - an installer's, installed at quit, and a version of
   // the game the shell's own channel brought, which the page loads at its next start
   return info?.manual

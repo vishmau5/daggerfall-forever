@@ -1,6 +1,6 @@
 ---
 name: dff-performance-gate
-description: Pre-implementation Performance Impact Gate, Impact Estimate template, hot-path GPU/CPU/DOM/Boot guardrails, profiling probes, and regression thresholds for Daggerfall Forever.
+description: Pre-implementation Performance Impact Gate, Impact Estimate template, hot-path GPU/CPU/DOM/Boot guardrails, profiling probes, and regression thresholds for Daggerfall Ultimate.
 ---
 
 # Performance Budget, Guardrails & Impact Gate

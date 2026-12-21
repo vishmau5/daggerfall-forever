@@ -561,7 +561,7 @@ export const CATEGORIES = Object.freeze([
     ]),
     sec('index', 'Every mod', ['mods-index']),
   ]),
-  tab('dff', () => t('settings.tab.dff', 'DFF'), [
+  tab('dff', () => t('settings.tab.dff', 'DU'), [
     sec('races', () => t('settings.sec.races', 'Races & Character'), ['feat:racial-overhaul']),
     sec('necromancy', () => t('settings.sec.necromancy', 'Dark Arts & Necromancy (Beta)'), [
       'port:necroEnabled',

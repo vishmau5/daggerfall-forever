@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════
-// LOG STORAGE & ROTATION (Daggerfall Forever)
+// LOG STORAGE & ROTATION (Daggerfall Ultimate)
 //
 // Manages persisting game session, combat encounter, and spawner diagnostic
 // dumps and enforcing rotation policy (retaining last 5 logs per category).

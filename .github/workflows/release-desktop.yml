@@ -371,7 +371,7 @@ jobs:
           if [ -n "$DRAFT_TITLE" ]; then
             echo "title=$DRAFT_TITLE" >> "$GITHUB_OUTPUT"
           else
-            echo "title=Daggerfall Forever — ${TAG#app-v}" >> "$GITHUB_OUTPUT"
+            echo "title=Daggerfall Ultimate — ${TAG#app-v}" >> "$GITHUB_OUTPUT"
           fi
           
           if [ -n "$DRAFT_BODY" ]; then
@@ -413,7 +413,7 @@ jobs:
           fi
           MAKE_LATEST=$(node scripts/desktopRelease.mjs latest "$TAG" "$CURRENT")
           gh api -X PATCH "repos/$RELEASE_REPO/releases/$RELEASE_ID" -F draft=false -f make_latest="$MAKE_LATEST" --silent
-          echo "published $TAG as Daggerfall Forever (latest: $MAKE_LATEST)"
+          echo "published $TAG as Daggerfall Ultimate (latest: $MAKE_LATEST)"
 
       # The next release's notes and a renote both find a release by its tag in this repository's
       # history, so a release published elsewhere leaves its tag here too, at the commit its files

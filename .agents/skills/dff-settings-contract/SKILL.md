@@ -1,11 +1,11 @@
 ---
 name: dff-settings-contract
-description: Mandatory checklist and contract for adding or modifying any in-game setting, preference, toggle, slider, or menu row in Daggerfall Forever (features.js, uiPrefs.js, settingsMap.js, enhancedMenu.js, locales).
+description: Mandatory checklist and contract for adding or modifying any in-game setting, preference, toggle, slider, or menu row in Daggerfall Ultimate (features.js, uiPrefs.js, settingsMap.js, enhancedMenu.js, locales).
 ---
 
 # In-Game Settings Contract (Mandatory Checklist)
 
-Follow every rule below whenever adding, renaming, or modifying an in-game setting or menu row in Daggerfall Forever.
+Follow every rule below whenever adding, renaming, or modifying an in-game setting or menu row in Daggerfall Ultimate.
 
 ## 1. Never Touch DFU's INI Store
 - `src/systems/settings/settings.js` is strictly pinned to DFU's 171 vanilla keys (`test/ui/settings/settingsUI.test.js`).
@@ -36,7 +36,7 @@ Use `port:<key>` only for `stepRow` sliders, action buttons, direct entity state
 
 ## 5. Localization & Branding Hygiene
 - Add all new `t(...)` keys minimally across all 26 `locales/<lang>/Port_Strings.csv` files.
-- Mind `BR5` in `test/ui/brand.test.js`: avoid bare `"Daggerfall"` in player-facing notes/labels where `"Daggerfall Forever"` or neutral phrasing is required.
+- Mind `BR5` in `test/ui/brand.test.js`: avoid bare `"Daggerfall"` in player-facing notes/labels where `"Daggerfall Ultimate"` or neutral phrasing is required.
 
 ## 6. Mandatory Verification (Definition of Done)
 1. Run `node --test test/systems/org2_options.test.js` (verifies `checkFeatures(FEATURES)` and strict bijection with `settingsMap.js` for all DFU keys, `FEATURES`, and `portPool()` rows).

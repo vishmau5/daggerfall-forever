@@ -1,6 +1,6 @@
-# Support Daggerfall Forever
+# Support Daggerfall Ultimate
 
-Daggerfall Forever is free, open source, and developed independently with no monetization.
+Daggerfall Ultimate is free, open source, and developed independently with no monetization.
 
 ## How to Support
 

@@ -1,6 +1,6 @@
 ---
 trigger: always_on
-description: Full architectural seams, recurring playtest pitfalls, and critical codebase facts for Daggerfall Forever.
+description: Full architectural seams, recurring playtest pitfalls, and critical codebase facts for Daggerfall Ultimate.
 ---
 
 # 1. Architectural Seams & Pipeline Integrity
@@ -23,7 +23,7 @@ description: Full architectural seams, recurring playtest pitfalls, and critical
 6. **Pause-Safe Clocks & Atomic Async Registry Loading**: Real-time timers/samplers in `hostMagic.js` or world systems must freeze when paused/`held` (`if (!paused && dt > 0)`). Never publish half-loaded async registries (e.g. `FACTION.TXT` in `townTalk.js`): load into a local variable and assign atomically once populated, guard consumers against empty maps (`factionDict.size === 0`), and `await` required registries before cold-loading saves.
 7. **Armor Material Resolution (RRI Compatibility)**: Never classify armor solely from raw `item.nativeMaterialValue` with `isLeather`/`isChain`/`isPlate` — Roleplay Realism Items (`src/systems/roleplayRealismItems/rriItems.js`) stores material on `item.material`. Always resolve via `rriNativeMaterialValue(item)` + `familyOfNative(mat)` (`MATERIAL_FAMILY`).
 8. **Witness Pool Identity**: `_guardPool` entries must carry the underlying `person` reference, and `hasCrimeWitness` must skip `!p.live()` and `p.person === victimPerson` so a victim or disabled NPC never self-witnesses a crime.
-9. **Branding Gates (`BR1` / `BR5`) on Tracked Files & Settings Notes**: Never put legacy upstream product names (enforced by `test/ui/brand.test.js` `BR1`) in tracked files, and avoid bare `"Daggerfall"` in settings notes/locales where `BR5` requires `"Daggerfall Forever"` or neutral phrasing. Always run `npm run gates` after editing settings notes, locales, or tracked docs.
+9. **Branding Gates (`BR1` / `BR5`) on Tracked Files & Settings Notes**: Never put legacy upstream product names (enforced by `test/ui/brand.test.js` `BR1`) in tracked files, and avoid bare `"Daggerfall"` in settings notes/locales where `BR5` requires `"Daggerfall Ultimate"` or neutral phrasing. Always run `npm run gates` after editing settings notes, locales, or tracked docs.
 10. **Zero-Multiplier Immunity & Unshipped DFU Books**: Allow explicit `0` multipliers (e.g. `nonLivingMult = 0` for undead/construct immunity) by using `Number.isFinite(v) ? v : defaultVal` rather than truthy `v || defaultVal`. Exclude unshipped DFU-only books (`112`/`113`) from loot, shops, and bookshelves when no `-LOC` asset exists.
 11. **Enhanced Port `blockNode` / `collectActs` Action Parity**: Whenever a new interactive block type in `src/ui/enhanced/enhancedPort.js` pushes a handler into `acts` inside `blockNode`, mirror the exact same push order in `collectActs(view)` so same-signature live refreshes never shift button callback indices.
 12. **0-Indexed Weapon Material Tiers**: `WEAPON_MATERIALS` (`src/characters/weapons.js`) is 0-indexed (`Iron=0, Steel=1, Silver=2, Elven=3, Dwarven=4, Mithril=5, Adamantium=6`). Always reference `WEAPON_MATERIALS.*` constants for `minMetalToHit` instead of raw integers.
@@ -40,7 +40,7 @@ description: Full architectural seams, recurring playtest pitfalls, and critical
 5. **Completely Isolated Fork AppData**: The desktop application uses appId `dev.chuz13.daggerfallforever`, isolating its saves, preferences, and caches from original DFO installs.
 6. **Direct ARENA2 Binary Parsers**: `src/formats/` and `src/scenes/dataSource.js` natively read original MS-DOS Daggerfall binary assets directly (BSA archives, FLATS, TEXTURE.*, BLOCKS.BSA, MAPS.BSA, WOODS.WLD). Local `ARENA2` path on this machine: `D:\Games\DFO\DaggerfallGameFiles\arena2`.
 7. **Extensive DFU Mod Vendor Vault**: Over 50 original C# Daggerfall Unity mods reside in `vendor/` (World of Daggerfall, Warm Ashes, Travel Options, Climates & Calories, Roads, etc.), serving as ground-truth specifications for JS/TS ports.
-8. **Strict Branding Gates (`BR1`, `BR4`, `BR5`)**: The test suite (`test/ui/brand.test.js`) strictly verifies that all player-facing strings say "Daggerfall Forever" while ensuring classic Bethesda legacy attributions remain intact without drift.
+8. **Strict Branding Gates (`BR1`, `BR4`, `BR5`)**: The test suite (`test/ui/brand.test.js`) strictly verifies that all player-facing strings say "Daggerfall Ultimate" while ensuring classic Bethesda legacy attributions remain intact without drift.
 9. **Architectural Guardrails (Bible & Drift Tests)**: The test suite includes `mutantdrift.test.js`, `citedrift.test.js`, and `manifest.test.js` in `test/bible/` and `test/tooling/`, validating structural integrity, citation anchors, and comment tags.
 10. **Module Boundary Separation**: Root uses `"type": "module"` with Node.js ESM. `app/` relies on CommonJS (`main.cjs`, `preload.cjs`, `lib/*.cjs`) to interface with Electron's Node runtime.
 11. **Four Primary Scene Hosts**: Gameplay flows through four discrete scene coordinators: `exterior.js` (outdoors/towns), `interior.js` (building interiors), `dungeon.js` (dungeon blocks), and `world.js` (overworld streaming/fast travel).

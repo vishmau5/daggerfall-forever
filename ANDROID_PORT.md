@@ -1,4 +1,4 @@
-# Daggerfall Forever - Android port
+# Daggerfall Ultimate - Android port
 
 A thin offline WebView shell (`android/`) around the web build. The game
 already has its own configurable on-screen touch controls, so the shell

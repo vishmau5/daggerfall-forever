@@ -44,8 +44,8 @@ export const myReportStateText = (/** @type {{ read: boolean, state: string }} *
 export function reportBuildText(/** @type {any} */ ctx) {
   if (!ctx?.update && !ctx?.build) return t('report.build.unknown', 'an unknown build');
   const name = ctx.update
-    ? t('report.build.update', 'Daggerfall Forever {update}', { update: ctx.update })
-    : t('report.build.name', 'Daggerfall Forever');
+    ? t('report.build.update', 'Daggerfall Ultimate {update}', { update: ctx.update })
+    : t('report.build.name', 'Daggerfall Ultimate');
   const where =
     ctx.app === 'desktop'
       ? t('report.build.desktop', 'desktop app')

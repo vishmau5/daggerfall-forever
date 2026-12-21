@@ -66,7 +66,7 @@ export const CREDITS = Object.freeze({
       get what() {
         return t(
           'credits.dfo.what',
-          'The engine and systems this project was forked from. Maintained for Daggerfall Forever by Alex 13 Uslavtsev.',
+          'The engine and systems this project was forked from. Maintained for Daggerfall Ultimate by Alex 13 Uslavtsev.',
         );
       },
       link: 'https://github.com/Lattymoy/daggerfall-js-source',
@@ -857,7 +857,7 @@ export const CREDITS = Object.freeze({
       title: 'Forts of Daggerfall',
       version: '1.3.0',
       author: 'ojgoat11',
-      get what() { return 'Forts and fortified towns across High Rock and western Hammerfell, with dungeons. Walls, towers, gates, keeps, fort towns and dungeons; people and quests not yet. Imported by the Bunnyfall project.'; },
+      get what() { return 'Forts and fortified towns across High Rock and western Hammerfell, with dungeons. Walls, towers, gates, keeps, fort towns and dungeons; people and quests not yet. Imported for Daggerfall Ultimate.'; },
       get terms() { return 'The mod ships no licence; check its Nexus page before sharing a build.'; },
       contact: 'Nexus Mods',
       vendor: Object.freeze(['fortsofdaggerfall']),
@@ -1127,13 +1127,13 @@ export const CREDITS = Object.freeze({
       get what() {
         return t(
           'credits.smoothWeaponAnim.what',
-          'Inspired Daggerfall Forever\u2019s Smooth weapon animation feature: continuous sub-frame sliding between 2D first-person weapon swing frames, smooth start from idle, procedural screen-edge extension, and optional motion blur while keeping classic hit timing.',
+          'Inspired Daggerfall Ultimate\u2019s Smooth weapon animation feature: continuous sub-frame sliding between 2D first-person weapon swing frames, smooth start from idle, procedural screen-edge extension, and optional motion blur while keeping classic hit timing.',
         );
       },
       get terms() {
         return t(
           'credits.smoothWeaponAnim.terms',
-          'Independent clean-room reimplementation of the concept for Daggerfall Forever. No code or assets from the original mod are included.',
+          'Independent clean-room reimplementation of the concept for Daggerfall Ultimate. No code or assets from the original mod are included.',
         );
       },
       get contact() {
@@ -1150,13 +1150,13 @@ export const CREDITS = Object.freeze({
       get what() {
         return t(
           'credits.languageSkillsOverhaul.what',
-          'Inspired Daggerfall Forever\u2019s Parley & Tongues feature: active talk-down attempts, pacified creature dialogue, curated field barter, species-specific services, and optional companion recruiting.',
+          'Inspired Daggerfall Ultimate\u2019s Parley & Tongues feature: active talk-down attempts, pacified creature dialogue, curated field barter, species-specific services, and optional companion recruiting.',
         );
       },
       get terms() {
         return t(
           'credits.languageSkillsOverhaul.terms',
-          'Independent clean-room reimplementation of the concept for Daggerfall Forever. No code or assets from the original mod are included.',
+          'Independent clean-room reimplementation of the concept for Daggerfall Ultimate. No code or assets from the original mod are included.',
         );
       },
       get contact() {

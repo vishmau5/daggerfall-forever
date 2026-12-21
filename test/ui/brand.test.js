@@ -64,9 +64,9 @@ const read = (p) => readFileSync(join(root, p), 'utf8');
 
 /** The name, its short form, its form in a file name, and the one sentence
  *  that says what it is - which names no other game (BR5). */
-const NAME = 'Daggerfall Forever';
-const SHORT_NAME = 'DFF';
-const FILE_NAME = 'Daggerfall-Forever';
+const NAME = 'Daggerfall Ultimate';
+const SHORT_NAME = 'DU';
+const FILE_NAME = 'Daggerfall-Ultimate';
 const TAGLINE = 'An open-source reimplementation of a classic 1996 RPG';
 
 test('BR1: every surface the player reads carries the one name', () => {
@@ -92,7 +92,7 @@ test('BR1: every surface the player reads carries the one name', () => {
     'the front door uses the same accessible mark as the cinematic');
   assert.match(read('src/ui/brandMark.js'), new RegExp(`export const BRAND_LOGO_ALT = '${NAME}';`), 'the mark\'s own alt text - the product\'s name and no other game\'s (BR5)');
   for (const proto of ['menu-pixel.html', 'menu-redesign.html']) {
-    assert.match(read(proto), /<h1 class="wordmark">Daggerfall<small>Forever<\/small><\/h1>/, `${proto}'s wordmark`);
+    assert.match(read(proto), /<h1 class="wordmark">Daggerfall<small>Ultimate<\/small><\/h1>/, `${proto}'s wordmark`);
   }
   assert.match(landing, new RegExp(`<span>${NAME}</span>`), 'and the footer');
   assert.match(read('play/index.html'), new RegExp(`<title>${NAME}</title>`), 'the game\'s own page');
@@ -357,7 +357,7 @@ test('BR5: the original game is named only where it must be - in what a player r
   // kingdom, the bank). Everywhere else the reader is told "the original game"
   // or "classic". Read off the PRODUCERS, not the files, so a new row that
   // says "as Daggerfall does" reddens here wherever it is written.
-  const OTHERS = /Daggerfall Unity|Daggerfall Enemy Expansion|(World|Windmills|Villages|Cities) of Daggerfall/g;   // DEX0: a mod by its own name
+  const OTHERS = /Daggerfall Ultimate|Daggerfall Unity|Daggerfall Enemy Expansion|(World|Windmills|Villages|Cities) of Daggerfall/g;   // DEX0: a mod by its own name
   const named = (v) => /Daggerfall/.test(String(v).replace(OTHERS, ''));
   const strings = (v, out = [], at = '') => {
     if (typeof v === 'string') out.push([at, v]);
@@ -409,7 +409,7 @@ test('AUDIT BR5: the drawn words no producer exports - the profession pages, the
   // found "Daggerfall's own potion maker" still standing in the Professions page after BR5 (A-2). Read as code -
   // comments out, where the port's notes name what they port - every line that still names it must be owed: the
   // files a player brings, asked for by the game's name.
-  const OTHERS = /Daggerfall Forever|Daggerfall Unity|Daggerfall Enemy Expansion|(World|Windmills|Villages|Cities) of Daggerfall/g;
+  const OTHERS = /Daggerfall Ultimate|Daggerfall Unity|Daggerfall Enemy Expansion|(World|Windmills|Villages|Cities) of Daggerfall/g;
   const OWED = [
     "+ 'Pick the ARENA2 folder inside your Daggerfall install (on Steam it is under DF/DAGGER/ARENA2;",
     "<p>Daggerfall's game data is freeware but can't be bundled.</p>",
@@ -509,11 +509,11 @@ test('LOGO-CENTRE: the mark stands on its letters\' centre, not its box\'s - mea
   assert.doesNotMatch(read('app/launcher/launcher.css').match(/\.wordmark img \{[^}]*\}/)[0], /transform/, 'the launcher sets it at its left edge, where its box is what lines up');
 });
 
-test('FORK-TASK2: FORK_FLAGS.TEXT_BRAND_MARK hides the DFO image mark in the main menu and renders Daggerfall Forever as text while keeping the image path intact behind the flag', async () => {
+test('FORK-TASK2: FORK_FLAGS.TEXT_BRAND_MARK hides the DFO image mark in the main menu and renders Daggerfall Ultimate as text while keeping the image path intact behind the flag', async () => {
   const { FORK_FLAGS } = await import('../../src/config/forkFlags.js');
   const { brandMark } = await import('../../src/ui/brandMark.js');
   assert.equal(FORK_FLAGS.TEXT_BRAND_MARK, true, 'text brand mark flag is enabled');
-  const fakeDoc = { createElement: (tag) => ({ tag }) };
+  const fakeDoc = { createElement: (tag) => ({ tag, style: {}, append() {} }) };
   const activeMark = brandMark(fakeDoc);
   assert.equal(activeMark.tag, 'span');
   assert.equal(activeMark.className, 'brand-text');
