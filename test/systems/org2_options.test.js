@@ -293,12 +293,18 @@ test('FEATURES rows pass checkFeatures and choiceRow sets dataset.opt and datase
     'every FEATURES row passes checkFeatures (valid tiers, initial, online, unique ids/controls)',
   );
   const pausePool = withRows(() => portPool({ pause: true }));
-  for (const key of ['offlineStarfall', 'apotheosisTempleSieges']) {
+  for (const key of ['offlineStarfall', 'apotheosisTempleSieges', 'bfSwipeAttack', 'dodgeTap', 'bfActiveBlockRules']) {
     const rowEl = pausePool.get(key);
     assert.ok(rowEl, `${key} is present in pause portPool`);
     assert.equal(rowEl.dataset.opt, key, `${key} has dataset.opt`);
     assert.equal(rowEl.dataset.pref, key, `${key} has dataset.pref`);
   }
+  assert.equal(whereIs('port:bfSwipeAttack')?.tab.id, 'controls');
+  assert.equal(whereIs('port:bfSwipeAttack')?.section.id, 'touch');
+  assert.equal(whereIs('port:dodgeTap')?.tab.id, 'controls');
+  assert.equal(whereIs('port:dodgeTap')?.section.id, 'move');
+  assert.equal(whereIs('port:bfActiveBlockRules')?.tab.id, 'combat');
+  assert.equal(whereIs('port:bfActiveBlockRules')?.section.id, 'rules');
   const reflexesEl = pausePool.get('reflexes');
   assert.ok(reflexesEl, 'reflexes is present in pause portPool');
   assert.equal(reflexesEl.dataset.opt, 'reflexes', 'reflexes has dataset.opt');

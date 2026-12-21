@@ -152,16 +152,39 @@ export function techniqueItem(entity, pw) {
  *  technique and value, whether it is known) - a snapshot no caller writes, so one is as good as another. */
 let _handMemo = null;
 let _sigMemo = null;
+let _innateMemo = null;
+/** Default innate technique per weapon family when a weapon carries no rolled technique affix and no Martial Path signature. */
+const INNATE_TECHNIQUE_BY_FAMILY = Object.freeze({
+  archery: 'volley',
+  thunderlock: 'pierce',
+  longBlade: 'leap',
+  shortBlade: 'shadowstep',
+  axe: 'cleave',
+  blunt: 'slam',
+  handToHand: 'kick',
+});
+function innateInHand(pw, item) {
+  const held = pw?.restingWeapon ?? pw?.weapon ?? null;
+  if (held?.werecreatureClaws) return null;
+  const family = held ? techniqueFamily(held) : 'handToHand';
+  const id = family ? INNATE_TECHNIQUE_BY_FAMILY[family] ?? null : null;
+  const tech = id ? techniqueById(id) : null;
+  if (!tech) return null;
+  const h = _innateMemo;
+  if (h && h.item === item && h.id === id) return h.hand;
+  const hand = { id, value: 0, tech, item, known: true, innate: true };
+  _innateMemo = { item, id, hand };
+  return hand;
+}
 export function techniqueInHand(entity, pw) {
   const item = techniqueItem(entity, pw);
   const line = techniqueLineOf(item);
   const tech = line ? techniqueById(line.param) : null;
-  if (!tech) return signatureInHand(entity, pw, item);
+  if (!tech) return signatureInHand(entity, pw, item) ?? innateInHand(pw, item);
   // AUDIT MARTIAL L4 L6: a found line SLEEPS with the ladder off (Loot-II law 6), so the key is free - a held path's
-  // signature answers it; with none, the line's own refusal says why
+  // signature answers it, else the weapon family's innate technique
   if (!lootRarityOn()) {
-    const sig = signatureInHand(entity, pw, item);
-    if (sig) return sig;
+    return signatureInHand(entity, pw, item) ?? innateInHand(pw, item);
   }
   const known = rarityKnown(item),
     h = _handMemo;
@@ -687,7 +710,7 @@ export function refusal(hand, ctx, key = 1) {
     return pw?.weapon && techniqueLineOf(ctx.entity?.equip?.slots?.[EQUIP_SLOTS.Gloves])
       ? GAUNTLETS_TEXT
       : NO_TECHNIQUE_TEXT; // AUDIT TECH1: the gauntlets' line sleeps while a weapon is drawn - say so
-  if (!hand.signature && !lootRarityOn()) return LADDER_OFF_TEXT; // Loot-II law 6: off is DFU exactly - a found line sleeps (MARTIAL3: a path's signature is no found line)
+  if (!hand.signature && !hand.innate && !lootRarityOn()) return LADDER_OFF_TEXT; // Loot-II law 6: off is DFU exactly - a found line sleeps (MARTIAL3: a path's signature is no found line)
   if (sigilDueling()) return DUEL_TEXT; // TECH law 3: never at a player - every power that sleeps in a duel, or a bout between players, sleeps
   if (pw.sheathed) return SHEATHED_TEXT;
   if (_s.act) return true; // one at a time

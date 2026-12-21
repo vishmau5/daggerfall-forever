@@ -900,6 +900,7 @@ export function createSkyController(gl, params) {
  *  loaded entity the LIVE arm is the only one taken - and that arm is
  *  :389/:400/:418 verbatim. Nothing diverges here. */
 import { dodgeReady, dodgeSpent, bindDodgeEntity, staminaTick, staminaRun } from '../combat/bunnyfall/dodgeCost.js';   // KIT79
+import { noteDodge } from '../combat/bunnyfall/dodgeWindow.js';   // Bunnyfall 0.2.245-0.247: dodge invulnerability frames
 export function motorStats(entity) {
   return {
     get speed() { return entity.stats?.speed != null ? liveStat(entity, 'speed') : 50; },
@@ -909,7 +910,7 @@ export function motorStats(entity) {
     // BF-DODGE (Bunnyfall): the drawn weapon's grip, the setting, and the whoosh
     weaponGrip: () => movementGrip(entity),
     dodgeTap: () => getPref('dodgeTap') !== false,
-    dodged: () => { dodgeSpent(entity); try { audio.playOneShot(SOUND.SwingLowPitch, 0.35); } catch { } },   // KIT79: paid in stamina
+    dodged: (distance = 1.2) => { dodgeSpent(entity); noteDodge(distance); try { audio.playOneShot(SOUND.SwingLowPitch, 0.35); } catch { } },   // KIT79 + dodge i-frames
     dodgeReady: () => { bindDodgeEntity(entity); return dodgeReady(entity); },
     staminaRun: (r, dt) => { if (getPref('bfRunStamina') !== false) staminaRun(entity, r, dt); else staminaRun(null, false, 0); },   // KIT92
     staminaTick: (dt) => { bindDodgeEntity(entity); if (getPref('bfStaminaRefill') !== false) staminaTick(entity, dt); },   // KIT81: the stamina refill   // KIT79: three seconds apart, and the stamina to pay

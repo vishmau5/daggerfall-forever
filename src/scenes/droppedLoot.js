@@ -76,6 +76,10 @@ export const droppedLootHooks = (pile) => ({
  *  the ground under the player. No target, no move. */
 export const containerDropPos = (at, feet) => (at ? [at[0], feet[1], at[2]] : feet);
 
+const _activeLootByRenderer = new WeakMap();
+/** Active ground-loot pool for `renderer` (updated whenever a host creates or ticks its pool). */
+export const activeLootForRenderer = (renderer) => (renderer ? _activeLootByRenderer.get(renderer) ?? null : null);
+
 /** deps = { renderer, getTexture, uploadRecordFrame, pick? } (pick
  *  is the icon roll seam - UnityEngine.Random.Range over the list).
  *  PI1: `physical` the Physical Items layer's own deps (the pins'). */
@@ -363,8 +367,13 @@ export function createDroppedLoot({ renderer, getTexture, uploadRecordFrame, pic
   /** FA1 slice 3: `tick` is separate from `batches` on purpose - a
    *  getter that also advanced a clock would run at whatever rate its
    *  callers happened to ask, and two hosts ask twice in one frame. */
+  let api = null;
   // PI1: and the Physical Items layer's frame - its bodies, its piles, its flights - once a frame on the same clock
-  const tickFlats = (dt) => { flatAnims.tick(dt); physical.frame(dt, piles.filter((p) => p.physical === true && alive(p))); };
+  const tickFlats = (dt) => {
+    if (renderer && api) _activeLootByRenderer.set(renderer, api);
+    flatAnims.tick(dt);
+    physical.frame(dt, piles.filter((p) => p.physical === true && alive(p)));
+  };
   // AUDIT 63 F22: a scene-built container is drawn and activatable
   // while it is EMPTY - DFU creates it before generating into it and
   // removes it only when the inventory window closes on an emptied
@@ -474,5 +483,7 @@ export function createDroppedLoot({ renderer, getTexture, uploadRecordFrame, pic
   /** LOOT11 (the Loot arc): the piles a line of light may stand over - a dropped pile, a house's or a camp's treasure - each
    *  its crown and its list, read live (scenes/lootLines.js picks the Rare-or-better). */
   const lootFinds = () => [...piles.filter((p) => alive(p) && p.items?.length && !presented(p)).map((p) => (p.wild?.mine ? { root: lootCrown(p.pos, p.size), items: p.items, mark: WILD_MINE_MARK } : p.mark ? { root: lootCrown(p.pos, p.size), items: p.items, mark: p.mark } : { root: lootCrown(p.pos, p.size), items: p.items })), ...physical.finds()];   // PI1: and each standing item's own; WILD1: my remains, their own line; FB1013d: a pile that carries its own (the house's fallen - scenes/legacyRemainsStand.js)
-  return { contents, labelFor, dropPile, dropPhysical, physical, seedPile, removePile, restorePiles, collectPixel, takePixel, snapshotWorld, restoreWorld, batches, tickFlats, lootTargets, pileFor, activePiles, undrawnPiles, containerSeeded, snapshotScene, releaseEmptied, offsetAll, groundMoved, lootFinds, _piles: piles };
+  api = { contents, labelFor, dropPile, dropPhysical, physical, seedPile, removePile, restorePiles, collectPixel, takePixel, snapshotWorld, restoreWorld, batches, tickFlats, lootTargets, pileFor, activePiles, undrawnPiles, containerSeeded, snapshotScene, releaseEmptied, offsetAll, groundMoved, lootFinds, _piles: piles };
+  if (renderer) _activeLootByRenderer.set(renderer, api);
+  return api;
 }

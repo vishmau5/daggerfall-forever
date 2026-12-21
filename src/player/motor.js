@@ -457,7 +457,10 @@ import { TRANSPORT_MODES, isRiding, rideBaseFor, canRunUnlessRiding, rideWalks }
 import { timeScale } from '../systems/timeScale.js';   // TO1: Unity's Time.fixedDeltaTime rides Time.timeScale (see update())
 import { CLIMB_MOVE_KINDS, CLIMB_MOVE_RISE_MAX, CLIMB_MOVE_TIME_MAX } from '../net/wire.js';   // CLIMB6: a move on the wire, its kinds and bounds the wire's
 import { clampToRing } from '../net/duel/duelSession.js';   // AUDIT DUEL1 D4: the ring's one clamp
-import { keepOffBodies, bodyClimbProbe } from '../combat/bunnyfall/solidProps.js';   // KIT111   // PROP-BODIES: the flats' bodies, kept out of after the collider's move
+import {
+  keepOffBodies,
+  bodyClimbProbe,
+} from '../combat/bunnyfall/solidProps.js';   // KIT111 / PROP-BODIES: solid trees, rocks & props
 import { MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE } from '../world/terrain/terrainSampler.js';   // FALL-KEPT: the world's tallest drop bounds a carried fall
 import { staffNoclip } from '../characters/playerEntity.js';
 
@@ -1355,7 +1358,7 @@ export class PlayerMotor {
       const grip = this.stats.weaponGrip?.() ?? 0;
       const distance = (0.6 + Math.min(150, Math.max(0, this.stats.speed ?? 50)) * 0.012) * (grip === 1 ? 2 : 1);
       this._dodge = { x: Math.sin(angle) * distance, z: Math.cos(angle) * distance, left: 0.16 };
-      this.stats.dodged?.();
+      this.stats.dodged?.(distance);
       this._dodgeTap = null;
       this._dodgeHeld = keys;
       return;
@@ -1363,11 +1366,12 @@ export class PlayerMotor {
     for (const dir of ['forwards', 'backwards', 'left', 'right']) {
       if (!keys[dir] || this._dodgeHeld?.[dir]) continue;
       if (this._dodgeTap?.dir === dir && now - this._dodgeTap.time <= win && this.stats.dodgeReady?.() !== false) {   // KIT79
+        if (this.stats.dodgeReady?.() === false) { this._dodgeTap = null; continue; }   // KIT79: drop tap inside cooldown
         const angle = yaw + { forwards: 0, backwards: Math.PI, left: -Math.PI / 2, right: Math.PI / 2 }[dir];
         const grip = this.stats.weaponGrip?.() ?? 0;
         const distance = (0.6 + Math.min(150, Math.max(0, this.stats.speed ?? 50)) * 0.012) * (grip === 1 ? 2 : 1);
         this._dodge = { x: Math.sin(angle) * distance, z: Math.cos(angle) * distance, left: 0.16 };
-        this.stats.dodged?.();
+        this.stats.dodged?.(distance);
         this._dodgeTap = null;
       } else this._dodgeTap = { dir, time: now };
     }

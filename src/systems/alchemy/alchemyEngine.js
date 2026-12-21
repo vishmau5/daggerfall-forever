@@ -41,6 +41,50 @@ import {
 export const SKYRIM_CAULDRON_LIMIT = 3;
 export const ALCHEMY_MAX_PRICE = 650;
 export const ALCHEMY_MIN_PRICE = 15;
+export const TOXIC_FLASK_SIG_PREFIX = 'x:toxic_flask:';
+
+/** Whether `item` is a dedicated throwable Toxic Poison Flask. */
+export function isToxicPoisonFlask(item) {
+  return typeof item?.alch?.sig === 'string' && item.alch.sig.startsWith(TOXIC_FLASK_SIG_PREFIX);
+}
+
+/**
+ * Mint a canonical throwable Toxic Poison Flask (`templateIndex: 83` + `item.alch` poison payload).
+ * Can be thrown via the Throw button for a wide toxic splash cloud or applied as a weapon poison.
+ * @param {{ potent?: boolean }} [opts]
+ */
+export function createToxicPoisonFlask({ potent = false } = {}) {
+  const art = alchemyBottleArt('poison');
+  if (potent) {
+    return mintAlchemyBottle({
+      sig: `${TOXIC_FLASK_SIG_PREFIX}potent`,
+      bottleKind: 'poison',
+      name: t('alch.toxicFlask.potentName', 'Potent Toxic Poison Flask'),
+      effects: [
+        { id: 'damageHealth', mag: 36, dur: 0 },
+        { id: 'lingeringPoison', mag: 15, dur: 8 },
+        { id: 'drainSpeed', mag: 14, dur: 0 },
+      ],
+      durationS: 90,
+      potent: 25,
+      value: 145,
+      art,
+    });
+  }
+  return mintAlchemyBottle({
+    sig: `${TOXIC_FLASK_SIG_PREFIX}std`,
+    bottleKind: 'poison',
+    name: t('alch.toxicFlask.name', 'Toxic Poison Flask'),
+    effects: [
+      { id: 'damageHealth', mag: 24, dur: 0 },
+      { id: 'lingeringPoison', mag: 10, dur: 6 },
+    ],
+    durationS: 60,
+    potent: 0,
+    value: 65,
+    art,
+  });
+}
 
 /** Live toggle read: Skyrim-like alchemy ON by default. */
 export const isSkyrimAlchemyOn = () => getPref('skyrimAlchemy') !== false;

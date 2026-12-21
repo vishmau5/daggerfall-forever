@@ -105,7 +105,7 @@ export const interactionIconStyle = () => getString('GUI', 'InteractionModeIcon'
 /** MODES -> the word the indicator shows. PlayerActivateModes' own
  *  names; the port's fourth mode is 'dialogue' where DFU says Talk. */
 export const MODE_LABEL = Object.freeze({
-  steal: 'STEAL', grab: 'GRAB', info: 'INFO', dialogue: 'TALK',
+  steal: 'STEAL', grab: 'GRAB', info: 'INFO', dialogue: 'TALK', build: 'BUILD', tactical: 'TACTICAL',
 });
 
 /**

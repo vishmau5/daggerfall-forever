@@ -120,8 +120,8 @@ import {
 } from '../combat/tacticalCast.js';
 import { sparedByPlayer, isShipmate, boutTeammates, isAoeAlly, aoeSelfFriendlyFireEnabled, aoeAllyFriendlyFireEnabled } from '../combat/friendlyFire.js';   // SHIPMATES: who the player's spells pass by, and whose blasts pass the player by
 import { isSparProtected } from '../systems/living/sparSurrender.js';
-import { coverDistance, coverStep } from '../ai/cover.js';
-import { solidCoverDistance } from '../combat/bunnyfall/solidProps.js';   // KIT111   // TACT1: billboards are cover; AUDIT TACT B5: met by touch
+import { coverStep } from '../ai/cover.js';
+import { solidCoverDistance, solidOn } from '../combat/bunnyfall/solidProps.js';   // KIT111
 import { groundAt, groundHit, rayHit } from '../player/groundRay.js';   // GROUND-BOLT: the terrain along a ray, the one march (AUDIT TECH1's)
 import { blowTaken } from '../systems/blowTaken.js';   // TELL1: what a spell's target takes (a staggered foe a quarter more)
 import { noteFeudHarm, elementFeudClass } from '../systems/feudLedger.js';   // RVN1: my spell, in its fight's ledger (a leaf)
@@ -130,8 +130,7 @@ import { sandSpellRefusal } from '../systems/arena/arenaKit.js';   // AUDIT AREN
 import { pvpSpellRefusal } from '../systems/wild/pvpRules.js';   // PVP-RULES: a flagged fighter's spells
 import { createMwMagicFx } from './mwMagicFx.js';   // MW-SPELLFX1: Morrowind's spell effects, drawn by every host through this engine
 import { egAllyLook } from '../ui/eliteGates/egAccess.js';   // EG-ZG (Elite-Gates.md section 25.4): THE QUIET COMPANY - another player's spell effects in a Spire trial
-import { CONCEAL_MODE } from '../systems/combatVisuals.js';   // EG-ZG: an ally's flat drawn translucent, as a revealed foe's is (alpha alone)
-import { fpsSpellCasting } from '../combat/fpsSpellCasting.js';   // CAST-SPEED: the ONE pair of hands, whose motion gates the click
+import { fpsSpellCasting } from '../combat/fpsSpellCasting.js';
 import { reportPlayerAttack } from '../combat/formulas.js';   // SPELL-NUMBERS: my spell's landing pops its number, as a blow's does
 import { spellHandUp, spellHandBusy, tellCastPending, CAST_PRESS } from '../combat/twoHands/spellHand.js';
 import { KillFx, KillFxPass, KILL_FX_PROGRAMS, KFX_GHOST_S, KILL_FX_EDGE } from '../render/killFx.js';   // STOREFRONT: the kill effects, drawn by every host through this engine
@@ -285,7 +284,7 @@ const _struck = [];   // TRUNK-FOES: a step's struck points
  */
 export function flightStop(collider, pos, unit, reach, stepLen, swept = false, bodies = null) {
   const radius = reach - stepLen;
-  const holds = bodies?.length && collider.cover?.on() ? struckPoints(pos, unit, bodies, _struck) : null;   // TRUNK-FOES: `bodies` (spellcast.js flightBodies) - cover a body the line strikes stands in stops it short of none
+  const holds = bodies?.length && (collider.cover?.on() || solidOn()) ? struckPoints(pos, unit, bodies, _struck) : null;   // TRUNK-FOES: `bodies` (spellcast.js flightBodies) - cover a body the line strikes stands in stops it short of none
   const cs = coverStep(solidCoverDistance(collider, pos, unit, reach, false, holds), collider.raycast(pos, unit, reach), reach, radius, stepLen, swept);   // WALL-SHAFT: `swept`, the bodies tested along the step - a wall met by touch too
   const g = groundHit(pos, unit, Math.min(reach, cs.stop), collider);
   if (!(g < cs.stop)) return cs;   // no ground in reach, or a wall or cover met first
@@ -325,15 +324,17 @@ export function struckSurface(collider, pos, u) {
 }
 
 /**
- * AUDIT SET M4: whether a burst from feet `a` reaches feet `b` through `collider` - chest to chest, a wall between is
- * the answer (the Warden's Nova is fire, not a thrown rock over a wall). No collider, or feet on feet: clear.
+ * AUDIT SET M4: whether a burst from feet `a` reaches feet `b` through `collider` - chest to chest, a wall or solid prop
+ * between is the answer (the Warden's Nova is fire, not a thrown rock over a wall). No collider, or feet on feet: clear.
  * @param {any} collider @param {number[]} a @param {number[]} b
  */
 export function burstClear(collider, a, b) {
   const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], d = Math.hypot(dx, dy, dz);
   if (!(d > 0.05)) return true;
   const eye = [a[0], a[1] + 1, a[2]], dir = [dx / d, dy / d, dz / d];
-  return !(rayHit(eye, dir, d, collider) < d - 0.25);   // AUDIT GROUND-BOLT C4: a wall, or the crest of a hill between
+  if (rayHit(eye, dir, d, collider) < d - 0.25) return false;   // AUDIT GROUND-BOLT C4: a wall, or the crest of a hill between
+  if (solidOn() && solidCoverDistance(collider, eye, dir, d, true) < d - 0.25) return false;
+  return true;
 }
 
 export function createPlayerMagic({
@@ -1473,8 +1474,11 @@ export function createPlayerMagic({
   const chainLosClear = (a, b, d) => {
     if (!collider?.raycast || !(d > 1e-4)) return true;
     try {
-      const hit = collider.raycast(a, [(b[0] - a[0]) / d, (b[1] - a[1]) / d, (b[2] - a[2]) / d], d);
-      return !Number.isFinite(hit) || hit >= d - 0.05;
+      const dir = [(b[0] - a[0]) / d, (b[1] - a[1]) / d, (b[2] - a[2]) / d];
+      const hit = collider.raycast(a, dir, d);
+      if (Number.isFinite(hit) && hit < d - 0.05) return false;
+      if (solidOn() && solidCoverDistance(collider, a, dir, d, true) < d - 0.05) return false;
+      return true;
     } catch {
       return true;
     }
@@ -1661,8 +1665,11 @@ export function createPlayerMagic({
     marks.push(...companionMarksFor(sp));   // COMPANION-KIT: or on my companion
     return pickTouchTarget(eye, dir, marks.length ? [...playerTargets(), ...marks] : playerTargets(), (c, d) => {   // DISC19-F (AUDIT DISC19): my touch meets no defender
       const l = d || 1, dx = (c[0] - eye[0]) / l, dy = (c[1] - eye[1]) / l, dz = (c[2] - eye[2]) / l;
-      const hit = collider.raycast(eye, [dx, dy, dz], d);
-      return !Number.isFinite(hit) || hit >= d - 1e-3;
+      const rayDir = [dx, dy, dz];
+      const hit = collider.raycast(eye, rayDir, d);
+      if (Number.isFinite(hit) && hit < d - 1e-3) return false;
+      if (solidOn() && solidCoverDistance(collider, eye, rayDir, d, true) < d - 1e-3) return false;
+      return true;
     });
   }
 

@@ -93,6 +93,16 @@ export function attackSkillOf(weapon) {
  *  read off the item rather than the viewmodel. */
 export const isBowWeapon = (weapon) => attackSkillOf(weapon) === SKILLS.Archery;
 
+/**
+ * Bunnyfall 0.2.245-0.247 (FEEL-12): play the missed-swing whoosh only when the weapon widget
+ * has not already played the swing sound for this attack.
+ */
+export function playMissSwing(audio, rig, weapon) {
+  if (rig?.swingSoundTaken?.()) return false;
+  audio?.playOneShot?.(swingSoundFor(weapon), 1.1);
+  return true;
+}
+
 // ---- EnemyMotor.cs:131-137 ----
 /** A mobile has a bow attack if it has RangedAttack1 and does not cast
  *  magic, or has BOTH ranged flags. NOTHING about the enemy's

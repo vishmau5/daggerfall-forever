@@ -29,6 +29,7 @@ import { PARKOUR_GRIP_LOW, PARKOUR_HAND_SPAN } from '../parkour.js';
 import { ClimbSounds } from './climbSounds.js'; // the ear's half, framed with the eye's
 import { stepTechniqueFx, techniqueView, resetTechniqueFx } from '../../combat/technique/techniqueFx.js'; // TECH-FX: a technique's camera rides the climb's view step
 import { combatSlowFovDeg, resetCombatFeel } from '../../combat/combatFeel.js';
+import { MoveFeel } from '../moveFeel.js'; // Bunnyfall 0.2.245-0.247: landing dip & sprint FOV widen
 
 /** The constants of the feel. Angles in degrees where named _DEG, distances in metres, rates per second. */
 export const FEEL = Object.freeze({
@@ -363,11 +364,15 @@ export function applyClimbView(view, fx) {
  *  any view: the ear is the body's), `strain(rolls)` its effort voice (scenes/hostCombat.js playerClimbStrain). */
 export function createClimbFeelHost(player, cam, lookFilter, { audio = null, strain = null } = {}) {
   const law = new ClimbFeel();
+  const move = new MoveFeel();
   const sounds = audio ? new ClimbSounds({ audio, strain }) : null;
   return {
     law,
+    move,
     sounds,
     fx: null,
+    moved: null,
+    movedApplied: null,
     applied: null,
     tech: null, // TECH-FX: the technique's channel the view took (first person only)
     /** AUDIT CLIMB-ARC F2/F4: `held` - the host holds the motor this frame (a window, the death screen, the season):
@@ -379,12 +384,15 @@ export function createClimbFeelHost(player, cam, lookFilter, { audio = null, str
       const m = player();
       if (!m || held) return;
       this.fx = law.update(dt, m, cam.yaw);
+      this.moved = move.update(dt, m);
       if (this.fx.yaw) lookFilter?.turn?.(this.fx.yaw);
       sounds?.update(dt, m);
     },
     view(view, firstPerson) {
       this.applied = firstPerson && this.fx ? this.fx : null;
       if (this.applied) applyClimbView(view, this.applied);
+      this.movedApplied = firstPerson && this.moved ? this.moved : null;
+      if (this.movedApplied) applyClimbView(view, this.movedApplied);
       // TECH-FX (bible/05-Combat/Weapon-Techniques.md THE FEEL): a technique's pitch, roll and eye dip, first person only,
       // folded after the climb's - at rest every term is 0 and applyClimbView returns the view untouched
       this.tech = firstPerson ? techniqueView() : null;
@@ -392,17 +400,20 @@ export function createClimbFeelHost(player, cam, lookFilter, { audio = null, str
       return view;
     },
     fovRad() {
-      return (((this.fx?.fov ?? 0) + techniqueView().fov + combatSlowFovDeg()) * Math.PI) / 180;
-    }, // TECH-FX: and a technique's kick, every lens, as the climb's
+      return (((this.fx?.fov ?? 0) + (this.moved?.fov ?? 0) + techniqueView().fov + combatSlowFovDeg()) * Math.PI) / 180;
+    }, // TECH-FX + MoveFeel: kick and sprint widen, every lens
     pitch() {
-      return (this.applied?.pitch ?? 0) + (this.tech?.pitch ?? 0);
-    }, // TECH-FX: the sky takes the technique's pitch too
+      return (this.applied?.pitch ?? 0) + (this.movedApplied?.pitch ?? 0) + (this.tech?.pitch ?? 0);
+    }, // TECH-FX + MoveFeel: the sky takes the pitch too
     reset() {
       law.reset();
+      move.reset();
       sounds?.reset();
       resetTechniqueFx();
       resetCombatFeel();
       this.fx = null;
+      this.moved = null;
+      this.movedApplied = null;
       this.applied = null;
       this.tech = null;
     }, // TECH-FX: a load's or a teleport's frame shows no blow of the moment before (AUDIT TECH-FX: the runner's own reset waited for its next step)

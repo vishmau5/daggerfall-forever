@@ -25,11 +25,13 @@
 
 import { getInteractionMode } from '../player/interactionMode.js';
 
-/** The four spokes, clockwise from the top: [mode, label]. */
+/** The six spokes, clockwise from the top: [mode, label]. */
 export const MODE_WHEEL_SPOKES = Object.freeze([
   Object.freeze(['dialogue', 'Talk']),
   Object.freeze(['grab', 'Grab']),
+  Object.freeze(['build', 'Build']),
   Object.freeze(['steal', 'Steal']),
+  Object.freeze(['tactical', 'Tactical']),
   Object.freeze(['info', 'Info']),
 ]);
 
@@ -41,12 +43,13 @@ export const MODE_WHEEL_MAX_ARM = 60;
 export const MODE_WHEEL_REVEAL_MS = 130;
 export const MODE_WHEEL_REVEAL_PX = 6;
 
-/** The spoke a flick of (dx, dy) points at - screen axes, +y down - or null inside the dead zone. Quadrants are
- *  centred on the spokes: up within 45 degrees is Talk, and so round. */
+/** The spoke a flick of (dx, dy) points at - screen axes, +y down - or null inside the dead zone. Six equal 60-degree
+ *  sectors centred on the spokes: up is Talk, clockwise through Grab, Build, Steal, Tactical, Info. */
 export function spokeOf(dx, dy, deadZone = MODE_WHEEL_DEAD_ZONE) {
   if (!(Math.hypot(dx, dy) >= deadZone)) return null;
-  if (Math.abs(dy) >= Math.abs(dx)) return dy < 0 ? 'dialogue' : 'steal';
-  return dx > 0 ? 'grab' : 'info';
+  const ang = ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360;
+  const idx = Math.floor(((ang + 30) % 360) / 60) % MODE_WHEEL_SPOKES.length;
+  return MODE_WHEEL_SPOKES[idx][0];
 }
 
 /**
@@ -77,9 +80,9 @@ export function createModeWheel(doc = globalThis.document ?? null) {
       position: 'fixed',
       left: '50%',
       top: '50%',
-      width: '200px',
-      height: '200px',
-      margin: '-100px 0 0 -100px',
+      width: '232px',
+      height: '232px',
+      margin: '-116px 0 0 -116px',
       borderRadius: '50%',
       pointerEvents: 'none',
       zIndex: '40',
@@ -87,11 +90,11 @@ export function createModeWheel(doc = globalThis.document ?? null) {
       background: 'radial-gradient(circle, rgba(14,16,19,0.15) 0 22%, rgba(14,16,19,0.72) 23% 100%)',
       border: '1px solid var(--iron, #2b323b)',
       boxShadow: '0 0 24px rgba(0,0,0,0.5)',
-      font: '600 15px var(--data, system-ui, sans-serif)',
+      font: '600 14px var(--data, system-ui, sans-serif)',
       letterSpacing: '0.08em',
       textTransform: 'uppercase',
     });
-    const at = { dialogue: [50, 16], grab: [84, 50], steal: [50, 84], info: [16, 50] };
+    const at = { dialogue: [50, 14], grab: [82, 32], build: [82, 68], steal: [50, 86], tactical: [18, 68], info: [18, 32] };
     for (const [mode, label] of MODE_WHEEL_SPOKES) {
       const c = doc.createElement('div');
       c.textContent = label;

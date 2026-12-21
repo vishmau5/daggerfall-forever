@@ -19,7 +19,7 @@ function edit(rel, marker, anchor, replacement, label) {
   const file = path.join(ROOT, rel);
   if (!fs.existsSync(file)) { say(`  !! ${label}: ${rel} not found`); failed++; return; }
   let s = read(rel);
-  if (s.includes(marker)) { skipped++; return; }
+  if (Array.isArray(marker) ? marker.some((m) => s.includes(m)) : s.includes(marker)) { skipped++; return; }
   const n = s.split(anchor).length - 1;
   if (n !== 1) { say(`  !! ${label}: expected 1 match in ${rel}, found ${n}`); failed++; return; }
   write(rel, s.replace(anchor, () => replacement));
@@ -856,7 +856,7 @@ edit('src/systems/inputActions.js', "  'Ability1', 'Ability2', 'Ability3', 'Abil
   "  'GrapplingHook',   // BF-GEAR1: Dungeon Systems' Grappling Hook (Bunnyfall kit)\n]);",
   "  'GrapplingHook',   // BF-GEAR1: Dungeon Systems' Grappling Hook (Bunnyfall kit)\n  'Ability1', 'Ability2', 'Ability3', 'Ability4',   // BF-ABIL1: Bunnyfall's weapon abilities, by rank\n]);",
   'four ability actions');
-edit('src/systems/inputActions.js', "'GrapplingHook', 'Ability1', 'Ability2', 'Ability3', 'Ability4']);",
+edit('src/systems/inputActions.js', "'GrapplingHook', 'Ability1', 'Ability2', 'Ability3', 'Ability4'",
   "  'TacticalPause', 'InspectTarget', 'GrapplingHook']);",
   "  'TacticalPause', 'InspectTarget', 'GrapplingHook', 'Ability1', 'Ability2', 'Ability3', 'Ability4']);",
   'ability actions are the port\'s own');
@@ -1822,7 +1822,7 @@ copyTree('src/systems/gear');
 // src/systems/gear/placeGear.js (copied above); the world host lends its collider and its models.
 {
   const C = 'src/scenes/camps.js';
-  edit(C, "tickGear, gearLights, drawGear }",
+  edit(C, ["tickGear, gearLights, drawGear }", "tickGear, gearLights, drawGear,"],
     "import { isGearItem, beginGearPlacement, tickGear, gearLights } from '../systems/gear/placeGear.js';   // KIT73: place anywhere",
     "import { isGearItem, beginGearPlacement, tickGear, gearLights, drawGear } from '../systems/gear/placeGear.js';   // KIT73: place anywhere; KIT74: and build",
     'build: import');
@@ -2353,7 +2353,7 @@ copyTree('src/systems/gear');
     'phone: ground detail');
   const W = 'src/world/worldOfDaggerfall/worldOfDaggerfall.js';
   const was = read(W);
-  const now = was.replace("(globalThis.DffAndroid || ((p.locationID >>> 0) % 5) !== 0))", "(((p.locationID >>> 0) % (globalThis.DffAndroid ? 8 : 5)) !== 0))");
+  const now = was.replace("(globalThis.DffAndroid || ((p.locationID >>> 0) % 5) !== 0))", "(((p.locationID >>> 0) % (globalThis.DffAndroid ? 6 : 5)) !== 0))");
   if (now !== was) { write(W, now); changed++; say('  ok phone: every eighth rock field'); }
   const M = 'src/ui/enhanced/enhancedMenu.js';
   const m0 = read(M);
@@ -2489,17 +2489,17 @@ copyTree('src/systems/gear');
     "if (!it.nature || cy >= feet[1] + tall",
     "if ((!it.nature && !kit111Solid()) || cy >= feet[1] + tall",
     'solid props: every body keeps foes out');
-  edit('src/combat/arrowFlight.js', "solidCoverDistance } from './bunnyfall/solidProps.js'",
+  edit('src/combat/arrowFlight.js', "from './bunnyfall/solidProps.js'",
     "import { coverDistance, coverStep } from '../ai/cover.js';",
-    "import { coverDistance, coverStep } from '../ai/cover.js';\nimport { solidCoverDistance } from './bunnyfall/solidProps.js';   // KIT111",
+    "import { coverStep } from '../ai/cover.js';\nimport { solidCoverDistance, solidOn } from './bunnyfall/solidProps.js';   // KIT111",
     'solid props: arrows import');
   edit('src/combat/arrowFlight.js', "coverStep(solidCoverDistance(c, m.pos",
     "coverStep(coverDistance(c, m.pos",
     "coverStep(solidCoverDistance(c, m.pos",
     'solid props: arrows stop on trees and rocks');
-  edit('src/scenes/hostMagic.js', "solidCoverDistance } from '../combat/bunnyfall/solidProps.js'",
+  edit('src/scenes/hostMagic.js', "from '../combat/bunnyfall/solidProps.js'",
     "import { coverDistance, coverStep } from '../ai/cover.js';",
-    "import { coverDistance, coverStep } from '../ai/cover.js';\nimport { solidCoverDistance } from '../combat/bunnyfall/solidProps.js';   // KIT111",
+    "import { coverStep } from '../ai/cover.js';\nimport { solidCoverDistance, solidOn } from '../combat/bunnyfall/solidProps.js';   // KIT111",
     'solid props: spells import');
   edit('src/scenes/hostMagic.js', "coverStep(solidCoverDistance(collider, pos, unit",
     "coverStep(coverDistance(collider, pos, unit",
@@ -2635,11 +2635,17 @@ copyTree('src/systems/gear');
     "    this._bowHeld = false;\n    // AUDIT 28 W11",
     "    this._bowHeld = false;\n    // KIT113 (Bunnyfall F1): a melee press the busy weapon refused waits MELEE_PRESS_BUFFER_S for the first free frame, one deep\n    if (this._kitBuf) {\n      if (!(this.machine.now - this._kitBuf.at <= 0.2)) this._kitBuf = null;\n      else if (this._attack(this._kitBuf.strike)) { const s = this._kitBuf.strike; this._kitBuf = null; this._clickHeld = held; this._gestureClear(); return s; }\n    }\n    // AUDIT 28 W11",
     'press buffer: the retry');
-  edit(W, "if (rise) this._kitBuf = { strike, at: this.machine.now };",
+  edit(W, [
+    "if (rise) this._kitBuf = { strike, at: this.machine.now };",
+    "if (wantPress) this._kitBuf = { strike, at: this.machine.now, chosen: true, heavy: null };",
+  ],
     "      const strike = this._rollClickStrike(rolls);\n      return this._attack(strike) ? strike : null; // TWO-HANDS: the law picks the hand\n    }\n    this._clickHeld = false;",
     "      const strike = this._rollClickStrike(rolls);\n      if (this._attack(strike)) return strike; // TWO-HANDS: the law picks the hand\n      if (rise) this._kitBuf = { strike, at: this.machine.now };   // KIT113: kept 0.2 s\n      return null;\n    }\n    this._clickHeld = false;",
     'press buffer: a click');
-  edit(W, "if (strike) this._kitBuf = { strike, at: this.machine.now };",
+  edit(W, [
+    "if (strike) this._kitBuf = { strike, at: this.machine.now };",
+    "if (strike) this._kitBuf = { strike, at: this.machine.now, chosen: true, heavy: null };",
+  ],
     "    if (strike && this._attack(strike)) return strike; // TWO-HANDS: the law picks the hand\n    return null;\n  }",
     "    if (strike && this._attack(strike)) return strike; // TWO-HANDS: the law picks the hand\n    if (strike) this._kitBuf = { strike, at: this.machine.now };   // KIT113: kept 0.2 s\n    return null;\n  }",
     'press buffer: a drag');
@@ -2648,6 +2654,18 @@ copyTree('src/systems/gear');
     "    if (!last && p && this.inSight && this._dist <= this.stopDistance) {",
     "    if (!last && p && this.inSight && (this._dist <= this.stopDistance || this.hasBowAttack || this.hasMagickaToCast?.())) {   // KIT113 (Bunnyfall): a ranged foe in sight takes its target, not the route's corner",
     'ranged foes face their target');
+}
+
+// Kit 117: the compass rose's REST (lower-right corner) and TACTICAL (right margin) doors - src/ui/dialExtras.js.
+{
+  edit('src/ui/pixelDial.js', "from '../combat/bunnyfall/dialExtras.js';   // KIT117",
+    "import { eventMeans } from './input.js';",
+    "import { eventMeans } from './input.js';\nimport { addDialExtras } from '../combat/bunnyfall/dialExtras.js';   // KIT117",
+    'dial: extras import');
+  edit('src/ui/pixelDial.js', "addDialExtras(root, rose, (h) => close(h));",
+    "  root.append(rose);\n",
+    "  root.append(rose);\n  addDialExtras(root, rose, (h) => close(h));   // KIT117: Rest at the lower-right corner, Tactical on the right\n",
+    'dial: rest and tactical doors');
 }
 
 // Kit 54 repair: before update 54 the kit added the dungeon's falling-bodies line again on every rebuild. Keep one.

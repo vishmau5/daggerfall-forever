@@ -49,7 +49,7 @@ import { REST_KIND } from '../systems/survival/rest.js';   // AUDIT SURV-TIERS (
 import { hearthNear, hearthAabb } from '../systems/survival/hearth.js';   // HEARTH1: the world's own fires answer the same question this pool does
 import { adoptLight } from '../render/lightId.js';   // LIGHT-ID: a camp's fire named by its camp
 import { hasBag } from '../net/bagLaw.js';
-import { isGearItem, beginGearPlacement, tickGear, gearLights, drawGear } from '../systems/gear/placeGear.js';   // KIT73: place anywhere; KIT74: and build   // FB1020c BAG-COOK: the Materials Bag's raw food at the fire
+import { isGearItem, beginGearPlacement, tickGear, gearLights, drawGear, setGearBuildContext, clearGearBuildContext } from '../systems/gear/placeGear.js';   // KIT73: place anywhere; KIT74: and build   // FB1020c BAG-COOK: the Materials Bag's raw food at the fire
 
 /** The light hangs this far over the flame's base. */
 export const FIRE_LIGHT_UP = 0.6;
@@ -110,6 +110,8 @@ export function createCamps({
   // entry with no owner is this player's - placed here or restored from their own save - and every camp a peer's
   // word stands carries its sender (applyOwner, below).
   const mine = (c) => c.owner == null;
+  const _gearBuildCtx = gearHost ? { host: gearHost, camera, probe: () => groundProbe(collider?.()), place, say, entity } : null;
+  if (_gearBuildCtx) setGearBuildContext(_gearBuildCtx);
 
   function ensureFire() {
     if (_fire || _fireLoading || !getTexture) return;
@@ -737,6 +739,7 @@ export function createCamps({
 
   /** DestroyLightSources' twin: every transition and every load. */
   function destroyAll() {
+    if (_gearBuildCtx) clearGearBuildContext(_gearBuildCtx);
     for (const c of camps) { unmount(c); removeTentCollider(c); }
     camps.length = 0;
     _bedroll = null;   // REST6: a spot, not a camp - the scene's teardown takes it up

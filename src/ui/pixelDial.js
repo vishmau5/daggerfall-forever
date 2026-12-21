@@ -48,7 +48,8 @@ import { injectEnhancedStyle, injectEnhancedFonts } from './enhanced/enhancedSty
 import { closeTopOverlay, registerOverlay, overlayOpen } from './enhanced/enhancedOverlays.js';   // PX28; AUDIT CHAT C1: the dial is on the stack like every other enhanced overlay
 import { isEnhanced } from '../systems/uiSkin.js';
 import { requestLook, releaseLook } from '../player/pointerLock.js';   // PL3: the dial gives the pointer back when it goes
-import { eventMeans } from './input.js';   // KB1: the key that opened it is the registry's QuickDial
+import { eventMeans } from './input.js';
+import { addDialExtras } from '../combat/bunnyfall/dialExtras.js';   // KIT117   // KB1: the key that opened it is the registry's QuickDial
 
 const el = (t, cls, txt) => {
   const n = document.createElement(t);
@@ -106,6 +107,7 @@ export function mountPixelDial(hostEl, { entries = [], onClose = () => {} } = {}
     rose.append(arm);
   }
   root.append(rose);
+  addDialExtras(root, rose, (h) => close(h));   // KIT117: Rest at the lower-right corner, Tactical on the right
   // The keys, taught where they are used - small, dim, one line.
   root.append(el('p', 'px-dialhint', 'Arrows choose \u00b7 Enter opens \u00b7 Tab closes'));
   // PX17d: FADE INTO VIEW - one frame after mount the .on class lands

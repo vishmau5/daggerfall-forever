@@ -148,7 +148,7 @@ import { createPlayerMagic, CAST_PRESS, liveCollider } from './hostMagic.js';   
 import { preloadSpellbookArt, spellbookArtLoaded } from '../ui/spellbookWindow.js';   // U42: the classic art window (retires M2's keyed stand-in)
 import { createSpellbookWindow } from '../ui/spellbookDoor.js';   // PX23: the book's one door
 import { worldMinutes, skyMinutes, setWorldMinutes, ownMinutes, sharedClockOn, trustedWorldMinutes, raisedMinutes } from '../systems/worldTick.js';   // AUDIT 23 (C2): the ONE clock; AUDIT WORLD5 C10 / WORLD7: the quest clocks' played step, this host's word too
-import { tallySwingSkills, SWING_FATIGUE_COST, swingFatigueCost, playerPainVoice, playPlayerVoice, makeEnemiesHostile, isBowWeapon, playerClimbStrain } from './hostCombat.js';   // AUDIT 23 (C14); QX1: GameManager.MakeEnemiesHostile, the quest action's door
+import { tallySwingSkills, SWING_FATIGUE_COST, swingFatigueCost, playerPainVoice, playPlayerVoice, makeEnemiesHostile, isBowWeapon, playerClimbStrain, playMissSwing } from './hostCombat.js';   // AUDIT 23 (C14); QX1: GameManager.MakeEnemiesHostile, the quest action's door
 import { exhaustionOutcome } from '../systems/rest/rest.js';   // AUDIT 23 (C5); SWIM-SPENT: the water's line is the outcome's
 import { preloadRestArt } from '../ui/restWindow.js';   // S40: rest above ground   // D3: REST00I0/01I0/02I0
 import { createRestWindow } from '../ui/restDoor.js';   // RESTDOOR1: the enhanced/native fork, same law as ui/tradeDoor.js
@@ -265,7 +265,7 @@ import { isEnhanced, isEnhancedPlus } from '../systems/uiSkin.js';
 import { getPref } from '../systems/uiPrefs.js';   // WATER1: the water's switch
 import { monsterVolume } from '../systems/monsterVolume.js';   // MONSTER-VOL: a monster's pain cry rides the Audio tab's Monster Volume
 import { createCoverIndex, isCoverFlat, coverProxies } from '../ai/cover.js';   // TACT1: billboards are cover
-import { flatBodies } from '../world/propBodies.js';   // PROP-BODIES: the solid flats' bodies, beside their cover
+import { flatBodies, lptBodyTiers } from '../world/propBodies.js';   // PROP-BODIES: the solid flats' bodies, beside their cover
 import { createLowPolyTrees } from '../systems/lowPolyTreesAssets.js';   // LPT1: Low Poly Trees - the host's one door (as world.js)
 import { LPT_SCALE_MAX, buildTreeSet } from '../world/lowPolyTrees.js'; import { naturePicture } from '../world/naturePicture.js';   // LPT1; AUDIT 05b A12: which picture a nature flat stands as, every host's one choice
 import { spherePlanes } from '../render/bounds.js';   // LPT1 (AUDIT LPT B4): the near trees' sphere test reads normalised planes
@@ -1206,8 +1206,9 @@ export async function bootExterior(canvas, renderer, params, status) {
     // SIB1: the cache's answer for this archive; LPT1: its far picture and its 3D tree near - AUDIT 05b A12: the choice is
     // every host's one (world/naturePicture.js)
     const { sib, proto: lpt, far, plain, key: rkey } = await naturePicture({ door: lowPolyTrees, seasons, renderer, uploadRecord }, t, archive, record);
-    collider.cover.add('prop-bodies', flatBodies(t, archive, record, plain, centers, { tree: archive === natureArchive && isTreeRecord(natureArchive, record) }));   // PROP-BODIES: the record's own
+    const isTree = archive === natureArchive && isTreeRecord(natureArchive, record);
     if (far) {
+      collider.cover.add('prop-bodies', centers.flatMap((c) => lptBodyTiers(c, lpt.key, lpt.size, 1, t, archive, record, plain, { tree: isTree })));   // PROP-BODIES: 3D Low Poly Tree silhouette
       lowPolyTrees.acquire(far); lptHandles.push(far);
       lptGroups.push({ h: lptHandles.length - 1, centers, wild: null });
       const batch = renderer.createBillboardBatch(archive, far.record, far.size, centers, { scales: centers.map(() => 1 / LPT_SCALE_MAX) });
@@ -1220,9 +1221,13 @@ export async function bootExterior(canvas, renderer, params, status) {
       lptWindfall.set(lpt, batch.windfall);
       billboardBatches.push(batch);
       flatCount += centers.length;
-      if (isCoverFlat(archive, record, plain)) collider.cover.add('tact1:flats', centers.flatMap((c) => coverProxies(c, plain, { tree: archive === natureArchive && isTreeRecord(natureArchive, record) })));
+      if (isCoverFlat(archive, record, plain)) {
+        const covSize = { w: Math.max(plain.w, lpt.size?.w ?? plain.w), h: Math.max(plain.h, lpt.size?.h ?? plain.h) };
+        collider.cover.add('tact1:flats', centers.flatMap((c) => coverProxies(c, covSize, { tree: isTree })));
+      }
       continue;
     }
+    collider.cover.add('prop-bodies', flatBodies(t, archive, record, plain, centers, { tree: isTree }));   // PROP-BODIES: the record's own
     if (sib) {   // uploaded under the install's key, with no mip chain (AUDIT 61) - world/naturePicture.js
       const batch = renderer.createBillboardBatch(archive, rkey, sib.size, centers);
       batch._box = flatBatchAabb(centers, sib.size);   // EV3
@@ -6618,7 +6623,7 @@ export async function bootExterior(canvas, renderer, params, status) {
             // door - a swing the env arm consumed returns true and
             // rings nothing (:1066).
             // AUDIT 29g: a swing that stopped on a spared body (r.spared) met someone - no door behind him is bashed
-            else if (r?.spared || !modes?.attemptExteriorDoorBash?.(eye, fwd)) audio.playOneShot(swingSoundFor(weaponRig.playerWeapon.weapon), 1.1);
+            else if (r?.spared || !modes?.attemptExteriorDoorBash?.(eye, fwd)) playMissSwing(audio, weaponRig, weaponRig.playerWeapon.weapon);
           }).catch((e) => console.error('[civil]', e));
         } else if (weaponRig.playerWeapon.techniqueBlow) {
           // TECH1 (AUDIT): the watch took the swing - and a technique's blow strikes all it reaches, so the encounter foes

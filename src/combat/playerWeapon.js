@@ -74,6 +74,9 @@ import { isHandWraps, fistWrapsOf } from '../characters/handWrapsIds.js'; // HAN
 import { getItemHands } from '../systems/equip.js'; // TWO-HANDS: a hand's item as the law reads it (one-handed or not)
 import { readSwing } from './swingLaw.js'; // TWO-HANDS: the striking weapon's weight and the Strength, for the off hand's burden
 import { liveStat } from '../systems/statMods.js'; // TWO-HANDS: the off hand's sureness reads the live Agility
+import { intentStrike, heavyStrike } from './bunnyfall/swingIntent.js';
+import { HEAVY, chargeLevel, heavyMult, heavyHoldS, heavySwingsOn } from './bunnyfall/heavySwing.js';
+import { holdFoe, bossLike } from './bunnyfall/kits/kitCore.js';
 
 export const DEFAULT_WEAPON_REACH = 2.25; // WeaponManager.cs:35
 export const SPHERE_CAST_RADIUS = 0.25; // WeaponManager.cs:51
@@ -393,6 +396,18 @@ export class PlayerWeapon {
     this._gtravel = 0;
     this._gnow = 0;
     this._tracking = false;
+    // Bunnyfall 0.2.245-0.247: directional click intent & charged heavy swings
+    this.charge = null;
+    this.heavy = null;
+    this._lastClick = null;
+    this.swingChosen = true;
+  }
+
+  /** Effective melee swing animation tempo (techniques speed up, charged heavy swings slow down). */
+  get swingTempo() {
+    if (this.techniqueBlow?.tempo > 1) return this.techniqueBlow.tempo;
+    if (this.heavy != null) return HEAVY.tempo;
+    return 1;
   }
 
   /**
@@ -924,6 +939,9 @@ export class PlayerWeapon {
       bowDrawback = getBool('Controls', 'BowDrawback'),
       cancelHeld = false,
       rolls = Math.random,
+      pressed = false,
+      moveKeys = undefined,
+      chargeOn = heavySwingsOn(),
     } = {},
   ) {
     // AUDIT 23 (combat-2) - WeaponManager.cs:355-358: a bow never
@@ -934,7 +952,9 @@ export class PlayerWeapon {
     // (lastAttackHand == Hand.None) - which the drawn bow keeps.
     // BOW-CLOCK departs for the instant shot below.
     if (this.machine.isBow) {
-      const rise = held && !this._bowHeld;
+      this.charge = null;
+      this.heavy = null;
+      const rise = (held || pressed) && !this._bowHeld;
       this._bowHeld = held;
       const m = this.machine;
       if (bowDrawback) {
@@ -980,29 +1000,90 @@ export class PlayerWeapon {
     // KIT113 (Bunnyfall F1): a melee press the busy weapon refused waits MELEE_PRESS_BUFFER_S for the first free frame, one deep
     if (this._kitBuf) {
       if (!(this.machine.now - this._kitBuf.at <= 0.2)) this._kitBuf = null;
-      else if (this._attack(this._kitBuf.strike)) { const s = this._kitBuf.strike; this._kitBuf = null; this._clickHeld = held; this._gestureClear(); return s; }
+      else if (this._attack(this._kitBuf.strike)) {
+        const s = this._kitBuf.strike;
+        this.swingChosen = this._kitBuf.chosen ?? true;
+        this.heavy = this._kitBuf.heavy ?? null;
+        this._kitBuf = null;
+        this._clickHeld = held;
+        this._gestureClear();
+        return s;
+      }
     }
     // AUDIT 28 W11 (WeaponManager.cs:316-350): WeaponSwingMode 1 is
     // CLICK to attack, 2 is click OR hold - either way no swing is
-    // tracked; the direction is Random.Range(UpRight, DownRight + 1),
-    // six of MouseDirections' eight. Mode 0 (and every bow, above) is
-    // the tracked gesture.
+    // tracked. Bunnyfall 0.2.245-0.247: when `moveKeys` is supplied (live gameplay),
+    // WASD picks the cut (`intentStrike`), plain clicks alternate with neutral swing mods,
+    // and holding attack with `chargeOn` charges a heavy swing released at >= HEAVY.minS.
     if (swingMode !== 0) {
-      const rise = held && !this._clickHeld;
+      const wantPress = (held || pressed) && !this._clickHeld;
       this._clickHeld = held;
-      if (!held) {
+      if (moveKeys !== undefined) {
+        if (!held && !pressed) {
+          this._gestureClear();
+          const ch = this.charge;
+          this.charge = null;
+          if (ch && chargeOn && !this.machine.ranged) {
+            const level = chargeLevel(ch.held);
+            if (level != null) {
+              const hs = heavyStrike(moveKeys);
+              this.heavy = level;
+              this.swingChosen = true;
+              this._lastClick = hs;
+              if (this._attack(hs)) return hs;
+              this._kitBuf = { strike: hs, at: this.machine.now, chosen: true, heavy: level };
+              this.heavy = null;
+            }
+          }
+          return null;
+        }
+        if (wantPress) {
+          this.charge = null;
+          const pick = intentStrike(moveKeys, this._lastClick);
+          this._lastClick = pick.strike;
+          this.heavy = null;
+          this.swingChosen = pick.chosen;
+          if (this._attack(pick.strike)) return pick.strike;
+          this._kitBuf = { strike: pick.strike, at: this.machine.now, chosen: pick.chosen, heavy: null };
+          return null;
+        }
+        // Button still held after press
+        if (chargeOn && !this.machine.ranged) {
+          if (this.machine.state === 'Idle' && !this._kitBuf) {
+            this.charge = { held: (this.charge?.held ?? 0) + Math.max(0, dt) };
+          }
+          this._gestureClear();
+          return null;
+        }
+        this.charge = null;
+        if (swingMode !== 2) {
+          this._gestureClear();
+          return null;
+        }
+        const pick = intentStrike(moveKeys, this._lastClick);
+        this._lastClick = pick.strike;
+        this.heavy = null;
+        this.swingChosen = pick.chosen;
+        if (this._attack(pick.strike)) return pick.strike;
+        return null;
+      }
+      this.charge = null;
+      if (!held && !pressed) {
         this._gestureClear();
         return null;
       }
-      if (!(rise || swingMode === 2)) {
+      if (!(wantPress || swingMode === 2)) {
         this._gestureClear();
         return null;
       }
+      this.heavy = null;
+      this.swingChosen = true;
       const strike = this._rollClickStrike(rolls);
       if (this._attack(strike)) return strike; // TWO-HANDS: the law picks the hand
-      if (rise) this._kitBuf = { strike, at: this.machine.now };   // KIT113: kept 0.2 s
+      if (wantPress) this._kitBuf = { strike, at: this.machine.now, chosen: true, heavy: null };   // KIT113: kept 0.2 s
       return null;
     }
+    this.charge = null;
     this._clickHeld = false;
     // Gesture.Clear (:149-154) on release, and on the frame tracking
     // starts (:312, :328 - "Reset tracking if user not holding down").
@@ -1033,8 +1114,12 @@ export class PlayerWeapon {
     const angle = (Math.atan2(-sum[1], sum[0]) * 180) / Math.PI; // screen-up positive
     const strike = DIRECTION_TO_STRIKE[gestureDirection(angle)];
     this._gestureClear();
-    if (strike && this._attack(strike)) return strike; // TWO-HANDS: the law picks the hand
-    if (strike) this._kitBuf = { strike, at: this.machine.now };   // KIT113: kept 0.2 s
+    if (strike && this._attack(strike)) {
+      this.heavy = null;
+      this.swingChosen = true;
+      return strike; // TWO-HANDS: the law picks the hand
+    }
+    if (strike) this._kitBuf = { strike, at: this.machine.now, chosen: true, heavy: null };   // KIT113: kept 0.2 s
     return null;
   }
 
@@ -1154,12 +1239,18 @@ export class PlayerWeapon {
     if (pistols && !blade) return this._pistolsStep(dt); // PISTOL-PORT: a Pistolet steps on the pistol lab's machines
     (pistols ?? this._pistolsAway)?.step(dt); // and pistols put by for another weapon reload on (MIXED-PAIR: the pair's gun beside its blade)
     this._tuneClassic(t);
-    const evs = machineStep(this.machine, dt * (this.techniqueBlow?.tempo > 1 ? this.techniqueBlow.tempo : 1), this.liveSpeed, this.animCtx?.() ?? null);   // BF-ABIL2: a combo's beats run at its tempo
+    if (this.sheathed || this.machine.ranged) {
+      this.charge = null;
+      this.heavy = null;
+    }
+    const evs = machineStep(this.machine, dt * this.swingTempo, this.liveSpeed, this.animCtx?.() ?? null);   // BF-ABIL2 + Bunnyfall 0.2.245 heavy tempo
     // TWO-HANDS: a strike that ends is the one the next alternates from - its hand, and the machine time it ended
     if (evs.includes('done')) {
       this._lastHand = this.strike?.hand ?? this.leadHand;
       this._lastEnd = this.machine.now;
       this.strike = null;
+      this.heavy = null;
+      this.swingChosen = true;
     }
     return evs;
   }
@@ -1263,6 +1354,10 @@ export class PlayerWeapon {
     const strike = (foe) => {
       const back = backstabOf(foe) || (techOn(foe) ? techniqueBackstab(tb, playerCombat, foe) : 0); // TECH-BACKSTAB: its back was to me at the press
       const opts = playerAttackOptions(this.strikingWeapon, this.machine.state, back, rolls);
+      if (!this.swingChosen && !techOn(foe)) {
+        opts.damageMod = 0;
+        opts.toHitMod = 0;
+      }
       if (!opts.weapon) opts.wraps = this.wraps; // HAND-WRAPS (AUDIT B): a fist's blow carries its wraps' lines
       if (off) {
         opts.toHitMod += offToHit;
@@ -1280,7 +1375,11 @@ export class PlayerWeapon {
       });
       const blow = techOn(foe) ? scaleBlowDamage(rolled, blowMult(tb, foe)) : rolled; // TECH1: a miss stays a miss
       if (techOn(foe)) tellTechniqueLanded(tb, foe, blow); // MARTIAL3: a path's rider answers its signature's blow
-      const damage = blow; // TWO-HANDS (AUDIT): the off hand's share was laid inside the formula (blowShare)
+      let damage = blow; // TWO-HANDS (AUDIT): the off hand's share was laid inside the formula (blowShare)
+      if (!techOn(foe) && this.heavy != null && damage > 0) {
+        damage = Math.max(1, Math.round(damage * heavyMult(this.heavy)));
+        if (!bossLike(foe.entity)) holdFoe(foe, heavyHoldS(this.heavy));
+      }
       results.push({ foe, damage });
       this.onAttackResult?.({ foe, damage }); // WW1: OnAttackDamageCalculated's one consumer, the weapon widget's recoil
     };

@@ -25,7 +25,7 @@ import { CityNavigation } from '../world/city/cityNavigation.js';
 import { collectCityLights, LIGHTS_ARCHIVE } from '../world/city/cityLights.js';
 import { collectExteriorNpcs, exteriorNpcRecord } from '../characters/exteriorNpcs.js';
 import { coverProxies, coverProxy, FELLED, isCoverFlat } from '../ai/cover.js';
-import { flatBodies, jungleBody } from '../world/propBodies.js';   // PROP-BODIES: the solid flats' bodies, beside their cover
+import { flatBodies, lptBodyTiers, jungleBodyTiers } from '../world/propBodies.js';   // PROP-BODIES: the solid flats' bodies, beside their cover
 import { DOOR_TYPE, GLOBAL_SCALE } from '../world/meshReader.js';
 import { isHouseSign } from '../world/houseSigns.js';   // HOUSE-SIGN: a shop's sign at a house's door does not stand
 import { doorCornersOf, doorNormalOf } from './hallBanners.js';
@@ -209,7 +209,8 @@ export function createPixelBuild(host) {
       // `lowPolyTrees` set). Its cover, its sway, its forest and the far rings' rule are the flat's own (the season's,
       // while one stands). AUDIT 05b A12: the choice is every host's one (world/naturePicture.js - a location's, a yard's)
       const { sib, proto: lpt, far, plain, key: rkey } = await naturePicture({ door: lowPolyTrees, seasons: host.seasonsActive ? seasons : null, renderer, uploadRecord: g.uploadRecord }, t, archive, record);
-      coverItems.push(...flatBodies(t, archive, record, plain, centers, { tree: g.natureSet.has(archive) && isTreeRecord(g.natureBase(archive), record) }));   // PROP-BODIES: the record's own, whichever picture stands
+      const isTree = g.natureSet.has(archive) && isTreeRecord(g.natureBase(archive), record);
+      if (!far) coverItems.push(...flatBodies(t, archive, record, plain, centers, { tree: isTree }));   // PROP-BODIES: the record's own (3D Low Poly Trees use scaled lptBodyTiers below)
       // Skyrim ground plants are three crossed cards (not a camera billboard); trees/rocks host hanging moss
       if (archive === SKYRIM_FLORA_ARCHIVE) {
         skyrimPlants.push({ record, centers, size: plain });
@@ -238,7 +239,14 @@ export function createPixelBuild(host) {
           // FB1020c TRUNK-FIT (world/road/roadVerge.js lptTrunkCap): a location's tree no wider than its trunk's room to the
           // pixel's solid things - the wild's stand clear of the sites' by their own placing (FOREST1's clearings, VERGE1)
           if (fit && !wild[i]) fit[i] = Math.min(fit[i], lptTrunkCap(solids, c[0], c[2], trunk, v));
-          scales[i] = (fit ? Math.min(v, fit[i]) : v) / LPT_SCALE_MAX;
+          const treeScale = fit ? Math.min(v, fit[i]) : v;
+          scales[i] = treeScale / LPT_SCALE_MAX;
+          // PROP-BODIES: graphic-fitted 3D Low Poly Tree trunk & upper branch bodies at this tree's exact runtime scale
+          for (const b of lptBodyTiers(c, lpt.key, lpt.size, treeScale, t, archive, record, plain, { tree: isTree })) coverItems.push(b);
+          if (isCoverFlat(archive, record, plain)) {
+            const covSize = { w: Math.max(plain.w, lpt.size?.w ?? plain.w) * treeScale, h: Math.max(plain.h, lpt.size?.h ?? plain.h) * treeScale };
+            for (const p of coverProxies(c, covSize, { tree: isTree })) coverItems.push(p);
+          }
         });
         lptGroups.push({ h: lptHandles.length - 1, centers, wild, fit });
         const batch = renderer.createBillboardBatch(archive, far.record, far.size, centers, { scales });
@@ -252,7 +260,6 @@ export function createPixelBuild(host) {
         g.unionBox(batch._box);
         batches.push(batch);
         if (g.natureSet.has(archive)) forestGroups.set(k, { batch, centers, size: far.size, scales });   // PROF4: a felled tree's batch - it falls as its far picture
-        if (isCoverFlat(archive, record, plain)) for (const c of centers) coverItems.push(...coverProxies(c, plain, { tree: g.natureSet.has(archive) && isTreeRecord(g.natureBase(archive), record) }));
         continue;
       }
       if (sib) {   // uploaded under the install's key, with no mip chain (AUDIT 61) - world/naturePicture.js
@@ -1364,7 +1371,7 @@ export function createPixelBuild(host) {
       await breather.breathe();
       g.centers.forEach(standsOnGround);   // FLORA-GROUND, THE RINGS: the jungle's trees and its roadside pairs stand on the ground by its law
       const species = g.species, record = JUNGLE_SPECIES[species].record;
-      g.centers.forEach((c, i) => coverItems.push(jungleBody(c, species, g.own[i])));   // PROP-BODIES: its trunk, whichever picture stands
+      g.centers.forEach((c, i) => { for (const b of jungleBodyTiers(c, species, g.own[i])) coverItems.push(b); });   // PROP-BODIES: measured trunk + upper canopy core
       const pic = await speciesPic(species);
       if (!pic) {   // its picture would not stand (a decode refused): the species stands as the Tree record it carries
         const t = await getTexture(JUNGLE_ARCHIVE);

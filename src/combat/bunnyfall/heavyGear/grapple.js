@@ -11,7 +11,7 @@ import { capsuleFits } from '../../../player/parkour.js';
 import { getPref } from '../../../systems/uiPrefs.js';
 import {
   GRAPPLE_RANGE, HOOK_SPEED, PULL_SPEED, GRAPPLE_COOLDOWN_S, GRAPPLE_MISS_COOLDOWN_S, PULL_ARRIVE, FLOOR_NORMAL_Y,
-  LEDGE_REACH, isGrappleItem,
+  LEDGE_REACH,
 } from './heavyGearIds.js';
 export const GRAPPLE_FRAME_MS = Object.freeze([200, 70, 60, 40, 60, 80, 120]);
 export const GRAPPLE_THROW_FRAME = 3;
@@ -47,6 +47,15 @@ export function grappleClick(pressed) {
   if (G.anim >= 0 || busy()) return false;
   if (grappleCooldownLeft() > 0) { say(t('grapple.coiling', 'The rope is still being coiled.')); return false; }
   G.anim = 0; G.released = false;
+  return true;
+}
+
+/** Fire the grappling hook directly from Mystic Arts (no inventory item required, launches on next motor step). */
+export function triggerMysticGrapple(speak = null) {
+  if (typeof speak === 'function') bindGrappleSay(speak);
+  if (G.anim >= 0 || busy()) return false;
+  if (grappleCooldownLeft() > 0) { say(t('grapple.coiling', 'The rope is still being coiled.')); return false; }
+  G.wanted = true;
   return true;
 }
 
@@ -241,9 +250,7 @@ export function stepGrappleRig({ dt, entity, paralyzed, ready, down, say: speak 
   const edge = !!down && !_hookWas && !paralyzed;
   _hookWas = !!down;
   if (edge) {
-    const hasHook = (entity?.items ?? []).some(isGrappleItem);
-    if (!hasHook) say(t('grapple.noHook', 'You do not have a grappling hook.'));
-    else if (!ready) say(t('grapple.busy', 'Your hands are busy.'));
+    if (!ready) say(t('grapple.busy', 'Your hands are busy.'));
     else grappleClick(true);
   }
   if (paralyzed) stopGrappleWindup();

@@ -75,8 +75,8 @@ export const JUNGLE = Object.freeze({
   /** a cell's side (tiles - a power of two dividing a pixel's 128, so cells never straddle a pixel); SPREAD: every other
    *  cell is a canopy site (canopySite - a quincunx on the world's lattice) */
   cell: 2,
-  /** a whole jungle site's chance of a canopy tree */
-  canopy: 0.9,
+  /** a whole jungle site's chance of a canopy tree (-20% density) */
+  canopy: 0.72,
   /** the glades: forestCover read this far off (tiles), open below edge[0], closed canopy above edge[1] */
   glade: Object.freeze({ off: Object.freeze([4096.5, -2048.5]), edge: Object.freeze([0.385, 0.44]) }),
   /** a canopy tree's share standing above the rest, and the two storeys' scales (the owner's tree is 1) */
@@ -86,19 +86,19 @@ export const JUNGLE = Object.freeze({
   /** the understorey (SPREAD: a cell's, at most one - a young tree or a palm): a cell's chance of a young tree under a
    *  crown and in a light gap, its scale, and how far (m, times the trunk's own scale) it keeps from every canopy trunk
    *  about it - its cell's, a neighbour's, a neighbour pixel's (DOC-20) */
-  under: 0.16,
-  gapUnder: 0.42,
+  under: 0.128,
+  gapUnder: 0.336,
   underScale: Object.freeze([0.36, 0.62]),
   underClear: 4.5,
   /** how far a canopy tree's crown reaches over the ground (m, times its scale - the owner's crowns 8.7 to 9.6 m): past
    *  every crown is a light gap */
   crown: 9,
-  /** a jungle cell's chance of one of the rainforest's own Trees, the mid storey */
-  palm: 0.05,
+  /** a jungle cell's chance of one of the rainforest's own Trees, the mid storey (-20% density) */
+  palm: 0.04,
   /** the floor: a tile's chance of the rainforest's cover, under the canopy and in a glade; none within this (m) of a
-   *  canopy trunk */
-  cover: 0.5,
-  gladeCover: 0.68,
+   *  canopy trunk (-20% density) */
+  cover: 0.4,
+  gladeCover: 0.544,
   coverClear: 2.2,
   /** the ground's share of every chance, by DFU's tile record (1 dirt, 2 grass, 3 stone); anything else grows nothing */
   ground: Object.freeze({ 1: 0.7, 2: 1, 3: 0.2 }),

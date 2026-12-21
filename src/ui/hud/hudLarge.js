@@ -207,7 +207,7 @@ export const MODE_SUBRECT = Object.freeze({
  * The PANEL's own cycle (:398-414), which is NOT the keyboard's - see
  * the header. Steal > Talk > Grab > Info > wrap.
  */
-export const HUD_MODE_CYCLE = Object.freeze(['steal', 'dialogue', 'grab', 'info']);
+export const HUD_MODE_CYCLE = Object.freeze(['steal', 'dialogue', 'grab', 'info', 'build', 'tactical']);
 export const hudLargeNextMode = (mode) =>
   HUD_MODE_CYCLE[(HUD_MODE_CYCLE.indexOf(mode) + 1) % HUD_MODE_CYCLE.length];
 /** The RIGHT click (:417-438), the exact inverse of the left. */

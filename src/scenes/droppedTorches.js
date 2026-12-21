@@ -68,6 +68,7 @@ import {
   DROPPED_ARCHIVE, DROPPED_RECORD, CLIPS, MESSAGES, SECONDS_PER_CONDITION, THROW_HAND_OFFSET, FREE_HAND, rotateAboutAxis, readTorchSettings,
   vendoredTexture,
 } from '../systems/handheldTorches.js';
+import { createThrownItemsHost } from './thrownItemsHost.js';
 
 /** The mod's key for its light effect (HandheldTorchesEnemyLight.EffectKey). */
 export const ENEMY_LIGHT_EFFECT_KEY = 'HandheldTorchesEnemyLight';
@@ -107,7 +108,7 @@ export const droppedTextureUrl = (record, frame, emission = false) =>
  *          pixelKeyAt(pos) (the streaming host's, or null), settings(), rolls, say, loadTexture(record, frame) }
  */
 export function createDroppedTorches({
-  renderer, audio = null, getTexture = null, uploadRecordFrame = null, collider = () => null, foes = () => [], foeSinks = null, makeEnemiesHostile = null,
+  renderer, audio = null, getTexture = null, uploadRecordFrame = null, collider = () => null, foes = () => [], allFoes = null, foeSinks = null, makeEnemiesHostile = null,
   entity = null, camera = () => null, inside = () => true, waterLevel = () => null, pixelKeyAt = () => null,
   settings = readTorchSettings, rolls = Math.random, say = () => {}, loadTexture = defaultLoadTexture,
   onPickedUp = null,
@@ -115,6 +116,10 @@ export function createDroppedTorches({
   const dropped = [];      // { id, template, record, pos, time, batch, anim, size, loop, mirrored, pixelKey, dead }
   const projectiles = [];  // { template, time, pos, dirStart, speedStart, speedCurrent, gravityDrag, bounce, gravity, batch, size, record, lastAudio, dead, acc }
   const flames = new Map();   // foe -> { batch, anim, pos }
+  const thrownItems = createThrownItemsHost({
+    renderer, audio, collider, foes, allFoes: allFoes ?? foes, foeSinks, makeEnemiesHostile, entity, camera, pixelKeyAt, say,
+    igniteFoe: (f) => igniteFoe(f), rolls,
+  });
   let _nextId = 0;
   let _lastMinutes = null;
   let _time = 0;
@@ -385,6 +390,7 @@ export function createDroppedTorches({
       if (!p.dead && p.batch && p.anim) p.batch.frame = p.anim.tick(dt);
     }
     tickFlames(dt);
+    thrownItems.tick(dt);
   }
 
   /** The lights the host composes: a lit dropped light's range by the time left, and a burning foe's - the player torch's range. */
@@ -409,7 +415,7 @@ export function createDroppedTorches({
     for (const [f, fl] of flames) if (!f.dead) out.push(adoptLight({ x: fl.pos[0], y: fl.pos[1], z: fl.pos[2], range: playerRange }, fl));   // LIGHT-ID: a burning foe's, as it walks
     return out;
   }
-  const batches = () => [...dropped.map((d) => d.batch), ...projectiles.map((p) => p.batch), ...[...flames.values()].map((fl) => fl.batch)].filter(Boolean);
+  const batches = () => [...dropped.map((d) => d.batch), ...projectiles.map((p) => p.batch), ...[...flames.values()].map((fl) => fl.batch), ...thrownItems.batches()].filter(Boolean);
 
   /** RegisterCustomActivation's six records at 3.2 (0x7d1-0x895): what the eye ray may pick. */
   function targets() {
@@ -461,6 +467,7 @@ export function createDroppedTorches({
     for (const p of [...projectiles]) retireProjectile(p);
     for (const [, fl] of flames) if (fl.batch) renderer?.destroyBillboardBatch?.(fl.batch);
     flames.clear();
+    thrownItems.destroyAll();
   }
   /** The streaming host's sweep: a light on an evicted pixel goes with it (TrackLooseObject's parent). */
   function collectPixel(key) {
@@ -486,6 +493,7 @@ export function createDroppedTorches({
       fl.pos = [fl.pos[0] + dx, fl.pos[1] + dy, fl.pos[2] + dz];
       if (fl.batch) fl.batch.origin = fl.pos;
     }
+    thrownItems.offsetAll(offset);
   }
   /** AUDIT LANDFORMS II G1: THE GROUND MOVED UNDER A PIXEL - a rebuild the reference never makes (the road network
    *  landing, which the landforms cut metres into the land; a late World of Daggerfall pack; the gate's clearing) -
@@ -516,6 +524,10 @@ export function createDroppedTorches({
   return {
     spawnLightSource, spawnLightSourceProjectile, tick, lights, batches, targets, hoverName, activate, destroyAll, collectPixel, offsetAll, groundMoved, snapshot, restore,
     igniteFoe, foeBurning,
+    throwItem: (item, launch) => thrownItems.spawnThrownItem(item, launch),
+    foesNow: () => foes?.() ?? [],
+    allFoesNow: () => (allFoes ?? foes)?.() ?? [],
+    get thrownProjectiles() { return thrownItems.projectiles; },
     get dropped() { return dropped; }, get projectiles() { return projectiles; },
     setOnPickedUp(fn) { onPickedUp = typeof fn === 'function' ? fn : null; },
   };

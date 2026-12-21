@@ -41,9 +41,9 @@ import { walkGroundAt } from './terrainSurface.js';   // FLORA-GROUND: a plant s
 
 export const MAX_STEEPNESS = 50;   // FAR-FLORA: and the far views' woods (world/terrain/floraCover.js) - one home
 export const SLOPE_SINK_RATIO = 70;   // BANTHA1: and the jungle's (world/terrain/jungleNature.js)
-export const BASE_CHANCE_ON_DIRT = 0.2;
-export const BASE_CHANCE_ON_GRASS = 0.9;
-export const BASE_CHANCE_ON_STONE = 0.05;
+export const BASE_CHANCE_ON_DIRT = 0.16;
+export const BASE_CHANCE_ON_GRASS = 0.72;
+export const BASE_CHANCE_ON_STONE = 0.04;
 /** DefaultTerrainNature's desert scale on every chance (FAR-FLORA reads it too). */
 export const DESERT_NATURE_SCALE = 0.25;
 export const NATURE_CLEARANCE = 4;   // BANTHA1: and the jungle's
@@ -519,12 +519,12 @@ export const FOREST = Object.freeze({
   ]),
   /** the warp: how far (tiles) and how slowly (wavelength, tiles) the field's input wanders */
   warp: 48, warpWave: 140,
-  /** where the field turns from plain to forest - about 45% of the land is forest */
-  edge: Object.freeze([0.495, 0.525]),
+  /** where the field turns from plain to forest - about 55% of the land is forest */
+  edge: Object.freeze([0.485, 0.515]),
   /** a pixel samples the field every this many world tiles and reads between (a power of two dividing 128) */
   lattice: 4,
-  /** a grass tile's chances: a Tree and undergrowth inside a forest; a Tree and ground cover on a plain */
-  forestTree: 0.5, undergrowth: 0.12, plainTree: 0.02, plainCover: 0.1,
+  /** a grass tile's chances: a Tree and undergrowth inside a forest; a Tree and ground cover on a plain (-20% density) */
+  forestTree: 0.48, undergrowth: 0.096, plainTree: 0.048, plainCover: 0.08,
   /** the ground's share of those chances, by DFU's tile record (1 dirt, 2 grass, 3 stone) */
   ground: Object.freeze({ 1: 0.6, 2: 1, 3: 0.15 }),
   /** where in its tile a flat may stand (a fraction of the tile, each way) */

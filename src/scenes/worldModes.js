@@ -166,7 +166,7 @@ import { calculateAttackDamage, dice100 } from '../combat/formulas.js';   // AUD
 import { WEAPON_REACH, weaponPoseOf, applyWeaponPose as setWeaponPose } from '../combat/playerWeapon.js';   // ROAD-B: AttemptExteriorDoorBash rides the SWING's reach, not the click's; HARD2c: the sheath+hand pair, aliased because this host's own seam method carries the same name
 import { inflictPoison } from '../systems/poisons.js';   // AUDIT 39 (#64/#65): a poisoned shaft doses its mark
 import { tallySkill, skillValue, SKILLS, permanentSkillValue } from '../systems/skills.js';
-import { tallySwingSkills, SWING_FATIGUE_COST, swingFatigueCost, playPlayerVoice, playerPainVoice, makeEnemiesHostile, isBowWeapon, aimedBlowInfo, playerBlowFrame } from './hostCombat.js';   // AUDIT 21 hosts F8: the swing law, shared with the dungeon and the guards; IF: the pain cry   // ROAD-B: GameManager.MakeEnemiesHostile
+import { tallySwingSkills, SWING_FATIGUE_COST, swingFatigueCost, playPlayerVoice, playerPainVoice, makeEnemiesHostile, isBowWeapon, aimedBlowInfo, playerBlowFrame, playMissSwing } from './hostCombat.js';   // AUDIT 21 hosts F8: the swing law, shared with the dungeon and the guards; IF: the pain cry   // ROAD-B: GameManager.MakeEnemiesHostile
 import { createPopulationLane } from '../characters/npcBodies.js'; import { personLook, personActor, standingPersonLook } from '../characters/peopleBodies.js';   // MWNPC8a: the building's standing people in Morrowind bodies
 import { createNpcMarks, staticNpcRouteIn } from './npcMarksHost.js';   // NPC-MARKS: the marks over the people who do something, and the click's route built in one place
 import { createExteriorFoes } from './exteriorFoes.js'; import { INTERIOR_CLEAR } from '../render/renderer.js';   // IF: the ONE foe-pool factory - see interiorFoes below; REVIEW 2026-09-05: the mode frames clear BLACK (CameraClearManager.cs:23-25)
@@ -1803,7 +1803,7 @@ export function createWorldModes(host) {
   // HT1: the interior's dropped-torch pool - the room's, destroyed on the way in and the way out, cached with the scene
   const interiorTorches = createDroppedTorches({
     renderer, audio, getTexture, uploadRecordFrame, collider: () => player.collider ?? null,
-    foes: () => interiorFoePool().filter((f) => !sparedByPlayer(f)), foeSinks: (f) => insideFoeSinks(f), makeEnemiesHostile: () => makeEnemiesHostile(interiorEnemyDatabase()),   // AUDIT CC-B6: a thrown torch passes a companion by
+    foes: () => interiorFoePool().filter((f) => !sparedByPlayer(f)), allFoes: () => interiorFoePool(), foeSinks: (f) => insideFoeSinks(f), makeEnemiesHostile: () => makeEnemiesHostile(interiorEnemyDatabase()),   // AUDIT CC-B6: a thrown torch passes a companion by
     entity: playerEntity, camera: () => ({ pos: player.eyeAt(), feet: player.pos, yaw: cam.yaw, pitch: cam.pitch,
       forward: [Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), Math.cos(cam.yaw) * Math.cos(cam.pitch)], right: [Math.cos(cam.yaw), 0, -Math.sin(cam.yaw)], up: [0, 1, 0] }),
     inside: () => true, waterLevel: () => null, say: (l) => say(l),
@@ -11967,8 +11967,9 @@ export function createWorldModes(host) {
       envAttack(interiorCtx.actions, interiorCtx.collider, player.eye, eyeDir());
       // AUDIT 23 (C9) - WeaponManager.cs:423-424: a swing that set no
       // hitEnemy rings the no-enemy sound at the hit frame (the rig's
-      // strike-entry whoosh is gone).
-      audio.playOneShot(swingSoundFor(interiorWeapon.playerWeapon.weapon), 1.1);
+      // strike-entry whoosh is gone). FEEL-12 suppresses a duplicate whoosh
+      // when Weapon Widget already played one on swing start.
+      playMissSwing(audio, interiorWeapon, interiorWeapon.playerWeapon.weapon);
     }
     host.csaDrawParticlesBlended?.();   // CSA-F: a boat kept indoors (drawModeMeshes' boat): its drops, blended after the room's last world draw
     interiorWeapon.draw({ paralyzed });   // AUDIT 39r: ShowWeapons(false) - no viewmodel while frozen

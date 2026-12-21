@@ -10,7 +10,7 @@
 
 import { localizedText, localizedTable } from '../systems/textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
 
-export const MODES = ['steal', 'grab', 'info', 'dialogue'];
+export const MODES = ['steal', 'grab', 'info', 'dialogue', 'build', 'tactical'];
 
 /** L10N3d: ChangeInteractionMode's HUD line (PlayerActivate.cs:1404-1424)
  *  - "Interaction is now in %s mode." with the mode's own word, each a
@@ -21,6 +21,8 @@ const MODE_WORDS = localizedTable({
   grab: ['grab', 'grab'],
   info: ['info', 'info'],
   dialogue: ['dialogue', 'dialogue'],
+  build: ['build', 'build'],
+  tactical: ['tactical', 'tactical'],
 });
 export const interactionModeText = (mode) =>
   localizedText('interactionIsNowInMode', 'Interaction is now in %s mode.').replaceAll(
@@ -81,7 +83,7 @@ export function setInteractionMode(m, meta = undefined) {
  *  (systems/dungeon/dungeonSense.js) - cannot read it off the mode; it reads this count, which the press's own readers keep
  *  (townTalk.js setMode, dungeon.js's mode keys). A count and no listener: nothing to unsubscribe, nothing to leak.
  *  Not a DFU member. */
-const _asks = { steal: 0, grab: 0, info: 0, dialogue: 0 };
+const _asks = { steal: 0, grab: 0, info: 0, dialogue: 0, build: 0, tactical: 0 };
 export function askInteractionMode(m) {
   if (!MODES.includes(m)) return false;
   _asks[m]++;

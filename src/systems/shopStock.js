@@ -357,7 +357,7 @@ import {
   ENDLESS_RATIONS_STACK,
 } from './survival/items.js'; // SURV2: the general store's provisions shelf   // REST2: and online the Campfire alone, the arc Off
 import { sharedClockOn } from './worldTick.js';
-import { healingShelfCount, mintHealingPotion } from './healingSupply.js'; // POTION-COMMON: the shelf's Potions of Healing
+import { healingShelfCount, mintHealingPotion, toxicShelfCount, mintToxicPoisonFlask } from './healingSupply.js'; // POTION-COMMON & THROW-TOXIC
 import { survivalOn } from './survival/switch.js'; // SURV2: the one switch
 import { conditionBasedPricesOn, conditionCostBase } from './roleplayRealismItems/rriRealism.js'; // RRI2: the CalculateCost override's condition arm
 
@@ -756,6 +756,10 @@ export function stockShopShelf(
   // AUDIT ECON P1: on the shop's FIRST shelf alone, the one its counter sells from (worldModes.js openMerchantSell) -
   // every shelf model is its own container, stocked whole, so a shop of five shelves stocked five days' worth
   if (shelfIndex === 0) for (let n = healingShelfCount(buildingType, quality); n > 0; n--) add(mintHealingPotion());
+  if (shelfIndex === 0) {
+    for (let n = toxicShelfCount(buildingType, quality); n > 0; n--) addItem(items, mintToxicPoisonFlask());
+    if (buildingType === BUILDING_TYPES.Alchemist && quality >= 14) addItem(items, mintToxicPoisonFlask({ potent: true }));
+  }
   if (shelfIndex === 0) {
     const shopTag =
       buildingType === BUILDING_TYPES.Alchemist
@@ -1534,5 +1538,7 @@ export function stockGuildPotions({ quality = 0, gameMinutes = 0 } = {}) {
     rolls(); // Range(1, 5) - drawn, discarded, still counted
     out.push(createRandomPotion(rolls));
   }
+  out.push(mintToxicPoisonFlask());
+  if (quality >= 12) out.push(mintToxicPoisonFlask({ potent: true }));
   return out;
 }

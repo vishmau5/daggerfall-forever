@@ -158,7 +158,9 @@ import {
   tellCues,                        // TELL2: a telegraphed blow's three cues
   takeAimedShot, aimedDirection, aimedArrowMeta, aimedBlowInfo,   // TELL6d: the aimed shot's loose and its weight
   landBlowEffect,                  // TELL6e: what a landing does to the player
+  playMissSwing,                   // Bunnyfall 0.2.245-0.247 (FEEL-12): suppress duplicate miss whoosh
 } from './hostCombat.js';   // AUDIT 18: the laws every host must share
+import { meleeSight } from '../combat/meleeSight.js';   // Bunnyfall 0.2.245-0.247: edge-of-capsule melee reach + Quality check
 import { wildLootAfter } from './hostCombat.js';   // WILD1: the open zone's gold, after the chain
 import { tryPassiveBeastPacify, canParleyInteract, parleyPacifiedTag } from '../systems/parley/parleyCore.js';
 import { parleyEnabled } from '../systems/parley/parleyConfig.js';
@@ -4586,7 +4588,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   let _fpClimb = null;  // CLIMB6: the frame's climb snapshot (player/climb/climbPose.js climbRigInput) - the host's, as the move is
   // HT1: the dungeon's dropped-torch pool - doused under the block water, aged by the world clock, saved with the room
   const droppedTorches = createDroppedTorches({
-    renderer, audio, getTexture, uploadRecordFrame, collider: () => collider, foes: () => foes.filter((f) => !sparedByPlayer(f)), foeSinks: (f) => foeSinks(f), makeEnemiesHostile: () => makeAreaHostile(),   // AUDIT CC-B6: a thrown torch passes a companion by
+    renderer, audio, getTexture, uploadRecordFrame, collider: () => collider, foes: () => foes.filter((f) => !sparedByPlayer(f)), allFoes: () => foes, foeSinks: (f) => foeSinks(f), makeEnemiesHostile: () => makeAreaHostile(),   // AUDIT CC-B6: a thrown torch passes a companion by
     entity: playerEntity, camera: () => (_fpEye ? { pos: _fpEye, feet: _fpFeet, yaw: _fpYaw, pitch: _fpPitch,
       forward: [Math.sin(_fpYaw) * Math.cos(_fpPitch), Math.sin(_fpPitch), Math.cos(_fpYaw) * Math.cos(_fpPitch)], right: [Math.cos(_fpYaw), 0, -Math.sin(_fpYaw)], up: [0, 1, 0] } : null),
     inside: () => true, waterLevel: () => (_fpFeet ? blockWaterLevelAt(_fpFeet[0], _fpFeet[2]) : null), say: (l) => hudText.add(l),   // PlayerEnterExit.blockWaterLevel: the player's block
@@ -4961,12 +4963,13 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       if (f.crystal != null) return bossSight(eye, inViewFn, f);   // WB9c: a crystal of Oblivion by its surface, as he is
       if (f.host != null) return bossSight(eye, inViewFn, f);   // WB11c: one of his host by its surface
       if (f.rival != null) return bossSight(eye, inViewFn, f);   // ARENA4: my opponent by their surface
-      const c = [f.ai.feet[0], f.ai.feet[1] + (f.ai.height ?? CAPSULE_HEIGHT) / 2, f.ai.feet[2]];   // foe center (mid-capsule) - ITS capsule (REVIEW 2026-09-05), the 0.9 was the player's
-      const dx = c[0] - eye[0], dy = c[1] - eye[1], dz = c[2] - eye[2];
-      const dist = Math.hypot(dx, dy, dz);
-      const l = dist || 1;
-      const hit = collider.raycast(eye, [dx / l, dy / l, dz / l], dist);
-      return { dist, inView: inViewFn(c), losClear: !Number.isFinite(hit) || hit >= dist - 1e-3 };
+      const h = f.ai.height ?? CAPSULE_HEIGHT;
+      const c = [f.ai.feet[0], f.ai.feet[1] + h / 2, f.ai.feet[2]];   // foe center (mid-capsule) - ITS capsule (REVIEW 2026-09-05), the 0.9 was the player's
+      return meleeSight(eye, c, {
+        height: h,
+        inView: inViewFn,
+        raycast: (o, d, max) => collider.raycast(o, d, max),
+      });
     };
     for (const cr of gateCrystalBodies()) { cr._backFacing = false; live.push(cr); }   // WB9c: the Reckoning's crystals, bodies the swing meets as it meets him
     for (const hb of gateHostBodies()) { hb._backFacing = false; live.push(hb); }   // WB11c: his host, bodies the swing meets (its facing is the relay's walk, not a body's - no backstab)
@@ -8294,8 +8297,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         if (hitEnemy) tallySwingSkills(playerEntity, playerWeapon.weapon, playerWeapon.blowWeight);
         // AUDIT 23 (C9) - WeaponManager.cs:423-424: the swing sound
         // fires at the HIT FRAME of a swing that hit no enemy (never
-        // at strike entry, where the rig used to play it).
-        else audio.playOneShot(swingSoundFor(playerWeapon.weapon), 1.1);
+        // at strike entry, where the rig used to play it). FEEL-12: skipped when widget already played it.
+        else playMissSwing(audio, weaponRig, playerWeapon.weapon);
       }
     }
     // ENHANCED AI 4: his enemy.js:404 - the findPath budget is refilled

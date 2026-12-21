@@ -61,6 +61,10 @@ import { setLightSource, addLightSourceListener } from './lightSource.js'; // DI
 import { noteFirstUse } from './tutorials.js'; // TUT1: the first touch of a system pops its tutorial page
 
 export const HANDHELD_TORCHES_VENDOR = 'handheld-torches';
+let _suppressTorchThrow = false;
+/** THROW-ITEMS: yield TorchThrow on KeyX while weighted item throwing owns KeyX. */
+export function setSuppressTorchThrow(v) { _suppressTorchThrow = !!v; }
+export const isTorchThrowSuppressed = () => _suppressTorchThrow;
 export const HANDHELD_TORCHES_MOD = Object.freeze({
   guid: '5922796c-9fa0-4e2f-8aaa-7c9702015813',
   title: 'Handheld Torches',
@@ -940,7 +944,7 @@ export function createHandheldTorches({
     if (refresh) refreshSprite();
     // the keys (0x17e1-0x19f4): GetKeyDown, GetKey, GetKeyUp of the three KeyCodes - KB1: the registry's three
     // actions, held through the host's `actionDown`; the edges are the mod's own, off last frame's held set
-    const down = (action) => !!c.actionDown?.(action);
+    const down = (action) => (action === 'TorchThrow' && _suppressTorchThrow ? false : !!c.actionDown?.(action));
     const pressed = (action) => down(action) && !w.keysLast.has(action);
     const released = (action) => !down(action) && w.keysLast.has(action);
     if (pressed('TorchToggleLight')) toggleLightPress();

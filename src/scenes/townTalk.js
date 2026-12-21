@@ -828,6 +828,7 @@ export function createTownTalk({ renderer, canvas, fetchBytes, playerEntity, reg
     // non-pausing readout answered "consumed" with nobody under the ray, so no door, pile or townsperson opened
     // while it stood; a person's window now takes its slot, and the rest of the ladder runs as it does without one.
     if (overlay && talkPaused()) return true;
+    if (getInteractionMode() === 'build' || getInteractionMode() === 'tactical') return false;
     const near = nearestPerson(camPos, fwd, persons);
     const best = near?.entry ?? null, bestDist = near?.distance ?? Infinity;
     // AUDIT 23 (ui-native-3) - PlayerActivate.cs:76/:771-798: the ray

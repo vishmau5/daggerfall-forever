@@ -7,10 +7,15 @@ import { overlayOpen } from '../ui/enhanced/enhancedOverlays.js';
 import { eventMeans, isTextEntryTarget } from '../ui/input.js';
 import { rayDirFromScreen } from './tapRay.js';
 import { liveFoeTargets, liveFoeFor, pickActivatableHit } from './activate.js';
+import { getInteractionMode, setInteractionMode, onInteractionModeChange } from './interactionMode.js';
 
 let _active = false;
 let _inspectOpen = false;
 let _releaseCursor = null;
+let _modeBeforeTactical = 'grab';
+let _boundCanvas = null;
+let _boundIsOnline = () => false;
+let _syncingMode = false;
 const _listeners = new Set();
 const NO_WALL_COLLIDER = Object.freeze({ raycast: () => Infinity });
 
@@ -50,12 +55,27 @@ export function exitTacticalPause({ relock = false, canvas = null } = {}) {
     requestLook(canvas);
   }
   notify();
+  if (getInteractionMode() === 'tactical' && !_syncingMode) {
+    _syncingMode = true;
+    try { setInteractionMode(_modeBeforeTactical || 'grab', { source: 'tactical-exit' }); } finally { _syncingMode = false; }
+  }
   return true;
 }
 
 export function toggleTacticalPause({ online = false, relock = true, canvas = null } = {}) {
   return _active ? exitTacticalPause({ relock, canvas }) : enterTacticalPause({ online });
 }
+
+onInteractionModeChange(({ mode, prev }) => {
+  if (_syncingMode) return;
+  if (mode === 'tactical') {
+    _modeBeforeTactical = prev && prev !== 'tactical' ? prev : 'grab';
+    if (!_active) enterTacticalPause({ online: _boundIsOnline() });
+  } else if (_active) {
+    _syncingMode = true;
+    try { exitTacticalPause({ relock: true, canvas: _boundCanvas }); } finally { _syncingMode = false; }
+  }
+});
 
 /**
  * Bind TacticalPause, InspectTarget, and Escape-to-exit-tactical-pause on capture phase.
@@ -67,6 +87,8 @@ export function bindTacticalPauseKeys({
   onInspect = () => {},
 } = {}) {
   if (typeof addEventListener !== 'function') return () => {};
+  _boundCanvas = canvas;
+  _boundIsOnline = () => !!isOnline();
   const onKey = (e) => {
     if (e.repeat || isTextEntryTarget(e.target)) return;
     if (eventMeans(e, 'TacticalPause')) {
@@ -92,6 +114,7 @@ export function bindTacticalPauseKeys({
   addEventListener('keydown', onKey, true);
   return () => {
     removeEventListener('keydown', onKey, true);
+    if (_boundCanvas === canvas) { _boundCanvas = null; _boundIsOnline = () => false; }
     if (_active) exitTacticalPause({ relock: false });
   };
 }

@@ -58,6 +58,7 @@ import { setCrimeCommitted } from '../systems/court.js';   // V4: the one crime 
 import { tallyCrimeGuildRequirements } from '../systems/crimeGuilds.js';   // CG2: the TG/DB tally
 import { entityIsParalyzed, chronoTimeScale, applyEnemyMotorEffectFlags, concealmentFlags } from '../systems/effects.js';   // AUDIT 24 (wave 32): the watch is paralysable too   // A5: the enemy Levitate arm, the foe-target concealment closure + EntityConcealmentBehaviour's visual
 import { hasMagickaToCast } from '../characters/enemy/enemyCasting.js';   // AUDIT 24 (wave 35) / D9: GetDestination's magic term
+import { meleeSight } from '../combat/meleeSight.js';   // Bunnyfall 0.2.245-0.247: edge-of-capsule melee reach + Quality check
 import { setEnemyAlert } from '../systems/encounters.js';   // AUDIT 24 (wave 36): EnemySenses:531-535 / EnemyDeath:131-136
 import { FALL_DAMAGE_THRESHOLD, FALL_HP_PER_METRE, CAPSULE_RADIUS, CAPSULE_HEIGHT } from '../player/motor.js';   // AUDIT 24 (wave 36): ApplyFallDamage, for the watch too   // ROAD-B: PlayerController.radius, for the indoor arm's door clearance
 import { findLowestOuterInteriorDoor } from '../player/enterExit.js';   // ROAD-B: DaggerfallInterior.FindLowestOuterInteriorDoor
@@ -1673,16 +1674,13 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
     const live = guards.filter((g) => !g.dead && !playerSpares(g));   // RAID-GUARDS: protection, or a raid here
     if (!live.length) return false;
     const canSee = (g) => {
-      const c = [g.ai.feet[0], g.ai.feet[1] + (g.ai.height ?? 1.8) / 2, g.ai.feet[2]];   // REVIEW 2026-09-05: the watchman's own capsule centre
-      const dx = c[0] - eye[0], dy = c[1] - eye[1], dz = c[2] - eye[2];
-      const dist = Math.hypot(dx, dy, dz);
-      const l = dist || 1;
-      const hit = collider.raycast(eye, [dx / l, dy / l, dz / l], dist);
-      // WeaponManager.cs:951-955 applies `if (!IsPositionInCameraView
-      // (center)) canHit = false;` UNCONDITIONALLY, before the LOS
-      // test - so a missing projection cannot mean "accept". This
-      // default was ACCEPT, contradicting cameraView.js's own note.
-      return { dist, inView: view ? view(c) : false, losClear: !Number.isFinite(hit) || hit >= dist - 1e-3 };
+      const h = g.ai.height ?? 1.8;
+      const c = [g.ai.feet[0], g.ai.feet[1] + h / 2, g.ai.feet[2]];   // REVIEW 2026-09-05: the watchman's own capsule centre
+      return meleeSight(eye, c, {
+        height: h,
+        inView: view,
+        raycast: (o, d, max) => collider.raycast(o, d, max),
+      });
     };
     let any = false;
     const feelHits = [];

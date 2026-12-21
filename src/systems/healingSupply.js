@@ -40,6 +40,7 @@
 //
 // A departure (Ledger A, POTION-COMMON; POT-THIN its numbers).
 import { createPotion, registerTabledLootHandler, registerEnemyLootExtra, CLASSIC_RECIPE_KEYS } from './loot/loot.js';
+import { createToxicPoisonFlask } from './alchemy/alchemyEngine.js';
 import { BUILDING_TYPES } from '../world/buildingNames.js';
 import { renownLootQuarters, lootEased } from './renownLoot.js'; // RENOWN-LOOT: the chances by the roller's Renown
 
@@ -81,12 +82,25 @@ export function healingSupplyChances(quarters = renownLootQuarters()) {
 export const mintHealingPotion = () => createPotion(HEALING_RECIPE_KEY);
 /** MAGICKA-COMMON: a Potion of Restore Power, the same mint. */
 export const mintMagickaPotion = () => createPotion(MAGICKA_RECIPE_KEY);
+/** Throwable Toxic Poison Flask (standard or potent). */
+export const mintToxicPoisonFlask = (opts) => createToxicPoisonFlask(opts);
+/** Looting foe / J-O dungeon pile drop chances (%) for Toxic Poison Flasks. */
+export const TOXIC_ENEMY_CHANCE = 3;
+export const TOXIC_PILE_CHANCE = 5;
 
 /** How many Potions of Healing a shop stocks for the day, on its first shelf: an alchemist 2 + a fifth of its quality
  *  (2-6), a general store 1 + a tenth (1-3), any other shop none. */
 export function healingShelfCount(buildingType, quality) {
   const q = Math.max(0, Math.trunc(Number(quality) || 0));
   if (buildingType === BUILDING_TYPES.Alchemist) return 2 + Math.trunc(q / 5);
+  if (buildingType === BUILDING_TYPES.GeneralStore) return 1 + Math.trunc(q / 10);
+  return 0;
+}
+
+/** How many throwable Toxic Poison Flasks a shop stocks on its first shelf (no RNG draw). */
+export function toxicShelfCount(buildingType, quality) {
+  const q = Math.max(0, Math.trunc(Number(quality) || 0));
+  if (buildingType === BUILDING_TYPES.Alchemist) return 2 + Math.trunc(q / 6);
   if (buildingType === BUILDING_TYPES.GeneralStore) return 1 + Math.trunc(q / 10);
   return 0;
 }
@@ -103,6 +117,12 @@ export function maybeAddMagickaPotion(items, pct, rolls = Math.random) {
   items.push(mintMagickaPotion());
   return true;
 }
+/** Roll `pct` percent to add a throwable Toxic Poison Flask into `items`. */
+export function maybeAddToxicPoison(items, pct, rolls = Math.random) {
+  if (!Array.isArray(items) || !(rolls() * 100 < pct)) return false;
+  items.push(mintToxicPoisonFlask());
+  return true;
+}
 
 /** Every host's install (scenes/shared.js, after the smithing install, so a field kit's roll still comes first): the
  *  potions into a J-O pile and onto a looting foe - the healing potion's draw, then the magicka potion's. */
@@ -114,11 +134,13 @@ export function installHealingSupply() {
       const { pile } = healingSupplyChances(quarters);
       maybeAddHealingPotion(items, pile.healing, rolls);
       maybeAddMagickaPotion(items, pile.magicka, rolls);
+      maybeAddToxicPoison(items, TOXIC_PILE_CHANCE, rolls);
     }
   });
   registerEnemyLootExtra('healing-potion', ({ items, rolls, quarters }) => {
     const { enemy } = healingSupplyChances(quarters);
     maybeAddHealingPotion(items, enemy.healing, rolls);
     maybeAddMagickaPotion(items, enemy.magicka, rolls);
+    maybeAddToxicPoison(items, TOXIC_ENEMY_CHANCE, rolls);
   });
 }

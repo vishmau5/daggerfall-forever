@@ -94,6 +94,10 @@ export function bloodCentre(feet, height) {
 let _splashObserver = null;
 export function setSplashObserver(fn) { _splashObserver = typeof fn === 'function' ? fn : null; }
 
+const _activeHitEffectsByRenderer = new WeakMap();
+/** Active hit-effects pool for `renderer` (updated on creation and tick). */
+export const activeHitEffectsForRenderer = (renderer) => (renderer ? _activeHitEffectsByRenderer.get(renderer) ?? null : null);
+
 export function createHitEffects({
   renderer, getTexture, uploadRecordFrame, onSpawn = null, onRetire = null,
   // BLOOD1a: the mark pool, HANDED IN rather than built here.
@@ -224,7 +228,8 @@ export function createHitEffects({
     if (i >= 0) live.splice(i, 1);
   }
 
-  return {
+  let api = null;
+  api = {
     /** ShowBloodSplash (:26-39). `bloodIndex` picks the record, so the
      *  six rows DFU gives a 2 splash differently from everything else. */
     showBloodSplash: (bloodIndex, pos, facing = null, hit = null) => {
@@ -332,6 +337,7 @@ export function createHitEffects({
       };
     },
     tick(dt) {
+      if (renderer && api) _activeHitEffectsByRenderer.set(renderer, api);
       // BLOOD1b: THE CHUNKS RIDE THIS, and deliberately rather than
       // through a call of their own - the same reading as `offsetAll`
       // below. Every host that animates its splashes already calls
@@ -393,4 +399,6 @@ export function createHitEffects({
     },
     _live: live,
   };
+  if (renderer) _activeHitEffectsByRenderer.set(renderer, api);
+  return api;
 }

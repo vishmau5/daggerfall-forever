@@ -157,6 +157,7 @@ import { isTouchDevice } from './touchDevice.js';
 export { isTouchDevice };
 import { touchButtonSlots, layoutTouchCorner, attackStroke } from './touchButtons.js';
 import { setTouchHeld, clearTouchHeld } from './touchHeld.js';   // AUDIT TECH-FEEDBACK II F6: a hold button's action, held   // TOUCH-BUTTONS: the corner is the player's
+import { getInteractionMode, onInteractionModeChange } from '../../player/interactionMode.js';
 
 const KEY_NAMES = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', KeyZ: 'z', Space: ' ', ShiftLeft: 'Shift', Tab: 'Tab', Escape: 'Escape', Enter: 'Enter', ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown', Equal: '=', Minus: '-' };
 function synth(type, code) {
@@ -409,6 +410,7 @@ export function attachTouch(canvas, hooks = {}) {
       if (action.kind === 'hold') {
         b = button(action.glyph, ...at, () => { slotHeld.set(b, downAction(action.id)); setTouchHeld(action.id, true); }, () => { const c = slotHeld.get(b) ?? null; slotHeld.delete(b); upCode(c, liveNeeds()); setTouchHeld(action.id, false); });
         if (action.id === 'Jump') jumpSlides(b);   // EG-ZH: in the Spire a Jump press that keeps sliding becomes look
+        if (action.id === 'ThrowItem') throwSlides(b);   // THROW-ITEMS: drag finger while holding Throw to aim the parabolic arc
       } else if (action.kind === 'tap') {
         // AUDIT CAPTAIN'S SEA S2: a SHARE's action (the Spyglass on K beside the road's follow) by the host's own door -
         // its key is its partner's too, and a tapped K followed the road ashore
@@ -429,6 +431,7 @@ export function attachTouch(canvas, hooks = {}) {
             const mine = seq();
             afterFrames(() => { if (attacking === b && attackSeq === mine) { attacking = null; hooks.attack(0, 0, false); } });
           });
+        throwSlides(b);   // Bunnyfall #33: drag thumb while holding Attack to steer camera during heavy swing charge
       }
       if (!b) continue;
       b.setAttribute?.('aria-label', action.label);   // (the test harness's stub element has none)
@@ -454,12 +457,29 @@ export function attachTouch(canvas, hooks = {}) {
       hooks.look?.(dx * TOUCH_LOOK_GAIN * lookNorm(), dy * TOUCH_LOOK_GAIN * lookNorm());
     }, { passive: false });
   }
+  // THROW-ITEMS: dragging the thumb while holding the Throw button steers the camera to aim the 3D arc.
+  function throwSlides(b) {
+    let at = null;
+    b.addEventListener('touchstart', (e) => { const t = e.changedTouches?.[0]; at = t ? [t.clientX, t.clientY] : null; }, { passive: false });
+    b.addEventListener('touchmove', (e) => {
+      e.preventDefault?.();
+      const t = e.changedTouches?.[0];
+      if (!t || !at) return;
+      const dx = t.clientX - at[0], dy = t.clientY - at[1];
+      at = [t.clientX, t.clientY];
+      if (hooks.cardTable?.() || hooks.paused?.()) return;
+      hooks.look?.(dx * TOUCH_LOOK_GAIN * lookNorm(), dy * TOUCH_LOOK_GAIN * lookNorm());
+    }, { passive: false });
+    b.addEventListener('touchend', () => { at = null; }, { passive: false });
+    b.addEventListener('touchcancel', () => { at = null; }, { passive: false });
+  }
+  let offModeSync = null;
   if (hooks.cycleMode) {
-    // T3-touch: NextInteractionMode (Steal > Grab > Info > Talk wrap,
-    // verbatim order) - the phone's path to the F1-F4 modes. The
-    // label shows the LIVE mode (grab is the boot default).
-    modeBtn = button('grab', edge('right', 160), edge('bottom', 16), 64,
+    // T3-touch: NextInteractionMode (Steal > Grab > Info > Talk > Build > Tactical wrap) -
+    // the phone's path to the interaction modes. Stays live-synced when mode changes elsewhere.
+    modeBtn = button(getInteractionMode() || 'grab', edge('right', 160), edge('bottom', 16), 64,
       () => { modeBtn.textContent = hooks.cycleMode(); });
+    offModeSync = onInteractionModeChange(({ mode }) => { if (modeBtn) modeBtn.textContent = mode; });
   }
   // AUDIT SOC C9: THE PHONE'S OWN F. SOC5 gave the port an action of its
   // own - SocialInteract, KeyF - and the whole of the social arc behind
@@ -745,11 +765,14 @@ export function attachTouch(canvas, hooks = {}) {
   // DFF-ANDROID: the Android layer's X Attack button turns the camera with the finger that holds it - the same look,
   // gain and sensitivity a drag on the screen has (android.js)
   globalThis.__dffTouchLook = (dx, dy) => { if (!hooks.paused?.()) hooks.look?.(dx * TOUCH_LOOK_GAIN * lookNorm(), dy * TOUCH_LOOK_GAIN * lookNorm()); };
+  // DFF-ANDROID: zero-DOM menu check so android.js does not force layout reflows every 300 ms to detect open overlays
+  const menuOpen = () => !!(hooks.overlayActive?.() || overlayOpen());
+  globalThis.__dffMenuOpen = menuOpen;
 
   return {
     el: ui,
     setLockDot,
     axes: () => (stickId !== null && getPref('touchAnalogStick') ? { x: stickX, y: stickY } : null),   // TI2
-    dispose() { clearInterval(navTimer); setGyro(false); closeEntry(); clearTouchHeld(); ui.remove(); if (_openEntry === openEntry) _openEntry = null; },   // RPT1026-MISC TOUCH-FIELD: a layer gone raises no entry - AUDIT RPT1026 L1: and takes its entry, the page's own now
+    dispose() { offModeSync?.(); clearInterval(navTimer); setGyro(false); closeEntry(); clearTouchHeld(); ui.remove(); if (_openEntry === openEntry) _openEntry = null; if (globalThis.__dffMenuOpen === menuOpen) delete globalThis.__dffMenuOpen; },   // RPT1026-MISC TOUCH-FIELD: a layer gone raises no entry - AUDIT RPT1026 L1: and takes its entry, the page's own now
   };
 }

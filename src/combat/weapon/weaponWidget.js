@@ -56,6 +56,7 @@
 // Re-exported here because this is still the mod's front door.
 import {
   readWidgetSettings,
+  moveTowards2,
   offsetStep,
   bobStep,
   inertiaStep,
@@ -88,6 +89,7 @@ import { liveStat } from '../../systems/statMods.js';
 import {
   getMeleeWeaponAnimTime,
   bowReloadSeconds,
+  blowSchedule,
   CLASSIC_UPDATE_INTERVAL,
   HIT_FRAME_MELEE,
   HIT_FRAME_BOW,
@@ -242,6 +244,12 @@ export function createWeaponWidget({
   const machineIsAttacking = () => !!ctx?.machine && ctx.machine.state !== 'Idle';
   const machineFrame = () => ctx?.machine?.frame ?? 0;
   const hitFrame = () => (ctx?.machine?.isBow ? HIT_FRAME_BOW : HIT_FRAME_MELEE);
+  // FEEL-08: seconds until the machine's blow lands; Infinity when unavailable (wind-up falls back to waiting for hitFrame).
+  const untilHit = () => {
+    const m = ctx?.machine;
+    const sc = m ? blowSchedule(m, liveSpeed(), animCtx(), 0) : null;
+    return sc && Number.isFinite(sc.hitAt) ? sc.hitAt - (Number(m.acc) || 0) : Infinity;
+  };
   const liveSpeed = () => (ctx?.entity ? liveStat(ctx.entity, 'speed') : 50);
   // RRI2: what GetMeleeWeaponAnimTime's C# signature carries. TWO-HANDS: the rig's own ctx when it hands one (the striking
   // hand - PlayerWeapon.swingCtx), so the clone's swing runs on the clock the machine does (an off-hand blow's held ticks
@@ -311,8 +319,11 @@ export function createWeaponWidget({
   function playSheatheSound() {
     audio?.playOneShot?.(SHEATHE_CLIP, 1, 1);
   }
+  // FEEL-12: remember when the swing sound played so hosts do not play a second miss whoosh.
+  let swungAt = -Infinity;
   /** PlaySwingSound: the weapon's swing clip at volume 1.1 (pitch 1 x AttackSpeedScale, which nothing here scales). */
   function playSwingSound() {
+    swungAt = globalThis.performance?.now?.() ?? Date.now();
     audio?.playOneShot?.(swingSoundFor(w.specificWeapon), 1.1, 1);
   }
 
@@ -601,8 +612,10 @@ export function createWeaponWidget({
     if (w.s.swingWindup === WINDUP.FirstFrame) changeWeaponState(state);
     else changeWeaponState(S.Idle);
     if (w.s.swingRecoveryOverride && recoveryOverride()) tickTime *= 0.5;
-    // the wind-up: the pose the setting names, held until the ORIGINAL reaches its hit frame
-    while (machineIsAttacking() && machineFrame() < hitFrame()) {
+    // FEEL-08: begin strike frames early enough that the visual contact frame aligns with the machine's hit frame.
+    const from = w.s.swingWindup === WINDUP.FirstFrame || w.s.swingWindup === WINDUP.Idle ? 0 : -1;
+    const lead = (hitFrame() - from) * tickTime;
+    while (machineIsAttacking() && machineFrame() < hitFrame() && untilHit() > lead) {
       if (w.s.swingWindup === WINDUP.FirstFrame) w.currentFrame = 0;
       else if (w.s.swingWindup === WINDUP.Idle) {
         if (offsetOverride()) w.offsetTarget = leanFor(state, w.flipHorizontal);
@@ -619,6 +632,16 @@ export function createWeaponWidget({
     }
     changeWeaponState(state);
     playSwingSound();
+    while (machineIsAttacking() && machineFrame() < hitFrame()) {
+      const want = Math.min(hitFrame() - 1, hitFrame() - 1 - Math.floor(Math.max(0, untilHit()) / tickTime));
+      while (w.currentFrame < want) {
+        w.offsetTarget = [0, 0];
+        w.offsetCurrent = [0, 0];
+        w.currentFrame += 1;
+        updateWeapon();
+      }
+      yield FRAME;
+    }
     if (w.s.recoil && w.s.recoilEnvironment && checkForEnvDamage()) w.hasCurrentAttackHit = true;
     yield FRAME;
     if (w.hasCurrentAttackHit) {
@@ -1095,6 +1118,13 @@ export function createWeaponWidget({
       w.armsMoveSmooth = ba.moveSmooth;
       w.armsBobSmooth = ba.bobSmooth;
       w.armsPosition = [w.armsPosition[0] + ba.delta[0], w.armsPosition[1] + ba.delta[1]];
+    } else if (w.s.bob) {
+      // Ease the idle bob back to rest when a swing starts so the sprite never snaps.
+      w.bobSmooth = moveTowards2(w.bobSmooth, [0, 0], dt * w.s.bobSmoothSpeed);
+      w.armsBobSmooth = moveTowards2(w.armsBobSmooth, [0, 0], dt * w.s.bobSmoothSpeed);
+      w.position = [w.position[0] + w.bobSmooth[0], w.position[1] + w.bobSmooth[1]];
+      w.armsPosition = [w.armsPosition[0] + w.armsBobSmooth[0], w.armsPosition[1] + w.armsBobSmooth[1]];
+      w.swayDx.bob += w.bobSmooth[0];
     }
     // Inertia (0x1fc0-0x2243): the look and the body's motion lag the sprite, and forward motion scales it
     if (w.s.inertia && w.weaponState === S.Idle) {
@@ -1434,6 +1464,9 @@ export function createWeaponWidget({
     armsTransform,
     transformRect,
     pairRect,
+    swungRecently(ms = 400, now = globalThis.performance?.now?.() ?? Date.now()) {
+      return now - swungAt <= ms;
+    },
     /** The mod's `showWeapon` / `hideWeapon` messages. */
     setShowWeapon(v) {
       w.showWeapon = !!v;

@@ -37,6 +37,15 @@ try { bfSetBlockPipSource(bfGuardPips); } catch { queueMicrotask(() => bfSetBloc
 import { stepFullDraw as bfStepFullDraw } from '../bunnyfall/renaissance/fullDraw.js';   // BF-REN1
 import { loadBallistaArt as bfLoadBallistaArt, stepBallistaRig as bfStepBallistaRig } from '../bunnyfall/heavyGear/ballistaRig.js';   // BF-GEAR2
 import { stepHeavyGearView as bfStepHeavyGearView, hideHeavyGearOverlay as bfHideHeavyGearOverlay } from '../bunnyfall/heavyGear/heavyGearOverlay.js';
+import { stepThrownItemRig, resetThrownItemRig, isThrowItemAiming } from '../thrownItemsRig.js';
+import { stepMysticArtsRig, resetMysticArtsRig, isMysticArtsActive } from '../mysticArtsRig.js';
+import { basicPose, resetBasicPose } from '../bunnyfall/basicPose.js';
+import { poseStrikeRect } from '../bunnyfall/strikeMotion.js';
+import { HEAVY, chargeLevel, chargeDraw, heavySwingsOn } from '../bunnyfall/heavySwing.js';
+import { dodgeWindowState, dodgeIframesOn } from '../bunnyfall/dodgeWindow.js';
+import { meleeQuality } from '../meleeSight.js';
+import { moveFeelEnabled } from '../../player/moveFeel.js';
+import { setValue as setDfuSetting } from '../../systems/settings/settings.js';
 import { PlayerWeapon, WEAPON_REACH, setWeaponPoseProbe, weaponPoseOf, USING_RIGHT_HAND_TEXT, handDesc } from '../playerWeapon.js';   // RR1: the rig's drawn state and weapon type, for laws that ask off-rig
 import { applyBlockPose } from './blockPose.js';
 import { eotbBody } from '../../player/eyeOfTheBeholder/eotbBody.js';   // EOTB5: the sprite body, for a player with no Morrowind data
@@ -79,7 +88,7 @@ import { fieldOfView } from '../../ui/viewSettings.js';   // CLIMB-HANDS II: the
 import { fpArm, hasAmmoFor } from '../fpArm.js';
 import { playerFp3dOn, playerTp3dOn } from '../../characters/npcBodies.js';
 import { ammoCountFor } from '../../systems/inventory.js';   // AUDIT 68 S27-ammoCount-dup: the quiver's count, from the spend law's own module
-import { getPref } from '../../systems/uiPrefs.js';   // MWA1: the arms switch
+import { getPref, setPref } from '../../systems/uiPrefs.js';   // MWA1: the arms switch
 import { morrowindDataCount, morrowindDataFingerprint, registerMorrowindData, morrowindDataCounted, countMorrowindArchives } from '../../scenes/dataSource.js';   // MWA1: are the archives attached; AUDIT 65 XL-6: and measured; MW-EARLY: and counted
 import { mwRaceId } from '../../formats/morrowind/mwNpc.js';   // TR2: the one race-id spelling
 import { TEMPLATES } from '../../systems/useItem.js';   // MW-D51: the Torch template - the lit light the Morrowind hand holds
@@ -126,7 +135,7 @@ import { spellHandOf, tellSpellHand, castPending, drawSpellHand, guardDrop } fro
 import { stepTechnique, claimShot, techniqueFlying, TECHNIQUE_ACTION, SIGNATURE_ACTION } from '../techniques.js';
 import { touchHeld } from '../../ui/touch/touchHeld.js';   // AUDIT TECH-FEEDBACK II F6: the Martial technique's touch button   // TECH1: the technique key - every host's rig steps the one runner
 import '../../systems/martialPowers.js';   // MARTIAL3/4 (bible/05-Combat/Martial-Specialisations.md): what the martial paths and the weapons past 100 DO - registered at import, so every host's rig (exterior.js, world.js, worldModes.js' interiors, dungeonContext.js' dungeons) has them
-import { techniqueHands } from '../technique/techniqueFx.js';   // TECH-FX: a technique's push of the first-person layer
+import { techniqueHands, techniqueMotion } from '../technique/techniqueFx.js';   // TECH-FX: a technique's push of the first-person layer + Bunnyfall 0.2.245 swing pose scale
 import { tacticalConsumeHandsDip } from '../tacticalConsume.js';
 import { isDfuCastMode, isTacticalCasting, tacticalCastElement, tacticalCastFrameIndex, cancelTacticalCast, takeTacticalReleaseOpts } from '../tacticalCast.js';
 import { combatSimScale, onPlayerEnvHit } from '../combatFeel.js';
@@ -904,6 +913,31 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   });
   const bindBody = () => eotbBody.attach(renderer, eotbState);
   bindBody();
+  const _bf33 = {
+    charge: 0, heavyReady: false, heavyFull: false, heavySwinging: false,
+    iframeLeft: 0, evaded: 0, heavyOn: true, dodgeOn: true, moveFeelOn: true, meleeQuality: false,
+  };
+  const bf33State = () => {
+    const ch = playerWeapon.charge;
+    const heldS = ch && ch.held > 0 ? ch.held : 0;
+    const dw = dodgeWindowState();
+    const nowS = (globalThis.performance?.now?.() ?? Date.now()) / 1000;
+    _bf33.charge = chargeDraw(heldS);
+    _bf33.heavyReady = chargeLevel(heldS) != null;
+    _bf33.heavyFull = heldS >= HEAVY.fullS;
+    _bf33.heavySwinging = playerWeapon.heavy != null && playerWeapon.machine.state !== 'Idle';
+    _bf33.iframeLeft = dw.until > nowS ? dw.until - nowS : 0;
+    _bf33.evaded = dw.evaded | 0;
+    _bf33.heavyOn = heavySwingsOn();
+    _bf33.dodgeOn = dodgeIframesOn();
+    _bf33.moveFeelOn = moveFeelEnabled();
+    _bf33.meleeQuality = meleeQuality();
+    return _bf33;
+  };
+  const bf33Set = (key, val) => {
+    if (key === 'bfHeavySwings' || key === 'bfDodgeIframes' || key === 'bfMoveFeel') setPref(key, !!val);
+    else if (key === 'MeleeAttackDetection') setDfuSetting('MeleeAttacks', 'MeleeAttackDetection', val ? 1 : 0);
+  };
   // AUDIT 68 S09-rig-globals-last-built: the pose probe, PCAAO's hook and
   // the popup sink are module singletons too - re-claimed each frame
   // beside bindArm/bindBody, so the stepping rig owns them (AUDIT 39's law).
@@ -911,6 +945,8 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     setWeaponPoseProbe(poseProbe);
     setAttackOnPlayerHook(attackOnPlayer);
     eotbCamera.setPopup(say);   // EOTB-IL: DaggerfallUI.PopupMessage, for the two Debug.ShowMessages lines
+    globalThis.__dffBf33 = bf33State;
+    globalThis.__dffSetBf33 = bf33Set;
   };
   bindGlobals();
   eotbCamera.loadSettings(modSetting);
@@ -986,7 +1022,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   /** HAND-WRAPS (AUDIT C2): the Morrowind hands' one glow - the first pair's of the right fist, then the left, with one. */
   const wrapsMeshGlow = () => { for (const h of ['R', 'L']) { const w = playerWeapon.wrapsOf(h); const g = w ? meshGlow(w) : null; if (g) return g; } return null; };
   const heldType = (item) => (glowOf(item) ? plainWeaponType(weaponTypeForItem(item)) : weaponTypeForItem(item));
-  let _dx = 0, _dy = 0, _held = false;
+  let _dx = 0, _dy = 0, _held = false, _pressLatched = false;
   let wolfForm = false, wolfSkin = null;   // WEREWOLF1 / SHADOW-FANG (AUDIT D5): the form handed to the rig last, and the skin read at its change
 
   function artFor(held) {
@@ -1811,6 +1847,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     attackInput(dx, dy, held) {
       _held = held;   // AUDIT 68 S09-sheathed-swing: the latch mirrors the live button (HasAction) - a release while sheathed is still a release
       if (playerWeapon.sheathed || (entity?.equipCountdown ?? 0) > 0) return;
+      if (held) _pressLatched = true;
       _dx += dx; _dy += dy;
     },
     /** ClickToAttack - the probes' door (window.__attack, __combat). AUDIT SPELL-HAND L4-10: the touch layer's ATTACK button
@@ -2015,6 +2052,22 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       try { bfStepHeavyGearView({ canvas, renderer, camera, collider, weapon: playerWeapon.weapon, aiming: canAttack && !playerWeapon.sheathed && !paralyzed }); } catch { /* a drawing is not the frame's problem */ }   // BF-GEAR2: the bolt's arc, the hook's rope
       try { bfStepGrappleRig({ dt, entity, paralyzed, down: !!actionDown?.('GrapplingHook'), say,
         ready: !armLoosing && !fpsSpellCasting.isPlayingAnim && !climbing && !actTool() && playerWeapon.machine.state === 'Idle' && (entity?.equipCountdown ?? 0) <= 0 }); } catch (e) { console.warn('[grapple]', e); }
+      // THROW-ITEMS: Hold X (or custom ThrowItem keybind) for PUBG-style throwing arc & weight-based item throw
+      try {
+        stepThrownItemRig({
+          dt, entity, renderer, canvas, camera: camNow, collider, actionDown, torches, dropRefusal,
+          drainFatigue: technique?.drainFatigue ?? null, say,
+          paralyzed, blocked: !!technique?.blocked?.() || sheetWindowUp() || isMysticArtsActive(), climbing, cursorActive: cursorActive(),
+        });
+      } catch (e) { console.warn('[throw-items]', e); }
+      // MYSTIC-ARTS: WWM-inspired Meridian Touch & Celestial Seize targeting, wheel, and HUD cluster
+      try {
+        stepMysticArtsRig({
+          dt, entity, renderer, canvas, camera: camNow, collider, actionDown, torches,
+          drainFatigue: technique?.drainFatigue ?? null, say,
+          paralyzed, blocked: !!technique?.blocked?.() || sheetWindowUp() || isThrowItemAiming(), climbing, cursorActive: cursorActive(),
+        });
+      } catch (e) { console.warn('[mystic-arts]', e); }
       // TECH1 (bible/05-Combat/Weapon-Techniques.md): THE TECHNIQUE KEY, stepped by the rig that owns the frame - every
       // host's - AHEAD of the gesture: a technique's strike and a click's are one machine, and the first to start it holds
       // it. Its gate is the swing's own (drawn, no spell, no cast, no climb, no equip pause, no act's tool, no arm still
@@ -2087,11 +2140,19 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
         );
       }
       // AUDIT TECH1: no gesture while a technique's leap or dash is in the air - its strike is the landing's
-      const strike = !paralyzed && !blk.blocking && c && canAttack && !armLoosing && !techniqueFlying()
-        ? playerWeapon.gesture(_dx, _dy, _held, dt, Math.max(c.clientWidth, c.clientHeight), { cancelHeld: activateHeld() })   // AUDIT 28 W12
+      const _moveKeys = actionDown
+        ? {
+            forwards: !!actionDown('MoveForwards'),
+            backwards: !!actionDown('MoveBackwards'),
+            left: !!actionDown('MoveLeft'),
+            right: !!actionDown('MoveRight'),
+          }
+        : undefined;
+      const strike = !paralyzed && !blk.blocking && !isThrowItemAiming() && !isMysticArtsActive() && c && canAttack && !armLoosing && !techniqueFlying()
+        ? playerWeapon.gesture(_dx, _dy, _held, dt, Math.max(c.clientWidth, c.clientHeight), { cancelHeld: activateHeld(), pressed: _pressLatched, moveKeys: _moveKeys })   // AUDIT 28 W12 + Bunnyfall 0.2.245 directional/heavy
         : null;
       if (strike) fpAttack(strike, dt);
-      _dx = 0; _dy = 0;
+      _dx = 0; _dy = 0; _pressLatched = false;
       // AUDIT 23 (C9): the strike-ENTRY whoosh is gone - DFU plays the
       // swing sound at the HIT FRAME of a swing that hit no enemy
       // (WeaponManager.cs:1059 else-arm) and at bow frame 4 (:376-380),
@@ -2377,6 +2438,8 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     },
     widget,   // WW1: the clone, for the pins
     twoHands,   // TWO-HANDS: the second hand, the guard and the running hands, for the pins
+    /** Bunnyfall 0.2.245-0.247 (FEEL-12): true when the widget already played the swing sound for this attack. */
+    swingSoundTaken: () => widgetOn() && (widget.swungRecently() || twoHands.offWidget.swungRecently()),
     /** TWO-HANDS (AUDIT 2, L4): the Morrowind arm's hands re-read off the table and handed over - the pack's door while
      *  its window blocks the frame (ui/enhanced/enhancedInventory.js). */
     handArm: () => handArm({ sync: true }),
@@ -2385,7 +2448,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     handheld,   // HT1: Handheld Torches' component, for the pins and the pool
     /** AUDIT 66 F8: the host's teardown - every long-lived thing this
      *  rig owns is freed here, as the hosts free their pools. */
-    dispose() { handheld.dispose(); _handheldWasOn = false; bfCancelGrapple(); try { bfHideHeavyGearOverlay(); } catch { /* gone */ } },
+    dispose() { handheld.dispose(); _handheldWasOn = false; bfCancelGrapple(); resetBasicPose(); try { bfHideHeavyGearOverlay(); } catch { /* gone */ } try { resetThrownItemRig(); } catch { /* gone */ } try { resetMysticArtsRig(); } catch { /* gone */ } },
     /** DISC6: the rig's frame is handed to another mode's rig - its torch loop falls silent (handheldTorches silence). */
     silenceTorch() { handheld.silence(); },
   };
@@ -2643,6 +2706,9 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       // TECH-FX: and a technique's dip over all of it - through the transform, so the frame window grows over the edge
       // the dip opens (drawInner)
       if (_armDip > 0) { const armsBase = fpArm.screenTransform(); fpArm.setScreenTransform((base) => techniqueDipRect(armsBase ? armsBase(base) : base, _armDip, base.h)); }
+      // Bunnyfall 0.2.245-0.247: procedural melee swing wind-up / follow-through and heavy charge pullback
+      const _basicPose = !isThrowItemAiming() && !playerWeapon.techniqueBlow ? basicPose(playerWeapon, { strength: techniqueMotion() }) : null;
+      if (_basicPose && !armsClimb) { const armsBase = fpArm.screenTransform(); fpArm.setScreenTransform((base) => poseStrikeRect(armsBase ? armsBase(base) : base, _basicPose, base.h, false)); }
       // Lowered out of sight, no lane draws (the arm's record stays the top's false); the gun and the clone have no slide
       // of their own to lend, so halfway down they are gone - the arms and the classic sprite slide the whole way.
       if (!armsClimb && (_climbLower >= CLIMB_LOWER_GONE || (_climbLower >= 0.5 && !fpArm.active() && (widgetOn() || thunderlockHeld())))) return;
@@ -2788,10 +2854,12 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
             screenLeft: info?.screenLeft ?? 0,
             screenRight: info?.screenRight ?? c.width,
           });
+        } else if (_basicPose && c) {
+          out = poseStrikeRect(out, _basicPose, c.height, info?.isMirrored ?? false);
         }
         return out;
       };
-      const needTransform = _spellGuard.weapon > 0 || hasBlockVisual;
+      const needTransform = _spellGuard.weapon > 0 || hasBlockVisual || !!_basicPose;
       if (widgetOn() && c && widget.draw(renderer, c, fpTint, needTransform ? { transform: blockXform } : undefined)) return;
       const art = c && artFor(playerWeapon.weapon);
       const m = playerWeapon.machine, offsetHeight = c ? weaponOffsetHeight() - climbDrop(_climbLower, c.height) : 0;
@@ -2808,7 +2876,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
           offsetHeight: offsetHeight - spellDrop,
           glow: heldGlowNow(),
           smooth: { t: classicT, dir: 1, animIndex: m.animIndex, hold: m.hold, tracker: smoothTracker, dt: _lastDt },
-          transform: hasBlockVisual ? blockXform : null,
+          transform: (hasBlockVisual || !!_basicPose) ? blockXform : null,
         });   // CLIMB4: lowered for the climb (0: OnGUI's own offset); WEAPON-GLOW1: the element's outline, the held weapon's own
       } else {
         smoothTracker.clearTrail();

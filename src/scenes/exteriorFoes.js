@@ -58,6 +58,7 @@ import { spawnEnemyLoot, hasBowAttack, backstabChanceOf, zeroDamageHitSound, ene
 import { tryPassiveBeastPacify, canParleyInteract, parleyPacifiedTag } from '../systems/parley/parleyCore.js';
 import { parleyEnabled } from '../systems/parley/parleyConfig.js';
 import { wildLootAfter } from './hostCombat.js';   // WILD1: the open zone's gold, after the chain
+import { meleeSight } from '../combat/meleeSight.js';   // Bunnyfall 0.2.245-0.247: edge-of-capsule melee reach + Quality check
 import { TELL } from '../ai/tells.js';   // TELL1: the breaking blow's shove
 import { validLootList } from '../systems/loot/loot.js';   // WORLD4's projection: a foe's pile handed to its heir
 import { foeHandoverFrames } from '../world/foeHandover.js';
@@ -2438,12 +2439,13 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     const live = dropFateHeld(foes.filter((f) => !f.dead && !sparedBySwing(f)));   // REVENANT-FATE (the 2026-10-02 audit): one held by its fate is no swing's - its poison, its drain, its training and its blood were. SHIPMATES: the player's own crew is never the swing's - not even alone in reach, where the vanilla arm strikes a lone ally (combat/friendlyFire.js)
     if (!live.length) return false;
     const canSee = (f) => {
-      const c = [f.ai.feet[0], f.ai.feet[1] + (f.ai.height ?? CAPSULE_HEIGHT) / 2, f.ai.feet[2]];   // REVIEW 2026-09-05: the foe's own capsule centre
-      const dx = c[0] - eye[0], dy = c[1] - eye[1], dz = c[2] - eye[2];
-      const dist = Math.hypot(dx, dy, dz);
-      const l = dist || 1;
-      const hit = collider.raycast(eye, [dx / l, dy / l, dz / l], dist);
-      return { dist, inView: inViewFn ? inViewFn(c) : false, losClear: !Number.isFinite(hit) || hit >= dist - 1e-3 };
+      const h = f.ai.height ?? CAPSULE_HEIGHT;
+      const c = [f.ai.feet[0], f.ai.feet[1] + h / 2, f.ai.feet[2]];   // REVIEW 2026-09-05: the foe's own capsule centre
+      return meleeSight(eye, c, {
+        height: h,
+        inView: inViewFn,
+        raycast: (o, d, max) => collider.raycast(o, d, max),
+      });
     };
     let any = false;
     const feelHits = [];

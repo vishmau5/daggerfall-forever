@@ -32,6 +32,7 @@ import { registerFoods } from '../survival/food.js';
 import { survivalOn, survivalRules } from '../survival/switch.js';
 import { SURVIVAL_RULES } from '../survival/difficulty.js';
 import { worldMinutes } from '../worldTick.js';
+import { getInteractionMode, setInteractionMode, onInteractionModeChange } from '../../player/interactionMode.js';
 
 export const GEAR_VENDOR = 'dff-place-anywhere';
 /** The traps' painted pictures - a pseudo-archive of this module's own (past Daggerfall's TEXTURE.000-511). */
@@ -425,6 +426,7 @@ function endSession(say = true) {
   try { s.bar?.remove(); } catch { /* no DOM */ }
   try { removeEventListener('keydown', onKey, true); } catch { /* no DOM */ }
   if (say) s.ctx.say?.(TEXT.cancelled);
+  if (getInteractionMode() === 'build') refreshBuildBar();
 }
 
 /** One out of the pack: a stack gives one of its number, a single piece itself. */
@@ -456,6 +458,7 @@ function placeNow() {
     entries.push(entry);
     s.ctx.say?.(TEXT.placed(s.piece));
     if (!s.list.includes(s.item)) endSession(false);   // the stack is spent; else the next piece goes on
+    else paintBar(s);
     syncAt = -Infinity;
     return;
   }
@@ -604,8 +607,12 @@ function makeBar(s) {
   addEventListener('keydown', onKey, true);
   const bar = doc.createElement('div');
   bar.id = 'dff-place-bar';
-  bar.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:40;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;align-items:center;max-width:96vw;'
-    + 'padding:6px 8px;background:rgba(14,16,19,.85);border:1px solid #c08a3e;border-radius:6px;font:600 13px/1.1 system-ui,sans-serif;color:#e5d5ab;touch-action:none';
+  bar.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:2147483040;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;align-items:center;max-width:96vw;'
+    + 'padding:6px 8px;background:rgba(14,16,19,.86);border:1px solid rgba(192,138,62,.85);border-radius:12px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:600 13px/1.1 system-ui,sans-serif;color:#e5d5ab;touch-action:none';
+  for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'click']) {
+    bar.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
+  }
+  hideBuildBar();
   const label = doc.createElement('span');
   label.className = 'dff-place-label';
   label.style.cssText = 'margin-right:4px;white-space:nowrap';
@@ -815,3 +822,142 @@ export const gearPlaceNow = () => placeNow();
 export const gearNudge = (what) => nudge(what);
 export const gearCancel = () => endSession(true);
 export const gearSession = () => session;
+
+// ── BUILD INTERACTION MODE BAR ──────────────────────────────────────────────────────────────────────────────────────
+let buildCtx = null;
+let buildBar = null;
+let buildTab = 'build';
+
+/** Register the active host's outdoor build context (called by scenes/camps.js). */
+export function setGearBuildContext(ctx) {
+  buildCtx = ctx ?? null;
+  if (getInteractionMode() === 'build') refreshBuildBar();
+}
+export function clearGearBuildContext(ctx) {
+  if (!ctx || buildCtx === ctx) {
+    buildCtx = null;
+    hideBuildBar();
+    if (session) endSession(false);
+  }
+}
+
+function hideBuildBar() {
+  if (buildBar) {
+    try { buildBar.remove(); } catch { /* no DOM */ }
+    buildBar = null;
+  }
+}
+
+function resolveBuildCtx() {
+  if (!buildCtx) return null;
+  const probe = typeof buildCtx.probe === 'function' && buildCtx.probe.length === 0 ? buildCtx.probe() : buildCtx.probe;
+  return { ...buildCtx, probe };
+}
+
+function startVirtualHammer(ctx) {
+  const hammerPiece = BY_T.get(5907);
+  if (!hammerPiece || !ctx) return;
+  const where = ctx.place?.() ?? {};
+  if (!ctx.host || where.insideBuilding || where.insideDungeon) { ctx.say?.(TEXT.indoors); return; }
+  endSession(false);
+  const virtualHammer = { templateIndex: 5907, shortName: hammerPiece.name, stackCount: 1 };
+  session = {
+    item: virtualHammer, list: ctx.entity?.items ?? [], piece: hammerPiece, ctx,
+    dist: 2.5, raise: 0, storey: 0, edge: -1, turn: 0, style: lastStyle,
+    ghost: null, ghostAt: null, bar: null, pose: null, target: null,
+  };
+  session.bar = makeBar(session);
+  ctx.say?.(TEXT.hammer);
+}
+
+function refreshBuildBar() {
+  if (getInteractionMode() !== 'build' || session) { hideBuildBar(); return; }
+  const doc = globalThis.document;
+  if (!doc?.createElement || !doc.body) return;
+  hideBuildBar();
+
+  const bar = doc.createElement('div');
+  bar.id = 'dff-build-bar';
+  bar.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:2147483035;'
+    + 'display:flex;flex-direction:column;gap:6px;max-width:min(94vw,560px);padding:6px 8px;border-radius:12px;'
+    + 'background:rgba(14,16,19,.86);border:1px solid rgba(192,138,62,.8);box-shadow:0 4px 16px rgba(0,0,0,.55);'
+    + '-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#e9e4d9;font:600 12px/1.15 system-ui,sans-serif;'
+    + '-webkit-user-select:none;user-select:none;touch-action:none';
+  for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'click']) {
+    bar.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
+  }
+
+  const hd = doc.createElement('div');
+  hd.style.cssText = 'display:flex;align-items:center;gap:4px;flex-wrap:wrap';
+  const title = doc.createElement('span');
+  title.textContent = 'BUILD';
+  title.style.cssText = 'color:#e6c07b;font:700 11px/1 system-ui,sans-serif;letter-spacing:.14em;margin-right:4px';
+  hd.append(title);
+
+  const mkBtn = (label, onClick, { active = false, accent = false } = {}) => {
+    const b = doc.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.style.cssText = `min-height:30px;padding:3px 9px;border-radius:8px;border:1px solid ${active || accent ? '#c08a3e' : 'rgba(255,255,255,.2)'};`
+      + `background:${active ? '#c08a3e' : accent ? 'rgba(192,138,62,.24)' : 'rgba(255,255,255,.07)'};`
+      + `color:${active ? '#0e1013' : '#eee'};font:600 12px/1 system-ui,sans-serif;white-space:nowrap;touch-action:none`;
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); onClick(); });
+    return b;
+  };
+
+  for (const [id, name] of [['build', 'Structures'], ['flat', 'Camp'], ['trap', 'Traps']]) {
+    hd.append(mkBtn(name, () => { buildTab = id; refreshBuildBar(); }, { active: buildTab === id }));
+  }
+  const ctx = resolveBuildCtx();
+  const where = ctx?.place?.() ?? {};
+  const outdoorsOk = !!(ctx?.host && !where.insideBuilding && !where.insideDungeon);
+
+  if (outdoorsOk) {
+    hd.append(mkBtn('Pack up', () => startVirtualHammer(ctx), { accent: true }));
+  }
+  const exitBtn = mkBtn('\u2715', () => setInteractionMode('grab', { source: 'build-exit' }));
+  exitBtn.style.marginLeft = 'auto';
+  exitBtn.setAttribute('aria-label', 'Exit Build mode');
+  hd.append(exitBtn);
+  bar.append(hd);
+
+  const row = doc.createElement('div');
+  row.style.cssText = 'display:flex;align-items:center;gap:5px;overflow-x:auto;padding-bottom:2px;touch-action:pan-x';
+  if (!outdoorsOk) {
+    const note = doc.createElement('span');
+    note.textContent = 'Build mode works outdoors — step outside to place structures, camp gear, and traps.';
+    note.style.cssText = 'color:#cfc8b8;font:500 11px/1.25 system-ui,sans-serif';
+    row.append(note);
+  } else {
+    const items = ctx.entity?.items ?? [];
+    const owned = [];
+    for (const it of items) {
+      const p = gearPieceOf(it);
+      if (p && p.kind === buildTab) owned.push({ item: it, piece: p });
+    }
+    if (!owned.length) {
+      const note = doc.createElement('span');
+      note.textContent = `No ${buildTab === 'build' ? 'structure' : buildTab === 'flat' ? 'camp' : 'trap'} pieces in pack — buy at General Store / Pawn Shop (or console: gear).`;
+      note.style.cssText = 'color:#b7ae9c;font:500 11px/1.25 system-ui,sans-serif';
+      row.append(note);
+    } else {
+      for (const { item, piece } of owned) {
+        const cnt = item.stackCount ?? 1;
+        const lbl = cnt > 1 ? `${piece.name} \u00d7${cnt}` : piece.name;
+        row.append(mkBtn(lbl, () => beginGearPlacement(item, items, ctx)));
+      }
+    }
+  }
+  bar.append(row);
+  doc.body.append(bar);
+  buildBar = bar;
+}
+
+onInteractionModeChange(({ mode }) => {
+  if (mode === 'build') {
+    refreshBuildBar();
+  } else {
+    hideBuildBar();
+    if (session) endSession(false);
+  }
+});

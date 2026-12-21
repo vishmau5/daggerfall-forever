@@ -74,20 +74,16 @@
   //   afps = an extra Android-side cap below that (0 = none)
   //   dpr  = pixel-density cap for the whole game (0 = the phone's own)
   var COOL_PREFS = {
-    renderScale: 0.75, landViewDistance: 3, grassDensity: 0.25,
+    renderScale: 0.75, landViewDistance: 2, grassDensity: null, grassStyle: null,
     waterQuality: 'simple', wetWorld: 'off', waterCaustics: false,
     coloredAo: false, playerLightShadows: 'off', sunContactShadows: false,
-    dualKawaseBloom: false, filmicGrading: false, fxaa: false,
-    casSharpening: false, atmosphericFog: 'sun', foliageBacklight: false,
+    dualKawaseBloom: false, filmicGrading: true, fxaa: false,
+    casSharpening: true, atmosphericFog: 'sun', foliageBacklight: true,
     moddedLighting: 'off', cloudQuality: 'lo', realWindows: 'rooms',
-    surfaceDetail: false, floraSway: false,
-    // Update 96 (optimization pass): the heavy switches added to the game since these presets were written
-    // (0.8.6-0.8.8 and the port's own) - the shadow pass, character shading, the dense real forests, the jungle, the
-    // wind wisps - off; the land seen two map squares out (5 x 5 squares built, was 7 x 7) and less grass.
-    steadyShadows: false, characterShading: false, realForests: false, banthaJungle: false, windWisps: false
+    surfaceDetail: false, floraSway: true,
+    steadyShadows: false, characterShading: false, realForests: null, banthaJungle: null, windWisps: false,
+    bfWodPhoneRocks: true
   };
-  COOL_PREFS.landViewDistance = 2;
-  COOL_PREFS.grassDensity = 0.15;
   // Keys the newer presets set, put back to the game's own default by Balanced and Full.
   var NEW_KEYS = ['steadyShadows', 'characterShading', 'realForests', 'banthaJungle', 'windWisps', 'enhancedLighting'];
   function withPrefs(base, over) {
@@ -99,34 +95,44 @@
   var PRESETS = {
     saver: {
       label: 'Battery saver', note: '20 fps, low pixels, effects off', fps: '30', afps: 20, dpr: 1,
-      prefs: withPrefs(COOL_PREFS, { renderScale: 0.6, landViewDistance: 2, grassDensity: 0, enhancedLighting: false })
+      prefs: withPrefs(COOL_PREFS, {
+        renderScale: 0.6, landViewDistance: 2, grassDensity: 0, enhancedLighting: false,
+        filmicGrading: false, casSharpening: false, foliageBacklight: false, floraSway: false,
+        realForests: false, banthaJungle: false
+      })
     },
     cool: {
-      label: 'Cool', note: '30 fps, low pixels, effects, shadows and dense forests off', fps: '30', afps: 0, dpr: 1,
+      label: 'Cool', note: '30 fps, default grass & forests, cool', fps: '30', afps: 0, dpr: 1,
       prefs: COOL_PREFS
     },
     balanced: {
-      label: 'Balanced', note: '30 fps, medium pixels', fps: '30', afps: 0, dpr: 1.5,
+      label: 'Balanced', note: '30 fps, default grass & forests, crisp & cool', fps: '30', afps: 0, dpr: 1.25,
       prefs: {
-        renderScale: 0.75, landViewDistance: 4, grassDensity: 0.25,
+        renderScale: 0.8, landViewDistance: 3, grassDensity: null, grassStyle: null,
         waterQuality: 'simple', wetWorld: 'wet', waterCaustics: false,
         coloredAo: false, playerLightShadows: 'off', sunContactShadows: false,
-        dualKawaseBloom: false, filmicGrading: null, fxaa: false,
-        casSharpening: false, atmosphericFog: null, foliageBacklight: null,
-        moddedLighting: null, cloudQuality: 'lo', realWindows: null,
-        surfaceDetail: null, floraSway: null
+        dualKawaseBloom: false, filmicGrading: true, fxaa: false,
+        casSharpening: true, atmosphericFog: 'sun', foliageBacklight: true,
+        moddedLighting: 'on', cloudQuality: 'lo', realWindows: 'rooms',
+        surfaceDetail: true, floraSway: true, enhancedLighting: true,
+        steadyShadows: false, characterShading: true,
+        realForests: null, banthaJungle: null, windWisps: false,
+        bfWodPhoneRocks: true
       }
     },
     full: {
-      label: 'Full', note: '60 fps, full look, hot', fps: '60', afps: 0, dpr: 0,
+      label: 'High', note: '30 fps, rich visuals, full realistic grass & 3D forests', fps: '30', afps: 0, dpr: 1.5,
       prefs: {
-        renderScale: null, landViewDistance: null, grassDensity: null,
-        waterQuality: null, wetWorld: null, waterCaustics: null,
-        coloredAo: null, playerLightShadows: null, sunContactShadows: null,
-        dualKawaseBloom: null, filmicGrading: null, fxaa: null,
-        casSharpening: null, atmosphericFog: null, foliageBacklight: null,
-        moddedLighting: null, cloudQuality: null, realWindows: null,
-        surfaceDetail: null, floraSway: null
+        renderScale: 0.9, landViewDistance: 4, grassDensity: 1, grassStyle: 'smooth',   // update 8: full, soft shaded blades (High only)
+        waterQuality: 'simple', wetWorld: 'wet', waterCaustics: false,
+        coloredAo: false, playerLightShadows: 'off', sunContactShadows: false,
+        dualKawaseBloom: false, filmicGrading: true, fxaa: true,
+        casSharpening: true, atmosphericFog: 'full', foliageBacklight: true,
+        moddedLighting: 'on', cloudQuality: 'lo', realWindows: 'rooms',
+        surfaceDetail: true, floraSway: true, enhancedLighting: true,
+        steadyShadows: false, characterShading: true,
+        realForests: null, banthaJungle: null, windWisps: false,
+        bfWodPhoneRocks: true
       }
     }
   };
@@ -135,7 +141,6 @@
   ['livingAdventurers', 'livingRoadAdventurers', 'livingWilderness', 'livingCamps', 'livingNaval', 'livingUrban', 'livingTravel', 'ambientLife']
     .forEach(function (k) { PRESET_ORDER.forEach(function (n) { PRESETS[n].prefs[k] = null; }); });
   ['balanced', 'full'].forEach(function (n) { NEW_KEYS.forEach(function (k) { if (!(k in PRESETS[n].prefs)) PRESETS[n].prefs[k] = null; }); });
-  PRESETS.balanced.prefs.realForests = false; PRESETS.balanced.prefs.steadyShadows = false;
 
   function setItem(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { } }
   function getItem(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -168,10 +173,21 @@
 
   // First launch: start in Cool. Presets changed in update 10 (pixel-density
   // cap, Battery saver), so an older choice is applied again once.
-  var PRESET_VER = '5';   // update 99: re-applied once to undo update 98   // update 96: the optimization pass re-applies the chosen preset once
+  var PRESET_VER = '8';   // re-apply once: High gets full, realistic (smooth) grass
   if (!currentPreset()) applyPreset('cool');
   else if (getItem('dff.android.presetVer') !== PRESET_VER) applyPreset(currentPreset());
   setItem('dff.android.presetVer', PRESET_VER);
+  // Bunnyfall #33 on Android: default MeleeAttackDetection to Quality (1, 5-point capsule body check)
+  // once if the player has not already chosen a value, so touch-screen melee swings register reliably.
+  if (getItem('dff.android.bf33Melee') !== '1') {
+    var s33 = load(SETTINGS);
+    s33.MeleeAttacks = s33.MeleeAttacks || {};
+    if (s33.MeleeAttacks.MeleeAttackDetection == null) {
+      s33.MeleeAttacks.MeleeAttackDetection = '1';
+      save(SETTINGS, s33);
+    }
+    setItem('dff.android.bf33Melee', '1');
+  }
 
   // ---- 1b. Pixel-density cap -------------------------------------------
   // The game sizes its canvas and effect buffers from devicePixelRatio, which
@@ -189,6 +205,27 @@
     } catch (e) { usedDpr = realDpr; }
   }
 
+  // ---- 1c. Mobile GPU power hint ---------------------------------------
+  // The desktop renderer asks for powerPreference: 'high-performance' so laptops
+  // pick their discrete GPU. On phones that pegs the mobile GPU at high clocks
+  // even at 20-30 fps; 'low-power' lets the SoC clock down to match the load
+  // with identical visuals.
+  (function () {
+    var P = window.HTMLCanvasElement && HTMLCanvasElement.prototype;
+    if (!P || !P.getContext || P.__dffLowPower) return;
+    P.__dffLowPower = true;
+    var rawGet = P.getContext;
+    P.getContext = function (type, opts) {
+      if (type === 'webgl2' || type === 'webgl' || type === 'experimental-webgl') {
+        var o = {};
+        if (opts && typeof opts === 'object') for (var k in opts) o[k] = opts[k];
+        o.powerPreference = 'low-power';
+        return rawGet.call(this, type, o);
+      }
+      return rawGet.apply(this, arguments);
+    };
+  })();
+
   // ---- 2. Frame limiter + automatic cool-down ---------------------------
   // The game's own "Target frame rate" only skips drawing; its loop still
   // runs on every screen refresh. Here requestAnimationFrame itself is held
@@ -202,7 +239,7 @@
     cap = v >= 30 ? Math.min(v, 120) : 0; // 0 = uncapped
   }
   readCap();
-  setInterval(readCap, 2000);
+  try { window.addEventListener('storage', function (e) { if (!e || !e.key || e.key === SETTINGS) readCap(); }); } catch (e) { }
 
   // Update 93 (the phone at 48 C): cool-down starts earlier and has a second, harder step.
   var HOT_C = 37, COOLED_C = 35, HOT_FPS = 20, VERY_HOT_C = 40, VERY_HOT_FPS = 15;   // update 95: earlier still
@@ -212,6 +249,7 @@
   var hot = false, tempC = -1, charging = false;
   function bridge() { return window.DffAndroid || null; }
   function readTemp() {
+    if (document.hidden) return;
     var b = bridge();
     if (!b) return;
     try { tempC = Number(b.batteryTemp()); charging = !!b.charging(); } catch (e) { return; }
@@ -224,22 +262,28 @@
   readTemp();
   setInterval(readTemp, 10000);
 
-  function effectiveCap() {
+  var MENU_IDLE_FPS = 6, MENU_IDLE_MS = 600;
+  var inGameNow = false, menuUpNow = false, lastInputAt = performance.now();
+  function isMenuIdle(now) { return inGameNow && menuUpNow && ((now || performance.now()) - lastInputAt) > MENU_IDLE_MS; }
+
+  function effectiveCap(now) {
     var c = cap;
     if (androidCap > 0) c = c > 0 ? Math.min(c, androidCap) : androidCap;
     if (autoCool && hot) c = c > 0 ? Math.min(c, HOT_FPS) : HOT_FPS;
     if (autoCool && veryHot) c = c > 0 ? Math.min(c, VERY_HOT_FPS) : VERY_HOT_FPS;
+    if (isMenuIdle(now)) c = c > 0 ? Math.min(c, MENU_IDLE_FPS) : MENU_IDLE_FPS;
     return c;
   }
 
   // ---- 2a. Sound power saver (update 101) -------------------------------
   // The phone stayed at 45 C even held at 15 fps on an empty snowfield, so much of the heat is work that does not
-  // follow the frame cap. The game's sound runs on its own audio thread the whole time: a WebAudio context asking for
-  // the shortest latency wakes the processor hundreds of times a second, and its room echo is a convolution reverb (an
-  // FFT on every sound, all the time). Here the context asks for 'playback' latency (bigger buffers, far fewer
-  // wake-ups - nothing you can hear in a game like this) and, unless "Echo" is turned on in Fn > Heat, a reverb is a
-  // silent pass instead of a convolver. Applied before the game makes its audio context.
+  // follow the frame cap. The game's sound runs on its own audio thread the whole time: a WebAudio context at 48 kHz
+  // with short latency, convolution reverb, and HRTF binaural FFT panning on every 3D sound burns constant CPU.
+  // Here: 'playback' latency + 24 kHz sample rate (exact 2:1 divisor of Android's 48 kHz mixer, halving audio DSP load
+  // while covering classic 11 kHz SFX and FM MIDI), 'equalpower' 3D stereo panning instead of HRTF FFT convolution,
+  // silent pass for reverb unless "Echo" is enabled, and auto-suspend when the app is hidden.
   var reverbOn = getItem('dff.android.reverb') === '1';
+  var audioCtxs = [];
   (function () {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC || AC.__dffWrapped) return;
@@ -247,24 +291,66 @@
       var o = {};
       if (opts) for (var k in opts) o[k] = opts[k];
       if (!o.latencyHint) o.latencyHint = 'playback';
-      return new AC(o);
+      var triedLowRate = !o.sampleRate;
+      if (triedLowRate) o.sampleRate = 24000;
+      var ctx;
+      try { ctx = new AC(o); }
+      catch (e) {
+        if (triedLowRate) { delete o.sampleRate; ctx = new AC(o); }
+        else throw e;
+      }
+      audioCtxs.push(ctx);
+      return ctx;
     };
     Wrapped.prototype = AC.prototype;
     Wrapped.__dffWrapped = true;
     try { window.AudioContext = Wrapped; if (window.webkitAudioContext) window.webkitAudioContext = Wrapped; } catch (e) { }
+    var BP = (window.BaseAudioContext && window.BaseAudioContext.prototype) || AC.prototype;
     if (!reverbOn) {
-      var BP = (window.BaseAudioContext && window.BaseAudioContext.prototype) || AC.prototype;
       BP.createConvolver = function () { var g = this.createGain(); g.gain.value = 0; return g; };
     }
+    if (BP.createPanner && !BP.__dffFastPan) {
+      BP.__dffFastPan = true;
+      var rawPanner = BP.createPanner;
+      BP.createPanner = function () {
+        var p = rawPanner.apply(this, arguments);
+        try {
+          p.panningModel = 'equalpower';
+          Object.defineProperty(p, 'panningModel', {
+            configurable: true,
+            get: function () { return 'equalpower'; },
+            set: function () { }
+          });
+        } catch (e) { }
+        return p;
+      };
+    }
+    document.addEventListener('visibilitychange', function () {
+      for (var i = audioCtxs.length - 1; i >= 0; i--) {
+        var c = audioCtxs[i];
+        if (!c || c.state === 'closed') { audioCtxs.splice(i, 1); continue; }
+        try {
+          if (document.hidden) {
+            if (c.state === 'running') { c.__dffWasRunning = true; c.suspend().catch(function () { }); }
+          } else if (c.__dffWasRunning) {
+            c.__dffWasRunning = false;
+            c.resume().catch(function () { });
+          }
+        } catch (e) { }
+      }
+    });
   })();
 
   // ---- 2b. Performance probe (update 97) ---------------------------------
   // To optimise the engine where it really costs, the phone measures it: the game's own frame work (the time its
-  // animation-frame callbacks take on the CPU), the WebGL draw calls and triangles each frame sends to the GPU, the long
-  // tasks (over 50 ms: a map square being built, a save, garbage collection), the JS heap, the canvas size. Every 5 s a
-  // window is summed up; the last 24 (2 minutes) make the Perf report in Fn > Heat. Counting costs a few additions a draw.
+  // animation-frame callbacks take on the CPU), the long tasks (over 50 ms: a map square being built, a save, garbage
+  // collection), the JS heap, the canvas size. Every 5 s a window is summed up; the last 24 (2 minutes) make the Perf
+  // report in Fn > Heat. WebGL draw/shader prototype wrapping is opt-in (Fn > Heat > GL draw probe) so normal play
+  // pays zero JS wrapper overhead per draw call.
   var perf = { frames: 0, cpu: 0, cpuMax: 0, draws: 0, tris: 0, longN: 0, longMs: 0, longMax: 0, t0: performance.now() };
-  var perfHist = [], perfLast = null, totalFrames = 0;
+  var perfHist = [], perfLast = null, totalFrames = 0, glProbeFrames = 0;
+  var glProbeOn = getItem('dff.android.glprobe') === '1', glProbeInstalled = false;
+  var cachedCanvas = null;
   // Update 103: draws and triangles by shader program, each named by its uniforms - which part of the scene costs.
   var progByGl = new WeakMap(), progStats = new Map(), curProg = null, progSeq = 0;
   function progOf(gl, p) {
@@ -286,31 +372,43 @@
     if (mode === 4) perf.tris += Math.floor((count || 0) / 3) * (inst || 1);   // gl.TRIANGLES
     else if (mode === 5 || mode === 6) perf.tris += Math.max(0, (count || 0) - 2) * (inst || 1);
   }
-  [window.WebGL2RenderingContext, window.WebGLRenderingContext].forEach(function (C) {
-    if (!C || !C.prototype || C.prototype.__dffCounted) return;
-    var P = C.prototype;
-    P.__dffCounted = true;
-    var de = P.drawElements, da = P.drawArrays, dei = P.drawElementsInstanced, dai = P.drawArraysInstanced, dre = P.drawRangeElements;
-    if (de) P.drawElements = function (m, n, t, o) { countDraw(m, n, 1); return de.apply(this, arguments); };
-    if (da) P.drawArrays = function (m, f, n) { countDraw(m, n, 1); return da.apply(this, arguments); };
-    if (dei) P.drawElementsInstanced = function (m, n, t, o, i) { countDraw(m, n, i); return dei.apply(this, arguments); };
-    if (dai) P.drawArraysInstanced = function (m, f, n, i) { countDraw(m, n, i); return dai.apply(this, arguments); };
-    if (dre) P.drawRangeElements = function (m, a, b, n) { countDraw(m, n, 1); return dre.apply(this, arguments); };
-    var up = P.useProgram;
-    if (up) P.useProgram = function (p) { curProg = p ? progOf(this, p) : null; if (curProg) progStats.set(curProg.name, curProg); return up.apply(this, arguments); };
-  });
+  function installGlProbe() {
+    if (glProbeInstalled) return;
+    glProbeInstalled = true;
+    [window.WebGL2RenderingContext, window.WebGLRenderingContext].forEach(function (C) {
+      if (!C || !C.prototype || C.prototype.__dffCounted) return;
+      var P = C.prototype;
+      P.__dffCounted = true;
+      var de = P.drawElements, da = P.drawArrays, dei = P.drawElementsInstanced, dai = P.drawArraysInstanced, dre = P.drawRangeElements;
+      if (de) P.drawElements = function (m, n, t, o) { if (glProbeOn) countDraw(m, n, 1); return de.call(this, m, n, t, o); };
+      if (da) P.drawArrays = function (m, f, n) { if (glProbeOn) countDraw(m, n, 1); return da.call(this, m, f, n); };
+      if (dei) P.drawElementsInstanced = function (m, n, t, o, i) { if (glProbeOn) countDraw(m, n, i); return dei.call(this, m, n, t, o, i); };
+      if (dai) P.drawArraysInstanced = function (m, f, n, i) { if (glProbeOn) countDraw(m, n, i); return dai.call(this, m, f, n, i); };
+      if (dre) P.drawRangeElements = function (m, a, b, n, t, o) { if (glProbeOn) countDraw(m, n, 1); return dre.call(this, m, a, b, n, t, o); };
+      var up = P.useProgram;
+      if (up) P.useProgram = function (p) {
+        if (glProbeOn) { curProg = p ? progOf(this, p) : null; if (curProg) progStats.set(curProg.name, curProg); }
+        return up.call(this, p);
+      };
+    });
+  }
+  if (glProbeOn) installGlProbe();
   try {
     new PerformanceObserver(function (list) {
       list.getEntries().forEach(function (e) { perf.longN++; perf.longMs += e.duration; if (e.duration > perf.longMax) perf.longMax = e.duration; });
     }).observe({ entryTypes: ['longtask'] });
   } catch (e) { }
   function perfWindow() {
+    if (document.hidden) return;
     var now = performance.now(), secs = (now - perf.t0) / 1000, f = Math.max(1, perf.frames);
-    var c = document.querySelector('canvas');
+    if (!cachedCanvas || !cachedCanvas.isConnected) cachedCanvas = document.querySelector('canvas');
+    var c = cachedCanvas;
     var w = {
       at: new Date().toTimeString().slice(0, 8), fps: Math.round(perf.frames / Math.max(0.001, secs)),
-      cpu: Math.round(perf.cpu / f * 10) / 10, cpuMax: Math.round(perf.cpuMax), draws: Math.round(perf.draws / f),
-      ktris: Math.round(perf.tris / f / 1000), longN: perf.longN, longMs: Math.round(perf.longMs), longMax: Math.round(perf.longMax),
+      cpu: Math.round(perf.cpu / f * 10) / 10, cpuMax: Math.round(perf.cpuMax),
+      draws: glProbeOn ? Math.round(perf.draws / f) : -1,
+      ktris: glProbeOn ? Math.round(perf.tris / f / 1000) : -1,
+      longN: perf.longN, longMs: Math.round(perf.longMs), longMax: Math.round(perf.longMax),
       heapMb: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : -1,
       canvas: c ? c.width + 'x' + c.height : '-', temp: tempC > 0 ? tempC.toFixed(1) : '-', cap: effectiveCap()
     };
@@ -320,65 +418,119 @@
   setInterval(perfWindow, 5000);
   globalThis.__dffPerfReport = function () { return perfReport(); };
   function perfLine(w) {
-    return w.at + '  ' + w.fps + 'fps  cpu ' + w.cpu + 'ms (max ' + w.cpuMax + ')  draws ' + w.draws + '  tris ' + w.ktris + 'k  long ' +
+    var glPart = w.draws >= 0 ? '  draws ' + w.draws + '  tris ' + w.ktris + 'k' : '';
+    return w.at + '  ' + w.fps + 'fps  cpu ' + w.cpu + 'ms (max ' + w.cpuMax + ')' + glPart + '  long ' +
       w.longN + 'x/' + w.longMs + 'ms (max ' + w.longMax + ')  heap ' + w.heapMb + 'MB  ' + w.canvas + '  ' + w.temp + 'C  cap ' + w.cap;
   }
   function perfReport() {
     var p = {}; try { p = load(PREFS) || {}; } catch (e) { }
     var head = 'Daggerfall Ultimate perf report  preset ' + (currentPreset() || '-') + '  dpr ' + usedDpr + '  renderScale ' + (p.renderScale != null ? p.renderScale : 'default') +
       '  view ' + (p.landViewDistance != null ? p.landViewDistance : 'default') + '  charging ' + charging;
+    if (!glProbeOn && !progStats.size) {
+      return [head].concat(perfHist.map(perfLine), ['(GL draw/shader counters are off - enable GL draw probe in Heat to measure them.)']).join('\n');
+    }
     var progs = Array.from(progStats.values()).sort(function (a, b) { return b.draws - a.draws; }).slice(0, 10);
-    var since = Math.max(1, totalFrames);
+    var since = Math.max(1, glProbeFrames || totalFrames);
     var plines = progs.map(function (p) { return '  ' + Math.round(p.draws / since) + ' draws  ' + Math.round(p.tris / since / 1000) + 'k tris  ' + p.name; });
-    return [head].concat(perfHist.map(perfLine), ['Per frame by shader (since start):'], plines).join('\n');
+    return [head].concat(perfHist.map(perfLine), ['Per frame by shader (while GL probe on):'], plines).join('\n');
   }
 
   var nativeRaf = window.requestAnimationFrame.bind(window);
   var queue = new Map();
+  var runBuf = [];
   var nextId = 1;
   var pending = null;
+  var pendingTimer = null;
   var last = 0;
   var framesThisSecond = 0, secondStart = 0, measuredFps = 0;
 
+  function armRaf() {
+    pendingTimer = null;
+    if (pending === null && queue.size > 0 && !document.hidden) pending = nativeRaf(tick);
+  }
+  function scheduleNext(now) {
+    if (pending !== null || pendingTimer !== null || queue.size === 0 || document.hidden) return;
+    var c = effectiveCap(now);
+    if (c > 0 && last) {
+      var rem = (1000 / c - 4) - (now - last);
+      // Sleep off Choreographer/VSync until just before the next real frame so RenderThread can idle.
+      if (rem > 14 && rem < 1000) {
+        pendingTimer = setTimeout(armRaf, Math.max(1, Math.floor(rem - 8)));
+        return;
+      }
+    }
+    pending = nativeRaf(tick);
+  }
+  function wakeInput(force) {
+    var wasIdle = isMenuIdle();
+    lastInputAt = performance.now();
+    if ((force || wasIdle) && pendingTimer !== null && queue.size > 0 && !document.hidden) {
+      clearTimeout(pendingTimer);
+      pendingTimer = null;
+      if (pending === null) pending = nativeRaf(tick);
+    }
+  }
+  function onUserInput() { wakeInput(false); }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+    window.addEventListener(ev, onUserInput, { capture: true, passive: true });
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      if (pendingTimer !== null) { clearTimeout(pendingTimer); pendingTimer = null; }
+    } else if (queue.size > 0) {
+      last = 0;
+      scheduleNext(performance.now());
+    }
+  });
+
   function tick(ts) {
     pending = null;
-    var c = effectiveCap();
+    if (document.hidden) return;
+    var now = performance.now();
+    var c = effectiveCap(now);
     // 4 ms of slack so 30 fps lands on every 2nd frame at 60 Hz, 20 on every 3rd.
-    if (c > 0 && last && ts - last < 1000 / c - 4) {
-      pending = nativeRaf(tick);
+    if (c > 0 && last && now - last < 1000 / c - 4) {
+      scheduleNext(now);
       return;
     }
-    last = ts;
+    last = now;
     framesThisSecond++;
-    if (ts - secondStart >= 1000) {
-      measuredFps = Math.round(framesThisSecond * 1000 / (ts - secondStart));
+    if (now - secondStart >= 1000) {
+      measuredFps = Math.round(framesThisSecond * 1000 / (now - secondStart));
       framesThisSecond = 0;
-      secondStart = ts;
+      secondStart = now;
     }
-    var run = Array.from(queue.values());
+    runBuf.length = 0;
+    queue.forEach(function (fn) { runBuf.push(fn); });
     queue.clear();
     var pt0 = performance.now();
-    for (var i = 0; i < run.length; i++) {
-      try { run[i](ts); } catch (e) { setTimeout(function (err) { throw err; }, 0, e); }
+    for (var i = 0; i < runBuf.length; i++) {
+      try { runBuf[i](ts); } catch (e) { setTimeout(function (err) { throw err; }, 0, e); }
     }
+    runBuf.length = 0;
     var pdt = performance.now() - pt0;
     perf.frames++; perf.cpu += pdt; if (pdt > perf.cpuMax) perf.cpuMax = pdt;
     totalFrames++;
+    if (glProbeOn) glProbeFrames++;
   }
   window.requestAnimationFrame = function (cb) {
     var id = nextId++;
     queue.set(id, cb);
-    if (pending === null) pending = nativeRaf(tick);
+    if (pending === null && pendingTimer === null) scheduleNext(performance.now());
     return id;
   };
   window.cancelAnimationFrame = function (id) { queue.delete(id); };
 
   function statusText() {
-    var parts = [measuredFps + ' fps'];
+    var idle = isMenuIdle();
+    var parts = [measuredFps + ' fps' + (idle ? ' (menu idle)' : '')];
     if (tempC > 0) parts.push(tempC.toFixed(1) + ' C' + (hot && autoCool ? ' (cooling down)' : ''));
     parts.push('pixels x' + (Math.round(usedDpr * 100) / 100));
     if (charging) parts.push('charging');
-    if (perfLast) parts.push('cpu ' + perfLast.cpu + 'ms  draws ' + perfLast.draws + '  tris ' + perfLast.ktris + 'k  long ' + perfLast.longMs + 'ms/5s');
+    if (perfLast) {
+      var glPart = perfLast.draws >= 0 ? '  draws ' + perfLast.draws + '  tris ' + perfLast.ktris + 'k' : '';
+      parts.push('cpu ' + perfLast.cpu + 'ms' + glPart + '  long ' + perfLast.longMs + 'ms/5s');
+    }
     return parts.join('  |  ');
   }
 
@@ -408,11 +560,13 @@
       ['Switch hand', '', 'SwitchHand'], ['Spellbook', '', 'CastSpell'],
       ['Recast', '', 'RecastSpell'], ['Cancel spell', '', 'AbortSpell'],
       ['Magic item', '', 'UseMagicItem'], ['Mode wheel', '', 'ModeWheel'],
-      ['Tactical pause', '', 'TacticalPause'], ['Inspect', '', 'InspectTarget']
+      ['Tactical pause', '', 'TacticalPause'], ['Inspect', '', 'InspectTarget'],
+      ['Mystic art', 'Meridian / Seize', 'MysticArt'], ['Mystic wheel', 'hold for wheel', 'MysticWheel']
     ]],
     ['act', 'Actions', [
       ['Dodge', 'the way you move', 'dodge'], ['Swap weapon', 'other weapon', 'QuickSwap'],
       ['Slide', 'while running', 'Slide'], ['Grappling hook', 'throw from pack', 'GrapplingHook'],
+      ['Throw item', 'hold to aim', 'ThrowItem'],
       ['Ability 1', 'skill 25', 'Ability1'], ['Ability 2', 'skill 50', 'Ability2'],
       ['Ability 3', 'skill 75', 'Ability3'], ['Ability 4', 'skill 100', 'Ability4'],
       ['Combination 1', 'two skills 75', 'Ability5'], ['Combination 2', 'two skills 100', 'Ability6'],
@@ -440,7 +594,8 @@
       ['Quick spell', '', 'QuickSpell'], ['Off hand', '', 'QuickOffHand'],
       ['Slot 5', '', 'Hotbar5'], ['Slot 6', '', 'Hotbar6'], ['Slot 7', '', 'Hotbar7'],
       ['Slot 8', '', 'Hotbar8'], ['Slot 9', '', 'Hotbar9'], ['Slot 10', '', 'Hotbar10'],
-      ['Quick dial', '', 'QuickDial']
+      ['Quick dial', '', 'QuickDial'],
+      ['Next bar', 'hotbar page', 'HotbarNext'], ['Prev bar', 'hotbar page', 'HotbarPrev'], ['Switch bar', 'active hotbar', 'HotbarFlip']
     ]],
     ['cam', 'Camera', [
       ['Look up', '', 'LookUp'], ['Look down', '', 'LookDown'], ['Center view', '', 'CenterView'],
@@ -465,6 +620,7 @@
     ['saves', 'Saves', null],
     ['cmd', 'Cmd', null],
     ['coop', 'Co-op', null],
+    ['pad', 'Controller', null],
     ['layout', 'Layout', null],
     ['heat', 'Heat', null]
   ];
@@ -482,9 +638,10 @@
     QuickSave: 'F5', QuickLoad: 'F9', HoldFreeMouse: 'KeyF', QuickLootAll: 'KeyP',
     QuickLootOpen: 'KeyJ', FreeMouse: 'KeyY', TogglePerspective: 'Mouse4', QuickUse1: 'Digit1',
     QuickUse2: 'Digit2', QuickSpell: 'Digit3', QuickOffHand: 'Digit4', Interact: 'KeyE',
+    HotbarFlip: 'CapsLock', HotbarPrev: 'Minus', HotbarNext: 'Equal', CameraOrbit: 'AltRight',
     QuickDial: 'Tab', Hotbar5: 'Digit5', Hotbar6: 'Digit6', Hotbar7: 'Digit7', Hotbar8: 'Digit8',
     Hotbar9: 'Digit9', Hotbar10: 'Digit0', TorchToggleLight: 'KeyO', TorchDrop: 'KeyG',
-    TorchThrow: 'KeyX', ShoulderSwitch: 'KeyB', AutoPerspective: 'NumpadAdd', FollowPaths: 'KeyK',
+    TorchThrow: 'KeyX', ThrowItem: 'KeyX', ShoulderSwitch: 'KeyB', AutoPerspective: 'NumpadAdd', FollowPaths: 'KeyK',
     HorseMount: 'Period', HorseSummon: 'Comma', SaddlePanel: 'F2', ShipHold: 'F4',
     BoatDisembark: 'Quote', BoatToggleLight: 'Semicolon', BoatToggleSail: 'End',
     BoatTrimRight: 'BracketRight', BoatTrimLeft: 'BracketLeft', BoatTrimModifier: 'Backslash',
@@ -495,6 +652,7 @@
     UndeadRecall: 'Numpad7', UndeadAttack: 'Numpad8', UndeadFeignDeath: 'Numpad9',
     UndeadFollow: 'Numpad1', UndeadGuard: 'Numpad2', UndeadDismiss: 'Numpad3',
     TacticalPause: 'F1', InspectTarget: 'F6',
+    MysticArt: 'F8', MysticWheel: 'ControlRight',
     WalkMode: 'F13', QuickSwap: 'F14', Slide: 'F15', GrapplingHook: 'F16',
     Ability1: 'F17', Ability2: 'F18', Ability3: 'F19', Ability4: 'F20',
     Ability5: 'F21', Ability6: 'F22', Ability7: 'F23', Ability8: 'F24', Guard: 'F25'
@@ -548,8 +706,13 @@
     return name; // already a web code (KeyW, F5, Mouse0...)
   }
 
+  function modernMouseOn() {
+    return load(PREFS).modernMouseCombat === true;
+  }
+
   // Current key for an action: the player's binding first, then the default.
   function keyFor(action) {
+    var code = null;
     try {
       var kb = JSON.parse(localStorage.getItem('dagger.keybinds') || 'null');
       if (kb) {
@@ -557,13 +720,20 @@
         for (var i = 0; i < lists.length; i++) {
           var map = lists[i] || {};
           for (var k in map) {
-            if (map[k] === action && !/^Joystick/.test(k)) return toCode(k);
+            if (map[k] === action && !/^Joystick/.test(k)) { code = toCode(k); break; }
           }
+          if (code) break;
         }
-        if ((kb.removedPrimaryActions || []).indexOf(action) >= 0) return null;
+        if (!code && (kb.removedPrimaryActions || []).indexOf(action) >= 0) {
+          return action === 'BlockParry' && modernMouseOn() ? 'Mouse1' : null;
+        }
       }
     } catch (e) { }
-    return DEFAULTS[action] || null;
+    if (!code) code = DEFAULTS[action] || null;
+    // When Modern Mouse Combat is on, src/ui/input.js remaps Mouse0 (left-click) to swing
+    // and Mouse1 (right-click) to block, so a mouse SwingWeapon binding must dispatch Mouse0.
+    if (action === 'SwingWeapon' && modernMouseOn() && /^Mouse[0-4]$/.test(code || '')) return 'Mouse0';
+    return code;
   }
 
   // Short text for a key, shown on the button.
@@ -627,29 +797,39 @@
     }));
   }
   // Mouse buttons in the game's naming: Mouse0 left, Mouse1 right,
-  // Mouse2 middle, Mouse3/4 side buttons. Web button numbers differ.
+  // Mouse2 middle, Mouse3/4 side buttons. Web button numbers & buttons bitmask differ.
   var WEB_BUTTON = { Mouse0: 0, Mouse1: 2, Mouse2: 1, Mouse3: 3, Mouse4: 4 };
+  var WEB_BUTTONS_BIT = { Mouse0: 1, Mouse1: 2, Mouse2: 4, Mouse3: 8, Mouse4: 16 };
   function mouseEvent(type, code) {
     var canvas = document.getElementById('c') || document.body;
     var r = canvas.getBoundingClientRect();
     canvas.dispatchEvent(new MouseEvent('mouse' + type, {
       bubbles: true, cancelable: true, button: WEB_BUTTON[code],
-      buttons: type === 'down' ? (1 << WEB_BUTTON[code]) : 0,
+      buttons: type === 'down' ? (WEB_BUTTONS_BIT[code] || 0) : 0,
       clientX: r.left + r.width / 2, clientY: r.top + r.height / 2
     }));
   }
+  var upTimers = {};
   function down(code) {
     if (code && code.indexOf('+') > 0) { code.split('+').forEach(down); return; }
-    if (!code || held[code]) return;
+    if (!code) return;
+    if (upTimers[code]) {
+      clearTimeout(upTimers[code]);
+      delete upTimers[code];
+      held[code] = Date.now();
+      return;
+    }
+    if (held[code]) return;
     held[code] = Date.now();
     if (WEB_BUTTON[code] !== undefined) mouseEvent('down', code); else keyEvent('keydown', code);
   }
   // The game checks keys once per frame, so a key stays down at least 120 ms.
   function up(code) {
     if (code && code.indexOf('+') > 0) { code.split('+').reverse().forEach(up); return; }
-    if (!code || !held[code]) return;
+    if (!code || !held[code] || upTimers[code]) return;
     var wait = Math.max(0, 120 - (Date.now() - held[code]));
-    setTimeout(function () {
+    upTimers[code] = setTimeout(function () {
+      delete upTimers[code];
       delete held[code];
       if (WEB_BUTTON[code] !== undefined) mouseEvent('up', code); else keyEvent('keyup', code);
     }, wait);
@@ -705,7 +885,102 @@
     '#dff-fight button b{font-size:20px;line-height:1}',
     '#dff-fight button.hit{background:#c08a3e;color:#0e1013;opacity:1}',
     '#dff-fight button.atk{width:76px;height:76px;border-color:#b91309cc}',
-    '.dff-editing #dff-fn,.dff-editing #dff-fight button{outline:2px dashed #c08a3e;outline-offset:3px;opacity:1}',
+    '.dff-editing #dff-fn,.dff-editing #dff-fight button,.dff-editing #dff-actbtn,.dff-editing #dff-mysticbtn,.dff-editing #dff-mystic-hud{outline:2px dashed #c08a3e;outline-offset:3px;opacity:1 !important}',
+    // Dedicated on-screen Mystic Arts & Action buttons: styled to match Classic/skinned touch buttons and Controller caps
+    '#dff-mysticbtn,#dff-actbtn{position:fixed;z-index:2147482920;min-width:64px;height:48px;padding:0 10px;',
+    'border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.55);color:#eee;',
+    'box-shadow:0 2px 8px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);',
+    'opacity:var(--dff-op,.5);font:600 13px/1.1 system-ui,sans-serif;touch-action:none;',
+    '-webkit-user-select:none;user-select:none;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px}',
+    '#dff-mysticbtn.hit,#dff-mysticbtn.open,#dff-actbtn.hit,#dff-actbtn.open{background:rgba(192,138,62,.75);border-color:#c08a3e;color:#0e1013;opacity:1 !important}',
+    'html.dff-pad #dff-actbtn,html.dff-pad #dff-mysticbtn{width:56px !important;height:68px !important;min-width:0 !important;padding:0 !important;margin:0;',
+    'border:0 !important;border-image:none !important;border-radius:0 !important;background-color:transparent !important;',
+    'background-image:var(--dff-pad-bg) !important;background-size:56% auto,100% 100% !important;background-position:center 42%,center !important;',
+    'background-repeat:no-repeat !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;',
+    'image-rendering:pixelated;color:#f1dfb6 !important;opacity:var(--dff-op,.5);-webkit-tap-highlight-color:transparent;transform-origin:center}',
+    'html.dff-pad #dff-actbtn::after,html.dff-pad #dff-mysticbtn::after{display:none !important}',
+    'html.dff-pad #dff-actbtn>span,html.dff-pad #dff-mysticbtn>span{visibility:visible !important;position:absolute;left:50%;top:100%;transform:translateX(-50%);',
+    'margin-top:1px;font:600 10px/1.1 system-ui,sans-serif;color:#f1dfb6;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap;pointer-events:none}',
+    'html.dff-pad #dff-actbtn.hit,html.dff-pad #dff-actbtn.open,html.dff-pad #dff-mysticbtn.hit,html.dff-pad #dff-mysticbtn.open{opacity:1 !important;filter:brightness(1.35)}',
+    'html.dff-ingame #dff-mysticbtn,html.dff-editing #dff-mysticbtn,html.dff-ingame #dff-actbtn,html.dff-editing #dff-actbtn{display:flex}',
+    'html.dff-menu:not(.dff-editing) #dff-mysticbtn,html.dff-tactical #dff-mysticbtn,html.dff-dialhold #dff-mysticbtn{display:none !important}',
+    '#dff-panel.open~#dff-mysticbtn{display:none !important}',
+    // Hide all touch controls and Mystic UI cleanly on the loading screen and outside gameplay
+    'body.ld-up #dff-mysticbtn,body.ld-up #dff-actbtn,body.ld-up #dff-drawer,body.ld-up #dff-mystic-pop,body.ld-up #dff-mystic-hud,body.ld-up #dff-mystic-wheel,body.ld-up #dff-pad,body.ld-up #dff-fight,body.ld-up #dff-custom,body.ld-up #dff-fn,body.ld-up #dff-throw-bar,body.ld-up #dff-build-bar,body.ld-up #dff-place-bar,',
+    'body:has(#enhanced-loading) #dff-mysticbtn,body:has(#enhanced-loading) #dff-actbtn,body:has(#enhanced-loading) #dff-drawer,body:has(#enhanced-loading) #dff-mystic-pop,body:has(#enhanced-loading) #dff-mystic-hud,body:has(#enhanced-loading) #dff-mystic-wheel,body:has(#enhanced-loading) #dff-pad,body:has(#enhanced-loading) #dff-fight,body:has(#enhanced-loading) #dff-custom,body:has(#enhanced-loading) #dff-fn,body:has(#enhanced-loading) #dff-throw-bar,body:has(#enhanced-loading) #dff-build-bar,body:has(#enhanced-loading) #dff-place-bar,',
+    'html.dff-loading #dff-mysticbtn,html.dff-loading #dff-actbtn,html.dff-loading #dff-drawer,html.dff-loading #dff-mystic-pop,html.dff-loading #dff-mystic-hud,html.dff-loading #dff-mystic-wheel,html.dff-loading #dff-pad,html.dff-loading #dff-fight,html.dff-loading #dff-custom,html.dff-loading #dff-fn,html.dff-loading #dff-throw-bar,html.dff-loading #dff-build-bar,html.dff-loading #dff-place-bar,',
+    'html.dff-menu:not(.dff-editing) #dff-build-bar,html.dff-menu:not(.dff-editing) #dff-place-bar,',
+    'html:not(.dff-ingame):not(.dff-editing) #dff-mystic-hud,html:not(.dff-ingame):not(.dff-editing) #dff-mystic-wheel,html:not(.dff-ingame):not(.dff-editing) #dff-build-bar,html:not(.dff-ingame):not(.dff-editing) #dff-place-bar{display:none !important}',
+    // Meridian Touch / Celestial Seize HUD widget (#dff-mystic-hud): movable, resizable, and fadeable in Tool > Layout
+    '#dff-mystic-hud{opacity:var(--dff-op,.5);transform-origin:center !important;z-index:2147482890 !important}',
+    '#dff-mystic-hud .ma-cluster{border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.58);box-shadow:0 2px 8px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}',
+    '#dff-mystic-hud .ma-wheel-btn{border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(14,16,19,.55)}',
+    '#dff-mystic-hud .ma-sub{border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(14,16,19,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}',
+    '#dff-mystic-hud:has(.ma-slot:active,.ma-wheel-btn:active){opacity:1 !important}',
+    'html.dff-menu:not(.dff-editing) #dff-mystic-hud,html.dff-tactical #dff-mystic-hud,html.dff-dialhold #dff-mystic-hud{display:none !important}',
+    '#dff-panel.open~#dff-mystic-hud,body:has(#dff-panel.open) #dff-mystic-hud{display:none !important}',
+    '.dff-editing #dff-mystic-hud{display:flex !important;pointer-events:auto !important;touch-action:none !important}',
+    '.dff-editing #dff-mystic-hud *{pointer-events:none !important}',
+    '#dff-mystic-wheel{z-index:2147483170 !important}',
+    '#dff-mystic-pop{display:none;position:fixed;left:50%;top:50%;z-index:2147483160;width:min(270px,74vw);max-height:66vh;',
+    'flex-direction:column;overflow:hidden;border-radius:12px;background:rgba(12,15,20,.9);',
+    'border:1px solid #c08a3e88;box-shadow:0 6px 20px rgba(0,0,0,.65);-webkit-backdrop-filter:blur(6px);',
+    'backdrop-filter:blur(6px);color:#e9e4d9;font:600 12px/1.15 system-ui,sans-serif;',
+    '-webkit-user-select:none;user-select:none;touch-action:none;transition:opacity 100ms ease}',
+    'html.dff-mystic-pop-open.dff-ingame:not(.dff-menu):not(.dff-editing):not(.dff-tactical) #dff-mystic-pop{display:flex}',
+    'html.dff-mystic-aiming #dff-mystic-pop{opacity:.12;pointer-events:none}',
+    '#dff-mystic-pop .hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-bottom:1px solid #2b323b}',
+    '#dff-mystic-pop .hd span{color:#e6c07b;font:700 11px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}',
+    '#dff-mystic-pop .hd .x{width:28px;height:28px;border-radius:8px;border:1px solid #2b323b;background:#171b21;color:#cfc8b8;font:700 13px/1 system-ui,sans-serif;touch-action:none}',
+    '#dff-mystic-pop .sec{padding:6px 6px 2px;color:#8ccbb9;font:700 10px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}',
+    '#dff-mystic-pop .sec.seize{color:#e0b86b}',
+    '#dff-mystic-pop .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:4px 6px 6px}',
+    '#dff-mystic-pop .g button{min-height:42px;padding:5px 6px;border-radius:8px;border:1px solid #2b323b;background:#171b21;',
+    'color:#e9e4d9;font:600 12px/1.15 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none}',
+    '#dff-mystic-pop .g button.wide{grid-column:1/-1}',
+    '#dff-mystic-pop .g button small{font:400 10px/1.1 system-ui,sans-serif;color:#9a9486}',
+    '#dff-mystic-pop .g button.hit{background:#c08a3e;border-color:#f3d27a;color:#0e1013}',
+    '#dff-mystic-pop .g button.hit small{color:#261b0b}',
+    '#dff-mystic-pop .hint{padding:0 8px 6px;color:#9a9486;font:400 10px/1.25 system-ui,sans-serif;text-align:center}',
+    // Dedicated on-screen Action button visibility rules + compact Minions / Transport tabbed drawer
+    'html.dff-menu:not(.dff-editing) #dff-actbtn,html.dff-tactical #dff-actbtn,html.dff-dialhold #dff-actbtn{display:none !important}',
+    '#dff-panel.open~#dff-actbtn{display:none !important}',
+    '#dff-drawer{display:none;position:fixed;left:50%;top:50%;z-index:2147483160;width:min(290px,76vw);max-height:62vh;',
+    'flex-direction:column;overflow:hidden;border-radius:12px;background:rgba(12,14,19,.88);',
+    'border:1px solid #c08a3e77;box-shadow:0 6px 20px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);',
+    'backdrop-filter:blur(6px);color:#e9e4d9;font:600 12px/1.15 system-ui,sans-serif;',
+    '-webkit-user-select:none;user-select:none;touch-action:none}',
+    'html.dff-drawer-open.dff-ingame:not(.dff-menu):not(.dff-editing):not(.dff-tactical) #dff-drawer{display:flex}',
+    '#dff-drawer .hd{display:flex;align-items:center;gap:4px;padding:6px;border-bottom:1px solid #2b323b;flex:none}',
+    '#dff-drawer .tab{flex:1;height:30px;padding:0 8px;border-radius:8px;border:1px solid #2b323b;',
+    'background:#171b21;color:#9a9486;font:600 12px/1 system-ui,sans-serif;touch-action:none}',
+    '#dff-drawer .tab.on{background:#c08a3e;border-color:#c08a3e;color:#0e1013}',
+    '#dff-drawer .x{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid #2b323b;',
+    'background:#171b21;color:#cfc8b8;font:700 13px/1 system-ui,sans-serif;touch-action:none}',
+    '#dff-drawer .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:6px;',
+    'overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}',
+    '#dff-drawer .g button{min-height:36px;padding:4px 6px;border-radius:8px;border:1px solid #2b323b;',
+    'background:#171b21;color:#e2d9bd;font:500 12px/1.15 system-ui,sans-serif;text-align:center;touch-action:none}',
+    '#dff-drawer .g button.hit{background:#c08a3e;border-color:#f3d27a;color:#0e1013}',
+    '#dff-throw-bar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 52px);',
+    'transform:translateX(-50%);z-index:2147483050;display:none;align-items:center;gap:8px;touch-action:none}',
+    'html.dff-throwing.dff-ingame:not(.dff-menu) #dff-throw-bar{display:flex}',
+    '#dff-throw-bar button{min-width:74px;height:42px;padding:0 12px;border-radius:12px;',
+    'border:1px solid #d9a54888;background:rgba(14,16,19,.84);color:#f1dfb6;',
+    'font:600 13px/1 system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}',
+    '#dff-throw-bar button.cancel{border-color:#c64a3e99;color:#f5b5ad}',
+    '#dff-throw-bar button:active{background:#d9a548;color:#0e1013}',
+    // Bunnyfall #33 Android feedback: heavy swing charge bar under crosshair + button glow + dodge i-frame glow
+    '#dff-charge{position:fixed;left:50%;top:54%;transform:translateX(-50%);width:76px;height:6px;border-radius:4px;',
+    'background:rgba(14,16,19,.72);border:1px solid rgba(217,165,72,.55);overflow:hidden;pointer-events:none;',
+    'z-index:2147482850;display:none;box-shadow:0 1px 4px rgba(0,0,0,.6)}',
+    '#dff-charge i{display:block;width:100%;height:100%;transform-origin:left center;transform:scaleX(0);',
+    'background:linear-gradient(90deg,#c08a3e,#f5d77f)}',
+    '#dff-charge.ready{border-color:#ffd678}#dff-charge.full{border-color:#fff2a6;box-shadow:0 0 8px rgba(255,214,120,.8)}',
+    '#dff-charge.full i{background:linear-gradient(90deg,#ffd678,#fff7c4)}',
+    '.dff-heavy-ready{filter:drop-shadow(0 0 6px #f0b84c) brightness(1.25) !important}',
+    '.dff-heavy-full{filter:drop-shadow(0 0 10px #ffe88a) brightness(1.45) !important}',
+    '.dff-iframe{filter:drop-shadow(0 0 9px #6fd8ff) brightness(1.35) !important}',
     '#dff-editbar{position:fixed;z-index:2147483001;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);',
     'transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;',
     'background:#0e1013f0;border:1px solid #c08a3e88;color:#e9e4d9;font:600 13px/1.2 system-ui,sans-serif;',
@@ -726,6 +1001,15 @@
     '-webkit-user-select:none;user-select:none;display:flex;flex-direction:column;',
     'align-items:center;justify-content:center;gap:2px}',
     '#dff-custom button small{display:none}',
+    // update 121: the tactical pause's own bar for touch (Resume / Inspect), under the game's banner, raised to the top
+    '#dff-tac{display:none;position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 118px);transform:translateX(-50%);z-index:2147483000;gap:10px;align-items:center;touch-action:none}',
+    'html.dff-tactical.dff-ingame #dff-tac{display:flex}',
+    '#dff-tac button{min-width:96px;height:48px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.7);color:#eee;font:600 14px/1.1 system-ui,sans-serif;touch-action:none}',
+    '#dff-tac button.main{background:rgba(192,138,62,.85);border-color:#c08a3e;color:#0e1013}',
+    '#dff-tac button:active{background:rgba(120,120,120,.6)}',
+    '#dff-tac span{color:#f1dfb6;font:600 12px/1.2 system-ui,sans-serif;text-shadow:0 1px 3px #000;max-width:150px}',
+    'html.dff-tactical .hud-tacpause-bar{bottom:auto !important;top:calc(env(safe-area-inset-top,0px) + 64px) !important}',
+    'html.dff-tactical #dff-fight,html.dff-tactical #dff-custom{display:none !important}',
     '#dff-custom button.hit{background:rgba(120,120,120,.6)}',
     '#dff-custom button.hit small{color:#0e1013}',
     '#dff-custom button.latched{background:rgba(192,138,62,.75);border-color:#c08a3e;color:#0e1013;opacity:1}',
@@ -737,15 +1021,78 @@
     'html.dff-zoomui #enhanced-menu .px-home.px-title>.px-stage:not(.px-acctstage){padding-top:calc(var(--intro-doors-top,62dvh) / var(--dff-menu-z,1) + 6px)}',
     'html.dff-menu:not(.dff-editing) #dff-fn,',
     'html.dff-menu:not(.dff-editing) #dff-custom,',
+    'html.dff-menu:not(.dff-editing) #dff-pad,',
     'html.dff-menu:not(.dff-editing) #dff-fight{display:none !important}',
     'html:not(.dff-ingame):not(.dff-editing) #dff-fn,',
     'html:not(.dff-ingame):not(.dff-editing) #dff-custom,',
     'html:not(.dff-ingame):not(.dff-editing) #dff-panel{display:none !important}',
     '.dff-editing #dff-custom button{outline:2px dashed #c08a3e;outline-offset:3px}',
+    '.dff-editing #touch-ui .dftouch-btn{outline:2px dashed #c08a3e;outline-offset:3px}',
+    // update 123: the game's own buttons are see-through too (the Opacity slider, or each button's Fade), and every
+    // button shows solid while a finger is on it
+    '#touch-ui .dftouch-btn{opacity:var(--dff-op,.5)}',
+    '#touch-ui .dftouch-btn[style*="120, 120, 120"],#touch-ui .dftouch-btn:active,#dff-fight button.hit,#dff-custom button.hit,#dff-tac button:active{opacity:1 !important}',
+    '.dff-editing #touch-ui .dftouch-btn{opacity:1}',
+    // update 124: a button with an icon shows the icon in place of its word (the word stays its name for screen readers)
+    'html .dff-ic.dff-ic.dff-ic,html #touch-ui .dftouch-btn.dff-ic.dff-ic,html #dff-fight button.dff-ic.dff-ic,html #dff-custom button.dff-ic.dff-ic,html #dff-tac button.dff-ic.dff-ic{color:transparent !important;text-shadow:none !important}',
+    '.dff-ic > *{visibility:hidden}',
+    '.dff-ic::after{content:"";position:absolute;left:-12px;top:-12px;right:-12px;bottom:-12px;background:var(--dff-ic) center/auto 28px no-repeat;image-rendering:pixelated;pointer-events:none;visibility:visible}',
+    '#dff-tac button{position:relative}',
+    // update 125: the on-screen controller, and what steps aside for it
+    '#dff-pad{display:none}',
+    'html.dff-pad.dff-ingame #dff-pad{display:block}',
+    'html.dff-pad #dff-fight,html.dff-pad #dff-custom,html.dff-pad #touch-ui > .dftouch-btn{display:none !important}',
+    '#dff-pad button{position:fixed;z-index:2147482900;left:0;top:0;padding:0;margin:0;border:0;background:transparent center/100% 100% no-repeat;image-rendering:pixelated;opacity:var(--dff-op,.5);touch-action:none;-webkit-tap-highlight-color:transparent;transform-origin:center}',
+    '#dff-pad button.hit{opacity:1 !important;filter:brightness(1.35)}',
+    '#dff-pad button.dff-combo-chord{opacity:1 !important;filter:drop-shadow(0 0 9px #ffd678) brightness(1.45)}',
+    '#dff-pad button span{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;font:600 10px/1.1 system-ui,sans-serif;color:#f1dfb6;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap;pointer-events:none}',
+    '.dff-editing #dff-pad button{outline:2px dashed #c08a3e;outline-offset:3px;opacity:1}',
+    // update 129: the abilities wheel - update 127's rose look, smaller, round the finger
+    '#dff-wheel{display:none;position:fixed;inset:0;z-index:2147483200;touch-action:none}',
+    'html.dff-wheel-open #dff-wheel{display:block}',
+    '#dff-wheel .box{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(8,8,10,.8) 52%,rgba(8,8,10,.55) 64%,rgba(8,8,10,0) 72%)}',
+    '#dff-wheel .ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid rgba(125,116,96,.55);border-radius:50%;pointer-events:none}',
+    '#dff-wheel .gem{position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%) rotate(45deg);background:linear-gradient(135deg,#f3ef2c,#c08a3e);border:2px solid #2a2420;box-shadow:0 0 0 2px #7d7460;pointer-events:none}',
+    '#dff-wheel .title{position:absolute;left:50%;top:calc(50% + 18px);transform:translateX(-50%);color:#7d7460;font:600 8px/1 system-ui,sans-serif;letter-spacing:.25em;text-transform:uppercase;text-shadow:1px 1px 0 #000;pointer-events:none}',
+    '#dff-wheel .item{position:absolute;transform:translate(-50%,-50%);width:76px;padding:3px 2px;background:none;border:0;color:#c5bda2;text-align:center;text-transform:uppercase;letter-spacing:.08em;text-shadow:1px 1px 0 rgba(0,0,0,.9);font:600 9px/1.15 system-ui,sans-serif;touch-action:none}',
+    '#dff-wheel .item b{display:block;font-size:14px;letter-spacing:.12em;color:#e8dcc0}',
+    '#dff-wheel .item span{display:block;max-height:2.4em;overflow:hidden}',
+    '#dff-wheel .item small{display:block;font-size:8px;color:#9a9486;letter-spacing:.04em;text-transform:none}',
+    '#dff-wheel .item i{display:block;width:7px;height:7px;margin:0 auto 2px;transform:rotate(45deg);border:2px solid #7d7460}',
+    '#dff-wheel .item.short{width:58px}',
+    '#dff-wheel .item.short b{font-size:12px;letter-spacing:.08em}',
+    '#dff-wheel .item.dim{opacity:.5}',
+    // update 131: the rose held open by the dial button, and the hotbar slot box
+    'html.dff-dialhold #dff-pad{display:block !important}',
+    'html.dff-dialhold #dff-pad button:not(.dff-holding){visibility:hidden}',
+    '#dff-slots{display:none;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);transform:translateX(-50%);z-index:2147483100;gap:6px;padding:8px 10px;background:rgba(10,12,14,.82);border:2px solid rgba(125,116,96,.7);box-shadow:0 0 0 2px #000,0 4px 12px rgba(0,0,0,.6);pointer-events:none}',
+    'html.dff-slots-open #dff-slots{display:flex}',
+    // update 132: the dedicated boxes, in the compass rose's look
+    // update 132/134: the boxes, minimal - a dim glass card by the button, plain words, a gold wash when pressed
+    '#dff-pop{display:none;position:fixed;left:50%;top:50%;z-index:2147483150;max-width:min(460px,60vw);max-height:80vh;overflow:auto;padding:6px;background:rgba(10,12,17,.62);border-radius:12px;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);touch-action:none}',
+    'html.dff-pop-open #dff-pop{display:block}',
+    '#dff-pop .h{color:#8a826c;font:600 9px/1 system-ui,sans-serif;letter-spacing:.25em;text-transform:uppercase;margin:4px 6px 4px}',
+    '#dff-pop .g{display:grid;grid-template-columns:repeat(2,minmax(92px,1fr));gap:2px;margin-bottom:4px}',
+    '#dff-pop.k-ride .g{grid-template-columns:repeat(4,minmax(80px,1fr))}',
+    '#dff-pop .g button{min-height:34px;padding:4px 8px;background:transparent;border:0;border-radius:8px;color:#e2d9bd;font:500 12px/1.1 system-ui,sans-serif;text-align:left;text-shadow:0 1px 2px rgba(0,0,0,.8);touch-action:none}',
+    '#dff-pop .g button.hit{background:rgba(243,239,44,.16);color:#f3ef2c}',
+    '#dff-pop .x{display:none}',
+    // update 133: with the controller on, the Tool button goes (the Console button's box opens the tools); the panel closes itself
+    'html.dff-pad:not(.dff-editing) #dff-fn{display:none !important}',
+    '#dff-panel-x{position:absolute;right:6px;top:6px;width:40px;height:36px;border:0;border-radius:10px;background:rgba(14,16,19,.8);color:#eee;font:700 16px/1 system-ui,sans-serif;z-index:2}',
+    '#dff-panel #dff-tabs{padding-right:52px}',
+    '#dff-slots .slot{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:2px solid #3a342c;background:rgba(40,44,52,.9);color:#c5bda2;font:700 16px/1 system-ui,sans-serif;text-shadow:1px 1px 0 #000}',
+    '#dff-slots .slot.on{border-color:#f3ef2c;color:#f3ef2c;background:rgba(93,77,12,.6);box-shadow:0 0 0 2px #5d4d0c}',
+    '#dff-wheel .item.on,#dff-wheel .item:active{color:#f3ef2c;text-shadow:1px 1px 0 #5d4d0c;opacity:1}',
+    '#dff-wheel .item.on b,#dff-wheel .item:active b{color:#f3ef2c}',
+    '#dff-wheel .item.on i{background:#c08a3e;border-color:#f3ef2c}',
     '.dff-editing .dff-sel{outline:3px solid #e9e4d9 !important}',
     '#dff-editbar .sel{display:none;align-items:center;gap:8px;border-left:1px solid #2b323b;padding-left:8px}',
     '#dff-editbar .sel.on{display:flex}',
     '#dff-editbar .sel b{max-width:110px;overflow:hidden;text-overflow:ellipsis}',
+    '#dff-editbar .sel small{color:#9a9486;font-size:11px}',
+    '#dff-editbar:has(.sel.on) > span{display:none}',
+    '#dff-editbar .sel input{width:80px}',
     '#dff-editbar input{width:110px;accent-color:#c08a3e;touch-action:none}',
     '#dff-editbar button.del{border-color:#8c3a32;color:#e9a49a}',
     '#dff-savebar{position:fixed;z-index:2147483002;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);',
@@ -818,14 +1165,295 @@
   // survive rotation and different phones. Saved in localStorage.
   var LAYOUT_KEY = 'dff.android.layout';
   var LAYOUT_DEFAULT = {
-    opacity: 0.8, size: 1,
-    pos: { fn: [0.072, 0.22], tech: [0.93, 0.14], atk: [0.92, 0.34], block: [0.93, 0.55] },
+    opacity: 0.5, size: 1,   // update 123: see-through by default (was 0.8)
+    pos: { fn: [0.072, 0.22], tech: [0.93, 0.14], atk: [0.92, 0.34], block: [0.93, 0.55], actbtn: [0.74, 0.72], mysticbtn: [0.94, 0.26], mystichud: [0.68, 0.14],
+      // update 125: the on-screen controller
+      p_Y: [0.885, 0.48], p_X: [0.82, 0.62], p_B: [0.95, 0.62], p_A: [0.885, 0.76], p_RT: [0.84, 0.1], p_RB: [0.84, 0.26],
+      p_LT: [0.19, 0.1], p_LB: [0.19, 0.26], p_Up: [0.2, 0.47], p_Left: [0.14, 0.59], p_Right: [0.26, 0.59],
+      p_Down: [0.2, 0.71], p_Start: [0.56, 0.2], p_Select: [0.44, 0.2], p_Console: [0.33, 0.2], p_Abil: [0.75, 0.4], p_Dial: [0.33, 0.42] },
     op: {},      // per-button opacity: key -> 0.1..1 (missing = use the global one)
+    sz: {},      // update 122: per-button size: key -> 0.5..2 (x the global size)
     custom: []   // buttons the player added: {id, label, target, pos: [x, y]}
   };
   function okPos(p) { return p && p.length === 2 && isFinite(p[0]) && isFinite(p[1]); }
   // Update 71: the game's menus (main menu, settings, About, pause menu) drawn smaller to fit a phone. Auto: the
   // screen's height over 520 px (a 390 px tall landscape phone gets 75%), or the size set in Tool > Layout.
+  // BUTTON SKINS (update 115): art from three packs the user supplied, embedded as data URIs.
+  //   Pixel RPG: "UI asset pack Demo" by Franuka (https://franuka.itch.io/), with its FantasyRPGtext font.
+  //   Fantasy border: "Fantasy UI Borders" by Kenney (www.kenney.nl), CC0, recoloured gold.
+  //   Travel book: "Complete UI Book Styles Pack" (free) by Crusenho (https://crusenho.itch.io), scaled x2.
+  var SKIN_ART = {
+    rpgBtn: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIoAAAAnCAYAAADQBdBUAAABMUlEQVR4Xu3cMa4BYRTFcSPT6ahptIJQKC1BYg0a0VnAK94CtBprkNiARKkgiFZDTacminfdeckkR1R8/19FYia+yck9M5PMRBmn22zf/HeEbbpaRH9HIBv2oYCKoEAS+7oZtMq2UaFRsc+1/FHaGT7T9lKyP35e7/0i7FSEiQIJQYEk9r/ydeNH0FzaFT7Xs258BjLLgy2JiQIJQYEkUT3/zngRoLQMMFEgISiQSFc9CAdXPXgL1QMJQYGEoEBCUCDhhhsSuOGGt1A9kBAUSAgKJAQFksRVz+50tY2qxZy0A3wXnwGPiQIJQYEkUT0eNRSOtLqhevAyqgeS1OpJqyGEiYkCCUGBJNpMRvbE+u94Jm2EMPz0O7ZQJgokBAUSe0fXg68hoN4b8g43vIbqgeQOY6s71tD7s6YAAAAASUVORK5CYII=',
+    rpgBtnHit: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAAAqCAYAAABcF9KrAAABOklEQVR4Xu3cwU0CURQFUDDYgKEECtClWyMVWA8r6rECjFuXWgAlEBtwgXEz8ybhJ8QLiTLnrEgmzMDk5t35s/jTScP+c71vHWN8pjer6aF/fTW+W8EpCRCRWf12ra2n5Ut0Yi5LzUatMxOIiAARmbVqa/Ww6058e7/sLzK/iy7IH7d7737gx9um+1wfaWpmTCAiAkRksAqram3VUTaZ9GONyzZ4dHntq60ygYgIEJFmhQ1rizEaZmB+8BaYQEQEiMgvVmGMhVUYZ6fCiAgQEQEiIkBEvEikyYtEzk6FEREgIgJERICINFdh2+11d+LF4iu6CP9TzUCLCUREgIg0K6xSZ+NxTG1VJhARASJyVIW16gxMICICRGSw750Npmh53jx2h2wwxcmoMCIHt279YZtfKtv8chYqjMg3PIVIMGQIyocAAAAASUVORK5CYII=',
+    rpgBtnDown: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIoAAAAnCAYAAADQBdBUAAABPUlEQVR4Xu3cTUrDUBTF8bziyFJIEQelW3AQ6AJcgtA1OHHqAhy4gE6ddA2CSygdFzLoDoofUMSC6NTSgdf7oIETHIX7/42S0oQmHN7pC+GlwplOLn/8PmJ7XC3S7x3oxb4VUBEUSJKvm+HpQDoIMXx8f9qFMqJAQlAgOfHfuij7tntejW179L6TToZuej0r7Ydv62fbXlI9aIvqgSSrHl83fgjaSqdCZ22+jv7lKF7e7HNGFEgICiRZ9fi6QUxNGWBEgYSgQCLNehCHn/ky60FrVA8kBAUSggIJQYGEB27I8MAN/0L1QEJQICEokBAUSLJZz3r396aTf9EacfgMeIwokBAUSLLq8aihOJrqhupBa1QPJKmez2zxnPuHJ+kgxHB3c2UXyogCCUGBxNboOvA1BFTXt6zhhnaoHkj2zbw/Gdjda3UAAAAASUVORK5CYII=',
+    rpgSq: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAAnCAYAAABEz7vjAAAA+klEQVR4XmNkQAJBxvb/kflDDaw7e5AR5mamoeZ4YsGw9RgLcvLLNleGB4iwkQ6crS/0iNiAogu4+E4Obs/bc1eQ7YRnpWEbY8PWYyzI8Yic/JCjeB9dEhgpAJH8kN3McPIu3JBhG2PD1mMoSRGthBkSAJebh22MDVuPEVUqDmYwWioOFzBs89iox4YaGK2ghxoYzWNDDYzG2FADKKXipcdf4e7Xk+UeEn5BdjMyGE2KQw2gJEVkMJiTJa7kN5oUhzLAmRRxJcuhAkZLxaEGGC/M6YPPUDRN3zjU3I8C6jL94fzRpDjUAHzOFgSQk+VQBAYpRaNz0EMWAAArdTvWJ/nBNgAAAABJRU5ErkJggg==',
+    rpgSqHit: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAqCAYAAADvczj0AAABCklEQVR4Xu2asQ3CMBBFYxQWQBkhA0BJi8gEzJOKeZggiJYSBsgIEQtQBNHY35IPRSiKbP97VaQ0933Ppyi2KQTG13mU3qWA2bQmVOcqheLnhC5wiauHGp+a65wLuziYBfWm6zBd4FLSuD0MVsPtvnFKVrvF9fzJ8LCvn/fOPuOWxIx0HaYL7E1pBDVGVYrCaRMb3ta7OdURug7TBRaV9jVOA7/mKlg0XYfpAv8xpeNFp3QAOqU1cO7QdVg/PHKHTmkNnDt0HRandN+vbbPr+p1E47FmCboO0wUWlUZi1nuKxvoTj4lJSkt6pwjd0KIL7N2DyOlA/NId7Y7TA3Emgld7vui1pUygm9IfZDBIMGN3Tv8AAAAASUVORK5CYII=',
+    keRect: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAA4klEQVR4Xu2ZsQ2DQAxFOUQdRWKIrMAI7JD5skNGyAoZIlKUBaDyiVgypvF9WfxXQnG+e7YLu7wf89LtcLs/y97/aLz4+ugAoilyQ/3S3s1bY8WX3sDgvSRrIJhqwMv5y3V8Bcfyx+/7mbYfrPjS10Dt8VY3EtAGBB1negNmF2r94hp9vq4JIb0BXgANDaChATQ0gIYG0NAAGhpAQwNoaAANDaChATQ0gIYG0JizUT2LbD0rtWahmvQpVLeUFrIjQxnwNkfpDdQa8PbER3MyivPuib0cRJO+Bg53IRReBqQ3sALMXFbSl2Gk/AAAAABJRU5ErkJggg==',
+    keRectHit: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAA3klEQVR4Xu2awQ2DMAxFCWIFlugQqFMhRkCdquoQXYIh6MkILBn34nws/rsRDjh5dg42Zf1Oa3NCeczl7H00XnxtdADRFNmhPmlv57Wx4ktvoPNOkjUQzGbAy/n3a1iCYznwHD/9fsGKL38NSI5btxEa6/aR9fwGrBOunfMa/X1dE0J6A9wAGhpAQwNoaAANDaChATQ0gIYG0NAAGhpAQwNoaAANDaAxe6O6F1m7V2r1QjXpU6jTkw/9fNUZmcSZ34DklDcn/jcno7jvnNibXqJJXwPbvxIWV72FhPQGfmC7WQ8ebNVgAAAAAElFTkSuQmCC',
+    keRound: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABD0lEQVR4Xu2a2w3CMAxFKeIbITEEKzACOzAfOzACKzBEJcQCID6C4KIrOyipE9fns+rD7nFcNcmwAK6nwwOPtcTueB4+41m2FNw/rNhFmGkyg8dLw57DKqN/AywzifVme5HOyeF+G/ea8zHe/g2krFnNW4FvmsXnx4C2G9UmtxL8GJC6Uemug+D9sSv5/Q6wLtQK7MufjPgZA4nata6FxYFjo3sDkYA1YcCaMGBNGLAmDFgTBqwJA9aEAWvCgDU/6wNslnjqf2UWB9J9Cb0NsJmv2isyEiyuhB8D0qww1mTpMSHV/HzXB6SVktJINT+fLiSNidpon99/F9Jmikhdoxbu9kp87fx4kdsFpsadgSe0E3lZgJlXwAAAAABJRU5ErkJggg==',
+    keRoundHit: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABDElEQVR4Xu2a0Q3CMAxECWIFlmAIxFSIERBTIYZgCYYo4sMIjE6XoCSuU7/Pqqh2n3sVSdNKMd1Pkz42J9LunD7rWc+puH/YoB/pTsWMPl4bdB00Gf4NoM4Y18v+wc4p4XC8bXPO1/X6NyBdo5m3Qt9pVN84BnLTqDWlk+DeQGIpJHekduowJJVYfe4NwBSaC+jNL2bGMSD0nnUEqkO/sd0biAasCQPWhAFrwoA1YcCaMGBNGLAmDFgTBqz52R9Aq8S9/yujOjTuR+htAK2AoXWZXqC6hHEMsFVhPZO1nwk288vdH2A7JbVhM7+cFGLPRGtyr+8/hXI71bDUaMVw30p8ffnxojQFejOcgSc/DXjAUsA/jwAAAABJRU5ErkJggg==',
+    bkBtn: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA+CAYAAAB3NHh5AAAApklEQVR4Xu3bwQ1AMABGYRU79GYWZjGXWZjFrVOQSCrRS899fd/Zwe+JUw2DpJaFfPPbst4tD6nZz+PdOtYupAll2Ssl1MY5xt+e7gpPeT6tbLkrl+6usIPpLExnYToL01mYzsJ0FqazMJ2F6SxMZ2E6C9NZmM7CdBamszCdheksTGdhOgvTWZjOwnQWpvvOS+fzxLRz056IL1/h8onQdPfR8r8lugeDbxanGQNxogAAAABJRU5ErkJggg==',
+    bkBtnHit: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA+CAYAAAB3NHh5AAAAoElEQVR4Xu3bsQ2AIBQAUTTuQOcsOotzOYvOYscUmphQiKWJmuPeAMDPtfwQJEnSV5p88TSM+1ePeMO8Lues7RuX/UlTlt1S+tP7HutjvJxRXeEuj08rW86VS1dX2IHpLExnYToL01mYzsJ0FqazMJ2F6SxMZ2E6C9NZmM7CdBamszCdheksTGdhOgvTWZjOwnQWprvtPND+Ted/0tXuPBzDHBYDKhdS5QAAAABJRU5ErkJggg==',
+    rpgFont: 'data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmOhJgoAAACsAAAAYGNtYXCQU/9nAAABDAAAASxnbHlmy00b6AAAAjgAAEAkaGVhZCpVwicAAEJcAAAANmhoZWEOAgfZAABClAAAACRobXR4Yw36AAAAQrgAAANibG9jYXaehlAAAEYcAAABtG1heHAA4wA6AABH0AAAACBuYW1lcAvORAAAR/AAAAQicG9zdAADANkAAEwUAAAAIAACBAQBkAAFAAQEAAQAAAD/bgQABAAAAAQAAGYBmQAAAAAGAAAAAAAAAIAAAC9AAABKAAAAAAAAAABQWEZHAEAAIPsCBwD+AAEABwACAAAAAAEAAAAAAwAEAAAAACAAAQAAAAIAAAADAAAAFAADAAEAAAAUAAQBGAAAAEIAQAAFAAIAfgCjAKYAqQCsALUAtwC5ALsA7wD/ATEBUwFhAXgBfgGSAscC2gLdIBQgGiAeICIgJiAwIDogRCCsISIiEvsC//8AAAAgAKAApQCoAKsArgC3ALkAuwC/APEBMQFSAWABeAF9AZICxgLYAtwgEyAYIBwgIiAmIDAgOSBEIKwhIiIS+wH////i/8H/wP+//77/vf+8/7v/uv+3/7b/hf9l/1n/Q/8//yz9+f3p/ejgs+Cw4K/grOCp4KDgmOCP4Cjfs97EBdYAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAQAAAAIABAAAAwAJAAApAREhESEZASERAQABAP8AAQD/AAEAAQABAAEA/wAAAAACAAACAAMABAAABQALAAARIRkBIREBIRkBIREBAP8AAgABAP8AAgABAAEA/wD/AAEAAQD/AAAAAAIAAP8ABQAEAAAbAB8AADEhESERIREhESERIREhESERIREhESERIREhESkBESERAQABAAEAAQABAP8AAQD/AP8A/wD/AP8AAQD/AAIAAQD/AAEA/wABAAEAAQABAAEA/wABAP8A/wD/AAEA/wAAAAABAAD/AAMABQAAFQAAMSERIREhGQEhESERIREhGQEhESERIQEAAQABAP8AAQD/AP8A/wABAP8A/wABAAEAAQABAAEAAQD/AP8A/wD/AAAAAAYAAAAABAAEAAADAAcACwAPABMAFwAAMSERIREhESEBIREpAhEhASERIREhESEBAP8AAQD/AAEAAQD/AAEAAQD/AAEAAQD/AAEA/wABAAIAAQD9AAEAAQD9AAEAAgABAAAAAAAEAAAAAAUABAAACwAPABUAGQAAMSkDESERKQERIREhESkDESkBASERIQEAAQABAAEA/wD/AP8A/wABAP8AAQABAAEA/wD/AAMAAQD/AAEAAQD/AAEAAQABAP0AAQAAAAABAAACAAEABAAABQAAESEZASERAQD/AAIAAQABAP8AAAMAAAAAAgAEAAAFAAkADQAAESEZASERASERIREhESEBAP8AAQABAP8AAQD/AAEAAQABAP8A/gABAAIAAQAAAAADAAAAAAIABAAAAwAHAA0AADEhESERIREhASEZASERAQD/AAEA/wABAAEA/wABAAIAAQD9AAEAAQD/AAADAAADAAMABgAAAwANABEAABEhESERIREhESERKQIBIREhAQD/AAEAAQABAP8A/wD/AAIAAQD/AAMAAQABAP8AAQABAP0AAQAAAAAAAQAAAAADAAMAAAsAABEhESERIREhESERIQEAAQABAP8A/wD/AAEA/wABAAEAAQD/AAAAAAIAAP8AAgABAAADAAcAABEhESkCESEBAP8AAQABAP8A/wABAAEAAAABAAABAAMAAgAABwAAESkCESkCAQABAAEA/wD/AP8AAQABAAABAQAAAAIAAQAAAwAAKQERIQEAAQD/AAEAAAAABAAAAAAEAAQAAAMABwALAA8AADEhESkCESkCESkCESEBAP8AAQABAP8AAQABAP8AAQABAP8AAQABAAEAAQAAAAQAAAAAAwAEAAAFAAkADQATAAARIRkBIREBIREhESERIQEhGQEhEQEA/wABAAEA/wABAP8AAQABAP8AAQABAAEA/wD+AAEAAgABAP0AAQABAP8AAAEAAAAAAgAEAAALAAARIRkBIRkDIREhAQABAP8A/wACAP8A/wABAAEAAQABAP8AAAMAAAAAAwAEAAAJAA8AEwAAMSkCESERKQEZASkBESkBASERIQEAAQABAP8A/wD/AAEAAQD/AP8AAgABAP8AAQABAP8AAgABAP4AAQAAAAAAAgAAAAADAAQAAAUAEQAAMSkBESkBESERIREhGQIpAgEAAQD/AP8AAQABAAEA/wD/AP8AAQACAP8A/wABAAEAAQAAAAABAAAAAAMABAAAEQAAESkBESEZAyEZASEZASEZAQEAAQABAP8A/wD/AAEA/wABAAEAAQABAP8A/wABAAEA/wD/AAAAAAIAAAAAAwAEAAAJABMAADEpAhkBIREpAREpAREhESkCEQEAAQABAP8A/wD/AAEAAQABAP8A/wD/AAEAAQD/AAEAAQABAP8AAAIAAAAAAwAEAAALABEAADEpAhkBKQERIRkBASkBESkBAQABAAEA/wD/AP8AAQABAAEA/wD/AAEAAQABAP8A/wACAAEAAAAAAAIAAAAAAwAEAAAJAA8AABEpAREhGQEpAgEhGQEhEQEAAQABAP8A/wD/AAEAAQD/AAMA/wABAAEA/AABAAEA/wAAAAAAAgAAAAADAAQAAA0AEQAAMSkCGQMpAhkCIREhEQEAAQABAP8A/wD/AAEAAQABAAEAAQABAP8A/wD/AAEA/wAAAAIAAAAAAwAEAAAFABEAADEpAREpAREpAREhGQIpAhEBAAEA/wD/AAEAAQABAP8A/wD/AAEAAQD/AAEAAQABAP8AAAAAAgEAAAACAAMAAAMABwAAKQERIREhESEBAAEA/wABAP8AAQABAAEAAAMAAP8AAgADAAADAAcACwAAESERKQIRIREhESEBAP8AAQABAP8AAQD/AP8AAQABAAEAAQAAAAAAAwAAAAACAAMAAAMABwALAAARIREhASERIREhESEBAP8AAQABAP8AAQD/AAEAAQD+AAEAAQABAAACAAAAAAMAAwAABwAPAAAxKQIRKQIRKQIRKQIBAAEAAQD/AP8A/wABAAEAAQD/AP8A/wABAAEAAQAAAAADAAAAAAIAAwAAAwAHAAsAADEhESERIREhASERIQEA/wABAP8AAQABAP8AAQABAAEA/gABAAAAAAIAAAAAAwAEAAAJAA0AABEhESkBGQEpAgEhESEBAAEAAQD/AP8A/wABAAEA/wADAP8AAQABAPwAAQAAAAUAAAAABQAFAAADAAcAFQAdACUAABEhESERIREhASkCESEZASkBESERIREpAhEpAgEhGQIhGQEBAP8AAQD/AAEAAQABAAEA/wD/AP8AAQD/AAEAAQABAP8A/wD/AAMAAQD/AAEAAQABAAEA/AABAAEAAQD/AP8AAwABAPwAAQABAAEA/wD/AAACAAAAAAMABAAADwATAAAxIREhESEZAiERIREhGQEBIREhAQABAAEA/wD/AP8AAQABAP8AAQD/AAEAAQABAP8AAQD/AP8AAgABAAAAAgAAAAADAAQAAA0AEQAAMSkCGQIhESkBGQIhESERAQABAAEA/wD/AP8AAQABAAEAAQABAAEA/wD/AP8AAQD/AAAAAAADAAAAAAMABAAABQALABEAABEhGQEhEQEpAREpAREpAREpAQEA/wABAAEAAQD/AP8AAQABAP8A/wABAAEAAQD/AP4AAQACAAEAAAAAAgAAAAADAAQAAA0AEwAAMSkBESEZASERKQEZAikBGQEhEQEAAQD/AAEA/wD/AAIAAQD/AAEAAQABAAEA/wD/AP8AAQABAP8AAAAAAAEAAAAAAwAEAAARAAAxKQIRKQERIREhESkCGQIBAAEAAQD/AP8AAQABAP8A/wD/AAEAAQABAAEA/wD/AP8AAAABAAAAAAMABAAADwAAMSERIREhESkBESkCGQIBAAEA/wABAAEA/wD/AP8AAQABAAEAAQD/AP8A/wAAAAADAAAAAAMABAAABQANABMAABEhGQEhEQEpARkBIREhESkBESkBAQD/AAEAAQABAP8A/wABAAEA/wD/AAEAAQABAP8A/gABAAEA/wACAAEAAAEAAAAAAwAEAAATAAAxIREhESEZAyEZASEZASEZAgEAAQABAP8A/wD/AAEA/wABAAEAAQABAP8A/wABAAEA/wD/AP8AAAAAAAEAAAAAAQAEAAAJAAAxIRkDIRkCAQD/AAEAAQABAAEA/wD/AP8AAAACAAAAAAMABAAABQANAAAxKQERKQMZAiEZAQEAAQD/AP8AAgABAP8AAQABAAEAAQD/AP8AAAAAAAMAAAAAAwAEAAALAA8AFQAAMSERIREhGQEhGQIBIREhESEZASERAQABAP8A/wACAAEA/wABAP8AAQABAAEAAQD/AP8A/wD/AAEAAQABAAEA/wAAAAEAAAAAAwAEAAANAAAxKQIRKQEZAiEZAgEAAQABAP8A/wD/AAEAAQABAAEA/wD/AP8AAAADAAAAAAUABAAACwAPABsAADEhGQEhESERIRkCKQERKQIZASEZAyERIQEAAQD/AP8AAgABAP8AAQABAAEA/wD/AAEAAQABAAEA/wD/AP8AAQD/AP8AAQABAAEAAQD/AAACAAAAAAQABAAACwAXAAAxIRkBIREhESEZAikBESEZAyEZASEBAAEA/wD/AAIAAQABAP8A/wABAAEAAQABAP8A/wD/AP8AAQABAAEAAQD/AP8AAAAEAAAAAAQABAAABQALABEAFwAAESEZASERASkBESkBESkBESkBASEZASERAQD/AAEAAQABAP8A/wABAAEA/wD/AAIAAQD/AAEAAQABAP8A/gABAAIAAQD9AAEAAQD/AAACAAAAAAMABAAADQARAAAxIREhESERIREpARkCASERIQEAAQD/AAEA/wD/AAIAAQD/AAEAAQABAAEA/wD/AP8AAQABAAAAAAADAAAAAAQABAAABQARABcAABEhGQEhEQEpAhkCIREhESERKQERKQEBAP8AAQABAAEAAQD/AP8A/wABAAEA/wD/AAEAAQABAP8A/gABAAEAAQD/AP8AAgABAAAAAAMAAAAAAwAEAAANABEAFQAAMSERIREhESERKQEZAgEhESERIREhAQABAP8AAQD/AP8AAgABAP8AAQD/AAEAAQABAAEA/wD/AP8A/wABAAEAAQAAAAMAAAAAAwAEAAAJAA0AEwAAMSkCGQEpAREhESERKQMRKQEBAAEAAQD/AP8A/wABAP8AAQABAAEA/wD/AAEAAQD/AAEAAQABAAAAAAABAAAAAAMABAAADQAAESEZAiEZAiERKQIBAAEAAQD/AP8A/wADAP8A/wD/AAEAAQABAAEAAAAAAAEAAAAAAwAEAAATAAAxKQIZAyEZAiEZAiEZAgEAAQABAP8A/wD/AAEAAQABAAEA/wD/AP8AAQABAAEA/wD/AP8AAAAAAwAAAAADAAQAAAcACwATAAARIRkCIRkBASERKQIZAiEZAQEA/wABAAEA/wABAAEA/wABAAEAAQABAP8A/wD+AAEAAQABAAEA/wD/AAAAAAAFAAAAAAUABAAABwALABEAFQAdAAARIRkCIRkBASERKQIZASERASERKQIZAiEZAQEA/wABAAEA/wABAAEA/wABAAEA/wABAAEA/wABAAEAAQABAP8A/wD+AAEAAQABAP8A/gABAAEAAQABAP8A/wAABQAAAAADAAQAAAMABwANABEAFQAAMSERIREhESEBIRkBIREBIREhESERIQEA/wABAP8AAQABAP8AAQABAP8AAQD/AAEAAgABAP0AAQABAP8A/gABAAIAAQAAAAADAAAAAAMABAAABQALABEAABEhGQEhEQEhGQEhEQEhGQEhEQEA/wABAAEA/wABAAEA/wACAAEAAQD/AP0AAQABAP8AAQABAAEA/wAAAgAAAAADAAQAAAkAEwAAMSkCESERIREhESkBESEZASkCAQABAAEA/wD/AP8AAQABAAEA/wD/AP8AAQABAP8AAgD/AAEAAQAAAQAAAAACAAQAAA0AADEpAREhGQEhESkBGQIBAAEA/wABAP8A/wABAAEAAQABAP8A/wD/AAAAAAAEAAAAAAQABAAAAwAHAAsADwAAESERIQEhESEBIREhASERIQEA/wABAAEA/wABAAEA/wABAAEA/wADAAEA/gABAP4AAQD+AAEAAAAAAQAAAAACAAQAAA0AADEpARkDKQERIRkBIQEAAQD/AP8AAQD/AAEAAQABAAEA/wD/AP8AAAMAAAIAAwAEAAADAAcACwAAESERKQIRIQEhESEBAP8AAQABAP8AAQABAP8AAgABAAEA/gABAAAAAQAAAAADAAEAAAcAADEpAhEpAgEAAQABAP8A/wD/AAEAAAAAAgAAAgACAAQAAAMABwAAESERIQEhESEBAP8AAQABAP8AAwABAP4AAQAAAAACAAAAAAMAAwAAAwAPAAARIREhASkBGQIpAREhESEBAP8AAQABAAEA/wD/AAEA/wABAAEA/gABAAEAAQD/AP8AAAAAAAIAAAAAAwAEAAANABEAADEpAREhESERIREhGQIpAREhAQABAP8AAQD/AP8AAgABAP8AAQABAAEAAQD/AP8A/wABAAAAAwAAAAADAAMAAAMACQAPAAARIREhASkBESkBESkBESkBAQD/AAEAAQABAP8A/wABAAEA/wD/AAEAAQD+AAEAAQABAAACAAAAAAMABAAAAwARAAARIREhASkBGQMhESERIREhAQD/AAEAAQABAP8A/wABAP8AAQABAP4AAQABAAEAAQD/AP8A/wAAAAABAAAAAAMAAwAADQAAMSkCESERIREpAhkBAQABAAEA/wABAP8A/wD/AAEAAQABAP8A/wAAAgAA/wADAAMAAAkADwAAESERIREhESEZAQEpAREpAQEAAQD/AP8AAQABAAEA/wD/AP8AAQABAAEA/wD/AAIAAQAAAAACAAD/AAMAAwAADwATAAARKQIZAykBESERIREhESERIQEAAQABAP8A/wABAP8A/wABAP8A/wABAAEAAQABAP8A/wD/AAEAAQAAAAAAAgAAAAADAAQAAAsAEQAAMSEZASERIREhGQIBIRkBIREBAAEA/wD/AAIAAQD/AAEAAQABAAEA/wD/AP8A/wABAAEA/wAAAAAAAQAAAAABAAMAAAcAADEhGQIhGQEBAP8AAQABAAEA/wD/AAAAAgAA/wACAAMAAAMACwAAESERKQIZAiEZAQEA/wABAAEA/wD/AAEAAQABAAEA/wD/AAAAAAMAAAAAAwAEAAALAA8AEwAAMSERIREhGQEhGQIBIREhESERIQEAAQD/AP8AAgABAP8AAQD/AAEAAQABAAEA/wD/AP8A/wABAAEAAQAAAAAAAQAAAAABAAQAAAkAADEhGQMhGQIBAP8AAQABAAEAAQD/AP8A/wAAAAQAAAAABQADAAAJAA8AEwAZAAAxIRkBIREpARkBASEZASERASERIQEhGQEhEQEAAQD/AP8AAgABAP8AAQABAP8AAQABAP8AAQABAAEA/wD/AP8AAQABAP8AAQABAP0AAQABAP8AAAAAAgAAAAADAAMAAAkADwAAMSEZASERKQEZAQEhGQEhEQEAAQD/AP8AAgABAP8AAQABAAEA/wD/AP8AAQABAP8AAAIAAAAAAwADAAALAA8AADEpAhkCKQIZASERIREBAAEAAQD/AP8A/wABAAEAAQABAAEA/wD/AAEA/wAAAAIAAP8AAwADAAANABEAABEhESERIREhESkBGQIBIREhAQABAP8AAQD/AP8AAgABAP8A/wABAAEAAQABAP8A/wD/AAEAAQAAAAIAAP8AAwADAAADABEAABEhESEBIREhGQMpAREhESEBAP8AAQABAAEA/wD/AAEA/wABAAEA/gD/AAEAAQABAAEA/wD/AAAAAAEAAAAAAwADAAALAAAxIRkBKQERKQIZAQEAAQABAP8A/wD/AAEAAQABAP8A/wAAAAEAAAAAAwADAAALAAAxKQEZASERKQEZASEBAAEAAQD/AP8A/wABAAEAAQD/AP8AAAEAAAAAAwAEAAAPAAARIRkBKQERIREhESERIREhAQABAAEA/wABAP8A/wD/AAIA/wD/AAEAAQABAAEA/wAAAAABAAAAAAMAAwAADwAAMSkCGQIhGQEhGQEhGQEBAAEAAQD/AP8A/wABAAEAAQD/AP8AAQABAP8A/wAAAAADAAAAAAMAAwAABQAJAA8AABEhGQEhEQEhESkCGQEhEQEA/wABAAEA/wABAAEA/wABAAEAAQD/AP4AAQABAAEA/wAAAAQAAAAABQADAAAJAA0AEQAXAAAxKQERIRkBIRkBKQERIQEhESkCGQEhEQEAAQD/AP8AAgABAP8AAQABAP8AAQABAP8AAQABAAEA/wD/AAEA/gABAAEAAQD/AAAABQAAAAADAAMAAAMABwALAA8AEwAAMSERIREhESEBIREhASERIREhESEBAP8AAQD/AAEAAQD/AAEAAQD/AAEA/wABAAEAAQD+AAEA/gABAAEAAQAAAgAA/wADAAMAAA0AEwAAESkCGQMhGQEhESERIRkBIREBAAEAAQD/AP8A/wABAP8A/wABAAEAAQABAP8A/wD/AAEAAQABAP8AAAAAAAEAAAAAAwADAAALAAARIRkBKQERIRkBKQEBAAEAAQD/AP8A/wACAP8A/wABAAEAAQAAAAADAAAAAAMABQAAAwALABMAABEhESEBKQERIREhGQEhESERKQERAQD/AAEAAQABAP8A/wABAAEA/wD/AAIAAQD9AAEAAQD/AAIAAQABAP8AAAEBAAAAAgAFAAALAAApARkEIRkDAQABAP8AAQABAAEAAQABAP8A/wD/AP8AAAAAAAMAAAAAAwAFAAAHAA8AEwAAMSkBGQEhESERIREhGQEpAQEhESEBAAEA/wD/AAEAAQD/AP8AAgABAP8AAQABAP8AAwD/AAEAAQD9AAEAAAAABAAAAQAEAAMAAAMABwALAA8AABEhESkCESEBIREpAhEhAQD/AAEAAQD/AAEAAQD/AAEAAQD/AAEAAQABAP4AAQABAAACAQD/AAIAAwAABQAJAAABIRkBIRkBIREhAQABAP8AAQD/AP8AAQABAP8AAgABAAADAAD/AAMABAAAAwALABMAABEhESEBIREhESkBGQEpAREhESERAQD/AAEAAQABAP8A/wABAAEA/wD/AAEAAQD9AAEAAQD/AAIAAQABAP8AAAL/AAAABAAFAAATABkAAAEhGQEpAxEpAhEhESERIREhASkBESkB/wABAAEAAQABAAEA/wD/AP8AAQD/AP8A/wACAAEAAQD/AP8AAgD/AP8AAQABAAEAAQD/AAEAAQAAAAMAAAAAAwAEAAALAA8AEwAAESERIREhESERIREhESERIQEhESEBAAEAAQD/AP8A/wABAP8AAgABAP8AAQD/AAEAAQABAP8AAQABAP8AAQAAAgEAAAACAAUAAAUACwAAKQEZASEZASEZASERAQABAP8AAQD/AAEAAQD/AAIAAQABAP8AAAIAAAQAAwAFAAADAAcAABEhESEBIREhAQD/AAIAAQD/AAQAAQD/AAEAAAAACf8A/gAFAAUAAAcACwAPABUAIQAnACsALwA3AAApARkCIRkBASERIREhESEBKQERKQERKQERIREhESkBGQIpAREpAQEhESERIREhASEZAiEZAf8AAQD/AAEAAQD/AAEA/wABAAEAAQD/AP8AAQABAP8AAQD/AP8AAQABAP8A/wACAAEA/wABAP8AAQABAP8AAQABAAEA/wD/AP4AAQADAAEA+gABAAEAAQABAAEA/wD/AAMAAQD6AAEAAwABAPwAAQABAAEA/wD/AAAABgAAAAAEAAMAAAMABwALAA8AEwAXAAARIREhASERIREhESEBIREhASERIREhESEBAP8AAQABAP8AAQD/AAEAAQD/AAEAAQD/AAEA/wABAAEA/gABAAEAAQD+AAEA/gABAAEAAQAAAAABAAAAAAMAAgAACQAAESkBESEZASkCAQABAAEA/wD/AP8AAQD/AAEAAQAAAAn/AP4ABQAFAAAHAAsADwAVAB8AJQApAC0ANQAAKQEZAiEZAQEhESERIREhASkBESkBESEZASERKQEZAikBESkBASERIREhESEBIRkCIRkB/wABAP8AAQABAP8AAQD/AAEAAQABAP8A/wABAAEA/wD/AAEAAQD/AP8AAgABAP8AAQD/AAEAAQD/AAEAAQABAP8A/wD+AAEAAwABAPoAAQABAAEAAQABAP8A/wADAAEA+gABAAMAAQD8AAEAAQABAP8A/wAAAAAAAQAABQADAAYAAAcAABEpAhEpAgEAAQABAP8A/wD/AAUAAQAAAQAAAwACAAUAAAcAABEpARkBKQERAQABAP8A/wADAAEAAQD/AAAAAAIAAAAAAwAFAAAHABMAADEpAhEpAhEhESERIREhESERIQEAAQABAP8A/wD/AAEAAQABAP8A/wD/AAEAAgD/AAEAAQABAP8AAAMAAAIAAwAGAAAJAA8AEwAAESkCESERKQEZASkBESkBASERIQEAAQABAP8A/wD/AAEAAQD/AP8AAgABAP8AAgABAAEA/wACAAEA/gABAAAAAgAAAgADAAYAAAUAEQAAESkBESkBESERIREhGQEhESkBAQABAP8A/wABAAEAAQD/AP8A/wACAAEAAgD/AP8AAQABAAEAAAAAAgAABAACAAYAAAMABwAAESERKQIRIQEA/wABAAEA/wAEAAEAAQAAAAEAAP8AAwADAAARAAARIREpARkCIRkBIRkBIRkCAQABAAEA/wD/AP8A/wABAAEAAQABAP8A/wABAAEA/wD/AP8AAAAAAQAAAQABAAIAAAMAABEhESEBAP8AAQABAAAAAAEAAAIAAgAGAAALAAARIRkCIRkDKQEBAAEA/wD/AAUA/wD/AP8AAQABAAEAAQAAAAYAAAAABAADAAADAAcACwAPABMAFwAAMSERIREhESEBIREhASERIREhESEBIREhAQD/AAEA/wABAAEA/wABAAEA/wABAP8AAQABAP8AAQABAAEA/gABAP4AAQABAAEA/gABAAACAAD/AAMAAwAACQANAAARKQIRIREpAREBIREhAQABAAEA/wD/AP8AAQABAP8A/wABAAEA/wACAAEAAAAEAAAAAAMABwAADwATABcAGwAAMSERIREhGQIhESERIRkCIREhASERIREhESEBAAEAAQD/AP8A/wABAP8AAQABAP8AAQD/AAEA/wABAAEAAQD/AAEA/wD/AAUAAQD8AAEAAQABAAAAAAQAAAAAAwAHAAAPABMAFwAbAAAxIREhESEZAiERIREhGQEBIREhESERKQIRIQEAAQABAP8A/wD/AAEAAQD/AAEA/wABAAEA/wABAP8AAQABAAEA/wABAP8A/wACAAEAAQABAAEAAAAABQAAAAADAAcAAA8AEwAXABsAHwAAMSERIREhGQIhESERIRkCIREhASERIREhESEBIREhAQABAAEA/wD/AP8AAQD/AAEAAQD/AAEA/wABAAEA/wABAP8AAQABAAEA/wABAP8A/wAEAAEA/QABAAIAAQD+AAEAAAAABgAAAAAEAAcAAA8AEwAXABsAHwAjAAAxIREhESEZAiERIREhGQIhESEBIREhESERIQEhESkCESEBAAEAAQD/AP8A/wABAP8AAQABAP8AAQD/AAEAAQD/AAEAAQD/AAEA/wABAAEAAQD/AAEA/wD/AAQAAQD9AAEAAgABAP4AAQABAAAABAAAAAADAAYAAA8AEwAXABsAADEhESERIRkCIREhESEZAiERIQEhESEBIREhAQABAAEA/wD/AP8AAQD/AAEAAQD/AAEAAQD/AAEA/wABAAEAAQD/AAEA/wD/AAQAAQD9AAEAAQABAAACAAAAAAMABQAADwAVAAAxIREhESEZAiERIREhGQEBIRkBIREBAAEAAQD/AP8A/wABAAEA/wABAP8AAQABAAEA/wABAP8A/wACAAEAAQD/AAAAAAACAAAAAAUABAAAGQAdAAAxIREhESkCESkBESERIREpAREhESERIRkBASERIQEAAQABAAEAAQD/AP8AAQABAP8A/wD/AP8A/wABAAEA/wABAP8AAQABAAEAAQD/AP8AAQD/AP8AAgABAAAAAAADAAD/AAMABAAABQANABMAABEhGQEhEQEhESERKQEZASkBESkBAQD/AAEAAQABAP8A/wABAAEA/wD/AAEAAQABAP8A/QABAAEA/wADAAEAAAMAAAAAAwAHAAARABUAGQAAMSkCESkBESERIREpAhkDIREhASERIQEAAQABAP8A/wABAAEA/wD/AP8AAQD/AAEAAQD/AAEAAQABAAEA/wD/AP8ABQABAP4AAQAAAwAAAAADAAcAABEAFQAZAAAxKQIRKQERIREhESkCGQIBIREpAhEhAQABAAEA/wD/AAEAAQD/AP8A/wABAAEA/wABAAEA/wABAAEAAQABAP8A/wD/AAQAAQABAAAEAAAAAAMABwAAEQAVABkAHQAAMSkCESkBESERIREpAhkDIREpAhEhASERIQEAAQABAP8A/wABAAEA/wD/AP8AAQD/AAEAAQD/AAEAAQD/AAEAAQABAAEA/wD/AP8ABAABAAEA/gABAAAAAAADAAAAAAMABgAAEQAVABkAADEpAhEpAREhESERKQIZAyERIQEhESEBAAEAAQD/AP8AAQABAP8A/wD/AAEA/wACAAEA/wABAAEAAQABAP8A/wD/AAQAAQD/AAEAAAP/AAAAAQAHAAADAA0AEQAAASERIQEhGQMhGQMhESH/AAEA/wABAAEA/wABAP8ABgABAPkAAQABAAEAAQD/AP8A/wAEAAEAAAMAAAAAAgAHAAAJAA0AEQAAMSEZAyEZAyERKQIRIQEA/wABAP8AAQABAP8AAQABAAEAAQD/AP8A/wAEAAEAAQAAAAAABP8AAAACAAcAAAMADQARABUAAAEhESEBIRkDIRkDIREhASERIf8AAQD/AAEAAQD/AAEA/wABAAEA/wAFAAEA+gABAAEAAQABAP8A/wD/AAUAAQD+AAEAAAP/AAAAAgAGAAADAA0AEQAAASERIQEhGQMhGQIBIREh/wABAP8AAQABAP8AAQABAP8ABQABAPoAAQABAAEAAQD/AP8A/wAEAAEAAAAC/wAAAAMABAAADwAVAAABIRkBKQERIRkBIREpAREhASEZASER/wABAAEAAQD/AAEA/wD/AP8AAwABAP8AAgD/AP8AAQABAAEAAQD/AP4AAQABAP8AAAAABgAAAAAEAAcAAAsADwATAB8AIwAnAAAxIRkBIREhESEZAyERKQIRIQEhESEZAyEZASERIREpAhEhAQABAP8A/wABAP8AAQABAP8AAQABAAEA/wD/AAEA/wABAAEA/wABAAEAAQABAP8A/wD/AAQAAQABAPoA/wABAAEAAQABAP8A/wADAAEAAQAAAAAGAAAAAAQABwAABQALABEAFQAZAB8AABEhGQEhEQEpAREpAREpAREpAREhESEBIREhASEZASERAQD/AAEAAQABAP8A/wABAAEA/wD/AAEA/wABAAEA/wABAAEA/wABAAEAAQD/AP4AAQACAAEAAgABAP4AAQD7AAEAAQD/AAAAAAYAAAAABAAHAAAFAAsAEQAVABkAHwAAESEZASERASkBESkBESkBESkBESERKQIRIQEhGQEhEQEA/wABAAEAAQD/AP8AAQABAP8A/wABAP8AAQABAP8AAQABAP8AAQABAAEA/wD+AAEAAgABAAEAAQABAPoAAQABAP8AAAAHAAAAAAQABwAABQALABEAFQAZAB8AIwAAESEZASERASkBESkBESkBESkBESERKQIRIQEhGQEhGQEhESEBAP8AAQABAAEA/wD/AAEAAQD/AP8AAQD/AAEAAQD/AAEAAQD/AAEA/wABAAEAAQD/AP4AAQACAAEAAQABAAEA+gABAAEA/wADAAEAAAAAAAgAAAAABAAHAAAFAAkADwAVABkAHQAjACcAABEhGQEhGQEhESEBKQERKQERKQERKQERIREhASERIQEhGQEhGQEhESEBAP8AAQD/AAEAAQABAP8A/wABAAEA/wD/AAEA/wABAAEA/wABAAEA/wABAP8AAQABAAEA/wADAAEA+gABAAIAAQACAAEA/gABAPsAAQABAP8ABAABAAAAAAYAAAAABAAGAAAFAAsAEQAVABsAHwAAESEZASERASkBESkBESkBESkBESERIQEhGQEhGQEhESEBAP8AAQABAAEA/wD/AAEAAQD/AP8AAQD/AAIAAQD/AAEA/wABAAEAAQD/AP4AAQACAAEAAQABAPsAAQABAP8AAwABAAAFAAAAAAMAAwAAAwAHAAsADwATAAAxIREhESERIQEhESEBIREhESERIQEA/wABAP8AAQABAP8AAQABAP8AAQD/AAEAAQABAP4AAQD+AAEAAQABAAAE/wD/AAUABQAAAwAPABsAHwAAASERKQQRKQEZASEZAQEpARkBIRkCKQQRIf8AAQD/AAEAAQABAAEA/wD/AP8AAQABAAEAAQD/AP8A/wADAAEA/wD/AAEAAQABAAEA/wD/AAIA/wD/AAEAAQABAAEAAAAAAAMAAAAAAwAHAAATABcAGwAAMSkCGQMhGQIhGQIhGQMhESEBIREhAQABAAEA/wD/AP8AAQD/AAEAAQD/AAEAAQABAAEA/wD/AP8AAQABAAEA/wD/AP8ABQABAP4AAQAAAAMAAAAAAwAHAAATABcAGwAAMSkCGQMhGQIhGQIhGQIBIREpAhEhAQABAAEA/wD/AP8AAQABAP8AAQABAP8AAQABAAEAAQD/AP8A/wABAAEAAQD/AP8A/wAEAAEAAQAAAAQAAAAAAwAHAAATABcAGwAfAAAxKQIZAyEZAiEZAiEZAyERKQIRIQEhESEBAAEAAQD/AP8A/wABAP8AAQABAP8AAQABAP8AAQABAAEAAQD/AP8A/wABAAEAAQD/AP8A/wAEAAEAAQD+AAEAAAMAAAAAAwAGAAATABcAGwAAMSkCGQMhGQIhGQIhGQMhESEBIREhAQABAAEA/wD/AP8AAQD/AAIAAQD/AAEAAQABAAEA/wD/AP8AAQABAAEA/wD/AP8ABAABAP8AAQAAAAUAAAAAAwAHAAAFAAsADwAVABkAABEhGQEhEQEhGQEhGQEhESEBIRkBIRkBIREhAQD/AAEAAQD/AAEA/wABAAEA/wABAP8AAgABAAEA/wD9AAEAAQD/AAQAAQD8AAEAAQD/AAMAAQAAAgAAAAADAAUAAA8AEwAAMSERIREhESERIREhGQMBIREhAQABAP8AAQD/AP8AAgABAP8AAQABAAEAAQABAP8A/wD/AP8AAQABAAAAAAcAAAAABAAGAAAJAA0AEQAVABkAHQAjAAAxIRkDIRkCASERIQEhESERIREhESERIQEhESERIRkBIREBAP8AAQABAP8AAQABAP8AAQD/AAEA/wABAAEA/wABAP8AAQABAAEAAQD/AP8A/wADAAEA+wABAAEAAQACAAEA+wABAAEAAQABAP8AAAAEAAAAAAMABgAAAwAHABMAFwAAESERIREhESEBKQEZAikBESERIREhESEBAP8AAQD/AAEAAQABAP8A/wABAP8AAQD/AAEAAQADAAEA+gABAAEAAQD/AP8AAwABAAAAAAAEAAAAAAMABgAAAwAPABMAFwAAESERIQEpARkCKQERIREhESERKQIRIQEA/wABAAEAAQD/AP8AAQD/AAEA/wABAAEA/wABAAEA/gABAAEAAQD/AP8AAwABAAEAAAUAAAAAAwAGAAADAAcAEwAXABsAABEhESERIREhASkBGQIpAREhESERIREhASERIQEA/wABAP8AAQABAAEA/wD/AAEA/wABAP8AAQABAP8AAQABAAIAAQD7AAEAAQABAP8A/wAEAAEA/gABAAAAAAAGAAAAAAQABgAAAwAHABMAFwAbAB8AABEhESERIREhASkBGQIpAREhESERIREhASERKQIRIQEA/wABAP8AAQABAAEA/wD/AAEA/wABAP8AAQABAP8AAQABAP8AAQABAAIAAQD7AAEAAQABAP8A/wAEAAEA/gABAAEAAAAABAAAAAADAAUAAAMABwATABcAABEhESERIREhASkBGQIpAREhESEBIREhAQD/AAEA/wABAAEAAQD/AP8AAQD/AAEAAQD/AAEAAQACAAEA+wABAAEAAQD/AP8AAwABAAAAAwAAAAADAAUAAAMADwATAAARIREhASkBGQIpAREhESERIREhAQD/AAEAAQABAP8A/wABAP8AAQD/AAEAAQD+AAEAAQABAP8A/wADAAEAAAACAAAAAAUAAwAAAwAVAAARIREhASkDESERIREpAxEhESEBAP8AAQABAAEAAQABAP8AAQD/AP8A/wD/AAEA/wABAAEA/gABAAEAAQD/AP8AAAMAAP8AAwADAAADAAsAEQAAESERIQEhESERKQEZASkBESkBAQD/AAEAAQABAP8A/wABAAEA/wD/AAEAAQD9AAEAAQD/AAIAAQAAAAADAAAAAAMABgAADQARABUAADEpAhEhESERKQIZAiERIQEhESEBAAEAAQD/AAEA/wD/AP8AAQD/AAEAAQD/AAEAAQABAP8A/wAEAAEA/gABAAAAAAADAAAAAAMABgAADQARABUAADEpAhEhESERKQIZAQEhESkCESEBAAEAAQD/AAEA/wD/AP8AAQABAP8AAQABAP8AAQABAAEA/wD/AAMAAQABAAAAAAAEAAAAAAMABgAADQARABUAGQAAMSkCESERIREpAhkCIREpAhEhASERIQEAAQABAP8AAQD/AP8A/wABAP8AAQABAP8AAQABAP8AAQABAAEA/wD/AAMAAQABAP4AAQAAAAADAAAAAAMABQAADQARABUAADEpAhEhESERKQIZAiERIQEhESEBAAEAAQD/AAEA/wD/AP8AAQD/AAIAAQD/AAEAAQABAP8A/wADAAEA/wABAAAAAAAD/wAAAAEABgAAAwALAA8AAAEhESEBIRkCIRkCIREh/wABAP8AAQABAP8AAQD/AAUAAQD6AAEAAQABAP8A/wADAAEAAAMAAAAAAgAGAAAHAAsADwAAMSEZAiEZAiERKQIRIQEA/wABAP8AAQABAP8AAQABAAEA/wD/AAMAAQABAAAAAAAE/wAAAAIABgAAAwALAA8AEwAAASERIQEhGQIhGQIhESEBIREh/wABAP8AAQABAP8AAQD/AAEAAQD/AAQAAQD7AAEAAQABAP8A/wAEAAEA/gABAAAD/wAAAAIABQAAAwALAA8AAAEhESEBIRkCIRkBASERIf8AAQD/AAEAAQD/AAEAAQD/AAQAAQD7AAEAAQABAP8A/wADAAEAAAAGAAAAAAQABgAACQANABEAFwAbAB8AADEhGQEhESkBGQIhESkCESEBIRkBIRkBIREpAhEhAQABAP8A/wABAP8AAQABAP8AAQABAP8AAQD/AAEAAQD/AAEAAQABAP8A/wADAAEAAQD6AAEAAQD/AAMAAQABAAAAAAAEAAAAAAMABgAACwAPABMAFwAAMSkCGQIpAhkBIREhEQEhESEBIREhAQABAAEA/wD/AP8AAQABAP4AAQD/AAEAAQD/AAEAAQABAP8A/wABAP8ABAABAP4AAQAAAAQAAAAAAwAGAAALAA8AEwAXAAAxKQIZAikCGQEhESERASERKQIRIQEAAQABAP8A/wD/AAEAAQD/AAEA/wABAAEA/wABAAEAAQD/AP8AAQD/AAMAAQABAAAFAAAAAAMABgAACwAPABMAFwAbAAAxKQIZAikCGQEhESERASERKQIRIQEhESEBAAEAAQD/AP8A/wABAAEA/gABAP8AAQABAP8AAQABAP8AAQABAAEA/wD/AAEA/wADAAEAAQD+AAEAAAYAAAAABAAGAAALAA8AEwAXABsAHwAAMSkCGQIpAhkBIREhEQEhESkCESEBIREpAhEhAQABAAEA/wD/AP8AAQABAP4AAQD/AAEAAQD/AAEAAQD/AAEAAQD/AAEAAQABAP8A/wABAP8AAwABAAEA/gABAAEAAAAAAAQAAAAAAwAFAAALAA8AEwAXAAAxKQIZAikCGQEhESERASERIQEhESEBAAEAAQD/AP8A/wABAAEA/gABAP8AAgABAP8AAQABAAEA/wD/AAEA/wADAAEA/wABAAAAAwAA/wADAAQAAAcACwAPAAARKQIRKQIBIREhESERIQEAAQABAP8A/wD/AAEAAQD/AAEA/wABAAEA/QABAAMAAQAAAAAE/wD/AAQABAAAAwAPABMAFwAAASERKQQZAikCGQEhESERASERIf8AAQD/AAEAAQABAAEA/wD/AP8AAQABAAEAAQD/AP8AAQABAAEAAQD/AP8AAQD/AAIAAQAAAAMAAAAAAwAGAAAPABMAFwAAMSkCGQIhGQEhGQEhGQIhESEBIREhAQABAAEA/wD/AP8AAQD/AAEAAQD/AAEAAQABAP8A/wABAAEA/wD/AAQAAQD+AAEAAAADAAAAAAMABgAADwATABcAADEpAhkCIRkBIRkBIRkBASERKQIRIQEAAQABAP8A/wD/AAEAAQD/AAEAAQD/AAEAAQABAP8A/wABAAEA/wD/AAMAAQABAAAABAAAAAADAAYAAA8AEwAXABsAADEpAhkCIRkBIRkBIRkCIREpAhEhASERIQEAAQABAP8A/wD/AAEA/wABAAEA/wABAAEA/wABAAEAAQD/AP8AAQABAP8A/wADAAEAAQD+AAEAAAMAAAAAAwAFAAAPABMAFwAAMSkCGQIhGQEhGQEhGQIhESEBIREhAQABAAEA/wD/AP8AAQD/AAIAAQD/AAEAAQABAP8A/wABAAEA/wD/AAMAAQD/AAEAAAAEAAD/AAMABgAADQATABcAGwAAESkCGQMhGQEhESERIRkBIREBIREpAhEhAQABAAEA/wD/AP8AAQD/AAEAAQD/AAEAAQD/AP8AAQABAAEAAQD/AP8A/wABAAEAAQD/AAIAAQABAAAAAAEAAAAAAgAEAAALAAAxIREhGQEhESEZAgEAAQD/AP8AAQABAAEAAQD/AP8A/wAAAAQAAP8AAwAFAAANABMAFwAbAAARKQIZAyEZASERIREhGQEhGQEhESEBIREhAQABAAEA/wD/AP8AAQD/AAEA/wACAAEA/wD/AAEAAQABAAEA/wD/AP8AAQABAAEA/wACAAEA/wABAAAAAQAAAAABAAMAAAcAADEhGQIhGQEBAP8AAQABAAEA/wD/AAAAAgAAAAAGAAQAAAUAHwAAESEZASERASkEESkBESERIREpBBEpARkBKQEBAP8AAQABAAEAAQABAAEA/wD/AAEAAQD/AP8A/wD/AP8AAQABAP8A/wABAAEAAQD/AP4AAQABAAEAAQD/AP8A/wAAAgAAAAAFAAMAABEAFQAAMSkEESERIREpBBkBIREhEQEAAQABAAEAAQD/AAEA/wD/AP8A/wD/AAEAAQABAAEAAQD/AP8AAQD/AAAAAAYAAAAAAwAHAAAJAA0AEQAXABsAHwAAMSkCGQEpAREhESERIREhESEBKQERKQERIREpAhEhAQABAAEA/wD/AP8AAQD/AAEA/wABAAEAAQD/AP8AAQD/AAEAAQD/AAEAAQD/AAEAAQADAAEA/AABAAEAAQABAAAAAAQAAAAAAwAGAAALAA8AEwAXAAAxKQEZASERKQEZASERIREhASERKQIRIQEAAQABAP8A/wD/AAEA/wABAAEA/wABAAEA/wABAAEAAQD/AP8ABAABAP4AAQABAAAABQAAAAADAAYAAAUACQAPABUAGQAAESEZASEZASERIQEhGQEhEQEhGQEhGQEhESEBAP8AAQD/AAEAAQD/AAEAAQD/AAEA/wACAAEAAQD/AAIAAQD6AAEAAQD/AAEAAQABAP8AAgABAAAFAAAAAAMABwAACQATABcAGwAfAAAxKQIRIREhESERKQERIRkBKQIRIREhASERKQIRIQEAAQABAP8A/wD/AAEAAQABAP8A/wD/AAEA/wABAAEA/wABAAEA/wABAAEA/wACAP8AAQABAAIAAQD+AAEAAQAAAAQAAAAAAwAGAAALAA8AEwAXAAARIRkBKQERIRkBKQERIREhASERKQIRIQEAAQABAP8A/wD/AAEA/wABAAEA/wABAAEA/wACAP8A/wABAAEAAQACAAEA/gABAAEAAAAAAAP/AP4AAwADAAADAA0AEwAAASERKQIRIREhESEZAQEpAREpAf8AAQD/AAEAAQABAP8A/wABAAEAAQD/AP8A/gABAAEAAQABAP8A/wACAAEAAAAAAAMAAAUAAwAHAAADAAcACwAAESERKQIRIQEhESEBAP8AAQABAP8AAQABAP8ABQABAAEA/gABAAAAAwAABQADAAcAAAMABwALAAARIREhASERKQIRIQEA/wABAAEA/wABAAEA/wAGAAEA/gABAAEAAAADAAAFAAQABwAAAwAJAA0AABEhESEBKQERKQMRIQEA/wABAAEAAQD/AP8AAgABAP8ABgABAP4AAQABAAABAQAFAAIABgAAAwAAASERIQEAAQD/AAUAAQAAAQEABQACAAYAAAMAAAEhESEBAAEA/wAFAAEAAAQAAAUABAAHAAADAAcACwAPAAARIREpAhEhASERKQIRIQEA/wABAAEA/wABAAEA/wABAAEA/wAFAAEAAQD+AAEAAQAAAgAABQADAAcAAAUACwAAESEZASERASEZASERAQD/AAIAAQD/AAUAAQABAP8A/wABAAEA/wAAAAABAAABAAMAAgAABwAAESkCESkCAQABAAEA/wD/AP8AAQABAAABAAABAAQAAgAACQAAESkDESkDAQABAAEAAQD/AP8A/wD/AAEAAQAAAQAAAgABAAQAAAUAABEhGQEhEQEA/wACAAEAAQD/AAABAAACAAEABAAABQAAESEZASERAQD/AAIAAQABAP8AAAIAAP8AAgABAAADAAcAABEhESkCESEBAP8AAQABAP8A/wABAAEAAAACAAACAAMABAAABQALAAARIRkBIREBIRkBIREBAP8AAgABAP8AAgABAAEA/wD/AAEAAQD/AAAAAAIAAAIAAwAEAAAFAAsAABEhGQEhEQEhGQEhEQEA/wACAAEA/wACAAEAAQD/AP8AAQABAP8AAAAABAAA/wAEAAEAAAMABwALAA8AABEhESkCESEBIREpAhEhAQD/AAEAAQD/AAEAAQD/AAEAAQD/AP8AAQABAP4AAQABAAABAAABAAIAAwAABwAAESkBGQEpAREBAAEA/wD/AAEAAQABAP8AAAAAAwAAAAAFAAEAAAMABwALAAAxIREhASERIQEhESEBAP8AAgABAP8AAgABAP8AAQD/AAEA/wABAAAHAAAAAAYABAAAAwAHAAsADwATABcAGwAAMSERIREhESEBIREpAhEhASERIREhESEBIREhAQD/AAEA/wABAAEA/wABAAEA/wABAAEA/wABAP8AAgABAP8AAQACAAEA/QABAAEA/QABAAIAAQD8AAEAAAAAAAMAAAAAAgADAAADAAcACwAAESERIQEhESERIREhAQD/AAEAAQD/AAEA/wABAAEA/gABAAEAAQAAAwAAAAACAAMAAAMABwALAAAxIREhESERIQEhESEBAP8AAQD/AAEAAQD/AAEAAQABAP4AAQAAAAAEAAAAAAQABAAAAwAHAAsADwAAMSERKQIRKQIRKQIRIQEA/wABAAEA/wABAAEA/wABAAEA/wABAAEAAQABAAAAA/8AAAADAAUAAAsAEQAXAAABIREhESERIREhESEBKQERKQERKQERKQH/AAEAAQABAP8A/wD/AAIAAQABAP8A/wABAAEA/wD/AAIA/wABAAEAAQD/AP0AAQADAAEAAAAAAgAAAwAHAAUAAAkAFQAAESERIREhESkCASERIREhGQEpAhEBAAEAAQD/AP8A/wAEAAEAAQABAP8A/wD/AAQA/wABAAEA/gABAP8AAQABAP8AAAAAAQAAAQADAAIAAAcAABEpAhEpAgEAAQABAP8A/wD/AAEAAQAAAwAA/wAEAAMAAAkADQAVAAARIREhESERIRkBASERIQEhGQIhGQEBAAEA/wD/AAEAAQD/AAIAAQD/AP8AAQABAAEA/wD/AAIAAQD9AAEAAQABAP8A/wAAAAMAAP8ABAAEAAAJAA0AFwAAESERIREhESEZAQEhESEBIRkDIRkCAQABAP8A/wABAAEA/wACAAEA/wD/AAEAAQABAP8A/wACAAEA/QABAAEAAQABAP8A/wD/AAAAAQAAAAEAACElviFfDzz1AAIIAAAAAADin7wSAAAAAOKfvBj/AP4ABwAHAAAAAAgAAgAAAAAAAAABAAAHAP4AAQAIAP8AAQAHAAABAAAAAAAAAAAAAAAAAAAA2AEAAAABAAAAAgAAAAMAAQAEAAAABgAAAAQAAAAFAAAABgAAAAIAAAADAAAAAwAAAAQAAAAEAAAAAwAAAAQAAAADAAEABQAAAAQAAAADAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAADAAEAAwAAAAMAAAAEAAAAAwAAAAQAAAAGAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAACAAAABAAAAAQAAAAEAAAABgAAAAUAAAAFAAAABAAAAAUAAAAEAAAABAAAAAQAAAAEAAAABAAAAAYAAAAEAAAABAAAAAQAAAADAAAABQAAAAMAAAAEAAAABAAAAAMAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAIAAAADAAAABAAAAAIAAAAGAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABgAAAAQAAAAEAAAABAAAAAQAAAADAAEABAAAAAUAAAACAAAAAwABAAQAAAAFAP8ABAAAAAMAAQAEAAAABgD/AAUAAAAEAAAABgD/AAQAAAADAAAABAAAAAQAAAAEAAAAAwAAAAQAAAACAAAAAwAAAAUAAAAEAAAABAAAAAQAAAAEAAAABQAAAAQAAAAEAAAABgAAAAQAAAAEAAAABAAAAAQAAAAEAAAAAgD/AAMAAAADAP8AAwD/AAQA/wAFAAAABQAAAAUAAAAFAAAABQAAAAUAAAAEAAAABgD/AAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAUAAAAEAAAABAAAAAQAAAAFAAAABAAAAAQAAAAGAAAABAAAAAQAAAAEAAAABAAAAAQAAAACAP8AAwAAAAMA/wADAP8ABQAAAAQAAAAEAAAABAAAAAUAAAAEAAAABAAAAAUA/wAEAAAABAAAAAQAAAAEAAAABAAAAAMAAAAEAAAAAgAAAAcAAAAGAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAP8ABAAAAAQAAAAFAAAAAwABAAMAAQAFAAAABAAAAAQAAAAFAAAAAgAAAAIAAAADAAAABAAAAAQAAAAFAAAAAwAAAAYAAAAHAAAAAwAAAAMAAAAFAAAABAD/AAgAAAAEAAAABQAAAAAAAAAAAAAAAAAAAAAYADQAbACUAMYA9gEGASYBRAFqAYQBmAGqAbgB2AICAhoCQgJkAoYCqgLOAvADEAMyA0YDYgN+A5wDuAPWBBoEQARiBIgErgTOBOwFFAU4BUwFaAWSBawF3AYGBjYGWgaIBrIG2Ab0BxYHPgd2B6QHygfuCAoIMAhKCGYIeAiOCLAI0gj0CRgJMglUCXoJngmwCcoJ8goGCjoKWgp4CpwKwArYCvALEAsuC1ALfguoC84L6AwQDCgMUAxyDHIMigyyDOINCg0kDToNoA3UDeoOTg5gDnQOmA7ADuQO+A8aDygPQA9yD5APxA/4EDQQdhCqENQRChEyEWARjhHEEfISFhI4EmQSihK2EvwTPBN6E8AUDhRMFHYUsBTgFRAVRhV2FaoV0BYUFkQWchaqFugXGBdAF2gXjhe4F+IYEhg8GF4YfhioGMwZCBk2GWIZlhnSGgAaIhpQGnwaqBraGwYbOhtSG4YbmBvOG/QcMBxeHJIczBz8HSYdQh1eHXwdih2YHbod1h3oHfweDB4cHjAeTB5oHooenh66HvQfEB8sH0wffB+mH7gf5CASAAEAAADZADgACQAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAgAYYAAQAAAAAAAAAWAAAAAQAAAAAAAQAOABYAAQAAAAAAAgAHACQAAQAAAAAAAwAOACsAAQAAAAAABAAWADkAAQAAAAAABQALAE8AAQAAAAAABgAOAFoAAQAAAAAABwAAAGgAAQAAAAAACAAXAGgAAQAAAAAACQAHAH8AAQAAAAAACgArAIYAAQAAAAAACwAAALEAAQAAAAAADAAAALEAAQAAAAAADQAAALEAAQAAAAAADgAAALEAAQAAAAAAEwAjALEAAwABBAkAAAAsANQAAwABBAkAAQAcAQAAAwABBAkAAgAOARwAAwABBAkAAwAcASoAAwABBAkABAAsAUYAAwABBAkABQAWAXIAAwABBAkABgAcAYgAAwABBAkABwAAAaQAAwABBAkACAAuAaQAAwABBAkACQAOAdIAAwABBAkACgBWAeAAAwABBAkACwAAAjYAAwABBAkADAAAAjYAAwABBAkADQAAAjYAAwABBAkADgAAAjYAAwABBAkAEwBGAjZDb3B5cmlnaHQgRnJhbnVrYSAyMDIwRmFudGFzeVJQR3RleHRSZWd1bGFyRmFudGFzeVJQR3RleHRGYW50YXN5UlBHdGV4dCBSZWd1bGFyVmVyc2lvbiAxLjBGYW50YXN5UlBHdGV4dGh0dHBzOi8vcGl4ZWwtZm9yZ2UuY29tRnJhbnVrYUZhbnRhc3lSUEd0ZXh0IHdhcyBjcmVhdGVkIHVzaW5nIFBpeGVsRm9yZ2VTcGhpbnggb2YgYmxhY2sgcXVhcnR6IGp1ZGdlIG15IHZvdwBDAG8AcAB5AHIAaQBnAGgAdAAgAEYAcgBhAG4AdQBrAGEAIAAyADAAMgAwAEYAYQBuAHQAYQBzAHkAUgBQAEcAdABlAHgAdABSAGUAZwB1AGwAYQByAEYAYQBuAHQAYQBzAHkAUgBQAEcAdABlAHgAdABGAGEAbgB0AGEAcwB5AFIAUABHAHQAZQB4AHQAIABSAGUAZwB1AGwAYQByAFYAZQByAHMAaQBvAG4AIAAxAC4AMABGAGEAbgB0AGEAcwB5AFIAUABHAHQAZQB4AHQAaAB0AHQAcABzADoALwAvAHAAaQB4AGUAbAAtAGYAbwByAGcAZQAuAGMAbwBtAEYAcgBhAG4AdQBrAGEARgBhAG4AdABhAHMAeQBSAFAARwB0AGUAeAB0ACAAdwBhAHMAIABjAHIAZQBhAHQAZQBkACAAdQBzAGkAbgBnACAAUABpAHgAZQBsAEYAbwByAGcAZQBTAHAAaABpAG4AeAAgAG8AZgAgAGIAbABhAGMAawAgAHEAdQBhAHIAdAB6ACAAagB1AGQAZwBlACAAbQB5ACAAdgBvAHctLSBCeSBPVEZDQyAwLjEwLjQgLS0AAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAADZAAAAAAAAAAA='
+  };
+  var SKIN_KEY = 'dff.android.skin';
+  var SKINS = [['classic', 'Classic', 'the old plain look'], ['rpg', 'Pixel RPG', 'Franuka pack'],
+    ['kenney', 'Fantasy border', 'Kenney pack'], ['book', 'Travel book', 'Crusenho pack']];
+  function skinSaved() {
+    var s = null;
+    try {
+      // update 116: the new touch buttons replace the old ones - Pixel RPG once over no choice or Classic
+      if (localStorage.getItem('dff.android.skinVer') !== '2') {
+        localStorage.setItem('dff.android.skinVer', '2');
+        if (!localStorage.getItem(SKIN_KEY) || localStorage.getItem(SKIN_KEY) === 'classic') localStorage.setItem(SKIN_KEY, 'rpg');
+      }
+      s = localStorage.getItem(SKIN_KEY);
+    } catch (e) { }
+    for (var i = 0; i < SKINS.length; i++) if (SKINS[i][0] === s) return s;
+    return 'rpg';
+  }
+  function skinCss() {
+    var A = SKIN_ART;
+    // nine-slice art on a button; the border width stays put between states so nothing jumps
+    function art(u, slice, w) {
+      return 'border-style:solid;border-width:' + w + ';border-color:transparent;border-image:url(' + u + ') ' +
+        slice + ' fill / ' + w + ' stretch;border-radius:0;background:transparent;box-shadow:none;' +
+        '-webkit-backdrop-filter:none;backdrop-filter:none;image-rendering:pixelated;outline:none}';
+    }
+    function sel(p, list) { return list.map(function (s) { return p + s; }).join(','); }
+    var BTN = ['#dff-fn', '#dff-custom button', '#dff-actbtn', '#dff-mysticbtn', '#dff-grid button', '#dff-tabs button', '#dff-editbar button',
+      '#dff-savebar button', '#dff-tac button', '#dff-throw-bar button'];
+    var HIT = ['#dff-fn[aria-expanded=true]', '#dff-custom button.hit', '#dff-custom button.latched',
+      '#dff-actbtn.hit', '#dff-actbtn.open', '#dff-actbtn:active', '#dff-mysticbtn.hit', '#dff-mysticbtn.open', '#dff-mysticbtn:active',
+      '#dff-grid button.hit', '#dff-grid button:active', '#dff-tabs button.on', '#dff-editbar button.main',
+      '#dff-savebar button:active', '#dff-custom button:active', '#dff-tac button.main', '#dff-tac button:active',
+      '#dff-throw-bar button:active'];
+    var SMALL = ['#dff-custom button small', '#dff-grid button small'];
+    var FIGHT = ['#dff-fight button'], FIGHT_HIT = ['#dff-fight button.hit', '#dff-fight button:active'];
+    var GAME = ['#touch-ui .dftouch-btn'], GAME_HIT = ['#touch-ui .dftouch-btn[style*="120, 120, 120"]', '#touch-ui .dftouch-btn:active'];
+    var R = 'html.dff-skin-rpg ', K = 'html.dff-skin-kenney ', B = 'html.dff-skin-book ';
+    return [
+      // update 116: the game's own touch buttons (#touch-ui .dftouch-btn, inline-styled, so !important) and its stick
+      sel(R, GAME) + '{' + art(A.rpgBtn, '12', '12px').split(';base64').join('~B64~').replace(/;/g, ' !important;').replace('}', ' !important;').split('~B64~').join(';base64') + 'color:#4a2424 !important;font-family:DffRpgText,system-ui,sans-serif !important;font-size:16px !important;font-weight:400 !important;box-sizing:border-box !important;line-height:24px !important}',
+      sel(R, GAME_HIT) + '{' + art(A.rpgBtnHit, '15', '12px').split(';base64').join('~B64~').replace(/;/g, ' !important;').replace('}', ' !important;').split('~B64~').join(';base64') + 'color:#3a1a08 !important}',
+      sel(K, GAME) + '{' + art(A.keRect, '16', '12px').split(';base64').join('~B64~').replace(/;/g, ' !important;').replace('}', ' !important;').split('~B64~').join(';base64') + 'color:#f1dfb6 !important;box-sizing:border-box !important;line-height:24px !important}',
+      sel(K, GAME_HIT) + '{' + art(A.keRectHit, '16', '12px').split(';base64').join('~B64~').replace(/;/g, ' !important;').replace('}', ' !important;').split('~B64~').join(';base64') + 'color:#0e1013 !important}',
+      sel(B, GAME) + '{' + art(A.bkBtn, '12 12 14 12', '10px 10px 12px 10px').split(';base64').join('~B64~').replace(/;/g, ' !important;').replace('}', ' !important;').split('~B64~').join(';base64') + 'color:#f3dcc0 !important;box-sizing:border-box !important;line-height:26px !important}',
+      sel(B, GAME_HIT) + '{' + art(A.bkBtnHit, '12 12 14 12', '10px 10px 12px 10px').split(';base64').join('~B64~').replace(/;/g, ' !important;').replace('}', ' !important;').split('~B64~').join(';base64') + 'color:#ffd27a !important;filter:brightness(1.3)}',
+      R + '.dff-stick{border-color:#e8a0a0 !important;background:radial-gradient(circle,rgba(190,90,90,.25),rgba(190,90,90,0) 70%) !important}',
+      R + '.dff-nub{background:#c86b6b !important;border:3px solid #4a2424;border-radius:20% !important;box-sizing:border-box}',
+      K + '.dff-stick{border-color:#d9a548 !important;background:radial-gradient(circle,rgba(14,16,19,.45),rgba(14,16,19,0) 72%) !important}',
+      K + '.dff-nub{background:rgba(192,138,62,.85) !important;border:3px solid #ffd678;box-sizing:border-box}',
+      B + '.dff-stick{border-color:#8a5a44 !important;background:radial-gradient(circle,rgba(60,32,26,.4),rgba(60,32,26,0) 72%) !important}',
+      B + '.dff-nub{background:#5a3328 !important;border:3px solid #c9a98a;box-sizing:border-box}',
+      '@font-face{font-family:DffRpgText;src:url(' + A.rpgFont + ') format("truetype")}',
+      // Pixel RPG: pink buttons, orange with a gold rim when pressed, the pack's pixel font
+      sel(R, BTN) + '{' + art(A.rpgBtn, '12', '12px'),
+      sel(R, BTN) + '{color:#4a2424;font-family:DffRpgText,system-ui,sans-serif;font-size:16px;font-weight:400}',
+      sel(R, HIT) + '{' + art(A.rpgBtnHit, '15', '12px'),
+      sel(R, HIT) + '{color:#3a1a08}',
+      sel(R, SMALL) + '{color:#6b3a3a}',
+      sel(R, FIGHT) + '{' + art(A.rpgSq, '12', '12px'),
+      sel(R, FIGHT) + '{color:#4a2424;font-family:DffRpgText,system-ui,sans-serif;font-size:16px;font-weight:400}',
+      sel(R, FIGHT_HIT) + '{' + art(A.rpgSqHit, '15', '12px'),
+      sel(R, FIGHT_HIT) + '{color:#3a1a08}',
+      // Fantasy border: gold frames on dark glass, filled gold when pressed
+      sel(K, BTN.concat(FIGHT)) + '{' + art(A.keRect, '16', '12px'),
+      sel(K, FIGHT) + '{' + art(A.keRound, '16', '14px'),
+      sel(K, HIT) + '{' + art(A.keRectHit, '16', '12px'),
+      sel(K, FIGHT_HIT) + '{' + art(A.keRoundHit, '16', '14px'),
+      sel(K, HIT.concat(FIGHT_HIT)) + '{color:#0e1013}',
+      sel(K, BTN.concat(FIGHT)) + '{color:#f1dfb6}',
+      // Travel book: dark leather buttons that press in
+      sel(B, BTN.concat(FIGHT)) + '{' + art(A.bkBtn, '12 12 14 12', '10px 10px 12px 10px'),
+      sel(B, HIT.concat(FIGHT_HIT)) + '{' + art(A.bkBtnHit, '12 12 14 12', '10px 10px 12px 10px'),
+      sel(B, BTN.concat(FIGHT)) + '{color:#f3dcc0}',
+      sel(B, SMALL) + '{color:#c9a98a}',
+      sel(B, HIT.concat(FIGHT_HIT)) + '{color:#ffd27a;filter:brightness(1.3)}',
+      // tabs are short: a thinner rim so their words stay centred
+      sel(R, ['#dff-tabs button', '#dff-editbar button']) + '{border-width:6px;border-image-width:6px;line-height:1;font-size:16px}',
+      sel(K, ['#dff-tabs button', '#dff-editbar button']) + '{border-width:6px;border-image-width:8px}',
+      sel(B, ['#dff-tabs button', '#dff-editbar button']) + '{border-width:5px 5px 6px 5px;border-image-width:5px 5px 6px 5px}'
+    ].join('\n');
+  }
+  function applySkin(name) {
+    var root = document.documentElement;
+    for (var i = 0; i < SKINS.length; i++) root.classList.remove('dff-skin-' + SKINS[i][0]);
+    if (name && name !== 'classic') {
+      if (!document.getElementById('dff-skin-css')) {
+        var st = document.createElement('style');
+        st.id = 'dff-skin-css';
+        st.textContent = skinCss();
+        document.head.appendChild(st);
+      }
+      root.classList.add('dff-skin-' + name);
+    }
+  }
+  // BUTTON ICONS (update 124): Crusenho's Travel Book icons (arrows, home, gear, star, energy, coin, heart, play,
+  // pause, cross, tick) and icons drawn for the port in the same style (cream, one-pixel shade) - sword, shield, hand,
+  // hook, speech, compass, console, magnifier, bag - each with a dark rim so it reads on any button style.
+  var ICON_ART = {
+    sword: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAAACMRWrdAAABRklEQVR4Xu2aMQ7CMAxFCeIOSByBY3Rg6MLKgHIFztIrVAysLAwMHIMjIHEKmIhcKZZs0qbxV97YqV9+imO3bmGQ7Wb9ib328/V2v+dLg7lEwAYLpSsdqt/j1kdft2l9eA5bMdhgq5IVlOjHAVsx2GDFqajV79qfozbCVgw2WBENOkW/7nIPKta7omVmU3EK/SiwhwdssKwqTq1fVdEyIhWpQrQJSsipX1XRMqyKnEJ0YcJpOZd+VUXLqCdoutNrWh9dNXN7PwqdfLnRIwXYKxVsMNGpeDrsghV7f/zbkKn1q6eiZdR3Ra2WOfWrKlpGraKk+XJI7pljAdvHYIOxd0XJ6MF96Uhp4mMBWzHYYAMVtfrRcaM0YCsGG8yl6CdZ5lC0O8kUYCsGG2xwKnINV7tsyakcB2zFYIMNxhbJL6lWgK0YbLAvdZifQ6u6llwAAAAASUVORK5CYII=',
+    shield: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAAACMRWrdAAABNklEQVR4Xu2ZsQ3CMBBFCcoOSIzAGBQUNLQUKCswS1aIKNLSUKRgDEZAYgqosL4iTrrIduT73OtQJOzLPX7MpVoAm/XqjZ+t8Xi+qu+el9Y2r4W2sAr1u9867Q0pku2+Cfui7ZgXZg3vmDXq3Bu+dpefSxyaU9alXUVrZFex7QdXMSW0vzGVilKyxRDznZpEpe0YbWEqFTWtl/BUTMx/qIhJFaPfnEjpStsx2sJqnMW1/RDmilZUxNT1uaJlxAd0yQkpJSFCGx60hYW3E2NKHn3jKBuT0FW0jOpvSwkJqUlCV9EyYioimJDn4y5cyn2eRP2kM6EE7XOMtjCVinNqGaOfp6JlJquYQ8tU+rmKlolSMUbLHPq5ipZJpqJGS2Tq2W8qtEcq2sKyqChpiUhDmFTQdoy2sA8l5mvljG01IgAAAABJRU5ErkJggg==',
+    hand: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAAzCAYAAADciPtuAAABOklEQVR4Xu2asQ3CMBBFE+QdkBiBMSgoaGgpUFZglqwQUaSloUjBGIyAxBTQWWfJh8+6xNhffhUV1td/OnMJbbMA28364/va5+vdLnCcl1Wqg1IDGyxaDU4zyuM+eAvaHbpgcXPpCtsYbDATdKNpHP00mgl1tRNVoyVsY7DBRCr+C81FD9sYbLCsVfwxgYOTE7axGqw0amOlURsrDdjGnA1asx2nhG7i3GoD2xhsMEP1m2s7zgHYxmCDOWvLbbhai47d2X7mFM0Z2MZggxl6wfXj5H1LQrUsBdjGYIM5U5HTMgcV6cSWANsYbDDRc0Xu4k5JP072OMlbGNjGYIOxKuZwccdOQgpsY7DBVH+HuJz23jVHA9UvdhJWFUsmWkUKfRBEtdSg0a+qWDIqFTktNUh+B0qAvcdgg30BXRBl8eieG3oAAAAASUVORK5CYII=',
+    hook: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAAzCAYAAADciPtuAAABGklEQVR4Xu2asQ3CMBBFCfIOSIzAGCko0tBSoKzALFkhokhLQ5GCMRgBiSmgM5cols6yD/Kj/2orjnVPufNdipUxu+3mHbPF4/kqYtaHWOd4yBxZ7MGyhH2M1O9+a6MCWla1X5+i5WIjxoOhwYih4axf+Npe/BaH+jS5nVyTC6qIhkmClmiSda6kLKGKaDBiaDBiaDBiaARrxVATJuVW+0uoIhoDFZV1ne8TzllLqoiG0+iHCFVEQ9XMsWi2WEMV0VCp2HS9P9eckzKbOcioVJTDu7L61ooaYgd/ueBXEY2BiprJyL/UioUqouFkwm26fvIvmtDALgXr+pMqohEc/Mmb9fm4z34u6/qTKqKhmkGH2t0pWF9/qCIaH3CITC0nZChmAAAAAElFTkSuQmCC',
+    bubble: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAAtCAYAAADlVJiFAAABAElEQVR4Xu2ZPQrCQBCFXfEOgkfwGBYWNrYWkit4Fq8QUqS1sbDwGB5B8BSKTXgBHzvBv53HfF1gITu8j9lkNo0MzGfTu2HZz7hcbyn3snFugVdkC6ORon7nY11UcItV1e2HaSmbmGxhPRVL1o/BtJRNTLaw5FE/i5ayiUVh3ojEvBGJeSMS80Yk5o1IzBuyiU0wiUPddI/rausiJNwzIpuYbGF0mLPbLIvVEvXbt6eXM0bZxGQLM424UUvE0jlZ13oHpl90Rc9kL9CeWGaPTDnU5lPExZ8ipq6IF39DlbNo8w1kzzHZwnq/LQz2bYb8SzmGbGKyhQ0+oEtTLlRU4QEWD043DFtbpAAAAABJRU5ErkJggg==',
+    compass: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAAzCAYAAADciPtuAAABR0lEQVR4Xu2ZsQ3CQAxFCWIHJEZgDAoKGloKlBWYhRUiCloaCgrGYAQkpoAucqR84ZPPivzlVybK5az/9WNfmpkz69XyO/aK1/vTeL567rn4lNAW5mIHab/nvRsVbrNr++setqRVjLawalbU2A/hYUtaxbKwaKRi0TCloiUJvRMyrRiNBdowGjdKuXWX0Uf27fHvUpo9oD4zrRiNQSp6p5wEjTOloD4zrRiNxsN+UyFtmVaMRioWDVrFBr2i7Os0vZwGS6+oAa1PqxhtYbBXPB22Gif0IOvKj6amV0TWQpyvj/6WHGFoFaMtDB7maKZXjbVKQdZF5ATNAjzMQRJLpF0tH3eUhJo9IGjDg7Yw0xE3smXpQU3++CuA1oowFS1oEhIlYS1oFaMtrFoqooRE4w8aN2pBqxhtYS5WRLaUWPpADbSK0Rb2A48EbqP/GObcAAAAAElFTkSuQmCC',
+    console: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAAqCAYAAAD4Uag9AAAA+ElEQVR4Xu2asQ3CQAxFOcQOSIzAGJQ0LICyEytEFLQ0FBSMwQhITAGi4PQpHGyFS/in/7pIkWLnXuxzdGkCLBfzB16zcb3d0zvmKVvwXqpNLKF+l1PrfSF/yWrd5LiqXTElxoZWjI2ZJ+Bju/fcNhibZvv1WVKRDZeKu8M552U1cWyOpZGKNeJSEcEKiUqgoqgljhJ9iI5UqopshFXECol0aJmn8l9p6UEqshFW0dLPqpxItLL1QSqyEVbR2iti4/bsLaNE96JSkY2witY0bTXusaZvqciGfnGzoW+MDa0YGx8NeqxmWgKpyEY+PvBiyAm3BDoOwcwTX5tC5NSU9IAAAAAASUVORK5CYII=',
+    magnify: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAAzCAYAAADciPtuAAABQ0lEQVR4Xu2ZMQ6CQBBFxXgHE4/gMSgsaGwtDFfwLFyBWNDaWFB4DI9g4im0I6NhwgzsCr7watjk578sO0uycLLdrF/OV1q5P55JiHU0ljEXHxNsMJMOUr/btQxSRJrlzToxtMQ2hg2mqhhDP40YWmIbwwb7UNGr36U8q3q1sc+Pnc+H0hLbGDbYqtONL6R+RVV7X2+waDkEbGPYYG4VpX7eM15R1c3IM6vYE6yKc7B/A9uYe1eUE3Sa5a6LnVDTtwVsY9hgqoryTKh9TH+plhdsY9hgpsuc02H3s3FDMmSaxjaGDabuinIkkeNGKOaxpSdYFU1/WyShfvx5d1rvDoltDBvMrWIopNIxtMQ2hg02moraThtKS2xj2GDuy5wYWM6l3rMltjFssEmoKLFoaQHbGDbYJD7QFrRxSfv5iG0MG+wN7n5n+HAX2F4AAAAASUVORK5CYII=',
+    bag: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAAtCAYAAADlVJiFAAABDElEQVR4Xu2asQkCQRBFPbEHwRIsw8DAxNRArgVrsYXDwNTEwMAyLEGwCg0E2QMHZm5nYO+xLz4WPv+xzO5eM3FiuZi/PZZ6PF+NxzpTj0VKBBssq/ZUv/u1cylutWl/6+RoiW0MG8ysoka/S3cyablt93+/z9ES2xg22MzkjJLj+ab88oukYg7YxrDBVLuiZieMxrpDYhvDBhNVLEE/CY2W2MawwXoqlqyfVUtsY9hgIbNiinSEiZgPU7CNYYOFqygdYaqKA6kqDsXrvtEKtrEabGzUxsZGbWxsYBsTZ8X0uBE911nRvOZgG8MGU90rHnZrqy2hpEch6Z0a2xg2mPm1pQQ0v0lgG8MG+wDGmUViVAyGJQAAAABJRU5ErkJggg==',
+    up: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC0AAAA2CAYAAABTCxDCAAABIElEQVR4Xu2ZMQrCQBBFjXgHwSN4EFtbC/EKnsUrhBS2NhYWHsMjCJ5CuzABP/uHTYZ8mFeJhPj5+4I7m2YxEtvN+lu61ev9aUrXMCyZi+aGZOiq5bJKPO/t3wW5tV3//eX66D/XqCLZtGRotx6MEoixVJFsWjI0pUeNElOoItm0ZGioxxRKjKWKZNOSoQd6RCpRo4pk05Khmzko4VVFsukMHUU2HcXK/pCdLPanY1SGATYDIvWIAu49zoddMYNXIWbpLeicJPWIgppcEOgozLuXQKCjs9QjisGfiwUtDXN47sV7gpp6RJFNR5FNR5FNR5FNRyHZNNx7MDCDsHdaYZBsWjI09UoOYbepzCCcL/TVqNLDwkw03gkFIfkgSob+AU+fbVaHi9psAAAAAElFTkSuQmCC',
+    down: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC0AAAA2CAYAAABTCxDCAAABJElEQVR4Xu2ZsQ3CMBBFMWIHJEZgDAoKGloKlBWYJSsgirS0GYQRkJgCOuuCOPksO2e+9F9tOafvJ9sXh0Ultpv1OzXV4/kKqTEWlpZB/wZk0UXLJZW4nPbJBemHMY4pUQUyaciiV8k1/cKixLE7J6fthzHuNrmqQCYNWXS2HhoWJeQYuZPkApk0i/aCSXvBpL1g0l4waS/Uu4elUa2F9i3tyko9vJjoYelKamFshH92N9TDi2BRwtKVzMH9eovTyk6HenihHi6tlJBojTD18IJJewGZ9OSnunbQtNpJdocuLp68pkImDVm0+ubSShVNCQlk0pBFm57k5lbFogT1aIFJD0ktVXKVoB4tyNajRJUSJahHC4r00FTRyH2414A8xiGL/gB4X1lAPRmQjwAAAABJRU5ErkJggg==',
+    home: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABLElEQVR4Xu2asQkCQRBFPbEHwRIsw8DAxNRArgVrsYXDwNTEwMAyLEGwCs2WL9zgDDPr8GFf6rHn5z92zj27SRDLxfxtWerxfHWW6yWmEYtkQh/AVSNqc9itSxHbfv+zlNWmL9d4dKJvgD6AWSGPNhIenegboA+gUsiqDSohcb8Oox9ZdaJvgD6AqJBHG0kPBFXx6ETfAH2AL4Vqa6MZZFad6BugD9BlaROlE30D9AFmYpeAZuhEgbuQ5r70DdAHEBW6DKdihebZpgZ4X/w+CH0D9AFcz0L/RPqlRt8AfQDVILMi7RiI5vhRA30D9AGqKHQ830bbxxPsKOgbaAGyaQ1ko9qFcDBFDSANmoHYFMrGfDqtIWqQ4TrSq9imUDbmd2QapLpr/CGkKZTNB480dOIAXPczAAAAAElFTkSuQmCC',
+    gear: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABOElEQVR4Xu1ZsQ3CMAAjiB+QOIEzGBhYWBlQX+AWXkAMrKwcwglIXAELqoxUS46S0BjFU4c2kWU3dpIwKYDlYv4aGvb+eIbc001zD/hr2BOQJFUsge8cduteiG23759Xm65/Rjsp4zPYK2BPgFoo1hLMNgxop1jLIewVsCfwZSHFNmOBrWD2CtgTmCmWuJ7Og8FUGjhvC7JakRRkDIr02JGUsGNV3P4ntieQLcjQNsfLbdAV2HkQKXayV8CeQMjVf1hXQZSYy14BewK0C43Vf2LD0V4BewJSkKWEDiJ248/CEXuRvQL2BIrU6VxQwtFeAXsC0iqk1N3SaOdCtSLpXIht3hXLKd+ydxD2P7E9geggQ+DmXdmws27DvsXx27lQrSh+zcos165ZP/jfVSgFKTfvsbBXwJ7AG3ZpnJmrV9xAAAAAAElFTkSuQmCC',
+    star: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACoAAAAnCAYAAAB5XdqFAAABHUlEQVR4XmNkoBLQkhL/j82oa89eMlLDCiZqGEIPMGQcykJJaCBHt7ykDC6j4EmCkmQwZEJ0yDiU5KjHFd0rt5jCo/793VNwdkY+SpIgOxkMmRAdMg7FGfW4CnBqAVIriCETokPGoSj1MJEFOBzgyunI4NWbH3BuXTMnwZTz8PkTuBrkCmLIhOiQcSgjqQU4JQA5GeACyMkDORkMmRAdMg4lua6nBIiJcGDVTkySGDIhOmQcSlSBT0zBTirAVRGMFvj0Ajj73LSoCEiNbmQwZDLTqEOpDUZDlNqAorpeUNkM7p5wn9NY3dZU+x2rOKlgNOqpDYgaZCWm04dcRyMDXKN8uOp0XGA06qkNiMr1aAOwpI7Vk6oeKxiNemoDADTYbYgHmvEOAAAAAElFTkSuQmCC',
+    energy: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACoAAAAwCAYAAABnjuimAAABDUlEQVR4Xu2ZMQ7CMAxFKerGARAIiZ0DsXI2Vg7UHQmBOAAzbJGL8sFObdCX/Pa21n8xcUI3C2C3Xj5rrx2u9671c/PWB38NTaG9VzJS93a1Qa8tS8K6DGgSpSl0knqk+7E/FvWL08FlddEkSlOoWb1GdwQ0idIUqlL/L90SmkRpCoXqo3WjUVAi5wGaRGkKHamP1v1h/Ps6FtIkSlNoF63bihwLz7dLeZwm0SzUm0zUG9j1VuSBzgrq9NzrI+nfrlaqt3CIhr27et6XP+zoqie73pvRmIdil2gmc4SmuxGp3hvVuX4KU3RLUr03Ieq9dKf6SMz/pKHDoESzd1vJrvfGrF6z72tmBiup3psXVP1gFxxnnZIAAAAASUVORK5CYII=',
+    coin: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACcAAAAqCAYAAAAwPULrAAAA+klEQVR4Xu2YsQrCQAyGPenmJIjFUhAcfTmnPoVTX85REEpFEZyc7SJHCg2XxFP+Id9YehD+73rpJcyU7KvyrVwSOfW3oFk717z8b6CLKyRpUJXbTS1ZwhG3hEQxdHLQxbFaOZXHw8KstWlHWyKpGDo56OJGh6JW5f3xTCper5aT7zTtKz6/XLvJgxo6OejiglZlVe+igr47J7VS9VrF0MlBFyfqrVqVFKpSopgCnZwXZ8WTs+LJWfHkrHhyVkS9lf4aafustp96b83BVxccqpiD+1v2C84vYYd52ouPBIlK/1pzIJrR5hoecmMHDu+tVkRaKT7q/wC95wbpPFxgOptQrgAAAABJRU5ErkJggg==',
+    heart: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC0AAAAkCAYAAAAdFbNSAAAA40lEQVR4Xu2YMQrDMAxF69ItBygNge65X07R+3UvlIYcIHNLFiMPQt8okSvQW2MU8f1AttMJYOyvX2nZ87Mkac1edc7Sj/4Rl01fuCTpVt5vAxJ4VoiqslcdisukXTZd6MFt5aPrRD2mUqGsClVLU4cq5zJpl00njRIc07rmT4gSSJ3X/M7LXCbtsml2uGjQKIHgMulo2opI2oritnHEoKmFDiY6UOLs0QL2MmqpCqJE3FxaIL5VbByhSq0SoUcLID0oGlU0SoQeLajWA1GFgztL1BJHUytUenCqcCAP7wihhxU/2xhaJO1YNw8AAAAASUVORK5CYII=',
+    play: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACEAAAAtCAYAAAAgJgIUAAAA5UlEQVR4XmNkwAG0pMT/45KDgWvPXjISUkMMYCJGEa3BoHAESnAiR0F+hBs8APzjYrAGhpNXHFWiZlCExKBwBCOpUYALUBI1gyIkBoUjWHCGL4lg37ZFcB1OXnHwgo6YAm1QhMSgcATVogMZkBo1gyIkBoUjaBIdpEbNoAiJQeEImkcHMVEzKEJi1BEwMBoSMEDX3LFx0RKsDYTR6KBbdCBHwcQVu7D2U0ajg6bRQUwUIIPR6KB6dJAaBaPRgQ3grDuQgxfXIAklUTAaHdgAUWNWuACuuoBUMFpYwQDOEdnREd2BAACdwVSNTVMbMQAAAABJRU5ErkJggg==',
+    cross: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABRUlEQVR4Xu2avQkCQRSEPbEHwRIs4wKDS0wN5FqwFls4DExNDAwswxIEq9DI4wk73Kz7FnZgv1S9ZW6G97PYzADr1fKNPvvyeL6aqe8wpJw1Zw4oGXkBPxGwVh52m/HFb/t90IS26/+Ok9dZ8g7IC2hirUQwccpxlrwD8gIWMBOR3K/D+Iu264NNkKlsscg7IC8ARugynCYbGcLGKeU5Fvsci7wD8gKoWciC5qIc2Ngcz7fg3CXvgLwAuFGhuSV3nJjY1CpUEtRSnjtOsbGpESqJpHHaq6nZ59iGxSDfB+QFRDcyr9gwMBcF8g7IC6DG6ZTYeG1kKE7yDsgLcLtaZBZwr1HcxkneAXkBSbMQig2aZ+zVold1kndAXgCsQkzFiN2kUjY7dJa8A/ICqFkIga77GJg4WerVYqlQGxmi/tnDAfkq9AF/35uJtMxQxQAAAABJRU5ErkJggg==',
+    tick: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADMAAAAqCAYAAAAeeGN5AAABFUlEQVR4Xu2ZvQ3CMBCFMWIHJEZgDAoKGloKlBWYJStEFLQ0FBSMwQhITAFddEh+8lk+A/fkr4zy9/Q+JRcnTP6M5WL+St3S/fEMsX2mqQM9QRUmWte3kWodduvx8ttuH72V1aYbt0vlqJqhCvMzzXLVQkjlqJqhCjOD/VXASi0EVTNUYaBmJTOSpIZa5+EYNY2qGaowHy/NXCXQjJR7Hg1Srf50bbOZK4KVElI5zRivQaOWhOoBQBXGbDa7XQaNOUly1WqaeQBqJutGCwtWlKjVNPOAajaTWClnpVbTzANw3QzNbCXK1VCraeYB1fJsiXK11WqaeUClmUSjnAQtPtSA6uOMKky2Zkg5BPrNXQOqZqjCvAEK3XW6awEtwQAAAABJRU5ErkJggg==',
+    pause: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAtCAYAAADGD8lQAAAAw0lEQVR4Xu2YsQ3CMBBFMWKHSIzAGBQUNGkpUFZglqyAKGhpGYQRImUKEAXokO70bbnAxXulnbNO7yvNT4uAzbp7RncfHtOcvG9qZpfeg/+kuYV+lFvVp8PuK6ofjq607X5wz0tnbfTNGWpuoVQaU8TtfJERR9jomzPEQgoMKTCkwJACQwoMKTCkwJACQwoMKTCkwJACQwoMKVY1bYZtPCw5TUg0S2SKrI4xYrze3SvbMebM0jGW4Dbxb2ra+JpZ/jLFCxYSNaBkY1vsAAAAAElFTkSuQmCC'
+  };
+  var ICONS_KEY = 'dff.android.icons';
+  var _iconsOn = (function () { try { return localStorage.getItem(ICONS_KEY) !== '0'; } catch (e) { return true; } })();
+  function iconsOn() { return _iconsOn; }
+  function setIconsOn(v) { _iconsOn = !!v; try { localStorage.setItem(ICONS_KEY, _iconsOn ? '1' : '0'); } catch (e) { } }
+  // what each button means, by the game button's first face, the port button's key, or an added button's action
+  var ICON_FACE = { '\u2191\u2191': 'up', 'Z': 'sword', '\u2694': 'sword', 'E': 'hand', 'Crouch': 'down', 'Rest': 'heart',
+    'Pack': 'bag', 'Tech': 'star', 'Hook': 'hook', 'G': 'shield', '\u25c6': 'compass', '\u2261': 'home', '\u263a': 'bubble' };
+  var ICON_KEY = { fn: 'gear', tech: 'star', atk: 'sword', block: 'shield', actbtn: 'hand', mysticbtn: 'energy' };
+  var ICON_TARGET = { Crouch: 'down', Dodge: 'energy', dodge: 'energy', GrapplingHook: 'hook', Jump: 'up', Rest: 'heart', Guard: 'shield',
+    BlockParry: 'shield', SwingWeapon: 'sword', ReadyWeapon: 'sword', Inventory: 'bag', ActivateCenterObject: 'hand',
+    Interact: 'hand', QuickDial: 'compass', 'key:Escape': 'home', 'key:Backquote': 'console', WeaponTechnique: 'star',
+    TacticalPause: 'pause', InspectTarget: 'magnify' };
+  var ICON_MODE = { steal: 'coin', grab: 'hand', info: 'magnify', talk: 'bubble', dialogue: 'bubble', build: 'home', tactical: 'pause' };
+  function setIcon(el, name) {
+    var want = iconsOn() && name && ICON_ART[name] ? name : '';
+    if ((el.dataset.dffIc || '') === want) return;
+    el.dataset.dffIc = want;
+    if (!want) { el.classList.remove('dff-ic'); el.style.removeProperty('--dff-ic'); return; }
+    el.style.setProperty('--dff-ic', 'url(' + ICON_ART[want] + ')');
+    el.classList.add('dff-ic');
+    if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', (el.textContent || '').trim());
+  }
+  function iconOf(key, el) {
+    if (/^g_/.test(key)) {
+      if (key === 'g_mode') return ICON_MODE[(el.textContent || '').trim().toLowerCase()] || '';
+      return ICON_FACE[key.slice(2)] || '';
+    }
+    if (ICON_KEY[key]) return ICON_KEY[key];
+    var c = customOf(key);
+    return c ? ICON_TARGET[c.target] || '' : '';
+  }
+  var tacBtns = [];
+  function applyIcons() {
+    for (var k in movable) if (movable[k] && movable[k].isConnected) setIcon(movable[k], iconOf(k, movable[k]));
+    for (var i = 0; i < tacBtns.length; i++) setIcon(tacBtns[i], i === 0 ? 'play' : 'magnify');
+  }
+  // ON-SCREEN CONTROLLER ART (update 125): Franuka's "UI asset pack Demo" controller glyphs (face buttons, d-pad
+  // keys, shoulders and triggers, start), x4.
+  var PAD_ART = {
+    A: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAsCAYAAAANUxr1AAABEklEQVR4Xu2YIQxBYRDHfWbTzEZVJFGgS6JkI7LZXqcLOv2NjcgmiZJO0EgClaJJ5Ltve//dPHbhfu3bd7vd/e+/+96eSwBK1dobxUg473cuKj4pSfYPrCCEN0/umcW8gHKI6HRvJJ57ykaGUKeQQ54ZrJ6RTW1HIbmvD4PI+HErQ+65p9QpZAUhUiiAgzyD7hE2MoQ6hTwPTU9X1kRWtIcQfn76nKpTyApCiPcQh79dfA9JsZEh1CnkfQ+liznSRKV5R02JOKzzJP51eZCzOoWsIIS3h/hM+cy/hefn2MgQ6hRyx9mE/P9phxvURKwsg4btIRH6PcSJ21PcM7aHpOjzEO+A76VfU+71SQ3qFLKCEB9Er0QmZ52ZTwAAAABJRU5ErkJggg==',
+    B: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAsCAYAAAANUxr1AAABEUlEQVR4XmNkIAD8ZX3+E1JDCtj4eAsjPvVMpBhGDzDqIEIAIz7R08yGnOeEzCAJBEyRRFGPnqZGo4wQGHQhxEgozaxbJoTiKY8Li/F6codBLF75oKh3KPLoaWrQhdCogwgBFkIKSAXoaYxQmkIHo1FGCAy6EMJIQ8/3sBHyBApATyOEyilC5g+6EBp1ECFAcTlEKM2QCkajjBAYdCGE0R7SZGBG8USexitCniIJTLohhqL+OsNfFP6gC6FRBxECGOUQepyixzmlAN380fYQqWDQJWrGC3P6UMZ/6hv3keopikBjvdNoOUQSGPxpCB1QO02hp5nRcohUMPjSELoP0MslWgODlCIUNwy6EBp1ECEAABG6PO9+nipcAAAAAElFTkSuQmCC',
+    X: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAsCAYAAAANUxr1AAABCElEQVR4Xu2XMQrCUAyG35Pugri4CyJdvISDegRXL6Di4AkcBL2Aa49gHbq6Ci6leAIXEXoA0Tl54E9olQz5tkdDSP785L16B4jj4RvFSMjzzH+Lb0iS/QMrCBHxAO6Z7nqJcsjYOOJJ7ikbGUKdQhHyTJlkpKljuiLnyXgr+h54knlKnUJWECLYQwipZ6TYyBDqFAo89DpfUBOVQPnVKWQFIcR7qOpdhrCRIdQp5Pl7qNnukCZa/R5qSsSzuJH48nEnZ3UKWUGIYA/xmboCpZAR5GfYyBDqFPLXw478a0/3J9RErSTzke0hEfo9xKnbU9wztoek6PMQ74DvpV8zmC1IDeoUsoIQHz3SRa69wNFtAAAAAElFTkSuQmCC',
+    Y: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAsCAYAAAANUxr1AAABAElEQVR4XmNkIACsFdT/E1JDCjj64CYjPvVMpBhGDzDqIEIAIz7R08yRczGEzCAJ2BgtQVGPnqZGo4wQGHQhxEIozVxoX4HiKbWuvSj8W2XOJMmjp0kboyUo5dygC6FRBxECoyFECIyGECHAgq7g4/F9ePWQWu6Qav5olBECoyFECIyGECEw6EKIEb09VGDIieIJ1xRBQp4iCeye8x5F/YTz31H4gy6ERh1ECGDUZehxyjCHkBGkAQzz0cBolBECgy6EGC/M6UPpF2W3zCTkCaqCqTXpo+UQSWDwpyF0QO00hZ5mRsshUsHgS0PoPkAvl2gNDFKKUNww6EJo1EGEAACodkEARrVEAwAAAABJRU5ErkJggg==',
+    Start: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAsCAYAAAANUxr1AAABGklEQVR4XmNkIAC0tV3/E1JDCrh6dTcjPvVMpBhGDzDqIEKABV0BepqpqKklZAZJoKOFASVNoqep0SgjBAZdCDESSjM2lmoonhKTJ+RHVPDqISr/yPFbKAIdLc0o/EEXQqMOIgQwyiF0kJjZTcgMkkBynD9e9aNRRggMuhDCSENHT1xH8cT86aVULYc6+zeOpiGKwOBPQ7QuhzTUUOtGdDDoQmjUQYQARjl06cJRFD16BtaEzCAJoJs/moZIBYMuUWOkoY9vnqN4ilCckwrQzR9NQ6SCQZeGGC/M6UPpa0f3byfVUxSBpYWeKPoHXQiNOogQwEhD6IDaaQo9zYyWQ6SCQZeoMcaM0cslWgODlCIUNwy6EBp1ECEAAB6EPsTJxiSIAAAAAElFTkSuQmCC',
+    Select: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAsCAYAAAANUxr1AAAA7UlEQVR4Xu2YMQrCQBBFs5LbBCS9tYVnsPUCWlloZ2GlF9BG8ABWFtYByxAIHsHGxhNoPTPgZ4jKFP/Vu8PM38cuScoARTF8oTUe2vaSPq3veYr9AzaEyPUC7cx8sUQ1XKxXmXBSO8UjQ4RLKEfO7A8nNJQL7aR2KlxCbAjBhBBMCGHesup6Q3s6gerzyBBMCMGEEOESMvdQU1diiH45QEO50PU14RJiQwjj0PNxF3vQmXvR9emQl3BSp3q3Ed/a4+3ZO1QnjtOR2B8uITaEMA5pvu2Udob3kJdwUpt/xvpe+jXlZCZ6CJcQG0K8ARX9NmIuMEY9AAAAAElFTkSuQmCC',
+    Up: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAoCAYAAACWwljjAAAA+ElEQVR4XmNkIAC0tV3/E1JDCrh6dTcjPvVMpBhGDzDqIEKABV0BepqpqKnFa0ZQhBpe+XUrbqHId7QwoKRJ9DQ1GmWEwKALIUb0NCMqp4fiCQ011DTSO8GfkCfxAm+vbhT5148uofAHXQiNOogQwCiHCIHigo0oSgilKXT1hMBolBECoyFECIyGECEw6EKI5HIIHbx6SMjPpIFBF0KjDiIEMNpD/CKSKHrYuEQJmUES+PXtNYr6j2+ej7aHSAKDLlETLIfQ45zWYNCF0KiDCAGMNIReLtAbjEYZITDoQghjvO/CnD6qjikSAgYpRShuGHQhNOogQgAAVWYuBekFQpwAAAAASUVORK5CYII=',
+    Left: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAoCAYAAACWwljjAAAA/UlEQVR4XmNkIAC0tV3/E1JDCrh6dTcjPvVMpBhGDzDqIEKABV0BepqpqKlFURIUoYbCX7fiFiE7UEBHCwNKmkRPU6NRRggMuhBiRE8zonJ6KJ7Yuq2UkKdIAt5e3SjqXz+6hMIfdCE06iBCAKMcQgevHqKKiMmj8tHlKQWjUUYIDLoQIpiGOvs3oniqvNAfhY8uTykYdCE06iBCgGAaQgfUTjPoYDTKCIFBF0IYaejXt9conrhBWpOZIEA3fzQNkQoGfxpCB4TinNpg0IXQqIMIAYxy6OOb54T00BSMRhkhMOhCCGO878KcPqqOKRICBilFKG4YdCE06iBCAAB3yjHWjiaxfgAAAABJRU5ErkJggg==',
+    Down: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAoCAYAAACWwljjAAAA70lEQVR4XmNkIAC0tV3/E1JDCrh6dTcjPvVMpBhGDzDqIEKABV0BepqpqKklZAZJoKOFASVNoqep0SgjBAZdCLGgpxlROT0UTxw9cR2vp3on+OOVLy7YiCKPbr42A2qaGnQhNOogQmA0hAiB0RAiBEZDiBAYDSFCAKM9RAiUF+Kvu9ABuvrEzG68VoxGGSEw6EKIEb09xC8iieIJNi5RvJ6aP70Urzx6mvn17TWK+o9vnqPwB10IjTqIECCYhmgNRtMQqWDQJWqMugw9TukNBl0IjTqIEMAY77swp4+qY4qEgEFKEYobRqOMEBh0IQQATTUudsX7DHUAAAAASUVORK5CYII=',
+    Right: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAoCAYAAACWwljjAAAA+ElEQVR4XmNkIAC0tV3/E1JDCrh6dTcjPvVMpBhGDzDqIEIAIz7R00xFTS0hM/CCoAg1FHkznVgUPnqaGo0yQmDQhRAjepoRldND8YSGGmoa6J3gT8iTJAH0NDXoQmjUQYQACyEF6ODVQ9J0iMmjqiekfzTKCIFBF0Ikp6HO/o2EPIkCygtRy63EzG68+gddCI06iBAgOQ2RCkhNc6NRRggMuhDCSEO/vr1G8cSNW4T8RBpANx8dDLoQGnUQIUCwHCIU59QGo1FGCAy6EMJIQx/fPCfkCZqCQRdCow4iBDDGhy7M6aPqmCIhYJBShOKG0SgjBAZdCAEArkoq40MBbq0AAAAASUVORK5CYII=',
+    Console: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAoCAYAAACWwljjAAAAy0lEQVR4Xu2YIQ4CMRBFu2SvgOUCTQiX4CacAIUAh0BxAm6CJkFiNhAugACDWbEGdKfJvjRZyIj/9HQyffNF0yoAMc4/VFNC0xyrvvpRSbN/oIGI2hbYzKzWG+pRxG4bkkzaTGllhDtDtc3MeDJNLnE6X+lSRdj+MaSZcmdIAxEyRMgQIUOEDBEyRMgQkb2pu/aZnLndqUUZtr9FKyPcGcoyZKGdD407QxqIyDL0fj3ozE/Rygh3hrL/vsthP+ifIjFbLJMZ3BnSQMQX3I0ixt9wlp4AAAAASUVORK5CYII=',
+    Abil: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAsCAYAAAANUxr1AAAA7UlEQVR4Xu2YMQrCQBBFs5LbBCS9tYVnsPUCWlloZ2GlF9BG8ABWFtYByxAIHsHGxhNoPTPgZ4jKFP/Vu8PM38cuScoARTF8oTUe2vaSPq3veYr9AzaEyPUC7cx8sUQ1XKxXmXBSO8UjQ4RLKEfO7A8nNJQL7aR2KlxCbAjBhBBMCGHesup6Q3s6gerzyBBMCMGEEOESMvdQU1diiH45QEO50PU14RJiQwjj0PNxF3vQmXvR9emQl3BSp3q3Ed/a4+3ZO1QnjtOR2B8uITaEMA5pvu2Udob3kJdwUpt/xvpe+jXlZCZ6CJcQG0K8ARX9NmIuMEY9AAAAAElFTkSuQmCC',
+    LB: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADQAAAAsCAYAAAAq/ZsdAAABGklEQVR4XmNkIBFoa7v+J1ELTcHVq7sZkS1goqltAwBGPTTYAQshB6LnmYqaWkJa6Ao6WhhQ8vRokhvsYNjFEEYeIpRngiLUUCKpuGAjSZHWO8Efr3pSzUMHwy6GRj002AELoTxz9MR1FD+g5yFqA/Q8RmqeGk1ygx0MuxjCqIfQ8wytAXoeIVRPEQLDLoZGPTTYAcH+ECFAKM0TqkcI6ScVjCa5wQ6GXQwxorflbF1CBnskoIDDe9ag8IddDI16aLADjHro0oWjKG5m4xIdVH749e01XveMJrnBDoZdDBFsyxFKs4MNDLsYGvXQYAcYeejjm+eD3c2j9dCQBsOuUECZ4weBC3P6BtU6BELAIKVodJ3CkALDLg8BAK6OOJp/X29OAAAAAElFTkSuQmCC',
+    RB: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADQAAAAsCAYAAAAq/ZsdAAABGklEQVR4Xu2aLQ7CQBCFW9Ig8JyihgvgQGM4AgcgYBDgEBgIB+AIGDQ40gTZkDQcAQEGg8CA3tmkL5sKXifzuf6lO33zdTdN40iQpv2v3PdPiuIYh9y/EXJyHbCC2EmkM7P5gmrMq2XkOI2cspZjR11CiXzi2eXm7FpvB6WhTMeH0uNVr5dOI6fUJWQFseM5hJDOSEeQUxJ0vXQaOWUtx466hIIdQj2PQA4ipFMSdQlZQewEO4QcQPMQWttVxVqOHXUJxfKbQrc3ZA/B4XzaO9vqErKC2PHmoWueOWNuttpUNXzej9LxWMuxoy4huJZDPcuGuoSsIHY8h17PO/uYbR6qNepeCt4/APluQ/WfAqIzmjg1qEvICmLnBzCZSaAMXeQoAAAAAElFTkSuQmCC',
+    LT: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAA0CAYAAADxAdr3AAABHUlEQVR4Xu2aoQrCUBSGNxGD3YeQFaMgNs0WH8EHEC0GTRosig/gI1jM2mRgHMLwEQxaLAaL5nMu7DC2/8KB87XBds/Pz7dxLywMBKKo/5PuKZM0PYVZ61XKHOYDC4ymygdwZ2fzBToDYb0KyDvDnTYl0KhrOJScja93dGmETrvJnF6Sa3UNW2A0zneYO7vZDUiG6fiYKxN/XkJa35RAo65hx+Gy4U4WfSfUNWyB0VjDaKxhNLm/w9LeQNoLFMWUQKOuYedM1+0N0SXl4nI+2JnOK+octsBorGE0zl7ilsRkZq3eQGcgfD/PzHmmBBp1DYv7Yckp36hr2AKjcRx+vx7omYUwJdCoa9j5NyHZb73+HyHRGk1IRnUNW2A0fz9ZNyHi2vzLAAAAAElFTkSuQmCC',
+    RT: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAA0CAYAAADxAdr3AAABJUlEQVR4Xu2aMQrCMBSGWxEHdw8hXRwFcdPZxSN4ANHFQScdXBQP4BG6OOsmBcciFI/goIuLg4vOeYE8gv0DD963lbbJz8/XkEDjiCFJ+l/umTIpimPsGq9S5mQh0MBoqnQC6uxsvkBnMFivIuOboU6rEmjENRxzzmaXG7o0g067SZxeGtfiGtbAaKx1mDq72Q2cGabjg/M+9z6FG0+VQCOuYcthDuoYdZTe932eQ1zDGhiNt8Ocs2hUCTTiGvZ2uOx11RdxDWtgNNaZrtsbouf04nxK9UwXFP3o0GjDaMQ1bO0lrnlmlFSrN9ClGXzeD+d84hrWwGjY/TDnVGhUCTTiGrYcfj3v6JL+QlzDGhiN9W9Cvt8G/T+CozWaGBlVCTTiGv4B+/1AS6rA294AAAAASUVORK5CYII='
+  };
+  // Update 125: the on-screen controller's buttons: id, width, height (px), default action (Skyrim-style).
+  var PAD_KEY = 'dff.android.pad', PADMAP_KEY = 'dff.android.padmap', PAD_RTLT_KEY = 'dff.android.padRtLt';
+  var PAD_RTLT_MODES = [
+    ['auto', 'Combination (auto)'],
+    ['Ability5', 'Combination 1 (rank 75)'],
+    ['Ability6', 'Combination 2 (rank 100)'],
+    ['', 'Off']
+  ];
+  function padRtLtMode() {
+    try {
+      var v = localStorage.getItem(PAD_RTLT_KEY);
+      if (v === '' || v === 'Ability5' || v === 'Ability6' || v === 'auto') return v;
+    } catch (e) { }
+    return 'auto';
+  }
+  function setPadRtLtMode(v) {
+    try { localStorage.setItem(PAD_RTLT_KEY, String(v)); } catch (e) { }
+  }
+  function padRtLtLabel(v) {
+    for (var i = 0; i < PAD_RTLT_MODES.length; i++) if (PAD_RTLT_MODES[i][0] === v) return PAD_RTLT_MODES[i][1];
+    return 'Combination (auto)';
+  }
+  var PAD_BTNS = [
+    ['Y', 50, 60, 'Jump'], ['X', 50, 60, 'ReadyWeapon'], ['B', 50, 60, 'Crouch'], ['A', 50, 60, 'Interact'],
+    ['RB', 70, 60, 'SwingWeapon'], ['RT', 56, 66, 'WeaponTechnique'], ['LB', 70, 60, 'BlockParry'], ['LT', 56, 66, 'dodge'],
+    ['Up', 48, 54, 'ThrowItem'], ['Down', 48, 54, 'Ability7'], ['Left', 48, 54, ''], ['Right', 48, 54, ''],
+    ['Start', 40, 49, 'key:Escape'], ['Select', 40, 49, 'game:mode'],
+    ['Console', 44, 49, 'pop:sys'], ['Abil', 56, 68, 'wheel:abil'],   // update 127
+    ['Dial', 56, 68, 'rose:dial']   // update 130/131: the quick dial - the game's rose, slide to choose
+  ];
+  var _padOn = (function () { try { return localStorage.getItem(PAD_KEY) !== '0'; } catch (e) { return true; } })();
+  function padOn() { return _padOn; }
+  function setPadOn(v) { _padOn = !!v; try { localStorage.setItem(PAD_KEY, _padOn ? '1' : '0'); } catch (e) { } }
+  function padMap() {
+    var m = {};
+    try { m = JSON.parse(localStorage.getItem(PADMAP_KEY) || '{}') || {}; } catch (e) { m = {}; }
+    return m;
+  }
+  function padTarget(id) {
+    var m = padMap();
+    if (Object.prototype.hasOwnProperty.call(m, id)) return m[id];
+    for (var i = 0; i < PAD_BTNS.length; i++) if (PAD_BTNS[i][0] === id) return PAD_BTNS[i][3];
+    return '';
+  }
+  function setPadTarget(id, t) {
+    var m = padMap();
+    m[id] = t;
+    try { localStorage.setItem(PADMAP_KEY, JSON.stringify(m)); } catch (e) { }
+  }
+  try {
+    if (localStorage.getItem('dff.android.rightThrowV1') !== '1') {
+      localStorage.setItem('dff.android.rightThrowV1', '1');
+      var pmRt = padMap();
+      if (pmRt.Right === 'pop:ride') { pmRt.Right = 'ThrowItem'; localStorage.setItem(PADMAP_KEY, JSON.stringify(pmRt)); }
+    }
+    if (localStorage.getItem('dff.android.dpadLayoutV2') !== '1') {
+      localStorage.setItem('dff.android.dpadLayoutV2', '1');
+      var pmDp = padMap();
+      var dpChanged = false;
+      if (pmDp.Up === 'GrapplingHook') { pmDp.Up = 'ThrowItem'; dpChanged = true; }
+      if (pmDp.Right === 'ThrowItem') { pmDp.Right = ''; dpChanged = true; }
+      if (pmDp.Left === 'pop:act') { pmDp.Left = ''; dpChanged = true; }
+      if (dpChanged) localStorage.setItem(PADMAP_KEY, JSON.stringify(pmDp));
+    }
+  } catch (e) { }
+  // every action the panel knows, by target: [name, target]
+  function allActions() {
+    var seen = {}, out = [['Dodge', 'dodge'], ['Racial ability', 'Ability7'], ['Abilities wheel', 'wheel:abil'], ['Quick dial (slide)', 'rose:dial'], ['Actions', 'pop:act'], ['Horse & boat', 'pop:ride'], ['Tools', 'pop:sys'], ['Quick dial wheel', 'wheel:dial'], ['Interaction mode', 'game:mode'],
+      ['Player menu', 'game:social'], ['Console', 'key:Backquote']];
+    out.forEach(function (o) { seen[o[1]] = 1; });
+    TABS.forEach(function (tab) {
+      if (!tab[2] || !tab[2].forEach) return;
+      tab[2].forEach(function (it) { if (it && it[2] && !seen[it[2]]) { seen[it[2]] = 1; out.push([it[0], it[2]]); } });
+    });
+    return out;
+  }
+  function actionName(t) {
+    if (t === 'dodge') return 'Dodge';
+    var a = allActions();
+    for (var i = 0; i < a.length; i++) if (a[i][1] === t) return a[i][0];
+    if (t === 'ActivateCenterObject') return 'Action';
+    return t.indexOf('key:') === 0 ? t.slice(4) : t;
+  }
   var MENU_SIZE_KEY = 'dff.android.menuSize';
   function menuSizeSaved() {
     var v = parseFloat(localStorage.getItem(MENU_SIZE_KEY) || '');
@@ -844,11 +1472,25 @@
     try {
       var saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null');
       if (saved) {
-        if (saved.opacity >= 0.2 && saved.opacity <= 1) l.opacity = saved.opacity;
+        if (saved.opacity >= 0.1 && saved.opacity <= 1) l.opacity = saved.opacity;
+        // update 123, once: the old 80% default becomes the new see-through 50% (a value the player chose stays)
+        if (localStorage.getItem('dff.android.transp123') !== '1') {
+          localStorage.setItem('dff.android.transp123', '1');
+          if (!(saved.opacity >= 0.1) || Math.abs(saved.opacity - 0.8) < 0.001) l.opacity = 0.5;
+        }
         if (saved.size >= 0.6 && saved.size <= 1.6) l.size = saved.size;
         for (var k in l.pos) {
           var p = saved.pos && saved.pos[k];
           if (okPos(p)) l.pos[k] = [p[0], p[1]];
+        }
+        if (saved.pos && !okPos(saved.pos.actbtn) && okPos(saved.pos.throw)) {
+          l.pos.actbtn = [saved.pos.throw[0], saved.pos.throw[1]];
+        }
+        if (saved.pos && typeof saved.pos === 'object') {   // update 122: the game's own buttons, moved (g_...)
+          for (var gk in saved.pos) if (/^g_/.test(gk) && okPos(saved.pos[gk])) l.pos[gk] = [saved.pos[gk][0], saved.pos[gk][1]];
+        }
+        if (saved.sz && typeof saved.sz === 'object') {
+          for (var zk in saved.sz) if (saved.sz[zk] >= 0.5 && saved.sz[zk] <= 2) l.sz[zk] = saved.sz[zk];
         }
         if (saved.op && typeof saved.op === 'object') {
           for (var o in saved.op) {
@@ -864,6 +1506,14 @@
                 target: c.target, pos: [c.pos[0], c.pos[1]], toggle: !!c.toggle });
             }
           });
+        }
+      }
+      // One-time migration: move Mystic button from old bottom-right default up next to R1 (keep custom positions)
+      if (localStorage.getItem('dff.android.mysticTopV1') !== '1') {
+        localStorage.setItem('dff.android.mysticTopV1', '1');
+        if (Math.abs(l.pos.mysticbtn[0] - 0.64) < 0.005 && Math.abs(l.pos.mysticbtn[1] - 0.72) < 0.005) {
+          l.pos.mysticbtn = LAYOUT_DEFAULT.pos.mysticbtn.slice();
+          localStorage.setItem(LAYOUT_KEY, JSON.stringify(l));
         }
       }
     } catch (e) { }
@@ -890,13 +1540,32 @@
   }
   var movable = {}; // key -> element
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function sizeOf(key) { return layout.size * (layout.sz && layout.sz[key] ? layout.sz[key] : 1); }
+  // Update 122: a game button (#touch-ui .dftouch-btn) is the game's - it re-styles its own transform on every press,
+  // so it is moved with left/top and the separate translate / scale properties, inline and !important (the port's
+  // own CSS places some of them with !important). Never moved: the game's own place, at its size.
+  function placeGame(key, el) {
+    var p = layout.pos[key];
+    var st = el.style;
+    if (p) {
+      if (!el._dffOrig) el._dffOrig = { left: st.left, top: st.top, right: st.right, bottom: st.bottom };
+      st.setProperty('left', (clamp(p[0], 0.02, 0.98) * 100) + 'vw', 'important');
+      st.setProperty('top', (clamp(p[1], 0.03, 0.97) * 100) + 'vh', 'important');
+      st.setProperty('right', 'auto', 'important');
+      st.setProperty('bottom', 'auto', 'important');
+      st.setProperty('translate', '-50% -50%', 'important');
+    }
+    st.setProperty('scale', String(sizeOf(key)), 'important');
+    st.opacity = layout.op[key] != null ? String(layout.op[key]) : '';
+  }
   function place(key) {
     var el = movable[key];
+    if (el && (/^g_/.test(key) || key === 'mystichud')) { if (el.isConnected) placeGame(key, el); return; }
     var p = posOf(key);
     if (!el || !p) return;
     el.style.left = (clamp(p[0], 0.02, 0.98) * 100) + 'vw';
     el.style.top = (clamp(p[1], 0.03, 0.97) * 100) + 'vh';
-    el.style.transform = 'translate(-50%,-50%) scale(' + layout.size + ')';
+    el.style.transform = 'translate(-50%,-50%) scale(' + sizeOf(key) + ')';
     el.style.opacity = layout.op[key] != null ? String(layout.op[key]) : '';
   }
   function applyLayout() {
@@ -1002,18 +1671,28 @@
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden) flushBackup(); });
 
-  // Watch the game write or delete saves.
+  // Watch the game write settings (frame cap) and saves (backup).
   var rawSet = Storage.prototype.setItem, rawRemove = Storage.prototype.removeItem;
-  if (canBackup) {
-    Storage.prototype.setItem = function (k, v) {
-      rawSet.call(this, k, v);
-      try { if (this === localStorage && SAVE_RE.test(String(k))) scheduleBackup(); } catch (e) { }
-    };
-    Storage.prototype.removeItem = function (k) {
-      rawRemove.call(this, k);
-      try { if (this === localStorage && SAVE_RE.test(String(k))) scheduleBackup(); } catch (e) { }
-    };
-  }
+  Storage.prototype.setItem = function (k, v) {
+    rawSet.call(this, k, v);
+    try {
+      if (this === localStorage) {
+        var ks = String(k);
+        if (ks === SETTINGS) readCap();
+        else if (canBackup && SAVE_RE.test(ks)) scheduleBackup();
+      }
+    } catch (e) { }
+  };
+  Storage.prototype.removeItem = function (k) {
+    rawRemove.call(this, k);
+    try {
+      if (this === localStorage) {
+        var ks = String(k);
+        if (ks === SETTINGS) readCap();
+        else if (canBackup && SAVE_RE.test(ks)) scheduleBackup();
+      }
+    } catch (e) { }
+  };
 
   function readBackup() {
     if (!canBackup) return null;
@@ -1122,12 +1801,12 @@
   // not have (history up / down, clear, run, close). Closing it hides the
   // keyboard again.
   function consoleHelper() {
-    var wasOpen = false;
+    var wasOpen = false, observedEl = null, elObs = null;
     function box() { return document.getElementById('df-debug-console'); }
     function field() { return document.getElementById('df-debug-input'); }
-    function isOpen() {
-      var c = box();
-      if (!c || getComputedStyle(c).display === 'none') return false;
+    function isOpen(c) {
+      if (!c || !c.isConnected || c.style.display === 'none') return false;
+      if (getComputedStyle(c).display === 'none') return false;
       return c.getBoundingClientRect().height > 0;   // (fixed elements have no offsetParent)
     }
     function kb(show) {
@@ -1161,19 +1840,30 @@
       });
       c.appendChild(bar);
     }
-    setInterval(function () {
-      var open = isOpen();
+    function sync() {
+      var c = box();
+      if (c !== observedEl) {
+        if (elObs) { elObs.disconnect(); elObs = null; }
+        observedEl = c;
+        if (c) {
+          elObs = new MutationObserver(sync);
+          elObs.observe(c, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+        }
+      }
+      var open = isOpen(c);
       if (open === wasOpen) return;
       wasOpen = open;
       if (open) {
-        addBar(box());
+        addBar(c);
         var f = field();
         if (f) { try { f.focus(); } catch (e) { } }
         kb(true);
       } else {
         kb(false);
       }
-    }, 200);
+    }
+    new MutationObserver(sync).observe(document.body, { childList: true });
+    sync();
   }
 
   function remember(key, val) { try { localStorage.setItem(key, val); } catch (e) { } }
@@ -1186,6 +1876,7 @@
     var style = document.createElement('style');
     style.textContent = CSS;
     document.head.appendChild(style);
+    try { applySkin(skinSaved()); } catch (e) { }
 
     var fn = document.createElement('button');
     fn.id = 'dff-fn';
@@ -1201,11 +1892,20 @@
     grid.id = 'dff-grid';
     panel.appendChild(tabs);
     panel.appendChild(grid);
+    // update 133: a close of its own - with the controller on there is no Tool button to close it with
+    var panelX = document.createElement('button');
+    panelX.type = 'button';
+    panelX.id = 'dff-panel-x';
+    panelX.textContent = '\u2715';
+    panelX.addEventListener('click', function () { toggle(false); });
+    panel.appendChild(panelX);
 
     function toggle(open) {
       if (open === undefined) open = !panel.classList.contains('open');
       panel.classList.toggle('open', open);
       fn.setAttribute('aria-expanded', String(open));
+      menuUpNow = open || document.documentElement.classList.contains('dff-menu');
+      if (!menuUpNow) wakeInput(true);
       if (open) {
         var last = recall('dff.android.tab');
         show(last && !HIDDEN_TABS[last] ? last : 'act');
@@ -1327,6 +2027,13 @@
       toggleButton('Echo (reverb)', 'on: restart to apply', 'off: less heat',
         function () { return reverbOn; },
         function () { reverbOn = !reverbOn; remember('dff.android.reverb', reverbOn ? '1' : '0'); });
+      toggleButton('GL draw probe', 'on: draws & shaders in report', 'off: zero draw-call overhead',
+        function () { return glProbeOn; },
+        function () {
+          glProbeOn = !glProbeOn;
+          remember('dff.android.glprobe', glProbeOn ? '1' : '0');
+          if (glProbeOn) { progByGl = new WeakMap(); progStats.clear(); curProg = null; progSeq = 0; glProbeFrames = 0; installGlProbe(); }
+        });
       // Update 97: the Perf report - the last 2 minutes, 5 s a line, to screenshot or copy and send.
       var pr = document.createElement('button');
       pr.type = 'button';
@@ -1512,11 +2219,54 @@
         chelp.className = 'note combo';
         grid.appendChild(chelp);
       }
+      var swapBtn = document.createElement('button');
+      swapBtn.type = 'button';
+      swapBtn.innerHTML = 'Swap weapon<small>' + nice(keyFor('QuickSwap')) + '</small>';
+      swapBtn.addEventListener('click', function () {
+        tapKey(keyFor('QuickSwap'));
+        setTimeout(function () { if (panel.classList.contains('open')) show('abil'); }, 180);
+      });
+      grid.appendChild(swapBtn);
       var again = document.createElement('button');
       again.type = 'button';
       again.innerHTML = 'Refresh<small>after switching weapon</small>';
       again.addEventListener('click', function () { show('abil'); });
       grid.appendChild(again);
+
+      // Bunnyfall #33 live combat & movement feel toggles on Android
+      var h33 = document.createElement('div');
+      h33.className = 'pickhead';
+      h33.textContent = 'Combat & movement feel (#33)';
+      grid.appendChild(h33);
+      var st33 = null;
+      try { st33 = typeof globalThis.__dffBf33 === 'function' ? globalThis.__dffBf33() : null; } catch (e) { }
+      var prefs33 = load(PREFS);
+      var set33 = load(SETTINGS);
+      var rows33 = [
+        ['Heavy swings', 'bfHeavySwings', 'hold Attack/RB to charge', st33 ? st33.heavyOn : prefs33.bfHeavySwings !== false],
+        ['Dodge i-frames', 'bfDodgeIframes', 'evade blows during dodge', st33 ? st33.dodgeOn : prefs33.bfDodgeIframes !== false],
+        ['Landing & sprint FOV', 'bfMoveFeel', 'eye dip & sprint widen', st33 ? st33.moveFeelOn : prefs33.bfMoveFeel !== false],
+        ['Quality melee hit', 'MeleeAttackDetection', '5-point touch melee reach', st33 ? st33.meleeQuality : String((set33.MeleeAttacks || {}).MeleeAttackDetection || '0') !== '0'],
+      ];
+      rows33.forEach(function (r) {
+        var b33 = document.createElement('button');
+        b33.type = 'button';
+        b33.className = r[3] ? 'on' : '';
+        b33.innerHTML = r[0] + '<small>' + (r[3] ? 'on - ' : 'off - ') + r[2] + '</small>';
+        b33.addEventListener('click', function () {
+          var next = !r[3];
+          try {
+            if (typeof globalThis.__dffSetBf33 === 'function') globalThis.__dffSetBf33(r[1], next);
+            else if (r[1] === 'MeleeAttackDetection') {
+              var s = load(SETTINGS); s.MeleeAttacks = s.MeleeAttacks || {}; s.MeleeAttacks.MeleeAttackDetection = next ? '1' : '0'; save(SETTINGS, s);
+            } else {
+              var p = load(PREFS); p[r[1]] = next; save(PREFS, p);
+            }
+          } catch (e) { }
+          show('abil');
+        });
+        grid.appendChild(b33);
+      });
     }
 
     function savesButtons() {
@@ -1790,7 +2540,7 @@
       }
 
       function pct(v) { return Math.round(v * 100) + '%'; }
-      slider('Opacity', 0.2, 1, 0.05, layout.opacity, pct, function (v) {
+      slider('Opacity', 0.1, 1, 0.05, layout.opacity, pct, function (v) {
         layout.opacity = v; applyLayout();
       });
       slider('Size', 0.6, 1.6, 0.05, layout.size, pct, function (v) {
@@ -1808,6 +2558,32 @@
         applyMenuSize(); show('layout');
       });
       grid.appendChild(autoBtn);
+      var skinHead = document.createElement('div');
+      skinHead.className = 'note';
+      skinHead.textContent = 'Button style - the look of every on-screen and menu button. Pixel RPG art by ' +
+        'Franuka (franuka.itch.io), Fantasy border by Kenney (kenney.nl), Travel book by Crusenho (crusenho.itch.io).';
+      grid.appendChild(skinHead);
+      var cur = skinSaved();
+      SKINS.forEach(function (k) {
+        var sb = document.createElement('button');
+        sb.type = 'button';
+        if (k[0] === cur) sb.className = 'on';
+        sb.innerHTML = k[1] + '<small>' + (k[0] === cur ? 'in use' : k[2]) + '</small>';
+        sb.addEventListener('click', function () {
+          try { localStorage.setItem(SKIN_KEY, k[0]); } catch (e) { }
+          applySkin(k[0]); show('layout');
+        });
+        grid.appendChild(sb);
+      });
+      var icBtn = document.createElement('button');
+      icBtn.type = 'button';
+      icBtn.className = iconsOn() ? 'on' : '';
+      icBtn.innerHTML = 'Icons on buttons<small>' + (iconsOn() ? 'on - pictures for Jump, Attack, Block...' : 'off - words') + '</small>';
+      icBtn.addEventListener('click', function () {
+        setIconsOn(!iconsOn());
+        applyIcons(); show('layout');
+      });
+      grid.appendChild(icBtn);
     }
 
     // Picker for a new on-screen button: every action from the tabs above.
@@ -1843,6 +2619,7 @@
             saveLayout();
             addCustom(c);
             applyLayout();
+            applyIcons();
             setEditing(true);
             select('c_' + c.id);
           });
@@ -1865,9 +2642,99 @@
         if (tab[0] === 'abil') { abilButtons(); return; }
         if (tab[0] === 'saves') { savesButtons(); return; }
         if (tab[0] === 'layout') { layoutButtons(); return; }
+        if (tab[0] === 'pad') { padButtons(); return; }
         if (!tab[2]) { heatButtons(); return; }
-        tab[2].forEach(function (item) { grid.appendChild(actionButton(item)); });
+        var shown = onScreenTargets();
+        tab[2].forEach(function (item) { if (!shown[item[2]]) grid.appendChild(actionButton(item)); });
       });
+    }
+    // Update 125: Tool > Controller - switch the controller on or off, and bind each button.
+    var padPick = null;
+    function padButtons() {
+      if (padPick) {
+        var id = padPick;
+        var head = document.createElement('div');
+        head.className = 'note';
+        head.textContent = 'Choose what ' + id + ' does (now: ' + (padTarget(id) ? actionName(padTarget(id)) : 'nothing') + ').';
+        grid.appendChild(head);
+        var opts = [['Nothing', '']].concat(allActions());
+        opts.forEach(function (o) {
+          var ob = document.createElement('button');
+          ob.type = 'button';
+          if (o[1] === padTarget(id)) ob.className = 'on';
+          ob.innerHTML = o[0] + '<small>' + (o[1] === 'dodge' ? 'dodge' : o[1] ? nice(o[1].indexOf('key:') === 0 ? o[1].slice(4) : keyFor(o[1])) : '') + '</small>';
+          ob.addEventListener('click', function () { setPadTarget(id, o[1]); padPick = null; paintPad(); show('pad'); });
+          grid.appendChild(ob);
+        });
+        var back = document.createElement('button');
+        back.type = 'button';
+        back.innerHTML = 'Back<small>keep ' + id + ' as it is</small>';
+        back.addEventListener('click', function () { padPick = null; show('pad'); });
+        grid.insertBefore(back, head.nextSibling);
+        return;
+      }
+      var tog = document.createElement('button');
+      tog.type = 'button';
+      tog.className = padOn() ? 'on' : '';
+      tog.innerHTML = 'Controller<small>' + (padOn() ? 'on - tap to bring the old buttons back' : 'off - tap for the controller') + '</small>';
+      tog.addEventListener('click', function () {
+        setPadOn(!padOn());
+        paintPad(); show('pad');
+      });
+      grid.appendChild(tog);
+      var note = document.createElement('div');
+      note.className = 'note';
+      note.textContent = 'Tap a button to choose the key it presses. Move or size them in Layout > Move buttons.';
+      grid.appendChild(note);
+      PAD_BTNS.forEach(function (d) {
+        var pb = document.createElement('button');
+        pb.type = 'button';
+        var t = padTarget(d[0]);
+        pb.innerHTML = d[0] + '<small>' + (t ? actionName(t) : 'nothing') + '</small>';
+        pb.addEventListener('click', function () { padPick = d[0]; show('pad'); });
+        grid.appendChild(pb);
+      });
+      var rtlt = document.createElement('button');
+      rtlt.type = 'button';
+      var curRtLt = padRtLtMode();
+      if (curRtLt) rtlt.className = 'on';
+      rtlt.innerHTML = 'RT + LT<small>' + padRtLtLabel(curRtLt) + '</small>';
+      rtlt.addEventListener('click', function () {
+        var idx = 0;
+        for (var i = 0; i < PAD_RTLT_MODES.length; i++) if (PAD_RTLT_MODES[i][0] === curRtLt) { idx = i; break; }
+        setPadRtLtMode(PAD_RTLT_MODES[(idx + 1) % PAD_RTLT_MODES.length][0]);
+        show('pad');
+      });
+      grid.appendChild(rtlt);
+      var rs = document.createElement('button');
+      rs.type = 'button';
+      rs.innerHTML = 'Reset keys<small>Skyrim-style defaults</small>';
+      rs.addEventListener('click', function () {
+        try { localStorage.removeItem(PADMAP_KEY); localStorage.removeItem(PAD_RTLT_KEY); } catch (e) { }
+        paintPad(); show('pad');
+      });
+      grid.appendChild(rs);
+    }
+    // Update 120: a button already on the screen is left out of the Tool panel - the compass rose's doors, the
+    // combat buttons, the game's own corner buttons, and every button the player added (Layout > Add button still
+    // offers them all).
+    var ON_SCREEN = {
+      CharacterSheet: 1, Inventory: 1, AutoMap: 1, CastSpell: 1, Rest: 1, TravelView: 1, Transport: 1,
+      ActivateCursor: 1, TacticalPause: 1, FreeMouse: 1,                 // the rose (Tab / the diamond button)
+      WeaponTechnique: 1, SwingWeapon: 1, BlockParry: 1,                // Tech / Attack / Block
+      QuickDial: 1, 'key:Escape': 1, Jump: 1, ReadyWeapon: 1, ActivateCenterObject: 1   // the game's own buttons
+    };
+    function onScreenTargets() {
+      var m = {};
+      if (padOn()) {   // update 125: the rose's doors and whatever the controller presses
+        ['CharacterSheet', 'Inventory', 'AutoMap', 'CastSpell', 'Rest', 'TravelView', 'Transport', 'ActivateCursor',
+          'TacticalPause', 'FreeMouse'].forEach(function (t) { m[t] = 1; });
+        PAD_BTNS.forEach(function (d) { var t = padTarget(d[0]); if (t) m[t] = 1; });
+        return m;
+      }
+      for (var k in ON_SCREEN) m[k] = 1;
+      try { (layout.custom || []).forEach(function (c) { if (c && c.target) m[c.target] = 1; }); } catch (e) { }
+      return m;
     }
 
     // Tabs left out of the panel (the game's own touch controls and the
@@ -1936,6 +2803,962 @@
 
     shield(fight);
     document.body.appendChild(fight);
+
+    // Dedicated on-screen Action button: opens a compact tabbed drawer with Minions and Transport tabs.
+    // Always available in-game (both Controller and Classic modes) and movable / resizable / fadeable in Layout.
+    var actBtn = document.createElement('button');
+    actBtn.id = 'dff-actbtn';
+    actBtn.type = 'button';
+    actBtn.setAttribute('aria-label', 'Actions: Minions and Transport');
+    actBtn.innerHTML = '<span>Action</span>';
+    actBtn.style.setProperty('--dff-pad-bg', 'url(' + ICON_ART.hand + '), url(' + PAD_ART.Abil + ')');
+    makeMovable('actbtn', actBtn);
+
+    var drawer = document.createElement('div');
+    drawer.id = 'dff-drawer';
+    shield(drawer);
+    document.body.appendChild(drawer);
+    var drawerOpen = false, drawerTab = 'undead';
+
+    function closeDrawer() {
+      if (!drawerOpen) return;
+      drawerOpen = false;
+      actBtn.classList.remove('open');
+      document.documentElement.classList.remove('dff-drawer-open');
+    }
+    function positionDrawer() {
+      var ar = actBtn.getBoundingClientRect();
+      var dr = drawer.getBoundingClientRect();
+      var W = window.innerWidth, H = window.innerHeight;
+      var x = ar.left - 10 - dr.width;
+      if (x < 8) x = ar.right + 10;
+      if (x + dr.width > W - 8) x = Math.max(8, W - dr.width - 8);
+      var y = Math.max(8, Math.min(H - dr.height - 8, ar.top + ar.height / 2 - dr.height / 2));
+      drawer.style.left = Math.round(x) + 'px';
+      drawer.style.top = Math.round(y) + 'px';
+    }
+    function renderDrawer() {
+      drawer.innerHTML = '';
+      var hd = document.createElement('div');
+      hd.className = 'hd';
+      [['undead', 'Minions'], ['ride', 'Transport']].forEach(function (t) {
+        var tb = document.createElement('button');
+        tb.type = 'button';
+        tb.className = 'tab' + (drawerTab === t[0] ? ' on' : '');
+        tb.textContent = t[1];
+        tb.addEventListener('pointerup', function (e) {
+          e.stopPropagation();
+          if (drawerTab === t[0]) return;
+          drawerTab = t[0];
+          renderDrawer();
+          positionDrawer();
+        });
+        hd.appendChild(tb);
+      });
+      var cx = document.createElement('button');
+      cx.type = 'button';
+      cx.className = 'x';
+      cx.textContent = '\u2715';
+      cx.setAttribute('aria-label', 'Close');
+      cx.addEventListener('pointerup', function (e) { e.stopPropagation(); closeDrawer(); });
+      hd.appendChild(cx);
+      drawer.appendChild(hd);
+
+      var g = document.createElement('div');
+      g.className = 'g';
+      tabItems(drawerTab).forEach(function (it) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = it[0];
+        var code = null;
+        b.addEventListener('pointerdown', function (e) {
+          e.stopPropagation();
+          try { b.setPointerCapture(e.pointerId); } catch (err) { }
+          code = it[2].indexOf('key:') === 0 ? it[2].slice(4) : keyFor(it[2]);
+          if (!code) return;
+          b.classList.add('hit');
+          try { if (navigator.vibrate) navigator.vibrate(8); } catch (err) { }
+          down(code);
+        });
+        var rel = function () {
+          if (!b.classList.contains('hit')) return;
+          b.classList.remove('hit');
+          if (code) { up(code); code = null; }
+        };
+        b.addEventListener('pointerup', rel);
+        b.addEventListener('pointercancel', rel);
+        b.addEventListener('lostpointercapture', rel);
+        g.appendChild(b);
+      });
+      drawer.appendChild(g);
+    }
+    function openDrawer() {
+      closePop();
+      closeMysticPop();
+      drawerOpen = true;
+      renderDrawer();
+      actBtn.classList.add('open');
+      document.documentElement.classList.add('dff-drawer-open');
+      positionDrawer();
+    }
+    actBtn.addEventListener('pointerdown', function (e) {
+      if (editing) return;
+      e.preventDefault();
+      actBtn.classList.add('hit');
+    });
+    actBtn.addEventListener('pointerup', function (e) {
+      if (!actBtn.classList.contains('hit')) return;
+      actBtn.classList.remove('hit');
+      if (editing) return;
+      e.preventDefault();
+      try { if (navigator.vibrate) navigator.vibrate(8); } catch (err) { }
+      if (drawerOpen) closeDrawer(); else openDrawer();
+    });
+    actBtn.addEventListener('pointerleave', function () { actBtn.classList.remove('hit'); });
+    actBtn.addEventListener('pointercancel', function () { actBtn.classList.remove('hit'); });
+    document.addEventListener('pointerdown', function (e) {
+      if (drawerOpen && !drawer.contains(e.target) && !actBtn.contains(e.target)) closeDrawer();
+    }, true);
+    shield(actBtn);
+    document.body.appendChild(actBtn);
+
+    function syncThrowBar() {
+      var tt = globalThis.__dffThrowTouch;
+      var aiming = !!(tt && typeof tt.isAiming === 'function' && tt.isAiming());
+      if ((!inGame || document.documentElement.classList.contains('dff-menu')) && aiming) {
+        try { tt.setHeld(false); } catch (e) { }
+        aiming = false;
+      }
+      document.documentElement.classList.toggle('dff-throwing', aiming);
+    }
+
+    // Floating aim controls while holding Throw: switch pack item or cancel without lifting Throw thumb.
+    var throwBar = document.createElement('div');
+    throwBar.id = 'dff-throw-bar';
+    [['\u2039 Prev', '', function () { try { globalThis.__dffThrowTouch && globalThis.__dffThrowTouch.cycle(-1); } catch (e) { } }],
+     ['Next \u203a', '', function () { try { globalThis.__dffThrowTouch && globalThis.__dffThrowTouch.cycle(1); } catch (e) { } }],
+     ['\u2715 Cancel', 'cancel', function () { try { globalThis.__dffThrowTouch && globalThis.__dffThrowTouch.cancel(); } catch (e) { } syncThrowBar(); }]
+    ].forEach(function (d) {
+      var tb = document.createElement('button');
+      tb.type = 'button';
+      if (d[1]) tb.className = d[1];
+      tb.textContent = d[0];
+      tb.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        try { if (navigator.vibrate) navigator.vibrate(8); } catch (err) { }
+        d[2]();
+      });
+      throwBar.appendChild(tb);
+    });
+    shield(throwBar);
+    document.body.appendChild(throwBar);
+
+    // Dedicated on-screen Mystic button: opens compact WWM Mystic Arts panel (Meridian Touch + Celestial Seize)
+    // and supports holding any skill button (or holding the Mystic button itself) to aim in 3D and release to cast.
+    var mysticBtn = document.createElement('button');
+    mysticBtn.id = 'dff-mysticbtn';
+    mysticBtn.type = 'button';
+    mysticBtn.setAttribute('aria-label', 'Mystic Arts: Meridian Touch and Celestial Seize');
+    mysticBtn.innerHTML = '<span>Mystic</span>';
+    mysticBtn.style.setProperty('--dff-pad-bg', 'url(' + ICON_ART.energy + '), url(' + PAD_ART.Abil + ')');
+    makeMovable('mysticbtn', mysticBtn);
+
+    var mysticPop = document.createElement('div');
+    mysticPop.id = 'dff-mystic-pop';
+    shield(mysticPop);
+    document.body.appendChild(mysticPop);
+    var mysticPopOpen = false, mysticAimingTouch = false;
+
+    function closeMysticPop() {
+      if (!mysticPopOpen) return;
+      mysticPopOpen = false;
+      mysticBtn.classList.remove('open');
+      document.documentElement.classList.remove('dff-mystic-pop-open');
+    }
+    function setMysticTouchAim(on) {
+      mysticAimingTouch = !!on;
+      document.documentElement.classList.toggle('dff-mystic-aiming', mysticAimingTouch);
+      var ma = globalThis.__dffMysticArts;
+      if (ma && typeof ma.setCastHeld === 'function') {
+        try { ma.setCastHeld(mysticAimingTouch); } catch (e) { }
+      } else {
+        var mk = keyFor('MysticArt') || 'F8';
+        if (mysticAimingTouch) down(mk); else up(mk);
+      }
+    }
+    function positionMysticPop() {
+      var ar = mysticBtn.getBoundingClientRect();
+      var dr = mysticPop.getBoundingClientRect();
+      var W = window.innerWidth, H = window.innerHeight;
+      var x = ar.left - 10 - dr.width;
+      if (x < 8) x = ar.right + 10;
+      if (x + dr.width > W - 8) x = Math.max(8, W - dr.width - 8);
+      var y = Math.max(8, Math.min(H - dr.height - 8, ar.top + ar.height / 2 - dr.height / 2));
+      mysticPop.style.left = Math.round(x) + 'px';
+      mysticPop.style.top = Math.round(y) + 'px';
+    }
+    function makeMysticHoldBtn(label, sub, artId, acuId, wide) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      if (wide) b.className = 'wide';
+      b.innerHTML = label + '<small>' + sub + '</small>';
+      var lookAt = null;
+      b.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        try { b.setPointerCapture(e.pointerId); } catch (err) { }
+        b.classList.add('hit');
+        try { if (navigator.vibrate) navigator.vibrate(10); } catch (err) { }
+        var ma = globalThis.__dffMysticArts;
+        if (ma && typeof ma.selectArt === 'function') {
+          try { ma.selectArt(artId, acuId || null); } catch (err) { }
+        }
+        lookAt = { id: e.pointerId, x: e.clientX, y: e.clientY };
+        setMysticTouchAim(true);
+      });
+      b.addEventListener('pointermove', function (e) {
+        if (!lookAt || e.pointerId !== lookAt.id) return;
+        var dx = e.clientX - lookAt.x, dy = e.clientY - lookAt.y;
+        lookAt.x = e.clientX; lookAt.y = e.clientY;
+        if (!dx && !dy) return;
+        try { if (typeof globalThis.__dffTouchLook === 'function') globalThis.__dffTouchLook(dx, dy); } catch (err) { }
+      });
+      var rel = function () {
+        lookAt = null;
+        if (!b.classList.contains('hit')) return;
+        b.classList.remove('hit');
+        setMysticTouchAim(false);
+        closeMysticPop();
+      };
+      b.addEventListener('pointerup', rel);
+      b.addEventListener('pointercancel', rel);
+      b.addEventListener('lostpointercapture', rel);
+      return b;
+    }
+    function renderMysticPop() {
+      mysticPop.innerHTML = '';
+      var hd = document.createElement('div');
+      hd.className = 'hd';
+      var sp = document.createElement('span');
+      sp.textContent = 'Mystic Arts';
+      var cx = document.createElement('button');
+      cx.type = 'button'; cx.className = 'x'; cx.textContent = '\u2715';
+      cx.setAttribute('aria-label', 'Close');
+      cx.addEventListener('pointerup', function (e) { e.stopPropagation(); closeMysticPop(); });
+      hd.appendChild(sp); hd.appendChild(cx);
+      mysticPop.appendChild(hd);
+
+      var cds = { 'meridian-touch': 0, 'celestial-seize': 0 };
+      try { if (globalThis.__dffMysticArts && typeof globalThis.__dffMysticArts.cooldowns === 'function') cds = globalThis.__dffMysticArts.cooldowns() || cds; } catch (e) { }
+      var mCd = cds['meridian-touch'] > 0.05 ? ' (' + cds['meridian-touch'].toFixed(1) + 's)' : '';
+      var sCd = cds['celestial-seize'] > 0.05 ? ' (' + cds['celestial-seize'].toFixed(1) + 's)' : '';
+
+      var s1 = document.createElement('div');
+      s1.className = 'sec';
+      s1.textContent = 'Meridian Touch' + mCd;
+      mysticPop.appendChild(s1);
+      var g1 = document.createElement('div');
+      g1.className = 'g';
+      g1.appendChild(makeMysticHoldBtn('Stillpoint', 'Freeze / Stagger', 'meridian-touch', 'immobilize', false));
+      g1.appendChild(makeMysticHoldBtn('Vital Break', 'Heavy Burst', 'meridian-touch', 'vital-break', false));
+      g1.appendChild(makeMysticHoldBtn('Qi Seal', 'Silence & Calm', 'meridian-touch', 'calm-seal', true));
+      mysticPop.appendChild(g1);
+
+      var s2 = document.createElement('div');
+      s2.className = 'sec seize';
+      s2.textContent = 'Celestial Seize' + sCd;
+      mysticPop.appendChild(s2);
+      var g2 = document.createElement('div');
+      g2.className = 'g';
+      g2.appendChild(makeMysticHoldBtn('Celestial Seize', 'Pull Loot / Disarm / Pickpocket', 'celestial-seize', null, true));
+      var wb = document.createElement('button');
+      wb.type = 'button'; wb.className = 'wide';
+      wb.innerHTML = 'Mystic Radial Wheel<small>open WWM 4-way wheel</small>';
+      wb.addEventListener('pointerup', function (e) {
+        e.stopPropagation();
+        closeMysticPop();
+        var ma = globalThis.__dffMysticArts;
+        if (ma && typeof ma.openWheel === 'function') {
+          try { ma.openWheel(); } catch (err) { }
+        } else {
+          var wk = keyFor('MysticWheel') || 'ControlRight';
+          down(wk); setTimeout(function () { up(wk); }, 280);
+        }
+      });
+      g2.appendChild(wb);
+      mysticPop.appendChild(g2);
+
+      var hint = document.createElement('div');
+      hint.className = 'hint';
+      hint.textContent = 'Hold a skill & drag to aim, release to cast.';
+      mysticPop.appendChild(hint);
+    }
+    function openMysticPop() {
+      closeDrawer();
+      closePop();
+      mysticPopOpen = true;
+      renderMysticPop();
+      mysticBtn.classList.add('open');
+      document.documentElement.classList.add('dff-mystic-pop-open');
+      positionMysticPop();
+    }
+    // Dedicated on-screen Mystic button: direct touch-and-hold to aim in 3D (drag thumb to turn camera) and release to cast.
+    // No popup drawer; switch acupoints / Celestial Seize via the Meridian Touch HUD widget or radial wheel.
+    var mysticLookAt = null;
+    mysticBtn.addEventListener('pointerdown', function (e) {
+      if (editing) return;
+      e.preventDefault();
+      try { mysticBtn.setPointerCapture(e.pointerId); } catch (err) { }
+      closeDrawer();
+      closePop();
+      closeMysticPop();
+      mysticBtn.classList.add('hit');
+      mysticLookAt = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (err) { }
+      setMysticTouchAim(true);
+    });
+    mysticBtn.addEventListener('pointermove', function (e) {
+      if (editing || !mysticAimingTouch || !mysticLookAt || e.pointerId !== mysticLookAt.id) return;
+      var dx = e.clientX - mysticLookAt.x, dy = e.clientY - mysticLookAt.y;
+      mysticLookAt.x = e.clientX; mysticLookAt.y = e.clientY;
+      if (!dx && !dy) return;
+      try { if (typeof globalThis.__dffTouchLook === 'function') globalThis.__dffTouchLook(dx, dy); } catch (err) { }
+    });
+    var releaseMysticBtn = function () {
+      mysticLookAt = null;
+      if (!mysticBtn.classList.contains('hit')) return;
+      mysticBtn.classList.remove('hit');
+      if (editing) return;
+      if (mysticAimingTouch) setMysticTouchAim(false);
+    };
+    mysticBtn.addEventListener('pointerup', releaseMysticBtn);
+    mysticBtn.addEventListener('pointercancel', releaseMysticBtn);
+    mysticBtn.addEventListener('lostpointercapture', releaseMysticBtn);
+    shield(mysticBtn);
+    document.body.appendChild(mysticBtn);
+
+    // Update 127/129: THE ABILITIES WHEEL - hold the controller's Abilities button and a small ring opens round the
+    // finger, in the compass rose's language (brass gem, caps, gold on the chosen one): the weapon's A1-A4, U the
+    // picked utility, and Swap weapon. Combinations use the RT + LT chord; the racial sits on its own button. Slide
+    // toward one and let go to use it; let go without sliding and it stays open to tap; a tap outside closes it.
+    var WHEEL_R = 92;
+    var wheel = document.createElement('div');
+    wheel.id = 'dff-wheel';
+    shield(wheel);
+    document.body.appendChild(wheel);
+    var wheelItems = [], wheelSel = -1, wheelFrom = null;
+    function abilityEntries() {
+      var v = null, out = [];
+      try { v = typeof window.__dffAbilities === 'function' ? window.__dffAbilities() : null; } catch (e) { v = null; }
+      var state = function (learned, wait, need) { return !learned ? need : wait > 0 ? wait + 's' : 'ready'; };
+      if (v && v.list && v.on !== false) {
+        v.list.forEach(function (a) {
+          out.push({ tag: 'A' + a.slot, name: a.name, act: 'Ability' + a.slot, note: state(a.learned, a.wait, 'needs ' + a.rank), dim: !a.learned || a.wait > 0 });
+        });
+      } else {
+        ['A1', 'A2', 'A3', 'A4'].forEach(function (t, i) { out.push({ tag: t, name: '', act: 'Ability' + (i + 1), note: '', dim: false }); });
+      }
+      var u = null;
+      try { u = typeof window.__dffUtilities === 'function' ? window.__dffUtilities() : null; } catch (e) { u = null; }
+      var picked = u && u.filter ? u.filter(function (x) { return x.picked; })[0] : null;
+      out.push({ tag: 'U', name: picked ? picked.name : 'Utility', act: 'Ability8', note: picked ? (picked.wait > 0 ? picked.wait + 's' : 'ready') : '', dim: !!(picked && picked.wait > 0) });
+      out.push({ tag: 'Swap', name: 'Swap weapon', act: 'QuickSwap', note: '', dim: false });
+      return out;
+    }
+    // update 130: the quick dial's doors on the same wheel - the compass rose's four and its six extras
+    function dialEntries() {
+      return [['Char', 'Character', 'CharacterSheet'], ['Items', 'Inventory', 'Inventory'], ['Map', 'Map', 'AutoMap'],
+        ['Magic', 'Spellbook', 'CastSpell'], ['Rest', 'Rest', 'Rest'], ['Travel', 'Travel view', 'TravelView'],
+        ['Ride', 'Transport', 'Transport'], ['Mouse', 'Free mouse', 'ActivateCursor'], ['Tactic', 'Tactical pause', 'TacticalPause'],
+        ['Cursor', 'Use cursor', 'FreeMouse'], ['Log', 'Journal', 'LogBook']].map(function (d) {
+        return { tag: d[0], name: d[1], act: d[2], note: '', dim: false, small: true };
+      });
+    }
+    function openWheel(x, y, kind) {
+      var list = kind === 'dial' ? dialEntries() : abilityEntries(), n = list.length, pad = 58;
+      WHEEL_R = kind === 'dial' ? 112 : 92;
+      var cx = Math.max(WHEEL_R + pad, Math.min(window.innerWidth - WHEEL_R - pad, x));
+      var cy = Math.max(WHEEL_R + 30, Math.min(window.innerHeight - WHEEL_R - 30, y));
+      var html = '<div class="box" style="left:' + cx + 'px;top:' + cy + 'px;width:' + (WHEEL_R * 2 + pad * 2) + 'px;height:' + (WHEEL_R * 2 + pad * 2) + 'px">' +
+        '<div class="ring" style="width:' + WHEEL_R * 2 + 'px;height:' + WHEEL_R * 2 + 'px"></div><div class="gem"></div><div class="title">' + (kind === 'dial' ? 'Quick dial' : 'Abilities') + '</div></div>';
+      wheel.innerHTML = html;
+      var box = wheel.firstChild;
+      wheelItems = list.map(function (a, i) {
+        var ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+        var el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'item' + (a.dim ? ' dim' : '') + (a.small ? ' short' : '');
+        el.innerHTML = a.small ? '<i></i><b>' + a.tag + '</b>' : '<i></i><b>' + a.tag + '</b><span>' + (a.name || '') + '</span><small>' + (a.note || '') + '</small>';
+        el.style.left = 'calc(50% + ' + Math.round(Math.cos(ang) * WHEEL_R) + 'px)';
+        el.style.top = 'calc(50% + ' + Math.round(Math.sin(ang) * WHEEL_R) + 'px)';
+        el.addEventListener('pointerup', function (e) { e.stopPropagation(); useWheel(i); });
+        box.appendChild(el);
+        return { el: el, ang: ang, act: a.act, combo: a.combo || null };
+      });
+      wheelSel = -1;
+      wheelFrom = { x: cx, y: cy };
+      document.documentElement.classList.add('dff-wheel-open');
+    }
+    function pickWheel(x, y) {
+      if (!wheelFrom) return;
+      var dx = x - wheelFrom.x, dy = y - wheelFrom.y, sel = -1;
+      if (Math.hypot(dx, dy) > 22) {
+        var a = Math.atan2(dy, dx), best = 9;
+        wheelItems.forEach(function (it, i) {
+          var d = Math.abs(Math.atan2(Math.sin(a - it.ang), Math.cos(a - it.ang)));
+          if (d < best) { best = d; sel = i; }
+        });
+      }
+      if (sel === wheelSel) return;
+      wheelSel = sel;
+      wheelItems.forEach(function (it, i) { it.el.classList.toggle('on', i === sel); });
+      try { if (navigator.vibrate && sel >= 0) navigator.vibrate(8); } catch (e) { }
+    }
+    function closeWheel() {
+      wheelFrom = null;
+      document.documentElement.classList.remove('dff-wheel-open');
+    }
+    function useWheel(i) {
+      var it = wheelItems[i];
+      closeWheel();
+      if (!it) return;
+      if (it.combo) { try { if (typeof window.__dffComboPick === 'function') window.__dffComboPick(it.combo); } catch (e) { } }
+      var code = keyFor(it.act);
+      if (!code) return;
+      down(code);
+      setTimeout(function () { up(code); }, 90);
+    }
+    wheel.addEventListener('pointerup', function (e) { if (e.target === wheel || (e.target.className || '').indexOf('box') >= 0) closeWheel(); });
+    function wheelDown(e, kind) { openWheel(e.clientX, e.clientY, kind); }
+    function wheelMove(e) { pickWheel(e.clientX, e.clientY); }
+    function wheelUp() { if (wheelSel >= 0) useWheel(wheelSel); }
+
+    // Update 131: THE QUICK DIAL BUTTON DRIVES THE GAME'S OWN ROSE (the old look - Skills, Items, Map, Magic and the
+    // port's Rest, Travel, Transport, Free mouse, Tactical, Cursor). Hold the button: the rose opens (the QuickDial
+    // key); slide - the finger's path, scaled up to the rose, lights the door it points at; let go to open it. Let go
+    // without sliding and the rose stays open for taps, as before. A classic-skin game (no rose) gets the port's wheel.
+    var roseFrom = null, roseHot = null, roseWheel = false;
+    function roseDoors() {
+      var root = document.querySelector('.px-dial');
+      return root ? Array.prototype.slice.call(root.querySelectorAll('.px-arm, .px-extra')) : [];
+    }
+    function roseDown(e) {
+      roseFrom = { x: e.clientX, y: e.clientY };
+      roseHot = null; roseWheel = false;
+      document.documentElement.classList.add('dff-dialhold');
+      tapKey(keyFor('QuickDial') || 'Tab');
+      setTimeout(function () {   // no rose (classic skin, or the game refused): the port's wheel instead
+        if (roseFrom && !document.querySelector('.px-dial')) { roseWheel = true; openWheel(roseFrom.x, roseFrom.y, 'dial'); }
+      }, 220);
+    }
+    function roseMove(e) {
+      if (!roseFrom) return;
+      if (roseWheel) { pickWheel(e.clientX, e.clientY); return; }
+      var rose = document.querySelector('.px-dial .px-rose');
+      if (!rose) return;
+      var r = rose.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var dx = e.clientX - roseFrom.x, dy = e.clientY - roseFrom.y, hot = null;
+      if (Math.hypot(dx, dy) > 24) {
+        var k = 3.2, tx = cx + dx * k, ty = cy + dy * k, best = Infinity;
+        roseDoors().forEach(function (d) {
+          var q = d.getBoundingClientRect(), qx = q.left + q.width / 2, qy = q.top + q.height / 2;
+          var dist = Math.hypot(qx - tx, qy - ty);
+          if (dist < best) { best = dist; hot = d; }
+        });
+      }
+      if (hot === roseHot) return;
+      roseDoors().forEach(function (d) { d.classList.toggle('on', d === hot); });
+      roseHot = hot;
+      try { if (navigator.vibrate && hot) navigator.vibrate(8); } catch (err) { }
+    }
+    function roseUp() {
+      document.documentElement.classList.remove('dff-dialhold');
+      if (roseWheel) { roseFrom = null; wheelUp(); return; }
+      var hot = roseHot;
+      roseFrom = null; roseHot = null;
+      if (hot && hot.isConnected) hot.click();
+    }
+
+    // Update 131: THE HOTBAR PICKER on the d-pad's Left / Right. Double-tap either one and a box of slots 1-8 opens;
+    // each tap of Left or Right then moves through them; hold Left or Right to use the lit slot (its Hotbar key). A
+    // single tap still does the button's own action (a beat later, once it is clear no second tap is coming). The box
+    // closes after 4 s untouched.
+    var slotBox = document.createElement('div');
+    slotBox.id = 'dff-slots';
+    for (var sn = 1; sn <= 8; sn++) {
+      var sc = document.createElement('div');
+      sc.className = 'slot';
+      sc.textContent = String(sn);
+      slotBox.appendChild(sc);
+    }
+    document.body.appendChild(slotBox);
+    var slotSel = 0, slotOpen = false, slotIdle = 0;
+    function paintSlots() {
+      Array.prototype.forEach.call(slotBox.children, function (c, i) { c.classList.toggle('on', i === slotSel); });
+      clearTimeout(slotIdle);
+      slotIdle = setTimeout(closeSlots, 4000);
+    }
+    function openSlots() { slotOpen = true; document.documentElement.classList.add('dff-slots-open'); paintSlots(); }
+    function closeSlots() { slotOpen = false; clearTimeout(slotIdle); document.documentElement.classList.remove('dff-slots-open'); }
+    function useSlot() {
+      var n = slotSel + 1;
+      closeSlots();
+      tapKey(keyFor('Hotbar' + n) || 'Digit' + n);
+    }
+
+    // Update 132: DEDICATED BOXES on the d-pad's Left / Right - a small panel in the compass rose's look. Left: the
+    // hands' actions (Activate, Loot all, Open loot, Hold free mouse, the torch's three) and Status. Right: the horse
+    // and the boat, and the minions. Press a button to use it (held while held, so Hold free mouse works); the
+    // actions box closes after a use, the horse/boat/minions one stays for the next order; ✕ or a tap outside closes.
+    var pop = document.createElement('div');
+    pop.id = 'dff-pop';
+    shield(pop);
+    document.body.appendChild(pop);
+    var popKind = null;
+    function tabItems(id) {
+      for (var i = 0; i < TABS.length; i++) if (TABS[i][0] === id && TABS[i][2]) return TABS[i][2];
+      return [];
+    }
+    function popSections(kind) {
+      if (kind === 'sys') {   // update 133: the Console button's box - the tools the Tool button used to open
+        return [['Tools', [['Console', 'the game\'s', 'key:Backquote'], ['Commands', 'Cmd', 'tab:cmd'], ['Co-op', '', 'tab:coop'],
+          ['Layout', '', 'tab:layout'], ['Heat', 'settings', 'tab:heat'], ['Controller', 'keys', 'tab:pad'], ['Saves', '', 'tab:saves'],
+          ['All tools', 'every tab', 'tab:menu']]]];
+      }
+      if (kind === 'act') {
+        var want = ['ActivateCenterObject', 'QuickLootAll', 'QuickLootOpen', 'HoldFreeMouse', 'ThrowItem', 'TorchToggleLight', 'TorchDrop', 'TorchThrow'];
+        var acts = tabItems('act').filter(function (it) { return want.indexOf(it[2]) >= 0; });
+        acts.push(['Status', '', 'Status']);
+        return [['Actions', acts]];
+      }
+      return [['Horse & boat', tabItems('ride')], ['Minions', tabItems('undead')]];
+    }
+    function openPop(kind, anchor) {
+      popKind = kind;
+      pop.innerHTML = '';
+      pop.className = 'k-' + kind;
+      var x = document.createElement('button');
+      x.type = 'button'; x.className = 'x'; x.textContent = '\u2715';
+      x.addEventListener('pointerup', function (e) { e.stopPropagation(); closePop(); });
+      pop.appendChild(x);
+      popSections(kind).forEach(function (sec) {
+        var h = document.createElement('div');
+        h.className = 'h';
+        h.textContent = sec[0];
+        pop.appendChild(h);
+        var g = document.createElement('div');
+        g.className = 'g';
+        sec[1].forEach(function (it) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = it[0];
+          var code = null;
+          b.addEventListener('pointerdown', function (e) {
+            e.stopPropagation();
+            if (it[2].indexOf('tab:') === 0) { b.classList.add('hit'); return; }
+            try { b.setPointerCapture(e.pointerId); } catch (err) { }
+            code = it[2].indexOf('key:') === 0 ? it[2].slice(4) : keyFor(it[2]);
+            if (!code) return;
+            b.classList.add('hit');
+            down(code);
+          });
+          var rel = function () {
+            if (!b.classList.contains('hit')) return;
+            b.classList.remove('hit');
+            if (it[2].indexOf('tab:') === 0) { closePop(); openTab(it[2].slice(4)); return; }
+            up(code);
+            if (popKind === 'act' || popKind === 'sys') closePop();
+          };
+          b.addEventListener('pointerup', rel);
+          b.addEventListener('pointercancel', rel);
+          b.addEventListener('lostpointercapture', rel);
+          g.appendChild(b);
+        });
+        pop.appendChild(g);
+      });
+      document.documentElement.classList.add('dff-pop-open');
+      // update 134: beside the button that opened it, kept on screen
+      pop.style.left = pop.style.top = '';
+      if (anchor && anchor.getBoundingClientRect) {
+        var ar = anchor.getBoundingClientRect(), pr = pop.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+        var x = ar.right + 10;
+        if (x + pr.width > W - 8) x = Math.max(8, ar.left - 10 - pr.width);
+        var y = Math.max(8, Math.min(H - pr.height - 8, ar.top + ar.height / 2 - pr.height / 2));
+        pop.style.left = x + 'px';
+        pop.style.top = y + 'px';
+      }
+    }
+    function closePop() { popKind = null; document.documentElement.classList.remove('dff-pop-open'); }
+    document.addEventListener('pointerdown', function (e) {
+      if (popKind && !pop.contains(e.target) && !(e.target.closest && e.target.closest('#dff-pad'))) closePop();
+    }, true);
+
+    // Update 127: a game button the controller hides, pressed as the finger would (its touch handlers).
+    function gameButton(key) {
+      var el = document.querySelector('#touch-ui .dftouch-btn[data-dff-key="' + key + '"]');
+      if (!el) return false;
+      try {
+        var t = new Touch({ identifier: Date.now(), target: el, clientX: 0, clientY: 0 });
+        el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [t], targetTouches: [t], changedTouches: [t] }));
+        el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], targetTouches: [], changedTouches: [t] }));
+      } catch (e) { return false; }
+      return true;
+    }
+    // Update 131: Left / Right - a double tap opens the slot box; with it open a tap moves, a hold (0.45 s) uses.
+    // True: this press is the picker's (the button's own action waits or is skipped).
+    var lrLast = { id: null, at: 0 }, lrPending = 0;
+    function padLR(id, b, e, t) {
+      var now = Date.now(), step = id === 'Right' ? 1 : -1;
+      if (slotOpen) {
+        var fired = false;
+        var hold = setTimeout(function () { fired = true; useSlot(); }, 450);
+        b._lrUp = function () { clearTimeout(hold); if (!fired) { slotSel = (slotSel + step + 8) % 8; paintSlots(); } };
+        return true;
+      }
+      if (lrLast.id && now - lrLast.at < 300) {   // the second tap: the box, not the action
+        clearTimeout(lrPending);
+        lrLast = { id: null, at: 0 };
+        closePop();
+        slotSel = id === 'Right' ? 0 : 7;
+        openSlots();
+        return true;
+      }
+      lrLast = { id: id, at: now };
+      if (!t) return true;
+      if (t.indexOf('pop:') === 0) {   // update 132: a dedicated box opens at once (a second press closes it)
+        if (popKind === t.slice(4)) closePop(); else openPop(t.slice(4), b);
+        return true;
+      }
+      // the first tap: the button's own action once no second tap has come
+      clearTimeout(lrPending);
+      lrPending = setTimeout(function () {
+        lrLast = { id: null, at: 0 };
+        if (t === 'dodge') { doDodge(); return; }
+        if (t.indexOf('game:') === 0) { gameButton(t === 'game:mode' ? 'g_mode' : 'g_\u263a'); return; }
+        if (t === 'wheel:abil' || t === 'wheel:dial' || t === 'rose:dial') return;
+        if (t.indexOf('tab:') === 0) { openTab(t.slice(4)); return; }
+        tapKey(t.indexOf('key:') === 0 ? t.slice(4) : keyFor(t));
+      }, 300);
+      return true;
+    }
+    // Update 125: THE ON-SCREEN CONTROLLER (the user: "Remove all button then add ingame controller button on screen
+    // and the bind the key"). With "Controller" on (Tool > Controller), every button - the port's and the game's
+    // corner ones - steps aside for a game pad drawn in Franuka's controller art: A B X Y, LB RB LT RT, a d-pad,
+    // Start and Select. Each presses the action bound to it (Tool > Controller, tap a button to change it), held
+    // while held; the game's stick, the Tool button, the menus' arrow row and the tactical bar stay. Each pad button
+    // is moved, sized and faded in Layout like any other (keys p_A ...).
+    var pad = document.createElement('div');
+    pad.id = 'dff-pad';
+    var padEls = {};
+    // RT + LT chord: pressing both on-screen triggers together fires the active Combination skill (Ability5 / Ability6).
+    // A short grace window lets two thumbs land together without firing LT/RT's single actions; quick taps fire on release.
+    var TRIG_CHORD_MS = 120;
+    var trigChord = {
+      RT: { down: false, timer: 0, fired: false, cancel: null },
+      LT: { down: false, timer: 0, fired: false, cancel: null },
+      active: false,
+      code: null,
+      consumed: { RT: false, LT: false }
+    };
+    function pickRtLtComboAction() {
+      var mode = padRtLtMode();
+      if (!mode) return null;
+      if (mode === 'Ability5' || mode === 'Ability6') return mode;
+      var v = null;
+      try { v = typeof window.__dffAbilities === 'function' ? window.__dffAbilities() : null; } catch (e) { v = null; }
+      var combos = v && v.on !== false && Array.isArray(v.combos) ? v.combos : [];
+      var activeOf = function (slot) {
+        var list = combos.filter(function (c) { return c && c.slot === slot; });
+        return list.filter(function (c) { return c.active; })[0] || list[0] || null;
+      };
+      var c5 = activeOf(5), c6 = activeOf(6);
+      var markCombo = v && v.mark ? v.mark.combo : null;
+      var readyNow = function (c) {
+        if (!c || !c.learned || c.wait > 0) return false;
+        if (c.link === 'follow' && (!markCombo || markCombo !== c.combo)) return false;
+        return true;
+      };
+      if (markCombo) {
+        if (c6 && c6.learned && c6.link === 'follow' && c6.combo === markCombo && !(c6.wait > 0)) return 'Ability6';
+        if (c5 && c5.learned && c5.link === 'follow' && c5.combo === markCombo && !(c5.wait > 0)) return 'Ability5';
+      }
+      if (readyNow(c6)) return 'Ability6';
+      if (readyNow(c5)) return 'Ability5';
+      var learned = [c6, c5].filter(function (c) { return c && c.learned; });
+      if (learned.length) {
+        learned.sort(function (a, b) { return (a.wait || 0) - (b.wait || 0); });
+        return 'Ability' + learned[0].slot;
+      }
+      return 'Ability5';
+    }
+    function setChordGlow(on) {
+      ['RT', 'LT'].forEach(function (tid) {
+        if (padEls[tid] && padEls[tid].b) padEls[tid].b.classList.toggle('dff-combo-chord', !!on);
+      });
+    }
+    function endTrigChord() {
+      if (trigChord.code) { up(trigChord.code); trigChord.code = null; }
+      trigChord.active = false;
+      setChordGlow(false);
+    }
+    function startTrigChord() {
+      ['RT', 'LT'].forEach(function (tid) {
+        var st = trigChord[tid];
+        if (st.timer) { clearTimeout(st.timer); st.timer = 0; }
+        if (st.fired && typeof st.cancel === 'function') st.cancel();
+        st.fired = false;
+        trigChord.consumed[tid] = true;
+      });
+      var act = pickRtLtComboAction();
+      var comboCode = act ? keyFor(act) : null;
+      trigChord.active = true;
+      setChordGlow(true);
+      try { if (navigator.vibrate) navigator.vibrate([12, 24, 16]); } catch (err) { }
+      if (comboCode) {
+        trigChord.code = comboCode;
+        down(comboCode);
+      }
+    }
+    function resetTrigChord() {
+      ['RT', 'LT'].forEach(function (tid) {
+        var st = trigChord[tid];
+        if (st.timer) { clearTimeout(st.timer); st.timer = 0; }
+        if (st.fired && typeof st.cancel === 'function') st.cancel();
+        st.down = false;
+        st.fired = false;
+        trigChord.consumed[tid] = false;
+      });
+      endTrigChord();
+    }
+    window.addEventListener('blur', resetTrigChord);
+    // While holding RT + LT, keep camera movement locked (block right-half canvas look drags and gyro look).
+    window.addEventListener('touchmove', function (e) {
+      if (!trigChord.active || !e.target || e.target.id !== 'c') return;
+      var r = e.target.getBoundingClientRect();
+      var mid = r.left + r.width * 0.5;
+      for (var i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].clientX >= mid) { e.stopImmediatePropagation(); return; }
+      }
+    }, true);
+    window.addEventListener('devicemotion', function (e) {
+      if (trigChord.active) e.stopImmediatePropagation();
+    }, true);
+
+    PAD_BTNS.forEach(function (d) {
+      var id = d[0], key = 'p_' + id;
+      var isTrig = (id === 'RT' || id === 'LT');
+      var otherTrig = id === 'RT' ? 'LT' : 'RT';
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.style.width = d[1] + 'px';
+      b.style.height = d[2] + 'px';
+      b.style.backgroundImage = 'url(' + (PAD_ART[id] || PAD_ART.Abil) + ')';
+      if (id === 'Console' || id === 'Abil' || id === 'Dial') {   // update 127: the blank cap wears the port's icon
+        b.style.backgroundImage = 'url(' + ICON_ART[id === 'Console' ? 'console' : id === 'Dial' ? 'compass' : 'star'] + '), url(' + PAD_ART[id === 'Dial' ? 'Abil' : id] + ')';
+        b.style.backgroundSize = '56% auto, 100% 100%';
+        b.style.backgroundPosition = 'center 42%, center';
+      }
+      var cap = document.createElement('span');
+      b.appendChild(cap);
+      makeMovable(key, b);
+      // Prevent WebView multi-touch gestures / compat mouse events from cancelling pad buttons while moving the stick.
+      ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(function (ev) {
+        b.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); }, { passive: false });
+      });
+      var code = null, lookAt = null, held = null, activePid = null;
+      function startSingle(e, t, isTap) {
+        held = t;
+        if (!t) return;
+        if (t === 'dodge') { doDodge(); return; }
+        if (t.indexOf('tab:') === 0) { if (isTap) openTab(t.slice(4)); return; }
+        if (t.indexOf('pop:') === 0) { if (popKind === t.slice(4)) closePop(); else openPop(t.slice(4), b); return; }
+        if (t === 'rose:dial') {
+          if (!isTap) { try { b.setPointerCapture(e.pointerId); } catch (err) { } b.classList.add('dff-holding'); }
+          roseDown(e);
+          if (isTap) roseUp();
+          return;
+        }
+        if (slotOpen && (id === 'Left' || id === 'Right') && padLR(id, b, e, t)) { held = null; return; }
+        if (t === 'ThrowItem') {
+          if (!isTap) {
+            try { b.setPointerCapture(e.pointerId); } catch (err) { }
+            try { if (navigator.vibrate) navigator.vibrate(10); } catch (err) { }
+            lookAt = { id: e.pointerId, x: e.clientX, y: e.clientY };
+          }
+          if (globalThis.__dffThrowTouch && typeof globalThis.__dffThrowTouch.setHeld === 'function') {
+            globalThis.__dffThrowTouch.setHeld(true);
+            code = null;
+            if (isTap) globalThis.__dffThrowTouch.setHeld(false);
+          } else {
+            code = keyFor('ThrowItem') || 'KeyX';
+            down(code);
+            if (isTap) { up(code); code = null; }
+          }
+          setTimeout(syncThrowBar, 30);
+          return;
+        }
+        if ((id === 'Left' || id === 'Right') && padLR(id, b, e, t)) return;
+        if (t === 'wheel:abil' || t === 'wheel:dial') {
+          if (!isTap) { try { b.setPointerCapture(e.pointerId); } catch (err) { } }
+          wheelDown(e, t === 'wheel:dial' ? 'dial' : 'abil');
+          return;
+        }
+        if (t.indexOf('game:') === 0) { gameButton(t === 'game:mode' ? 'g_mode' : 'g_\u263a'); return; }
+        if (!isTap) { try { b.setPointerCapture(e.pointerId); } catch (err) { } }
+        code = t.indexOf('key:') === 0 ? t.slice(4) : keyFor(t);
+        if (!code) return;
+        down(code);
+        if (isTap) { up(code); code = null; }
+      }
+      function stopSingle(fromCancel) {
+        lookAt = null;
+        if (held && held.indexOf('tab:') === 0 && !editing && !fromCancel) openTab(held.slice(4));
+        if ((held === 'wheel:abil' || held === 'wheel:dial') && !editing) { if (fromCancel) closeWheel(); else wheelUp(); }
+        if (held === 'rose:dial' && !editing) { b.classList.remove('dff-holding'); roseUp(); }
+        if (b._lrUp) { var f = b._lrUp; b._lrUp = null; f(); }
+        if (held === 'ThrowItem') {
+          try { if (globalThis.__dffThrowTouch) globalThis.__dffThrowTouch.setHeld(false); } catch (err) { }
+          setTimeout(syncThrowBar, 30);
+        }
+        if (code) { up(code); code = null; }
+        held = null;
+      }
+      if (isTrig) {
+        trigChord[id].cancel = function () { stopSingle(true); };
+      }
+      b.addEventListener('pointerdown', function (e) {
+        if (editing) return;
+        e.preventDefault();
+        if (b.classList.contains('hit') && activePid !== null && activePid !== e.pointerId) return;
+        activePid = e.pointerId;
+        var t = padTarget(id);
+        b.classList.add('hit');
+        if (isTrig && padRtLtMode()) {
+          try { b.setPointerCapture(e.pointerId); } catch (err) { }
+          var st = trigChord[id];
+          if (st.timer) { clearTimeout(st.timer); st.timer = 0; }
+          st.down = true;
+          st.fired = false;
+          trigChord.consumed[id] = false;
+          lookAt = { id: e.pointerId, x: e.clientX, y: e.clientY };
+          if (trigChord[otherTrig].down) {
+            startTrigChord();
+            return;
+          }
+          var snap = { pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY };
+          st.timer = setTimeout(function () {
+            st.timer = 0;
+            if (!st.down || trigChord.consumed[id] || editing) return;
+            st.fired = true;
+            startSingle(snap, t, false);
+          }, TRIG_CHORD_MS);
+          return;
+        }
+        startSingle(e, t, false);
+      });
+      b.addEventListener('pointermove', function (e) {
+        if (!editing && (held === 'wheel:abil' || held === 'wheel:dial')) { wheelMove(e); return; }
+        if (!editing && held === 'rose:dial') { roseMove(e); return; }
+        if (editing || !lookAt || e.pointerId !== lookAt.id) return;
+        var dx = e.clientX - lookAt.x, dy = e.clientY - lookAt.y;
+        lookAt.x = e.clientX; lookAt.y = e.clientY;
+        if (trigChord.active || (isTrig && held !== 'ThrowItem')) return;
+        if (!dx && !dy) return;
+        try { if (typeof globalThis.__dffTouchLook === 'function') globalThis.__dffTouchLook(dx, dy); } catch (err) { }
+      });
+      var release = function (e) {
+        if (e && activePid !== null && e.pointerId != null && e.pointerId !== activePid) return;
+        if (e && e.type === 'lostpointercapture' && activePid === null) return;
+        activePid = null;
+        var wasHit = b.classList.contains('hit');
+        var fromCancel = !e || e.type !== 'pointerup';
+        if (isTrig) {
+          var st = trigChord[id];
+          var wasDown = st.down;
+          st.down = false;
+          var hadTimer = !!st.timer;
+          if (st.timer) { clearTimeout(st.timer); st.timer = 0; }
+          if (wasHit) b.classList.remove('hit');
+          if (trigChord.active) endTrigChord();
+          if (trigChord.consumed[id]) {
+            trigChord.consumed[id] = false;
+            st.fired = false;
+            lookAt = null;
+            held = null;
+            if (code) { up(code); code = null; }
+            return;
+          }
+          if (wasDown && hadTimer && !st.fired && !editing) {
+            lookAt = null;
+            var curTarget = padTarget(id);
+            if (!fromCancel || (e && e.type === 'lostpointercapture' && curTarget === 'dodge')) {
+              var snap = { pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY };
+              startSingle(snap, curTarget, true);
+            }
+            held = null;
+            return;
+          }
+          st.fired = false;
+          if (!wasHit) return;
+          stopSingle(fromCancel);
+          return;
+        }
+        if (!wasHit) return;
+        b.classList.remove('hit');
+        stopSingle(fromCancel);
+      };
+      b.addEventListener('pointerup', release);
+      b.addEventListener('pointercancel', release);
+      b.addEventListener('lostpointercapture', release);
+      padEls[id] = { b: b, cap: cap };
+      pad.appendChild(b);
+    });
+    function paintPad() {
+      PAD_BTNS.forEach(function (d) {
+        var e = padEls[d[0]];
+        var t = padTarget(d[0]);
+        e.cap.textContent = t ? actionName(t) : '';
+        e.b.setAttribute('aria-label', d[0] + (t ? ': ' + actionName(t) : ''));
+      });
+      document.documentElement.classList.toggle('dff-pad', padOn());
+      if (typeof refreshFight === 'function') refreshFight();
+    }
+    shield(pad);
+    document.body.appendChild(pad);
+    paintPad();
+
+    // Update 121: TACTICAL PAUSE ON TOUCH. While the game's tactical pause is up (its banner, .hud-tacpause.on): a
+    // Resume button (the TacticalPause key), an Inspect button (InspectTarget - the targeted or centred foe's
+    // bestiary page) and the hint that a tap on an enemy targets it (the game's own pointer pick). The combat and
+    // added buttons step aside and the banner moves to the top, out from under the game's corner buttons.
+    var tac = document.createElement('div');
+    tac.id = 'dff-tac';
+    tacBtns = [];
+    [['Resume', 'TacticalPause', 'main'], ['Inspect', 'InspectTarget', '']].forEach(function (d) {
+      var tb = document.createElement('button');
+      tb.type = 'button';
+      tb.className = d[2];
+      tb.textContent = d[0];
+      tb.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); });
+      tb.addEventListener('pointerup', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        tapKey(keyFor(d[1]));
+      });
+      tacBtns.push(tb);
+      tac.appendChild(tb);
+    });
+    var tacHint = document.createElement('span');
+    tacHint.textContent = 'Tap an enemy to target it';
+    tac.appendChild(tacHint);
+    shield(tac);
+    document.body.appendChild(tac);
+    var tacBanners = document.getElementsByClassName('hud-tacpause');
+    function refreshTactical() {
+      var b = tacBanners[0];
+      var on = !!(b && b.classList.contains('on'));
+      if (document.documentElement.classList.contains('dff-tactical') !== on) document.documentElement.classList.toggle('dff-tactical', on);
+    }
 
     // Buttons the player added (Fn > Layout > Add button).
     var custom = document.createElement('div');
@@ -2258,7 +4081,7 @@
 
     var editbar = document.createElement('div');
     editbar.id = 'dff-editbar';
-    editbar.innerHTML = '<span>Drag to move. Tap one to change it.</span>';
+    editbar.innerHTML = '<span>Drag any button to move it (the game\'s too). Tap one to size or fade it.</span>';
     var sel = document.createElement('div');
     sel.className = 'sel';
     var selName = document.createElement('b');
@@ -2269,7 +4092,17 @@
     selDel.type = 'button';
     selDel.className = 'del';
     selDel.textContent = 'Delete';
-    sel.appendChild(selName); sel.appendChild(selOp); sel.appendChild(selDel);
+    // update 122: each button's own size, and a Reset (back to its first place and size)
+    var selSz = document.createElement('input');
+    selSz.type = 'range';
+    selSz.min = '0.5'; selSz.max = '2'; selSz.step = '0.05';
+    var selReset = document.createElement('button');
+    selReset.type = 'button';
+    selReset.textContent = 'Reset';
+    var opLab = document.createElement('small'); opLab.textContent = 'Fade';
+    var szLab = document.createElement('small'); szLab.textContent = 'Size';
+    sel.appendChild(selName); sel.appendChild(opLab); sel.appendChild(selOp); sel.appendChild(szLab); sel.appendChild(selSz);
+    sel.appendChild(selReset); sel.appendChild(selDel);
     editbar.appendChild(sel);
     var doneBtn = document.createElement('button');
     doneBtn.type = 'button';
@@ -2281,7 +4114,7 @@
     document.body.appendChild(editbar);
 
     var selected = null;
-    var NAMES = { fn: 'Tool', tech: 'Tech', atk: 'Attack', block: 'Block' };
+    var NAMES = { fn: 'Tool', tech: 'Tech', atk: 'Attack', block: 'Block', actbtn: 'Action', mysticbtn: 'Mystic', mystichud: 'Meridian Touch' };
     function select(key) {
       if (selected && movable[selected]) movable[selected].classList.remove('dff-sel');
       selected = key && movable[key] ? key : null;
@@ -2289,8 +4122,9 @@
       if (!selected) return;
       movable[selected].classList.add('dff-sel');
       var c = customOf(selected);
-      selName.textContent = c ? c.label : NAMES[selected] || selected;
+      selName.textContent = c ? c.label : NAMES[selected] || (/^g_/.test(selected) ? (movable[selected].textContent || '').trim() || selected.slice(2) : selected);
       selOp.value = String(layout.op[selected] != null ? layout.op[selected] : layout.opacity);
+      selSz.value = String(layout.sz[selected] || 1);
       selDel.style.display = c ? '' : 'none';
     }
     onSelect = function (key, tapped) { if (tapped) select(key); };
@@ -2300,6 +4134,26 @@
       place(selected);
     });
     selOp.addEventListener('change', saveLayout);
+    selSz.addEventListener('input', function () {
+      if (!selected) return;
+      layout.sz[selected] = parseFloat(selSz.value);
+      place(selected);
+    });
+    selSz.addEventListener('change', saveLayout);
+    selReset.addEventListener('click', function () {
+      if (!selected) return;
+      var key = selected, el = movable[key];
+      delete layout.sz[key]; delete layout.op[key];
+      if (/^g_/.test(key)) {
+        delete layout.pos[key];
+        ['left', 'top', 'right', 'bottom', 'translate', 'scale'].forEach(function (pr) { el.style.removeProperty(pr); });
+        var o = el._dffOrig;   // the game's own place, kept when it was first moved
+        if (o) { el.style.left = o.left; el.style.top = o.top; el.style.right = o.right; el.style.bottom = o.bottom; el._dffOrig = null; }
+      } else if (!customOf(key) && LAYOUT_DEFAULT.pos[key]) {
+        layout.pos[key] = LAYOUT_DEFAULT.pos[key].slice();
+      }
+      saveLayout(); place(key); select(key);
+    });
     selDel.addEventListener('click', function () {
       if (!selected || !customOf(selected)) return;
       var key = selected;
@@ -2307,11 +4161,22 @@
       removeCustom(key);
     });
 
+    function bindMysticHud() {
+      var mh = document.getElementById('dff-mystic-hud');
+      if (!mh) return;
+      if (movable.mystichud !== mh) {
+        makeMovable('mystichud', mh);
+        shield(mh);
+        mh.style.touchAction = 'none';
+        place('mystichud');
+      }
+    }
+
     function setEditing(on) {
       editing = on;
       document.documentElement.classList.toggle('dff-editing', on);
-      if (on) toggle(false);
-      else { select(null); saveLayout(); }
+      if (on) { resetTrigChord(); bindMysticHud(); toggle(false); closeDrawer(); closeMysticPop(); }
+      else { select(null); saveLayout(); probePt = null; }
       refreshFight();
     }
 
@@ -2362,12 +4227,32 @@
       '\u263A': { underMenu: true }
     };
     function tuneGameTouch(root) {
+      // Update 122: every game button gets a lasting key from its first face (before the relabels below) and joins
+      // the layout editor - moved, sized and faded like the port's own; a button the game builds anew rejoins.
+      if (!root.dataset.dffEditGuard) {
+        root.dataset.dffEditGuard = '1';
+        var guard = function (e) {
+          if (editing && e.target && e.target.closest && e.target.closest('.dftouch-btn')) e.stopPropagation();   // a drag is no press
+        };
+        ['touchstart', 'touchend', 'touchcancel'].forEach(function (t) { root.addEventListener(t, guard, true); });
+      }
+      var all = root.querySelectorAll('.dftouch-btn');
+      for (var gi = 0; gi < all.length; gi++) {
+        var gb = all[gi];
+        if (!gb.dataset.dffKey) {
+          var face = (gb.textContent || '').trim();
+          gb.dataset.dffKey = /^(steal|grab|info|dialogue|talk|build|tactical)$/i.test(face) ? 'g_mode' : 'g_' + face;
+        }
+        var gkey = gb.dataset.dffKey;
+        if (movable[gkey] !== gb) { makeMovable(gkey, gb); gb.style.touchAction = 'none'; }
+        if (layout.pos[gkey] || (layout.sz && layout.sz[gkey]) || layout.op[gkey] != null || layout.size !== 1) placeGame(gkey, gb);
+      }
       var btns = root.querySelectorAll('.dftouch-btn:not([data-dff])');
       for (var i = 0; i < btns.length; i++) {
         var b = btns[i];
         // Update 84: the game's interaction-mode button (its label is the live mode: steal / grab / info / dialogue)
         // goes to the lower-left corner, off the Fatigue bar (CSS .dff-modebtn wins over the game's own placing).
-        if (/^(steal|grab|info|dialogue|talk)$/i.test((b.textContent || '').trim())) {
+        if (/^(steal|grab|info|dialogue|talk|build|tactical)$/i.test((b.textContent || '').trim())) {
           b.setAttribute('data-dff', '1');
           b.classList.add('dff-modebtn');
           continue;
@@ -2397,39 +4282,121 @@
     }
 
     // A game menu (inventory, character sheet, map, shops...) is open when
-    // something covers the game's own Action button: then our buttons hide
-    // too, the same way the game's own buttons disappear behind the menu.
-    function gameMenuOpen(touchUi) {
-      var probe = null, list = touchUi.querySelectorAll('.dftouch-btn[data-dff]');
-      for (var i = 0; i < list.length; i++) {
-        if (list[i].textContent === 'Action' || list[i].textContent === 'Atk') { probe = list[i]; break; }
+    // the game reports an active overlay (__dffMenuOpen from touch.js), or in
+    // fallback mode (when dist/ is older) when something covers the Action
+    // button's cached screen spot. Cached coordinates avoid mutating probe.style
+    // and forcing a synchronous layout reflow every 300 ms.
+    var watchedTouchUi = null, touchUiObs = null, touchUiDirty = true;
+    var cachedProbe = null, probePt = null, modeBtnEl = null, lastModeTxt = '';
+    function invalidateProbePt() { probePt = null; }
+    window.addEventListener('resize', invalidateProbePt);
+
+    function measureProbePt(touchUi, probe) {
+      var padHid = padOn() && probe.parentElement === touchUi, saved = null;
+      if (padHid) {
+        if (probe.style.display === 'none') return null;
+        saved = probe.style.cssText;
+        probe.style.setProperty('display', 'block', 'important');
+        probe.style.setProperty('opacity', '0', 'important');
       }
-      if (!probe) return false;
-      var r = probe.getBoundingClientRect();
-      if (!r.width || !r.height) return true; // hidden by the game
-      var hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      if (!hit) return false;
-      if (probe === hit || probe.contains(hit)) return false;
-      // Our own panels and buttons do not count as a game menu.
-      return !(hit.closest && hit.closest('#dff-panel,#dff-custom,#dff-fight,#dff-fn,#dff-editbar,#dff-hud'));
+      try {
+        var r = probe.getBoundingClientRect();
+        if (!r.width || !r.height) return null;
+        return [r.left + r.width / 2, r.top + r.height / 2];
+      } finally {
+        if (padHid) probe.style.cssText = saved;
+      }
     }
 
-    var inGame = false;
+    function gameMenuOpen(touchUi) {
+      if (typeof globalThis.__dffMenuOpen === 'function') {
+        try { return !!globalThis.__dffMenuOpen(); } catch (e) { }
+      }
+      var probe = cachedProbe && cachedProbe.isConnected ? cachedProbe : null;
+      if (!probe) {
+        var list = touchUi.querySelectorAll('.dftouch-btn[data-dff]');
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].textContent === 'Action' || list[i].textContent === 'Atk') { probe = list[i]; break; }
+        }
+        cachedProbe = probe;
+      }
+      if (!probe) return false;
+      if (probe.style.display === 'none') return true; // hidden by the game
+      if (!probePt) {
+        probePt = measureProbePt(touchUi, probe);
+        if (!probePt) return true;
+      }
+      var hit = document.elementFromPoint(probePt[0], probePt[1]);
+      if (!hit) return false;
+      if (probe === hit || probe.contains(hit)) return false;
+      if (padOn() && (hit.tagName === 'CANVAS' || hit === touchUi || hit === document.body || hit === document.documentElement)) return false;
+      // Our own panels and buttons do not count as a game menu.
+      return !(hit.closest && hit.closest('#dff-panel,#dff-custom,#dff-fight,#dff-actbtn,#dff-drawer,#dff-mysticbtn,#dff-mystic-pop,#dff-mystic-hud,#dff-mystic-wheel,#dff-mystic-overlay,#dff-throw-bar,#dff-fn,#dff-editbar,#dff-hud,#dff-pad,#dff-tac,#dff-pop,#dff-slots,#dff-wheel'));
+    }
+
+    var inGame = false, bodyDirty = true;
+    new MutationObserver(function () { bodyDirty = true; }).observe(document.body, { childList: true });
     function refreshInGame() {
-      var touchUi = document.getElementById('touch-ui');
-      if (touchUi) tuneGameTouch(touchUi);
+      if (document.hidden) return;
+      var touchUi = bodyDirty || !watchedTouchUi || !watchedTouchUi.isConnected ? document.getElementById('touch-ui') : watchedTouchUi;
+      bodyDirty = false;
+      if (touchUi !== watchedTouchUi) {
+        if (touchUiObs) { touchUiObs.disconnect(); touchUiObs = null; }
+        watchedTouchUi = touchUi;
+        touchUiDirty = true;
+        cachedProbe = null; probePt = null; modeBtnEl = null; lastModeTxt = '';
+        if (touchUi) {
+          touchUiObs = new MutationObserver(function () { touchUiDirty = true; cachedProbe = null; probePt = null; });
+          touchUiObs.observe(touchUi, { childList: true });
+        }
+      }
+      if (touchUi && touchUiDirty) {
+        touchUiDirty = false;
+        tuneGameTouch(touchUi);
+        if (!touchUi.querySelector('.dff-stick')) {
+          for (var si = 0; si < touchUi.children.length; si++) {
+            var sc = touchUi.children[si];
+            if (sc.tagName === 'DIV' && sc.style.borderRadius === '50%' && sc.firstElementChild) {
+              sc.classList.add('dff-stick'); sc.firstElementChild.classList.add('dff-nub'); break;
+            }
+          }
+        }
+        modeBtnEl = movable.g_mode && movable.g_mode.isConnected ? movable.g_mode : null;
+        lastModeTxt = modeBtnEl ? (modeBtnEl.textContent || '') : '';
+        applyIcons();
+      } else if (modeBtnEl && modeBtnEl.isConnected) {
+        var mt = modeBtnEl.textContent || '';
+        if (mt !== lastModeTxt) { lastModeTxt = mt; setIcon(modeBtnEl, iconOf('g_mode', modeBtnEl)); }
+      }
+      bindMysticHud();
+      refreshTactical();
+      var loading = document.body.classList.contains('ld-up') || !!document.getElementById('enhanced-loading');
+      if (document.documentElement.classList.contains('dff-loading') !== loading) {
+        document.documentElement.classList.toggle('dff-loading', loading);
+        if (loading) {
+          closeDrawer(); closeMysticPop();
+          if (mysticAimingTouch) setMysticTouchAim(false);
+          latchers.forEach(function (f) { f(); });
+        }
+      }
       var menu = !!touchUi && !editing && !panel.classList.contains('open') && gameMenuOpen(touchUi);
       if (document.documentElement.classList.contains('dff-menu') !== menu) {
         document.documentElement.classList.toggle('dff-menu', menu);
-        if (menu) latchers.forEach(function (f) { f(); });
+        if (menu) { closeDrawer(); closeMysticPop(); latchers.forEach(function (f) { f(); }); }
       }
+      var prevMenuUp = menuUpNow;
+      menuUpNow = menu || panel.classList.contains('open');
+      if (menuUpNow) { closeDrawer(); closeMysticPop(); }
+      if (prevMenuUp && !menuUpNow) wakeInput(true);
       var now = !!touchUi;
+      inGameNow = now;
       if (now === inGame) return;
       inGame = now;
       document.documentElement.classList.toggle('dff-ingame', inGame);
       if (!inGame && !editing) toggle(false);
-      if (!inGame) latchers.forEach(function (f) { f(); });
+      if (!inGame) { closeDrawer(); closeMysticPop(); if (mysticAimingTouch) setMysticTouchAim(false); latchers.forEach(function (f) { f(); }); }
     }
+    applyIcons();
     refreshInGame();
     setInterval(refreshInGame, 300);
 
@@ -2444,6 +4411,7 @@
     if (!(regenMode in REGEN_RATES)) regenMode = 'normal';
     var regenCarry = 0, regenLast = 0;
     function regenTick() {
+      if (document.hidden) return;
       var rate = REGEN_RATES[regenMode];
       var now = Date.now();
       var dt = regenLast ? Math.min(5, (now - regenLast) / 1000) : 0;
@@ -2486,6 +4454,12 @@
       return out;
     }
     function refreshFight() {
+      if (document.hidden) return;
+      syncThrowBar();
+      if (padOn() && !editing) {
+        if (fight.classList.contains('show')) fight.classList.remove('show');
+        return;
+      }
       var show = editing || (inGame && weaponOut() && !panel.classList.contains('open'));
       // Swap weapon buttons only show while the weapon is drawn (update 38); so do the ability buttons A1-A4, C1, C2,
       // R and U (update 58), and Dodge and Hook (update 59). Atk (draw / sheathe) always shows: it is the way back.
@@ -2526,6 +4500,7 @@
     document.body.appendChild(kitStrip);
     var kitLast = '';
     setInterval(function () {
+      if (document.hidden) return;
       var t = '';
       try { t = inGame && typeof window.__dffKitLine === 'function' ? window.__dffKitLine() || '' : ''; } catch (e) { t = ''; }
       if (t === kitLast) return;
@@ -2533,6 +4508,71 @@
       kitStrip.textContent = t;
       kitStrip.style.display = t ? '' : 'none';
     }, 330);
+
+    // Bunnyfall #33 live Android feedback: heavy-swing charge bar under crosshair, button glow,
+    // dodge i-frame shimmer, and crisp haptic ticks at charge ready / full / dodge evade.
+    var chargeEl = document.createElement('div');
+    chargeEl.id = 'dff-charge';
+    var chargeFill = document.createElement('i');
+    chargeEl.appendChild(chargeFill);
+    document.body.appendChild(chargeEl);
+    var bf33PrevReady = false, bf33PrevFull = false, bf33PrevEvaded = -1, bf33WasShown = false, bf33WasIframe = false;
+    function bf33ButtonsFor(target) {
+      var out = [];
+      if (target === 'SwingWeapon' && movable.atk) out.push(movable.atk);
+      if (target === 'dodge') {
+        layout.custom.forEach(function (c) { if (c.target === 'dodge' && movable['c_' + c.id]) out.push(movable['c_' + c.id]); });
+      }
+      PAD_BTNS.forEach(function (d) { if (padTarget(d[0]) === target && padEls[d[0]]) out.push(padEls[d[0]].b); });
+      return out;
+    }
+    setInterval(function () {
+      if (document.hidden || !inGame || menuUpNow) {
+        if (bf33WasShown) { bf33WasShown = false; chargeEl.style.display = 'none'; }
+        if (bf33PrevReady || bf33PrevFull) {
+          bf33PrevReady = bf33PrevFull = false;
+          bf33ButtonsFor('SwingWeapon').forEach(function (el) { el.classList.remove('dff-heavy-ready', 'dff-heavy-full'); });
+        }
+        if (bf33WasIframe) {
+          bf33WasIframe = false;
+          bf33ButtonsFor('dodge').forEach(function (el) { el.classList.remove('dff-iframe'); });
+        }
+        return;
+      }
+      var st = null;
+      try { st = typeof globalThis.__dffBf33 === 'function' ? globalThis.__dffBf33() : null; } catch (e) { st = null; }
+      if (!st) return;
+      var showCharge = st.charge > 0.02;
+      if (showCharge) {
+        if (!bf33WasShown) { bf33WasShown = true; chargeEl.style.display = 'block'; }
+        chargeFill.style.transform = 'scaleX(' + Math.max(0.02, Math.min(1, st.charge)).toFixed(3) + ')';
+        chargeEl.classList.toggle('ready', !!st.heavyReady);
+        chargeEl.classList.toggle('full', !!st.heavyFull);
+      } else if (bf33WasShown) {
+        bf33WasShown = false;
+        chargeEl.style.display = 'none';
+        chargeEl.classList.remove('ready', 'full');
+      }
+      if (st.heavyReady !== bf33PrevReady || st.heavyFull !== bf33PrevFull) {
+        if (st.heavyReady && !bf33PrevReady) { try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) { } }
+        if (st.heavyFull && !bf33PrevFull) { try { if (navigator.vibrate) navigator.vibrate([14, 30, 22]); } catch (e) { } }
+        bf33PrevReady = !!st.heavyReady;
+        bf33PrevFull = !!st.heavyFull;
+        bf33ButtonsFor('SwingWeapon').forEach(function (el) {
+          el.classList.toggle('dff-heavy-ready', bf33PrevReady && !bf33PrevFull);
+          el.classList.toggle('dff-heavy-full', bf33PrevFull);
+        });
+      }
+      var iframeNow = st.iframeLeft > 0;
+      if (iframeNow !== bf33WasIframe) {
+        bf33WasIframe = iframeNow;
+        bf33ButtonsFor('dodge').forEach(function (el) { el.classList.toggle('dff-iframe', iframeNow); });
+      }
+      if (bf33PrevEvaded >= 0 && st.evaded > bf33PrevEvaded) {
+        try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) { }
+      }
+      bf33PrevEvaded = st.evaded;
+    }, 60);
   }
 
   if (document.readyState === 'loading') {

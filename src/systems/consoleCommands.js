@@ -60,6 +60,7 @@ import { setWeather, setDivineWeatherOverride, currentWeather } from './weather/
 import { templateByIndex, setItemFields, mintCondition, GROUP_TEMPLATE_INDICES, customTemplateRows, customItemGroupOf, registerCustomTemplates } from './item/itemTemplates.js';
 import { HAND_WRAPS_TEMPLATE, createHandWraps } from './handWraps.js';
 import { ELIXIR_OF_UNLIFE_KEY, ELIXIR_OF_UNLIFE_RECIPE, POTION_RECIPES, potionRecipeKey, makePotion } from './potions.js';
+import { createToxicPoisonFlask } from './alchemy/alchemyEngine.js';
 import { BANDAGE_TEMPLATE } from './roleplayRealismItems/rriRealism.js';
 import { rriModule } from './roleplayRealismItems/rriItems.js';
 import { tacticalConsumeDebugState } from '../combat/tacticalConsume.js';
@@ -6349,13 +6350,22 @@ function findPotionRecipe(query) {
 function handleAddPotionCommand(args = []) {
   const raw = String(args[0] ?? '').trim();
   if (!raw || raw.toLowerCase() === 'list') {
-    const names = POTION_RECIPES.map((r) => r.name).join(', ');
-    return `Potions (${POTION_RECIPES.length}): ${names}. Usage: addpotion <name> [count]`;
+    const names = [...POTION_RECIPES.map((r) => r.name), 'toxic', 'toxic_potent'].join(', ');
+    return `Potions (${POTION_RECIPES.length + 2}): ${names}. Usage: addpotion <name> [count]`;
+  }
+  const clean = raw.toLowerCase().replace(/[\s_-]/g, '');
+  const count = Math.max(1, parseInt(args[1] || '1', 10) || 1);
+  if (!playerEntity.items) playerEntity.items = [];
+  if (clean === 'toxic' || clean === 'toxicpoison' || clean === 'toxicflask' || clean === 'toxicpotent' || clean === 'potenttoxic' || clean === 'potenttoxicflask') {
+    const potent = clean.includes('potent');
+    for (let i = 0; i < count; i++) {
+      addItem(playerEntity.items, createToxicPoisonFlask({ potent }));
+    }
+    surfacePlayer?.();
+    return `Added ${count}x ${potent ? 'Potent Toxic Poison Flask' : 'Toxic Poison Flask'} to inventory.`;
   }
   const recipe = findPotionRecipe(raw);
   if (!recipe) return `Unknown potion "${raw}". Use "addpotion list" to see available names.`;
-  const count = Math.max(1, parseInt(args[1] || '1', 10) || 1);
-  if (!playerEntity.items) playerEntity.items = [];
   const key = potionRecipeKey(recipe.ingredients);
   for (let i = 0; i < count; i++) {
     const item = setItemFields(makePotion(key));

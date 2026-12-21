@@ -56,6 +56,7 @@ const clampQuality = (/** @type {any} */ quality) => Math.max(1, Math.min(20, Ma
 
 /** DFF: the Royal Ballista on shelves and in piles (kit 49 brought its shot). */
 export const BALLISTA_READY = true;
+export const GRAPPLE_ITEM_ENABLED = false;
 export const BALLISTA_SHOP_QUALITY = 12;
 export const BALLISTA_SHOP_CHANCE = 0.5;
 export const GRAPPLE_SHOP_QUALITY = 5;
@@ -70,7 +71,7 @@ export function heavyGearShelfStock(/** @type {string | null} */ kind, /** @type
   }
   if (kind === 'GeneralStore' || kind === 'PawnShop') {
     // KIT73: and the placeable camp pieces (systems/gear/placeGear.js), a few a shelf
-    return [...(q >= GRAPPLE_SHOP_QUALITY ? [createGrapplingHook()] : []), ...gearShelfStock(rolls, 3 + Math.floor(rolls() * 4))];
+    return [...(GRAPPLE_ITEM_ENABLED && q >= GRAPPLE_SHOP_QUALITY ? [createGrapplingHook()] : []), ...gearShelfStock(rolls, 3 + Math.floor(rolls() * 4))];
   }
   return [];
 }
@@ -81,7 +82,7 @@ export const GRAPPLE_PILE_PERCENT = 2;
 const isDungeonPileKey = (/** @type {any} */ key) => { const n = String(key ?? '').charCodeAt(0) - 64; return n >= 10 && n <= 15; };
 export function rollHeavyGearLoot(/** @type {any[]} */ items, rolls = Math.random) {
   if (BALLISTA_READY && rolls() * 100 < BALLISTA_PILE_PERCENT) items.push(createBallista({ material: metalFor(10, rolls) }));
-  if (rolls() * 100 < GRAPPLE_PILE_PERCENT) items.push(createGrapplingHook());
+  if (GRAPPLE_ITEM_ENABLED && rolls() * 100 < GRAPPLE_PILE_PERCENT) items.push(createGrapplingHook());
   return items;
 }
 
