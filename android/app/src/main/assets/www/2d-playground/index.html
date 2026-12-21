@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daggerfall Forever — 2D flora playground</title>
+<title>Daggerfall Ultimate — 2D flora playground</title>
 <!--
   SKYRIM-FLORA playground: one full Lands pixel (ground dress + nature flats) for a biome.
   Catalog / upload overlays a preview plant. ARENA2 required. src/tools/floraPlayground.js only.
 -->
 <style>html,body{color:#cdc4a8;background:#0d0f12;height:100%;margin:0;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;overflow:hidden}canvas{width:100vw;height:100vh;display:block}.hud{background:#0a0c10c7;border:1px solid #55503f;max-width:min(340px,48vw);max-height:calc(100vh - 24px);padding:10px 12px;position:fixed;top:12px;left:12px;overflow:auto}.hud h1{letter-spacing:.12em;text-transform:uppercase;color:#e0d5ad;margin:0 0 6px;font-size:12px}.hud label{color:#9c9378;flex-direction:column;gap:4px;margin:8px 0 0;display:flex}.hud select,.hud input[type=file]{color:#cdc4a8;width:100%;font:inherit;background:#1a1c22;border:1px solid #55503f;padding:6px 8px}.hud p{color:#8d836c;margin:8px 0 0;font-size:12px}.hud .hint{color:#6e6758}.thumb{max-width:120px;image-rendering:pixelated;background:repeating-conic-gradient(#2a2a34 0% 25%,#202028 0% 50%) 0 0/10px 10px;margin-top:8px}</style>
-  <script type="module" crossorigin src="../assets/floraPlayground-BwuX2IGs.js"></script>
+  <script type="module" crossorigin src="../assets/floraPlayground-CNs4I21b.js"></script>
   <link rel="modulepreload" crossorigin href="../assets/modulepreload-polyfill-P2Xu9kJm.js">
   <link rel="modulepreload" crossorigin href="../assets/renderTarget-ARA6ixun.js">
   <link rel="modulepreload" crossorigin href="../assets/onlineLane-DFnFhb69.js">
@@ -37,7 +37,7 @@
   <link rel="modulepreload" crossorigin href="../assets/renderer-DzA3TKmc.js">
   <link rel="modulepreload" crossorigin href="../assets/touchDevice-5D3lZdzc.js">
   <link rel="modulepreload" crossorigin href="../assets/pixelifyFive-Cji23XDj.js">
-  <link rel="modulepreload" crossorigin href="../assets/dataSource-CD4O5IA9.js">
+  <link rel="modulepreload" crossorigin href="../assets/dataSource-DrzlFi_4.js">
   <link rel="modulepreload" crossorigin href="../assets/mapsTables-DHMw6sIB.js">
   <link rel="modulepreload" crossorigin href="../assets/bsaFile-D_I4YvPW.js">
   <link rel="modulepreload" crossorigin href="../assets/blocksFile-Bw1D534O.js">
@@ -75,11 +75,11 @@
   <link rel="modulepreload" crossorigin href="../assets/equip-De6gmSJ6.js">
   <link rel="modulepreload" crossorigin href="../assets/dfRandom-BuyvaUcI.js">
   <link rel="modulepreload" crossorigin href="../assets/soundReplacer-CVNAKeEG.js">
-  <link rel="modulepreload" crossorigin href="../assets/audio-CjEF1qyJ.js">
+  <link rel="modulepreload" crossorigin href="../assets/audio-BOb70AEs.js">
   <link rel="modulepreload" crossorigin href="../assets/skyLaw-BBUAfOPa.js">
-  <link rel="modulepreload" crossorigin href="../assets/weatherMap-01nsn7Ab.js">
-  <link rel="modulepreload" crossorigin href="../assets/sdBrassSky-CqHdh6Zm.js">
-  <link rel="modulepreload" crossorigin href="../assets/enhancedSky-BNB2nuYk.js">
+  <link rel="modulepreload" crossorigin href="../assets/weatherMap-BYlhaCst.js">
+  <link rel="modulepreload" crossorigin href="../assets/sdBrassSky-BikJkhPW.js">
+  <link rel="modulepreload" crossorigin href="../assets/enhancedSky-BtSwIMxK.js">
   <link rel="modulepreload" crossorigin href="../assets/enhancedLighting-CYp_v59d.js">
   <link rel="modulepreload" crossorigin href="../assets/grassPixelArt-B-3od4zR.js">
   <link rel="modulepreload" crossorigin href="../assets/labGrass-DFvo1Mqi.js">
@@ -100,18 +100,18 @@
   <link rel="modulepreload" crossorigin href="../assets/tactics-D1ouRwVJ.js">
   <link rel="modulepreload" crossorigin href="../assets/classFile-DAlQfhxz.js">
   <link rel="modulepreload" crossorigin href="../assets/spellcast-Co8KbqjL.js">
-  <link rel="modulepreload" crossorigin href="../assets/volumetricClouds-CWVHgHk2.js">
-  <link rel="modulepreload" crossorigin href="../assets/dynamicSkiesAssets-CA30H5A3.js">
+  <link rel="modulepreload" crossorigin href="../assets/volumetricClouds-CT6UJuWg.js">
+  <link rel="modulepreload" crossorigin href="../assets/dynamicSkiesAssets-CmPpzFTb.js">
   <link rel="modulepreload" crossorigin href="../assets/worldGrid-Bk9gntCa.js">
   <link rel="modulepreload" crossorigin href="../assets/auroraPass-nhFhuEgl.js">
   <link rel="modulepreload" crossorigin href="../assets/blockHash-BJmxIwTQ.js">
   <link rel="modulepreload" crossorigin href="../assets/provinceFolk-Bz2y_748.js">
-  <link rel="modulepreload" crossorigin href="../assets/auroraHost-C1g-tKR8.js">
+  <link rel="modulepreload" crossorigin href="../assets/auroraHost-Z-aGzVB8.js">
   <link rel="modulepreload" crossorigin href="../assets/bossBody-BB--qqTS.js">
   <link rel="modulepreload" crossorigin href="../assets/gateLaw-B1CPf0kL.js">
   <link rel="modulepreload" crossorigin href="../assets/mwBooksFormat-BXxnyEhb.js">
   <link rel="modulepreload" crossorigin href="../assets/mwTexture-CMeSKFXi.js">
-  <link rel="modulepreload" crossorigin href="../assets/mwBooks-BoETQ_fU.js">
+  <link rel="modulepreload" crossorigin href="../assets/mwBooks-Bhk6CeHX.js">
   <link rel="modulepreload" crossorigin href="../assets/sigil-Eq5rKKeR.js">
   <link rel="modulepreload" crossorigin href="../assets/enemyEquipment-Cuwza41x.js">
   <link rel="modulepreload" crossorigin href="../assets/ethericSea-Cue79jBZ.js">
@@ -122,11 +122,11 @@
   <link rel="modulepreload" crossorigin href="../assets/textRsc-DANUkq3c.js">
   <link rel="modulepreload" crossorigin href="../assets/table-CBN63ZAr.js">
   <link rel="modulepreload" crossorigin href="../assets/tables-BkJI3LCv.js">
-  <link rel="modulepreload" crossorigin href="../assets/loot-B1BYJKx8.js">
+  <link rel="modulepreload" crossorigin href="../assets/loot-DTSq2JkV.js">
   <link rel="modulepreload" crossorigin href="../assets/staticDoors-Cw2IN8Rw.js">
-  <link rel="modulepreload" crossorigin href="../assets/curatedRecords-D80J3JzV.js">
+  <link rel="modulepreload" crossorigin href="../assets/curatedRecords-CEoQsa6y.js">
   <link rel="modulepreload" crossorigin href="../assets/nodeMarks-C8le29SV.js">
-  <link rel="modulepreload" crossorigin href="../assets/screenshot-sh6EFfwE.js">
+  <link rel="modulepreload" crossorigin href="../assets/screenshot-B-FdZ2d8.js">
   <link rel="modulepreload" crossorigin href="../assets/frameClock-BD0fhhiY.js">
   <link rel="modulepreload" crossorigin href="../assets/anims-Bbe_sxg8.js">
   <link rel="modulepreload" crossorigin href="../assets/poses-NFELwGI3.js">
@@ -148,7 +148,7 @@
   <link rel="modulepreload" crossorigin href="../assets/flatAnimation-CUZ9Gra5.js">
   <link rel="modulepreload" crossorigin href="../assets/livingLogger-DrDcbfZn.js">
   <link rel="modulepreload" crossorigin href="../assets/killFx-C9fkbpun.js">
-  <link rel="modulepreload" crossorigin href="../assets/mwGearSets-Dl9FYnQv.js">
+  <link rel="modulepreload" crossorigin href="../assets/mwGearSets-BE1Vldn3.js">
   <link rel="modulepreload" crossorigin href="../assets/personNames-CZwnrvB8.js">
   <link rel="modulepreload" crossorigin href="../assets/navalShips-DpF3H7h8.js">
   <link rel="modulepreload" crossorigin href="../assets/gamepad-JOucySqT.js">
@@ -164,7 +164,7 @@
   <link rel="modulepreload" crossorigin href="../assets/seed-DUpxiKhm.js">
   <link rel="modulepreload" crossorigin href="../assets/mentorText-kJr0ez2H.js">
   <link rel="modulepreload" crossorigin href="../assets/controlsConfig-BShb_7uD.js">
-  <link rel="modulepreload" crossorigin href="../assets/input-BDU-SO-A.js">
+  <link rel="modulepreload" crossorigin href="../assets/input-B13-vdZx.js">
   <link rel="modulepreload" crossorigin href="../assets/poisons-Dt8jy5cY.js">
   <link rel="modulepreload" crossorigin href="../assets/ghostfence-40KpyvzB.js">
   <link rel="modulepreload" crossorigin href="../assets/spawnedDungeons-PAvFSZFl.js">
@@ -172,19 +172,19 @@
   <link rel="modulepreload" crossorigin href="../assets/cifRciFile-BrDfLkLx.js">
   <link rel="modulepreload" crossorigin href="../assets/playerBadge-D3KPlX_E.js">
   <link rel="modulepreload" crossorigin href="../assets/plusCursor-BZXnM3J5.js">
-  <link rel="modulepreload" crossorigin href="../assets/enhancedStyle-D7Q0qPLY.js">
+  <link rel="modulepreload" crossorigin href="../assets/enhancedStyle-aHf1yB-9.js">
   <link rel="modulepreload" crossorigin href="../assets/drawWatchdog-1bfJyUYG.js">
   <link rel="modulepreload" crossorigin href="../assets/windowStack-Bq2pCBSc.js">
-  <link rel="modulepreload" crossorigin href="../assets/enhancedOverlays-BjZzMW8p.js">
+  <link rel="modulepreload" crossorigin href="../assets/enhancedOverlays-66hJfngF.js">
   <link rel="modulepreload" crossorigin href="../assets/hudPlacer-C8c7U2HQ.js">
-  <link rel="modulepreload" crossorigin href="../assets/notify-YpzCEJfK.js">
+  <link rel="modulepreload" crossorigin href="../assets/notify-CQ9_tJ9A.js">
   <link rel="modulepreload" crossorigin href="../assets/ownGlyphs-DPldJmL-.js">
   <link rel="modulepreload" crossorigin href="../assets/weaponGlow-zVAflfcU.js">
   <link rel="modulepreload" crossorigin href="../assets/unityBundle-BP-9xqzg.js">
   <link rel="modulepreload" crossorigin href="../assets/dfmodTextures-QuCgg9TB.js">
   <link rel="modulepreload" crossorigin href="../assets/seasonsIliacBayAssets-Clpk-HV2.js">
   <link rel="modulepreload" crossorigin href="../assets/portraitRenderer-BuidWMHz.js">
-  <link rel="modulepreload" crossorigin href="../assets/headPortraits-DJXJbj3m.js">
+  <link rel="modulepreload" crossorigin href="../assets/headPortraits-DnES315d.js">
   <link rel="modulepreload" crossorigin href="../assets/mwNpc-D_9gE73h.js">
   <link rel="modulepreload" crossorigin href="../assets/characterSprite-UMyef-nl.js">
   <link rel="modulepreload" crossorigin href="../assets/mwItemMap-CUm0FE7v.js">
@@ -193,49 +193,49 @@
   <link rel="modulepreload" crossorigin href="../assets/auraRing-DVFg_rK1.js">
   <link rel="modulepreload" crossorigin href="../assets/studioArt-B7mt4cQ-.js">
   <link rel="modulepreload" crossorigin href="../assets/bitmapCanvas-C_7XWXCy.js">
-  <link rel="modulepreload" crossorigin href="../assets/textureCanvas-6CetCYue.js">
-  <link rel="modulepreload" crossorigin href="../assets/layeredArmor-CUGYch0z.js">
-  <link rel="modulepreload" crossorigin href="../assets/quickslotTags-CmGLZnNe.js">
-  <link rel="modulepreload" crossorigin href="../assets/revenantCard-B0AsNB-k.js">
-  <link rel="modulepreload" crossorigin href="../assets/worldTick-Cj1sGF2T.js">
-  <link rel="modulepreload" crossorigin href="../assets/item-DItbRCKC.js">
-  <link rel="modulepreload" crossorigin href="../assets/foeBodies-B8V7DjEF.js">
+  <link rel="modulepreload" crossorigin href="../assets/textureCanvas-jTh0WoR2.js">
+  <link rel="modulepreload" crossorigin href="../assets/layeredArmor-DzL3R0ct.js">
+  <link rel="modulepreload" crossorigin href="../assets/quickslotTags-Jj_6qnsY.js">
+  <link rel="modulepreload" crossorigin href="../assets/revenantCard-DL_Y_1wO.js">
+  <link rel="modulepreload" crossorigin href="../assets/worldTick-CoGIwc17.js">
+  <link rel="modulepreload" crossorigin href="../assets/item-E1oPM4iL.js">
+  <link rel="modulepreload" crossorigin href="../assets/foeBodies-Cbm0sJWT.js">
   <link rel="modulepreload" crossorigin href="../assets/mobilePerson-BM3FcRzu.js">
-  <link rel="modulepreload" crossorigin href="../assets/skyRenderer-CyrCoTy_.js">
-  <link rel="modulepreload" crossorigin href="../assets/bountyBoard-CrO1Oojj.js">
+  <link rel="modulepreload" crossorigin href="../assets/skyRenderer-pFW6ef-M.js">
+  <link rel="modulepreload" crossorigin href="../assets/bountyBoard-DoiOm2id.js">
   <link rel="modulepreload" crossorigin href="../assets/songPlayer-CD-wldRd.js">
   <link rel="modulepreload" crossorigin href="../assets/musicReplacement-D69n-vYX.js">
-  <link rel="modulepreload" crossorigin href="../assets/music-CgkhNK3n.js">
-  <link rel="modulepreload" crossorigin href="../assets/mwMusic-KMlJZIwm.js">
-  <link rel="modulepreload" crossorigin href="../assets/smithItems-B1ttrvTz.js">
-  <link rel="modulepreload" crossorigin href="../assets/saveSlots-CaCiH102.js">
+  <link rel="modulepreload" crossorigin href="../assets/music-GCys4vcx.js">
+  <link rel="modulepreload" crossorigin href="../assets/mwMusic-8u_sCmMm.js">
+  <link rel="modulepreload" crossorigin href="../assets/smithItems-DmMGcYlD.js">
+  <link rel="modulepreload" crossorigin href="../assets/saveSlots-DM1CARMd.js">
   <link rel="modulepreload" crossorigin href="../assets/pixelGround-DQXhi-NQ.js">
   <link rel="modulepreload" crossorigin href="../assets/shotGallery-I93cjHom.js">
-  <link rel="modulepreload" crossorigin href="../assets/dodgeWindow-Cn2DdPYQ.js">
-  <link rel="modulepreload" crossorigin href="../assets/foeSpacing-Tx_BRfA3.js">
+  <link rel="modulepreload" crossorigin href="../assets/dodgeWindow-DMHawkw2.js">
+  <link rel="modulepreload" crossorigin href="../assets/foeSpacing-E8D3HHwK.js">
   <link rel="modulepreload" crossorigin href="../assets/tamrielGround-DNTesB4o.js">
   <link rel="modulepreload" crossorigin href="../assets/cityLights-ClCGuOxh.js">
   <link rel="modulepreload" crossorigin href="../assets/dfLook-DZgyOly9.js">
   <link rel="modulepreload" crossorigin href="../assets/townPictures-ajRfvki7.js">
   <link rel="modulepreload" crossorigin href="../assets/capitalShapes-DdNBtkKL.js">
-  <link rel="modulepreload" crossorigin href="../assets/imperialBlocks-BQAqJvtt.js">
-  <link rel="modulepreload" crossorigin href="../assets/immersiveTravel-DMPeUYrp.js">
+  <link rel="modulepreload" crossorigin href="../assets/imperialBlocks-Cdofg3O6.js">
+  <link rel="modulepreload" crossorigin href="../assets/immersiveTravel-CBlM2sKO.js">
   <link rel="modulepreload" crossorigin href="../assets/heraldryArt-BAs1zJYc.js">
   <link rel="modulepreload" crossorigin href="../assets/guildCrestArt-VG8BVhn9.js">
   <link rel="modulepreload" crossorigin href="../assets/landsSwitch-BhIN0xJg.js">
-  <link rel="modulepreload" crossorigin href="../assets/shared-DwlcivQ_.js">
+  <link rel="modulepreload" crossorigin href="../assets/shared--gLX0Dz7.js">
   <link rel="modulepreload" crossorigin href="../assets/arch3dFile-2JoXKHKV.js">
   <link rel="modulepreload" crossorigin href="../assets/flatsFile-CzX43CyZ.js">
   <link rel="modulepreload" crossorigin href="../assets/terrainNature-D7deBlXw.js">
   <link rel="modulepreload" crossorigin href="../assets/townMeet-CO-iUIXB.js">
   <link rel="modulepreload" crossorigin href="../assets/landforms-CLMlWBVK.js">
-  <link rel="modulepreload" crossorigin href="../assets/imperialFabricBuildings-Cao_41WM.js">
-  <link rel="modulepreload" crossorigin href="../assets/skyrimFloraArt-Cm78foMB.js">
+  <link rel="modulepreload" crossorigin href="../assets/imperialFabricBuildings-CiuuejjS.js">
+  <link rel="modulepreload" crossorigin href="../assets/skyrimFloraArt-BarcwZqp.js">
   <link rel="modulepreload" crossorigin href="../assets/waterBed-CKDuhmvD.js">
   <link rel="modulepreload" crossorigin href="../assets/groundDress-Cu3hKpNZ.js">
   <link rel="modulepreload" crossorigin href="../assets/wodLocationLoader-DFnSy3fa.js">
-  <link rel="modulepreload" crossorigin href="../assets/skyrimFloraMesh-ixzj2aEV.js">
-  <meta name="build-tag" content="f44cc03aee82">
+  <link rel="modulepreload" crossorigin href="../assets/skyrimFloraMesh-BZHmwSWd.js">
+  <meta name="build-tag" content="faac965dd8f7">
 </head>
 <body>
 <canvas id="c"></canvas>

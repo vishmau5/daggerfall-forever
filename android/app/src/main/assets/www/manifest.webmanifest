@@ -1,6 +1,6 @@
 {
   "name": "Daggerfall Ultimate",
-  "short_name": "DFF",
+  "short_name": "DU",
   "description": "An open-source reimplementation of a classic 1996 RPG, played from your own copy of The Elder Scrolls II: Daggerfall.",
   "start_url": "./play/",
   "scope": "./",
