@@ -44,9 +44,10 @@ import { rollHoldFoes } from '../world/worldOfDaggerfall/wodPrivateersHold.js'; 
 import { rollLootRarity, pileSource, dungeonRarityTier, stampWonWeapons } from '../systems/loot/lootRarity.js';   // WOD3: LR1 over the camps' piles; SIGIL1: their weapons' sigils
 import { revenantToReturn, revenantSpawnOptions, revenantPresence, takeRevenantNotice, revenantSay, releaseRevenantStand, revenantRecord, revenantMomentEvent, revenantRumor, revenantMapMarks, revenantHuntEntries, revenantTakes, revenantFelled, revenantFelledEvent, revenantRoutSweep, revenantRoutedEvent, revenantWarnEvent, revenantBetrayEvent, forgetLastSlew, killerOf as revenantKillerOf, inheritRevenant } from '../systems/revenant/revenant.js';   // REVENANT: who comes back, and what the player is told
 import { endPlayerFights, playerHarmMark, playerHarmedWithin } from '../systems/harmMark.js';   // RVN10 (bible/12-Enhanced-AI/Feud-Arc.md 21.2): a respawn's jump is no flight
-import { isTacticalConsuming, stepTacticalConsume, cancelTacticalConsume, TACTICAL_CONSUME_HARM_TAIL_MS } from '../combat/tacticalConsume.js';
+import { isTacticalConsuming, stepTacticalConsume, resetTacticalConsume, TACTICAL_CONSUME_HARM_TAIL_MS } from '../combat/tacticalConsume.js';
 import { setTacticalCastHoldReaders, resetTacticalCast } from '../combat/tacticalCast.js';
 import { resetActiveBlock } from '../combat/activeBlock.js';
+import { closeDebugConsole } from '../ui/debugConsole.js';
 import { DEVOTED } from '../systems/revenant/revenantFeud.js';   // RVN11 (Feud-Arc.md 22.1): a Devoted one's wait between warnings
 import { SKY_CLEAR } from '../render/renderer.js'; import { centreFromFeet } from '../characters/enemy/enemyAnchor.js';   // REVIEW 2026-09-05: one line, so the cites below it hold
 import { Arch3dFile } from '../formats/arch3dFile.js';
@@ -392,7 +393,7 @@ import { forgeOffered, stationDoorAt, stationColdLine, BAG_PAGE_WORDS } from '..
 import { materialPicture, itemPicture } from '../ui/menu/menuPicture.js';   // MENU-ORDER: a material's and a piece's picture for the menus' rows
 import { createSaddleHost } from './saddleHost.js';   // STEED-UI: the saddle panel - the horse and the wagon on screen (Enhanced Plus)
 import { setHoldingsProvider, stableProviderFor } from '../ui/holdingsPages.js';   // HOLDINGS: the Stable and the Fleet pages on the pause menu's Holdings tab
-import { fleetBook, fleetShip, titleDeed, knowShip, retitle, setShipPort, forgetShip, fleetSaveSlot, FLEET_SAVE_VENDOR, shipFigureheadOf } from '../systems/fleet.js';   // HOLDINGS: the Fleet's ledger and its book of titles; FIGUREHEAD: a boat of mine's carving
+import { fleetBook, fleetShip, fleetShips, titleDeed, knowShip, retitle, setShipPort, forgetShip, fleetSaveSlot, FLEET_SAVE_VENDOR, shipFigureheadOf } from '../systems/fleet.js';   // HOLDINGS: the Fleet's ledger and its book of titles; FIGUREHEAD: a boat of mine's carving
 import { createFleetHost } from './fleetHost.js';   // HOLDINGS: the Fleet page's host half
 import { createQuayPool } from './quayPool.js';   // QUAYS: a harbour's quays, stood off its berths, and the gangways
 import { createMonuments } from './lefayMonumentHost.js';   // LEFAY1: the monuments - Julian LeFay's in Gothway Garden, Patrick Stewart's by the White-Gold Tower - and the flowers laid at them
@@ -422,7 +423,7 @@ import { SHIPYARD as SHIPYARD_LAYOUT } from '../world/shipyardModel.js';   // SH
 import { withdrawIntoPack, materialLabel, materialCountLabel } from '../systems/professions/profItems.js';   // PROF1: a Stores material as DFU's own item
 import { oreMapTip } from '../ui/oreMapTip.js';   // ORE-MAP: the held map's word on a pixel's ore
 import { heldOf as bagHeldOf, roomFor as bagRoomFor, mintCarried, takeCarried, giveCarried, bagTakesOf } from '../systems/materialsBag.js';   // BAG1: the Materials Bag and the pack, the book's hands; UNCOUNTED: every material they hold
-import { stockOf, WEAVERS_STOCK, APOTHECARY_STOCK, professionName } from '../net/professionLaw.js';   // PROF2: a smelt's product, for its word; PROF4: a counter's; PROF5: the Weavers'
+import { stockOf, WEAVERS_STOCK, APOTHECARY_STOCK, SMITH_STOCK, professionName } from '../net/professionLaw.js';   // PROF2: a smelt's product, for its word; PROF4: a counter's; PROF5: the Weavers'
 import { createMarketBook } from '../net/marketBook.js';   // PROF5: the market's book
 import { createCardStakes } from '../net/card/cardStakes.js';   // CARDS6: a realm character's card stakes
 import { createIliacClaims } from '../net/iliac/iliacClaims.js';   // CARDS10: the ranked games' results carried to the service
@@ -695,7 +696,7 @@ import { composeContents } from '../systems/worldHover.js';   // WORLD-HOVER: th
 import { mobilePersonName, lootPileName } from '../systems/worldTooltips.js';   // WORLD-HOVER H2: MobilePersonNPC.NameNPC (.cs:299-302); M5: a dropped pile's word (.cs:534-548), outdoors too
 import { wagonHoverName } from '../player/eyeOfTheBeholder/eotbWagon.js';   // WORLD-HOVER M6: the cart's word, beside its producer
 import { waterSourceHoverName } from '../systems/survival/items.js';   // WORLD-HOVER M6: a water source's word, beside its producer
-import { mwViewFirstPerson, mwViewFrame, mwViewWheel, mwViewDrawBody, mwViewFootstep, mwViewLoadPose, mwViewNewGame, mwViewRebase, mwViewAttachWagon, mwViewDrawWagon, mwViewWagonTargets, setEotbCartYields, mwViewWagonActivate, setEotbComeSailAway, mwViewHoldThird, mwViewHoldChanged, mwViewTogglePerspective, mwViewHoldFirst, mwViewCanTogglePerspective, mwViewStepOrbitInput, mwViewOrbitDelta } from '../player/mwView.js';   // MW-D25: the Morrowind camera; AUDIT-EOTB2: the sprite's stride and the load's POV; CSA-J: EOTB's boat
+import { mwViewFirstPerson, mwViewFrame, mwViewWheel, mwViewDrawBody, mwViewFootstep, mwViewLoadPose, mwViewNewGame, mwViewRebase, mwViewAttachWagon, mwViewDrawWagon, mwViewWagonTargets, setEotbCartYields, mwViewWagonActivate, setEotbComeSailAway, mwViewHoldThird, mwViewHoldChanged, mwViewTogglePerspective, mwViewHoldFirst, mwViewCanTogglePerspective, mwViewStepOrbitInput, mwViewOrbitDelta, mwViewResetOrbit } from '../player/mwView.js';   // MW-D25: the Morrowind camera; AUDIT-EOTB2: the sprite's stride and the load's POV; CSA-J: EOTB's boat
 import { mwViewAttachHorse, mwViewSaddle, mwViewHorseRig } from '../player/mwView.js';   // COATS3D: the 3D horse under the Morrowind body - its rig, the saddle the body sits
 import { seaZoomReach } from '../player/seaZoom.js';   // FIELD BUGS 2026-09-29 (the sea) #3: the zoom at a helm
 import { mwCamera } from '../player/mwCamera.js';   // MW-D30: persistence
@@ -831,7 +832,7 @@ import { createWagonRiders, GO_LEAD_MS } from './wagon/wagonRiders.js';   // WAG
 import { RIDE_TEXT, RIDE_ASK_TTL_MS } from '../systems/wagon/wagonSeats.js';
 import { createSailingCabinLink } from '../net/sailingCabinLink.js';
 import { capsuleFits } from '../player/parkour.js';
-import { TRIGGER_MODEL as CSA_TRIGGER_MODEL, HULL_NAMES as CSA_HULL_NAMES, AUDIO_CLIPS as CSA_AUDIO_CLIPS, colliderBoundsInChildren as csaColliderBoundsInChildren, animatorOf as csaAnimatorOf, meshLocalBounds as csaMeshLocalBounds } from '../systems/comeSailAway/comeSailAwayBoat.js';   // CSA-B: the probe's lanterns; CSA-D: the plaque's word for a boat; CSA-G: the loops' objects and the five clips; CSA-J: Eye of the Beholder's Collider.bounds
+import { TRIGGER_MODEL as CSA_TRIGGER_MODEL, HULL_NAMES as CSA_HULL_NAMES, HULL_PRICES as CSA_HULL_PRICES, AUDIO_CLIPS as CSA_AUDIO_CLIPS, colliderBoundsInChildren as csaColliderBoundsInChildren, animatorOf as csaAnimatorOf, meshLocalBounds as csaMeshLocalBounds } from '../systems/comeSailAway/comeSailAwayBoat.js';   // CSA-B: the probe's lanterns; CSA-D: the plaque's word for a boat; CSA-G: the loops' objects and the five clips; CSA-J: Eye of the Beholder's Collider.bounds
 import { createComeSailAwayRuntime, cargoModWords, comeSailAwayCarrier, WATER_WALKING_SILENT, COME_SAIL_AWAY_VENDOR, CONSOLE as CSA_CONSOLE, NO_WATER_LEVEL, NICE_BOAT_TEXT as CSA_NICE_BOAT_TEXT, activationModelOf as csaActivationModelOf, customModelOf as csaCustomModelOf, ACTIVATION_DISTANCE as CSA_ACTIVATION_DISTANCE, windWidgetFrameCount as csaWindWidgetFrameCount, BOAT_ACTIONS as CSA_BOAT_ACTIONS, hullFromMessage as csaHullFromMessage, tileMapIndexAtPosition as csaTileMapIndexAtPosition } from '../systems/comeSailAway/comeSailAway.js';   // NAV-H: the tile a sea ship floats on
 import { windWidgetFrameUrl as csaWindWidgetFrameUrl, waveDerivedUrl as csaWaveDerivedUrl, wavePaintUrl as csaWavePaintUrl, soundUrl as csaSoundUrl } from '../systems/comeSailAway/comeSailAwayModels.js';   // CSA-E: the wind widget's pictures; CSA-F: the waves' recipes and paints
 import { WAVE_FRAME_COUNT as CSA_WAVE_FRAME_COUNT, waveDitherOf as csaWaveDitherOf } from '../systems/comeSailAway/comeSailAwayWaves.js';   // CSA-F
@@ -1023,9 +1024,11 @@ import { ownNameAsAt } from '../systems/ownGlyphs.js';   // NAME-AS: when this d
 import { INSIGNIA, insigniaRefusal } from '../net/insignia.js';   // WB9g
 import { createFirmamentBook, setFirmamentBook } from '../net/firmament/firmamentBook.js';   // FIRM1: the Firmament - this device's tree and purses
 import { setFirmamentTree, setFirmamentOnline, setFirmamentOffline } from '../systems/firmamentLive.js';   // FIRM1: the tree in force, online alone
-import { isOfflineFirmamentActive, createOfflineFirmamentBook, initOfflineRenown, onOfflineFoeKilled, onOfflineQuestEnded, getActiveOfflineRecord } from '../systems/offlineFirmament.js';
+import { isOfflineFirmamentActive, createOfflineFirmamentBook, initOfflineRenown, onOfflineFoeKilled, onOfflineQuestEnded, getActiveOfflineRecord, addOfflineRenownXp } from '../systems/offlineFirmament.js';
 import { recordQuestCompleted } from '../systems/apotheosis/apotheosisCore.js';
-import { isOfflineProfessionsActive, createOfflineProfBook } from '../systems/offlineProfessions.js';
+import { isOfflineProfessionsActive, createOfflineProfBook, grantOfflineTrackXp } from '../systems/offlineProfessions.js';
+import { isOfflineChaptersActive, createOfflineNoticeBook, createOfflineChapterSheet, backOfflineChapterSide, onOfflineChaptersReset, onOfflineChaptersChanged, recordOfflineDuty, offlineGameDay, OFFLINE_PATRON_GUILD_ID, offlineSeatRankHere, setOfflineChapterFocus, sponsorOfflineChapterPatron, claimOfflineChapterStipend, offlineHallOfRecordsData, offlineSupplierUnitGold, buyOfflineSupplierStock, offlineRegionCommissions, deliverOfflineCommission, getOfflineMyChaptersOverview, setOfflineChapterHeraldry, witnessOfflineRegionHalls } from '../systems/offlineChapters.js';
+import { awardAlchemyProgression, alchemyProgressionMode } from '../systems/alchemy/alchemyEngine.js';
 import { starsFor } from '../net/firmament/firmamentLaw.js';   // FIRM1: the Stars a Renown level brings, said with it
 import { withoutFirmament } from '../systems/firmamentPowers.js';   // FIRM1: a strike or a spell at a player - a duel's, a siege's, the Wrothgarian zone's - is rolled with the sky off
 import { accountTokenMinter, storedSession, muteAccount, serviceBase, accountRefusalText, accountDuels, accountWild, accountRenown, accountRoll, accountHomes, accountDecor, accountGuilds, accountGates, accountMarks, accountCards, accountBoard, accountProf, accountRaids, accountMarket, accountWrits, accountSeats, accountSerpents, accountSds, accountLamp, accountFirmament, nameWhyText } from '../net/accountClient.js';   // NAME-AS: nameWhyText, why my character's name stood aside   // ACC1d: the hello's signed word, minted per connection from the account session this device holds   // ACC4's beat knocks through the tab's heartbeat (SCALE4c), not from here
@@ -2275,7 +2278,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // Online only: offline a rumour board is DFU's, byte for byte.
   const noticeBook = params.has('online')
     ? createNoticeBook({ door: accountBoard({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }), storage: appStorage() })
-    : null;
+    : (FORK_FLAGS.ENABLE_OFFLINE_CHAPTERS ? createOfflineNoticeBook() : null);
   // SEAT1a (Seats-Arc 3.2): whether the seats are open to this account (SEATS_OPEN), the ones the witnesses confirmed,
   // and the seat this client stands in reported once a day (net/townSeatBook.js). Online only - offline the Bay is DFU's.
   // SEAT1b: and this device's half of influence - the standings, a pledge, Tribute, and the Watch's receipts, kept for the
@@ -2299,7 +2302,11 @@ export async function bootWorld(canvas, renderer, params, status) {
   const hallBook = hallDoor ? createHallBook({ door: hallDoor, storage: appStorage(), turnMs: dayTurnMs() }) : null;   // DAY-TURN
   // CHAP3c (Chapters-Arc 5.2, 5.3): the chapter sheet - every chapter's Strength - held for the halls' prices and shelves
   // (net/chapterSheet.js), asked at a town's entry and again when it grows old. Online only - offline a hall is DFU's.
-  const chapterSheet = hallDoor ? createChapterSheet({ door: hallDoor }) : null;
+  const chapterSheet = hallDoor
+    ? createChapterSheet({ door: hallDoor })
+    : (FORK_FLAGS.ENABLE_OFFLINE_CHAPTERS
+      ? createOfflineChapterSheet({ getWorldMinutes: () => worldMinutes(), maps, getPlayerName: () => playerEntity?.name || 'Champion', getPlayerEntity: () => playerEntity })
+      : null);
   /** CHAP5b (Chapters-Arc 9): a guild's chapter in the town at pixel (x, y) - AUDIT CHAP4 C2: the TOWN'S politic region,
    *  as the sheet keys it, never the player's (every built town was planned by the region the player stood in) - as the
    *  living town reads it: `{ band, name }`, or null (no sheet, a chapter it does not name). The hall building's faction
@@ -2386,7 +2393,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     seatAt: (mapId) => seatHere(mapId),
     here: () => _musicLoc?.mapTableData?.mapId,
     seats: () => (seatBook?.open === true ? seatBook.data?.seats ?? [] : []),
-    guildId: () => { const g = guildBook; if (g?.stale?.()) g.refresh().catch(() => {}); return g?.guild?.id ?? null; },
+    guildId: () => { if (!onlineOn && isOfflineChaptersActive()) return OFFLINE_PATRON_GUILD_ID; const g = guildBook; if (g?.stale?.()) g.refresh().catch(() => {}); return g?.guild?.id ?? null; },
     minutes: () => worldMinutes(),
     regionAt: (px, py) => maps.getRegionIndexAt(px, py),
     say: (line, s) => townTalk.say(line, s),
@@ -4566,6 +4573,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     remove: (f) => exteriorFoes.removeFoe(f),
     inPool: (f) => exteriorFoes.foes.includes(f),
     isAutopiloting: () => Boolean(travelOptions?.isTravelActive && travelOptions?.state?.autopilot),
+    isTownRaided: () => !onlineOn && raidingPartiesOn() && raidDefendingHere(),
     facingYaw: () => cam.yaw,
     say: (text, sec) => townTalk.say(text, sec),
     openChoice: (spec) => {
@@ -7210,7 +7218,7 @@ export async function bootWorld(canvas, renderer, params, status) {
 
   setForceDeathHook(forcePlayerDeath);
   setCorpseClockReader(() => Math.floor(worldMinutes()));
-  registerPlayerRestoreHook(() => { cancelTacticalConsume(); resetTacticalCast(); resetActiveBlock(); _resetWeaponPoisonForTests(); });
+  registerPlayerRestoreHook(() => { resetTacticalConsume(); resetTacticalCast(); resetActiveBlock(); _resetWeaponPoisonForTests(); });
 
   let _lichRespawning = false;
   setLichCemeteryRespawnHook((entity) => {
@@ -7860,6 +7868,14 @@ export async function bootWorld(canvas, renderer, params, status) {
     if (!csaRuntime?.isSailing() || !naval) return;   // at her helm first
     seaTestWanted = false;
     if (seaSandboxMode) {
+      const boat = csaRuntime.state.CurrentBoat;
+      if (boat && !boat.uid) {
+        const deed = mintDeed(boat.hull, boat.variant ?? 0, csaNewItemUid(), CSA_HULL_PRICES[boat.hull] ?? 25000);
+        titleDeed(deed, { port: { name: 'Daggerfall' } });
+        boat.uid = deed.UID;
+        boat.itemValue = deed.value;
+        knowShip(boat.uid, boat.hull, boat.variant ?? 0, boat.itemValue);
+      }
       const p = playerTravelPixel();
       captainLedger.markChart({
         id: 'chart:sandbox1',
@@ -7869,7 +7885,7 @@ export async function bootWorld(canvas, renderer, params, status) {
         near: 'Iliac Bay',
         words: 'in these waters',
       });
-      townTalk.say('Sea Sandbox ready! Console: sea help | sea spawn pirateFlagship 100 struck | sea spawn pirateBrig 80 duel | sea cache', 6);
+      townTalk.say('Sea Sandbox ready! Console: sea help | sea spawn pirateFlagship 100 struck | sea spawn pirateBrig 80 duel | sea cache | sea shipyard', 6);
       return;
     }
     const f = player.pos, heading = Math.atan2(csaRuntime.state.CurrentBoat.GameObject.worldMatrix()[8], csaRuntime.state.CurrentBoat.GameObject.worldMatrix()[10]);
@@ -10068,7 +10084,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   }
   /** A boarding's foe, stood where the host says, on the side it names - the handle fills when its stand lands. */
   const navalSpawnFoe = (mobile, feet, yaw, side, { name = null, team = null, boat = null, gender = null, levelBonus = 0, hpMult = 1, damageMult = 1, forcedBossTraits = null, isOfficer = false, isCaptain = false } = {}) => {
-    const handle = { foe: null, gone: false, yielded: false };
+    const handle = { foe: null, gone: false, yielded: false, failed: false };
     const spawnLevel = levelBonus > 0 ? Math.max(1, (playerEntity?.level ?? 1) + levelBonus) : null;
     const foeOpts = side === 'ally'
       ? { yaw, feetGiven: true, loose: true, transient: true, allied: true, team: null, ...(gender ? { gender } : {}) }
@@ -10098,7 +10114,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     // over open water on a load)
     exteriorFoes.spawnFoe(mobile, feet, foeOpts)   // LIVING CREW: a crewman stood as himself
       .then((f) => {
-        if (!f) return;
+        if (!f) { handle.failed = true; return; }
         if (handle.gone) { exteriorFoes.removeFoe(f); return; }
         handle.foe = f;
         navalDeckBody(f, boat);
@@ -10111,7 +10127,7 @@ export async function bootWorld(canvas, renderer, params, status) {
         if (name && f.entity) f.entity.name = name;   // AUDIT NAV1 (B9): her captain by name - the target bar reads it (hudFoeTarget.js)
         if (handle.yielded) navalStandDown(handle);
       })
-      .catch((e) => console.warn('[naval] a boarder would not stand', e?.message ?? e));
+      .catch((e) => { handle.failed = true; console.warn('[naval] a boarder would not stand', e?.message ?? e); });
     return handle;
   };
   /** AUDIT NAV1 (B3): a boarder who yields - hostile no more (the quest system's own `restrain foe`, questFoeHost.js
@@ -10132,6 +10148,10 @@ export async function bootWorld(canvas, renderer, params, status) {
   };
   /** The plunder window over the world, the hold's loot window between two of its presses (navalPlunderDoor.js). */
   function navalOpenPlunder(model) {
+    closeDebugConsole();
+    naval?.cancelAim?.();
+    lowerGlass();
+    resetActiveBlock();
     let why = 'close', hold = null;
     const win = createNavalPlunderOverlay({
       model, nameOf: (item) => itemLongName(item),
@@ -10141,7 +10161,7 @@ export async function bootWorld(canvas, renderer, params, status) {
         hold = makeInventoryWindow({ loot: { items: () => model.items, containerImage: () => CONTAINER_IMAGES.Chest, playerOwned: false } });
         return hold ? null : 'The hold could not be opened.';
       },
-      onClose: (reason) => { why = reason; if (reason !== 'hold' && model.raid && !model.fated()) model.fate('sail'); if (reason === 'leave') model.leave?.(); },   // a voyage's raid never waits on a window shut; AUDIT NAV1 (B11): Leave her - back to my own helm
+      onClose: (reason) => { why = reason; if (reason !== 'hold' && model.raid && !model.fated()) model.fate('sail'); if (reason === 'leave') model.leave?.(); if (reason !== 'hold') { naval?.cancelAim?.(); lowerGlass(); resetActiveBlock(); } },   // a voyage's raid never waits on a window shut; AUDIT NAV1 (B11): Leave her - back to my own helm
     });
     if (!win) return false;
     townTalk.showOverlay(win, () => { if (why === 'hold') navalOpenHold(model, hold); });
@@ -10325,13 +10345,13 @@ export async function bootWorld(canvas, renderer, params, status) {
     // was taken (the sea poses its ships after the mod's step), so the eye is taken again
     deck: { allowed: deckMayCarry, ground: deckGround, carry: (d, yawDeg) => { deckCarry(d, yawDeg); cam.pos = player.eyeAt(); } },
     board: {
-      leaveHelm: () => { if (csaRuntime?.isSailing?.()) csaCall(() => csaRuntime.StopSailing?.()); },
+      leaveHelm: () => { naval?.cancelAim?.(); lowerGlass(); resetActiveBlock(); player.freezeMotor = 0; if (csaRuntime?.isSailing?.()) csaCall(() => csaRuntime.StopSailing?.()); },
       placePlayer: (feet, yaw) => { player.spawn(feet[0], feet[1], feet[2]); cam.yaw = yaw; lookFilter.settle(); },
       deckSpots: (boat, n) => navalDeckSpots(boat, n),
       hatchSpot: (boat) => {
         const spots = navalDeckSpots(boat, 12);
         if (!spots.length || !boat) return spots;
-        const pos = boat.GameObject?.localPosition ?? boat.Position ?? [0, 0, 0];
+        const pos = boat.GameObject?.position ?? boat.Position ?? [0, 0, 0];
         return [...spots].sort((a, b) => {
           const da = (a[0][0] - pos[0]) ** 2 + (a[0][2] - pos[2]) ** 2;
           const db = (b[0][0] - pos[0]) ** 2 + (b[0][2] - pos[2]) ** 2;
@@ -10358,10 +10378,10 @@ export async function bootWorld(canvas, renderer, params, status) {
       landing: (boat, feet) => navalDeckLanding(boat, feet),
       railSpots: (boat, toward, n) => navalRailSpots(boat, toward, n),
       spawnFoe: navalSpawnFoe,
-      foeDown: (h) => !!h?.foe?.dead,
+      foeDown: (h) => !!(h?.foe?.dead || h?.failed),
       removeFoe: (h) => { if (!h) return; h.gone = true; if (h.foe && !h.foe.dead) exteriorFoes.removeFoe(h.foe); },
       standDown: navalStandDown,
-      takeHelm: (boat) => { if (boat && csaRuntime) csaCall(() => csaRuntime.StartSailing(boat)); },   // AUDIT NAV1 (B11): "You control the boat!"
+      takeHelm: (boat) => { naval?.cancelAim?.(); lowerGlass(); resetActiveBlock(); player.freezeMotor = 0; mwViewHoldFirst(false); if (boat && csaRuntime) csaCall(() => csaRuntime.StartSailing(boat)); },   // AUDIT NAV1 (B11): "You control the boat!"
       startRaid: (name) => {
         if (warmAshesRaidUnderWay()) return null;   // THE MERGE (NAV-D, OWS3): one raid at a time - the boarders come over as the arc's own party
         const q = waRaidQuest(name);   // AUDIT NAV1 (B2): parsed where its places stand - at sea, the crown's region
@@ -10535,7 +10555,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   }
   // CAPT-LOG / CAPTAIN-TREE: the Captain page's host half (scenes/captainPageHost.js)
   const captainPage = createCaptainPageHost({ ledger: captainLedger, naval: () => naval, office: () => harbourOffice, minutes: () => playerTicker.ownMinutes,
-    show: (w) => townTalk.showOverlay(w), changed: () => { fleetHost?.restat(); surfacePlayer(); }, pixel: playerTravelPixel, showOnMap: (px, py) => openMapAtPixel(px, py) });
+    show: (w) => townTalk.showOverlay(w), changed: () => { fleetHost?.restat(); surfacePlayer(); }, pixel: playerTravelPixel, showOnMap: (px, py) => openMapAtPixel(px, py), feet: () => (walkMode && playerSpawned ? player.feetAt() : null) });
   // PASSAGE (2026-10-19, bible/03-World/Passage.md): a berth's friendly ship booked to a port of my choosing and sailed
   // there - her boat at her berth, the Overworld's crossing at her helm (OWS2) - and the passage over when I step off her
   const passage = createPassageHost({ naval: () => naval, csa: () => (csaRuntime && csaOn() ? csaRuntime : null), ports: navalPortList, here: navalPortHere, pixel: playerTravelPixel,
@@ -10691,6 +10711,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     if (on !== _navalWasOn) { _navalWasOn = on; naval.setEnabled(on); if (!on) { navalFlames.clear(); closeNavalPlunder(); closeNavalYard(); drawNavalHud(null); drawNavalTags([]); } }
     if (!on) return;
     if (csa.seaBoats.length || csaRuntime.isSailing()) installNavalSounds(audio);   // once: the first sea (the loader keeps its promise)
+    if (csaRuntime.isSailing()) resetActiveBlock();
     if (_mode() === 'exterior' && !gamePaused() && !_loading) { laneShips(); seaVentures.step(lightning?.strikes ?? 0); }   // SEA-LANES: the Bay's packets about the player, stood and steered before the frame poses them; SEA-EVENTS: the treasure fleet's, the Aether Storm's
     naval.frame(dt * worldTimeScale(), { paused: gamePaused() || _loading, outdoors: _mode() === 'exterior', brace: csaRuntime.isSailing() && (held(keys, 'Crouch') || navalTouchBrace()) });   // the brace: ducking behind the rail - the Crouch action at the helm (AUDIT NAV1: or the plate's Brace under a finger)
     // AUDIT NAV1 (the frame's cost, #12): the sea's ships stand in the world's collider where this frame posed them - the
@@ -13665,7 +13686,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     activateHeld: () => held(keys, 'ActivateCenterObject') || _tapArmed > 0,   // AUDIT 62 F8: the finger's press too (it was 'Mouse0' in the held set until the tap stopped speaking a literal code)   // AUDIT 28 W12: the drawn bow's un-draw key
     renderer, canvas, fetchBytes, palette, audio, entity: playerEntity,
     collider: () => collider, missEffect: (k, p, o) => hitEffects.showMissEffect(k, p, o),   // WW1: the weapon widget's recoil doors
-    actionDown: (action) => held(keys, action), blockHeld: () => blockActionHeld(keys), torches: () => droppedTorches,   // HT1: the host's pool; KB1: the mods' keys are registry actions, held through the one law
+    actionDown: (action) => held(keys, action), blockHeld: () => !csaRuntime?.isSailing?.() && !naval?.aiming && blockActionHeld(keys), torches: () => droppedTorches,   // HT1: the host's pool; KB1: the mods' keys are registry actions, held through the one law
     say: (l) => townTalk.say(l),
     // MW-D8: the Morrowind arm rides the player's eye. Required, not
     // optional - a host that forgets it gets the classic sprite and a
@@ -17593,6 +17614,9 @@ export async function bootWorld(canvas, renderer, params, status) {
     if (worldTimeScale() !== 1) resetTimeScale();
     crewAshore.clear();   // AUDIT CC-A8: the party out of every pool before the save lands - a dungeon's patches its foes by number, and a companion in the list took another's record
     clearSworn();   // REVENANT-COMPANION: the sworn too
+    conjurationAshore.clear();
+    championAshore.clear();
+    undeadAshore.clear();
     direnniSiege?.onModeOrWorldChange?.();
     // AUDIT-MACL F2: THE LATCH GOES UP BEFORE THE FIRST AWAIT, and MAC-L4
     // is why it has to be said out loud. This guard and the latch below
@@ -17672,7 +17696,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       _livingSceneHost?.clear();
       clearApotheosisChampions();
       clearQuarantinePasses();
-      cancelTacticalConsume(); resetTacticalCast();
+      resetTacticalConsume(); resetTacticalCast();
       resetActiveBlock();
       dismissAllMinions();
       clearAllUndeadMinions();
@@ -17947,7 +17971,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   }
   function applyPose(pose) {
     overworldLoadReset();   // AUDIT OW5b D4: a load without a pose is a load all the same
-    if (!pose) return;
+    if (!pose) { mwViewResetOrbit(); return; }
     // AUDIT ONCRASH1 B5d: A SAVE IS A DOOR TOO. ONCRASH1's commit said the angle defect was "not reachable offline";
     // it was, through this line. A quickload or a classic import carrying a non-numeric or absurd `yaw` wrote it
     // straight into `cam.yaw`, which feeds fpArm's turn wrap and some twenty `Math.sin(cam.yaw)` sites - so a
@@ -18110,7 +18134,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     // is asked for - a goto opens past the "an overlay is up" guard the
     // M key answers to.
     if (!gotoPlace && townTalk.overlayActive) return false;
-    if (gotoPlace) _travelGoto = gotoPlace;
+    if (gotoPlace && gotoPlace !== true) _travelGoto = gotoPlace;
     // AUDIT PARTY-UI 1: IsPlayerInside, dfuiOpenTravelMapWindow's FIRST
     // test, asked by the DOOR. The keydown ladder's exterior-only gate
     // was the only one, and the doors that do not pass through it - the
@@ -18961,7 +18985,14 @@ export async function bootWorld(canvas, renderer, params, status) {
    *  summaries walk the town map builds from, not the talk directory's
    *  doors. */
   const revealMemberGuildHalls = ({ witness = false } = {}) => {
-    if (witness) chapterSheet?.refresh();   // CHAP3c: the chapter sheet asked at a town's entry, for its halls' prices
+    if (witness || isOfflineChaptersActive()) chapterSheet?.refresh();   // CHAP3c: the chapter sheet asked at a town's entry, for its halls' prices
+    if (!onlineOn && isOfflineChaptersActive()) {
+      const stip = claimOfflineChapterStipend(playerEntity);
+      if (stip.gold > 0) {
+        townTalk.say(stip.message);
+        saveSoon?.changed?.();
+      }
+    }
     const px = playerTravelPixel();
     const key = `${px.x},${px.y}`;
     const dfLoc = locationIndex.get(key);
@@ -18986,6 +19017,13 @@ export async function bootWorld(canvas, renderer, params, status) {
     Promise.resolve(townTalk.ensureFactions?.()).then(() => {
       revealGuildHallsOnMap(revealingMemberships(playerEntity), locationId, buildings,   // AUDIT CHAP2 D4: either book's
         { factionName: (id) => { const n = townTalk.factionDict?.get(id)?.name; return n == null ? '' : getLocalizedFactionName(id, n); } });   // L10N3e: GetGuildName's GetFactionData, a translation's name for the id (ThievesGuild.cs:246, DarkBrotherhood.cs:255, PersistentFactionData.cs:176)
+      if (!onlineOn && isOfflineChaptersActive() && townTalk.factionDict) {
+        const reg = (() => { try { return maps.getRegionIndexAt(px.x, px.y); } catch { return dfLoc.regionIndex; } })();
+        if (Number.isInteger(reg)) {
+          const factions = hallFactionsOf(buildings, townTalk.factionDict);
+          if (factions.length) witnessOfflineRegionHalls(reg, factions, worldMinutes());
+        }
+      }
       // CHAP2a (Chapters-Arc 4): and online, at the entry edge, the town's guild halls read off these same buildings are
       // reported - once a UTC day a town, the Chapters' witnesses (net/npcHallBook.js). A town with none reports nothing.
       // AUDIT CHAP2 U1: only off the layout every client stands in - the homes' own gate (WD3): a town whose pinned layout
@@ -19722,6 +19760,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // anything; DFU's buttons hear both edges (Button.cs:79-92) and the
   // travel popup's EXIT is the deferral that needs the release.
   letGoOnBlur(keys, latch.edge);   // KEYS-BLUR: a key held as the page lost focus is let go
+  addEventListener('blur', () => { naval?.cancelAim?.(); });
   addEventListener('keyup', (e) => { keys.delete(e.code); noteKeyUp(latch.edge, e.code); peerMenuReader?.up(e.code); if (e.code === 'Escape') backButtonHeld = false; if (e.code === 'Escape' && escRelock) { const r = escRelock; escRelock = null; r(); } if (e.code === 'AltLeft' || e.key === 'Alt' || e.key === 'AltGraph') e.preventDefault(); townTalk.keyup(e); modes?.keyup?.(e); });   // ROAD-E E1: the up seam reaches BOTH slots this host feeds - the outer overlay and the mode machine's
   // U45: Actions.ActivateCursor (Enter) - PlayerMouseLook.cursorActive,
   // bound since I1 with no consumer, and the flag the large HUD's
@@ -21350,6 +21389,21 @@ export async function bootWorld(canvas, renderer, params, status) {
   createRaidHost({   // HOST-SPLIT: src/scenes/raidHost.js
     _foeInTownRect, _musicInLocationRect, _questLoc, _questRegionIndex, _questStore, cam, cityGuards, collider,
     enchantFeet, etherSea, exteriorFoePool, exteriorFoes, maps, player, playerTravelPixel, state,
+    isTownBusyByLiving: (px, py) => Boolean(_livingSceneHost?.hasActiveTownSiteAt?.(px, py)),
+    onOfflineRaidCleanse: (raid) => {
+      if (!onlineOn && isOfflineChaptersActive()) {
+        const res = recordOfflineDuty({
+          kind: 'raid',
+          id: `${raid.px},${raid.py}:${raid.startMinute}`,
+          region: raid.regionIndex,
+          worldMinutes: worldMinutes(),
+          playerEntity,
+          maps,
+        });
+        if (res.summaryLine) townTalk.say(res.summaryLine);
+        if (res.ok && res.credited?.length) saveSoon?.changed?.();
+      }
+    },
     get _musicLoc() { return _musicLoc; },
     get modes() { return modes; },
     get online() { return online; },
@@ -22257,24 +22311,37 @@ export async function bootWorld(canvas, renderer, params, status) {
       renownTracker.earn(xp, villainQuestLowers());   // PVP-VILLAIN-KEEP: a quest done lowers the villain meter
       sigilDrinks(xp);   // SIGIL1
     };
-  } else if (isOfflineFirmamentActive()) {
-    initOfflineRenown({
-      playerEntity,
-      firmBook,
-      say: (t) => townTalk?.say?.(t),
-    });
-    setRenownKillHandler((foe) => {
-      const xp = onOfflineFoeKilled(foe);
-      if (xp > 0) sigilDrinks(xp);
-    });
+  } else if (!params.has('online')) {
+    if (isOfflineFirmamentActive()) {
+      initOfflineRenown({
+        playerEntity,
+        firmBook,
+        say: (t) => townTalk?.say?.(t),
+      });
+      setRenownKillHandler((foe) => {
+        const xp = onOfflineFoeKilled(foe);
+        if (xp > 0) sigilDrinks(xp);
+      });
+    }
     const paid = new Set();
+    registerPlayerRestoreHook(() => paid.clear());
     renownQuestEnded = (q) => {
       if (!q?.questSuccess) return;
       const key = String(q.uid ?? q.questName ?? '');
       if (!key || paid.has(key)) return;
       paid.add(key);
-      const xp = onOfflineQuestEnded(playerEntity);
-      if (xp > 0) sigilDrinks(xp);
+      if (isOfflineFirmamentActive()) {
+        const xp = onOfflineQuestEnded(playerEntity);
+        if (xp > 0) sigilDrinks(xp);
+      }
+      if (isOfflineChaptersActive()) {
+        const reg = _questRegionIndex();
+        if (Number.isInteger(reg)) {
+          const res = recordOfflineDuty({ kind: 'quest', id: key, region: reg, worldMinutes: worldMinutes(), playerEntity, maps });
+          if (res.summaryLine) townTalk.say(res.summaryLine);
+          if (res.ok && res.credited?.length) saveSoon?.changed?.();
+        }
+      }
     };
   }
   registerTakeListener('breachBook', (item) => {
@@ -22309,7 +22376,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     visible: () => globalThis.document?.visibilityState !== 'hidden',
   });
   // the town's board, read where and while the town panel's frame finds the player in a town (AUDIT FB1029g P3: indoors too)
-  if (noticeBook) heartbeat.add('board', noticeBook.heartbeatPart(() => townPanel.boardTown(FRAME_LIVE_MS)));
+  if (noticeBook?.heartbeatPart) heartbeat.add('board', noticeBook.heartbeatPart(() => townPanel.boardTown(FRAME_LIVE_MS)));
   /** QUEST-PARTY (2026-09-26, Mac: "Party shares them"): THE PARTY'S LAW FOR A POOL'S QUEST FOES - one home for the
    *  open air's pool (onlineStart) and each building's (worldModes' interior pool, QUEST-PARTY phase 3b). A quest shared
    *  with the party streams its foes to the party, a member stands a party peer's, a peer's blow and a quest foe's hunt
@@ -26122,7 +26189,24 @@ export async function bootWorld(canvas, renderer, params, status) {
             playerPixel: () => playerTravelPixel(),
             renownLevel: () => getActiveOfflineRecord()?.renown ?? 1,
             sigilDrinks: (xp) => sigilDrinks?.(xp),
-            onOfflineStarHeld: (o) => questBridge?.onOfflineStarHeld?.(o),
+            onOfflineStarHeld: (o) => {
+              questBridge?.onOfflineStarHeld?.(o);
+              if (isOfflineChaptersActive()) {
+                const reg = _questRegionIndex();
+                if (Number.isInteger(reg)) {
+                  const res = recordOfflineDuty({
+                    kind: 'starfall',
+                    id: `star:${o?.n ?? offlineGameDay(worldMinutes())}:${o?.k ?? (o?.heart ? 'h' : 's')}`,
+                    region: reg,
+                    worldMinutes: worldMinutes(),
+                    playerEntity,
+                    maps,
+                  });
+                  if (res.summaryLine) townTalk.say(res.summaryLine);
+                  if (res.ok && res.credited?.length) saveSoon?.changed?.();
+                }
+              }
+            },
             qltf03NeedsHeart: () => questBridge?.qltf03NeedsHeart?.() ?? false,
             isIndoors: () => _mode() !== 'exterior',
           }),
@@ -28525,6 +28609,13 @@ export async function bootWorld(canvas, renderer, params, status) {
     now: () => Math.floor(playerTicker.classicMinutes),
     level: () => playerEntity.level | 0 || 1,
     entity: () => playerEntity,
+    onBountyPaid: ({ id, region }) => {
+      if (!onlineOn && isOfflineChaptersActive() && Number.isInteger(region)) {
+        const res = recordOfflineDuty({ kind: 'bounty', id, region, worldMinutes: worldMinutes(), playerEntity, maps });
+        if (res.summaryLine) townTalk.say(res.summaryLine);
+        if (res.ok && res.credited?.length) saveSoon?.changed?.();
+      }
+    },
     townName: (px, py) => String(locationIndex.get(`${px},${py}`)?.name ?? ''),
     regionAt: (px, py) => {
       const loc = locationIndex.get(`${px},${py}`);
@@ -28916,24 +29007,76 @@ export async function bootWorld(canvas, renderer, params, status) {
   // (BOARD_OPEN); until it has, and whenever it is not, the board is DFU's own - the rumour box - and the read that
   // settles it is asked (the town's board is read on arrival anyway, for the count over it).
   // CRAFT-WRITS (bible/06-Systems/Professions-Arc.md section 49): the Work tab's crafting writs, their goods out of the pack and the record
-  const craftWrits = createCraftWritHost({ player: () => playerEntity, session: () => realmSession, checkpoint: () => onlineCheckpoint(), saved: () => saveSoon.changed(), book: () => profBook });
+  onOfflineChaptersReset(() => profBook?.forgetWrits?.());
+  onOfflineChaptersChanged(() => {
+    profBook?.forgetWrits?.();
+    chapterBanners?.invalidate?.();
+  });
+  const craftWrits = createCraftWritHost({
+    player: () => playerEntity,
+    session: () => realmSession,
+    checkpoint: () => onlineCheckpoint(),
+    saved: () => saveSoon.changed(),
+    book: () => profBook,
+    offline: () => !params.has('online') && isOfflineChaptersActive(),
+  });
   const openNoticeBoard = (town, rumour) => {
     if (!noticeBook || !town) return false;
+    if (!onlineOn && !isOfflineChaptersActive()) return false;
     if (noticeBook.open !== true) { noticeBook.read(town.mapId); return false; }
     // PROF1: the Work tab - the town's region's Court writs - while the professions are this account's
     const region = (() => { try { return maps.getRegionIndexAt(town.px, town.py); } catch { return null; } })();
     const seatAt = seatHere(town.mapId);   // SEAT1b (Seats-Arc 7.9): the Seat tab, at a seat town's board alone
+    const isOffChap = !params.has('online') && isOfflineChaptersActive();
     const work = profBook?.state.open === true && Number.isInteger(region) ? {
       book: profBook, region, regionName: REGION_NAMES[region] ?? 'the region', countName: materialCountLabel,
       onTaken: (r) => profWritTaken(r),
       crafts: craftWrits,   // CRAFT-WRITS
       sayLate: (text) => chatNotice(text),   // AUDIT CHAP3 C5: a writ filled after the board closed says its line in the chat
       // CHAP4d: a chapter's Master names its Focus here, for the character playing
-      setFocus: hallDoor && realmSession ? (faction, focus) => hallDoor.focus(realmSession.id, faction, region, focus) : null,
+      setFocus: hallDoor && realmSession
+        ? (faction, focus) => hallDoor.focus(realmSession.id, faction, region, focus)
+        : (isOffChap ? (faction, focus) => { const r = setOfflineChapterFocus(faction, region, focus, worldMinutes(), playerEntity); if (r?.ok) saveSoon?.changed?.(); return Promise.resolve(r); } : null),
       // CHAP6c: and a member backs its chapter's Season's side here, for the character playing
-      back: hallDoor && realmSession ? (faction, side) => hallDoor.back(realmSession.id, faction, region, side) : null,
+      back: hallDoor && realmSession
+        ? (faction, side) => hallDoor.back(realmSession.id, faction, region, side)
+        : (isOffChap ? (faction, side) => { const r = backOfflineChapterSide(faction, region, side, worldMinutes(), playerEntity); if (r?.ok) saveSoon?.changed?.(); return Promise.resolve(r); } : null),
       // CHAP7b: and its guild's guildmaster bids for a chapter's patronage here, for the Season after
-      patron: hallDoor && realmSession ? (faction, marks) => hallDoor.patron(realmSession.id, faction, region, marks, mintMarksRid()) : null,
+      patron: hallDoor && realmSession
+        ? (faction, marks) => hallDoor.patron(realmSession.id, faction, region, marks, mintMarksRid())
+        : (isOffChap ? (faction) => { const r = sponsorOfflineChapterPatron(faction, region, worldMinutes(), playerEntity); if (r?.ok) saveSoon?.changed?.(); return Promise.resolve(r); } : null),
+      openRecords: isOffChap
+        ? () => {
+            const w = hallOfRecordsWindow({ name: town.name, region }, [], null, null, offlineHallOfRecordsData(region, playerEntity));
+            if (w) townTalk.showOverlay(w);
+          }
+        : null,
+      commissions: isOffChap
+        ? {
+            list: () => offlineRegionCommissions(region, offlineGameDay(worldMinutes()), {
+              maps,
+              tracks: profBook?.state?.tracks ?? {},
+              playerEntity,
+              worldMinutes: worldMinutes(),
+            }),
+            deliver: (commId) => {
+              const r = deliverOfflineCommission(commId, null, {
+                region,
+                worldMinutes: worldMinutes(),
+                maps,
+                playerEntity,
+                tracks: profBook?.state?.tracks ?? {},
+                grantTrackXp: (prof, xp) => grantOfflineTrackXp(prof, xp),
+                onRenown: (pts) => { if (pts > 0) addOfflineRenownXp(pts); },
+              });
+              if (r.ok) {
+                saveSoon.changed();
+                profBook?.refresh?.({ force: true })?.catch?.(() => {});
+              }
+              return r;
+            },
+          }
+        : null,
       // PROF6: the guild writs and commissions beside the Court's, while the Marks are this account's too
       ...(writBook && marksBook?.state?.open !== false ? {
         writs: writBook, regionNameOf: (r) => REGION_NAMES[r] ?? 'another region', pieces: commissionPieces,
@@ -28970,10 +29113,46 @@ export async function bootWorld(canvas, renderer, params, status) {
     } : null;
     return showNoticeWindow({
       town: { name: town.name, mapId: town.mapId }, rumour: rumour ?? [], bountyLine: !!town.bountyLine,
-      gate: () => noticeGateCard(), sd: () => noticeSdCard(), answer: (note) => answerNote(note), work, market,
-      vendors: market ? vendorBoardHost(region) : null,   // HOME-VENDOR: the region's traders, searched, a waypoint set on one
-      guilds: true,   // GUILD1e: the Guilds tab - the town's recruitment posters, and the reader's own guild's board
-      seatBattle: (st, f) => siegeEnter(st, f), seatRoyal: (st, r, w) => royalEnter(st, r, w), seatRecords: (st) => openRecordsFromBoard(st), seat: seatAt ? { seat: seatAt, book: seatBook, nameOf: (k) => seatAtMapId(townSeats, k)?.name ?? null, port: coastalAt(town.px, town.py, seaPixel, csaIsPortTown(town.px, town.py)), countName: materialCountLabel } : null,   // SEAT1b: a seat town's standings   // SEAT2a part four: the battle's door
+      offline: isOffChap,
+      gate: () => noticeGateCard(), sd: () => noticeSdCard(), answer: (note) => answerNote(note),
+      work: work ? { ...work, offline: isOffChap } : null,
+      suppliers: isOffChap && profBook?.state?.open === true
+        ? {
+            weavers: WEAVERS_STOCK,
+            apothecaries: APOTHECARY_STOCK,
+            smiths: SMITH_STOCK,
+            stores: () => profBook?.state?.stores ?? new Map(),
+            gold: () => totalGoldAmount(playerEntity),
+            name: (k) => materialLabel(k),
+            countName: materialCountLabel,
+            unitGold: offlineSupplierUnitGold,
+            buy: async (key, qty) => {
+              const r = await buyOfflineSupplierStock(key, qty, playerEntity, (k, n) => profBook.stock(k, n));
+              if (r.ok) saveSoon.changed();
+              return r;
+            },
+          }
+        : null,
+      chaptersOverview: isOffChap
+        ? {
+            get: () => getOfflineMyChaptersOverview(worldMinutes(), playerEntity, REGION_NAMES),
+            claimStipend: () => {
+              const r = claimOfflineChapterStipend(playerEntity);
+              if (r.gold > 0) saveSoon.changed();
+              return r;
+            },
+            setHeraldry: (f, b, d) => {
+              const r = setOfflineChapterHeraldry(f, b, d);
+              if (r.ok) saveSoon.changed();
+              return r;
+            },
+            openRecords: work?.openRecords ?? null,
+          }
+        : null,
+      market: isOffChap ? null : market,
+      vendors: isOffChap ? null : (market ? vendorBoardHost(region) : null),   // HOME-VENDOR: the region's traders, searched, a waypoint set on one
+      guilds: isOffChap ? false : true,   // GUILD1e: the Guilds tab - the town's recruitment posters, and the reader's own guild's board
+      seatBattle: (st, f) => siegeEnter(st, f), seatRoyal: (st, r, w) => royalEnter(st, r, w), seatRecords: (st) => openRecordsFromBoard(st), seat: isOffChap ? null : (seatAt ? { seat: seatAt, book: seatBook, nameOf: (k) => seatAtMapId(townSeats, k)?.name ?? null, port: coastalAt(town.px, town.py, seaPixel, csaIsPortTown(town.px, town.py)), countName: materialCountLabel } : null),   // SEAT1b: a seat town's standings   // SEAT2a part four: the battle's door
     });
   };
   /** AUDIT-SEATS (Seats-Arc 9.2): A SEAT'S HALL OF RECORDS FROM ITS BOARD - its Chronicle read as a book, in place of the
@@ -29035,6 +29214,29 @@ export async function bootWorld(canvas, renderer, params, status) {
    *  carried to the rooms - and the line the board's word says. */
   const profWritTaken = (r) => {
     const d = r?.data ?? {};
+    const isOff = d.offline === true || (!params.has('online') && isOfflineChaptersActive());
+    if (isOff) {
+      const pay = Math.max(0, Math.floor(Number(d.pay) || 0));
+      if (pay > 0) addGold(playerEntity, pay);
+      const credited = Math.max(0, Math.floor(Number(d.renown?.credited) || 0));
+      if (credited > 0 && isOfflineFirmamentActive()) {
+        addOfflineRenownXp(credited);
+        sigilDrinks(credited);
+      }
+      if (d.repFaction && Number(d.repDelta) > 0) {
+        ensureFactionRep(playerEntity);
+        changeReputation(playerEntity.factionRep, d.repFaction, Number(d.repDelta), true);
+      }
+      if (d.writ?.kind === 'potion' && alchemyProgressionMode() === 'csf') {
+        awardAlchemyProgression(playerEntity, { action: 'brew', atStation: true });
+      }
+      saveSoon?.changed?.();
+      const prof = professionName(d.track?.profession) || 'profession';
+      const xpVal = Number(d.xp ?? pay * 2);
+      const hall = isChapterWrit(d.writ?.kind) && !d.repeat ? hallPosterName(d.writ.faction) : null;
+      const merit = hall && Number(d.merit) > 0 ? `, ${Number(d.merit).toLocaleString('en-US')} Merit to its chapter here` : '';
+      return `Writ filled: ${pay.toLocaleString('en-US')} gold paid, ${credited.toLocaleString('en-US')} Renown and ${xpVal.toLocaleString('en-US')} ${prof} XP.${hall ? ` The ${hall} will remember it${merit}.` : ''}`;
+    }
     if (Number.isSafeInteger(d.balance)) marksBook?.set(d.balance);
     if (d.renown) {
       const a = renownAnswer({ ...d.renown, order: d.order ?? null }, d.renown.credited ?? 0, renownSaid);
@@ -31352,7 +31554,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     // CHAP7b (Chapters-Arc 8): the playing account's player guild - a chapter's patron's members pay the Thriving prices.
     // AUDIT CHAP5 C1: asked again, without waiting, when the book's look is old (the seats' own guildId's way) - the book
     // looks first at the Guild tab, so a fresh page's member paid the band's price until it was opened
-    guildId: () => { const g = guildBook; if (g?.stale?.()) g.refresh().catch(() => {}); return g?.guild?.id ?? null; },
+    guildId: () => { if (!onlineOn && isOfflineChaptersActive()) return OFFLINE_PATRON_GUILD_ID; const g = guildBook; if (g?.stale?.()) g.refresh().catch(() => {}); return g?.guild?.id ?? null; },
     // CHAP3c: a hall's chapter's Strength, its band on the hall - AUDIT CHAP3 C6: in the region the chapters are keyed by
     // (the politic map's, as the hall's witness and the board read it), never the location record's. CHAP6d: the whole
     // chapter (chapterSheet.js chapterOf) - its band and its Season on the hall
@@ -31367,7 +31569,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     },
     // CHAP4b: the rank the playing character's seat gives it at a hall of this guild here (the politic region, as the
     // sheet's); and the highest rank DFU's review gives while the Roll holds - 8 and 9 are seats (Chapters-Arc 3.5)
-    chapterSeatRank: (faction) => seatRankHere(faction),
+    chapterSeatRank: (faction) => (!onlineOn && isOfflineChaptersActive() ? offlineSeatRankHere(faction, _questRegionIndex(), worldMinutes()) : seatRankHere(faction)),
     // CHAP5a (Chapters-Arc 9): the hall's roll - its chapter here (the politic region, as the sheet's), its title and
     // lines off the sheet; null offline, for a chapter the sheet does not name, for a hidden guild
     chapterRoll: (faction) => {
@@ -31381,8 +31583,12 @@ export async function bootWorld(canvas, renderer, params, status) {
     // SEASON1 part three (Seats-Arc 9.2): a seat's Hall of Records - whether a town is a seat while the seats are open, and
     // its Chronicle read as a book's window (null where it cannot be read)
     hallOfRecords: {
-      here: (mapId) => !!seatHere(mapId),
+      here: (mapId) => (!onlineOn && isOfflineChaptersActive() ? true : !!seatHere(mapId)),
       read: async (mapId) => {
+        if (!onlineOn && isOfflineChaptersActive()) {
+          const r = _questRegionIndex() ?? 17;
+          return hallOfRecordsWindow({ name: _questLoc()?.name ?? 'Hall of Records', region: r }, [], null, null, offlineHallOfRecordsData(r, playerEntity));
+        }
         const seat = seatHere(mapId);
         if (!seat || !seatBook) return null;
         return hallOfRecordsRead(seat);   // CHAP4d: and the region's chapters' Chronicle; AUDIT CHAP4 C5, C6: the one read, both together
@@ -31525,9 +31731,14 @@ export async function bootWorld(canvas, renderer, params, status) {
     modStartLoad: () => {
       crewAshore.clear();
       clearSworn();
+      conjurationAshore.clear();
+      championAshore.clear();
+      undeadAshore.clear();
+      _livingSceneHost?.resetCompanionState?.();
+      _livingSceneHost?.clear();
       clearApotheosisChampions();
       clearQuarantinePasses();
-      cancelTacticalConsume(); resetTacticalCast();
+      resetTacticalConsume(); resetTacticalCast();
       resetActiveBlock();
       dismissAllMinions();
       clearAllUndeadMinions();
@@ -31710,6 +31921,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     activateGrave: (g, mode) => activateGrave(g, mode),   // SEARCH1
     boardTargets: () => {
       const out = [];
+      const showNoticeBoards = isOfflineChaptersActive() || onlineOn;
       for (const p of built.values()) {
         if (!p.boards?.length) continue;
         const t = state.pixelTranslation(p.px, p.py);
@@ -31719,13 +31931,14 @@ export async function bootWorld(canvas, renderer, params, status) {
           ? dfLoc.regionIndex
           : (() => { try { return maps.getRegionIndexAt(p.px, p.py); } catch { return null; } })();
         p.boards.forEach((b, i) => {
-          if (!bountySet.has(i)) return;
+          const isBounty = bountySet.has(i);
+          if (!isBounty && !showNoticeBoards) return;
           out.push({
             box: {
               min: [b.box[0] + t[0], b.box[1] + t[1], b.box[2] + t[2]],
               max: [b.box[3] + t[0], b.box[4] + t[1], b.box[5] + t[2]],
             },
-            isBounty: true,
+            isBounty,
             px: p.px,
             py: p.py,
             name: dfLoc?.name ?? '',
@@ -31738,6 +31951,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     },
     activateBoard: (idx) => {
       const boards = [];
+      const showNoticeBoards = isOfflineChaptersActive() || onlineOn;
       for (const p of built.values()) {
         if (!p.boards?.length) continue;
         const dfLoc = locationIndex.get(`${p.px},${p.py}`);
@@ -31746,9 +31960,11 @@ export async function bootWorld(canvas, renderer, params, status) {
           ? dfLoc.regionIndex
           : (() => { try { return maps.getRegionIndexAt(p.px, p.py); } catch { return null; } })();
         p.boards.forEach((b, i) => {
-          if (!bountySet.has(i)) return;
+          const isBounty = bountySet.has(i);
+          if (!isBounty && !showNoticeBoards) return;
           boards.push({
-            isBounty: true,
+            isBounty,
+            bountyLine: bountySet.size > 0,
             px: p.px,
             py: p.py,
             name: dfLoc?.name ?? '',
@@ -31759,11 +31975,14 @@ export async function bootWorld(canvas, renderer, params, status) {
       }
       const target = boards[idx];
       if (!target) return false;
-      const town = { px: target.px, py: target.py, name: target.name, mapId: target.mapId, region: target.region };
+      const town = { px: target.px, py: target.py, name: target.name, mapId: target.mapId, region: target.region, bountyLine: target.bountyLine };
       if (target.isBounty) {
         return bountyHost?.openBoard(town) ?? false;
       }
-      return false;
+      const rumour = [...(rumorMill.getNewsOrRumorsForBulletinBoard() ?? [])];
+      const omen = starfall?.boardNote?.(town.px, town.py);
+      if (omen) rumour.unshift(typeof omen === 'string' ? omen : `${omen.title}: ${omen.text}`);
+      return openNoticeBoard(town, rumour);
     },
     lampClaim: _accountLamp ? () => _accountLamp.claim() : undefined,   // LAMP-KEEPER II: a lamp keeper spoken to - I Love Lamp, the account's
     lampAccount: _accountLamp ? () => _accountLamp.account() : undefined,   // AUDIT FIVE-ASKS D2: whose it is - another sign-in asks afresh
@@ -32053,6 +32272,7 @@ export async function bootWorld(canvas, renderer, params, status) {
         '  sea chart [near|n]                         - give Treasure Charts or mark cache at current pixel',
         '  sea cache                                  - drop nearest held Treasure Cache ~120m ahead',
         '  sea mats                                   - grant ship refit materials (timber, oil, iron, stores, steel)',
+        '  sea shipyard                               - grant owned ship + refit materials + gold and warp to a Shipmaster',
         '  sea goto <bay|cache>                       - warp to open Iliac Bay (aboard ship) or first cache pixel',
         '  sea clear                                  - remove spawned AI ships',
       ].join('\n');
@@ -32165,6 +32385,70 @@ export async function bootWorld(canvas, renderer, params, status) {
       surfacePlayer();
       return 'Added ship refit materials: 10 Wood Bundles, 10 Oil, 10 Iron, 10 Carpenter\'s Stores, 5 Steel Ingots.';
     }
+    if (sub === 'shipyard' || sub === 'yard') {
+      if (csaRuntime?.isSailing?.()) csaCall(() => csaRuntime.StopSailing());
+      const ports = navalPortList();
+      const port = ports.find((p) => p.name === 'Daggerfall')
+        ?? ports.find((p) => p.name === 'Wayrest')
+        ?? ports.find((p) => p.name === 'Sentinel')
+        ?? ports[0];
+      if (!port) return 'No coastal port found.';
+      const unreg = (csaRuntime?.AllBoats ?? []).find((b) => b && !b.uid);
+      if (unreg) {
+        const deed = mintDeed(unreg.hull, unreg.variant ?? 0, csaNewItemUid(), CSA_HULL_PRICES[unreg.hull] ?? 25000);
+        titleDeed(deed, { port: { name: port.name } });
+        unreg.uid = deed.UID;
+        unreg.itemValue = deed.value;
+        knowShip(unreg.uid, unreg.hull, unreg.variant ?? 0, unreg.itemValue);
+      }
+      for (const b of [...(csaRuntime?.AllBoats ?? [])]) {
+        if (!b?.uid) continue;
+        csaCall(() => csaRuntime.LayUpBoat?.(b));
+        setShipPort(b.uid, { name: port.name });
+      }
+      if (!fleetShips().length) {
+        const deed = mintDeed(2, 0, csaNewItemUid(), CSA_HULL_PRICES[2] ?? 25000);
+        titleDeed(deed, { port: { name: port.name } });
+      } else {
+        const first = fleetShips()[0];
+        if (first && first.port?.name !== port.name) setShipPort(first.uid, { name: port.name });
+      }
+      playerEntity.items ??= [];
+      const grant = (group, templateIndex, stackCount) =>
+        addItem(playerEntity.items, mintCondition(setItemFields({ group, templateIndex, material: 0, flags: 0, variant: 0, message: 0, stackCount })));
+      grant('UselessItems2', 1604, 10);
+      grant('UselessItems2', 252, 10);
+      grant('MetalIngredients', 71, 10);
+      addItem(playerEntity.items, mintStores(10));
+      grant('UselessItems2', 621, 5);
+      if ((playerEntity.goldPieces ?? 0) < 10000) addGoldPieces(playerEntity, 10000 - (playerEntity.goldPieces ?? 0));
+      surfacePlayer();
+      _teleportToPixel(port.px, port.py).then(() => {
+        for (const p of built.values()) {
+          const site = p?.portSites?.find((s) => s.kind === 'shipyard');
+          if (!site || !p.locOrigin) continue;
+          const t = state.pixelTranslation(p.px, p.py, [0, 0, 0]);
+          const atX = t[0] + p.locOrigin[0] + site.x;
+          const atZ = t[2] + p.locOrigin[2] + site.z;
+          const a = ((site.yaw ?? 0) * Math.PI) / 180;
+          const c = Math.cos(a), s = Math.sin(a);
+          const sx = atX + 0.8 * c + 4.4 * s;
+          const sz = atZ - 0.8 * s + 4.4 * c;
+          const kx = atX + 3.05 * c + 4.4 * s;
+          const kz = atZ - 3.05 * s + 4.4 * c;
+          const sy = surfaceAt(sx, sz);
+          if (Number.isFinite(sy)) {
+            player.spawn(sx, sy + 0.15, sz);
+            cam.yaw = Math.atan2(kx - sx, kz - sz);
+            lookFilter.settle();
+            cam.pos = player.eyeAt();
+          }
+          break;
+        }
+        townTalk.say(`Arrived at ${port.name}'s shipyard with owned ship, 10,000+ gold, and refit materials!`, 6);
+      }, (e) => console.warn('[sea shipyard] teleport failed', e));
+      return `Granted ship + refit materials + gold. Teleporting to ${port.name}'s shipyard...`;
+    }
     if (sub === 'goto') {
       const target = String(args[1] ?? 'bay').toLowerCase();
       if (target === 'cache') {
@@ -32185,8 +32469,8 @@ export async function bootWorld(canvas, renderer, params, status) {
     }
     return 'Unknown subcommand. Type "sea help".';
   };
-  registerCommand('sea', 'Naval sandbox testing commands (spawn, crew, shot, chart, cache, goto)', 'sea <help|status|spawn|crew|shot|repair|chart|cache|goto|clear>', runSeaCommand);
-  registerCommand('naval', 'Alias for sea console command', 'naval <help|status|spawn|crew|shot|repair|chart|cache|goto|clear>', runSeaCommand);
+  registerCommand('sea', 'Naval sandbox testing commands (spawn, crew, shot, chart, cache, mats, shipyard, goto)', 'sea <help|status|spawn|crew|shot|repair|chart|cache|mats|shipyard|goto|clear>', runSeaCommand);
+  registerCommand('naval', 'Alias for sea console command', 'naval <help|status|spawn|crew|shot|repair|chart|cache|mats|shipyard|goto|clear>', runSeaCommand);
   setDebugSceneContext({
     advanceTime: (minutes) => {
       setSyntheticTimeIncrease(true);
@@ -32430,7 +32714,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       if (modes?.mode === 'dungeon' && dCtx?.spawnLooseFoe) {
         f = await dCtx.spawnLooseFoe(mType, spawnPos, { yawRad: yaw + Math.PI, level: lvl });
       } else if (exteriorFoes?.spawnFoe) {
-        f = await exteriorFoes.spawnFoe(mType, spawnPos, { yaw: yaw + Math.PI, feetGiven: true, loose: true, transient: true, managed: true, band: false, level: lvl });
+        f = await exteriorFoes.spawnFoe(mType, spawnPos, { yaw: yaw + Math.PI, feetGiven: true, loose: true, managed: true, band: false, level: lvl });
       }
       if (f) {
         f.livingRole = 'rival_adventurer';
@@ -33003,6 +33287,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     },
     apotheosisEnterOrrery: async () => modes?.enterApotheosisOrrery?.() ?? false,
     apotheosisOpenPortal: (opts) => openDivinePortal(opts),
+    openWardrobe: (opts) => modes?.openWardrobe?.(opts) ?? { ok: false, reason: 'unavailable' },
     getChampionBodies: () => championAshore.bodies(),
     getNearbyWitnessCount: () => {
       const origin = walkMode && playerSpawned ? player.pos : cam.pos;
@@ -33925,8 +34210,13 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       const id = key.slice(8);
       const s = harbourOffice.sites().find((x) => x.id === id);
       if (s && travelViewCanGo()) {
-        const o = mapPixelToWorldCoords(Math.floor(s.px), Math.floor(s.py));
-        travelViewWalkTo(tvSceneOf(o.x + 16384, o.z + 16384, 0), { x: Math.floor(s.px), y: Math.floor(s.py) });
+        const live = naval?.siteWorldPos?.(s.id);
+        if (live && Number.isFinite(live[0]) && Number.isFinite(live[2])) {
+          travelViewWalkTo([live[0], live[1] ?? 0, live[2]], { x: Math.floor(s.px), y: Math.floor(s.py) });
+        } else {
+          const o = mapPixelToWorldCoords(Math.floor(s.px), Math.floor(s.py));
+          travelViewWalkTo(tvSceneOf(o.x + 16384, o.z + 16384, 0), { x: Math.floor(s.px), y: Math.floor(s.py) });
+        }
       }
       return;
     }
@@ -34018,6 +34308,26 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
           cached = { summaries, localPos, gates, landmarks, doorGen: -1, doorByKey: new Map(), questSig: null };
           _tvBldCache.set(b, cached);
         }
+        const showNoticeBoardLm = isOfflineChaptersActive() || onlineOn;
+        const lmWithBoards = showNoticeBoardLm && b.boards?.length
+          ? [
+              ...cached.landmarks,
+              ...b.boards
+                .map((bd, i) => ({ bd, i }))
+                .filter(({ i }) => !(b.bounty?.has(i)))
+                .map(({ bd, i }) => {
+                  const bx = (bd.box[0] + bd.box[3]) * 0.5 - b.locOrigin[0];
+                  const bz = (bd.box[2] + bd.box[5]) * 0.5 - b.locOrigin[2];
+                  const by = bd.box[4] - b.locOrigin[1];
+                  return {
+                    id: `notice-board-${i}`,
+                    name: t('notice.board.title', 'Notice Board'),
+                    local: [bx, by + 2.5, bz],
+                    walkLocal: [bx, bd.box[1] - b.locOrigin[1], bz],
+                  };
+                }),
+            ]
+          : cached.landmarks;
         if (cached.doorGen !== doorGeneration) {
           cached.doorGen = doorGeneration;
           cached.doorByKey.clear();
@@ -34069,7 +34379,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
           questKeys,
           ownHomes,
           gates: cached.gates,
-          landmarks: cached.landmarks,
+          landmarks: lmWithBoards,
         });
         for (const item of items) {
           const local = item.local ?? cached.localPos.get(item.buildingKey);
@@ -34583,6 +34893,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     myGuildTag, owForecast, params, player, playerTravelPixel, questPixel, seaRaidPeerChase, townEcon, state, travelViewBands,
     travelViewBuildings,
     seaSites: () => seaSitesToMapMarks(harbourOffice.sites()),
+    seaSiteNativePos: (id) => { const p = naval?.siteWorldPos?.(id); return p ? state.worldCoords(p) : null; },
     travelViewCamps, travelViewDungeons, travelViewFarPlaces, travelViewPlaces, travelViewRaiders, travellerBook, tvPlaceRect, tvPlaceSummary,
     tvRaid, tvSceneKept, tvTrip, tvTripLive, walkMode, wildCampKeys, wildHidesPlayer,
     get _sharedOffsetMs() { return _sharedOffsetMs; },
@@ -35354,7 +35665,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     mwViewStepOrbitInput({
       toggleHeld: held(keys, 'TogglePerspective'),
       orbitKeyHeld: held(keys, 'CameraOrbit'),
-      blocked: !walkMode || gamePaused() || pointerSurfaces.size > 0 || _loading || (modes?.overlayHeld ?? false) || modeWheel.isOpen() || !!travelView?.active || !!yards?.flying?.() || !!poiEditor?.active?.(),
+      blocked: !walkMode || gamePaused() || pointerSurfaces.size > 0 || _loading || (modes?.overlayHeld ?? false) || !!modes?.decorFlying?.() || modeWheel.isOpen() || !!travelView?.active || !!yards?.flying?.() || !!poiEditor?.active?.(),
       dt,
     });
     if (modes.frame(dt, now)) {
@@ -38353,7 +38664,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     // bodies, the duel walls and the gate's fire - an opaque pass that writes depth drawn after them painted over every
     // glow in front of it. AUDIT GUILD1d R1: the wind's own 0..1 (`strength01`), never the lab's 0..200 slider
     const frameBanners = () => {   // PERF-V8
-    if (hallBanners || seatBanners) {
+    if (hallBanners || seatBanners || chapterBanners) {
       const hung = bannersHung();   // SEAT1a: the seats' banners with the halls'
       if (hung.length && bannerPass.draw(hung, proj, view, wxEye32, now / 1000, {
         light: { sunDir: renderer._lightDir, amb: renderer._ambient, sunCol: renderer._sunColor, sunScale: renderer._sunScale, moonDir: renderer._moonDir, moonScale: renderer._moonScale, moonCol: renderer._moonColor },   // AUDIT GUILD1d R9: and the moon, as the grass takes it

@@ -256,6 +256,8 @@ import {
 } from '../combat/combatFeel.js';
 import { activeBlockOn, combatParryGlintMode, blockProfileFor, triggerActiveBlockDemo } from '../combat/activeBlock.js';
 import { modernMouseCombatOn } from '../ui/input.js';
+import { LOOK_KIND_ORDER } from '../net/appearanceLaw.js';
+import { looksCount, lookGroups, unlockAllAppearances, resetAppearances } from './appearances.js';
 import { bloodAtlas } from '../combat/blood/bloodArt.js';
 import {
   COMBAT_LETHALITY_ORDER,
@@ -364,11 +366,44 @@ import { survivalOf, heartyMeal, DRINK_CATEGORIES, DRINK_BUFF_MINUTES, activeDri
 import { createSurvivalItem, TEMPLATE } from './survival/items.js';
 import { rollOfflinePreApotheosisSpoils, mintOfflineGun, noteRelicFind } from './offlineRelicLoot.js';
 import { createInfiniteArrow, INFINITE_ARROW_TEMPLATE } from './infiniteArrow.js';
+import {
+  isOfflineChaptersActive,
+  offlineGameDay,
+  offlineCurrentTurnedWeek,
+  offlineSeasonOfWeek,
+  offlineWeeksPerSeason,
+  offlineRegionWritTable,
+  ensureRegionChapterRecords,
+  forceOfflineChapterTurning,
+  setOfflineChapterStrength,
+  setOfflineChapterEvent,
+  setOfflineChapterShut,
+  getOfflineChapterHistory,
+  getOfflineMeritRow,
+  recordOfflineDuty,
+  setOfflineChapterSeat,
+  setOfflineChapterFocus,
+  setOfflineChapterPatron,
+  setOfflineChapterHeraldry,
+  getOfflineChapterHeraldry,
+  claimOfflineChapterStipend,
+  buyOfflineSupplierStockSync,
+  setOfflineChapterMerit,
+  offlineRegionCommissions,
+  getOfflineMyChaptersOverview,
+  LT_SETTLEMENT_DEFENSE_EVENTS,
+  recordOfflineLtDefenseDuty,
+} from './offlineChapters.js';
+import { mintPiece } from './smithItems.js';
+import { writPotionKey, craftProductOf } from '../net/craftWritLaw.js';
+import { RECIPES } from '../net/recipeLaw.js';
+import { createPotion } from './loot/loot.js';
+import { hallPosterName, chapterBandOf } from '../net/npcChapterLaw.js';
 import { createMortarAndPestle } from './mortarAndPestle.js';
 import { getModCustomItemMeta, isModDataSynced, syncModData } from './mods/modDataSync.js';
 import { discoverMods, isModsInitialized } from './mods/modRegistry.js';
 import { isSkyrimAlchemyOn, getAlchemySkillContext, computeAlchemyPotentChance } from './alchemy/alchemyEngine.js';
-import { setOfflineProfessionRank } from './offlineProfessions.js';
+import { setOfflineProfessionRank, creditOfflineStore } from './offlineProfessions.js';
 import { allAlchemyIngredientIds } from './alchemy/alchemyIngredients.js';
 import { revealAllAlchemyEffects, resetAlchemyKnowledge, alchemyDiscoveryStats } from './alchemy/alchemyStore.js';
 import { equippedPoisonableWeapons } from './alchemy/weaponPoison.js';
@@ -402,6 +437,11 @@ export function setDebugSceneContext(ctx) {
 export const registerConsoleSceneContext = setDebugSceneContext;
 export function getDebugSceneContext() {
   return _sceneContext;
+}
+
+let _debugConsoleHooks = null;
+export function registerDebugConsoleHooks(hooks) {
+  _debugConsoleHooks = hooks ?? null;
 }
 
 /** ConsoleCommand's ctor (ConsoleCommand.cs:12-18): an empty or
@@ -2007,6 +2047,68 @@ registerCommand('bestiary', 'Bestiary QA tools: bestiary status | unlock <id|all
   return `Bestiary: ${seen}/${list.length} discovered, ${mastered}/${list.length} mastered.`;
 });
 
+function handleWardrobeCommand(args = []) {
+  const actor = getDebugSceneContext()?.playerEntity ?? playerEntity;
+  if (!actor) return 'Error: playerEntity is not initialized.';
+  const sub = String(args[0] ?? 'status').toLowerCase();
+  if (sub === 'unlock' || sub === 'all') {
+    const rawKind = sub === 'all' ? 'all' : String(args[1] ?? 'all').trim();
+    if (!rawKind || rawKind.toLowerCase() === 'all') {
+      const res = unlockAllAppearances(actor);
+      surfacePlayer?.();
+      return res.added > 0
+        ? `Unlocked ${res.added} new Wardrobe styles (${res.held}/${res.total} collected).`
+        : `All ${res.total} Wardrobe styles are already unlocked (${res.held}/${res.total}).`;
+    }
+    const res = unlockAllAppearances(actor, rawKind);
+    if (!res.ok) return `Unknown Wardrobe kind "${rawKind}". Valid kinds: ${LOOK_KIND_ORDER.join(', ')}`;
+    surfacePlayer?.();
+    return `Unlocked ${res.added} new "${res.kind}" Wardrobe styles (${res.held}/${res.total} collected).`;
+  }
+  if (sub === 'reset') {
+    const empty = String(args[1] ?? '').toLowerCase() === 'empty';
+    const res = resetAppearances(actor, { rescan: !empty });
+    surfacePlayer?.();
+    return empty
+      ? `Cleared all collected Wardrobe styles (0/${res.total}).`
+      : `Reset Wardrobe styles to currently held gear (${res.held}/${res.total} collected).`;
+  }
+  if (sub === 'open') {
+    const ctx = getDebugSceneContext();
+    if (typeof ctx?.openWardrobe !== 'function') return 'Wardrobe window is unavailable in this scene.';
+    const consoleOpen = !!_debugConsoleHooks?.isOpen?.();
+    const res = ctx.openWardrobe({ consoleOpen, closeConsole: () => _debugConsoleHooks?.close?.() });
+    if (res?.ok) return 'Opened Wardrobe window.';
+    if (res?.reason === 'already_open') return 'Wardrobe window is already open.';
+    if (res?.reason === 'busy') return 'Close the current menu or overlay first before opening the Wardrobe.';
+    return 'Wardrobe window cannot be opened right now.';
+  }
+  if (sub === 'status') {
+    const { held, total } = looksCount(actor);
+    const parts = lookGroups(actor).map((g) => `${g.kind}:${g.held}/${g.total}`).join(', ');
+    return `Wardrobe appearances: ${held}/${total} collected.\n${parts}\nUsage: wardrobe <status | unlock [all|<kind>] | reset [empty] | open>`;
+  }
+  return 'Usage: wardrobe <status | unlock [all|<kind>] | reset [empty] | open>';
+}
+registerCommand(
+  'wardrobe',
+  'Manage Wardrobe (Appearances) transmog styles: wardrobe <status | unlock [all|<kind>] | reset [empty] | open>',
+  'wardrobe <status | unlock [all|<kind>] | reset [empty] | open>',
+  handleWardrobeCommand,
+);
+registerCommand(
+  'appearances',
+  'Alias for wardrobe command',
+  'appearances <status | unlock [all|<kind>] | reset [empty] | open>',
+  handleWardrobeCommand,
+);
+registerCommand(
+  'unlock_wardrobe',
+  'Unlock all Wardrobe (Appearances) transmog styles immediately',
+  'unlock_wardrobe',
+  () => handleWardrobeCommand(['unlock', 'all']),
+);
+
 function handleSetMaxMagicka(args = []) {
   if (!playerEntity) return 'No player entity found.';
   defineLiveMaxMagicka(playerEntity);
@@ -2933,6 +3035,281 @@ function handleProfCommand(args = []) {
   return 'Usage: prof <list | set <name> <level> | addxp <name> <amount>>';
 }
 registerCommand('prof', 'Manage offline crafting and gathering professions: prof <list|set|addxp>', 'prof <list|set <name> <level>|addxp <name> <amount>>', handleProfCommand);
+
+registerCommand(
+  'chapters',
+  'Offline Guild Chapters: chapters <status|turn|season|set|merit|event|shut|duty|seat|focus|patron|heraldry|stipend|buy|commissions|overview|give|raid|history>',
+  'chapters <status|turn|season|set|merit|event|shut|duty|seat|focus|patron|heraldry|stipend|buy|commissions|overview|give|raid|history>',
+  (args = []) => {
+    const sub = String(args[0] || 'status').toLowerCase();
+    const wm = worldMinutes();
+    const curReg = defaultRegion();
+    const regName = (r) => REGION_NAMES[r] ?? `Region ${r}`;
+
+    if (sub === 'status') {
+      const r = args[1] != null ? parseInt(args[1], 10) : curReg;
+      if (!Number.isInteger(r) || r < 0 || r > 70) return 'Region must be 0..70.';
+      const day = offlineGameDay(wm);
+      const week = offlineCurrentTurnedWeek(wm);
+      const season = offlineSeasonOfWeek(week);
+      const list = ensureRegionChapterRecords(r, wm);
+      const lines = [
+        `Offline Chapters [${isOfflineChaptersActive() ? 'ACTIVE' : 'OFF'}] — ${regName(r)} (${r}) | Day ${day} | Week ${week} | Season ${season + 1}`,
+      ];
+      for (const c of list) {
+        const band = chapterBandOf(c.strength).name;
+        const m = getOfflineMeritRow(c.faction, r, week);
+        const name = hallPosterName(c.faction) ?? `Faction ${c.faction}`;
+        lines.push(
+          `  [${c.faction}] ${name} | Str ${c.strength} (${band}) | Event: ${c.event}${c.doctrine ? ` | Doc: ${c.doctrine}` : ''}${c.shut ? ' | SHUT' : ''} | Merit: ${m.merit}/${m.max}`,
+        );
+      }
+      return lines.join('\n');
+    }
+    if (sub === 'turn') {
+      const n = args[1] != null ? Math.max(1, parseInt(args[1], 10) || 1) : 1;
+      const res = forceOfflineChapterTurning(n, { region: curReg, worldMinutes: wm, playerEntity });
+      const lines = [`Advanced ${res.weeksAdvanced} turning(s) -> Week ${res.currentWeek}, Season ${res.currentSeason + 1}.`];
+      for (const e of res.events.slice(-10)) lines.push(`  - ${e.text}`);
+      return lines.join('\n');
+    }
+    if (sub === 'season') {
+      const r = args[1] != null ? parseInt(args[1], 10) : curReg;
+      const curW = offlineCurrentTurnedWeek(wm);
+      const wps = offlineWeeksPerSeason();
+      const rem = wps - (curW % wps);
+      const res = forceOfflineChapterTurning(rem, { region: Number.isInteger(r) ? r : curReg, worldMinutes: wm, playerEntity });
+      const lines = [`Rolled over ${res.weeksAdvanced} week(s) -> Season ${res.currentSeason + 1} (Week ${res.currentWeek}).`];
+      for (const e of res.events.slice(-12)) lines.push(`  - ${e.text}`);
+      return lines.join('\n');
+    }
+    if (sub === 'set') {
+      const fid = parseInt(args[1], 10);
+      const str = parseInt(args[2], 10);
+      const r = args[3] != null ? parseInt(args[3], 10) : curReg;
+      const c = setOfflineChapterStrength(fid, r, str, wm);
+      if (!c) return 'Usage: chapters set <factionId> <0..100> [region]';
+      return `Set [${fid}] in ${regName(r)} to Strength ${c.strength} (${chapterBandOf(c.strength).name}).`;
+    }
+    if (sub === 'merit') {
+      const fid = parseInt(args[1], 10);
+      const amt = parseInt(args[2], 10);
+      const r = args[3] != null ? parseInt(args[3], 10) : curReg;
+      const m = setOfflineChapterMerit(fid, r, amt, wm);
+      if (!m) return 'Usage: chapters merit <factionId> <0..600> [region]';
+      return `Set [${fid}] in ${regName(r)} weekly Merit to ${m.earned}/${m.max} (Week ${m.week}).`;
+    }
+    if (sub === 'event') {
+      const fid = parseInt(args[1], 10);
+      const ev = String(args[2] || '').toLowerCase();
+      const r = args[3] != null ? parseInt(args[3], 10) : curReg;
+      const c = setOfflineChapterEvent(fid, r, ev, wm);
+      if (!c) return 'Usage: chapters event <factionId> <calm|schism|succession|crackdown|rivalry> [region]';
+      return `Set [${fid}] in ${regName(r)} event to ${c.event}.`;
+    }
+    if (sub === 'shut') {
+      const fid = parseInt(args[1], 10);
+      const on = ['on', 'true', '1', 'yes'].includes(String(args[2] || '').toLowerCase());
+      const r = args[3] != null ? parseInt(args[3], 10) : curReg;
+      const c = setOfflineChapterShut(fid, r, on, wm);
+      if (!c) return 'Usage: chapters shut <factionId> <on|off> [region]';
+      return `Set [${fid}] in ${regName(r)} halls shut=${c.shut ? 'YES' : 'NO'}.`;
+    }
+    if (sub === 'duty') {
+      const action = String(args[1] || 'list').toLowerCase();
+      if (action === 'defend') {
+        const evtId = String(args[2] || 'EVT_WAR_ORSINIUM_RAID');
+        const regArg = args[3] != null ? parseInt(args[3], 10) : curReg;
+        const targetReg = Number.isInteger(regArg) ? regArg : curReg;
+        const res = recordOfflineLtDefenseDuty({
+          eventId: evtId,
+          stance: 'defenders',
+          region: targetReg,
+          worldMinutes: wm,
+          playerEntity,
+          maps: getDebugSceneContext()?.maps ?? null,
+          id: `console:${Date.now()}:${Math.floor(Math.random() * 1000)}`,
+        });
+        if (!res.ok) return `Duty not credited for ${evtId} in ${regName(targetReg)} (must be one of the 16 LT defense events).`;
+        return res.summaryLine || `Credited LT settlement defense (${evtId}) in ${regName(targetReg)} (no eligible member chapters here).`;
+      }
+      if (action === 'raid' || action === 'defense' || action === 'starfall' || action === 'bounty' || action === 'quest') {
+        const r = args[2] != null ? parseInt(args[2], 10) : curReg;
+        const res = recordOfflineDuty({ kind: action, id: `cmd:${action}:${Date.now()}`, region: r, worldMinutes: wm, playerEntity });
+        if (!res.ok) return 'Usage: chapters duty <list|defend [eventId] [region]|starfall|bounty|quest> [region]';
+        return res.summaryLine || `Recorded duty '${action}' in ${regName(r)} (no eligible member chapters here).`;
+      }
+      const list = [...LT_SETTLEMENT_DEFENSE_EVENTS].map(
+        (id) => `  - ${id}${id === 'EVT_UNDEAD_HORDE_INVASION' ? ' (2x Merit)' : ''}`,
+      );
+      return [
+        `LT Settlement Defense Events (${LT_SETTLEMENT_DEFENSE_EVENTS.size}):`,
+        ...list,
+        'Usage: chapters duty defend [eventId] [region]',
+      ].join('\n');
+    }
+    if (sub === 'seat') {
+      const fid = parseInt(args[1], 10);
+      const seat = String(args[2] || '').toLowerCase();
+      const r = args[3] != null ? parseInt(args[3], 10) : curReg;
+      const val = seat === 'master' || seat === 'officer' ? seat : null;
+      const c = setOfflineChapterSeat(fid, r, val, wm);
+      if (!c) return 'Usage: chapters seat <factionId> <none|officer|master> [region]';
+      return `Set [${fid}] in ${regName(r)} chair=${c.playerSeat ?? 'none'}.`;
+    }
+    if (sub === 'focus') {
+      const fid = parseInt(args[1], 10);
+      const focus = String(args[2] || '').toLowerCase();
+      const r = args[3] != null ? parseInt(args[3], 10) : curReg;
+      const res = setOfflineChapterFocus(fid, r, focus, wm, playerEntity, { force: true });
+      if (!res.ok) return `Could not set focus (${res.error}).`;
+      return `Set [${fid}] in ${regName(r)} weekly focus to '${focus}'.`;
+    }
+    if (sub === 'patron') {
+      const fid = parseInt(args[1], 10);
+      const on = ['on', 'true', '1', 'yes'].includes(String(args[2] || '').toLowerCase());
+      const r = args[3] != null ? parseInt(args[3], 10) : curReg;
+      const c = setOfflineChapterPatron(fid, r, on, wm);
+      if (!c) return 'Usage: chapters patron <factionId> <on|off> [region]';
+      return `Set [${fid}] in ${regName(r)} Patron=${c.patron ? 'YES' : 'NO'}.`;
+    }
+    if (sub === 'heraldry') {
+      if (args.length < 4) {
+        const h = getOfflineChapterHeraldry();
+        return `Current heraldry: field=${h.field}, border=${h.border}, device=${h.device}`;
+      }
+      const res = setOfflineChapterHeraldry(String(args[1]).toLowerCase(), String(args[2]).toLowerCase(), String(args[3]).toLowerCase());
+      if (!res.ok) return 'Usage: chapters heraldry <field> <border> <device> (field != border, field != ash)';
+      return `Updated heraldry: field=${res.heraldry.field}, border=${res.heraldry.border}, device=${res.heraldry.device}`;
+    }
+    if (sub === 'stipend') {
+      const st = claimOfflineChapterStipend(playerEntity);
+      return st.gold > 0 ? st.message : 'No council stipend waiting to be claimed.';
+    }
+    if (sub === 'buy') {
+      const key = String(args[1] || '').trim();
+      const qty = args[2] != null ? parseInt(args[2], 10) : 1;
+      if (!key) return 'Usage: chapters buy <materialKey> [qty]';
+      const r = buyOfflineSupplierStockSync(key, qty, playerEntity, (k, n) => creditOfflineStore(k, n, 'bought'));
+      if (!r.ok) return `Could not buy ${qty} ${key}: ${r.error}${r.cost ? ` (cost ${r.cost} g)` : ''}.`;
+      return `Bought ${r.qty} ${r.key} at the ${r.counter} counter for ${r.cost} gold (in Stores: ${(r.store?.own | 0) + (r.store?.bought | 0)}).`;
+    }
+    if (sub === 'commissions') {
+      const r = args[1] != null ? parseInt(args[1], 10) : curReg;
+      if (!Number.isInteger(r) || r < 0 || r > 70) return 'Region must be 0..70.';
+      const day = offlineGameDay(wm);
+      const rec = getActiveProfRecord();
+      const data = offlineRegionCommissions(r, day, { tracks: rec?.tracks ?? {}, playerEntity, worldMinutes: wm });
+      const lines = [`NPC Commissions — ${regName(r)} (${r}) | Day ${day} | Filled ${data.today.filled}/${data.today.max}`];
+      for (const c of data.commissions) {
+        lines.push(
+          `  [${c.slot}] ${c.patronName}: ${c.recipeName} (${c.recipeId}) — ${c.gold} g, +${c.xp} XP, +${c.renown} Renown${c.guildName ? `, +${c.merit} Merit (${c.guildName})` : ''} | held ${c.heldCount}${c.filled ? ' | FILLED' : ''}`,
+        );
+      }
+      return lines.join('\n');
+    }
+    if (sub === 'overview') {
+      const ov = getOfflineMyChaptersOverview(wm, playerEntity, REGION_NAMES);
+      const lines = [
+        `My Chapters — Season ${ov.season + 1}, Week ${ov.week} | Day ${ov.gameDay} | Total ${ov.totalChapters} | Member ${ov.memberCount} | Chairs ${ov.seatedCount} | Patron ${ov.patronCount} | Pending Stipend: ${ov.pendingStipendGold} g`,
+        `  Heraldry: ${ov.heraldrySummary}`,
+      ];
+      for (const row of ov.rows.slice(0, 12)) {
+        const tag = row.isHighMaster ? 'High Master' : row.playerSeat === 'master' ? 'Master' : row.playerSeat === 'officer' ? 'Councillor' : row.patron ? 'Patron' : row.isMember ? 'Member' : 'Tracked';
+        lines.push(`  [${tag}] ${row.guildName} (${row.regionName}) | Str ${row.strength} (${row.band}) | Event: ${row.event} | Merit ${row.merit}/${row.meritMax}`);
+      }
+      return lines.join('\n');
+    }
+    if (sub === 'give') {
+      const kind = String(args[1] || '').toLowerCase();
+      const targetArg = String(args[2] ?? '0').toLowerCase();
+      const day = offlineGameDay(wm);
+      const rec = getActiveProfRecord();
+      const pickSlots = (arr) => {
+        if (targetArg === 'all') return arr;
+        const idx = parseInt(targetArg, 10);
+        if (!Number.isInteger(idx) || idx < 0 || idx >= arr.length) return [];
+        return [arr[idx]];
+      };
+      const mkProv = (seed) => {
+        let h = (0x811c9dc5 ^ (seed | 0)) >>> 0;
+        let out = '';
+        for (let i = 0; i < 4; i++) {
+          h = Math.imul(h ^ (i + 17), 0x01000193) >>> 0;
+          out += h.toString(16).padStart(8, '0').slice(-4);
+        }
+        return out;
+      };
+      if (kind === 'writ') {
+        const tbl = offlineRegionWritTable(curReg, day, { playerEntity, tracks: rec?.tracks ?? {}, worldMinutes: wm });
+        const open = (tbl.writs ?? []).filter((w) => w.state === 'open');
+        const chosen = pickSlots(open);
+        if (!chosen.length) return 'Usage: chapters give writ <0..N|all> (no matching open writs).';
+        const lines = [];
+        for (const w of chosen) {
+          creditOfflineStore(w.material, w.qty, 'own');
+          lines.push(`Added ${w.qty} ${w.material} to Stores for ${w.kind} writ.`);
+        }
+        return lines.join('\n');
+      }
+      if (kind === 'craft') {
+        const tbl = offlineRegionWritTable(curReg, day, { playerEntity, tracks: rec?.tracks ?? {}, worldMinutes: wm });
+        const open = (tbl.crafts?.writs ?? []).filter((w) => w.state === 'open');
+        const chosen = pickSlots(open);
+        if (!chosen.length) return 'Usage: chapters give craft <0..N|all> (no matching open crafting writs).';
+        const lines = [];
+        chosen.forEach((cw, idx) => {
+          if (cw.kind === 'potion') {
+            const pKey = writPotionKey(cw.product);
+            for (let i = 0; i < cw.qty; i++) addItem(playerEntity.items, createPotion(pKey));
+            lines.push(`Added ${cw.qty}x ${cw.product} potion(s) to inventory.`);
+          } else {
+            const p = craftProductOf(cw.product);
+            const dishRec =
+              cw.kind === 'dish' && p?.id
+                ? RECIPES.find((r) => r.kind === 'dish' && (r.id === p.id || r.id.startsWith(`${p.id}:`)))
+                : null;
+            const rid = dishRec?.id ?? cw.product;
+            let added = 0;
+            for (let i = 0; i < cw.qty; i++) {
+              const it = mintPiece({ recipe: rid, quality: 1, seed: day + i }, mkProv(day * 100 + idx * 10 + i));
+              if (it) {
+                addItem(playerEntity.items, it);
+                added++;
+              }
+            }
+            lines.push(added > 0 ? `Added ${added}x ${p?.name ?? rid} (${rid}) to inventory.` : `Could not mint ${rid}.`);
+          }
+        });
+        return lines.join('\n');
+      }
+      if (kind === 'comm') {
+        const data = offlineRegionCommissions(curReg, day, { tracks: rec?.tracks ?? {}, playerEntity, worldMinutes: wm });
+        const chosen = pickSlots(data.commissions ?? []);
+        if (!chosen.length) return 'Usage: chapters give comm <0..2|all>';
+        const lines = [];
+        chosen.forEach((cm, idx) => {
+          const it = mintPiece({ recipe: cm.recipeId, quality: 1, seed: day + idx }, mkProv(day * 300 + idx));
+          if (it) {
+            addItem(playerEntity.items, it);
+            lines.push(`Added ${cm.recipeName} (${cm.recipeId}) to inventory for ${cm.patronName}.`);
+          } else {
+            lines.push(`Could not mint ${cm.recipeId}.`);
+          }
+        });
+        return lines.join('\n');
+      }
+      return 'Usage: chapters give <writ|craft|comm> [slot|all]';
+    }
+    if (sub === 'history') {
+      const n = args[1] != null ? parseInt(args[1], 10) || 15 : 15;
+      const hist = getOfflineChapterHistory(n);
+      if (!hist.length) return 'No chapter chronicle events recorded yet.';
+      return hist.map((e) => `[S${e.season + 1} W${e.week}] ${e.text}`).join('\n');
+    }
+    return 'Usage: chapters <status|turn|season|set|event|shut|seat|focus|patron|merit|commissions|overview|heraldry|buy|give|duty|history>';
+  },
+);
 
 registerCommand(
   'starfall',
@@ -4464,7 +4841,13 @@ async function handleSpawnRevenantCommand(args = []) {
   }
   const typeName = basics.enemyDisplayName(minted.revenant.mobileType) || 'Revenant';
   const notes = [];
-  if (!rev.revenantOn()) notes.push('(WARNING: Loot Rarity is OFF - revenant will die instead of kneeling!)');
+  if (!rev.revenantOn()) {
+    notes.push(
+      rev.revenantMode?.() === 'off'
+        ? '(WARNING: Revenants are OFF in settings - revenant will die instead of kneeling!)'
+        : '(WARNING: Loot Rarity is OFF - revenant will die instead of kneeling!)',
+    );
+  }
   if (rank >= 3) notes.push('(Note: Rank 3+ may trigger Last Stand or Tear Away before kneeling; use rank 1 for immediate kneel.)');
   notes.push('(Persisted in active save revenant roster.)');
   return `Spawned hostile revenant "${minted.revenant.name}" (Rank ${minted.revenant.rank} ${typeName}, HP: ${foe.entity?.health ?? '?'}/${foe.entity?.maxHealth ?? '?'}). ${notes.join(' ')}`;

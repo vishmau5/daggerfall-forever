@@ -37,6 +37,8 @@ Use `port:<key>` only for `stepRow` sliders, action buttons, direct entity state
 ## 5. Localization & Branding Hygiene
 - Add all new `t(...)` keys minimally across all 26 `locales/<lang>/Port_Strings.csv` files.
 - Mind `BR5` in `test/ui/brand.test.js`: avoid bare `"Daggerfall"` in player-facing notes/labels where `"Daggerfall Ultimate"` or neutral phrasing is required.
+- Append new keys directly to raw EOF only (never sort or rewrite existing `Port_Strings.csv` rows) and verify `git diff --shortstat locales/` shows only the intended added lines (`0 deletions`).
+- Mind `BR5` in `test/ui/brand.test.js`: avoid bare `"Daggerfall"` in player-facing notes/labels where `"Daggerfall Forever"` or neutral phrasing is required.
 
 ## 6. Mandatory Verification (Definition of Done)
 1. Run `node --test test/systems/org2_options.test.js` (verifies `checkFeatures(FEATURES)` and strict bijection with `settingsMap.js` for all DFU keys, `FEATURES`, and `portPool()` rows).

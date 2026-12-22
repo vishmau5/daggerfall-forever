@@ -17,6 +17,7 @@ import {
   guildWords,
 } from '../net/townSeatLaw.js';
 import { heraldryOf, heraldryText } from '../net/heraldryLaw.js'; // HERALDRY-SHOWN: the Roll of Arms
+import { drawBanner } from './heraldryArt.js';
 import { chapterChronicleLine } from '../net/npcChapterLaw.js'; // CHAP4d: the region's chapters' seats
 import { REGION_NAMES } from '../formats/mapsTables.js';
 
@@ -27,6 +28,19 @@ const TITLE_FONT = 5;
 const text = (t) => ({ formatting: TOKEN_TEXT, text: t });
 const nl = () => ({ formatting: RSC.NewLine });
 const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+function bannerImageToken(heraldry) {
+  if (typeof document === 'undefined' || !heraldry) return null;
+  const w = 52;
+  const h = w * 3;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  drawBanner(ctx, heraldry, w);
+  return { formatting: 0, image: { bitmap: canvas, width: w, height: h } };
+}
 
 /** The book's tokens: the title, centred in the title face; then each chapter - its Season's name centred, or none for
  *  rows from no counted Season - and its lines, each a paragraph with a blank row after; an empty Hall says so.
@@ -42,19 +56,23 @@ export function hallOfRecordsTokens(seat, rows, zero = null, armsOf = null, chap
   ]; // the blank row puts the face and the centring back
   const chapters = hallOfRecordsChapters(rows, seat, zero);
   const said = hallOfRecordsChapterLines(chapterBook); // CHAP4d
+  const isOfflineBook = Array.isArray(chapterBook?.offlineLines) || Array.isArray(chapterBook?.offlineArms);
   if (!chapters.length && !said.length) return [...out, text(HALL_OF_RECORDS_EMPTY), nl()];
-  if (!chapters.length) out.push(text(HALL_OF_RECORDS_EMPTY), nl(), nl()); // CHAP4d: the seat's empty, its region's chapters not
+  if (!chapters.length && !isOfflineBook) out.push(text(HALL_OF_RECORDS_EMPTY), nl(), nl()); // CHAP4d: the seat's empty, its region's chapters not
   for (const c of chapters) {
     if (c.heading) out.push({ formatting: RSC.JustifyCenter }, text(upper(c.heading)), nl(), nl());
     out.push({ formatting: RSC.JustifyLeft });
     for (const line of c.lines) out.push(text(line), nl(), nl());
   }
   const roll = hallOfRecordsRoll(rows, seat, armsOf); // HERALDRY-SHOWN
-  if (roll.length) {
-    out.push({ formatting: RSC.JustifyCenter }, text(HALL_OF_RECORDS_ROLL), nl(), nl(), {
-      formatting: RSC.JustifyLeft,
-    });
-    for (const line of roll) out.push(text(line), nl(), nl());
+  const offArms = !roll.length && Array.isArray(chapterBook?.offlineArms) ? chapterBook.offlineArms : [];
+  const armsLines = roll.length ? roll : offArms;
+  if (armsLines.length) {
+    out.push({ formatting: RSC.JustifyCenter }, text(HALL_OF_RECORDS_ROLL), nl(), nl());
+    const imgTok = bannerImageToken(chapterBook?.offlineHeraldry);
+    if (imgTok) out.push(imgTok, nl());
+    out.push({ formatting: RSC.JustifyLeft });
+    for (const line of armsLines) out.push(text(line), nl(), nl());
   }
   // CHAP4d (Chapters-Arc 6): AND THE REGION'S CHAPTERS - every change of a guild chapter's seats in the seat's region, the
   // Chronicle the seats' own Hall keeps beside theirs (`chapterBook` the service's { rows, zero }; none offline)
@@ -73,6 +91,9 @@ export const hallOfRecordsChaptersTitle = (/** @type {any} */ seat) =>
 /** CHAP4d: the chapters' Chronicle in words (npcChapterLaw.js chapterChronicleLine), its rows' own order - a row it has
  *  no words for left out. */
 export function hallOfRecordsChapterLines(/** @type {any} */ chapters) {
+  if (Array.isArray(chapters?.offlineLines) && chapters.offlineLines.length) {
+    return chapters.offlineLines.map((/** @type {string} */ s) => (s ? upper(s) : s));
+  }
   if (!Array.isArray(chapters?.rows)) return [];
   return chapters.rows.map((/** @type {any} */ r) => chapterChronicleLine(r, chapters.zero ?? null)).filter(Boolean);
 }

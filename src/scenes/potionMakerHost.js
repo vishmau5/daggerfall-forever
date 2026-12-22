@@ -33,6 +33,8 @@ import { createPotion } from '../systems/loot/loot.js';
 import { totalGoldAmount } from '../systems/court.js';
 import { mintMaterialItem } from '../systems/professions/profItems.js';
 import { potionById, brewSpends } from '../net/alchemyLaw.js';
+import { skyrimPotionWritId } from '../net/craftWritLaw.js';
+import { recordOfflineBrewCount } from '../systems/offlineProfessions.js';
 import { INGREDIENT_KEYS, ingredientKeys, PLANT_GROUPS, professionName } from '../net/professionLaw.js';
 import { potionMakerDoor } from '../ui/professions/profPages.js';
 import { t } from '../systems/textManager.js';
@@ -203,6 +205,7 @@ export function potionMakerHooks({ player, surface = () => {}, icons, onClose, d
         bottle.name = res.recipe.name;
         bottle.value = res.recipe.price;
         addItem(player.items, bottle);
+        if (res.recipe?.name) recordOfflineBrewCount(res.recipe.name, 1);
         awardAlchemyProgression(player, { action: 'brew', atStation: atSt });
         recordTimelineEvent({
           cat: 'economy',
@@ -214,9 +217,13 @@ export function potionMakerHooks({ player, surface = () => {}, icons, onClose, d
         return { ok: true, text: '' };
       }
       if (res.kind !== 'mixed') return { ok: false, failed: true };
+      let lastBottle = null;
       for (let i = 0; i < res.count; i++) {
-        addItem(player.items, mintAlchemyBottle(res));
+        lastBottle = mintAlchemyBottle(res);
+        addItem(player.items, lastBottle);
       }
+      const mappedWritPotion = skyrimPotionWritId(lastBottle?.alch);
+      if (mappedWritPotion) recordOfflineBrewCount(mappedWritPotion, res.count);
       awardAlchemyProgression(player, {
         action: 'brew',
         atStation: atSt,

@@ -202,6 +202,7 @@ export const CATEGORIES = Object.freeze([
       'port:offlineStarfall',
       'feat:mod-project-legacy',
       'feat:offline-respawn',
+      'feat:revenant-mode',
       'feat:mod-climates-calories',
       'feat:mod-roleplay-realism',
       'port:bfRacialTraits',
@@ -629,6 +630,10 @@ export const CATEGORIES = Object.freeze([
       'feat:dff-parley-beasts',
       'feat:dff-parley-recruiting',
       'feat:dff-parley-town-monsters',
+    ]),
+    sec('offlineGuilds', () => t('settings.sec.offlineGuilds', 'Offline Guilds'), [
+      'feat:dff-offline-chapters',
+      'feat:dff-chapter-season-length',
     ]),
   ]),
 ]);

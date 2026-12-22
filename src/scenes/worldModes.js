@@ -172,7 +172,7 @@ import { createPopulationLane } from '../characters/npcBodies.js'; import { pers
 import { createNpcMarks, staticNpcRouteIn } from './npcMarksHost.js';   // NPC-MARKS: the marks over the people who do something, and the click's route built in one place
 import { createExteriorFoes } from './exteriorFoes.js'; import { INTERIOR_CLEAR } from '../render/renderer.js';   // IF: the ONE foe-pool factory - see interiorFoes below; REVIEW 2026-09-05: the mode frames clear BLACK (CameraClearManager.cs:23-25)
 import { combatSimScale, stepCombatTime } from '../combat/combatFeel.js';
-import { isTacticalConsuming, stepTacticalConsume, cancelTacticalConsume, TACTICAL_CONSUME_HARM_TAIL_MS } from '../combat/tacticalConsume.js';
+import { isTacticalConsuming, stepTacticalConsume, resetTacticalConsume, TACTICAL_CONSUME_HARM_TAIL_MS } from '../combat/tacticalConsume.js';
 import { isTacticalCasting, resetTacticalCast } from '../combat/tacticalCast.js';
 import { createCityGuards } from './cityGuards.js';   // ROAD-B: SpawnCityGuards' INDOOR arm needs a watch pool in the building
 import { createDroppedLoot, droppedLootHooks, containerDropPos } from './droppedLoot.js';
@@ -185,7 +185,7 @@ import { knockedDown, playerStaggerLocked } from '../systems/blowEffects.js';   
 import { flashPlayerDamage } from '../ui/damageFlash.js';   // AUDIT 39r: ShowPlayerDamage - an arrow indoors comes through the same door as a blow
 import { sensesContext, subscribeFoePools } from './shared.js';   // IF: the one senses builder every pool is handed; AUDIT 58: and the magic-round fan-out both of them owe
 import { makeInView } from '../player/cameraView.js';   // IF: the swing's in-view test, the guards' own
-import { mwViewFrame, mwViewDrawBody, mwViewFootstep, mwViewTransition, mwViewFirstPerson } from '../player/mwView.js';   // MW-D25: the Morrowind camera; AUDIT-EOTB2: the sprite's stride and the door's auto-toggle
+import { mwViewFrame, mwViewDrawBody, mwViewFootstep, mwViewTransition, mwViewFirstPerson, mwViewResetOrbit } from '../player/mwView.js';   // MW-D25: the Morrowind camera; AUDIT-EOTB2: the sprite's stride and the door's auto-toggle
 import { MOBILE_TYPES } from '../characters/mobile/mobileTypes.js';   // IF: the daedric punishment's name->id door
 import { areEnemiesNearby, setEnemyAlert } from '../systems/encounters.js';   // IF: GameManager.AreEnemiesNearby, one method over this host's database; AUDIT 58: the 354 refusal's other term
 import { audio } from '../systems/audio.js';
@@ -443,7 +443,9 @@ import { decorScanDeps } from '../systems/decor/decorScan.js';   // DECOR-DUNGEO
 import { GLOBAL_SCALE } from '../world/meshReader.js';
 import { loadIcon } from '../ui/textureCanvas.js';
 import { isTouchDevice } from '../ui/touch/touchDevice.js';
-import { holdCursor, cursorKeyClaimed } from '../player/pointerLock.js';
+import { holdCursor, cursorKeyClaimed, releaseLook } from '../player/pointerLock.js';
+import { wardrobeDoorOpen } from '../ui/wardrobe/wardrobeDoor.js';
+import { overlayCount } from '../ui/enhanced/enhancedOverlays.js';
 import { decorKey } from '../systems/decor/decorCatalogue.js';
 import { decorBuiltInPlaque, decorPlaque, decorVerbKey } from '../systems/decor/decorLook.js';
 import { bookHouseOf } from './portalBookHost.js';   // PORTAL-BOOK: the house a Portal Book keeps
@@ -8651,7 +8653,7 @@ export function createWorldModes(host) {
     closeUnitInspect({ restorePause: false, relock: false });
     exitTacticalPause({ relock: false });
     clearAllCorpses();
-    cancelTacticalConsume(); resetTacticalCast();
+    resetTacticalConsume(); resetTacticalCast();
     const link = host.linkedBankCabin?.();
     if (!hit.sailingCabin && !restore && link && SHIP_INTERIOR_MAP_IDS[link.type] === questSceneCtx?.()?.mapId) return host.enterLinkedBankCabin?.() ?? false;
     // INSTANCES (bible/11-Multiplayer/Instances.md): THE ENTRY IS DECIDED, NEVER ASKED HERE - a player's door hands its
@@ -10372,6 +10374,7 @@ export function createWorldModes(host) {
               cam.yaw = p.yaw ?? cam.yaw;
               cam.pitch = p.pitch ?? cam.pitch;
               if (p.crouching != null) player.crouching = !!p.crouching;
+              mwViewResetOrbit();
             },
           },
         }).catch((e) => { dungeonHold.release(); throw e; });   // PLACE-LRU: a build that throws hands no context back to release it
@@ -10827,7 +10830,7 @@ export function createWorldModes(host) {
     host.onDungeonLeave?.();   // WORLD1: the room's memory goes out while the dungeon still stands
     teardownDungeonQuestFlats();   // B2: OnDestroy for the quest stands, before the batch teardown
     dungeonCtx.destroy();
-    cancelTacticalConsume(); resetTacticalCast();
+    resetTacticalConsume(); resetTacticalCast();
     dungeonCtx = null;
     dungeonLoc = null;
     pendingDungeonWagonOpen = false;   // DISC21-B: a Yes pending was this dungeon's, never the next one's
@@ -14343,7 +14346,7 @@ export function createWorldModes(host) {
         dungeonCtx.overlayWindow?.()?.dispose?.();   // the same OnPop, for the dungeon context's own slot
         crownHall = null;   // CROWN-HALL: nor its throne room's pieces
         dungeonCtx.destroy();
-        cancelTacticalConsume(); resetTacticalCast();
+        resetTacticalConsume(); resetTacticalCast();
         dungeonCtx = null;
         dungeonLoc = null;
         pendingDungeonWagonOpen = false;   // DISC21-B: nor a loaded or teleported player's next dungeon's
@@ -15063,6 +15066,20 @@ export function createWorldModes(host) {
     exteriorHoverPick,   // WORLD-HOVER: the plaque's winner, raced exactly as the press's is
     exteriorHoverName,   // ...and what that winner is called
     openYardTrade,   // MERCHANT-YARDS: a yard's counter, opened from the street (scenes/world.js merchantYards' `open`)
+    openWardrobe({ consoleOpen = false, closeConsole = null } = {}) {
+      if (typeof document === 'undefined') return { ok: false, reason: 'no_dom' };
+      if (wardrobeDoorOpen()) return { ok: false, reason: 'already_open' };
+      if (!playerEntity?.chargenDone || (playerEntity?.health ?? 0) <= 0) return { ok: false, reason: 'unavailable' };
+      if (transitioning) return { ok: false, reason: 'busy' };
+      if (mode === 'interior' && interiorOverlay && !interiorOverlay.done) return { ok: false, reason: 'busy' };
+      if (mode === 'dungeon' && dungeonCtx?.uiOverlayActive) return { ok: false, reason: 'busy' };
+      if (mode === 'exterior' && townTalk?.overlayActive) return { ok: false, reason: 'busy' };
+      if (overlayCount() > (consoleOpen ? 1 : 0)) return { ok: false, reason: 'busy' };
+      closeConsole?.();
+      releaseLook();
+      const win = shopRows.wardrobeCounter.open();
+      return win ? { ok: true, reason: null } : { ok: false, reason: 'unavailable' };
+    },
     cabinHolds, cabinSold,   // SHIPYARDS: a ship sold at a shipyard - what her cabin still holds, and her cabin let go with her
     attemptExteriorDoorBash,   // ROAD-B: WeaponEnvDamage's static-door arm (PlayerActivate.cs:1056-1079)
     frame,

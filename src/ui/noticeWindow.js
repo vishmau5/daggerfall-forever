@@ -112,6 +112,8 @@ import {
 } from '../net/npcChapterLaw.js'; // CHAP7b: a chapter's patron, a guildmaster's bid; GUILD3d: the chapter's card - its band's effects, its duties
 import { chapterSeasonLines, chapterBackChoices, chapterBackedLine } from '../net/chapterEvents.js'; // CHAP6c: a chapter's Season - its lines, a member's choices   // CHAP2a: a hall writ's guild, named; CHAP3a: a member's own writ, its Merit; CHAP3b: a chapter's Strength
 import { t } from '../systems/textManager.js'; // STANDING-WORDS: the guide's rank and standing, in the player's language
+import { professionName } from '../net/professionLaw.js';
+import { offlineWeeksPerSeason } from '../systems/offlineChapters.js';
 import { movedFirstText } from '../net/bagLaw.js'; // AUDIT2 BAG1 K8: what went into the Stores before a refusal
 import { createMarketTab } from './marketTab.js'; // PROF5: the Market tab
 import {
@@ -126,6 +128,7 @@ import { createWorkTab, writWalledText } from './workTab.js'; // PROF6: the Work
 import { createSeatTab, boardFold } from './seatTab.js'; // SEAT1b: the Seat tab - a seat town's standings, pledges and Tribute
 import { createVendorTab } from './vendor/vendorTab.js'; // HOME-VENDOR: the Vendors tab, and a trader's stall
 import { bannerSvg } from './heraldryArt.js'; // GUILD1e: a guild's banner over its notes and its posters
+import { HERALDRY_COLOURS, HERALDRY_UNHELD, HERALDRY_DEVICES, heraldryText } from '../net/heraldryLaw.js';
 import { freshSift, siftWork, workSiftBar, workSiftFoot, updateSiftBar, wordsOf } from './workSift.js'; // BOARD-SIFT: the Work tab's bar
 
 /** @param {string} tag @param {string|null} [cls] @param {string|null} [text] */
@@ -210,8 +213,56 @@ export const CHAPTER_GUIDE_TITLE = 'How chapters work';
  * PLAIN-UI: HOW CHAPTERS WORK - what a chapter is and every name its card uses, `[name, words]`, its numbers the law's
  * own (net/npcChapterLaw.js), so the words never drift from the rules. Pure.
  */
-export function chapterGuide() {
+export function chapterGuide({ offline = false } = {}) {
   const n = (/** @type {number} */ x) => Number(x).toLocaleString('en-US');
+  if (offline) {
+    return [
+      [
+        t('notice.chapters.offline.what.name', 'What a chapter is'),
+        t(
+          'notice.chapters.offline.what.words',
+          'Each guild, temple, and order maintains a regional chapter across Tamriel. The cards below show the chapters present in this region.',
+        ),
+      ],
+      [
+        t('notice.chapters.offline.writs.name', 'Daily writs'),
+        t(
+          'notice.chapters.offline.writs.words',
+          'Notice boards refresh each in-game day with Court writs, Chapter writs, personal guild writs, and Crafting writs. All writs pay in gold, profession experience, and Renown.',
+        ),
+      ],
+      [
+        t('notice.chapters.offline.merit.name', 'Merit'),
+        t(
+          'notice.chapters.offline.merit.words',
+          'Filling chapter or personal guild writs earns up to {cap} Merit per in-game week in one chapter per guild. There is no real-time waiting period.',
+          { cap: n(MERIT_CAP_WEEK) },
+        ),
+      ],
+      [
+        t('notice.chapters.offline.risk.name', 'Regional risk bonus'),
+        t(
+          'notice.chapters.offline.risk.words',
+          'More dangerous regions pay higher gold rewards on writs when Regional Risk Zones are enabled.',
+        ),
+      ],
+      [
+        t('notice.chapters.offline.strength.name', 'Strength & bands'),
+        t(
+          'notice.chapters.offline.strength.words',
+          'Each in-game week, chapter Strength shifts from 0 to 100 based on Merit. Failing, Steady, Thriving, and Ascendant bands change guild hall prices, shelves, and daily writ counts.',
+        ),
+      ],
+      [
+        t('notice.chapters.offline.seasons.name', 'Seasons & events'),
+        t(
+          'notice.chapters.offline.seasons.words',
+          'Every {weeks, number} in-game week(s) a new Season begins with events such as Schism, Succession, Crackdown, or Rivalry. Guild members can back a side directly on the board.',
+          { weeks: offlineWeeksPerSeason() },
+        ),
+      ],
+    ];
+  }
   const days = (/** @type {number} */ s) => n(s / 86_400);
   const bands = CHAPTER_BANDS.map((b, i) =>
     i ? `${b.name} from ${b.from}` : `${b.name} under ${CHAPTER_BANDS[1].from}`,
@@ -342,6 +393,7 @@ function injectSkin(doc = document) {
  * @param {HTMLElement} host
  * @param {{
  *   town: { name: string, mapId: number },
+ *   offline?: boolean,
  *   rumour?: string[], bountyLine?: boolean, gate?: () => ({subject:string, body:string}|null),
  *   sd?: () => ({subject:string, body:string}|null),
  *   book: any,
@@ -350,9 +402,12 @@ function injectSkin(doc = document) {
  *   nowS?: () => number,
  *   onExit?: (() => void) | null,
  *   work?: ({ book: any, region: number, regionName: string, countName: (key: string, n: number) => string,
- *     onTaken?: (r: any) => (string|void), sayLate?: (text: string) => void, setFocus?: ((faction: number, focus: string) => Promise<any>) | null, back?: ((faction: number, side: number) => Promise<any>) | null, patron?: ((faction: number, marks: number) => Promise<any>) | null, writs?: any, regionNameOf?: (r: number) => string,
+ *     onTaken?: (r: any) => (string|void), sayLate?: (text: string) => void, setFocus?: ((faction: number, focus: string) => Promise<any>) | null, back?: ((faction: number, side: number) => Promise<any>) | null, patron?: ((faction: number, marks: number) => Promise<any>) | null, openRecords?: (() => void) | null, writs?: any, regionNameOf?: (r: number) => string,
  *     pieces?: (c: any) => any[], settle?: () => any, onList?: (data: any) => void, forgetMarket?: () => void,
- *     crafts?: ({ held: (w: any) => { pack: number, made: number, ready: boolean }, deliver: (w: any) => Promise<any> } | null) } | null),
+ *     crafts?: ({ held: (w: any) => { pack: number, made: number, ready: boolean }, deliver: (w: any) => Promise<any> } | null),
+ *     commissions?: ({ list: () => any, deliver: (id: string) => any } | null) } | null),
+ *   suppliers?: ({ weavers: readonly any[], apothecaries: readonly any[], smiths?: readonly any[], stores: () => any, gold: () => number, name: (k: string) => string, countName: (k: string, n: number) => string, unitGold: (k: string) => (number|null), buy: (k: string, n: number) => Promise<any> } | null),
+ *   chaptersOverview?: ({ get: () => any, claimStipend: () => any, setHeraldry: (f: string, b: string, d: string) => any, openRecords?: (() => void) | null } | null),
  *   market?: (any | null),
  *   guilds?: boolean,
  *   guildOnly?: ({ name: string } | null),
@@ -368,6 +423,38 @@ function injectSkin(doc = document) {
  *   Seat tab (ui/seatTab.js createSeatTab's host - the seat, the seats' book), shown while the seats are open to this account
  */
 export function mountNoticeBoard(host, deps) {
+  const offline = !!deps.offline;
+  const offlineRefusalText = (/** @type {any} */ err) => {
+    switch (err) {
+      case 'not-enough-gold':
+      case 'no-gold':
+        return t('notice.suppliers.noGold', 'Not enough gold.');
+      case 'no-piece':
+        return 'No matching crafted item in your pack.';
+      case 'commission-filled':
+        return 'This commission has already been filled today.';
+      case 'commission-cap':
+        return 'Daily commission limit reached.';
+      case 'commission-gone':
+        return 'This commission is no longer available.';
+      case 'not-master':
+        return 'Only the chapter Master can set the weekly focus.';
+      case 'bad-focus':
+        return 'Invalid focus for this chapter.';
+      case 'patron-refused':
+        return 'Cannot sponsor patronage for this chapter.';
+      case 'bad-heraldry':
+        return 'Invalid heraldry choice (field cannot be Ash or match border).';
+      case 'not-member':
+        return 'You must belong to this guild to participate.';
+      case 'chapter-back':
+        return 'Cannot back a side right now.';
+      case 'chapters-closed':
+        return 'Offline guild chapters are currently disabled.';
+      default:
+        return accountRefusalText(err);
+    }
+  };
   const exit = () => deps.onExit?.();
   const nowS = deps.nowS ?? (() => Math.floor(Date.now() / 1000));
   const map = deps.town.mapId;
@@ -483,6 +570,10 @@ export function mountNoticeBoard(host, deps) {
   const seatShown = () => !!seatHost && seatHost.book?.open === true;
   let seatBusy = false,
     seatOpened = false;
+  const suppliers = guildOnly || traderOnly || !offline ? null : (deps.suppliers ?? null);
+  const chaptersOverview = guildOnly || traderOnly || !offline ? null : (deps.chaptersOverview ?? null);
+  /** @type {{ field: string, border: string, device: string } | null} */
+  let heraldryDraft = null;
   // DOMAIN1 (bible/11-Multiplayer/Domains.md 5): a member's gift reads the Stores and the bag as the market's listing does
   // (its host's own reads) and puts the bag's units in the Stores first - nothing given where the market is not open
   const mk = deps.market ?? null;
@@ -595,7 +686,7 @@ export function mountNoticeBoard(host, deps) {
       render();
       return;
     } // AUDIT 31 U12: Escape closes an open form first
-    if (tab === 'work' || tab === 'market' || tab === 'seat' || tab === 'vendors' || view === 'board') exit();
+    if (tab === 'work' || tab === 'market' || tab === 'seat' || tab === 'vendors' || tab === 'suppliers' || tab === 'chapters' || view === 'board') exit();
     else {
       view = 'board';
       reading = null;
@@ -603,9 +694,35 @@ export function mountNoticeBoard(host, deps) {
     }
   };
   const onKey = (e) => {
+    const isCtrlF = (e.ctrlKey || e.metaKey) && !e.altKey && (e.key?.toLowerCase() === 'f' || e.code === 'KeyF');
+    const isSlash = !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === '/' || e.code === 'Slash');
+    if (isCtrlF || (isSlash && !isTextEntryTarget(e.target))) {
+      const findEl = /** @type {HTMLInputElement|null} */ (win.querySelector('.work-find'));
+      if (findEl && tab === 'work') {
+        e.preventDefault();
+        e.stopPropagation();
+        findEl.focus();
+        findEl.select();
+        return;
+      }
+    }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (isTextEntryTarget(e.target) && e.key !== 'Escape') return; // a field's keys are the field's
     if (e.key === 'Escape' || overlayAction(e) === 'back') {
+      // Progressive Esc: clear Work search input before closing the board.
+      if (tab === 'work' && sift.find) {
+        e.preventDefault();
+        e.stopPropagation();
+        const findEl = /** @type {HTMLInputElement|null} */ (win.querySelector('.work-find'));
+        sift.find = '';
+        if (findEl) {
+          findEl.value = '';
+          findEl.dispatchEvent(new globalThis.Event('input', { bubbles: true }));
+        } else {
+          render();
+        }
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
       back();
@@ -702,11 +819,13 @@ export function mountNoticeBoard(host, deps) {
           : gbusy
             ? BOARD_WORDS.reading
             : ''
-        : board
-          ? `${notes} note${notes === 1 ? '' : 's'} pinned here${me().canPin ? ` · yours up: ${me().live} of ${me().max}` : ''}`
-          : busy
-            ? BOARD_WORDS.reading
-            : '';
+        : offline
+          ? ''
+          : board
+            ? `${notes} note${notes === 1 ? '' : 's'} pinned here${me().canPin ? ` · yours up: ${me().live} of ${me().max}` : ''}`
+            : busy
+              ? BOARD_WORDS.reading
+              : '';
     title.append(
       el(
         'h2',
@@ -727,7 +846,7 @@ export function mountNoticeBoard(host, deps) {
     line.setAttribute('aria-live', 'polite');
     title.append(line);
     const acts = el('div', 'notice-headacts');
-    if (tab === 'work' || tab === 'market' || tab === 'seat' || tab === 'vendors') {
+    if (tab === 'work' || tab === 'market' || tab === 'seat' || tab === 'vendors' || tab === 'suppliers' || tab === 'chapters') {
       // HOME-VENDOR
       acts.append(button('notice-close', 'Close', exit));
       head.append(title, acts);
@@ -747,7 +866,7 @@ export function mountNoticeBoard(host, deps) {
       head.append(title, acts);
       return [head, tabsNode()];
     }
-    if (view === 'board' && me().canPin && me().live < me().max)
+    if (!offline && view === 'board' && me().canPin && me().live < me().max)
       acts.append(
         button('primary notice-pinbtn', 'Pin a note', () => {
           view = 'pin';
@@ -799,6 +918,8 @@ export function mountNoticeBoard(host, deps) {
             ...(vendorTab ? [['vendors', 'Vendors']] : []),
             ...(guildsShown() ? [['guilds', 'Guilds']] : []),
             ...(seatShown() ? [['seat', 'Seat']] : []),
+            ...(suppliers ? [['suppliers', t('notice.tab.suppliers', 'Suppliers')]] : []),
+            ...(chaptersOverview ? [['chapters', t('notice.tab.chapters', 'My Chapters')]] : []),
           ];
     if (!shown.some(([id]) => id === tab)) tab = shown[0][0];
     for (const [id, label] of shown) {
@@ -815,6 +936,7 @@ export function mountNoticeBoard(host, deps) {
           if (tab === id) return;
           tab = id;
           word = null;
+          if (id === 'chapters') heraldryDraft = null;
           if (id === 'work') openWork();
           if (id === 'market' && market && !marketOpened) {
             marketOpened = true;
@@ -867,7 +989,7 @@ export function mountNoticeBoard(host, deps) {
           if (alive && workMore) loadWrits(true);
         });
     }
-    if (!writs && !writsBusy) loadWrits(false);
+    if (!writs && !writsBusy) loadWrits(offline);
   }
 
   /** AUDIT 31 B7: the Work list's reads in order - an older read that answers after a newer one paints nothing. */
@@ -931,7 +1053,7 @@ export function mountNoticeBoard(host, deps) {
       el(
         'p',
         'writ-pay',
-        `Pays ${w.pay.toLocaleString('en-US')} silver, ${w.renown.toLocaleString('en-US')} Renown${own && earns ? `, standing and Merit with the ${poster}` : poster ? ` and standing with the ${poster}` : ''}`,
+        `Pays ${w.pay.toLocaleString('en-US')} ${offline ? 'gold' : 'silver'}, ${w.renown.toLocaleString('en-US')} Renown${own && earns ? `, standing and Merit with the ${poster}` : poster ? ` and standing with the ${poster}` : ''}`,
       ),
     );
     li.append(
@@ -949,7 +1071,7 @@ export function mountNoticeBoard(host, deps) {
     // WRIT-WALL (FIELD BUGS 2026-10-13e, "Cant turn in writs": 100 Iron in the pack, "0 held" on the card and nothing
     // said why): what is held and no writ may spend - looted, shop-bought, traded or gold-bought (net/profBook.js walled) -
     // named on the card and on Take's title, wherever it is why the writ cannot be filled
-    const walled = w.state === 'open' && held < w.qty ? Number(work.book.walled?.(w.material)) || 0 : 0;
+    const walled = !offline && w.state === 'open' && held < w.qty ? Number(work.book.walled?.(w.material)) || 0 : 0;
     const walledSaid = walled > 0 ? writWalledText(walled, work.countName(w.material, walled)) : null;
     const take = el('div', 'writ-take');
     if (w.state === 'open') {
@@ -1010,7 +1132,7 @@ export function mountNoticeBoard(host, deps) {
     li.append(el('span', 'notice-pin'), el('span', 'writ-kind', t('notice.craftWrit.kind', 'Crafting writ')));
     li.append(el('p', 'writ-need', craftNeedText(w)));
     li.append(el('p', 'writ-made', craftMadeText(w.product)));
-    li.append(el('p', 'writ-pay', craftPayText(w)));
+    li.append(el('p', 'writ-pay', craftPayText(w, { offline })));
     li.append(
       el(
         'p',
@@ -1028,7 +1150,7 @@ export function mountNoticeBoard(host, deps) {
       // why Deliver waits - on its title, its name for a reader, and the card (a phone has no hover): AUDIT CRAFT-WRITS C8,
       // the day's three filled said on the card too, where only the title said it
       const why = !h.ready
-        ? craftShortText(w, h)
+        ? craftShortText(w, h, { offline })
         : full
           ? t('notice.craftWrit.full', "You have filled today's crafting writs")
           : null;
@@ -1036,7 +1158,7 @@ export function mountNoticeBoard(host, deps) {
         b.title = why;
         b.setAttribute('aria-label', `${t('notice.craftWrit.deliver', 'Deliver')}: ${why}`);
       }
-      take.append(b, el('span', null, craftHeldText(w, h)));
+      take.append(b, el('span', null, craftHeldText(w, h, { offline })));
       li.append(take);
       if (why) li.append(el('p', 'writ-walled', `${why}.`));
     }
@@ -1058,7 +1180,7 @@ export function mountNoticeBoard(host, deps) {
       r = { ok: false, error: 'server' };
     } // C9: never a board held busy
     if (r?.ok && r.data) work.onTaken?.(r);
-    const said = r?.ok ? craftFilledText(w, r.data) : craftRefusalText(r);
+    const said = r?.ok ? craftFilledText(w, r.data, { offline }) : craftRefusalText(r);
     if (!alive) {
       if (r?.ok) work.sayLate?.(said);
       return;
@@ -1108,10 +1230,19 @@ export function mountNoticeBoard(host, deps) {
     // CHAP4d: and its Master's Focus this week - and, for its Master, the families to choose it from
     const focusLine = chapterFocusLineOf(c.faction, c.focus);
     if (focusLine) card.append(el('p', 'notice-chapter notice-focus', focusLine));
-    if (c.master && c.focuses?.length && work.setFocus) {
-      const row = el('p', 'notice-chapter notice-focus-pick', "Your chapter's Focus this week: ");
-      for (const f of c.focuses) row.append(button(f === c.focus ? 'on' : '', f, () => setFocus(c.faction, f)));
-      card.append(row);
+    if (c.master && work.setFocus) {
+      if (c.focuses?.length) {
+        const row = el(
+          'p',
+          'notice-chapter notice-focus-pick',
+          `${t('notice.chapters.masterFocus', "Master's Weekly Focus:")} `,
+        );
+        for (const f of c.focuses)
+          row.append(button(f === c.focus ? 'primary on' : '', f, () => setFocus(c.faction, f)));
+        card.append(row);
+      } else {
+        card.append(el('p', 'notice-chapter notice-focus', "Master's Weekly Focus: herbs (only resource for this guild)."));
+      }
     }
     // CHAP6c: its Season - the event, the doctrine, shut halls - and, for a member of its guild here (its Merit line
     // stands on the board), the sides it may back
@@ -1125,28 +1256,105 @@ export function mountNoticeBoard(host, deps) {
         c.event === 'schism' ? 'Back a side: ' : 'Name who follows: ',
       );
       for (const ch of choices)
-        row.append(button(ch.side === c.backed ? 'on' : '', ch.label, () => backSide(c, ch.side)));
+        row.append(button(ch.side === c.backed ? 'primary on' : '', ch.label, () => backSide(c, ch.side)));
       card.append(row);
     }
-    // CHAP7b: its patron this Season; and, for its guild's guildmaster (the board sends its bid to it alone), the guild's
-    // own bid for the Season after and what it may bid
-    const patronLine = chapterPatronSheetLine(c.patron, c.faction); // AUDIT GUILD3 L6: and what its patronage buys here
-    if (patronLine) card.append(el('p', 'notice-chapter notice-patron', patronLine));
-    const bidLine = work.patron ? chapterPatronBidLine(c.patronBid) : null;
-    if (bidLine) {
-      card.append(el('p', 'notice-chapter notice-patron', bidLine));
-      const row = el(
-        'p',
-        'notice-chapter notice-patron-pick',
-        c.patronBid.marks > 0 ? 'Raise the bid to: ' : 'Bid for it: ',
-      );
-      for (const m of chapterPatronBidsOf(c.patronBid))
-        row.append(button('', `${m.toLocaleString('en-US')} silver`, () => bidPatron(c, m)));
-      card.append(row);
+    // CHAP7b: its patron this Season; offline: personal Patronage & heraldry
+    if (offline) {
+      if (c.playerSeat === 'master') {
+        const mLine = el('p', 'notice-chapter notice-seat');
+        mLine.setAttribute('style', 'display:flex;gap:8px;align-items:center;');
+        const mArms = c.heraldry ?? c.patron?.heraldry ?? null;
+        if (mArms) {
+          const crest = el('span', '');
+          crest.setAttribute('style', 'display:inline-flex;line-height:0;flex-shrink:0;');
+          crest.innerHTML = bannerSvg(mArms, { width: 22 });
+          mLine.append(crest);
+        }
+        mLine.append(
+          el(
+            'span',
+            null,
+            Number(c.strength) >= 90
+              ? t('notice.chapters.seat.highMaster', 'You stand as High Master of this Ascendant chapter.')
+              : t('notice.chapters.seat.master', "You hold the Master's chair in this chapter."),
+          ),
+        );
+        card.append(mLine);
+      } else if (c.playerSeat === 'officer') {
+        card.append(
+          el('p', 'notice-chapter notice-seat', t('notice.chapters.seat.officer', 'You hold a council chair in this chapter.')),
+        );
+      }
+      if (c.patron) {
+        const arms = heraldryText(c.patron.heraldry);
+        const pLine = el('p', 'notice-chapter notice-patron');
+        pLine.setAttribute('style', 'display:flex;gap:8px;align-items:center;');
+        if (c.playerSeat !== 'master') {
+          const crest = el('span', '');
+          crest.setAttribute('style', 'display:inline-flex;line-height:0;flex-shrink:0;');
+          crest.innerHTML = bannerSvg(c.patron.heraldry, { width: 22 });
+          pLine.append(crest);
+        }
+        pLine.append(
+          el('span', null, t('notice.chapters.patron.active', "You are this chapter's Patron this Season ({arms}).", { arms })),
+        );
+        card.append(pLine);
+      } else if (c.canSponsor && work.patron) {
+        const row = el('p', 'notice-chapter notice-patron-pick');
+        row.append(
+          button(
+            '',
+            t('notice.chapters.patron.sponsor', 'Sponsor Patronage ({cost, number} gold)', { cost: Number(c.patronCost) || 2500 }),
+            () => bidPatron(c, Number(c.patronCost) || 2500),
+          ),
+        );
+        card.append(row);
+      }
+    } else {
+      const patronLine = chapterPatronSheetLine(c.patron, c.faction); // AUDIT GUILD3 L6: and what its patronage buys here
+      if (patronLine) card.append(el('p', 'notice-chapter notice-patron', patronLine));
+      const bidLine = work.patron ? chapterPatronBidLine(c.patronBid) : null;
+      if (bidLine) {
+        card.append(el('p', 'notice-chapter notice-patron', bidLine));
+        const row = el(
+          'p',
+          'notice-chapter notice-patron-pick',
+          c.patronBid.marks > 0 ? 'Raise the bid to: ' : 'Bid for it: ',
+        );
+        for (const m of chapterPatronBidsOf(c.patronBid))
+          row.append(button('', `${m.toLocaleString('en-US')} silver`, () => bidPatron(c, m)));
+        card.append(row);
+      }
     }
-    // GUILD3d: its Duties - a gate held, a raid defended - and the reader's first of each today (CHAP2b's asks)
-    const duties = chapterDutiesLine(c.faction, writs?.receipts, merit); // AUDIT GUILD3 L2: Merit promised where the reader earns it
-    if (duties) card.append(el('p', 'notice-chapter notice-duties', duties));
+    // GUILD3d: its Duties - online receipt asks, or offline Phase 3 duties (raid, starfall, bounty, quest)
+    if (offline) {
+      const myDuties = (writs?.offlineDuties ?? []).filter((d) => d.faction === c.faction);
+      if (myDuties.length) {
+        const doneLabel = t('notice.chapters.duty.doneToday', 'done today');
+        const labelOf = (/** @type {string} */ k) =>
+          k === 'raid'
+            ? t('notice.chapters.duty.raid', 'defend a settlement')
+            : k === 'starfall'
+              ? t('notice.chapters.duty.starfall', 'clear a fallen star')
+              : k === 'bounty'
+                ? t('notice.chapters.duty.bounty', 'complete a bounty')
+                : t('notice.chapters.duty.quest', 'finish a regional quest');
+        const list = myDuties
+          .map((d) => `${labelOf(d.kind)}${d.member && d.done ? ` (${doneLabel})` : ''}`)
+          .join(', ');
+        card.append(
+          el(
+            'p',
+            'notice-chapter notice-duties',
+            t('notice.chapters.duty.line', 'Duties here: {list} — standing and Merit each time, bonus for the first each day.', { list }),
+          ),
+        );
+      }
+    } else {
+      const duties = chapterDutiesLine(c.faction, writs?.receipts, merit); // AUDIT GUILD3 L2: Merit promised where the reader earns it
+      if (duties) card.append(el('p', 'notice-chapter notice-duties', duties));
+    }
     return card;
   }
 
@@ -1160,7 +1368,7 @@ export function mountNoticeBoard(host, deps) {
     const r = await work.back(c.faction, side);
     const said = r?.ok
       ? { ok: true, text: chapterBackedLine(c.faction, work.region, c, side) ?? 'Done.' }
-      : { ok: false, text: accountRefusalText(r?.error) };
+      : { ok: false, text: offline ? offlineRefusalText(r?.error) : accountRefusalText(r?.error) };
     if (!alive) {
       work.sayLate?.(said.text);
       return;
@@ -1178,8 +1386,13 @@ export function mountNoticeBoard(host, deps) {
     render();
     const r = await work.patron(c.faction, marks);
     const said = r?.ok
-      ? { ok: true, text: chapterPatronBidSaid(c.faction, r.data?.season ?? c.patronBid?.season, marks) ?? 'Bid made.' }
-      : { ok: false, text: accountRefusalText(r?.error) };
+      ? {
+          ok: true,
+          text: offline
+            ? `Patronage sponsored for the Season (${Number(marks).toLocaleString('en-US')} gold).`
+            : (chapterPatronBidSaid(c.faction, r.data?.season ?? c.patronBid?.season, marks) ?? 'Bid made.'),
+        }
+      : { ok: false, text: offline ? offlineRefusalText(r?.error) : accountRefusalText(r?.error) };
     if (!alive) {
       work.sayLate?.(said.text);
       return;
@@ -1196,7 +1409,7 @@ export function mountNoticeBoard(host, deps) {
     const r = await work.setFocus(faction, focus);
     const said = r?.ok
       ? { ok: true, text: chapterFocusLineOf(faction, focus) ?? 'Focus set.' }
-      : { ok: false, text: accountRefusalText(r?.error) };
+      : { ok: false, text: offline ? offlineRefusalText(r?.error) : accountRefusalText(r?.error) };
     if (!alive) {
       work.sayLate?.(said.text);
       return;
@@ -1228,13 +1441,15 @@ export function mountNoticeBoard(host, deps) {
               today: r.data?.today ?? writs.today,
             }
           : writs;
-      word = { ok: true, text: said || `Writ filled: ${r.data?.pay ?? w.pay} silver.` };
+      word = { ok: true, text: said || `Writ filled: ${r.data?.pay ?? w.pay} ${offline ? 'gold' : 'silver'}.` };
     } else {
       word = { ok: false, text: `${accountRefusalText(r?.error)}${movedFirstText(r)}` };
       // AUDIT CHAP3 C7: and a writ no longer the reader's (no-writ) or the Chapters shut: the list read again, its Take gone
       if (
         r?.error === 'writ-taken' ||
         r?.error === 'writ-expired' ||
+        r?.error === 'writ-gone' ||
+        r?.error === 'craft-writ-gone' ||
         r?.error === 'no-writ' ||
         r?.error === 'chapters-closed'
       )
@@ -1297,7 +1512,7 @@ export function mountNoticeBoard(host, deps) {
     };
     // AUDIT BOARD-SIFT (lane B M4): the bar's own changes draw the results alone - the grid, "Show more", the bar's counts
     const foot = el('div', 'work-sift-foot');
-    const bar = entries.length ? workSiftBar(sift, entries, () => refresh()) : null;
+    const bar = entries.length ? workSiftBar(sift, entries, () => refresh(), { offline }) : null;
     const refresh = () => {
       const sifted = siftWork(entries, sift);
       grid.replaceChildren(...sifted.rows.map((e) => e.card()), ...gridWords());
@@ -1310,11 +1525,88 @@ export function mountNoticeBoard(host, deps) {
     body.append(grid, foot);
     const yours = workMore ? workMore.node(writs) : null; // PROF6: "Yours", the forms
     if (yours) body.append(yours);
+    if (offline && work?.commissions) {
+      const commData = work.commissions.list();
+      const commList = commData?.commissions ?? [];
+      if (commList.length) {
+        body.append(
+          sectionHead(
+            t('notice.commissions.head', 'NPC Commissions - {filled, number} of {max, number} today', {
+              filled: commData.today?.filled ?? 0,
+              max: commData.today?.max ?? 3,
+            }),
+          ),
+        );
+        const cg = el('ul', 'notice-grid');
+        cg.setAttribute('role', 'list');
+        for (const cm of commList) {
+          const profLabel = professionName(cm.profession) || cm.profession;
+          const li = el('li', `notice-card seal-town${cm.filled ? ' is-filled' : ''}`);
+          li.append(
+            el('h4', null, `${cm.patronName} - ${cm.recipeName}`),
+            el(
+              'p',
+              'notice-snippet',
+              cm.guildName
+                ? t(
+                    'notice.commissions.rewardMerit',
+                    '{gold, number} g, +{xp, number} {prof} XP, +{renown, number} Renown, +{merit, number} Merit ({guild})',
+                    { gold: cm.gold, xp: cm.xp, prof: profLabel, renown: cm.renown, merit: cm.merit, guild: cm.guildName },
+                  )
+                : t('notice.commissions.reward', '{gold, number} g, +{xp, number} {prof} XP, +{renown, number} Renown', {
+                    gold: cm.gold,
+                    xp: cm.xp,
+                    prof: profLabel,
+                    renown: cm.renown,
+                  }),
+            ),
+            el('p', 'notice-from', `${profLabel} | ${t('notice.commissions.held', 'Held: {n, number}', { n: cm.heldCount })}`),
+          );
+          const btn = button(
+            'notice-take',
+            cm.filled ? t('notice.commissions.filled', 'Filled') : t('notice.commissions.deliver', 'Deliver'),
+            async () => {
+              if (busy || cm.filled || cm.heldCount <= 0) return;
+              busy = true;
+              render();
+              try {
+                const r = await work.commissions.deliver(cm.id);
+                if (r?.ok) {
+                  word = {
+                    ok: true,
+                    text: t('notice.commissions.delivered', 'Commission delivered: {gold, number} g, +{xp, number} XP.', {
+                      gold: r.gold,
+                      xp: r.xp,
+                    }),
+                  };
+                } else {
+                  word = { ok: false, text: offlineRefusalText(r?.error) };
+                }
+              } finally {
+                busy = false;
+                loadWrits(true);
+                render();
+              }
+            },
+          );
+          if (busy || cm.filled || cm.heldCount <= 0) btn.setAttribute('disabled', '');
+          li.append(btn);
+          cg.append(li);
+        }
+        body.append(cg);
+      }
+    }
     // BOARD-SIFT: the region's chapters after the work, under their own head - their panels stood over the writs, a
     // dozen of them between the reader and the first card
     const carded = new Set((writs?.chapters ?? []).map((c) => c.faction));
-    if (writs?.chapters?.length || (writs?.merit ?? []).some((m) => !carded.has(m.faction)))
+    if (writs?.chapters?.length || (writs?.merit ?? []).some((m) => !carded.has(m.faction))) {
       body.append(sectionHead(t('notice.chapters.head', 'Chapters in {region}', { region: work.regionName })));
+      if (offline && work.openRecords) {
+        const recRow = el('p', 'notice-chapter notice-records-row');
+        recRow.append(button('', t('notice.chapters.hallOfRecords', 'Hall of Records'), () => work.openRecords()));
+        body.append(recRow);
+      }
+    }
     // CHAP3a: the account's Merit here - GUILD3d: on its chapter's card; above them only for a chapter the board draws
     // no card for (a service from before the cards)
     for (const m of writs?.merit ?? [])
@@ -1333,7 +1625,7 @@ export function mountNoticeBoard(host, deps) {
         },
       );
       const steps = el('ol');
-      for (const [name, words] of chapterGuide()) {
+      for (const [name, words] of chapterGuide({ offline })) {
         const li = el('li');
         li.append(el('b', null, `${name}. `), words);
         steps.append(li);
@@ -1407,6 +1699,14 @@ export function mountNoticeBoard(host, deps) {
       line: l,
     }));
     if (work.length) body.append(sectionHead(t('ql.board.head', 'Help wanted'), work.length), gridOf(work));
+    if (offline) {
+      if (!news.length && !work.length) {
+        const empty = el('ul', 'notice-grid');
+        empty.append(el('li', 'notice-empty', t('notice.board.noNews', 'No town news posted today.')));
+        body.append(empty);
+      }
+      return body;
+    }
     body.append(sectionHead(BOARD_WORDS.notes, board ? notes.length : null));
     const grid = gridOf(notes);
     if (!board && !busy && error) {
@@ -1915,11 +2215,245 @@ export function mountNoticeBoard(host, deps) {
       painting = false;
     }
   }
+  function suppliersBody() {
+    const body = el('div', 'notice-cork');
+    if (!suppliers) return body;
+    const purseGold = Math.max(0, Math.floor(Number(suppliers.gold?.()) || 0));
+    const storesMap = suppliers.stores?.();
+    const heldOf = (/** @type {string} */ key) => {
+      const s = storesMap?.get?.(key);
+      return s ? (s.own | 0) + (s.bought | 0) : 0;
+    };
+    body.append(
+      el(
+        'p',
+        'notice-worktoday',
+        t('notice.suppliers.purse', 'Purse: {gold, number} g', { gold: purseGold }),
+      ),
+      el(
+        'p',
+        'notice-chapter',
+        t('notice.suppliers.intro', 'Bought cloth and reagents are placed directly into your crafting Stores.'),
+      ),
+    );
+    const renderCounter = (/** @type {string} */ title, /** @type {readonly any[]} */ list) => {
+      if (!list?.length) return;
+      body.append(sectionHead(title));
+      const grid = el('ul', 'notice-grid');
+      grid.setAttribute('role', 'list');
+      for (const item of list) {
+        const unit = suppliers.unitGold?.(item.key) ?? 0;
+        const held = heldOf(item.key);
+        const li = el('li', 'notice-card seal-town');
+        li.append(
+          el('h4', null, suppliers.name?.(item.key) ?? item.key),
+          el(
+            'p',
+            'notice-snippet',
+            `${unit.toLocaleString('en-US')} g each | ${t('notice.suppliers.inStores', 'In Stores: {n, number}', { n: held })}`,
+          ),
+        );
+        const row = el('div', 'notice-foot');
+        for (const q of [1, 5, 10]) {
+          const cost = unit * q;
+          const b = button('', `x${q}`, async () => {
+            if (busy || purseGold < cost) return;
+            busy = true;
+            render();
+            try {
+              const r = await suppliers.buy(item.key, q);
+              if (r?.ok) {
+                word = {
+                  ok: true,
+                  text: t('notice.suppliers.bought', 'Bought {qty, number} {item} for {gold, number} g.', {
+                    qty: r.qty,
+                    item: suppliers.countName?.(item.key, r.qty) ?? item.key,
+                    gold: r.cost,
+                  }),
+                };
+              } else {
+                word = { ok: false, text: offlineRefusalText(r?.error) };
+              }
+            } finally {
+              busy = false;
+              render();
+            }
+          });
+          b.setAttribute('title', `${cost.toLocaleString('en-US')} g`);
+          if (busy || purseGold < cost) b.setAttribute('disabled', '');
+          row.append(b);
+        }
+        li.append(row);
+        grid.append(li);
+      }
+      body.append(grid);
+    };
+    renderCounter(t('notice.suppliers.weavers', "Weavers' Counter"), suppliers.weavers ?? []);
+    renderCounter(t('notice.suppliers.apothecaries', "Apothecaries' Counter"), suppliers.apothecaries ?? []);
+    renderCounter(t('notice.suppliers.smiths', "Smiths' Counter"), suppliers.smiths ?? []);
+    return body;
+  }
+
+  function chaptersOverviewBody() {
+    const body = el('div', 'notice-cork');
+    if (!chaptersOverview) return body;
+    const ov = chaptersOverview.get();
+    if (!heraldryDraft) heraldryDraft = { ...ov.heraldry };
+
+    body.append(
+      el(
+        'p',
+        'notice-worktoday',
+        t(
+          'notice.myChapters.summary',
+          'Season {season, number}, Week {week, number} | Chapters: {total, number} | Member: {member, number} | Chairs: {seated, number} | Patron: {patron, number}',
+          {
+            season: ov.season + 1,
+            week: ov.week,
+            total: ov.totalChapters,
+            member: ov.memberCount,
+            seated: ov.seatedCount,
+            patron: ov.patronCount,
+          },
+        ),
+      ),
+    );
+
+    const actions = el('p', 'notice-chapter notice-records-row');
+    if (ov.pendingStipendGold > 0) {
+      actions.append(
+        button(
+          'notice-take',
+          t('notice.myChapters.claimStipend', 'Claim Stipend ({gold, number} g)', { gold: ov.pendingStipendGold }),
+          () => {
+            const r = chaptersOverview.claimStipend?.();
+            if (r?.gold > 0) {
+              word = { ok: true, text: t('notice.myChapters.claimed', 'Collected {gold, number} g council stipend.', { gold: r.gold }) };
+            }
+            render();
+          },
+        ),
+      );
+    }
+    if (chaptersOverview.openRecords) {
+      actions.append(button('', t('notice.chapters.hallOfRecords', 'Hall of Records'), () => chaptersOverview.openRecords()));
+    }
+    if (actions.childNodes.length) body.append(actions);
+
+    // Personal Heraldry Picker with live SVG banner preview
+    body.append(sectionHead(t('notice.myChapters.heraldryHead', 'Personal Heraldry')));
+    const hPanel = el('div', 'notice-panel');
+    hPanel.setAttribute('style', 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 10px;');
+    const preview = el('div', '');
+    const blazonEl = el('div', 'notice-from', '');
+    const updatePreview = () => {
+      if (heraldryDraft) {
+        preview.innerHTML = bannerSvg(heraldryDraft, { width: 52 });
+        blazonEl.textContent = heraldryText(heraldryDraft);
+      }
+    };
+    updatePreview();
+
+    const controls = el('div', '');
+    controls.setAttribute('style', 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;');
+
+    const makeSelect = (/** @type {string} */ labelText, /** @type {Array<{value:string,label:string}>} */ opts, /** @type {string} */ val, /** @type {(v: string) => void} */ onChange) => {
+      const wrap = el('label', '');
+      wrap.setAttribute('style', 'display:inline-flex;gap:4px;align-items:center;font-size:12px;');
+      wrap.append(el('span', '', labelText));
+      const sel = /** @type {HTMLSelectElement} */ (document.createElement('select'));
+      sel.setAttribute('aria-label', labelText);
+      for (const o of opts) {
+        const opt = document.createElement('option');
+        opt.value = o.value;
+        opt.textContent = o.label;
+        if (o.value === val) opt.selected = true;
+        sel.append(opt);
+      }
+      sel.onchange = () => onChange(sel.value);
+      wrap.append(sel);
+      return wrap;
+    };
+
+    const draft = heraldryDraft;
+    const fieldOpts = HERALDRY_COLOURS.filter((c) => c.key !== HERALDRY_UNHELD).map((c) => ({ value: c.key, label: c.name }));
+    const borderOpts = HERALDRY_COLOURS.filter((c) => c.key !== draft.field).map((c) => ({ value: c.key, label: c.name }));
+    const deviceOpts = HERALDRY_DEVICES.map((d) => ({ value: d, label: d.charAt(0).toUpperCase() + d.slice(1) }));
+
+    controls.append(
+      makeSelect(t('notice.myChapters.field', 'Field'), fieldOpts, draft.field, (v) => {
+        draft.field = v;
+        if (draft.border === draft.field) {
+          const alt = HERALDRY_COLOURS.find((c) => c.key !== draft.field);
+          if (alt) draft.border = alt.key;
+        }
+        render();
+      }),
+      makeSelect(t('notice.myChapters.border', 'Border'), borderOpts, draft.border, (v) => {
+        draft.border = v;
+        updatePreview();
+      }),
+      makeSelect(t('notice.myChapters.device', 'Device'), deviceOpts, draft.device, (v) => {
+        draft.device = v;
+        updatePreview();
+      }),
+      button('notice-take', t('notice.myChapters.saveHeraldry', 'Save Heraldry'), () => {
+        const r = chaptersOverview.setHeraldry?.(draft.field, draft.border, draft.device);
+        if (r?.ok) {
+          heraldryDraft = { ...r.heraldry };
+          word = { ok: true, text: t('notice.myChapters.heraldrySaved', 'Heraldry updated: {arms}.', { arms: heraldryText(r.heraldry) }) };
+        } else {
+          word = { ok: false, text: offlineRefusalText(r?.error) };
+        }
+        render();
+      }),
+    );
+
+    hPanel.append(preview, controls, blazonEl);
+    body.append(hPanel);
+
+    // Tamriel-wide tracked chapters list
+    if (!ov.rows.length) {
+      body.append(el('p', 'notice-empty', t('notice.myChapters.empty', 'No regional guild chapters discovered yet. Visit towns and open their Notice Boards.')));
+      return body;
+    }
+    const list = el('ul', 'notice-grid');
+    list.setAttribute('role', 'list');
+    for (const row of ov.rows) {
+      const li = el('li', `notice-card seal-${row.playerSeat ? 'guild' : 'town'}`);
+      const badges = [];
+      if (row.isHighMaster) badges.push('High Master');
+      else if (row.playerSeat === 'master') badges.push('Master');
+      else if (row.playerSeat === 'officer') badges.push('Councillor');
+      if (row.patron) badges.push('Patron');
+      if (row.shut) badges.push('Shut');
+      const hWrap = el('h4', null, null);
+      hWrap.setAttribute('style', 'display:flex;gap:6px;align-items:center;');
+      if (row.patron || row.playerSeat === 'master') {
+        const crest = el('span', '');
+        crest.setAttribute('style', 'display:inline-flex;line-height:0;flex-shrink:0;');
+        crest.innerHTML = bannerSvg(ov.heraldry, { width: 20 });
+        hWrap.append(crest);
+      }
+      hWrap.append(el('span', null, `${row.guildName} (${row.regionName})`));
+      li.append(
+        hWrap,
+        el('p', 'notice-snippet', `Strength ${row.strength} (${row.band}) | Event: ${row.event}${badges.length ? ` | ${badges.join(', ')}` : ''}`),
+        el('p', 'notice-from', `Merit: ${row.merit}/${row.meritMax}${row.weeklyStipendGold > 0 ? ` | Stipend: ${row.weeklyStipendGold} g/wk` : ''}`),
+      );
+      list.append(li);
+    }
+    body.append(list);
+    return body;
+  }
+
   function paint() {
     const kept = keptOf();
     win.replaceChildren();
     win.append(...header());
     if (tab === 'work' && workShown()) win.append(workBody());
+    else if (tab === 'suppliers' && suppliers) win.append(suppliersBody());
+    else if (tab === 'chapters' && chaptersOverview) win.append(chaptersOverviewBody());
     else if (tab === 'market' && market && marketShown()) win.append(market.body());
     else if (tab === 'seat' && seatTab && seatShown())
       win.append(seatTab.body()); // SEAT1b

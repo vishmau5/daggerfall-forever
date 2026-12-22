@@ -89,6 +89,7 @@ import {
 } from './urbanDirector.js';
 import { resolveCrisisChoiceCheck, getEventDisplayName, SKIRMISH_PROP_THEME } from './crisisRegistry.js';
 import { applySkirmishReputationOutcome, previewSkirmishReputationOutcome } from './skirmishReputation.js';
+import { recordOfflineLtDefenseDuty } from '../offlineChapters.js';
 import { messageBox } from '../notify.js';
 import { recordWorldEvent } from '../gameLog.js';
 import {
@@ -116,7 +117,9 @@ import {
   completeRegionalCrisisContract,
 } from './crisisPresenter.js';
 import { goldStack, isGoldPieces, addItem } from '../inventory.js';
-import { equipItem, equipTableOf, fillEquipTable, EQUIP_SLOTS } from '../equip.js';
+import { equipItem, equipTableOf, fillEquipTable, rebuildEquipState, EQUIP_SLOTS } from '../equip.js';
+import { computeEntityMods } from '../entityMods.js';
+import { changeLegalRep } from '../court.js';
 import {
   createWeapon,
   armorOfMaterial,
@@ -134,6 +137,7 @@ import {
   resolveNemesisConfrontation,
   getNemesisMemory,
   recordAdventurerGrudge,
+  recordNemesisResolved,
   clearNemesisGrudge,
   NEMESIS_ARCHETYPES,
   NEMESIS_RESOLUTION,
@@ -256,7 +260,8 @@ export function adjustPlayerRegionalRep(player, regIdx, delta) {
   if (!player.legalRep || typeof player.legalRep !== 'object') {
     player.legalRep = {};
   }
-  player.legalRep[regIdx] = next;
+  if (player.legalRep[regIdx] == null) player.legalRep[regIdx] = current;
+  changeLegalRep(player, regIdx, next - current);
   if (!player.regionalReputations || typeof player.regionalReputations !== 'object') {
     player.regionalReputations = {};
   }
@@ -2486,6 +2491,7 @@ export function createLivingSceneHost(deps) {
   let companionId = /** @type {number|string|null} */ (null);
   let companionDisplayName = 'Adventurer';
   let companionSpawning = false;
+  let companionSpawnGen = 0;
   const noticeDelayS = Number.isFinite(deps.noticeDelayS) ? Math.max(0, deps.noticeDelayS) : 0.75;
   const noticeGuardMs = Number.isFinite(deps.noticeGuardMs) ? Math.max(0, deps.noticeGuardMs) : 400;
   let pendingNotice = /** @type {{ rows: string[], delayLeftS: number, minDisplayMs: number } | null} */ (null);
@@ -2688,6 +2694,7 @@ export function createLivingSceneHost(deps) {
 
     if ((!companionFoe || !deps.inPool(companionFoe)) && !companionSpawning && feet) {
       companionSpawning = true;
+      const spawnGen = companionSpawnGen;
       const mobileType = CLASS_TO_MOBILE_TYPE[comp.className] ?? MOBILE_TYPES.Knight;
       const cx = feet[0] + 2.4;
       const cz = feet[2] + 2.4;
@@ -2704,9 +2711,18 @@ export function createLivingSceneHost(deps) {
         }),
       )
         .then((rec) => {
+          if (spawnGen !== companionSpawnGen) {
+            if (rec) {
+              try {
+                if (deps.inPool(rec)) deps.remove(rec);
+              } catch (_e) {}
+            }
+            return;
+          }
           companionSpawning = false;
           if (!rec) return;
-          const latest = getActiveAdventurerCompanion(nowMin);
+          const liveNow = Number.isFinite(deps.clock?.()) ? deps.clock() : nowMin;
+          const latest = getActiveAdventurerCompanion(liveNow);
           if (!latest || String(latest.id) !== String(comp.id)) {
             try {
               if (deps.inPool(rec)) deps.remove(rec);
@@ -2723,7 +2739,7 @@ export function createLivingSceneHost(deps) {
           companionDisplayName = comp.displayName || comp.name || 'Adventurer';
         })
         .catch(() => {
-          companionSpawning = false;
+          if (spawnGen === companionSpawnGen) companionSpawning = false;
         });
     } else if (companionFoe && !companionFoe.dead && companionFoe.ai && feet) {
       if (!companionFoe.ai.follow) {
@@ -3928,7 +3944,7 @@ export function createLivingSceneHost(deps) {
       const nemPendingLine = LIVING_WORDS.eventRewardPending(LIVING_WORDS.notifyGoldGained(nemBounty));
       deps.openChoice({
         lines: [
-          `${nemesis.name} (${nemesis.factionName ? `${nemesis.factionName} — ` : ''}${nemesis.archetype || LIVING_WORDS.nemesisBountyHunter()}): "${LIVING_WORDS.nemesisMotive(nemesis.archetype)}"`,
+          `${nemesis.name} (${nemesis.factionName ? `${nemesis.factionName} — ` : ''}${LIVING_WORDS.nemesisArchetypeLabel(nemesis.archetype)}): "${LIVING_WORDS.nemesisMotive(nemesis.archetype)}"`,
           LIVING_WORDS.nemesisDemands(),
         ],
         options: [
@@ -3936,7 +3952,7 @@ export function createLivingSceneHost(deps) {
             code: 'Digit1',
             label: `1. ${LIVING_WORDS.nemesisOptionTaunt()}`,
             action: () => {
-              const res = resolveNemesisConfrontation(player, nemesis, 'taunt', rng);
+              const res = resolveNemesisConfrontation(player, nemesis, 'taunt', rng, { regionIndex: regIdx });
               deps.say(res.message, 5);
               deps.say(nemPendingLine, 5);
               if (res.resolution === NEMESIS_RESOLUTION.SOLO_DUEL_ACCEPTED) {
@@ -3957,13 +3973,14 @@ export function createLivingSceneHost(deps) {
             code: 'Digit2',
             label: `2. ${LIVING_WORDS.nemesisOptionEtiquette()}`,
             action: () => {
-              const res = resolveNemesisConfrontation(player, nemesis, 'etiquette', rng);
+              const res = resolveNemesisConfrontation(player, nemesis, 'etiquette', rng, { regionIndex: regIdx });
               if (
                 res.resolution === NEMESIS_RESOLUTION.PACIFIED ||
                 res.resolution === NEMESIS_RESOLUTION.LUCK_SAVED
               ) {
                 setSiteHostile(s, false);
                 s.nemesisDefeated = true;
+                recordNemesisResolved(nemesis, { outcome: 'pacified', nowMinutes: nowMin });
                 if (res.resolution === NEMESIS_RESOLUTION.PACIFIED && player) {
                   recordNemesisDefeated(player);
                   queueEventNotice(
@@ -3987,19 +4004,21 @@ export function createLivingSceneHost(deps) {
             code: 'Digit3',
             label: `3. ${LIVING_WORDS.nemesisOptionStreetwise()}`,
             action: () => {
-              const res = resolveNemesisConfrontation(player, nemesis, 'streetwise', rng);
+              const res = resolveNemesisConfrontation(player, nemesis, 'streetwise', rng, { regionIndex: regIdx });
               if (res.resolution === NEMESIS_RESOLUTION.BRIBED && player) {
                 deps.say(res.message, 5);
                 const bribeCost = Number(res.bribeGold || Math.max(50, (nemesis.level || 1) * 40));
                 player.goldPieces = Math.max(0, Number(player.goldPieces ?? 0) - bribeCost);
                 setSiteHostile(s, false);
                 s.nemesisDefeated = true;
+                recordNemesisResolved(nemesis, { outcome: 'pacified', nowMinutes: nowMin });
               } else if (
                 res.resolution === NEMESIS_RESOLUTION.INTIMIDATED ||
                 res.resolution === NEMESIS_RESOLUTION.LUCK_SAVED
               ) {
                 setSiteHostile(s, false);
                 s.nemesisDefeated = true;
+                recordNemesisResolved(nemesis, { outcome: 'pacified', nowMinutes: nowMin });
                 if (res.resolution === NEMESIS_RESOLUTION.INTIMIDATED && player) {
                   recordNemesisDefeated(player);
                   queueEventNotice(
@@ -4037,6 +4056,7 @@ export function createLivingSceneHost(deps) {
               const haveGold = Number(player?.goldPieces ?? 0);
               if (haveGold >= bounty && player) {
                 player.goldPieces = Math.max(0, haveGold - bounty);
+                recordNemesisResolved(nemesis, { outcome: 'yielded', nowMinutes: nowMin });
                 clearNemesisGrudge();
                 deps.playSound?.(LIVING_SOUNDS.GOLD_COINS);
                 deps.say(LIVING_WORDS.nemesisYieldPaid(nemesis.name), 6);
@@ -4315,6 +4335,11 @@ export function createLivingSceneHost(deps) {
                 )
                   .then((rec) => {
                     if (!rec) return;
+                    if (stood !== s) {
+                      if (deps.inPool(rec)) deps.remove(rec);
+                      return;
+                    }
+                    rec.livingSiteKind = LIVING_SITE_KINDS.PLEA_ENCOUNTER;
                     if (rec.entity) {
                       rec.entity.name = m === 0 ? 'Desperate Cutpurse' : 'Ambush Cutthroat';
                       rec.entity.team = 'Criminals';
@@ -4350,10 +4375,11 @@ export function createLivingSceneHost(deps) {
                 player.activeEffects = player.activeEffects.filter(
                   (e) => e?.kind !== 'disease' && e?.kind !== 'poison',
                 );
+                computeEntityMods(player);
               }
               if (Number.isFinite(player.maxHealth)) {
                 player.health = player.maxHealth;
-                player.currentHealth = player.maxHealth;
+                if ('currentHealth' in player) player.currentHealth = player.maxHealth;
               }
               deps.playSound?.(LIVING_SOUNDS.GOLD_COINS);
               deps.say(LIVING_WORDS.pleaOutcome(PLEA_OUTCOME.HELPED), 5);
@@ -4631,6 +4657,16 @@ export function createLivingSceneHost(deps) {
                 null,
               );
               if (prosMsg) rewardLines.push(prosMsg);
+              const dutyRes = recordOfflineLtDefenseDuty({
+                eventId: evt?.id,
+                stance: 'peace',
+                region: regIdx,
+                worldMinutes: nowMin,
+                playerEntity: player,
+                maps: deps.maps?.() ?? null,
+                id: `lt:${evt?.id}:${s.id ?? Math.floor(nowMin)}`,
+              });
+              if (dutyRes?.summaryLine) rewardLines.push(dutyRes.summaryLine);
 
               queueEventNotice(
                 buildCompletedNoticeRows({
@@ -5032,10 +5068,6 @@ export function createLivingSceneHost(deps) {
           deps.say(t('apotheosis.skirmish.savedWatch', 'Observing the clash between {a} and {b} from the sidelines.', { a: sideAName, b: sideBName }), 4);
           return;
         }
-        if (warDesc?.playerStance === 'peace') {
-          runPacify();
-          return;
-        }
 
         const curPac = Number(warDesc?.pacifiedCount ?? 0);
         const pacifyLabel = showDivineRewards
@@ -5331,6 +5363,24 @@ export function createLivingSceneHost(deps) {
         return;
       }
 
+      const pendingTok = Symbol('ltSpawn');
+      site._pendingActorSnaps ??= new Map();
+      site._pendingActorSnaps.set(pendingTok, {
+        mobileType: a.mobileType,
+        feet: [actorFeet[0], actorFeet[1], actorFeet[2]],
+        yaw: Number.isFinite(a.yaw) ? a.yaw : 0,
+        name: a.name ?? null,
+        level: Number.isFinite(a.level) ? a.level : null,
+        hostile: Boolean(site.hostile || a.hostile || blueprint.kind === LIVING_SITE_KINDS.URBAN_SKIRMISH || a.role?.startsWith('skirmish_')),
+        team: a.team ?? null,
+        livingRole: a.role ?? null,
+        factionSide: a.factionSide ?? null,
+        allied: Boolean(a.allied),
+        suppressInfighting: Boolean(a.suppressInfighting),
+        isHordeMinion: Boolean(a.isHordeMinion),
+        isHordeNecromancer: Boolean(a.isHordeNecromancer),
+      });
+
       Promise.resolve(
         deps.spawn(a.mobileType, actorFeet, {
           yaw: a.yaw,
@@ -5352,6 +5402,7 @@ export function createLivingSceneHost(deps) {
         }),
       )
         .then((rec) => {
+          site._pendingActorSnaps?.delete(pendingTok);
           if (!rec) return;
           if (stood !== site) {
             if (deps.inPool(rec)) deps.remove(rec);
@@ -5517,7 +5568,9 @@ export function createLivingSceneHost(deps) {
             retargetSkirmishFoes(site);
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          site._pendingActorSnaps?.delete(pendingTok);
+        });
     };
   }
 
@@ -5655,6 +5708,7 @@ export function createLivingSceneHost(deps) {
     const pPixel = deps.playerTravelPixel?.() ?? null;
     const locKey = resolveLocationEventKey(loc, regIdx, pPixel, feet);
     if (inTown) {
+      if (typeof deps.isTownRaided === 'function' && deps.isTownRaided()) return;
       const lastEventTime = locationEventCooldowns.get(locKey) ?? -999999;
       const canEventHere = (nowMin - lastEventTime) >= getLivingLocationCooldownMinutes();
       if (!canEventHere) return;
@@ -5738,6 +5792,7 @@ export function createLivingSceneHost(deps) {
           isCrisis: regState?.crisis !== CRISIS_TYPE.PEACE,
           hasGrudge: Boolean(nemMem?.hasGrudge),
           playerGold: Number(player?.goldPieces ?? 0),
+          nowMinutes: nowMin,
         }) &&
         rng() < 0.20
       ) {
@@ -5899,6 +5954,7 @@ export function createLivingSceneHost(deps) {
         isCrisis: regState?.crisis !== CRISIS_TYPE.PEACE,
         hasGrudge: Boolean(wildNemMem?.hasGrudge),
         playerGold: Number(player?.goldPieces ?? 0),
+        nowMinutes: nowMin,
       }) &&
       rng() < 0.20
     ) {
@@ -6347,6 +6403,18 @@ export function createLivingSceneHost(deps) {
                   }
                 }
 
+                if (po.targetSide === 'rebels' || po.targetSide === 'boss' || po.allySide === 'guards') {
+                  const dutyRes = recordOfflineLtDefenseDuty({
+                    eventId: po.eventId,
+                    stance: 'defenders',
+                    region: po.regionIndex,
+                    worldMinutes: deps.worldMinutes?.() ?? nowMin,
+                    playerEntity: pl,
+                    maps: deps.maps?.() ?? null,
+                    id: `lt:${po.eventId}:${stood.id ?? Math.floor(nowMin)}`,
+                  });
+                  if (dutyRes?.summaryLine) rewardLines.push(dutyRes.summaryLine);
+                }
                 if (po.targetSide === 'rebels' || po.targetSide === 'boss') {
                   const contractRes = completeRegionalCrisisContract(po.regionIndex, pl);
                   if (contractRes) {
@@ -6640,6 +6708,7 @@ export function createLivingSceneHost(deps) {
               player.goldPieces = Number(player.goldPieces ?? 0) + bounty;
               recordNemesisDefeated(player);
             }
+            recordNemesisResolved(nemesis, { outcome: 'killed', nowMinutes: nowMin });
             clearNemesisGrudge();
             deps.playSound?.(LIVING_SOUNDS.GOLD_COINS);
             queueEventNotice(
@@ -6864,6 +6933,31 @@ export function createLivingSceneHost(deps) {
       return site;
     },
 
+    /** Returns true if an active Living Tamriel urban crisis/site is standing at the given town pixel. */
+    hasActiveTownSiteAt(px, py) {
+      if (!stood || !stood.blueprint) return false;
+      const k = stood.blueprint.kind;
+      const urbanKind =
+        k === LIVING_SITE_KINDS.URBAN_SKIRMISH ||
+        k === LIVING_SITE_KINDS.NEMESIS_AMBUSH ||
+        k === LIVING_SITE_KINDS.BANDIT_HOLDUP ||
+        k === LIVING_SITE_KINDS.QUARANTINE_TENT ||
+        k === LIVING_SITE_KINDS.PLEA_ENCOUNTER;
+      if (!urbanKind) return false;
+      if (
+        stood.orderRestored ||
+        stood.hordeCleared ||
+        stood.campCleared ||
+        stood.holdupCleared ||
+        stood.nemesisResolved
+      ) {
+        return false;
+      }
+      if (!deps.inLocationRect?.()) return false;
+      const cur = deps.playerTravelPixel?.();
+      return Boolean(cur && cur.x === px && cur.y === py);
+    },
+
     /** Returns a summary of the currently stood site for inspection/testing. */
     shown() {
       if (!stood) return null;
@@ -7055,6 +7149,7 @@ export function createLivingSceneHost(deps) {
 
     /** Resets companion tracking across in-process save/load transitions. */
     resetCompanionState() {
+      companionSpawnGen++;
       companionFoe = null;
       companionId = null;
       companionSpawning = false;
@@ -7185,7 +7280,35 @@ export function createLivingSceneHost(deps) {
           lootDropped: Boolean(f.lootDropped),
           _suppressLoot: Boolean(f._suppressLoot),
           surrenderedSpar: Boolean(f._surrenderedSpar),
+          isSparring: Boolean(f._isSparring),
+          duelWager: Number.isFinite(f._duelWager) && f._duelWager > 0 ? Number(f._duelWager) : 0,
           advDialog: f._advDialog ? cloneJsonSafe(f._advDialog) : null,
+        });
+      }
+
+      for (const pending of stood._pendingActorSnaps?.values() ?? []) {
+        if (!pending || !Number.isFinite(pending.mobileType)) continue;
+        if (pending._rawSaved) {
+          actors.push(cloneJsonSafe(pending._rawSaved));
+          continue;
+        }
+        const p = packPos(pending.feet);
+        if (!p) continue;
+        actors.push({
+          mobileType: pending.mobileType,
+          ...p,
+          yaw: Number.isFinite(pending.yaw) ? pending.yaw : 0,
+          name: pending.name ?? null,
+          level: Number.isFinite(pending.level) ? pending.level : null,
+          hostile: Boolean(pending.hostile),
+          encountered: Boolean(pending.hostile),
+          team: pending.team ?? null,
+          livingRole: pending.livingRole ?? null,
+          factionSide: pending.factionSide ?? null,
+          allied: Boolean(pending.allied),
+          suppressInfighting: Boolean(pending.suppressInfighting),
+          isHordeMinion: Boolean(pending.isHordeMinion),
+          isHordeNecromancer: Boolean(pending.isHordeNecromancer),
         });
       }
 
@@ -7357,13 +7480,17 @@ export function createLivingSceneHost(deps) {
       site._spawnActor = makeSpawnActorForSite(site);
       syncSiteColliders(site);
 
+      site._pendingActorSnaps = new Map();
       for (const { sa, actorFeet } of validActors) {
         const actorCampId = sa.factionSide ? `${siteCampId}_${sa.factionSide}` : siteCampId;
+        const pendingTok = Symbol('ltRestore');
+        site._pendingActorSnaps.set(pendingTok, { mobileType: sa.mobileType, _rawSaved: sa });
         site._pendingSpawns += 1;
         let spawnSettled = false;
         const settleSpawn = () => {
           if (!spawnSettled) {
             spawnSettled = true;
+            site._pendingActorSnaps?.delete(pendingTok);
             site._pendingSpawns = Math.max(0, (site._pendingSpawns || 0) - 1);
           }
         };
@@ -7406,6 +7533,8 @@ export function createLivingSceneHost(deps) {
             rec.lootDropped = Boolean(sa.lootDropped);
             rec._suppressLoot = Boolean(sa._suppressLoot);
             if (sa.surrenderedSpar) rec._surrenderedSpar = true;
+            if (sa.isSparring) rec._isSparring = true;
+            if (Number.isFinite(sa.duelWager) && sa.duelWager > 0) rec._duelWager = Number(sa.duelWager);
             if (sa.advDialog && typeof sa.advDialog === 'object') {
               const dlg = cloneJsonSafe(sa.advDialog);
               if (meta.adv && !dlg.adv) dlg.adv = meta.adv;
@@ -7440,10 +7569,15 @@ export function createLivingSceneHost(deps) {
               if (Array.isArray(sa.items)) {
                 delete rec.entity.lootCap;
                 rec.entity.items = sa.items.map((it) => ({ ...it }));
-                fillEquipTable(equipTableOf(rec.entity), rec.entity.items);
+                if (rec.entity.items.some((it) => it && it.equipSlot != null)) {
+                  const slots = rebuildEquipState(rec.entity);
+                  const mainHand = slots[EQUIP_SLOTS.RightHand] ?? slots[EQUIP_SLOTS.LeftHand] ?? null;
+                  if (mainHand) rec.entity.weapon = mainHand;
+                }
               }
               if (Array.isArray(sa.activeEffects)) {
                 rec.entity.activeEffects = sa.activeEffects.map((a) => ({ ...a }));
+                computeEntityMods(rec.entity);
               }
               if (Number.isInteger(sa.traits) && rec.entity.eliteFoe) {
                 rec.entity.bossTraits = undefined;
@@ -7587,7 +7721,7 @@ export function buildAdventurerMeetingChoiceSpec({
     });
   }
 
-  if (!dlg.used.etiquette) {
+  if (!wagerDone && !dlg.used.etiquette) {
     rawOptions.push({
       labelText: LIVING_WORDS.adventurerOptionEtiquette(),
       action: () => {
@@ -7613,7 +7747,7 @@ export function buildAdventurerMeetingChoiceSpec({
     });
   }
 
-  if (!dlg.used.intimidate) {
+  if (!wagerDone && !dlg.used.intimidate) {
     rawOptions.push({
       labelText: LIVING_WORDS.adventurerOptionIntimidate(),
       action: () => {
@@ -7666,7 +7800,7 @@ export function buildAdventurerMeetingChoiceSpec({
   }
 
   rawOptions.push({
-    labelText: LIVING_WORDS.adventurerOptionDecline(),
+    labelText: wagerDone ? LIVING_WORDS.adventurerOptionLeaveAfterDuel() : LIVING_WORDS.adventurerOptionDecline(),
     action: () => {
       say(LIVING_WORDS.adventurerOutcome(DUEL_OUTCOME.DECLINED, adv.name, 0), 4);
     },
@@ -7733,6 +7867,7 @@ export function buildWanderingAdventurerChoiceSpec({
   if (dlg.extorted) return null;
 
   const rawOptions = [];
+  const wagerDone = Boolean(dlg.used.wager || foeRecord?._surrenderedSpar);
 
   if (!dlg.used.intel) {
     rawOptions.push({
@@ -7838,7 +7973,7 @@ export function buildWanderingAdventurerChoiceSpec({
     },
   });
 
-  if (!dlg.used.wager && !foeRecord?._surrenderedSpar) {
+  if (!wagerDone) {
     rawOptions.push({
       labelText: LIVING_WORDS.roadAdvOptionSpar(wager),
       action: () => {
@@ -7888,7 +8023,7 @@ export function buildWanderingAdventurerChoiceSpec({
     });
   }
 
-  if (!dlg.used.extort) {
+  if (!wagerDone && !dlg.used.extort) {
     rawOptions.push({
       labelText: LIVING_WORDS.roadAdvOptionExtort(),
       action: () => {
@@ -7922,7 +8057,7 @@ export function buildWanderingAdventurerChoiceSpec({
   if (rawOptions.length === 0) return null;
 
   rawOptions.push({
-    labelText: LIVING_WORDS.adventurerOptionDecline(),
+    labelText: wagerDone ? LIVING_WORDS.adventurerOptionLeaveAfterDuel() : LIVING_WORDS.adventurerOptionDecline(),
     action: () => {
       say(LIVING_WORDS.roadAdvParted(), 4);
     },
@@ -8126,7 +8261,7 @@ export function buildDungeonAdventurerChoiceSpec({
     });
   }
 
-  if (!dlg.used.etiquette) {
+  if (!wagerDone && !dlg.used.etiquette) {
     rawOptions.push({
       labelText: LIVING_WORDS.adventurerOptionEtiquette(),
       action: () => {
@@ -8154,7 +8289,7 @@ export function buildDungeonAdventurerChoiceSpec({
     });
   }
 
-  if (!dlg.used.intimidate) {
+  if (!wagerDone && !dlg.used.intimidate) {
     rawOptions.push({
       labelText: LIVING_WORDS.adventurerOptionIntimidate(),
       action: () => {
@@ -8216,7 +8351,7 @@ export function buildDungeonAdventurerChoiceSpec({
   }
 
   rawOptions.push({
-    labelText: LIVING_WORDS.adventurerOptionDecline(),
+    labelText: wagerDone ? LIVING_WORDS.adventurerOptionLeaveAfterDuel() : LIVING_WORDS.adventurerOptionDecline(),
     action: () => {
       say(LIVING_WORDS.adventurerOutcome(DUEL_OUTCOME.DECLINED, adv.name, 0));
     },
