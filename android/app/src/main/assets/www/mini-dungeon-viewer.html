@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>DFF Mini-Dungeon 3D Viewer &amp; Modder Tool</title>
 <style>*{box-sizing:border-box;margin:0;padding:0}html,body{color:#d6dae2;background:#0f1116;height:100%;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,system-ui,sans-serif;font-size:13px;overflow:hidden}#app{width:100vw;height:100vh;display:flex}#sidebar{z-index:2;background:#161922;border-right:1px solid #272c3a;flex-direction:column;width:380px;min-width:320px;max-width:44vw;height:100vh;display:flex;overflow:hidden}#head{background:#12151c;border-bottom:1px solid #272c3a;padding:12px 14px 10px}#head h1{color:#f0d48a;letter-spacing:.2px;font-size:14px;font-weight:600}#head p{color:#8c93a4;margin-top:3px;font-size:11px}#dataBar{background:#181c26;border-bottom:1px solid #272c3a;flex-direction:column;gap:7px;padding:10px 14px;display:flex}.row{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.row-between{justify-content:space-between;align-items:center;gap:6px;display:flex}button,select,input[type=text],input[type=number]{color:#d6dae2;background:#232836;border:1px solid #343b4e;border-radius:6px;padding:5px 9px;font-family:inherit;font-size:12px}button{cursor:pointer;transition:background .12s}button:hover{background:#2d3446}button.primary{color:#fff;background:#3b4b6b;border-color:#556b96}button.primary:hover{background:#485b82}button.on{color:#111;background:#c08a3e;border-color:#e0a958;font-weight:600}label.filebtn{color:#e8ecf4;cursor:pointer;background:#2a3142;border:1px solid #3f4963;border-radius:6px;padding:5px 10px;font-size:12px;display:inline-block}label.filebtn:hover{background:#363f54}input[type=file]{display:none}#arenaStatus{color:#96a0b5;white-space:pre-wrap;font-size:11px}#errBanner{color:#ffb4bc;white-space:pre-wrap;background:#3b171b;border:1px solid #8c333c;border-radius:6px;padding:6px 8px;font-size:11px;display:none}#errBanner.on{display:block}#loadProgWrap{flex-direction:column;gap:3px;display:none}#loadProgWrap.on{display:flex}#loadProgTrack{background:#0c0e13;border:1px solid #2a3040;border-radius:999px;width:100%;height:6px;overflow:hidden}#loadProgBar{background:#c08a3e;width:0%;height:100%;transition:width .15s}#loadProgText{color:#c0b492;font-size:10px}#tabs{background:#12151c;border-bottom:1px solid #272c3a;display:flex}#tabs button{color:#8c93a4;background:0 0;border:none;border-bottom:2px solid #0000;border-radius:0;flex:1;padding:9px 6px;font-weight:500}#tabs button.active{color:#f0d48a;background:#161922;border-bottom-color:#c08a3e}#panelScroll{flex-direction:column;flex:1;gap:12px;padding:12px 14px 24px;display:flex;overflow-y:auto}.sec{background:#1c202b;border:1px solid #292f3f;border-radius:8px;flex-direction:column;gap:8px;padding:10px;display:flex}.sec-title{text-transform:uppercase;letter-spacing:.6px;color:#95a0b8;font-size:11px;font-weight:600}.ctrl-grid{grid-template-columns:1fr 1fr;gap:6px;display:grid}label.chk{color:#c7ccd8;cursor:pointer;align-items:center;gap:6px;font-size:12px;display:flex}#minimap{background:#0c0e13;border:1px solid #2a3040;border-radius:6px;width:100%;height:190px;display:block}#jsonEditor{color:#b7d7a8;resize:vertical;background:#0c0e13;border:1px solid #2a3040;border-radius:6px;width:100%;height:170px;padding:8px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px}#valBox{white-space:pre-wrap;border-radius:6px;padding:6px 8px;font-size:11px;line-height:1.4;display:none}#valBox.ok{color:#9ce0b2;background:#16291e;border:1px solid #2d6241;display:block}#valBox.err{color:#f4a4ad;background:#2f171a;border:1px solid #753038;display:block}.swatch-list{flex-wrap:wrap;gap:6px;display:flex}.swatch{text-align:center;background:#12151c;border:1px solid #282e3d;border-radius:6px;width:74px;padding:4px}.swatch canvas{image-rendering:pixelated;object-fit:contain;background:#08090c;border-radius:3px;width:48px;height:48px}.swatch .sid{color:#b7becd;margin-top:2px;font-size:10px}.swatch .srem{color:#7e8699;font-size:9px}.model-list{flex-direction:column;gap:4px;max-height:220px;display:flex;overflow-y:auto}.model-item{cursor:pointer;background:#12151c;border:1px solid #252b38;border-radius:5px;justify-content:space-between;align-items:center;padding:5px 8px;font-size:11px;display:flex}.model-item:hover{border-color:#c08a3e}.model-item.selected{background:#232735;border-color:#f0d48a}.badge{color:#b5c3e0;background:#2b3346;border-radius:4px;padding:1px 5px;font-size:10px}.badge.door{color:#f0c26d;background:#3b2d18}#stageWrap{background:#0c0e13;flex:1;height:100vh;position:relative;overflow:hidden}#viewport{outline:none;width:100%;height:100%;display:block}#hud{pointer-events:none;justify-content:space-between;align-items:flex-start;gap:10px;display:flex;position:absolute;top:10px;left:12px;right:12px}.hud-pill{color:#c7ccd8;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);pointer-events:auto;background:#10131bd6;border:1px solid #2c3344;border-radius:8px;padding:7px 11px;font-size:11px}#dropOverlay{z-index:50;color:#f0d48a;pointer-events:none;background:#121620db;border:3px dashed #c08a3e;justify-content:center;align-items:center;font-size:18px;display:none;position:fixed;inset:0}#dropOverlay.on{display:flex}.hidden{display:none!important}</style>
-  <script type="module" crossorigin src="./assets/miniDungeonViewer-CbgY-pLG.js"></script>
+  <script type="module" crossorigin src="./assets/miniDungeonViewer-C07J420S.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
   <link rel="modulepreload" crossorigin href="./assets/meshReader-DvJxhGCD.js">
   <link rel="modulepreload" crossorigin href="./assets/dfPalette-BaApOC0u.js">
@@ -13,6 +13,7 @@
   <link rel="modulepreload" crossorigin href="./assets/textureFile-DCLMGAvh.js">
   <link rel="modulepreload" crossorigin href="./assets/color32Order-XBVosQHw.js">
   <link rel="modulepreload" crossorigin href="./assets/mat4-CuDlCH0c.js">
+  <link rel="modulepreload" crossorigin href="./assets/customModels-6RjAX5C6.js">
   <link rel="modulepreload" crossorigin href="./assets/terrainSampler-QiuZ27Y2.js">
   <link rel="modulepreload" crossorigin href="./assets/puddleMask-BM3SuGro.js">
   <link rel="modulepreload" crossorigin href="./assets/mapsTables-DHMw6sIB.js">
@@ -23,30 +24,29 @@
   <link rel="modulepreload" crossorigin href="./assets/textManager-CYUoU-tF.js">
   <link rel="modulepreload" crossorigin href="./assets/gameDate-ewXOTlQ1.js">
   <link rel="modulepreload" crossorigin href="./assets/climateSwaps-C5hG3cME.js">
-  <link rel="modulepreload" crossorigin href="./assets/customModels-hXoCvs5J.js">
   <link rel="modulepreload" crossorigin href="./assets/appStorage-Eo-z80jk.js">
   <link rel="modulepreload" crossorigin href="./assets/onlineLane-DFnFhb69.js">
   <link rel="modulepreload" crossorigin href="./assets/settings-BnEmEuQp.js">
   <link rel="modulepreload" crossorigin href="./assets/touchDevice-5D3lZdzc.js">
-  <link rel="modulepreload" crossorigin href="./assets/textureReplacement-CdHeDvcX.js">
+  <link rel="modulepreload" crossorigin href="./assets/textureReplacement-Os7xPctv.js">
   <link rel="modulepreload" crossorigin href="./assets/grassPixelArt-B-3od4zR.js">
   <link rel="modulepreload" crossorigin href="./assets/billboardXml-DIFKeGDI.js">
   <link rel="modulepreload" crossorigin href="./assets/modSettings-CTgiCN4M.js">
-  <link rel="modulepreload" crossorigin href="./assets/uiPrefs-C0lgLe8p.js">
-  <link rel="modulepreload" crossorigin href="./assets/forkFlags-CmtPTIKA.js">
+  <link rel="modulepreload" crossorigin href="./assets/uiPrefs-BB2hvqkO.js">
+  <link rel="modulepreload" crossorigin href="./assets/forkFlags-y-ZKEINA.js">
   <link rel="modulepreload" crossorigin href="./assets/dfRandom-BuyvaUcI.js">
   <link rel="modulepreload" crossorigin href="./assets/mwGearStyles-J3gDHyA4.js">
   <link rel="modulepreload" crossorigin href="./assets/armorMaterials-COWZOcLZ.js">
   <link rel="modulepreload" crossorigin href="./assets/races-BISYX4XY.js">
   <link rel="modulepreload" crossorigin href="./assets/translationPacks-CRKxJs1i.js">
   <link rel="modulepreload" crossorigin href="./assets/nameHelper-C39P0Pcl.js">
-  <link rel="modulepreload" crossorigin href="./assets/buildingNames-Cmsz9xC-.js">
+  <link rel="modulepreload" crossorigin href="./assets/buildingNames-D7m4AQok.js">
   <link rel="modulepreload" crossorigin href="./assets/rmbLayout-CiLI9g7A.js">
-  <link rel="modulepreload" crossorigin href="./assets/rmbFlats-C-0b4_bU.js">
-  <link rel="modulepreload" crossorigin href="./assets/miniDungeonBlueprint-D2Y_tCQd.js">
+  <link rel="modulepreload" crossorigin href="./assets/rmbFlats-BgDJjFlA.js">
+  <link rel="modulepreload" crossorigin href="./assets/miniDungeonBlueprint-C2L3pZb4.js">
   <link rel="modulepreload" crossorigin href="./assets/arch3dFile-2JoXKHKV.js">
   <link rel="modulepreload" crossorigin href="./assets/travelDungeonModels-CIsteP8Z.js">
-  <meta name="build-tag" content="673c73367dd1">
+  <meta name="build-tag" content="c6beb0e650bb">
 </head>
 <body>
 <div id="dropOverlay">Drop ARENA2 folder or Blueprint .json file here</div>
