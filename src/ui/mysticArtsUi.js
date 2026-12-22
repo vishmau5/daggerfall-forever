@@ -4,7 +4,7 @@
 // Components:
 //   1. Bottom-right Mystic Skill medallion cluster (dirty-checked, zero per-frame DOM churn)
 //   2. Centered Radial Mystic Skill Wheel (flick / click / ArrowLeft-Right-Up-Down selection)
-//   3. Zero-DOM-churn 3D-projected 2D canvas overlay for Meridian Touch acupoints & Celestial Seize tethers
+//   3. Zero-DOM-churn 3D-projected 2D canvas overlay for Akaviri Art acupoints & Celestial Seize tethers
 
 import { MERIDIAN_ACUPOINTS, MYSTIC_ART_ACTION, MYSTIC_WHEEL_ACTION, mysticArtById, acupointById } from '../combat/mysticArts.js';
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhanced/enhancedStyle.js';

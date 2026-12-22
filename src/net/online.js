@@ -3336,6 +3336,7 @@ export class OnlineSession {
    *  AUDIT SCALE II C-1: THE RELAY'S WORD FIRST (`findOk`, its welcome's). The site deploys before the relay, or hours
    *  apart from it, or the relay rolls back: a relay before the shards parses `find` as an unknown message and closes the
    *  hub link 1008, which is terminal - no friends, no party, no world chat until the rejoin's wait. */
+  sendCoop(d) { return this.coopOk === true && this._send({ t: 'coop', d }); }   // CO-OP
   sendFind(q) {
     if (!this.findOk || !isSocialRoom(this.room) || typeof q !== 'string') return false;
     const t = q.trim().slice(0, HUB_FIND_Q_MAX);
@@ -3811,6 +3812,7 @@ export class OnlineSession {
       if (primary) this.relayCfgOk = relayCfgSupported(relayV);   // SCALE5b
       if (primary) this._relayCfgV = relayV;   // HERALD-CARDS: and which of the settings it knows (relayCfg.js RELAY_CFG_KEY_MIN)
       if (primary) this.grantMode = relaySupportsGrant(relayV) && streamsFoes(room) && typeof m.gm === 'string' ? grantModeOf(m.gm) : 'off';   // GRANT2: my cell's law - a relay before world218 closes on an ask (GRANT4: a world room's too)
+      if (primary) this.coopOk = m.coop === 1;   // CO-OP: this relay carries the players' own words (coopBus.js)
       if (primary) this.findOk = hubShardsSupported(relayV);   // AUDIT SCALE II C-1: `find` is the shards' relay's (world192) - one before it parses it as an unknown message and closes the hub link 1008, terminal
       { const ws = primary ? this._ws : this._halo.get(room)?.ws; if (ws) this._rfOn.set(ws, m.rf === 1); }   // SCALE5b: whether its cell judges poses - a halo there hears every one (HALO-THIN)
       if (primary) this.travOk = relaySupportsTravellers(relayV);   // TV3
@@ -4195,6 +4197,8 @@ export class OnlineSession {
       const stood = this.peers.get(m.id);
       if (stood && stood.src == null) { stood.src = room; stood.srcAt = now; }   // NET-SMOOTH 2: stood by a pose, this room speaks for it
       if (stood && (!stood.told || stood.recall)) stood.heardIn = room;   // the socket the ask goes down (`_askRound`) - the one this stranger is heard through
+    } else if (m.t === 'coop') {   // CO-OP
+      if (typeof m.id === 'string' && m.id !== this.id && isSocialRoom(room)) this._deliver('coop', () => this.onCoop?.(m.id, m.d));
     } else if (m.t === 'chat' && m.ch === 'staff') {
       // STAFF-PANEL5-FREEZE (net/staffChat.js): A STAFF THREAD'S NUDGE - a line's id (`sl`) the account service stored, never
       // its words; the hub's alone, on the relay's word's own bucket. Heard, this hub routes the staff channel (`staffOk`).

@@ -5,8 +5,9 @@
 
 import { registerModSaveData } from './modSaveData.js';
 import { isOfflineHousingActive } from './uiPrefs.js';
-import { homeSaleRefund, HOME_CAP, homeLookOf } from '../net/homeLaw.js';
-import { decorSaleBack } from '../net/decorLaw.js';
+import { HOME_ENTRIES, homeSaleRefund, HOME_CAP, homeLookOf } from '../net/homeLaw.js';
+import { decorPieceOf, decorSaleBack } from '../net/decorLaw.js';
+import { coopNameOf, coopOn } from './online/coopBus.js';   // CO-OP
 import { playerEntity } from '../characters/playerEntity.js';
 import { isDfuHouseOwned } from './banking.js';
 import { yardCellOf } from '../net/yardCellLaw.js';
@@ -18,6 +19,40 @@ export const OFFLINE_HOMES_VENDOR = 'offlineHomes';
 const _ownedHomes = new Map();
 
 const homeKey = (mapId, buildingKey) => `${Number(mapId) >>> 0}:${Number(buildingKey)}`;
+
+// CO-OP: THE HOMES OF THE FRIENDS ON A PRIVATE SERVER, as each tells them (systems/online/coopPlay.js) - where they are,
+// who may enter, how they look and what stands in them. Never what a chest holds: that stays the owner's. In no save.
+/** @type {Map<string, any>} */
+const _friendHomes = new Map();
+/** Who may enter: a home whose owner never chose is open to the friends they play with; 'Only me', chosen, shuts it. */
+const entryOf = (h) => ((h.entry || 'only-me') === 'only-me' && coopOn() ? 'public' : h.entry || 'only-me');
+/** My homes as the others are told them. */
+export const sharedHomes = () => Array.from(_ownedHomes.values()).map((h) => ({
+  mapId: h.mapId, buildingKey: h.buildingKey, entry: entryOf(h), look: h.look || null, decor: h.decor || [], hidden: h.hidden || [],
+  yardDecor: h.yardDecor || [], rev: Number(h.rev) || 1, yardRev: Number(h.yardRev) || 1,
+}));
+/** A friend's home heard. */
+export function takeFriendHome(by, h) {
+  if (!h || !Number.isSafeInteger(h.mapId) || h.mapId <= 0 || !Number.isSafeInteger(h.buildingKey) || h.buildingKey <= 0) return false;
+  const pieces = (l) => (Array.isArray(l) ? l.slice(0, 600).map((p) => { try { return decorPieceOf(p); } catch { return null; } }).filter(Boolean) : []);
+  _friendHomes.set(homeKey(h.mapId, h.buildingKey), {
+    by, mapId: h.mapId >>> 0, buildingKey: h.buildingKey, entry: HOME_ENTRIES.includes(h.entry) ? h.entry : 'private', look: h.look ? homeLookOf(h.look) : null,
+    decor: pieces(h.decor), yardDecor: pieces(h.yardDecor), hidden: Array.isArray(h.hidden) ? h.hidden.filter((k) => typeof k === 'string').slice(0, 2000) : [],
+    rev: Number(h.rev) || 1, yardRev: Number(h.yardRev) || 1,
+  });
+  return true;
+}
+/** The homes friend `by` holds now: any other of theirs was sold. */
+export function dropFriendHomesBut(by, keys) {
+  let n = 0;
+  for (const [k, h] of _friendHomes) if (h.by === by && !keys.includes(k)) { _friendHomes.delete(k); n++; }
+  return n > 0;
+}
+const friendRow = (h) => Object.freeze({
+  buildingKey: h.buildingKey, owner: coopNameOf(h.by), mine: false, own: false, entry: h.entry, character: null, crossed: false, refund: 0, rentDue: 0, rent: null,
+  tenant: null, look: h.look, guildmate: false, hall: null, member: false, keeper: false, hallEntry: false, hallSell: false, deed: false, offer: null,
+  giving: null, score: 0, myVote: 0, insider: false,
+});
 
 /** Returns whether an offline DFO house is owned by the player at this location. */
 export function isOfflineHouseOwned(mapId, buildingKey) {
@@ -147,6 +182,8 @@ export function createOfflineHomes({
   function homeAt(mapId, buildingKey) {
     if (!isOfflineHousingActive()) return null;
     const h = _ownedHomes.get(homeKey(mapId, buildingKey));
+    const theirs = h ? null : _friendHomes.get(homeKey(mapId, buildingKey));
+    if (theirs) return friendRow(theirs);   // CO-OP
     if (!h) return null;
     const name = player?.()?.name || 'You';
     return Object.freeze({
@@ -154,7 +191,7 @@ export function createOfflineHomes({
       owner: name,
       mine: true,
       own: true,
-      entry: h.entry || 'only-me',
+      entry: entryOf(h),
       character: name,
       crossed: false,
       refund: homeSaleRefund(h.price),
@@ -178,7 +215,7 @@ export function createOfflineHomes({
   }
 
   function homeStands(mapId, buildingKey) {
-    if (_ownedHomes.has(homeKey(mapId, buildingKey))) return true;
+    if (_ownedHomes.has(homeKey(mapId, buildingKey)) || _friendHomes.has(homeKey(mapId, buildingKey))) return true;
     return isDfuHouseOwned(player?.()?.houses ?? [], null, buildingKey, mapId);
   }
 
@@ -187,7 +224,7 @@ export function createOfflineHomes({
   function homesIn(mapId) {
     const id = Number(mapId) >>> 0;
     const map = new Map();
-    for (const h of _ownedHomes.values()) {
+    for (const h of [..._friendHomes.values(), ..._ownedHomes.values()]) {
       if (h.mapId === id) {
         map.set(h.buildingKey, homeAt(id, h.buildingKey));
       }
@@ -216,7 +253,7 @@ export function createOfflineHomes({
     if (offlineHomesInRegion(reg).length >= HOME_CAP) {
       return { ok: false, error: 'home-cap' };
     }
-    if (_ownedHomes.has(homeKey(id, key))) {
+    if (_ownedHomes.has(homeKey(id, key)) || _friendHomes.has(homeKey(id, key))) {
       return { ok: false, error: 'home-taken' };
     }
 
@@ -317,8 +354,10 @@ export function createOfflineDecor() {
     return _ownedHomes.get(homeKey(mapId, buildingKey)) ?? null;
   }
 
+  /** CO-OP: a home to be looked at - mine, or a friend's. Every write stays getHome's. */
+  const seenHome = (mapId, buildingKey) => getHome(mapId, buildingKey) ?? _friendHomes.get(homeKey(mapId, buildingKey)) ?? null;
   async function list(mapId, buildingKey, seat = false, yard = false) {
-    const h = getHome(mapId, buildingKey);
+    const h = seenHome(mapId, buildingKey);
     if (!h) return { ok: true, data: { pieces: [], hidden: [], rev: 1 } };
     if (yard) {
       return {
@@ -341,7 +380,7 @@ export function createOfflineDecor() {
   }
 
   async function rev(mapId, buildingKey, seat = false, yard = false) {
-    const h = getHome(mapId, buildingKey);
+    const h = seenHome(mapId, buildingKey);
     if (yard) {
       return { ok: true, data: { rev: Number(h?.yardRev) || 1 } };
     }
@@ -450,6 +489,7 @@ export function createOfflineDecor() {
   async function use(body = {}) {
     const h = getHome(body?.mapId, body?.buildingKey);
     const op = body?.op;
+    if (!h && (op === 'list' || op === 'settle') && _friendHomes.has(homeKey(body?.mapId, body?.buildingKey))) return { ok: false, error: 'no-home' };   // CO-OP: a friend's chest is theirs
 
     if (op === 'set') {
       if (!h) return { ok: false, error: 'no-home' };
@@ -551,7 +591,7 @@ export function createOfflineDecor() {
       const cell = Array.isArray(entry) ? entry[0] : entry;
       const yards = [];
       let cellVer = 0;
-      for (const h of _ownedHomes.values()) {
+      for (const h of [..._ownedHomes.values(), ..._friendHomes.values()]) {
         if ((h.mapId >>> 0) === (Number(mapId) >>> 0) && yardCellOf(h.buildingKey) === cell) {
           if (Array.isArray(h.yardDecor) && h.yardDecor.length > 0) {
             yards.push({

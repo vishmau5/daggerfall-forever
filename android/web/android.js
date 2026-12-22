@@ -11,6 +11,82 @@
 (function () {
   'use strict';
 
+  // ---- OLD-ENGINE: a phone whose web engine is behind ------------------
+  // The game runs in Android System WebView, which each phone updates on its own. These are the functions it uses that
+  // older ones lack: without them the start stopped with "boot failed" and no button answered.
+  (function () {
+    function add(o, n, f) { if (o && !o[n]) Object.defineProperty(o, n, { value: f, writable: true, configurable: true, enumerable: false }); }
+    add(Object, 'hasOwn', function (o, k) { return Object.prototype.hasOwnProperty.call(Object(o), k); });
+    function at(i) { i = Math.trunc(i) || 0; if (i < 0) i += this.length; return i < 0 || i >= this.length ? undefined : this[i]; }
+    add(Array.prototype, 'at', at); add(String.prototype, 'at', at); add(Object.getPrototypeOf(Uint8Array.prototype), 'at', at);
+    function lastIndex(f, me) { for (var i = this.length - 1; i >= 0; i--) if (f.call(me, this[i], i, this)) return i; return -1; }
+    [Array.prototype, Object.getPrototypeOf(Uint8Array.prototype)].forEach(function (p) {
+      add(p, 'findLastIndex', lastIndex);
+      add(p, 'findLast', function (f, me) { var i = lastIndex.call(this, f, me); return i < 0 ? undefined : this[i]; });
+    });
+    add(String.prototype, 'replaceAll', function (a, b) {
+      if (a instanceof RegExp) return this.replace(a, b);
+      return this.replace(new RegExp(String(a).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), b);
+    });
+    add(Element.prototype, 'replaceChildren', function () { while (this.firstChild) this.removeChild(this.firstChild); this.append.apply(this, arguments); });
+    if (window.AbortSignal) add(AbortSignal, 'timeout', function (ms) { var c = new AbortController(); setTimeout(function () { c.abort(); }, ms); return c.signal; });
+    add(window, 'structuredClone', function (value) {
+      var seen = new Map();
+      function copy(v) {
+        if (typeof v === 'function' || typeof v === 'symbol') throw new DOMException('could not be cloned', 'DataCloneError');
+        if (v === null || typeof v !== 'object') return v;
+        if (seen.has(v)) return seen.get(v);
+        var o;
+        if (v instanceof Date) o = new Date(+v);
+        else if (v instanceof RegExp) o = new RegExp(v.source, v.flags);
+        else if (v instanceof ArrayBuffer) o = v.slice(0);
+        else if (ArrayBuffer.isView(v)) {
+          var buf = copy(v.buffer);
+          o = v instanceof DataView ? new DataView(buf, v.byteOffset, v.byteLength) : new v.constructor(buf, v.byteOffset, v.length);
+        }
+        if (o) { seen.set(v, o); return o; }
+        if (v instanceof Map) { o = new Map(); seen.set(v, o); v.forEach(function (x, k) { o.set(copy(k), copy(x)); }); return o; }
+        if (v instanceof Set) { o = new Set(); seen.set(v, o); v.forEach(function (x) { o.add(copy(x)); }); return o; }
+        o = Array.isArray(v) ? new Array(v.length) : {}; seen.set(v, o);
+        Object.keys(v).forEach(function (k) { o[k] = copy(v[k]); });
+        return o;
+      }
+      return copy(value);
+    });
+
+    // The menus size themselves in dvh, which older engines drop. The app has no address bar, so vh is the same length.
+    if (window.CSS && !window.CSS.supports('height', '1dvh')) {
+      var plain = function (s) { var t = s.textContent; if (/\d[ds]v[hw]/.test(t)) s.textContent = t.replace(/(\d)[ds]v([hw])/g, '$1v$2'); };
+      new MutationObserver(function (list) {
+        list.forEach(function (m) {
+          if (m.target.nodeName === 'STYLE') plain(m.target);
+          m.addedNodes.forEach(function (n) { if (n.nodeName === 'STYLE') plain(n); else if (n.querySelectorAll) n.querySelectorAll('style').forEach(plain); });
+        });
+      }).observe(document, { childList: true, subtree: true });
+    }
+
+    // And say so, with the way to the update: it is the one fix that brings everything back.
+    var ua = navigator.userAgent, v = +((/Chrome\/(\d+)/.exec(ua) || [])[1] || 0), os = +((/Android (\d+)/.exec(ua) || [])[1] || 0);
+    if (!window.DffAndroid || !v || v >= 111) return;
+    var told = null; try { told = localStorage.getItem('dff.android.oldengine'); } catch (e) { }
+    if (told === String(v) && v >= 94) return;
+    document.addEventListener('DOMContentLoaded', function () {
+      var name = os && os < 10 ? 'Google Chrome' : 'Android System WebView', id = os && os < 10 ? 'com.android.chrome' : 'com.google.android.webview';
+      var box = document.createElement('div'); box.id = 'dff-oldengine';
+      box.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;z-index:2147483600;background:rgba(6,8,12,.92);color:#e9e4d9;font:16px/1.45 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px';
+      var card = document.createElement('div'); card.style.maxWidth = '520px';
+      var p = document.createElement('p'); p.textContent = 'This phone needs an update. The game runs on ' + name + ', and this phone has version ' + v + '. Until it is updated, buttons may not work.';
+      card.appendChild(p);
+      [['Update in Play Store', function () { location.href = 'https://play.google.com/store/apps/details?id=' + id; }],
+        ['Play anyway', function () { try { localStorage.setItem('dff.android.oldengine', String(v)); } catch (e) { } box.remove(); }]].forEach(function (d) {
+        var b = document.createElement('button'); b.textContent = d[0];
+        b.style.cssText = 'min-height:52px;margin:8px;padding:0 22px;border:2px solid #c08a3e;background:#2c3440;color:#f1dfb6;font:600 16px system-ui,sans-serif';
+        b.addEventListener('click', d[1]); card.appendChild(b);
+      });
+      box.appendChild(card); document.body.appendChild(box);
+    });
+  })();
+
   // ---- Update 61: mods from a folder on the phone ----------------------
   // The game reads mods through the desktop app's bridge (daggerShell.mods: list, readFile, openFolder). On the phone
   // the same three come from a folder the player picks (MainActivity modsList / modsRead / pickModsFolder): each
@@ -41,6 +117,10 @@
     };
   }
 
+  // NET-BTN: the buttons the chat box stands on the screen in co-op and online play. The game writes their class names
+  // itself, so they are found by them. Chat has two (the second one while the chat lines are hidden): one place for both.
+  var NET_BTN = ['.dfchat button.dfchat-open', '.dfchat button.dfchat-show', '.dfchat button.dfchat-social-out', '.dfchat button.dfchat-here'];
+  var NET_CAP = NET_BTN.slice(0, 3);
   var SETTINGS = 'dagger.settings.v1'; // { Video: { TargetFrameRate: "30" }, ... }
   var PREFS = 'dagger.ui.v1';          // { renderScale: 0.75, fxaa: false, ... }
   var MARK = 'dff.android.preset';     // which preset the player picked
@@ -62,10 +142,63 @@
   // address picked in the Fn panel's Co-op tab.
   var SERVER_KEY = 'dff.android.server';
   var PORT = 7777;
+  // LAN play: { mode: 'host', name } or { mode: 'join', host, port, name }. The app keeps the world open, or the way to a
+  // friend's, for as long as it runs; each page says again which it wants. The game itself only ever talks to 127.0.0.1.
+  var LAN_KEY = 'dff.android.lan';
+  var LAN = window.DffAndroid && typeof window.DffAndroid.lanHost === 'function' ? window.DffAndroid : null;
+  function lanMode() {
+    try {
+      var o = JSON.parse(localStorage.getItem(LAN_KEY) || 'null');
+      return o && (o.mode === 'host' || (o.mode === 'join' && o.host)) ? o : null;
+    } catch (e) { return null; }
+  }
   try {
-    var savedServer = localStorage.getItem(SERVER_KEY);
+    var savedServer = localStorage.getItem(SERVER_KEY), lanNow = lanMode();
+    if (LAN && !lanNow && savedServer) {   // an address picked before LAN play: the game never took any but its own phone's
+      var oldAt = /^ws:\/\/([^:\/]+)(?::(\d+))?/.exec(savedServer);
+      if (oldAt) {
+        lanNow = { mode: 'join', host: oldAt[1], port: Number(oldAt[2]) || PORT, name: oldAt[1] };
+        localStorage.setItem(LAN_KEY, JSON.stringify(lanNow));
+        localStorage.removeItem(SERVER_KEY);
+      }
+    }
+    if (LAN) {
+      savedServer = null;
+      if (!lanNow) LAN.lanStop();
+      else if (lanNow.mode === 'host') { LAN.lanHost(String(lanNow.name || ''), 10); savedServer = 'ws://127.0.0.1:' + PORT; }
+      else { var lanPort = LAN.lanJoin(String(lanNow.host), Number(lanNow.port) || PORT); if (lanPort > 0) savedServer = 'ws://127.0.0.1:' + lanPort; }
+    }
     if (savedServer) globalThis.__dffPrivateServer = savedServer;
   } catch (e) { }
+
+  // The main menu's Play LAN page (src/ui/lanPane.js) works through this: at the title nothing has to restart, as the game
+  // reads where it plays only when a world is entered.
+  function lanRead(s, none) { try { var o = JSON.parse(s); return o == null ? none : o; } catch (e) { return none; } }
+  function lanKeep(o) { try { if (o) localStorage.setItem(LAN_KEY, JSON.stringify(o)); else localStorage.removeItem(LAN_KEY); localStorage.removeItem(SERVER_KEY); } catch (e) { } }
+  globalThis.__dffLan = LAN ? {
+    mode: lanMode,
+    status: function () { return lanRead(LAN.lanStatus(), {}); },
+    list: function () { return lanRead(LAN.lanList(), []); },
+    find: function (on) { try { LAN.lanFind(!!on); } catch (e) { } },
+    ask: function (host, port) { return lanRead(LAN.lanAsk(host, port) || 'null', null); },
+    keptName: function () { var n = null; try { n = localStorage.getItem('dff.android.lanname'); } catch (e) { } return n || LAN.phoneName() + ' world'; },
+    host: function (name) {
+      var s = lanRead(LAN.lanHost(name, 10), {});
+      if (s.error) return s;
+      try { localStorage.setItem('dff.android.lanname', name); } catch (e) { }
+      lanKeep({ mode: 'host', name: name });
+      globalThis.__dffPrivateServer = 'ws://127.0.0.1:' + PORT;
+      return s;
+    },
+    join: function (host, port, name) {
+      var at = LAN.lanJoin(host, port);
+      if (!(at > 0)) return false;
+      lanKeep({ mode: 'join', host: host, port: port, name: name });
+      globalThis.__dffPrivateServer = 'ws://127.0.0.1:' + at;
+      return true;
+    },
+    leave: function () { lanKeep(null); globalThis.__dffPrivateServer = null; try { LAN.lanStop(); } catch (e) { } }
+  } : null;
 
   // ---- 1. Heat presets -----------------------------------------------
   // Keys and values come from the game's own graphics options (uiPrefs).
@@ -561,7 +694,7 @@
       ['Recast', '', 'RecastSpell'], ['Cancel spell', '', 'AbortSpell'],
       ['Magic item', '', 'UseMagicItem'], ['Mode wheel', '', 'ModeWheel'],
       ['Tactical pause', '', 'TacticalPause'], ['Inspect', '', 'InspectTarget'],
-      ['Mystic art', 'Meridian / Seize', 'MysticArt'], ['Mystic wheel', 'hold for wheel', 'MysticWheel']
+      ['Mystic art', 'Akaviri / Seize', 'MysticArt'], ['Mystic wheel', 'hold for wheel', 'MysticWheel']
     ]],
     ['act', 'Actions', [
       ['Dodge', 'the way you move', 'dodge'], ['Swap weapon', 'other weapon', 'QuickSwap'],
@@ -619,7 +752,7 @@
     ['abil', 'Abilities', null],
     ['saves', 'Saves', null],
     ['cmd', 'Cmd', null],
-    ['coop', 'Co-op', null],
+    ['coop', 'LAN co-op', null],
     ['pad', 'Controller', null],
     ['layout', 'Layout', null],
     ['heat', 'Heat', null]
@@ -911,7 +1044,7 @@
     'html.dff-loading #dff-mysticbtn,html.dff-loading #dff-actbtn,html.dff-loading #dff-drawer,html.dff-loading #dff-mystic-pop,html.dff-loading #dff-mystic-hud,html.dff-loading #dff-mystic-wheel,html.dff-loading #dff-pad,html.dff-loading #dff-fight,html.dff-loading #dff-custom,html.dff-loading #dff-fn,html.dff-loading #dff-throw-bar,html.dff-loading #dff-build-bar,html.dff-loading #dff-place-bar,',
     'html.dff-menu:not(.dff-editing) #dff-build-bar,html.dff-menu:not(.dff-editing) #dff-place-bar,',
     'html:not(.dff-ingame):not(.dff-editing) #dff-mystic-hud,html:not(.dff-ingame):not(.dff-editing) #dff-mystic-wheel,html:not(.dff-ingame):not(.dff-editing) #dff-build-bar,html:not(.dff-ingame):not(.dff-editing) #dff-place-bar{display:none !important}',
-    // Meridian Touch / Celestial Seize HUD widget (#dff-mystic-hud): movable, resizable, and fadeable in Tool > Layout
+    // Akaviri Art / Celestial Seize HUD widget (#dff-mystic-hud): movable, resizable, and fadeable in Tool > Layout
     '#dff-mystic-hud{opacity:var(--dff-op,.5);transform-origin:center !important;z-index:2147482890 !important}',
     '#dff-mystic-hud .ma-cluster{border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.58);box-shadow:0 2px 8px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}',
     '#dff-mystic-hud .ma-wheel-btn{border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(14,16,19,.55)}',
@@ -1019,14 +1152,42 @@
     'html.dff-zoomui #enhanced-menu,html.dff-zoomui #enhanced-pause{zoom:var(--dff-menu-z,1)}',
     '#touch-ui .dftouch-btn.dff-modebtn{left:calc(env(safe-area-inset-left,0px) + 16px)!important;right:auto!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 16px)!important;font-size:12px!important;white-space:nowrap;overflow:hidden}',
     'html.dff-zoomui #enhanced-menu .px-home.px-title>.px-stage:not(.px-acctstage){padding-top:calc(var(--intro-doors-top,62dvh) / var(--dff-menu-z,1) + 6px)}',
+    // DFF-HOME> the title screen on a phone: name on one line, the games in one row, the rest in a smaller row under
+    // them. Sizes follow the screen, whatever Menu size is set to, so nothing wraps or is cut off.
+    '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui{--intro-title-y:33dvh;--intro-doors-top:51dvh}}/*DFF-HOME*/',
+    '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui #intro.intro-landed .intro-title{width:max-content !important;max-width:none}html.dff-zoomui #intro.intro-landed .intro-title .brand-text{white-space:nowrap;font-size:min(6.8vw,16dvh)}html.dff-zoomui #intro.intro-landed .intro-map{opacity:.3 !important}}/*DFF-HOME*/',
+    '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over)>.px-stage:not(.px-acctstage){padding-left:0;padding-right:0;padding-bottom:0;overflow:hidden}html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-menu{flex-wrap:nowrap;width:auto;gap:calc(1.4vw / var(--dff-menu-z,1))}}/*DFF-HOME*/',
+    '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-menu:not([data-level="top"]) .doorbtn{min-height:calc(14dvh / var(--dff-menu-z,1));padding:0 calc(2vw / var(--dff-menu-z,1));font-size:calc(2.15vw / var(--dff-menu-z,1));letter-spacing:.06em;text-indent:.06em;white-space:nowrap}}/*DFF-HOME*/',
+    '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-foot{flex-wrap:wrap;gap:calc(1.6dvh / var(--dff-menu-z,1)) calc(1.9vw / var(--dff-menu-z,1));padding:0 0 calc(1.6dvh / var(--dff-menu-z,1))}html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-foot .px-about{margin:0;min-height:calc(11.5dvh / var(--dff-menu-z,1));padding:0 calc(1.35vw / var(--dff-menu-z,1));font-size:calc(1.5vw / var(--dff-menu-z,1));letter-spacing:.05em;text-indent:.05em;white-space:nowrap}html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-profile{zoom:min(1,calc(.95 / var(--dff-menu-z,1)))}html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-profiletext{padding-left:10px}html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-foot .px-build{font-size:calc(1.15vw / var(--dff-menu-z,1));opacity:.7}}/*DFF-HOME*/',
+    // <DFF-HOME
+    'html.dff-menu:not(.dff-editing) #dff-actbtn,',
     'html.dff-menu:not(.dff-editing) #dff-fn,',
     'html.dff-menu:not(.dff-editing) #dff-custom,',
     'html.dff-menu:not(.dff-editing) #dff-pad,',
     'html.dff-menu:not(.dff-editing) #dff-fight{display:none !important}',
     'html:not(.dff-ingame):not(.dff-editing) #dff-fn,',
     'html:not(.dff-ingame):not(.dff-editing) #dff-custom,',
-    'html:not(.dff-ingame):not(.dff-editing) #dff-panel{display:none !important}',
+    'html:not(.dff-ingame):not(.dff-editing):not(.dff-lan) #dff-panel{display:none !important}',
+    'html.dff-lan:not(.dff-ingame) #dff-tabs{display:none !important}',
+    '#dff-lanbtn{position:fixed;z-index:2147482999;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 12px);max-width:46vw;min-height:44px;padding:8px 16px;border:1px solid rgba(255,255,255,.28);border-radius:12px;background:rgba(14,16,19,.82);color:#eee;font:700 14px/1.2 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    'html.dff-ingame #dff-lanbtn,html.dff-editing #dff-lanbtn,html.dff-lan #dff-lanbtn{display:none}',
     '.dff-editing #dff-custom button{outline:2px dashed #c08a3e;outline-offset:3px}',
+    // NET-BTN: the look of an added button for the chat box's own (Chat, Social, Play online here)
+    NET_BTN.map(function (s) { return 'html ' + s; }).join(',') + '{box-sizing:border-box;margin:0 !important;min-width:64px;height:48px;min-height:0 !important;padding:0 10px;border-radius:14px;' +
+    'border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.55);color:#eee;box-shadow:0 2px 8px rgba(0,0,0,.35);opacity:var(--dff-op,.5);' +
+    'font:600 13px/1.1 system-ui,sans-serif;white-space:nowrap;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none}',
+    NET_BTN.map(function (s) { return 'html ' + s + ':active,html ' + s + '.dff-unread,html.dff-editing ' + s; }).join(',') + '{opacity:1 !important}',
+    NET_BTN.map(function (s) { return 'html ' + s + '.dff-ic'; }).join(',') + '{width:64px;padding:0;overflow:visible}',
+    NET_BTN.map(function (s) { return 'html.dff-editing ' + s; }).join(',') + '{outline:2px dashed #c08a3e;outline-offset:3px}',
+    NET_BTN.map(function (s) { return 'html ' + s + '>.dfchat-badge'; }).join(',') + '{visibility:visible;position:absolute;right:-10px;top:-12px;margin:0;z-index:1;font:700 12px/18px system-ui,sans-serif}',
+    // beside the on-screen controller they are caps like its own, the word under each
+    NET_CAP.map(function (s) { return 'html.dff-pad ' + s; }).join(',') + '{width:48px !important;height:56px !important;min-width:0 !important;padding:0 !important;border:0 !important;border-image:none !important;' +
+    'border-radius:0 !important;background-color:transparent !important;background-image:var(--dff-pad-bg) !important;background-size:58% auto,100% 100% !important;background-position:center 40%,center !important;' +
+    'background-repeat:no-repeat !important;box-shadow:none !important;image-rendering:pixelated;color:transparent !important;text-shadow:none !important}',
+    NET_CAP.map(function (s) { return 'html.dff-pad ' + s + '::after'; }).join(',') + '{content:attr(data-dff-name) !important;visibility:visible;position:absolute;inset:auto;left:50%;top:100%;right:auto;bottom:auto;transform:translateX(-50%);' +
+    'margin-top:1px;background:none;font:600 10px/1.1 system-ui,sans-serif;color:#f1dfb6;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap;pointer-events:none}',
+    NET_CAP.map(function (s) { return 'html.dff-pad ' + s + ':active'; }).join(',') + '{filter:brightness(1.35)}',
+    'html.dff-pad .dfchat button.dfchat-here{border:2px solid #8a7063 !important;border-image:none !important;border-radius:6px !important;background:#3b4656 !important;color:#f1dfb6 !important;font:600 13px/1.1 system-ui,sans-serif !important}',
     '.dff-editing #touch-ui .dftouch-btn{outline:2px dashed #c08a3e;outline-offset:3px}',
     // update 123: the game's own buttons are see-through too (the Opacity slider, or each button's Fade), and every
     // button shows solid while a finger is on it
@@ -1170,7 +1331,9 @@
       // update 125: the on-screen controller
       p_Y: [0.885, 0.48], p_X: [0.82, 0.62], p_B: [0.95, 0.62], p_A: [0.885, 0.76], p_RT: [0.84, 0.1], p_RB: [0.84, 0.26],
       p_LT: [0.19, 0.1], p_LB: [0.19, 0.26], p_Up: [0.2, 0.47], p_Left: [0.14, 0.59], p_Right: [0.26, 0.59],
-      p_Down: [0.2, 0.71], p_Start: [0.56, 0.2], p_Select: [0.44, 0.2], p_Console: [0.33, 0.2], p_Abil: [0.75, 0.4], p_Dial: [0.33, 0.42] },
+      p_Down: [0.2, 0.71], p_Start: [0.56, 0.2], p_Select: [0.44, 0.2], p_Console: [0.33, 0.2], p_Abil: [0.75, 0.4], p_Dial: [0.33, 0.42],
+      // NET-BTN: clear of the touch buttons and of the on-screen controller
+      n_chat: [0.26, 0.4], n_social: [0.26, 0.2], n_here: [0.5, 0.34] },
     op: {},      // per-button opacity: key -> 0.1..1 (missing = use the global one)
     sz: {},      // update 122: per-button size: key -> 0.5..2 (x the global size)
     custom: []   // buttons the player added: {id, label, target, pos: [x, y]}
@@ -1221,13 +1384,13 @@
         '-webkit-backdrop-filter:none;backdrop-filter:none;image-rendering:pixelated;outline:none}';
     }
     function sel(p, list) { return list.map(function (s) { return p + s; }).join(','); }
-    var BTN = ['#dff-fn', '#dff-custom button', '#dff-actbtn', '#dff-mysticbtn', '#dff-grid button', '#dff-tabs button', '#dff-editbar button',
-      '#dff-savebar button', '#dff-tac button', '#dff-throw-bar button'];
-    var HIT = ['#dff-fn[aria-expanded=true]', '#dff-custom button.hit', '#dff-custom button.latched',
+    var BTN = NET_BTN.concat(['#dff-fn', '#dff-custom button', '#dff-actbtn', '#dff-mysticbtn', '#dff-grid button', '#dff-tabs button', '#dff-editbar button',
+      '#dff-savebar button', '#dff-tac button', '#dff-throw-bar button']);
+    var HIT = NET_BTN.map(function (s) { return s + ':active'; }).concat(['#dff-fn[aria-expanded=true]', '#dff-custom button.hit', '#dff-custom button.latched',
       '#dff-actbtn.hit', '#dff-actbtn.open', '#dff-actbtn:active', '#dff-mysticbtn.hit', '#dff-mysticbtn.open', '#dff-mysticbtn:active',
       '#dff-grid button.hit', '#dff-grid button:active', '#dff-tabs button.on', '#dff-editbar button.main',
       '#dff-savebar button:active', '#dff-custom button:active', '#dff-tac button.main', '#dff-tac button:active',
-      '#dff-throw-bar button:active'];
+      '#dff-throw-bar button:active']);
     var SMALL = ['#dff-custom button small', '#dff-grid button small'];
     var FIGHT = ['#dff-fight button'], FIGHT_HIT = ['#dff-fight button.hit', '#dff-fight button:active'];
     var GAME = ['#touch-ui .dftouch-btn'], GAME_HIT = ['#touch-ui .dftouch-btn[style*="120, 120, 120"]', '#touch-ui .dftouch-btn:active'];
@@ -1313,6 +1476,8 @@
     play: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACEAAAAtCAYAAAAgJgIUAAAA5UlEQVR4XmNkwAG0pMT/45KDgWvPXjISUkMMYCJGEa3BoHAESnAiR0F+hBs8APzjYrAGhpNXHFWiZlCExKBwBCOpUYALUBI1gyIkBoUjWHCGL4lg37ZFcB1OXnHwgo6YAm1QhMSgcATVogMZkBo1gyIkBoUjaBIdpEbNoAiJQeEImkcHMVEzKEJi1BEwMBoSMEDX3LFx0RKsDYTR6KBbdCBHwcQVu7D2U0ajg6bRQUwUIIPR6KB6dJAaBaPRgQ3grDuQgxfXIAklUTAaHdgAUWNWuACuuoBUMFpYwQDOEdnREd2BAACdwVSNTVMbMQAAAABJRU5ErkJggg==',
     cross: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABRUlEQVR4Xu2avQkCQRSEPbEHwRIs4wKDS0wN5FqwFls4DExNDAwswxIEq9DI4wk73Kz7FnZgv1S9ZW6G97PYzADr1fKNPvvyeL6aqe8wpJw1Zw4oGXkBPxGwVh52m/HFb/t90IS26/+Ok9dZ8g7IC2hirUQwccpxlrwD8gIWMBOR3K/D+Iu264NNkKlsscg7IC8ARugynCYbGcLGKeU5Fvsci7wD8gKoWciC5qIc2Ngcz7fg3CXvgLwAuFGhuSV3nJjY1CpUEtRSnjtOsbGpESqJpHHaq6nZ59iGxSDfB+QFRDcyr9gwMBcF8g7IC6DG6ZTYeG1kKE7yDsgLcLtaZBZwr1HcxkneAXkBSbMQig2aZ+zVold1kndAXgCsQkzFiN2kUjY7dJa8A/ICqFkIga77GJg4WerVYqlQGxmi/tnDAfkq9AF/35uJtMxQxQAAAABJRU5ErkJggg==',
     tick: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADMAAAAqCAYAAAAeeGN5AAABFUlEQVR4Xu2ZvQ3CMBCFMWIHJEZgDAoKGloKlBWYJStEFLQ0FBSMwQhITAFddEh+8lk+A/fkr4zy9/Q+JRcnTP6M5WL+St3S/fEMsX2mqQM9QRUmWte3kWodduvx8ttuH72V1aYbt0vlqJqhCvMzzXLVQkjlqJqhCjOD/VXASi0EVTNUYaBmJTOSpIZa5+EYNY2qGaowHy/NXCXQjJR7Hg1Srf50bbOZK4KVElI5zRivQaOWhOoBQBXGbDa7XQaNOUly1WqaeQBqJutGCwtWlKjVNPOAajaTWClnpVbTzANw3QzNbCXK1VCraeYB1fJsiXK11WqaeUClmUSjnAQtPtSA6uOMKky2Zkg5BPrNXQOqZqjCvAEK3XW6awEtwQAAAABJRU5ErkJggg==',
+    people: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAnCAYAAABT7SsqAAAA7klEQVR42u2YsQ2DMBBFccQOkTJCxqCkyQKRd2IFlII2TQqKjJERImUKp4tcYOTDviDw+xUFfPN1T3B3phLqfDo6yf2v98es4RnSoSpMxQU2Uoyfj150QNPaSRQ1PKkwgWeQTkEuBkUNzxi8QZrABCbwplTH3HTvb7/ri72KDvCf1fakwgSeQdr/iXfD6JYe0A3j3zypMIEje+kUhZDL5S/dhIB0UUhrj4S+cvlLR0WQ3n3joYFxqNfVwDjk37TWTeEN0oyHib2uNsZSvEGawAQm8Ha/0inLMY2FGxUmcMbxMNfmQWOzkfI+IL13fQHkfnAVRBoDZAAAAABJRU5ErkJggg==',
+    smile: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAqCAYAAAD1T9h6AAAA4ElEQVR42mNkoABoSYn/Z6ACuPbsJSO5epkYhjgY8h5gpCSp7Nu2iCqOcPKKIztpjSahQZuEkJMNtZIKJUkLV3IaTUKDKgkNhmRDanIaTUIDDVioFa2kJjlK9I6WQoMqCQ3mkgdXu8vJK+7/aBIaFqUQJUmOWsl1NAmNemDUA8OpFNq4aAmc7R8XQ9M2DKlmIrttNAkNmx4ZrvEcWlRqoz2yIdcWIqZEonXzG1fJM1oKDbmhxfwIN6xqcCUtaiWViSt2jQ4tDu8JDlxJi1SAnFQYRic4hmMSGp1mHU1CuAEA+fNb9lEdXCEAAAAASUVORK5CYII=',
     pause: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAtCAYAAADGD8lQAAAAw0lEQVR4Xu2YsQ3CMBBFMWKHSIzAGBQUNGkpUFZglqyAKGhpGYQRImUKEAXokO70bbnAxXulnbNO7yvNT4uAzbp7RncfHtOcvG9qZpfeg/+kuYV+lFvVp8PuK6ofjq607X5wz0tnbfTNGWpuoVQaU8TtfJERR9jomzPEQgoMKTCkwJACQwoMKTCkwJACQwoMKTCkwJACQwoMKVY1bYZtPCw5TUg0S2SKrI4xYrze3SvbMebM0jGW4Dbxb2ra+JpZ/jLFCxYSNaBkY1vsAAAAAElFTkSuQmCC'
   };
   var ICONS_KEY = 'dff.android.icons';
@@ -1321,12 +1486,12 @@
   function setIconsOn(v) { _iconsOn = !!v; try { localStorage.setItem(ICONS_KEY, _iconsOn ? '1' : '0'); } catch (e) { } }
   // what each button means, by the game button's first face, the port button's key, or an added button's action
   var ICON_FACE = { '\u2191\u2191': 'up', 'Z': 'sword', '\u2694': 'sword', 'E': 'hand', 'Crouch': 'down', 'Rest': 'heart',
-    'Pack': 'bag', 'Tech': 'star', 'Hook': 'hook', 'G': 'shield', '\u25c6': 'compass', '\u2261': 'home', '\u263a': 'bubble' };
-  var ICON_KEY = { fn: 'gear', tech: 'star', atk: 'sword', block: 'shield', actbtn: 'hand', mysticbtn: 'energy' };
+    'Pack': 'bag', 'Tech': 'star', 'Hook': 'hook', 'G': 'shield', '\u25c6': 'compass', '\u2261': 'home', '\u263a': 'smile' };
+  var ICON_KEY = { fn: 'gear', tech: 'star', atk: 'sword', block: 'shield', actbtn: 'hand', mysticbtn: 'energy', n_chat: 'bubble', n_social: 'people' };
   var ICON_TARGET = { Crouch: 'down', Dodge: 'energy', dodge: 'energy', GrapplingHook: 'hook', Jump: 'up', Rest: 'heart', Guard: 'shield',
     BlockParry: 'shield', SwingWeapon: 'sword', ReadyWeapon: 'sword', Inventory: 'bag', ActivateCenterObject: 'hand',
     Interact: 'hand', QuickDial: 'compass', 'key:Escape': 'home', 'key:Backquote': 'console', WeaponTechnique: 'star',
-    TacticalPause: 'pause', InspectTarget: 'magnify' };
+    TacticalPause: 'pause', InspectTarget: 'magnify', 'game:social': 'smile' };
   var ICON_MODE = { steal: 'coin', grab: 'hand', info: 'magnify', talk: 'bubble', dialogue: 'bubble', build: 'home', tactical: 'pause' };
   function setIcon(el, name) {
     var want = iconsOn() && name && ICON_ART[name] ? name : '';
@@ -1335,7 +1500,7 @@
     if (!want) { el.classList.remove('dff-ic'); el.style.removeProperty('--dff-ic'); return; }
     el.style.setProperty('--dff-ic', 'url(' + ICON_ART[want] + ')');
     el.classList.add('dff-ic');
-    if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', (el.textContent || '').trim());
+    if (!/^dfchat/.test(el.className) && !el.getAttribute('aria-label')) el.setAttribute('aria-label', (el.textContent || '').trim());
   }
   function iconOf(key, el) {
     if (/^g_/.test(key)) {
@@ -1560,6 +1725,10 @@
   }
   function place(key) {
     var el = movable[key];
+    if (el && /^n_/.test(key)) {   // NET-BTN: moved out of the chat box's own column
+      (el._dffTwins || [el]).forEach(function (t) { t.style.setProperty('position', 'fixed', 'important'); placeGame(key, t); });
+      return;
+    }
     if (el && (/^g_/.test(key) || key === 'mystichud')) { if (el.isConnected) placeGame(key, el); return; }
     var p = posOf(key);
     if (!el || !p) return;
@@ -1900,9 +2069,19 @@
     panelX.addEventListener('click', function () { toggle(false); });
     panel.appendChild(panelX);
 
+    if (LAN && !globalThis.__dffLan) {
+      var lanBtn = document.createElement('button'), lanAt = lanMode();
+      lanBtn.type = 'button';
+      lanBtn.id = 'dff-lanbtn';
+      lanBtn.textContent = !lanAt ? 'Play LAN' : lanAt.mode === 'host' ? 'LAN: your world is open' : 'LAN: ' + (lanAt.name || lanAt.host);
+      lanBtn.addEventListener('click', function () { remember('dff.android.tab', 'coop'); toggle(true); });
+      document.body.appendChild(lanBtn);
+    }
+
     function toggle(open) {
       if (open === undefined) open = !panel.classList.contains('open');
       panel.classList.toggle('open', open);
+      document.documentElement.classList.toggle('dff-lan', open && !!LAN && !document.documentElement.classList.contains('dff-ingame'));
       fn.setAttribute('aria-expanded', String(open));
       menuUpNow = open || document.documentElement.classList.contains('dff-menu');
       if (!menuUpNow) wakeInput(true);
@@ -2051,7 +2230,101 @@
       grid.appendChild(box);
     }
 
+    // LAN play, as Minecraft PE has it: open your world, or tap a friend's in the list.
+    var lanTimer = null;
+    function lanButtons() {
+      var now = lanMode();
+      function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+      function button(label, sub, on, act) {
+        var b = el('button', on ? 'on' : '');
+        b.type = 'button';
+        b.appendChild(document.createTextNode(label));
+        b.appendChild(el('small', '', sub));
+        b.addEventListener('click', act);
+        return b;
+      }
+      function choose(mode, what) {
+        if (!window.confirm(what + (document.documentElement.classList.contains('dff-ingame') ? '\n\nThe game restarts, so save first (F5).' : ''))) return;
+        try {
+          if (mode) localStorage.setItem(LAN_KEY, JSON.stringify(mode)); else localStorage.removeItem(LAN_KEY);
+          localStorage.removeItem(SERVER_KEY);
+        } catch (e) { }
+        try { LAN.lanFind(false); LAN.lanStop(); } catch (e) { }
+        location.reload();
+      }
+      function join(host, port, name) { choose({ mode: 'join', host: host, port: port, name: name }, 'Join "' + name + '"?'); }
+
+      var note = el('div', 'note');
+      note.style.paddingRight = '56px';
+      grid.appendChild(note);
+      grid.appendChild(button(now && now.mode === 'host' ? 'World open' : 'Open to LAN', now && now.mode === 'host' ? now.name || '' : 'friends on your Wi-Fi can join', !!now && now.mode === 'host', function () {
+        if (now && now.mode === 'host') return;
+        var kept = null;
+        try { kept = localStorage.getItem('dff.android.lanname'); } catch (e) { }
+        var name = window.prompt('Name of your world', kept || LAN.phoneName() + ' world');
+        if (name === null) return;
+        name = name.trim().slice(0, 40) || 'Daggerfall world';
+        try { localStorage.setItem('dff.android.lanname', name); } catch (e) { }
+        choose({ mode: 'host', name: name }, 'Open "' + name + '" to everyone on this Wi-Fi?');
+      }));
+      grid.appendChild(button('Single player', now ? 'leave co-op' : 'now', !now, function () {
+        if (now) choose(null, now.mode === 'host' ? 'Close your world to friends?' : 'Leave "' + (now.name || now.host) + '"?');
+      }));
+      grid.appendChild(button('Address', 'type it yourself', false, function () {
+        var ip = window.prompt('Address of the host phone (shown there under Play LAN)', now && now.mode === 'join' ? now.host : '');
+        if (!ip) return;
+        var m = /^(?:wss?:\/\/)?([A-Za-z0-9.-]+)(?::(\d{1,5}))?\/?$/.exec(ip.trim());
+        if (!m) { window.alert('That does not look like an address.'); return; }
+        var port = Number(m[2]) || PORT, card = null;
+        try { card = JSON.parse(LAN.lanAsk(m[1], port) || 'null'); } catch (e) { }
+        if (!card && !window.confirm('No world answers at ' + m[1] + ' right now. Join anyway?')) return;
+        join(m[1], port, card && card.name || m[1]);
+      }));
+      var head = el('div', 'note', 'Worlds on this Wi-Fi');
+      var list = el('div');
+      list.style.cssText = 'grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px';
+      grid.appendChild(head);
+      grid.appendChild(list);
+
+      var shown = null, since = Date.now();
+      function refresh() {
+        if (!list.isConnected || !panel.classList.contains('open')) {   // the tab was left: the search ends with it
+          clearInterval(lanTimer); lanTimer = null;
+          try { LAN.lanFind(false); } catch (e) { }
+          return;
+        }
+        var st = {}, worlds = [];
+        try { st = JSON.parse(LAN.lanStatus()); } catch (e) { }
+        try { worlds = JSON.parse(LAN.lanList()); } catch (e) { }
+        if (now && now.mode === 'host') {
+          note.textContent = st.error ? st.error
+            : !st.ready ? 'Opening your world...'
+            : 'Your world is open: ' + st.state.players + ' of ' + st.state.max + ' playing. Friends on the same Wi-Fi or on your hotspot tap Play LAN, then "' + st.name + '".'
+              + (st.ips && st.ips.length ? ' Address: ' + st.ips.join(' or ') : ' No Wi-Fi yet: join one, or turn your hotspot on.');
+        } else if (now) note.textContent = 'You joined "' + (now.name || now.host) + '" (' + now.host + ').';
+        else note.textContent = 'Play together with no internet. Both phones need the same Wi-Fi, or one on the other\'s hotspot.';
+        var key = JSON.stringify(worlds);
+        if (key !== shown) {
+          shown = key;
+          list.innerHTML = '';
+          worlds.forEach(function (w) {
+            var c = w.card || {}, s = c.state || {}, here = !!now && now.mode === 'join' && now.host === w.host, full = s.players >= s.max;
+            list.appendChild(button(String(c.name || w.host), (s.players || 0) + '/' + (s.max || 10) + (here ? ' - you are here' : full ? ' - full' : ' - tap to join'), here, function () {
+              if (!here) join(w.host, Number(c.port) || PORT, String(c.name || w.host));
+            }));
+          });
+        }
+        head.textContent = worlds.length ? 'Worlds on this Wi-Fi' : Date.now() - since < 12000 ? 'Looking for worlds on this Wi-Fi...'
+          : 'No worlds found. Check that both phones are on the same Wi-Fi and the host\'s game is open on screen. Guest Wi-Fi often blocks phones from each other: use a hotspot instead.';
+      }
+      try { LAN.lanFind(true); } catch (e) { }
+      clearInterval(lanTimer);
+      lanTimer = setInterval(refresh, 1000);
+      setTimeout(refresh, 0);
+    }
+
     function coopButtons() {
+      if (LAN) { lanButtons(); return; }
       var current = '';
       try { current = localStorage.getItem(SERVER_KEY) || ''; } catch (e) { }
       var note = document.createElement('div');
@@ -2248,6 +2521,12 @@
         ['Landing & sprint FOV', 'bfMoveFeel', 'eye dip & sprint widen', st33 ? st33.moveFeelOn : prefs33.bfMoveFeel !== false],
         ['Quality melee hit', 'MeleeAttackDetection', '5-point touch melee reach', st33 ? st33.meleeQuality : String((set33.MeleeAttacks || {}).MeleeAttackDetection || '0') !== '0'],
       ];
+      var slideBtn = document.createElement('button');
+      slideBtn.type = 'button';
+      slideBtn.className = swipeOn() ? 'on' : '';
+      slideBtn.innerHTML = 'Slide to swing<small>' + (swipeOn() ? 'on - slide on Attack to choose the cut' : 'off - Attack swings on the press') + '</small>';
+      slideBtn.addEventListener('click', function () { setItem(SWIPE_KEY, swipeOn() ? '0' : '1'); show('abil'); });
+      grid.appendChild(slideBtn);
       rows33.forEach(function (r) {
         var b33 = document.createElement('button');
         b33.type = 'button';
@@ -2584,6 +2863,109 @@
         applyIcons(); show('layout');
       });
       grid.appendChild(icBtn);
+      titleMusicButtons();
+    }
+
+    // TITLE-MUSIC: the player's own music on the title screen. A list kept in this app alone (IndexedDB), read by
+    // src/systems/ownTitleTheme.js. Nothing picked is the game's original theme.
+    var TITLE_PICK = 'dff.android.titlePick', TITLE_OLD = 'dff.android.titleMusic';
+    function titlePicked() { return getItem(TITLE_PICK) || (getItem(TITLE_OLD) ? 'theme' : 'original'); }
+    function titleMusicStore(mode, act, done) {
+      var open;
+      try { open = indexedDB.open('dff-title-music', 1); } catch (e) { done(e); return; }
+      open.onupgradeneeded = function () { open.result.createObjectStore('file'); };
+      open.onerror = function () { done(open.error || new Error('storage')); };
+      open.onsuccess = function () {
+        var db = open.result, tx, out;
+        try { tx = db.transaction('file', mode); out = act(tx.objectStore('file')); } catch (e) { db.close(); done(e); return; }
+        tx.oncomplete = function () { db.close(); done(null, out); };
+        tx.onabort = tx.onerror = function () { db.close(); done(tx.error || new Error('storage')); };
+      };
+    }
+    function titleMusicButtons() {
+      var head = document.createElement('div');
+      head.className = 'note';
+      head.textContent = 'Title music - tap the one to play. Add your own music files; they stay on this phone. ' +
+        'A change plays the next time you open the game.';
+      grid.appendChild(head);
+      var box = document.createElement('div');
+      box.style.display = 'contents';
+      grid.appendChild(box);
+      function button(text, small, on, act) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        if (on) b.className = 'on';
+        b.textContent = text;
+        var s = document.createElement('small'); s.textContent = small; b.appendChild(s);
+        b.addEventListener('click', act);
+        box.appendChild(b);
+        return s;
+      }
+      function choose(id) { setItem(TITLE_PICK, id); draw(); }
+      function draw() {
+        titleMusicStore('readonly', function (st) {
+          var list = [];
+          st.openCursor().onsuccess = function (e) {
+            var c = e.target.result;
+            if (!c) return;
+            list.push({ id: String(c.key), name: (c.value && c.value.name) || getItem(TITLE_OLD) || 'My music' });
+            c.continue();
+          };
+          return list;
+        }, function (err, list) {
+          list = list || [];
+          var cur = titlePicked();
+          var known = cur === 'morrowind' || list.some(function (x) { return x.id === cur; });
+          if (!known) cur = 'original';
+          box.innerHTML = '';
+          button('Original theme', cur === 'original' ? 'in use' : 'the game\'s own', cur === 'original', function () { choose('original'); });
+          button('Morrowind title', cur === 'morrowind' ? 'in use' : 'needs attached Morrowind music', cur === 'morrowind', function () { choose('morrowind'); });
+          list.forEach(function (x) {
+            button(x.name, cur === x.id ? 'in use' : 'your music', cur === x.id, function () { choose(x.id); });
+          });
+          var input = document.createElement('input');
+          input.type = 'file'; input.accept = 'audio/*'; input.multiple = true; input.style.display = 'none';
+          var say = button('Add music', err ? 'storage is not available' : 'music files, 20 MB each at most', false, function () { input.value = ''; input.click(); });
+          input.addEventListener('change', function () { addFiles([].slice.call(input.files || []), say); });
+          box.appendChild(input);
+          if (known && cur !== 'morrowind') {
+            button('Remove music', 'the one in use', false, function () {
+              if (!window.confirm('Remove this music from the game? The file on your phone is kept.')) return;
+              titleMusicStore('readwrite', function (st) { st.delete(cur); }, function (bad) {
+                if (bad) return;
+                if (cur === 'theme') { try { localStorage.removeItem(TITLE_OLD); } catch (e) { } }
+                choose('original');
+              });
+            });
+          }
+        });
+      }
+      function addFiles(files, say) {
+        var added = 0, failed = [];
+        function next() {
+          var f = files.shift();
+          if (!f) {
+            if (added) draw();
+            if (failed.length) window.alert('Not added: ' + failed.join(', '));
+            if (!added) say.textContent = 'nothing was added';
+            return;
+          }
+          say.textContent = 'adding ' + f.name;
+          if (f.size > 20 * 1024 * 1024) { failed.push(f.name + ' (over 20 MB)'); next(); return; }
+          f.arrayBuffer().then(function (bytes) {
+            var Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+            return new Ctx(1, 1, 44100).decodeAudioData(bytes.slice(0)).then(function () { return bytes; });
+          }).then(function (bytes) {
+            var id = 't' + Date.now() + '-' + Math.floor(Math.random() * 1e6);
+            titleMusicStore('readwrite', function (st) { st.put({ name: f.name.replace(/\.[^.]+$/, ''), bytes: bytes }, id); }, function (bad) {
+              if (bad) failed.push(f.name + ' (no room)'); else added++;
+              next();
+            });
+          }, function () { failed.push(f.name + ' (cannot be played)'); next(); });
+        }
+        next();
+      }
+      draw();
     }
 
     // Picker for a new on-screen button: every action from the tabs above.
@@ -2719,16 +3101,15 @@
     // combat buttons, the game's own corner buttons, and every button the player added (Layout > Add button still
     // offers them all).
     var ON_SCREEN = {
-      CharacterSheet: 1, Inventory: 1, AutoMap: 1, CastSpell: 1, Rest: 1, TravelView: 1, Transport: 1,
-      ActivateCursor: 1, TacticalPause: 1, FreeMouse: 1,                 // the rose (Tab / the diamond button)
+      CharacterSheet: 1, Inventory: 1, AutoMap: 1, CastSpell: 1, Rest: 1, TravelView: 1,
       WeaponTechnique: 1, SwingWeapon: 1, BlockParry: 1,                // Tech / Attack / Block
       QuickDial: 1, 'key:Escape': 1, Jump: 1, ReadyWeapon: 1, ActivateCenterObject: 1   // the game's own buttons
     };
     function onScreenTargets() {
       var m = {};
       if (padOn()) {   // update 125: the rose's doors and whatever the controller presses
-        ['CharacterSheet', 'Inventory', 'AutoMap', 'CastSpell', 'Rest', 'TravelView', 'Transport', 'ActivateCursor',
-          'TacticalPause', 'FreeMouse'].forEach(function (t) { m[t] = 1; });
+        ['CharacterSheet', 'Inventory', 'AutoMap', 'CastSpell', 'Rest', 'TravelView',
+          ].forEach(function (t) { m[t] = 1; });
         PAD_BTNS.forEach(function (d) { var t = padTarget(d[0]); if (t) m[t] = 1; });
         return m;
       }
@@ -2757,6 +3138,90 @@
     document.body.appendChild(fn);
     document.body.appendChild(panel);
 
+    // SWIPE-ATTACK: slide on an Attack button and the cut goes that way (src/combat/bunnyfall/swingIntent.js reads it).
+    // A tap attacks as before, on release; a still finger (170 ms) presses and holds, to charge. Slide and keep holding
+    // for a heavy blow that way. A bow or a gun has no cut to choose, so it fires on the press.
+    var SWIPE_KEY = 'dff.android.swipeAttack', SWIPE_PX = 18, SWIPE_WAIT = 170;
+    function swipeOn() { return getItem(SWIPE_KEY) !== '0'; }
+    function swipeStrike(dx, dy) {
+      var a = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));   // eight ways, screen-down positive
+      return { '0': 'StrikeRight', '1': 'StrikeDownRight', '2': 'StrikeDown', '3': 'StrikeDownLeft',
+        '4': 'StrikeLeft', '-4': 'StrikeLeft' }[a] || 'StrikeUp';
+    }
+    var swipeEl = null, swipeHide = 0;
+    function showSwipe(strike) {
+      if (!swipeEl) {
+        swipeEl = document.createElement('div');
+        swipeEl.id = 'dff-swing';
+        swipeEl.style.cssText = 'position:fixed;left:50%;top:50%;width:26px;height:34px;margin:-17px 0 0 -13px;z-index:2147482000;' +
+          'pointer-events:none;transition:opacity .12s;background:linear-gradient(90deg,#fbf27a 50%,#d59a2c 50%);' +
+          'clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%)';
+        document.body.appendChild(swipeEl);
+      }
+      var turn = { StrikeUp: 0, StrikeRight: 90, StrikeDownRight: 135, StrikeDown: 180, StrikeDownLeft: 225, StrikeLeft: 270 }[strike];
+      swipeEl.style.transform = 'rotate(' + turn + 'deg) translateY(-52px)';
+      swipeEl.style.opacity = '.9';
+      clearTimeout(swipeHide);
+      swipeHide = setTimeout(function () { swipeEl.style.opacity = '0'; }, 260);
+      try { if (navigator.vibrate) navigator.vibrate(8); } catch (err) { }
+    }
+    function swipeAttack(b, wanted, looks) {
+      var g = null;   // the finger on this button
+      function press(strike) {
+        clearTimeout(g.timer);
+        g.fired = true;
+        g.still = strike ? Date.now() + 200 : 0;   // the rest of the slide is the slide's, not a turn of the camera
+        globalThis.__dffSwingDir = strike ? { strike: strike, until: Infinity } : null;
+        down(g.code);
+        if (strike) showSwipe(strike);
+      }
+      function finish(attack) {
+        var was = g;
+        clearTimeout(was.timer);
+        if (!was.fired && attack) press(null);
+        g = null;
+        b.classList.remove('hit');
+        if (!was.fired) return;
+        up(was.code);
+        var dir = globalThis.__dffSwingDir;
+        if (dir) dir.until = Date.now() + 400;   // the release is read a frame or more later, and a heavy blow goes then
+      }
+      b.addEventListener('pointerdown', function (e) {
+        if (g) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+        if (editing || !swipeOn() || !wanted()) return;
+        var code = keyFor('SwingWeapon');
+        if (!code) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        try { b.setPointerCapture(e.pointerId); } catch (err) { }
+        b.classList.add('hit');
+        g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, code: code, fired: false, timer: 0 };
+        var st = null;
+        try { st = typeof globalThis.__dffBf33 === 'function' ? globalThis.__dffBf33() : null; } catch (err) { }
+        if (st && st.ranged) press(null);
+        else g.timer = setTimeout(function () { if (g && !g.fired) press(null); }, SWIPE_WAIT);
+      }, true);
+      b.addEventListener('pointermove', function (e) {
+        if (!g || e.pointerId !== g.id) return;
+        e.stopImmediatePropagation();
+        var dx = e.clientX - g.x, dy = e.clientY - g.y;
+        g.x = e.clientX; g.y = e.clientY;
+        if (!g.fired) {
+          var sx = e.clientX - g.x0, sy = e.clientY - g.y0;
+          if (Math.sqrt(sx * sx + sy * sy) >= SWIPE_PX) press(swipeStrike(sx, sy));
+          return;
+        }
+        if (!looks || (!dx && !dy) || Date.now() < g.still) return;
+        try { if (typeof globalThis.__dffTouchLook === 'function') globalThis.__dffTouchLook(dx, dy); } catch (err) { }
+      }, true);
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (type) {
+        b.addEventListener(type, function (e) {
+          if (!g || e.pointerId !== g.id) return;
+          e.stopImmediatePropagation();
+          finish(type === 'pointerup');
+        }, true);
+      });
+    }
+
     // Technique / Attack / Block, shown only while the weapon is drawn.
     // Visibility follows the game's own weapon check (see weaponOut below).
     var fight = document.createElement('div');
@@ -2769,6 +3234,7 @@
       b.innerHTML = '<b>' + f[1] + '</b>' + f[0];
       var code = null;
       makeMovable(f[4], b);
+      if (f[4] === 'atk') swipeAttack(b, function () { return true; }, true);
       var lookAt = null; // update 60: the X Attack button turns the camera with the finger holding it
       b.addEventListener('pointerdown', function (e) {
         if (editing) return;
@@ -2954,12 +3420,12 @@
     shield(throwBar);
     document.body.appendChild(throwBar);
 
-    // Dedicated on-screen Mystic button: opens compact WWM Mystic Arts panel (Meridian Touch + Celestial Seize)
+    // Dedicated on-screen Mystic button: opens compact WWM Mystic Arts panel (Akaviri Art + Celestial Seize)
     // and supports holding any skill button (or holding the Mystic button itself) to aim in 3D and release to cast.
     var mysticBtn = document.createElement('button');
     mysticBtn.id = 'dff-mysticbtn';
     mysticBtn.type = 'button';
-    mysticBtn.setAttribute('aria-label', 'Mystic Arts: Meridian Touch and Celestial Seize');
+    mysticBtn.setAttribute('aria-label', 'Mystic Arts: Akaviri Art and Celestial Seize');
     mysticBtn.innerHTML = '<span>Mystic</span>';
     mysticBtn.style.setProperty('--dff-pad-bg', 'url(' + ICON_ART.energy + '), url(' + PAD_ART.Abil + ')');
     makeMovable('mysticbtn', mysticBtn);
@@ -3056,7 +3522,7 @@
 
       var s1 = document.createElement('div');
       s1.className = 'sec';
-      s1.textContent = 'Meridian Touch' + mCd;
+      s1.textContent = 'Akaviri Art' + mCd;
       mysticPop.appendChild(s1);
       var g1 = document.createElement('div');
       g1.className = 'g';
@@ -3104,7 +3570,7 @@
       positionMysticPop();
     }
     // Dedicated on-screen Mystic button: direct touch-and-hold to aim in 3D (drag thumb to turn camera) and release to cast.
-    // No popup drawer; switch acupoints / Celestial Seize via the Meridian Touch HUD widget or radial wheel.
+    // No popup drawer; switch acupoints / Celestial Seize via the Akaviri Art HUD widget or radial wheel.
     var mysticLookAt = null;
     mysticBtn.addEventListener('pointerdown', function (e) {
       if (editing) return;
@@ -3170,8 +3636,7 @@
     function dialEntries() {
       return [['Char', 'Character', 'CharacterSheet'], ['Items', 'Inventory', 'Inventory'], ['Map', 'Map', 'AutoMap'],
         ['Magic', 'Spellbook', 'CastSpell'], ['Rest', 'Rest', 'Rest'], ['Travel', 'Travel view', 'TravelView'],
-        ['Ride', 'Transport', 'Transport'], ['Mouse', 'Free mouse', 'ActivateCursor'], ['Tactic', 'Tactical pause', 'TacticalPause'],
-        ['Cursor', 'Use cursor', 'FreeMouse'], ['Log', 'Journal', 'LogBook']].map(function (d) {
+        ['Log', 'Journal', 'LogBook']].map(function (d) {
         return { tag: d[0], name: d[1], act: d[2], note: '', dim: false, small: true };
       });
     }
@@ -3562,6 +4027,7 @@
       var cap = document.createElement('span');
       b.appendChild(cap);
       makeMovable(key, b);
+      swipeAttack(b, function () { return padTarget(id) === 'SwingWeapon' && !(isTrig && padRtLtMode()); }, false);
       // Prevent WebView multi-touch gestures / compat mouse events from cancelling pad buttons while moving the stick.
       ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(function (ev) {
         b.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); }, { passive: false });
@@ -3823,6 +4289,7 @@
       var code0 = c.target.indexOf('key:') === 0 ? c.target.slice(4) : keyFor(c.target);
       b.innerHTML = c.label + '<small>' + nice(code0) + '</small>';
       makeMovable(key, b);
+      if (c.target === 'SwingWeapon' && !c.toggle) swipeAttack(b, function () { return true; }, false);
       var code = null;
       if (c.target === 'dodge') {
         b.innerHTML = c.label + '<small>dodge</small>';
@@ -4114,7 +4581,7 @@
     document.body.appendChild(editbar);
 
     var selected = null;
-    var NAMES = { fn: 'Tool', tech: 'Tech', atk: 'Attack', block: 'Block', actbtn: 'Action', mysticbtn: 'Mystic', mystichud: 'Meridian Touch' };
+    var NAMES = { fn: 'Tool', tech: 'Tech', atk: 'Attack', block: 'Block', actbtn: 'Action', n_chat: 'Chat', n_social: 'Social', n_here: 'Play here', mysticbtn: 'Mystic', mystichud: 'Akaviri Art' };
     function select(key) {
       if (selected && movable[selected]) movable[selected].classList.remove('dff-sel');
       selected = key && movable[key] ? key : null;
@@ -4226,6 +4693,35 @@
       '\u2191\u2191': { label: 'Jump', raise: true },
       '\u263A': { underMenu: true }
     };
+    // NET-BTN: the chat box's buttons join the layout editor as the game's own do. Built anew with each scene.
+    function tuneNetButtons() {
+      var chat = document.querySelector('.dfchat');
+      if (!chat) return;
+      var open = chat.querySelector('.dfchat-open'), show = chat.querySelector('.dfchat-show');
+      [['n_chat', open && show ? [open, show] : [open || show]], ['n_social', [chat.querySelector('.dfchat-social-out')]], ['n_here', [chat.querySelector('.dfchat-here')]]].forEach(function (n) {
+        var key = n[0], twins = n[1];
+        if (!twins[0]) return;
+        if (twins[0]._dffTwins == null) {
+          twins.forEach(function (b) { b._dffTwins = twins; makeMovable(key, b); });
+          movable[key] = twins[0];
+          place(key);
+          twins.forEach(function (b) {
+            b.dataset.dffName = key === 'n_chat' ? 'Chat' : 'Social';
+            if (key !== 'n_here') b.style.setProperty('--dff-pad-bg', 'url(' + ICON_ART[iconOf(key, b)] + '), url(' + PAD_ART.Abil + ')');
+            setIcon(b, iconOf(key, b));
+          });
+        }
+        var live = twins[1] && chat.dataset.hidden === '1' ? twins[1] : twins[0];
+        if (movable[key] !== live) movable[key] = live;
+        if (key !== 'n_here') {
+          var badge = live.querySelector('.dfchat-badge');
+          live.classList.toggle('dff-unread', !!(badge && badge.textContent));
+        }
+      });
+    }
+    document.addEventListener('click', function (e) {   // while the layout is edited, a tap picks the button and does not press it
+      if (editing && e.target && e.target.closest && e.target.closest(NET_BTN.join(','))) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
     function tuneGameTouch(root) {
       // Update 122: every game button gets a lasting key from its first face (before the relabels below) and joins
       // the layout editor - moved, sized and faded like the port's own; a button the game builds anew rejoins.
@@ -4334,6 +4830,10 @@
       return !(hit.closest && hit.closest('#dff-panel,#dff-custom,#dff-fight,#dff-actbtn,#dff-drawer,#dff-mysticbtn,#dff-mystic-pop,#dff-mystic-hud,#dff-mystic-wheel,#dff-mystic-overlay,#dff-throw-bar,#dff-fn,#dff-editbar,#dff-hud,#dff-pad,#dff-tac,#dff-pop,#dff-slots,#dff-wheel'));
     }
 
+    // The open chat box and the Social panel are menus too: the controls under them stand aside, so taps reach them.
+    function chatUp() {
+      return !!document.querySelector('.dfchat[data-state="open"]:not([data-hidden="1"]) .dfchat-box, .dfsocial[data-open="1"]');
+    }
     var inGame = false, bodyDirty = true;
     new MutationObserver(function () { bodyDirty = true; }).observe(document.body, { childList: true });
     function refreshInGame() {
@@ -4350,6 +4850,7 @@
           touchUiObs.observe(touchUi, { childList: true });
         }
       }
+      if (touchUi) tuneNetButtons();
       if (touchUi && touchUiDirty) {
         touchUiDirty = false;
         tuneGameTouch(touchUi);
@@ -4379,7 +4880,7 @@
           latchers.forEach(function (f) { f(); });
         }
       }
-      var menu = !!touchUi && !editing && !panel.classList.contains('open') && gameMenuOpen(touchUi);
+      var menu = !!touchUi && !editing && !panel.classList.contains('open') && (gameMenuOpen(touchUi) || chatUp());
       if (document.documentElement.classList.contains('dff-menu') !== menu) {
         document.documentElement.classList.toggle('dff-menu', menu);
         if (menu) { closeDrawer(); closeMysticPop(); latchers.forEach(function (f) { f(); }); }

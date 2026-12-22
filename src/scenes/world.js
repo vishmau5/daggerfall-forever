@@ -6,6 +6,10 @@
 // locations appear on their pixels, and crossing a pixel boundary
 // recenters the world (streamingWorld.js).
 
+import { holdOwnClock } from '../systems/worldTick.js';   // CO-OP
+import { pauseWhileOpen as windowPauses } from '../ui/windowStack.js';   // CO-OP
+import { overlayOpen as enhancedOverlayOpen } from '../ui/enhanced/enhancedOverlays.js';   // CO-OP
+import { miniRoomOf } from './miniDungeons/coopMini.js';   // CO-OP
 import { wireDelve } from '../net/delve/delveLink.js';   // DELVE II (DLV3): the session's doors to a dungeon's encounters
 import { hasCrimeWitness } from '../systems/witnesses.js';
 import { coverDistance } from '../ai/cover.js';
@@ -47,7 +51,9 @@ import { DEVOTED } from '../systems/revenant/revenantFeud.js';   // RVN11 (Feud-
 import { SKY_CLEAR } from '../render/renderer.js'; import { centreFromFeet } from '../characters/enemy/enemyAnchor.js';   // REVIEW 2026-09-05: one line, so the cites below it hold
 import { Arch3dFile } from '../formats/arch3dFile.js';
 import { requestLook, releaseLook, makeLookGate, bindCursorToggle, setCursorActive, cursorActive } from '../player/pointerLock.js';   // U45: bindCursorToggle is PlayerMouseLook.cursorActive; releaseLook: the chat's open (AUDIT CHAT C2); HERB-CURSOR: an act's free cursor
-import { isTacticalPaused, isTacticalSimPaused, exitTacticalPause } from '../player/tacticalPause.js';
+import { coopFrozen, isTacticalPaused, isTacticalSimPaused, exitTacticalPause } from '../player/tacticalPause.js';
+import { createCoopPlay } from '../systems/online/coopPlay.js';   // CO-OP
+import { coopAttach, coopOn } from '../systems/online/coopBus.js';
 import { closeUnitInspect } from '../ui/bestiary/inspectModal.js';
 import { createBestiaryInspectHost } from './bestiaryInspectHost.js';
 import { setBestiaryFetchBytes } from '../ui/bestiary/bestiaryPane.js';
@@ -174,6 +180,11 @@ import { createRoadFights, LIVE_M } from './roadFights.js';   // LW4b: a beset p
 import { createRoadStands, FIGHT_NEAR_M } from './roadStands.js';   // LW7b: the armed beyond the walls - a hostile drawing, a friend at the player's side
 import { createDungeonDivers } from './dungeonDivers.js';   // LW6: the divers met in the dungeon
 import { createDeepRemains, apartOf as deepRemainsApartOf } from './livingWorld/deepRemains.js';   // LW6b: the fallen of a dive, found in its dungeon (AUDIT LW-II-2 D6: one dive's laid apart)
+import { createTownFight, dressTownsfolk, dressPeerTownsfolk, THREAT_REACH } from '../systems/townFight.js';   // TOWN-FIGHT
+import { playerWeaponHitEntity } from '../systems/worldTick.js';
+import { spriteSex } from '../characters/folkBodies.js';
+import { npcBodiesOn as _npcBodiesOn } from '../characters/npcBodies.js';
+import { residentLook as _residentLook } from '../characters/rosterBodies.js';
 import { watchStep } from './livingWorld/livingWatch.js';   // LW-FIX2: a struck watchman's guard followed to his end
 import { fallenIn } from '../systems/livingWorld/trips.js';   // LW6b: ...the deep's word of them
 import { innGuestsOf, patrolCover, placeName, INN_TYPE } from '../systems/livingWorld/trips.js';   // LW9: the inn's guests, the patrol's cover; AUDIT LW-II E7: a trip's end in the talk
@@ -318,6 +329,7 @@ import { effectiveLevel, castingLevel } from '../systems/mentorMode.js';
 import { mentorStatusText, pupilStatusText, mentorPartyNote } from '../systems/mentorText.js';   // MENTOR2: mentoring's words
 import { createMentorHost } from './mentorHost.js';   // MENTOR2: mentoring beside the party, steadied
 import { setMasterSkillsGate, MASTER_SKILLS_DUNGEON_TEXT } from '../systems/masterSkills.js';   // SOFTCAP3
+import { ownWorld } from '../systems/online/ownWorld.js';   // CO-OP
 import { isOnlinePage, ONLINE_LAND_TRAVEL_REFUSAL } from '../systems/online/onlineLane.js';   // SOFTCAP3: Master Skills is online only; AUDIT TRAVEL-ONLINE T7: the map's floor
 import { readImmersiveTravelSettings, immersiveTravelLoaded, IT_POPUP } from '../systems/immersiveTravel.js';   // IT1: Immersive Travel - a driver's map and its fast travel; AUDIT IT1 W4: the mod loaded for the game
 // SOFTCAP1: mentor mode, the party's overlay
@@ -423,6 +435,7 @@ import { sunlit } from '../systems/survival/temperature.js';   // AUDIT C&C: the
 import { liveLycanthropy } from '../systems/lycanthropy.js';   // SURV7: the env's lycanthrope and beast-form flags
 import { elementalResistanceChance, ELEMENTS, BODY_CAPSULE_RADIUS, EFFECT_FLAGS, savingThrow } from '../systems/spellcast.js';   // SURV7: the env's fire and frost resistances; WB4: the saving throw a boss's fire meets   // DW-E3: a foe's controller, as a fish's probe meets it
 import { createTownWatch, runTownWatchFrame } from '../systems/town/townWatch.js';   // DISC19-F: the watch defends the town
+import { wildCampRoll, wildWandererAsks } from '../config/wildEnemies.js';   // WILD-MORE
 import { rollCampEncountersOnChunkLoad, amGroupRollOwner, campAnchorSpot, CAMP_SIGHT_RADIUS } from '../systems/campEncounters.js';   // CAMP1: the group-encounter roll - camps and packs; CAMP-NOTIMER: the chunk-load twin is this host's ONLY trigger now, so the timer's entry point is gone from here
 import { WORLD_SALT, spawnsDungeon, pathFreePixel, createSpawnGround, createSpawnLedger, spawnedLocationCentreLocal, dungeonSightLine } from '../world/spawnedDungeons.js';   // SPAWNED-DUNGEONS1: online, a pixel may hold a dungeon; TTL1: ...and it does not hold it for ever
 import { insideGateRing, gateSceneXZ, fellLine, courtFellLine, OMEN_SETTLE_MS, GATE_STORM_RING } from '../systems/gate/gateOmen.js';   // WB1 (Mac: "on the timer, a large area would be shown on the map, also in chat"): the Oblivion Gate's omen - its lines, its ring, its compass mark
@@ -698,6 +711,7 @@ import {
   parleyTownMonstersMode,
 } from '../systems/parley/parleyConfig.js';
 import { canParleyInteract, attemptActivePacify, parleyArchetypeLabel } from '../systems/parley/parleyCore.js';
+import { openAnyTalk, buildAnyTalkSpec, pickTownAnimal, buildAnimalSpec } from '../systems/parley/anyTalk.js';   // ANY-TALK
 import { buildParleyMainSpec, buildParleyCompanionSpec } from '../systems/parley/parleyDialog.js';
 import {
   createParleyPartyAdapter,
@@ -1537,6 +1551,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   const realmRefused = params.has('online') && !realmBoot && !realmNew;
   if (realmRefused) { params.delete('online'); publishBootParams(params); }
   privateHost?.online();
+  const cloudPlay = params.has('online') && !privateHost;   // CO-OP: online, with the account service behind it - a private server has none
   /** The playing tab's session over the realm character (systems/realmSaves.js): every save of it is the service's
    *  checkpoint (the composers' sink, scenes/shared.js realmSaveSink), and its end - another tab joined it, it was
    *  deleted, the account signed out - takes the player to the door with the reason. */
@@ -1608,8 +1623,8 @@ export async function bootWorld(canvas, renderer, params, status) {
   if (params.has('online')) { setSharedClock(() => sharedClassicMinutes(Date.now() + _sharedOffsetMs), (m) => wallMsForClassicMinutes(m) - _sharedOffsetMs, { sky: () => skyClassicMinutes(Date.now() + _sharedOffsetMs), skyWall: (m) => wallMsForSkyMinutes(m) - _sharedOffsetMs }); setSharedWeather(true); }   // and the day picks the sky from here on (weatherSim); OL3: the inverse beside it, for the prices said in real time
   let _sharedClockHeard = false;   // AUDIT ONLINE2 F2: whether it has been - a receipt's life is the relay's, never this device's
   setSigilOnline(params.has('online'));   // SIGIL1: this session plays online - before any list is minted (a pile rolls at a dungeon's build)
-  setFirmamentOnline(params.has('online'));   // FIRM1: and the Firmament is in force online alone
-  if (!params.has('online') && isOfflineFirmamentActive()) setFirmamentOffline(true);
+  setFirmamentOnline(cloudPlay);   // FIRM1: and the Firmament is in force online alone
+  if (!cloudPlay && isOfflineFirmamentActive()) setFirmamentOffline(true);
   // SET3: THE SETS' VOICE - a power's line on the HUD (the default), and its sound: Unbroken's the parry's ring, the
   // Wrath's a fire cast (element 0), Eventide's a magic cast (element 4 - Chameleon's own, as its bundle carries)
   setSetsWearer(() => playerEntity);   // SET5: the classic tooltip's and a plaque's set lines read my worn sets
@@ -1692,7 +1707,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // BOOT-OVERLAP: stood here, above the data's read, once `online` is settled (the realm's refusal and the Test Room's
   // drop above) - so WD3's ask for the homes' layouts (below, at the first build) goes out beside the data's read
   // instead of after it: it was waited on 0.7 s at the first build.
-  const homesApi = params.has('online') ? accountHomes({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }) : null;
+  const homesApi = cloudPlay ? accountHomes({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }) : null;
   const bootHomeLayoutsAsk = homesApi ? homesApi.layouts().catch(() => null) : null;
   const _earlyQuestPack = _fastOfflineBoot ? loadQuestPack() : null;
   const _earlyMagicRegistries = _fastOfflineBoot ? loadMagicRegistries(fetchBytes) : null;
@@ -2420,11 +2435,11 @@ export async function bootWorld(canvas, renderer, params, status) {
     unstamp: (id) => { if (playerEntity.bagTakes && Object.hasOwn(playerEntity.bagTakes, id)) { delete playerEntity.bagTakes[id]; saveSoon.changed(); } },
     stamps: () => Object.entries(bagTakesOf(playerEntity)).map(([id, t]) => ({ id, ...t })),
     flush: async () => {
-      if (!params.has('online')) { saveSoon?.changed?.(); return true; }
+      if (!cloudPlay) { saveSoon?.changed?.(); return true; }
       try { const r = await onlineCheckpointLanded(); return r === true || r?.ok === true; } catch { return false; }
     },
   };
-  const profBook = params.has('online')
+  const profBook = cloudPlay
     ? createProfBook({ door: accountProf({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }), storage: appStorage(),
       character: () => characterIdOf(playerEntity), now: () => Date.now() + _sharedOffsetMs, carry: carryHands, turnMs: dayTurnMs() })   // DAY-TURN: its day's reads turn at this page's moment past midnight
     : (isOfflineProfessionsActive()
@@ -2440,7 +2455,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // FIRM1 (bible/06-Systems/Firmament.md): THE FIRMAMENT'S BOOK - the character's passive tree and its purses as the account
   // service keeps them (net/firmament/firmamentBook.js); what it hears is the tree in force (systems/firmamentLive.js), and the window
   // (ui/firmamentWindow.js) reads the page's book where any door opens it. Online only: offline there is no sky.
-  const firmBook = params.has('online')
+  const firmBook = cloudPlay
     ? createFirmamentBook({ door: accountFirmament({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }), storage: appStorage(),
       character: () => characterIdOf(playerEntity),
       // THE RESPEC's gold (FIRM_RESPEC_GOLD): a realm character's record pays it on the service in the respec's own batch,
@@ -2639,7 +2654,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     get townTalk() { return townTalk; },
   });
   // DECOR1c: and an online home's placed pieces, the service's too - every visitor reads them, the owner writes them
-  const homeDecor = params.has('online') ? accountDecor({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }) : null;
+  const homeDecor = cloudPlay ? accountDecor({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }) : null;
 
   // SPAWNED-DUNGEONS1 (Lost, 2026-09-19: "one dungeon per loaded chunk when wandering around with a chance of 30% per
   // chunk ... online mode only for now"). ONE choke point - buildPixelNow, which every build reaches (boot, teleport,
@@ -4231,8 +4246,19 @@ export async function bootWorld(canvas, renderer, params, status) {
       playerFeet = null,
     } = {},
   ) {
-    if (!parleyEnabled() || !canParleyInteract(rec)) return false;
+    if (!parleyEnabled()) return false;
     const regionIndex = _musicLoc?.regionIndex ?? _questRegionIndex() ?? 0;
+    // ANY-TALK: whoever Parley's own menu does not answer - a hostile foe near enough to hear, a boss, a guard - talks
+    const _anyTalk = {
+      foe: rec, playerEntity, distance, regionIndex, sheathed: !!weaponRig?.playerWeapon?.sheathed,
+      live: isOnlinePage(), guest: isOnlinePage() && inDungeon && modes?.dungeonCtx?.isAuthority?.() === false,   // CO-OP: nothing pauses; a friend's dungeon
+      showChoice: (spec) => (showOverlay ?? ((win) => townTalk.showOverlay(win)))(new ChoiceWindow(spec)),
+      say: hud ?? ((m) => townTalk.say(m)),
+      onCalmed: () => audio?.playOneShot?.(SOUND.SpellImpactMagic, 0.65),
+    };
+    if (_anyTalk.guest) return openAnyTalk(_anyTalk);
+    if (!canParleyInteract(rec) || rec.townsfolk) return openAnyTalk(_anyTalk);
+    if (rec.ai?.isHostile === true && openAnyTalk(_anyTalk)) return true;
     if (rec.ai?.isHostile === true) {
       const sheathed = !!weaponRig?.playerWeapon?.sheathed;
       const res = attemptActivePacify(rec, playerEntity, {
@@ -4252,7 +4278,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     const mount = showOverlay ?? ((win) => townTalk.showOverlay(win));
     const sayFn = hud ?? ((m) => townTalk.say(m));
     const showChoice = (spec) => mount(new ChoiceWindow(spec));
-    const spec = buildParleyMainSpec({
+    const _parleyCtx = {
       foe: rec,
       playerEntity,
       inDungeon,
@@ -4268,8 +4294,16 @@ export async function bootWorld(canvas, renderer, params, status) {
         else if (_mode() === 'interior') modes?.interiorPool?.()?.removeFoe?.(f);
         else exteriorFoes?.removeFoe?.(f);
       },
-    });
-    showChoice(spec);
+    };
+    const spec = buildParleyMainSpec(_parleyCtx);
+    // ANY-TALK: and simply talk
+    const _withTalk = (s) => {
+      s.options.splice(-1, 0, { code: '5', label: `5 - ${t('anytalk.chat', 'Ask questions')}`, action: () => {
+        Promise.resolve().then(() => showChoice(buildAnyTalkSpec({ ..._anyTalk, back: () => showChoice(_withTalk(buildParleyMainSpec(_parleyCtx))) })));
+      } });
+      return s;
+    };
+    showChoice(_withTalk(spec));
     return true;
   }
 
@@ -7506,13 +7540,22 @@ export async function bootWorld(canvas, renderer, params, status) {
   const HUB_SHARDS_SEEN_KEY = 'dfjs.hubShards';
   const hubShardsSeenKey = () => `${HUB_SHARDS_SEEN_KEY}@${online?.url ?? ''}`;
   const channelLinkRoom = (room) => {
-    if (!isChannelBus(room)) return room;
+    if (privateHost || !isChannelBus(room)) return room;
     let seen = null;
     try { seen = appStorage()?.getItem?.(hubShardsSeenKey()) ?? null; } catch { seen = null; }
     return seen === '1' ? (shardOf(room, storedSession(appStorage())?.id) ?? room) : room;
   };
   let relayCfgLink = null, relayCfgTab = null;   // SCALE5b: the hub's link a relay setting goes down, and the tab that asked
   let findTab = null;   // SCALE5c: the tab a `/find` was typed in - the hub's answer lands there
+  const coopFrame = privateHost ? createCoopPlay({   // CO-OP: what two friends' games share beside the relay's own words
+    say: (text) => setMidScreenText(text, 4), room: () => online?.room ?? null,
+    homesChanged: () => { offlineHomes?.bump(); homesLearned(); },
+    windowUp: () => !!townTalk.overlayActive || enhancedOverlayOpen(),
+    windowHolds: () => {   // never the dead's screen, nor a rest: that passes time, and a friend's play with it
+      const w = townTalk.overlay ?? modes?.topWindow?.() ?? null;
+      return windowPauses(w) && !w.done && !w.isRestWindow && !w.loadsUnder && playerEntity.health > 0;
+    },
+  }) : null;
   const gamePaused = () => staffTeleportHeld || isTacticalSimPaused() || townTalk.overlayActive || (modes?.overlayHeld ?? false);
   _dwOverlayUp = () => gamePaused();   // DW-E2: the Deep Waters runtime's IsPlayingGame, now that the slot exists - AUDIT DW-F: every stack over the frame (a building's or a dungeon's window too), as IsPlayingGame asks of every window
   const _deferredArt = [];
@@ -12861,7 +12904,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     ...exteriorFoes.foes, ...cityGuards.guards, ...(modes?.insideFoes?.() ?? []),
   ];
   const _makeEnemiesHostile = () => makeEnemiesHostile(_liveEnemyDatabase());
-  setCombatFeelOnline(params.has('online'));
+  setCombatFeelOnline(cloudPlay);
   const cityGuards = createCityGuards({
     renderer, collider, fetchBytes, getTexture, uploadRecordFrame, playerEntity, audio, hitEffects, groundStands: (x, z) => Number.isFinite(heightAt(x, z)),   // FALL-HOLD: a watchman over a pixel not built is held, not stepped
     fx: (r, at, o) => magic.techniqueFx?.(r, at, o),
@@ -13216,7 +13259,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       const _encCtx = {
         gameMinutes: _lastEncMinutes + l + 1, inside: _m !== 'exterior', inDungeon: _m === 'dungeon', isResting: false,   // the dungeon's rest roll is dungeonContext's own
         skyMinutes: sharedClockOn() ? Math.floor(skyMinutes()) : null,   // LIVED1: online the minute is the character's own and night is the sky's; TIME1: the sky's own clock
-        restAsks: playerEntity.isResting ? playerEntity.restAsks : 1,   // SURV4 + SURV-TIERS: the rest's asks, its kind priced by the tier at the open (scenes/shared.js) - a rough rest asks twice in Hard, once in Casual
+        restAsks: playerEntity.isResting ? playerEntity.restAsks : wildWandererAsks({ inTown: _musicInLocationRect(), travelling: !!travelOptions?.isTravelActive || onTheRoad(), inside: _m !== 'exterior' }),   // SURV4 + SURV-TIERS: the rest's asks, its kind priced by the tier at the open (scenes/shared.js) - a rough rest asks twice in Hard, once in Casual
         // F061: IsPlayerInLocationRect is the WIDENED TOWN RECT
         // (PlayerGPS.cs:687-699), not "this pixel has a location" -
         // in the wilderness ring of a town's pixel the wilderness
@@ -13436,6 +13479,8 @@ export async function bootWorld(canvas, renderer, params, status) {
     _livingPeerWatch.clear();
     for (const f of exteriorFoes.foes) if (f.puppet && typeof f.livingId === 'string') _livingPeerWatch.add(f.livingId);
     for (const p of built.values()) p.population?.peerLend?.(_livingPeerWatch);
+    if (_livingPeerWatch.size) dressPeerTownsfolk(exteriorFoes.foes, { find: (id) => livingResidentOf(id)?.res ?? null, texture: getTexture,
+      look: (res) => (_npcBodiesOn() ? _residentLook({}, res, { cls: null }) : null) });
   };
   /** LW7: a swing that met no one in the street, at the road's travellers - DFU's one-hit civilian, struck down for good
    *  (the roads' deed); FIELD BUGS 2026-10-25i ROAD-SPARE: one the street's law spares (Protect Bystanders in a fight, a
@@ -13493,6 +13538,60 @@ export async function bootWorld(canvas, renderer, params, status) {
     playVoice: (f, v) => audio.play3d(v.clip, [f.ai.feet[0], f.ai.feet[1] + 0.9, f.ai.feet[2]], monsterVolume(), { maxDistance: 16, pitch: 1 + v.pitchLift }),   // AUDIT-RR2 G5: EnemySounds.cs:172-175
   });
   function rrRidingContacts() { rrRiding.contacts(); }
+  // TOWN-FIGHT: a townsperson struck, or held at a weapon's point, fights (systems/townFight.js)
+  const townFight = createTownFight({
+    // `placed` with no site: this screen's own quarrel - no cap, no grant, no cull, and no peer's stream
+    stand: async (type, person, pos, yaw, level) => {
+      const tex = await Promise.resolve(getTexture(person.archive)).catch(() => null);   // before the body stands, so no frame shows another's
+      const look = person._mwRes?.look ?? person._mwFolk?.look ?? null;   // the body the street drew them in, if it did
+      const f = await exteriorFoes.spawnFoe(type, pos, { yaw, level, gender: spriteSex(person.archive) ?? 'male',
+        ...(isOnlinePage() ? { loose: true } : { placed: true }), transient: true, eliteFoe: false, champion: null, traits: false });
+      return f ? dressTownsfolk(f, person, tex, look) : null;
+    },
+    take: (person) => _guardPool().find((e) => e.person === person)?.disable(),
+    remove: (f) => exteriorFoes.removeFoe(f),
+    foes: () => exteriorFoes.foes,
+    say: (l) => townTalk.say(l),
+    playerLevel: () => effectiveLevel(playerEntity),
+    killed: (f, living, mine) => {
+      const body = living ? { living, pos: livingLocalOf(living.town, f.ai.feet) } : null;
+      if (!mine) { if (body) living.town.killed?.(body); return; }
+      if (body) living.town.slain?.(body);
+      tallyCrimeGuildRequirements(playerEntity, false, 5);   // resolveCivilianHit's own deed, at the end instead of the first blow
+      playerWeaponHitEntity(playerEntity, { health: 0 }, { isCivilian: true });
+      const w = checkCrimeWitness(f, player.pos);
+      if (!w?.witnessed) return;
+      setCrimeCommitted(playerEntity, CRIMES.Murder);
+      _spawnGuards(!!w.byGuard);
+    },
+  });
+  const townResist = (swing) => async (best) => {
+    const w = checkCrimeWitness(best, player.pos);
+    const f = await townFight.provoke({ person: best.person, pos: best.pos, yaw: best.fwdYaw });
+    if (!f) return null;
+    if (f === 'pending') return { spared: true };
+    const fwd = [Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), Math.cos(cam.yaw) * Math.cos(cam.pitch)];
+    const carriedHit = exteriorFoes.resolvePlayerHit(weaponRig.playerWeapon, cam.pos, fwd, player.pos, () => true,
+      (g) => audio.play3d(hitSoundFor(weaponRig.playerWeapon.strikingWeapon), g.ai.feet, ENEMY_HIT_VOLUME, { maxDistance: 16 }), { swing });
+    if (w?.witnessed) { if (!playerEntity.crimeCommitted) setCrimeCommitted(playerEntity, CRIMES.Assault); _spawnGuards(!!w.byGuard); }
+    return { crime: w?.witnessed ? 'assault' : null, struck: true, carriedHit };
+  };
+  const townFightStep = (dt) => {
+    townFight.step(player.pos);
+    if (!(dt > 0)) return;
+    let aim = null, near = THREAT_REACH;
+    const quarrel = (f) => !f.dead && f.ai?.isHostile && Math.hypot(f.ai.feet[0] - player.pos[0], f.ai.feet[2] - player.pos[2]) < 20;
+    if (walkMode && playerSpawned && !weaponRig.playerWeapon.sheathed && !exteriorFoes.foes.some(quarrel) && !cityGuards.guards.some(quarrel)) {
+      const fwd = [Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), Math.cos(cam.yaw) * Math.cos(cam.pitch)];
+      for (const { person, pos } of _livePersons) {
+        if (person.guard || cityGuards.playerSparesPerson(person)) continue;
+        const d = rayPersonDistance(cam.pos, fwd, pos);
+        if (d < near) { near = d; aim = { person, pos: [...pos], yaw: person.facingYaw }; }
+      }
+      if (aim) { const wall = collider.raycast(cam.pos, fwd, near); if (Number.isFinite(wall) && wall < near - 1e-3) aim = null; }
+    }
+    townFight.threaten(aim, dt);
+  };
   function _spawnGuards(immediate) {
     if (modes?.spawnCityGuardsInside?.(immediate)) return;
     const feet = walkMode && playerSpawned ? player.pos : cam.pos;
@@ -22081,7 +22180,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // said at, so another hour, or a total another door moved (a raid's, a serpent's, a writ's, a siege's), is a room not
   // known, and the next report goes at the minute's pace to learn it (net/renownTracker.js renownReportSoon)
   let _renownRoom = null;
-  const renownTracker = onlineOn ? createRenownTracker({
+  const renownTracker = onlineOn && cloudPlay ? createRenownTracker({
     report: (c, xp, name, rid, region, vd) => { _renownSentHour = renownHour(); return renownAccount.report(c, xp, name, rid, region, vd); },   // AUDIT SCALE II C-3: the hour it goes in
     leave: (c, xp, name, rid, region, vd) => renownAccount.leave(c, xp, name, rid, region, vd),   // AUDIT RENOWN1 GAME-8: the page's last word, finished by the browser
     character: () => characterIdOf(playerEntity),
@@ -22642,6 +22741,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       link.onGuildGone = guildGone;   // GUILD1c: a room took my guild off - the hub's word on a removal most of all
       if (tab.room) link.join(channelLinkRoom(tab.room));   // CHAT-CHAN: the Region tab's room waits for the region and the relay (chatRegionFrame); SCALE5c: the hub link its own shard
       chatLinks.set(tab.id, link);
+      if (privateHost && tab.room === SOCIAL_ROOM) coopAttach(link, { id: online.id, name: online.name });   // CO-OP
       staffHost.wire(link);   // STAFF-PANEL5-FREEZE: its `frozen`, and the hub's staff nudge
       if (tab.room === SOCIAL_ROOM) {
         relayCfgLink = link;   // SCALE5b: a relay setting goes down the hub's link, and its answer comes back to the tab that asked
@@ -26013,7 +26113,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   };
   const starfall = FORK_FLAGS.ENABLE_ONLINE_PLAY && params.has('online')
     ? createStarfallHost(_eventHostDeps)
-    : !params.has('online') && FORK_FLAGS.ENABLE_OFFLINE_STARFALL
+    : (!params.has('online') || privateHost) && FORK_FLAGS.ENABLE_OFFLINE_STARFALL   // CO-OP: and on a private server, one star for all
       ? createStarfallHost(Object.defineProperties({}, {
           ...Object.getOwnPropertyDescriptors(_eventHostDeps),
           ...Object.getOwnPropertyDescriptors({
@@ -28653,7 +28753,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     return 'asking';
   };
   const legacyInheritHouse = (row, fallen) => {
-    if (isOnlinePage()) return legacyInheritOnline(row, fallen);
+    if (!ownWorld()) return legacyInheritOnline(row, fallen);
     const at = fallen?.characterId ? newestSaveOf(enumerateSaves().info, fallen.characterId) : -1;
     const save = at >= 0 ? loadSlot(at) : null;
     if (isOfflineHousingActive()) {
@@ -28744,7 +28844,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     // LEGACY-HOME: the houses the one played holds (a deed that stands - banking.js deedStands), and the house they are in
     // heldHouses: () => (isOnlinePage() ? (realmSession ? _legacyOnlineHomes : null) : allDeeds(playerEntity.houses).filter(deedStands)),
     heldHouses: () => {
-      if (isOnlinePage()) return realmSession ? _legacyOnlineHomes : null;
+      if (!ownWorld()) return realmSession ? _legacyOnlineHomes : null;
       if (isOfflineHousingActive()) {
         return allOfflineHomes().map((h) => ({
           regionIndex: h.region | 0,
@@ -30133,6 +30233,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     let key;
     const mp = overworld ? worldCoordToMapPixel(wc.x, wc.z) : null;
     if (overworld) key = siegeSession?.room() ?? royalSession?.room() ?? roomKeyFor({ host: 'world', mode: 'exterior', mapPixel: mp });   // SEAT2a part four: a battle entered stands in its own room (CROWN1 part two: a Royal Tourney too)
+    else if (coopOn() && modes?.miniSiteHere?.()) key = miniRoomOf(modes.miniSiteHere().id);   // CO-OP: a small dungeon's inside, one room for all who enter it
     else if (modes?.roomIdentity?.()?.kind === 'gate') key = (gateLink?.room ?? gateRoomKey)(modes?.roomIdentity?.()?.day);   // WB3b: the court's room is its gate's own - GATE-COURTS: the court the night's book seats me in
     else if (modes?.roomIdentity?.()?.kind === 'sd') key = sdRoomKey(modes?.roomIdentity?.()?.s, modes?.roomIdentity?.()?.o);   // SD-PARTY: my party's own Hour; SD5a: the Hour's room is the relay's realm (SD3's _sdAdmit asks the Rift's law of its hello)
     else if (modes?.roomIdentity?.()?.kind === 'eg') key = egRoomKey(modes?.roomIdentity?.()?.b);   // EG-PLAY: an Elite Breach's room is the relay's breach (its hello asks the company's law)
@@ -30158,13 +30259,14 @@ export async function bootWorld(canvas, renderer, params, status) {
     // shift too (AUDIT ONLINE D7), the dungeon's frame is its own
     const shedY = overworld || mode === 'interior';
     const nativeFrame = overworld || !!privateInteriorOf(key);
+    const _mc = miniCorner();   // CO-OP
     const pose = withIndoorFloor(nativeFrame
       ? { x: wc.x, y: player.pos[1] - state.compensation[1], z: wc.z, yaw: cam.yaw, pitch: cam.pitch, mv: 0 }
-      : { x: player.pos[0], y: shedY ? player.pos[1] - state.compensation[1] : player.pos[1], z: player.pos[2], yaw: cam.yaw, pitch: cam.pitch, mv: 0 }, mode === 'interior' && modes?.interiorCtx, state.compensation[1]);   // INDOOR-FLOOR (net/peer/indoorFloor.js): a pose indoors carries its room's floor
+      : { x: player.pos[0] - _mc[0], y: shedY ? player.pos[1] - state.compensation[1] : player.pos[1], z: player.pos[2] - _mc[2], yaw: cam.yaw, pitch: cam.pitch, mv: 0 }, mode === 'interior' && modes?.interiorCtx, state.compensation[1]);   // INDOOR-FLOOR (net/peer/indoorFloor.js): a pose indoors carries its room's floor
     onlineToScene = nativeFrame
       ? (p) => { const l = state.localFromWorld(p.x, p.z); return [l[0], indoorSceneY(p, mode === 'interior' && modes?.interiorCtx, state.compensation[1]), l[1]]; }
-      : (p) => [p.x, shedY ? indoorSceneY(p, mode === 'interior' && modes?.interiorCtx, state.compensation[1]) : p.y, p.z];
-    sceneToOnline = nativeFrame ? campToWire : (q) => [q[0], shedY ? q[1] - state.compensation[1] : q[1], q[2]];   // AUDIT MERGE-PLUS B1
+      : (p) => [p.x + _mc[0], shedY ? indoorSceneY(p, mode === 'interior' && modes?.interiorCtx, state.compensation[1]) : p.y, p.z + _mc[2]];
+    sceneToOnline = nativeFrame ? campToWire : (q) => [q[0] - _mc[0], shedY ? q[1] - state.compensation[1] : q[1], q[2] - _mc[2]];   // AUDIT MERGE-PLUS B1
     // CARDS2b: seated at a card table, the pose is the SEAT's - the feet and the facing the body is drawn at (the capsule
     // stands where it sat down from), in the room's frame like any point; `st` rides the arm below
     const seated = modes?.seatPose?.() ?? null;
@@ -30632,6 +30734,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     playerPos: () => (walkMode ? player.pos : cam.pos),
   });
   const mdLockHost = createLockpickHost({ talk: townTalk });
+  const miniCorner = () => { const s = coopOn() ? modes?.miniSiteHere?.() : null; return s ? state.pixelTranslation(s.px, s.py) : [0, 0, 0]; };   // CO-OP
   const miniDungeonsHost = createMiniDungeonsHost({
     built: () => built,
     renderer,
@@ -30697,6 +30800,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       if (w) townTalk.showOverlay(w);
       return !!w;
     },
+    poolFoes: () => exteriorFoes?.foes ?? [], removePoolFoe: (f) => exteriorFoes?.removeFoe?.(f),   // CO-OP
     enterMiniDungeon: (site, opts) => modes?.enterMiniDungeon?.(site, opts),
     placeFeet: (feet, yaw) => {
       player.spawn(feet[0], feet[1], feet[2]);
@@ -31006,8 +31110,8 @@ export async function bootWorld(canvas, renderer, params, status) {
       staleMs: FOES_STALE_MS,
       onPeerHit: (hit, fate) => hitSend({ ...hit, own: 1 }, fate),   // OWN1: routed to its `to`, whoever hosts
       grants,   // GRANT4: the building's own stands on their grants, as the street's (Spawn-Grants section 14)
-      toWire: (feet) => [feet[0], feet[1] - state.compensation[1], feet[2]],
-      toScene: (p) => [p[0], p[1] + state.compensation[1], p[2]],
+      toWire: (feet) => { const c = miniCorner(); return [feet[0] - c[0], feet[1] - state.compensation[1], feet[2] - c[2]]; },
+      toScene: (p) => { const c = miniCorner(); return [p[0] + c[0], p[1] + state.compensation[1], p[2] + c[2]]; },
     } : null),
     grants: () => (online ? grants : null),   // GRANT4: and a dungeon's own lane's (dungeonContext.js grants)
     foesQuestShare: () => partyOnlyQuestShare(questShareSeam),   // QUEST-PARTY phase 3b: the party's law for the building's quest foes; QUEST-OWNER: its owner's party's alone, in a building and underground
@@ -33113,7 +33217,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
   // A4: the streaming world's animal sources - pixel-local positions
   // translated through the floating origin at roll time (16 Hz over
   // a handful of animals; recenters are free).
-  const animalAmbience = createAnimalAmbience(audio, () => {
+  const animalSources = () => {   // ANY-TALK: named, so the Interact press reads them too
     const out = [];
     for (const p of built.values()) {
       if (!p.animals || !p.animals.length) continue;
@@ -33121,7 +33225,16 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       for (const a of p.animals) out.push({ pos: [a.pos[0] + t[0], a.pos[1] + t[1], a.pos[2] + t[2]], sound: a.sound });
     }
     return out;
-  });
+  };
+  const animalAmbience = createAnimalAmbience(audio, animalSources);
+  const talkToAnimal = (eye, dir, nearerThan) => {
+    if (!parleyEnabled() || getInteractionMode() === 'info' || getInteractionMode() === 'steal') return false;
+    const hit = pickTownAnimal(eye, dir, animalSources(), nearerThan);
+    if (!hit) return false;
+    const showChoice = (spec) => townTalk.showOverlay(new ChoiceWindow(spec));
+    showChoice(buildAnimalSpec(hit.animal, { showChoice, playSound: (id) => audio?.playOneShot?.(id, 0.6) }));
+    return true;
+  };
   let last = performance.now();
   // TV1 (2026-09-27, bible/06-Systems/Travel-View.md, Mac: "When opening the map, there should be a toggle to go to
   // the overworld style map ... Every detail like weather patterns, should be 1:1 in this mode"): THE TRAVEL VIEW. A
@@ -35137,7 +35250,9 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     partyPing?.frame({ eye: (travelView?.active && travelView.eye) || cam.pos, dir: (travelView?.active && travelView.fwd) || fwd });   // PARTY-PING: one look, every mode, before the modal return
     const right = [Math.cos(cam.yaw), 0, -Math.sin(cam.yaw)];   // HANDEDNESS (mat4's law): screen-right = (cos, 0, -sin) under the mirrored projection - Unity's own right
     noteLocalPlayer(walkMode && playerSpawned ? player.pos : cam.pos, fwd, playerEntity?.reflexes);   // TACT2: where I stand and face - a foe behind me sees my back (ai/tactics.js)
-    tickTactics(foeFrameDt((!onlineOn && (gamePaused() || townTalk.overlayActive)) || _questBoxHoldsFoes() || (_mode() === 'dungeon' && windowHoldsDungeon(modes?.dungeonCtx?.uiOverlayActive, playerEntity.health > 0 && !modes?.deathUp?.())) ? 0 : dt * combatSimScale()));   // AUDIT TACT D10/A3: the brain's clock is the foes' own step - held when they are; AUDIT TELL H1: a dungeon's window holds its foes, and their wind-ups with them
+    coopFrame?.();   // CO-OP
+    holdOwnClock(coopFrozen());
+    tickTactics(foeFrameDt(coopFrozen() || (!onlineOn && (gamePaused() || townTalk.overlayActive)) || _questBoxHoldsFoes() || (_mode() === 'dungeon' && windowHoldsDungeon(modes?.dungeonCtx?.uiOverlayActive, playerEntity.health > 0 && !modes?.deathUp?.())) ? 0 : dt * combatSimScale()));   // AUDIT TACT D10/A3: the brain's clock is the foes' own step - held when they are; AUDIT TELL H1: a dungeon's window holds its foes, and their wind-ups with them
 
     // Modal frame (worldModes.js): interior/dungeon consume the frame
     // entirely - the early return also freezes streaming (the
@@ -36321,6 +36436,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
           // so a foe 20 units off ate a click DFU gives a door at 5.
           else if (exteriorFoes._bfFortPeople?.press(cam.pos, useFwd, _rivalDist, (t) => setMidScreenText(t))) { /* BF-FORTS4: a fort noble, a quest captive or a cage lever */ }
           else if (_enemyArm(RAY_DISTANCE, _rivalDist)) { /* the enemy was the nearest hit */ }
+          else if (talkToAnimal(cam.pos, useFwd, _rivalDist)) { /* ANY-TALK: a town's own animal */ }
           else if (!townTalk.tryActivate(cam.pos, useFwd, _talkPersons(), _nonPersonRival)) {   // LW3: the road's people beside the town's
             const lootKey = _lootPick?.key ?? null;
             const dropKey = _dropPick?.key ?? null;
@@ -36722,7 +36838,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
           preventEnemySpawns: playerEntity.preventEnemySpawns || _deepSuppressesSpawns() || !!(walkMode && playerSpawned && player.isPlayerSwimming),
           gameMinutes: Math.floor(playerTicker.classicMinutes),
           skyMinutes: Math.floor(skyMinutes()),   // TIME1: the camp's day and night are the sky's
-        }, Math.random, { fovDegrees: fieldOfView() * 180 / Math.PI });   // CAMP-RING: 50%, three groups round the player
+        }, Math.random, { fovDegrees: fieldOfView() * 180 / Math.PI, ...wildCampRoll() });   // CAMP-RING: 50%, three groups round the player
         // DROPS-AUDIT CAMP-CAP: the encounter cap is eight (and the wire carries eight puppets an owner, wire.js
         // CELL_PUPPETS_MAX), and three groups ask ~10 - so a group stands WHOLE or not at all, never a one-foe remnant
         if (chunkCampHits) {
@@ -37842,13 +37958,14 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     if (livingWorldOn() && _mode() === 'exterior' && !tvf) { livingHideoutsHostOf().frame(dt); livePersonBatches.push(...livingHideoutsHostOf().batches()); }   // LW12: a band's hideout near, stood
     else _livingHideoutsHost?.clear();
     if (_mode() === 'exterior' && !tvf) {
-      const _modalActive = !onlineOn && (gamePaused() || townTalk.overlayActive || _questBoxHoldsFoes());
+      const _modalActive = coopFrozen() || !onlineOn && (gamePaused() || townTalk.overlayActive || _questBoxHoldsFoes());
       livingSceneHostOf().frame(_modalActive ? 0 : dt);
       livePersonBatches.push(...livingSceneHostOf().batches());
     }   // LIVING-TAMRIEL: tick active 3D site & push campfire/brazier/horse/weapon-rack billboard batches
     else if (_mode() !== 'exterior') _livingSceneHost?.clear();
     if (livingWorldOn() && _mode() === 'exterior') livingPatronsStep(Date.now() / 1000, livingPatronsRegion);   // LW15: the region's patrons, now and then (AUDIT LW-II-2 W11: while a living town stands)
     if (livingWorldOn()) livingCarriedStep(LIVING_CARRIED_SLICE_MS);   // LW16: the word carried, worked a slice a frame
+    if (_mode() === 'exterior') townFightStep(gamePaused() || townTalk.overlayActive ? 0 : dt);   // TOWN-FIGHT
     if (livingWorldOn()) { livingWatchStep(); livingPeerWatchStep(); }   // LW7 / WATCH-FIX: the turned watch followed, mine and a peer's
     if (livingIndoors?.size || livingIndoors?.spots().length) livingIndoors.clear();   // LW8: the street again - the room's residents freed (LW-FIX1: and an empty room's sounding)
     if (livingRemains) { livingRemains.clear(); livingRemains = null; }   // LW6b: ...and the deep's layer let go with its dungeon
@@ -37860,7 +37977,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     // do (nobody walks away mid-talk); the player's own motor is what a
     // window holds. A rest can now be broken by a foe that walks up.
     // QUEST-POPUP-PAUSE: offline, any modal choice window, talk overlay, or quest box on top pauses enemies
-    const _modalPaused = !onlineOn && (gamePaused() || townTalk.overlayActive || _questBoxHoldsFoes());
+    const _modalPaused = coopFrozen() || !onlineOn && (gamePaused() || townTalk.overlayActive || _questBoxHoldsFoes());
     const foeDt = (_modalPaused ? 0 : (_questBoxHoldsFoes() ? 0 : dt)) * combatSimScale();
     livePersonBatches.push(...cityGuards.update(foeDt,
       walkMode && playerSpawned ? player.pos : cam.pos, cam.pos, _foeSenses()));
@@ -38500,7 +38617,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
             surfacePlayer();
           } else
           cityGuards.resolveCivilianHit(weaponRig.playerWeapon, cam.pos, lookFwd, player.pos, livingStruckPool(_guardPool()),
-            { onMurder: (immediate = true) => _spawnGuards(immediate), onHitSound: guardHitSound, swing, checkWitness: checkCrimeWitness }).then((r) => {
+            { onMurder: (immediate = true) => _spawnGuards(immediate), onHitSound: guardHitSound, swing, checkWitness: checkCrimeWitness, resist: townResist(swing) }).then((r) => {
             if (r?.carriedHit) tallySwingSkills(playerEntity, weaponRig.playerWeapon.weapon, weaponRig.playerWeapon.blowWeight);
             r ||= livingStrikeRoad(cam.pos, lookFwd);   // LW7: a swing that met nobody in the street, at the road's travellers - ROAD-SPARE: struck, spared, or nobody
             if (r?.crime || r?.struck) surfacePlayer();   // LW7: a traveller on the road, struck down

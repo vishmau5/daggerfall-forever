@@ -3,6 +3,7 @@
 
 import { DOOR_TYPE } from '../../world/meshReader.js';
 import { BUILDING_TYPES } from '../../world/buildingNames.js';
+import { coopInside } from './coopMini.js';   // CO-OP
 import {
   buildMiniDungeonInteriorRecord,
   resolveRemappedArchive,
@@ -175,6 +176,10 @@ export function watchMiniDungeonInteriorFoes(site, interiorFoes, {
   trackedFoes = null,
   getPendingCount = () => 0,
 } = {}) {
+  if (!trackedFoes) {   // CO-OP: a save loaded in here
+    const shared = coopInside(site, interiorFoes, onFoesUpdated, () => ({ foes: [], stop: () => {} }), { back: true });
+    if (shared) return shared;
+  }
   let stopped = false;
   let timerId = null;
 
@@ -217,7 +222,11 @@ export function watchMiniDungeonInteriorFoes(site, interiorFoes, {
  * @param {{ onFoesUpdated?: (aliveCount: number) => void }} [opts]
  * @returns {{ foes: any[], stop: () => void }}
  */
-export function spawnMiniDungeonInteriorFoes(site, interiorFoes, ctx, { onFoesUpdated = null } = {}) {
+export function spawnMiniDungeonInteriorFoes(site, interiorFoes, ctx, { onFoesUpdated = null, solo = false } = {}) {
+  if (!solo) {   // CO-OP: one of the players inside stands them
+    const shared = coopInside(site, interiorFoes, onFoesUpdated, (view) => spawnMiniDungeonInteriorFoes(view, interiorFoes, ctx, { solo: true }));
+    if (shared) return shared;
+  }
   if (!site || !site.hostile || (Number(site.foesAlive) || 0) <= 0 || !interiorFoes?.spawnFoe || !ctx) {
     return { foes: [], stop: () => {} };
   }

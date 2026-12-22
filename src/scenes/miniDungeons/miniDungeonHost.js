@@ -21,6 +21,7 @@ import {
   startDungeonLoads,
 } from '../../systems/travel/travelDungeonModels.js';
 import { transformedAabb } from '../../render/frustum.js';
+import { bindCoopMini, coopMiniFrame, coopRunsSite } from './coopMini.js';   // CO-OP
 
 const DEG2RAD = Math.PI / 180;
 const PIXEL_SIDE = 819.2;
@@ -883,6 +884,7 @@ export function createMiniDungeonsHost(deps) {
         }),
       )
         .then((rec) => {
+          if (rec && site._coopHeld === false) { deps.removePoolFoe?.(rec); return; }   // CO-OP: a friend's by the time it stood
           if (rec && rec.ai && rec.entity) {
             rec._miniDungeonId = site.id;
             stand.foes.push(rec);
@@ -984,6 +986,7 @@ export function createMiniDungeonsHost(deps) {
       if (dist <= DISCOVER_M) {
         director.markDiscovered(site.id);
       }
+      if (!coopRunsSite(site, dist)) continue;   // CO-OP: a friend runs its foes
       if (dist <= FOE_SPAWN_M && (bp?.kind === 'overworld' || bp?.kind === 'sea_island') && site.hostile && !stand.foesSpawned) {
         spawnExteriorFoesForSite(site, stand);
       }
@@ -998,6 +1001,7 @@ export function createMiniDungeonsHost(deps) {
       }
     }
 
+    coopMiniFrame();
     // 3. Prune far unloaded sites
     const removed = director.pruneFar(pPos, built, (px, py) => deps.pixelTranslation(px, py));
     for (const id of removed) {
@@ -1448,6 +1452,34 @@ export function createMiniDungeonsHost(deps) {
       yaw: outYaw,
     };
   }
+
+  const unstand = (site, live = null) => {
+    const stand = stands.get(site.id);
+    if (stand) { stand.foes = []; stand.foesSpawned = false; }
+    site._liveExteriorFoes = live;
+  };
+  bindCoopMini({   // CO-OP
+    director,
+    built: (px, py) => !!deps.built?.()?.get?.(`${px},${py}`),
+    player: () => ({ playerLevel: deps.playerLevel?.() ?? 1, playerGender: deps.playerGender?.() ?? 'male' }),
+    takeDown: (id) => { takeDownStand(stands.get(id)); director.forgetSite(id); },
+    dropFoes: (site) => {
+      for (const f of [...(deps.poolFoes?.() ?? [])]) if (f._miniDungeonId === site.id && !f.puppet && isFoeAlive(f)) deps.removePoolFoe?.(f);
+      unstand(site);
+    },
+    /** The site's foes that are mine already: my own, or handed to me by the friend who left. */
+    adoptFoes: (site) => {
+      const [cx, , cz] = siteCenterWorld(site), kinds = new Set(site.roster.map((r) => r.mobileType));
+      const mine = (deps.poolFoes?.() ?? []).filter((f) => !f.puppet && isFoeAlive(f) && (f._miniDungeonId === site.id
+        || (!f._miniDungeonId && !f.site && f.companion == null && f.entity?.team !== 'PlayerAlly' && kinds.has(f.mobileType) && !!f.ai?.feet && Math.hypot(f.ai.feet[0] - cx, f.ai.feet[2] - cz) < 60))).slice(0, site.foesAlive);
+      for (const f of mine) f._miniDungeonId = site.id;
+      unstand(site, mine.length ? mine : null);
+    },
+    setAlive: (site, n) => {
+      const res = director.setFoesAlive(site.id, n), bp = getMiniLocationBlueprint(site.typeId);
+      if (res.justCleared && bp) hudText(t('miniDungeons.cleared', '{name} cleared!', { name: localizedBpName(bp) }));
+    },
+  });
 
   return {
     director,

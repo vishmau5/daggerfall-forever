@@ -273,6 +273,7 @@ import { StaticBatchBuilder, keyResolver, SHADOW_CELL_SIZE } from '../render/sta
 import { Collider } from '../player/collider.js';
 import { ActionSystem } from '../world/actionSystem.js';
 import { collectDungeonEnemies, dungeonPlace, expandEliteEnemies, enemyHierarchyOrder } from '../characters/dungeonEnemies.js'; import { markDungeonChampions, applyChampion, championName } from '../systems/champions.js'; import { lootCrown } from './lootLines.js';   // LOOT7: the layout's champions; LOOT11: a find's line of light
+import { ownWorld } from '../systems/online/ownWorld.js';   // CO-OP
 import { isOnlinePage } from '../systems/online/onlineLane.js';   // ELITE FOES: online play only
 import { wildHallFoes } from '../systems/wild/wildDungeons.js';   // PVPDUNGEONS: a hall's high tiers
 import { isWildRegion, applyWildFoe, wildLootOpts, wildPileMore, wildMask, WILD_RINGS } from '../systems/wild/wildZone.js';   // WILD1: the open zone's dungeons (WILD2: by their ring)
@@ -7457,7 +7458,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       playRareDrop(audio, foe.ai.feet, foe.entity.items);   // LR3: the chime for a Rare or better on the body
       if (!_roomBody) stampWonWeapons(foe.entity.items, _sharedFoe(foe) ? fightN(foe) : 1);   // SIGIL1: the body's Magic+ weapons won online may carry a sigil; a bigger fight, better odds
       if (!_roomBody) raiseEnemyDeath(foe.entity, { luck: liveStat(playerEntity, 'luck'), by: foe._killedBy ?? null, feet: foe.ai?.feet ?? foe.pos, mobileType: foe.mobileType }); else egFindKill(foe.entity, foe._killedBy ?? null).catch(() => {});   // EG-E3: the striker the foes stream names (a joiner's kill is the joiner's find) - a room's body raises its death in the room's base, which the find never answers, so its kill asks here (PARTY-LOOT; systems/eliteGates/egFind.js); UL1: OnEnemyDeath (EnemyDeath.cs:139) - the kill, not the load's rewind. AUDIT VC6: the player's luck, which SURV2's food rolls against - this host keeps no loot stream of its own, so the roll stays Math.random as its spawn loot's is
-      if (!isOnlinePage() && !_roomBody && !foe.entity?.summoned && !foe.allied && foe.entity?.team !== 'PlayerAlly' && foe.entity?.mobileTeam !== 'PlayerAlly') {
+      if (ownWorld() && !_roomBody && !foe.entity?.summoned && !foe.allied && foe.entity?.team !== 'PlayerAlly' && foe.entity?.mobileTeam !== 'PlayerAlly') {
         const offlineExtras = rollOfflinePreApotheosisSpoils({
           source: 'foe',
           level: effectiveLevel(playerEntity),

@@ -81,6 +81,7 @@
 // lane wrote that row: the sentence here had claimed the approval for
 // a wave before anyone wrote it down, which is the AUDIT 17m shape.
 
+import { noteMenuPause } from '../player/tacticalPause.js';   // CO-OP
 import { ControlsWindow, preloadControlsArt, controlsArtLoaded } from './controlsWindow.js';
 import { SaveWindow } from './saveWindow.js'; // SAV4: the slot window rides the pause seam
 import { loadImg, nativeMetrics, drawImg, drawRect, shadowText } from './native/nativePanel.js';
@@ -173,6 +174,7 @@ export class PauseOptionsWindow {
   constructor(hooks) {
     this.hooks = hooks;
     this.done = false;
+    noteMenuPause(this);   // CO-OP
     this.isChoiceWindow = true; // raw codes through the overlay channel
     this.top = null; // 'exit' | 'note' - the stacked box
     this._noteRows = null;

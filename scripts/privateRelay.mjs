@@ -9,4 +9,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 await build({ entryPoints: [`${root}server/src/index.js`], outfile: `${root}dist/private/relay.mjs`, bundle: true, format: 'esm', platform: 'neutral', logLevel: 'warning' });
 await build({ entryPoints: [`${root}app/lib/privateHost.mjs`], outfile: `${root}app/private/host.mjs`, bundle: true, format: 'esm', platform: 'node', external: ['miniflare'], logLevel: 'warning' });
+// LAN play on Android: the same relay as a worker of the app's hidden page (android/lan/host-worker.js)
+await build({ entryPoints: [`${root}android/lan/host-worker.js`], outfile: `${root}dist/lan/host-worker.js`, bundle: true, minify: true, format: 'iife', platform: 'browser', logLevel: 'warning' });
+(await import('node:fs')).copyFileSync(`${root}android/lan/host.html`, `${root}dist/lan/host.html`);
+console.log('LAN host: dist/lan');
 console.log('private server: dist/private/relay.mjs, app/private/host.mjs');

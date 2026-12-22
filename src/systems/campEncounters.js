@@ -373,11 +373,11 @@ export function rollCampEncounterOnChunkLoad(ctx, rolls = Math.random) {
 export function rollCampEncountersOnChunkLoad(
   ctx,
   rolls = Math.random,
-  { groups = CAMP_GROUPS_ON_CHUNK_LOAD, fovDegrees = 60 } = {},
+  { groups = CAMP_GROUPS_ON_CHUNK_LOAD, fovDegrees = 60, chance = CAMP_CHANCE_ON_CHUNK_LOAD } = {},   // WILD-MORE: chance
 ) {
   ctx = playerReading(ctx, chunkGps(ctx)); // DEX3: the player's own roll, where it stands
   if (!campGateOk(ctx)) return null;
-  if (!rollCampChanceOnChunkLoad(rolls())) return null;
+  if (!(rolls() < chance)) return null;
   const bearings = campGroupBearings(fovDegrees, groups);
   const out = [];
   for (let g = 0; g < groups; g++) {

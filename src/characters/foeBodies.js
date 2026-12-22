@@ -234,7 +234,7 @@ export const isPersonFoe = (f) => {
 };
 /** MWNPC9: a foe that stands in a body - a person (MWNPC12: an orc too), or a creature Morrowind has a match for
  *  (creatureBodies.js). */
-export const isBodyFoe = (f) => isPersonFoe(f) || !!creatureLook(f);
+export const isBodyFoe = (f) => (f.townBody !== undefined ? !!f.townBody : isPersonFoe(f) || !!creatureLook(f)); // TOWN-FIGHT: a townsperson in their own body, or none
 
 /** The foe's look: its race and face drawn off its seed, its gender its own, and what it wears - its equip table, as
  *  the player's look reads the player's (composeLook), with the clothes under the armour it has none over. Kept on the
@@ -425,7 +425,7 @@ export function foeActor(f, id = foeId(f), { scale = 1 } = {}) {
   const peaceful = isSparPeaceful(f);
   return {
     id,
-    look: isPersonFoe(f) ? foeLook(f) : creatureLook(f), // MWNPC9: a creature's is its Morrowind creature; MWNPC12: an orc a person's
+    look: f.townBody ?? (isPersonFoe(f) ? foeLook(f) : creatureLook(f)), // MWNPC9: a creature's is its Morrowind creature; MWNPC12: an orc a person's
     // AUDIT MW-NPC D1: the dead where the corpse lies - every host lays it on the floor below (C12: a flyer dies mid-air;
     // the dungeon's corpsePos, the marker's pos outdoors, carried by a deck that moves) - never the air it died in
     feet: f.dead ? (f.corpsePos ?? f.corpseMarker?.pos ?? f.ai.feet) : f.ai.feet,

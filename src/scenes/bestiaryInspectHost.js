@@ -15,6 +15,7 @@ import { setBestiaryFocusSpecies } from '../ui/bestiary/bestiaryPane.js';
 import { setBestiaryTierUpListener } from '../systems/bestiary/bestiaryStore.js';
 import { t } from '../systems/textManager.js';
 import { overlayOpen } from '../ui/enhanced/enhancedOverlays.js';
+import { coopId, coopNameOf, coopOnWord, coopSendNow } from '../systems/online/coopBus.js';   // CO-OP
 
 export function createBestiaryInspectHost({
   canvas = null,
@@ -84,6 +85,24 @@ export function createBestiaryInspectHost({
     });
   };
 
+  // CO-OP: an enemy marked in the tactical pause is marked for every player who can see it - by its owner's number, or in
+  // a dungeon, where the whole room's foes are the host's and stand alike for all, by its kind and where it stands
+  const markOf = (f) => (f?.seq != null ? { f: `${typeof f.puppet === 'string' ? f.puppet : coopId()}:${f.seq}` }
+    : Array.isArray(f?.ai?.feet) || f?.ai?.feet?.length === 3 ? { m: f.mobileType ?? f.entity?.mobileType, p: Array.from(f.ai.feet) } : null);
+  coopOnWord('mark', (from, d) => {
+    if (!d) return;
+    let foe = null, best = 4;
+    for (const f of getFoes?.() ?? []) {
+      const m = f.dead ? null : markOf(f);
+      if (!m) continue;
+      if (typeof d.f === 'string') { if (m.f === d.f) { foe = f; break; } continue; }
+      if (m.f || m.m !== d.m || !Array.isArray(d.p)) continue;
+      const far = Math.hypot(m.p[0] - d.p[0], m.p[1] - d.p[1], m.p[2] - d.p[2]);
+      if (far < best) { best = far; foe = f; }
+    }
+    if (!foe || !pinFoeTarget(foe, foe.entity?.name ?? null)) return;
+    say?.(`${coopNameOf(from)} marked ${foe.entity?.name ?? 'an enemy'}.`);
+  });
   const onCanvasPointerDown = (e) => {
     if (!isTacticalPaused()) return;
     e.preventDefault();
@@ -94,6 +113,8 @@ export function createBestiaryInspectHost({
       inspectFoe(hit.foe, { returnToTacticalPause: true });
     } else if (e.button === 0) {
       pinFoeTarget(hit.foe, hit.foe.entity?.name ?? null);
+      const mark = markOf(hit.foe);
+      if (mark) coopSendNow('mark', mark);
     }
   };
 

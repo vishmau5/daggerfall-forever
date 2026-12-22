@@ -3,6 +3,7 @@
 // Uses inputActions registry exclusively (eventMeans) to satisfy KB1 law 5.
 
 import { holdCursor, requestLook } from './pointerLock.js';
+import { coopGame, coopOn } from '../systems/online/coopBus.js';   // CO-OP
 import { overlayOpen } from '../ui/enhanced/enhancedOverlays.js';
 import { eventMeans, isTextEntryTarget } from '../ui/input.js';
 import { rayDirFromScreen } from './tapRay.js';
@@ -21,7 +22,26 @@ const NO_WALL_COLLIDER = Object.freeze({ raycast: () => Infinity });
 
 export const isTacticalPaused = () => _active;
 export function setInspectPauseHold(open) { _inspectOpen = !!open; }
-export const isTacticalSimPaused = () => _active || _inspectOpen;
+// CO-OP: on a private server one player's pause - this one, or the pause menu - holds the game still for everyone
+let _remoteHold = false, _resumeWish = false;
+/** @type {any} */ let _menu = null;
+let _win = false, _winOver = false;   // a window of mine is up; a friend pressed on under it
+export function setWindowHold(up) { _win = !!up; if (!_win) _winOver = false; }
+const menuHeld = () => coopGame() && !_winOver && (_win || (!!_menu && !_menu.done));
+export function setRemotePauseHold(on) { _remoteHold = !!on; }
+export function noteMenuPause(win) { _menu = win; }
+/** My tactical pause is a friend's, shown here too: theirs to hold, either's to end. */
+let _mirror = false;
+export const isPauseMirror = () => _active && _mirror;
+export function endPauseMirror() { if (_mirror) { _mirror = false; exitTacticalPause({ relock: true, canvas: _boundCanvas }); } }
+export const isInspectHeld = () => _inspectOpen;
+export const isTacticalHeldHere = () => (_active && !_mirror) || _inspectOpen;
+export const localPauseHeld = () => (_active && !_mirror) || menuHeld() || (coopGame() && _inspectOpen);
+export function releaseTactical() { _mirror = false; if (_active) exitTacticalPause({ relock: true, canvas: _boundCanvas }); else _inspectOpen = false; }
+export function releaseLocalPause() { _winOver = true; _menu = null; _mirror = false; _inspectOpen = false; exitTacticalPause({ relock: true, canvas: _boundCanvas }); }
+export function takeResumeWish() { const w = _resumeWish; _resumeWish = false; return w; }
+export const isTacticalSimPaused = () => _active || _inspectOpen || _remoteHold || menuHeld();
+export const coopFrozen = () => coopGame() && isTacticalSimPaused();
 
 export function onTacticalPauseChange(fn) {
   if (typeof fn !== 'function') return () => {};
@@ -35,8 +55,10 @@ function notify() {
   }
 }
 
-export function enterTacticalPause({ online = false } = {}) {
-  if (online || _active) return false;
+export function enterTacticalPause({ online = false, mirror = false } = {}) {
+  if (_remoteHold && online) { _resumeWish = true; return false; }   // CO-OP: pressed on a friend's pause, it ends it
+  if ((online && !coopGame()) || _active) return false;
+  _mirror = mirror || (coopOn() && _remoteHold);   // back from a look at an enemy, into the friend's pause
   _active = true;
   if (!_releaseCursor) _releaseCursor = holdCursor();
   notify();
@@ -45,6 +67,8 @@ export function enterTacticalPause({ online = false } = {}) {
 
 export function exitTacticalPause({ relock = false, canvas = null } = {}) {
   if (!_active) return false;
+  if (_mirror && !_inspectOpen) _resumeWish = true;   // CO-OP: I ended a friend's
+  _mirror = false;
   _active = false;
   const rel = _releaseCursor;
   _releaseCursor = null;
@@ -91,6 +115,7 @@ export function bindTacticalPauseKeys({
   _boundIsOnline = () => !!isOnline();
   const onKey = (e) => {
     if (e.repeat || isTextEntryTarget(e.target)) return;
+    if (_remoteHold && !_inspectOpen && !_win && eventMeans(e, 'Escape')) _resumeWish = true;   // CO-OP: the menu button ends a friend's pause - every other key door is shut while it stands
     if (eventMeans(e, 'TacticalPause')) {
       if ((overlayOpen() || isBlocked()) && !_active) return;
       e.preventDefault();

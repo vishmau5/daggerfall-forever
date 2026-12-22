@@ -66,10 +66,38 @@ export const CREDITS = Object.freeze({
       get what() {
         return t(
           'credits.dfo.what',
-          'The engine and systems this project was forked from. Maintained for Daggerfall Ultimate by Alex 13 Uslavtsev.',
+          'The engine and systems this project was forked from. Maintained for Daggerfall Forever by Alex 13 Uslavtsev.',
         );
       },
       link: 'https://github.com/Lattymoy/daggerfall-js-source',
+    }),
+    Object.freeze({
+      title: 'Daggerfall Forever (DFF)',
+      author: 'Alex 13 Uslavtsev (Chuz13)',
+      get what() {
+        return t(
+          'credits.dff.what',
+          'The single-player fork of DFO that this game is built on. Its gameplay features, settings and polish are the base of Daggerfall Ultimate.',
+        );
+      },
+      get terms() {
+        return t('credits.dff.terms', 'MIT License.');
+      },
+      link: 'https://github.com/Chuz13/daggerfall-forever',
+    }),
+    Object.freeze({
+      title: 'Bunnyfall',
+      author: 'Killbow',
+      get what() {
+        return t(
+          'credits.bunnyfall.what',
+          'Combat and movement feel, weapon abilities, heavy gear, death falls and forts, adapted for this game from the Bunnyfall project.',
+        );
+      },
+      get terms() {
+        return t('credits.bunnyfall.terms', 'GNU AGPL-3.0. Changed from the original to work in this game.');
+      },
+      link: 'https://github.com/Killbow/bunnyfall',
     }),
     Object.freeze({
       title: 'Silkscreen',
@@ -1133,7 +1161,7 @@ export const CREDITS = Object.freeze({
       get terms() {
         return t(
           'credits.smoothWeaponAnim.terms',
-          'Independent clean-room reimplementation of the concept for Daggerfall Ultimate. No code or assets from the original mod are included.',
+          'Independent clean-room reimplementation of the concept for Daggerfall Forever. No code or assets from the original mod are included.',
         );
       },
       get contact() {
@@ -1156,7 +1184,7 @@ export const CREDITS = Object.freeze({
       get terms() {
         return t(
           'credits.languageSkillsOverhaul.terms',
-          'Independent clean-room reimplementation of the concept for Daggerfall Ultimate. No code or assets from the original mod are included.',
+          'Independent clean-room reimplementation of the concept for Daggerfall Forever. No code or assets from the original mod are included.',
         );
       },
       get contact() {

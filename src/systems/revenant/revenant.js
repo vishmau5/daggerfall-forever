@@ -98,6 +98,7 @@ import { ADAPT_HOW, DESERT, deserterSplit, LOYALTY, movedLoyalty, ROUT, FESTER, 
 import { sanitizeGear, gearItems } from './revenantGear.js';   // RVN-GEAR: a sworn one's kit - its record's, read back; inventory as its pack is
 import { sanitizeErrand } from './revenantErrands.js';   // RVN-ERRAND: one abroad, read back
 import { rvnHeldStars, rvnLevelOf, rvnStarPoints, rvnLoyaltyMove, rvnXpOf } from './revenantStars.js';   // RVN-STARS: its sky and its level, read back; its loyalty's losses as its oath bears them
+import { nemesisOn, nemesisMayRise, NEMESIS_DUE, NEMESIS_FLEE_CHANCE, NEMESIS_FLEE_CHANCE_SPECIAL } from './nemesis.js';
 import { setUnquietGate, isUnquiet, isEventFoe } from './unquietMark.js';   // UNQUIET (section 46): the mark - who may rise; STAR-MASTER-FLED: never an event's own
 import { BLOOD_DEEDS, deedRanks, sanitizeBlood, sanitizeTears, revenantCraft, craftPace, beginCraft, craftStep, endCraft, woundOf, withWound, sanitizeWounds, woundEffects, woundedEdge, ambitionOf, AMBITION, masteryFestersOn, plunderGold, hoardOf, DREAD, mayAscend, craftFleeWords, woundWords, ambitionRumor, HUNT, trailWarm, trailHours, sanitizeTrail, trailWords, omenWords, healsOn, trainLesson, trainedHow, trainedWords, nearestLair } from './revenantUnquiet.js';   // UNQUIET: born of flight, its craft, its wounds, its ambition, the Dread
 import { t } from '../textManager.js';   // AUDIT RVN D7: the new cards' kickers in the player's language
@@ -258,7 +259,7 @@ export const revenantOn = () => lootRarityOn();
  *  switch's off does - none is made or flees, none returns or keeps its lair, no rumor or hunt points at one, none
  *  festers - and what is remembered stays on the page (ui/revenant/revenantPage.js says it is held) while the sworn keep their days.
  *  @param {{ online?: boolean, renown?: number|null }} [o] */
-export const revenantHeld = (o) => !renownOpens(REVENANT_MIN_RENOWN, o);
+export const revenantHeld = (o) => !nemesisOn() && !renownOpens(REVENANT_MIN_RENOWN, o);
 export const nowMinutes = () => { try { return Math.floor(ownMinutes()); } catch { return 0; } };
 /** Does the sky read night now (TIME1's sky - the world's offline)? */
 const skyIsNight = () => { try { return isNight(skyMinutes()); } catch { return false; } };
@@ -501,6 +502,7 @@ const deed = (r, d, at, extra = null) => { r.history.push({ deed: d, at, ...(ext
  *  personality). */
 const dueFrom = (now, rolls, r = null) => {
   const [lo, hi] = r && ambitionOf(r.personality) === 'vengeance' ? AMBITION.VENGEANCE_DUE : [REVENANT_RETURN_MIN_MINUTES, REVENANT_RETURN_MAX_MINUTES];
+  if (nemesisOn()) return now + NEMESIS_DUE[0] + Math.floor(rolls() * (NEMESIS_DUE[1] - NEMESIS_DUE[0] + 1));   // NEMESIS: sooner
   return now + lo + Math.floor(rolls() * (hi - lo + 1));
 };
 
@@ -516,12 +518,12 @@ export function revenantCandidate(entity, rec = null) {
   if (entity.bout) return false;   // AUDIT ARENA-LADDER 2: a fighter on the sand is its bout's - an elite champion never flees it as a revenant, nor becomes one
   if (isEventFoe(entity)) return false;   // STAR-MASTER-FLED (Field-Bugs-2026-10-29g): an event's own foe's fall is its event's - an escaped Starfall master held its star at "the master" until dawn
   const special = !!entity.revenant || !!entity.eliteFoe || (typeof entity.champion === 'string' && !!entity.champion);
-  if (!special) return false;
+  if (!special && !nemesisMayRise(entity, rec)) return false;   // NEMESIS: an ordinary foe too
   // UNQUIET (section 46): a foe not yet a revenant rises only with THE MARK (unquietMark.js), and only while fewer than
   // REVENANT_MAX hunt the player - every other elite and champion dies where it falls, whatever it does (the deed asks
   // again of a body that wears a name not mine - revenantDeed)
-  if (!entity.revenant && (!isUnquiet(entity) || huntingRevenants().length >= REVENANT_MAX)) return false;
-  if ((entity.level | 0) < REVENANT_MIN_LEVEL) return false;
+  if (!entity.revenant && ((!isUnquiet(entity) && !nemesisMayRise(entity, rec)) || huntingRevenants().length >= REVENANT_MAX)) return false;
+  if ((entity.level | 0) < (nemesisOn() ? 1 : REVENANT_MIN_LEVEL)) return false;
   if (entity.mobileType === KNIGHT_CITY_WATCH || entity.team === 'PlayerAlly' || entity.mobileTeam === 'PlayerAlly') return false;
   if (rec && (rec.questBehaviour || rec.allied || rec.questMarker || rec.puppet || rec.riteRole)) return false;   // AUDIT UNQUIET: never another client's foe - its owner's; nor a rite's faithful (scenes/riteHost.js - an escaped Summoner left its rite unbroken for good)
   return true;
@@ -553,7 +555,7 @@ export function revenantDeed(player, entity, deedName, { mobileType = entity?.mo
   // AUDIT UNQUIET (section 49): A BIRTH is the mark's and the cap's, asked here of the body itself - one wearing a name not
   // mine (a peer's puppet, its owner's revenant; a forgotten one) passed revenantCandidate as "a revenant already", and
   // its kill made a fourth past the cap
-  if (!r && (!isUnquiet(entity) || huntingRevenants().length >= REVENANT_MAX)) return null;
+  if (!r && ((!isUnquiet(entity) && !nemesisMayRise(entity, rec)) || huntingRevenants().length >= REVENANT_MAX)) return null;
   // UNQUIET (section 46): RANKED BY SURVIVING - an existing revenant climbs at every getting-away (revenantUnquiet.js
   // SURVIVING_DEEDS) and at every BLOOD_RANK-th kill of me or companion felled (`blood`, since its last rank); it was
   // every deed after the first
@@ -748,6 +750,7 @@ const youngRevenant = (entity) => !!entity?.revenant && !willMatters(entity.reve
  *  REVENANT_FLEE_CHANCE (the only one not yet a revenant that may - revenantCandidate); the Dread never - it is at home. */
 export function rollRevenantFlee(entity, rolls = Math.random) {
   if (!revenantCandidate(entity) || entity.revenant?.dread) return false;
+  if (!entity.revenant && !isUnquiet(entity)) return rolls() < (entity.eliteFoe || entity.champion ? NEMESIS_FLEE_CHANCE_SPECIAL : NEMESIS_FLEE_CHANCE);   // NEMESIS: fewer run
   return rolls() < (!entity.revenant ? REVENANT_FLEE_CHANCE : youngRevenant(entity) ? REVENANT_FLEE_CHANCE_YOUNG : REVENANT_FLEE_CHANCE_REVENANT);
 }
 /** Under the line? (a foe's own share of its health - a young revenant's and, UNQUIET, a marked foe's higher,

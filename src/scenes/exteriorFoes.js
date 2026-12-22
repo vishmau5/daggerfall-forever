@@ -140,6 +140,8 @@ import { campTagsOf, validCampTags } from '../world/campShared.js';   // OW6: a 
 import { CAMP_SIGHT_RADIUS, CAMP_ALERT_RADIUS, PACK_ALERT_RADIUS } from '../systems/campEncounters.js';   // OW6: a camp taken over sees and wakes as it did
 import { combatVisualsOn, foeDraw, markConcealedHit } from '../systems/combatVisuals.js';   // ECV1: what the enhanced skin draws for a concealed foe
 import { foeHitFlash, setBatchHitFlash, puppetHurtStep, setBatchGlint, prefersReducedMotion } from '../systems/hitFlash.js';   // TELL2: a wind-up's glint
+import { wildEnemyCap } from '../config/wildEnemies.js';   // WILD-MORE
+import { ownWorld } from '../systems/online/ownWorld.js';   // CO-OP
 import { isOnlinePage } from '../systems/online/onlineLane.js';   // ELITE FOES: online play only
 import { revenantRoutable, revenantRouted, revenantRoutedEvent, revenantFleeStep, revenantUnbrokenEvent, revenantFlinch, revenantSignatureEvent, revenantFleeHealth, revenantDeed, revenantSlain, applyRevenant, grantRevenantLoot, revenantById, revenantSay, revenantTauntEvent, revenantFleeEvent, revenantCorneredEvent, revenantEscapeEvent, revenantSlainEvent, REVENANT_TAUNT_DISTANCE, revenantStale } from '../systems/revenant/revenant.js';   // REVENANT: the foes that kill you or run, and come back
 import { revenantMayYield, beginYield, yieldStep, slipEvent, kneelPose, beginExecution, executionStep, finishExecution, beginSpare, spareDone, fateDissolve, fateModel, dropFateHeld, revenantWillHolds, beginTearAway, revenantLastStandDue, beginLastStand, roarStep, ownersWholeKill } from '../systems/revenant/revenantFate.js';   // REVENANT-FATE: beaten, it yields - kill it or spare it; RVN-OWNERS-CHOICE: a whole blow closes it only as its owner's
@@ -478,7 +480,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     const capped = !questBehaviour && !replacing && !puppet && !placed && !loose;
     // AUDIT 68 S20-encounter-cap-race: a capped spawn still crossing its awaits holds its slot - a camp's members all
     // start in one synchronous loop, and each saw the count from before any of them landed
-    if (capped && activeCount() + spawning.filter((s) => s.capped).length >= encounterCap()) return null;   // PVPDUNGEONS: the zone's packs four times over
+    if (capped && activeCount() + spawning.filter((s) => s.capped).length >= wildEnemyCap(encounterCap())) return null;   // PVPDUNGEONS: the zone's packs four times over
     // GRANT3-GRANT4 (bible/11-Multiplayer/Spawn-Grants.md sections 13 and 14): MY stand of a foe that rides to others asks
     // its grant - its caller's kind, else its own shape's (net/grantLaw.js grantKindOf; marks its caller decided, `kept`);
     // every stand of a kind this turn is one ask (scenes/grantHost.js memberFor), so it is asked here, before this build's
@@ -1219,7 +1221,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
         const avRes = resolveAvatarDefeated(playerEntity, f.entity.apotheosisAvatar, {
           nowMinutes: nowMin,
           regionIndex: Number.isInteger(reg) && reg >= 0 ? reg : (playerEntity?.currentRegionIndex ?? 17),
-          isOnline: isOnlinePage() || _net != null,
+          isOnline: !ownWorld(),
           rolls,
         });
         if (avRes?.drops?.length) {
@@ -1280,7 +1282,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
         rollCorpseKit(f.entity, { rolls, luck: liveStat(playerEntity, 'luck') });   // KIT-ROLL: a plain foe's kit, worn by nobody now, on its ladder - before the sigils and the chime read the body
         stampWonWeapons(f.entity.items, _sharedFoe(f) ? fightN(f) : 1, { rolls });   // SIGIL1: the body's Magic+ weapons won online may carry a sigil - here, where its list lives, whoever struck last; a bigger fight, better odds
         raiseEnemyDeath(f.entity, { rolls, luck: liveStat(playerEntity, 'luck'), feet: f.ai?.feet ?? f.pos, mobileType: f.mobileType });   // UL1: OnEnemyDeath (:139) - the corpse's items are the entity's. AUDIT VC6: a handler that ROLLS (SURV2's food) takes this pool's own stream and the player's luck, as spawnEnemyLoot does
-        if (!isOnlinePage() && !f.puppet && !f.entity?.summoned && !f.allied && f.entity?.team !== 'PlayerAlly' && !f.starSite) {
+        if (ownWorld() && !f.puppet && !f.entity?.summoned && !f.allied && f.entity?.team !== 'PlayerAlly' && !f.starSite) {
           const offlineExtras = rollOfflinePreApotheosisSpoils({
             source: 'foe',
             level: playerEntity?.level ?? 1,
@@ -1726,7 +1728,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     if (isLocalPlayerTarget(f.ai?.target) && f.ai?.detected) setEnemyAlert(playerEntity, false);
     const res = beginApotheosisChampionYield(playerEntity, f, {
       now: Date.now(),
-      isOnline: isOnlinePage() || _net != null,
+      isOnline: !ownWorld(),
       rolls,
     });
     if (!res) return false;
@@ -3114,6 +3116,8 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     const k = Number.isFinite(e.maxHealth) && e.maxHealth > FOE_HEALTH_MAX ? FOE_HEALTH_MAX / e.maxHealth : 1;
     return Math.max(0, Math.min(FOE_HEALTH_MAX, k < 1 ? Math.round(e.health * k) : e.health));
   };
+  /** CO-OP: a raised undead or a conjured helper of mine - on my side, so on my friends'. */
+  const myHelper = (f) => !!f && f.entity?.team === 'PlayerAlly' && (f.companion != null || f.livingRole === 'undead_minion' || f.livingRole === 'conjuration_summon');
   function foesFrame(full = false, force = false, heirOf = null) {
     if (!_net?.toWire) return null;
     _net.grants?.tick();   // GRANT3: my grants' clock - renewed, carried, the tally handed on (update's too: alone, nothing frames)
@@ -3142,7 +3146,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       if (!onWatch && Number.isInteger(f.entity?.zoneGiant)) r.gg = f.entity.zoneGiant;   // GREATER-GIANT: which of the zone's Greater Giants it is, to every puppet
       if (!onWatch && f.entity?.champion) r.cp = championIndex(f.entity.champion);   // LOOT7: its trait rides to every puppet, which stands as the same champion
       if (f._grant && !f._grant._dead) r.gr = [f._grant.g, f._grantI];   // GRANT3: its grant and its member - the frame's `gs` carries the grant (GRANT4: a watchman's too)
-      if (onWatch && typeof f.livingFrom?.id === 'string' && LIVING_ID_RE.test(f.livingFrom.id)) r.lr = f.livingFrom.id;   // WATCH-FIX: the living world's resident he stands for - a reader takes them off its street while he stands
+      if ((onWatch || f.townsfolk) && typeof f.livingFrom?.id === 'string' && LIVING_ID_RE.test(f.livingFrom.id)) r.lr = f.livingFrom.id;   // WATCH-FIX: the living world's resident he stands for - a reader takes them off its street while he stands
       if (!onWatch && f.entity?.revenant) Object.assign(r, feudWire(f.entity.revenant));   // RVN13 (bible/12-Enhanced-AI/Feud-Arc.md 25): its adaptations, its weakness, its last stand (AUDIT FEUD: an heir's too - the name's own gate)
       if (!onWatch && f.retinueOf != null) { const m = foes.find((x) => !x.dead && !x.puppet && x.entity?.revenant?.id === f.retinueOf); if (m) r.rt = m.seq; }   // RVN13: a follower's master, for its name
       if (!onWatch && !f.dead && _sharedFoe(f)) { const n = fightN(f); if (n > 1) r.n = n; }   // AUDIT PSCALE1: how many fight it - every reader weighs its hits by the owner's count
@@ -3153,7 +3157,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
         // over and died"): MY REVENANT IS NEVER HANDED ON - its record is this character's alone (revenantById), so an
         // heir's copy read a plain foe: no last stand, no will, no kneel, a corpse and a closed fight nobody's record
         // heard. It goes with me, as a watchman goes with his own
-        const h = f.entity?.revenant?.id ? null : (heirOf(f) ?? null);
+        const h = f.entity?.revenant?.id || f.townsfolk ? null : (heirOf(f) ?? null);
         const items = h ? peerHanded(validLootList(f.entity?.items ?? [])) : null;   // HACKED-GOLD: never a letter of credit to the heir (systems/peerWord.js)
         f._heir = items ? h : null;
         if (f._heir) { r.e = h; r.it = items; }
@@ -3205,7 +3209,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     const sb = out.filter((r) => src.get(r)?.raidKey && src.get(r)?.entity?.staffBoss).map((r) => [r.i, Math.round(src.get(r).entity.staffBoss.size * 100)]);   // STAFF-EVENT: its mini boss, by number and size
     const cz = campTagsOf(out, (r) => src.get(r));   // OW6: a camp's members, by number, camp and kind - a reader marks the camp on its Overworld, an heir takes it as one
     const al = out.filter((r) => r.t === KNIGHT_CITYWATCH_ID && r.d !== 1 && src.get(r)?.defender).map((r) => r.i);   // RAID2: the watchmen who are MY allies (DISC19-F's defenders, a raid's among them) - a reader stands them as its allies, where a watch record carried no team
-    const cw = out.filter((r) => r.d !== 1 && isShipmate(src.get(r))).map((r) => r.i);
+    const cw = out.filter((r) => r.d !== 1 && (isShipmate(src.get(r)) || myHelper(src.get(r)))).map((r) => r.i);
     const rf = out.filter((r) => r.d !== 1 && src.get(r)?.refugee).map((r) => r.i);   // RAID5: a raid's refugees, my allies - a reader stands them as its own
     const mates = out.filter((r) => r.d !== 1 && src.get(r)?.companion != null);
     const cp = mates.map((r) => r.i);   // AUDIT CC-E1: my companions, by number - a reader marks them so its foes may fight them
@@ -3937,7 +3941,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
   /** OW6: an owner's camp taken over, by `owner:campId` - every member of it one camp of mine. */
   const _adoptedCamps = new Map();
   /** DROPS-AUDIT CAMP-CAP: the encounter slots still free, the spawns in flight counted. */
-  const encounterRoom = () => encounterCap() - activeCount() - spawning.filter((s) => s.capped).length;
+  const encounterRoom = () => wildEnemyCap(encounterCap()) - activeCount() - spawning.filter((s) => s.capped).length;
 
   const shoveFoes = (playerPos, playerYaw) => performShove({
     playerPos,

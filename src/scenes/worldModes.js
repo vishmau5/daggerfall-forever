@@ -41,6 +41,7 @@ import { conjurationEnabled, builtinConjurationSpells } from '../systems/skills/
 import { expandedSpellsEnabled, builtinExpandedSpells } from '../systems/spell/builtinExpandedSpells.js';
 import { getModOfferedSpells } from '../systems/mods/modDataSync.js';
 import { signatureOffers } from '../systems/signatureSpells.js';   // SCHOOLS3: a path's signature spell on the Buy Spells shelf
+import { ownWorld } from '../systems/online/ownWorld.js';   // CO-OP
 import { isOnlinePage } from '../systems/online/onlineLane.js';   // RESURRECT1: the shelf's online arm
 import { horseCareRules } from '../systems/upkeep/upkeepSwitch.js';   // STEED1: a Stable prices its horses by what they are while horses are cared for (HORSE-TIERS: any tier but Off, through the one accessor)
 import { bloodDecalDeps } from '../combat/blood/bloodSwitch.js';   // BLOOD1a
@@ -4796,7 +4797,7 @@ export function createWorldModes(host) {
    *  Offline Daggerfall's own (GetHouseSellPrice). */
   function deedSellPrice(owned) {
     if (!owned) return 0;
-    if (!isOnlinePage()) return houseSellPrice(houseMeshRadius(owned));
+    if (ownWorld()) return houseSellPrice(houseMeshRadius(owned));
     return homeRefund(homeListPrice({ ...owned, townBlocks: buildingDirectory?.()?.townBlocks ?? 0 }));
   }
   /** The market, priced. */
@@ -7767,7 +7768,7 @@ export function createWorldModes(host) {
     if (!homePriceOk(price)) return 0;
     const listed = homeListedPrice(homeTownOf(bd), bd?.buildingKey, price, undefined, homeClaimLayout(homeTownOf(bd)));   // FOUNDATION F3: its row's price, where one sets it
     if (!listed) return 0;
-    if (!isOnlinePage()) {
+    if (ownWorld()) {
       const repEval = evaluateHousePurchaseReputation(playerEntity);
       if (repEval.discountMult !== 1.0) {
         const discounted = Math.round((listed * repEval.discountMult) / HOME_PRICE_STEP) * HOME_PRICE_STEP;
@@ -7804,7 +7805,7 @@ export function createWorldModes(host) {
   /** What the door's cached text depends on beyond the door: whether verbs are listed at all (Steal lists none) and the
    *  arm that is live - its lapse repaints the row back to "Buy it". */
   const homeVerbsSig = () => {
-    const offRep = !isOnlinePage() ? evaluateHousePurchaseReputation(playerEntity) : null;
+    const offRep = ownWorld() ? evaluateHousePurchaseReputation(playerEntity) : null;
     return `${host.onlineHomes && getInteractionMode() !== 'steal' ? 'v' : ''}|${_homeArm && performance.now() - _homeArm.at <= HOME_BUY_ARM_MS ? _homeArm.id : ''}|${offRep ? `${offRep.refused ? 'r' : 'a'}:${offRep.discountMult}` : ''}`;
   };
   /** The door's verbs, or null: my own home's, or a house's I could buy (homeOfferPrice), in any mode but Steal. */
@@ -8328,7 +8329,7 @@ export function createWorldModes(host) {
   /** HOME2: THE BUY ROW PRESSED - the first press arms it ("Click again to buy"), a second on the same house within
    *  HOME_BUY_ARM_MS buys. */
   function pressHomeBuy(bd, price) {
-    if (!isOnlinePage() && evaluateHousePurchaseReputation(playerEntity).refused) {
+    if (ownWorld() && evaluateHousePurchaseReputation(playerEntity).refused) {
       _homeArm = null;
       townTalk?.say?.(housesRefusedRepText());
       return;
@@ -8349,7 +8350,7 @@ export function createWorldModes(host) {
   async function buyHomeAt(bd, price) {
     const homes = host.onlineHomes;
     if (!homes) return;
-    if (!isOnlinePage() && evaluateHousePurchaseReputation(playerEntity).refused) {
+    if (ownWorld() && evaluateHousePurchaseReputation(playerEntity).refused) {
       townTalk?.say?.(housesRefusedRepText());
       return;
     }
@@ -13766,6 +13767,7 @@ export function createWorldModes(host) {
     // ARENA4: the floor's instance standing a relay's bout is that bout's room (`arena:b<id>`)
     roomIdentity: () => (mode === 'dungeon' ? (isGateArena(dungeonLoc) ? { kind: 'gate', day: dungeonLoc.gate } : isSdRealm(dungeonLoc) ? { kind: 'sd', s: dungeonLoc.sdRealm, o: dungeonLoc.sdOwner } : isApotheosisOrrery(dungeonLoc) ? { kind: 'apo_orrery' } : isEgHall(dungeonLoc) ? { kind: 'eg', b: dungeonLoc.egBreach } : isArenaFloor(dungeonLoc) && dungeonLoc.arenaBout ? { kind: 'arena', o: dungeonLoc.arenaBout } : isKetchShip(dungeonLoc) ? { kind: 'kt', key: dungeonLoc.ketch.key } : { kind: 'dungeon', mapId: dungeonLoc?.mapTableData?.mapId ?? null, regionIndex: dungeonLoc?.regionIndex ?? -1, name: dungeonLoc?.name ?? '', size: dungeonRoomSize(dungeonLoc), instance: placeInstance })   // WB3b: the court's room is its gate's own; SD-ONLINE: a dungeon's room is its layout's (the size it was BUILT at); HOLD-SHARED (2026-10-12): Privateer's Hold keys its shared room as every dungeon does (HOLD-SOLO's `solo` reverted)
       : mode === 'interior' ? { kind: 'interior', buildingKey: interiorBuilding?.buildingKey ?? 0, layout: _visitLayout, instance: placeInstance, ...(interiorCabin ? { boatUid: interiorCabin.uid } : {}), ...(_intShared?.owned ? { private: true, privateRoom: privateVisitRoom } : {}) } : null),   // personal interiors share presence in an owner-specific room, never world memory/loot
+    miniSiteHere: () => (mode === 'interior' ? (interiorMiniDungeon?.site ?? null) : null),   // CO-OP: the small dungeon I stand in
     get dungeonLocation() { return dungeonLoc; },   // B2: playerInside's dungeon arm
     /** X7: the Identify SPELL's window (Identify.cs:71-76 pushes the
      *  trade window itself). The spell can be cast anywhere, but the

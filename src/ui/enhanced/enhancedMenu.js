@@ -89,6 +89,7 @@
 // the pick is a zip upload.
 // ═══════════════════════════════════════════════════════════════════
 
+import { drawLanPane, lanDoorOn, lanDoorSub, lanDoorWord } from '../lanPane.js';   // LAN: the main menu's Play LAN page
 import { statsHunt } from '../bounty/huntRank.js';   // HUNTERS-MARK (Bounty-Boards.md 12.3)
 import { releaseLook } from '../../player/pointerLock.js';
 import { FORK_FLAGS } from '../../config/forkFlags.js';
@@ -5197,6 +5198,7 @@ function renderHome() {
       if (label === 'Online' && !FORK_FLAGS.ENABLE_ONLINE_PLAY) continue;
       const id = idOf(label);
       menu.append(doorBtn(id, railLabel(label), '', RAIL_ACTS[id] ? () => onAction(RAIL_ACTS[id]) : () => go(id)));   // L10N1b
+      if (label === 'Begin' && lanDoorOn()) menu.append(doorBtn('lan', lanDoorWord(), lanDoorSub(), () => go('lan')));
     }
   }
   stage.append(menu);
@@ -5290,6 +5292,7 @@ function drawDoors(menu) {
     const games = page('px-page-games', isOfflineOnly ? null : t('menu.home.offline', 'Offline'));
     if (!isOfflineOnly) games.append(el('p', 'px-pagenote', t('menu.home.offlineSub', 'Your own game, kept on this device')));
     for (const label of HOME_OFFLINE.slice(0, 3)) games.append(doorBtn(idOf(label), railLabel(label), '', () => go(idOf(label))));
+    if (lanDoorOn()) games.append(doorBtn('lan', lanDoorWord(), lanDoorSub(), () => go('lan')));
     const more = page('px-page-more', t('menu.home.elsewhere', 'Elsewhere'));
     for (const label of HOME_OFFLINE.slice(3)) more.append(doorBtn(idOf(label), railLabel(label), '', () => go(idOf(label))));
     more.append(doorBtn('back', t('menu.home.back', 'Back'), '', level('top')));
@@ -6923,6 +6926,12 @@ function renderInto() {
     // pane. Every other entry is a destination.
     b.onclick = RAIL_ACTS[id] ? () => onAction(RAIL_ACTS[id]) : () => go(id);
     rail.append(b);
+    if (mode === 'boot' && label === (sections === SECTIONS_BOOT ? 'Load Game' : 'Begin') && lanDoorOn()) {
+      const l = el('button', `railbtn${section === 'lan' ? ' on' : ''}`);
+      l.append(el('span', 'rk', lanDoorWord()));
+      l.onclick = () => go('lan');
+      rail.append(l);
+    }
   }
   side.append(rail);
 
@@ -6939,13 +6948,14 @@ function renderInto() {
     pane.style.overflow = 'hidden';
     paneSettings(pane);
   } else {
-    pane.append(head(railLabel(sections.find((l) => idOf(l) === section))));   // L10N4: the rail's own word for the pane
+    pane.append(head(section === 'lan' ? lanDoorWord() : railLabel(sections.find((l) => idOf(l) === section))));   // L10N4: the rail's own word for the pane
     const body = el('div', 'body');
     if (confirming) body.append(confirmCard());
     else {
       ({
         continue: paneContinue, new: paneNew, load: paneLoad, online: paneOnline,   // ONLINE1
         test: paneTest,
+        lan: (b) => drawLanPane(b, { el, acts, render, go: (id) => go(sections === SECTIONS_BOOT ? id : 'begin'), isCurrent: () => section === 'lan', saved: savedGame }),
         save: paneSave, exit: paneExit,
         mods: (b) => drawModsPane(b, render, {
           pause: false,

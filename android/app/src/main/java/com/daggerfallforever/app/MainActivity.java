@@ -59,6 +59,13 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> pendingChooser;
 
+    // LAN play (LanServer.java): the world this phone has open, the search for others, and the way to a friend's.
+    private LanServer lan;
+    private LanServer.Finder finder;
+    private LanServer.Bridge bridge;
+    private WebView lanPage;                 // hidden: its worker runs the game's server (assets/www/lan)
+    private android.net.wifi.WifiManager.MulticastLock wifiEar;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -399,6 +406,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        lanClose();
         if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
     }
@@ -431,6 +439,92 @@ public class MainActivity extends Activity {
         }
     }
 
+    // ---- LAN play ------------------------------------------------------
+
+    private synchronized void lanClose() {
+        if (lan != null) { lan.stop(); lan = null; runOnUiThread(new LanPage(null)); }
+        if (bridge != null) { bridge.stop(); bridge = null; }
+        if (finder != null) { finder.stop(); finder = null; }
+        lanEar();
+    }
+
+    /** Announcements are heard only while they are wanted: it costs battery. */
+    private void lanEar() {
+        boolean want = lan != null || finder != null;
+        try {
+            if (want && wifiEar == null) {
+                android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+                if (wm == null) return;
+                wifiEar = wm.createMulticastLock("dff-lan");
+                wifiEar.setReferenceCounted(false);
+                wifiEar.acquire();
+            } else if (!want && wifiEar != null) { wifiEar.release(); wifiEar = null; }
+        } catch (Exception e) { wifiEar = null; }
+    }
+
+    private synchronized String lanOpen(String name, int max) {
+        if (lan != null && lan.isOpen() && lan.name().equals(name)) return lan.status();
+        lanClose();
+        byte[] k = new byte[16];
+        new java.security.SecureRandom().nextBytes(k);
+        String key = new java.math.BigInteger(1, k).toString(16);
+        LanServer s = new LanServer(name, key, LanServer.PORT);
+        try { s.start(); } catch (Exception e) {
+            return "{\"open\":false,\"error\":\"Port " + LanServer.PORT + " is in use. Stop coop-host.sh in Termux, or restart the phone.\"}";
+        }
+        lan = s;
+        lanEar();
+        runOnUiThread(new LanPage("https://" + HOST + "/lan/host.html#port=" + LanServer.PORT + "&k=" + key + "&max=" + max + "&name=" + Uri.encode(name)));
+        return s.status();
+    }
+
+    private synchronized int lanBridge(String host, int port) {
+        if (bridge != null && bridge.host.equals(host) && bridge.hostPort == port) return bridgePort;
+        lanClose();
+        LanServer.Bridge b = new LanServer.Bridge(host, port);
+        try { bridgePort = b.start(LanServer.BRIDGE_PORT); } catch (Exception e) { return 0; }
+        bridge = b;
+        return bridgePort;
+    }
+    private int bridgePort;
+
+    private synchronized void lanLook(boolean on) {
+        if (on && finder == null) { finder = new LanServer.Finder(); finder.start(); }
+        else if (!on && finder != null) { finder.stop(); finder = null; }
+        lanEar();
+    }
+
+    /** The hidden page put up (its address) or taken down (null). */
+    class LanPage implements Runnable {
+        private final String url;
+        LanPage(String url) { this.url = url; }
+        @Override
+        public void run() {
+            if (lanPage != null) {
+                android.view.ViewGroup at = (android.view.ViewGroup) lanPage.getParent();
+                if (at != null) at.removeView(lanPage);
+                lanPage.destroy();
+                lanPage = null;
+            }
+            if (url == null || web == null) return;
+            WebView v = new WebView(MainActivity.this);
+            WebSettings s = v.getSettings();
+            s.setJavaScriptEnabled(true);
+            s.setDomStorageEnabled(true);
+            s.setDatabaseEnabled(true);
+            s.setAllowFileAccess(false);
+            s.setAllowContentAccess(false);
+            s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+            v.setWebViewClient(new AssetClient());
+            v.setFocusable(false);
+            v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            addContentView(v, new android.view.ViewGroup.LayoutParams(1, 1));   // on the window, so it is never put to sleep as hidden
+            web.bringToFront();
+            v.loadUrl(url);
+            lanPage = v;
+        }
+    }
+
     // Named classes instead of anonymous ones/lambdas: the SDK's d8 8.2.2
     // crashes on this build's anonymous inner classes.
 
@@ -449,6 +543,28 @@ public class MainActivity extends Activity {
             Intent i = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
             return i != null && i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
         }
+
+        /** LAN play: this phone's world opened to the Wi-Fi. Answers LanServer.status(). */
+        @JavascriptInterface
+        public String lanHost(String name, int max) { return lanOpen(name == null || name.isEmpty() ? "Daggerfall world" : name, max); }
+        @JavascriptInterface
+        public String lanStatus() { LanServer s = lan; return s == null ? "{\"open\":false}" : s.status(); }
+        /** The world closed, the way to a friend's let go. */
+        @JavascriptInterface
+        public void lanStop() { lanClose(); }
+        /** The way to a friend's world: the loopback port the game connects to, or 0. */
+        @JavascriptInterface
+        public int lanJoin(String host, int port) { return host == null || host.isEmpty() ? 0 : lanBridge(host, port); }
+        @JavascriptInterface
+        public void lanFind(boolean on) { lanLook(on); }
+        /** The worlds open on this Wi-Fi, a JSON array of { host, card }. */
+        @JavascriptInterface
+        public String lanList() { LanServer.Finder f = finder; return f == null ? "[]" : f.list(); }
+        /** The card of the world at one address, or "". */
+        @JavascriptInterface
+        public String lanAsk(String host, int port) { String c = host == null ? null : LanServer.ask(host, port, 2500); return c == null ? "" : c; }
+        @JavascriptInterface
+        public String phoneName() { return Build.MODEL == null ? "Phone" : Build.MODEL; }
 
         /** Folder chosen for save backups ("" = none yet, or access was lost). */
         @JavascriptInterface

@@ -722,7 +722,7 @@ function tickPlayerMinutesOnce({
     // a character with no clock of their own yet (born online, no save to restore one from) starts it at the world's
     // LAST reading, so the window below is counted once - ownMinutes() would read the world's current one
     classicMinutes = _ownMinutes ?? worldFrom;
-    _ownMinutes = classicMinutes + (worldTo - worldFrom) + (raiseMinutes > 0 ? raiseMinutes : 0);
+    _ownMinutes = classicMinutes + Math.max(0, worldTo - worldFrom - heldTaken(reading)) + (raiseMinutes > 0 ? raiseMinutes : 0);
     if (raiseMinutes > 0) _raisedMinutes += raiseMinutes;   // TIME3: the raise, counted - a quest charges it whole
   }
   // AUDIT LIVED1 I: the world's arms walk no world minute twice - AUDIT LIVED1b P3: and lose none lived; they walk the
@@ -1247,6 +1247,21 @@ let _worldMinutes = CLASSIC_GAME_START_TIME;
 // the WORLD's clock's; a character's own time is theirs to spend - advanceOwnMinutes, below.]
 let _sharedClock = null;
 let _sharedLastTick = null;
+/** CO-OP: the character's own minutes held while a private server's game is paused - told each frame. */
+let _heldFrom = null, _heldMinutes = 0;
+export function holdOwnClock(held) {
+  if (!_sharedClock) { _heldFrom = null; _heldMinutes = 0; return; }
+  if (!held && _heldFrom == null) return;
+  const now = _sharedClock();
+  if (_heldFrom != null) _heldMinutes += Math.max(0, now - _heldFrom);
+  _heldFrom = held ? now : null;
+}
+function heldTaken(reading) {
+  if (_heldFrom != null) { _heldMinutes += Math.max(0, reading - _heldFrom); _heldFrom = reading; }
+  const m = _heldMinutes;
+  _heldMinutes = 0;
+  return m;
+}
 // TIME1 (Mac, 2026-10-01: "I don't want a band aid, I want a detailed way we can do this"): THE SKY, the third clock
 // (bible/06-Systems/Online-Time-Arc.md). Online the shared clock above becomes the EVENT clock - the economy, the
 // relay's events, every term and stamp, at WORLD5's TimeScale 12 for good - and the hour, the date and the moons a
@@ -1380,6 +1395,7 @@ export function setSharedClock(source, wallOf = null, { sky = null, skyWall = nu
   _skyWall = _skySource && typeof skyWall === 'function' ? skyWall : null;
   setSkyCalendar(!!_skySource);   // TIME1: an event minute reads the sky's date while a sky stands
   _sharedLastTick = null;
+  _heldFrom = null; _heldMinutes = 0;   // CO-OP
   _worldWalked = [];   // AUDIT LIVED1 I, LIVED1b P3: a new session's world arms start at its first reading
   _sharedClockHeard = false;   // AUDIT LIVED1b P4: and it has not heard the relay's clock yet
   _heardMark = null;   // AUDIT FB1021 L3-1: nor marked it

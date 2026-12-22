@@ -2850,6 +2850,11 @@ export function parseClient(text, { hasHello = false } = {}) {
     const f = amapBody(m);
     return f ? { t: 'amap', ...f } : { error: 'bad amap' };
   }
+  if (m.t === 'coop') {   // CO-OP: a private server's players' own word to each other (systems/online/coopBus.js); the relay reads none of it
+    if (!hasHello) return { error: 'coop before hello' };
+    if (!m.d || typeof m.d !== 'object' || Array.isArray(m.d)) return { error: 'bad coop' };
+    return { t: 'coop', d: m.d };
+  }
   if (m.t === 'who') {   // WORLD6b-iii(e): a member beyond the welcome's roster asked for by name, from a hello'd socket
     if (!hasHello) return { error: 'who before hello' };
     const id = whoIdOf(m);   // AUDIT WORLD6b-iii(e) B6: the name's law checked HERE as every scalar is (what the relay refuses the client never sends) - a bad one is an error, not a frame
@@ -2915,6 +2920,7 @@ export const HIT_ARROWS_MAX = 255;
 export const whoGate = (bucket, nowMs) => tokenGate(bucket, nowMs, WHO_HZ_MAX);
 /** The action rate gate at home: ACT_HZ_MAX a second (WORLD3). */
 export const actGate = (bucket, nowMs) => tokenGate(bucket, nowMs, ACT_HZ_MAX);
+export const coopGate = (bucket, nowMs) => tokenGate(bucket, nowMs, 20);   // CO-OP
 /** AUDIT WORLD4 A1: will this act frame FIT? ONE HOME, so a host can tell a refusal it may retry (the rate, which
  *  the next token heals) from one it never can (the size). A size refusal fed to WORLD3's refused-act heal is not a
  *  heal but a LIVE-LOCK: the key is re-read and re-refused every frame, and every later door is folded into the same

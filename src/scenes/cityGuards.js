@@ -1797,7 +1797,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
   // {spared: true} (a spared body stood first on the ray and the swing
   // stopped on him - no door behind him is struck; AUDIT 29g),
   // {crime:'murder'} or {crime:'assault', carriedHit}.
-  async function resolveCivilianHit(playerWeapon, eye, lookDir, playerFeet, pool, { onMurder = () => {}, onHitSound = null, inViewFn = null, swing = null, checkWitness = null } = {}) {
+  async function resolveCivilianHit(playerWeapon, eye, lookDir, playerFeet, pool, { onMurder = () => {}, onHitSound = null, inViewFn = null, swing = null, checkWitness = null, resist = null } = {}) {
     let best = null, bestD = Infinity;
     for (const p of pool) {
       const d = rayPersonDistance(eye, lookDir, p.pos);
@@ -1814,6 +1814,8 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
     // stops the swing as a spared defender does (no Assault, no Murder, no watchman minted, nobody behind struck)
     if (playerSparesPerson(best)) return SWING_SPARED;
     if (!best.guard) {
+      const stood = resist ? await resist(best) : null;   // TOWN-FIGHT: they stand and fight; only one who cannot be stood falls at once
+      if (stood) return stood;
       // WeaponManager.cs:504-508 - murdering a wandering civilian
       // splashes record 0, NOT a BloodIndex: a MobilePersonNPC has no
       // MobileEnemy to read one from. And this is the ONE port site

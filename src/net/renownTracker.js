@@ -78,7 +78,7 @@ export function setRenownKillHandler(fn) {
 
 /** AUDIT RENOWN1 GAME-1/GAME-7: a foe that never pays - the city watch, whoever's, and my own ally. */
 const neverPays = (foe) =>
-  foe.mobileType === KNIGHT_CITY_WATCH || foe.entity?.team === 'PlayerAlly' || foe.entity?.mobileTeam === 'PlayerAlly';
+  foe.townsfolk === true || foe.mobileType === KNIGHT_CITY_WATCH || foe.entity?.team === 'PlayerAlly' || foe.entity?.mobileTeam === 'PlayerAlly';
 
 /** A blow of the PLAYER's own landed on (or was sent at) `foe`. */
 export function renownFoeStruck(foe, now = Date.now()) {

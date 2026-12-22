@@ -5,7 +5,7 @@
 import { injectEnhancedStyle, injectEnhancedFonts } from '../enhanced/enhancedStyle.js';
 import { registerOverlay } from '../enhanced/enhancedOverlays.js';
 import { holdCursor, requestLook } from '../../player/pointerLock.js';
-import { exitTacticalPause, enterTacticalPause, isTacticalPaused, setInspectPauseHold } from '../../player/tacticalPause.js';
+import { exitTacticalPause, enterTacticalPause, isInspectHeld, isTacticalPaused, setInspectPauseHold } from '../../player/tacticalPause.js';
 import { eventMeans } from '../input.js';
 import { renderBestiaryCard } from './bestiaryCard.js';
 import { recordBestiarySighting } from '../../systems/bestiary/bestiaryStore.js';
@@ -20,7 +20,7 @@ export function closeUnitInspect({ restorePause = true, relock = true } = {}) {
   const cur = _activeInspect;
   _activeInspect = null;
   cur.cleanup();
-  if (restorePause && cur.returnToTacticalPause) {
+  if (restorePause && cur.returnToTacticalPause && isInspectHeld()) {   // CO-OP: unless a friend ended the pause meanwhile
     enterTacticalPause();
     setInspectPauseHold(false);
   } else {

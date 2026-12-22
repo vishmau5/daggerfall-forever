@@ -4,6 +4,8 @@
     <!-- Network is only used for co-op: talking to a private server on the
          local Wi-Fi or hotspot (plain ws:// / http://, hence cleartext). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- LAN play: worlds on the same Wi-Fi announce themselves; Android drops such words unless asked not to. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
 
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 

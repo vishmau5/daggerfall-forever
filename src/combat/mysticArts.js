@@ -1,5 +1,5 @@
 // @ts-check
-// MYSTIC-ARTS: Where Winds Meet–inspired Mystic Skills (Meridian Touch & Celestial Seize)
+// MYSTIC-ARTS: Where Winds Meet–inspired Mystic Skills (Akaviri Art & Celestial Seize)
 // adapted to Daggerfall Forever's canonical combat, magic, equipment, loot, and crime systems.
 // Pure, zero-DOM/WebGL module (unit-testable in Node; zero shadow state).
 
@@ -9,7 +9,8 @@ import { liveStat, FATIGUE_MULTIPLIER } from '../systems/statMods.js';
 import { applySpell, isInvisible, concealmentFlags } from '../systems/effects.js';
 import { computeEntityMods } from '../systems/entityMods.js';
 import { EQUIP_SLOTS, equipTableOf, unequipItem } from '../systems/equip.js';
-import { addGoldPieces, unitWeightInKg, isGoldPieces } from '../systems/inventory.js';
+import { addGoldPieces, unitWeightInKg, isGoldPieces, addItem, tellTaken } from '../systems/inventory.js';
+import { planTake } from '../systems/item/itemTransfer.js';
 import { itemLongName } from '../systems/item/itemInfo.js';
 import { canParleyInteract, parleyFoeName } from '../systems/parley/parleyCore.js';
 import { isPlayerAllyFoe, isSparProtected, isSparPeaceful } from '../systems/living/sparSurrender.js';
@@ -23,11 +24,11 @@ export const MYSTIC_WHEEL_ACTION = 'MysticWheel';
 
 export const MERIDIAN_RANGE = 14;
 export const SEIZE_RANGE = 18;
-export const MERIDIAN_COOLDOWN_S = 8;
+export const MERIDIAN_COOLDOWN_S = 14;
 export const SEIZE_COOLDOWN_S = 6;
 export const MERIDIAN_BASE_FATIGUE = 8;
 export const MERIDIAN_BASE_MAGICKA = 6;
-export const MERIDIAN_DAMAGE_SCALE = 0.1;
+export const MERIDIAN_DAMAGE_SCALE = 1;   // the whole art's damage: 0.5 is half, 2 is double
 export const SEIZE_BASE_FATIGUE = 6;
 export const SEIZE_BASE_MAGICKA = 8;
 
@@ -40,8 +41,8 @@ export const mysticArtsEnabled = () => getPref(MYSTIC_ARTS_PREF_KEY) !== false;
 export const MYSTIC_ARTS = Object.freeze([
   Object.freeze({
     id: 'meridian-touch',
-    get name() { return t('mystic.art.meridian.name', 'Meridian Touch'); },
-    get shortName() { return t('mystic.art.meridian.short', 'Meridian'); },
+    get name() { return t('mystic.art.meridian.name', 'Akaviri Art'); },
+    get shortName() { return t('mystic.art.meridian.short', 'Akaviri'); },
     get summary() { return t('mystic.art.meridian.summary', 'Strike vital acupoints to immobilize foes, shatter stance, or seal Qi.'); },
     range: MERIDIAN_RANGE,
     cooldown: MERIDIAN_COOLDOWN_S,
@@ -56,7 +57,7 @@ export const MYSTIC_ARTS = Object.freeze([
   }),
 ]);
 
-/** Selectable Meridian Touch acupoints (anatomical height factor 0..1 from feet to head). */
+/** Selectable Akaviri Art acupoints (anatomical height factor 0..1 from feet to head). */
 export const MERIDIAN_ACUPOINTS = Object.freeze([
   Object.freeze({
     id: 'immobilize',
@@ -111,9 +112,10 @@ export function isMysticBossOrSpecial(foe) {
 }
 
 /** Whether a foe is a valid Mystic Arts target (live, non-ally, non-puppet, finite coordinates). */
-export function isValidMysticFoe(foe) {
+/** CO-OP: `shared` - a friend's foe too (a blow on it goes to the friend's game; a freeze, a theft or a calming cannot). */
+export function isValidMysticFoe(foe, { shared = false } = {}) {
   if (!foe || foe.dead || !foe.entity || !foe.ai) return false;
-  if (foe.puppet || isPlayerAllyFoe(foe)) return false;
+  if ((foe.puppet && !shared) || isPlayerAllyFoe(foe)) return false;
   if ((foe.entity.health ?? 0) <= 0) return false;
   const feet = foe.ai.feet;
   if (!feet || typeof feet.length !== 'number' || feet.length < 3) return false;
@@ -158,7 +160,7 @@ function safeStat(entity, statName) {
   }
 }
 
-/** Compute Meridian Touch numbers: 10% damage scaled by Strength & Intelligence; abilities scaled by Luck. */
+/** Compute Akaviri Art numbers: 10% damage scaled by Strength & Intelligence; abilities scaled by Luck. */
 export function computeMeridianProfile(entity, acupointId = 'immobilize', foe = null) {
   const acu = acupointById(acupointId);
   const myst = safeSkill(entity, SKILLS.Mysticism);
@@ -185,27 +187,30 @@ export function computeMeridianProfile(entity, acupointId = 'immobilize', foe = 
     };
   }
 
-  // All Meridian Touch damage is 10% of classic scale and driven by Strength & Intelligence
-  const rawBaseDamage = (4 + str * 0.26 + int * 0.22) * MERIDIAN_DAMAGE_SCALE;
+  // LEVEL-BALANCE: damage grows with the player's level (Strength and Intelligence add up to half again), and every
+  // chance leans on the gap between the two levels. A foe with no level reads as the player's own.
+  const level = clamp(Number(entity?.level) || 1, 1, 60);
+  const foeLevel = Number(foe?.entity?.level);
+  const gap = clamp(level - (foeLevel > 0 ? foeLevel : level), -15, 15);
+  const rawBaseDamage = (1 + level * 0.4) * (0.5 + (str + int) / 200) * MERIDIAN_DAMAGE_SCALE;
   let damage = Math.max(1, Math.round(rawBaseDamage));
-
-  // Abilities (success chance, duration, stagger, fatigue drain) scale with Luck points
-  let durationRounds = Math.max(1, Math.min(4, 1 + Math.floor(luck / 30)));
+  const reach = luck + level * 3;   // what lengthens an effect: luck, and three points a level
+  let durationRounds = Math.min(2, 1 + Math.floor(reach / 130));   // a round is about 5 s: never as long as the cooldown
   let staggerS = clamp(0.65 + luck * 0.011, 0.75, 1.8);
   let fatigueDrain = 0;
-  let successChance = clamp(Math.round(35 + luck * 0.65 - (boss ? 22 : 0)), 15, 98);
+  let successChance = clamp(Math.round(40 + luck * 0.4 + gap * 4 - (boss ? 22 : 0)), 10, 90);
 
   if (acu.id === 'immobilize') {
     damage = Math.max(1, Math.round(rawBaseDamage * 0.7));
   } else if (acu.id === 'vital-break') {
     damage = Math.max(1, Math.round(rawBaseDamage * 1.65));
     staggerS = clamp(staggerS * 1.35, 1.0, 2.2);
-    fatigueDrain = Math.max(5, Math.round(12 + luck * 0.45));
-    successChance = clamp(Math.round(45 + luck * 0.55), 25, 99);
+    fatigueDrain = Math.max(5, Math.round(5 + luck * 0.2 + level * 0.8));
+    successChance = clamp(Math.round(50 + luck * 0.35 + gap * 3), 20, 95);
   } else if (acu.id === 'calm-seal') {
     damage = 0;
-    durationRounds = Math.max(2, Math.min(6, 2 + Math.floor(luck / 25)));
-    successChance = boss ? 0 : clamp(Math.round(25 + luck * 0.7), 10, 95);
+    durationRounds = Math.min(4, 2 + Math.floor(reach / 75));
+    successChance = boss ? 0 : clamp(Math.round(25 + luck * 0.5 + gap * 4), 5, 85);
   }
 
   return {
@@ -328,7 +333,7 @@ export function payMysticCost(entity, profile, drainFatigue = null) {
 
 /**
  * Scan for the best Mystic Art target under the player's crosshair within `maxRange`.
- * Pure & allocation-light: checks foes (for Meridian Touch & Celestial Seize) and
+ * Pure & allocation-light: checks foes (for Akaviri Art & Celestial Seize) and
  * ground loot piles (for Celestial Seize).
  */
 export function pickMysticTarget({
@@ -361,10 +366,10 @@ export function pickMysticTarget({
     return !(Number.isFinite(hit) && hit < dist - 0.35);
   };
 
-  // 1. Scan live foes (Meridian Touch + Celestial Seize Disarm / Pickpocket)
+  // 1. Scan live foes (Akaviri Art + Celestial Seize Disarm / Pickpocket)
   for (let i = 0; i < (foes?.length ?? 0); i++) {
     const foe = foes[i];
-    if (!isValidMysticFoe(foe)) continue;
+    if (!isValidMysticFoe(foe, { shared: artId !== 'celestial-seize' })) continue;
     const feet = foe.ai.feet;
     const h = Number.isFinite(foe.height) && foe.height > 0.4 ? foe.height : 1.75;
     const cx = feet[0], cy = feet[1] + h * 0.55, cz = feet[2];
@@ -441,7 +446,7 @@ export function pickMysticTarget({
 }
 
 /**
- * Execute Meridian Touch on a locked foe target.
+ * Execute Akaviri Art on a locked foe target.
  * Uses canonical `applySpell` (`Paralyze` 0,255 / `Silence` 19,255), `hurtFoe`, and `ai.stagger`.
  */
 export function executeMeridianTouch({
@@ -453,11 +458,12 @@ export function executeMeridianTouch({
   drainFatigue = null,
   roll = Math.random,
 }) {
-  if (!entity || !target?.foe || !isValidMysticFoe(target.foe)) {
+  if (!entity || !target?.foe || !isValidMysticFoe(target.foe, { shared: true })) {
     return { ok: false, message: t('mystic.msg.noTarget', 'No valid target in sight.') };
   }
   const foe = target.foe;
   const profile = computeMeridianProfile(entity, acupointId, foe);
+  if (foe.puppet && !(profile.damage > 0)) return { ok: false, message: t('mystic.msg.friendFoe', 'Only your friend can still that enemy.') };
   const afford = canPayMysticCost(entity, profile);
   if (!afford.ok) return { ok: false, message: afford.reason };
 
@@ -473,6 +479,14 @@ export function executeMeridianTouch({
     if (door?.hurtFoe) door.hurtFoe(foe, dmg);
     else foeEnt.health = Math.max(0, (foeEnt.health ?? 0) - dmg);
   };
+
+  if (foe.puppet) {   // CO-OP: the blow alone, sent to the friend's game
+    const full = r100 < profile.successChance;
+    const dmg = full ? profile.damage : Math.max(1, Math.round(profile.damage * 0.6));
+    hurt(dmg);
+    return { ok: true, outcome: full && profile.acupoint.id === 'vital-break' ? 'vital-break' : 'glancing', damage: dmg, cooldown: profile.cooldown,
+      message: t('mystic.msg.meridianFriend', 'Akaviri Art strikes {target} for {dmg} damage.', { target: foeName, dmg }) };
+  }
 
   // Acupoint 1: Stillpoint (Immobilize)
   if (profile.acupoint.id === 'immobilize') {
@@ -490,7 +504,7 @@ export function executeMeridianTouch({
         outcome: 'boss-stagger',
         damage: profile.damage,
         cooldown: profile.cooldown,
-        message: t('mystic.msg.meridianBoss', 'Meridian Touch staggers {target} for {dmg} damage (resists freeze).', {
+        message: t('mystic.msg.meridianBoss', 'Akaviri Art staggers {target} for {dmg} damage (resists freeze).', {
           target: foeName,
           dmg: profile.damage,
         }),
@@ -504,7 +518,7 @@ export function executeMeridianTouch({
         outcome: 'resisted',
         damage: resistDmg,
         cooldown: profile.cooldown,
-        message: t('mystic.msg.meridianResist', '{target} resists your Meridian Touch!', { target: foeName }),
+        message: t('mystic.msg.meridianResist', '{target} resists your Akaviri Art!', { target: foeName }),
       };
     }
     const paraEffect = {
@@ -523,7 +537,7 @@ export function executeMeridianTouch({
       magnitudeLevelHigh: 0,
       magnitudePerLevel: 1,
     };
-    const bundle = { name: 'Meridian Touch', rangeType: 1, element: 4, effects: [paraEffect] };
+    const bundle = { name: 'Akaviri Art', rangeType: 1, element: 4, effects: [paraEffect] };
     try {
       if (door?.castOnFoe) door.castOnFoe(foe, bundle);
       else applySpell(bundle, entity.level ?? 1, foeEnt, { hurt }, roll, { entity, bypassChance: true });
@@ -538,7 +552,7 @@ export function executeMeridianTouch({
       outcome: 'immobilized',
       damage: profile.damage,
       cooldown: profile.cooldown,
-      message: t('mystic.msg.meridianFreeze', 'Meridian Touch immobilizes {target} ({dmg} dmg)!', {
+      message: t('mystic.msg.meridianFreeze', 'Akaviri Art immobilizes {target} ({dmg} dmg)!', {
         target: foeName,
         dmg: profile.damage,
       }),
@@ -570,7 +584,7 @@ export function executeMeridianTouch({
           target: foeName,
           dmg,
         })
-        : t('mystic.msg.meridianGlance', 'Meridian Touch grazes {target} for {dmg} damage.', {
+        : t('mystic.msg.meridianGlance', 'Akaviri Art grazes {target} for {dmg} damage.', {
           target: foeName,
           dmg,
         }),
@@ -587,7 +601,7 @@ export function executeMeridianTouch({
       outcome: 'resisted',
       damage: 0,
       cooldown: profile.cooldown,
-      message: t('mystic.msg.meridianResist', '{target} resists your Meridian Touch!', { target: foeName }),
+      message: t('mystic.msg.meridianResist', '{target} resists your Akaviri Art!', { target: foeName }),
     };
   }
 
@@ -607,7 +621,7 @@ export function executeMeridianTouch({
     magnitudeLevelHigh: 0,
     magnitudePerLevel: 1,
   };
-  const silBundle = { name: 'Meridian Qi Seal', rangeType: 1, element: 4, effects: [silenceEffect] };
+  const silBundle = { name: 'Akaviri Qi Seal', rangeType: 1, element: 4, effects: [silenceEffect] };
   try {
     if (door?.castOnFoe) door.castOnFoe(foe, silBundle);
     else applySpell(silBundle, entity.level ?? 1, foeEnt, { hurt }, roll, { entity, bypassChance: true });
@@ -663,21 +677,24 @@ export function executeCelestialSeize({
     if (pile.dead || pile.inactive || !Array.isArray(pile.items) || !pile.items.length) {
       return { ok: false, message: t('mystic.msg.noTarget', 'No valid target in sight.') };
     }
+    // FIX: loot rules - quest items stay (they must be picked up by hand), and so does what is too heavy to carry
+    if (!Array.isArray(entity.items)) entity.items = [];
+    const taken = [];
+    for (const it of [...pile.items]) {
+      if (!it || it.questItem) continue;
+      if (!isGoldPieces(it)) {
+        const plan = planTake(it, { bag: entity.items, entity, dryRun: true });
+        if (!plan.ok || plan.map || (plan.amount ?? 1) < (it.stackCount ?? 1)) continue;
+      }
+      pile.items.splice(pile.items.indexOf(it), 1);
+      delete it.equipSlot;
+      if (isGoldPieces(it)) addGoldPieces(entity, Math.max(0, Number(it.stackCount) || 1));
+      else { addItem(entity.items, it); tellTaken(it); }
+      taken.push(it);
+    }
+    if (!taken.length) return { ok: false, message: t('mystic.msg.seizeNothing', 'You cannot pull any of that. Pick it up by hand.') };
     payMysticCost(entity, profile, drainFatigue);
     try { tallySkill(entity, SKILLS.Mysticism, 1); } catch { /* ignore */ }
-
-    const taken = pile.items.splice(0, pile.items.length);
-    if (!Array.isArray(entity.items)) entity.items = [];
-    for (let i = 0; i < taken.length; i++) {
-      const it = taken[i];
-      if (!it) continue;
-      delete it.equipSlot;
-      if (isGoldPieces(it)) {
-        addGoldPieces(entity, Math.max(0, Number(it.stackCount) || 1));
-      } else {
-        entity.items.push(it);
-      }
-    }
     try { lootPool?.releaseEmptied?.(); } catch { /* ignore */ }
     const label = taken.length === 1
       ? itemLongName(taken[0])
@@ -803,6 +820,17 @@ export function executeCelestialSeize({
     }
 
     // Gold pouch fallback via canonical addGoldPieces() counter helper
+    if (foeEnt._mysticPurseTaken) {
+      return {
+        ok: true,
+        outcome: 'nothing-left',
+        damage: 0,
+        witnessed: witnessRes.witnessed,
+        cooldown: profile.cooldown,
+        message: t('mystic.msg.seizeEmpty', '{target} has nothing left to take.', { target: foeName }),
+      };
+    }
+    foeEnt._mysticPurseTaken = true;
     const lvl = Math.max(1, Number(foeEnt.level) || 1);
     const coins = Math.max(2, Math.round(4 + lvl * 3 + roll() * (6 + lvl * 4)));
     addGoldPieces(entity, coins);

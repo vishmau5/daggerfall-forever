@@ -4,6 +4,14 @@
 // W overhead chop, S upward thrust). A plain click with no movement key held alternates horizontal swings
 // with `chosen: false` so it carries neutral swing modifiers instead of a random bonus or penalty.
 
+// SWIPE-ATTACK: on a touch screen a slide on the Attack button names the cut (android/web/android.js) and wins over the
+// movement keys, until the button has been let go and the swing it released has read it.
+const STRIKES = new Set(['StrikeUp', 'StrikeDown', 'StrikeLeft', 'StrikeRight', 'StrikeDownLeft', 'StrikeDownRight']);
+export function touchSwing(now = Date.now()) {
+  const d = /** @type {any} */ (globalThis).__dffSwingDir;
+  return d && STRIKES.has(d.strike) && now <= d.until ? d.strike : null;
+}
+
 /** @typedef {{ forwards?: boolean, backwards?: boolean, left?: boolean, right?: boolean }} MoveKeys */
 
 /**
@@ -13,6 +21,8 @@
  * @returns {{ strike: string, chosen: boolean }}
  */
 export function intentStrike(keys, last = null) {
+  const swipe = touchSwing();
+  if (swipe) return { strike: swipe, chosen: true };
   const f = !!keys?.forwards;
   const b = !!keys?.backwards;
   const l = !!keys?.left;

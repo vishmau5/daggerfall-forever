@@ -1789,6 +1789,22 @@ export async function ensureArena2() {
         <p id="msg" style="color:#8a8"></p>
       </div>`;
     document.body.appendChild(ui);
+    // PHONE-DATA: the Android app cannot hand over a folder, so its first button never led anywhere. One big button, for the .zip.
+    if (globalThis.DffAndroid) {
+      const [lead, how, orZip] = ui.querySelectorAll('#dz p');
+      lead.textContent = 'One step before you can play: this phone needs the Daggerfall game files.';
+      how.innerHTML = 'Copy <b>DaggerfallGameFiles.zip</b> (or your zipped ARENA2 folder) to this phone, then tap the button and choose it. You only do this once.';
+      orZip.remove();
+      ui.querySelector('#pick').style.display = 'none';
+      const zip = ui.querySelector('#pickzip');
+      const press = document.createElement('button');
+      press.id = 'pickzip-press';
+      press.textContent = 'Choose the .zip file';
+      press.style.cssText = 'display:block;margin:16px auto 4px;min-height:56px;padding:0 28px;border:2px solid #c08a3e;background:#2c3440;color:#f1dfb6;font:600 18px system-ui,sans-serif';
+      press.onclick = () => { zip.value = ''; zip.click(); };
+      zip.style.display = 'none';
+      zip.before(press);
+    }
     const msg = ui.querySelector('#msg');
     const ingest = async (files) => {
       // DG-LNX: guarded like the zip arm, with the folder's own hint.

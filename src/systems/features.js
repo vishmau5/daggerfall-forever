@@ -3244,8 +3244,8 @@ export const FEATURES = Object.freeze([
   Object.freeze({
     id: 'dff-mystic-arts',
     group: 'combat',
-    get title() { return t('features.dffMysticArts.title', 'Mystic Arts (Meridian Touch & Celestial Seize)'); },
-    get note() { return t('features.dffMysticArts.note', 'Adds Meridian Touch (acupoint immobilize, stance break, and Qi seal) and Celestial Seize (telekinetic loot pull, combat disarm, and covert ranged pickpocket) with a bottom-right skill cluster, radial wheel, and 3D targeting overlay.'); },
+    get title() { return t('features.dffMysticArts.title', 'Mystic Arts (Akaviri Art & Celestial Seize)'); },
+    get note() { return t('features.dffMysticArts.note', 'Adds Akaviri Art (acupoint immobilize, stance break, and Qi seal) and Celestial Seize (telekinetic loot pull, combat disarm, and covert ranged pickpocket) with a bottom-right skill cluster, radial wheel, and 3D targeting overlay.'); },
     get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
     kinds: Object.freeze(['enhanced']),
     control: Object.freeze({

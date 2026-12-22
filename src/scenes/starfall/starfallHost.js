@@ -168,6 +168,7 @@ import {
   OFFLINE_LEASH_M,
   OFFLINE_STAR_TEXT,
 } from '../../systems/starfall/offlineStarfall.js';
+import { allStarWords, bindCoopStar, coastStar, starKeeps, starLeadIs, starLetGo, tellStar, tellStarWord } from '../../systems/starfall/coopStar.js';   // CO-OP
 
 /** The crater and its stone are built for a player this near (beyond it the beacon and the sky alone). */
 export const STAR_BUILD_M = 1500;
@@ -275,6 +276,7 @@ function blowStore(storage) {
  */
 export function createStarfallHost(host) {
   const isOffline = !!host.offline;
+  if (isOffline) bindCoopStar();
   const renderer = host.renderer ?? null;
   const collider = () => host.collider ?? null;
   const now = () => Date.now() + (host._sharedOffsetMs ?? 0);
@@ -1130,6 +1132,21 @@ export function createStarfallHost(host) {
     return T.fallAt + OFFLINE_LIFE_MS + OFFLINE_AFTER_MS;
   }
 
+  /** CO-OP: the star's clock stepped; true where I travelled off and left it to those still there. */
+  function clockStep(st, dtMs, classicMin, px, indoors) {
+    const was = st.active, stage = was?.stage;
+    if (!was) return false;
+    const next = stepOfflineStarClock(was, dtMs, classicMin, px.x, px.y, { indoors });
+    return next === 'gone' && stage !== 'after' && starLetGo();
+  }
+  /** CO-OP: the ledger as the star's keeper says it, on every other screen - and the spoils, once, to who stood there. */
+  function followLedger(S, active, d) {
+    const was = ledgers.get(S.key), st = starLedgerState(active.led, 'offline');
+    ledgers.set(S.key, st);
+    if (!was) return;
+    ledgerSaid(S, st, was);
+    if (was.p !== P_HELD && st.p === P_HELD && d <= OFFLINE_LEASH_M) grantOfflineRewards(active, S);
+  }
   function defend(S, t, d) {
     const L = ledgers.get(S.key) ?? null;
     if (foes && d <= STAR_HUD_M) tend(S);
@@ -1143,10 +1160,10 @@ export function createStarfallHost(host) {
       if (!active) return;
       const inSay = d <= OFFLINE_SAY_M;
       const inLeash = d <= OFFLINE_LEASH_M;
-      if (foes && S.known && (inSay || (S.own && inLeash))) {
+      if (foes && S.known && (inSay || (S.own && inLeash)) && holds(S)) {   // CO-OP: unless a friend stood its waves already
         S.awayAt = NaN;
         owner(S, L);
-      } else if (S.own && leashSlipped(S, t, inLeash)) {
+      } else if (S.own && (camp.peerSprang?.(S.sites.base) || leashSlipped(S, t, inLeash))) {
         dropDefense(S);
       }
       let wordIn = null;
@@ -1158,13 +1175,16 @@ export function createStarfallHost(host) {
           playerEntity.level ?? 1,
         );
       }
-      const { st, heldJustNow } = stepOfflineLedger(active, wordIn, inLeash);
+      tellStarWord(active, wordIn);   // CO-OP
+      if (!starLeadIs()) return;
+      const all = allStarWords(active, wordIn);
+      const { st, heldJustNow } = stepOfflineLedger(active, all.word, inLeash || all.near);
       if (st) {
         const was = ledgers.get(S.key) ?? null;
         ledgers.set(S.key, st);
         if (was) ledgerSaid(S, st, was);
       }
-      if (heldJustNow) grantOfflineRewards(active, S);
+      if (heldJustNow && (inLeash || !all.near)) grantOfflineRewards(active, S);
       return;
     }
     const s = session();
@@ -1372,7 +1392,8 @@ export function createStarfallHost(host) {
         const px = host.playerPixel?.() ?? { x: 0, y: 0 };
         const classicMin = host.classicMinutes?.() ?? 0;
         const day = Math.floor(classicMin / MINUTES_PER_DAY);
-        if (!st.active && shouldRollStarToday(day)) {
+        const keeps = starKeeps();   // CO-OP: one player's game keeps the star; offline, always this one
+        if (keeps && !st.active && shouldRollStarToday(day)) {
           const sc = scan();
           if (sc) {
             spawnOfflineStar({
@@ -1386,9 +1407,8 @@ export function createStarfallHost(host) {
             });
           } else warmScan();
         }
-        if (st.active) {
-          stepOfflineStarClock(st.active, dtMs, classicMin, px.x, px.y, { indoors: !!host.isIndoors?.() });
-        }
+        if (!keeps) { if (st.active) coastStar(st.active, dtMs, classicMin); }
+        else if (!clockStep(st, dtMs, classicMin, px, !!host.isIndoors?.())) tellStar(false);
       } else if (!starfallStands(t)) {
         this.destroyAll();
         return null;
@@ -1431,6 +1451,7 @@ export function createStarfallHost(host) {
           ensureMesh(S);
         } else if (S.mesh && d > STAR_BUILD_M * 1.2) dropMesh(S);
         if (S.mesh) place(S);
+        if (isOffline && !starLeadIs() && activeOff?.led) followLedger(S, activeOff, d);   // CO-OP
         if (phase === 'fallen' || S.own) defend(S, effT, d);
       }
       for (const S of [...stars.values()]) if (!seen.has(S.key)) leave(S);
@@ -1807,7 +1828,10 @@ export function createStarfallHost(host) {
       const px = host.playerPixel?.() ?? { x: 0, y: 0 };
       const classicMin = host.classicMinutes?.() ?? 0;
       const prevStage = st.active.stage;
-      const nextStage = stepOfflineStarClock(st.active, dtMs, classicMin, px.x, px.y, { indoors: true });
+      const mine = starKeeps({ indoors: true }), at = st.active;   // CO-OP
+      if (!mine) coastStar(at, dtMs, classicMin);
+      else if (!clockStep(st, dtMs, classicMin, px, true)) tellStar(true);
+      const nextStage = at.stage;
       if (prevStage !== 'fallen' && nextStage === 'fallen') {
         if (Math.max(Math.abs(st.active.px - px.x), Math.abs(st.active.py - px.y)) <= OFFLINE_STAR_SKY_PX) {
           offlineNotice(OFFLINE_STAR_TEXT.fellIndoors(st.active.town?.name ?? null));

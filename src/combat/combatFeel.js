@@ -240,6 +240,16 @@ export function triggerHitstop(durS) {
   return true;
 }
 
+/** CO-OP: a slowed moment is everyone's in the room on a private server - mine told, a friend's taken as it comes. */
+let _slowTold = null;
+export function onSlowMo(fn) { _slowTold = fn; }
+export function applySharedSlowMo({ d, s } = {}) {
+  if (_online || combatHitstopTier() === 'off' || timeScale() !== 1 || !(d > 0) || !(s > 0)) return false;
+  _slowDur = _slowLeft = Math.min(SLOWMO_MAX_S, Math.max(0.08, d));
+  _slowScale = Math.max(0.2, Math.min(0.85, s));
+  _slowCooldown = SLOWMO_COOLDOWN_S;
+  return true;
+}
 export function triggerSlowMo({ durationS = 0.3, scale = SLOWMO_MIN_SCALE, force = false } = {}) {
   if (_online || combatHitstopTier() !== 'full' || timeScale() !== 1) return false;
   if (!force && _slowCooldown > 0) return false;
@@ -249,6 +259,7 @@ export function triggerSlowMo({ durationS = 0.3, scale = SLOWMO_MIN_SCALE, force
   _slowLeft = d;
   _slowScale = s;
   _slowCooldown = SLOWMO_COOLDOWN_S;
+  _slowTold?.({ d, s });
   return true;
 }
 

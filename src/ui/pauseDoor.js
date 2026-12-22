@@ -50,6 +50,7 @@
 // spells it differently.
 // ═══════════════════════════════════════════════════════════════════
 
+import { noteMenuPause } from '../player/tacticalPause.js';   // CO-OP
 import { isEnhanced } from '../systems/uiSkin.js';
 import { mountEnhancedChunk } from './enhanced/enhancedChunk.js';   // MENU1: the one lazy-chunk door
 import { growthPageAt } from './growth/growthPages.js';   // GROWTH1: the Growth tab's pages, on either skin (a leaf: the tab is the menu chunk's)
@@ -373,6 +374,8 @@ function enhancedPauseOverlay(show, base) {
   const act = pauseMenuAct(hooks, close);   // F5-QUESTS: the one act law - F5's page shares it
 
   show(overlay);
+  if (!base.at) noteMenuPause(overlay);   // the menu itself, never a page a key or a bench opened
+    // CO-OP: the menu holds a private server's game still
 
   // Mounted lazily and asynchronously so the classic skin pays nothing
   // for a module it will never show. A failure to load costs the pause

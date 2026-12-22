@@ -928,6 +928,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     _bf33.heavySwinging = playerWeapon.heavy != null && playerWeapon.machine.state !== 'Idle';
     _bf33.iframeLeft = dw.until > nowS ? dw.until - nowS : 0;
     _bf33.evaded = dw.evaded | 0;
+    _bf33.ranged = !!(playerWeapon.machine.isBow || playerWeapon.machine.ranged);   // SWIPE-ATTACK: a bow or a gun fires on the press
     _bf33.heavyOn = heavySwingsOn();
     _bf33.dodgeOn = dodgeIframesOn();
     _bf33.moveFeelOn = moveFeelEnabled();

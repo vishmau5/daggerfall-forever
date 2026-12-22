@@ -5,6 +5,7 @@
 // currentTime alone is ahead of what is heard by the output pipeline latency.
 import { trackGain } from './song/songPlayer.js';
 import { onSettingChange } from './settings/settings.js';
+import { ownTitleBuffer } from './ownTitleTheme.js';   // TITLE-MUSIC
 
 export const THEME_URL = new URL('../assets/intro/theme.mp3', import.meta.url).href;
 export const INTRO_THEME_GAIN = 0.82;
@@ -65,6 +66,9 @@ export class IntroTheme {
       });
       const context = this.context;
       const load = async () => {
+        const own = globalThis.indexedDB ? await ownTitleBuffer((bytes) => context.decodeAudioData(bytes)) : null;   // TITLE-MUSIC: the player's own first
+        if (this.disposed) return null;
+        if (own) return own;
         const response = await this.fetcher(THEME_URL, { signal: this.abort.signal });
         if (!response.ok) throw new Error(`Theme request failed (${response.status})`);
         const bytes = await response.arrayBuffer();

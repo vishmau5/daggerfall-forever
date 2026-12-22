@@ -2,6 +2,7 @@
 // Stage 1: Ephemeral Mini-Location Director (non-deterministic spawns, cooldowns, clear state, active-only Save/Load).
 
 import { getPref } from '../uiPrefs.js';
+import { sharedFirstRoll } from '../../scenes/miniDungeons/coopMini.js';   // CO-OP
 import { getMiniLocationBlueprint, pickMiniLocationBlueprint } from './miniDungeonCatalog.js';
 import { rollMiniDungeonEncounter } from './miniDungeonEncounters.js';
 import { generateMiniDungeonContainerLoot } from './miniDungeonLoot.js';
@@ -45,13 +46,11 @@ export function createMiniDungeonDirector() {
     return byPixel.get(pxKey(px, py)) ?? null;
   }
 
-  function createSite({ px, py, bp, climateBase, playerLevel = 1, playerGender = 'male', forcedHostile = null, forcedGroupId = null, rng = Math.random }) {
-    const enemyChance = Number(getPref('miniDungeonEnemyChance') ?? 0.7);
+  /** A site's chests and what they hold - made here for whoever plays here. */
+  function containersOf(bp, enc, { playerLevel = 1, playerGender = 'male', rng = Math.random } = {}) {
     const lootAmountMult = Number(getPref('miniDungeonLootAmount') ?? 1);
     const lootQualityMult = Number(getPref('miniDungeonLootQuality') ?? 1);
-    const enc = rollMiniDungeonEncounter(bp, { enemyChance, playerLevel, climateBase, forcedHostile, forcedGroupId, rng });
-
-    const containers = (bp.containers ?? []).map((c) => {
+    return (bp.containers ?? []).map((c) => {
       const isNaturalPile = bp.natural === true || c.visual === 'pile';
       const lockChance = isNaturalPile ? 0 : (c.lockChance != null ? Number(c.lockChance) : (c.role === 'main' ? 0.55 : 0));
       const isLocked = lockChance > 0 && rng() < lockChance;
@@ -74,6 +73,29 @@ export function createMiniDungeonDirector() {
         }),
       };
     });
+  }
+
+  /** CO-OP: a site a friend found, stood here too (scenes/miniDungeons/coopMini.js) - the same place and foes, my own loot. */
+  function adoptSite(core, { playerLevel = 1, playerGender = 'male' } = {}) {
+    const bp = getMiniLocationBlueprint(core.typeId);
+    if (!bp || active.has(core.id)) return null;
+    const site = { ...core, discovered: false, spottedHud: false, cleared: false, containers: containersOf(bp, core, { playerLevel, playerGender }) };
+    active.set(site.id, site);
+    byPixel.set(pxKey(site.px, site.py), site);
+    return site;
+  }
+  function forgetSite(id) {
+    const s = active.get(id);
+    if (!s) return;
+    active.delete(id);
+    if (byPixel.get(pxKey(s.px, s.py)) === s) byPixel.delete(pxKey(s.px, s.py));
+  }
+
+  function createSite({ px, py, bp, climateBase, playerLevel = 1, playerGender = 'male', forcedHostile = null, forcedGroupId = null, rng = Math.random }) {
+    const enemyChance = Number(getPref('miniDungeonEnemyChance') ?? 0.7);
+    const enc = rollMiniDungeonEncounter(bp, { enemyChance, playerLevel, climateBase, forcedHostile, forcedGroupId, rng });
+
+    const containers = containersOf(bp, enc, { playerLevel, playerGender, rng });
 
     const seed = (Math.floor(rng() * 0x7fffffff) ^ ((px * 73856093) ^ (py * 19349663))) >>> 0;
     const site = {
@@ -118,6 +140,7 @@ export function createMiniDungeonDirector() {
     const chance = isOcean
       ? Math.min(0.65, MINI_DUNGEON_BASE_CHANCE * freq * 0.75)
       : Math.min(0.85, MINI_DUNGEON_BASE_CHANCE * freq);
+    rng = sharedFirstRoll(px, py, nowMinutes, rng);   // CO-OP: something stands there for everyone, or for no one
     if (rng() >= chance) return null;
 
     const bp = pickMiniLocationBlueprint(climateBase, rng, isOcean ? ['sea_island'] : ['overworld', 'underground']);
@@ -284,6 +307,8 @@ export function createMiniDungeonDirector() {
     getSiteByPixel,
     getSite: (id) => active.get(id) ?? null,
     considerPixel,
+    adoptSite,
+    forgetSite,
     forceSpawn,
     markDiscovered,
     markSpottedHud,

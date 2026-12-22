@@ -236,6 +236,7 @@ export const ACTIONS = Object.freeze([
   'Ability5', 'Ability6',   // BF-ABIL5: Bunnyfall's combinations, rank 75 and 100
   'Ability7',   // BF-RACE1: the racial ability
   'Ability8',   // BF-UTIL1: the utility ability
+  'MysticArt', 'MysticWheel', 'ThrowItem',   // FIX: actions
   'Guard',   // BF-REN1: raise the shield (hold; raise it just before a blow to parry)
 ]);
 
@@ -257,6 +258,7 @@ export const PORT_ACTIONS = Object.freeze(['SocialInteract', 'QuickUse1', 'Quick
   'LegacyFamily', 'ModeWheel', 'WeaponTechnique', 'Spyglass', 'SaddlePanel', 'ShipHold', 'ShotCycle', 'PartyPing', 'Decorate', 'SignatureTechnique', 'PvpFlag', 'HoldFreeMouse',
   'UndeadNexus', 'UndeadFollow', 'UndeadGuard', 'UndeadAttack', 'UndeadFeignDeath', 'UndeadRecall', 'UndeadDismiss', 'UndeadDetonate', 'BlockParry',
   'HotbarFlip', 'HotbarPrev', 'HotbarNext', 'HotbarModifier', 'CameraOrbit',   // KIT114: 0.8.10's, in front
+  'MysticArt', 'MysticWheel', 'ThrowItem',   // FIX: yields
   'Guard',   // BF-REN1: yields
   'Ability8',   // BF-UTIL1: yields
   'Ability7',   // BF-RACE1: yields
@@ -406,6 +408,8 @@ export const DEFAULT_BINDINGS = Object.freeze([
   ['KeyO', 'TorchToggleLight'],
   ['KeyG', 'TorchDrop'],
   ['KeyX', 'TorchThrow'],
+  ['F8', 'MysticArt'],
+  ['ControlRight', 'MysticWheel'],
   ['KeyB', 'ShoulderSwitch'],
   ['NumpadAdd', 'AutoPerspective'],
   ['KeyK', 'FollowPaths'],
@@ -600,6 +604,7 @@ export const ACTION_GROUPS = Object.freeze([
     ['ReadyWeapon', 'Ready or sheathe weapon'], ['SwingWeapon', 'Swing weapon'], ['BlockParry', t('input.action.blockParry', 'Block / Parry (hold to block, tap to parry)')], ['SwitchHand', 'Switch hand'],
     ['WeaponTechnique', 'Weapon technique (hold to aim)'],   // TECH1
     ['GrapplingHook', 'Throw the grappling hook'],   // BF-GEAR1
+    ['MysticArt', 'Mystic art (hold to aim)'], ['MysticWheel', 'Mystic wheel (hold)'], ['ThrowItem', 'Throw item (hold to aim)'],
     ['Ability1', 'Ability 1 (rank 25)'], ['Ability2', 'Ability 2 (rank 50)'], ['Ability3', 'Ability 3 (rank 75)'], ['Ability4', 'Ability 4 (rank 100)'],   // BF-ABIL1
     ['Ability5', 'Combination (rank 75)'], ['Ability6', 'Combination (rank 100)'],   // BF-ABIL5
     ['Ability7', 'Racial ability'],   // BF-RACE1

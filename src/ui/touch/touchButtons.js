@@ -62,6 +62,7 @@ export const TOUCH_BUTTON_ACTIONS = Object.freeze([
   { id: 'Ability6', label: 'Combination (rank 100)', glyph: 'C2', kind: 'hold', w: 52 },
   { id: 'Ability7', label: 'Racial ability', glyph: 'R', kind: 'hold', w: 52 },   // BF-RACE1
   { id: 'Ability8', label: 'Utility ability', glyph: 'U', kind: 'hold', w: 52 },   // BF-UTIL1
+  { id: 'ThrowItem', label: 'Throw item (hold to aim)', glyph: 'Throw', kind: 'hold', w: 60 },
   { id: 'Guard', label: 'Raise shield', glyph: 'G', kind: 'hold', w: 52 },   // BF-REN1
 ]);
 const BY_ID = new Map(TOUCH_BUTTON_ACTIONS.map((a) => [a.id, a]));

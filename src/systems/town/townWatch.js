@@ -80,7 +80,7 @@ export const TOWN_WATCH_MAX_WAVES = 3;
  */
 export function isTownThreat(f, { inTownRect } = {}) {
   if (!f || f.dead || f.puppet || !f.ai || !f.entity) return false;
-  if (f.isQuestFoe) return false;
+  if (f.isQuestFoe || f.townsfolk) return false; // TOWN-FIGHT: a townsperson standing up for themselves is no monster at the gates
   if (!f.ai.isHostile) return false;
   if (f.entity.team === 'PlayerAlly') return false;
   const t = f.ai.target;
