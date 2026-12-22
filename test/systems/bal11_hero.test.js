@@ -8,6 +8,7 @@
 // the mentor, the Renown, a puppet), the wilds' pool and the dungeon's seam, and both doors a foe's harm reaches me by.
 
 import '../modsOff.js';
+import '../lawAsWritten.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mentorProfile } from '../../src/systems/mentorMode.js';   // MENTOR2: the profile the producer mints

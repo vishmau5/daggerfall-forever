@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs';
 import { reachableFrom, REACH_LEVEL_M } from '../../../src/ai/nav/navmesh.js';
 import { bakeNavFromCollider } from '../../../src/ai/nav/navBake.js';
 import { reachableEndOf, dungeonEndOf, LAIR_WALK_WAIT_MS } from '../../../src/world/dungeon/dungeonEnd.js';
+import '../../lawAsWritten.js';
 
 const IDENTITY = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const read = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');

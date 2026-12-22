@@ -18,7 +18,7 @@ test('HOME-OFFER: a house for sale asks in the mode a player stands in by defaul
   assert.equal(forSale('dialogue'), 'offer');
   assert.equal(forSale('info'), 'offer');
   assert.equal(forSale('steal'), null, 'a thief is not shopping - the door opens by Daggerfall\'s law');
-  assert.deepEqual([...MODES].sort(), ['dialogue', 'grab', 'info', 'steal'], 'every mode is named above');
+  assert.deepEqual([...MODES].sort(), ['build', 'dialogue', 'grab', 'info', 'steal', 'tactical'], 'every mode a door is pressed in is named above; build and tactical press none');
 });
 
 test('HOME-OFFER: a No is remembered for that house - Grab and Talk go straight in after it; Info always asks', () => {

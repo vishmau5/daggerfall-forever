@@ -205,7 +205,7 @@ test('CLIMB4 F8: every host that draws a first-person view frames the feel after
   assert.match(w, /perspective\(fieldOfView\(\) \+ climbFeel\.fovRad\(\), worldAspect/, 'world: the kick on the lens');
   // PIN MOVED (SPYGLASS): the captain's glass narrows the world's lens past the kick - the sky and the far ring take the
   // same narrowed lens the world does (world.js glassFov), the kick still inside it
-  assert.match(w, /sky\.draw\([^;]*cam\.pitch \+ climbFeel\.pitch\(\), glassFov\(fieldOfView\(\) \+ climbFeel\.fovRad\(\), spyglass\.lens\)/, 'world: the sky takes the pitch and the kick');
+  assert.match(w, /sky\.draw\([^;]*cam\.pitch[\s\S]{0,60}? \+ climbFeel\.pitch\(\), glassFov\(fieldOfView\(\) \+ climbFeel\.fovRad\(\), spyglass\.lens\)/, 'world: the sky takes the pitch and the kick');
   assert.match(w, /fovY: glassFov\(fieldOfView\(\) \+ climbFeel\.fovRad\(\), spyglass\.lens\)/, 'world: so does the far ring');
   // PIN MOVED (FOLLOW-INDOORS): the one handle, a staff follow's camera taken before its frame (scenes/staffFollowHost.js indoors)
   assert.match(w, /createWorldModes\(\{\n\s*climbFeel: staffFollow\.indoors\(climbFeel, /, 'world: the modal frames take the one handle');

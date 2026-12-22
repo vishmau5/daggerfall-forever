@@ -24,6 +24,10 @@ import { cellRoomOfWire, PIXEL_UNITS } from '../../src/net/wire.js';
 import { fakeRoom } from '../fakeRoom.mjs';
 import { byClass } from '../chargenDom.mjs';
 import { mountNoticeBoard } from '../../src/ui/noticeWindow.js';
+import { existsSync as _exists } from 'node:fs';
+
+/** The account service's deploy workflow is the original project's own; this fork does not carry it. */
+const _deploys = _exists(new URL('../../.github/workflows/account-deploy.yml', import.meta.url));
 
 const subtle = webcrypto.subtle;
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -354,5 +358,5 @@ test('SEAT1b THE HOSTS BY SOURCE: the relay ticks in its pose arm and nowhere el
   assert.match(idx, /if \(r\.recorded && !r\.rite && body\.region != null\) answer\.seat = await creditGate\(ctx, who\.player, env, \{ character: body\.character \?\? null, day: r\.day, region: body\.region \}\);/);
   assert.match(idx, /if \(body\.region != null && r\.credited > 0 && !r\.repeat\) await creditRenown\(/);
   for (const r of ['pledge', 'standings', 'watch', 'tribute']) assert.ok(rd('server-account/src/service.js').includes(`'/v1/seats/${r}'`), `${r} routed`);
-  assert.match(rd('.github/workflows/account-deploy.yml'), /- "src\/net\/watchReceipt\.js"/);
+  if (_deploys) assert.match(rd('.github/workflows/account-deploy.yml'), /- "src\/net\/watchReceipt\.js"/);
 });

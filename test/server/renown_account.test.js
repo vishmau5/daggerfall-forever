@@ -18,6 +18,10 @@ import {
   RENOWN_OVER_MAX, RENOWN_XP_HOUR_MAX, RENOWN_XP_REPORT_MAX, RENOWN_XP_MAX, RENOWN_MAX, RENOWN_RAID_QUESTS, RENOWN_TRACKS_MAX,
 } from '../../src/net/renown.js';
 import { graph } from '../importGraph.mjs';
+import { existsSync as _exists } from 'node:fs';
+
+/** The account service's deploy workflow is the original project's own; this fork does not carry it. */
+const _deploys = _exists(new URL('../../.github/workflows/account-deploy.yml', import.meta.url));
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const rand = (b) => globalThis.crypto.getRandomValues(b);
@@ -114,5 +118,5 @@ test('RENOWN-ACCOUNT the migration (0021), as it ran: each account started at it
 test('RENOWN-ACCOUNT the relay is untouched: the law is the account Worker\'s and the page\'s, never in the relay\'s bundle (test/net/relayversion.test.js holds that bundle\'s hash); the Worker bundles it and its deploy filter names it', () => {
   assert.equal(graph('server/src/index.js').includes('src/net/renown.js'), false, 'not the relay\'s');
   assert.ok(graph('server-account/src/index.js').includes('src/net/renown.js'), 'the account Worker\'s');
-  assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/net\/renown\.js"/);
+  if (_deploys) assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/net\/renown\.js"/);
 });

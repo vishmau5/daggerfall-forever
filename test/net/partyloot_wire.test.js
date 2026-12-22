@@ -136,6 +136,8 @@ const scoped = (state) => new Proxy(state, {
   get: (t, k) => {
     if (k === Symbol.unscopables) return undefined;
     if (k in t) return t[k];
+    if (k === 'isSparProtected' || k === 'isSparPeaceful') return () => false;   // no sparring in this room
+    if (k === 'ownWorld') return () => false;   // a public room: no Nemesis, no co-op additions
     if (!(k in globalThis)) throw new ReferenceError(`${String(k)} is not in the mount's scope`);
     return globalThis[k];
   },

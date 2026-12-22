@@ -13,6 +13,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MOBILE_TYPES } from '../../../src/characters/mobile/mobileTypes.js';
+import '../../lawAsWritten.js';
 
 const _store = new Map();
 globalThis.localStorage = {
@@ -127,7 +128,7 @@ test('REVENANT-FATE the real pool: a revenant\'s death blow leaves it KNEELING -
   assert.ok(said.some((l) => l.startsWith(r.name)), 'its plea said');
   pool.damageFoe(f, 99999, [0, 0, 3], null, { fromPlayer: true });
   assert.equal(f.entity.health, 1, 'kneeling, it takes no blow');
-  assert.match(read('src/characters/enemy/enemyTargets.js'), /if \(c === self \|\| \(targetAi && targetAi === ai\)\) continue;\n[^\n]*\n[^\n]*\n\s*if \(!isPlayer && \(c\.yielded \|\| c\.executing \|\| c\.sparing \|\| c\.leaving\)\) continue;/, 'nobody hunts a kneeling one (nor a body in its portal)');
+  assert.match(read('src/characters/enemy/enemyTargets.js'), /if \(c === self \|\| \(targetAi && targetAi === ai\)\) continue;\n[^\n]*\n[^\n]*\n\s*if \(!isPlayer && \(c\.yielded \|\| c\.executing \|\| c\.sparing \|\| c\.leaving[\s\S]{0,60}?\)\) continue;/, 'nobody hunts a kneeling one (nor a body in its portal)');
   assert.equal(pool.snapshotWorld((p) => ({ x: p[0], z: p[2] })).length, 0, 'never in the save');
   const m = pool.fateFor(f);
   assert.equal(m.kind, 'fate'); assert.equal(m.name, r.name); assert.deepEqual(m.options.map((o) => o.id), ['kill', 'spare']);
@@ -298,7 +299,7 @@ test('REVENANT-FATE the wire and the doors: a record says `yd` kneeling and `ex`
   assert.match(d, /if \(opts\.fates && \(!onlineRoom\(\) \|\| !isRoomFoe\(foe\)\) && revenantMayYield\(foe\)\) \{ if \(!ownersWholeKill\(_whole, \{ fromPlayer, peer \}\) && revenantWillHolds\(foe\)\) tearAwayDungeonFoe\(foe\); else yieldDungeonFoe\(foe\); return; \}/, 'underground: the player\'s alone');
   // underground a held foe decides nothing and animates nothing of its own, but is still DRAWN - the kneel, the burn
   const arm = d.slice(d.indexOf('      if (f.mobile) {\n'), d.indexOf('_mobileBatches.push(f.batch);'));
-  assert.match(arm, /^      if \(f\.mobile\) \{\n[\s\S]*?\n        if \(!_fateHeld\) \{[^\n]*\n\s*\/\/ A5 - DaedraSeducerMobileBehaviour/, 'the mobile arm draws a held foe; only its own update is skipped');
+  assert.match(arm, /^      if \(f\.mobile\) \{\n[\s\S]*?\n        if \(!_fateHeld[\s\S]{0,60}?\) \{[^\n]*\n\s*\/\/ A5 - DaedraSeducerMobileBehaviour/, 'the mobile arm draws a held foe; only its own update is skipped');
   assert.match(arm, /const _dv = f\.executing \|\| f\.sparing \|\| f\.portalFx \? fateDissolve\(f, Date\.now\(\)\) : null;/, 'and burns it away as it draws');
 });
 

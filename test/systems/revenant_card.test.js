@@ -16,6 +16,7 @@ import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import '../lawAsWritten.js';
 
 const _store = new Map();
 globalThis.localStorage = {

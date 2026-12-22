@@ -11,6 +11,7 @@
 //                the shaft; the spell and its blast; the torch; the charge), their own blasts and shafts pass the player,
 //                a green bar over each head, and a room's reader stands another's crew as its own allies (`cw`).
 import '../../modsOff.js';
+import '../../lawAsWritten.js';
 import { byClass } from '../../chargenDom.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -327,7 +328,7 @@ test('DECK-WALK THE CARRY: every deck body where the leash last left it, taken t
     r.navalLeash();
   }
   assert.ok(near(intoDeck(r.mesh(), f.ai.feet), [-1.6, 2, 3.1], 1e-6), 'where it stood on her, thirty frames on');
-  assert.match(WORLD, /if \(_deckBodies\.size\) navalCarry\(\);[^\n]*\n\s+exteriorFoes\.update\(foeDt, _pf, cam\.pos, _foeSenses\(\)\);[^\n]*\n\s+if \(_deckBodies\.size\) navalLeash\(\);/, 'carried before the foes move, leashed after');
+  assert.match(WORLD, /if \(_deckBodies\.size\) navalCarry\(\);[^\n]*\n\s+exteriorFoes\.update\(foeDt, _pf, cam\.pos, _foeSenses\(\)\);[^\n]*\n[\s\S]{0,2500}?\n\s+if \(_deckBodies\.size\) navalLeash\(\);/, 'carried before the foes move, leashed after');
   assert.match(WORLD, /const deck = boat\.MeshObject && csa\.deckOf\?\.\(boat\.hull, boat\.variant \?\? 0\);\n\s+if \(deck\?\.count\) \{/, 'the muster\'s spots off the same deck');
 });
 
@@ -433,13 +434,13 @@ test('SHIPMATES THE SPELL: the player\'s area, touch, missile and blast pass a s
   ball.magic.castInput([0, 0.9, 0], [0, 0, 1]);
   for (let i = 0; i < 60 && !ball.hurt.length; i++) ball.magic.update(0.05, [0, 0, 0]);
   assert.deepEqual(struck(ball.hurt), ['pirate'], 'the blast leaves him standing, inside its radius');
-  assert.match(src('src/scenes/hostMagic.js'), /const crewBlast = isShipmate\(caster\?\.foe\);[\s\S]{0,400}if \(crewBlast && isShipmate\(t\)\) continue;[\s\S]{0,4000}if \(playerFeet && !crewBlast && sphereOverlapsCapsule\(pos, EXPLOSION_RADIUS, playerFeet, playerHeight, PLAYER_BODY_RADIUS\)\) \{/, 'a crewman\'s blast: the crew and the player passed by');
+  assert.match(src('src/scenes/hostMagic.js'), /const crewBlast = isShipmate\(caster\?\.foe\);[\s\S]{0,1100}if \(crewBlast && isShipmate\(t\)\) continue;[\s\S]{0,4000}if \(playerFeet && !crewBlast && (?:!\(caster\?\.entity === playerEntity && hasCorpseExplosion\(spell\)\) && )?sphereOverlapsCapsule\(pos, EXPLOSION_RADIUS, playerFeet, playerHeight, PLAYER_BODY_RADIUS\)\) \{/, 'a crewman\'s blast: the crew and the player passed by');
   assert.match(src('src/scenes/hostMagic.js'), /if \(playerFeet && !isShipmate\(m\.casterFoe\)\) \{/, 'a crewman\'s missile flies past the player');
   assert.match(src('src/scenes/hostMagic.js'), /casterFoe \? \{ entity: m\.casterFoe\.entity, sinks: foeSinks\(m\.casterFoe\), foe: m\.casterFoe \}/, 'the caster wrapper carries its foe');
 });
 
 test('SHIPMATES THE TORCH AND THE CHARGE by source: the thrown torch and a mount\'s charge pass the player\'s crew by, as the defenders (mutants: either unfiltered)', () => {
-  assert.match(WORLD, /foes: \(\) => \[\.\.\.cityGuards\.guards\.filter\(\(g\) => !g\.defender\), \.\.\.exteriorFoes\.foes\.filter\(\(f\) => !sparedByPlayer\(f\)\)\], foeSinks/);
+  assert.match(WORLD, /foes: \(\) => \[\.\.\.cityGuards\.guards\.filter\(\(g\) => !g\.defender\), \.\.\.exteriorFoes\.foes\.filter\(\(f\) => !sparedByPlayer\(f\)\)\], [\s\S]{0,250}?foeSinks/);
   assert.match(WORLD, /foes: \(\) => exteriorFoes\.foes\.filter\(\(f\) => !sparedByPlayer\(f\)\), guards: \(\) => cityGuards\.guards\.filter/);
 });
 

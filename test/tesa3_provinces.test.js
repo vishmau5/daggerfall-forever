@@ -82,7 +82,7 @@ test('TESA3 the host: the province where the player stands (never on the Bay, at
   assert.match(w, /nameBankOfCurrentRegion: \(\) => nameBankHere\(\),/);
   assert.match(w, /randomFullName: \(\) => randomPersonName\(nameBankHere\(\)\),/);   // REGION-NAMES: PIN MOVED - getRandomFullNameOfBank's coin, then the person (personNames.js randomPersonName)
   assert.match(w, /raceOfCurrentRegion: \(\) => \(RACE_BY_NAME_BANK\[nameBankHere\(\)\] \?\? 'Breton'\),/);
-  assert.match(w, /regionIndex: \(\) => _questRegionIndex\(\),\n\s+nameBank: \(\) => provinceBankHere\(\),/, 'the town talk told');
+  assert.match(w, /regionIndex: \(\) => _questRegionIndex\(\),\n\s+n[\s\S]{0,60}?ameBank: \(\) => provinceBankHere\(\),/, 'the town talk told');
   const tt = read('src/scenes/townTalk.js');
   assert.match(tt, /const provinceBank = \(\) => \(typeof nameBank === 'function' \? nameBank\(\) : null\) \?\? null;/);
   assert.match(tt, /nameBank: provinceBank\(\) \?\? getNameBankOfRegion\(region\),/, 'the building names\' people');

@@ -170,10 +170,10 @@ test('FB1012d ALLY-RACE THE ONE SEAM AND THE FOUR HOSTS: every companion body is
     .filter((p) => /\b(?:rec|f|nf|foe)\.person\s*=/.test(rd(p)));
   assert.deepEqual(writers, ['src/scenes/crewAshore.js'], 'one stamp, the layer\'s');
   const w = rd('src/scenes/world.js');
-  assert.match(w, /const standIn = \(pool\) => \(mobile, feet, o\) => pool\.spawnFoe\(mobile, feet, \{ yaw: o\.yaw, gender: o\.gender, allied: true, loose: true, transient: true \}\);/, 'world.js: the street and a building stand him through the pool');
+  assert.match(w, /const standIn = \(pool\) => \(mobile, feet, o\) => pool\.spawnFoe\(mobile, feet, \{ yaw: o\.yaw, gender: o\.gender, allied: true, loose: true, transient: true/, 'world.js: the street and a building stand him through the pool');
   assert.match(w, /if \(mode === 'exterior'\) return \{ key: exteriorFoes, spawn: standIn\(exteriorFoes\)/, 'world.js: the street');
   assert.match(w, /const pool = modes\?\.interiorPool\?\.\(\);\n\s*return pool \? \{ key: pool, spawn: standIn\(pool\)/, 'worldModes.js\'s building, through world.js\'s place');
-  assert.match(w, /spawn: \(mobile, feet, o\) => d\.spawnLooseFoe\(mobile, feet, \{ yawRad: o\.yaw, allied: true, gender: o\.gender \}\),/, 'dungeonContext.js\'s loose stand');
+  assert.match(w, /spawn: \(mobile, feet, o\) => d\.spawnLooseFoe\(mobile, feet, \{ yawRad: o\.yaw, allied: true, gender: o\.gender/, 'dungeonContext.js\'s loose stand');
   assert.match(w, /const crewAshore = createCrewAshore\(\{\n\s*party: \(\) => \(navalOn\(\) \? naval\?\.companions \?\? null : null\),\n\s*place: companionPlace,/, 'the crew through the layer');
   assert.match(w, /const revenantAshore = createCrewAshore\(\{\n\s*party: \(\) => \(playerSpawned \? _revenantParty : null\),/, 'the sworn through the layer');
   assert.match(rd('src/scenes/worldModes.js'), /interiorPool\(\) \{ return mode === 'interior' && interiorCtx \? interiorFoes : null; \},/, 'worldModes.js hands its pool to the layer');

@@ -294,7 +294,7 @@ test('audit26 F067: the identify SPELL refuses on magicka and never reaches the 
 
   // ...and the paid SERVICE is the sibling arm, which falls through
   // to it exactly as ConfirmTrade's Identify case does (:1074-1082).
-  assert.match(commit, /\} else \{\s*\n\s*deductGold\(playerEntity, price\);/);
+  assert.match(commit, /if \(paidPrice > 0\) deductGold\(playerEntity, paidPrice\);/);
 });
 
 test('audit26 F067: the refused pass spends nothing - the per-item roll never runs', () => {

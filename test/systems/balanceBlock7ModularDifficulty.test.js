@@ -97,7 +97,7 @@ test('Block 7: Settings placement and difficulty console command', () => {
 
   const cmd = getConsoleCommand('difficulty');
   assert.ok(cmd && typeof cmd.callback === 'function');
-  assert.ok(cmd.callback(['status']).includes('Balanced DFF'));
+  assert.ok(cmd.callback(['status']).includes('Balanced DU'));
   assert.ok(cmd.callback(['hardcore']).includes('Hardcore'));
   assert.equal(difficultyPresetNow(readRow)?.id, 'hardcore');
   cmd.callback(['balanced']);

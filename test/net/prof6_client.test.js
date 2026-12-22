@@ -25,6 +25,10 @@ import { createSocialPanel } from '../../src/ui/socialPanel.js';
 import { SocialState } from '../../src/net/social.js';
 import { GUILD_RANK_NAMES } from '../../src/net/guild/guildLaw.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
+import { existsSync as _exists } from 'node:fs';
+
+/** The account service's deploy workflow is the original project's own; this fork does not carry it. */
+const _deploys = _exists(new URL('../../.github/workflows/account-deploy.yml', import.meta.url));
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const noWait = () => Promise.resolve();
@@ -423,5 +427,5 @@ test('PROF6 wiring: the routes behind a session and in the Worker\'s table with 
   const css = src('src/ui/enhanced/enhancedPlusStyle.js');
   assert.match(css, /\.notice-card\.seal-commission, \.notice-read\.seal-commission \{ --seal: #3f7a3a; \}/);
   assert.match(css, /\.work-row \{ display: flex; flex-wrap: wrap;/);
-  assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/net\/writLaw\.js"/);
+  if (_deploys) assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/net\/writLaw\.js"/);
 });

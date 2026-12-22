@@ -16,6 +16,7 @@ import '../../modsOff.js';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import '../../lawAsWritten.js';
 
 const _store = new Map();
 globalThis.localStorage = {
@@ -192,7 +193,7 @@ test('RVN-OWNERS-CHOICE MY OWN Disintegrate (the same spell, my own door) kneels
   assert.ok(g.yielded, 'it kneels - the choice still mine');
   assert.equal(N.revenantById(r2.id).defeated, false);
   assert.match(read('src/scenes/exteriorFoes.js'), /hurt: \(n, o\) => damageFoe\(f, n, null, null, \{ fromPlayer: false, kind: 'spell', whole: !!o\?\.whole, round: !!o\?\.round, element: o\?\.element \?\? null \}\),/, 'the pool\'s own foe sink, as mounted');
-  assert.match(read('src/scenes/world.js'), /hurt: \(n, o\) => \{ const fp = o\?\.fromPlayer \?\? fromPlayer; if \(n > 0\) \(g\._encounter \? exteriorFoes\.damageFoe\(g, n, player\.pos, null, \{ fromPlayer: fp, kind: 'spell', whole: !!o\?\.whole, round: !!o\?\.round, element: o\?\.element \?\? null \}\)/, 'the streaming world\'s spell sink, as cast through');
+  assert.match(read('src/scenes/world.js'), /hurt: \(n, o\) => \{ const fp = o\?\.fromPlayer \?\? fromPlayer; if \(n > 0\) [\s\S]{0,250}?\(g\._encounter \? exteriorFoes\.damageFoe\(g, n, player\.pos, null, \{ fromPlayer: fp, kind: 'spell', whole: !!o\?\.whole, round: !!o\?\.round, element: o\?\.element \?\? null \}\)/, 'the streaming world\'s spell sink, as cast through');
 });
 
 test('RVN-OWNERS-CHOICE RANK 3: a party member\'s Disintegrate brings its LAST STAND, as any killing blow does; the next, its will unbroken, it TEARS AWAY - never closed by his hand (mutants: the stand passed over for a peer\'s whole blow)', async () => {

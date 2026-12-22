@@ -2276,7 +2276,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // NOTICE1 (PROF0 10.1): this device's Notice Boards - each town's board read through a minute's cache, what has been
   // read of it (the count over the board is the rest), a note pinned with its own request id (net/noticeBook.js).
   // Online only: offline a rumour board is DFU's, byte for byte.
-  const noticeBook = params.has('online')
+  const noticeBook = cloudPlay   // CO-OP: a private server's boards are this device's own
     ? createNoticeBook({ door: accountBoard({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }), storage: appStorage() })
     : (FORK_FLAGS.ENABLE_OFFLINE_CHAPTERS ? createOfflineNoticeBook() : null);
   // SEAT1a (Seats-Arc 3.2): whether the seats are open to this account (SEATS_OPEN), the ones the witnesses confirmed,
@@ -2298,7 +2298,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // CHAP2a (Chapters-Arc 4): the guild halls of the towns this client walks into, reported once a UTC day a town while
   // the Chapters are open to this account (net/npcHallBook.js; the entry edge is revealMemberGuildHalls'). Online only -
   // offline a town is DFU's.
-  const hallDoor = params.has('online') ? accountRoll({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }) : null;
+  const hallDoor = cloudPlay ? accountRoll({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }) : null;
   const hallBook = hallDoor ? createHallBook({ door: hallDoor, storage: appStorage(), turnMs: dayTurnMs() }) : null;   // DAY-TURN
   // CHAP3c (Chapters-Arc 5.2, 5.3): the chapter sheet - every chapter's Strength - held for the halls' prices and shelves
   // (net/chapterSheet.js), asked at a town's entry and again when it grows old. Online only - offline a hall is DFU's.
@@ -2393,7 +2393,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     seatAt: (mapId) => seatHere(mapId),
     here: () => _musicLoc?.mapTableData?.mapId,
     seats: () => (seatBook?.open === true ? seatBook.data?.seats ?? [] : []),
-    guildId: () => { if (!onlineOn && isOfflineChaptersActive()) return OFFLINE_PATRON_GUILD_ID; const g = guildBook; if (g?.stale?.()) g.refresh().catch(() => {}); return g?.guild?.id ?? null; },
+    guildId: () => { if (isOfflineChaptersActive()) return OFFLINE_PATRON_GUILD_ID; const g = guildBook; if (g?.stale?.()) g.refresh().catch(() => {}); return g?.guild?.id ?? null; },
     minutes: () => worldMinutes(),
     regionAt: (px, py) => maps.getRegionIndexAt(px, py),
     say: (line, s) => townTalk.say(line, s),
@@ -18986,7 +18986,7 @@ export async function bootWorld(canvas, renderer, params, status) {
    *  doors. */
   const revealMemberGuildHalls = ({ witness = false } = {}) => {
     if (witness || isOfflineChaptersActive()) chapterSheet?.refresh();   // CHAP3c: the chapter sheet asked at a town's entry, for its halls' prices
-    if (!onlineOn && isOfflineChaptersActive()) {
+    if (isOfflineChaptersActive()) {
       const stip = claimOfflineChapterStipend(playerEntity);
       if (stip.gold > 0) {
         townTalk.say(stip.message);
@@ -19017,7 +19017,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     Promise.resolve(townTalk.ensureFactions?.()).then(() => {
       revealGuildHallsOnMap(revealingMemberships(playerEntity), locationId, buildings,   // AUDIT CHAP2 D4: either book's
         { factionName: (id) => { const n = townTalk.factionDict?.get(id)?.name; return n == null ? '' : getLocalizedFactionName(id, n); } });   // L10N3e: GetGuildName's GetFactionData, a translation's name for the id (ThievesGuild.cs:246, DarkBrotherhood.cs:255, PersistentFactionData.cs:176)
-      if (!onlineOn && isOfflineChaptersActive() && townTalk.factionDict) {
+      if (isOfflineChaptersActive() && townTalk.factionDict) {
         const reg = (() => { try { return maps.getRegionIndexAt(px.x, px.y); } catch { return dfLoc.regionIndex; } })();
         if (Number.isInteger(reg)) {
           const factions = hallFactionsOf(buildings, townTalk.factionDict);
@@ -19470,7 +19470,7 @@ export async function bootWorld(canvas, renderer, params, status) {
 
     // NECROMANCY: Quick Minion Commands & Undead Command Nexus Menu
     if (FORK_FLAGS.ENABLE_NECROMANCY && !townTalk.overlayActive) {
-      const act = actionOf(e.code);
+      const act = actionOf(e, keys);   // the event, as every host reads it: a bound key for the undead's commands was never heard here
       const isNum = (digit) => e.code === `Numpad${digit}` || e.code === `Keypad${digit}` || (e.location === 3 && (e.key === String(digit) || e.code.includes(String(digit))));
       if (act === 'UndeadNexus' || isNum(6)) {
         if (openUndeadCommandMenu()) { e.preventDefault(); return; }
@@ -21391,7 +21391,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     enchantFeet, etherSea, exteriorFoePool, exteriorFoes, maps, player, playerTravelPixel, state,
     isTownBusyByLiving: (px, py) => Boolean(_livingSceneHost?.hasActiveTownSiteAt?.(px, py)),
     onOfflineRaidCleanse: (raid) => {
-      if (!onlineOn && isOfflineChaptersActive()) {
+      if (isOfflineChaptersActive()) {
         const res = recordOfflineDuty({
           kind: 'raid',
           id: `${raid.px},${raid.py}:${raid.startMinute}`,
@@ -22311,7 +22311,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       renownTracker.earn(xp, villainQuestLowers());   // PVP-VILLAIN-KEEP: a quest done lowers the villain meter
       sigilDrinks(xp);   // SIGIL1
     };
-  } else if (!params.has('online')) {
+  } else if (!cloudPlay) {   // CO-OP: and on a private server
     if (isOfflineFirmamentActive()) {
       initOfflineRenown({
         playerEntity,
@@ -25292,7 +25292,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     pos: () => (playerSpawned && modes?.gateArenaDay?.() != null ? player.pos : null),
     dead: () => !(playerEntity.health > 0), level: () => playerEntity.level ?? 1, name: () => String(playerEntity.name ?? 'You'),
     sub: () => soloSub(characterIdOf(playerEntity)),
-    store: (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })(),
+    store: appStorage(),
   }) : null;
   const gateSend = (fr) => (soloGateRoom ? soloGateRoom.send(fr) : !!online?.sendGate?.(fr));   // BF-GATES1
    // WB3b: the welcome my level claim was said for - once per welcome of the court's room
@@ -28610,7 +28610,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     level: () => playerEntity.level | 0 || 1,
     entity: () => playerEntity,
     onBountyPaid: ({ id, region }) => {
-      if (!onlineOn && isOfflineChaptersActive() && Number.isInteger(region)) {
+      if (isOfflineChaptersActive() && Number.isInteger(region)) {
         const res = recordOfflineDuty({ kind: 'bounty', id, region, worldMinutes: worldMinutes(), playerEntity, maps });
         if (res.summaryLine) townTalk.say(res.summaryLine);
         if (res.ok && res.credited?.length) saveSoon?.changed?.();
@@ -29018,7 +29018,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     checkpoint: () => onlineCheckpoint(),
     saved: () => saveSoon.changed(),
     book: () => profBook,
-    offline: () => !params.has('online') && isOfflineChaptersActive(),
+    offline: () => isOfflineChaptersActive(),
   });
   const openNoticeBoard = (town, rumour) => {
     if (!noticeBook || !town) return false;
@@ -29027,7 +29027,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     // PROF1: the Work tab - the town's region's Court writs - while the professions are this account's
     const region = (() => { try { return maps.getRegionIndexAt(town.px, town.py); } catch { return null; } })();
     const seatAt = seatHere(town.mapId);   // SEAT1b (Seats-Arc 7.9): the Seat tab, at a seat town's board alone
-    const isOffChap = !params.has('online') && isOfflineChaptersActive();
+    const isOffChap = isOfflineChaptersActive();
     const work = profBook?.state.open === true && Number.isInteger(region) ? {
       book: profBook, region, regionName: REGION_NAMES[region] ?? 'the region', countName: materialCountLabel,
       onTaken: (r) => profWritTaken(r),
@@ -29214,7 +29214,7 @@ export async function bootWorld(canvas, renderer, params, status) {
    *  carried to the rooms - and the line the board's word says. */
   const profWritTaken = (r) => {
     const d = r?.data ?? {};
-    const isOff = d.offline === true || (!params.has('online') && isOfflineChaptersActive());
+    const isOff = d.offline === true || (isOfflineChaptersActive());
     if (isOff) {
       const pay = Math.max(0, Math.floor(Number(d.pay) || 0));
       if (pay > 0) addGold(playerEntity, pay);
@@ -31554,7 +31554,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     // CHAP7b (Chapters-Arc 8): the playing account's player guild - a chapter's patron's members pay the Thriving prices.
     // AUDIT CHAP5 C1: asked again, without waiting, when the book's look is old (the seats' own guildId's way) - the book
     // looks first at the Guild tab, so a fresh page's member paid the band's price until it was opened
-    guildId: () => { if (!onlineOn && isOfflineChaptersActive()) return OFFLINE_PATRON_GUILD_ID; const g = guildBook; if (g?.stale?.()) g.refresh().catch(() => {}); return g?.guild?.id ?? null; },
+    guildId: () => { if (isOfflineChaptersActive()) return OFFLINE_PATRON_GUILD_ID; const g = guildBook; if (g?.stale?.()) g.refresh().catch(() => {}); return g?.guild?.id ?? null; },
     // CHAP3c: a hall's chapter's Strength, its band on the hall - AUDIT CHAP3 C6: in the region the chapters are keyed by
     // (the politic map's, as the hall's witness and the board read it), never the location record's. CHAP6d: the whole
     // chapter (chapterSheet.js chapterOf) - its band and its Season on the hall
@@ -31569,7 +31569,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     },
     // CHAP4b: the rank the playing character's seat gives it at a hall of this guild here (the politic region, as the
     // sheet's); and the highest rank DFU's review gives while the Roll holds - 8 and 9 are seats (Chapters-Arc 3.5)
-    chapterSeatRank: (faction) => (!onlineOn && isOfflineChaptersActive() ? offlineSeatRankHere(faction, _questRegionIndex(), worldMinutes()) : seatRankHere(faction)),
+    chapterSeatRank: (faction) => (isOfflineChaptersActive() ? offlineSeatRankHere(faction, _questRegionIndex(), worldMinutes()) : seatRankHere(faction)),
     // CHAP5a (Chapters-Arc 9): the hall's roll - its chapter here (the politic region, as the sheet's), its title and
     // lines off the sheet; null offline, for a chapter the sheet does not name, for a hidden guild
     chapterRoll: (faction) => {
@@ -31583,9 +31583,9 @@ export async function bootWorld(canvas, renderer, params, status) {
     // SEASON1 part three (Seats-Arc 9.2): a seat's Hall of Records - whether a town is a seat while the seats are open, and
     // its Chronicle read as a book's window (null where it cannot be read)
     hallOfRecords: {
-      here: (mapId) => (!onlineOn && isOfflineChaptersActive() ? true : !!seatHere(mapId)),
+      here: (mapId) => (isOfflineChaptersActive() ? true : !!seatHere(mapId)),
       read: async (mapId) => {
-        if (!onlineOn && isOfflineChaptersActive()) {
+        if (isOfflineChaptersActive()) {
           const r = _questRegionIndex() ?? 17;
           return hallOfRecordsWindow({ name: _questLoc()?.name ?? 'Hall of Records', region: r }, [], null, null, offlineHallOfRecordsData(r, playerEntity));
         }

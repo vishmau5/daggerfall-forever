@@ -23,6 +23,7 @@ export const fortFactsOfKey = (/** @type {number} */ key) => BY_KEY.get(key) ?? 
 /** The forts Bunnyfall serves (the fit rules, fortSites.js). */
 export const servedForts = () => FORT_FACTS.filter((f) => f.served);
 /** A map id with the flag bits above the pixel number cleared, as a fort id. */
+// BAY-OWN: the forts stand on the Bay alone, by MapsFile's own id
 export const mapPixelId = (/** @type {number} */ mapId) => (mapId >>> 0) & 0xfffff;
 
 // --- numbers ---------------------------------------------------------------------------------------------------------

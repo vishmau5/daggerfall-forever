@@ -35,6 +35,10 @@ import { MOBILE_TYPES } from '../../src/characters/mobile/mobileTypes.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
+import { existsSync as _exists } from 'node:fs';
+
+/** The account service's deploy workflow is the original project's own; this fork does not carry it. */
+const _deploys = _exists(new URL('../../.github/workflows/account-deploy.yml', import.meta.url));
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const noWait = () => Promise.resolve();
@@ -587,7 +591,7 @@ test('PROF7 wiring: the street and the dungeon stamp and list their bodies for H
   assert.match(c, /craft: \(character, recipe, clean, name, rid, heartwood = false, dye = null, seat = null, cracked = false\) => post\('\/v1\/prof\/craft', \{ character, recipe, clean, name, rid, heartwood, \.\.\.\(dye == null \? \{\} : \{ dye \}\), \.\.\.\(seat == null \? \{\} : \{ seat \}\), \.\.\.\(cracked === true \? \{ cracked: true \} : \{\}\), mint: MINT_VERSION \}\),/);   // PIN MOVED (PROF10): a Lapidary's `cracked` gem; PIN MOVED (AUDIT FB1026d C3): the mint version this build mints
   for (const word of ['prof-hunt-cap', 'prof-hunt-high', 'prof-foe', 'prof-dye']) assert.doesNotMatch(accountRefusalText(word), /problem|could not be read/, word);
   if (existsSync('.github/workflows/account-deploy.yml')) {
-    assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/characters\/dyes\.js"/);
+    if (_deploys) assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/characters\/dyes\.js"/);
   }
   assert.match(src('src/systems/foraging/foragingInstall.js'), /hudText\(brokeMessage\(item\.templateIndex, item\.name\)\);/);
   assert.equal(recipeById('knife:iron').templateIndex, SKINNING_KNIFE.templateIndex);

@@ -141,7 +141,7 @@ test('AUDIT CC-A5 (major): a hand home again stands on her deck - the last of th
 test('AUDIT CC-A6 (major): the bars come down under a dungeon window - the overlay\'s early return draws them covered too', () => {
   const m = rd('src/scenes/worldModes.js');
   // PIN MOVED (RPT1026-FIGHTS WINDOW-ONLINE): the arm's window test is windowHoldsDungeon's - a window holds the dungeon offline, or over a death online (scenes/windowWorld.js)
-  assert.match(m, /if \(windowHoldsDungeon\(dungeonCtx\.uiOverlayActive, aliveUnder\(\)\)\) \{[^\n]*host\.drawCompanionBars\?\.\(\{ proj, view, eye: mwv\.eye \}\);[^\n]*dungeonCtx\.drawOverlay\(canvas\); return true; \}/);
+  assert.match(m, /if \(windowHoldsDungeon\(dungeonCtx\.[\s\S]{0,60}?, aliveUnder\(\)\)\) \{[^\n]*host\.drawCompanionBars\?\.\(\{ proj, view, eye: mwv\.eye \}\);[^\n]*dungeonCtx\.drawOverlay\(canvas\); return true; \}/);
 });
 
 test('AUDIT CC-A7: companions take none of the street\'s (or a building\'s) encounter slots', () => {

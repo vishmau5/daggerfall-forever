@@ -17,7 +17,7 @@ export const nemesisOn = () => ownWorld() && LivingTamrielConfig.nemesis > 0;
 
 /** May this foe, no revenant yet, become one without the mark? `rec` its pool's record, where there is one. */
 export function nemesisMayRise(entity, rec = null) {
-  if (!entity || !nemesisOn()) return false;
+  if (!entity || entity.revenant || !nemesisOn()) return false;   // a named one is its owner's already (a friend's, or one gone)
   // CO-OP: only a foe this player's own street stands - a friend's is the friend's nemesis, and a shared dungeon's nobody's
   if (rec && isOnlinePage() && (rec.puppet || rec._encounter !== true)) return false;
   const kind = entity.mobileType ?? rec?.mobileType;

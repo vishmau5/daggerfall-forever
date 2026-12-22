@@ -13,6 +13,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MOBILE_TYPES } from '../../../src/characters/mobile/mobileTypes.js';
+import '../../lawAsWritten.js';
 
 const _store = new Map();
 globalThis.localStorage = {
@@ -316,6 +317,6 @@ test('REVENANT-COMPANION the world\'s wiring: the sworn stood by the crew\'s own
   assert.match(w, /setRetinueListener\(\(kind, r, extra\) => \{/);
   assert.match(w, /crewAshoreTick\(\);   \/\/ CREW-COMPANIONS: the party stood on the street\n\s*revenantAshoreTick\(\);/);
   const x = read('src/scenes/exteriorFoes.js'), d = read('src/scenes/dungeonContext.js');
-  assert.match(x, /return \[\.\.\.out, \.\.\.corpseBatches\.map\(\(c\) => c\.batch\), \.\.\.portals\.batches\(\)\];/);
+  assert.match(x, /return \[\.\.\.out, \.\.\.corpseBatches\.map\(\(c\) => c\.batch\), \.\.\.portals\.batches\(\)/);
   assert.match(d, /const _dropBatches = \[\.\.\.droppedLoot\.batches\(\), \.\.\.portals\.batches\(\)\];/);
 });

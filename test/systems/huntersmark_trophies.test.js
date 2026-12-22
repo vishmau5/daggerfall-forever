@@ -29,6 +29,10 @@ import { utcDay } from '../../src/net/marksLaw.js';
 import '../../src/systems/professions/profTemplates.js';   // the Mounted Trophy's row, as the game registers it
 import { readFileSync } from 'node:fs';
 import { hostText } from '../hostText.mjs';   // PIN MOVED (HOST-SPLIT PROFESSIONS): the world host whole
+import { existsSync as _exists } from 'node:fs';
+
+/** The account service's deploy workflow is the original project's own; this fork does not carry it. */
+const _deploys = _exists(new URL('../../.github/workflows/account-deploy.yml', import.meta.url));
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
@@ -196,5 +200,5 @@ test('HUNTERS-MARK THE FOUR HOSTS\' WIRING (Bounty-Boards.md 12.8): the streamin
   assert.match(world, /    hunt: huntOnline\(params\.has\('online'\), saveSoon\),\n/);
   assert.match(world, /huntKind\(\{ book: profBook, bodies: \(\) => host\.huntBodies\(\), openLoot: openHuntLoot, trophy: trophyDoor\(saveSoon\) \}\)/);
   assert.match(src('src/ui/enhanced/enhancedMenu.js'), /statsHunt\(detail, \{ el, divider: pxDivider, meter: pxMeter \}\);/);
-  assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/net\/trophyLaw\.js"/);
+  if (_deploys) assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/net\/trophyLaw\.js"/);
 });

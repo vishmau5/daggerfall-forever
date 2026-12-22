@@ -159,7 +159,7 @@ test('the two rails differ only where the question does', () => {
   // ONLINE1: Online joins the boot-only set - "which game" again, the
   // one brought into the shared world.
   assert.deepEqual(boot.filter((x) => !shared.includes(x)),
-    ['Online', 'Continue', 'New Game', 'Test Room']);   // UI-CALM: Online first, as the door asks it
+    ['Online', 'Continue', 'New Game', 'Test Room', 'Mods']);   // UI-CALM: Online first, as the door asks it
   assert.ok(!pause.includes('Test Room'), 'the room is a front door, not a pause row');
   assert.ok(!boot.includes('Enhanced') && !pause.includes('Enhanced'), 'Enhanced is a settings category, not a rail entry (SO1)');
   // FD1: the classic rail is the shared set behind one door
@@ -187,7 +187,7 @@ test('R7/SO1/FT12: the port\'s own switches are the Features home\'s, every one 
   // toggles is a real pref because the registry declared it, which is what the shelf's own table answers here
   for (const m of reg.matchAll(/store: 'prefs', key: '(\w+)'/g)) {
     assert.ok(Object.hasOwn(PREF_DEFAULTS, m[1]), `the home toggles '${m[1]}', which is not a uiPrefs key`);
-    assert.match(reg, new RegExp(`key: '${m[1]}', initial: [^,]+, online: (true|false|'player')`), `${m[1]} declares its default and its online answer on its row`);
+    assert.match(reg, new RegExp(`key: '${m[1]}', initial: [^,]+,(?: classic: [^,]+,)? online: (true|false|'player')`), `${m[1]} declares its default and its online answer on its row`);
   }
   for (const gone of ['music', 'mwfp', 'roads']) assert.ok(!new RegExp(`key: '${gone}`).test(reg), `${gone} has no engine in this tree and must not be a switch`);
   assert.ok(!/not built/.test(reg), 'no row labels a shipped thing a hole');

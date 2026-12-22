@@ -174,7 +174,7 @@ test('physical bulletin and bounty boards stand in the streaming world: the buil
   assert.match(b, /boards: pixelBoards,/, 'list on the pixel');
   const w = src('src/scenes/world.js');
   assert.match(w, /boardTargets/, 'the street\'s host hands the ray the boards');
-  assert.match(w, /news: \(\) => rumorMill\.getNewsOrRumorsForBulletinBoard\(\),/, 'TK-i\'s sign face, the panel\'s');
+  assert.match(w, /news: \(\) => \{\n\s*const list = rumorMill\.getNewsOrRumorsForBulletinBoard\(\);[\s\S]{0,300}?: list;\n\s*\},/, 'TK-i\'s sign face, the panel\'s');
   assert.equal(/bulletin boards, the questor-post greeting\) mount\n  \/\/ with TK-v/.test(w), false, 'the stale "mount with TK-v" note stays rewritten');
   const m = src('src/scenes/worldModes.js');
   assert.match(m, /boardTargets|key: `board:/, 'board in the ray and its press');

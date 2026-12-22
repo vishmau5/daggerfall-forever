@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 import { sdEndMarks } from '../../../src/world/superDungeon/sdDungeon.js';
 import { dungeonEndOf } from '../../../src/world/dungeon/dungeonEnd.js';
 import { RDB_SIDE } from '../../../src/world/rdbLayout.js';
+import '../../lawAsWritten.js';
 
 const S = RDB_SIDE;
 /** A block of the layout at grid (gx, gz) - its name, its origin, its water (the layout's dungeon.blocks shape). */

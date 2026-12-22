@@ -13,6 +13,7 @@
 import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import '../../lawAsWritten.js';
 
 const N = await import('../../../src/systems/revenant/revenant.js');
 const F = await import('../../../src/systems/revenant/revenantFeud.js');

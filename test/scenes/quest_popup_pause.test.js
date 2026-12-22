@@ -75,7 +75,7 @@ test('QUEST-POPUP-PAUSE executed: a pool handed the held frame (0) stands its hu
 test('QUEST-POPUP-PAUSE by source: both outdoor hosts ask the one rule of their own quest box, hand the held clock to both pools and the town\'s answer, and give the mode machine the same read for the interior pools', () => {
   const w = rd('src/scenes/world.js');
   assert.match(w, /const _questBoxHoldsFoes = \(\) => questBoxHoldsFoes\(_questBoxWin, \{ online: onlineOn, onTop: _liveQuestOverlay \}\);/, 'world.js: its box, its slot, its page');
-  assert.match(w, /const foeDt = _questBoxHoldsFoes\(\) \? 0 : dt;\n\s*livePersonBatches\.push\(\.\.\.cityGuards\.update\(foeDt,/, 'world.js: the watch');
+  assert.match(w, /const foeDt = [\s\S]{0,250}?;\n\s*livePersonBatches\.push\(\.\.\.cityGuards\.update\(foeDt,/, 'world.js: the watch');
   assert.match(w, /exteriorFoes\.update\(foeDt, _pf, cam\.pos, _foeSenses\(\)\);/, 'world.js: the encounter pool');
   assert.match(w, /if \(playerSpawned\) _townWatchFrame\(foeDt\);/, 'world.js: the town\'s answer runs on the pools\' clock');
   assert.match(w, /questBoxHoldsFoes: \(\) => _questBoxHoldsFoes\(\),/, 'world.js: the mode machine\'s bag');

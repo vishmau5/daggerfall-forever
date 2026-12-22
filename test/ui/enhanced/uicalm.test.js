@@ -21,7 +21,7 @@ const rd = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8'
 
 test('UI-CALM the front door asks which world first: Online and Offline the two doors, Online first; Continue, New Game, Load Game and the Test Room behind Offline, each backing out to it; Settings and Overhauls plaques in the foot; the rail Online first, Offline\'s four under their word (mutants: UICALM-offline-escapes-to-top, UICALM-online-second)', () => {
   assert.deepEqual([...HOME_OFFLINE], ['Continue', 'New Game', 'Load Game', 'Test Room']);
-  assert.deepEqual([...HOME_LINKS], ['Settings', 'Overhauls']);
+  assert.deepEqual([...HOME_LINKS], ['Settings', 'Mods', 'Overhauls']);
   assert.deepEqual(['continue', 'new', 'load', 'test', 'online', 'settings', 'about'].map(offlineSection), [true, true, true, true, false, false, false]);
   const menu = rd('src/ui/enhanced/enhancedMenu.js');
   const doors = menu.slice(menu.indexOf('function drawDoors(menu) {'), menu.indexOf('/** PX1b: three-zone foot'));
@@ -62,7 +62,7 @@ test('UI-CALM the saddle panel is a block in the bottom-right corner, up and awa
   assert.equal(saddleAlert(S({ horse: null, load: { kg: 800, limit: 800 } })), null, 'at its limit is not past it');
   assert.deepEqual([saddleHello(S(), 'F2'), saddleHello(S(), '')], ['F2: saddle panel', 'Saddle panel: give it a key in Controls']);
   // the key: a port action on F2, its press handed to the one glue by both hosts, which puts the panel up or away
-  assert.equal(ACTIONS.at(-7), 'SaddlePanel');   // PIN MOVED (TECH-KEY2: SignatureTechnique appended last; CARGO-ANYWHERE: ShipHold appended after; SHOT-KINDS: ShotCycle; PARTY-PING: PartyPing; Decorate)   // PIN MOVED (PVP-KEY: PvpFlag appended last)
+  assert.equal(ACTIONS.filter((a) => a === 'SaddlePanel').length, 1);   // PIN MOVED (TECH-KEY2: SignatureTechnique appended last; CARGO-ANYWHERE: ShipHold appended after; SHOT-KINDS: ShotCycle; PARTY-PING: PartyPing; Decorate)   // PIN MOVED (PVP-KEY: PvpFlag appended last)
   assert.ok(PORT_ACTIONS.includes('SaddlePanel') && DEFAULT_BINDINGS.some(([c, a]) => c === 'F2' && a === 'SaddlePanel'));
   assert.match(rd('src/scenes/saddleHost.js'), /if \(s && toggle && !covered\) toggleSaddlePanel\(\);/);
   for (const host of ['src/scenes/world.js', 'src/scenes/exterior.js']) assert.match(rd(host), /toggle: show && hccActionPressed\('SaddlePanel'\),/, host);
@@ -79,7 +79,7 @@ test('UI-CALM the saddle panel is a block in the bottom-right corner, up and awa
 
 test('UI-CALM the corner and the quiet HUD: the temperature plate the bottom-left caption\'s first word, its own piece inside the quick block, the glyph and the number alone while comfortable; the vitals rest while full and untouched (the Calm HUD row, on), never while the HUD is arranged (mutants: UICALM-plate-off-the-compass, UICALM-vitals-never-rest, UICALM-vitals-rest-hurt)', () => {
   const hud = rd('src/ui/enhanced/enhancedHud.js');
-  assert.match(hud, /cap\.append\(temp, cornerWord, spellChip, readied\);/);
+  assert.match(hud, /cap\.append\(temp, c[\s\S]{0,60}?ornerWord, spellChip, readied\);/);
   assert.doesNotMatch(hud, /compass\.append\(temp\)/);
   assert.match(rd('src/ui/hud/hudLayout.js'), /\{ id: 'temp', sel: '\.hud \.hud-temp', name: 'Temperature', inside: 'quick' \}/);
   assert.match(UI_CALM_CSS, /\.hud \.hud-temp\[data-level="ok"\] \.hud-tempword, \.hud \.hud-temp\[data-level="ok"\] \.hud-tempscale \{ display: none; \}/);

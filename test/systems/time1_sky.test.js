@@ -26,6 +26,10 @@ import { raidMapMarks } from '../../src/ui/eventMapMarks.js';
 import { skyState } from '../../src/render/enhancedSky.js';
 import { dayDate } from '../../src/net/nodeLaw.js';
 import { cutoverLines } from '../../tools/skyCutover.mjs';
+import { existsSync as _exists } from 'node:fs';
+
+/** The account service's deploy workflow is the original project's own; this fork does not carry it. */
+const _deploys = _exists(new URL('../../.github/workflows/account-deploy.yml', import.meta.url));
 
 const rd = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const SWITCH = SKY_SEGMENTS[0];
@@ -133,7 +137,7 @@ test('TIME1 the tool: tools/skyCutover.mjs lists the aligned instants, and says 
 test('TIME1 the bundles: the relay never reaches the sky (RELAY_VERSION is not moved by it); the account service does, through the professions\' day, and its deploy filter names it', () => {
   assert.ok(!graph('server/src/index.js').includes('src/net/skyLaw.js'), 'the relay bundles no sky');
   assert.ok(graph('server-account/src/index.js').includes('src/net/skyLaw.js'), 'the account service bundles it (nodeLaw.js dayDate)');
-  assert.match(rd('.github/workflows/account-deploy.yml'), /- "src\/net\/skyLaw\.js"/);
+  if (_deploys) assert.match(rd('.github/workflows/account-deploy.yml'), /- "src\/net\/skyLaw\.js"/);
   assert.doesNotMatch(rd('src/net/wire.js'), /skyLaw|SKY_SEGMENTS/, "the wire's bytes are the relay's: the sky is not in them");
 });
 

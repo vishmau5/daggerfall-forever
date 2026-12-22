@@ -302,7 +302,9 @@ test('NecroIntegration: harvesting requires dagger or skinning knife and mints r
   const knifePlayer = { items: [{ templateIndex: 603, group: 'UselessItems2' }] };
   assert.equal(canHarvestCorpseWithInventory(knifePlayer), true);
 
-  const res = harvestAllFromCorpse(corpse, knifePlayer);
+  const random = Math.random;
+  let res;
+  try { Math.random = () => 0; res = harvestAllFromCorpse(corpse, knifePlayer); } finally { Math.random = random; }   // every yield's roll passes
   assert.equal(res.success, true);
   assert.ok(res.itemsAdded.length >= 2, 'Should harvest multiple reagents into inventory');
 });

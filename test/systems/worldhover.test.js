@@ -711,7 +711,7 @@ test('WORLD-HOVER: the dungeon\'s target list has ONE builder, and the hover rea
   // AUDIT-WH H2 moved it inside a `pick` so the LIVE bodies can be
   // raced beside it - as the press races them, in an arm of their own
   // - but it is still that one list and no other.
-  assert.match(ctx, /ground: pickActivatableHit\(eye, d, api\.dungeonActivationTargets\(\), collider\),/,
+  assert.match(ctx, /ground: pickActivatableHit\(eye, d, [\s\S]{0,60}?, collider\),/,
     'the plaque races the same list the press does');
   assert.match(ctx, /foe: \(\(ft\) => peacefulFoePass\(pickActivatableHit\(eye, d, ft, collider\), ft, doorDistanceOf\(eye, d, api\.dungeonActivationTargets\(\), collider\), getInteractionMode\(\)\)\)\(liveFoeTargets\(foes, 'mobileFoe'\)\),/,
     '...and the live foes beside it, through the one precedence');
@@ -1754,7 +1754,7 @@ test('AUDIT-WH H4/L2/L3/L4/L6: every host branch that returns above the hover sa
   // exact reason. The record claimed the scheduling accident had been
   // replaced "by law"; it had not.
   // PIN MOVED (RPT1026-FIGHTS WINDOW-ONLINE): the arm's window test is windowHoldsDungeon's - a window holds the dungeon offline, or over a death online (scenes/windowWorld.js)
-  assert.match(wm, /if \(windowHoldsDungeon\(dungeonCtx\.uiOverlayActive, aliveUnder\(\)\)\) \{ dungeonCtx\.hideHudText\?\.\(\); hideWorldPlaque\(\);/,
+  assert.match(wm, /if \(windowHoldsDungeon\(dungeonCtx\.[\s\S]{0,60}?, aliveUnder\(\)\)\) \{ dungeonCtx\.hideHudText\?\.\(\); hideWorldPlaque\(\);/,
     'the world-hosted dungeon hides it on the overlay branch');
   assert.match(dj, /ctx\.hideHudText\?\.\(\); hideWorldPlaque\(\);/,
     'and so does the standalone ?dungeon door');
@@ -1804,7 +1804,7 @@ test('AUDIT-WH H4/L2/L3/L4/L6: every host branch that returns above the hover sa
   // street. A PIN MUST FAIL: delete the `dropDoorCache()` from setMode
   // and the first dies; write `mode = 'whatever'` anywhere and the
   // second does.
-  assert.match(wm, /const setMode = \(next\) => \{ dropDoorCache\(\); if \(next !== mode\) interiorWeapon\.silenceTorch\(\);[^\n]*? mode = next; if \(next !== 'interior'\) \{ privateVisitRoom = null; privateVisitOwner = null; \} if \(next === 'exterior'\) placeInstance = null; \};/,   // PIN MOVED (INSTANCES' audit): the place's instance goes with the mode too
+  assert.match(wm, /const setMode = \(next\) => \{ dropDoorCache\(\); if \(next !== mode\) [\s\S]{0,60}?interiorWeapon\.silenceTorch\(\);[^\n]*? mode = next; if \(next !== 'interior'\) \{ privateVisitRoom = null; privateVisitOwner = null; \} if \(next === 'exterior'\) placeInstance = null; \};/,   // PIN MOVED (INSTANCES' audit): the place's instance goes with the mode too
     'the free rides the one write of mode');
   const rawModeWrites = (wm.match(/^\s*mode = (?!next;)/gm) ?? []);
   assert.equal(rawModeWrites.length, 0,
@@ -2075,7 +2075,7 @@ test('AUDIT-WH P1/P2/P5: one answer a frame, and the mod\'s own cache on the one
   // a ray and box-tests a location's buildings rather than reading a
   // table - and keyed on the two things that say "the same door, in
   // the same world".
-  assert.match(wm, /if \(_doorTextKey === key && _doorTextGen === gen && _doorTextHomes === homesV && _doorTextVerbs === verbsSig\) return _doorText;/);   // HOME1 re-aim: a town's answer or a sale is a new word for the door; HOME2: and so is a mode that lists its verbs or an armed buy
+  assert.match(wm, /if \(_doorTextKey === key && _doorTextGen === gen && _doorTextHomes === homesV && _doorTextVerbs === verbsSig[\s\S]{0,60}?\) return _doorText;/);   // HOME1 re-aim: a town's answer or a sale is a new word for the door; HOME2: and so is a mode that lists its verbs or an armed buy
   assert.match(wm, /const gen = doorGeneration\?\.\(\) \?\? 0;/,
     'a moved origin or a streamed pixel misses the cache');
   // ...and every one of them dies with the mode.

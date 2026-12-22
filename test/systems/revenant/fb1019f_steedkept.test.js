@@ -12,6 +12,7 @@
 import '../../modsOff.js';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import '../../lawAsWritten.js';
 
 const _store = new Map();
 globalThis.localStorage = {

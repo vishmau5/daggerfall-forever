@@ -14,6 +14,7 @@ import { appStorage } from './appStorage.js';
 import { characterIdOf } from './characterId.js';
 import { registerModSaveData } from './modSaveData.js';
 import { isOfflineProfessionsActive } from './offlineProfessions.js';
+import { privateServer } from '../net/privateServer.js';   // CO-OP: a private server has no account service - each player's chapters are their own save's
 import { regionRiskTierOf } from './regionRisk.js';
 import { REGION_TEMPLES } from '../formats/mapsFile.js';
 import { GUILD_FACTION_IDS, DIVINES, ORDERS } from './guild/guildFactions.js';
@@ -186,7 +187,7 @@ export function isOfflineChaptersActive() {
     FORK_FLAGS.ENABLE_OFFLINE_CHAPTERS &&
       getPref('offlineChapters') !== false &&
       isOfflineProfessionsActive() &&
-      !isOnlinePage(),
+      (!isOnlinePage() || !!privateServer()),
   );
 }
 

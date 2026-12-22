@@ -30,6 +30,7 @@ import { carriedPieces } from '../../src/systems/item/itemIds.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { corpseTextureOf } from '../../src/scenes/corpseMarker.js';   // AUDIT DEX A1: the corpse mints read it
 import { RAY_DISTANCE } from '../../src/player/activate.js';
+import '../lawAsWritten.js';
 
 const SRC = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
 const AST = acorn.parse(SRC, { ecmaVersion: 'latest', sourceType: 'module' });

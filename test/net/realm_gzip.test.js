@@ -29,6 +29,10 @@ import { d1 } from '../accountDb.mjs';
 import { r2, freshSave } from '../realmSeat.mjs';
 import { _resetKeyForTests } from '../../server-account/src/signing.js';
 import { ACCEPTED } from '../../src/net/legalLaw.js';
+import { existsSync as _exists } from 'node:fs';
+
+/** The account service's deploy workflow is the original project's own; this fork does not carry it. */
+const _deploys = _exists(new URL('../../.github/workflows/account-deploy.yml', import.meta.url));
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const MiB = 1024 * 1024;
@@ -278,5 +282,5 @@ test('REALM-GZIP by source: every host that sends a realm save hands on the serv
   const menu = src('src/ui/enhanced/enhancedMenu.js');
   assert.match(menu, /realmPut\(io, made\.data\.id, \{ lease: made\.data\.lease, seq: 1, summary: realmSummaryOf\(copy\) \}, JSON\.stringify\(copy\), \{ gzip: made\.data\.gzip === true \}\)/);
   // and the Worker bundles the law: the deploy fires on it
-  assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/net\/realm\/realmSaveCodec\.js"/);
+  if (_deploys) assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/net\/realm\/realmSaveCodec\.js"/);
 });

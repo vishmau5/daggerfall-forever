@@ -152,7 +152,7 @@ test('Stage1 LT Parity: HeldMapWindow hover shows Living Tamriel & Apotheosis to
 
 test('Stage1 LT Parity: world.js emits mapId for quest sites and tele2crisis falls back to worldPlaces.inTheatre', () => {
   const worldSrc = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
-  assert.match(worldSrc, /setLivingQuestSitesProvider\(\(\) => \{[\s\S]{0,400}mapId:\s*p\.mapId,/);
+  assert.match(worldSrc, /setLivingQuestSitesProvider\(\(\) => \{[\s\S]{0,900}?mapId:\s*sd\.mapId,/);
   const teleArm = worldSrc.slice(worldSrc.indexOf('tele2crisis: async'), worldSrc.indexOf('spawnFoe: async'));
   assert.match(teleArm, /worldPlaces\?\.inTheatre\?\.\(theatre\)/);
 });

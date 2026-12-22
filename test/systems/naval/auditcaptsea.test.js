@@ -233,7 +233,7 @@ test('AUDIT CAPTAIN\'S SEA S6: the glass holds only a ship an eye could find - b
   b.retiring = true; b.fade = 0.4;
   assert.equal(hold(d, b, 0.1), null, 'the sea has let her go');
   // the world's: its own sight cache, from the eye along the land's collider
-  assert.match(hostText('src/scenes/world.js'), /sightBlocked: \(id, point\) => glassSight\.blocked\(player\.collider, \[cam\.pos\[0\] \+ _dwEyeOffset\[0\], cam\.pos\[1\] \+ _dwEyeOffset\[1\], cam\.pos\[2\] \+ _dwEyeOffset\[2\]\], id, point\),/);
+  assert.match(hostText('src/scenes/world.js'), /sightBlocked: \(id, point\) => glassSight\.blocked\(player\.collider, \[cam\.pos\[0\] \+ _dwEyeOffset\[0\], cam\.pos\[1\] \+ _dwEyeOffset\[1\], cam\.pos\[2\] \+ _dwEyeOffset\[2\]\], id, point/);
 });
 
 test('AUDIT CAPTAIN\'S SEA S7: her guns out ON ME tell her colours - never a fight with another ship far off (a pirate at a merchantman 1.2 km away was made out by it) (mutants: the target gate)', async () => {

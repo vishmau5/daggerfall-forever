@@ -614,7 +614,7 @@ test('S40 hosts: all four can now rest, and each supplies its own place', () => 
     // first version compared them raw, so an arm hoisted ABOVE the
     // guard gave indexOf === -1 and the `<` passed vacuously - the
     // exact escape the assertion existed to catch.
-    const g = s.indexOf("if (!townTalk.overlayActive && (modes?.mode ?? 'exterior') === 'exterior') {");
+    const g = Math.max(s.indexOf("if (!townTalk.overlayActive && (modes?.mode ?? 'exterior') === 'exterior') {"), s.indexOf("if (!townTalk.overlayActive && !isTacticalSimPaused() && (modes?.mode ?? 'exterior') === 'exterior') {"));   // the tactical pause holds the ladder too
     assert.ok(g > 0, `${f}: the ladder guard was not found`);
     const ladder = s.slice(g);
     const at = ladder.indexOf('hudCtx.toggleRest()');
@@ -1616,7 +1616,7 @@ test('S40 IsResting: the THIRD consumer - no per-minute fatigue drain while rest
     const e = mk(); e.isResting = resting;
     setWorldMinutes(1000);
     const t = createPlayerTicker(e, {});
-    for (let i = 0; i < 6; i++) t.advance(10);
+    for (let i = 0; i < 6; i++) t.tick(60 / 12 * 10, { swimming: true, running: false });   // KIT106: walking and standing charge nothing - the per-minute drain is a swimmer's
     return 6400 - e.fatigue;
   };
   assert.ok(hour(false) > 0, 'awake, the per-minute drain bills');

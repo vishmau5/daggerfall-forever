@@ -1,9 +1,11 @@
 // TITLE-MUSIC: the title screen's music from the player's own files - never bundled, never uploaded. The list and the
 // pick are Layout's (android/web/android.js); with nothing picked the game's original theme plays.
+import { appStorage } from './appStorage.js';
+
 const DB = 'dff-title-music', STORE = 'file', PICK = 'dff.android.titlePick', OLD_NAME = 'dff.android.titleMusic';
 
 /** What is picked: 'original', 'morrowind' (the title track of attached Morrowind data) or an added track's key. */
-export function titlePick(store = globalThis.localStorage) {
+export function titlePick(store = appStorage()) {
   try { return store.getItem(PICK) || (store.getItem(OLD_NAME) ? 'theme' : 'original'); } catch { return 'original'; }
 }
 

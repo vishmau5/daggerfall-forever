@@ -18,20 +18,20 @@ const potions = (m) => () => stockGuildPotions({ quality: 10, gameMinutes: m });
 
 test('GUILD-SHELF: the report - a fresh mint on the same day hands the whole lot back, bought potions and all', () => {
   const a = dayShelf(null, 'BuyPotions', DAY, potions(DAY));
-  assert.equal(a.items.length, 11, 'quality + 1 potions');
-  a.items.splice(0, 11);   // bought out
+  assert.equal(a.items.length, 12, 'quality + 1 potions and the toxic flask (THROW-TOXIC)');
+  a.items.splice(0, 12);   // bought out
   const b = dayShelf(null, 'BuyPotions', DAY + 5, potions(DAY + 5));
-  assert.equal(b.items.length, 11, 'no kept shelf: the same day seeds the same full lot');
+  assert.equal(b.items.length, 12, 'no kept shelf: the same day seeds the same full lot');
 });
 
 test('GUILD-SHELF: a bought potion stays bought - the reopen finds the shelf as it was left', () => {
   const store = {};
   const first = dayShelf(store, 'BuyPotions', DAY, potions(DAY));
-  assert.equal(first.items.length, 11);
+  assert.equal(first.items.length, 12);
   const bought = first.items.splice(0, 3);   // the trade window's transfer out of the live array
   const again = dayShelf(store, 'BuyPotions', DAY + 30, potions(DAY + 30));
   assert.equal(again, first, 'the kept shelf, not a fresh mint');
-  assert.equal(again.items.length, 8);
+  assert.equal(again.items.length, 9);
   for (const it of bought) assert.ok(!again.items.includes(it), 'nothing bought is back on it');
 });
 
@@ -42,7 +42,7 @@ test("GUILD-SHELF: the next day restocks it, and the new day's shelf is the one 
   const tomorrow = DAY + MINUTES_PER_DAY;
   const next = dayShelf(store, 'BuyPotions', tomorrow, potions(tomorrow));
   assert.notEqual(next, first);
-  assert.equal(next.items.length, 11);
+  assert.equal(next.items.length, 12);
   assert.equal(store.BuyPotions, next);
   // and the day boundary is the stock's own: the last minute of today is still today
   const lastMinute = (Math.floor(DAY / MINUTES_PER_DAY) + 1) * MINUTES_PER_DAY - 1;
@@ -58,7 +58,7 @@ test('GUILD-SHELF: each service keeps its own shelf', () => {
   const g = dayShelf(store, 'BuySoulgems', DAY, () => stockSoulGems({ quality: 10, gameMinutes: DAY }));
   assert.notEqual(p, g);
   g.items.splice(0, 1);
-  assert.equal(dayShelf(store, 'BuyPotions', DAY, potions(DAY)).items.length, 11, "the gems bought are not the potions'");
+  assert.equal(dayShelf(store, 'BuyPotions', DAY, potions(DAY)).items.length, 12, "the gems bought are not the potions'");
   assert.equal(dayShelf(store, 'BuySoulgems', DAY, () => []).items.length, g.items.length);
 });
 
@@ -72,13 +72,13 @@ test('GUILD-SHELF: the kept shelf rides the scene hand-off and the save; an olde
   const loaded = restoreSceneCache(createSceneCache(), JSON.parse(JSON.stringify(snapshotSceneCache(cache))));
   const back = restoreCachedScene(loaded, 'hall');
   assert.equal(back.guildShelves.BuyPotions.day, shelf.day);
-  assert.equal(back.guildShelves.BuyPotions.items.length, 7);
+  assert.equal(back.guildShelves.BuyPotions.items.length, 8);
   assert.notEqual(back.guildShelves.BuyPotions.items, shelf.items, 'detached from the live shelf');
   // the host's next open after the walk back in finds the bought-down shelf
-  assert.equal(dayShelf(back.guildShelves, 'BuyPotions', DAY + 60, potions(DAY + 60)).items.length, 7);
+  assert.equal(dayShelf(back.guildShelves, 'BuyPotions', DAY + 60, potions(DAY + 60)).items.length, 8);
   // the plain hand-off (no save between) is detached too - the scene being torn down keeps nothing of it
   const direct = restoreCachedScene(cache, 'hall');
-  assert.equal(direct.guildShelves.BuyPotions.items.length, 7);
+  assert.equal(direct.guildShelves.BuyPotions.items.length, 8);
   assert.notEqual(direct.guildShelves.BuyPotions.items, shelf.items, 'a copy, not the live array');
   cacheScene(cache, 'old', { lootContainers: [], actionDoors: [] });
   assert.deepEqual(restoreCachedScene(cache, 'old').guildShelves, {});
@@ -99,7 +99,7 @@ test('GUILD-SHELF: all three guild Buy arms mint through the day shelf, and the 
 
 test('AUDIT GUILD-SHELF A10: the magic shelf is the day\'s FOR WHAT IT WAS MINTED FROM - the soul gems the rank opens, the level and the body its items are rolled for - so a member promoted at noon sees the gems that day; a past day\'s shelf goes when the day\'s is kept (mutants: the key without its inputs; the stale day kept)', () => {
   const src = readFileSync(new URL('../../src/scenes/worldModes.js', import.meta.url), 'utf8');
-  assert.match(src, /const sellsSoulGems = canAccessService\(guild, membership, 'BuySoulgems'\);\s*\n\s*const playerLevel = playerEntity\.level \?\? 1, gender = playerEntity\.gender \?\? 0;\s*\n\s*const shelf = guildShelf\(`BuyMagicItems\|\$\{sellsSoulGems \? 1 : 0\}\|\$\{playerLevel\}\|\$\{gender\}`, \(\) => stockGuildMagicItems\(\{/);
+  assert.match(src, /const sellsSoulGems = canAccessService\(guild, membership, 'BuySoulgems'\);[\s\S]{0,320}?\n\s*const playerLevel = playerEntity\.level \?\? 1, gender = playerEntity\.gender \?\? 0;\s*\n\s*const shelf = guildShelf\(`BuyMagicItems\|\$\{sellsSoulGems \? 1 : 0\}\|\$\{gemTier\}\|\$\{playerLevel\}\|\$\{gender\}`, \(\) => stockGuildMagicItems\(\{/);
   const DAY = 40 * MINUTES_PER_DAY + 600;
   const store = {};
   let minted = 0;

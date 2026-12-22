@@ -5,6 +5,7 @@
 // no fatigue, no strike. Use one from the Android Tool > Abilities tab, or the Utility key (Ability 8, Android U) for the
 // one chosen there. The Wayfarer's Anchor pair uses the game's own Mark / Recall anchor (the Teleport spell's).
 // Off with the Controls switch "Bunnyfall weapon abilities".
+import { appStorage } from '../../../systems/appStorage.js';
 import { getPref } from '../../../systems/uiPrefs.js';
 import { applySpell, removeBundleNamed } from '../../../systems/effects.js';
 import { playerDoor } from '../../../systems/playerDoor.js';
@@ -57,7 +58,7 @@ let _say = (/** @type {string} */ _t) => {};
 /** @type {any} */
 let _entity = null;
 const PICK_KEY = 'dff.bfUtility';
-let _pick = (() => { try { return globalThis.localStorage?.getItem(PICK_KEY) ?? null; } catch { return null; } })();
+let _pick = (() => { try { return appStorage()?.getItem(PICK_KEY) ?? null; } catch { return null; } })();
 
 function hostileNear() {
   const door = playerDoor();
@@ -120,7 +121,7 @@ export function bfUseUtility(/** @type {string} */ id, /** @type {any} */ entity
 export function bfPickUtility(/** @type {string} */ id) {
   if (!BF_UTILITIES[/** @type {keyof typeof BF_UTILITIES} */ (id)]) return false;
   _pick = id;
-  try { globalThis.localStorage?.setItem(PICK_KEY, id); } catch { /* the pick holds for the session */ }
+  try { appStorage()?.setItem(PICK_KEY, id); } catch { /* the pick holds for the session */ }
   return true;
 }
 /** The utility the key uses: the pick if learned, else the highest-ranked learned one (Trailblazer first at 10). */

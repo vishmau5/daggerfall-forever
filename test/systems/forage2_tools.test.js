@@ -302,7 +302,7 @@ test('FORAGE1: a General Store and a Pawn Shop shelve the tools by DFU\'s own cu
   const { BUILDING_TYPES } = await import('../../src/world/buildingNames.js');
   const { customItemsForGroup } = await import('../../src/systems/item/itemTemplates.js');
   _resetModSettings();
-  assert.deepEqual(customItemsForGroup('UselessItems2'), [1600, 1601, 1602, 1603, 1604, 1605, 1606, 1607, 1608, 1609, 1610, 1611]);
+  assert.deepEqual(customItemsForGroup('UselessItems2'), [603 /* the Skinning Knife */, 1600, 1601, 1602, 1603, 1604, 1605, 1606, 1607, 1608, 1609, 1610, 1611]);
   const foraging = (shelf) => shelf.map((i) => i.templateIndex).filter((t) => t >= 1600 && t <= 1611).sort((a, b) => a - b);
   // every stock roll passes (Random.Range(0, 100) = 0): rarity against the shop's quality decides
   const general = foraging(stockShopShelf({ buildingType: BUILDING_TYPES.GeneralStore, quality: 20 }, player(), { rolls: () => 0 }));

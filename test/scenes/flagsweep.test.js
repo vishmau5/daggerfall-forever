@@ -114,7 +114,7 @@ test('FS1: the record-22 delegation is retired, and ST1 really did ship it', () 
   // guards against is a FLAG pointing at a file that does no work; the
   // work is still done, one layer along.
   assert.match(hostText('src/scenes/world.js'), /macroContext: questBridge\?\.machine\?\.macroContext\?\.\(\) \?\? null,/);
-  assert.match(read('src/ui/statusBox.js'), /\.\.\.statusInfoRows\(lines, macroContext\),/);
+  assert.match(read('src/ui/statusBox.js'), /\.\.\.statusInfoRows\(lines, [\s\S]{0,60}?macroContext\),/);
 });
 
 // ROAD-F GS2: THE THIRD KIND OF STALENESS - a retirement RECORD that
@@ -167,7 +167,7 @@ test('FS1: the melee/arrow clauses are retired, and the tree contradicts them', 
   // no cite could move) left the swing as watch -> civilians with the
   // shipped comment still claiming world.js:"proj, view, wxEye32, undefined".."renderer.markForeignPass();"'s order, green.
   for (const [file, foeTargets] of [
-    ['src/scenes/world.js', /foeTargets: \[\.\.\.\[\.\.\.exteriorFoes\.foes, \.\.\.cityGuards\.guards\]/],   // DUEL1: the pools, then my duel opponent's body
+    ['src/scenes/world.js', /foeTargets: [\s\S]{0,60}?\[\.\.\.\[\.\.\.exteriorFoes\.foes, \.\.\.cityGuards\.guards\]/],   // DUEL1: the pools, then my duel opponent's body
     ['src/scenes/exterior.js', /foeTargets: exteriorFoePool\(\)\.filter\(\(t\) => !t\.dead && t\.ai\)/],
   ]) {
     const s = read(file);

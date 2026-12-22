@@ -11,6 +11,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import '../../lawAsWritten.js';
 
 const _store = new Map();
 globalThis.localStorage = {

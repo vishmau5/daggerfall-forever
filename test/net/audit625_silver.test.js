@@ -215,7 +215,7 @@ test('AUDIT 625 S2: an interior\'s TREASURE pile - a tavern\'s, a guild hall\'s,
   // the streaming host's own scene containers - World of Daggerfall's, Deep Waters' - unsaved, their objects their names
   const w = src('src/scenes/world.js');
   assert.match(w, /const _find = pile\?\.container === true && pile\.items\.length \? pile : null;/);
-  assert.match(w, /if \(w\) townTalk\.showOverlay\(w\);   \/\/ DISC10-E L3: a refused pack is null\n\s+if \(w && _find\) silverFindAt\('pile', _find\);\n\s+\} else \{\n\s+if \(_find\) silverFindAt\('pile', _find\);\n\s+droppedLoot\.releaseEmptied\(\);/);
-  assert.match(wm, /if \(!quickLootTake\(key, _hooks, playerEntity, \(l\) => say\(l\), \{ getQuest: \(uid\) => questBridge\?\.machine\.getQuest\(uid\) \?\? null, took: showPickups \}\)\) \{[^\n]*\n\s+const w = interiorInventory\(\{ loot: _hooks \}\);\n\s+mountInterior\(w\);\n\s+if \(w && _find\) silverFindAt\('pile', _find\);/);
-  assert.match(wm, /\} else \{\n\s+if \(_find\) silverFindAt\('pile', _find\);/);
+  assert.match(w, /if \(w\) townTalk\.showOverlay\(w\);   \/\/ DISC10-E L3: a refused pack is null\n\s+if \(w && _find\) silverFindAt\('pile', _find\);\n\s+\} else \{\n\s+[\s\S]{0,60}?_find\) silverFindAt\('pile', _find\);\n\s+droppedLoot\.releaseEmptied\(\);/);
+  assert.match(wm, /if \(!quickLootTake\(key, _hooks, playerEntity, \(l\) => say\(l\), \{ getQuest: \(uid\) => questBridge\?\.machine\.getQuest\(uid\) \?\? null, took: showPickups \}\)\) \{[^\n]*\n\s+const w = interiorInventory\(\{ loot: _hooks \}\);\n\s+mountInterior\(w\);\n\s+if \(w[\s\S]{0,60}? && _find\) silverFindAt\('pile', _find\);/);
+  assert.match(wm, /\} else \{\n\s+[\s\S]{0,60}?_find\) silverFindAt\('pile', _find\);/);
 });

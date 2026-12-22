@@ -686,7 +686,7 @@ test('AUDIT UICALM-FIRM1 L5 H2/H3: the hosts - every strike and spell at a playe
   const spells = [...w.matchAll(/siegeSpellNumbers\(sp, /g)].map((m) => w.slice(m.index - 48, m.index));
   assert.ok(spells.length >= 3);
   for (const pre of spells) assert.match(pre, /withoutFirmament\(playerEntity, \(\) => $/, pre);
-  assert.match(w, /\n {2}setFirmamentOnline\(params\.has\('online'\)\);/);
+  assert.match(w, /\n {2}setFirmamentOnline\(cloudPlay\);/);
   assert.match(w, /\n {4}setFirmamentOnline\(false\);   \/\/ FIRM1: the sky sleeps offline/);
   assert.match(w, /\n {2}firmBook\?\.onChange\(\(st\) => setFirmamentTree\(st\.tree\)\);/);
   assert.match(w, /announceRenownRise\(level, \{ stars: starsFor\(level\) - starsFor\(was\),/);

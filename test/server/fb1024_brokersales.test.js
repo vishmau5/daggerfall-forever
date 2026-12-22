@@ -13,6 +13,10 @@ import { brokerRidOk } from '../../server-account/src/brokerSales.js';
 import { EG_PANOPLY_IDS, EG_SINK_EMBERS } from '../../src/net/eliteGates/egPay.js';
 import { INSIGNIA, BROKER_RID_RE, mintBrokerRid } from '../../src/net/insignia.js';
 import { arenaWeekOf } from '../../src/net/arena/arenaLaw.js';
+import { existsSync as _exists } from 'node:fs';
+
+/** The account service's deploy workflow is the original project's own; this fork does not carry it. */
+const _deploys = _exists(new URL('../../.github/workflows/account-deploy.yml', import.meta.url));
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const AURA = INSIGNIA.find((o) => o.kind === 'aura');
@@ -99,5 +103,5 @@ test('BROKER-RID the migration and the route\'s word', () => {
   const m = src('server-account/migrations/0174_broker_sales.sql');
   assert.match(m, /CREATE TABLE IF NOT EXISTS broker_sales \(\n  account TEXT NOT NULL,\n  rid     TEXT NOT NULL,\n  kind    TEXT NOT NULL,\n  item    TEXT,\n  at      INTEGER NOT NULL,\n  settled INTEGER NOT NULL DEFAULT 0,\n  asked_by TEXT,\n  PRIMARY KEY \(account, rid\),/);
   assert.match(src('server-account/src/index.js'), /\/\/   POST \/v1\/broker\/settle \{ rid, nonce \}/);
-  assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/net\/insignia\.js"/, 'the Worker bundles the id\'s law');
+  if (_deploys) assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/net\/insignia\.js"/, 'the Worker bundles the id\'s law');
 });

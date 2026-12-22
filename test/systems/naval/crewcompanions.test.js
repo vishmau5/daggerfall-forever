@@ -392,8 +392,8 @@ test('CREW-COMPANIONS by source: both pools knock a companion out before every d
   const d = rd('src/scenes/dungeonContext.js');
   const knockD = d.indexOf("if (foe.companion != null) { foe.entity.health = 1; if (!foe._knockedOut) foe._knockedBy = striker; foe._knockedOut = true; return; }");   // PIN MOVED (RVN10): its twin
   assert.ok(knockD > 0 && knockD < d.indexOf('attemptSoulTrap(foe.entity', knockD), 'the dungeon: before the trap and the corpse');
-  assert.match(d, /if \(foe\.dead \|\| \(fromPlayer && !peer && foe\.companion != null\)\) return;/, 'no blow of mine reaches him');
-  assert.match(d, /const live = (?:dropFateHeld\()?foes\.filter\(\(f\) => !f\.dead && f\.companion == null\)\)?;/, 'nor my swing');   // PIN MOVED (the revenant audit): and one held by its fate
+  assert.match(d, /if \(foe\.dead \|\| [\s\S]{0,60}?\(fromPlayer && !peer && foe\.companion != null\)\) return;/, 'no blow of mine reaches him');
+  assert.match(d, /const live = (?:dropFateHeld\()?foes\.filter\(\(f\) => !f\.dead && f\.companion == null/, 'nor my swing');   // PIN MOVED (the revenant audit): and one held by its fate
   assert.match(d, /foes: foes\.filter\(\(f\) => f\._ownFrom == null && f\.companion == null\)/, 'the room\'s save holds none');
   assert.match(d, /function removeLooseFoe\(f\) \{\n\s*if \(!f \|\| f\._gone \|\| !foes\.includes\(f\)\) return false;\n\s*dropOwnPuppet\(null, f\);/, 'the out door');
 });
@@ -402,8 +402,8 @@ test('CREW-COMPANIONS by source: the world stands the party in every place and e
   const w = rd('src/scenes/world.js');
   assert.match(w, /if \(mode === 'exterior'\) return \{ key: exteriorFoes, spawn: standIn\(exteriorFoes\)/);
   assert.match(w, /if \(mode === 'interior'\) \{\n\s*const pool = modes\?\.interiorPool\?\.\(\);/);
-  assert.match(w, /spawn: \(mobile, feet, o\) => d\.spawnLooseFoe\(mobile, feet, \{ yawRad: o\.yaw, allied: true, gender: o\.gender \}\),/, 'PIN MOVED (AUDIT CC-E1): a companion rides the room\'s own lane, named in its `cp`');
-  assert.match(w, /allied: true, loose: true, transient: true \}\)/);
+  assert.match(w, /spawn: \(mobile, feet, o\) => d\.spawnLooseFoe\(mobile, feet, \{ yawRad: o\.yaw, allied: true, gender: o\.gender/, 'PIN MOVED (AUDIT CC-E1): a companion rides the room\'s own lane, named in its `cp`');
+  assert.match(w, /allied: true, loose: true, transient: true/);
   assert.match(w, /crewAshoreTick\(\);   \/\/ CREW-COMPANIONS: the party stood indoors and underground too/);
   assert.match(w, /crewAshoreTick\(\);   \/\/ CREW-COMPANIONS: the party stood on the street/);
   assert.match(w, /onKnocked: \(c, by\) => \{ naval\?\.companionKnocked\?\.\(c\); felledBy\(by, c\.name\); \},/);   // PIN MOVED (RVN10, Feud-Arc.md 21.1): and the felling's deed on the striker

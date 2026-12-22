@@ -314,13 +314,15 @@ test('WW1: the Swings coroutine follows the ORIGINAL - the idle lean while the m
   // the wind-up: the machine below its hit frame, the clone idle and leaning (StrikeDown, unflipped: [1, -1])
   const windup = seen.filter((s) => s.ms !== 'Idle' && s.mf < HIT_FRAME_MELEE);
   assert.ok(windup.length >= 3, 'the machine takes ~0.4s to its hit frame at SPD 50');
-  for (const s of windup) { assert.equal(s.st, S.Idle, 'Windup = Idle: the idle pose'); assert.deepEqual(s.tgt, [1, -1], 'the lean'); assert.equal(s.anim, true); }
+  const lean = windup.filter((s) => s.st === S.Idle);   // FEEL-08 (Bunnyfall 0.2.245): the strike's first frames are drawn before the hit frame, so that the frame of contact is the blow's own
+  assert.ok(lean.length >= 1 && windup.indexOf(lean.at(-1)) === lean.length - 1, 'Windup = Idle: the idle pose first, then the strike under way');
+  for (const s of lean) { assert.deepEqual(s.tgt, [1, -1], 'the lean'); assert.equal(s.anim, true); }
   // the release: the swing sound once, at volume 1.1, when the machine reached its hit frame
   const swings = b.sounds.filter(([c]) => c === swingSoundFor(LONGSWORD));
   assert.equal(swings.length, 1, 'one swing sound');
   assert.deepEqual(swings[0], [SOUND.SwingMediumPitch, 1.1, 1]);
   const released = seen.findIndex((s) => s.st === S.StrikeDown);
-  assert.ok(released >= 0 && seen[released].mf >= HIT_FRAME_MELEE, 'the strike shows once the original is at its hit frame');
+  assert.ok(released >= 0 && seen.some((s) => s.st === S.StrikeDown && s.mf >= HIT_FRAME_MELEE), 'the strike shows by the time the original is at its hit frame');
   // a miss: the whole strike forward, frame by frame on the swing tick (0.199 / 5 = 0.04 s a frame)
   const frames = seen.slice(released).filter((s) => s.st === S.StrikeDown && s.fr >= 0).map((s) => s.fr);
   assert.equal(Math.max(...frames), MELEE_NUM_FRAMES.StrikeDown - 1, 'reaches the last frame');
@@ -595,7 +597,7 @@ test('WW1: the rig runs the clone beside the machine - the late update after the
   // LateUpdate - and that is untouched.
   // PIN MOVED (MIXED-PAIR): the gate's gun leg is `gunUp()` - a Pistolet in either hand, a blade's partner included
   // (was: `thunderlockHeld()`, the right hand's alone)
-  assert.match(rig, /playerWeapon\.update\(dt\);[\s\S]{0,4800}?if \(widgetOn\(\) \|\| _torchesOn \|\| shieldOn\(\) \|\| gunUp\(\)\) \{[\s\S]{0,5200}if \(widgetOn\(\)\) widget\.lateUpdate\(dt, \{/, 'LateUpdate after the machine\'s Update (HT1: the torch component shares the frame\'s inputs; SW1b: the shield opens the block too)');
+  assert.match(rig, /playerWeapon\.update\(simDt\);[\s\S]{0,6500}?if \(widgetOn\(\) \|\| _torchesOn \|\| shieldOn\(\) \|\| gunUp\(\)\) \{[\s\S]{0,6500}if \(widgetOn\(\)\) widget\.lateUpdate\(simDt, \{/, 'LateUpdate after the machine\'s Update (HT1: the torch component shares the frame\'s inputs; SW1b: the shield opens the block too)');
   assert.match(rig, /const look = takeFrameLook\(\);/, 'the look read once a frame'); assert.match(rig, /look: lookAxes, swingHeld: _held, cursorActive: cursorActive\(\), camera: camThunk,/, 'WIDGET-LOOK: as DFU\'s look axes (test/combat/weapon/fb1003_widgetlook.test.js)');
   // SW1: the shield's coroutines resume on the same edge, in the same finally
   // PIN MOVED (TWO-HANDS): and the left hand's clone resumes on it too (was: the right's and the shield's alone)
@@ -612,7 +614,7 @@ test('WW1: the rig runs the clone beside the machine - the late update after the
   // not move.
   // PIN MOVED (SPELL-HAND): the clone's draw passes the spell hand's guard, under its own comment (was:
   // `widget.draw(renderer, c, fpTint)`); the order did not move
-  assert.match(rig, /if \(fpArm\.active\(\)\) \{[^}]*fpArm\.draw\(c\);[^}]*return; \}\s*(?:\/\/[^\n]*\n\s*)*if \(sheetWindowUp\(\)\) return;\s*(?:\/\/[^\n]*\n\s*)*if \(shieldRect\) shield\.draw\(\(index, rect, uv\) => drawShieldSprite\(index, rect, uv, fpTint\)\);\s*if \(handheldOn\(\) && c\) handheld\.draw\(renderer, c, fpTint\);\s*if \(torchOnly && !gunSliding\) return;[^\n]*\n\s*(?:\/\/[^\n]*\n\s*)*if \(!shown\(\) && !gunSliding\) return;[^\n]*\n\s*(?:\/\/[^\n]*\n\s*)*const tlArt = c && thunderlockHeld\(\) \? artFor\(playerWeapon\.weapon\) : null;\s*if \(tlArt\?\.anchor && tlArt\.unionBox\) \{ drawThunderlock\(tlArt, c, fpTint\); return; \}\s*(?:\/\/[^\n]*\n\s*)*if \(gunSliding && !shown\(\)\) return;\s*(?:\/\/[^\n]*\n\s*)*if \(widgetOn\(\) && c && widget\.draw\(renderer, c, fpTint, _spellGuard\.weapon > 0 \? \{ transform: \(r\) => \(\{ \.\.\.r, y: r\.y \+ guardDrop\(_spellGuard\.weapon, r\.h\) \}\) \} : undefined\)\) return;/, 'the arms first, MAP-WEAPON\\u2019s map gate, SW1\\u2019s shield (the off hand, behind both), the torch, the clone, the classic sprite last');
+  assert.match(rig, /if \(fpArm\.active\(\)\) \{[^}]*fpArm\.draw\(c\);[^}]*return; \}\s*(?:\/\/[^\n]*\n\s*)*if \(sheetWindowUp\(\)\) return;\s*(?:\/\/[^\n]*\n\s*)*if \(shieldRect\) shield\.draw\(\(index, rect, uv\) => drawShieldSprite\(index, rect, uv, fpTint\)\);\s*if \(handheldOn\(\) && c\) handheld\.draw\(renderer, c, fpTint\);\s*if \(torchOnly && !gunSliding\) return;[^\n]*\n\s*(?:\/\/[^\n]*\n\s*)*if \(!shown\(\) && !gunSliding\) return;[^\n]*\n\s*(?:\/\/[^\n]*\n\s*)*const tlArt = c && thunderlockHeld\(\) \? artFor\(playerWeapon\.weapon\) : null;\s*if \(tlArt\?\.anchor && tlArt\.unionBox\) \{ drawThunderlock\(tlArt, c, fpTint\); return; \}\s*(?:\/\/[^\n]*\n\s*)*if \(gunSliding && !shown\(\)\) return;\s*(?:\/\/[^\n]*\n\s*)*[\s\S]{0,2500}?if \(widgetOn\(\) && c && widget\.draw\(renderer, c, fpTint, needTransform \? \{ transform: blockXform \} : undefined\)\) return;/, 'the arms first, MAP-WEAPON\\u2019s map gate, SW1\\u2019s shield (the off hand, behind both), the torch, the clone, the classic sprite last');
   assert.match(rig, /const envCast = envHit \?\? \(\(reach\) => \{/, 'CheckForEnvDamage\'s cast from the host\'s collider');
   const pw = rd('src/combat/playerWeapon.js');
   assert.match(pw, /this\.onAttackResult\?\.\(\{ foe, damage \}\);/, 'OnAttackDamageCalculated\'s one consumer');
@@ -718,7 +720,7 @@ test('WW4 (Mac\'s curated fix): a clone that chooses silence OWNS the draw seam 
   assert.equal(none.widget.draw(none.renderer, none.ctx.canvas), false, 'no weapon type: not the clone\'s');
   // and the rig's seam reads the answer exactly that way
   // PIN MOVED (SPELL-HAND): the seam passes the spell hand's guard as a transform (was: `widget.draw(renderer, c, fpTint)`)
-  assert.match(rd('src/combat/weapon/weaponRig.js'), /if \(widgetOn\(\) && c && widget\.draw\(renderer, c, fpTint, _spellGuard\.weapon > 0 \? \{ transform: \(r\) => \(\{ \.\.\.r, y: r\.y \+ guardDrop\(_spellGuard\.weapon, r\.h\) \}\) \} : undefined\)\) return;/);
+  assert.match(rd('src/combat/weapon/weaponRig.js'), /if \(widgetOn\(\) && c && widget\.draw\(renderer, c, fpTint, needTransform \? \{ transform: blockXform \} : undefined\)\) return;/);
 });
 
 test('WW4b (Mac\'s curated fix): after a swing under Recovery = Hide the melee idle re-enters on a DRAWABLE frame, so it slides back into view instead of staying at -1 for ever', () => {

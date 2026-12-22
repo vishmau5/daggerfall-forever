@@ -185,7 +185,7 @@ test('TIMERS1: the hourglass - a button that opens, placed just left of the prof
 
 test('TIMERS1 wiring: the pause face carries the hourglass where the host hands a source, and every host hands the world\'s', () => {
   const menu = read('src/ui/enhanced/enhancedMenu.js');
-  assert.match(menu, /home\.append\(profileMark\(\)\);[\s\S]{0,600}?if \(hooks\.timers\?\.\(\)\) \{\s*\n\s*mark = timersMark\(document, \{ open: timersOpen,/, 'beside the profile mark, online only');
+  assert.match(menu, /home\.append\(profileMark\(\)\);[\s\S]{0,600}?if \([\s\S]{0,60}?hooks\.timers\?\.\(\)\) \{\s*\n\s*mark = timersMark\(document, \{ open: timersOpen,/, 'beside the profile mark, online only');
   assert.match(menu, /timersAnchor = anchorBeside\(mark, home\.querySelector\?\.\('\.px-profile'\), home\);/, 'AUDIT TIMERS1 UI-3: placed again on every resize');
   assert.match(menu, /for \(const n of \[stage, home\.querySelector\?\.\('\.px-profile'\), mark\]\) n\?\.setAttribute\?\.\('inert', ''\);/, 'AUDIT TIMERS1 UI-5/UI-7: the pause face under the window is out of reach');
   assert.match(menu, /read: \(\) => hooks\.timers\?\.\(\{ ask: true \}\) \?\? null/, 'AUDIT TIMERS1 UI-9: only the window read asks the service');

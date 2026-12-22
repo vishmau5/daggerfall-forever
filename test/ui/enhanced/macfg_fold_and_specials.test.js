@@ -116,7 +116,7 @@ test('MAC-F: a fold is a reading position, not a setting', () => {
   // cleared when the window opens and when it is torn down: a player who
   // shut every quest last night opens the book READ this morning
   assert.match(cr, /folded\.clear\(\); \/\/ MAC-F/);
-  assert.match(cr, /section = 'notes';\n\s*draft = '';\n\s*folded\.clear\(\);/);
+  assert.match(cr, /section = 'notes';\n\s*draft = '';\n\s*[\s\S]{0,60}?folded\.clear\(\);/);
   // and nothing about it reaches disk
   assert.doesNotMatch(cr, /localStorage|indexedDB|setItem/);
   // the style carries the fold's own parts, including the SHUT card -

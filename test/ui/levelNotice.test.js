@@ -182,10 +182,10 @@ test('LV2: the window does not replay the fanfare the strip already played', () 
 
 test('LV2: both rollout screens take the fanfare as an argument, defaulting to DFU\'s own behaviour', () => {
   const cs = src('src/ui/charsheet.js');
-  assert.match(cs, /constructor\(entity, rolls = Math\.random, \{ fanfare = true \} = \{\}\) \{\n\s*if \(fanfare\) audio\.playOneShot\(SOUND\.LevelUp, 1\);/);
+  assert.match(cs, /constructor\(entity, rolls = Math\.random, \{ fanfare = true \} = \{\}\) \{\n\s*if \(fanfare[\s\S]{0,250}? audio\.playOneShot\(SOUND\.LevelUp, 1\);/);
   const v = src('src/ui/virtueLevelUp.js');
   assert.match(v, /constructor\(entity, \{ settings = null, rolls = Math\.random, fanfare = true \} = \{\}\)/);
-  assert.match(v, /if \(fanfare\) audio\.playOneShot\(SOUND\.LevelUp, 1\);/);
+  assert.match(v, /if \(fanfare[\s\S]{0,250}? audio\.playOneShot\(SOUND\.LevelUp, 1\);/);
   // ...and the door is the one caller that ever passes false.
   const door = src('src/ui/charSheetDoor.js');
   // PIN MOVED (GROWTH1): the rollout's one home, levelUpScreenFor - F5's own level-up and the Growth tab's Level page

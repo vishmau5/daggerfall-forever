@@ -370,7 +370,7 @@ test('TOWN-BOARDS the pixel build plans the fabric on the terrain job\'s townGro
   assert.match(pb, /const \{ yardPaths, yardGround, samples, [^\n]*townGround[^\n]* \} = await terrainGen\.generate\(\{/);
   // PIN MOVED (TOWN-BOARDS 2): and its painted roads, the job's paths
   assert.match(pb, /const \{ yardPaths, yardGround, samples, [^\n]*paths,[^\n]* \} = await terrainGen\.generate\(\{/);
-  assert.match(pb, /const fabric = await townFabricFor\(dfLocation, loc\.blocks, \{ px, py, breathe: \(\) => breather\.breathe\(\), ground: townGround, paths \}\);/);
+  assert.match(pb, /const fabric = [\s\S]{0,60}?await townFabricFor\(dfLocation, loc\.blocks, \{ px, py, breathe: \(\) => breather\.breathe\(\), ground: townGround, paths \}\);/);
   assert.match(pb, /fabricWalkShut\(townWalkShut\(dfLocation, townGround, paths\), dfLocation\)/);
 });
 

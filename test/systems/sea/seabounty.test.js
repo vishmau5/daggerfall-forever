@@ -23,6 +23,10 @@ import { payableOf } from '../../../src/net/realm/realmGoldLaw.js';
 import { fakeRoom } from '../../fakeRoom.mjs';
 import { standService } from '../../accountDb.mjs';
 import { seatRealm, recordOf } from '../../realmSeat.mjs';
+import { existsSync as _exists } from 'node:fs';
+
+/** The account service's deploy workflow is the original project's own; this fork does not carry it. */
+const _deploys = _exists(new URL('../../../.github/workflows/account-deploy.yml', import.meta.url));
 
 const { subtle } = globalThis.crypto;
 const src = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
@@ -374,7 +378,7 @@ test('SEA-BOUNTY the seams by source: the relay passes the room and signs it wit
   assert.match(idx, /'\/v1\/sea\/bounty\/post': async \(\) => seaBountyPost\(sctx, who\.player, body\),/);
   assert.match(idx, /'\/v1\/sea\/bounty\/collect': async \(\) => seaBountyCollect\(sctx, who\.player, body\),/);
   assert.match(src('server-account/src/service.js'), /'\/v1\/sea\/bounty\/board',\n\s*'\/v1\/sea\/bounty\/post',\n\s*'\/v1\/sea\/bounty\/collect',/);
-  assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/net\/sea\/seaBountyLaw\.js"/);
+  if (_deploys) assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/net\/sea\/seaBountyLaw\.js"/);
   const w = src('src/scenes/world.js');
   assert.match(w, /session: realmSession, checkpoint: onlineCheckpoint, wallet: realmWallet, region: _questRegionIndex,/);
   assert.match(src('src/scenes/seaVenturesHost.js'), /const character = deps\.character \?\? \(\(\) => characterIdOf\(playerEntity\)\);/, 'the character I play, the sea\'s host\'s own (HOST-SPLIT)');

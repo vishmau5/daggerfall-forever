@@ -37,6 +37,10 @@ import { snapshotPlayer, restorePlayer } from '../../src/systems/save/save.js';
 import { createPlayerMagic } from '../../src/scenes/hostMagic.js';
 import { validCastData } from '../../src/net/wire.js';
 import { characterFindings, judgeSave } from '../../server-account/src/judge.js';
+import { existsSync as _exists } from 'node:fs';
+
+/** The account service's deploy workflow is the original project's own; this fork does not carry it. */
+const _deploys = _exists(new URL('../../.github/workflows/account-deploy.yml', import.meta.url));
 
 const { Destruction: DES, Restoration: RES, Illusion: ILL, Alteration: ALT, Thaumaturgy: THA, Mysticism: MYS } = SKILLS;
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -674,5 +678,5 @@ test('SCHOOLS5 THE JUDGE: a save\'s path a table holds with both its schools mas
   assert.deepEqual(codes({ ...save, spells: [{ ...signatureSpell('necromancer'), index: -1 }] }), []);
   assert.ok(judgeSave(save).findings.every((f) => f.code !== 'path'));
   assert.ok(judgeSave({ ...save, arcanePath: 'archlich' }).findings.some((f) => f.code === 'path'), 'the judge asks the law');
-  assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/systems\/arcanePaths\.js"/, 'the law joins the deploy\'s filter');
+  if (_deploys) assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/systems\/arcanePaths\.js"/, 'the law joins the deploy\'s filter');
 });

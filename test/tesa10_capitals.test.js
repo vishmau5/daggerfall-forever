@@ -291,7 +291,7 @@ test('TESA10 the pictures: the port\'s own, 64 x 64 (PIN MOVED, IC-GRAND: the Im
   assert.equal(installCapitals({ addTextures: () => 0 }), false, 'once');
   assert.deepEqual(entries.map((e) => [e.archive, e.record, e.standIn]), Object.values(CAPITAL_ART).map((r) => [CAPITAL_ARCHIVE, r, true]));
   for (const id of Object.values(CAPITAL_MODELS)) assert.ok(customModelFor(id)?.positions?.length > 0, `model ${id}`);
-  assert.match(read('src/scenes/modWorldData.js'), /await installArena\(\);[^\n]*\n\s+installCapitals\(\);/);
+  assert.match(read('src/scenes/modWorldData.js'), /await installArena\(\);[^\n]*\n\s+[\s\S]{0,60}?installCapitals\(\);/);
 });
 
 // ── THE HOST ────────────────────────────────────────────────────

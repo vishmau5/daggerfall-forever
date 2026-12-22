@@ -60,9 +60,9 @@ function mount({ file, name, stack, slot }) {
   assert.ok(m, `${file}: ${name} is the host's one pause reader`);
   const live = { win: null };
   const windows = makeWindowStack({ onTop: (w) => { live.win = w; } });
-  const paused = new Function('stack_', 'pauseWhileOpen', 'live',
+  const paused = new Function('stack_', 'pauseWhileOpen', 'live', 'isTacticalSimPaused',
     `const ${stack} = stack_; return () => { const ${slot} = live.win; return (${m[1]}); };`,
-  )(windows, pauseWhileOpen, live);
+  )(windows, pauseWhileOpen, live, () => false);   // no tactical pause here
   return { paused, windows, live, expr: m[1] };
 }
 

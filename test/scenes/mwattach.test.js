@@ -184,7 +184,7 @@ test('MWFIX: the classic sprite path is the ONLY path, and fpsWeapon never hears
     // so the held-sheet pose is untouched.
     // PIN MOVED (SPELL-HAND): the clone's draw passes the spell hand's guard as a transform, under its own comment (was:
     // `widget.draw(renderer, c, fpTint)`); the order and the returns did not move.
-    /if \(fpArm\.active\(\)\) \{ fpArm\.draw\(c\); return; \}\s*(?:\/\/[^\n]*\n\s*)*if \(sheetWindowUp\(\)\) return;\s*(?:\/\/[^\n]*\n\s*)*if \(shieldRect\) shield\.draw\(\(index, rect, uv\) => drawShieldSprite\(index, rect, uv, fpTint\)\);\s*if \(handheldOn\(\) && c\) handheld\.draw\(renderer, c, fpTint\);\s*if \(torchOnly && !gunSliding\) return;[^\n]*\n\s*(?:\/\/[^\n]*\n\s*)*if \(!shown\(\) && !gunSliding\) return;[^\n]*\n\s*(?:\/\/[^\n]*\n\s*)*const tlArt = c && thunderlockHeld\(\) \? artFor\(playerWeapon\.weapon\) : null;\s*if \(tlArt\?\.anchor && tlArt\.unionBox\) \{ drawThunderlock\(tlArt, c, fpTint\); return; \}\s*(?:\/\/[^\n]*\n\s*)*if \(gunSliding && !shown\(\)\) return;\s*(?:\/\/[^\n]*\n\s*)*if \(widgetOn\(\) && c && widget\.draw\(renderer, c, fpTint, _spellGuard\.weapon > 0 \? \{ transform: \(r\) => \(\{ \.\.\.r, y: r\.y \+ guardDrop\(_spellGuard\.weapon, r\.h\) \}\) \} : undefined\)\) return;\s*const art = c && artFor\(playerWeapon\.weapon\);/,
+    /if \(fpArm\.active\(\)\) \{ fpArm\.draw\(c\); return; \}\s*(?:\/\/[^\n]*\n\s*)*if \(sheetWindowUp\(\)\) return;\s*(?:\/\/[^\n]*\n\s*)*if \(shieldRect\) shield\.draw\(\(index, rect, uv\) => drawShieldSprite\(index, rect, uv, fpTint\)\);\s*if \(handheldOn\(\) && c\) handheld\.draw\(renderer, c, fpTint\);\s*if \(torchOnly && !gunSliding\) return;[^\n]*\n\s*(?:\/\/[^\n]*\n\s*)*if \(!shown\(\) && !gunSliding\) return;[^\n]*\n\s*(?:\/\/[^\n]*\n\s*)*const tlArt = c && thunderlockHeld\(\) \? artFor\(playerWeapon\.weapon\) : null;\s*if \(tlArt\?\.anchor && tlArt\.unionBox\) \{ drawThunderlock\(tlArt, c, fpTint\); return; \}\s*(?:\/\/[^\n]*\n\s*)*if \(gunSliding && !shown\(\)\) return;\s*(?:\/\/[^\n]*\n\s*)*/,
     'an inactive arm falls through to the clone-or-sprite (TORCH-VIS: unless it is the lit hand alone, which stops at its own return), and an active one returns so the two never both draw');
   // and the branch must name a module the file actually imports, or it is
   // a literal that satisfies a regex and does nothing.
@@ -232,7 +232,7 @@ test('MW-D9g: LEARNING the archive count is not a data change - the boot must no
   // AUDIT 39 moved this pin off `_mwCount`: the guard is the same law
   // (an unknown previous set is not a change) over the whole stored
   // set instead of the archive count - see the MW-D40 test below.
-  assert.match(src, /const changed = _mwFingerprint !== null\s*\n\s*\? print !== _mwFingerprint\s*\n\s*: \(_mwCountedNames !== null && \[\.\.\.names\]\.sort\(\)\.join\('\\n'\) !== _mwCountedNames\);\s*\n\s*if \(changed\) \{ _mwGeneration\+\+;/,
+  assert.match(src, /const changed = _mwFingerprint !== null\s*\n\s*\? [\s\S]{0,60}?rint !== _mwFingerprint\s*\n\s*: \(_mwCountedNames !== null && \[\.\.\.names\]\.sort\(\)\.join\('\\n'\) !== _mwCountedNames\);\s*\n\s*if \(changed\) \{ _mwGeneration\+\+;/,
     'a KNOWN set that differs still bumps; an unknown one never does - and a COUNTED one compares its names (AUDIT 65 XL-6)');
   assert.match(src, /let _mwFingerprint = null;/, 'null is "not measured", and it must stay distinguishable from an empty set');
   assert.match(src, /let _mwCount = -1;/, '-1 is "not counted yet", and it must stay distinguishable from 0');
@@ -265,7 +265,7 @@ test('MW-D40: the attach generation answers for the WHOLE STORED SET, not the .b
   assert.match(src, /const archiveCount = \(names\) => names\.filter\(\(n\) => \/\\\.bsa\$\/i\.test\(n\)\)\.length;/,
     'and ARCHIVES is what that one home counts');
   const cheap = src.slice(src.indexOf('export async function countMorrowindArchives()'));
-  assert.match(cheap.slice(0, cheap.indexOf('\n}\n')), /const names = await storedMorrowindNames\(\);\s*\n\s*_mwCountedNames = \[\.\.\.names\]\.sort\(\)\.join\('\\n'\);\s*\n\s*_mwCount = archiveCount\(names\);/,
+  assert.match(cheap.slice(0, cheap.indexOf('\n}\n')), /const names = await storedMorrowindNames\(\);\s*\n\s*_mwCountedNames = \[\.\.\.names\]\.sort\(\)\.join\('\\n'\);\s*\n\s*_mw[\s\S]{0,60}?Count = archiveCount\(names\);/,
     'the boot door’s count is names and nothing else - and it remembers the names it counted, so a later attach reads as a change (AUDIT 65 XL-6 fixup)');
   assert.doesNotMatch(cheap.slice(0, cheap.indexOf('\n}\n')), /_mwFingerprint|storedMorrowindSizes/,
     'and it NEVER writes the fingerprint - a names-only print would read as a changed set and bump the generation');

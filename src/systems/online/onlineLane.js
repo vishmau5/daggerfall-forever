@@ -388,6 +388,8 @@ export const ONLINE_ROOM_MOD_KEYS = Object.freeze({
   // new walls, every building where its block now stands - so two players who disagree walk two towns, one through the
   // other's houses, and a building KEY (an online home's, a shared quest's) names two different buildings. The switch is
   // the room's. The homes bought before them keep the towns they were bought in, for everyone (net/homeLaw.js WD3).
+  // BF-FORTS: its walls, ground and garrisons are places both players stand in; its quests stay each player's
+  fortsofdaggerfall: Object.freeze({ Enabled: true, People: true }),
   'beautiful-villages': Object.freeze({ Enabled: true }),
   'beautiful-cities': Object.freeze({ Enabled: true }),
   // RAID2 (2026-09-27, Mac on World Events - Raiding Parties online: "1. Server 2. Keep"): the towns' raids are the

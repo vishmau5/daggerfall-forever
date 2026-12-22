@@ -350,6 +350,7 @@ export const CATEGORIES = Object.freeze([
     ]),
     sec('encounters', 'Wilderness & encounters', [
       'feat:mod-world-of-daggerfall',
+      'feat:mod-fortsofdaggerfall',
       'port:bfWodPhoneRocks',
       'feat:wilderness-camps',
       'feat:road-encounters',

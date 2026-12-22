@@ -138,7 +138,7 @@ export const clipPath = (name) => `vendor/immersive-footsteps/Audio/${clipFolder
 // BROWSER-ONLY: import.meta.glob is a Vite compile-time macro (the road
 // eotbSprite.js and dynamicSkiesAssets.js take) - node has no
 // transform for it, and the pins read the files by path instead.
-const IN_BROWSER = typeof window !== 'undefined';
+const IN_BROWSER = typeof window !== 'undefined' && import.meta.env !== undefined;   // a test's stand-in window is no build
 const URLS = IN_BROWSER
   ? import.meta.glob('../../vendor/immersive-footsteps/Audio/*/*/*.mp3', {
       eager: true,

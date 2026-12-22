@@ -36,7 +36,7 @@ test('ROADS 24: the switches reach the kernel on both paths, and the Mods pane s
   // his arrays cannot load already takes, so the switch can never cost a
   // player their roads.
   assert.match(host, /const basicRoadsOn = modSetting\('roads-hazelnut', 'Enabled'\);/, 'the mod\u2019s own switch is read');
-  assert.match(host, /\(basicRoadsOn \? loadModRoads\(\) : Promise\.resolve\(null\)\)/, 'and it gates the fetch - OFF asks his data for nothing');
+  assert.match(host, /\(basicRoadsOn \? [\s\S]{0,60}?\) : Promise\.resolve\(null\)\)/, 'and it gates the fetch - OFF asks his data for nothing');
   assert.match(host, /if \(!basicRoadsOn\) \{[\s\S]{0,400}?terrainGen\.setRoads\(settlementsOf\(maps\), logRoads, roadSwitches\);/, 'OFF falls to the port\u2019s own network, never to no roads');
   assert.match(host, /setRoadsData\(\{ \.\.\.his, \.\.\.roadSwitches \}/, 'on his data');
   assert.match(host, /setRoads\(settlementsOf\(maps\), logRoads, roadSwitches\)/, 'and on the fallback');

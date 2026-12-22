@@ -188,7 +188,7 @@ export function grantCreatedItem(entity, index, opts = {}) {
  *
  * @returns the items removed.
  */
-const _expiryListeners = new Map();
+var _expiryListeners;   // eslint-disable-line no-var -- registered through an import cycle before this line has run
 /**
  * Register a listener notified when summoned items expire in `removeExpiredItems`.
  * @param {string} key
@@ -196,6 +196,7 @@ const _expiryListeners = new Map();
  */
 export function registerSummonedExpiryListener(key, fn) {
   if (typeof key !== 'string' || !key) return;
+  _expiryListeners ??= new Map();
   if (typeof fn === 'function') _expiryListeners.set(key, fn);
   else _expiryListeners.delete(key);
 }
@@ -214,7 +215,7 @@ export function removeExpiredItems(entity, nowMinutes) {
     const i = list.indexOf(item);
     if (i >= 0) list.splice(i, 1);
   }
-  for (const fn of _expiryListeners.values()) {
+  for (const fn of _expiryListeners?.values() ?? []) {
     try { fn(entity, doomed); } catch { /* listener errors must not break expiry sweep */ }
   }
   return doomed;

@@ -525,7 +525,13 @@ export function overridesOf(prefs) {
   out[SHELF_STAMP] = SHELF_REV;
   return out;
 }
+/** Tests only: switches held at a value whatever the store says (test/lawAsWritten.js). */
+let _held = null;
+export function _holdPrefsForTests(rows) {
+  _held = rows;
+}
 export function getPref(k, fallback = undefined) {
+  if (_held !== null && Object.hasOwn(_held, k)) return _held[k];
   const forced = onlineForcedPref(k); // OL1: online is the enhanced lane, whole - a forced switch reads forced and the shelf is not written
   if (forced !== undefined) return forced;
   if (_prefs === null) loadPrefs();

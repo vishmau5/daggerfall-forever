@@ -56,6 +56,10 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { existsSync as _exists } from 'node:fs';
+
+/** The account service's deploy workflow is the original project's own; this fork does not carry it. */
+const _deploys = _exists(new URL('../../.github/workflows/account-deploy.yml', import.meta.url));
 
 const require = createRequire(import.meta.url);
 
@@ -357,7 +361,7 @@ test('BR5: the original game is named only where it must be - in what a player r
   // kingdom, the bank). Everywhere else the reader is told "the original game"
   // or "classic". Read off the PRODUCERS, not the files, so a new row that
   // says "as Daggerfall does" reddens here wherever it is written.
-  const OTHERS = /Daggerfall Ultimate|Daggerfall Unity|Daggerfall Enemy Expansion|(World|Windmills|Villages|Cities) of Daggerfall/g;   // DEX0: a mod by its own name
+  const OTHERS = /Daggerfall Ultimate|Daggerfall Unity|Daggerfall Enemy Expansion|(World|Windmills|Villages|Cities|Forts) of Daggerfall/g;   // DEX0: a mod by its own name
   const named = (v) => /Daggerfall/.test(String(v).replace(OTHERS, ''));
   const strings = (v, out = [], at = '') => {
     if (typeof v === 'string') out.push([at, v]);
@@ -409,7 +413,7 @@ test('AUDIT BR5: the drawn words no producer exports - the profession pages, the
   // found "Daggerfall's own potion maker" still standing in the Professions page after BR5 (A-2). Read as code -
   // comments out, where the port's notes name what they port - every line that still names it must be owed: the
   // files a player brings, asked for by the game's name.
-  const OTHERS = /Daggerfall Ultimate|Daggerfall Unity|Daggerfall Enemy Expansion|(World|Windmills|Villages|Cities) of Daggerfall/g;
+  const OTHERS = /Daggerfall Ultimate|Daggerfall Unity|Daggerfall Enemy Expansion|(World|Windmills|Villages|Cities|Forts) of Daggerfall/g;
   const OWED = [
     "+ 'Pick the ARENA2 folder inside your Daggerfall install (on Steam it is under DF/DAGGER/ARENA2;",
     "<p>Daggerfall's game data is freeware but can't be bundled.</p>",
@@ -464,7 +468,7 @@ test('BR5: the keys other systems hold keep their spelling, and what moving each
   assert.match(read('server-account/src/patreon.js'), /const PATREON_SEAL_SALT = 'daggerfall-accounts patreon-link';/,
     'a key-derivation salt - change it and every linked Patreon\'s stored secret stops opening');
   if (existsSync(join(root, '.github/workflows/account-deploy.yml'))) {
-    assert.match(read('.github/workflows/account-deploy.yml'), /DB_NAME: daggerfall-accounts/, 'the D1 database, by its name');
+    if (_deploys) assert.match(read('.github/workflows/account-deploy.yml'), /DB_NAME: daggerfall-accounts/, 'the D1 database, by its name');
   } else {
     assert.match(read('server-account/wrangler.toml'), /^name = "daggerfall-accounts"$/m, 'the account Worker\'s name');
   }

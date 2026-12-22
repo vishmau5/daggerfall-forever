@@ -31,7 +31,7 @@ import { itemFindings } from '../../src/systems/item/itemLaw.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
-test('DFF-INV 1: Grimoire of the Worm (#585) mints as MiscItems, grants 9 spells, and sets NecroGrimoireRead', () => {
+test('DFF-INV 1: Grimoire of the Worm (#585) mints as MiscItems, grants every necromancy spell, and sets NecroGrimoireRead', () => {
   const g = mintNecroGrimoire();
   assert.equal(g.templateIndex, 585);
   assert.equal(g.group, 'MiscItems');
@@ -41,7 +41,7 @@ test('DFF-INV 1: Grimoire of the Worm (#585) mints as MiscItems, grants 9 spells
   assert.equal(res.grimoireRead, true);
   assert.equal(hasReadGrimoire(dummy), true);
   assert.equal(dummy.spells.length, getAllNecroSpells().length);
-  assert.equal(dummy.spells.length, 9);
+  assert.equal(dummy.spells.length, 8);
   const roundTripped = JSON.parse(JSON.stringify(dummy));
   assert.equal(hasReadGrimoire(roundTripped), true);
 });

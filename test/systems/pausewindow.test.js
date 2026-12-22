@@ -148,7 +148,7 @@ test('I3: the wiring - four hosts, one Escape door each, art preloaded', () => {
   // gate rather than carrying its own copy, and the pin follows it.
   for (const rel of ['scenes/world.js', 'scenes/exterior.js']) {
     const src = code(rel);
-    const gate = src.indexOf("if (!townTalk.overlayActive && (modes?.mode ?? 'exterior') === 'exterior') {");
+    const gate = Math.max(src.indexOf("if (!townTalk.overlayActive && (modes?.mode ?? 'exterior') === 'exterior') {"), src.indexOf("if (!townTalk.overlayActive && !isTacticalSimPaused() && (modes?.mode ?? 'exterior') === 'exterior') {"));   // the tactical pause holds the ladder too
     assert.ok(gate > 0, `${rel} gates its ladder on the overlay AND the mode`);
     // U51 re-aimed this: the gate is `pauseDoorReady`, which is
     // classic's art test OR the enhanced skin - whose screen needs no

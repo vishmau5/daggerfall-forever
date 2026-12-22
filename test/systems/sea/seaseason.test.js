@@ -26,6 +26,10 @@ import { standService } from '../../accountDb.mjs';
 import { seatRealm } from '../../realmSeat.mjs';
 import { createWeapon } from '../../../src/combat/enemyEquipment.js';
 import { seeded } from '../../honestItems.mjs';
+import { existsSync as _exists } from 'node:fs';
+
+/** The account service's deploy workflow is the original project's own; this fork does not carry it. */
+const _deploys = _exists(new URL('../../../.github/workflows/account-deploy.yml', import.meta.url));
 
 const src = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 /** Ten days into the first season, and three into the second (epoch seconds). */
@@ -286,7 +290,7 @@ test('SEA-SEASON the seams by source: a clean checkpoint carries the figures in 
   assert.match(realm, /\.\.\.v\.steps,\n\s+\/\/ SEA-SEASON[^\n]*\n\s+\.\.\.\(v\.clean \? seaSeasonSteps\(db, \{ player: playerId, char: id \}, save, nowS\) : \[\]\),\n\s+\]\);/);
   assert.match(src('server-account/src/index.js'), /if \(path === '\/v1\/sea\/season\/board'\) \{\n\s+if \(request\.method !== 'POST'\) return no\('method', 405, origin\);\n\s+return json\(await seaSeasonBoard\(ctx, who\.player, body\), 200, origin\);/);
   assert.match(src('server-account/src/service.js'), /'\/v1\/sea\/season\/board',/);
-  assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/net\/sea\/seaSeasonLaw\.js"/);
+  if (_deploys) assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/net\/sea\/seaSeasonLaw\.js"/);
   const sea = src('src/scenes/seaVenturesHost.js');
   assert.match(sea, /const season = createSeaSeason\(\{ live, session: deps\.session, character, door: deps\.seasonDoor, now: clock \}\);/);
   assert.match(sea, /office: \(\) => \(\{ wanted: bounty\.office\(\), season: season\.office\(\) \}\),/);

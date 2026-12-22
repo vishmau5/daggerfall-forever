@@ -256,6 +256,7 @@ describe('Racial Overhaul', () => {
     const nord = makePlayer(RACES.Nord, 10);
     assert.equal(nord.maxHealth, 110);
     nord.health = 30;
+    setPref('bfMeleeRework', false);   // BF-COMBAT: the axe's own share is Bunnyfall's melee rework - off, to read the race's alone
     assert.equal(weaponBlowMods({ templateIndex: WEAPONS.Battle_Axe }, 20, nord, { isPlayer: false }, { unaware: false }), 25);
     assert.equal(weaponBlowMods({ templateIndex: WEAPONS.Long_Bow }, 20, nord, { isPlayer: false }, { unaware: false }), 20);
 

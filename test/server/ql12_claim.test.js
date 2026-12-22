@@ -35,6 +35,10 @@ import { FESTIVALS, QL_STARWARDEN_CAKES } from '../../src/net/festivalLaw.js';
 import { questlineService, hearPurse } from '../../src/scenes/quest/questlineHost.js';   // T-B: the purse's client door
 import { bindFestival, _resetFestivalClientForTests } from '../../src/systems/festival/festivalClient.js';
 import { soulCakesHeld } from '../../src/systems/festival/soulCake.js';
+import { existsSync as _exists } from 'node:fs';
+
+/** The account service's deploy workflow is the original project's own; this fork does not carry it. */
+const _deploys = _exists(new URL('../../.github/workflows/account-deploy.yml', import.meta.url));
 const FESTIVAL_FROM_MS = FESTIVALS[0].fromMs;   // the Witches' Festival's first day, the Starfall's own (net/festivalLaw.js)
 const FEST_S = Math.floor(FESTIVAL_FROM_MS / 1000) + 3600;   // T-B: a second inside the festival's days
 
@@ -561,7 +565,7 @@ test('QL12 THE ROUTE (AUDIT FIVE-ASKS A1\'s lesson): /v1/ql/claim is listed, beh
   assert.match(sql, /^ {2}seen_at {3}INTEGER,$/m, 'AUDIT QUESTLINES SERVICE-5: the receipt that witnessed a step, so no receipt witnesses two');
   assert.match(sql, /^ALTER TABLE players ADD COLUMN ql_titles INTEGER NOT NULL DEFAULT 0;$/m);
   assert.match(sql, /^ALTER TABLE players ADD COLUMN ql_key INTEGER NOT NULL DEFAULT 0;$/m);
-  assert.match(read('.github/workflows/account-deploy.yml'), /^ {6}- "src\/net\/questlineClaims\.js"$/m, 'the shared law deploys the service');
+  if (_deploys) assert.match(read('.github/workflows/account-deploy.yml'), /^ {6}- "src\/net\/questlineClaims\.js"$/m, 'the shared law deploys the service');
 });
 
 test('QL12 THE VOCABULARY: the six join TITLES last, in QL_TITLES\' order; a registered row holds each by its bit and a guest none; their words; their colours - each its own, more than 40 from every title\'s; a title\'s loot banner (mutants: the order; the guest; a word)', () => {

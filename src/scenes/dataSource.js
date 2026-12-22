@@ -1792,7 +1792,7 @@ export async function ensureArena2() {
     // PHONE-DATA: the Android app cannot hand over a folder, so its first button never led anywhere. One big button, for the .zip.
     if (globalThis.DffAndroid) {
       const [lead, how, orZip] = ui.querySelectorAll('#dz p');
-      lead.textContent = 'One step before you can play: this phone needs the Daggerfall game files.';
+      lead.textContent = 'One step before you can play: this phone needs the original game\u2019s files.';
       how.innerHTML = 'Copy <b>DaggerfallGameFiles.zip</b> (or your zipped ARENA2 folder) to this phone, then tap the button and choose it. You only do this once.';
       orZip.remove();
       ui.querySelector('#pick').style.display = 'none';

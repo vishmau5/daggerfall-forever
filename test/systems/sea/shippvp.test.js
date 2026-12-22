@@ -37,6 +37,10 @@ import { seatRealm, recordOf, realmJoinAt } from '../../realmSeat.mjs';
 import { seeded } from '../../honestItems.mjs';
 import { applyRarity } from '../../../src/systems/loot/lootRarity.js';
 import worker from '../../../server-account/src/index.js';
+import { existsSync as _exists } from 'node:fs';
+
+/** The account service's deploy workflow is the original project's own; this fork does not carry it. */
+const _deploys = _exists(new URL('../../../.github/workflows/account-deploy.yml', import.meta.url));
 
 const { subtle } = globalThis.crypto;
 const src = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
@@ -801,5 +805,5 @@ test('SHIP-PVP the seams by source: the naval host\'s guns asked and its seams b
   assert.match(idx, /path === '\/v1\/sea\/wreck' \? await seaWreck\(sctx, who\.player, body, \{ gateKey: await gatePublicKey\(env, subtle\) \}\)/);
   assert.match(idx, /: path === '\/v1\/sea\/prize\/collect' \? await seaPrizeCollect\(sctx, who\.player, body\) : await seaPrizeReclaim\(sctx, who\.player, body\);/);
   assert.match(src('server-account/src/service.js'), /'\/v1\/sea\/wreck',\n\s*'\/v1\/sea\/prize\/collect',\n\s*'\/v1\/sea\/prize\/reclaim',/);
-  assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/net\/sea\/seaPrizeLaw\.js"/);
+  if (_deploys) assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/net\/sea\/seaPrizeLaw\.js"/);
 });

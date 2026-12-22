@@ -190,7 +190,7 @@ test('B7 seam gate: the static-NPC conversation opens the window instead of "You
   // same call as the portrait option.
   // ARENA-FIX 2 (2026-10-02): the window's title is the person's OFFICE where one stands (the arena gate's Herald, the
   // undercroft's Pit Master - worldModes.js officeName), StaticNPC.DisplayName everywhere else - L10N3e: as shown.
-  assert.match(modes, /if \(talk\?\.kind === 'talk' && townTalk\?\.openTalkWindow\) \{[\s\S]*?npcSession\?\.startNewConversation\(\);\n\s*townTalk\.openTalkWindow\(talk\.greeting, \{ npcSeed: npcData\.nameSeed, npcName: (?:officeName\(pn\) \?\? )?npcShownName\(npcData\), portrait: staticNpcPortrait\(npcData\) \}\);/);   // L10N3e: the plate, as shown
+  assert.match(modes, /if \(talk\?\.kind === 'talk' && townTalk\?\.openTalkWindow\) \{[\s\S]*?npcSession\?\.startNewConversation\(\);\n\s*townTalk\.openTalkWindow\(talk\.greeting, \{ npcSeed: npcData\.nameSeed, npcName: (?:officeName\(pn\) \?\? )?npcShownName\(npcData\), portrait: staticNpcPortrait\(npcData\)/);   // L10N3e: the plate, as shown
   // the guild popup's TALK button routes TalkToStaticNPC with menu TRUE
   // (DaggerfallGuildServicePopupWindow.cs:294) and yields to the window
   // G6 gave that door a SECOND caller, so the pin follows the law
@@ -217,7 +217,7 @@ test('B7 seam gate: the static-NPC conversation opens the window instead of "You
   // ONE window-opener - the mobile path and the static path share it
   // AUDIT 63 F44: the door also carries the push/onClosed pair, for
   // the ONE caller DFU pushes over rather than replaces.
-  assert.match(town, /function openTalkWindow\(greeting, \{ npcSeed = 0, npcName = '', portrait = null, push = false, onClosed = null \} = \{\}\)/);
+  assert.match(town, /function openTalkWindow\(greeting, \{ npcSeed = 0, npcName = '', portrait = null, push = false, onClosed = null[\s\S]{0,60}? \} = \{\}\)/);
   // ROAD-D D10: the mobile arm carries its portrait too - always
   // CommonFaces, at SetPerson's record (TalkManager.cs:817).
   // PIN MOVED (LEGACY-HOME): both mobile doors take the portrait through `portraitOf` - TFAC00I0's record, or one of

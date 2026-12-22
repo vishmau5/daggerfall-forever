@@ -12,6 +12,7 @@ import '../../modsOff.js';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import '../../lawAsWritten.js';
 
 const _store = new Map();
 globalThis.localStorage = {
@@ -627,6 +628,6 @@ test('AUDIT FB1029g STAR F5 A RITE\'S FAITHFUL NEVER SAYS "UNQUIET": stood as th
     assert.equal(N.revenantCandidate(f.entity), false, 'the rule is the body\'s: no record needed');
     assert.equal(struck(pool, f), false, 'it fights');
   } finally { _forceUnquietForTests(null); }
-  const w = read('src/scenes/world.js'), at = w.indexOf('const riteHost = gateOmen ? createRiteHost(');
+  const w = read('src/scenes/world.js'), at = w.indexOf('const riteHost = gateOmen && params.has(\'online\') ? createRiteHost(');
   assert.match(w.slice(at, at + 4000), /return exteriorFoes\.spawnFoe\(career, \[x, y, z\], \{ \.\.\.o, placed: true, groundAlign: \{ hitDist: hitDistance\(hit\) \} \}\);/, 'the rite\'s own options reach the pool');
 });
