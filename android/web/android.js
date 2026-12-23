@@ -753,6 +753,131 @@
     return parts.join('  |  ');
   }
 
+  // ---- GPU TEST: what this phone's WebView can draw with ------------------
+  // The same scene through WebGL 2 (what the game draws with) and through WebGPU: many small meshes, each its own draw, as a town is.
+  // `cpu` is what the main core spends asking for a frame, `frame` the whole of it until the graphics chip is done.
+  function gpuTest(say) {
+    var W = 1280, H = 720, DRAWS = 2500, FRAMES = 40, WARM = 8;
+    var out = [], ua = navigator.userAgent, v = /Chrome\/([\d.]+)/.exec(ua), a = /Android ([\d.]+); ([^;)]+)/.exec(ua);
+    function line(s) { out.push(s); say(out.join('\n')); }
+    function r1(x) { return (Math.round(x * 10) / 10).toFixed(1); }
+    function mesh() {   // a ball: 60 triangles, position and normal
+      var p = [], ix = [], R = 6, S = 6, i, j;
+      for (i = 0; i <= R; i++) for (j = 0; j <= S; j++) {
+        var t = i / R * Math.PI, f = j / S * Math.PI * 2, x = Math.sin(t) * Math.cos(f), y = Math.cos(t), z = Math.sin(t) * Math.sin(f);
+        p.push(x, y, z, x, y, z);
+      }
+      for (i = 0; i < R; i++) for (j = 0; j < S; j++) { var q = i * (S + 1) + j; ix.push(q, q + S + 1, q + 1, q + 1, q + S + 1, q + S + 2); }
+      return { v: new Float32Array(p), i: new Uint16Array(ix) };
+    }
+    function spot(k, f, o, at) {   // where the k-th stands this frame, its size and colour
+      o[at] = (k % 50) / 25 - 0.98 + Math.sin(f * 0.1 + k) * 0.01; o[at + 1] = Math.floor(k / 50) / 25 - 0.98; o[at + 2] = (k % 17) / 17; o[at + 3] = 0.035;
+      o[at + 4] = (k % 7) / 7; o[at + 5] = (k % 11) / 11; o[at + 6] = (k % 5) / 5; o[at + 7] = 1;
+    }
+    function mean(l) { var s = 0; l.forEach(function (x) { s += x; }); return s / Math.max(1, l.length); }
+    var m = mesh();
+
+    async function viaGl() {
+      var c = document.createElement('canvas'); c.width = W; c.height = H;
+      var gl = c.getContext('webgl2', { antialias: false, powerPreference: 'low-power' });
+      if (!gl) { line('WebGL 2: not here'); return null; }
+      var dbg = gl.getExtension('WEBGL_debug_renderer_info'), ext = gl.getSupportedExtensions() || [];
+      function has(n) { return ext.indexOf(n) >= 0 ? 'yes' : 'no'; }
+      line('Chip: ' + (dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)));
+      line('Many draws in one: ' + has('WEBGL_multi_draw') + '   small textures: ASTC ' + has('WEBGL_compressed_texture_astc') + ', ETC ' + has('WEBGL_compressed_texture_etc'));
+      function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }
+      var p = gl.createProgram();
+      gl.attachShader(p, sh(gl.VERTEX_SHADER, '#version 300 es\nlayout(location=0) in vec3 p;layout(location=1) in vec3 n;uniform vec4 a;uniform vec4 b;out vec3 c;void main(){c=b.rgb*(0.3+0.7*max(dot(n,normalize(vec3(.4,.7,-.6))),0.));gl_Position=vec4(p*a.w*vec3(.5625,1.,.3)+vec3(a.xy,a.z),1.);}'));
+      gl.attachShader(p, sh(gl.FRAGMENT_SHADER, '#version 300 es\nprecision highp float;in vec3 c;out vec4 o;void main(){o=vec4(c,1.);}'));
+      gl.linkProgram(p); gl.useProgram(p);
+      var ua1 = gl.getUniformLocation(p, 'a'), ub = gl.getUniformLocation(p, 'b');
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, m.v, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.i, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+      gl.enable(gl.DEPTH_TEST); gl.viewport(0, 0, W, H);
+      var o = new Float32Array(8), cpu = [], all = [], px = new Uint8Array(4);
+      for (var f = 0; f < FRAMES + WARM; f++) {
+        var t0 = performance.now();
+        gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        for (var k = 0; k < DRAWS; k++) {
+          spot(k, f, o, 0);
+          gl.uniform4f(ua1, o[0], o[1], o[2], o[3]); gl.uniform4f(ub, o[4], o[5], o[6], o[7]);
+          gl.drawElements(gl.TRIANGLES, m.i.length, gl.UNSIGNED_SHORT, 0);
+        }
+        var t1 = performance.now();
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);   // waits for the chip
+        if (f >= WARM) { cpu.push(t1 - t0); all.push(performance.now() - t0); }
+        await new Promise(function (d) { setTimeout(d, 0); });
+      }
+      var bad = gl.getError(), lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+      if (bad) { line('WebGL 2: error ' + bad); return null; }
+      line('WebGL 2   cpu ' + r1(mean(cpu)) + ' ms   frame ' + r1(mean(all)) + ' ms');
+      return { cpu: mean(cpu), all: mean(all) };
+    }
+
+    async function viaGpu() {
+      if (!navigator.gpu) { line('WebGPU: NOT in this WebView'); return null; }
+      var ad = await navigator.gpu.requestAdapter({ powerPreference: 'low-power' }), mode = 'full';
+      if (!ad) { ad = await navigator.gpu.requestAdapter({ featureLevel: 'compatibility' }); mode = 'compatibility'; }
+      if (!ad) { line('WebGPU: there, but this chip is refused'); return null; }
+      var info = ad.info || {};
+      line('WebGPU: ' + mode + (ad.isFallbackAdapter || info.isFallbackAdapter ? ' (SOFTWARE, not the chip)' : '') + '  ' + [info.vendor, info.architecture, info.description].filter(Boolean).join(' '));
+      line('  half precision: ' + (ad.features.has('shader-f16') ? 'yes' : 'no') + '   ASTC: ' + (ad.features.has('texture-compression-astc') ? 'yes' : 'no'));
+      var dev = await ad.requestDevice(), lost = '', errs = [];
+      dev.lost.then(function (i) { if (i.reason !== 'destroyed') lost = i.message || 'lost'; });
+      dev.addEventListener('uncapturederror', function (e) { errs.push(e.error.message); });
+      var U = GPUBufferUsage, T = GPUTextureUsage;
+      function buf(size, usage, data) { var b = dev.createBuffer({ size: size, usage: usage | U.COPY_DST }); if (data) dev.queue.writeBuffer(b, 0, data); return b; }
+      var vb = buf(m.v.byteLength, U.VERTEX, m.v), ib = buf(m.i.byteLength, U.INDEX, m.i), ub = buf(DRAWS * 256, U.UNIFORM);
+      var mod = dev.createShaderModule({ code: 'struct U{a:vec4f,b:vec4f};@group(0) @binding(0) var<uniform> u:U;struct V{@builtin(position) p:vec4f,@location(0) c:vec3f};' +
+        '@vertex fn vs(@location(0) p:vec3f,@location(1) n:vec3f)->V{var o:V;o.c=u.b.rgb*(0.3+0.7*max(dot(n,normalize(vec3f(.4,.7,-.6))),0.));o.p=vec4f(p*u.a.w*vec3f(.5625,1.,.3)+u.a.xyz*vec3f(1.,1.,.9)+vec3f(0.,0.,.05),1.);return o;}' +
+        '@fragment fn fs(v:V)->@location(0) vec4f{return vec4f(v.c,1.);}' });
+      var bgl = dev.createBindGroupLayout({ entries: [{ binding: 0, visibility: GPUShaderStage.VERTEX, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: 32 } }] });
+      var pipe = dev.createRenderPipeline({ layout: dev.createPipelineLayout({ bindGroupLayouts: [bgl] }),
+        vertex: { module: mod, entryPoint: 'vs', buffers: [{ arrayStride: 24, attributes: [{ shaderLocation: 0, offset: 0, format: 'float32x3' }, { shaderLocation: 1, offset: 12, format: 'float32x3' }] }] },
+        fragment: { module: mod, entryPoint: 'fs', targets: [{ format: 'rgba8unorm' }] }, primitive: { topology: 'triangle-list' },
+        depthStencil: { format: 'depth24plus', depthWriteEnabled: true, depthCompare: 'less' } });
+      var bg = dev.createBindGroup({ layout: bgl, entries: [{ binding: 0, resource: { buffer: ub, size: 32 } }] });
+      var col = dev.createTexture({ size: [W, H], format: 'rgba8unorm', usage: T.RENDER_ATTACHMENT }).createView();
+      var dep = dev.createTexture({ size: [W, H], format: 'depth24plus', usage: T.RENDER_ATTACHMENT }).createView();
+      function record(e) { e.setPipeline(pipe); e.setVertexBuffer(0, vb); e.setIndexBuffer(ib, 'uint16'); for (var k = 0; k < DRAWS; k++) { e.setBindGroup(0, bg, [k * 256]); e.drawIndexed(m.i.length); } }
+      var be = dev.createRenderBundleEncoder({ colorFormats: ['rgba8unorm'], depthStencilFormat: 'depth24plus' }); record(be); var bundle = be.finish();
+      var data = new Float32Array(DRAWS * 64), best = null;
+      for (var kept = 0; kept < 2; kept++) {
+        var cpu = [], all = [];
+        for (var f = 0; f < FRAMES + WARM; f++) {
+          var t0 = performance.now();
+          for (var k = 0; k < DRAWS; k++) spot(k, f, data, k * 64);
+          dev.queue.writeBuffer(ub, 0, data);
+          var en = dev.createCommandEncoder();
+          var ps = en.beginRenderPass({ colorAttachments: [{ view: col, loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 1] }], depthStencilAttachment: { view: dep, depthLoadOp: 'clear', depthStoreOp: 'discard', depthClearValue: 1 } });
+          if (kept) ps.executeBundles([bundle]); else record(ps);
+          ps.end(); dev.queue.submit([en.finish()]);
+          var t1 = performance.now();
+          await dev.queue.onSubmittedWorkDone();
+          if (f >= WARM) { cpu.push(t1 - t0); all.push(performance.now() - t0); }
+        }
+        if (lost || errs.length) { line('WebGPU failed: ' + (lost || errs[0]).slice(0, 160)); return null; }
+        line((kept ? 'WebGPU kept' : 'WebGPU new ') + ' cpu ' + r1(mean(cpu)) + ' ms   frame ' + r1(mean(all)) + ' ms');
+        if (!best || mean(all) < best.all) best = { cpu: mean(cpu), all: mean(all) };
+      }
+      dev.destroy();
+      return best;
+    }
+
+    (async function () {
+      line('GPU test - about 20 seconds, please wait');
+      line('Android ' + (a ? a[1] + '  ' + a[2] : '?') + '   WebView ' + (v ? v[1] : '?'));
+      line('Shared memory between cores: ' + (window.crossOriginIsolated ? 'yes' : 'no'));
+      var g = null, w = null;
+      try { g = await viaGl(); } catch (e) { line('WebGL 2 failed: ' + e.message); }
+      try { w = await viaGpu(); } catch (e) { line('WebGPU failed: ' + e.message); }
+      if (g && w) line('WebGPU: main core ' + r1(g.cpu / Math.max(0.05, w.cpu)) + 'x, whole frame ' + r1(g.all / Math.max(0.05, w.all)) + 'x the speed of WebGL 2 here');
+      line('Done. Send me a screenshot of this.');
+    })();
+  }
+
   // ---- 3. Fn panel: every key binding + heat presets ---------------------
   // Actions and their default keys come from the game's input table
   // (inputActions). If the player rebinds a key in the game's Controls menu,
@@ -1244,7 +1369,7 @@
     'html.dff-zoomui #enhanced-menu .px-home.px-title>.px-stage:not(.px-acctstage){padding-top:calc(var(--intro-doors-top,62dvh) / var(--dff-menu-z,1) + 6px)}',
     // DFF-HOME> the title screen on a phone: name on one line, the games in one row, the rest in a smaller row under
     // them. Sizes follow the screen, whatever Menu size is set to, so nothing wraps or is cut off.
-    '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui{--intro-title-y:33dvh;--intro-doors-top:51dvh}}/*DFF-HOME*/',
+    '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui{--intro-title-y:27dvh;--intro-doors-top:51dvh}}/*DFF-HOME*/',
     '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui #intro.intro-landed .intro-title{width:max-content !important;max-width:none}html.dff-zoomui #intro.intro-landed .intro-title .brand-text{white-space:nowrap;font-size:min(6.8vw,16dvh)}html.dff-zoomui #intro.intro-landed .intro-map{opacity:.3 !important}}/*DFF-HOME*/',
     '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over)>.px-stage:not(.px-acctstage){padding-left:0;padding-right:0;padding-bottom:0;overflow:hidden}html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-menu{flex-wrap:nowrap;width:auto;gap:calc(1.4vw / var(--dff-menu-z,1))}}/*DFF-HOME*/',
     '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-menu:not([data-level="top"]) .doorbtn{min-height:calc(14dvh / var(--dff-menu-z,1));padding:0 calc(2vw / var(--dff-menu-z,1));font-size:calc(2.15vw / var(--dff-menu-z,1));letter-spacing:.06em;text-indent:.06em;white-space:nowrap}}/*DFF-HOME*/',
@@ -1909,8 +2034,19 @@
     names.forEach(function (k) { try { keys[k] = localStorage.getItem(k); } catch (e) { } });
     var json = JSON.stringify({ app: 'Daggerfall Ultimate', kind: 'saves', version: 1,
       time: new Date().toISOString(), saves: n, keys: keys });
+    return handOver(json, n);
+  }
+  // BACKUP-THREAD: the file is written on a thread of the app's, never the game's. An app without that door writes as before.
+  var backupCount = 0;
+  function handOver(json, n) {
     var r = '';
-    try { r = String(BRIDGE.writeSaves(json)); } catch (e) { r = 'error: ' + e; }
+    backupCount = n;
+    try { r = String(typeof BRIDGE.writeSavesLater === 'function' ? BRIDGE.writeSavesLater(json) : BRIDGE.writeSaves(json)); } catch (e) { r = 'error: ' + e; }
+    if (r === 'started') return 'Backing up...';
+    return backupSaid(r, n);
+  }
+  globalThis.__dffBackupDone = function (r) { backupSaid(String(r), backupCount); };
+  function backupSaid(r, n) {
     if (r === 'ok') {
       remember(LAST_KEY, String(Date.now()));
       backupNote = 'Backed up ' + n + (n === 1 ? ' save' : ' saves') + ' at ' + new Date().toLocaleTimeString() + '.';
@@ -1920,13 +2056,34 @@
     savesChanged();
     return backupNote;
   }
+  // The saves are read and written out as text one at a time, a pause between, so a phone with many never stops for them.
+  var turns = null;
+  function backupInTurns() {
+    if (!canBackup || typeof BRIDGE.writeSavesLater !== 'function') { backupNow(); return; }
+    var names = localKeys().filter(keepKey), n = countSaves(names), out = [], mine = turns = {};
+    if (!n) { turns = null; return; }
+    (function next() {
+      if (turns !== mine) return;
+      var t0 = performance.now();
+      while (names.length && performance.now() - t0 < 3) {
+        var k = names.shift(), v = null;
+        try { v = localStorage.getItem(k); } catch (e) { }
+        if (v !== null) out.push(JSON.stringify(k) + ':' + JSON.stringify(v));
+      }
+      if (names.length) { setTimeout(next, 30); return; }
+      turns = null;
+      handOver('{"app":"Daggerfall Ultimate","kind":"saves","version":1,"time":' + JSON.stringify(new Date().toISOString()) +
+        ',"saves":' + n + ',"keys":{' + out.join(',') + '}}', n);
+    })();
+  }
   function scheduleBackup() {
     if (!canBackup || !autoBackup()) return;
     clearTimeout(backupTimer);
-    backupTimer = setTimeout(function () { backupTimer = null; if (saveFolder()) backupNow(); }, 3000);
+    turns = null;   // a save written meanwhile: read them all again
+    backupTimer = setTimeout(function () { backupTimer = null; if (saveFolder()) backupInTurns(); }, 3000);
   }
   function flushBackup() {
-    if (backupTimer) { clearTimeout(backupTimer); backupTimer = null; if (saveFolder()) backupNow(); }
+    if (backupTimer || turns) { clearTimeout(backupTimer); backupTimer = turns = null; if (saveFolder()) backupNow(); }   // the app is leaving the screen: at once
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden) flushBackup(); });
 
@@ -2320,6 +2477,16 @@
         try { navigator.clipboard && navigator.clipboard.writeText(box.value); } catch (e) { }
       });
       grid.appendChild(pr);
+      var gt = document.createElement('button');
+      gt.type = 'button';
+      gt.innerHTML = 'GPU test<small>can this phone use WebGPU?</small>';
+      gt.addEventListener('click', function () {
+        if (gt.disabled) return;
+        gt.disabled = true;
+        box.style.display = 'block';
+        gpuTest(function (t) { box.value = t; if (/^Done/m.test(t)) gt.disabled = false; });
+      });
+      grid.appendChild(gt);
       grid.appendChild(box);
     }
 

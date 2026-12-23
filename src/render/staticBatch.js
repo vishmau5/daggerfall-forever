@@ -153,7 +153,12 @@ export class StaticBatchBuilder {
    *  (`pieces`, [cx, cy, cz, r] each), so a window's glass measured on the screen is that model's, not the whole batch's
    *  (render/realWindows.js: the view out is cropped to the glass a frame met). Off by default: a city pixel's batch
    *  never measures them. */
-  constructor({ shadowCell = 0, pieces = false, windows = null } = {}) {
+  constructor({ shadowCell = 0, pieces = false, windows = null, thread = null } = {}) {
+    /** MERGE-THREAD (mergeClient.js): the models held as they came, for finishSliced to hand to the worker; null: each is turned as it is added.
+     *  @type {any} */
+    this.thread = thread?.on ? thread : null;
+    /** @type {any[]} */
+    this.parts = [];
     this.pieces = !!pieces;
     this.windows = windows; // WL1: (archive, record) => may this picture hold glass - its group's apertures are measured in the merge
     this.chunks = []; // [{positions, normals, uvs, base}] one per model, already transformed
@@ -162,6 +167,11 @@ export class StaticBatchBuilder {
     this.triangles = 0;
     this.models = 0;
     this.shadowCell = shadowCell;
+  }
+
+  /** MERGE-THREAD: the merge given to the worker, asked before the first model. @param {any} client */
+  onThread(client) {
+    if (client?.on && !this.models) this.thread = client;
   }
 
   /**
@@ -175,6 +185,13 @@ export class StaticBatchBuilder {
    *   the normals take `local` itself, exact for every rotation-and-translation block model.
    */
   add(cpu, local, resolveKey, normalMatrix = null) {
+    if (this.thread) {
+      if (!cpu.positions.length || !cpu.subMeshes?.length) return;
+      const keys = [];
+      for (const sm of cpu.subMeshes) if (sm.primitiveCount * 3) keys.push(resolveKey(sm.textureArchive, sm.textureRecord));
+      this.parts.push({ cpu, local, nm: normalMatrix, keys });
+      return;
+    }
     const nm = normalMatrix ?? unevenScaleNormalMatrix(local) ?? local; // WD1: a scaled world-data model lights through its inverse transpose
     const n = cpu.positions.length / 3;
     if (!n || !cpu.subMeshes?.length) return;
@@ -223,6 +240,7 @@ export class StaticBatchBuilder {
 
   /** The merged mesh in createMesh's shape, or null when nothing was added. */
   finish() {
+    if (this.thread) for (const _ of this._turnParts());
     const it = this._merge(false);
     let r = it.next();
     while (!r.done) r = it.next();
@@ -247,10 +265,31 @@ export class StaticBatchBuilder {
    * @param {() => Promise<void>} breathe the build's breather
    */
   async finishSliced(breathe) {
+    if (this.thread) {
+      if (!this.parts.length) return null;
+      const merged = await this.thread.merge(this, breathe);
+      if (merged !== undefined) {
+        this._spend();
+        return merged;
+      }
+      for (const _ of this._turnParts()) await breathe(); // no worker: this thread, a model a breath
+    }
     const it = this._merge(true);
     for (let r = it.next(); ; r = it.next()) {
       if (r.done) return r.value;
       await breathe();
+    }
+  }
+
+  /** MERGE-THREAD: the held models turned here after all, in their order, a yield each. */
+  *_turnParts() {
+    const parts = this.parts;
+    this.thread = null;
+    this.parts = [];
+    for (const p of parts) {
+      let k = 0;
+      this.add(p.cpu, p.local, () => p.keys[k++], p.nm);
+      yield;
     }
   }
 
@@ -330,6 +369,7 @@ export class StaticBatchBuilder {
    *  streamed pixel's colliders, a room's or a dungeon's frame), and every model's transformed copy stood with it, ~18 MB
    *  on a synthetic city pixel. A second finish() answers null, as an empty builder's does. */
   _spend() {
+    this.parts = [];
     this.chunks = [];
     this.groups = new Map();
     this.vertexCount = 0;

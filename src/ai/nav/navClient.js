@@ -133,17 +133,32 @@ export class NavClient {
     });
   }
 
+  /** ROUTE-THREAD: the routes of a mesh the worker keeps, asked there: `chf.askRoute(from, to, done)` - `done(points)`, null for no
+   *  route, undefined when the worker did not answer (the asker solves it itself). */
+  _routes(chf, mesh) {
+    if (!this._worker || mesh == null) return chf;
+    chf.askRoute = (from, to, done) => {
+      if (!this._worker) return false;
+      const id = this._nextId++;
+      this._pending.set(id, { resolve: (m) => done(m.points), reject: () => done(undefined) });
+      this._worker.postMessage({ t: 'route', id, mesh, from: [from[0], from[1], from[2]], to: [to[0], to[1], to[2]] });
+      return true;
+    };
+    return chf;
+  }
+
   /** A cached bake's boxes, cut at its cell size: by the worker, else
    *  here (no Worker, or one that failed on a small soup); null when the
    *  worker failed on a large one. */
-  async _cols(input, cs, agent) {
+  async _cols(input, cs, agent, baked = null) {
     let failed = null;
     const m = this._worker
-      ? await this._ask({ t: 'cols', cs, maxSlope: agent.maxSlope }, input).catch((e) => {
+      ? await this._ask({ t: 'cols', cs, maxSlope: agent.maxSlope, baked }, input).catch((e) => {
           failed = e;
           return null;
         })
       : null;
+    if (m) this._colsJob = m.id;
     if (m) return m.cols; // Packed, as they landed - the height layer indexes them so (navmesh.js buildPackedIndex)
     if (this._hadWorker && input.tris >= DEGENERATE_MIN_TRIS) {
       // The bake path's rule on a cache hit too - a dead worker's large soup is not re-cut here (2.8 s on 25k triangles at the soup's cell)
@@ -165,9 +180,10 @@ export class NavClient {
     if (this._store) {
       const hit = await this._store.get(ck).catch(() => null);
       if (hit && hit.baked) {
-        const cols = await this._cols(input, hit.cs, agent);
+        this._colsJob = null;
+        const cols = await this._cols(input, hit.cs, agent, hit.baked);
         return cols
-          ? { chf: hydrateHere(hit.baked, cols, input), stats: { ...(hit.stats ?? {}), cached: true }, cached: true }
+          ? { chf: this._routes(hydrateHere(hit.baked, cols, input), this._colsJob), stats: { ...(hit.stats ?? {}), cached: true }, cached: true }
           : null;
       }
     }
@@ -236,7 +252,7 @@ export class NavClient {
       await this._store.set(ck, { baked: result.baked, cs: result.cs, stats: result.stats }).catch(() => null);
     }
     return {
-      chf: hydrateHere(result.baked, result.cols, input),
+      chf: this._routes(hydrateHere(result.baked, result.cols, input), result.id),
       stats: { ...result.stats, cached: false },
       cached: false,
     };

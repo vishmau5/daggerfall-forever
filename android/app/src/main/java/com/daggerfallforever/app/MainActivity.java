@@ -356,6 +356,37 @@ public class MainActivity extends Activity {
         }
     }
 
+    private final Object backupLock = new Object();
+    private String backupNext;
+    private boolean backupRunning;
+
+    /** BACKUP-THREAD: writes the newest backup handed over, and any that comes while it writes. */
+    class BackupJob implements Runnable {
+        private final DffBridge bridge;
+        BackupJob(DffBridge b) { bridge = b; }
+        @Override
+        public void run() {
+            while (true) {
+                String json;
+                synchronized (backupLock) {
+                    json = backupNext;
+                    backupNext = null;
+                    if (json == null) { backupRunning = false; return; }
+                }
+                runOnUiThread(new BackupSaid(bridge.writeSaves(json)));
+            }
+        }
+    }
+
+    class BackupSaid implements Runnable {
+        private final String result;
+        BackupSaid(String r) { result = r == null ? "error" : r; }
+        @Override
+        public void run() {
+            if (web != null) web.evaluateJavascript("window.__dffBackupDone&&__dffBackupDone(" + org.json.JSONObject.quote(result) + ")", null);
+        }
+    }
+
     class PickFolder implements Runnable {
         @Override
         public void run() {
@@ -592,9 +623,22 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void pickSaveFolder() { runOnUiThread(new PickFolder()); }
 
+        /** BACKUP-THREAD: the same write on a thread of its own - the page plays on. The answer comes back in __dffBackupDone. */
+        @JavascriptInterface
+        public String writeSavesLater(String json) {
+            if (saveTree() == null) return "no folder";
+            synchronized (backupLock) {
+                backupNext = json;   // a newer one takes the place of one still waiting
+                if (backupRunning) return "started";
+                backupRunning = true;
+            }
+            new Thread(new BackupJob(this), "save-backup").start();
+            return "started";
+        }
+
         /** Writes the backup; the file it replaces is kept once per run as ...-previous.json. */
         @JavascriptInterface
-        public String writeSaves(String json) {
+        public synchronized String writeSaves(String json) {
             Uri t = saveTree();
             if (t == null) return "no folder";
             try {

@@ -58,10 +58,17 @@ const CROWD_SALT = 0x6372;
 /** @param {LwTown} town */
 export const censusMaxOf = (town) =>
   Math.max(CENSUS_MAX, Math.min(CENSUS_CAP, CENSUS_PER_BLOCK * Math.max(1, town.blocks | 0)));
+/** VILLAGE-CROWD (villageCrowd.js): the host's own say over a town's crowd - `fn(blocks, crowd) -> crowd` - or none.
+ * @type {((blocks: number, crowd: number) => number) | null} */
+let _houseCrowd = null;
+export function setHouseCrowd(fn) {
+  _houseCrowd = typeof fn === 'function' ? fn : null;
+}
 /** @param {LwTown} town */
 export const houseCrowdOf = (town) => {
   const b = Math.max(1, town.blocks | 0);
-  return b < CROWD_FROM_BLOCKS ? 0 : Math.min(CENSUS_CROWD_MAX, (b - CROWD_FROM_BLOCKS) / CROWD_FROM_BLOCKS);
+  const own = b < CROWD_FROM_BLOCKS ? 0 : Math.min(CENSUS_CROWD_MAX, (b - CROWD_FROM_BLOCKS) / CROWD_FROM_BLOCKS);
+  return _houseCrowd ? _houseCrowd(b, own) : own;
 };
 
 /** The climate's People -> the billboard tables' race: the walkers' one table (characters/mobile/mobilePerson.js, REGIONAL-FOLK). */

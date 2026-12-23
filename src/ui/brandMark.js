@@ -23,11 +23,41 @@ export const BRAND_LOGO_ALT = 'Daggerfall Ultimate';
 /** L10N4: the alt text a screen reader hears, in the player's language (BRAND_LOGO_ALT stays the English). */
 export const brandLogoAlt = () => t('menu.brand.alt', BRAND_LOGO_ALT);
 
+/** The Ultimate's own logo (Vishesh, 2026-12-23), cut to its paint. */
+export const ULTIMATE_LOGO_URL = new URL('../assets/branding/daggerfall-ultimate.webp', import.meta.url).href;
+/** Its size on each face: the title, the front door, the menu's masthead. Never past a share of the screen's height - a phone lies on its side. */
+const ULTIMATE_LOGO_CSS = `
+.brand-text .brand-picture { display: block; width: min(560px, 80vw, 80vh); max-width: none; height: auto; margin: 0 auto; image-rendering: auto; }
+.brand-home .brand-text .brand-picture { width: 100%; max-width: 260px; }
+div.intro-title { width: max-content; max-width: none; }
+.intro-title .brand-text .brand-picture { width: min(700px, 74vw, 92vh); }
+.brand-text .brand-picture + .brand-byline { margin-top: 0 !important; }
+@media (max-height: 500px) and (min-width: 600px) { .brand-text .brand-picture + .brand-byline { font-size: 13px !important; } }
+`;
+function pictureOf(doc) {
+  if (doc.head && !doc.getElementById('ultimate-logo-css')) {
+    const css = doc.createElement('style');
+    css.id = 'ultimate-logo-css';
+    css.textContent = ULTIMATE_LOGO_CSS;
+    doc.head.append(css);
+  }
+  const image = doc.createElement('img');
+  image.className = 'brand-picture';
+  image.src = ULTIMATE_LOGO_URL;
+  image.alt = brandLogoAlt();
+  image.width = 1228;
+  image.height = 598;
+  image.draggable = false;
+  image.onerror = () => image.replaceWith(brandLogoAlt()); // the name in words, as it stood before
+  return image;
+}
+
 export function brandMark(doc = document, { textOnly = FORK_FLAGS.TEXT_BRAND_MARK } = {}) {
   if (textOnly) {
     const text = doc.createElement('span');
     text.className = 'brand-text';
-    text.textContent = brandLogoAlt();
+    if (doc.head) text.append(pictureOf(doc));
+    else text.textContent = brandLogoAlt();
     const by = doc.createElement('span');   // KIT70: the port's byline, under the name
     by.className = 'brand-byline';
     by.textContent = 'Ported by Vishesh';

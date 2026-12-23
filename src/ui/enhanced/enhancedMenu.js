@@ -93,6 +93,7 @@ import { drawLanPane, lanDoorOn, lanDoorSub, lanDoorWord } from '../lanPane.js';
 import { statsHunt } from '../bounty/huntRank.js';   // HUNTERS-MARK (Bounty-Boards.md 12.3)
 import { releaseLook } from '../../player/pointerLock.js';
 import { FORK_FLAGS } from '../../config/forkFlags.js';
+import { ownWorld } from '../../systems/online/ownWorld.js';   // OWN-RAIDS
 import { statsVillainy } from '../pvpVillainBar.js';   // PVP-VILLAIN
 import { fpArm, hasDaggerfallArrows } from '../../combat/fpArm.js';
 import { dressStandingBreakdown } from '../../systems/clothingStanding.js';   // DRESS1 (2026-09-30, Discord): the Standing page's Dress line
@@ -2049,7 +2050,7 @@ const normWords = (s) => String(s).toLowerCase().replace(/[\u2018\u2019]/g, "'")
 function itemMatches(item, pool, q) {
   if (!FORK_FLAGS.ENABLE_ARMORY && item === 'feat:armory-others') return false;
   if (!FORK_FLAGS.ENABLE_ONLINE_PLAY && item === 'card:peerSprites') return false;
-  if (!FORK_FLAGS.ENABLE_DFO_RAIDING_PARTIES && item === 'feat:mod-world-events-raiding-parties') return false;
+  if (!(FORK_FLAGS.ENABLE_DFO_RAIDING_PARTIES || ownWorld()) && item === 'feat:mod-world-events-raiding-parties') return false;
   const text = normWords(itemText(item, pool));
   return normWords(q).split(/\s+/).filter(Boolean).every((w) => text.includes(w));
 }
@@ -2062,7 +2063,7 @@ const drawsHere = (key, pause) => (pause ? tierOf(key) === 'live' : drawsFlat(ke
 function itemNodes(item, ctx) {
   if (!FORK_FLAGS.ENABLE_ARMORY && item === 'feat:armory-others') return [];
   if (!FORK_FLAGS.ENABLE_ONLINE_PLAY && item === 'card:peerSprites') return [];
-  if (!FORK_FLAGS.ENABLE_DFO_RAIDING_PARTIES && item === 'feat:mod-world-events-raiding-parties') return [];
+  if (!(FORK_FLAGS.ENABLE_DFO_RAIDING_PARTIES || ownWorld()) && item === 'feat:mod-world-events-raiding-parties') return [];
   const { pool, pause, fold = null, any = false } = ctx;
   if (optFilter !== 'all') {
     if (optFilter === 'changed' ? !itemChanged(item, pool) : !itemKinds(item).includes(optFilter)) return [];

@@ -88,6 +88,7 @@ import { registerModSaveData } from './modSaveData.js';
 import { eventNotice } from './eventNotices.js'; // EVENTS1: a raid's lines in the event board's news
 import { sharedClockOn, worldMinutes } from './worldTick.js';
 import { MINUTES_PER_DAY } from './gameDate.js';
+import { ownWorld } from './online/ownWorld.js'; // OWN-RAIDS
 import { LOCATION_TYPES, longitudeLatitudeToMapPixel } from '../formats/mapsFile.js';
 import { FACTION_TYPES, GUILD_GROUPS } from '../formats/factionFile.js';
 import { MOBILE_TYPES } from '../characters/mobile/mobileTypes.js';
@@ -209,7 +210,14 @@ export const OFFLINE_RAID_MAX_TRAVEL_MINUTES = 1440;
 /** Offline advance warning lead time before a raid begins (3–6 in-game hours). */
 export const OFFLINE_RAID_LEAD_MIN = 180;
 export const OFFLINE_RAID_LEAD_MAX = 360;
-export const OFFLINE_RAID_COUNT = 3;
+export const OFFLINE_RAID_COUNT = 6;
+/** OWN-RAIDS: the first raid's warning after the day's roll, and the time from one raid's start to the next's (minutes) - the day's
+ *  raids come one after another round the clock, where all of them had begun within a few hours of midnight. */
+export const OFFLINE_RAID_FIRST_MIN = 60;
+export const OFFLINE_RAID_GAP_MIN = 180;
+export const OFFLINE_RAID_GAP_MAX = 240;
+/** Every other raid falls on one of this many nearest towns. */
+export const OFFLINE_RAID_NEAREST = 10;
 /** `Random.Range(0, 1321)` [IL_0d3b]: a raid starts 00:00 to 22:00. */
 export const RAID_START_SPAN = 1321;
 /** `for (l < 23)` [IL_0dc5] - the mod's count, kept for the record; the pace is RAID_REGION_REAL_HOURS's. */
@@ -433,8 +441,9 @@ export const raidsForDay = (day, regions) =>
  * @param {{ x: number, y: number } | null} playerPx
  * @param {any} maps
  * @param {number} nowMinutes
+ * @param {ReadonlyArray<any>} held OWN-RAIDS: the raids already known - no town of theirs is picked again, and one still to begin is one fewer
  */
-export function rollOfflineNearbyRaids(day, regions, playerPx = null, maps = null, nowMinutes = day * MINUTES_PER_DAY) {
+export function rollOfflineNearbyRaids(day, regions, playerPx = null, maps = null, nowMinutes = day * MINUTES_PER_DAY, held = []) {
   if (!Array.isArray(regions) || !regions.length) return [];
   if (!playerPx || !Number.isInteger(playerPx.x) || !Number.isInteger(playerPx.y) || !maps) {
     return raidsForDay(day, regions).slice(0, OFFLINE_RAID_COUNT).map((r) => ({
@@ -476,6 +485,8 @@ export function rollOfflineNearbyRaids(day, regions, playerPx = null, maps = nul
     }
   }
 
+  const spared = new Set(held.map((r) => `${r.regionIndex}:${r.locationIndex}`));
+  if (spared.size) sample.splice(0, sample.length, ...sample.filter((c) => !spared.has(`${c.region}:${c.town.index}`)));
   let pool = sample.filter((c) => c.travelMin <= OFFLINE_RAID_MAX_TRAVEL_MINUTES);
   if (pool.length < 2) pool = sample.filter((c) => c.travelMin <= OFFLINE_RAID_MAX_TRAVEL_MINUTES * 2);
   if (pool.length < 2) pool = sample.slice(0, Math.min(6, sample.length));
@@ -484,9 +495,11 @@ export function rollOfflineNearbyRaids(day, regions, playerPx = null, maps = nul
   const rng = raidDayRandom(day);
   const picked = [];
   const used = new Set();
-  const targetCount = Math.min(OFFLINE_RAID_COUNT, pool.length);
+  const toCome = held.filter((r) => !r.cleansed && r.startMinute > nowMinutes).length;
+  const targetCount = Math.min(Math.max(0, OFFLINE_RAID_COUNT - toCome), pool.length);
+  let at = Math.floor(nowMinutes) + OFFLINE_RAID_FIRST_MIN + Math.floor(rng() * (OFFLINE_RAID_GAP_MIN - OFFLINE_RAID_FIRST_MIN + 1));
   for (let i = 0; i < targetCount; i++) {
-    let idx = Math.floor(rng() * pool.length);
+    let idx = Math.floor(rng() * (i % 2 === 0 ? Math.min(OFFLINE_RAID_NEAREST, pool.length) : pool.length));
     let tries = 0;
     while (used.has(idx) && tries < pool.length) {
       idx = (idx + 1) % pool.length;
@@ -494,8 +507,8 @@ export function rollOfflineNearbyRaids(day, regions, playerPx = null, maps = nul
     }
     used.add(idx);
     const chosen = pool[idx];
-    const lead = OFFLINE_RAID_LEAD_MIN + Math.floor(rng() * (OFFLINE_RAID_LEAD_MAX - OFFLINE_RAID_LEAD_MIN + 1));
-    const st = Math.max(0, Math.floor(nowMinutes) + lead + i * 90);
+    const st = Math.max(0, at);
+    at += OFFLINE_RAID_GAP_MIN + Math.floor(rng() * (OFFLINE_RAID_GAP_MAX - OFFLINE_RAID_GAP_MIN + 1));
     const ty = Math.floor(rng() * 3);
     const tg = 15 + Math.floor(rng() * 11);
     picked.push({
@@ -1209,12 +1222,15 @@ export function raidFrame(dt = 0) {
     const regions = regionsNow();
     if (!regions) return null; // no picker, no Update [IL_04b5]
     expire(now, home);
-    for (const r of state.raids) routRaid(r);
+    // OWN-RAIDS: offline a raid lasts half a day, so midnight falls inside it - one still on, or still to come, goes on
+    const known = sharedClockOn() ? [] : state.raids.filter((r) => raidLaneOfRegion(r.regionIndex) <= 0);
+    const kept = known.filter((r) => !r.cleansed && now < r.endMinute);
+    for (const r of state.raids) if (!kept.includes(r)) routRaid(r);
     state.lastSelectedDay = day;
     state.raids = (
       sharedClockOn()
         ? raidsForDay(day, regions)
-        : rollOfflineNearbyRaids(day, regions, h.playerPixel?.() ?? null, h.maps?.() ?? null, now)
+        : [...kept, ...rollOfflineNearbyRaids(day, regions, h.playerPixel?.() ?? null, h.maps?.() ?? null, now, known)]
     ).filter((r) => !isWildRegion(r.regionIndex)); // PVPDUNGEONS (the owner: "Do not spawn world events in the PVP zone!"): every client drops the zone's towns from the day's roll alike
     cancelPending();
     scheduleNextSpawn(-1);
@@ -1598,7 +1614,13 @@ function kindPackStep(raid, room, min, max, gapS, near = undefined, renear = nex
 /** PACK-SPREAD's next player, as a point a pack keeps (null: about me). */
 const nextPackPlayer = () => staffPackPlayer()?.slice() ?? null;
 /** RAID-SCALE: how many of a town raid's raiders stand at once - PACK-SCALE's cap, by the players in the town. */
-const raidCap = () => staffPackScale(host().peerFeetInTown?.()?.length ?? 1).cap;
+const PHONE_RAIDERS = 12, // OWN-RAIDS: on a phone fewer stand at once (fewer still while it struggles) - as many come in the end
+  PHONE_RAIDERS_BUSY = 8;
+const raidCap = () => {
+  const cap = staffPackScale(host().peerFeetInTown?.()?.length ?? 1).cap,
+    g = /** @type {any} */ (globalThis);
+  return g.DffAndroid && ownWorld() ? Math.min(cap, g.__dffBusy ? PHONE_RAIDERS_BUSY : PHONE_RAIDERS) : cap;
+};
 
 /** THE ASSAULT: the waves, a breather between, and the leader alone at the last. AUDIT WORLD-EVENTS L3-7: at a raid
  *  relay, nothing stands before its ledger is heard (a late-comer stood its first pack off its own count of none), and
@@ -2382,7 +2404,7 @@ export function raidTimerList(relayOf, regionName = () => '', aheadMs = 0) {
           day: next,
           gen,
           on: sharedClockOn(),
-          raids: [...raidsForDay(next, regions).filter((r) => !isWildRegion(r.regionIndex)), ...lanesForDay(next)],
+          raids: [...(sharedClockOn() ? raidsForDay(next, regions) : []).filter((r) => !isWildRegion(r.regionIndex)), ...lanesForDay(next)],   // OWN-RAIDS: offline the next day's are picked about the player when it comes - none is known ahead
         };
     }
     if (_ahead.day === next) out.push(..._ahead.raids.map(row)); // the regions not read yet: asked again next read

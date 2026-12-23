@@ -19,6 +19,7 @@ import { keptPlaces } from '../net/staffPlaces.js';   // WW6: the world's regist
 import { capitalStreet } from './livingWorld/livingIndex.js';   // WW6: a capital one town (WW7-11)
 import { isOnlinePage } from '../systems/online/onlineLane.js';
 import { FORK_FLAGS } from '../config/forkFlags.js';
+import { ownWorld } from '../systems/online/ownWorld.js';
 
 /** @param {any} host */
 export function createRaidHost(host) {
@@ -53,7 +54,7 @@ export function createRaidHost(host) {
     reputation: () => ({ player: playerEntity, store: _questStore() }),
     // RAID2: the online arm - who I am, the peers standing in the raided town (their feet in the same rect the watch
     // reads a foe's), the raid's puppets I may have struck, the raid's foes I took over, on the net's own clock
-    online: () => FORK_FLAGS.ENABLE_DFO_RAIDING_PARTIES && (isOnlinePage() || !!host.online),
+    online: () => ownWorld() || (FORK_FLAGS.ENABLE_DFO_RAIDING_PARTIES && (isOnlinePage() || !!host.online)),   // OWN-RAIDS: a world of the player's own has its raids; the public one goes by the flag
     onRaidCleanse: (raid, held) => host.onOfflineRaidCleanse?.(raid, held),
     isTownBusyByLiving: (px, py) => host.isTownBusyByLiving?.(px, py) ?? false,
     selfId: () => host.online?.id ?? null,

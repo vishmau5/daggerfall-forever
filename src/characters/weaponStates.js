@@ -158,9 +158,20 @@ export function swingPacePct(ctx, w = null) {
   }
   return Math.min(SWING_PACE_MOST, pct);
 }
+/** SWING-RATE (combat/swingRate.js): the host's own pace over every law and modifier - `fn(t, ctx) -> t` - or none.
+ * @type {((t: number, ctx: any) => number) | null} */
+let _swingRate = null;
+export function setSwingRate(fn) {
+  _swingRate = typeof fn === 'function' ? fn : null;
+}
 /** A frame's time `t`, paced (`w` the reader's answer the law already read, or null). */
 function paced(t, ctx, w) {
-  if (!ctx?.entity || _pace.length === 0 || !(t > 0)) return t;
+  if (!ctx?.entity || !(t > 0)) return t;
+  const own = pacedByMods(t, ctx, w);
+  return _swingRate ? _swingRate(own, ctx) : own;
+}
+function pacedByMods(t, ctx, w) {
+  if (_pace.length === 0) return t;
   const pct = swingPacePct(ctx, w);
   return pct > 0 ? Math.max(SWING_FRAME_MIN, t / (1 + pct / 100)) : t;
 }

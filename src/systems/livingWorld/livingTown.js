@@ -81,8 +81,8 @@ export const LIVING_RANGE = POP_RECYCLE_DISTANCE;
 export const STREET_PER_BLOCK = 3;
 export const STREET_MAX = 160;
 /** @param {number} blocks */
-export const livingStreetCap = (blocks) => (blocks < CROWD_FROM_BLOCKS ? maxPopulationFor(blocks)
-  : Math.max(maxPopulationFor(blocks), Math.min(STREET_MAX, STREET_PER_BLOCK * Math.max(1, blocks | 0))));
+export const livingStreetCap = (blocks) => (blocks < CROWD_FROM_BLOCKS ? (/** @type {any} */ (globalThis).DffAndroid ? 40 : maxPopulationFor(blocks))   // PHONE-VILLAGE: DFU's 24 held back a fuller village
+  : Math.max(maxPopulationFor(blocks), Math.min(/** @type {any} */ (globalThis).DffAndroid ? 16 + Math.floor(1.5 * Math.max(1, blocks | 0)) : STREET_MAX, STREET_PER_BLOCK * Math.max(1, blocks | 0))));   // PHONE-CROWD: about half a computer's
 /** The searches one frame may make. */
 export const PATHS_PER_FRAME = 4;
 /** A path longer than the day guessed is walked up to this many times the pace. */

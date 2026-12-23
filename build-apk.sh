@@ -165,14 +165,14 @@ if [ ! -f "$KEYSTORE" ]; then
 fi
 JRUN java -jar "$OUT/tools/apksigner.jar" sign \
   --ks "$KEYSTORE" --ks-pass pass:android --key-pass pass:android \
-  --ks-key-alias dff --out "$OUT/DaggerfallForever.apk" "$OUT/aligned.apk"
+  --ks-key-alias dff --out "$OUT/DaggerfallUltimate.apk" "$OUT/aligned.apk"
 rm -f "$OUT/aligned.apk"
 
 if [ -d "$HOME/storage/downloads" ]; then
-  cp "$OUT/DaggerfallForever.apk" "$HOME/storage/downloads/"
+  cp "$OUT/DaggerfallUltimate.apk" "$HOME/storage/downloads/"
   WHERE="your phone's Downloads folder"
 else
   WHERE="$OUT/"
 fi
 echo
-echo "Done: DaggerfallForever.apk ($(du -h "$OUT/DaggerfallForever.apk" | cut -f1)) is in $WHERE"
+echo "Done: DaggerfallUltimate.apk ($(du -h "$OUT/DaggerfallUltimate.apk" | cut -f1)) is in $WHERE"

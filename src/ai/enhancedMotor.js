@@ -120,6 +120,9 @@ export const WP_REACH = 0.45; // m: a waypoint counts as reached within this
 // ── project-final enemy.js:402, verbatim ───────────────────────────
 export const PATH_BUDGET_PER_FRAME = 3; // cap findPath (poly A* + funnel) calls per frame. A wave spawns all its enemies at once with repathT 0 and path null, so without this every enemy paths on the same first tick - N heavy pathfinds in one frame = the spawn lag spike. Enemies past the cap keep path null (stand a frame) and retry next frame; the burst spreads over a few frames instead of one. Tunable
 
+/** ROUTE-THREAD: s a route asked of the worker is waited for (it may be at a bake); past it the foe solves its own, as before. */
+export const ROUTE_WAIT = 0.25;
+
 /** How far past stopDistance the projected destination sits, so the
  *  classic stop check's `<=` cannot land on it. Adaptation 1's one
  *  number; the port's, not his. */
@@ -167,6 +170,8 @@ export class EnhancedEnemyAI extends EnemyAI {
     this.pathI = 1;
     this.repathT = 0;
     this.pathEpoch = undefined;
+    /** ROUTE-THREAD: the ask out on the worker - { goal, epoch, t, on } - or null. @type {any} */
+    this._asked = null;
     this.stuckT = 0;
     this.lastX = feet[0];
     this.lastZ = feet[2];
@@ -187,21 +192,61 @@ export class EnhancedEnemyAI extends EnemyAI {
       this.path = null;
       this.repathT = 0;
     }
-    if ((this.repathT -= dt) > 0) return false;
+    if (this._asked) {
+      if (this._asked.chf === chf && (this._asked.t += dt) < ROUTE_WAIT) return false; // the held route is walked meanwhile
+      this._asked = null;
+      this.repathT = 0;
+    } else if ((this.repathT -= dt) > 0) return false;
+    else if (chf.askRoute && this._askRoute(chf, goal)) return false;
     if (world.pathBudget-- <= 0) return false;
     const np = findPath(chf, this.feet, goal) ?? this._routeOffMesh(chf, goal); // AUDIT 68 S02-motor-flat-y-locate: the real heights pick each endpoint's level (AUDIT 62 F1's locate); y = 0 routed a stacked floor's foe on the level nearest 0
+    this._takeRoute(np, world.navEpoch);
+    return true;
+  }
+
+  /** A solved route held, or none: the retry's timer either way. */
+  _takeRoute(np, epoch) {
     this.navStats.repaths++;
     if (np) {
       this.path = np;
       this.pathI = 1;
       this.repathT = REPATH_INT;
-      this.pathEpoch = world.navEpoch;
+      this.pathEpoch = epoch;
     } else {
       this.path = null;
       this.repathT = REPATH_FAIL;
       this.navStats.fails++;
     }
-    return true;
+  }
+
+  /** ROUTE-THREAD: the same question put to the nav worker, which holds the same mesh - the search costs this thread nothing, and the
+   *  answer lands a frame or two on. A goal off the mesh is asked again at the point `navGoal` names (_routeOffMesh). */
+  _askRoute(chf, goal) {
+    const to = [goal[0], goal[1], goal[2]];
+    const ask = { chf, t: 0 };
+    const epoch = this.navWorld.navEpoch;
+    const land = (points, tail) => {
+      if (this._asked !== ask) return; // waited out, or the pursuit went elsewhere
+      if (points === undefined) {
+        ask.t = ROUTE_WAIT; // the worker is gone: the next step solves it here
+        chf.askRoute = null;
+        return;
+      }
+      if (!points && !tail) {
+        const on = this.navGoal?.(to);
+        if (on && chf.askRoute?.(this.feet, on, (p) => land(p, true))) return;
+      }
+      if (points && tail) {
+        this.navStats.offMesh++;
+        points.push(to);
+      }
+      this._asked = null;
+      this._takeRoute(points, epoch);
+    };
+    this._asked = ask;
+    if (chf.askRoute(this.feet, to, (p) => land(p, false))) return true;
+    this._asked = null;
+    return false;
   }
 
   /** A goal findPath cannot place - off the mesh past its locate's
@@ -287,6 +332,7 @@ export class EnhancedEnemyAI extends EnemyAI {
       // is the classic destination's own target, the predicted position.
       // CREW-COMPANIONS: a follower's route is _followGoal's (repathed there, toward the leader); only the watchdog here
       // AUDIT CC-B5: a route is to one goal - the leader's or the foe's; turning from one to the other, it goes
+      if (this._following !== this._wasFollowing) this._asked = null; // ROUTE-THREAD: the other goal's answer is no route to this one
       if (this._following !== this._wasFollowing) {
         this._wasFollowing = this._following;
         this.path = null;
@@ -303,6 +349,7 @@ export class EnhancedEnemyAI extends EnemyAI {
       }
       const pursuing = this.canAct && this.giveUpTimer > 0 && this.predictedTargetPos !== null;
       if (!pursuing) {
+        this._asked = null;
         this.path = null;
         this.stuckT = 0;
         this.lastX = this.feet[0];
