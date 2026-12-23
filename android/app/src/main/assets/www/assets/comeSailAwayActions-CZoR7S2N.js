@@ -1,1 +1,0 @@
-var e=Object.freeze({disembark:`BoatDisembark`,toggleLight:`BoatToggleLight`,toggleSail:`BoatToggleSail`,trimRight:`BoatTrimRight`,trimLeft:`BoatTrimLeft`,trimModifier:`BoatTrimModifier`,timeScaleUp:`BoatTimeScaleUp`,timeScaleDown:`BoatTimeScaleDown`,timeScaleReset:`BoatTimeScaleReset`,sailUp:`BoatSailUp`,sailDown:`BoatSailDown`});export{e as t};

@@ -1,1 +1,0 @@
-var e=new Set;function t(t,n){n?e.add(t):e.delete(t)}var n=t=>e.has(t);function r(){e.clear()}export{t as n,n as r,r as t};

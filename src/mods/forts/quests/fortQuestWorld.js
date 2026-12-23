@@ -27,7 +27,6 @@ const flat = (/** @type {number[]} */ a, /** @type {number[]} */ b) => Math.hypo
 const alive = (/** @type {any} */ f) => !!f && !f.dead && (f.entity?.health ?? 1) > 0;
 /** The map pixel of the town the player is outdoors in (DFU's CurrentMapID & 0xfffff), or -1. The DFLocation keeps its map id
  * in mapTableData; it has no mapId of its own. */
-// BAY-OWN: the forts stand on the Bay alone, by MapsFile's own id
 const townPixel = (/** @type {any} */ t) => (t ? mapPixelId(t.loc?.mapTableData?.mapId ?? (t.py * 1000 + t.px)) : -1);
 const foeName = (/** @type {any} */ foe) => String(foe?.displayName || foe?.symbol?.name || '');
 

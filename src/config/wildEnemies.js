@@ -7,7 +7,7 @@ export const WILD_ENEMIES = Object.freeze({
   wandererAsks: 3, // how many times each lone-wanderer roll is asked (1)
 });
 /** The pool's cap: raised offline and on a private server; the public ones keep theirs. */
-export const wildEnemyCap = (base, online = !ownWorld()) => (online ? base : Math.max(base, WILD_ENEMIES.cap));
+export const wildEnemyCap = (base, online = !ownWorld()) => (online || /** @type {any} */ (globalThis).__dffBusy ? base : Math.max(base, WILD_ENEMIES.cap));   // AUTO-SMOOTH: the game's own number while the phone is behind
 /** The chunk-load camps' numbers; none of our own on the public servers. */
 export const wildCampRoll = (online = !ownWorld()) =>
   online ? {} : { groups: WILD_ENEMIES.campGroups, chance: WILD_ENEMIES.campChance };

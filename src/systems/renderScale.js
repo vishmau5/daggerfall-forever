@@ -55,9 +55,14 @@ function door() {
   return _door;
 }
 
+/** AUTO-SMOOTH: the smallest picture the phone's own steps come down to - a player's lower tier stands as it is. */
+export const AUTO_SCALE_MIN = 0.45;
+
 /** The renderer's source: the door, else the player's tier, else 100%. */
 export function renderScaleSetting() {
-  return door() ?? renderScaleOf(getPref('renderScale')) ?? 1;
+  const scale = door() ?? renderScaleOf(getPref('renderScale')) ?? 1;
+  const auto = /** @type {any} */ (globalThis).__dffAutoScale;   // AUTO-SMOOTH: Android's own step below the player's tier (android/web/android.js)
+  return auto > 0 && auto < 1 ? Math.max(Math.min(scale, AUTO_SCALE_MIN), scale * auto) : scale;
 }
 
 /** Tests only: forget the door read. */

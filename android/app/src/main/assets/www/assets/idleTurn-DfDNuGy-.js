@@ -1,1 +1,0 @@
-var e=()=>new Promise(e=>{globalThis.requestIdleCallback?globalThis.requestIdleCallback(()=>e(void 0),{timeout:250}):setTimeout(e,50).unref?.()});export{e as t};

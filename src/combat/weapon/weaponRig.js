@@ -932,6 +932,8 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     _bf33.iframeLeft = dw.until > nowS ? dw.until - nowS : 0;
     _bf33.evaded = dw.evaded | 0;
     _bf33.ranged = !!(playerWeapon.machine.isBow || playerWeapon.machine.ranged);   // SWIPE-ATTACK: a bow or a gun fires on the press
+    _bf33.sheathed = !!playerWeapon.sheathed;   // DRAW-FIRST: the phone's Attack draws a weapon put away
+    _bf33.spell = spellArmed();
     _bf33.heavyOn = heavySwingsOn();
     _bf33.dodgeOn = dodgeIframesOn();
     _bf33.moveFeelOn = moveFeelEnabled();
@@ -1930,6 +1932,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
         if (!playerWeapon.sheathed) playerWeapon.toggleSheath();   // :254-255, silently - sheathing plays nothing
       }
       rawToggleSheath();   // :268-269
+      if (/** @type {any} */ (globalThis).DffAndroid) say?.(playerWeapon.sheathed ? t('phone.weapon.away', 'Weapon put away.') : t('phone.weapon.ready', 'Weapon ready.'));   // bare fists hang at the screen's foot: told apart by the word
       return true;
     },
     /**

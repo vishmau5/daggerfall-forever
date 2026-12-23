@@ -1,1 +1,0 @@
-import{d as e}from"./mwSkin-1J5YcGOr.js";import{a as t,i as n,n as r,o as i,r as a,s as o,t as s}from"./mwCharacter-CqPqWN7T.js";export{s as attachmentTransform,r as bindCreatureModel,a as bindPart,n as boneOffsetOf,t as findNodeByName,i as isTriBip,o as nodeTransformOf,e as skeletonSpaceMatrices};

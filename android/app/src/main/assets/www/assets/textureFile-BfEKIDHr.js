@@ -1,1 +1,0 @@
-export{t as LAST_CLASSIC_TEXTURE_ARCHIVE,n as SOLID_TYPES,r as TextureFile,i as UNSUPPORTED_FILENAMES,a as texName}from"./textureFile-DCLMGAvh.js";

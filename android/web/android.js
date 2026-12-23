@@ -153,6 +153,15 @@
     } catch (e) { return null; }
   }
   try {
+    // OFFLINE-FIRST: the title is always the player's own offline game. Co-op is chosen under Play LAN each time, and lasts
+    // for that game: it stays through a save loaded in it (that page's address carries ?load), and ends at the title.
+    // `once` is a choice made in the Tool panel, whose restart has to carry it to the title one time.
+    if (LAN) {
+      localStorage.removeItem(SERVER_KEY);
+      var kept = lanMode();
+      if (kept && kept.once) { delete kept.once; localStorage.setItem(LAN_KEY, JSON.stringify(kept)); }
+      else if (kept && !/[?&]load(key)?(=|&|$)/.test(location.search)) localStorage.removeItem(LAN_KEY);
+    }
     var savedServer = localStorage.getItem(SERVER_KEY), lanNow = lanMode();
     if (LAN && !lanNow && savedServer) {   // an address picked before LAN play: the game never took any but its own phone's
       var oldAt = /^ws:\/\/([^:\/]+)(?::(\d+))?/.exec(savedServer);
@@ -375,7 +384,10 @@
   try { window.addEventListener('storage', function (e) { if (!e || !e.key || e.key === SETTINGS) readCap(); }); } catch (e) { }
 
   // Update 93 (the phone at 48 C): cool-down starts earlier and has a second, harder step.
-  var HOT_C = 37, COOLED_C = 35, HOT_FPS = 20, VERY_HOT_C = 40, VERY_HOT_FPS = 15;   // update 95: earlier still
+  // AUTO-SMOOTH: in steps. Warm (37 C) draws a smaller picture at the full frame rate; only hot (40 C, or Android's own word that
+  // the phone is being held back) lowers the frame rate, and very hot (43 C) lowers it again.
+  var WARM_C = 37, HOT_C = 40, HOT_FPS = 20, VERY_HOT_C = 43, VERY_HOT_FPS = 15, COOLED_C = 38;
+  var warm = false;
   var veryHot = false;
   if (getItem('dff.android.autocoolV93') !== '1') { setItem('dff.android.autocool', '1'); setItem('dff.android.autocoolV93', '1'); }   // update 93: switched back on once
   var autoCool = getItem('dff.android.autocool') !== '0';
@@ -386,11 +398,11 @@
     var b = bridge();
     if (!b) return;
     try { tempC = Number(b.batteryTemp()); charging = !!b.charging(); } catch (e) { return; }
-    if (!(tempC > 0)) return;
-    if (!hot && tempC >= HOT_C) hot = true;
-    else if (hot && tempC <= COOLED_C) hot = false;
-    if (!veryHot && tempC >= VERY_HOT_C) veryHot = true;
-    else if (veryHot && tempC <= HOT_C) veryHot = false;
+    var held = 0; try { held = typeof b.thermalStatus === 'function' ? Number(b.thermalStatus()) || 0 : 0; } catch (e) { }   // Android 10: 2 moderate, 3 severe
+    if (!(tempC > 0) && !held) return;
+    warm = warm ? tempC > WARM_C - 2 || held >= 1 : tempC >= WARM_C || held >= 1;
+    hot = hot ? tempC > COOLED_C || held >= 2 : tempC >= HOT_C || held >= 2;
+    veryHot = veryHot ? tempC > HOT_C || held >= 3 : tempC >= VERY_HOT_C || held >= 3;
   }
   readTemp();
   setInterval(readTemp, 10000);
@@ -543,7 +555,8 @@
       ktris: glProbeOn ? Math.round(perf.tris / f / 1000) : -1,
       longN: perf.longN, longMs: Math.round(perf.longMs), longMax: Math.round(perf.longMax),
       heapMb: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : -1,
-      canvas: c ? c.width + 'x' + c.height : '-', temp: tempC > 0 ? tempC.toFixed(1) : '-', cap: effectiveCap()
+      canvas: c ? c.width + 'x' + c.height : '-', temp: tempC > 0 ? tempC.toFixed(1) : '-', cap: effectiveCap(),
+      pic: Math.round((globalThis.__dffAutoScale || 1) * 100), busy: !!globalThis.__dffBusy
     };
     perfLast = w; perfHist.push(w); if (perfHist.length > 24) perfHist.shift();
     perf = { frames: 0, cpu: 0, cpuMax: 0, draws: 0, tris: 0, longN: 0, longMs: 0, longMax: 0, t0: now };
@@ -553,7 +566,7 @@
   function perfLine(w) {
     var glPart = w.draws >= 0 ? '  draws ' + w.draws + '  tris ' + w.ktris + 'k' : '';
     return w.at + '  ' + w.fps + 'fps  cpu ' + w.cpu + 'ms (max ' + w.cpuMax + ')' + glPart + '  long ' +
-      w.longN + 'x/' + w.longMs + 'ms (max ' + w.longMax + ')  heap ' + w.heapMb + 'MB  ' + w.canvas + '  ' + w.temp + 'C  cap ' + w.cap;
+      w.longN + 'x/' + w.longMs + 'ms (max ' + w.longMax + ')  heap ' + w.heapMb + 'MB  ' + w.canvas + '  ' + w.temp + 'C  cap ' + w.cap + (w.pic != null ? '  pic ' + w.pic + '%' + (w.busy ? ' busy' : '') : '');
   }
   function perfReport() {
     var p = {}; try { p = load(PREFS) || {}; } catch (e) { }
@@ -567,6 +580,76 @@
     var plines = progs.map(function (p) { return '  ' + Math.round(p.draws / since) + ' draws  ' + Math.round(p.tris / since / 1000) + 'k tris  ' + p.name; });
     return [head].concat(perfHist.map(perfLine), ['Per frame by shader (while GL probe on):'], plines).join('\n');
   }
+
+  // ---- 2c. AUTO-SMOOTH: the picture follows the phone ---------------------
+  // A phone slows as it warms and no two are alike, so no preset stays right. When frames come late although the game's own
+  // work is short, the graphics chip is behind: the 3D picture is drawn a step smaller (the menus and the HUD stay sharp).
+  // Which of the two is behind can't be read off a phone, so the step is tried and judged by what it brought: two steps that
+  // brought nothing are taken back, and it is the game's own work that is long - fewer new wild enemies come instead. The
+  // picture grows back once frames have been on time for a while; a growth that failed waits twice as long for the next.
+  var PICTURE_STEPS = [1, 0.88, 0.76, 0.66, 0.56];
+  function makeGovernor() {
+    var WAIT = 24, WAIT_MAX = 120, step = 0, floor = 0, busy = false, eased = false, lowN = 0, okN = 0, trial = null;
+    var rest = 0, wait = WAIT, restWait = 40, busyWait = 40, avg = 0;
+    function to(s) { step = Math.max(floor, Math.min(PICTURE_STEPS.length - 1, s)); lowN = okN = 0; avg = 0; }
+    return {
+      // one window of play (1.5 s): the frames a second it had and the ones asked for
+      window: function (fps, target) {
+        var t = trial;
+        if (rest > 0) rest--;
+        if (t && ++t.n < 2) return;   // the first window after a step is the step's own hitch
+        avg = avg ? avg * 0.6 + fps * 0.4 : fps;   // a single late window is no slow phone
+        if (t && t.n < 4) return;
+        var low = avg < target * 0.86;
+        if (t) {
+          trial = null;
+          if (t.up) {
+            if (low) { wait = Math.min(WAIT_MAX, wait * 2); to(t.from); return; }
+          } else if (low && avg < t.fps * 1.06) {
+            if (t.second || step >= PICTURE_STEPS.length - 1) { to(t.first); busy = true; eased = false; rest = restWait; restWait = Math.min(320, restWait * 2); return; }
+            trial = { n: 0, second: true, first: t.first, fps: t.fps };
+            to(step + 1);
+            return;
+          } else restWait = 40;
+        }
+        if (low) {
+          okN = 0;
+          if (++lowN < 3) return;
+          if (eased) { busy = true; eased = false; busyWait = Math.min(640, busyWait * 2); rest = 20; lowN = 0; return; }   // fewer enemies had been the cure
+          if (rest <= 0 && step < PICTURE_STEPS.length - 1) { trial = { n: 0, first: step, fps: avg }; to(step + 1); }
+          return;
+        }
+        lowN = 0; okN++;
+        if (busy && okN >= busyWait) { busy = false; eased = true; okN = 0; }
+        else if (eased && okN >= 80) { eased = false; busyWait = 40; }
+        if (step > floor && okN >= wait) { trial = { n: 0, up: true, from: step }; to(step - 1); }
+        else if (step <= floor && okN >= 80) wait = WAIT;
+      },
+      floor: function (f) { if (f === floor) return; floor = f; if (step < f) { trial = null; to(f); } },
+      reset: function () { trial = null; to(floor); rest = 0; busy = eased = false; wait = WAIT; restWait = busyWait = 40; },
+      scale: function () { return PICTURE_STEPS[step]; },
+      busy: function () { return busy; }
+    };
+  }
+  var autoSmooth = getItem('dff.android.autosmooth') !== '0';
+  var governor = makeGovernor();
+  var gov = { t: 0, frames: 0, worst: 0 };
+  function governTell() {
+    globalThis.__dffAutoScale = autoSmooth ? governor.scale() : 1;
+    globalThis.__dffBusy = autoSmooth && governor.busy();
+  }
+  function governFrame(now, gap) {
+    if (!inGameNow || menuUpNow) { gov.t = 0; return; }
+    if (!gov.t) { gov.t = now; gov.frames = 0; gov.worst = 0; return; }
+    gov.frames++; if (gap > gov.worst) gov.worst = gap;
+    if (now - gov.t < 1500) return;
+    var secs = (now - gov.t) / 1000, target = effectiveCap(now) || 60;
+    governor.floor(autoCool ? (veryHot ? 2 : warm ? 1 : 0) : 0);
+    if (gov.worst < 400) governor.window(gov.frames / secs, target);   // a load's one long frame says nothing of the rest
+    gov.t = now; gov.frames = 0; gov.worst = 0;
+    governTell();
+  }
+  governTell();
 
   var nativeRaf = window.requestAnimationFrame.bind(window);
   var queue = new Map();
@@ -626,6 +709,7 @@
       scheduleNext(now);
       return;
     }
+    var sinceLast = last ? now - last : 0;
     last = now;
     framesThisSecond++;
     if (now - secondStart >= 1000) {
@@ -644,6 +728,7 @@
     var pdt = performance.now() - pt0;
     perf.frames++; perf.cpu += pdt; if (pdt > perf.cpuMax) perf.cpuMax = pdt;
     totalFrames++;
+    governFrame(now, sinceLast);
     if (glProbeOn) glProbeFrames++;
   }
   window.requestAnimationFrame = function (cb) {
@@ -658,6 +743,7 @@
     var idle = isMenuIdle();
     var parts = [measuredFps + ' fps' + (idle ? ' (menu idle)' : '')];
     if (tempC > 0) parts.push(tempC.toFixed(1) + ' C' + (hot && autoCool ? ' (cooling down)' : ''));
+    if (autoSmooth && inGameNow && governor.scale() < 1) parts.push('picture ' + Math.round(governor.scale() * 100) + '%');
     parts.push('pixels x' + (Math.round(usedDpr * 100) / 100));
     if (charging) parts.push('charging');
     if (perfLast) {
@@ -1045,6 +1131,10 @@
     'html.dff-menu:not(.dff-editing) #dff-build-bar,html.dff-menu:not(.dff-editing) #dff-place-bar,',
     'html:not(.dff-ingame):not(.dff-editing) #dff-mystic-hud,html:not(.dff-ingame):not(.dff-editing) #dff-mystic-wheel,html:not(.dff-ingame):not(.dff-editing) #dff-build-bar,html:not(.dff-ingame):not(.dff-editing) #dff-place-bar{display:none !important}',
     // Akaviri Art / Celestial Seize HUD widget (#dff-mystic-hud): movable, resizable, and fadeable in Tool > Layout
+    // MESSAGES CLEAR OF THE BUTTONS: the game slides them in at the right edge, which on a phone is the button cluster. They stand in
+    // the middle, over the crosshair; a place the player gave them (the game's own HUD layout) stays.
+    'html.dff-ingame:not([data-tview-block]) .notice-stack:not([data-hm-moved]){left:50%;right:auto;top:29vh;transform:translateX(-50%);align-items:center;gap:3px;max-width:min(420px,38vw);max-height:62vh}',
+    'html.dff-ingame:not([data-tview-block]) .notice-stack:not([data-hm-moved]) .notice.notice-toast{padding:3px 12px;transform:none}',
     '#dff-mystic-hud{opacity:var(--dff-op,.5);transform-origin:center !important;z-index:2147482890 !important}',
     '#dff-mystic-hud .ma-cluster{border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.58);box-shadow:0 2px 8px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}',
     '#dff-mystic-hud .ma-wheel-btn{border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(14,16,19,.55)}',
@@ -2197,6 +2287,9 @@
         b.addEventListener('click', function () { flip(); paint(); refresh(); });
         grid.appendChild(b);
       }
+      toggleButton('Auto smooth', 'on: picture follows the phone', 'off: always full',
+        function () { return autoSmooth; },
+        function () { autoSmooth = !autoSmooth; remember('dff.android.autosmooth', autoSmooth ? '1' : '0'); governor.reset(); governTell(); });
       toggleButton('Auto cool-down', 'on: 20 fps above ' + HOT_C + ' C', 'off',
         function () { return autoCool; },
         function () { autoCool = !autoCool; remember('dff.android.autocool', autoCool ? '1' : '0'); });
@@ -2246,7 +2339,7 @@
       function choose(mode, what) {
         if (!window.confirm(what + (document.documentElement.classList.contains('dff-ingame') ? '\n\nThe game restarts, so save first (F5).' : ''))) return;
         try {
-          if (mode) localStorage.setItem(LAN_KEY, JSON.stringify(mode)); else localStorage.removeItem(LAN_KEY);
+          if (mode) { mode.once = true; localStorage.setItem(LAN_KEY, JSON.stringify(mode)); } else localStorage.removeItem(LAN_KEY);
           localStorage.removeItem(SERVER_KEY);
         } catch (e) { }
         try { LAN.lanFind(false); LAN.lanStop(); } catch (e) { }
@@ -3165,6 +3258,19 @@
       swipeHide = setTimeout(function () { swipeEl.style.opacity = '0'; }, 260);
       try { if (navigator.vibrate) navigator.vibrate(8); } catch (err) { }
     }
+    // DRAW-FIRST: Attack with the weapon put away did nothing at all and said nothing. That press now draws it, through the game's own key.
+    function drawFirst(b, wanted) {
+      b.addEventListener('pointerdown', function (e) {
+        if (editing || !wanted()) return;
+        var st = null, code = keyFor('ReadyWeapon');
+        try { st = typeof globalThis.__dffBf33 === 'function' ? globalThis.__dffBf33() : null; } catch (err) { }
+        if (!code || !st || !st.sheathed || st.spell) return;   // a readied spell keeps the press: it is what casts it
+        e.preventDefault(); e.stopImmediatePropagation();
+        b.classList.add('hit');
+        setTimeout(function () { b.classList.remove('hit'); }, 150);
+        down(code); up(code);
+      }, true);
+    }
     function swipeAttack(b, wanted, looks) {
       var g = null;   // the finger on this button
       function press(strike) {
@@ -4027,6 +4133,7 @@
       var cap = document.createElement('span');
       b.appendChild(cap);
       makeMovable(key, b);
+      drawFirst(b, function () { return padTarget(id) === 'SwingWeapon' && !(isTrig && padRtLtMode()); });
       swipeAttack(b, function () { return padTarget(id) === 'SwingWeapon' && !(isTrig && padRtLtMode()); }, false);
       // Prevent WebView multi-touch gestures / compat mouse events from cancelling pad buttons while moving the stick.
       ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(function (ev) {
@@ -4289,6 +4396,7 @@
       var code0 = c.target.indexOf('key:') === 0 ? c.target.slice(4) : keyFor(c.target);
       b.innerHTML = c.label + '<small>' + nice(code0) + '</small>';
       makeMovable(key, b);
+      if (c.target === 'SwingWeapon' && !c.toggle) drawFirst(b, function () { return true; });
       if (c.target === 'SwingWeapon' && !c.toggle) swipeAttack(b, function () { return true; }, false);
       var code = null;
       if (c.target === 'dodge') {

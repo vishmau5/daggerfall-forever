@@ -172,7 +172,7 @@ export function drawHeavyGearOverlay({ canvas, renderer, arc = null, grapple = n
     if (ring) {
       const k = grapple.cooldownTotal > 0 ? grapple.cooldownLeft / grapple.cooldownTotal : 0;
       g.strokeStyle = 'rgba(214, 170, 96, 0.95)';
-      g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2, Math.PI * (2 * k - 0.5)); g.stroke();
+      g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); g.stroke();
       g.font = `${Math.round(11 * px)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillStyle = 'rgba(0, 0, 0, 0.6)'; g.fillText(Math.ceil(grapple.cooldownLeft).toString(), cx + px, cy + r + 11 * px);
       g.fillStyle = 'rgba(240, 220, 180, 1)'; g.fillText(Math.ceil(grapple.cooldownLeft).toString(), cx, cy + r + 10 * px);

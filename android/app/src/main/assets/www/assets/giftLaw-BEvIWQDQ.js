@@ -1,1 +1,0 @@
-var e=Object.freeze({thanks:Object.freeze({aurum:500,armory:Object.freeze([`crystalspurs`])}),maintenance:Object.freeze({aurum:500,armory:Object.freeze([])}),maintenanceplus:Object.freeze({aurum:1e3,armory:Object.freeze([])})}),t=t=>typeof t==`string`&&Object.hasOwn(e,t)?e[t]:null;export{t};

@@ -1,1 +1,0 @@
-export{t as APP_ROOT}from"./appRoot-A_HwtKoc.js";

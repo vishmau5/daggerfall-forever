@@ -198,3 +198,5 @@ tools/shots/
 weapon-glow-probe/
 yarn-debug.log*
 yarn-error.log*
+*.keystore
+*.jks

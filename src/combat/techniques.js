@@ -1190,7 +1190,7 @@ function fillChip(chip, memo, hand, keyName, action) {
     chip.state = 'recovering';
   } else {
     const word = typeof keyName === 'function' ? keyName(action) : action === TECHNIQUE_ACTION ? keyName : '';
-    chip.text = word || CHIP_UNBOUND;
+    chip.text = word && word.startsWith('MOUSE') && /** @type {any} */ (globalThis).DffAndroid ? 'READY' : word || CHIP_UNBOUND; // PHONE-HINTS: a phone has no MOUSE3 - the button is on the screen
     chip.state = 'active'; // FINAL AUDIT: nothing bound says so - "ready" named no key to press
   }
 }

@@ -6,7 +6,7 @@ import { t } from '../systems/textManager.js';
 const lan = () => /** @type {any} */ (globalThis).__dffLan ?? null;
 /** Whether this device plays over a LAN - its front door drawn, its styles stand. */
 export const lanDoorOn = () => { if (!lan()) return false; styled(); return true; };
-export const lanDoorWord = () => t('menu.rail.lan', 'Play LAN');
+export const lanDoorWord = () => (lan()?.mode() ? t('menu.rail.lanOn', 'LAN: on') : t('menu.rail.lan', 'Play LAN'));   // a small screen hides the line under it
 /** What the front door says under the word: where this phone plays now. */
 export const lanDoorSub = () => {
   const m = lan()?.mode();

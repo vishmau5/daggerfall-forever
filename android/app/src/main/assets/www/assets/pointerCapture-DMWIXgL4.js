@@ -1,1 +1,0 @@
-function e(e,t){try{return e?.setPointerCapture?.(t),!0}catch{return!1}}function t(e,t){try{return e?.releasePointerCapture?.(t),!0}catch{return!1}}export{t as n,e as t};

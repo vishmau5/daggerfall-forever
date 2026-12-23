@@ -1,1 +1,0 @@
-import{t as e}from"./rolldown-runtime-DK3Fl9T5.js";var t=/* @__PURE__ */ e({portraitRenderer:()=>i,setPortraitRenderer:()=>r});let n=null;function r(e){n=e??null}const i=()=>n;export{t as n,i as t};

@@ -63,6 +63,7 @@ public class MainActivity extends Activity {
     private LanServer lan;
     private LanServer.Finder finder;
     private LanServer.Bridge bridge;
+    private boolean freshStart;               // the page's process is gone: no state of it is kept
     private WebView lanPage;                 // hidden: its worker runs the game's server (assets/www/lan)
     private android.net.wifi.WifiManager.MulticastLock wifiEar;
 
@@ -113,8 +114,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new AssetClient());
         web.setWebChromeClient(new Chooser());
 
-        if (savedInstanceState != null) web.restoreState(savedInstanceState);
-        else web.loadUrl(START_URL);
+        if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(START_URL);   // nothing kept: from the title
     }
 
     // ---- asset server ------------------------------------------------
@@ -384,7 +384,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
-        web.saveState(out);
+        if (!freshStart) web.saveState(out);
     }
 
     @Override
@@ -399,6 +399,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         // Fully stop the game loop while the app is in the background,
         // so it does not keep the CPU and GPU busy (and warm) off-screen.
+        web.evaluateJavascript("window.__dffPutAway&&__dffPutAway()", null);   // saved before the page is stopped
         web.onPause();
         web.pauseTimers();
         super.onPause();
@@ -536,6 +537,16 @@ public class MainActivity extends Activity {
             if (i == null) return -1f;
             int t = i.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Integer.MIN_VALUE);
             return t == Integer.MIN_VALUE ? -1f : t / 10f;
+        }
+
+        /** Android's own word on heat: 0 none, 1 light, 2 moderate, 3 severe and up. 0 before Android 10. */
+        @JavascriptInterface
+        public int thermalStatus() {
+            if (Build.VERSION.SDK_INT < 29) return 0;
+            try {
+                android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+                return pm == null ? 0 : pm.getCurrentThermalStatus();
+            } catch (RuntimeException e) { return 0; }
         }
 
         @JavascriptInterface
@@ -710,6 +721,15 @@ public class MainActivity extends Activity {
     }
 
     class AssetClient extends WebViewClient {
+        /** The page's process was ended (memory, a graphics fault): the game opens again at its title instead of the app closing. */
+        @Override
+        public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+            if (view != web) return true;
+            freshStart = true;
+            recreate();
+            return true;
+        }
+
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
             Uri u = req.getUrl();

@@ -1,1 +1,0 @@
-var e=(e,{currentId:t=null}={})=>({race:e.race,gender:e.gender,face:e.face,...e.kind===`member`&&t!=null&&e.id!==t?{kin:!0}:{},...e.kind===`resident`&&Number.isInteger(e.residentFace)&&e.residentFace>=0?{common:e.residentFace,...e.residentId?{resident:String(e.residentId)}:{}}:{}});export{e as t};

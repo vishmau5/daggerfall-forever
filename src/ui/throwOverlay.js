@@ -492,7 +492,9 @@ export function drawThrowOverlay(state) {
   }
 
   // Bottom Row: Crisp PUBG-style control prompt
-  const hint = hasCarousel
+  const hint = /** @type {any} */ (globalThis).DffAndroid
+    ? t('throw.hud.touch', 'Let go to throw')
+    : hasCarousel
     ? t('throw.hud.controls', 'Release: Throw · Wheel / Q / E: Switch · RMB: Cancel')
     : t('throw.hud.controlsSingle', 'Release: Throw · RMB / Esc: Cancel');
   g.font = `500 ${Math.round(9.5 * scale)}px sans-serif`;

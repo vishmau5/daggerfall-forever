@@ -620,6 +620,7 @@ import { setCorpseClockReader } from './corpseMarker.js';
 import { _resetWeaponPoisonForTests } from '../systems/alchemy/weaponPoison.js';
 import { OFFLINE_BOOT_PIXEL_STUB, shouldSkipBootStartBuild, needsArenaTraceForSave, saveNeedsCsaPreload, fastOfflineBootOn } from '../systems/save/offlineLoadFast.js';
 import { createBootProfiler, recordQuickLoadProfile, formatBootProfile, recordIndexPhases, recordInitPhases, recordTeleportProfile, setProfileTag, getProfileTag } from '../systems/save/bootProfiler.js';
+import { createPutAwaySave } from '../systems/save/putAwaySave.js';   // PUT AWAY: saved as Android puts the game away
 import { loadSlot, quickLoadSlot, lastSaveKey, mostRecentRestorable, QUICK_SAVE_NAME, capturePendingScreenshot, exitAutosaveNames, enumerateSaves, onSlotSaved, onSlotLoaded, slotLoaded } from '../systems/save/saveSlots.js';   // SAV4: the quicksave is a SLOT named QuickSave (SaveLoadManager.QuickSave/QuickLoad); SS1: the shot arms at save and lands at frame end   // ONLINE-AUTOSAVE1: saveKeysOfCharacter/saveInfoOf - every slot this character already has, kept in sync on an online exit too
 import { frameBegin, frameEnd, frameAbort } from '../systems/frameClock.js';   // PERF1: the frame's script time; AUDIT-WH2 L1-F4: and the door an early return takes
 import { frameCapSkip } from '../systems/frameCap.js';   // FPS-CAP1: DFU's TargetFrameRate - a held frame re-arms before the clock and the input frame
@@ -23920,6 +23921,14 @@ export async function bootWorld(canvas, renderer, params, status) {
   // people - a window put away while it waited read `online` in its dead zone. Here every binding they reach exists
   // before any of them can run (test/scenes/fb0929h_boothide.test.js walks it).
   addEventListener('beforeunload', exitAutosave);
+  // PUT AWAY: Android ends an app in the background with no word to its page, so the game is saved as it leaves the screen
+  const putAway = createPutAwaySave({
+    phone: () => !!(/** @type {any} */ (globalThis).DffAndroid),
+    may: () => playerSpawned && ownWorld() && !seatOut() && !realmSession && !duelMgr?.duel && playerEntity.health > 0 && !(townTalk.overlay instanceof DeathScreen) && !modes?.deathUp?.() && !successionOpen(),
+    save: (slot) => (modes ? modes?.quickSaveNow(slot, { quiet: true }) : worldQuickSave(slot, { quiet: true })),
+  });
+  globalThis.document?.addEventListener?.('visibilitychange', () => { if (globalThis.document.visibilityState === 'hidden') putAway(); });
+  /** @type {any} */ (globalThis).__dffPutAway = putAway;   // and the shell's own call, before it stops the page's timers
   saveSoon.ready(() => onlineCheckpoint());   // PROF-SAVE: the professions' changes saved by the same checkpoint, from here on
   if (realmSession) {
     // the door the game opens - the pause menu's Exit, the death's: the last checkpoint and the leave, then the menu

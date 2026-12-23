@@ -351,7 +351,11 @@ function ensureStyle(doc = globalThis.document) {
   (doc.head ?? doc.body)?.append(st);
 }
 
+/** PHONE-HINTS: the Android app's buttons are the keys - a keyboard's or a mouse's name there says nothing. */
+const onPhone = () => !!(/** @type {any} */ (globalThis).DffAndroid);
+
 function keyLabelFor(action, fallback = '') {
+  if (onPhone()) return '';
   try {
     const code = codeForAction(bindings(), action);
     if (!code) return fallback;
@@ -360,6 +364,10 @@ function keyLabelFor(action, fallback = '') {
     return fallback;
   }
 }
+
+const wheelHint = () => (onPhone()
+  ? t('mystic.wheel.hintTouch', 'Slide to an art and let go')
+  : t('mystic.wheel.hint', 'Arrows / Mouse: Select · Release or Click: Confirm · Esc: Cancel'));
 
 // ── 1. Bottom-Right WWM Mystic Skill Cluster ──────────────────────
 function ensureHud(doc = globalThis.document, hooks = {}) {
@@ -563,7 +571,7 @@ function ensureWheel(doc = globalThis.document) {
 
   const hint = doc.createElement('div');
   hint.className = 'mw-hint';
-  hint.textContent = t('mystic.wheel.hint', 'Arrows / Mouse: Select · Release or Click: Confirm · Esc: Cancel');
+  hint.textContent = wheelHint();
 
   ring.append(core, hint);
   root.append(ring);
@@ -597,7 +605,7 @@ export function openMysticWheel({ activeArt = 'meridian-touch', acupointId = 'im
     if (gEl) gEl.textContent = copy.tag;
   }
   if (_wheelNodes?.hint) {
-    _wheelNodes.hint.textContent = t('mystic.wheel.hint', 'Arrows / Mouse: Select · Release or Click: Confirm · Esc: Cancel');
+    _wheelNodes.hint.textContent = wheelHint();
   }
   renderWheelSelection();
   _wheelOpen = true;
@@ -1062,6 +1070,7 @@ export function drawMysticOverlay({ canvas, renderer, aiming, artId, acupointId,
       let bx = center2d[0] + 36 * dpr;
       let by = center2d[1] - cardH * 0.5;
       if (bx + cardW > W - 16 * dpr) bx = center2d[0] - cardW - 36 * dpr;
+      if (onPhone()) { bx = center2d[0] - cardW * 0.5; by = center2d[1] + 34 * dpr; }   // under the target: the Mystic button stands beside it
       by = Math.max(20 * dpr, Math.min(H - cardH - 80 * dpr, by));
 
       roundBox(g, bx, by, cardW, cardH, 4 * dpr);
@@ -1122,7 +1131,9 @@ export function drawMysticOverlay({ canvas, renderer, aiming, artId, acupointId,
   // 5. Compact bottom-center aiming prompt ribbon
   const art = mysticArtById(artId);
   const acu = acupointById(acupointId);
-  const hintText = !isSeize
+  const hintText = onPhone()
+    ? t('mystic.aim.touchHint', '{art} · Let go to use', { art: isSeize ? art.name : `${art.name} (${acu.name})` })
+    : !isSeize
     ? t('mystic.aim.meridianHint', '{art} ({acu}) · Release: Strike · Wheel / Left / Right: Acupoint · Tab: Switch · RMB: Cancel', {
       art: art.name,
       acu: acu.name,
