@@ -113,8 +113,10 @@ export function createInvasionField(deps) {
     const [num, kind, health, most, fromX, fromZ, toX, toZ, pace, walkAt, up, dead] = row;
     const [x, z] = invasionFoeAt({ x: fromX, z: fromZ, mv: pace > 0 ? { x: fromX, z: fromZ, tx: toX, tz: toZ, v: pace, at: walkAt } : null }, at);
     const goal = sceneOf(state, x, z);
-    const foe = fight.foes.get(num);
+    let foe = fight.foes.get(num);
     if (foe === 'pending') return;
+    const stood = deps.pool?.()?.foes;
+    if (foe && !dead && ((foe.dead && !foe._inv?.dying) || (!foe.dead && Array.isArray(stood) && !stood.includes(foe)))) { fight.foes.delete(num); foe = undefined; }   // the street was made anew (a save loaded): it is stood again
     if (foe) {
       if (foe.dead) return;
       foe.entity.maxHealth = most;

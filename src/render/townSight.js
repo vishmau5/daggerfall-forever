@@ -66,7 +66,7 @@ export class TownSight {
   /** A frame begins. `planes` the view's, `eye` in the world, `shift` where the world's own origin stands (it moves under the player). */
   begin(planes, eye, shift, dt = 1 / 30) {
     this.live = this.on && !!planes;
-    if (!this.live) return;
+    if (!this.live) { tell.cells = tell.drawn = tell.hidden = tell.folk = 0; return; }
     this.frame++;
     this.planes = planes;
     const at = [eye[0] - shift[0], eye[1] - shift[1], eye[2] - shift[2]];

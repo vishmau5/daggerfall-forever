@@ -172,7 +172,7 @@ export function createCityEvents(o) {
       if (ev && !solo && by !== me() && !coopHas(by) && coopLowest() && coopUpFor(clock()) > LISTEN_MS) { by = me(); term++; tell(); }   // the one who ran it is gone
       if (ev && cityEventOver(ev, t) && mine()) close('fled');
       if (!ev) { if (o.on()) stage(); }
-      else { news('told'); if (cityEventBegun(ev, t)) news('go'); }
+      else news(cityEventBegun(ev, t) ? 'go' : 'told');
       if (mine()) { invasion.tick(); dragon.tick(); }
       if (solo || clock() - sentAt < SEND_MS) return;
       if (fans.length) {
