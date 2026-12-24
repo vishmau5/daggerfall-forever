@@ -11,6 +11,7 @@
 // once, so you can watch a new sword change the numbers), and a repaint while turned builds the back already facing
 // you - the flip animation plays only on the press.
 import { computeCombatStats, signed } from '../combat/combatStats.js';
+import { sureHits } from '../combat/sureHits.js';   // SURE-HITS
 import { dollArmour, overallArmour, tenth, PART_NAMES } from './armourCard.js';
 import { SKILL_NAMES, SKILLS } from '../systems/skills.js';
 import { itemLongName } from '../systems/item/itemInfo.js';
@@ -157,10 +158,12 @@ export function buildStatsPage(entity, repaint, opts = {}) {
       2,
     ),
     tile(
-      t('stats.hitChance', 'Hit chance'),
+      sureHits() ? t('stats.power', 'Power') : t('stats.hitChance', 'Hit chance'),
       pct(head.hit),
       t('stats.hitChance.vs', 'vs {foe}', { foe: foe.label.toLowerCase() }),
-      t('stats.hitChance.tip', 'The chance a swing lands, averaged over where it hits and your chance of a critical.'),
+      sureHits()
+        ? t('stats.power.tip', 'Every swing that reaches lands. This is the share of its damage it deals: skill, stats and the foe\u2019s defence.')
+        : t('stats.hitChance.tip', 'The chance a swing lands, averaged over where it hits and your chance of a critical.'),
       3,
     ),
     tile(
@@ -206,7 +209,7 @@ export function buildStatsPage(entity, repaint, opts = {}) {
   const sw = section(s.isBow ? t('stats.swings.shot', 'The shot') : t('stats.swings.title', 'Swing directions'), 7);
   const tbl = el('div', 'sf-tbl');
   const th = el('div', 'sf-tr sf-th');
-  ['', t('stats.damage', 'Damage'), t('stats.swings.hit', 'Hit'), t('stats.perSwing', 'Per swing')].forEach((w) =>
+  ['', t('stats.damage', 'Damage'), sureHits() ? t('stats.power', 'Power') : t('stats.swings.hit', 'Hit'), t('stats.perSwing', 'Per swing')].forEach((w) =>
     th.append(el('span', null, w)),
   );
   tbl.append(th);
@@ -293,7 +296,7 @@ export function buildStatsPage(entity, repaint, opts = {}) {
   );
   build.append(
     row(
-      t('stats.breakdown.total', '= Hit chance'),
+      sureHits() ? t('stats.breakdown.power', '= Power') : t('stats.breakdown.total', '= Hit chance'),
       pct(head.hit),
       t('stats.breakdown.totalTip', 'The four lines above added together, then kept between 3% and 97%.'),
     ),

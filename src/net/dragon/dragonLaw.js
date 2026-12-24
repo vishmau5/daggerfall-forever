@@ -32,7 +32,13 @@ export const dragonRoll = (o, k) => gateHash(o.s, o.w, k);
 /** The watch a relay-clock instant stands in. */
 export const dragonWatchAt = (nowMs) => Math.floor(nowMs / DRAGON_WATCH_MS);
 /** Does this omen bring a dragon down? @param {any} o */
-export const isDragonOmen = (o) => dragonOmenOk(o) && dragonRoll(o, 0) % DRAGON_WATCH_ONE_IN === 0;
+// CITY-EVENTS: A CALLED DRAGON - its omen carries its landing (`la`, ms) and its pixel (`px`, `py`), and its event (`ev`, `nm`).
+/** Is `omen` a called dragon's: its landing in its own watch, and a pixel to land on? @param {any} omen */
+export const dragonCalledOk = (omen) =>
+  dragonOmenOk(omen) && Number.isSafeInteger(omen.la) && omen.la >= 0 && Math.floor(omen.la / DRAGON_WATCH_MS) === omen.w &&
+  Number.isInteger(omen.px) && Number.isInteger(omen.py);
+export const isDragonOmen = (o) =>
+  dragonOmenOk(o) && (o.la !== undefined ? dragonCalledOk(o) : dragonRoll(o, 0) % DRAGON_WATCH_ONE_IN === 0);
 /** Is its dragon the Aetherbright? @param {{w: number, s: number}} o */
 export const dragonShinyOf = (o) => dragonRoll(o, 1) % DRAGON_SHINY_ONE_IN === 0;
 /** Its look's number, the receipt's `b` and the pose's `rc`: 0 the brass, 1 the Aetherbright. @param {{w: number, s: number}} o */
@@ -43,7 +49,7 @@ export const dragonLandOf = (o) => (dragonRoll(o, 6) % (DRAGON_LAND_SPAN_MS / 10
 /** An omen's instants, relay-clock ms - its landing its seed's (DRAGON-HIDDEN-TIME), so the clock alone tells no one when.
  *  @param {{w: number, s: number}} o */
 export function dragonTimes(o) {
-  const landAt = o.w * DRAGON_WATCH_MS + dragonLandOf(o);
+  const landAt = /** @type {any} */ (o).la ?? o.w * DRAGON_WATCH_MS + dragonLandOf(o);
   return { w: o.w, landAt, leaveAt: landAt + DRAGON_STAY_MS };
 }
 /** The latest any dragon of watch `w` lands: a quiet watch is told quiet no sooner, so its silence says nothing. */
@@ -89,6 +95,8 @@ export const DRAGON_CELLS = Object.freeze({ cx0: -54, cy0: -61, cols: 376, rows:
 export const DRAGON_TELL_PX = 6;
 /** An omen's cell. @param {{w: number, s: number}} o @returns {{cx: number, cy: number}} */
 export function dragonCellOf(o) {
+  const called = /** @type {any} */ (o);
+  if (called.la !== undefined) return { cx: Math.floor(called.px / DRAGON_CELL_PX), cy: Math.floor(called.py / DRAGON_CELL_PX) };   // CITY-EVENTS
   const n = dragonRoll(o, 7) % (DRAGON_CELLS.cols * DRAGON_CELLS.rows);
   return { cx: DRAGON_CELLS.cx0 + (n % DRAGON_CELLS.cols), cy: DRAGON_CELLS.cy0 + Math.floor(n / DRAGON_CELLS.cols) };
 }
@@ -169,12 +177,14 @@ export const pixelCentreNative = (px, py) => ({ sx: (px + 0.5) * PIXEL_UNITS, sz
 export function dragonSiteOk(o, sx, sz) {
   const [px, py] = mapPixelOfWire(sx, sz),
     c = pixelCentreNative(px, py),
+    site = /** @type {any} */ (o),   // CITY-EVENTS: a called one's omen carries its own pixel
     cell = dragonCellOf(o);
   return (
     Math.floor(px / DRAGON_CELL_PX) === cell.cx &&
     Math.floor(py / DRAGON_CELL_PX) === cell.cy &&
     sx === c.sx &&
-    sz === c.sz
+    sz === c.sz &&
+    (site.la === undefined || (px === site.px && py === site.py))
   );
 }
 
@@ -190,3 +200,12 @@ export const DRAGON_SITES_MAX = 3;
 /** The brain's law a client fights by: the relay tells an older game to reload (the gate's GATE-RELOAD law). */
 export const DRAGON_BRAIN_V = 3;
 export const DRAGON_BRAIN_MIN = 3; // DRAGON-HIDDEN: a game that rolls the old public salt is told to reload; DRAGON-CELL: one that finds a site off a lane
+
+/** CITY-EVENTS: a called dragon's omen from its event (systems/cityEvents/cityEventLaw.js, `tb` 2): it lands at the event's `go`, at its
+ *  city's pixel; its seed is the event's id hashed. Null for any other event. @param {any} e */
+export function dragonCalledOf(e) {
+  if (!e || e.tb !== 2 || typeof e.id !== 'string' || !Number.isSafeInteger(e.go)) return null;
+  const s = gateHash(...[...e.id].map((letter) => letter.charCodeAt(0))) >>> 0;
+  const omen = { w: Math.floor(e.go / DRAGON_WATCH_MS), s, la: e.go, px: e.px, py: e.py, ev: e.id, nm: String(e.nm ?? '') };
+  return dragonCalledOk(omen) ? omen : null;
+}

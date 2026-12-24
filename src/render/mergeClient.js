@@ -61,7 +61,7 @@ export function mergeMessages(b) {
   const nms = new Float64Array(normals.length * 16);
   normals.forEach((m, i) => nms.set(m, i * 16));
   const glass = b.windows ? keys.filter((k) => /** @type {any} */ (b.windows)(...k.split('_').map(Number))) : [];
-  return { models, job: { count: n, modelAt, normalAt, locals, normals: nms, keys, keyOf: Uint32Array.from(keyOf), glass, pieces: b.pieces, shadowCell: b.shadowCell } };
+  return { models, job: { count: n, modelAt, normalAt, locals, normals: nms, keys, keyOf: Uint32Array.from(keyOf), glass, pieces: b.pieces, shadowCell: b.shadowCell, drawCells: b.drawCells } };
 }
 
 /** A model as it crosses: its arrays copied (never a view's whole buffer), its sub-meshes the four numbers the merge reads. */

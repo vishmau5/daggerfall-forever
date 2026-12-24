@@ -471,7 +471,8 @@ export function pcaaoSuccessfulHit(attacker, target, chanceToHitMod, struckBodyP
   const rawChance = chanceToHitMod + armorMod + adrenMod + enchMod + statMod + skillMod + adjMod;
   const finalChance = Math.max(PCAAO_HIT_CHANCE_MIN, Math.min(PCAAO_HIT_CHANCE_MAX, rawChance));
   const hitRoll01 = rolls();
-  const hit = dice100(finalChance, hitRoll01);
+  const hit = !!notes?.sure || dice100(finalChance, hitRoll01); // SURE-HITS (sureHits.js): the chance is the blow's share instead
+  if (notes?.sure) notes.share = finalChance / 100;
   if (notes && typeof notes === 'object') {
     if (!notes.diag) notes.diag = {};
     notes.diag.toHit = {
@@ -480,6 +481,7 @@ export function pcaaoSuccessfulHit(attacker, target, chanceToHitMod, struckBodyP
       rawChance,
       finalChance,
       hitRoll: Math.floor(hitRoll01 * 100),
+      sure: !!notes.sure,
       isHit: hit,
       modifiers: { armorMod, adrenMod, enchMod, statMod, skillMod, adjMod },
     };
@@ -1801,18 +1803,25 @@ export function pcaaoAttackDamage(
       const reflexesChance = 50 - 10 * (reflexes - 2);
       let winningToHit = null;
       let anySpanRoll = false;
+      let whole = 0,
+        part = 0; // SURE-HITS: every claw lands; the reflexes' gate is in its share
       for (const [min, max] of spans) {
-        if (dfRand() % 100 < reflexesChance && min > 0) {
+        if ((dfRand() % 100 < reflexesChance || notes?.sure) && min > 0) {
           anySpanRoll = true;
           if (pcaaoSuccessfulHit(attacker, target, chanceToHitMod, struckBodyPart, rolls, modules, notes)) {
             if (notes) notes.hit = true;
             if (!winningToHit && notes?.diag?.toHit) winningToHit = notes.diag.toHit;
             const hit = range(min, max, rolls);
-            if (hit > 0 && onMonsterHit) onMonsterHit(attacker, target, hit);
+            const k = notes?.sure ? (notes.share * reflexesChance) / 100 : 1;
+            whole += hit;
+            part += hit * k;
+            if (hit > 0 && onMonsterHit && (k >= 1 || rolls() < k)) onMonsterHit(attacker, target, hit);
             damage += hit;
           }
         }
       }
+      if (notes?.sure && whole > 0) notes.share = part / whole;
+      if (notes?.sure && winningToHit) winningToHit.finalChance = Math.round(notes.share * 100);
       if (winningToHit && notes?.diag) notes.diag.toHit = winningToHit;
       else if (!anySpanRoll && !notes?.hit && notes?.diag) notes.diag.reflexEvaded = true;
       if (damage >= 1) damage = pcaaoHandToHandAttackDamage(attacker, target, damage, false, rolls);

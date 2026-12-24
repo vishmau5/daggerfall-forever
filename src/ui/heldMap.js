@@ -117,7 +117,7 @@ import { WITNESS_SWATCH_CSS, witnessLegendText, witnessKeyText, witnessTipText, 
 import { POI_RING_CSS, POI_MARKS_MAX, poiLegendText } from './poi/poiMapMark.js';   // POI-2: the approved POIs' marks, read by the bounty's reader
 import { readBountyMarksIn, bountyMarksKey, BOUNTY_RING_CSS, BOUNTY_LEGEND_TEXT, BOUNTY_LEGEND_RIM_CSS, REVENANT_RING_CSS, REVENANT_LEGEND_TEXT } from './bounty/bountyMapMark.js';   // BOUNTY1: held bounties' black circles, read as the gate's ring is
 import { readSeaSiteMarksIn, seaSiteMarksKey, SEA_CACHE_CSS, seaSiteLegendText } from './naval/seaSiteMarks.js';
-import { readRaidMarksIn, raidMarksKey, placeTip, tipKey, readTip, RAID_MARK_CSS, RAID_LEGEND_TEXT, RAID_HIT_PX, SEAT_TIP_TEXT_MAX, TOWN_TIP_LINES_MAX } from './eventMapMarks.js';   // EVENT-TIP: the raided towns, and the card a world event answers a hover with
+import { readRaidMarksIn, raidMarksKey, placeTip, tipKey, readTip, RAID_MARK_CSS, RAID_LEGEND_TEXT, raidIconLegend, RAID_HIT_PX, SEAT_TIP_TEXT_MAX, TOWN_TIP_LINES_MAX } from './eventMapMarks.js';   // EVENT-TIP: the raided towns, and the card a world event answers a hover with
 import { vendorMarkKey, VENDOR_MARK_CSS, VENDOR_RIM_CSS, VENDOR_LEGEND_TEXT, readVendorMarkIn } from './vendor/vendorMapMark.js';   // HOME-VENDOR: the trader's waypoint
 import { readQuestMarks, questMarksKey, QUEST_MARK_CSS, QUEST_LEGEND_TEXT, QUEST_HIT_PX, QUEST_MARK_LIFT, QUEST_RAID_LIFT, QUEST_FOLLOWED_TEXT } from './quest/questMarks.js';   // GUIDE5: where the quests point
 import {
@@ -2549,7 +2549,12 @@ export class HeldMapWindow {
       dot.style.background = SEA_CACHE_CSS;
       leg.append(dot, el('span', 'hmlegtext', seaSiteLegendText()));
     }
-    if (this._raids.length) {   // EVENT-TIP: and a raided town
+    for (const { icon, css, text } of raidIconLegend()) if (this._raids.some((m) => m.icon === icon)) {   // CITY-EVENTS
+      const dot = el('span', 'hmlegdot');
+      dot.style.background = css;
+      leg.append(dot, el('span', 'hmlegtext', text));
+    }
+    if (this._raids.some((m) => !m.icon)) {   // EVENT-TIP: and a raided town
       const dot = el('span', 'hmlegdot');
       dot.style.background = RAID_MARK_CSS;
       leg.append(dot, el('span', 'hmlegtext', RAID_LEGEND_TEXT));

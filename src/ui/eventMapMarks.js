@@ -15,6 +15,7 @@
 // window: it draws the gate's ring, as it did, and no raids and no card (the native-window rule).
 //
 // Not a DFU member. Ledger A (EVENT-TIP).
+import { t } from '../systems/textManager.js';   // CITY-EVENTS
 import { raidActive, raidKey, raidTypeName } from '../systems/raidingParties.js';
 import { MAP_WIDTH, MAP_HEIGHT } from '../formats/woodsFile.js';
 import { raidKillsX } from '../systems/raidKinds.js'; // RAID-BANNER
@@ -162,6 +163,7 @@ export function readRaidMarksIn(fn, box) {
         y: py + 0.5,
         label: String(m.label ?? '').slice(0, TIP_TEXT_MAX),
         tip: readTip(m.tip),
+        ...(RAID_ICONS.includes(m.icon) ? { icon: m.icon, text: String(m.text ?? '').slice(0, TIP_TEXT_MAX) } : {}),   // CITY-EVENTS
       }),
     );
   }
@@ -169,7 +171,7 @@ export function readRaidMarksIn(fn, box) {
 }
 /** What the held map repaints its raids on: where they stand and what they say. */
 export const raidMarksKey = (marks) =>
-  marks.map((m) => `${m.key}@${m.px},${m.py}|${m.label}|${tipKey(m.tip)}`).join(';');
+  marks.map((m) => `${m.key}@${m.px},${m.py}|${m.label}|${m.icon ?? ''}|${m.text ?? ''}|${tipKey(m.tip)}`).join(';');
 
 /**
  * Where a tip card stands: beside the pointer (down and right by `gap`), turned to the other side of it where the
@@ -182,3 +184,26 @@ export function placeTip(x, y, w, h, vw, vh, gap = 16, edge = 8) {
   if (top + h > vh - edge) top = y - gap - h;
   return { left: Math.max(edge, Math.min(left, vw - edge - w)), top: Math.max(edge, Math.min(top, vh - edge - h)) };
 }
+
+// CITY-EVENTS
+/** A mark's own icons beside the raided town's (a host's `icon`): an invasion's, in its purple (inkMap.js
+ *  paintInvasionMark), and a dragon attack's, in its orange (paintDragonMark). Its `text` is drawn by it, as the timer
+ *  reads. */
+export const RAID_ICONS = Object.freeze(['invasion', 'dragon']);
+export const INVASION_MARK_CSS = '#a13fe0';
+/** What the legend calls an invasion. */
+export const invasionLegendText = () => t('map.legend.invasion', 'Invasion');
+/** Its words' ink: the purple darkened, so small letters keep their contrast on the parchment. */
+export const INVASION_TEXT_CSS = '#64179a';
+/** A dragon attack's orange: yellower than the gate's ring, so the two never read as one. */
+export const DRAGON_MARK_CSS = '#f08c1a';
+/** What the legend calls a dragon attack. */
+export const dragonLegendText = () => t('map.legend.dragon', 'Dragon Attack');
+/** Its words' ink: the orange darkened, for the parchment. */
+export const DRAGON_TEXT_CSS = '#8f4a05';
+/** Each icon's legend row: its colour and its words. */
+export const raidIconLegend = () => [
+  { icon: 'invasion', css: INVASION_MARK_CSS, text: invasionLegendText() },
+  { icon: 'dragon', css: DRAGON_MARK_CSS, text: dragonLegendText() },
+];
+

@@ -80,6 +80,7 @@ import { isWodShrub, rockSeatDrop, WOD_ROCK_SITES, wodLightPosition, wodLightPro
 import { isYardTown } from '../systems/merchantYards.js';
 import { mergeClient } from '../render/mergeClient.js';   // MERGE-THREAD: a pixel's merge on the worker
 import { keyResolver, StaticBatchBuilder } from '../render/staticBatch.js';
+import { cellsWanted } from '../render/townSight.js';   // TOWN-SIGHT
 import { knownCriminal } from '../systems/standing.js';
 import { layoutLocationSteps, RMB_SIDE } from '../world/locationLayout.js';   // IC-STUTTER: a town laid out a block a step; SOLITUDE-RELIEF: a block's side
 import { legalRepOf } from '../systems/court.js';
@@ -127,6 +128,7 @@ import { BUILDING_TYPES as TALK_BUILDING_TYPES } from '../world/buildingNames.js
 import { TownPopulation } from '../systems/town/townPopulation.js';
 import { windfallResponse } from '../systems/windfall.js';
 import { FORK_FLAGS } from '../config/forkFlags.js';
+import { ownFestivalMs } from '../systems/festival/ownFestival.js';   // OWN-FESTIVAL
 import { colliderBlocked, dryGround, witchesDressingBreathing } from '../world/witchesDecor.js';   // WITCH1: the Witches' Festival's dressing and its Wyrd Sisters
 import { wodRockUvs } from '../world/worldOfDaggerfall/wodRockUv.js';
 import { isWodModel } from '../world/worldOfDaggerfall/wodModels.js';   // KIT88
@@ -522,7 +524,7 @@ export function createPixelBuild(host) {
     // transform rides the build's own awaits) into one mesh per pixel,
     // one draw call per texture. The gates (whose mesh swaps) and the
     // mills (whose rotor turns) stay individual draws.
-    const staticBuilder = new StaticBatchBuilder({ windows: windowKeys(renderer) });   // WL1: its windows' glass measured in the merge's own slices
+    const staticBuilder = new StaticBatchBuilder({ windows: windowKeys(renderer), drawCells: cellsWanted() });   // WL1: its windows' glass measured in the merge's own slices
     const resolveTexKey = keyResolver(texRemap);
     staticBuilder.onThread(mergeClient());   // MERGE-THREAD
     const ownTexKey = keyResolver(NO_CLIMATE_REMAP);   // ARENA1: a climate-free model (RuntimeMaterials, ApplyClimate 0) wears its own pictures in the merge
@@ -1313,6 +1315,7 @@ export function createPixelBuild(host) {
     // light, stand solid and keep through a re-skin as those do), a fire among them a hearth, the Sisters stood with the
     // street's people below; each spot clear of the walls the pixel's bucket now holds and of what the town stands
     const witchDress = witchFloor != null && locBlocks ? await witchesDressingBreathing({
+      nowMs: ownFestivalMs(skyMinutes()),   // OWN-FESTIVAL: on the game's own calendar
       frames: pixelHomeFrames, taverns: buildingKeysOfType(locBlocks, makeBuildingKey, TALK_BUILDING_TYPES.Tavern), temples: buildingKeysOfType(locBlocks, makeBuildingKey, TALK_BUILDING_TYPES.Temple),
       mapId: dfLocation?.mapTableData?.mapId ?? 0, climateIndex: maps.getClimateIndex(px, py), region: dfLocation?.regionIndex ?? null, floorY: witchFloor,
       floorAt: dfLocation?.capital && locOrigin ? (x, z) => witchFloor + capitalBlockLift(dfLocation, Math.floor((x - locOrigin[0]) / RMB_SIDE), Math.floor((z - locOrigin[2]) / RMB_SIDE)) : null,   // SOLITUDE-RELIEF: a block's tier
@@ -1868,7 +1871,7 @@ export function createPixelBuild(host) {
       let table = turns ? await reskinRemap(p.texRemap, law, lawOf, pipeline) : p.texRemap;
       if (table !== p.texRemap && sameTable(table, p.texRemap)) table = p.texRemap;   // a season that swaps nothing here: the table, the merge and every draw's cache stand
       if (table !== p.texRemap && sk.statics) {
-        const merge = new StaticBatchBuilder({ windows: windowKeys(renderer), thread: mergeClient() }), resolve = keyResolver(table), own = keyResolver(NO_CLIMATE_REMAP);
+        const merge = new StaticBatchBuilder({ windows: windowKeys(renderer), thread: mergeClient(), drawCells: cellsWanted() }), resolve = keyResolver(table), own = keyResolver(NO_CLIMATE_REMAP);
         for (const [cpu, local, isOwn, nm] of sk.statics) { merge.add(cpu, local, isOwn ? own : resolve, nm); await breather.breathe(); }
         const merged = await merge.finishSliced(() => breather.breathe());   // PERF-EXT23: a unit a breath, as the build's
         made.mesh = merged ? renderer.createMesh(merged, { bounds: merged.bounds }) : null;

@@ -425,3 +425,13 @@ export function promoteStaffBoss(
   if (own) grantEliteLoot(entity, level ?? entity.level);
   return true;
 }
+/** CITY-EVENTS: an invasion's boss - a staff event's in its size and its ward, whose health and blows are its cell's
+ *  (net/invasion/invasionBrain.js): it casts nothing. `invasionBoss` marks it (its rise reads it). */
+export function promoteInvasionBoss(entity, opts = {}) {
+  if (!promoteStaffBoss(entity, opts)) return false;
+  entity.invasionBoss = true;
+  entity.spells = [];
+  entity.magicka = 0;
+  entity.maxMagicka = 0;
+  return true;
+}

@@ -23,6 +23,7 @@ export const TIMER_DOOR_TEXT = Object.freeze({ board: 'Boards' });
 
 /** A row's kind -> its marker class (colour in the sheet). */
 export const TIMER_KINDS = Object.freeze([
+  'invasion', // CITY-EVENTS
   'gate',
   'serpent',
   'super',

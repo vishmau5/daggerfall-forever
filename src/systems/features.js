@@ -118,6 +118,7 @@ export const EVENT_KINDS = Object.freeze({
   super: Object.freeze({ row: true, single: true, get label() { return t('events.kind.super', 'Abyss Dungeon'); } }),
   star: Object.freeze({ row: true, single: false, get label() { return t('events.kind.star', 'Starfall'); } }),
   raid: Object.freeze({ row: true, single: false, get label() { return t('events.kind.raid', 'Town Raid'); } }),
+  invasion: Object.freeze({ row: true, single: false, get label() { return t('events.kind.invasion', 'Invasion'); } }),   // CITY-EVENTS: and a dragon attack
   festival: Object.freeze({ row: false, single: true, get label() { return t('events.kind.festival', 'Witches\' Festival'); } }),
   // STOREFRONT (bible/06-Systems/Battle-Pass.md section 6): the season's tremors and its Colossus - news alone, as the festival's
   season: Object.freeze({ row: false, single: true, get label() { return t('events.kind.season', 'Season'); } }),
@@ -3299,7 +3300,7 @@ export const FEATURES = Object.freeze([
     id: 'dff-mystic-arts',
     group: 'combat',
     get title() { return t('features.dffMysticArts.title', 'Mystic Arts (Akaviri Art & Celestial Seize)'); },
-    get note() { return t('features.dffMysticArts.note', 'Adds Akaviri Art (acupoint immobilize, stance break, and Qi seal) and Celestial Seize (telekinetic loot pull, combat disarm, and covert ranged pickpocket) with a bottom-right skill cluster, radial wheel, and 3D targeting overlay.'); },
+    get note() { return t('features.dffMysticArts.note', 'Adds Akaviri Art (acupoint immobilize, stance break, and Qi seal, with Tai Chi, Serene Breeze and Blinding Mist) and Celestial Seize (telekinetic loot pull, combat disarm, and covert ranged pickpocket) with a bottom-right skill cluster, radial wheel, and 3D targeting overlay.'); },
     get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
     kinds: Object.freeze(['enhanced']),
     control: Object.freeze({

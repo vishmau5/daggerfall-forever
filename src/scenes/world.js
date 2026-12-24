@@ -111,6 +111,8 @@ import { applyClimate, groundIsSnowy, SEASON, climateSeasonFromMinutes, INTERIOR
 import { RMB_SIDE, layoutLocation } from '../world/locationLayout.js';
 import { lookAt, multiply, perspective, mirrorProjectionX, identity, UP_Y, wrapAngle } from '../world/mat4.js';   // HANDEDNESS: the one mirror (mat4's law)
 import { aabbOutside, localAabb, transformedAabb, flatBatchAabb, cullDisabled } from '../render/frustum.js';   // GHOST1: the plane extraction comes through bounds.js's `spherePlanes` now - `_planes` serves the sphere test too
+import { TownSight, sightTally } from '../render/townSight.js';   // TOWN-SIGHT: what a town's walls hide is not drawn
+import { squeezeTally } from '../render/textureSqueeze.js';
 import { spherePlanes, batchVisible, setFlatLean, batchSphere } from '../render/bounds.js';   // PERF-CROWD: the batch's own bounding sphere, the test the shadow replay already uses   // GHOST1: through its ONE home, on the NORMALISED planes it needs   // EV3: the frustum
 import { withMoonAmbient, lightStreetAt } from '../render/enhancedSky.js';   // EV5: secunda rides the ambient; WL1: the street lit by the clock
 import { FarRingRenderer, ringDisabled, ringGroundAt, RING_HAZE_HOLD, BuiltPixels, ringFogOf } from '../render/farRing.js';   // EV8: the province's mountains on the horizon; FAR-SEA1: its haze, the sea's too; OW-HORIZON: the built pixels, counting their changes for the ring's hole
@@ -559,6 +561,11 @@ import { createSerpentOmen, insideSerpentRing, SERPENT_OMEN_SETTLE_MS } from '..
 import { worldSerpentSite } from '../systems/serpent/serpentSite.js';   // SERPENT1: where it rises - on a packet lane, in open sea; WW7-12: the world's lanes', or the hub's word of it
 import { createSerpentLink } from '../net/serpent/serpentLink.js'; import { readSerpentReceipt } from '../net/serpent/serpentReceipt.js';   // SERPENT1: the cell's words of its fight, folded; a receipt's day, seed and earning
 import { createSerpentHost } from './serpentHost.js';   // SERPENT1: the client's half of the fight - the `in`, the volleys, the blows on my ship, the coil and the whirl
+import { createInvasionField, invasionFightHere } from './invasionField.js';   // CITY-EVENTS: an invasion on this screen
+import { createCityEvents } from '../systems/cityEvents/cityEvents.js';   // CITY-EVENTS: an invasion or a dragon attack near the player, by itself
+import { cityEventCities, payInvasion } from '../systems/cityEvents/cityEventWorld.js';
+import { invasionLaugh } from '../systems/cityEvents/invasionRun.js';
+import { dragonCalledOf } from '../net/dragon/dragonLaw.js';
 import { createDragonSky, dragonBoxesWith } from './dragonHost.js';   // DRAGON3: the Dwarven Dragon on this screen - its sky, its fight, its blows on me and mine on it (AUDIT DRAGON: made whole there)
 import { SerpentRenderer } from '../render/serpentRender.js';   // SERPENT1: its body over and under the sea, its telegraphs, the maelstrom and the venom
 import { createSdFightLink } from '../net/superDungeon/sdFightLink.js';   // SD8c: the realm's fight as the page holds it
@@ -589,7 +596,11 @@ import { SD_SPOILS_KEYS, SD_SPOILS_RECORDS_MAX, SD_SPOILS_TEXT, sdSpoilsDay, sdS
 import { egSpoilsDay, egSpoilsList, egSpoilsSeedOf, EG_SPOILS_TEXT } from '../systems/eliteGates/egSpoils.js';   // EG-E: a Redoubt's spoils; AUDIT EG V: on the claim's seed
 import { egReliquaryGrant } from '../systems/eliteGates/egSpoils.js';   // AUDIT EG III (Elite-Gates.md section 16.3): an end's Reliquaries opened
 import { createSdSpoils, clearOfPillars } from './superDungeon/sdSpoils.js';   // SD9e: thrown from where it fell; AUDIT SD: the way home clear of the arena's pillars
-import { slainLine, serpentBossOf, serpentBossById, sameSerpentSite, SERPENT_NATIVE_PER_M } from '../net/serpent/serpentLaw.js';   // SERPENT1: the hub's word of its kill, in the chat (AUDIT SERPENT S1: my own site's alone)
+import { slainLine, serpentBossOf, serpentTimes, serpentBossById, sameSerpentSite, SERPENT_NATIVE_PER_M } from '../net/serpent/serpentLaw.js';   // SERPENT1: the hub's word of its kill, in the chat (AUDIT SERPENT S1: my own site's alone)
+import { createSoloSerpentRoom } from '../systems/serpent/solo/soloSerpentRoom.js';   // SOLO-SERPENT
+import { nearestSerpentSite } from '../systems/serpent/solo/soloSerpentSite.js';
+import { coopSerpentSite } from '../systems/serpent/solo/coopSerpentSite.js';
+import { directClaims, settlesHere } from '../net/directClaims.js';   // CO-OP CLAIMS
 import { createSoloGateRoom, soloSub } from '../systems/gate/solo/soloGateRoom.js';   // BF-GATES1: offline Oblivion Gates
 import { createGateCourt, courtSaySeconds } from './gate/gateCourt.js';   // WB4: the fight on this screen - the boss drawn, heard and read, and his blows on me
 import { arsenalSeams } from './gate/gateArsenal.js';   // WB14a: the arsenal's seams on my peer id and my body, wired in one entry
@@ -622,6 +633,7 @@ import { OFFLINE_BOOT_PIXEL_STUB, shouldSkipBootStartBuild, needsArenaTraceForSa
 import { createBootProfiler, recordQuickLoadProfile, formatBootProfile, recordIndexPhases, recordInitPhases, recordTeleportProfile, setProfileTag, getProfileTag } from '../systems/save/bootProfiler.js';
 import { createPutAwaySave } from '../systems/save/putAwaySave.js';   // PUT AWAY: saved as Android puts the game away
 import '../systems/livingWorld/villageCrowd.js';   // VILLAGE-CROWD
+import '../combat/sureHitsHost.js';   // SURE-HITS: no hit rolls in a world of their own
 import '../combat/swingRate.js';   // SWING-RATE: the player's swings a quarter faster in a world of their own
 import { loadSlot, quickLoadSlot, lastSaveKey, mostRecentRestorable, QUICK_SAVE_NAME, capturePendingScreenshot, exitAutosaveNames, enumerateSaves, onSlotSaved, onSlotLoaded, slotLoaded } from '../systems/save/saveSlots.js';   // SAV4: the quicksave is a SLOT named QuickSave (SaveLoadManager.QuickSave/QuickLoad); SS1: the shot arms at save and lands at frame end   // ONLINE-AUTOSAVE1: saveKeysOfCharacter/saveInfoOf - every slot this character already has, kept in sync on an online exit too
 import { frameBegin, frameEnd, frameAbort } from '../systems/frameClock.js';   // PERF1: the frame's script time; AUDIT-WH2 L1-F4: and the door an early return takes
@@ -1624,6 +1636,8 @@ export async function bootWorld(canvas, renderer, params, status) {
   // game's clock read as the relay-clock instant the online world would read it at); the court's fight on this device
   const _soloGates = !params.has('online') && getPref('bfSoloGates') !== false;
   globalThis.__dffSoloGates = _soloGates;   // BF-GATES1: the omen's lines say game time, not "your time"
+  const _soloSerpent = !params.has('online') && getPref('dffSoloSerpent') !== false;   // SOLO-SERPENT: the sea serpent in single player, on the game's clock
+  const serpentNowMs = () => (_soloSerpent ? Math.floor(wallMsForClassicMinutes(worldMinutes())) : Date.now() + _sharedOffsetMs);
   const gateNowMs = () => (_soloGates ? Math.floor(wallMsForClassicMinutes(worldMinutes())) : Date.now() + _sharedOffsetMs);
   let _sharedOffsetMs = 0;   // the relay's clock minus this machine's, heard when the session's welcome arrives
   if (params.has('online')) { setSharedClock(() => sharedClassicMinutes(Date.now() + _sharedOffsetMs), (m) => wallMsForClassicMinutes(m) - _sharedOffsetMs, { sky: () => skyClassicMinutes(Date.now() + _sharedOffsetMs), skyWall: (m) => wallMsForSkyMinutes(m) - _sharedOffsetMs }); setSharedWeather(true); }   // and the day picks the sky from here on (weatherSim); OL3: the inverse beside it, for the prices said in real time
@@ -8416,6 +8430,8 @@ export async function bootWorld(canvas, renderer, params, status) {
   /** DRAGON3: the Dwarven Dragon's host (scenes/dragonHost.js) - made with the online links below; the shots, the spells, the
    *  swing and the enemies-near test read it at a frame. */
   let dragonSky = null;
+  /** CITY-EVENTS: the events that come by themselves, and the invasion's fight on the street - made with the dragon's sky below. */
+  let cityEvents = null, invasionField = null;
   /** SERPENT4 (2026-10-11, the players: "also let players on the ship be able to hurt it"): THE SEA SERPENT'S STAND-IN - the
    *  entity a hand's shaft and spell are computed against on this machine by the port's own formulas (the gate's
    *  bossStandIn, on the Dreugh's own mobile - the Bay's sea-thing, whose voice it has): a hide no armour turns and nothing
@@ -12935,7 +12951,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     playerWeaponSheathed: () => !!weaponRig.playerWeapon.sheathed,   // AUDIT 24 (wave 42): pacification's drawn-weapon penalty
     checkWitness: (victim, feet) => checkCrimeWitness(victim, feet),
     shake: (k) => betterAmbience.weaponKick(k),   // AUDIT TELL H6: my blow that staggers a watchman kicks the camera
-    raidHere: () => raidDefendingHere(),   // RAID-GUARDS: a raid on in this town spares its defenders every blow of the player's
+    raidHere: () => raidDefendingHere() || invasionFightHere() || !!(cityEvents && dragonSky?.fightHere?.()),   // RAID-GUARDS: a raid on in this town spares its defenders every blow of the player's
     guardScale: () => (wildHere() ? ZONE_WATCH_SCALE : 1),   // ZONE-WATCH (systems/wild/wildZone.js ZONE_WATCH_SCALE): the open zone's towns post their watch ten times as strong
     levelBonus: () => seatEdicts.guardLevelBonus(Math.floor(skyMinutes())),   // SEAT1d: a Curfew's night watch - AUDIT SEATS-3 E1: the sky's night (TIME1), the one the town sees
     fightHere: () => fightNear([...cityGuards.guards, ...exteriorFoes.foes], player.pos),   // PROTECT-FIGHT: under the protection, a fight spares the street's walkers - AUDIT FB1025i D3: a fight near me, a peer's foes too (encounters.js fightNear)
@@ -18849,7 +18865,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       // EVENT-TIP (Mac: "add a tooltip to the map for these type of events"): THE TOWNS UNDER ATTACK - every raid
       // running now on the raids' own clock, at its town, with the card a hover asks for (ui/eventMapMarks.js). A
       // function for the gate's reason; none while the mod is off. The enhanced map alone draws them.
-      raids: () => (raidingPartiesOn() ? raidMapMarks(raidState().raids, worldMinutes(), { regionName: (r) => REGION_NAMES[r] ?? '', localTime: sharedClockOn() ? eventLocalTime : null, relay: raidRelayState }) : []),   // TIME1: online the withdrawal in local time
+      raids: () => (cityEvents?.marks() ?? []).concat(raidingPartiesOn() ? raidMapMarks(raidState().raids, worldMinutes(), { regionName: (r) => REGION_NAMES[r] ?? '', localTime: sharedClockOn() ? eventLocalTime : null, relay: raidRelayState }) : []),   // TIME1: online the withdrawal in local time
       serpent: () => serpentOmen?.mapMark() ?? null,   // SERPENT1: the sea serpent's ring, in the sea's colours - the held map alone draws it
       sd: () => sdHost?.mapMarks() ?? null,   // SD2c: a found Super dungeon's ring, in its omen's brass - the held map alone draws it; WW5: every lane's
       stars: () => starfall?.mapMarks() ?? [],   // STAR6: the night's fallen stars, each its card
@@ -19170,6 +19186,7 @@ export async function bootWorld(canvas, renderer, params, status) {
         serpent: { place: serpentOmen?.current?.()?.site?.near ?? null, site: serpentOmen?.current?.()?.site ?? null, fellAt: (day) => { const site = serpentOmen?.current?.()?.site; return site && site.day === day ? serpentLink?.fellAt?.(day, site) ?? null : null; } },
         // SD2c: the Super dungeon - the hub's record, its name and its city (the row's own law asks the phase: a row once found)
         sd: sdHost?.timers() ?? null,   // AUDIT EVENTS1 A2: the site itself - its city the window's place, its pixel the board's way; WW5: and each province lane's (scenes/superDungeon/sdLanes.js timers)
+        city: cityEvents?.rows() ?? null,   // CITY-EVENTS
         stars: starfall?.timerRows() ?? null,   // STAR6: each fallen star's deadline, the next fall and the night's coven
         elite: egClient?.timers() ?? null,   // EG-F: my company's Elite Breach - its opening, its window, its hall and count
         doors: egClient ? { board: () => egBoardDoor() } : null,   // EG-ZM (Elite-Gates.md section 20): the boards' door on the Elite rows
@@ -25214,7 +25231,7 @@ export async function bootWorld(canvas, renderer, params, status) {
    *  Renown; a counted raid's Renown is the page's at once, as a report's is - when that character is the one
    *  standing here (another's track moved, not this one's - RENOWN-CHAR: as before RENOWN-ACCOUNT). */
   const _accountRaids = accountRaids({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() });
-  const raidClaims = params.has('online') ? createRaidClaims({
+  const raidClaims = params.has('online') && settlesHere() ? directClaims((entry) => grantRaidSpoils(entry)) : params.has('online') ? createRaidClaims({
     // CHAP2b: and the town defended remembered by its chapters - AUDIT CHAP3 C4: said, and the Roll refreshed, on the page
     // of the character that fought (a kept claim lands under whichever plays)
     claim: (r, ch, ...a) => _accountRaids.claim(r, ch, ...a).then((x) => (ch === characterIdOf(playerEntity) ? rollHeard(x) : x)),
@@ -25237,7 +25254,7 @@ export async function bootWorld(canvas, renderer, params, status) {
    *  relay signed for me, kept with the character that fought it until the service has counted it and paid its Renown
    *  (the raids' own carrier); the hoard when the service says this claim is its (serpent, account)'s. */
   const _accountSerpents = accountSerpents({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() });
-  const serpentClaims = params.has('online') ? createSerpentClaims({
+  const serpentClaims = _soloSerpent || (params.has('online') && settlesHere()) ? directClaims((entry) => grantSerpentSpoils(entry)) : params.has('online') ? createSerpentClaims({
     claim: _accountSerpents.claim,
     me: _accountSerpents.me,
     nowS: relayNowS,
@@ -25781,7 +25798,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       ready: () => { if (_soloGates) { warmGateScan(); return !!_gateScan; } if (!online?.clockRead) { _omenClockAt = null; return false; } if (_omenClockAt == null) { _omenClockAt = performance.now(); warmGateScan(); } return !!socialLink()?.clockRead || performance.now() - _omenClockAt > 8000; },
       settleMs: OMEN_SETTLE_MS,
       riteBroken: (day, s) => !!riteHost?.isBroken(day, s?.px, s?.py),   // AUDIT WB12d (C8): the hub's word came first - its order is no order
-      riteReady: () => !!online?.riteOk,   // AUDIT WB12d (L5): a relay that keeps the rite
+      riteReady: () => _soloGates || !!online?.riteOk,   // AUDIT WB12d (L5): a relay that keeps the rite
     },
     bayGateSite: (day) => {
       if (!maps) return null;
@@ -25891,8 +25908,8 @@ export async function bootWorld(canvas, renderer, params, status) {
   // The site's frame (metres about its native point, x east, z north - net/serpent/serpentBody.js) and the scene's: the streaming
   // world's own conversions, SERPENT_NATIVE_PER_M native units to the metre (net/serpent/serpentLaw.js - the scene's own metre).
   let _serpentClockAt = null;
-  const serpentLink = params.has('online') ? createSerpentLink({
-    now: () => Date.now() + _sharedOffsetMs,
+  const serpentLink = (params.has('online') || _soloSerpent) ? createSerpentLink({
+    now: () => serpentNowMs(),
     say: (text) => setMidScreenText(text, 5),   // the cell's refusal, once until I leave its waters
     // AUDIT SERPENT S1 / AUDIT SERPENT 2 F1: the day's site as this machine found it - a word of another site's fight is not mine
     site: () => serpentOmen?.current?.()?.site ?? null,
@@ -25902,33 +25919,44 @@ export async function bootWorld(canvas, renderer, params, status) {
     // my receipt: to the account service, with the character that fought and the level it was admitted at
     onReceipt: (r) => { const c = readSerpentReceipt(r); serpentClaims?.add(r, characterIdOf(playerEntity), typeof playerEntity?.name === 'string' ? playerEntity.name : null, c?.l ?? playerEntity.level ?? 1); },
   }) : null;
+  // SOLO-SERPENT: the relay's cell, on this device - the fight's words answered by the same brain
+  const soloSerpent = _soloSerpent && serpentLink ? createSoloSerpentRoom({
+    now: serpentNowMs, word: (w) => serpentLink.word(w),
+    at: (sx, sz) => { if (!playerSpawned) return null; const f = player.feetAt(), w = state.worldCoords([f[0], 0, f[2]]); return { x: (w.x - sx) / SERPENT_NATIVE_PER_M, z: (w.z - sz) / SERPENT_NATIVE_PER_M }; },
+    dead: () => !(playerEntity.health > 0), name: () => String(playerEntity.name ?? 'You'), sub: () => soloSub(characterIdOf(playerEntity)), store: appStorage(),
+  }) : null;
   const serpentOmen = serpentLink ? createSerpentOmen({
-    now: () => Date.now() + _sharedOffsetMs,
+    now: () => serpentNowMs(),
     // the day's site off the packet lanes - WW7-12: every lane of the world, the same lanes, ways and open sea on every
     // game standing the land past the Bay whole; a game without it the hub's word of the site the accounts agree on; none
     // before the map's data has come (asked again - systems/serpent/serpentOmen.js SITE_RETRY_MS)
     site: (day) => {
       if (!maps || !mapDict) return null;
       try {
+        if (_soloSerpent || privateHost) {   // SOLO-SERPENT: on the lane nearest me as its bells ring - CO-OP: nearest one of us, the same for all
+          if (serpentNowMs() < serpentTimes(day).omenAt || !playerSpawned) return null;
+          const find = () => nearestSerpentSite(day, playerTravelPixel(), { lanes: worldLanes.all(), wayOf: worldLanes.way, open: worldLanes.open });
+          return privateHost ? coopSerpentSite(day, find) : find();
+        }
         return worldSerpentSite(day, worldLanes, serpentLink.toldAt);   // WW7-12: every lane of the world, standing them whole; else the hub's word of the agreed site
       } catch (e) { console.warn('[serpent] no site', e?.message ?? e); return null; }
     },
-    say: (text) => eventNotice('serpent', text),   // EVENTS1
-    localTime: eventLocalTime,
-    fellAt: (day, site) => serpentLink.fellAt(day, site),
+    say: (text) => eventNotice('serpent', _soloSerpent ? text.replace(' your time', '') : text),   // EVENTS1
+    localTime: _soloSerpent ? (m) => `${String(Math.floor((m % 1440) / 60)).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}` : eventLocalTime,   // SOLO-SERPENT: the game's hour
+    fellAt: (day, site) => soloSerpent?.fellAt(day) ?? serpentLink.fellAt(day, site),
     // the gate's AUDIT WB C4 law: nothing said before the relay's clock is read and the hub has welcomed this player (its
     // word of a kill comes just behind) - or, a hub that never answers, eight seconds on the relay's clock alone
-    ready: () => { if (!online?.clockRead) { _serpentClockAt = null; return false; } _serpentClockAt ??= performance.now(); return !!socialLink()?.clockRead || performance.now() - _serpentClockAt > 8000; },
+    ready: () => { if (_soloSerpent) return playerSpawned; if (!online?.clockRead) { _serpentClockAt = null; return false; } _serpentClockAt ??= performance.now(); return !!socialLink()?.clockRead || performance.now() - _serpentClockAt > 8000; },
     settleMs: SERPENT_OMEN_SETTLE_MS,
   }) : null;
   serpentHost = serpentOmen ? createSerpentHost({
-    now: () => Date.now() + _sharedOffsetMs,
+    now: () => serpentNowMs(),
     link: serpentLink,
     omen: serpentOmen,
     online: {
-      ready: (cell) => navalOn() && !!online?.serpentReady?.(cell),   // AUDIT SERPENT M4: no sea fight, no ship to bring - no `in`, no share
-      send: (w, cell) => !!online?.sendSerpent?.(w, cell),
-      acct: () => _accountSerpents.me(),   // the relay's fighter key - the identity's sub, the account's id
+      ready: (cell) => navalOn() && (!!soloSerpent || !!online?.serpentReady?.(cell)),   // AUDIT SERPENT M4: no sea fight, no ship to bring - no `in`, no share
+      send: (w, cell) => (soloSerpent ? soloSerpent.send(w) : !!online?.sendSerpent?.(w, cell)),
+      acct: () => (soloSerpent ? soloSub(characterIdOf(playerEntity)) : _accountSerpents.me()),   // the relay's fighter key - the identity's sub, the account's id
     },
     toScene: (sx, sz, x, z) => state.localFromWorld(sx + x * SERPENT_NATIVE_PER_M, sz + z * SERPENT_NATIVE_PER_M),
     toSite: (sx, sz, x, z) => { const w = state.worldCoords([x, 0, z]); return [(w.x - sx) / SERPENT_NATIVE_PER_M, (w.z - sz) / SERPENT_NATIVE_PER_M]; },
@@ -25967,6 +25995,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   /** The serpent's frame (the online frame's, after the gate's): its omen's line, its receipts offered, and - on the
    *  street, alive - the fight on this screen and its bar. */
   const serpentFrame = () => {
+    soloSerpent?.tick();   // SOLO-SERPENT
     try { serpentOmen?.frame(); } catch (e) { console.warn('[serpent] omen', e?.message ?? e); }
     // SERPENT2: where the serpent lies, to the hub (once a socket and day - net/online.js sendSerpentSite): its Discord
     // herald names the place from the bells on, and posts the kill at the site the most accounts agree on
@@ -25996,10 +26025,32 @@ export async function bootWorld(canvas, renderer, params, status) {
   // DRAGON3 (bible/11-Multiplayer/Dwarven-Dragon.md): THE DWARVEN DRAGON - where it comes down (the gate's scans), the cell's
   // words for this machine's site, and its host (scenes/dragonHost.js). Online alone: the relay runs its fight. The Bay's
   // scan is read once its slices are whole, never forced in a frame (AUDIT WB C7).
-  dragonSky = params.has('online') ? createDragonSky({
+  // CITY-EVENTS (systems/cityEvents/cityEvents.js): in single player on the game's clock, in private co-op on the server's; never on a public one
+  const citySolo = !params.has('online');
+  const cityNowMs = () => (citySolo ? Math.floor(wallMsForClassicMinutes(worldMinutes())) : Date.now() + _sharedOffsetMs);
+  const cityStreet = () => (modes?.mode ?? 'exterior') === 'exterior' && playerSpawned;
+  const cityFeet = () => { if (!playerSpawned) return null; const f = player.feetAt(), w = state.worldCoords([f[0], 0, f[2]]); return { x: w.x, z: w.z }; };
+  const cityLaugh = () => invasionLaugh((clip, vol, pitch) => audio?.playOneShot?.(clip, vol, pitch));
+  cityEvents = citySolo || privateHost ? createCityEvents({
+    solo: citySolo, on: () => getPref('dffCityEvents') !== false, now: cityNowMs, day: () => Math.floor(worldMinutes() / 1440),
+    ready: () => cityStreet() && !gamePaused(), pixel: () => playerTravelPixel(), cities: cityEventCities, feet: cityFeet,
+    who: () => soloSub(characterIdOf(playerEntity)), name: () => playerEntity.name, dead: () => !(playerEntity.health > 0), store: appStorage(),
+    field: (w) => invasionField?.word(w), dragon: (w) => dragonSky?.word(w), cue: cityLaugh,
+    say: (text, id) => { eventNotice('invasion', text, id); setMidScreenText(text, 5); },
+    pay: (kind, what) => (kind === 2 ? dragonSky?.hoard?.(what) : payInvasion(what, { take: takeSpoil, say: (text) => { chatNotice(text); setMidScreenText(text, 6); } })),
+  }) : null;
+  if (cityEvents) invasionField = createInvasionField({
+    now: cityNowMs, events: () => cityEvents.invasions(), send: (w) => cityEvents.send('i', w), cue: cityLaugh, renderer,
+    pixel: () => (cityStreet() ? playerTravelPixel() : null), pool: () => (cityStreet() ? exteriorFoes : null), player: playerEntity,
+    local: (nx, nz) => state.localFromWorld(nx, nz), native: (x, z) => { const w = state.worldCoords([x, 0, z]); return [w.x, w.z]; },
+    ground: (x, z) => surfaceAt(x, z), feet: () => player.feetAt(), level: () => playerEntity.level ?? 1,
+    barBlocked: () => _serpentBarUp || !!dragonSky?.barUp?.(), barHidden: () => gamePaused() || !!townTalk.hudHidden,
+  });
+  dragonSky = params.has('online') || cityEvents ? createDragonSky({
+    solo: citySolo, city: cityEvents ? { called: () => cityEvents.dragons().map(dragonCalledOf).filter(Boolean), send: (w) => cityEvents.send('d', w) } : null,   // CITY-EVENTS
     bayScan: () => { warmGateScan(); return _gateScan; }, theatres: () => theatreGates,
-    street: () => (modes?.mode ?? 'exterior') === 'exterior' && playerSpawned, barBlocked: () => _serpentBarUp, barHidden: () => gamePaused() || !!townTalk.hudHidden, drawBar: drawGateBossBar,
-    now: () => Date.now() + _sharedOffsetMs,
+    street: () => (modes?.mode ?? 'exterior') === 'exterior' && playerSpawned, barBlocked: () => _serpentBarUp || !!invasionField?.barUp?.(), barHidden: () => gamePaused() || !!townTalk.hudHidden, drawBar: drawGateBossBar,
+    now: cityNowMs,
     online: { ready: (cell) => !!online?.dragonReady?.(cell), send: (w, cell) => !!online?.sendDragon?.(w, cell) },
     local: (nx, nz) => state.localFromWorld(nx, nz), native: (x, z) => { const w = state.worldCoords([x, 0, z]); return [w.x, w.z]; },
     ground: (x, z) => surfaceAt(x, z), feet: () => player.feetAt(), eye: () => cam.pos, level: () => playerEntity.level ?? 1,
@@ -26136,21 +26187,28 @@ export async function bootWorld(canvas, renderer, params, status) {
     enter: (g) => { modes?.enterGateArena?.(g); },   // WB3b: into the Burning Court (scenes/worldModes.js)
     arches: egArchPool,   // EG-F: the Elite Breaches' arches, stood, drawn and pressed beside the gate
   }) : null;
+  /** SOLO-RITE: the relay's answer to the rite's word, given here: the Summoner seen to fall breaks it, every one of them opens the cage. */
+  const soloRite = (w) => {
+    const at = Math.max(1, gateNowMs());
+    if (w.f && !riteHost?.isBroken(w.d, w.px, w.py)) riteHost?.onBroken({ k: 'br', d: w.d, px: w.px, py: w.py, at, by: [String(playerEntity.name ?? 'You').slice(0, 24)], n: 1 });
+    if (w.c && !riteHost?.isCleared(w.d, w.px, w.py, false)) riteHost?.onBroken({ k: 'cl', d: w.d, px: w.px, py: w.py, at });
+    return true;
+  };
   /** WB12d: THE FAITHFUL'S RITE (scenes/riteHost.js) - online alone, as the gate is: each breach's circle from the omen to
    *  its collapse, its smoke until the breach opens, its faithful shared by the World of Daggerfall camps' law (one site,
    *  `px,py:rite.<day>`), the rite's word to its cell, the hub's broken word, and the casket's pile once it is broken. */
-  const riteHost = gateOmen && params.has('online') ? createRiteHost({   // BF-GATES1: the faithful's rite stays online
+  const riteHost = gateOmen && params.has('online') ? createRiteHost({   // BF-GATES1: the faithful's rite stays online   // SOLO-RITE: in single player too, its word answered here
     renderer, gl: renderer.gl, meshes: { getGpuMesh, cpuModels }, getTexture, uploadRecordFrame,
     collider: () => collider,   // AUDIT WB12d (G4): its altar, casket and braziers stand in the world
     onBare: (x0, z0, x1, z1) => labGrassField?.invalidate(x0, z0, x1, z1),   // AUDIT WB12d (G2): the grass placed again round its burned earth
-    now: () => Date.now() + _sharedOffsetMs,
+    now: () => gateNowMs(),
     omen: () => gateOmen.nearCurrent(),   // WW2: the nearest gate's - its circle stands where the player is
     fellAt: (day) => gateLink?.fellAt(day) ?? null,   // AUDIT WB12d (R7): an early kill's collapse ends the circle too
     pixelTranslation: (px, py, out) => state.pixelTranslation(px, py, out),
     groundAt: (x, z) => surfaceAt(x, z),   // the drawn triangles' height - what a placed thing stands on
     coarseGround: (px, py, x, z) => gateGroundAt(px, py, x, z),   // the smoke beyond the streamed grid
     feet: () => (walkMode && playerSpawned ? player.feetAt() : null),
-    online: () => !!online?.riteOk,   // AUDIT WB12d (L5, D9): a relay that keeps the rite (net/wire.js relaySupportsRite) - an older one never hears its word
+    online: () => _soloGates || !!online?.riteOk,   // AUDIT WB12d (L5, D9): a relay that keeps the rite (net/wire.js relaySupportsRite) - an older one never hears its word
     foes: {
       spawn: (career, [x, z], o) => {
         const y = surfaceAt(x, z);
@@ -26170,7 +26228,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     sprang: (site) => wodSprang(site),
     unsprang: (site) => wodUnsprang(site),
     struckAt: (f) => renownStruckAt(f),
-    send: (w, cell) => !!online?.sendRite?.(w, cell),
+    send: (w, cell) => (_soloGates ? soloRite(w) : !!online?.sendRite?.(w, cell)),
     say: (text, n) => eventNotice('gate', text, gateLineId(n)),   // AUDIT EVENTS1 C6: the rite broken - the gate's, in the event board's news as its omen line is (AUDIT WW F5: on its own gate's card)
     sayNear: (text) => setMidScreenText(text),
     loot: { seed: (items, feet, pixelKey) => droppedLoot.seedPile(items, feet, { archive: RANDOM_TREASURE_ARCHIVE, record: 0 }, null, pixelKey, { unsaved: true, drawn: false }), keyOf: (p) => `droppedLoot:${p.id}` },   // the casket is its picture, and its name
@@ -33396,6 +33454,8 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
   const _planes = new Float32Array(24);
   const snowOutside = (box, x, y, z) => aabbOutside(_planes, box, x, y, z);   // SNOWFALL1 (AUDIT ENVIRONS G6): a blanket tile's bounds against the frame's frustum
   const _pv = new Float32Array(16);
+  const townSight = new TownSight(renderer.gl), _sightShift = [0, 0, 0];   // TOWN-SIGHT
+  /** @type {any} */ (globalThis).__dffSight = { on: (v) => { townSight.on = !!v; }, read: () => ({ ...sightTally(), ...squeezeTally() }) };
   // PERF-YARD (2026-10-10, the owner: "prob caused by placed objects by players"): A YARD'S PIECE IS CULLED AS THE
   // TOWN'S OWN MODELS ARE - the pixel walk's law (EV3 and SHADOW-REACH): off screen and out of every shadow's reach,
   // nothing; off screen in a shadow's reach, the maps alone. Every piece of every yard within YARD_DRAW_M was a draw a
@@ -35548,8 +35608,9 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     shipFlags.frame();   // SHIP-COLOURS: the flags flown this frame, and the pennants they replace
     saddleDrawPanel();   // STEED-UI: the saddle panel, as the helm's below - every mode, so a door takes it down
     csaDrawHelmPanel();   // CSA-L: the helm panel, once a frame in every mode
+    if (cityEvents) { try { cityEvents.frame(); invasionField?.frame(); } catch (e) { console.warn('[city event] frame', e?.message ?? e); } }   // CITY-EVENTS
     spoilsRecoverFrame();   // WB5: a boss's spoils no save holds, back to their character as it stands up - before it can save, online or not
-    if (onlineOn && playerSpawned) { if (!online) onlineStart(); onlineFrame(now, dt); } else { if (_peerCandleLights.length) peerCandlesFrame([], dt);   /* PEERLIGHT2: offline, no one's candle stays lit */ serpentAway(!onlineOn); /* SERPENT1: its bar put away - offline, my ship let go of its coil */ dragonSky?.away(!onlineOn); /* DRAGON3: and the dragon's */ sdFightAway(); /* SD8c: and the Remnant's */ if (!onlineOn && modes?.gateArenaDay?.() != null) { ejectFromCourt(COURT_TEXT.collapse); gateCourt?.leave(); /* AUDIT SS: and its floor into the pack - online, the frame's own court does it */ } if (player.arena) player.arena = modes?.gateArenaDay?.() != null ? courtRing() : null; if (!player.arena) player.arena = arenaBouts.ring(); /* ARENA2: my bout's ring on the arena's sand */ siegeHud?.hide(); /* AUDIT-SEATS C1: no online frame (a load, a spawn), no battle's tick - its HUD hidden, never frozen; the next tick draws it again */ }   // DUEL1: no online frame, no duel's law to hold the body - the ring is the live duel's alone; WB3b: the court's is its floor's, and offline there is no court   // ONLINE1: the pose out, the peers in - after the look is paid, before the camera is read and any mode draws
+    if (onlineOn && playerSpawned) { if (!online) onlineStart(); onlineFrame(now, dt); } else { if (_peerCandleLights.length) peerCandlesFrame([], dt);   /* PEERLIGHT2: offline, no one's candle stays lit */ if (_soloSerpent && playerSpawned) serpentFrame(); /* SOLO-SERPENT */ else serpentAway(!onlineOn); /* SERPENT1: its bar put away - offline, my ship let go of its coil */ dragonSky?.away(!onlineOn); /* DRAGON3: and the dragon's */ sdFightAway(); /* SD8c: and the Remnant's */ if (!onlineOn && modes?.gateArenaDay?.() != null) { ejectFromCourt(COURT_TEXT.collapse); gateCourt?.leave(); /* AUDIT SS: and its floor into the pack - online, the frame's own court does it */ } if (player.arena) player.arena = modes?.gateArenaDay?.() != null ? courtRing() : null; if (!player.arena) player.arena = arenaBouts.ring(); /* ARENA2: my bout's ring on the arena's sand */ siegeHud?.hide(); /* AUDIT-SEATS C1: no online frame (a load, a spawn), no battle's tick - its HUD hidden, never frozen; the next tick draws it again */ }   // DUEL1: no online frame, no duel's law to hold the body - the ring is the live duel's alone; WB3b: the court's is its floor's, and offline there is no court   // ONLINE1: the pose out, the peers in - after the look is paid, before the camera is read and any mode draws
     deadlandsAirFrame();   // WB6b: after the court's ways out have run, online or not - the frame it is gone is the frame its air falls silent
     sdAirFrame();   // SD14b: and the Hour's, the same way
     if (onlineOn && playerSpawned && (seatOut() || townTalk.overlay instanceof DeathScreen || modes?.deathUp?.())) { siegeHud?.hide(); siegeNpcs?.leave(); }   // AUDIT SEATS-2 C4: the dead and a tab out of the seat draw no battle - the online frame returns before its tick
@@ -37756,6 +37817,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     // the campfires that left only their bloom behind. Six square roots a
     // frame.
     if (cullOn) spherePlanes(multiply(proj, view, _pv), _planes);   // EV3 (GHOST1: normalised - the sphere test shares these)
+    townSight.begin(cullOn && !tvf ? _planes : null, renderer._camPos, state.pixelTranslation(0, 0, _sightShift), dt);   // TOWN-SIGHT
     meterFor(renderer.gl)?.markCpu('batches');   // PERF-CPU: the pixel walk that fills allBatches, culling as it goes
     const allBatches = [];
     for (const b of roadShrinesHost?.billboardBatches?.() ?? []) allBatches.push(b);
@@ -37868,7 +37930,9 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
         // terrain program is bound once a frame instead of twice a pixel
         // (FAR-CLIP1: and its clip variant once more, after it).
         groundQueue.push(p);
+        if (p.staticBatch) p.staticBatch.cellMask = townSight.mask(p.staticBatch, t[0], t[1], t[2]);   // TOWN-SIGHT: its squares in view, for this draw alone
         if (p.staticBatch) renderer.drawMesh(p.staticBatch, pixelMatrix, null);   // PERF4: every static model of the pixel, one call per texture (the keys are resolved in the merge)
+        if (p.staticBatch) p.staticBatch.cellMask = null;
         for (const m of p.models) {
           if (m._batched) continue;   // PERF4: drawn above
           const off = cullOn && aabbOutside(_planes, m._box, t[0], t[1], t[2]);
@@ -38001,6 +38065,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       renderer.drawTerrain(p.dwTerrain ?? p.terrain, pixelMatrix,   // DW-C: what the cap clipped whole is out of the index set (the cull)
         snowCover.arrayOf(p.groundArchive), p.tilemapTex, 6.4, !!p._dwBytes, ecoDraw(p), snowCover.drawOf(p));   // FAR-CLIP1: and the rest of its clip is the clip program's - DeepWaterTerrainCapRenderer.ApplyWaterTexelClip's material, per terrain it patched; ECOTONE1: a border pixel's neighbours' sets
     }
+    if (townSight.ask(_pv)) renderer.markForeignPass();   // TOWN-SIGHT: the walls and the ground stand in the depth - what is behind them is asked of
     if (deepWaters) drawDeepWatersFloors(groundQueue);   // DW-C: the seafloor, opaque, under the ground's holes (the sky's foreign span, below, covers it)
     if (oceanHoles) drawOceanHolesOpaque(groundQueue);   // OH-C: the pit's black and the surface's underside, with the floors
     if (dwDecor) drawDeepWatersDecorations(groundQueue);   // DW-E2: the decorations, cut-out (the AlphaTest queue), on the floors they stand on
@@ -38257,6 +38322,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
         // LEGACY7 part four: one of the line with a look stands in their own body - the walker stays their talk target
         const kin = person.living?.res;
         if (kin?.look && (familyStreet ??= makeFamilyBodies()).stand(kin, batch.origin, person.yaw, person.state === 'move')) continue;
+        batch._behind = !_folkOn && townSight.hides(batch.origin);   // TOWN-SIGHT: a walker behind the houses
         livePersonBatches.push(batch);
         if (_folkOn) { const a = person.living?.res ? residentWalkerActor(person, batch.origin) : folkActor(person, batch.origin, p.population.race); if (a) folkStreet.offer(a, batch); else batch.castOnly = false; }   // MWNPC7: a walker offered their body; AUDIT MW-NPC C4: a living resident as themselves - the billboard casts alone where it stands   // AUDIT MW-NPC II K1: a beggar's picture keeps the street (null)
         else batch.castOnly = false;
@@ -38392,7 +38458,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       let keep = 0;
       for (let i = 0; i < livePersonBatches.length; i++) {
         const b = livePersonBatches[i];
-        if (!billboardOutside(b)) livePersonBatches[keep++] = b;
+        if (!b._behind && !billboardOutside(b)) livePersonBatches[keep++] = b;
         else if (renderer.shadowReachBatch(b)) castBatches.push(b);   // SHADOW-REACH: a townsman just off screen still throws his shadow into it
       }
       livePersonBatches.length = keep;
@@ -38409,6 +38475,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     csaDrawParticlesBlended();   // CSA-F: the oars' and rudders' drops (the Transparent queue)
     if (naval?.enabled) navalRender.draw(naval.drawFrame());   // NAV-B: the smoke, the spray, the balls in flight and the aim's arcs and zone, over the sea's top
     if (_serpentDraw) { try { serpentRenderer()?.drawSea(_serpentDraw); } catch (e) { console.warn('[serpent] marks', e?.message ?? e); } }   // SERPENT1: its telegraphs, the maelstrom and the venom, over the sea's top
+    if (invasionField && _mode() === 'exterior') { try { invasionField.drawMarks(); } catch (e) { console.warn('[city event] marks', e?.message ?? e); } }   // CITY-EVENTS
     if (dragonSky && _mode() === 'exterior') { try { dragonSky.drawMarks(); } catch (e) { console.warn('[dragon] marks', e?.message ?? e); } }   // DRAGON3: its telegraphs, draped on the land
     portGlows();   // SHIPYARDS: the lighthouses' lamps and their turning beams, added light over the sea's top
     navalHud(dt);   // NAV-F: the helm's readout

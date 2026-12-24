@@ -11,6 +11,7 @@ export function mergeJob(m, models) {
   const b = new StaticBatchBuilder({
     shadowCell: m.shadowCell,
     pieces: m.pieces,
+    drawCells: m.drawCells,
     windows: glass.size ? (archive, record) => glass.has(`${archive}_${record}`) : null,
   });
   let k = 0;
@@ -27,7 +28,7 @@ export function mergeJob(m, models) {
 
 /** Every buffer of a merged mesh that moves. @param {any} merged @returns {ArrayBuffer[]} */
 export const mergedBuffers = (merged) =>
-  merged ? [merged.positions, merged.normals, merged.uvs, merged.indices, merged.shadowIndices].filter(Boolean).map((a) => a.buffer) : [];
+  merged ? [merged.positions, merged.normals, merged.uvs, merged.indices, merged.shadowIndices, merged.cellBoxes].filter(Boolean).map((a) => a.buffer) : [];
 
 if (typeof globalThis.document === 'undefined' && typeof globalThis.postMessage === 'function') {
   globalThis.onmessage = (ev) => {

@@ -297,7 +297,7 @@ export function formatEntrySummary(entry, opts = {}) {
     }
     if (formulas && d.diag?.toHit) {
       const th = d.diag.toHit;
-      inlineRoll = `[d100: ${th.hitRoll}/${th.finalChance}%${(d.diag?.damage?.mitigated ?? 0) > 0 ? ` · -${d.diag.damage.mitigated}` : ''}]`;
+      inlineRoll = `[${th.sure ? `power ${th.finalChance}` : `d100: ${th.hitRoll}/${th.finalChance}`}%${(d.diag?.damage?.mitigated ?? 0) > 0 ? ` · -${d.diag.damage.mitigated}` : ''}]`;
     }
   } else if (entry.kind === 'spell') {
     const caster = actorName(d.caster);
@@ -407,17 +407,18 @@ function buildAttackBreakdown(entry) {
   if (diag.toHit) {
     const th = diag.toHit;
     const row = el('div', 'glog-det-row');
-    row.append(el('span', 'glog-det-lbl', t('log.det.toHit', 'To Hit')));
+    row.append(el('span', 'glog-det-lbl', th.sure ? t('log.det.power', 'Power') : t('log.det.toHit', 'To Hit')));
     const bar = el('div', 'glog-prob-bar');
     const fill = el('div', 'glog-prob-fill');
     fill.style.width = `${Math.max(0, Math.min(100, th.finalChance))}%`;
     const mark = el('div', 'glog-prob-mark');
     mark.style.left = `${Math.max(0, Math.min(99, th.hitRoll))}%`;
-    bar.append(fill, mark);
+    bar.append(fill);
+    if (!th.sure) bar.append(mark);
     row.append(bar);
     const chips = el('div', 'glog-chips');
     chips.append(el('span', 'glog-dchip', `${coreLabel}`));
-    chips.append(el('span', 'glog-dchip', `d100: ${th.hitRoll} / ${th.finalChance}%`));
+    chips.append(el('span', 'glog-dchip', th.sure ? `${th.finalChance}%` : `d100: ${th.hitRoll} / ${th.finalChance}%`));
     const m = th.modifiers || {};
     const addMod = (lbl, val) => {
       if (Number.isFinite(val) && val !== 0) chips.append(el('span', 'glog-dchip', `${lbl} ${val > 0 ? `+${val}` : val}`));

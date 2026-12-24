@@ -6,6 +6,7 @@
 // (scenes/dragonHost.js) on the world's bindings - `takeSpoil`, `relayNowS`, `chatNotice` - so the world host keeps none
 // of it (HOST-SPLIT); `dragonAccount` and `rewardsStorage` for the tests. Not a DFU member. Ledger A (DRAGON).
 import { createDragonClaims } from '../net/dragon/dragonClaims.js';
+import { directClaims, settlesHere } from '../net/directClaims.js'; // CO-OP CLAIMS
 import { readDragonReceipt } from '../net/dragon/dragonReceipt.js';
 import { accountDragons } from '../net/accountClient.js';
 import { appStorage } from '../systems/appStorage.js';
@@ -79,6 +80,8 @@ export function createDragonRewards(host) {
       }),
     );
   }
+  /** CITY-EVENTS: an unsigned receipt from a fight this device or a friend's ran: its hoard into the pack at once. */
+  const grantLocal = (r) => grant({ r, ch: who(), lv: playerEntity.level ?? 1, nm: typeof playerEntity?.name === 'string' ? playerEntity.name : null });
   const readTames = () => {
     let v;
     try {
@@ -144,7 +147,7 @@ export function createDragonRewards(host) {
       }));
     if (add.length) writeTames([...readTames(), ...add]);
   }
-  const claims = createDragonClaims({
+  const claims = settlesHere() ? directClaims((entry) => grant(entry)) : createDragonClaims({
     claim: account.claim,
     me: account.me,
     nowS: () => host.relayNowS?.() ?? null,
@@ -154,6 +157,7 @@ export function createDragonRewards(host) {
     onTamed: (t, entry) => tamed(t, entry),
   });
   return {
+    local: grantLocal,   // CITY-EVENTS
     /** A receipt the relay handed this socket: kept with the character standing here and offered. */
     receipt: (r) =>
       claims.add(r, who(), typeof playerEntity?.name === 'string' ? playerEntity.name : null, playerEntity.level ?? 1),

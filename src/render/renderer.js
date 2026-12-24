@@ -729,6 +729,8 @@ export function bbVertexShader(ext = null) {
 import { createClusterSpace, buildLightClusters, CLUSTER_GRID_W, CLUSTER_GRID_H, CLUSTER_LIST_W, CLUSTER_LIST_ROWS, CLUSTER_X, CLUSTER_Y, CLUSTER_NEAR, CLUSTER_Z_SCALE, CLUSTER_GRID_UNIT, CLUSTER_LIST_UNIT, CLUSTER_BANDS } from './lightClusters.js';   // LC1: the lantern loop's grid
 import { ShadowPass, SHADOW_GLSL, SHADOW_VIEW_SCALE } from './shadowPass.js';   // EL7: the receiver block, for the water surface's lane program
 import { boundsOf, spherePlanes, sphereInPlanes, batchVisible, batchSphere, ZERO_ORIGIN, placementGrid, quadHalfDiagonal } from './bounds.js';   // PERF-EXT1: and a batch's placement grid; the review: and the half-diagonal's one home
+import { runsUnder } from './drawCells.js';   // TOWN-SIGHT
+import { TextureSqueeze } from './textureSqueeze.js';   // TEXTURE-SQUEEZE
 import { billboardKey, sortByKey } from './billboardKey.js';   // AUDIT 68 S16-bbkey-stale-shadow-reach: the batch's texture key - one home with the two replays; LA-COST2: and the cutout pass's sort by it
 import { cullDisabled } from './frustum.js';   // PERF-CROWD2: the billboard pass culls for every host, so no host can forget to
 import { getPref } from '../systems/uiPrefs.js';   // GRAIN2: the ground-sharpness dial, read where the tile array is built
@@ -2055,6 +2057,9 @@ export class Renderer {
 
     this._csStamp = 0; this._csUploaded = {}; this._csRect = new Float32Array(4);
     this.tileArrays = new Map(); // archive -> TEXTURE_2D_ARRAY
+    this._multi = gl.getExtension?.('WEBGL_multi_draw') ?? null;   // TOWN-SIGHT: many ranges of a mesh in one call
+    this._multiN = new Int32Array(64); this._multiAt = new Int32Array(64);
+    this.squeezer = new TextureSqueeze(gl);   // TEXTURE-SQUEEZE: the big pictures at a quarter of their memory (the Android app)
     /** PRECIP4: each tile array's [width, height, layers] (WebGL2 cannot ask a texture)
      *  @type {Map<any, number[]>} */
     this._tileDims = new Map();
@@ -5753,6 +5758,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     if (opts.replacement) { if (tex) this._replacements.add(tex); }   // AUDIT RETRO1 A4: TryImportTexture's - DFU's retro arm never reaches it (J7: a lost context's null is no key)
     else if (mips && !this._retroMips) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 0);   // RETRO1: loaded under retro mode without mip maps (_applyRetroMips)
     this.textures.set(key, tex);
+    if (mips && this.squeezer?.takes(color32.width, color32.height)) this.squeezer.squeeze(tex, [Uint8Array.from(color32Bytes(color32, 'squeeze'))], color32.width, color32.height, { alive: () => this.textures.get(key) === tex });   // TEXTURE-SQUEEZE
     if (opts.placeholder) (this._placeholders ??= new Set()).add(key);
     if (opts.alpha && tex) (this._alphaArt ??= new WeakSet()).add(tex);   // OVH2: the texture's own treatment, read at every screen draw of it (AUDIT RETRO1 J7: a lost context's null is no key)
     if (opts.cutout) this._markCutout(tex);   // RW1: { cutout: true } - the texture's own treatment in every solid pass (a texel under half alpha is a hole)
@@ -5953,6 +5959,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     // bundle built without it simply cannot be wireframed (drawMeshWire
     // draws nothing), which is the honest answer for a hand-built one.
     const bundle = /** @type {any} */ ({ vao, subMeshes, buffers, triIndices: model.indices, bounds });
+    if (model.cellBoxes) bundle.cellBoxes = model.cellBoxes;   // TOWN-SIGHT: the squares its triangles stand in
     if (shadowVao) { bundle.shadowVao = shadowVao; bundle.shadowCells = shadowCells; }   // LA-AUDIT A1
     const wl = this._wlApertures(model);
     if (wl) bundle.wl = wl;   // WL1: its glass, tile by tile, for the windows' light
@@ -7586,7 +7593,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
       _scales: scales ?? null, lptProto: undefined, farH: undefined, sunLift: undefined,
       _place: count > 1 && !dynamic ? placementGrid(centers) : null,
       _box: undefined, sway: undefined, windfall: undefined, tip: undefined, conceal: undefined, hitFlash: undefined, eliteGlow: undefined, eliteTime: undefined, elitePad: undefined, glint: undefined, dissolve: undefined, crack: undefined, tint: undefined, dye: undefined, noShadow: undefined, ghost: undefined, selfCard: undefined, _dead: undefined, _moveScratch: undefined, dwColumn: undefined,
-      castOnly: undefined,
+      castOnly: undefined, _behind: undefined,
       _bbKey: undefined, _bbKeyId: undefined, _bbKeyRecord: undefined, _bbKeyFrame: undefined, _bbKeyArchive: undefined,
       _shGen: undefined, _shAx: NaN, _shAy: NaN, _shAz: NaN, _shSeen: undefined, _shOx: NaN, _shOy: NaN, _shOz: NaN, _shFrame: undefined,
       _shRec: undefined, _shFlip: undefined, _shDyn: undefined, _shSway: undefined, _shMovedAt: undefined, _shId: undefined,
@@ -7957,7 +7964,9 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     const w = layers[0].width;
     const h = layers[0].height;
     gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RGBA, w, h, layers.length, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    const kept = this.squeezer?.takes(w, h) ? [] : null;   // TEXTURE-SQUEEZE: a copy, a few layers a breath as they go up
     for (let i = 0; i < layers.length; i++) {
+      kept?.push(new Uint8Array(layers[i].colors.buffer, layers[i].colors.byteOffset, w * h * 4).slice());
       gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, w, h, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(layers[i].colors.buffer, layers[i].colors.byteOffset, w * h * 4));
       if ((i + 1) % TILE_LAYERS_A_STEP === 0 && i + 1 < layers.length) { yield; gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex); }
     }
@@ -8009,6 +8018,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     if (!this._retroMips) gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAX_LEVEL, 0);   // RETRO1: loaded under retro mode without mip maps (_applyRetroMips)
     this.tileArrays.set(archive, tex);
+    if (kept) this.squeezer.squeeze(tex, kept, w, h, { array: true, alive: () => this.tileArrays.get(archive) === tex });   // TEXTURE-SQUEEZE
     this._tileDims.set(archive, [w, h, layers.length]);   // PRECIP4
     this._arrLayers.set(tex, layers.length);   // AUDIT PRECIP GROUND-1: a twin's winter half is the texture's own fact
     return tex;
@@ -9470,8 +9480,13 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     if (mesh.wl && this._wlKind && !wire) this._wl.note(mesh, modelMatrix, texRemap, this._wlKind, this._wlNow);   // WL1: a window drawn is a window that lights
     if (!wire && !noShadow && this._casting) this._shadows.recordMesh(mesh, modelMatrix, texRemap, 1 - (this._dissolve ?? 1));   // EL2; AUDIT BAY A12: a fading ship's share of her shadow; AUDIT WAGON-HITCH B2: never a grown mesh's
     this._bindVao(wire ? wireMesh.vao : mesh.vao);
+    const sight = wire ? null : mesh.cellMask;   // TOWN-SIGHT (render/townSight.js): the squares of it to draw, this call's alone
     for (let smi = 0; smi < mesh.subMeshes.length; smi++) {
       const sm = mesh.subMeshes[smi];
+      if (sight && sm.cellRuns) {
+        if (sm._runsGen !== sight.gen) { sm._runs = runsUnder(sm.cellRuns, sight.mask, sm._runs, !!this._multi); sm._runsGen = sight.gen; }
+        if (!sm._runs.length) continue;
+      }
       // EV2: the resolved textures cache on the sub-mesh, stamped with
       // the texture generation and the remap's identity. The old body
       // built the `${archive}_${record}` key fresh here - per sub-mesh,
@@ -9525,6 +9540,16 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
         const range = wireMesh.ranges[smi];
         gl.drawElements(gl.LINES, range.count, gl.UNSIGNED_INT, range.start * 4);
         this.stats.draws++;   // F50: every gl.draw* site carries its own count
+      } else if (sight && sm.cellRuns && this._multi && sm._runs.length > 2) {
+        const n = sm._runs.length >> 1, count = this._multiN, at = this._multiAt;
+        for (let r = 0; r < n; r++) { count[r] = sm._runs[r * 2 + 1] * 3; at[r] = (sm.startIndex + sm._runs[r * 2] * 3) * 4; }
+        this._multi.multiDrawElementsWEBGL(gl.TRIANGLES, count, 0, gl.UNSIGNED_INT, at, 0, n);
+        this.stats.draws++;
+      } else if (sight && sm.cellRuns) {
+        for (let r = 0; r < sm._runs.length; r += 2) {
+          gl.drawElements(gl.TRIANGLES, sm._runs[r + 1] * 3, gl.UNSIGNED_INT, (sm.startIndex + sm._runs[r] * 3) * 4);
+          this.stats.draws++;
+        }
       } else {
         gl.drawElements(gl.TRIANGLES, sm.primitiveCount * 3, gl.UNSIGNED_INT, sm.startIndex * 4);
         this.stats.draws++;

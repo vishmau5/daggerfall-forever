@@ -558,6 +558,10 @@
       canvas: c ? c.width + 'x' + c.height : '-', temp: tempC > 0 ? tempC.toFixed(1) : '-', cap: effectiveCap(),
       pic: Math.round((globalThis.__dffAutoScale || 1) * 100), busy: !!globalThis.__dffBusy
     };
+    try {   // TOWN-SIGHT, TEXTURE-SQUEEZE: what was left out of the last frame, and what the pictures no longer take
+      var si = globalThis.__dffSight && globalThis.__dffSight.read();
+      if (si) w.more = (si.cells ? '  town ' + si.drawn + '/' + si.cells + (si.hidden ? ' (' + si.hidden + ' behind walls)' : '') + (si.folk ? ' folk hidden ' + si.folk : '') : '') + (si.made ? '  tex -' + Math.round(si.savedMb) + 'MB' : '');
+    } catch (e) { }
     perfLast = w; perfHist.push(w); if (perfHist.length > 24) perfHist.shift();
     perf = { frames: 0, cpu: 0, cpuMax: 0, draws: 0, tris: 0, longN: 0, longMs: 0, longMax: 0, t0: now };
   }
@@ -566,7 +570,7 @@
   function perfLine(w) {
     var glPart = w.draws >= 0 ? '  draws ' + w.draws + '  tris ' + w.ktris + 'k' : '';
     return w.at + '  ' + w.fps + 'fps  cpu ' + w.cpu + 'ms (max ' + w.cpuMax + ')' + glPart + '  long ' +
-      w.longN + 'x/' + w.longMs + 'ms (max ' + w.longMax + ')  heap ' + w.heapMb + 'MB  ' + w.canvas + '  ' + w.temp + 'C  cap ' + w.cap + (w.pic != null ? '  pic ' + w.pic + '%' + (w.busy ? ' busy' : '') : '');
+      w.longN + 'x/' + w.longMs + 'ms (max ' + w.longMax + ')  heap ' + w.heapMb + 'MB  ' + w.canvas + '  ' + w.temp + 'C  cap ' + w.cap + (w.pic != null ? '  pic ' + w.pic + '%' + (w.busy ? ' busy' : '') : '') + (w.more || '');
   }
   function perfReport() {
     var p = {}; try { p = load(PREFS) || {}; } catch (e) { }
@@ -1201,6 +1205,7 @@
     'background:#171b21;color:#9a9486;font:inherit}',
     '#dff-tabs button.on{color:#0e1013;background:#c08a3e;border-color:#c08a3e}',
     '#dff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;',
+    'grid-auto-rows:max-content;',   // a button as tall as its words
     'padding:8px;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}',
     '#dff-grid button{min-height:48px;border-radius:8px;border:1px solid #2b323b;background:#171b21;',
     'color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;',
@@ -2447,6 +2452,12 @@
       toggleButton('Auto smooth', 'on: picture follows the phone', 'off: always full',
         function () { return autoSmooth; },
         function () { autoSmooth = !autoSmooth; remember('dff.android.autosmooth', autoSmooth ? '1' : '0'); governor.reset(); governTell(); });
+      toggleButton('Skip hidden town', 'on: walls hide what is behind', 'off: all of it drawn',
+        function () { return getItem('dff.android.sight') !== '0'; },
+        function () { var on = getItem('dff.android.sight') === '0'; remember('dff.android.sight', on ? '1' : '0'); try { globalThis.__dffSight.on(on); } catch (e) { } });
+      toggleButton('Small textures', 'on: a quarter of the memory', 'off: restart to apply',
+        function () { return getItem('dff.android.squeeze') !== '0'; },
+        function () { remember('dff.android.squeeze', getItem('dff.android.squeeze') === '0' ? '1' : '0'); });
       toggleButton('Auto cool-down', 'on: 20 fps above ' + HOT_C + ' C', 'off',
         function () { return autoCool; },
         function () { autoCool = !autoCool; remember('dff.android.autocool', autoCool ? '1' : '0'); });

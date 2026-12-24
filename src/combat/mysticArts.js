@@ -17,6 +17,7 @@ import { isPlayerAllyFoe, isSparProtected, isSparPeaceful } from '../systems/liv
 import { sparedByPlayer } from './friendlyFire.js';
 import { hasCrimeWitness } from '../systems/witnesses.js';
 import { t } from '../systems/textManager.js';
+import { MYSTIC_FORMS, isMysticForm, formProfile, executeForm, staggerFoe } from './mysticForms.js';   // MYSTIC-FORMS
 
 export const MYSTIC_ARTS_PREF_KEY = 'dffMysticArts';
 export const MYSTIC_ART_ACTION = 'MysticArt';
@@ -91,6 +92,7 @@ export const MERIDIAN_ACUPOINTS = Object.freeze([
     get tag() { return t('mystic.acu.grapple.tag', 'GRAPPLE'); },
     get desc() { return t('mystic.acu.grapple.desc', 'Throw a grappling hook at any wall, ledge, or ground within 32m to pull yourself there.'); },
   }),
+  ...MYSTIC_FORMS,
 ]);
 
 export const mysticArtById = (id) => MYSTIC_ARTS.find((a) => a.id === id) ?? MYSTIC_ARTS[0];
@@ -169,6 +171,7 @@ export function computeMeridianProfile(entity, acupointId = 'immobilize', foe = 
   const str = safeStat(entity, 'strength');
   const luck = safeStat(entity, 'luck');
   const boss = isMysticBossOrSpecial(foe);
+  if (acu.form) return formProfile(entity, acu, foe, boss);
   const magickaCost = Math.max(2, Math.round(MERIDIAN_BASE_MAGICKA * (1 - Math.min(0.45, myst * 0.003 + int * 0.0015))));
   const fatigueCost = Math.max(2, Math.round(MERIDIAN_BASE_FATIGUE * (1 - Math.min(0.35, h2h * 0.0025 + str * 0.001))));
 
@@ -445,6 +448,9 @@ export function pickMysticTarget({
   return best;
 }
 
+/** MYSTIC-FORMS: the foes an art that spreads may touch - the hostile ones, and the one aimed at. */
+export const mysticCrowd = (foes, aimed = null) => (foes ?? []).filter((f) => isValidMysticFoe(f, { shared: true }) && (f === aimed || isFoeHostile(f)));
+
 /**
  * Execute Akaviri Art on a locked foe target.
  * Uses canonical `applySpell` (`Paralyze` 0,255 / `Silence` 19,255), `hurtFoe`, and `ai.stagger`.
@@ -457,7 +463,17 @@ export function executeMeridianTouch({
   playerFeet = null,
   drainFatigue = null,
   roll = Math.random,
+  foes = [],
 }) {
+  if (isMysticForm(acupointId)) {   // MYSTIC-FORMS: Serene Breeze needs no one, Blinding Mist takes whoever stands in it
+    const foe = target?.foe ?? null;
+    if (!entity || (acupointId !== 'serene-breeze' && !isValidMysticFoe(foe, { shared: true }))) return { ok: false, message: t('mystic.msg.noTarget', 'No valid target in sight.') };
+    const profile = computeMeridianProfile(entity, acupointId, foe);
+    const afford = canPayMysticCost(entity, profile);
+    if (!afford.ok) return { ok: false, message: afford.reason };
+    payMysticCost(entity, profile, drainFatigue);
+    return executeForm({ entity, target, profile, door, playerFeet, boss: isMysticBossOrSpecial, foes: mysticCrowd(foes, foe) });
+  }
   if (!entity || !target?.foe || !isValidMysticFoe(target.foe, { shared: true })) {
     return { ok: false, message: t('mystic.msg.noTarget', 'No valid target in sight.') };
   }
@@ -496,9 +512,7 @@ export function executeMeridianTouch({
     if (profile.boss) {
       // Bosses resist full freeze, taking poise stagger + strike damage instead
       hurt(profile.damage);
-      if (typeof foe.ai?.stagger === 'function') {
-        try { foe.ai.stagger(Math.min(0.9, profile.staggerS * 0.6)); } catch { /* ignore */ }
-      }
+      staggerFoe(foe, Math.min(0.9, profile.staggerS * 0.6));   // the game's own stagger: `ai.stagger` is no member of a foe, so none ever took
       return {
         ok: true,
         outcome: 'boss-stagger',
@@ -543,9 +557,7 @@ export function executeMeridianTouch({
       else applySpell(bundle, entity.level ?? 1, foeEnt, { hurt }, roll, { entity, bypassChance: true });
       computeEntityMods(foeEnt);
     } catch { /* fallback below */ }
-    if (typeof foe.ai?.stagger === 'function') {
-      try { foe.ai.stagger(profile.staggerS); } catch { /* ignore */ }
-    }
+    staggerFoe(foe, profile.staggerS);
     hurt(profile.damage);
     return {
       ok: true,
@@ -571,9 +583,7 @@ export function executeMeridianTouch({
       const fatPts = crit ? profile.fatigueDrain : Math.max(2, Math.round(profile.fatigueDrain * 0.6));
       foeEnt.fatigue = Math.max(0, foeEnt.fatigue - fatPts * FATIGUE_MULTIPLIER);
     }
-    if (typeof foe.ai?.stagger === 'function') {
-      try { foe.ai.stagger(crit ? profile.staggerS : profile.staggerS * 0.5); } catch { /* ignore */ }
-    }
+    staggerFoe(foe, crit ? profile.staggerS : profile.staggerS * 0.5);
     return {
       ok: true,
       outcome: crit ? 'vital-break' : 'glancing',
@@ -754,9 +764,7 @@ export function executeCelestialSeize({
       }
 
       hurt(profile.damage);
-      if (typeof foe.ai?.stagger === 'function') {
-        try { foe.ai.stagger(1.1); } catch { /* ignore */ }
-      }
+      staggerFoe(foe, 1.1);
       return {
         ok: true,
         outcome: 'disarmed',
@@ -774,9 +782,7 @@ export function executeCelestialSeize({
     // Fallback when unarmed, boss, or disarm resisted: telekinetic yank + stagger + impact
     const yankDmg = Math.max(3, Math.round(profile.damage * (weapon ? 0.55 : 0.8)));
     hurt(yankDmg);
-    if (typeof foe.ai?.stagger === 'function') {
-      try { foe.ai.stagger(0.65); } catch { /* ignore */ }
-    }
+    staggerFoe(foe, 0.65);
     return {
       ok: true,
       outcome: 'yank',

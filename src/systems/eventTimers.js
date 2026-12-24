@@ -48,7 +48,7 @@ const DAY_MS = 86_400_000;
 
 /** TIMERS2: the window's groups, in the order it draws them - each row's kind belongs to one. */
 export const TIMER_GROUPS = Object.freeze([
-  Object.freeze({ id: 'world', kinds: Object.freeze(['gate', 'serpent', 'super', 'star', 'ketch', 'front']) }),
+  Object.freeze({ id: 'world', kinds: Object.freeze(['gate', 'serpent', 'super', 'star', 'ketch', 'front', 'invasion']) }),
   Object.freeze({ id: 'spire', kinds: Object.freeze(['elite']) }),
   Object.freeze({ id: 'raids', kinds: Object.freeze(['raid']) }),
   Object.freeze({ id: 'seats', kinds: Object.freeze(['seat', 'battle']) }),
@@ -340,6 +340,8 @@ export function eventTimerRows(src) {
   // one that knows where the night's stars fall and which of them are held.
   for (const r of src?.stars ?? [])
     if (r?.kind === 'star' && typeof r.id === 'string' && Number.isFinite(r.at)) rows.push(r);
+
+  for (const r of src?.city ?? []) if (r?.kind === 'invasion' && typeof r.id === 'string' && Number.isFinite(r.at)) rows.push(r);   // CITY-EVENTS
 
   // ── THE SKY-KETCH (net/ketch/ketchLaw.js: a voyage every real Saturday, the clock's alone) ── KETCH: ketchRows
   ketchRows(now, coming, live);

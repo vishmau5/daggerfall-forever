@@ -3,8 +3,7 @@
 # Run from the repo root (in Termux, not inside Debian):  bash build-apk.sh
 #
 # Native tools (aapt2, zip, zipalign) run in Termux.
-# Java tools (javac, d8, apksigner, keytool) run inside proot-distro Debian,
-# because Termux's own Java crashes on this phone ("ProtoLogNative").
+# Java tools (javac, d8, apksigner, keytool) run in Termux too, as jars on its own openjdk.
 set -euo pipefail
 
 # BUILD-ALL (update 100): run on its own, build-apk.sh first does everything rebuild.sh does - the patches, the
@@ -37,15 +36,11 @@ case "$PWD/" in
   *) die "Run this from a folder inside your Termux home (e.g. ~/daggerfall-forever)" ;;
 esac
 
-# Run a command inside Debian, in this same folder.
-# --termux-home mounts the Termux home as /root, so relative paths match.
-JRUN() {
-  proot-distro login debian --termux-home -- \
-    bash -c 'cd "/root/$0" && exec "$@"' "$REL" "$@"
-}
+# NO-PROOT: Java runs in Termux itself.
+JRUN() { "$@"; }
 
 # ---- checks --------------------------------------------------------
-for t in aapt2 zipalign zip proot-distro; do
+for t in aapt2 zipalign zip java javac keytool; do
   command -v "$t" >/dev/null || die "Missing tool: $t"
 done
 [ -f "$APP/assets/www/play/index.html" ] || \
@@ -69,7 +64,7 @@ done
 [ -n "$BT" ] || die "No d8.jar + apksigner.jar under ~/android-sdk/build-tools/*/lib"
 
 JRUN javac -version >/dev/null 2>&1 || \
-  die "Java not working in Debian. Run: proot-distro login debian -- bash -c 'apt update && apt install -y default-jdk-headless'"
+  die "Java does not run. Run: pkg install openjdk-21"
 
 echo "android.jar: $JAR"
 echo "build-tools: $BT"

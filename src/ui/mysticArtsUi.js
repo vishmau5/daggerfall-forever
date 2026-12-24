@@ -124,6 +124,51 @@ const MYSTIC_CSS = `
   pointer-events: none;
 }
 #${HUD_ID} .ma-slot.cooling .ma-cd { display: flex; }
+/* SHOUT-RECHARGE: an art used empties its ring and the bar under the arts; both fill again, and flash when it is ready */
+#${HUD_ID} .ma-slot.cooling { opacity: 1; border-color: transparent; box-shadow: none; }
+#${HUD_ID} .ma-slot.cooling > svg { opacity: 0.4; }
+#${HUD_ID} .ma-slot.cooling .ma-cd { display: none; }
+#${HUD_ID} .ma-sweep {
+  inset: -3px;
+  background: conic-gradient(#8fd8ff var(--fill, 0deg), rgba(24, 34, 48, 0.85) 0deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+}
+#${HUD_ID} .ma-shout {
+  position: relative;
+  align-self: stretch;
+  height: 6px;
+  margin: 1px 9px;
+  background: rgba(10, 14, 20, 0.82);
+  border: 1px solid rgba(190, 206, 220, 0.6);
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+#${HUD_ID} .ma-shout.on { opacity: 1; transition-duration: 80ms; }
+#${HUD_ID} .ma-shout > i {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 100%;
+  transform: translateX(-50%) scaleX(var(--k, 1));
+  transition: transform 110ms linear;
+  background: linear-gradient(180deg, #d9f3ff, #63b8ec 55%, #3a86bd);
+  box-shadow: 0 0 7px rgba(110, 200, 255, 0.55);
+}
+#${HUD_ID} .ma-shout::before, #${HUD_ID} .ma-shout::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  background: #cfd9e2;
+  border: 1px solid #10151c;
+}
+#${HUD_ID} .ma-shout::before { left: -5px; transform: translateY(-50%) rotate(45deg); }
+#${HUD_ID} .ma-shout::after { right: -5px; transform: translateY(-50%) rotate(45deg); }
+@keyframes ma-ready { 0% { filter: brightness(1); } 25% { filter: brightness(2.2) drop-shadow(0 0 9px #9adcff); } 100% { filter: brightness(1); } }
+#${HUD_ID} .ma-slot.ready, #${HUD_ID} .ma-shout.ready > i { animation: ma-ready 700ms ease-out; }
+@media (prefers-reduced-motion: reduce) { #${HUD_ID} .ma-slot.ready, #${HUD_ID} .ma-shout.ready > i { animation: none; } }
+#${HUD_ID}.recharging { opacity: max(var(--dff-op, 1), 0.85) !important; }
 #${HUD_ID} .ma-key {
   position: absolute;
   right: -5px;
@@ -244,11 +289,14 @@ const MYSTIC_CSS = `
 }
 #${WHEEL_ID} .mw-node.seize .mw-tag { color: #e5bc70; }
 #${WHEEL_ID} .mw-node.grapple .mw-tag { color: #9ad8f5; }
-#${WHEEL_ID} .mw-n-nw { left: 15%; top: 38%; }
-#${WHEEL_ID} .mw-n-n { left: 50%; top: 13%; }
-#${WHEEL_ID} .mw-n-ne { left: 85%; top: 38%; }
-#${WHEEL_ID} .mw-n-sw { left: 27%; top: 82%; }
-#${WHEEL_ID} .mw-n-se { left: 73%; top: 82%; }
+#${WHEEL_ID} .mw-n-n { left: 50%; top: 9%; }
+#${WHEEL_ID} .mw-n-ne { left: 87%; top: 21%; }
+#${WHEEL_ID} .mw-n-e { left: 97%; top: 50%; }
+#${WHEEL_ID} .mw-n-se { left: 87%; top: 79%; }
+#${WHEEL_ID} .mw-n-s { left: 50%; top: 91%; }
+#${WHEEL_ID} .mw-n-sw { left: 13%; top: 79%; }
+#${WHEEL_ID} .mw-n-w { left: 3%; top: 50%; }
+#${WHEEL_ID} .mw-n-nw { left: 13%; top: 21%; }
 #${WHEEL_ID} .mw-core {
   position: absolute;
   left: 50%;
@@ -416,11 +464,15 @@ function ensureHud(doc = globalThis.document, hooks = {}) {
   const sub = doc.createElement('div');
   sub.className = 'ma-sub';
 
-  root.append(cluster, sub);
+  const shout = doc.createElement('div');
+  shout.className = 'ma-shout';
+  shout.append(doc.createElement('i'));
+
+  root.append(cluster, shout, sub);
   doc.body.append(root);
 
   _hudRoot = root;
-  _hudNodes = { meridian, seize, wheelBtn, wheelKey, sub };
+  _hudNodes = { shout, meridian, seize, wheelBtn, wheelKey, sub };
   _lastHudSig = '';
   return root;
 }
@@ -464,15 +516,23 @@ export function updateMysticHud(state, hooks = {}) {
   _hudRoot.style.right = `${rightPx}px`;
   _hudRoot.style.transform = scale === 1 ? '' : `scale(${scale})`;
 
+  /** SHOUT-RECHARGE: how full a wait is, 0 just used .. 1 ready. */
+  const fullOf = (cd, total) => 1 - Math.min(1, cd / Math.max(0.1, Number(total) || cd || 1));
+  const flash = (el) => { el.classList.remove('ready'); void el.offsetWidth; el.classList.add('ready'); };
   const syncSlot = (slot, id, cd, maxCd) => {
     const isAct = activeArt === id;
+    const same = slot.for === undefined || slot.for === (id === 'meridian-touch' ? acu.id === 'grapple' : false);   // the hook's wait is its own: turning to it is no wait ended
+    slot.for = id === 'meridian-touch' ? acu.id === 'grapple' : false;
+    if (slot.btn.classList.contains('cooling') && !(cd > 0.05) && same) {
+      flash(slot.btn);
+      if (isAct) flash(_hudNodes.shout);
+      _hudHooks.onReady?.();
+    }
     slot.btn.classList.toggle('active', isAct);
     slot.btn.classList.toggle('aiming', isAct && aiming);
     slot.btn.classList.toggle('cooling', cd > 0.05);
     if (cd > 0.05) {
-      const deg = Math.round(Math.min(1, cd / Math.max(1, maxCd)) * 360);
-      slot.sweep.style.setProperty('--cd-deg', `${deg}deg`);
-      slot.cd.textContent = String(Math.ceil(cd));
+      slot.sweep.style.setProperty('--fill', `${Math.round(fullOf(cd, maxCd) * 360)}deg`);
     }
     slot.key.textContent = isAct ? castKey : '';
     slot.key.style.display = isAct && castKey ? '' : 'none';
@@ -480,8 +540,14 @@ export function updateMysticHud(state, hooks = {}) {
     slot.btn.title = `${art.name} — ${art.summary}`;
   };
 
-  syncSlot(_hudNodes.meridian, 'meridian-touch', cdM, 8);
-  syncSlot(_hudNodes.seize, 'celestial-seize', cdS, 6);
+  const totM = state.totals?.['meridian-touch'] ?? 14, totS = state.totals?.['celestial-seize'] ?? 6;
+  syncSlot(_hudNodes.meridian, 'meridian-touch', cdM, totM);
+  syncSlot(_hudNodes.seize, 'celestial-seize', cdS, totS);
+  // the bar is the art in hand's
+  const cdA = activeArt === 'celestial-seize' ? cdS : cdM;
+  _hudNodes.shout.classList.toggle('on', cdA > 0.05);
+  _hudNodes.shout.firstChild.style.setProperty('--k', fullOf(cdA, activeArt === 'celestial-seize' ? totS : totM).toFixed(3));
+  _hudRoot.classList.toggle('recharging', cdA > 0.05);
   _hudNodes.wheelKey.textContent = wheelKeyText || '•••';
   _hudNodes.wheelBtn.title = t('mystic.hud.wheelTip', 'Mystic Arts Wheel');
 
@@ -497,11 +563,15 @@ export function hideMysticHud() {
 
 // ── 2. WWM Radial Mystic Skill Wheel ──────────────────────────────
 const WHEEL_ITEMS = Object.freeze([
-  { id: 'immobilize', artId: 'meridian-touch', acuId: 'immobilize', pos: 'mw-n-nw', cls: 'meridian' },
-  { id: 'vital-break', artId: 'meridian-touch', acuId: 'vital-break', pos: 'mw-n-n', cls: 'meridian' },
-  { id: 'celestial-seize', artId: 'celestial-seize', acuId: null, pos: 'mw-n-ne', cls: 'seize' },
-  { id: 'calm-seal', artId: 'meridian-touch', acuId: 'calm-seal', pos: 'mw-n-sw', cls: 'meridian' },
-  { id: 'grapple', artId: 'meridian-touch', acuId: 'grapple', pos: 'mw-n-se', cls: 'grapple' },
+  // round the wheel from the top, clockwise: the touches, the forms, the hook and the seize
+  { id: 'immobilize', artId: 'meridian-touch', acuId: 'immobilize', pos: 'mw-n-n', cls: 'meridian' },
+  { id: 'vital-break', artId: 'meridian-touch', acuId: 'vital-break', pos: 'mw-n-ne', cls: 'meridian' },
+  { id: 'calm-seal', artId: 'meridian-touch', acuId: 'calm-seal', pos: 'mw-n-e', cls: 'meridian' },
+  { id: 'tai-chi', artId: 'meridian-touch', acuId: 'tai-chi', pos: 'mw-n-se', cls: 'grapple' },
+  { id: 'serene-breeze', artId: 'meridian-touch', acuId: 'serene-breeze', pos: 'mw-n-s', cls: 'grapple' },
+  { id: 'blinding-mist', artId: 'meridian-touch', acuId: 'blinding-mist', pos: 'mw-n-sw', cls: 'grapple' },
+  { id: 'grapple', artId: 'meridian-touch', acuId: 'grapple', pos: 'mw-n-w', cls: 'seize' },
+  { id: 'celestial-seize', artId: 'celestial-seize', acuId: null, pos: 'mw-n-nw', cls: 'seize' },
 ]);
 
 function wheelItemCopy(item) {
@@ -618,25 +688,12 @@ export function openMysticWheel({ activeArt = 'meridian-touch', acupointId = 'im
         e.preventDefault();
         e.stopPropagation();
         closeMysticWheel(false);
-      } else if (e.code === 'ArrowLeft') {
+      } else if (/^Arrow(Left|Right|Up|Down)$/.test(e.code)) {   // eight arts: the arrows step round the wheel
         e.preventDefault();
         e.stopPropagation();
-        _wheelSel = 'immobilize';
-        renderWheelSelection();
-      } else if (e.code === 'ArrowUp') {
-        e.preventDefault();
-        e.stopPropagation();
-        _wheelSel = 'vital-break';
-        renderWheelSelection();
-      } else if (e.code === 'ArrowDown') {
-        e.preventDefault();
-        e.stopPropagation();
-        _wheelSel = 'calm-seal';
-        renderWheelSelection();
-      } else if (e.code === 'ArrowRight') {
-        e.preventDefault();
-        e.stopPropagation();
-        _wheelSel = 'celestial-seize';
+        const by = e.code === 'ArrowRight' || e.code === 'ArrowDown' ? 1 : -1;
+        const i = WHEEL_ITEMS.findIndex((x) => x.id === _wheelSel);
+        _wheelSel = WHEEL_ITEMS[(Math.max(0, i) + by + WHEEL_ITEMS.length) % WHEEL_ITEMS.length].id;
         renderWheelSelection();
       } else if (e.code === 'Enter') {
         e.preventDefault();
@@ -812,6 +869,49 @@ export function triggerMysticCastFx(artId, at3d) {
   };
 }
 
+// MYSTIC-FORMS: Blinding Mist's cloud - soft puffs drifting where it was thrown, one small picture drawn a dozen times
+let _mist = null; // { startedMs, durationMs, puffs: [x, y, z, r, drift][] }
+let _puff = null;
+export function triggerMysticMist(at3d, radius, seconds) {
+  if (!at3d || !Number.isFinite(at3d[0]) || !(seconds > 0)) return;
+  const puffs = [];
+  for (let i = 0; i < 14; i++) {
+    const a = i * 2.399, r = radius * 0.85 * Math.sqrt((i + 0.5) / 14);   // evenly over the disc
+    puffs.push([at3d[0] + Math.cos(a) * r, at3d[1] + 0.5 + (i % 4) * 0.42, at3d[2] + Math.sin(a) * r, 1.3 + (i % 3) * 0.35, i * 1.7]);
+  }
+  _mist = { startedMs: performance.now(), durationMs: seconds * 1000, puffs };
+}
+function puffPicture() {
+  if (_puff) return _puff;
+  const c = globalThis.document?.createElement('canvas');
+  const g = c?.getContext?.('2d');
+  if (!g) return null;
+  c.width = c.height = 64;
+  const s = g.createRadialGradient(32, 32, 2, 32, 32, 32);
+  s.addColorStop(0, 'rgba(196, 214, 196, 0.85)');
+  s.addColorStop(0.55, 'rgba(160, 186, 164, 0.4)');
+  s.addColorStop(1, 'rgba(140, 170, 150, 0)');
+  g.fillStyle = s;
+  g.fillRect(0, 0, 64, 64);
+  return (_puff = c);
+}
+function drawMist(g, renderer, W, H, now) {
+  const age = now - _mist.startedMs, pic = puffPicture();
+  if (!pic) return;
+  const k = Math.min(1, age / 350) * Math.min(1, (_mist.durationMs - age) / 1200);
+  const far = renderer?._proj?.[5] ?? 1.5;
+  g.save();
+  for (const [x, y, z, r, d] of _mist.puffs) {
+    const sway = age * 0.0006 + d;
+    const p = projectPoint(renderer, W, H, [x + Math.sin(sway) * 0.35, y, z + Math.cos(sway * 0.8) * 0.35]);
+    if (!p) continue;
+    const px = Math.min(H * 1.2, (r * (0.75 + 0.25 * Math.min(1, age / 900)) * far * H * 0.5) / p[2]);
+    g.globalAlpha = 0.42 * k * Math.min(1, p[2] / 1.5);   // thinner on the eye: the player sees out of it
+    g.drawImage(pic, p[0] - px, p[1] - px, px * 2, px * 2);
+  }
+  g.restore();
+}
+
 /**
  * Draw the WWM-style 3D-projected Acupoint / Celestial Seize targeting reticle & callout card.
  */
@@ -820,7 +920,8 @@ export function drawMysticOverlay({ canvas, renderer, aiming, artId, acupointId,
   const fxActive = !!(_castFx && now - _castFx.startedMs < _castFx.durationMs);
   if (!fxActive) _castFx = null;
 
-  if (!canvas || (!aiming && !fxActive)) {
+  if (_mist && now - _mist.startedMs >= _mist.durationMs) _mist = null;
+  if (!canvas || (!aiming && !fxActive && !_mist)) {
     hideMysticOverlay();
     return;
   }
@@ -855,6 +956,8 @@ export function drawMysticOverlay({ canvas, renderer, aiming, artId, acupointId,
   g.clearRect(0, 0, W, H);
   const reduced = prefersReducedMotion();
   const tSec = now * 0.001;
+
+  if (_mist) drawMist(g, renderer, W, H, now);
 
   // 1. Cast-release Qi burst / tether flash
   if (fxActive && _castFx) {
@@ -956,13 +1059,13 @@ export function drawMysticOverlay({ canvas, renderer, aiming, artId, acupointId,
       g.arc(tx, ty, 3.5 * dpr, 0, Math.PI * 2);
       g.fillStyle = gColor;
       g.fill();
-    } else if (!isSeize && !isGrapple && target.feet) {
+    } else if (!isSeize && !isGrapple && target.feet && !profile?.acupoint?.form) {
       // MERIDIAN TOUCH: Project 3 anatomical acupoint nodes & connecting meridian lines onto the foe!
       const h = target.height || 1.75;
       const pts = [];
       for (let i = 0; i < MERIDIAN_ACUPOINTS.length; i++) {
         const acu = MERIDIAN_ACUPOINTS[i];
-        if (acu.id === 'grapple') continue;
+        if (acu.id === 'grapple' || acu.form) continue;
         const worldPt = [
           target.feet[0],
           target.feet[1] + h * acu.bodyY,
@@ -1071,6 +1174,7 @@ export function drawMysticOverlay({ canvas, renderer, aiming, artId, acupointId,
       let by = center2d[1] - cardH * 0.5;
       if (bx + cardW > W - 16 * dpr) bx = center2d[0] - cardW - 36 * dpr;
       if (onPhone()) { bx = center2d[0] - cardW * 0.5; by = center2d[1] + 34 * dpr; }   // under the target: the Mystic button stands beside it
+      if (onPhone()) by = center2d[1] - cardH - 38 * dpr;   // over it, clear of the hint
       by = Math.max(20 * dpr, Math.min(H - cardH - 80 * dpr, by));
 
       roundBox(g, bx, by, cardW, cardH, 4 * dpr);
@@ -1103,7 +1207,7 @@ export function drawMysticOverlay({ canvas, renderer, aiming, artId, acupointId,
 
       g.textAlign = 'right';
       g.fillStyle = '#bfb7a4';
-      g.fillText(`${target.distance.toFixed(1)}m`, bx + cardW - pad, by + 8 * dpr);
+      if (target.kind !== 'self') g.fillText(`${target.distance.toFixed(1)}m`, bx + cardW - pad, by + 8 * dpr);
 
       // Target Name
       g.textAlign = 'left';
@@ -1119,8 +1223,9 @@ export function drawMysticOverlay({ canvas, renderer, aiming, artId, acupointId,
       if (isGrapple) {
         statParts.push(target.canCatch ? t('mystic.grapple.release', 'Release to launch') : t('mystic.grapple.aimLedge', 'Aim at ledge / wall / floor'));
       } else {
-        if (Number.isFinite(profile.successChance)) statParts.push(`${profile.successChance}%`);
+        if (Number.isFinite(profile.successChance) && !profile.acupoint?.form) statParts.push(`${profile.successChance}%`);
         if (profile.damage > 0) statParts.push(`${profile.damage} DMG`);
+        if (profile.blindS > 0 && !profile.boss) statParts.push(t('mystic.card.blind', 'BLIND {s}s', { s: Math.round(profile.blindS) }));
         if (profile.weaponName) statParts.push(profile.weaponName.slice(0, 14));
         statParts.push(`MP ${profile.magickaCost}`);
       }
@@ -1168,6 +1273,7 @@ function clampScreenScale(depthW, dpr) {
 
 /** Tear down all Mystic Arts UI surfaces cleanly (scene unload / dispose). */
 export function resetMysticArtsUi() {
+  _mist = null;
   closeMysticWheel(false);
   unbindMysticAimListeners();
   hideMysticOverlay();

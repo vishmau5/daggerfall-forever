@@ -424,6 +424,7 @@ export function recordCombatAttack(res) {
           rawChance: toHit.rawChance ?? toHit.finalChance ?? 0,
           finalChance: toHit.finalChance ?? 0,
           hitRoll: toHit.hitRoll ?? 0,
+          sure: Boolean(toHit.sure),
           isHit: Boolean(toHit.isHit),
           modifiers: toHit.modifiers ? { ...toHit.modifiers } : {},
           parts: diag.toHitParts ? { ...diag.toHitParts } : null,

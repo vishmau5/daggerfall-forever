@@ -20,6 +20,7 @@
 // biography adjustments and per-part armor SHIPPED - the first two
 // live in this very file.)
 
+import { sureHits, sureDamage } from './sureHits.js';   // SURE-HITS
 import { glanceBlow as bfGlanceBlow } from './bunnyfall/glance.js';   // BF-COMBAT1: Bunnyfall's glancing blows
 import { MELEE_DISTANCE } from '../characters/enemy/enemyMotor.js';   // single source (EnemyAttack.cs:30)
 import { CLASSIC_TO_UNITY_RATIO } from '../player/motor.js';   // C15 knockback units
@@ -443,7 +444,8 @@ export function calculateSuccessfulHit(attacker, target, chanceToHitMod, struckB
   const rawChance = chance;
   chance = Math.max(3, Math.min(97, chance));
   const hitRoll01 = rolls();
-  const hit = dice100(chance, hitRoll01);
+  const hit = !!notes?.sure || dice100(chance, hitRoll01);   // SURE-HITS: the chance is the blow's share instead
+  if (notes?.sure) notes.share = chance / 100;
   if (notes && typeof notes === 'object') {
     if (!notes.diag) notes.diag = {};
     notes.diag.toHit = {
@@ -452,6 +454,7 @@ export function calculateSuccessfulHit(attacker, target, chanceToHitMod, struckB
       rawChance,
       finalChance: chance,
       hitRoll: Math.floor(hitRoll01 * 100),
+      sure: !!notes.sure,
       isHit: hit,
       modifiers: { armorMod, adrenMod, enchMod, perkMod, statMod, skillMod, adjMod },
     };
@@ -674,6 +677,8 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
     backstab: false,
     hit: false,
     ineffective: false,
+    sure: sureHits(),   // SURE-HITS (sureHits.js): this blow lands without a roll
+    share: 1,           // ... for this share of its damage, the old chance to hit
     diag: {
       core: 'classic',
       attackSkill: weapon ? (weaponSkillUsed(weapon.templateIndex) ?? SKILLS.HandToHand) : SKILLS.HandToHand,
@@ -713,6 +718,10 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // SW1: the struck part, at the FUNCTION's scope - the resolution hook
   // at the tail is past the block the roll is made in.
   let struckPart = -1;
+  if (notes.sure) {   // laid through the blow's share, so either core's wear, and everything after, reads what landed
+    const own = blowShare;
+    blowShare = (d) => sureDamage(own ? own(d) : d, notes.share);
+  }
   const report = (damage) => {
     if (damage > 0) {
       const bm = bestiaryMasteryDamageMult(attacker, target);
@@ -848,20 +857,25 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
       const reflexesChance = 50 - 10 * (reflexes - 2);
       let winningToHit = null;
       let anySpanRoll = false;
+      let whole = 0, part = 0;   // SURE-HITS: every claw lands; the reflexes' gate is in its share
       for (const [min, max] of spans) {
         let hitDamage = 0;
-        if (dfRand() % 100 < reflexesChance && min > 0) {
+        if ((dfRand() % 100 < reflexesChance || notes.sure) && min > 0) {
           anySpanRoll = true;
           if (calculateSuccessfulHit(attacker, target, chanceToHitMod, struck, rolls, notes)) {
             notes.hit = true;
             if (!winningToHit && notes.diag?.toHit) winningToHit = notes.diag.toHit;
             hitDamage = min + Math.floor(rolls() * (max + 1 - min));   // Range(min, max+1)
-            if (hitDamage > 0 && onMonsterHit) onMonsterHit(attacker, target, hitDamage);
+            const k = notes.sure ? notes.share * reflexesChance / 100 : 1;
+            whole += hitDamage; part += hitDamage * k;
+            if (hitDamage > 0 && onMonsterHit && (k >= 1 || rolls() < k)) onMonsterHit(attacker, target, hitDamage);
             damage += hitDamage;
           }
         }
         if (hitDamage > 0) damage += bonusOrPenaltyByEnemyType(attacker, target);
       }
+      if (notes.sure && whole > 0) notes.share = part / whole;
+      if (notes.sure && winningToHit) winningToHit.finalChance = Math.round(notes.share * 100);
       if (winningToHit && notes.diag) notes.diag.toHit = winningToHit;
       else if (!anySpanRoll && !notes.hit && notes.diag) notes.diag.reflexEvaded = true;
     } else if (calculateSuccessfulHit(attacker, target, chanceToHitMod, struck, rolls, notes)) {
@@ -935,7 +949,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
     }
   }
   const atkProfile = attacker?.profile ?? attacker?.entity?.profile;
-  if (atkProfile && damage > 0 && target) {
+  if (atkProfile && damage > 0 && target && (!notes.sure || rolls() < notes.share)) {
     if (atkProfile.diseaseOnHit && rolls() < 0.25) {
       target.diseased = true;
       target.activeEffects = target.activeEffects || [];
@@ -1041,6 +1055,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // (handsLaw.js OFF_HAND_BLOW) for what a blow sets off at its own rate rather than its damage's: on one roll it counts
   // whole that share of the time, and otherwise sets off neither the weapon's Strikes payloads below (Cast When Strikes'
   // spell, Potent Vs' five) nor a power's per-blow charge (the strike listeners' `blow`). Every other blow is whole.
+  if (notes.sure) blowWeight *= notes.share;   // SURE-HITS: as often as the blows used to land
   const whole = !(blowWeight < 1) || rolls() < blowWeight;
   const charged = weapon ?? wraps;   // HAND-WRAPS: the wraps' enchantment strikes with the fist
   if (charged && isEnchantedItem(charged) && (attacker.isPlayer || damage > 0) && whole) {

@@ -19,6 +19,7 @@
 // ranges by texture into the shape `renderer.createMesh` takes.
 
 import { boundsOf, boundsSteps } from './bounds.js'; // PERF-EXT23: the spheres createMesh takes, measured in the merge's own slices - a leaf, no GL
+import { cellsOf, sortByCell } from './drawCells.js'; // TOWN-CELLS
 import { apertureSteps } from './windowApertures.js'; // WL1: a window picture's glass, tile by tile, measured in the same slices - a leaf
 
 /** The rotation part of a TRS matrix applied to a normal. The block
@@ -153,7 +154,8 @@ export class StaticBatchBuilder {
    *  (`pieces`, [cx, cy, cz, r] each), so a window's glass measured on the screen is that model's, not the whole batch's
    *  (render/realWindows.js: the view out is cropped to the glass a frame met). Off by default: a city pixel's batch
    *  never measures them. */
-  constructor({ shadowCell = 0, pieces = false, windows = null, thread = null } = {}) {
+  constructor({ shadowCell = 0, pieces = false, windows = null, thread = null, drawCells = false } = {}) {
+    this.drawCells = !!drawCells; // TOWN-CELLS: each texture's triangles in the order of the squares they stand in (drawCells.js)
     /** MERGE-THREAD (mergeClient.js): the models held as they came, for finishSliced to hand to the worker; null: each is turned as it is added.
      *  @type {any} */
     this.thread = thread?.on ? thread : null;
@@ -315,10 +317,17 @@ export class StaticBatchBuilder {
     const subMeshes = [];
     const subs = [];
     let at = 0;
+    let cells = null;
+    if (this.drawCells) {
+      for (const runs of this.groups.values()) for (const run of runs) { indices.set(run, at); at += run.length; }
+      at = 0;
+      cells = cellsOf(positions, indices);
+      yield;
+    }
     for (const [key, runs] of this.groups) {
       const start = at;
       for (const run of runs) {
-        indices.set(run, at);
+        if (!cells) indices.set(run, at);
         at += run.length;
       }
       const [archive, record] = key.split('_').map(Number); // the resolved key is `${archive}_${record}`, drawMesh's own spelling
@@ -328,6 +337,7 @@ export class StaticBatchBuilder {
         startIndex: start,
         primitiveCount: (at - start) / 3,
       };
+      if (cells) sub.cellRuns = sortByCell(indices, start, at - start, cells.cellOf, cells.boxes.length / 6);
       if (this.pieces) {
         // RW1: one sphere a model that went into this sub-mesh
         const pieces = new Float32Array(runs.length * 4);
@@ -353,6 +363,7 @@ export class StaticBatchBuilder {
       models: this.models,
     });
     if (withBounds) merged.bounds = { whole, subs };
+    if (cells) merged.cellBoxes = cells.boxes;
     if (this.shadowCell > 0) {
       // LA-AUDIT A1
       yield;

@@ -5,8 +5,17 @@
 set -uo pipefail
 die() { echo; echo "STOPPED: $*"; echo "Send me a screenshot of this."; exit 1; }
 WWW=android/app/src/main/assets/www
-MSG=${1:-"Daggerfall Ultimate: v0.9.0, LAN co-op, Android engine and phone fixes"}
 [ -d .git ] && [ -f src/main.js ] && [ -f android/web/android.js ] || die "run this inside the game folder (cd ~/daggerfall-forever)"
+# the message names the updates that are in this folder and not saved yet
+HAVE=
+new() { [ -f "$1" ] && ! git cat-file -e "HEAD:$1" 2>/dev/null && HAVE="$HAVE, $2"; return 0; }
+new src/combat/sureHits.js "no hit rolls"
+new src/combat/mysticForms.js "new Akaviri arts with shout-style recharge"
+new src/systems/festival/ownFestival.js "world events in single player and co-op"
+new src/systems/cityEvents/cityEvents.js "Invasion and Dragon Attack"
+new src/render/townSight.js "hidden town skipped, smaller textures"
+[ -n "$HAVE" ] && echo "New here: ${HAVE#, }" || echo "None of the latest five files is new in this folder."
+MSG=${1:-"Daggerfall Ultimate: ${HAVE:+${HAVE#, }}"}; [ -n "${1:-}${HAVE}" ] || MSG="Daggerfall Ultimate: latest changes"
 [ ! -e .git/MERGE_HEAD ] || die "a merge is still open in this folder"
 BR=$(git symbolic-ref --short -q HEAD) || die "the folder is not on a branch"
 
@@ -31,7 +40,7 @@ done
 # what is never sent, by name
 SECRET='(^|/)[^/]*\.(keystore|jks|p12|pem)$|(^|/)\.env(\.[^/]*)?$|(^|/)(arena2|ARENA2)/|\.(bsa|BSA|snd|SND)$|(^|/)DaggerfallGameFiles'
 MEDIA='\.(mp3|ogg|wav|flac|m4a|mid|mp4|zip|7z|apk)$'
-LOCAL='^[^/]+\.(mjs|png|jpg|jpeg|patch|diff|log|txt)$|^(merge-0\.9\.0|fix-tests|push-git)\.sh$'
+LOCAL='^[^/]+\.(mjs|png|jpg|jpeg|patch|diff|log|txt)$|^(merge-0\.9\.0|fix-tests|push-git|setup-termux|termux-look|termux-nice|update-game)\.sh$'
 if [ -n "$(git ls-files -- "$WWW" | head -1)" ]; then
   echo "Taking the built copy of the game off the list (it stays on the phone)..."
   git rm -r -q --cached -- "$WWW" || die "could not take the built copy off the list"

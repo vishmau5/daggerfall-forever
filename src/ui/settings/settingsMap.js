@@ -353,9 +353,11 @@ export const CATEGORIES = Object.freeze([
       'feat:mod-fortsofdaggerfall',
       'port:bfWodPhoneRocks',
       'feat:wilderness-camps',
+      'port:dffCityEvents',
       'feat:road-encounters',
       'feat:mod-world-events-raiding-parties',
       'port:bfSoloGates',
+      'port:dffSoloSerpent',
     ]),
     sec('travel', 'Travel', [
       'feat:mod-travel-options',

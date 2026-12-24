@@ -319,6 +319,14 @@ export function setFold(entity) {
     add(m().resist, 'shock', wrack.shock);
     add(m().stats, 'speed', wrack.speed);
   }
+  const talos = t.get('defender')?.[0]; // CITY-EVENTS: the Realm Defender
+  if (talos) {
+    add(m().resist, 'magic', talos.magic);
+    add(m().resist, 'fire', talos.fire);
+    add(m().resist, 'shock', talos.shock);
+  }
+  const meridia = t.get('defender')?.[2];
+  if (meridia) add(m().stats, 'endurance', meridia.endurance);
   if (mods) {
     for (const [k, v] of Object.entries(mods.stats)) {
       if (v > 0) mods.statMax[k] = (mods.statMax[k] ?? 0) + v;
@@ -406,6 +414,9 @@ export function setBlow(weapon, damage, attacker, target, info) {
   if (silk && weapon && strandsAt(target, now) >= STRAND_HITS - 1) pct += silk.more; // STAR7: Bound in Silk - the blow the web holds (its landing cuts the count: setStrike)
   const tow = t.get('eltheric')?.[1];
   if (tow && weapon) pct += atSea() ? tow.more : tow.more / 2; // SEA-SET: Undertow - whole in the open sea, half ashore
+  const realm = t.get('defender');
+  if (realm?.[1] && weapon) flat += Math.floor(realm[1].magic * elementShare(target, 4)); // CITY-EVENTS: a foe that resists it takes half
+  if (realm?.[2] && weapon) flat += Math.floor(realm[2].fire * elementShare(target, 0));
   let out = damage;
   if (pct > 0) pct = blowRoom(pct, 'sets'); // POWER-CEILING: the sets' room under the blow's one product
   if (pct > 0) {
@@ -427,6 +438,7 @@ export function setStrike(attacker, target, damage, weapon, info = null) {
   if (info?.blow !== false) coiled(attacker, target); // TWO-HANDS (AUDIT 2): a stack a blow, from a blow that counts whole (formulas.js `blow`)
   stranded(attacker, target, info?.blow !== false); // STAR7: Bound in Silk - a strand a blow that counts whole; AUDIT STAR S1: the held blow's landing cuts the count whatever its weight
   if (info?.blow !== false) returned(attacker); // EG15: the Discipline's return - a bow's blow too (a weapon blow); TWO-HANDS (AUDIT 2): a per-blow charge, so a blow that counts whole alone
+  if (info?.blow !== false) defended(attacker); // CITY-EVENTS
   if (ranged(weapon)) return;
   const v = tierOf(attacker, 'ruhn', 1);
   if (v) cleave(target, (damage * v.share) / 100, weapon);
@@ -504,6 +516,13 @@ export function setCast(entity, spell, cost) {
 /** EG15, THE RETURN: a weapon blow of mine that LANDED returns its share of my last spell's cost as magicka (the fraction
  *  carried, never past my maximum - the Arcane Conduit's own door). Each blow returns it, until the next cast names
  *  another cost. */
+/** CITY-EVENTS: the Realm Defender's blow that landed: magicka, and a share of my health. */
+function defended(attacker) {
+  const azura = tierOf(attacker, 'defender', 1);
+  if (azura) manaMine(attacker, azura.mana);
+  const meridia = tierOf(attacker, 'defender', 2);
+  if (meridia) healMine(attacker, ((attacker?.maxHealth ?? 0) * meridia.heal) / 100);
+}
 function returned(attacker) {
   const v = _s.lastCost > 0 ? tierOf(attacker, 'panoply', 1) : null;
   if (v) manaMine(attacker, (_s.lastCost * v.refund) / 100);

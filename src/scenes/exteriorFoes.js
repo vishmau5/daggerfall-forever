@@ -104,6 +104,7 @@ import { peerEffectWorn } from '../net/peer/peerEffects.js';   // STOREFRONT: a 
 import { partyFoeLoses, partyFoeHits, partyFoeHeals, noteFighter, foeFighters, foeFightersUpTo, takeWholeBlow, PARTY_ME } from '../systems/party/partyScale.js';   // PSCALE1: a shared foe weighs whoever fights it
 import { stampWonWeapons, lootRarityOn } from '../systems/loot/lootRarity.js';   // SIGIL1: a body's weapons won online; BAL3: the ladder's switch, the wilds' threat's
 import { rollOfflinePreApotheosisSpoils } from '../systems/offlineRelicLoot.js';
+import { createInvasionBossHost } from './invasionBossHost.js';   // CITY-EVENTS: an invasion's foes
 import {
   beginApotheosisChampionYield,
   buildChampionJudgmentModel,
@@ -473,6 +474,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
   // CENTRE, and `hitDist` what AlignControllerToGround's ray found below
   // it (null: nothing within 3); the drop needs the capsule the sprite
   // sizes, so it lands once the sprite has.
+  const invasion = createInvasionBossHost();   // CITY-EVENTS: its cell's foes, driven and struck by the cell's word
   async function spawnFoe(mobileType, pos, { gender: forcedGender = null, yaw = null, questBehaviour = null, allied = false, feetGiven = false, replacing = false, puppet = null, seq = null, level = null, placed = false, groundAlign = null, site = null, loose = false, transformY = null, team = null, transient = false, managed = false, questMarker = false, champion = undefined, revenant = null, eliteFoe = undefined, turned = false, band = true, zoneGiant = null, grantKind = null, eventFoe = false, traits = null, allowThreatScaling = false, allowEliteRoll = false, allowChampionRoll = false, eliteChance = null, forcedBossTraits = null, hpMult = 1, damageMult = 1 } = {}) {   // LOOT7: `champion` - a puppet's owner's word or a save's trait (null none); unsaid, an encounter's own roll
     // WORLD6b: a puppet is not this cap's. AUDIT 68 review (R-scenes-loose-foe-squad-capped): nor is a `loose` stand -
     // CreateFoeSpawner's (a summoning punishment, RR's expulsion squad, a Rose's Daedroth) stands however many it is
@@ -1052,6 +1054,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       }
     }
     if (f.yielded || f.executing || f.sparing || f.leaving || f.roaring) return;   // REVENANT-FATE: a beaten revenant takes no blow - its fate is the player's choice (RVN3: nor one tearing away; RVN4: nor one roaring)
+    if (invasion.takes(f, damage, kind, fromPlayer && !peer)) return;   // CITY-EVENTS: an invasion's foe is its cell's - my blow goes there to be judged; its rising boss takes none
     // AUDIT PSCALE1 DOORS-1: a KILL is not a blow - a Disintegrate, a stat drained to zero (the sinks' `whole`), the
     // Razor's whole-health strike (its mark on the foe) - and no fighters' toughness divides it, here or at the owner
     // BOSS-SPELL-WARD: a staff event's mini boss takes a tenth of every spell, where its health is (a puppet's goes to its
@@ -1973,6 +1976,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       f.questBehaviour?.update();
       if (f._keptTag || f.questBehaviour) keptKillTick(f);   // KEPT-KILL: and a foe kept on a partner's word says its fall; DESYNC-ZERO: and my quest's own
       if (f.dead) continue;
+      if (invasion.frame(f, playerFeet, eye)) continue;   // CITY-EVENTS: walked where its cell says
       const _chronoScale = chronoTimeScale(f.entity);
       if (!f.puppet && f.entity.bossWrathFrom != null && bossTraitsTick(f.entity, _bossS) === 'wrath') say?.(bossWrathLine(foeTitle(f.entity, enemyDisplayName(f.mobileType)) ?? ''));   // AUDIT WORLD-EVENTS L2-5: a wrath come due turns on its own clock, struck or not
       // WORLD6b: a PUPPET - posed by its owner's stream (the feet eased toward the streamed feet, a far jump snapped, the
@@ -2708,6 +2712,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
         org[0] = f.ai.feet[0]; org[1] = spriteOriginY(f.ai.feet[1], f.idleH, sz.h, _bh); org[2] = f.ai.feet[2];
         f.batch.origin = org;
       } else f.batch.origin = _sg > 1 ? _sd.feet : f.ai.feet;
+      invasion.dress(f);   // CITY-EVENTS: its boss rising
       setBatchGlint(f.batch, resolveFoeTelegraphGlint(f, foeGlint(f.ai, undefined, prefersReducedMotion()), lastStandGlint(f.entity), prefersReducedMotion(), f.batch.origin, f.batch.size.h));
       // MWNPC5c: a class foe offered to its body, dressed as its billboard is; the billboard draws until drawBodies says
       // the body stands, and casts its shadow either way. One drawn grown on a wagon under the Overworld (WAGONS2) keeps

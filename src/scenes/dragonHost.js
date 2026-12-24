@@ -108,13 +108,23 @@ export function dragonSkyAt(d, t) {
 /** The dragon a screen draws at `t` - `{w, s, landAt, leaveAt}` - or null: this watch's or the last's, once it has come
  *  down and while its remains may still lie, of an omen its cell has told (`seedOf(w)`, DRAGON-HIDDEN). Pure. */
 export function skyWatchAt(t, seedOf) {
+  return skyDragonsAt(t, seedOf)[0] ?? null;
+}
+/** CITY-EVENTS: every dragon a screen may draw at `t`: the told omens', then each called dragon's. Pure. */
+export function skyDragonsAt(t, seedOf, called = []) {
+  const out = [];
   for (const w of dragonWatchesAbout(t)) {
     const s = seedOf(w), o = { w, s };
     if (s == null || !isDragonOmen(o)) continue;
     const p = dragonTimes(o);
-    if (t >= p.landAt && t < p.leaveAt + DRAGON_REMAINS_MS) return { ...p, s };
+    if (t >= p.landAt && t < p.leaveAt + DRAGON_REMAINS_MS) out.push({ ...p, s });
   }
-  return null;
+  for (const omen of called) {
+    if (!isDragonOmen(omen)) continue;
+    const p = dragonTimes(omen);
+    if (t >= p.landAt && t < p.leaveAt + DRAGON_REMAINS_MS) out.push({ ...omen, ...p });
+  }
+  return out;
 }
 
 /** The shots' and missiles' marks with the dragon's among them, when there is a host (`others` the serpent's). */
@@ -130,9 +140,15 @@ export const dragonBoxesWith = (sky, others) => (sky ? sky.boxes(others) : other
 export function createDragonHost(deps) {
   const player = deps.player ?? (() => playerEntity);
   const judged = new Set(), cued = new Set(), heardLand = new Set(), meshes = new Map();
-  let memW = null, lastIn = { w: null, at: -Infinity }, noticed = null, nearSince = null, roarSlot = null;
+  let memSite = null, lastIn = { w: null, at: -Infinity }, noticed = null, nearSince = null, roarSlot = null;
   const omens = new Map(), asked = new Map(), askedFrom = new Map(), toldNoneAt = new Map();   // DRAGON-HIDDEN: each watch's seed its cell told (null: none here), when and where I last asked
   const seedOf = (w) => omens.get(w);
+  const called = new Map();   // CITY-EVENTS: the called dragons heard of, kept past their event's end for their climb and remains
+  function calledNow(t) {
+    for (const omen of deps.called?.() ?? []) if (omen?.ev) called.set(omen.ev, omen);
+    for (const [ev, omen] of called) { const p = dragonTimes(omen); if (t >= p.leaveAt + DRAGON_CLIMB_MS + DRAGON_REMAINS_MS || t < p.landAt - 3_600_000) called.delete(ev); }
+    return [...called.values()];
+  }
   /** DRAGON-CELL: the map pixel I stand on, or null. */
   const pixelHere = () => { const f = deps.feet?.(); if (!f) return null; const n = deps.native(f[0], f[2]); return mapPixelOfWire(n[0], n[1]); };
   /** DRAGON-HIDDEN: an `ask` for each watch about whose landing is past, until it is answered - down whatever room I
@@ -165,9 +181,20 @@ export function createDragonHost(deps) {
   const rewards = () => (_rewards ??= createDragonRewards(deps));
   const spell = createSerpentSpell({ player: player(), standIn, land: (_box, d) => hit(d, HIT_KINDS.Spell), cap: () => standInBlowCap(standIn(), lv()) });
 
-  /** A new watch's dragon forgets the last one's: its blows are numbered from one again. */
-  function forget(w) {
-    memW = w; judged.clear(); cued.clear(); heardLand.clear(); meshes.clear();
+  /** Of the dragons about, the one whose site is nearest my feet, with its site. */
+  function nearest(list, feet) {
+    let best = { d: null, site: null }, bestM = Infinity;
+    for (const d of list) {
+      const site = deps.sites.of(d);
+      if (!site) continue;
+      const me = feet ? toSite(site.sx, site.sz, feet[0], feet[2]) : [0, 0], away = Math.hypot(me[0], me[1]);
+      if (away < bestM) { best = { d, site }; bestM = away; }
+    }
+    return best;
+  }
+  /** A new dragon forgets the last one's: its blows are numbered from one again. */
+  function forget(key) {
+    memSite = key; judged.clear(); cued.clear(); heardLand.clear(); meshes.clear();
     lastPh = 1; lastMd = DRAGON_MODE.air; saidFell = false; saidGone = false; landed = false; hpSeen = null; siteY = null; queue = [];
   }
   /** The site's frame (metres about its native point, x east, z north) and the scene's. */
@@ -209,7 +236,7 @@ export function createDragonHost(deps) {
   function flush(t) {
     if (!queue.length || t - sentAt < DRAGON_HIT_GAP_MS) return;
     const cell = cellRoomOfWire(live.site.sx, live.site.sz);
-    if (deps.online?.send?.({ k: 'hit', ...queue[0] }, cell)) { queue.shift(); sentAt = t; }
+    if (deps.online?.send?.({ k: 'hit', ...queue[0], ...(live.d?.ev ? { ev: live.d.ev } : {}) }, cell)) { queue.shift(); sentAt = t; }
   }
   /** The `in`: within DRAGON_ADMIT_R while it is there to fight or to lie, again every so often. */
   function sayIn(d, s, t, far) {
@@ -218,8 +245,8 @@ export function createDragonHost(deps) {
     if (heard && (s.fell || s.gone)) return;
     if (lastIn.w === d.w && t - lastIn.at < (heard || t >= d.leaveAt ? DRAGON_IN_RESEND_MS : DRAGON_IN_RETRY_MS)) return;   // past its leaving, an `in` only asks whether it lies here
     const cell = cellRoomOfWire(live.site.sx, live.site.sz);
-    if (!deps.online?.ready?.(cell)) return;
-    if (deps.online.send({ k: 'in', w: d.w, bv: DRAGON_BRAIN_V, lv: lv(), sx: live.site.sx, sz: live.site.sz }, cell)) lastIn = { w: d.w, at: t };
+    if (!d.ev && !deps.online?.ready?.(cell)) return;
+    if (deps.online?.send?.({ k: 'in', w: d.w, bv: DRAGON_BRAIN_V, lv: lv(), sx: live.site.sx, sz: live.site.sz, ...(d.ev ? { ev: d.ev } : {}) }, cell)) lastIn = { w: d.w, at: t };
   }
   /** The words said of its turns, each once; its hurt heard. */
   function tellings(s, t, at) {
@@ -319,14 +346,15 @@ export function createDragonHost(deps) {
       const t = deps.now();
       _batches.length = 0; _shapes.length = 0; foe = null; box = null; live = null;
       ask(t);
-      const d = skyWatchAt(t, seedOf), site = d ? deps.sites.of(d) : null;
-      if (!d || !site) { if (batch) putAway(); return false; }
-      if (site.w !== memW) forget(site.w);
       const f = deps.feet?.() ?? null;
+      const { d, site } = nearest(skyDragonsAt(t, seedOf, calledNow(t)), f);
+      if (!d || !site) { if (batch) putAway(); return false; }
+      const siteKey = `${site.w}@${site.sx},${site.sz}`;
+      if (siteKey !== memSite) forget(siteKey);
       const o = toScene(site.sx, site.sz, 0, 0), y0 = deps.ground(o[0], o[1]);
       if (Number.isFinite(y0)) siteY = y0;
       const me = f ? toSite(site.sx, site.sz, f[0], f[2]) : null, far = me ? Math.hypot(me[0], me[1]) : Infinity;
-      live = { site, t, mine: false, act: null, pos: null };
+      live = { site, t, mine: false, act: null, pos: null, d };
       let s = deps.link.state();
       if (s.w === d.w && (far > DRAGON_FAN_R + 600 || (!s.fell && !s.gone && t - s.heardAt > DRAGON_HEARD_MS))) { deps.link.leave(); s = deps.link.state(); }
       sayIn(d, s, t, far);
@@ -335,7 +363,7 @@ export function createDragonHost(deps) {
       if (t >= end) { if (batch) putAway(); return false; }
       const p = (mine ? planAt(s.legs, t) : null) ?? dragonSkyAt(d, t);
       const [x, z] = scene(p.x, p.z), pos = [x, groundY(x, z) + Math.max(0, p.a), z];
-      live = { site, t, mine, act: null, pos };
+      live = { site, t, mine, act: null, pos, d };
       const blow = mine ? s.blows.filter((q) => t >= q.at - q.wu && t < q.at + 600).sort((a, b) => a.at - b.at)[0] ?? null : null;
       const ahead = mine ? planAt(s.legs, t + 100) : null;
       const moving = mine && s.md === DRAGON_MODE.ground && p.a < 1 && !!ahead && Math.hypot(ahead.x - p.x, ahead.z - p.z) > 0.05;
@@ -371,6 +399,10 @@ export function createDragonHost(deps) {
       const o = scene(0, 0);
       return pass.draw(_shapes, deps.renderer, [o[0], 0, o[1]]);
     },
+    /** CITY-EVENTS: an unsigned receipt from a player's own fight: its hoard into the pack. */
+    hoard: (receipt) => rewards().local(receipt),
+    /** The called dragons about now. */
+    calledNow: () => calledNow(deps.now()),
     /** ITS BODY AS A SHAFT'S AND A MISSILE'S MARK (combat/arrowFlight.js boxTargets, scenes/hostMagic.js boxMarks), with
      *  the others' (`others` - the serpent's hide): [] for none. */
     boxes: (others = null) => (box ? [...(others ?? []), box] : others),
@@ -387,7 +419,8 @@ export function createDragonHost(deps) {
      *  reach: true when it connected. */
     swing(playerWeapon, eye, lookDir, inView = null) {
       if (!foe || !playerWeapon?.resolveHit) return false;
-      const canSee = (b) => { const { point, dist } = bossReach(eye, b.ai); return { dist, inView: inView ? inView(point) : true, losClear: true }; };
+      const inside = (b) => { const o = [0, 1, 2].map((k) => eye[k] - b.c[k]); return [b.ax, b.ay, b.az].every((a, k) => Math.abs(o[0] * a[0] + o[1] * a[1] + o[2] * a[2]) <= b.h[k]); };   // standing under it, every swing meets it
+      const canSee = (b) => { if (box && inside(box.box)) return { dist: 0, inView: true, losClear: true }; const { point, dist } = bossReach(eye, b.ai); return { dist, inView: inView ? inView(point) : true, losClear: true }; };
       let any = false;
       for (const { damage } of playerWeapon.resolveHit([foe], player(), canSee, Math.random, () => 0, null, null)) {
         any = true;
@@ -415,7 +448,7 @@ export function createDragonHost(deps) {
     /** THE CELL'S REFUSAL (the link's, once until the fight is left) said in the player's language - never its `gone` past
      *  the leaving, the answer to an `in` that asked only whether its remains lie there. */
     refused(code) {
-      const d = live ? skyWatchAt(live.t, seedOf) : null;
+      const d = live?.d ?? null;
       if (code === 'gone' && d && live.t >= d.leaveAt) return;
       const text = DRAGON_NO_TEXT[code];
       if (text) deps.mid?.(text, 5);
@@ -450,12 +483,15 @@ export function createDragonHost(deps) {
  * `barBlocked()` another boss's bar up (the serpent's); `barHidden()`; `drawBar(model, opts)` the gate's bar; `makeHost` the tests'.
  * @param {any} deps createDragonHost's, and those
  */
-export function createDragonSky({ bayScan, theatres, street, barBlocked = () => false, barHidden = () => false, drawBar, makeHost = createDragonHost, ...deps }) {
+export function createDragonSky({ bayScan, theatres, street, barBlocked = () => false, barHidden = () => false, drawBar, makeHost = createDragonHost, city = null, solo = false, ...deps }) {
   const sites = createDragonSites({ bayScan, theatres });
   /** @type {any} */
   let host = null;
   const link = createDragonLink({ now: deps.now, say: (code) => host?.refused(code), site: () => host?.site() ?? null, onReceipt: (r) => host?.receipt(r) });
-  host = makeHost({ ...deps, link, sites });
+  // CITY-EVENTS: a called dragon's fight is a player's own device's (systems/cityEvents/cityEvents.js): its words go there, any other's to the relay
+  const wire = deps.online, online = city ? { ready: (cell) => !!wire?.ready?.(cell), send: (w, cell) => (w?.ev ? city.send(w) : !!wire?.send?.(w, cell)) } : wire;
+  host = makeHost({ ...deps, online, called: () => city?.called?.() ?? [], link, sites });
+  let fightNow = false;
   const keep = createDragonKeep({ ...deps, street });   // DRAGON5b; at its ridden size, not DRAGON_SCALE
   const bossBatches = host.batches, _all = [];
   let barUp = false;
@@ -468,15 +504,18 @@ export function createDragonSky({ bayScan, theatres, street, barBlocked = () => 
     word: (w) => (w?.k === 'omen' ? host.omen(w) : link.word(w)),   // DRAGON-HIDDEN: a watch's omen is the host's, never the fight's
     /** The online frame's (after the serpent's): on the street, to the dead too, its sky, its fight and its bar. */
     onlineFrame() {
-      host.tick();   // DRAGON4: its receipts offered in their time, in any mode
-      keep.tick();   // DRAGON5b: the mount and the dismount seen
+      if (!solo) host.tick();   // DRAGON4: its receipts offered in their time, in any mode
+      if (!solo) keep.tick();   // DRAGON5b: the mount and the dismount seen
       let fight = false;
       try { fight = street() ? host.frame() : (host.leave(), false); } catch (e) { console.warn('[dragon] frame', e?.message ?? e); }
+      fightNow = !!fight;
       const bar = fight ? dragonBarModel(host.bar()) : null;
       if ((bar || barUp) && !barBlocked()) { drawBar(bar, { hidden: barHidden() }); barUp = !!bar; }
     },
     /** No online frame: its bar put away; offline, its fight forgotten. @param {boolean} [offline] */
-    away(offline) { if (barUp) { drawBar(null); barUp = false; } host.leave(offline); },
+    away(offline) { if (offline && solo && host.calledNow().length) { this.onlineFrame(); return; } fightNow = false; if (barUp) { drawBar(null); barUp = false; } host.leave(offline); },
     barUp: () => barUp,
+    /** CITY-EVENTS: whether its fight is on my street now. */
+    fightHere: () => fightNow,
   });
 }

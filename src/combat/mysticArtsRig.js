@@ -16,7 +16,10 @@ import {
   computeSeizeProfile,
   executeMeridianTouch,
   executeCelestialSeize,
+  mysticCrowd,
+  isMysticBossOrSpecial,
 } from './mysticArts.js';
+import { stepWhirl, MIST } from './mysticForms.js';   // MYSTIC-FORMS
 import {
   updateMysticHud,
   hideMysticHud,
@@ -29,6 +32,7 @@ import {
   drawMysticOverlay,
   hideMysticOverlay,
   triggerMysticCastFx,
+  triggerMysticMist,
   resetMysticArtsUi,
 } from '../ui/mysticArtsUi.js';
 import { playerDoor } from '../systems/playerDoor.js';
@@ -40,7 +44,7 @@ import { SOUND } from '../systems/soundClips.js';
 import { showFollowUp } from '../ui/hitNumbers.js';
 import { touchHeld } from '../ui/touch/touchHeld.js';
 import { t } from '../systems/textManager.js';
-import { castHook, pullPlan, grappleCooldownLeft, triggerMysticGrapple } from './bunnyfall/heavyGear/grapple.js';
+import { castHook, pullPlan, grappleCooldownTotal, grappleCooldownLeft, triggerMysticGrapple } from './bunnyfall/heavyGear/grapple.js';
 import { GRAPPLE_RANGE } from './bunnyfall/heavyGear/heavyGearIds.js';
 
 const WHEEL_HOLD_S = 0.22;
@@ -49,7 +53,12 @@ const S = {
   /** @type {'meridian-touch' | 'celestial-seize'} */
   activeArt: 'meridian-touch',
   acupointIndex: 0,
+  /** SHOUT-RECHARGE: as a shout's - every Akaviri Art waits on one recharge, as long as the art last used asks; the seize has its own. */
   cooldowns: { 'meridian-touch': 0, 'celestial-seize': 0 },
+  /** @type {any} Tai Chi's foe, on its way in or out */
+  whirl: null,
+  /** SHOUT-RECHARGE: how long the wait running now was in whole, for the widget's fill. */
+  totals: { 'meridian-touch': 14, 'celestial-seize': 6 },
   aiming: false,
   aimCancelled: false,
   castWasDown: false,
@@ -96,10 +105,11 @@ if (typeof globalThis !== 'undefined') {
 /** True while aiming a Mystic Art or choosing from the Mystic Wheel (suppresses weapon swings). */
 export const isMysticArtsActive = () => S.aiming || isMysticWheelOpen();
 
+const clearWaits = () => { for (const k of Object.keys(S.cooldowns)) S.cooldowns[k] = 0; S.whirl = null; };
+
 /** Reset all Mystic Arts runtime state cleanly (on dispose, scene unload, or save/QuickLoad). */
 export function resetMysticArtsRig() {
-  S.cooldowns['meridian-touch'] = 0;
-  S.cooldowns['celestial-seize'] = 0;
+  clearWaits();
   S.aiming = false;
   S.aimCancelled = false;
   S.castWasDown = false;
@@ -183,8 +193,7 @@ export function stepMysticArtsRig(o) {
   const gen = restoresSoFar();
   if (gen !== S.lastRestoreGen) {
     S.lastRestoreGen = gen;
-    S.cooldowns['meridian-touch'] = 0;
-    S.cooldowns['celestial-seize'] = 0;
+    clearWaits();
     if (S.aiming) {
       S.aiming = false;
       unbindMysticAimListeners();
@@ -209,13 +218,20 @@ export function stepMysticArtsRig(o) {
 
   // Pause-safe cooldown ticks (Pitfall 6)
   if (!paused && dt > 0) {
-    if (S.cooldowns['meridian-touch'] > 0) S.cooldowns['meridian-touch'] = Math.max(0, S.cooldowns['meridian-touch'] - dt);
-    if (S.cooldowns['celestial-seize'] > 0) S.cooldowns['celestial-seize'] = Math.max(0, S.cooldowns['celestial-seize'] - dt);
+    for (const k of Object.keys(S.cooldowns)) if (S.cooldowns[k] > 0) S.cooldowns[k] = Math.max(0, S.cooldowns[k] - dt);
+    if (S.whirl) {   // MYSTIC-FORMS: Tai Chi's pull and throw
+      const door = playerDoor();
+      const on = stepWhirl(S.whirl, dt, { me: door?.feet?.() ?? null, foes: mysticCrowd(collectFoes(o.torches), S.whirl.foe), boss: isMysticBossOrSpecial,
+        hurt: (f, n) => { if (door?.hurtFoe) door.hurtFoe(f, n); },
+        struck: (f, n) => showFollowUp(n, acupointById('tai-chi').name, f.entity) });
+      if (!on) S.whirl = null;
+    }
   }
 
-  const hardBlocked = !!(o.blocked || o.paralyzed || o.climbing);
-
   const curAcuId = MERIDIAN_ACUPOINTS[S.acupointIndex]?.id ?? 'immobilize';
+  const breezeHeld = S.activeArt === 'meridian-touch' && curAcuId === 'serene-breeze';   // MYSTIC-FORMS: the one art a held body can still do
+  const hardBlocked = !!(o.blocked || (o.paralyzed && !breezeHeld) || o.climbing);
+
   const isGrappleSelected = S.activeArt === 'meridian-touch' && curAcuId === 'grapple';
 
   // Sync bottom-right WWM Mystic Skill HUD cluster (dirty-checked)
@@ -229,11 +245,13 @@ export function stepMysticArtsRig(o) {
         'meridian-touch': isGrappleSelected ? grappleCooldownLeft() : S.cooldowns['meridian-touch'],
         'celestial-seize': S.cooldowns['celestial-seize'],
       },
+      totals: { 'meridian-touch': isGrappleSelected ? grappleCooldownTotal() : S.totals['meridian-touch'], 'celestial-seize': S.totals['celestial-seize'] },
       aiming: S.aiming,
     },
     {
       onSlotClick: (artId) => { S.pendingClickArt = artId; },
       onWheelClick: () => { S.pendingClickWheel = true; },
+      onReady: () => audio.playOneShot(SOUND.MakeItem, 0.3),
     },
   );
 
@@ -349,12 +367,21 @@ export function stepMysticArtsRig(o) {
     };
   };
 
+  /** Serene Breeze aims at no one: its card stands ahead of the player. */
+  const selfTarget = () => {
+    if (!cam?.pos) return null;
+    const yaw = Number.isFinite(cam.yaw) ? cam.yaw : 0;
+    const p = Number.isFinite(cam.pitch) ? cam.pitch : 0;
+    return { kind: 'self', name: t('mystic.target.self', 'You'), foe: null, distance: 0,
+      pos: [cam.pos[0] + Math.sin(yaw) * Math.cos(p) * 3, cam.pos[1] + Math.sin(p) * 3, cam.pos[2] + Math.cos(yaw) * Math.cos(p) * 3] };
+  };
+
   if (castJustPressed) {
     const activeAcuId = MERIDIAN_ACUPOINTS[S.acupointIndex]?.id ?? 'immobilize';
     const grappleMode = S.activeArt === 'meridian-touch' && activeAcuId === 'grapple';
     const cd = grappleMode ? grappleCooldownLeft() : (S.cooldowns[S.activeArt] ?? 0);
     if (cd > 0.05) {
-      const label = grappleMode ? acupointById('grapple').name : mysticArtById(S.activeArt).name;
+      const label = grappleMode ? acupointById(activeAcuId).name : mysticArtById(S.activeArt).name;
       o.say?.(t('mystic.msg.cooldown', '{art} is not ready ({s}s).', { art: label, s: Math.ceil(cd) }));
       S.aimCancelled = true;
       return;
@@ -394,6 +421,8 @@ export function stepMysticArtsRig(o) {
     const piles = grappleMode ? [] : (lootPool?.activePiles?.() ?? []);
     const target = grappleMode
       ? previewGrappleTarget()
+      : S.activeArt === 'meridian-touch' && acuId === 'serene-breeze'
+      ? selfTarget()
       : pickMysticTarget({ artId: S.activeArt, camera: cam, foes, lootPiles: piles, collider: col });
     const profile = target
       ? S.activeArt === 'meridian-touch'
@@ -441,7 +470,8 @@ export function stepMysticArtsRig(o) {
 
     const foes = collectFoes(o.torches);
     const piles = lootPool?.activePiles?.() ?? [];
-    const target = pickMysticTarget({ artId: S.activeArt, camera: cam, foes, lootPiles: piles, collider: col });
+    const target = S.activeArt === 'meridian-touch' && acuId === 'serene-breeze' ? selfTarget()
+      : pickMysticTarget({ artId: S.activeArt, camera: cam, foes, lootPiles: piles, collider: col });
     const door = playerDoor();
     const playerFeet = cam?.feet ?? door?.feet?.() ?? null;
 
@@ -459,6 +489,7 @@ export function stepMysticArtsRig(o) {
         door,
         playerFeet,
         drainFatigue: o.drainFatigue ?? null,
+        foes,
       })
       : executeCelestialSeize({
         entity: o.entity,
@@ -475,6 +506,12 @@ export function stepMysticArtsRig(o) {
     if (res.ok) {
       if (Number.isFinite(res.cooldown) && res.cooldown > 0) {
         S.cooldowns[S.activeArt] = res.cooldown;
+        S.totals[S.activeArt] = res.cooldown;
+      }
+      if (res.whirl) S.whirl = res.whirl;
+      if (res.outcome === 'mist') triggerMysticMist(target.feet, MIST.radius, MIST.seconds);
+      if (S.activeArt === 'meridian-touch' && acuId === 'tai-chi') {
+        audio.playOneShot(SOUND.SwingLowPitch, 0.7);
       }
       triggerMysticCastFx(S.activeArt, target.pos);
       if (S.activeArt === 'meridian-touch') {
