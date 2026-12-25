@@ -298,8 +298,10 @@ export function createOfflineHomes({
     version++;
 
     const refund = homeSaleRefund(h.price);
-    const decorBack = decorSaleBack(h.decor);
-    const decorCount = Array.isArray(h.decor) ? h.decor.length : 0;
+    // the room's pieces and the yard's, as the account service sums them (server-account/src/homes.js releaseHome)
+    const sold = [h.decor, h.yardDecor].flatMap((l) => (Array.isArray(l) ? l : []));
+    const decorBack = decorSaleBack(sold);
+    const decorCount = sold.length;
 
     try { onHomes?.(); } catch { /* ignore */ }
     try { onWrote?.(id, key); } catch { /* ignore */ }

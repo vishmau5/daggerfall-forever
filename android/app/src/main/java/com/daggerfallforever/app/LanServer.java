@@ -405,6 +405,10 @@ public final class LanServer {
             }
             return o.append("]").toString();
         }
+        /** Words off the network: a world's announcement, or nothing. */
+        void hear(String host, String t) {
+            if (t.startsWith(HELLO) && t.contains("\"name\":\"") && t.contains("\"max\":")) heard(host, cardOf(t.substring(HELLO.length()), digits(t, "port")), "heard");
+        }
         private void heard(String host, String card, String how) { found.put(host, new String[]{ card, String.valueOf(System.currentTimeMillis()), how }); }
 
         final class Listen implements Runnable {
@@ -425,7 +429,7 @@ public final class LanServer {
                                     DatagramPacket p = new DatagramPacket(buf, buf.length);
                                     s.receive(p);
                                     String t = new String(p.getData(), 0, p.getLength(), UTF8);
-                                    if (t.startsWith(HELLO) && t.endsWith("}")) heard(p.getAddress().getHostAddress(), t.substring(HELLO.length()), "heard");
+                                    hear(p.getAddress().getHostAddress(), t);
                                 } catch (java.net.SocketTimeoutException quiet) { break; }
                             }
                         }
@@ -485,8 +489,13 @@ public final class LanServer {
             int from = j.indexOf('{'), to = j.lastIndexOf('}');
             if (!t.startsWith("HTTP/1.1 200") || from < 0 || to < from || !j.contains("\"max\"")) return null;
             j = j.substring(from, to + 1);
-            return "{\"name\":" + quote(text(j, "name")) + ",\"port\":" + port + ",\"state\":{\"players\":" + digits(j, "players") + ",\"max\":" + digits(j, "max") + "}}";
+            return cardOf(j, port);
         } catch (Exception e) { return null; } finally { shut(s); }
+    }
+
+    /** A world's card made anew from what another device said: whatever came, what the page reads is whole JSON. */
+    static String cardOf(String j, int port) {
+        return "{\"name\":" + quote(text(j, "name")) + ",\"port\":" + (port > 0 && port < 65536 ? port : PORT) + ",\"state\":{\"players\":" + digits(j, "players") + ",\"max\":" + digits(j, "max") + "}}";
     }
 
     // ---- a friend's side -------------------------------------------------

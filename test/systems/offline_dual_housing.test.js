@@ -531,3 +531,15 @@ test('OFFLINE-HOUSING: NPC suppression in player-owned homes', async () => {
   setPref('offlineHousing', true);
   assert.equal(isOfflineHouseOwned(800, 50), true);
 });
+
+test('a sold offline home pays half for what stands in its yard as well as its rooms', async () => {
+  _resetForTests();
+  const homes = createOfflineHomes(), decor = createOfflineDecor(), at = { mapId: 5, buildingKey: 7 };
+  assert.equal((await homes.claim({ ...at, region: 1, price: 10000 })).ok, true);
+  await decor.place({ ...at, piece: { id: 'room', paid: 1000 } });
+  await decor.place({ ...at, piece: { id: 'yard', paid: 4000 }, yard: true });
+  const r = await homes.release(5, 7);
+  assert.equal(r.decorBack, 2500);
+  assert.equal(r.decorCount, 2);
+  _resetForTests();
+});

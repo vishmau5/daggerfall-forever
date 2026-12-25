@@ -646,7 +646,7 @@ public class MainActivity extends Activity {
                     Uri old = findChild(t, SAVE_FILE);
                     if (old != null) {
                         String prev = readDoc(old);
-                        if (prev.length() > 0) writeDoc(t, SAVE_PREV, prev);
+                        if (SaveFile.whole(prev)) writeDoc(t, SAVE_PREV, prev);   // one cut short never takes the good one's place
                     }
                     rotatedThisRun = true;
                 }
@@ -714,14 +714,18 @@ public class MainActivity extends Activity {
             } catch (Exception e) { return null; }
         }
 
-        /** The backup's text, or "" when there is none. */
+        /** The backup's text - the one before it, where its own writing was cut short - or "" when there is none. */
         @JavascriptInterface
         public String readSaves() {
             Uri t = saveTree();
             if (t == null) return "";
             try {
                 Uri doc = findChild(t, SAVE_FILE);
-                return doc == null ? "" : readDoc(doc);
+                String s = doc == null ? "" : readDoc(doc);
+                if (SaveFile.whole(s)) return s;
+                Uri old = findChild(t, SAVE_PREV);
+                String prev = old == null ? "" : readDoc(old);
+                return SaveFile.whole(prev) ? prev : s;
             } catch (Exception e) { return ""; }
         }
     }

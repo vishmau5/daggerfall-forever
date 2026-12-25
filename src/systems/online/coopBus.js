@@ -15,6 +15,7 @@ let _hiAt = -Infinity;
 let _sentAt = -Infinity;
 let _seq = 0;
 let _upAt = null;
+const _run = Math.random().toString(36).slice(2, 10);   // this page's own: the id outlives a reload, what the page heard does not
 const _queue = [], _now = [];
 const _on = new Map();
 const _joins = new Set();
@@ -66,10 +67,11 @@ export function coopSendNow(kind, data) {
   return true;
 }
 
-function met(id, now, name = null) {
+function met(id, now, name = null, run = null) {
   const was = _peers.get(id);
-  _peers.set(id, { at: now, name: name || was?.name || '' });
-  if (was) return;
+  _peers.set(id, { at: now, name: name || was?.name || '', run: run ?? was?.run ?? null });
+  if (was && (run == null || was.run == null || was.run === run)) return;
+  _parts.delete(id);   // come, or come back by a reload before they were missed: they know nothing yet
   _hiAt = -Infinity;   // so they hear of me at once
   for (const fn of _joins) {
     try { fn(id); } catch (e) { console.warn('[coop] join', e?.message ?? e); }
@@ -88,7 +90,7 @@ export function coopHear(id, d, now = performance.now()) {
   if (d.m == null && d.w.startsWith('{"k":"hi"')) {
     try { hi = JSON.parse(d.w).d; } catch { return; }
   }
-  met(id, now, typeof hi?.n === 'string' ? hi.n.slice(0, 40) : null);
+  met(id, now, typeof hi?.n === 'string' ? hi.n.slice(0, 40) : null, typeof hi?.r === 'string' ? hi.r.slice(0, 16) : null);
   if (hi) return;
   if (d.m == null) { word(id, d.w); return; }
   const { m, i, n } = d;
@@ -118,7 +120,7 @@ export function coopPump(now = performance.now()) {
   if (!coopOn()) { _upAt = null; _queue.length = _now.length = 0; return; }
   _upAt ??= now;
   for (const [id, p] of _peers) if (now - p.at > GONE_MS) { _peers.delete(id); _parts.delete(id); }
-  if (now - _hiAt >= HI_MS) { _hiAt = now; coopSendNow('hi', { n: _name }); }
+  if (now - _hiAt >= HI_MS) { _hiAt = now; coopSendNow('hi', { n: _name, r: _run }); }
   const q = _now.length ? _now : _queue;
   if (!q.length || now - _sentAt < GAP_MS) return;
   _sentAt = now;
