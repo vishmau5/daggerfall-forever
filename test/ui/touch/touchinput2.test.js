@@ -306,7 +306,13 @@ test('TI2 pins: the prefs shelf carries the touch knobs with their shipped answe
   // SO1: the touch knobs are rows under CONTROLS (beside the mouse and
   // the pad), and the whole set is gated on the device the same way.
   // PAD-CURSOR: the controller's cursor-assist row stands ahead of the gate - a controller's, on every device
-  assert.match(menu, /function portRowsControls\(\) \{\s*\n\s*const out = \[\];\s*\n(?:\s*\/\/[^\n]*\n)?\s*out\.push\(prefRow\('padCursorAssist'[^;]*;\s*\n\s*if \(!isTouchDevice\(\)\) return out;/, 'the touch rows are gated');
+  // PIN MOVED (Daggerfall Ultimate): and the port's fighting and world rows, on every device - none of them a finger's but
+  // the swipe, which stands behind its own gate
+  const rows = menu.slice(menu.indexOf('function portRowsControls() {'), menu.indexOf('\n}', menu.indexOf('function portRowsControls() {')));
+  const ahead = rows.slice(0, rows.indexOf('  if (!isTouchDevice()) return out;'));
+  assert.ok(ahead.length > 0 && ahead.includes("prefRow('padCursorAssist'"), 'the touch rows are gated');
+  assert.doesNotMatch(ahead, /'touch[A-Z]/, 'and none of them stands ahead of the gate');
+  assert.match(ahead, /\n  if \(isTouchDevice\(\)\) out\.push\(prefRow\('bfSwipeAttack',/);
   for (const key of ['touchLookSensitivity', 'touchAnalogStick', 'touchStickAnchor', 'touchGyroLook', 'touchGyroSensitivity', 'touchHaptics', 'touchFullscreen']) {
     assert.ok(menu.includes(`'${key}'`), `${key} has a control`);
   }

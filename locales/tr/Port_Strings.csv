@@ -13027,3 +13027,108 @@ rvn.page.off,Hortlaklar ayarlarda kapalı.
 menu.mods.depError,Bağımlılık hatası
 menu.mods.requires,Gerektirir
 menu.mods.sharedAssets,Paylaşılan Varlıklar
+cards.rummy.title,Remi
+cards.rummy.press.play,Remi oyna
+cards.rummy.press.deal,Dağıt
+cards.rummy.press.deck,Desteden çek
+cards.rummy.press.take,Atılan kartı al
+cards.rummy.press.lay,Yere aç
+cards.rummy.press.add,Pere ekle
+cards.rummy.press.discard,At
+cards.rummy.held,"{n, plural, one {# kart} other {# kart}}"
+cards.rummy.rules,"Aynı değerde 3 veya 4 kart ya da aynı takımdan en az 3 kartlık sıra topla. Her tur bir kart çek, açabildiğini aç, sonra bir kart at. Elini ilk bitiren kazanır."
+cards.rummy.step.draw,Sıra sende. Desteden çek ya da en üstteki atılan kartı al.
+cards.rummy.step.play,"Açılacak veya bir pere eklenecek kartları seç, sonra sıranı bitirmek için bir kart at."
+cards.rummy.step.taken,Az önce aldığın kartı atamazsın.
+cards.rummy.step.wait,{name} düşünüyor...
+cards.rummy.count,"Deste bitti. Elde kalan puan: sen {mine}, {name} {theirs}."
+cards.rummy.log.deck,{name} desteden çekiyor.
+cards.rummy.log.take,{name} şunu alıyor: {card}.
+cards.rummy.log.lay,{name} yere açıyor: {cards}.
+cards.rummy.log.add,{name} pere ekliyor: {card}.
+cards.rummy.log.discard,{name} şunu atıyor: {card}.
+homestead.small,Küçük Ev
+homestead.hall,Büyük Salon
+homestead.garden,Bahçe
+homestead.bedrooms,Yatak Odaları
+homestead.tower,Büyücü Kulesi
+homestead.greenhouse,Sera
+homestead.trophyRoom,Ganimet Odası
+homestead.alchemyLab,Simya Laboratuvarı
+homestead.storeroom,Kiler
+homestead.library,Kütüphane
+homestead.armory,Silah Odası
+homestead.kitchen,Mutfak
+homestead.tab,Çiftlik Evi
+homestead.claim,Bu araziyi satın al ({gold} altın)
+homestead.hint,"Kasabalardan ve yollardan uzak, açık ve oldukça düz bir araziye dön, sonra satın al."
+homestead.badLand,"Buraya inşa edemezsin: zemin çok dik ya da suya, yola veya kasabaya çok yakın."
+homestead.tooMany,Sahip olabileceğin kadar çiftlik evin var.
+homestead.poor,{gold} altına ihtiyacın var.
+homestead.claimed,Bu arazi artık senin. Evini çizim masasından yükselt.
+homestead.build,İnşa et: {name}
+homestead.furnish,Döşe: {name}
+homestead.done,Tamamlandı: {name}.
+homestead.mats,"Kereste {timber}, taş {stone}, demir {iron}"
+homestead.buyRest,Malzemen eksik. Kalanını {gold} altına almak için tekrar bas.
+homestead.cut,Kereste kes (1 saat)
+homestead.quarry,Taş çıkar (1 saat)
+homestead.foes,Yakında düşman varken olmaz.
+homestead.full,Yığın daha fazlasını almaz.
+homestead.steward,Kâhya tut ({gold} altın)
+homestead.hired,Kâhyan çiftlik evi için her gün malzeme toplayacak.
+homestead.style,Görünümü değiştir
+homestead.leave,Bu araziden vazgeç
+homestead.leaveSure,Bu araziden ve üstündeki evden vazgeçmek için tekrar bas.
+homestead.packFirst,Önce bu araziye koyduğun her şeyi topla.
+homestead.left,Araziden vazgeçtin ve {gold} altın geri aldın.
+homestead.bench,Çizim Masası
+homestead.bed,Yatağın
+homestead.stewardName,Kâhya
+features.dffHomesteads.title,Çiftlik Evleri
+features.dffHomesteads.note,Yabanda arazi satın al ve İnşa modunun Çiftlik Evi sekmesinden oda oda bir ev kur.
+castle.keep,İç Kale
+castle.walls,Surlar
+castle.towers,Kuleler
+castle.barracks,Kışla
+castle.chapel,Şapel
+castle.tab,Kale
+castle.lord,Lord
+castle.lady,Leydi
+castle.title,"{title}, {region}"
+castle.petition,Tahttan şu unvanı dile: {title} ({gold} altın)
+castle.needs,"Taht {level}. seviye, bu bölgede {legal} yasal itibar ve soyluları arasında {noble} itibar ister. Seninkiler: {hasLevel}, {hasLegal}, {hasNoble}."
+castle.refused,Taht dileğini reddediyor.
+castle.granted,Taht dileğini kabul ediyor. Artık unvanın {title} ve bölgede bir kale kurabilirsin.
+castle.claim,Kaleni buraya kur
+castle.hint,"Kasabalardan ve yollardan uzak, geniş ve oldukça düz bir açıklığa dön."
+castle.wrongRegion,Kalen yönettiğin bölgede durmalı: {region}.
+castle.claimed,Yer işaretlendi. Kaleni çizim masasından yükselt.
+castle.vault,Hazine: {gold} altın. Vergiler: günde {day} altın.
+castle.withheld,Yasası sana karşı olduğu sürece bölge sana hiçbir şey ödemez.
+castle.collect,Hazineyi boşalt
+castle.collected,Hazineden {gold} altın alıyorsun.
+castle.tax,Vergiler: {rate}
+castle.light,hafif
+castle.fair,adil
+castle.heavy,ağır
+castle.idle,Divanında bekleyen yok. Dilek sahipleri haftada bir gelir.
+castle.plea.harvest,Divanda: Bir çiftçi hasadını kaybetmiş ve yardımını istiyor.
+castle.plea.debt,Divanda: Dul bir kadın kocasının borcunu ödemeni istiyor.
+castle.plea.well,Divanda: Köylüler senden yeni bir kuyu istiyor.
+castle.grant,Kabul et ({gold} altın)
+castle.deny,Reddet
+castle.thanks,Halk yöneticisinden övgüyle söz ediyor.
+castle.denied,Dilek sahibi eli boş ayrılıyor.
+castle.throne,Tahtın
+castle.guard,Kale Muhafızı
+castle.left,Kaleden vazgeçiyorsun. Unvan sende kalıyor.
+features.dffCastles.title,Lordluk ve Kaleler
+features.dffCastles.note,"Bir bölgenin tahtından unvan kazan, orada kale kur ve İnşa modunun Kale sekmesinden yönet."
+features.dffRedMoon.title,Kızıl Ay
+features.dffRedMoon.note,"Yaklaşık iki haftada bir, rastgele bir günde güneş doğmaz: gökyüzünde tek başına kızıl bir ay asılı kalır ve nekromantları düşene kadar açık havada çevrende ölüler dirilir."
+dff.redMoon.eve,Masser bu gece kızıl doğuyor. Yarın güneş doğmayacak ve ölüler yürüyecek. Gece yarısından önce kapalı bir yere gir.
+dff.redMoon.red,Bugün güneş yok. Gökyüzünde kızıl bir ay tek başına duruyor ve mezarlar açılıyor.
+dff.redMoon.lord,"{name} senin için geldi. Nekromantı öldür, ölüler huzura kavuşsun."
+dff.redMoon.slain,Nekromant öldü. Yakınındaki mezarlar günün geri kalanında sessiz kalacak.
+dff.redMoon.over,Kızıl ay batıyor ve ölüleri onunla birlikte düşüyor. Güneş yeniden doğacak.

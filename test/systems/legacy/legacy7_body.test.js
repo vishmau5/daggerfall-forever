@@ -171,7 +171,7 @@ test('LEGACY7 part four the room\'s sprites: the line\'s to their own bodies wit
 
 test('LEGACY7 part four the world host\'s wiring: the street stands the line in its own bodies and hides their billboards; the room\'s sprites wrapped; the bodies drawn in the place they stood; the origin followed; the host handed the look', () => {
   const w = rd('src/scenes/world.js');
-  assert.match(w, /const kin = person\.living\?\.res;\n\s*if \(kin\?\.look && \(familyStreet \?\?= makeFamilyBodies\(\)\)\.stand\(kin, batch\.origin, person\.yaw, person\.state === 'move'\)\) continue;\n\s*livePersonBatches\.push\(batch\);/);
+  assert.match(w, /const kin = person\.living\?\.res;\n\s*if \(kin\?\.look && \(familyStreet \?\?= makeFamilyBodies\(\)\)\.stand\(kin, batch\.origin, person\.yaw, person\.state === 'move'\)\) continue;\n(?:\s*batch\._behind = [^\n]*\n)?\s*livePersonBatches\.push\(batch\);/);   // PIN MOVED (TOWN-SIGHT, Daggerfall Ultimate): a walker behind the houses marked between
   assert.match(w, /familyStreet\?\.begin\(\);/);
   // PIN MOVED (AUDIT LEGACY III W4): held under a talk window, as the street is
   assert.match(w, /if \(familyStreet\) \{ familyStreet\.end\(townTalk\.overlayActive \? 0 : dt, cam\.pos\); livePersonBatches\.push\(\.\.\.familyStreet\.batches\(\)\); \}/);

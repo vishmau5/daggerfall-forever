@@ -143,7 +143,7 @@ test('OW-WOD-LAG: the tree is raised by the host\'s build (settle), once, and a 
   assert.ok(b.wide.length > tree.n, 'a later wide mesh joins the list');
   c.sphereOverlaps([0, 540, 0], 1);
   assert.ok(b.wideTree !== tree && b.wideTree.n === b.wide.length, 'and the next query raises the tree again');
-  assert.match(hostText('src/scenes/world.js'), /collider\.settle\(key\);\n\s*await breather\.breathe\(\);\n\n\s*\/\/ SIB1:/, 'the host settles the pixel once every mesh is in, inside its build');
+  assert.match(hostText('src/scenes/world.js'), /collider\.settle\(key\);\n\s*await breather\.breathe\(\);\n\s*_pbMark\('[A-Za-z]+'\);\n\n\s*\/\/ SIB1:/, 'the host settles the pixel once every mesh is in, inside its build');
 });
 
 test('OW-WOD-LAG: the road-clearance walk asks only the map\'s pixels - a box the giant\'s size (thousands of pixels, most off the map) answers at once, and the same', () => {
@@ -161,7 +161,7 @@ test('OW-WOD-LAG: the road-clearance walk asks only the map\'s pixels - a box th
 
 // ── OW-WOD-PATH ─────────────────────────────────────────────────────────
 
-test('OW-WOD-PATH: the mod\'s massifs are the pixels a Mountains instance names - 2,492 on the shipped list (three more lie on row -1, off the map), the rock fields never among them', () => {
+test('OW-WOD-PATH: the mod\'s massifs are the pixels a Mountains instance names - none on the shipped lists, which are the Project\'s - the rock fields never among them', () => {
   const session = new LocationSession();
   const dir = join(V, 'Locations');
   for (const f of readdirSync(dir).sort((a, b) => parseInt(a, 10) - parseInt(b, 10))) session.appendRegion(parseInt(f, 10), decodeRegionPack(new Uint8Array(readFileSync(join(dir, f)))));
@@ -173,10 +173,17 @@ test('OW-WOD-PATH: the mod\'s massifs are the pixels a Mountains instance names 
   const t = w.mountainPixels();
   assert.equal(t.length, 1000 * 500);
   let n = 0; for (const v of t) n += v;
-  assert.equal(n, 2492, 'the massifs\' pixels on the map (region 16 names three at y -1: none)');
+  // PIN MOVED (KIT88, Daggerfall Ultimate): the shipped lists are the World of Daggerfall Project's, which name none of 2.0's massifs -
+  // and its own are no wall to a route: every mountain is walked now (MOUNTAINS WALKABLE, systems/travel/travelRoute.js)
+  assert.equal(n, 0, 'no massif of 2.0\'s on the shipped lists');
+  const made = Object.create(WodWorld.prototype);
+  made.session = new LocationSession(); made.mountains = true;
+  made.session.appendRegion(16, { count: 4, name: ['Mountains', 'Mountains', 'Rocks', 'Mountains'], prefab: ['WOD_Mountain_01r1', 'WOD_Mountain_02', 'WOD_Rocks_Large_00', 'WOD_Mountain_03'],
+    type: [2, 2, 2, 2], worldX: [824, 10, 11, 12], worldY: [399, 20, 20, -1], terrainX: [1, 1, 1, 1], terrainY: [1, 1, 1, 1], locationID: [1, 2, 3, 4] });
+  assert.deepEqual([...made.mountainPixels()].flatMap((v, i) => (v ? [i] : [])), [10 + 20 * 1000, 824 + 399 * 1000], 'a list that names them marks each on the map, the rock field and the one off it never');
   assert.equal(w.mountainPixels(), t, 'kept for the list it was read from');
   let rocks = 0;
-  for (let i = 0; i < session.count; i++) if (/^WOD_Rocks_Large/.test(session.prefab[i]) && !t[session.worldX[i] + session.worldY[i] * 1000]) rocks++;
+  for (let i = 0; i < session.count; i++) if (/^LL_WOD_Rocks_/.test(session.prefab[i]) && !t[session.worldX[i] + session.worldY[i] * 1000]) rocks++;
   assert.ok(rocks > 50000, `a rock field's pixel is no massif (${rocks} of them unmarked)`);
   assert.ok(WOD_MOUNTAIN_PREFAB.test('WOD_Mountain_02r3') && !WOD_MOUNTAIN_PREFAB.test('WOD_Rocks_Large_00'));
 });
@@ -312,9 +319,9 @@ test('WOD-PEAKS: with the Mountains switch off (the default) a Mountains instanc
     asked.push([on, prefabOf('WOD_Mountain_01r1') != null, prefabOf('WOD_Rocks_Large_00') != null]);
   }
   assert.deepEqual(asked, [[false, false, true], [true, true, true]], 'off: the spires are no prefab, the rock fields stand; on: both');
-  assert.match(src, /export function openWodWorld\(\{ online = false, sources = browserWodSources, mountains = wodMountainsOn\(\) \} = \{\}\) \{\n\s*if \(!_world \|\| _world\.online !== online \|\| _world\.mountains !== !!mountains\)/, 'the world is built for the switch it was opened with');
+  assert.match(src, /export function openWodWorld\(\{ online = false, sources = browserWodSources, mountains = wodMountainsOn\(\) \} = \{\}\) \{\n[^\n]*installDetStandIns[^\n]*\n\s*if \(!_world \|\| _world\.online !== online \|\| _world\.mountains !== !!mountains\)/, 'the world is built for the switch it was opened with');
   const lane = readFileSync(new URL('../../../src/systems/online/onlineLane.js', import.meta.url), 'utf8');
-  assert.match(lane, /'world-of-daggerfall': Object\.freeze\(\{ Enabled: true, Mountains: false \}\)/, 'online the room\'s - off');
+  assert.match(lane, /'world-of-daggerfall': Object\.freeze\(\{ Enabled: true, Mountains: false, Terrain: true \}\)/, 'online the room\'s - off');
 });
 
 test('ROCK-SEAT: a rock field\'s piece set into the ground but hanging over ground that falls away under it is lowered until its foot is WOD_ROCK_SEAT_M under the lowest ground beneath it - one already in the ground, or resting on another\'s crown, keeps the mod\'s height, and none is raised', async () => {

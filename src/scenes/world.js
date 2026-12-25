@@ -563,6 +563,7 @@ import { createSerpentLink } from '../net/serpent/serpentLink.js'; import { read
 import { createSerpentHost } from './serpentHost.js';   // SERPENT1: the client's half of the fight - the `in`, the volleys, the blows on my ship, the coil and the whirl
 import { createInvasionField, invasionFightHere } from './invasionField.js';   // CITY-EVENTS: an invasion on this screen
 import { createCityEvents } from '../systems/cityEvents/cityEvents.js';   // CITY-EVENTS: an invasion or a dragon attack near the player, by itself
+import { createRedMoon, RED_MOON_WEATHER } from '../systems/redMoon/redMoon.js';   // RED-MOON: a day of no sun, one red moon and the dead
 import { cityEventCities, payInvasion } from '../systems/cityEvents/cityEventWorld.js';
 import { invasionLaugh } from '../systems/cityEvents/invasionRun.js';
 import { dragonCalledOf } from '../net/dragon/dragonLaw.js';
@@ -695,6 +696,7 @@ import { nearDungeons, dungeonApproach, pixelBox, lastLegStart, dungeonToFind, d
 import { routeGround, joinPoint, routeDrawPoints, TV_MOUNTAIN_CLIMATE, setSeaLegKernel } from '../systems/travel/travelRoute.js';   // OW-MOUNTAINS, OW-ROADSIDE; AUDIT OW3 J4: the drawn route's points; AUDIT OW4 J3: the ground read once
 import { drawRouteRuns, drawOwnRun } from '../systems/travel/roadLine.js';   // ROAD-FOLLOW: the drawn route on the roads' curves past the Bay
 import { bandsNear, wanderAt, bandSight, bandChaseStep, bandMakeSeed, bandSizeOf, bandLevelOf, bandStandBearing, BAND_LIFE_MS, BAND_CONTACT_M, BAND_CHASE_MPS, BAND_STAND_M, BAND_STAND_MIN_M, BAND_STAND_RETRY_MS, BAND_STAND_TRIES } from '../systems/travel/travelBands.js';   // TV7: the roaming bands; OW6: their number and their level
+import { createBandTrailLost } from '../systems/travel/bandTrailLost.js';
 import { bandWordOf, validBandWord, chaseYields, bandLifeOf, bandNearMe, bandPixelOf, BAND_WORD_MS, BANDS_WIRE_MAX } from '../systems/travel/travelBands.js';   // TV7b: the chase, shared
 import { walkBegin, leaderWalkStep, walkHeard, memberAnswer, memberFollowing, memberStopOf, memberWalkStep, walkAskStands, sameWalkDest, NO_WALK_ANSWER, PARTY_WALK_RADIUS_M } from '../systems/party/partyWalk.js';   // TV8: group travel, the leader drives (AUDIT OW3: the whole law, pure)
 import { rollGroupComposition, PACK_SPACING, PACK_ALERT_RADIUS } from '../systems/campEncounters.js';   // TV7: a band is a themed group
@@ -940,7 +942,7 @@ import { createWorldPartyPing } from './partyPingHost.js';   // PARTY-PING: a lo
 import { pingSubject, pingCrowd } from '../systems/party/partyPingCaption.js';   // PARTY-PING: the name under a look, a person and another player among them
 import { PING_TRAVEL_M } from '../systems/party/partyPing.js';   // PARTY-PING: how far the travel view's look reaches
 import { createBountyFarms, farmSpotLocal, pickFarm } from './bountyFarms.js';   // BOUNTY-FARM: a farm on a farm bounty's pixel, while it is held
-import { createBountyForts } from './bountyForts.js';
+import { createBountyForts } from './bountyForts.js'; import { clearLandIn } from './treeHost.js';   // HOMESTEAD: the trees off its land
 import { bountyLandWild } from '../systems/bounty/bountyQuarry.js';   // QUARRY-WORLD: the land's own wild about a board's town
 import { createLairDoor } from './lairHost.js';   // RVN7, LAIR-DOOR: a revenant's lair, an enterable dungeon in the boards' ring
 import { createBountyOverlay, closeBountyDoor, bountyDoorOpen } from '../ui/bounty/bountyDoor.js';   // BOUNTY1: the board's window and the payday notice
@@ -2065,7 +2067,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   };
   const locationIndex = new Map();
   let bountyFarms = null;   // BOUNTY-FARM: the farm pool, made beside the bounty pack's stander; read late (a transition, a load, the frame)
-  let bountyForts = null;   // BOUNTY-FORT: the crisis fort/encampment pool; read late (a transition, a load, the frame)
+  let homesteadLandOk = (_x, _z, _r) => false; let bountyForts = null;   // BOUNTY-FORT: the crisis fort/encampment pool; read late (a transition, a load, the frame)
   let quays = null;   // QUAYS: the harbours' quays (scenes/quayPool.js), made beside the farms; read late (a transition, a load, the frame)
   let lefay = null;   // LEFAY1: the monuments (scenes/lefayMonumentHost.js createMonuments), made beside the Sigil Broker; read late (a transition, a load, the frame)
   let poiHost = null;   // POI-2: the approved POIs (scenes/poiHost.js), made beside the monument; read late (a transition, a load, the frame)
@@ -3106,7 +3108,8 @@ export async function bootWorld(canvas, renderer, params, status) {
   // and light), and while it is staged the land wears the clear day: the SHOWN weather, never the sim's, which is the
   // world's (rolled, shared on the weather map, saved) and comes back the frame the event ends. Offline nothing sets it.
   const sunbaby = createSunbaby();
-  const shownWeather = () => (sunbaby.on ? SUNBABY_WEATHER : seaStormShown() ?? currentWeather());   // SEA-EVENTS: the Aether Storm's thunder over the player at sea (scenes/seaVenturesHost.js), shown as the Sun Baby's clear day is
+  let redMoon = /** @type {ReturnType<typeof createRedMoon>|null} */ (null);   // RED-MOON
+  const shownWeather = () => (sunbaby.on ? SUNBABY_WEATHER : redMoon?.on ? RED_MOON_WEATHER : seaStormShown() ?? currentWeather());   // SEA-EVENTS: the Aether Storm's thunder over the player at sea (scenes/seaVenturesHost.js), shown as the Sun Baby's clear day is
   let seenSystem = weatherSystemStamp(); const weatherStale = () => shownWeather() !== weather || weatherSystemStamp() !== seenSystem;   // AUDIT PRECIP FALL-2: the word, or the system under it, moved
   // SUNBABY2: THE WRATH'S FIRE - its fireballs on the shared clock, dropped onto the ground under each (the terrain's
   // height there, or my feet's where nothing is streamed) by the spell engine (magic.skyFire)
@@ -3164,6 +3167,8 @@ export async function bootWorld(canvas, renderer, params, status) {
     if (bootTod != null && !sharedClockOn()) setWorldMinutes(Math.floor(worldMinutes() / 1440) * 1440 + bootTod);
   }
   const timeScaleMult = params.has('timescale') && !sharedClockOn() ? Number(params.get('timescale')) / 12 : 1;
+  /** RED-MOON: the minute the sky and the land's light stand at - the clock's own but on the Red Moon's day. Doors, shops and quests keep `minuteNow`. */
+  const skyLitMinute = () => { const m = minuteNow(); return redMoon ? redMoon.minute(m) : m; };
   const minuteNow = () => skyMinutes() % 1440;   // TIME1: THE SKY's hour - every isNight, hour and sky read below takes it
   // LW2 (bible/06-Systems/Living-World.md, LW0 decisions 2-3): THE LIVING WORLD'S CLOCK is the sky's minute, and its
   // people walk at DFU's 1.3 m/s - so their pace in the sky's minutes is that over the clock's rate: the sky's own online
@@ -3413,7 +3418,47 @@ export async function bootWorld(canvas, renderer, params, status) {
   };
   /** A foe's word for the town's talk and a mark ("Orcs", "a Giant"). */
   const livingFoeWord = (type, n) => foeWord(enemyDisplayName(type) ?? '', n);
+  // TOWN-SLICE (Daggerfall Ultimate, the phone): THE ROADS' WORD OF A TOWN'S DAY, WORKED A SLICE A FRAME. It reads the day of
+  // every town within a day's road - ten to thirty milliseconds cold, all in the beat that asked, and again at every beat
+  // (four a second) while one way was still being searched. On a phone the town is told to ask again (undefined, the
+  // answer a way still asked gives: livingTown.js _roadsOf) while its reading is worked beside the word carried
+  // (livingCarriedStep): the same trips, in the same book, a traveller at a time. One read to its end with a way still
+  // asked is read again after LIVING_ASK_AGAIN_MS, not at the next beat.
+  const LIVING_SLICED = !!(/** @type {any} */ (globalThis).DffAndroid);
+  const LIVING_ASK_AGAIN_MS = 800;
+  let _livingAskedV = null, _livingAskedRel = null;
+  function* livingTripsSteps(town, day) {
+    const o = { mpm: PERSON_MOVE_SPEED / livingBaseRate(), memo: _livingTripMemo };
+    const noon = day * 1440 + 240 + 720;
+    yield* townTripsSteps(town, noon, livingTripWorld, o); yield;
+    for (const near of livingTripWorld.townsNear(town.px ?? 0, town.py ?? 0, TRIP_REACH_PX)) {
+      if (town.type === INN_TYPE) for (const d of [day - 1, day]) { yield* townTripsSteps(near, d * 1440 + 23 * 60, livingTripWorld, o); yield; }   // the inn's guests
+      yield* townTripsSteps(near, noon, livingTripWorld, o); yield;   // its visitors
+    }
+    for (let d = 1; d <= NEWS_DAYS; d++) { yield* townTripsSteps(town, noon - d * 1440, livingTripWorld, o); yield; }   // its news
+    const roster = livingTripWorld.rosterOf(town), scale = paceScale(o.mpm);
+    for (const res of roster) { livingPlaceOf(res, placeCycle(res, roster, day, scale)); yield; }   // who holds each place
+    return livingTripsNow(town, day);
+  }
   const livingTripsOf = (town, day) => {
+    if (!LIVING_SLICED) return livingTripsNow(town, day);
+    livingMemoFresh(); livingTurnsFresh(); livingWordFresh();
+    const v = `${livingWays.generation}|${livingIndex.generation()}|${livingRelations.turnsVersion()}`;
+    if (_livingAskedV !== v || _livingAskedRel !== livingRelations) { _livingAsked.clear(); _livingAskedV = v; _livingAskedRel = livingRelations; }
+    const k = `${town.mapId >>> 0}:${day}`;
+    let e = _livingAsked.get(k);
+    if (e && !e.steps) {
+      if (e.got) return e.got;
+      if (performance.now() - e.at < LIVING_ASK_AGAIN_MS) return undefined;
+      e = undefined;
+    }
+    if (!e) {
+      if (_livingAsked.size > 64) _livingAsked.clear();
+      _livingAsked.set(k, { steps: livingTripsSteps(town, day), got: undefined, at: 0 });
+    }
+    return undefined;
+  };
+  const livingTripsNow = (town, day) => {
     livingMemoFresh();   // a new network, new ways
     livingTurnsFresh();
     livingWordFresh();   // LW16: the town's news kept with the roads
@@ -3507,6 +3552,8 @@ export async function bootWorld(canvas, renderer, params, status) {
   };
   /** LW16: each town's carried word by its day - `{ gen }` while it is worked, `{ visits }` once done. */
   const _livingCarried = new Map();
+  /** TOWN-SLICE: each town's reading by its day (livingTripsOf): { steps } under way, then { got } (undefined: a way was still asked) and when @type {Map<string, any>} */
+  const _livingAsked = new Map();
   /** LW16: the visits a town's word carries on `day` - null while they are worked (the town tells its own meanwhile). */
   const livingCarriedOf = (town, day) => {
     livingWordFresh();
@@ -3546,6 +3593,14 @@ export async function bootWorld(canvas, renderer, params, status) {
   /** LW16: the carried word worked for at most `budgetMs` of a frame. @param {number} budgetMs */
   const livingCarriedStep = (budgetMs) => {
     const t0 = performance.now();
+    for (const e of _livingAsked.values()) {   // TOWN-SLICE: the towns' roads first - a town waits on them
+      while (e.steps) {
+        if (performance.now() - t0 >= budgetMs) return;
+        let r;
+        try { r = e.steps.next(); } catch (err) { console.warn('[living] the roads of a town', /** @type {any} */ (err)?.message ?? err); r = { done: true, value: undefined }; }
+        if (r.done) { e.steps = null; e.got = r.value; e.at = performance.now(); }
+      }
+    }
     for (const e of _livingCarried.values()) {
       while (!e.visits) {
         if (performance.now() - t0 >= budgetMs) return;
@@ -4847,6 +4902,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   const _bandPos = new Map();     // TV7: id -> { ms, x, z } - a wanderer's place, kept a quarter second
   const _bandPeer = new Map();    // TV7b: id -> { x, z, at, from } - a peer's chase of a band, as their frame said
   const _bandSpentAt = [];        // TV7b: the bands spent HERE, newest first - said on my frames so the others spend them too
+  const bandTrailLost = createBandTrailLost({ wanderPlaceOf: (band) => wanderAt(band, bandNowMs(), bandOk) });
   let tvPlates = { at: null, list: [] };   // TV2: the known places about the traveller, rebuilt on a pixel change - AUDIT DEEP T2-4: and emptied by a load (above its readers: BOOT-TDZ)
   const tvRaid = { list: [], at: -Infinity, chase: new Map(), spent: new Set(), clock: 0, life: -1, peer: new Map(), spentAt: [] };   // OWS3: Warm Ashes' raiders about the traveller, and the chases (BOOT-TDZ: a load ends them); OW6: a peer's chases heard, and my spent ones said
   const tvSea = { means: null, helm: createSeaHelm(), phase: null, boat: null, probeAt: 0, ...seaClock(), legAt: -1, wasLive: false };   // The crossing's state (BOOT-TDZ: above the load that clears it and the Travel Options atSea that reads it)
@@ -6317,7 +6373,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // test reads the LIVE player pixel, so a pixel's class follows the
   // walk (restrideTerrain below swaps a built pixel's surface).
   const LOD_STRIDE = globalThis.DffAndroid ? 2 : 4;   // KIT104: a phone's far ring at stride 2
-  const LOD_NEAR = globalThis.DffAndroid ? 3 : 3;   /* KIT105: full ground detail again */   // chebyshev distance where the far ring starts - KIT103: a phone's far ring starts at 2
+  const LOD_NEAR = 3;   // chebyshev distance where the far ring starts - KIT105: a phone's too, full ground detail again
   const lodOn = isEnhanced();
   const TERRAIN_INDICES_LOD = lodOn ? buildTerrainIndices(LOD_STRIDE) : null;   // AUDIT EV: the 1:1 lane never pays for the strided twin
   const lodStride = lodOn ? LOD_STRIDE : 1;   // FLORA-GROUND, THE RINGS: the far ring's class, its plants' lifts made ahead in a near pixel's build
@@ -7052,7 +7108,7 @@ export async function bootWorld(canvas, renderer, params, status) {
         // encounter foes, exactly as the rest deps ask them.
         enemiesNearby: areEnemiesNearby([...(cityGuards?.guards ?? []), ...(exteriorFoes?.foes ?? [])]),
         swimming: !!player.isPlayerSwimming, entity: playerEntity,   // XL-1: PlayerEntity.cs:2406/:2426 read PlayerEnterExit.IsPlayerSwimming - PlayerMotor.IsSwimming is false outdoors (:421)
-        day: !isNight(minuteNow()), inside: false,
+        day: !isNight(skyLitMinute()), inside: false,
       });
       // SWIM-SPENT (rest.js): in the water the drain to nothing is a share of the health and a line - no box, so the
       // swimmer can make for the shore; Come Sail Away hears no death
@@ -7111,7 +7167,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       climateIndex: feltClimateIndex(playerTravelPixel().x, playerTravelPixel().y, maps.getClimateIndex(playerTravelPixel().x, playerTravelPixel().y)),   // TESA-LANDS' audit: past the Bay a zone's air
       month: dateFromClassicMinutes(wm).month, hour, weather, falling: fallingWeather(weather),   // WET-FALL: the skin reads what the street's frame saw fall
       insideBuilding: m === 'interior', insideDungeon: m === 'dungeon',
-      inSunlight: m === 'exterior' && sunlit({ hour, weather, sheltered }),   // AUDIT C&C: the sun's one law, the replay's too
+      inSunlight: m === 'exterior' && !redMoon?.on && sunlit({ hour, weather, sheltered }),   // AUDIT C&C: the sun's one law, the replay's too
       swimming: m === 'exterior' && !!(walkMode && playerSpawned && player.isPlayerSwimming), transport: !!player.riding,
       submerged: m === 'exterior' && !!dwPlayer?.submerged,   // AUDIT C&C (lens T D3): the head under the sea soaks at once; a swim on the surface wades (env.js)
       byFire: m === 'exterior' && camps.byFire(feet), sheltered,
@@ -8180,7 +8236,8 @@ export async function bootWorld(canvas, renderer, params, status) {
   };
   const camps = createCamps({
     renderer, getTexture, uploadRecordFrame, meshes: { getGpuMesh, cpuModels }, entity: playerEntity,
-    gearHost: { pool: () => droppedLoot, toNatives: (p) => campToNatives(p), fromNatives: (n) => campFromNatives(n), collider: () => collider, meshes: { getGpuMesh, cpuModels } },   // KIT74; KIT73: place anywhere, outdoors
+    // KIT74: the world host lends its collider and models
+    gearHost: { pool: () => droppedLoot, toNatives: (p) => campToNatives(p), fromNatives: (n) => campFromNatives(n), collider: () => collider, meshes: { getGpuMesh, cpuModels }, landOk: (x, z, r) => homesteadLandOk(x, z, r), landform: () => (terrainGen.roads() ? landform : null), region: () => _questRegionIndex(), regionName: (r) => REGION_NAMES[r] ?? '', clearTrees: (key, at, inside) => clearLandIn(built, state, renderer, key, at, inside, (p) => gatherHost?.restandAt(p.px, p.py)), liftPlayer: (f) => { if (!walkMode || !playerSpawned) return; player.spawn(f[0], f[1], f[2]); cam.pos = [...player.eye]; }, restInBed: () => { _restFromBed = true; try { toggleRest(); } finally { _restFromBed = false; } } },   // HOMESTEAD: its land, its trees, its floor under the player, its beds   // KIT74; KIT73: place anywhere, outdoors
     hearths: hearthsNear,   // HEARTH1
     camera: () => ({ feet: walkMode && playerSpawned ? player.pos : cam.pos, yaw: cam.yaw }), collider: () => collider,
     place: () => ({ insideBuilding: _mode() === 'interior', insideDungeon: _mode() === 'dungeon', inTown: _isPlayerInTownStrict(), enemiesNearby: areEnemiesNearby(exteriorFoePool(), { resting: true }), inWater: !!player.isPlayerSwimming }),
@@ -11018,13 +11075,25 @@ export async function bootWorld(canvas, renderer, params, status) {
   /** LW2 (bible/06-Systems/Living-World.md): WHAT THE STREET SAYS - each living town's lines this moment (a circle's
    *  talk, a word to the player; systems/livingWorld/livingTown.js speech) as points of the crew's own layer, by the
    *  same projection, range and sight; a resident the player has met speaks under their first name. */
+  /** LINES-KEPT (Daggerfall Ultimate, the phone): WHO SPEAKS, AND WHAT, is asked some eight times a second and not at every
+   *  frame - each asking read every party on the roads near against every other, and every circle in the town, for words
+   *  that hang for seconds. Where they hang is their speaker's own place, this frame's, as before. */
+  const _livingHeard = new WeakMap();
+  const livingHeard = (who, ask) => {
+    if (!LIVING_SLICED) return ask();
+    const now = performance.now(), kept = _livingHeard.get(who);
+    if (kept && now - kept.at < 120) return kept.lines;
+    const lines = ask();
+    _livingHeard.set(who, { at: now, lines });
+    return lines;
+  };
   function livingLinePoints(points, w, h, rect, proj, view, eye) {
     for (const p of built.values()) {
       const pop = p.population;
       if (typeof pop?.speech !== 'function' || !p.locOrigin) continue;
       const t = state.pixelTranslation(p.px, p.py);
       const local = [eye[0] - t[0] - p.locOrigin[0], eye[1] - t[1], eye[2] - t[2] - p.locOrigin[2]];
-      for (const l of pop.speech(local)) {
+      for (const l of livingHeard(pop, () => pop.speech(local))) {
         const id = l.person.living?.id;
         if (!id) continue;
         const over = [l.person.pos[0] + p.locOrigin[0] + t[0], l.person.pos[1] + t[1] + LIVING_HEAD_M, l.person.pos[2] + p.locOrigin[2] + t[2]];   // the point over their head
@@ -11039,7 +11108,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     }
     // LW3: the road's - a party's own talk, a traveller's word to the player (their bodies stand in the world's frame)
     if (!livingRoads || !livingWorldOn()) return;
-    for (const l of livingRoads.speech(eye)) {
+    for (const l of livingHeard(livingRoads, () => livingRoads.speech(eye))) {
       const id = l.person.living?.id;
       if (!id || !l.person.pos) continue;
       const over = [l.person.pos[0], l.person.pos[1] + LIVING_HEAD_M, l.person.pos[2]];
@@ -13933,7 +14002,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     // it still answers `foeSinks` for every exterior record.
     foeSinks: (f, fromPlayer) => enchantFoeSinks(f, fromPlayer),   // AUDIT 68 X4: the engine's provenance rides through (an enemy's blast on a guard is not my attack)
     absorbCtx: () => ((modes?.mode ?? 'exterior') === 'exterior'
-      ? { inside: false, day: !isNight(minuteNow()) }
+      ? { inside: false, day: !isNight(skyLitMinute()) }
       : { inside: true, day: false }),
     // TP-slice: the Teleport effect's prompt (Teleport.cs:81-98, the
     // 4000 anchor/teleport box; AllowCancel is DFU's own QoL).
@@ -14185,6 +14254,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     const stood = exteriorFoes.spawnFoe(hit.mobileType, [spot.x, fly ? spot.y + 1.5 : spot.y, spot.z], {
       yaw: Math.atan2(feet[0] - spot.x, feet[2] - spot.z), grantKind: hit.revenant ? 'rev' : 'enc',   // LookAt player; GRANT3: a wanderer's grant (a revenant's its own kind)
       ...(hit.revenant ? revenantSpawnOptions(hit.revenant, effectiveLevel(playerEntity)) : {}),   // REVENANT: a returning one - its record, its gender, a class foe's level
+      ...(hit.spawn ?? {}),   // RED-MOON: the dead's level, their necromancer's strength
     }).then((f) => {
       if (f && hit.adventurerName && f.entity) f.entity.name = hit.adventurerName;
       if (f && hit.nonHostile && f.ai) f.ai.isHostile = false;
@@ -14201,7 +14271,7 @@ export async function bootWorld(canvas, renderer, params, status) {
    *  those answer after the foe's loads and its real-time classic tick, while the journey's scale carries the traveller
    *  twenty to a hundred times DFU's ground - through the band, or out of the foes' reach for good. Its answer: null (no
    *  journey walks), 'ignored' (a won roll's grace), 'avoided' (a won roll: the journey goes on) or 'stopped'. */
-  function journeyMet() { return travelOptions?.encounter?.() ?? null; }
+  function journeyMet(options) { return travelOptions?.encounter?.(options) ?? null; }
   // CAMP1 - GROUP ENCOUNTERS: one anchor point placed exactly like a
   // single encounter (the same PlaceFoeFreely, from the player's own
   // position and yaw, at the group's own band), then each member placed
@@ -14334,7 +14404,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     cpuModel: (id) => cpuModels.get(id),
     prepare: (gpu, p, c = getWorldClimateSettings(maps.getClimateIndex(p.px, p.py)).climateType) => remapSubMeshes(gpu.subMeshes, p.texRemap,
       (a, r) => applyClimate(a, r, c, p.season), pipeline, c),
-    spotOk: (x, z, r) => {
+    spotOk: homesteadLandOk = (x, z, r) => {   // HOMESTEAD: a house's land is asked as a fort's
       const y = collider.heightAt?.(x, z) ?? 0;
       return !_inAnyLocationRect([x, y, z]) && !_nearRoad([x, y, z], r) && !_overDeepWater(x, z)
         && !_inRock(x, y, z) && !(bountyFarms?.occupied?.(x, z, r) ?? false);
@@ -15246,7 +15316,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     },
     // CalculateHealthRecoveryRate's flags, live: outdoors, and day by
     // the clock - which is the ONE place RapidHealing InLight differs.
-    day: () => !isNight(minuteNow()),
+    day: () => !isNight(skyLitMinute()),
     // AUDIT PARTY-REST: where the sleeper stands, not where this bag was built - a follower's mirror inherits this
     // bag in a dungeon or a building too (partyRestMirrorDeps), and RapidHealing's InLight/InDarkness rate reads it.
     inside: () => (modes?.mode ?? 'exterior') !== 'exterior',
@@ -17235,7 +17305,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       // calendar's own arms), exactly as offline. [SUPERSEDES WORLD5's "no jump, no catch-up window" for the
       // character: only the world's half stands still.] The arrival clamp below stays the world's sky's.
       setSyntheticTimeIncrease(true); playerTicker.advance(interruptedEventType ? travelMinutes : computed.minutes);
-      if (upkeepWagonWent) upkeep.journey(travelDays(computed.minutes));   // WAGONS4: the road's days on the wagon that went - never to breaking (a journey always arrives)
+      if (upkeepWagonWent) upkeep.journey(travelDays(interruptedEventType ? travelMinutes : computed.minutes));   // WAGONS4: the road's days on the wagon that went - never to breaking (a journey always arrives)
       // W1 review: DFU fast travel never fires the respawner's direct
       // re-roll - TeleportToCoordinates raises OnInitWorld, whose
       // weather half applies the destination climate's ARRAY slot
@@ -17979,7 +18049,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     tvFar = { at: null, near: -1, list: [] };   // TV5: nor the far places
     tvDng = { at: null, dg: -1, list: [] };   // TV6: nor the dungeons
     tvFind = { at: null, dg: -1, n: -1, list: [] };   // AUDIT OW5 D1: nor the find's
-    tvBandSeen = { at: null, life: -1, list: [] }; _bandChase.clear(); _bandSpent.clear(); _bandMake.clear(); _bandPos.clear(); _bandPeer.clear(); _bandSpentAt.length = 0; wildBands.prune(() => false);   // TV7: nor the bands - AUDIT-F3: nor what they had noticed (a band that chased the abandoned run chased again on the first frame, from wherever it stood)
+    tvBandSeen = { at: null, life: -1, list: [] }; _bandChase.clear(); _bandSpent.clear(); _bandMake.clear(); _bandPos.clear(); _bandPeer.clear(); _bandSpentAt.length = 0; bandTrailLost.clear(); wildBands.prune(() => false);   // TV7: nor the bands - AUDIT-F3: nor what they had noticed (a band that chased the abandoned run chased again on the first frame, from wherever it stood)
     travelView?.exit('load', true);   // AUDIT DEEP X-3: a load under the travel view cuts it first - its release put the head back over the camera the save restores
     _owSay.sp.clear(); _owSay.dg.clear();   // OW6L: nor what the abandoned run still owed its cell (the loaded ledger is the save's)
     tvDngModels = { at: null, dg: -1, n: -1, list: [] }; for (const e of _tvDngModel.values()) e.hold.release(); _tvDngModel.clear();   // OW-DUNGEONS: nor their models, once the view is cut
@@ -26039,6 +26109,14 @@ export async function bootWorld(canvas, renderer, params, status) {
     say: (text, id) => { eventNotice('invasion', text, id); setMidScreenText(text, 5); },
     pay: (kind, what) => (kind === 2 ? dragonSky?.hoard?.(what) : payInvasion(what, { take: takeSpoil, say: (text) => { chatNotice(text); setMidScreenText(text, 6); } })),
   }) : null;
+  redMoon = citySolo || privateHost ? createRedMoon({   // RED-MOON (systems/redMoon/redMoon.js): where the city events run, on the sky's clock
+    solo: citySolo, on: () => getPref('redMoon') !== false, minutes: () => skyMinutes(), who: () => soloSub(characterIdOf(playerEntity)), store: appStorage(),
+    raises: () => cityStreet() && walkMode && playerEntity.health > 0 && !playerEntity.isResting && !townTalk.overlayActive && !player.isPlayerSwimming && !wildTravelling() && !travelOptions?.isTravelActive
+      && !csaAboard?.aboard?.boat && !naval?.aboard?.() && amGroupRollOwner(online?.id ?? null, player.feetAt(), partyNear()),
+    stand: (hit) => _standEncounterFoe(hit, player.feetAt()), inPool: (f) => exteriorFoes.foes.includes(f), remove: (f) => exteriorFoes.removeFoe(f),
+    player: playerEntity, level: () => effectiveLevel(playerEntity), place: () => { const p = playerTravelPixel(); return { regionIndex: _questRegionIndex() ?? 0, climateIndex: maps.getClimateIndex(p.x, p.y) }; },
+    say: (text) => { townTalk.say(text, 8); },
+  }) : null;
   if (cityEvents) invasionField = createInvasionField({
     now: cityNowMs, events: () => cityEvents.invasions(), send: (w) => cityEvents.send('i', w), cue: cityLaugh, renderer,
     pixel: () => (cityStreet() ? playerTravelPixel() : null), pool: () => (cityStreet() ? exteriorFoes : null), player: playerEntity,
@@ -26197,7 +26275,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   /** WB12d: THE FAITHFUL'S RITE (scenes/riteHost.js) - online alone, as the gate is: each breach's circle from the omen to
    *  its collapse, its smoke until the breach opens, its faithful shared by the World of Daggerfall camps' law (one site,
    *  `px,py:rite.<day>`), the rite's word to its cell, the hub's broken word, and the casket's pile once it is broken. */
-  const riteHost = gateOmen && params.has('online') ? createRiteHost({   // BF-GATES1: the faithful's rite stays online   // SOLO-RITE: in single player too, its word answered here
+  const riteHost = gateOmen ? createRiteHost({   // SOLO-RITE: in single player too, its word answered here
     renderer, gl: renderer.gl, meshes: { getGpuMesh, cpuModels }, getTexture, uploadRecordFrame,
     collider: () => collider,   // AUDIT WB12d (G4): its altar, casket and braziers stand in the world
     onBare: (x0, z0, x1, z1) => labGrassField?.invalidate(x0, z0, x1, z1),   // AUDIT WB12d (G2): the grass placed again round its burned earth
@@ -27742,8 +27820,14 @@ export async function bootWorld(canvas, renderer, params, status) {
   const nodeMarksAt = (feet) => {
     if (!gatherHost || profBook?.state.open !== true || !feet) return null;
     const m = _mode();
-    return m === 'exterior' || m === 'dungeon' ? gatherHost.marks(feet) : null;
+    if (m !== 'exterior' && m !== 'dungeon') return null;
+    // MARKS-ONCE (Daggerfall Ultimate): the glow and the compass ask it in one frame, from the same feet - one walk of the nodes serves both
+    const now = performance.now(), k = _nodeMarksKept;
+    if (k.list && k.m === m && now - k.at < 12 && k.x === feet[0] && k.y === feet[1] && k.z === feet[2]) return k.list;
+    k.list = gatherHost.marks(feet); k.m = m; k.at = now; k.x = feet[0]; k.y = feet[1]; k.z = feet[2];
+    return k.list;
   };
+  const _nodeMarksKept = { list: null, m: '', at: 0, x: NaN, y: NaN, z: NaN };
   /** PROF7: A TRACKER'S MARKS (PROF0 3.3) - the living animals within TRACKER_M of the player, on the street, as scene
    *  XZ, for a character whose Hunting stands under Tracker; null otherwise. */
   const trackerAnimals = () => {
@@ -30912,7 +30996,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   };
   const outsideView = () => ({
     setup: (r) => {   // the clock's light: an hour spent indoors is an hour later outside
-      const clockMinute = minuteNow();
+      const clockMinute = skyLitMinute();
       const keptFog = r._fogColor, keptSun = r._sunScale;   // RW1 (AUDIT): the air the street was kept in, at the light it was kept at
       // WAGONS2 (FINAL AUDIT): and the weather's - the street frame's own terms (world/worldClock.js viewOutLight), so the clock's
       // air below compares a dimmed sun with a dimmed sun
@@ -31895,7 +31979,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     arenaBusy: () => arenaBouts.holds() || !!arenaBouts.pending(),
     arenaPlayerSpare: () => arenaBouts.playerSpare(),
     arenaHolds: () => arenaBouts.holds(),
-    arenaFloorBanners: () => arenaBouts.floorBanners(), drawSky: (yaw, pitch, fov, aspect, vp) => { sky.draw(yaw, pitch, fov, aspect, vp, minuteNow(), playerTicker.classicMinutes, skyMinutes()); renderer.markForeignPass(); },   // ARENA5: the banners the floor's instance hangs for the bout asked; HOTFIX 1003l: the sky over the arena's floor (its programs ran behind the renderer's shadows); KETCH-LOOK KL1: on the clocks now, not the street's last (scenes/shared.js draw's retime)
+    arenaFloorBanners: () => arenaBouts.floorBanners(), drawSky: (yaw, pitch, fov, aspect, vp) => { sky.draw(yaw, pitch, fov, aspect, vp, skyLitMinute(), playerTicker.classicMinutes, skyMinutes()); renderer.markForeignPass(); },   // ARENA5: the banners the floor's instance hangs for the bout asked; HOTFIX 1003l: the sky over the arena's floor (its programs ran behind the renderer's shadows); KETCH-LOOK KL1: on the clocks now, not the street's last (scenes/shared.js draw's retime)
     arenaLanding: () => {
       const at = arenaHeraldAt();
       if (!at) return null;
@@ -32198,7 +32282,7 @@ export async function bootWorld(canvas, renderer, params, status) {
         dungeonType: inside.dungeonType,
         inLocationRect: _musicInLocationRect(),
         locationType: _musicLocationType(),
-        isDay: !isNight(minuteNow()),                      // WorldTime.Now.IsDay
+        isDay: !isNight(skyLitMinute()),                      // WorldTime.Now.IsDay
         climateIndex: maps.getClimateIndex(px.x, px.y),    // PlayerGPS.CurrentClimateIndex
         weather: currentWeather(),
       };
@@ -32573,6 +32657,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       return ok ? best : null;
     },
     triggerWildernessEncounter: (kind, forcedEventId = null) => triggerWildernessEncounter(kind, forcedEventId),
+    redMoon: (what) => redMoon?.force(what) ?? null,
     spawnStarfall: (opts) => starfall?.spawnDebugStar?.(opts) ?? null,
     clearStarfall: () => starfall?.clearDebugStar?.(),
     starfallStatus: () => starfall?.debugStatus?.() ?? null,
@@ -34227,6 +34312,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
   const TV_DOUBLE_CLICK_MS = 450;
   let _tvEnemyClick = null;   // { key, t } - the last press on an enemy's marker
   let _tvAttack = null;       // { kind: 'band' | 'camp', id } - the enemy attacked, exempt from the slowdown
+  const bandAttacked = (id) => _tvAttack?.kind === 'band' && _tvAttack.id === id;
   const tvEnemyMarkKey = (key) => key.startsWith('band:') || key.startsWith('camp:') || (key.startsWith('peer:') && _wildStrangerIds.has(key.slice(5)));   // PVPNEAR: a stranger's marker is an enemy's too
   /** The camp a live foe stands in, as travelViewCamps keys it (mine, or a peer's by the tags their frames carry). */
   const foeCampKey = (f) => (f?.site && f.site === riteHost?.siteNow() ? `rite:${f.site}` : f?.puppet ? (f._pupCamp ? `${f.puppet}:${f._pupCamp.id}` : null) : f?.campId != null ? `me:${f.campId}` : null);   // AUDIT WB12d (C15): the faithful by their rite
@@ -34711,6 +34797,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     for (const m of [_bandMake, _bandPos, _bandPeer]) for (const id of m.keys()) if (bandLifeOf(id) < life - 1 && !_bandChase.has(id)) m.delete(id);
     wildBands.prune((id) => bandLifeOf(id) >= life - 1 || _bandChase.has(id));   // WILD-ALERT: a band's notice goes with its life
     for (const id of _bandSpent) if (bandLifeOf(id) < life - 1) _bandSpent.delete(id);
+    bandTrailLost.prune((id) => bandLifeOf(id) >= life - 1);
     for (let i = _bandSpentAt.length - 1; i >= 0; i--) if (bandLifeOf(_bandSpentAt[i]) < life - 1) _bandSpentAt.splice(i, 1);   // AUDIT OW4 B7: said no more
   }
   /** A band's make, once: the themed group its seed rolls from its birthplace's table (the climate x day/night). */
@@ -34735,6 +34822,8 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     if (c) return c.pos;
     const pc = bandPeerChase(b.id);
     if (pc) return pc;
+    const walkingBack = bandTrailLost.placeOf(b.id);
+    if (walkingBack) return walkingBack;
     const k = _bandPos.get(b.id);
     if (k && ms - k.ms < 250) return k;
     const p = wanderAt(b, ms, bandOk);
@@ -34820,6 +34909,11 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     _bandSpentAt.unshift(id);
     if (_bandSpentAt.length > BANDS_WIRE_MAX) _bandSpentAt.length = BANDS_WIRE_MAX;
   }
+  function sayBandAvoided() {
+    const line = TRAVEL_VIEW_TEXT.bandAvoided;
+    if (travelView?.active && showTravelViewConfirm({ rows: [line], yes: TRAVEL_VIEW_TEXT.ok, no: null })) return;
+    messageBox([line]);
+  }
   /** TV7b: a peer's band word, heard off their foes frame (past the room test): their chases shown where they are - one
    *  I chase too goes to the lower id - and their spent bands spent here. OW-CHASE-RANGE: `hold` how long the word stands
    *  (a region's, TRAV_BAND_HOLD_MS). */
@@ -34874,6 +34968,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     // it ran on the shared clock, which a hold never stops: two minutes of a death screen, a window or the travel map
     // over a held chase, and its first frame back gave the band up (spent, and said to everyone)
     _bandClock += dt * 1000;
+    bandTrailLost.step(dt, worldTimeScale());
     const listed = travelViewBands(), sight = bandSight(tvBandSeen.night);   // AUDIT OW4 B8: the sight of the night the bands were made in
     // AUDIT OW3 T7-2: THE CHASES, each on its own band - one runs on though its life has turned over or the bands about
     // me have changed (a chase that left the list was never stepped again, and held the two chasers' places for ever)
@@ -34889,8 +34984,8 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
         // members' sight for good). A cautious traveller's won roll: the band loses the trail, and never stands. A won
         // roll's grace still running: the chase runs on and asks again. A band the full foe pool cannot stand meets nobody
         const mk = bandMake(c.band);
-        const met = bandRoom(mk) ? journeyMet() : null;
-        if (met === 'avoided') { _bandChase.delete(id); bandSpend(id); continue; }
+        const met = bandRoom(mk) ? journeyMet({ sought: bandAttacked(id), silentAvoid: true }) : null;
+        if (met === 'avoided') { _bandChase.delete(id); wildBands.forget(id); bandTrailLost.lose(c.band, c.pos); sayBandAvoided(); continue; }
         if (met === 'ignored') { c.retryAt = now + BAND_STAND_RETRY_MS; continue; }
         c.yaw ??= bandYaw(c.pos);   // AUDIT OW4 B4
         if (bandStand(mk, c.yaw, c.dist) || ++c.tries >= BAND_STAND_TRIES) { _bandChase.delete(id); bandSpend(id); }   // AUDIT OW3 T7-1: spent once it STOOD
@@ -34905,6 +35000,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       if (!up || _bandChase.size >= 2 || bandPeerChase(b.id)) continue;   // TV7b: nor a band a peer's chase already holds
       const p = bandPlace(b, ms);
       const d = Math.hypot(p.x - feet.x, p.z - feet.z) / NATIVE_PER_M;
+      if (!bandAttacked(b.id) && !bandTrailLost.mayNotice(b.id, d, sight)) continue;
       if (!wildBands.step(b.id, { distM: d, reachM: sight, stealth, scaledDt: sdt, now: now / 1000 }).alerted) continue;
       const mk = bandMake(b);
       if (!mk) { _bandSpent.add(b.id); continue; }
@@ -35606,6 +35702,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     if (csaRuntime && walkMode && playerSpawned && !modes?.transitioning && !travelView?.active && hccActionPressed('ShipHold')) holdDoor.press();
     if (navalOn() && hccActionPressed('ShotCycle')) naval?.cycleShot?.(1);   // SHOT-KINDS: the guns' load, from its key (at a helm with guns - the host's own test)
     shipFlags.frame();   // SHIP-COLOURS: the flags flown this frame, and the pennants they replace
+    if (redMoon && playerSpawned) redMoon.frame(gamePaused() ? 0 : dt);   // RED-MOON: in every mode - its day turns indoors too
     saddleDrawPanel();   // STEED-UI: the saddle panel, as the helm's below - every mode, so a door takes it down
     csaDrawHelmPanel();   // CSA-L: the helm panel, once a frame in every mode
     if (cityEvents) { try { cityEvents.frame(); invasionField?.frame(); } catch (e) { console.warn('[city event] frame', e?.message ?? e); } }   // CITY-EVENTS
@@ -35656,7 +35753,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       locationType: _musicLocationType(),
       locationIndex: _musicLocationIndex(),
       weather,
-      night: isNight(minuteNow()),
+      night: isNight(skyLitMinute()),
       gameDays: gameDaysNow(),
       // UpdatePlayerMusicArrested (:568-571). Checked FIRST in
       // AssignPlaylist and overrides the environment entirely.
@@ -37348,7 +37445,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     holdNpcBodies(!!tvf);   // AUDIT MW-NPC II H2: UNDER THE OVERWORLD NO NPC BODY STANDS (C3's law, every lane's) - a figure a few pixels tall, drawn upright under the flats' lean
     meterFor(renderer.gl)?.markCpu('weather');   // PERF-SIM1: the clock, the season, the sweeps, the weather front, the wind, the ambience
     // World clock (R5): sun, ambient, window style, sky frame by time.
-    const minute = minuteNow();
+    const minute = skyLitMinute();
     // A1: DaggerfallLocation.Update's season poll (:118-130), on the
     // exterior frame with the weather drain - the reference runs it in
     // the location's own Update, which is the same place.
@@ -37510,7 +37607,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     seenArrival = weatherArrivalStamp();
     const struckFar = [];   // BOLT: the distant strikes fired this frame, in host metres
     const frameDistantStorm = () => {   // PERF-V8
-    if (isEnhanced() && !weatherOverride && !sunbaby.on) {   // SUNBABY1: no storm anywhere under the sun baby
+    if (isEnhanced() && !weatherOverride && !sunbaby.on && !redMoon?.on) {   // SUNBABY1: no storm anywhere under the sun baby
       const ds = distantStorms.tick({ systems: currentMapSystems(), at: fieldXZ(), minutes: playerTicker.classicMinutes, seconds: now / 1000, ground: mapGroundHere });
       const hostOf = (x, z) => { const n = nativeFromField(x, z); return state.localFromWorld(n[0], n[1]); };
       const bh = ds.bolt && hostOf(ds.bolt.x, ds.bolt.z);
@@ -37559,6 +37656,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     sky.setSunbaby(sunbabyW, sunbaby.on);   // SUNBABY1: its flower sky, and the clear day the sky wears while it is staged
     sky.setSunbabyFace(sunbabyFace.evil, sunbabyFace.todd);   // SUNBABY2: the face it wears, and the wrath's burning sky
     sky.setDread(skyDreadW, dreadCloudGlow(boltFrame.bolts));   // EVENT1: the sky's grade, and the red strikes' glow in its deck; WBX8: the gate's, where it is the greater
+    sky.setRedMoon(redMoon?.weight ?? 0);   // RED-MOON: no sun, one red moon
     const sdAirW = sdHost ? sdAirNow(tvStand, minute) : 0;   // SD19: the brass air near a standing Hollow - its haze and its light
     sky.setBrass?.(sdAirW);
     // EV5: the moons light the night - the masser as a second key, the
@@ -37603,7 +37701,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     meterFor(renderer.gl)?.markCpu('scene');   // PERF-SIM1: the spawners, the city gates, the sky and fog, the pools, the lights chosen, the boats
     tickWodSpawners();   // WOD3: LocationEnemySpawner.Update, every exterior frame
     meterFor(renderer.gl)?.markCpu('gates');   // PERF-SIM2: the old 'scene' in parts (Dudey's second readout: scene 6-10 ms in the town at night) - the city gates, the interior lane's sync
-    tickCityGates(minute);   // AUDIT 64 F14: DaggerfallCityGate.Update, every frame as DFU's is - and on the first frame after a pixel builds, which is what closes a gate streamed in at 20:00
+    tickCityGates(minuteNow());   // AUDIT 64 F14: DaggerfallCityGate.Update, every frame as DFU's is - and on the first frame after a pixel builds, which is what closes a gate streamed in at 20:00
     iilSyncLane(renderer, false);   // IIL2: outdoors the mod's shadow lane comes off - the streets are the classic set's, day or night
     meterFor(renderer.gl)?.markCpu('skyset');   // PERF-SIM2: the sky handed its frame, the fog
     const currentEntry = built.get(`${state.current.x},${state.current.y}`);
@@ -37784,8 +37882,8 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     if (livingRoads && livingWorldOn() && _mode() === 'exterior') livingRoads.drawTeams(renderer, yardCull);   // LW10: the living world's wagons, in the cart's own pass; PERF-WAGON: by the street's view test
     _livingHideoutsHost?.draw(renderer, null, yardCull);   // LW12: a band's tents; PERF-WAGON: by the street's view test
     _livingSceneHost?.draw(renderer, null, yardCull);   // LIVING-TAMRIEL: draw active 3D tents, pavilions, wagons, crates, and military banners
-    bountyFarms?.draw(renderer);   // BOUNTY-FARM: a held farm bounty's farmstead
-    bountyForts?.draw(renderer);   // BOUNTY-FORT: a held fort bounty's fortification
+    bountyFarms?.draw(renderer, yardCull);   // BOUNTY-FARM: a held farm bounty's farmstead
+    bountyForts?.draw(renderer, yardCull);   // BOUNTY-FORT: a held fort bounty's fortification
     quays?.draw(renderer);   // QUAYS: the harbours' quays and the gangways to my ships made fast
     yards?.draw(renderer);   // HOME-YARD: the pieces outside the town's homes, and the one being placed
     lefay?.draw(renderer);   // LEFAY1: the monuments
@@ -37794,7 +37892,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     portHost?.draw(renderer, yardCull);   // SHIPYARDS: the shipyards' timber and the lighthouses' stone, by the street's view test as the yards are
     cultHost?.draw(renderer);
     roadShrinesHost?.draw(renderer);
-    miniDungeonsHost?.draw(renderer);
+    miniDungeonsHost?.draw(renderer, yardCull);
     if (_mode() === 'exterior') wardenShows?.draw(renderer);   // WARDEN1: a wagon on a guard's shoulders, or in the air
     if (csaOn()) csa.draw(renderer);   // CSA-B: the boats - the hulls, the classic models their helpers stand, the baked sails
     // SERPENT1: the sea serpent's body with the opaque world, before the sea's top (its humps break it, the rest shows

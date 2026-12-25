@@ -1,4 +1,5 @@
 import '../modsOff.js';
+import '../lawAsWritten.js';   // the original's blow: no Bunnyfall bonus, ability or stance in it (Daggerfall Ultimate's switches)
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';

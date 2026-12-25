@@ -11,6 +11,7 @@ import { RMB_TILE_SIDE } from '../world/locationEntrance.js';
 import { TERRAIN_TILE_DIM } from '../world/terrain/terrainSurface.js';
 import { onPathTile } from '../player/exteriorSurface.js';
 import { billboardSize } from '../world/rmbFlats.js';
+import { drawnFlat } from '../characters/nudeFlats.js';   // NUDE-FLATS: Show Nudity off draws a nude figure's clothed stand-in
 import { MOBILE_TYPES } from '../characters/mobile/mobileTypes.js';
 import { ChoiceWindow } from '../ui/talkWindow.js';
 import { playerEntity } from '../characters/playerEntity.js';
@@ -163,7 +164,9 @@ export function createApotheosisRoadShrinesHost({
 
   function ensureStatueBatch(shrine) {
     if (!renderer?.createBillboardBatch || !pipeline?.getTexture) return null;
-    const flat = DEITY_DEFAULT_ALTAR_BY_GOD[shrine.godId] ?? DEITY_DEFAULT_ALTAR_FLAT;
+    const born = DEITY_DEFAULT_ALTAR_BY_GOD[shrine.godId] ?? DEITY_DEFAULT_ALTAR_FLAT;
+    const [archive, record] = drawnFlat(born.archive, born.record);
+    const flat = { archive, record };
     const wantKey = `${flat.archive}:${flat.record}:${Math.round(_pedestalHeight * 100)}:${Math.round(shrine.worldPos[0] * 10)}:${Math.round(shrine.worldPos[2] * 10)}`;
     const cached = _statueBatches.get(shrine.shrineId);
     if (cached?.key === wantKey) return cached.batch ?? null;

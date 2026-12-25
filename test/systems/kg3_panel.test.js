@@ -53,7 +53,7 @@ test('KG3 the setup\'s next step, arm by arm - no regular free, none chosen, onl
   const said = (m) => [m.next, m.actions.find((a) => a.id === 'next').enabled];
   assert.deepEqual(said(setup({ regulars: [] })), [nextStep('noRegular'), false]);
   assert.deepEqual(said(setup()), [nextStep('chooseRegular'), false]);
-  assert.deepEqual(said(setup({ regular: 1, friendly: true })), [nextStep('online'), true], 'online: for fun, no stake to choose');
+  assert.notEqual(setup({ regular: 1, friendly: true }).next, nextStep('online'), 'offline: never the online table\'s step');   // PIN MOVED (Daggerfall Ultimate, FORK_FLAGS.ENABLE_ONLINE_PLAY off)
   const fun = setup({ regulars: [reg('Ana', AMATEUR, 1, 0, true)], regular: 0 });
   assert.deepEqual(said(fun), [nextStep('forFun', { name: 'Ana' }), true]);
   assert.equal(fun.setup.stakes, null, 'no stake to pick for fun');
@@ -82,7 +82,8 @@ test('KG3 the regulars\' rows: the tier a word and a four-step mark, what makes 
   assert.ok(!/\bhe\b|\bhim\b|\bhis\b/i.test(GAMBIT_TIERS.map((t) => setup({ regulars: [reg('X', t, 1)] }).setup.regulars[0].blurb).join(' ')), 'no pronoun guessed');
   assert.equal(b.night, `Can still pay ${(SEASONED.stake * 15).toLocaleString('en-US')} gold tonight`);
   assert.equal(setup({ regulars: [reg('Ana', AMATEUR, 1, 0, true)] }).setup.regulars[0].night, 'Plays for fun tonight');
-  assert.equal(setup({ friendly: true }).setup.regulars[0].night, 'Online, the regulars play for fun');
+  assert.equal(setup({ friendly: true }).setup.regulars[0].night, a.night, 'offline: the row says the night\'s gold, never online');   // PIN MOVED (Daggerfall Ultimate, FORK_FLAGS.ENABLE_ONLINE_PLAY off)
+  assert.equal(regularLines(REGS[0], true).night, 'Online, the regulars play for fun', 'the online line is kept, unused');
 });
 
 test('KG3 the stake\'s picks: the tier\'s least times the mod\'s three, each refused in words past the purse or past the regular\'s night, chosen only when lawful; what it wins and loses said before it is down (mutants: a multiplier; the purse unread; the night unread; the win\'s pay)', () => {
@@ -460,20 +461,23 @@ test('KG3 THE WORDS ARE ITS OWN (CARDS-PLUS\'s law, the third panel): every clas
     'dfgambit-body', 'dfgambit-block', 'dfgambit-what', 'dfgambit-list', 'dfgambit-regular', 'dfgambit-step', 'dfgambit-lit', 'dfgambit-chip', 'dfgambit-regname', 'dfgambit-line',
     'dfgambit-dim', 'dfgambit-sec', 'dfgambit-tiles', 'dfgambit-stake', 'dfgambit-crown', 'dfgambit-chips', 'dfgambit-face', 'dfgambit-grid', 'dfgambit-unit', 'dfgambit-off',
     'dfgambit-uname', 'dfgambit-cost', 'dfgambit-armyrow', 'dfgambit-grow', 'dfgambit-chiprow', 'dfgambit-pips', 'dfgambit-pip', 'dfgambit-info', 'dfgambit-piece',
-    'dfgambit-meter', 'dfgambit-fill', 'dfgambit-result', 'dfgambit-head', 'dfgambit-won', 'dfgambit-lost', 'dfgambit-para', 'dfgambit-term', 'dfgambit-seat', 'dfgambit-rank']) assert.ok(words.has(w), `the painter wrote ${w} (the sweep reads what it paints)`);
+    'dfgambit-meter', 'dfgambit-fill', 'dfgambit-result', 'dfgambit-head', 'dfgambit-won', 'dfgambit-lost', 'dfgambit-para', 'dfgambit-term']) assert.ok(words.has(w), `the painter wrote ${w} (the sweep reads what it paints)`);
   for (const w of ['card', 'row', 'note', 'head', 'side', 'acts', 'chip', 'won', 'lost', 'sel']) assert.equal(words.has(w), false, `the bare '${w}'`);
+  // PIN MOVED (Daggerfall Ultimate, FORK_FLAGS.ENABLE_ONLINE_PLAY off): the board online's seats and the season's ranks are never painted; their styles are kept for them
+  const dormant = ['dfgambit-seat', 'dfgambit-rank'];
+  for (const w of dormant) assert.equal(words.has(w), false, `offline: no ${w}`);
   const { rules: all_ } = await uiSheetRules();
   const own = new Set([...words].filter((w) => /^dfgambit(-|$)/.test(w)));
   assert.deepEqual(collisions(all_, words, own), [], 'a rule from outside the panel styles a class it writes');
   const back = collisions(all_, new Set([...words, 'card', 'row', 'note', 'side']), own);
   for (const w of ['card', 'row', 'note', 'side']) assert.ok(back.some((x) => x.includes(`ENHANCED_CSS .${w} {`)), `the law bites on the bare .${w}`);
   // no dead word: the panel's own sheet (past the face and the chrome), its roles and the dress's own block name what it writes
-  for (const rl of rulesIs(GAMBIT_TABLE_CSS.replace(PIXELIFY_FIVE_FACE, '').replace(cardPanelChromeCss('.dfgambit'), ''))) for (const sel of rl.sels) for (const w of classWords(sel)) assert.ok(words.has(w), `the sheet's ${sel}: .${w} is never written`);
-  for (const sel of Object.values(FRAME_ROLES).flat().filter((x) => /dfgambit/.test(x))) for (const w of classWords(sel)) assert.ok(words.has(w), `the role ${sel}: .${w} is never written`);
+  for (const rl of rulesIs(GAMBIT_TABLE_CSS.replace(PIXELIFY_FIVE_FACE, '').replace(cardPanelChromeCss('.dfgambit'), ''))) for (const sel of rl.sels) for (const w of classWords(sel)) assert.ok(words.has(w) || dormant.includes(w), `the sheet's ${sel}: .${w} is never written`);
+  for (const sel of Object.values(FRAME_ROLES).flat().filter((x) => /dfgambit/.test(x))) for (const w of classWords(sel)) assert.ok(words.has(w) || dormant.includes(w), `the role ${sel}: .${w} is never written`);
   const dress = rulesIs(kitCss());
   const block = dress.filter((rl) => rl.sels.every((x) => x.startsWith(`${G} body .dfgambit `)));
   assert.ok(block.length >= 6, 'the dress\'s own block');
-  for (const rl of block) for (const sel of rl.sels) for (const w of classWords(sel)) assert.ok(words.has(w), `the dress's ${sel}: .${w} is never written`);
+  for (const rl of block) for (const sel of rl.sels) for (const w of classWords(sel)) assert.ok(words.has(w) || dormant.includes(w), `the dress's ${sel}: .${w} is never written`);
   // the marks, re-said
   const T = GRIM_TONES;
   const said = (start, re) => dress.some((rl) => rl.sels.some((x) => x.startsWith(`${G} ${start}`)) && re.test(rl.body));

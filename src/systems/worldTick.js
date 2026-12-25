@@ -26,7 +26,8 @@ import { updatePoisons } from './poisons.js';
 import { tickActiveEffects } from './effects.js';
 import { skillValue, tallyMovementSkill, SKILLS } from './skills.js';   // MOVE-REAL: the motion tallies' own door
 import { timeScale } from './timeScale.js';   // RPT1026-PROGRESS: a journey's acceleration, which trains at the real clock
-import { FATIGUE_LOSS, FATIGUE_DRAIN_SCALE, killIfAnyLiveStatZero } from './statMods.js';
+import { FATIGUE_LOSS, FATIGUE_DRAIN_SCALE, FATIGUE_MULTIPLIER, killIfAnyLiveStatZero } from './statMods.js';
+import { getPref } from './uiPrefs.js';
 import { getModArmorFatigueScale } from './mods/modDataSync.js';
 import { emitModEvent } from './mods/modEventBus.js';
 import { setModApiContext } from './mods/modPluginApi.js';
@@ -49,6 +50,15 @@ import { lichdomMagicRound } from './necromancy/lichdomStatus.js';
 import { notifyApotheosisEvent } from './apotheosis/apotheosisLive.js';
 import { FORK_FLAGS } from '../config/forkFlags.js';
 import { setGameLogContext } from './gameLog.js';
+
+/** KIT112: WHAT A JUMP TAKES, in the entity's own units (FATIGUE_MULTIPLIER of them to the sheet's stamina point): one point, on the
+ *  character's own fatigue multiplier, and like a swing and a sprint never the last one. A leap, a vault and a mantle cost
+ *  the same. With `bfRunStamina` off, the original's 11 units on exertion's scale. */
+export function jumpFatigue(entity, multiplier = 1, scale = FATIGUE_DRAIN_SCALE) {
+  if (getPref('bfRunStamina') === false) return Math.trunc(FATIGUE_LOSS.Jumping * multiplier * scale);
+  const want = Math.round(FATIGUE_MULTIPLIER * multiplier), have = Number(entity?.fatigue);
+  return Number.isFinite(have) ? Math.max(0, Math.min(want, Math.floor(have) - FATIGUE_MULTIPLIER)) : want;
+}
 
 let _necroRestManaLocked = false;
 
@@ -381,6 +391,22 @@ export function claimMagicRounds(fromMinute, toMinute) {
 }
 
 /**
+ * The sun's one burn for one magic round: the first call hurts through `sinks`, and every later call that round does
+ * nothing. The curse, the Damage from Sunlight pick and each worn User Takes Damage item all burn through it, so their
+ * burns never stack.
+ * @param {{ hurt?: (amount: number) => void } | null | undefined} sinks
+ * @returns {(amount: number) => void}
+ */
+function roundSunBurn(sinks) {
+  let hasBurned = false;
+  return (amount) => {
+    if (hasBurned) return;
+    hasBurned = true;
+    sinks?.hurt?.(amount);
+  };
+}
+
+/**
  * ONE SUBSCRIBER'S OnNewMagicRound HANDLER across a claimed window -
  * EntityEffectManager.DoMagicRound, which every entity in the scene has one of.
  *
@@ -454,9 +480,10 @@ export function runMagicRoundsFor(entity, from, to, { sinks, rolls = Math.random
     // get it, the wave-32 one-broker law. hurtSelf routes the round
     // damage (UserTakesDamage/HealthLeech) through the caller's own
     // damage sink so death fires.
+    const burnInSun = roundSunBurn(sinks);
     enchantmentMagicRound(entity, r + 1, {
       nowMinutes: r + 1,
-      ctx: { ...(enchantCtx ?? {}), hurtSelf: (n) => sinks?.hurt?.(n), say },
+      ctx: { ...(enchantCtx ?? {}), hurtSelf: (n) => sinks?.hurt?.(n), burnInSun, say },
     });
     // RF1: the entity's modifier folds ride the same round, AFTER the
     // enchant fold - the equip listener keeps them current between
@@ -465,7 +492,7 @@ export function runMagicRoundsFor(entity, from, to, { sinks, rolls = Math.random
     // V2c: PassiveSpecials rides the same round, AFTER the enchant
     // fold - its magery arm SUMS the two producers into the one
     // maxMagickaModifier the accessor reads. Player-gated inside.
-    passiveSpecialsMagicRound(entity, { nowMinutes: r + 1, clockMinutes: sky, sinks });   // DISC10-D V1: the cadence off the round, the sky off the clock (LIVED1: the world's)
+    passiveSpecialsMagicRound(entity, { nowMinutes: r + 1, clockMinutes: sky, sinks, burnInSun });   // DISC10-D V1: the cadence off the round, the sky off the clock (LIVED1: the world's)
     for (const fn of _roundHooks.values()) fn(entity, { nowMinutes: r + 1, sinks, say });   // RR1: EntityEffectBroker.OnNewMagicRound's other subscribers (a mod's, by name)
     emitModEvent('magicRound', { entity, nowMinutes: r + 1, sinks, say });
     rounds++;
@@ -855,7 +882,7 @@ function tickPlayerMinutesOnce({
   const pace = Math.max(1, timeScale());
   const effectiveDrainScale = FATIGUE_DRAIN_SCALE * getModArmorFatigueScale(entity);
   if (activity.jumped) {
-    sinks.drainFatigue?.(fatigueMultiplier);   // KIT112: a jump costs one stamina point (was FATIGUE_LOSS.Jumping x the multiplier x exertion's scale)
+    sinks.drainFatigue?.(jumpFatigue(entity, fatigueMultiplier, effectiveDrainScale));   // KIT112: a jump costs one stamina point (it took one of the 64 units of a point)
     entity._jumpTallyAcc = (entity._jumpTallyAcc ?? 0) + 1 / pace;
     if (entity._jumpTallyAcc >= 1) { entity._jumpTallyAcc -= 1; tallyMovementSkill(entity, SKILLS.Jumping); }
   }
@@ -866,8 +893,7 @@ function tickPlayerMinutesOnce({
   // is billed twice. MOVE-REAL's odometer still weighs the tally past 100.
   // AUDIT CLIMB-ARC L13: a frame that began two moves (the motor's flag a list then) bills each
   for (const kind of [].concat(activity.parkoured || [])) {
-    const exertion = FATIGUE_LOSS.Jumping;   // priced as the jump it takes the place of
-    sinks.drainFatigue?.(Math.trunc(exertion * fatigueMultiplier * effectiveDrainScale));
+    sinks.drainFatigue?.(jumpFatigue(entity, fatigueMultiplier, effectiveDrainScale));   // priced as the jump it takes the place of
     tallyMovementSkill(entity, kind === 'vault' || kind === 'leap' ? SKILLS.Jumping : SKILLS.Climbing);   // CLIMB3: a leap is the Jumping skill's
   }
 

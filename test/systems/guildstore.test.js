@@ -21,6 +21,7 @@ import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { readMagicDef } from '../../src/formats/magicDef.js';
 import { readSpellsStd, spellsByIndexMap } from '../../src/formats/spellsStd.js';
 import { createRandomPotion } from '../../src/systems/loot/loot.js';
+import { isToxicPoisonFlask } from '../../src/systems/alchemy/alchemyEngine.js';
 import { classicCastingCost } from '../../src/systems/spellcost.js';
 import { SPELLBOOK_TEMPLATE_INDEX } from '../../src/systems/spell/spellMaker.js';
 
@@ -172,8 +173,12 @@ test('G4: the shelves are DAILY, INCLUSIVE, and the magic arm walks the stream f
 test('G4: the potion shelf is quality + 1, and it burns a draw DFU throws away', () => {
   const day = { quality: 6, gameMinutes: 100000 };
   const shelf = stockGuildPotions(day);
-  assert.equal(shelf.length, 7, '`n = quality; while (n-- >= 0)` is quality + 1');
-  assert.equal(stockGuildPotions({ quality: 0, gameMinutes: 0 }).length, 1);
+  // PIN MOVED (THROW-TOXIC, Daggerfall Ultimate): after them a Toxic Poison Flask to throw, and a potent one from quality 12 - from no draw
+  const drawn = (s) => s.filter((p) => !isToxicPoisonFlask(p));
+  assert.equal(drawn(shelf).length, 7, '`n = quality; while (n-- >= 0)` is quality + 1');
+  assert.equal(drawn(stockGuildPotions({ quality: 0, gameMinutes: 0 })).length, 1);
+  assert.equal(shelf.length - 7, 1, 'one flask');
+  assert.equal(stockGuildPotions({ quality: 12, gameMinutes: 100000 }).filter(isToxicPoisonFlask).length, 2, 'and a potent one in a fine guild');
   assert.ok(shelf.every((p) => p.potionRecipeKey !== undefined), 'every one is a bottle with a key');
   assert.equal(stockGuildPotions(day).map((p) => p.potionRecipeKey).join(),
     shelf.map((p) => p.potionRecipeKey).join(), 'the same day replays');
@@ -193,7 +198,7 @@ test('G4: the potion shelf is quality + 1, and it burns a draw DFU throws away',
     const r = dailyStockRolls(stockDayIndex(day.gameMinutes));
     return Array.from({ length: 7 }, () => { if (burn) r(); return createRandomPotion(r); });
   };
-  assert.equal(keys(shelf), keys(shelfFrom(true)), 'the draw is burned');
+  assert.equal(keys(drawn(shelf)), keys(shelfFrom(true)), 'the draw is burned');
   assert.notEqual(keys(shelf), keys(shelfFrom(false)), 'and skipping it mints a different shelf');
   // and a potion is NOT a stack, whatever Range(1,5) looked like it
   // was asking for

@@ -90,8 +90,11 @@ test('hudLarge: the four mode icons tile the 47x92 sheet exactly, in the ENUM or
   const rows = ['steal', 'dialogue', 'grab', 'info'].map((m) => MODE_SUBRECT[m]);
   assert.deepEqual(rows, [[0, 0, 47, 23], [0, 23, 47, 23], [0, 46, 47, 23], [0, 69, 47, 23]]);
   assert.equal(rows.length * 23, 92, 'four 23px rows are the whole sheet');
-  for (const m of MODES) assert.ok(MODE_SUBRECT[m], `${m} has a slice`);
-  assert.equal(Object.keys(MODE_SUBRECT).length, MODES.length);
+  // PIN MOVED (Daggerfall Ultimate): the port's build and tactical modes have no picture on Daggerfall's sheet - they wear Grab's
+  const classic = MODES.filter((m) => m !== 'build' && m !== 'tactical');
+  for (const m of classic) assert.ok(MODE_SUBRECT[m], `${m} has a slice`);
+  assert.equal(Object.keys(MODE_SUBRECT).length, classic.length);
+  assert.match(readFileSync(new URL('../../src/ui/hud/hudLarge.js', import.meta.url), 'utf8'), /const sub = MODE_SUBRECT\[mode\] \?\? MODE_SUBRECT\.grab;/);
   // and the icon panel is exactly one slice tall
   assert.deepEqual(LARGE_HUD_RECTS.interactionMode.slice(2), [47, 23]);
 });
@@ -106,8 +109,9 @@ test('hudLarge: the PANEL cycle is not the KEYBOARD cycle - a real DFU divergenc
   // Steal > TALK > GRAB > Info. Same four modes, different order, in
   // the same build - so a player who clicks the bar and a player who
   // presses the key are not moving through the same sequence.
-  assert.deepEqual(HUD_MODE_CYCLE, ['steal', 'dialogue', 'grab', 'info']);
-  assert.deepEqual(MODES, ['steal', 'grab', 'info', 'dialogue']);
+  // PIN MOVED (Daggerfall Ultimate): the port's two, build and tactical, close both cycles
+  assert.deepEqual(HUD_MODE_CYCLE, ['steal', 'dialogue', 'grab', 'info', 'build', 'tactical']);
+  assert.deepEqual(MODES, ['steal', 'grab', 'info', 'dialogue', 'build', 'tactical']);
   assert.notDeepEqual(HUD_MODE_CYCLE, MODES);
   assert.equal(hudLargeNextMode('steal'), 'dialogue');
   assert.equal(nextInteractionMode('steal'), 'grab', 'and the keyboard disagrees at the very first step');
@@ -119,12 +123,13 @@ test('hudLarge: the PANEL cycle is not the KEYBOARD cycle - a real DFU divergenc
     assert.equal(hudLargePrevMode(hudLargeNextMode(m)), m, `${m} round-trips`);
     assert.equal(hudLargeNextMode(hudLargePrevMode(m)), m);
   }
-  assert.equal(hudLargePrevMode('steal'), 'info');
+  assert.equal(hudLargePrevMode('steal'), 'tactical');
+  assert.equal(hudLargePrevMode('build'), 'info');
   assert.equal(hudLargePrevMode('dialogue'), 'steal');
-  // four steps forward is a full lap, from anywhere
+  // a step a mode forward is a full lap, from anywhere
   for (const m of MODES) {
     let x = m;
-    for (let i = 0; i < 4; i++) x = hudLargeNextMode(x);
+    for (let i = 0; i < MODES.length; i++) x = hudLargeNextMode(x);
     assert.equal(x, m);
   }
 });

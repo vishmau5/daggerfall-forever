@@ -9,6 +9,7 @@
 // hitClassField/hitClassOf, blowClassOf) and the owner's door weighing it; a puppet handed over thinks afresh; the
 // hosts by source; the relay's row.
 import '../modsOff.js';
+import '../lawAsWritten.js';   // the original's rule, Daggerfall Ultimate's switches over it off
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

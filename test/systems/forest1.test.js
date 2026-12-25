@@ -74,9 +74,9 @@ const MIXED = (() => {
 test('FOREST1: the numbers, as the Port-Ledger row states them - pinned as literals, since every measurement below reads FOREST', () => {
   const { forestTree, undergrowth, plainTree, plainCover, lattice, woods, edgeFade } = FOREST;
   assert.deepEqual({ forestTree, undergrowth, plainTree, plainCover, lattice, woods, edgeFade },
-    { forestTree: 0.5, undergrowth: 0.12, plainTree: 0.02, plainCover: 0.1, lattice: 4, woods: 0.5, edgeFade: 12 });
+    { forestTree: 0.48, undergrowth: 0.096, plainTree: 0.048, plainCover: 0.08, lattice: 4, woods: 0.5, edgeFade: 12 });   // PIN MOVED (Daggerfall Ultimate): a fifth less in a forest's floor and a plain's, trees spread wider over the plains
   assert.deepEqual([{ ...FOREST.hide }, { ...FOREST.clear }, { ...FOREST.ground }, [...FOREST.inset], [...FOREST.edge]],
-    [{ near: 10, far: 30, pull: 1 }, { near: 6, far: 26, pull: 1 }, { 1: 0.6, 2: 1, 3: 0.15 }, [0.1, 0.9], [0.495, 0.525]]);
+    [{ near: 10, far: 30, pull: 1 }, { near: 6, far: 26, pull: 1 }, { 1: 0.6, 2: 1, 3: 0.15 }, [0.1, 0.9], [0.485, 0.515]]);
 });
 
 test('FOREST1: off, the scatter is DFU\'s byte for byte - no `forests`, a desert, or an archive with no Tree table', () => {

@@ -287,7 +287,8 @@ test('WOD6: a region whose pack failed is tried again off the chain and lands in
   // is its own list's - read through its index into the new one, it was another instance's (or none)
   const p0 = new WodWorld({ regions: () => [], prefabs: async () => prefabTexts(), pack: async (r) => packOf(r) }, { warn: () => {}, schedule: () => {} });
   await p0.open(); p0.noteRegion(0); await p0.settle();
-  const [pick] = p0.picksFor({ mapPixelX: 625, mapPixelY: 418, hasLocation: false, mapRegionIndex: -1, worldHeight: 50 });
+  // PIN MOVED (KIT88, Daggerfall Ultimate): the Project's 0.4.0 places - a site of region 0 that has spawners
+  const [pick] = p0.picksFor({ mapPixelX: 232, mapPixelY: 131, hasLocation: false, mapRegionIndex: -1, worldHeight: 50 });
   const id = p0.session.locationID[pick.index];
   assert.equal(pick.locationID, id);
   p0.session = { locationID: new Int32Array(0) };   // swapped whole by a landing, as _landLate does

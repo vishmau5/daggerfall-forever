@@ -471,7 +471,7 @@ export function handToHandAttackDamage(attacker, target, damageMod, isPlayer, ro
   const min = handToHandMinDamage(h2h);
   const max = handToHandMaxDamage(h2h);
   let damage = min + Math.floor(rolls() * (max + 1 - min));  // Range(min, max+1)
-  if (isPlayer && info?.wraps) damage = weaponDamageMods(info.wraps, damage);   // HAND-WRAPS: the wraps' own lines over the fist's roll, as a weapon's over its own
+  if (isPlayer && info?.wraps) damage = weaponDamageMods(info.wraps, damage, attacker);   // HAND-WRAPS: the wraps' own lines over the fist's roll, as a weapon's over its own
   damage += damageMod;
   // FormulaHelper.cs:786 reads Stats.LiveStrength here exactly as the
   // weapon path does (:755) - AUDIT 18: this arm read the RAW stat, so

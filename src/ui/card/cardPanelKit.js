@@ -102,6 +102,22 @@ const CHROME_CSS = `
 :root[data-plus-theme="stone"] .card-panel-root { --cp-dim: ${STONE_DIM}; --cp-word: ${STONE_WORD}; --cp-red: ${STONE_RED}; }
 @media (pointer: coarse) { .card-panel-root button, .card-panel-root .fold { min-height: 44px; } .card-panel-root .fold { width: 44px; } }
 `;
+/** ANDROID-TABLE: a phone on its side - a finger, and little height. */
+const PHONE_MEDIA = '(pointer: coarse) and (max-height: 480px)';
+/**
+ * ANDROID-TABLE: a panel on a phone held sideways, laid after its own geometry: the screen's width inside the notch and
+ * the gesture bar (a box centred by `left: 50%` was held to half the screen, and a hand broke into rows), and its presses
+ * kept in reach at the foot however long the panel is. The King's Gambit lays a phone sheet of its own.
+ */
+const PHONE_CSS = `
+@media ${PHONE_MEDIA} {
+.card-panel-root { left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);
+  transform: none; width: auto; min-width: 0; max-width: 760px; margin: 0 auto; max-height: calc(100vh - 12px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+.card-panel-root .tableacts { position: sticky; bottom: -10px; z-index: 3; margin: 6px -12px 0; padding: 6px 12px 10px; background: #14171c; }
+}
+`;
+/** The phone's layout for one panel's root selector. */
+export const cardPanelPhoneCss = (/** @type {string} */ root) => PHONE_CSS.replaceAll(CHROME_ROOT, root);
 /** The chrome for one panel's root selector. */
 export const cardPanelChromeCss = (/** @type {string} */ root) => CHROME_CSS.replaceAll(CHROME_ROOT, root);
 

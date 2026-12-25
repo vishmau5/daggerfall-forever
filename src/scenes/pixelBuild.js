@@ -999,6 +999,7 @@ export function createPixelBuild(host) {
         await stepsBreathing(componentsSteps(nav), () => breather.breathe());
         population = livingWorldOn() ? new LivingTown(nav, {
           ...livingOf,
+          sliceMs: /** @type {any} */ (globalThis).DffAndroid ? 3 : 0,   // TOWN-SLICE (Daggerfall Ultimate): a phone plans the town's day a few milliseconds a frame, never all of it in one
           makePerson: (archive, guard) => {
             const person = new ResidentWalker(nav, { archive, guard, frameCount: (rec, a) => personTex.get(a).getFrameCount(rec), collider: personCollider, groundY: personGroundY });
             personBatches.set(person, renderer.createBillboardBatch(archive, 0, { w: 1, h: 1 }, [[0, 0, 0]]));

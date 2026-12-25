@@ -1,5 +1,6 @@
 // AUDIT 18 pins. Each one is mutation-proven: restoring the defect it
 // describes FAILS it. See bible/Home.md "Audits".
+import '../lawAsWritten.js';   // DFU's fatigue by the minute (Daggerfall Ultimate's running stamina off)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -411,7 +412,8 @@ test('AUDIT 18 F8: fatigue drains ONCE per minute-change, not once per caught-up
   // `lastGameMinutes != gameMinutes`, so a multi-minute jump costs one
   // minute's fatigue. Draining per round would bill 10x here.
   const drained = { n: 0 };
-  tickPlayerMinutes({ entity: tickEntity(), classicMinutes: 0, dt: 50, sinks: tickSinks(drained), rolls: () => 0.5 });
+  // PIN MOVED (KIT106, KIT108, Daggerfall Ultimate): walking and running charge the band nothing - the water still does, so it is asked there
+  tickPlayerMinutes({ entity: tickEntity(), classicMinutes: 0, dt: 50, sinks: tickSinks(drained), activity: { swimming: true }, rolls: () => 0.01 });
   assert.equal(drained.n, charged(11), 'ten minutes of catch-up still costs one minute of fatigue (DFU\'s 11, on BALANCE1\'s scale)');
   // And no minute change costs nothing at all.
   const none = { n: 0 };
@@ -422,26 +424,25 @@ test('AUDIT 18 F8: fatigue drains ONCE per minute-change, not once per caught-up
 test('AUDIT 18 F8: the fatigue band and Athleticism, truncated AFTER the multiply', () => {
   const run = (activity, mult) => {
     const d = { n: 0 };
-    tickPlayerMinutes({ entity: tickEntity(), classicMinutes: 0, dt: 5, sinks: tickSinks(d), activity, fatigueMultiplier: mult, rolls: () => 0.5 });
+    tickPlayerMinutes({ entity: tickEntity(), classicMinutes: 0, dt: 5, sinks: tickSinks(d), activity, fatigueMultiplier: mult, rolls: () => activity.roll ?? 0.5 });
     return d.n;
   };
-  assert.equal(run({ running: false, swimming: false }, 1.0), charged(11));
-  assert.equal(run({ running: true, swimming: false }, 1.0), charged(88));
+  // PIN MOVED (KIT106, KIT108, Daggerfall Ultimate): walking and running are free of the band - a sprint pays as it goes
+  // (combat/bunnyfall/dodgeCost.js) - and the band's own arms are the wall's 22 and the water's: 11 kept afloat, 44 not
+  for (const m of [1, 0.9, 0.8]) assert.deepEqual([run({ running: false }, m), run({ running: true }, m)], [0, 0], `on foot, x${m}`);
+  const arm = { 11: { swimming: true, roll: 0.01 }, 22: { climbing: true }, 44: { swimming: true, roll: 0.99 } };
+  for (const l of [11, 22, 44]) assert.equal(run(arm[l], 1.0), charged(l), `${l}`);
   // PlayerEntity.cs:405 casts to int AFTER the multiply: 11 -> 9, 88 -> 79 in DFU - and BALANCE1's scale rides the
   // same multiply, truncated once (a trunc before the scale would leave a fraction, and read unlike `charged`)
-  assert.equal(run({ running: false, swimming: false }, 0.9), charged(11, 0.9));
-  assert.equal(run({ running: true, swimming: false }, 0.9), charged(88, 0.9));
+  for (const l of [11, 22, 44]) assert.equal(run(arm[l], 0.9), charged(l, 0.9), `${l} at x0.9`);
   // TRUNCATED, NOT ROUNDED (the pre-merge audit 0927b: at 0.9 the scaled 7.425 and 59.4 read the same either way, so the
   // x0.8 rows carry the pin - 6.6 and 52.8 truncate to 6 and 52 and would round to 7 and 53)
-  assert.equal(run({ running: false, swimming: false }, 0.8), charged(11, 0.8));
-  assert.equal(run({ running: true, swimming: false }, 0.8), charged(88, 0.8));
+  for (const l of [11, 22, 44]) assert.equal(run(arm[l], 0.8), charged(l, 0.8), `${l} at x0.8`);
   // ...and whatever the scale, every row where a truncation and a rounding part is held to the truncation
-  const parting = [[11, 1], [22, 1], [44, 1], [88, 1], [11, 0.9], [88, 0.9], [11, 0.8], [88, 0.8]]
+  const parting = [11, 22, 44].flatMap((l) => [1, 0.9, 0.8].map((m) => [l, m]))
     .filter(([l, m]) => Math.trunc(l * m * FATIGUE_DRAIN_SCALE) !== Math.round(l * m * FATIGUE_DRAIN_SCALE));
   assert.ok(parting.length > 0, 'some row tells a trunc from a round at this scale');
-  for (const [l, m] of parting.filter(([l]) => l === 11 || l === 88)) {
-    assert.equal(run({ running: l === 88, swimming: false }, m), charged(l, m), `${l} at x${m}`);
-  }
+  for (const [l, m] of parting) assert.equal(run(arm[l], m), charged(l, m), `${l} at x${m}`);
   // (the pre-merge audit 0927b F3: derived, not typed - a turn of the scale is its constant and balance1's pins alone)
 });
 

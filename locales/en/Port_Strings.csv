@@ -13027,3 +13027,108 @@ rvn.page.off,Revenants are turned off in settings.
 menu.mods.depError,Dependency error
 menu.mods.requires,Requires
 menu.mods.sharedAssets,Shared Assets
+cards.rummy.title,Rummy
+cards.rummy.press.play,Play Rummy
+cards.rummy.press.deal,Deal
+cards.rummy.press.deck,Draw from the deck
+cards.rummy.press.take,Take the discard
+cards.rummy.press.lay,Lay down
+cards.rummy.press.add,Add to a meld
+cards.rummy.press.discard,Discard
+cards.rummy.held,"{n, plural, one {# card} other {# cards}}"
+cards.rummy.rules,"Make sets of 3 or 4 cards of one rank, or runs of 3 or more in one suit. Each turn, draw a card, lay down what you can, then discard one. The first to empty their hand wins."
+cards.rummy.step.draw,Your turn. Draw from the deck or take the top discard.
+cards.rummy.step.play,"Choose cards to lay down or add to a meld, then discard one to end your turn."
+cards.rummy.step.taken,You cannot discard the card you just took.
+cards.rummy.step.wait,{name} is thinking...
+cards.rummy.count,"The deck ran out. Points left in hand: you {mine}, {name} {theirs}."
+cards.rummy.log.deck,{name} draws from the deck.
+cards.rummy.log.take,{name} takes {card}.
+cards.rummy.log.lay,{name} lays down {cards}.
+cards.rummy.log.add,{name} adds {card} to a meld.
+cards.rummy.log.discard,{name} discards {card}.
+homestead.small,Small House
+homestead.hall,Main Hall
+homestead.garden,Garden
+homestead.bedrooms,Bedrooms
+homestead.tower,Mage Tower
+homestead.greenhouse,Greenhouse
+homestead.trophyRoom,Trophy Room
+homestead.alchemyLab,Alchemy Laboratory
+homestead.storeroom,Storeroom
+homestead.library,Library
+homestead.armory,Armory
+homestead.kitchen,Kitchen
+homestead.tab,Homestead
+homestead.claim,Buy this land ({gold} gold)
+homestead.hint,"Face open, fairly level ground away from towns and roads, then buy it."
+homestead.badLand,"You cannot build here: the ground is too steep, or too near water, a road or a town."
+homestead.tooMany,You hold as many homesteads as you may.
+homestead.poor,You need {gold} gold.
+homestead.claimed,This land is yours. Raise your house from the drafting table.
+homestead.build,Build: {name}
+homestead.furnish,Furnish: {name}
+homestead.done,Finished: {name}.
+homestead.mats,"Timber {timber}, stone {stone}, iron {iron}"
+homestead.buyRest,You are short of materials. Press again to buy the rest for {gold} gold.
+homestead.cut,Cut timber (1 hour)
+homestead.quarry,Quarry stone (1 hour)
+homestead.foes,Not while enemies are near.
+homestead.full,The pile can hold no more.
+homestead.steward,Hire a steward ({gold} gold)
+homestead.hired,Your steward will gather materials for the homestead every day.
+homestead.style,Change the look
+homestead.leave,Give up this land
+homestead.leaveSure,Press again to give up this land and the house on it.
+homestead.packFirst,First pack up everything you have set down on this land.
+homestead.left,You give up the land and get {gold} gold back.
+homestead.bench,Drafting Table
+homestead.bed,Your Bed
+homestead.stewardName,Steward
+features.dffHomesteads.title,Homesteads
+features.dffHomesteads.note,"Buy land in the wilderness and build a house on it, room by room, from the Homestead tab of Build mode."
+castle.keep,Keep
+castle.walls,Curtain Walls
+castle.towers,Towers
+castle.barracks,Barracks
+castle.chapel,Chapel
+castle.tab,Castle
+castle.lord,Lord
+castle.lady,Lady
+castle.title,{title} of {region}
+castle.petition,Petition the crown for the title {title} ({gold} gold)
+castle.needs,"The crown asks for level {level}, legal standing {legal} in this region and standing {noble} with its nobles. Yours: {hasLevel}, {hasLegal}, {hasNoble}."
+castle.refused,The crown refuses your petition.
+castle.granted,"The crown grants your petition. You are now {title}, and may raise a castle in the region."
+castle.claim,Raise your castle here
+castle.hint,"Face a wide, fairly level stretch of open ground away from towns and roads."
+castle.wrongRegion,Your castle must stand in the region you rule: {region}.
+castle.claimed,The ground is marked out. Raise your castle from the drafting table.
+castle.vault,Treasury: {gold} gold. Taxes: {day} gold a day.
+castle.withheld,The region pays you nothing while its law stands against you.
+castle.collect,Empty the treasury
+castle.collected,You take {gold} gold from the treasury.
+castle.tax,Taxes: {rate}
+castle.light,light
+castle.fair,fair
+castle.heavy,heavy
+castle.idle,No one waits at your court. Petitioners come once a week.
+castle.plea.harvest,At court: a farmer has lost the harvest and asks for your help.
+castle.plea.debt,At court: a widow asks you to pay what her husband owed.
+castle.plea.well,At court: the villagers ask you for a new well.
+castle.grant,Grant it ({gold} gold)
+castle.deny,Refuse
+castle.thanks,The people speak well of their ruler.
+castle.denied,The petitioner leaves with nothing.
+castle.throne,Your Throne
+castle.guard,Castle Guard
+castle.left,You give up the castle. The title remains yours.
+features.dffCastles.title,Lordship and Castles
+features.dffCastles.note,"Earn a title from the crown of a region, raise a castle there and rule it, from the Castle tab of Build mode."
+features.dffRedMoon.title,The Red Moon
+features.dffRedMoon.note,"About every two weeks, on a random day, there is no sun, only a red moon. The dead rise around you outdoors until their necromancer falls."
+dff.redMoon.eve,"Masser rises red tonight. Tomorrow the sun will not, and the dead will walk. Be indoors by midnight."
+dff.redMoon.red,"There is no sun today. A red moon stands alone in the sky, and the graves are opening."
+dff.redMoon.lord,{name} has come for you. Slay the necromancer and the dead will rest.
+dff.redMoon.slain,The necromancer is dead. The graves near you are quiet for the rest of this day.
+dff.redMoon.over,"The red moon sets, and its dead fall with it. The sun will rise again."

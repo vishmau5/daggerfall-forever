@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { PlayerMotor, FIXED_DT, CAPSULE_RADIUS, STEP_OFFSET, CAPSULE_HEIGHT } from '../../src/player/motor.js';
 import { Collider } from '../../src/player/collider.js';
 import { createCoverIndex, FELLED, COVER_TRUNK_R, COVER_RADIUS_FRAC, COVER_CROWN_FROM, COVER_HEIGHT_FRAC } from '../../src/ai/cover.js';
-import { flatBody, flatBodies, footShare, jungleBody } from '../../src/world/propBodies.js';
+import { flatBody, flatBodies, flatBodyTiers, footShare, jungleBody, jungleBodyTiers, lptBodyTiers } from '../../src/world/propBodies.js';
 import { keepOffBodies } from '../../src/player/bodyClamp.js';
 import { JUNGLE_MEASURES } from '../../src/world/jungle/jungleModels.js';
 
@@ -135,7 +135,8 @@ test('PROP-BODIES the foot, measured: the median, over the rows between a step o
   const size = { w: 3, h: 4 };
   assert.equal(footShare(t, 0, size), 0.2);
   assert.equal(footShare(t, 0, size), 0.2, 'kept');
-  assert.equal(flatBody([0, 0, 0], t, 205, 0, size).r, 0.2 * 3 / 2);
+  // PIN MOVED (KIT111, Daggerfall Ultimate): a body is fitted to the picture band by band (below); the foot's share is a flat's with no picture to fit
+  near(flatBody([0, 0, 0], { getDFBitmap: () => null }, 205, 0, size).r, (2 * COVER_RADIUS_FRAC * 3) / 2);
   // a row that is two thin roots 8 texels apart is two texels of picture, not eight
   const roots = { getDFBitmap: () => ({ width: 10, height: 20, data: Uint8Array.from({ length: 200 }, (_, i) => (i % 10 === 1 || i % 10 === 8 ? 7 : 0)) }) };
   assert.equal(footShare(roots, 0, size), 0.2);
@@ -143,20 +144,47 @@ test('PROP-BODIES the foot, measured: the median, over the rows between a step o
   assert.ok(STEP_OFFSET === 0.5 && CAPSULE_HEIGHT === 1.8, 'the band the rows above are cut for');
 });
 
+const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} beside ${b}`);
+const tiersOf = (list) => list.map((b) => [b.r, b.h, b.lift].map((v) => Math.round(v * 1000) / 1000));
+
+test('KIT111 (Daggerfall Ultimate) a body fits its picture: a box is one cylinder, a stepped boulder three - each a band\'s own width - the air under a picture none of it; a tree a thin trunk and, over a head, the boughs one can climb to; with no picture, the trunk and the foot the cover stands', () => {
+  const size = { w: 2, h: 3 };
+  assert.deepEqual(tiersOf(flatBodyTiers([0, 0, 0], pic(Array(20).fill(6)), 205, 0, size)), [[0.6, 3, 0]], 'a box');
+  const boulder = pic([...Array(6).fill(2), ...Array(7).fill(6), ...Array(7).fill(10)]);
+  assert.deepEqual(tiersOf(flatBodyTiers([0, 0, 0], boulder, 504, 5, size)), [[1, 1.08, 0], [0.6, 1.08, 1.08], [0.2, 0.84, 2.16]], 'wide at its foot, narrow at its top');
+  assert.deepEqual(tiersOf(flatBodyTiers([0, 0, 0], pic([...Array(5).fill(0), ...Array(10).fill(6), ...Array(5).fill(0)]), 205, 0, { w: 2, h: 4 })), [[0.6, 2, 1]], 'as tall as what is drawn, from where it is drawn');
+  const oak = pic([...Array(10).fill(10), ...Array(10).fill(2)]), tall = { w: 3.9, h: 7.4 };
+  const [stem, boughs] = flatBodyTiers([0, 0, 0], oak, 504, 13, tall, { tree: true });
+  near(stem.r, 0.39); near(stem.h, 3.7); near(boughs.lift, 3.7); near(boughs.h, 3.7);
+  assert.ok(boughs.r < 3.9 / 2, 'the boughs narrower than the crown that is drawn');
+  assert.deepEqual(tiersOf(flatBodyTiers([0, 0, 0], null, 504, 13, tall, { tree: true })), [[COVER_TRUNK_R, 3.33, 0]], 'a tree with no picture: the trunk its cover stands');
+  assert.deepEqual(tiersOf(flatBodyTiers([0, 0, 0], null, 504, 5, size)), [[0.7, 2.7, 0]], 'and a rock its foot');
+  // a 3D tree by its own mesh's measures, at its scale; a jungle tree the trunk it had, and its upper stem over it
+  const c = [0, 0, 0], lpt = lptBodyTiers(c, '504_13', tall, 1, oak, 504, 13, tall, { tree: true }), twice = lptBodyTiers(c, '504_13', tall, 2, oak, 504, 13, tall, { tree: true });
+  assert.ok(lpt.length >= 1 && lpt.every((b) => b.c === c && b.nature && b.body));
+  near(twice.at(-1).r, lpt.at(-1).r * 2);
+  for (let s = 0; s < JUNGLE_MEASURES.length; s++) {
+    const [trunkOf, upper] = jungleBodyTiers(c, s, 1.2);
+    assert.deepEqual(trunkOf, jungleBody(c, s, 1.2));
+    if (upper) near(upper.lift, trunkOf.h);
+  }
+});
+
 test('PROP-BODIES which flats: a tree its trunk - the tree table\'s and the records Windfall sways Full; a still record and every prop its measured foot; the flora Windfall sways Low or Medium none, whatever the pixel\'s climate; nothing under a step; never a person, a town animal, a light, a marker or treasure; a jungle tree its own girth (mutants: the Full tier flora; the flora solid; the flora by the pixel\'s climate; the step unasked; the archives that are never cover a body)', () => {
   const t = pic(Array(20).fill(6));
   const size = { w: 2, h: 3 };
   const tree = flatBody([0, 0, 0], t, 504, 13, { w: 3.9, h: 7.4 }, { tree: true });
-  assert.deepEqual([tree.r, tree.h], [Math.min(3.9 * COVER_RADIUS_FRAC, COVER_TRUNK_R), 7.4 * COVER_CROWN_FROM]);
+  // PIN MOVED (KIT111, Daggerfall Ultimate): as wide as its trunk is drawn (six of this picture's ten texels), at most 1.35 m
+  near(tree.r, (0.6 * 3.9) / 2); near(tree.h, 7.4 * COVER_CROWN_FROM);
   const full = flatBody([0, 0, 0], t, 504, 11, { w: 6.1, h: 10.3 });   // a tree the tree table does not name, Full
-  assert.deepEqual([full.r, full.h], [COVER_TRUNK_R, 10.3 * COVER_CROWN_FROM]);
+  near(full.r, 1.35); near(full.h, 10.3 * COVER_CROWN_FROM);   // the widest a trunk's picture is read
   assert.equal(flatBody([0, 0, 0], t, 504, 21, size), null, 'a tall flower (Low)');
   assert.equal(flatBody([0, 0, 0], t, 504, 27, size), null, 'a bush (Medium)');
   assert.equal(flatBody([0, 0, 0], t, 500, 1, size), null, 'the rainforest\'s cover - the jungle\'s floor, in a mountain pixel too');
   const rock = flatBody([0, 0, 0], t, 504, 5, size);
-  assert.deepEqual([rock.r, rock.h, rock.body], [0.6, 3 * COVER_HEIGHT_FRAC, true], 'a still record its measured foot');
-  assert.equal(flatBody([0, 0, 0], t, 205, 0, size).r, 0.6, 'a prop its measured foot');
-  assert.equal(flatBody([0, 0, 0], t, 205, 0, { w: 2, h: 0.5 }), null, 'under a step');
+  near(rock.r, 0.6); near(rock.h, 3); assert.equal(rock.body, true, 'a still record its measured width, to its drawn top');
+  near(flatBody([0, 0, 0], t, 205, 0, size).r, 0.6);
+  assert.equal(flatBody([0, 0, 0], t, 205, 0, { w: 2, h: 0.49 }), null, 'under a step');
   for (const archive of [199, 201, 210, 216]) assert.equal(flatBody([0, 0, 0], t, archive, 0, size), null, `archive ${archive}`);
   assert.equal(flatBody(Object.assign([0, 0, 0], { noCover: true }), t, 205, 0, size), null, 'a person');
   const centers = [[0, 0, 0], [1, 0, 1]];
@@ -198,10 +226,12 @@ test('PROP-BODIES the index: a body is filed beside the cover, never in it - no 
 test('PROP-BODIES the hosts: the motor clamps after the arena\'s clamp, each step; every host files its flats\' bodies beside their cover - the stream once a group by the record\'s own size, the jungle\'s trunks, the scaled flats; the city, the rooms and the dungeon (mutants: by source)', () => {
   assert.match(rd('src/player/motor.js'), /if \(this\.arena\) this\._keepInArena\(\);[^\n]*\n\s*keepOffBodies\(this, CAPSULE_RADIUS\);/);
   const w = rd('src/scenes/pixelBuild.js');
-  assert.match(w, /await naturePicture\([^\n]*\n\s*coverItems\.push\(\.\.\.flatBodies\(t, archive, record, plain, centers, \{ tree: g\.natureSet\.has\(archive\) && isTreeRecord\(g\.natureBase\(archive\), record\) \}\)\);/);
-  assert.match(w, /const species = g\.species, record = JUNGLE_SPECIES\[species\]\.record;\n\s*g\.centers\.forEach\(\(c, i\) => coverItems\.push\(jungleBody\(c, species, g\.own\[i\]\)\)\);/);
+  // PIN MOVED (KIT111, Daggerfall Ultimate): a flat a 3D tree stands for takes that tree's bodies at its own scale instead; a jungle tree its upper stem too
+  assert.match(w, /await naturePicture\([^\n]*\n\s*const isTree = g\.natureSet\.has\(archive\) && isTreeRecord\(g\.natureBase\(archive\), record\);\n\s*if \(!far\) coverItems\.push\(\.\.\.flatBodies\(t, archive, record, plain, centers, \{ tree: isTree \}\)\);/);
+  assert.match(w, /for \(const b of lptBodyTiers\(c, lpt\.key, lpt\.size, treeScale, t, archive, record, plain, \{ tree: isTree \}\)\) coverItems\.push\(b\);/);
+  assert.match(w, /const species = g\.species, record = JUNGLE_SPECIES\[species\]\.record;\n\s*g\.centers\.forEach\(\(c, i\) => \{ for \(const b of jungleBodyTiers\(c, species, g\.own\[i\]\)\) coverItems\.push\(b\); \}\);/);
   assert.match(w, /coverItems\.push\(coverProxy\(c, size\)\);\n\s*coverItems\.push\(\.\.\.flatBodies\(t, archive, record, size, centers, \{ tree: natureSet\.has\(archive\) && isTreeRecord\(natureBase\(archive\), record\) \}\)\);/);
-  assert.match(rd('src/scenes/exterior.js'), /collider\.cover\.add\('prop-bodies', flatBodies\(t, archive, record, plain, centers, \{ tree: archive === natureArchive && isTreeRecord\(natureArchive, record\) \}\)\);/);
+  assert.match(rd('src/scenes/exterior.js'), /const isTree = archive === natureArchive && isTreeRecord\(natureArchive, record\);[\s\S]{0,3000}?collider\.cover\.add\('prop-bodies', flatBodies\(t, archive, record, plain, centers, \{ tree: isTree \}\)\);/);
   assert.match(rd('src/scenes/interiorContext.js'), /collider\.cover\.add\('prop-bodies', flatBodies\(t, archive, record, size, centers\)\);/);
   assert.match(rd('src/scenes/dungeonContext.js'), /coverItems\.push\(\.\.\.flatBodies\(t, archive, record, size, based\)\);/);
 });

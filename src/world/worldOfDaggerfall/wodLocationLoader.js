@@ -276,7 +276,8 @@ export function pickLocationsScan(tile, session, getPrefab, pathsPoint = null, s
     // :103-115 - a tile that already holds a location: a type-0
     // instance ANYWHERE in the list ends the whole call; type 2 skips.
     if (st.hasLocation) {
-      if (t === 0) return st.out;
+      // KIT87: Location Loader's sites stand several to a pixel, so a tile held by them alone ends at none of them
+      if (t === 0 && !(st.llOnly && (px !== worldX[i] || py !== worldY[i] || (session.ll && session.ll[i])))) return st.out;
       else if (t === 2) continue;
     }
     // :117-134 - the sea: the same two arms.
@@ -328,6 +329,7 @@ function considerInstance(st, session, i, t) {
     const rot = session.rotY[i] / 100, scale = session.scale[i] / 1000;
     const rect = llRect(tx, ty, prefab, rot, scale, t !== 0);   // KIT88: a rock field spills over the edge
     if (!rect) return;
+    rect.ll = { cx: tx, cy: ty, rot, scale };   // LL-SITES: how its pieces stand in it, for the road, the gate and the woods to ask (road/roadClearance.js siteObjectXZ)
     if (st.siteClear && !st.siteClear(session.prefab[i], prefab, rect)) return;
     const flatten = t === 0;
     if (flatten) {

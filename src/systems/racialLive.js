@@ -17,7 +17,7 @@
 // of anything under systems/ and the cycle is back.
 //
 // It also proved something worth writing down: loading a module in
-// ISOLATION does not show a cycle. `node -e "import('./formulas.js')"`
+// ISOLATION does not show a cycle. `node -e "import('../combat/formulas.js')"`
 // passed cleanly with the bad import in place, because formulas.js
 // happened to be the entry; the failure only appeared when another
 // module got there first. Import order decides who lands in the dead

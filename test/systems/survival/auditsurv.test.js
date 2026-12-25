@@ -241,7 +241,7 @@ test('AUDIT SURV C: what the player is told - a vampire\'s strip has no hunger o
   assert.equal(usableItem(skin), true); assert.equal(usableItem(createSurvivalItem(TEMPLATE.Rations)), true);
   assert.equal(usableItem({ group: 'Books', templateIndex: 0 }), true); assert.equal(usableItem({ group: 'Drugs', templateIndex: 0 }), true, 'a drug');
   assert.equal(usableItem({ group: 'Weapons', templateIndex: 113 }), false, 'a dagger has no use arm');
-  assert.equal(usableItem({ group: 'Armor', templateIndex: 102 }), false); assert.equal(usableItem({ group: 'Gems', templateIndex: 0 }), false);
+  assert.equal(usableItem({ group: 'Armor', templateIndex: 102 }), false); assert.equal(usableItem({ group: 'Gems', templateIndex: 0 }), true, 'a gem is an ingredient, tasted (PIN MOVED: Daggerfall Ultimate\'s alchemy)');
   assert.equal(usableItem({ group: 'Weapons', templateIndex: 113, questItem: true }), true, 'a quest item is watched');
   assert.equal(usableItem(null), false);
   const invSrc = read('src/ui/enhanced/enhancedInventory.js');

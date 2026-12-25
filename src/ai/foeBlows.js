@@ -30,7 +30,7 @@ import {
   TELL_FEINT_FADE as FEINT_FADE,
 } from './blowShapes.js';
 import { getPref } from '../systems/uiPrefs.js';
-import { blowFamily as bfBlowFamily } from './blowShapes.js';   // BF-REN1
+import { blowFamily as bfBlowFamily, BF_REN1_KINDS } from './blowShapes.js';   // BF-REN1
 /** @type {Record<string, number>} BF-REN1: the level from which an ordinary foe throws blows, by family */
 const BF_BLOW_TIER_BY_FAMILY = Object.freeze({ beast: 1, brute: 1, blade: 5 });
 import { isOnlinePage } from '../systems/online/onlineLane.js';
@@ -65,8 +65,9 @@ export function blowTier(entity) {
   const fam = getPref('bfFoeTells') !== false && isTacticalStaggerOn() ? BF_BLOW_TIER_BY_FAMILY[bfBlowFamily(entity.mobileType) ?? ''] : null;
   return (entity.level ?? 0) >= (fam ?? blowTierLevel()) || isElite(entity) || !!entity.champion || !!entity.revenant;
 }
-/** Does this foe telegraph at all? */
-export const throwsBlows = (entity) => blowTier(entity) && blowShapesOf(entity.mobileType, entity).length > 0;
+/** Does this foe telegraph at all? BF-REN1: with its switch off, the kinds it gave a family to throw none, as before it. */
+export const throwsBlows = (entity) => blowTier(entity) && blowShapesOf(entity.mobileType, entity).length > 0
+  && (getPref('bfFoeTells') !== false || !BF_REN1_KINDS.has(entity.mobileType));
 
 /** A blow wound up at `origin` facing `yaw` (atan2(dx, dz)), at `now`. TELL3: its `guard` - 'poise' (TELL1's meter) or
  *  'iron' (no meter: it lands; its wind-up TELL_IRON_EXTRA longer). TELL5: `windup` its drawn length (ai/tells.js

@@ -1,3 +1,4 @@
+// @ts-check
 // TOWN-CELLS (Daggerfall Ultimate): A TOWN DRAWN BY ITS PARTS. PERF4 made a map square's houses one mesh, a draw a texture - and so every
 // house of a town was turned and thrown away each frame, those behind the camera and behind the next street with the rest. The same mesh,
 // each texture's triangles in the order of the CELL_M squares they stand in: a draw takes the squares it can see, side by side ones as one run.

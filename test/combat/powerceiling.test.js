@@ -5,6 +5,7 @@
 // (tools/powerCeiling.mjs) - pinned here by the measurement, by execution through the real registries and runners with
 // the strongest kits minted by their own producers, and by a sweep of the source: every blow modifier and every guard
 // asks for its room.
+import '../lawAsWritten.js';   // the original's blow: no Bunnyfall bonus in the product (Daggerfall Ultimate's switches)
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

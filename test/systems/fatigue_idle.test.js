@@ -21,7 +21,8 @@ import { installRoleplayRealism } from '../../src/systems/roleplayRealism/rrInst
 import { setModSetting } from '../../src/systems/modSettings.js';
 import { mintCondition, setItemFields } from '../../src/systems/item/itemTemplates.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
-import { FATIGUE_DRAIN_SCALE } from '../../src/systems/statMods.js';
+import { FATIGUE_DRAIN_SCALE, FATIGUE_MULTIPLIER } from '../../src/systems/statMods.js';
+import { setPref } from '../../src/systems/uiPrefs.js';
 import { carriedWeight } from '../../src/systems/inventory.js';
 
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -37,21 +38,28 @@ function minute(activity, { roll = 0.5, e = entity() } = {}) {
   return n;
 }
 
-test('FATIGUE-IDLE: standing still on the ground costs nothing a minute - walking, running, climbing, swimming and a jump keep their amounts', () => {
+// PIN MOVED (KIT94, KIT106, KIT108, KIT112, Daggerfall Ultimate): walking and running cost nothing a minute either - the sprint has a cost of its
+// own as it goes (combat/bunnyfall/dodgeCost.js) and stamina climbs back by itself; a climb and a swim keep the band's on
+// exertion's scale, 0.4 now; a jump is one stamina point, 64 units, and never the last one.
+test('FATIGUE-IDLE: standing still, walking and running cost nothing a minute - climbing, swimming and a jump have their amounts', () => {
   assert.equal(minute({ standing: true }), 0, 'standing still: nothing');
-  assert.equal(minute({}), 8, 'walking: the walk (11 x BALANCE1\'s 0.75)');
-  assert.equal(minute({ standing: false }), 8, 'moving, said out loud: the walk');
-  assert.equal(minute({ running: true }), 66, 'running: the run');
-  assert.equal(minute({ standing: true, climbing: true }), 16, 'on a wall, the motor\'s grounded term says standing - the climb is charged');
-  assert.equal(minute({ standing: true, jumped: true }), 8, 'a jump from a standstill costs its jump');
+  assert.equal(minute({}), 0, 'walking: nothing');
+  assert.equal(minute({ standing: false }), 0, 'moving, said out loud: nothing');
+  assert.equal(minute({ running: true }), 0, 'running: nothing in the band');
+  assert.equal(minute({ standing: true, climbing: true }), 8, 'on a wall, the motor\'s grounded term says standing - the climb is charged');
+  assert.equal(minute({ standing: true, jumped: true }), FATIGUE_MULTIPLIER, 'a jump from a standstill costs its jump: one stamina point');
+  assert.equal(minute({ standing: true, jumped: true }, { e: entity({ fatigue: 100 }) }), 36, 'down to the last point');
+  assert.equal(minute({ standing: true, jumped: true }, { e: entity({ fatigue: FATIGUE_MULTIPLIER }) }), 0, 'and never that one: a jump makes nobody collapse');
+  setPref('bfRunStamina', false);
+  try { assert.equal(minute({ standing: true, jumped: true }), 4, 'the switch off: the original\'s 11 on the scale'); } finally { setPref('bfRunStamina', true); }
   // swimming keeps BOTH its amounts: the failed Swimming roll's 44 and the passed roll's walk (Dice100 against skill 30)
-  assert.equal(minute({ standing: true, swimming: true }, { roll: 0.9 }), 33, 'a failed roll in the water: the swim');
-  assert.equal(minute({ standing: true, swimming: true }, { roll: 0.01 }), 8, 'a passed roll in the water: the walk, never free - treading water is not standing on the ground');
+  assert.equal(minute({ standing: true, swimming: true }, { roll: 0.9 }), 17, 'a failed roll in the water: the swim');
+  assert.equal(minute({ standing: true, swimming: true }, { roll: 0.01 }), 4, 'a passed roll in the water: a quarter of it, never free - treading water is not standing on the ground');
   const resting = entity({ isResting: true });
   assert.equal(minute({}, { e: resting }), 0, 'and resting charges nothing, as it always has (S40)');
 });
 
-test('FATIGUE-IDLE: through the hosts\' own ticker at 60 fps - an hour standing still costs nothing, an hour walking 480, offline and online', () => {
+test('FATIGUE-IDLE: through the hosts\' own ticker at 60 fps - an hour standing still costs nothing, nor an hour walking, offline and online', () => {
   const idleHour = (standing, online) => {
     const e = entity({ isPlayer: true, stats: { strength: 50, endurance: 50 }, raceId: 0 });
     const t = { clock: 100000 };
@@ -71,8 +79,7 @@ test('FATIGUE-IDLE: through the hosts\' own ticker at 60 fps - an hour standing 
   for (const online of [false, true]) {
     const where = online ? 'online' : 'offline';
     assert.equal(idleHour(true, online), 0, `${where}: an hour standing still`);
-    const walked = idleHour(false, online);
-    assert.ok(walked >= 472 && walked <= 480, `${where}: an hour walking is the walk's 8 a minute (${walked})`);
+    assert.equal(idleHour(false, online), 0, `${where}: an hour walking`);
   }
 });
 

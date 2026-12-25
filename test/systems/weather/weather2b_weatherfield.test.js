@@ -214,7 +214,7 @@ test('WEATHER2b the controller and the hosts: the sky eases on the front\'s own 
   assert.match(w, /const fieldXZ = \(\) => \{ const p = walkMode \? player\.pos : cam\.pos, wc = state\.worldCoords\(p\); return \[\.\.\.fieldFromNative\(wc\.x, wc\.z\), altitudeOfWorldY\(p\[1\] - state\.compensation\[1\]\)\]; \};/, 'world: the player\'s place in the field - and its height above the sea (PRECIP1)');
   assert.match(w, /cellOfField\(c, \(x, z\) => \{ const n = nativeFromField\(x, z\); return state\.localFromWorld\(n\[0\], n\[1\]\); \}\)/, 'world: the cells back into the floating host space (WEATHER3g: through the one conversion)');
   assert.match(w, /weatherRespawn\(Math\.floor\(playerTicker\.classicMinutes\), maps\.getClimateIndex\(px\.x, px\.y\), Math\.random, fieldXZ\(\), climateAt\)/, 'world: the respawn samples the destination');
-  assert.equal((w.match(/applyClimateWeather\([^;]*fieldXZ\(\), climateAt\);/g) || []).length, 2, 'world: both travel arrivals sample the destination');
+  assert.equal((w.match(/applyClimateWeather\([^;]*fieldXZ\(\), climateAt\);/g) || []).length, 3, 'world: every travel arrival sample the destination');
   assert.match(e, /fieldOfPixelLocal\(_locPixel\.x, _locPixel\.y, eye\[0\], eye\[2\]\)/, 'exterior: the eye in the location\'s pixel');
   assert.match(e, /cellOfField\(c, \(x, z\) => pixelLocalOfField\(_locPixel\.x, _locPixel\.y, x, z\)\)/);
 });

@@ -29,7 +29,7 @@ test('GRIM1: DFO Grimoire is the UI panel\'s fourth look - the ENHANCED skin wit
   const ui = OVERHAUL_PANELS.find((p) => p.id === 'ui');
   const grim = ui.options.find((o) => o.id === 'dfo-grimoire');
   const plusLook = ui.options.find((o) => o.id === 'enhanced-plus');
-  assert.equal(grim.name, 'DFO Grimoire');
+  assert.equal(grim.name, 'Daggerfall Ultimate Grimoire');   // PIN MOVED (Daggerfall Ultimate): the look wears this game's name
   assert.equal(grim.skin, 'enhanced');
   assert.equal(grim.dress, 'grimoire');
   assert.equal(grim.vendor, 'grimoire-ui', 'the art is GrimoireUI\'s: the credits reach the pack through the look');

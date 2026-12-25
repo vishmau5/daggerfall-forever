@@ -2,6 +2,7 @@
 // (B), the crowd and the door (C), the hosts, the ground and the records (D). Every finding reproduced on the TACT4
 // head and pinned here red, then fixed. Driven on the real motor, attack component, collider and arrow flight.
 import '../modsOff.js';
+import '../lawAsWritten.js';   // the original's fights: no fight styles, no telegraph of Daggerfall Ultimate's
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -151,9 +152,9 @@ test('AUDIT TACT A3/D10: the brain\'s clock is the foes\' own time - a held fram
   setTacticsClock(() => T);
   // PIN MOVED (AUDIT TELL H1): and held under the dungeon's window that holds its foes, in all three hosts
   // PIN MOVED (RPT1026-FIGHTS WINDOW-ONLINE, scenes/windowWorld.js): online a dungeon's window holds its foes over a death alone (the world runs on under the rest)
-  assert.match(hostText('src/scenes/world.js'), /tickTactics\(foeFrameDt\(_questBoxHoldsFoes\(\) \|\| \(_mode\(\) === 'dungeon' && windowHoldsDungeon\(modes\?\.dungeonCtx\?\.uiOverlayActive, playerEntity\.health > 0 && !modes\?\.deathUp\?\.\(\)\)\) \? 0 : dt\)\);/);
-  assert.match(rd('src/scenes/exterior.js'), /tickTactics\(foeFrameDt\(_questBoxHoldsFoes\(\) \|\| \(_mode\(\) === 'dungeon' && !!modes\?\.dungeonCtx\?\.uiOverlayActive\) \? 0 : dt\)\);/);
-  assert.match(rd('src/scenes/dungeon.js'), /tickTactics\(foeFrameDt\(ctx\.uiOverlayActive \? 0 : dt\)\);/);
+  assert.match(hostText('src/scenes/world.js'), /tickTactics\(foeFrameDt\([^\n]*?_questBoxHoldsFoes\(\) \|\| \(_mode\(\) === 'dungeon' && windowHoldsDungeon\(modes\?\.dungeonCtx\?\.uiOverlayActive, playerEntity\.health > 0 && !modes\?\.deathUp\?\.\(\)\)\) \? 0 : dt \* combatSimScale\(\)\)\);/);
+  assert.match(rd('src/scenes/exterior.js'), /tickTactics\(foeFrameDt\(gamePaused\(\) \|\| _questBoxHoldsFoes\(\) \|\| \(_mode\(\) === 'dungeon' && !!modes\?\.dungeonCtx\?\.uiOverlayActive\) \? 0 : dt \* combatSimScale\(\)\)\);/);
+  assert.match(rd('src/scenes/dungeon.js'), /tickTactics\(foeFrameDt\(ctx\.uiOverlayActive \? 0 : dt \* combatSimScale\(\)\)\);/);
   assert.doesNotMatch(rd('src/ai/tactics.js'), /performance\.now/, 'never the wall');
 });
 
@@ -245,7 +246,7 @@ test('AUDIT TACT A7: a board for a target nobody fights any more is dropped - no
 test('AUDIT TACT: an opportunist (no token, a turned back) strikes but never telegraphs - a blow is a token holder\'s', () => {
   // PIN MOVED (TELL8: at me or at a peer it hunts - `tf` its target's feet; still a token holder's alone. The FEUD merge:
   // AUDIT ARENA-LADDER's bout-mate on the sand is targetFeet's own arm - blowAim folded into it)
-  assert.match(rd('src/ai/tactics.js'), /s\.state === 'engage' && b\.melee\.has\(ai\) && tf && ai\.canAct !== false/);
+  assert.match(rd('src/ai/tactics.js'), /s\.state === 'engage' && !kit113Stalk && b\.melee\.has\(ai\) && tf && ai\.canAct !== false/);
 });
 
 // ── D: the hosts, the ground ────────────────────────────────────────
@@ -434,7 +435,7 @@ test('AUDIT TACT C6/C7: inner swing doors and a dungeon\'s doors are doorways to
   const m = rd('src/scenes/worldModes.js');
   assert.match(m, /\.\.\.actionDoorSpots\(interiorCtx\.actions\?\.objects, player\.pos, 30\)/);
   assert.match(m, /doorBehind: doorDistanceOf\(eye, dir, targets, dungeonCtx\.collider\),/);
-  assert.match(rd('src/scenes/dungeonContext.js'), /clearDoorways\(foes, actionDoorSpots\(actions\.objects, playerFeet, 30\), collider, foeFrameDt\(dt\),/);
+  assert.match(rd('src/scenes/dungeonContext.js'), /clearDoorways\(foes, actionDoorSpots\(actions\.objects, playerFeet, 30\), collider, foeFrameDt\(simDt\),/);
   assert.match(rd('src/scenes/dungeon.js'), /doorBehind: doorDistanceOf\(eye, dir, targets, ctx\.collider\),/);
   assert.match(rd('src/scenes/exterior.js'), /doorBehind: _race\.doorDistance,/);
 });
@@ -477,10 +478,10 @@ test('AUDIT TACT D (coverage): the ground pass adds onto the frame, writes no de
 
 test('AUDIT TACT D (coverage): the watch resolves a telegraphed blow through the verdict AND the weight', () => {
   const g = rd('src/scenes/cityGuards.js');
-  assert.match(g, /const dmg = blowScaled\(g\.ai, calculateAttackDamage\(g\.entity, playerEntity, \{/);
+  assert.match(g, /\bdmg = blowScaled\(g\.ai, calculateAttackDamage\(g\.entity, playerEntity, \{/);
   // PIN MOVED (TELL6e, bible/12-Enhanced-AI/Feud-Arc.md 8.2): what the landing does is asked of the same weighed blow
   // PIN MOVED (AUDIT TELL L8): after the hurt, by what reached health
-  assert.match(g, /\}\)\);\n(?:\s*\/\/[^\n]*\n){4}\s*const hp0 = playerEntity\.health;[^\n]*\n\s*if \(dmg > 0\) \{ onPlayerHurt/, 'the weighed blow is what hurts him');
+  assert.match(g, /\}\)\);\n\s*\} finally \{[\s\S]{0,120}?\n\s*\}\n(?:\s*\/\/[^\n]*\n){4}\s*const hp0 = playerEntity\.health;[\s\S]{0,1500}?const finalDmg = blk\.damage;[\s\S]{0,300}?\n\s*if \(finalDmg > 0\) \{\n\s*onPlayerHurt/, 'the weighed blow is what hurts him');
 });
 
 test('AUDIT TACT (mutation survivor): a turned back is an opening - the waiting foe it is turned on goes in without a token; faced, it waits', () => {

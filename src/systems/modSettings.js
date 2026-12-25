@@ -9,7 +9,7 @@
 // defaults without a DOM.
 
 import { appStorage } from './appStorage.js'; // the one storage seam - localStorage lives there alone
-import { onlineForcedModSetting, onlineWholeModKey } from './online/onlineLane.js'; // MODS-ONLINE-2: online, the room's ground is forced and every other switch is the player's; REALM P0.2: and the balance mods whole
+import { onlineForcedModSetting, onlineWholeModKey, rollingAsTheRoom } from './online/onlineLane.js'; // MODS-ONLINE-2: online, the room's ground is forced and every other switch is the player's; REALM P0.2: and the balance mods whole
 import { FOOT_SKIN_COUNT, CLASS_SKINS, classSkinLabel } from '../player/classSkins.js'; // SKIN2: the class skins past the mod's sixteen
 import { t, localizedText } from './textManager.js'; // L10N4: every setting's description and option names in the player's language, read when they are read; DFU's own key where it has the same word
 
@@ -6869,11 +6869,30 @@ export function storedModSetting(vendor, key) {
   return load()[vendor]?.[key];
 }
 
+/** SETTINGS-KEPT: each vendor's resolved table, and what it was read from (modSettingsOf). */
+const _kept = new Map();
+let _keptGen = -1,
+  _keptStore = null,
+  _keptSearch = '';
 export function modSettingsOf(vendor) {
   const keys = MOD_SETTINGS[vendor]?.keys;
   if (!keys) throw new Error(`modSettingsOf: ${vendor} is not a vendored mod with switches`);
+  // SETTINGS-KEPT (Daggerfall Ultimate): five hosts ask a mod's whole table every frame - a hundred keys resolved anew for
+  // the answer of the frame before. Kept while nothing it reads has moved: the store itself, a write to it, the page's
+  // query (the online lane's forced keys). A room's base roll reads the shipped defaults (asTheRoom) and is never kept.
+  // Each asker still gets an object of its own.
+  const room = rollingAsTheRoom(), search = globalThis.location?.search ?? '', store = load();
+  if (_keptGen !== _generation || _keptStore !== store || _keptSearch !== search) {
+    _kept.clear();
+    _keptGen = _generation;
+    _keptStore = store;
+    _keptSearch = search;
+  }
+  const had = room ? undefined : _kept.get(vendor);
+  if (had) return { ...had };
   const out = {};
   for (const k of Object.keys(keys)) out[k] = modSetting(vendor, k);
+  if (!room) _kept.set(vendor, { ...out });
   return out;
 }
 

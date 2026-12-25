@@ -59,7 +59,8 @@ test('PERF-ON2 / PERF-CROWD: the host culls the peers AND the live crowd, by the
   // PERF-CROWD: and the townspeople, the watch, the foes, the piles, the
   // blow effects, the torches and the camps - the same list, never culled
   // at all until now, and in a town most of the frame's billboards.
-  assert.match(w, /if \(cullOn && livePersonBatches\.length\) \{[\s\S]{0,400}?if \(!billboardOutside\(b\)\) livePersonBatches\[keep\+\+\] = b;\n\s*else if \(renderer\.shadowReachBatch\(b\)\) castBatches\.push\(b\);[\s\S]{0,160}?livePersonBatches\.length = keep;/,
+  assert.match(w, /if \(cullOn && livePersonBatches\.length\) \{[\s\S]{0,400}?if \(!b\._behind && !billboardOutside\(b\)\) livePersonBatches\[keep\+\+\] = b;\n\s*else if \(renderer\.shadowReachBatch\(b\)\) castBatches\.push\(b\);[\s\S]{0,160}?livePersonBatches\.length = keep;/,
+    // PIN MOVED (TOWN-SIGHT, Daggerfall Ultimate): and one behind the houses is not drawn, its shadow kept the same way
     'the crowd is filtered IN PLACE - the cull mints no array of its own (SHADOW-REACH: a rejected townsman a shadow reaches goes to the casters\' list, which the frame already holds)');
   assert.doesNotMatch(w, /const peerBatchOutside/, 'one test for both lists, not two');
   // THE LIFT is the whole correctness of it: the sphere is stored about the

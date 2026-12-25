@@ -155,7 +155,7 @@ test('QL11 THE SWEEP, both ways: every kind has a producer in src/; every produc
     'gambit-won': ['src/scenes/gambitTableGame.js'],
     'gem-socketed': ['src/systems/reforge.js'],
     'herb-gathered': ['src/scenes/herbHost.js', 'src/systems/foraging/foragingInstall.js'],
-    'heart-star-held': ['src/net/starfall/starClaims.js'],   // T-A: the Heart-Star held, beside its `star-held` in one turn (test/net/starfall/star7_claims.test.js)
+    'heart-star-held': ['src/net/starfall/starClaims.js', 'src/scenes/quest/questBridge.js'],   // T-A: the Heart-Star held, beside its `star-held` in one turn (test/net/starfall/star7_claims.test.js)
     'hour-broken': ['src/net/superDungeon/sdClaims.js'],
     'ketch-boarded': ['src/scenes/ketch/ketchClient.js'],   // KETCH: the anchor-lift ridden up (test/scenes/ketch/ketch_client.test.js drives it)
     'ketch-cell-banked': ['src/scenes/ketch/ketchClient.js'],   // KETCH: my cell set, the ship's room's word
@@ -170,7 +170,7 @@ test('QL11 THE SWEEP, both ways: every kind has a producer in src/; every produc
     'serpent-slain': ['src/net/serpent/serpentClaims.js'],
     'dragon-slain': ['src/net/dragon/dragonClaims.js'],   // DRAGON4: the Dwarven Dragon's z1 receipt the service counted (test/net/dragon/dragon4_claims.test.js)
     'ship-struck': ['src/scenes/naval/navalHost.js'],
-    'star-held': ['src/net/starfall/starClaims.js'],   // STAR8: a fallen star's receipt the service counted (STAR7's carrier - test/net/starfall/star7_claims.test.js)
+    'star-held': ['src/net/starfall/starClaims.js', 'src/scenes/quest/questBridge.js'],   // STAR8: a fallen star's receipt the service counted (STAR7's carrier - test/net/starfall/star7_claims.test.js)
     'star-taken': ['src/net/firmament/firmamentBook.js'],
     'valkynaz-felled': ['src/scenes/eliteGates/egClient.js'],
     'warden-felled': ['src/net/ketch/ketchClaims.js'],   // KETCH: the Tonal Warden's k1 receipt the service counted (test/net/ketch/ketch_claims.test.js)

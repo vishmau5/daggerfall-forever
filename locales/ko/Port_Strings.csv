@@ -13027,3 +13027,108 @@ rvn.page.off,설정에서 레버넌트가 꺼져 있습니다.
 menu.mods.depError,종속성 오류
 menu.mods.requires,필수
 menu.mods.sharedAssets,공유 에셋
+cards.rummy.title,러미
+cards.rummy.press.play,러미 하기
+cards.rummy.press.deal,패 돌리기
+cards.rummy.press.deck,덱에서 뽑기
+cards.rummy.press.take,버린 카드 가져오기
+cards.rummy.press.lay,내려놓기
+cards.rummy.press.add,조합에 붙이기
+cards.rummy.press.discard,버리기
+cards.rummy.held,"{n, plural, other {#장}}"
+cards.rummy.rules,"같은 숫자 3~4장 또는 같은 무늬의 연속된 카드 3장 이상을 모으세요. 매 턴 카드를 한 장 뽑고, 가능한 조합을 내려놓은 뒤 한 장을 버립니다. 먼저 손패를 비우면 승리합니다."
+cards.rummy.step.draw,내 차례입니다. 덱에서 뽑거나 맨 위의 버린 카드를 가져오세요.
+cards.rummy.step.play,"내려놓거나 조합에 붙일 카드를 고른 뒤, 한 장을 버려 차례를 마치세요."
+cards.rummy.step.taken,방금 가져온 카드는 버릴 수 없습니다.
+cards.rummy.step.wait,{name} 생각 중...
+cards.rummy.count,"덱이 떨어졌습니다. 손에 남은 점수: 나 {mine}, {name} {theirs}."
+cards.rummy.log.deck,{name}: 덱에서 뽑음.
+cards.rummy.log.take,{name}: {card} 가져감.
+cards.rummy.log.lay,{name}: {cards} 내려놓음.
+cards.rummy.log.add,{name}: 조합에 {card} 붙임.
+cards.rummy.log.discard,{name}: {card} 버림.
+homestead.small,작은 집
+homestead.hall,큰 홀
+homestead.garden,정원
+homestead.bedrooms,침실
+homestead.tower,마법사의 탑
+homestead.greenhouse,온실
+homestead.trophyRoom,전리품실
+homestead.alchemyLab,연금술 실험실
+homestead.storeroom,창고
+homestead.library,서재
+homestead.armory,무기고
+homestead.kitchen,부엌
+homestead.tab,농가
+homestead.claim,이 땅 사기 ({gold} 골드)
+homestead.hint,마을과 길에서 떨어진 탁 트이고 평평한 땅을 바라본 뒤 구입하세요.
+homestead.badLand,"여기에는 지을 수 없습니다. 땅이 너무 가파르거나 물, 길, 마을과 너무 가깝습니다."
+homestead.tooMany,더 이상 농가를 가질 수 없습니다.
+homestead.poor,{gold} 골드가 필요합니다.
+homestead.claimed,이제 이 땅은 당신의 것입니다. 제도대에서 집을 지으세요.
+homestead.build,짓기: {name}
+homestead.furnish,가구 놓기: {name}
+homestead.done,완성: {name}.
+homestead.mats,"목재 {timber}, 석재 {stone}, 철 {iron}"
+homestead.buyRest,재료가 모자랍니다. 다시 누르면 나머지를 {gold} 골드에 삽니다.
+homestead.cut,나무 베기 (1시간)
+homestead.quarry,돌 캐기 (1시간)
+homestead.foes,적이 가까이 있을 때는 할 수 없습니다.
+homestead.full,더미에 더 쌓을 수 없습니다.
+homestead.steward,집사 고용 ({gold} 골드)
+homestead.hired,집사가 매일 농가에 쓸 재료를 모읍니다.
+homestead.style,외관 바꾸기
+homestead.leave,이 땅 포기하기
+homestead.leaveSure,다시 누르면 이 땅과 집을 포기합니다.
+homestead.packFirst,먼저 이 땅에 놓아둔 것을 모두 챙기세요.
+homestead.left,땅을 포기하고 {gold} 골드를 돌려받았습니다.
+homestead.bench,제도대
+homestead.bed,내 침대
+homestead.stewardName,집사
+features.dffHomesteads.title,농가
+features.dffHomesteads.note,야생의 땅을 사서 건축 모드의 농가 탭에서 방 하나씩 집을 짓습니다.
+castle.keep,본성
+castle.walls,성벽
+castle.towers,탑
+castle.barracks,병영
+castle.chapel,예배당
+castle.tab,성
+castle.lord,영주
+castle.lady,여영주
+castle.title,{region}의 {title}
+castle.petition,왕실에 {title} 칭호 청원하기 ({gold} 골드)
+castle.needs,"왕실의 요구: 레벨 {level}, 이 지역의 법적 평판 {legal}, 귀족들의 평판 {noble}. 현재: {hasLevel}, {hasLegal}, {hasNoble}."
+castle.refused,왕실이 청원을 거절했습니다.
+castle.granted,"왕실이 청원을 받아들였습니다. 새 칭호는 {title}이며, 이 지역에 성을 세울 수 있습니다."
+castle.claim,여기에 성 세우기
+castle.hint,마을과 길에서 떨어진 넓고 평평한 빈 땅을 바라보세요.
+castle.wrongRegion,성은 당신이 다스리는 지역에 세워야 합니다: {region}.
+castle.claimed,터를 잡았습니다. 제도대에서 성을 세우세요.
+castle.vault,금고: {gold} 골드. 세금: 하루 {day} 골드.
+castle.withheld,이 지역의 법이 당신에게 등을 돌린 동안에는 세금이 들어오지 않습니다.
+castle.collect,금고 비우기
+castle.collected,금고에서 {gold} 골드를 꺼냈습니다.
+castle.tax,세금: {rate}
+castle.light,가벼움
+castle.fair,공정함
+castle.heavy,무거움
+castle.idle,알현을 기다리는 사람이 없습니다. 청원자는 일주일에 한 번 옵니다.
+castle.plea.harvest,알현: 수확을 잃은 농부가 도움을 청합니다.
+castle.plea.debt,알현: 과부가 남편의 빚을 갚아 달라고 청합니다.
+castle.plea.well,알현: 마을 사람들이 새 우물을 청합니다.
+castle.grant,들어주기 ({gold} 골드)
+castle.deny,거절하기
+castle.thanks,백성들이 통치자를 칭송합니다.
+castle.denied,청원자가 빈손으로 떠납니다.
+castle.throne,당신의 왕좌
+castle.guard,성 경비병
+castle.left,성을 포기했습니다. 칭호는 그대로 남습니다.
+features.dffCastles.title,영주와 성
+features.dffCastles.note,"지역 왕실에서 칭호를 얻어 그곳에 성을 세우고, 건축 모드의 성 탭에서 다스립니다."
+features.dffRedMoon.title,붉은 달
+features.dffRedMoon.note,"약 2주에 한 번, 무작위로 정해진 날에 해가 뜨지 않습니다. 하늘에는 붉은 달만 떠 있고, 강령술사가 쓰러질 때까지 야외에서 주위의 죽은 자들이 일어납니다."
+dff.redMoon.eve,오늘 밤 매서가 붉게 떠오릅니다. 내일은 해가 뜨지 않고 죽은 자들이 걸어 다닐 것입니다. 자정 전에 실내로 들어가십시오.
+dff.redMoon.red,오늘은 해가 없습니다. 하늘에는 붉은 달만 떠 있고 무덤이 열리고 있습니다.
+dff.redMoon.lord,"{name}, 그자가 당신을 찾아왔습니다. 강령술사를 처치하면 죽은 자들이 잠들 것입니다."
+dff.redMoon.slain,강령술사가 죽었습니다. 근처의 무덤은 오늘 하루가 끝날 때까지 잠잠할 것입니다.
+dff.redMoon.over,붉은 달이 지고 그 죽은 자들도 함께 쓰러집니다. 해는 다시 떠오를 것입니다.

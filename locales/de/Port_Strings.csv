@@ -13027,3 +13027,108 @@ rvn.page.off,Wiedergänger sind in den Einstellungen deaktiviert.
 menu.mods.depError,Abhängigkeitsfehler
 menu.mods.requires,Benötigt
 menu.mods.sharedAssets,Geteilte Ressourcen
+cards.rummy.title,Rommé
+cards.rummy.press.play,Rommé spielen
+cards.rummy.press.deal,Geben
+cards.rummy.press.deck,Vom Stapel ziehen
+cards.rummy.press.take,Abgelegte Karte nehmen
+cards.rummy.press.lay,Auslegen
+cards.rummy.press.add,Anlegen
+cards.rummy.press.discard,Ablegen
+cards.rummy.held,"{n, plural, one {# Karte} other {# Karten}}"
+cards.rummy.rules,"Bilde Sätze aus 3 oder 4 Karten gleichen Werts oder Folgen aus 3 oder mehr Karten einer Farbe. Zieh in jedem Zug eine Karte, leg aus, was du kannst, und leg dann eine ab. Wer zuerst keine Karten mehr hat, gewinnt."
+cards.rummy.step.draw,Du bist am Zug. Zieh vom Stapel oder nimm die oberste abgelegte Karte.
+cards.rummy.step.play,"Wähle Karten zum Auslegen oder Anlegen und leg dann eine ab, um deinen Zug zu beenden."
+cards.rummy.step.taken,Du kannst die eben genommene Karte nicht ablegen.
+cards.rummy.step.wait,{name} überlegt...
+cards.rummy.count,"Der Stapel ist leer. Punkte auf der Hand: du {mine}, {name} {theirs}."
+cards.rummy.log.deck,{name} zieht vom Stapel.
+cards.rummy.log.take,{name} nimmt {card}.
+cards.rummy.log.lay,{name} legt {cards} aus.
+cards.rummy.log.add,{name} legt {card} an.
+cards.rummy.log.discard,{name} legt {card} ab.
+homestead.small,Kleines Haus
+homestead.hall,Haupthalle
+homestead.garden,Garten
+homestead.bedrooms,Schlafzimmer
+homestead.tower,Magierturm
+homestead.greenhouse,Gewächshaus
+homestead.trophyRoom,Trophäenraum
+homestead.alchemyLab,Alchemielabor
+homestead.storeroom,Lagerraum
+homestead.library,Bibliothek
+homestead.armory,Waffenkammer
+homestead.kitchen,Küche
+homestead.tab,Gehöft
+homestead.claim,Dieses Land kaufen ({gold} Gold)
+homestead.hint,"Blicke auf offenes, recht ebenes Gelände abseits von Städten und Straßen und kaufe es dann."
+homestead.badLand,"Hier kannst du nicht bauen: Der Boden ist zu steil oder zu nah an Wasser, einer Straße oder einer Stadt."
+homestead.tooMany,"Du besitzt bereits so viele Gehöfte, wie du darfst."
+homestead.poor,Du brauchst {gold} Gold.
+homestead.claimed,Dieses Land gehört dir. Errichte dein Haus am Zeichentisch.
+homestead.build,Bauen: {name}
+homestead.furnish,Einrichten: {name}
+homestead.done,Fertig: {name}.
+homestead.mats,"Holz {timber}, Stein {stone}, Eisen {iron}"
+homestead.buyRest,"Dir fehlt Material. Drücke noch einmal, um den Rest für {gold} Gold zu kaufen."
+homestead.cut,Holz schlagen (1 Stunde)
+homestead.quarry,Stein brechen (1 Stunde)
+homestead.foes,"Nicht, solange Feinde in der Nähe sind."
+homestead.full,Der Stapel fasst nicht mehr.
+homestead.steward,Verwalter anstellen ({gold} Gold)
+homestead.hired,Dein Verwalter sammelt jeden Tag Material für das Gehöft.
+homestead.style,Aussehen ändern
+homestead.leave,Dieses Land aufgeben
+homestead.leaveSure,"Drücke noch einmal, um dieses Land samt Haus aufzugeben."
+homestead.packFirst,"Packe zuerst alles ein, was du auf diesem Land aufgestellt hast."
+homestead.left,Du gibst das Land auf und bekommst {gold} Gold zurück.
+homestead.bench,Zeichentisch
+homestead.bed,Dein Bett
+homestead.stewardName,Verwalter
+features.dffHomesteads.title,Gehöfte
+features.dffHomesteads.note,"Kaufe Land in der Wildnis und baue darauf Raum für Raum ein Haus, im Reiter „Gehöft“ des Baumodus."
+castle.keep,Bergfried
+castle.walls,Ringmauern
+castle.towers,Türme
+castle.barracks,Kaserne
+castle.chapel,Kapelle
+castle.tab,Burg
+castle.lord,Lord
+castle.lady,Lady
+castle.title,{title} von {region}
+castle.petition,Die Krone um den Titel {title} ersuchen ({gold} Gold)
+castle.needs,"Die Krone verlangt Stufe {level}, rechtliches Ansehen {legal} in dieser Region und Ansehen {noble} bei ihrem Adel. Deine Werte: {hasLevel}, {hasLegal}, {hasNoble}."
+castle.refused,Die Krone lehnt dein Gesuch ab.
+castle.granted,Die Krone gibt deinem Gesuch statt. Du bist nun {title} und darfst in der Region eine Burg errichten.
+castle.claim,Hier deine Burg errichten
+castle.hint,"Blicke auf weites, recht ebenes offenes Gelände abseits von Städten und Straßen."
+castle.wrongRegion,"Deine Burg muss in der Region stehen, die du regierst: {region}."
+castle.claimed,Der Grund ist abgesteckt. Errichte deine Burg am Zeichentisch.
+castle.vault,Schatzkammer: {gold} Gold. Steuern: {day} Gold am Tag.
+castle.withheld,"Die Region zahlt dir nichts, solange ihr Gesetz gegen dich steht."
+castle.collect,Schatzkammer leeren
+castle.collected,Du nimmst {gold} Gold aus der Schatzkammer.
+castle.tax,Steuern: {rate}
+castle.light,niedrig
+castle.fair,gerecht
+castle.heavy,hoch
+castle.idle,Niemand wartet an deinem Hof. Bittsteller kommen einmal in der Woche.
+castle.plea.harvest,Bei Hofe: Ein Bauer hat seine Ernte verloren und bittet um deine Hilfe.
+castle.plea.debt,"Bei Hofe: Eine Witwe bittet dich, die Schulden ihres Mannes zu begleichen."
+castle.plea.well,Bei Hofe: Die Dorfbewohner bitten dich um einen neuen Brunnen.
+castle.grant,Gewähren ({gold} Gold)
+castle.deny,Ablehnen
+castle.thanks,Das Volk spricht gut über seine Herrschaft.
+castle.denied,Der Bittsteller geht mit leeren Händen.
+castle.throne,Dein Thron
+castle.guard,Burgwache
+castle.left,Du gibst die Burg auf. Der Titel bleibt dir.
+features.dffCastles.title,Herrschaft und Burgen
+features.dffCastles.note,"Erlange einen Titel von der Krone einer Region, errichte dort eine Burg und regiere sie im Reiter „Burg“ des Baumodus."
+features.dffRedMoon.title,Der Rote Mond
+features.dffRedMoon.note,"Etwa alle zwei Wochen, an einem zufälligen Tag, geht die Sonne nicht auf: Ein roter Mond hängt allein am Himmel, und im Freien erheben sich die Toten um Euch, bis ihr Nekromant fällt."
+dff.redMoon.eve,"Masser geht heute Nacht rot auf. Morgen wird es die Sonne nicht tun, und die Toten werden wandeln. Seid vor Mitternacht unter einem Dach."
+dff.redMoon.red,"Heute scheint keine Sonne. Ein roter Mond steht allein am Himmel, und die Gräber öffnen sich."
+dff.redMoon.lord,"{name} ist Euretwegen gekommen. Erschlagt den Nekromanten, und die Toten werden ruhen."
+dff.redMoon.slain,Der Nekromant ist tot. Die Gräber in Eurer Nähe bleiben für den Rest des Tages still.
+dff.redMoon.over,"Der rote Mond geht unter, und seine Toten fallen mit ihm. Die Sonne wird wieder aufgehen."

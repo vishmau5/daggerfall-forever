@@ -597,7 +597,7 @@ test('SHADOW-CLOAK the hosts: the one gather every host draws through hands each
   assert.equal(peerBodyYaw({ cl: 1, cw: 1.25, yaw: 0.3 }), 1.25, 'a peer on the wall: its facing the wall\'s');
   assert.equal(peerBodyYaw({ yaw: 0.3 }), 0.3, 'and off it, its own');
   const v = rd('src/player/mwView.js');
-  codeMatch(v, /export function mwViewBodyBones\(names\) \{\n\s+if \(eotbLane\(\) \|\| !mwCamera\.thirdPerson\(\)\) return null;\n\s+return fpArm\.thirdBones\(names\);/, 'no bones from the sprite lane or in first person');
+  codeMatch(v, /export function mwViewBodyBones\(names\) \{\n\s+if \(eotbLane\(\) \|\| !mwCanThirdPerson\(\) \|\| !mwCamera\.thirdPerson\(\)\) return null;\n\s+return fpArm\.thirdBones\(names\);/, 'PIN MOVED (Daggerfall Ultimate): nor where there is no such body to show - no bones from the sprite lane or in first person');
 });
 
 test('SHADOW-CLOAK the pose, RUN: at rest the cape is the cape; it hangs from the shoulders where they are - scaled between the feet and them (a crouch presses it down and it gathers out), the collar with them, the hem following half as far - the hood with the head and turned with it, the cloth as broad as the shoulders and the hood not; trailing its wearer\'s motion the more the lower, rising as a pendulum, lagging a turn below the shoulders, lifting and filling in a fall; and a knee carried past the cloth presses it out (mutants: the crouch, the lean, the head, the head\'s turn, the scale across, the trail, the pendulum, the twist, the lift, a knee)', () => {

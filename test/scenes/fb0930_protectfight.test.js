@@ -7,6 +7,7 @@
 // enemy near, a blow at a townsperson is meant (a vampire's feeding, the Brotherhood's count) and DFU's rule stands, as it
 // does with the protection off. A declared departure.
 import '../modsOff.js';
+import '../lawAsWritten.js';   // the original's rule, Daggerfall Ultimate's switches over it off
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

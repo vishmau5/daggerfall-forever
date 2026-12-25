@@ -823,8 +823,10 @@ function paint() {
       btn.classList.toggle('sec', stacked && idx !== curPage && (idx === topPage || idx === botPage));
     });
   }
-  for (let i = 0; i < slots.length; i++) slots[i].node.dataset.page = String(botPage);
-  for (let i = 0; i < topSlots.length; i++) topSlots[i].node.dataset.page = String(topPage >= 0 ? topPage : 1);
+  // UI-LIGHT: written on a change - twenty attributes a frame, each one said again as it stood
+  const botWord = String(botPage), topWord = String(topPage >= 0 ? topPage : 1);
+  for (const s of slots) if (s.node.dataset.page !== botWord) s.node.dataset.page = botWord;
+  for (const s of topSlots) if (s.node.dataset.page !== topWord) s.node.dataset.page = topWord;
 
   if (!shown) return;
   const entity = dropping ? (dropEntity ?? liveEntity) : liveEntity;

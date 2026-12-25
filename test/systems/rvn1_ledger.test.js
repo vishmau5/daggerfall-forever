@@ -12,6 +12,7 @@
 // the fold at the deed; the scars' thresholds; the record's fields, their validators and their draws; the store's
 // lastDay through the save and the mirror; the page's scars and deed words; where each foe pool tags its place.
 import '../modsOff.js';
+import '../lawAsWritten.js';   // the original's nemesis: only the special rise, and none under its Renown online
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

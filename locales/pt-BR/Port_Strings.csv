@@ -13027,3 +13027,108 @@ rvn.page.off,Os revenants estão desativados nas configurações.
 menu.mods.depError,Erro de dependência
 menu.mods.requires,Requer
 menu.mods.sharedAssets,Recursos compartilhados
+cards.rummy.title,Rummy
+cards.rummy.press.play,Jogar rummy
+cards.rummy.press.deal,Dar as cartas
+cards.rummy.press.deck,Comprar do baralho
+cards.rummy.press.take,Pegar o descarte
+cards.rummy.press.lay,Baixar
+cards.rummy.press.add,Adicionar a uma combinação
+cards.rummy.press.discard,Descartar
+cards.rummy.held,"{n, plural, one {# carta} other {# cartas}}"
+cards.rummy.rules,"Forme trincas ou quadras do mesmo valor, ou sequências de 3 ou mais cartas do mesmo naipe. A cada turno, compre uma carta, baixe o que puder e descarte uma. Vence quem ficar sem cartas primeiro."
+cards.rummy.step.draw,Sua vez. Compre do baralho ou pegue o descarte de cima.
+cards.rummy.step.play,Escolha cartas para baixar ou adicionar a uma combinação e depois descarte uma para encerrar o turno.
+cards.rummy.step.taken,Você não pode descartar a carta que acabou de pegar.
+cards.rummy.step.wait,{name} está pensando...
+cards.rummy.count,"O baralho acabou. Pontos na mão: você {mine}, {name} {theirs}."
+cards.rummy.log.deck,{name} compra do baralho.
+cards.rummy.log.take,{name} pega {card}.
+cards.rummy.log.lay,{name} baixa {cards}.
+cards.rummy.log.add,{name} adiciona {card} a uma combinação.
+cards.rummy.log.discard,{name} descarta {card}.
+homestead.small,Casa pequena
+homestead.hall,Salão principal
+homestead.garden,Horta
+homestead.bedrooms,Quartos
+homestead.tower,Torre do mago
+homestead.greenhouse,Estufa
+homestead.trophyRoom,Sala de troféus
+homestead.alchemyLab,Laboratório de alquimia
+homestead.storeroom,Depósito
+homestead.library,Biblioteca
+homestead.armory,Arsenal
+homestead.kitchen,Cozinha
+homestead.tab,Propriedade
+homestead.claim,Comprar esta terra ({gold} de ouro)
+homestead.hint,"Fique de frente para um terreno aberto e razoavelmente plano, longe de cidades e estradas, e então compre-o."
+homestead.badLand,"Não é possível construir aqui: o terreno é íngreme demais ou fica perto demais de água, estrada ou cidade."
+homestead.tooMany,Você já tem o máximo de propriedades permitido.
+homestead.poor,Você precisa de {gold} de ouro.
+homestead.claimed,Esta terra é sua. Erga sua casa pela mesa de desenho.
+homestead.build,Construir: {name}
+homestead.furnish,Mobiliar: {name}
+homestead.done,Concluído: {name}.
+homestead.mats,"Madeira {timber}, pedra {stone}, ferro {iron}"
+homestead.buyRest,Faltam materiais. Aperte de novo para comprar o resto por {gold} de ouro.
+homestead.cut,Cortar madeira (1 hora)
+homestead.quarry,Extrair pedra (1 hora)
+homestead.foes,Não enquanto houver inimigos por perto.
+homestead.full,Não cabe mais nada na pilha.
+homestead.steward,Contratar um administrador ({gold} de ouro)
+homestead.hired,Seu administrador vai juntar materiais para a propriedade todos os dias.
+homestead.style,Mudar a aparência
+homestead.leave,Abrir mão desta terra
+homestead.leaveSure,Aperte de novo para abrir mão desta terra e da casa nela.
+homestead.packFirst,Primeiro recolha tudo o que você colocou nesta terra.
+homestead.left,Você abre mão da terra e recebe {gold} de ouro de volta.
+homestead.bench,Mesa de desenho
+homestead.bed,Sua cama
+homestead.stewardName,Administrador
+features.dffHomesteads.title,Propriedades
+features.dffHomesteads.note,"Compre terras na natureza e construa nelas uma casa, cômodo por cômodo, na aba Propriedade do modo de construção."
+castle.keep,Torre de menagem
+castle.walls,Muralhas
+castle.towers,Torres
+castle.barracks,Quartel
+castle.chapel,Capela
+castle.tab,Castelo
+castle.lord,Lorde
+castle.lady,Lady
+castle.title,{title} de {region}
+castle.petition,Pedir à coroa o título de {title} ({gold} de ouro)
+castle.needs,"A coroa exige nível {level}, reputação legal {legal} nesta região e reputação {noble} entre seus nobres. As suas: {hasLevel}, {hasLegal}, {hasNoble}."
+castle.refused,A coroa recusa seu pedido.
+castle.granted,"A coroa atende ao seu pedido. Seu título agora é {title}, e você pode erguer um castelo na região."
+castle.claim,Erguer seu castelo aqui
+castle.hint,"Fique de frente para um terreno aberto, amplo e razoavelmente plano, longe de cidades e estradas."
+castle.wrongRegion,Seu castelo deve ficar na região que você governa: {region}.
+castle.claimed,O terreno está demarcado. Erga seu castelo pela mesa de desenho.
+castle.vault,Tesouro: {gold} de ouro. Impostos: {day} de ouro por dia.
+castle.withheld,A região não lhe paga nada enquanto a lei dela estiver contra você.
+castle.collect,Esvaziar o tesouro
+castle.collected,Você retira {gold} de ouro do tesouro.
+castle.tax,Impostos: {rate}
+castle.light,leves
+castle.fair,justos
+castle.heavy,pesados
+castle.idle,Ninguém espera em sua corte. Suplicantes vêm uma vez por semana.
+castle.plea.harvest,Na corte: um fazendeiro perdeu a colheita e pede sua ajuda.
+castle.plea.debt,Na corte: uma viúva pede que você pague o que o marido devia.
+castle.plea.well,Na corte: os aldeões pedem um poço novo.
+castle.grant,Conceder ({gold} de ouro)
+castle.deny,Recusar
+castle.thanks,O povo fala bem de quem o governa.
+castle.denied,O suplicante vai embora de mãos vazias.
+castle.throne,Seu trono
+castle.guard,Guarda do castelo
+castle.left,Você abre mão do castelo. O título continua seu.
+features.dffCastles.title,Senhorio e castelos
+features.dffCastles.note,"Conquiste um título da coroa de uma região, erga ali um castelo e governe pela aba Castelo do modo de construção."
+features.dffRedMoon.title,A Lua Vermelha
+features.dffRedMoon.note,"Mais ou menos a cada duas semanas, em um dia aleatório, o sol não nasce: uma lua vermelha paira sozinha no céu e os mortos se erguem ao seu redor ao ar livre até que o necromante deles caia."
+dff.redMoon.eve,"Masser nasce vermelha esta noite. Amanhã o sol não nascerá, e os mortos caminharão. Esteja sob um teto até a meia-noite."
+dff.redMoon.red,"Não há sol hoje. Uma lua vermelha está sozinha no céu, e as covas estão se abrindo."
+dff.redMoon.lord,{name} veio atrás de você. Mate o necromante e os mortos descansarão.
+dff.redMoon.slain,O necromante está morto. As covas perto de você ficarão quietas pelo resto do dia.
+dff.redMoon.over,"A lua vermelha se põe, e seus mortos caem com ela. O sol nascerá de novo."

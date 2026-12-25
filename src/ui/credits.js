@@ -886,10 +886,31 @@ export const CREDITS = Object.freeze({
       version: '1.3.0',
       author: 'ojgoat11',
       get what() { return 'Forts and fortified towns across High Rock and western Hammerfell, with dungeons. Walls, towers, gates, keeps, fort towns and dungeons; people and quests not yet. Imported for Daggerfall Ultimate.'; },
-      get terms() { return 'The mod ships no licence; check its Nexus page before sharing a build.'; },
+      get terms() { return 'The mod ships no licence, and the author\u2019s permission is still to be asked: check its Nexus page before sharing a build.'; },
       contact: 'Nexus Mods',
       vendor: Object.freeze(['fortsofdaggerfall']),
       link: 'https://www.nexusmods.com/daggerfallunity/',
+    }),
+    Object.freeze({
+      title: 'Dungeon Systems',
+      version: '1.0.1',
+      author: 'ojgoat11',
+      what: 'The two sacks a fort lord\u2019s head is carried in, a bandit\u2019s and an orc\u2019s. The rest of the mod - its traps, levers and machines - is not here.',
+      terms: 'The mod ships no licence, and the author\u2019s permission is still to be asked: check its Nexus page before sharing a build.',
+      contact: 'Nexus Mods',
+      vendor: Object.freeze(['dungeonsystems']),
+      link: 'https://www.nexusmods.com/daggerfallunity/',
+    }),
+    // KIT87-91: the World of Daggerfall Project - its lists and layouts beside Kamer's (vendor/world-of-daggerfall), its models, town blocks, ground and land
+    Object.freeze({
+      title: 'World of Daggerfall Project',
+      version: '0.4.0',
+      author: 'The World of Daggerfall team',
+      what: 'The wilderness as it stands here: 329,035 places across the Iliac Bay - rock fields, mountains and foothills, camps, forts, farms, ruins and shrines - with the team\u2019s own rock and mountain models, the ground\u2019s pictures by climate, and the land\u2019s hand-made heights, coasts and rivers. Changed to work in this game. By Kamer, kaboissonneault, carademono, Ninelan, Uncanny Valley and others.',
+      terms: 'The team\u2019s permission is still to be asked. Its page says the mod may not be uploaded elsewhere or converted for another game: keep a build that carries it to yourself.',
+      contact: 'Nexus Mods',
+      vendor: Object.freeze(['wod-models', 'wod-rmb', 'wod-biomes', 'wod-terrain']),
+      link: 'https://www.nexusmods.com/daggerfallunity/mods/249',
     }),
     // RAID1: Kamer's fourth, and the first he made for this port - no public
     // page to link.

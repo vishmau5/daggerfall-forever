@@ -6,6 +6,7 @@
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { setPref } from '../../src/systems/uiPrefs.js';
 import { readFileSync } from 'node:fs';
 import {
   createCoverIndex, rayCylinder, isCoverFlat, coverProxy, coverDistance, standCover,
@@ -172,7 +173,10 @@ test('TACT1: an arrow meets the tree and is lost; the switch off, it flies throu
   const on = fly(field(true));
   assert.equal(on.passed, false, 'never past the trunk');
   assert.equal(on.dead, true, 'lost on it');
-  assert.equal(fly(field(false)).passed, true, 'DFU: through the sprite');
+  // PIN MOVED (KIT111, Daggerfall Ultimate): with `Solid trees and rocks` on, an arrow stops at a tree whatever the cover's switch says
+  assert.equal(fly(field(false)).passed, false, 'the solid trees');
+  setPref('bfSolidProps', false);
+  try { assert.equal(fly(field(false)).passed, true, 'both off - DFU: through the sprite'); } finally { setPref('bfSolidProps', true); }
 });
 
 // ── the hosts ───────────────────────────────────────────────────────

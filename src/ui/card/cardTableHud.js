@@ -15,9 +15,10 @@ import { rankOf, suitOf, isCard } from '../../net/card/cardLaw.js';
 import { SUIT_CROWNS, rankLabel, cardTitle, paintFace, paintBack } from '../../render/cardFaces.js'; // CARDS-BAY: the suits' one home
 import { BUY_IN_MIN_BB, BUY_IN_START_BB } from '../../systems/card/cardTableSession.js'; // the buy-in's one home (AUDIT CARDS-2 L10)
 import { noteFirstUse } from '../../systems/tutorials.js'; // TUT1: the first touch of a system pops its tutorial page
-import { cardPanelChromeCss, dressCardPanel, foldWords } from './cardPanelKit.js'; // CARDS-PLUS: the kit and the face, both panels' one home
+import { cardPanelChromeCss, cardPanelPhoneCss, dressCardPanel, foldWords } from './cardPanelKit.js'; // CARDS-PLUS: the kit and the face, both panels' one home
 import { PIXELIFY_FIVE_FACE } from '../pixelifyFive.js'; // FIX-D: the face's five, carried by every sheet that sets it
 import { playGambitWord } from '../gambitTableWords.js'; // KG3: the third game's press, in the player's language
+import { swallowPresses } from '../ownPresses.js';
 
 /** A card as the panel shows it (CARDS-BAY): its own painted face (`card`), the words a page without a canvas writes
  *  - `{text: 'K Daggerfall'}` in the crown's colour - and what the hover says; or a face-down card. */
@@ -85,6 +86,7 @@ export function cardHudModel({
   topUp = null,
   iliac = false,
   gambit = false,
+  rummy = null,
   packPrice = null,
   refused = null,
 }) {
@@ -120,6 +122,7 @@ export function cardHudModel({
         { id: 'deal', label: 'Deal me in', enabled: !!buyIn && !staking }, // CARDS6: one stake at a time
         ...(iliac ? [{ id: 'iliac', label: 'Play Iliac Hand', enabled: !staking }] : []), // CARDS10: the other game at this table
         ...(gambit ? [{ id: 'gambit', label: playGambitWord(), enabled: !staking }] : []), // KG3: and the third - its Features switch on
+        ...(rummy ? [{ id: 'rummy', label: rummy, enabled: !staking }] : []), // RUMMY: its press's own word
         ...(packPrice ? [{ id: 'pack', label: `Buy a card pack (${packPrice} gold)`, enabled: !staking }] : []), // CARDS9: the house sells packs
         { id: 'stand', label: 'Stand up', enabled: true },
       ],
@@ -204,6 +207,7 @@ export function cardHudModel({
   if ((online && !inHand) || (phase === 'over' && why === 'other game')) {
     if (iliac) actions.push({ id: 'iliac', label: 'Play Iliac Hand', enabled: !staking });
     if (gambit) actions.push({ id: 'gambit', label: playGambitWord(), enabled: !staking });
+    if (rummy) actions.push({ id: 'rummy', label: rummy, enabled: !staking });
     if (packPrice) actions.push({ id: 'pack', label: `Buy a card pack (${packPrice} gold)`, enabled: !staking });
   }
   actions.push({ id: 'stand', label: phase === 'over' ? 'Leave the table' : 'Stand up', enabled: true });
@@ -397,17 +401,11 @@ body .dfcards .seat.won{border-color:#f3cf86 #7a5424 #5c3f1a #c08a3e;background-
 .dfcards .slide .amt{min-width:72px;color:#f3cf86;font-variant-numeric:tabular-nums;text-shadow:1px 1px 0 #050608}
 .dfcards button.pick{padding:1px 8px;font-size:12px}
 .dfcards input[type=range]{width:min(160px,40vw);flex:1 1 120px}
+${cardPanelPhoneCss('.dfcards')}
 `;
 /** CARDS-PANEL: the action buttons drawn heavier - the press that moves the game on - and the one that leaves, lighter. */
 const PRIMARY_ACTS = new Set(['deal', 'check', 'call']);
 const QUIET_ACTS = new Set(['stand']);
-
-/** A press on the panel is the panel's - never a swing or a look (decorPanel.js's own law). */
-const swallowPresses = (node) => {
-  const swallow = (e) => e.stopPropagation();
-  for (const t of ['pointerdown', 'mousedown', 'click', 'touchstart', 'wheel', 'contextmenu'])
-    node.addEventListener(t, swallow);
-};
 
 /**
  * The panel in the page. `onPress(id, value)` - 'deal' with the buy-in, 'fold', 'check', 'call', 'raise' with its total,

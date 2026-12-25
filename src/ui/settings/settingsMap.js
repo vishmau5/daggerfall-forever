@@ -339,6 +339,8 @@ export const CATEGORIES = Object.freeze([
     sec('weather', 'Weather & ambience', ['feat:weather-events', 'feat:mod-better-ambience']),
     sec('towns', 'Towns & people', [
       'port:offlineHousing',
+      'feat:dff-homesteads',
+      'feat:dff-castles',
       'port:unifiedBank',
       'port:city247',
       'feat:living-world',
@@ -354,6 +356,7 @@ export const CATEGORIES = Object.freeze([
       'port:bfWodPhoneRocks',
       'feat:wilderness-camps',
       'port:dffCityEvents',
+      'feat:dff-red-moon',
       'feat:road-encounters',
       'feat:mod-world-events-raiding-parties',
       'port:bfSoloGates',

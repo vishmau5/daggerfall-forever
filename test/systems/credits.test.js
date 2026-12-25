@@ -124,6 +124,10 @@ test('WM3: every mod on the credits screen has a row on the Features home', () =
   // MUDEX1: MUDEX is no switch of its own - it is Meaner Monsters' switch beside Daggerfall Enemy Expansion (the author's
   // form of that mod for this one, systems/enemyExpansion/dexSwitches.js), so the Meaner Monsters row turns it off
   if (named.has('meanerMonsters') && named.has('daggerfall-enemy-expansion')) named.add('mudex');
+  // Daggerfall Ultimate: the World of Daggerfall Project's models, blocks and land stand behind World of Daggerfall's own switch
+  // (world/worldOfDaggerfall/wodModels.js, wodTerrain.js), and Dungeon Systems' two pictures are the forts' (fortHeads.js)
+  if (named.has('world-of-daggerfall')) for (const v of ['wod-models', 'wod-rmb', 'wod-terrain']) named.add(v);
+  if (named.has('fortsofdaggerfall')) named.add('dungeonsystems');
   const missing = CREDITS.mods
     .flatMap((r) => (r.vendor ?? []).map((v) => [r.title, v]))
     .filter(([, v]) => !named.has(v) && !named.has(v.toLowerCase()));

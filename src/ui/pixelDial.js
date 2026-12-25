@@ -49,6 +49,7 @@ import { closeTopOverlay, registerOverlay, overlayOpen } from './enhanced/enhanc
 import { isEnhanced } from '../systems/uiSkin.js';
 import { requestLook, releaseLook } from '../player/pointerLock.js';   // PL3: the dial gives the pointer back when it goes
 import { eventMeans } from './input.js';
+import { swallowPresses } from './ownPresses.js';
 import { addDialExtras } from '../combat/bunnyfall/dialExtras.js';   // KIT117   // KB1: the key that opened it is the registry's QuickDial
 
 const el = (t, cls, txt) => {
@@ -81,6 +82,7 @@ export function mountPixelDial(hostEl, { entries = [], onClose = () => {} } = {}
   let unregister = null;   // AUDIT CHAT C1: the dial's entry on the overlay stack, so overlayOpen() sees it
 
   const root = el('div', 'px-dial');
+  swallowPresses(root);   // the dial never pauses its host, so a press let through would activate, cast or swing
   const rose = el('div', 'px-rose');
   // PX17d (Mac: a better drawing - detailed, cohesive): the rose is
   // BUILT now, not sketched. Four corner gems frame the dial space

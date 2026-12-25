@@ -164,7 +164,7 @@ test('GRASS3: the far ring’s coarser mesh needs the far ring’s stride - and 
   // 250. The numbers are the host's own.
   const world = hostText('src/scenes/world.js');
   assert.match(world, /const LOD_NEAR = 3;/, 'the far ring starts at chebyshev 3');
-  assert.match(world, /const LOD_STRIDE = 4;/);
+  assert.match(world, /const LOD_STRIDE = globalThis\.DffAndroid \? 2 : 4;/);   // PIN MOVED (KIT104, Daggerfall Ultimate): a phone's far ring twice as fine
   assert.match(world, /\.filter\(\(p\) => p\._stride === 1 && p\.tilemapBytes/, 'and the grass only ever stands on the stride-1 ring');
   assert.ok((3 - 1) * TERRAIN_SIZE > 1600, 'two pixels of fine ground is 1,638 units, six times the grass range');
 });

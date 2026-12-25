@@ -48,9 +48,11 @@ test('THE MERGE: CSA-H\'s rows are a provider in GetCustomItemsForGroup\'s one h
   registerCustomItemGroup(9902, G, () => on);
   registerCustomItemGroup(9903, G);
   registerCustomItemGroup(9902, G, () => true);   // DFU's Contains guard: no second row
-  assert.deepEqual(customItemsForGroup(G), [9901, 9902, 9903]);
+  // PIN MOVED (Daggerfall Ultimate): the rows' home was opened as the modules loaded (the mortar and pestle's, the hand wraps'), before this
+  // test's provider - so the rows come first here, in their own order
+  assert.deepEqual(customItemsForGroup(G), [9902, 9903, 9901]);
   on = false;
-  assert.deepEqual(customItemsForGroup(G), [9901, 9903], 'a mod switched off has no row');
+  assert.deepEqual(customItemsForGroup(G), [9903, 9901], 'a mod switched off has no row');
   assert.doesNotMatch(rd('src/systems/roleplayRealismItems/rriItems.js'), /registerCustomItemGroup|_otherModItems/, 'rriItems.js answers RRI\'s own again');
   // PIN MOVED (SHIPYARDS, 2026-10-11): Come Sail Away's two rows stand on no shelf - a port town's shipyard sells every
   // hull (systems/shipyards.js) - so the fish are the one home's mod rows

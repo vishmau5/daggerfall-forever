@@ -203,7 +203,7 @@ test('WB7 the seams, by source: the world host lets the court hold the music whi
   const w = src('src/scenes/world.js');
   assert.match(w, /const gateScoreFrame = \(\) => \{\n\s+if \(modes\?\.gateArenaDay\?\.\(\) == null\) \{\n\s+if \(_scoreHeld\) \{ _scoreHeld = false; music\.fadeOut\(\); \}\n\s+return false;\n\s+\}/);   // AUDIT SD III (A4, PIN MOVED): let go by a fade - it was cut
   assert.match(w, /if \(!_scoreMade\) \{ _scoreMade = true; for \(const song of Object\.values\(gateScoreSongs\(\)\)\) music\.registerSong\(song\.name, song\); \}/);
-  assert.match(w, /const want = _courtScore\.want\(gateLink\?\.state\?\.\(\) \?\? null, Date\.now\(\) \+ _sharedOffsetMs\) \?\? GATE_SONGS\.war1;/);   // AUDIT WB D2: the law as this machine hears it
+  assert.match(w, /const want = _courtScore\.want\(gateLink\?\.state\?\.\(\) \?\? null, gateNowMs\(\)\) \?\? GATE_SONGS\.war1;/);   // PIN MOVED (BF-GATES1, Daggerfall Ultimate): on the gate's clock   // AUDIT WB D2: the law as this machine hears it
   assert.match(w, /if \(want === SCORE_SILENCE\) \{ if \(music\.current !== null\) music\.fadeOut\(\); \} else music\.playSong\(want\);/, 'AUDIT WB D2: the quiet after the fanfare faded in, not cut');
   const feed = w.indexOf('    if (!hourScoreFrame() && !gateScoreFrame() && !arenaScoreFrame() && !soundscape.scoreFrame() && !musicBoxScore.frame()) musicDirector.update({');   // ARENA2: an arena bout holds it too; SD13 (PIN MOVED): and a Hollow or its Hour first; SOUNDSCAPE (PIN MOVED): and the sea's songs at a helm last
   const modal = w.indexOf('if (modes.frame(dt, now)) {');

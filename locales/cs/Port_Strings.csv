@@ -13027,3 +13027,108 @@ rvn.page.off,Revenanti jsou v nastavení vypnuti.
 menu.mods.depError,Chyba závislosti
 menu.mods.requires,Vyžaduje
 menu.mods.sharedAssets,Sdílené zdroje
+cards.rummy.title,Rummy
+cards.rummy.press.play,Hrát rummy
+cards.rummy.press.deal,Rozdat
+cards.rummy.press.deck,Líznout z balíčku
+cards.rummy.press.take,Vzít odhozenou kartu
+cards.rummy.press.lay,Vyložit
+cards.rummy.press.add,Přiložit ke kombinaci
+cards.rummy.press.discard,Odhodit
+cards.rummy.held,"{n, plural, one {# karta} few {# karty} other {# karet}}"
+cards.rummy.rules,"Sbírej skupiny 3 nebo 4 karet stejné hodnoty nebo postupky 3 a více karet jedné barvy. Každý tah si lízni kartu, vylož, co můžeš, a jednu odhoď. Vyhrává, kdo se první zbaví všech karet."
+cards.rummy.step.draw,"Jsi na tahu. Lízni si z balíčku, nebo vezmi vrchní odhozenou kartu."
+cards.rummy.step.play,"Vyber karty k vyložení nebo přiložení a pak jednu odhoď, čímž tah skončí."
+cards.rummy.step.taken,"Kartu, kterou sis právě vzal z odhozených, nelze odhodit."
+cards.rummy.step.wait,{name} přemýšlí...
+cards.rummy.count,"Balíček došel. Body v ruce: ty {mine}, {name} {theirs}."
+cards.rummy.log.deck,{name} si líže z balíčku.
+cards.rummy.log.take,{name} bere {card}.
+cards.rummy.log.lay,{name} vykládá {cards}.
+cards.rummy.log.add,{name} přikládá {card} ke kombinaci.
+cards.rummy.log.discard,{name} odhazuje {card}.
+homestead.small,Malý dům
+homestead.hall,Hlavní síň
+homestead.garden,Zahrada
+homestead.bedrooms,Ložnice
+homestead.tower,Mágova věž
+homestead.greenhouse,Skleník
+homestead.trophyRoom,Síň trofejí
+homestead.alchemyLab,Alchymistická laboratoř
+homestead.storeroom,Skladiště
+homestead.library,Knihovna
+homestead.armory,Zbrojnice
+homestead.kitchen,Kuchyně
+homestead.tab,Usedlost
+homestead.claim,Koupit tento pozemek ({gold} zlatých)
+homestead.hint,"Postav se čelem k otevřené, poměrně rovné zemi daleko od měst a cest a pak ji kup."
+homestead.badLand,"Tady stavět nelze: terén je příliš strmý nebo příliš blízko vody, cesty či města."
+homestead.tooMany,"Vlastníš už tolik usedlostí, kolik smíš."
+homestead.poor,Potřebuješ {gold} zlatých.
+homestead.claimed,Tato země je tvá. Postav svůj dům od rýsovacího stolu.
+homestead.build,Postavit: {name}
+homestead.furnish,Zařídit: {name}
+homestead.done,Hotovo: {name}.
+homestead.mats,"Dřevo {timber}, kámen {stone}, železo {iron}"
+homestead.buyRest,Chybí ti materiál. Stiskni znovu a zbytek koupíš za {gold} zlatých.
+homestead.cut,Kácet dřevo (1 hodina)
+homestead.quarry,Lámat kámen (1 hodina)
+homestead.foes,"Ne, dokud jsou poblíž nepřátelé."
+homestead.full,Na hromadu se už nic nevejde.
+homestead.steward,Najmout správce ({gold} zlatých)
+homestead.hired,Tvůj správce bude pro usedlost každý den shánět materiál.
+homestead.style,Změnit vzhled
+homestead.leave,Vzdát se tohoto pozemku
+homestead.leaveSure,Stiskni znovu a vzdáš se tohoto pozemku i domu na něm.
+homestead.packFirst,"Nejdřív si sbal vše, co leží na tomto pozemku."
+homestead.left,Vzdáváš se pozemku a dostáváš zpět {gold} zlatých.
+homestead.bench,Rýsovací stůl
+homestead.bed,Tvá postel
+homestead.stewardName,Správce
+features.dffHomesteads.title,Usedlosti
+features.dffHomesteads.note,"Kup si půdu v divočině a stav na ní dům, místnost po místnosti, na kartě Usedlost v režimu stavby."
+castle.keep,Hlavní věž
+castle.walls,Hradby
+castle.towers,Věže
+castle.barracks,Kasárna
+castle.chapel,Kaple
+castle.tab,Hrad
+castle.lord,Lord
+castle.lady,Lady
+castle.title,"{title}, {region}"
+castle.petition,Požádat korunu o titul {title} ({gold} zlatých)
+castle.needs,"Koruna žádá úroveň {level}, právní pověst {legal} v tomto kraji a pověst {noble} u zdejší šlechty. Tvé: {hasLevel}, {hasLegal}, {hasNoble}."
+castle.refused,Koruna tvou žádost zamítá.
+castle.granted,Koruna tvé žádosti vyhovuje. Tvůj titul je nyní {title} a smíš v kraji postavit hrad.
+castle.claim,Postavit hrad zde
+castle.hint,"Postav se čelem k širokému, poměrně rovnému otevřenému prostranství daleko od měst a cest."
+castle.wrongRegion,"Tvůj hrad musí stát v kraji, kterému vládneš: {region}."
+castle.claimed,Místo je vytyčeno. Postav svůj hrad od rýsovacího stolu.
+castle.vault,Pokladnice: {gold} zlatých. Daně: {day} zlatých denně.
+castle.withheld,"Kraj ti nic neplatí, dokud jeho zákon stojí proti tobě."
+castle.collect,Vyprázdnit pokladnici
+castle.collected,Bereš si z pokladnice {gold} zlatých.
+castle.tax,Daně: {rate}
+castle.light,nízké
+castle.fair,spravedlivé
+castle.heavy,vysoké
+castle.idle,U tvého dvora nikdo nečeká. Prosebníci přicházejí jednou týdně.
+castle.plea.harvest,U dvora: rolník přišel o úrodu a prosí tě o pomoc.
+castle.plea.debt,"U dvora: vdova tě prosí, abys splatil dluhy po jejím muži."
+castle.plea.well,U dvora: vesničané tě žádají o novou studnu.
+castle.grant,Vyhovět ({gold} zlatých)
+castle.deny,Odmítnout
+castle.thanks,Lidé o svém vládci mluví v dobrém.
+castle.denied,Prosebník odchází s prázdnou.
+castle.throne,Tvůj trůn
+castle.guard,Hradní stráž
+castle.left,Vzdáváš se hradu. Titul ti zůstává.
+features.dffCastles.title,Panství a hrady
+features.dffCastles.note,"Získej titul od koruny některého kraje, postav tam hrad a vládni z karty Hrad v režimu stavby."
+features.dffRedMoon.title,Rudý měsíc
+features.dffRedMoon.note,"Zhruba jednou za dva týdny, v náhodný den, slunce nevyjde: na nebi visí jen rudý měsíc a pod širým nebem kolem vás vstávají mrtví, dokud nepadne jejich nekromant."
+dff.redMoon.eve,Masser dnes v noci vychází rudý. Zítra slunce nevyjde a mrtví budou chodit. Buďte do půlnoci pod střechou.
+dff.redMoon.red,Dnes není slunce. Na nebi stojí jen rudý měsíc a hroby se otevírají.
+dff.redMoon.lord,{name} si jde pro vás. Zabijte nekromanta a mrtví dojdou klidu.
+dff.redMoon.slain,Nekromant je mrtev. Hroby ve vašem okolí jsou po zbytek dne tiché.
+dff.redMoon.over,Rudý měsíc zapadá a jeho mrtví padají s ním. Slunce zase vyjde.

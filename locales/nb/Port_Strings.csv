@@ -13027,3 +13027,108 @@ rvn.page.off,Gjengangere er slått av i innstillingene.
 menu.mods.depError,Avhengighetsfeil
 menu.mods.requires,Krever
 menu.mods.sharedAssets,Delte ressurser
+cards.rummy.title,Rummy
+cards.rummy.press.play,Spill rummy
+cards.rummy.press.deal,Del ut
+cards.rummy.press.deck,Trekk fra bunken
+cards.rummy.press.take,Ta det kastede kortet
+cards.rummy.press.lay,Legg ned
+cards.rummy.press.add,Legg til en kombinasjon
+cards.rummy.press.discard,Kast
+cards.rummy.held,"{n, plural, one {# kort} other {# kort}}"
+cards.rummy.rules,"Samle 3 eller 4 kort med samme verdi, eller rekker på 3 eller flere i samme farge. Hver tur trekker du et kort, legger ned det du kan og kaster ett. Den første som går tom for kort, vinner."
+cards.rummy.step.draw,"Din tur. Trekk fra bunken, eller ta det øverste kastede kortet."
+cards.rummy.step.play,"Velg kort du vil legge ned eller legge til en kombinasjon, og kast så ett for å avslutte turen."
+cards.rummy.step.taken,Du kan ikke kaste kortet du nettopp tok.
+cards.rummy.step.wait,{name} tenker...
+cards.rummy.count,"Bunken er tom. Poeng på hånden: du {mine}, {name} {theirs}."
+cards.rummy.log.deck,{name} trekker fra bunken.
+cards.rummy.log.take,{name} tar {card}.
+cards.rummy.log.lay,{name} legger ned {cards}.
+cards.rummy.log.add,{name} legger {card} til en kombinasjon.
+cards.rummy.log.discard,{name} kaster {card}.
+homestead.small,Lite hus
+homestead.hall,Storsal
+homestead.garden,Hage
+homestead.bedrooms,Soverom
+homestead.tower,Magikertårn
+homestead.greenhouse,Drivhus
+homestead.trophyRoom,Trofésal
+homestead.alchemyLab,Alkymilaboratorium
+homestead.storeroom,Lagerrom
+homestead.library,Bibliotek
+homestead.armory,Våpenkammer
+homestead.kitchen,Kjøkken
+homestead.tab,Gård
+homestead.claim,Kjøp denne jorda ({gold} gull)
+homestead.hint,"Vend deg mot åpen, ganske jevn mark langt fra byer og veier, og kjøp den."
+homestead.badLand,"Du kan ikke bygge her: bakken er for bratt eller for nær vann, en vei eller en by."
+homestead.tooMany,Du eier allerede så mange gårder du får lov til.
+homestead.poor,Du trenger {gold} gull.
+homestead.claimed,Denne jorda er din. Reis huset ditt fra tegnebordet.
+homestead.build,Bygg: {name}
+homestead.furnish,Møbler: {name}
+homestead.done,Ferdig: {name}.
+homestead.mats,"Tømmer {timber}, stein {stone}, jern {iron}"
+homestead.buyRest,Du mangler materialer. Trykk igjen for å kjøpe resten for {gold} gull.
+homestead.cut,Hogg tømmer (1 time)
+homestead.quarry,Bryt stein (1 time)
+homestead.foes,Ikke mens fiender er i nærheten.
+homestead.full,Haugen har ikke plass til mer.
+homestead.steward,Ansett en forvalter ({gold} gull)
+homestead.hired,Forvalteren din samler materialer til gården hver dag.
+homestead.style,Endre utseendet
+homestead.leave,Gi opp denne jorda
+homestead.leaveSure,Trykk igjen for å gi opp denne jorda og huset på den.
+homestead.packFirst,Pakk først sammen alt du har satt ut på denne jorda.
+homestead.left,Du gir opp jorda og får {gold} gull tilbake.
+homestead.bench,Tegnebord
+homestead.bed,Senga di
+homestead.stewardName,Forvalter
+features.dffHomesteads.title,Gårder
+features.dffHomesteads.note,"Kjøp jord i villmarka og bygg et hus på den, rom for rom, fra fanen Gård i byggemodus."
+castle.keep,Hovedtårn
+castle.walls,Ringmurer
+castle.towers,Tårn
+castle.barracks,Kaserne
+castle.chapel,Kapell
+castle.tab,Borg
+castle.lord,Herre
+castle.lady,Frue
+castle.title,{title} av {region}
+castle.petition,Søk kronen om tittelen {title} ({gold} gull)
+castle.needs,"Kronen krever nivå {level}, rettslig omdømme {legal} i regionen og omdømme {noble} hos adelen der. Dine: {hasLevel}, {hasLegal}, {hasNoble}."
+castle.refused,Kronen avslår søknaden din.
+castle.granted,Kronen innvilger søknaden din. Du er nå {title} og kan reise en borg i regionen.
+castle.claim,Reis borgen din her
+castle.hint,"Vend deg mot et bredt, ganske jevnt stykke åpen mark langt fra byer og veier."
+castle.wrongRegion,Borgen din må stå i regionen du styrer: {region}.
+castle.claimed,Tomta er merket opp. Reis borgen din fra tegnebordet.
+castle.vault,Skattkammer: {gold} gull. Skatter: {day} gull om dagen.
+castle.withheld,Regionen betaler deg ingenting så lenge loven der er imot deg.
+castle.collect,Tøm skattkammeret
+castle.collected,Du tar {gold} gull fra skattkammeret.
+castle.tax,Skatter: {rate}
+castle.light,lette
+castle.fair,rimelige
+castle.heavy,tunge
+castle.idle,Ingen venter ved hoffet ditt. Folk kommer med bønner én gang i uka.
+castle.plea.harvest,Ved hoffet: En bonde har mistet avlingen og ber om hjelpen din.
+castle.plea.debt,Ved hoffet: En enke ber deg betale det mannen hennes skyldte.
+castle.plea.well,Ved hoffet: Landsbyfolket ber deg om en ny brønn.
+castle.grant,Innvilg ({gold} gull)
+castle.deny,Avslå
+castle.thanks,Folket snakker godt om herskeren sin.
+castle.denied,"Den som ba, går tomhendt bort."
+castle.throne,Tronen din
+castle.guard,Borgvakt
+castle.left,Du gir opp borgen. Tittelen er fortsatt din.
+features.dffCastles.title,Herredømme og borger
+features.dffCastles.note,"Vinn en tittel fra kronen i en region, reis en borg der og styr fra fanen Borg i byggemodus."
+features.dffRedMoon.title,Den røde månen
+features.dffRedMoon.note,"Omtrent annenhver uke, på en tilfeldig dag, står ikke solen opp: en rød måne henger alene på himmelen, og de døde reiser seg rundt deg utendørs til nekromantikeren deres faller."
+dff.redMoon.eve,"Masser står rød opp i natt. I morgen står ikke solen opp, og de døde vil vandre. Vær innendørs før midnatt."
+dff.redMoon.red,"Det er ingen sol i dag. En rød måne står alene på himmelen, og gravene åpner seg."
+dff.redMoon.lord,"{name} har kommet etter deg. Drep nekromantikeren, så får de døde hvile."
+dff.redMoon.slain,Nekromantikeren er død. Gravene nær deg er stille resten av dagen.
+dff.redMoon.over,"Den røde månen går ned, og dens døde faller med den. Solen vil stå opp igjen."

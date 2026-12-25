@@ -100,7 +100,7 @@ function host({ online = false, id = 'peer-me', geom = 'fake', at = [600, 560], 
     RemoteCardTable, mode: 'interior', regularsToStand, regularBark, BARK_MS, showdownWinners: hudm.showdownWinners, HOLDEM_REFUSALS: hudm.HOLDEM_REFUSALS,
     cardPackPrice, buyCardPack, openIliacTableGame: (o) => openIliacTableGame({ ...o, doc }), iliacGrade, skillValue, SKILLS, liveStat,
     // KG3: the block opens The King's Gambit on the seat too - its names, real (its cloth's listeners want a window)
-    gambitTableOn, openGambitTableGame: (o) => openGambitTableGame({ ...o, doc }), isTouchDevice: () => false, regularLook, seatTopByte, cursorKeyClaimed: () => false, gambitBoardKey, audio: null,
+    playRummyWord: () => 'Play Rummy', gambitTableOn, openGambitTableGame: (o) => openGambitTableGame({ ...o, doc }), isTouchDevice: () => false, regularLook, seatTopByte, cursorKeyClaimed: () => false, gambitBoardKey, audio: null,
     // the cards' own: the gestures and the held hand, real; the screen's geometry the rig's or the frame's
     canvas, ...hand, CARD_W, CARD_L, chipDiscs, cardMatrix,
     worldViewportRect: () => null,
@@ -242,7 +242,7 @@ function stubEl() {
     fire(t, e) { for (const f of [...(this._l.get(t) ?? [])]) f(e); },
   };
 }
-test('AUDIT CARDS-6 E1: a finger the cards took is the table\'s on the stick\'s half too - a squeeze pulled down from the hand\'s left edge walks him nowhere; a finger they did not take is still the stick that walks him off the seat (mutants: the layer\'s gate; the host\'s word; exterior\'s hook)', () => {
+test('AUDIT CARDS-6 E1: a finger the cards took is the table\'s on the stick\'s half too - a squeeze pulled down from the hand\'s left edge walks him nowhere; a finger they did not take moves him neither (mutants: the layer\'s gate; the host\'s word; exterior\'s hook)', () => {
   const prev = { d: globalThis.document, w: globalThis.window, k: globalThis.KeyboardEvent };
   const keys = [];
   globalThis.KeyboardEvent = class { constructor(type, init = {}) { this.type = type; Object.assign(this, init); } };
@@ -273,13 +273,14 @@ test('AUDIT CARDS-6 E1: a finger the cards took is the table\'s on the stick\'s 
     win.fire('pointerup', ev(LEFT[0], LEFT[1] + 90)); touch('touchend', LEFT[0], LEFT[1] + 90, 120);
     assert.deepEqual(keys, [], 'no stick: no step that stands him up');
     assert.deepEqual(said, { look: 0, attack: 0, tap: 0 }, 'and nothing else said to the world');
-    // a finger on the cloth the cards did not take: the stick, which still walks him off the seat
+    // PIN MOVED (ANDROID-TABLE, Daggerfall Ultimate): a finger on the cloth the cards did not take is the table's too - a
+    // slide there walked him off the seat and gave up the stake; the panel's own press stands him up
     win.fire('pointermove', ev(100, 300)); win.fire('pointerdown', ev(100, 300));
     assert.equal(h.api.cardPressHeld(), false);
     touch('touchstart', 100, 300, 1000);
     for (let i = 1; i <= 6; i++) touch('touchmove', 100, 300 + i * 15, 1000 + i * 16);
     touch('touchend', 100, 390, 1120);
-    assert.ok(keys.length > 0, 'the stick walks - the seat\'s way off');
+    assert.deepEqual(keys, [], 'no stick at the table');
     h.api.standFromCardTable();
     assert.equal(h.api.cardPressHeld(), false, 'standing, nothing is held');
   } finally {
@@ -337,11 +338,12 @@ test('AUDIT CARDS-6 E8: a Hold\'em sit at a cloth that plays Iliac Hand - the re
   assert.ok(!r.room._holdem?.get(0)?.seats.some((s) => s?.id === 'peer-c'), 'no seat at the relay');
   assert.match(c.shown(), /Another game is being played at this table\./, 'the panel says it');
   const offer = c.buttons();
-  assert.equal(offer.length, 4, `${offer}`);   // PIN MOVED (KG3): the third game offered beside the second
+  assert.equal(offer.length, 5, `${offer}`);   // PIN MOVED (KG3): the third game offered beside the second; RUMMY: and the fourth
   assert.equal(offer[0], 'Play Iliac Hand', 'and offers the game played there');
   assert.equal(offer[1], 'Play The King\'s Gambit', 'and the third, the tavern\'s regulars\' - never the relay\'s table');
-  assert.match(offer[2], /^Buy a card pack \(\d+ gold\)$/, 'the house\'s packs');
-  assert.equal(offer[3], 'Leave the table');
+  assert.equal(offer[2], 'Play Rummy');
+  assert.match(offer[3], /^Buy a card pack \(\d+ gold\)$/, 'the house\'s packs');
+  assert.equal(offer[4], 'Leave the table');
   c.press('Play Iliac Hand');
   assert.ok(c.api.iliacGame, 'the Iliac panel open on the seat');
   await c.pump();

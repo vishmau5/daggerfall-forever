@@ -211,7 +211,7 @@ test('IC-GRAND THE BUILD - a pixel built as its view (the location the index hol
   const pb = read('src/scenes/pixelBuild.js');
   assert.match(pb, /const dfLocation = capitalBuildView\(_locationToBuild\(px, py\), px, py, host\.state\.current\) \|\| null;/);
   assert.match(pb, /const farView = capitalViewOf\(dfLocation\) === 'far';/);
-  assert.match(pb, /const yardTown = !farView && isYardTown\(dfLocation\), portTown = !farView && isPortTown\(dfLocation, portOnSea\(dfLocation\)\);/);
+  assert.match(pb, /const yardTown = !bfFortHere && !farView && isYardTown\(dfLocation\), portTown = !bfFortHere && !farView && isPortTown\(dfLocation, portOnSea\(dfLocation\)\);/);   // PIN MOVED (BF-FORTS2, Daggerfall Ultimate): nor in a fort
   assert.match(pb, /if \(!farView && populatesWanderingNpcs\(dfLocation\.mapTableData\.locationType\)\) \{/);
   assert.match(pb, /if \(isSolidModel\(placed\.modelIdNum\)\) late\.add\(gateKey, cpu\.positions, cpu\.indices, local,/);
   assert.match(pb, /capitalLod: capitalViewOf\(dfLocation\),/);

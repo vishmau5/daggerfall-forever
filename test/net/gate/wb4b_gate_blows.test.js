@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { bossStandIn, bossReach, bossLookOf, bossAct, BOSS_ARMOR, BOSS_LOOKS, STAND_IN_WHOLE } from '../../../src/world/gate/gateBoss.js';
+import { bossStandIn, bossReach, bodySight, bossLookOf, bossAct, BOSS_ARMOR, BOSS_LOOKS, STAND_IN_WHOLE } from '../../../src/world/gate/gateBoss.js';
 import { calculateAttackDamage } from '../../../src/combat/formulas.js';
 import { ENEMY_BASICS } from '../../../src/characters/enemy/enemyBasics.js';
 import { pickTouchTarget, sweepFoes, missileHitsFoe, TOUCH_RANGE, TOUCH_SPHERE_CAST_RADIUS } from '../../../src/systems/spellcast.js';
@@ -120,9 +120,16 @@ test('WB4b the seams, by source: the dungeon context meets him as a foe-shaped b
   const dc = read('src/scenes/dungeonContext.js');
   // PIN MOVED (SD8c): in the Shattered Hour the seam is the Brass Remnant's (scenes/superDungeon/sdRemnant.js), the court's elsewhere
   assert.match(dc, /function gateBossBody\(\) \{\n\s*const b = sdRemnant \? sdRemnant\.target\(\) : opts\.gateBoss\?\.\(\) \?\? null;/);
-  assert.match(dc, /const boss = gateBossBody\(\);\n\s*if \(boss\) \{ boss\._backFacing = foeDeps\.isBackFacing\(boss\.ai\.yaw, boss\.ai\.feet, playerFeet\); live\.push\(boss\); \}\n\s*const canSee = \(f\) => \{\n\s*if \(f === boss\) return bossSight\(eye, inViewFn, boss\);/, 'the swing sees him by his skin');
+  assert.match(dc, /const boss = gateBossBody\(\);\n\s*if \(boss\) \{ boss\._backFacing = foeDeps\.isBackFacing\(boss\.ai\.yaw, boss\.ai\.feet, playerFeet\); live\.push\(boss\); \}\n\s*const canSee = \(f\) => \{\n\s*if \(f === boss\) return bossSight\(eye, inViewFn, boss, lookDir\);/, 'the swing sees him by his skin, or where I look');
   assert.match(dc, /if \(foe === boss\) \{ hitEnemy = true; swingOnBoss\(boss, damage, lookDir\); continue; \}/);
-  assert.match(dc, /const \{ point: p, dist \} = bossReach\(eye, boss\.ai\);/);
+  // PIN MOVED (the original's #1820 batch, in Daggerfall Ultimate): how he is seen is one law of the gate's own (world/gate/gateBoss.js bodySight)
+  assert.match(dc, /function bossSight\(eye, inViewFn, boss, look\) \{\n\s*return bodySight\(eye, look, boss\.ai, inViewFn, \(from, dir, length\) => collider\.raycast\(from, dir, length\)\);/);
+  const body = { feet: [0, 0, 4], height: 4, radius: 1 }, eyeAt = [0, 1.7, 0], open = () => Infinity;
+  const near = bossReach(eyeAt, body);
+  assert.deepEqual(bodySight(eyeAt, [0, 0, 1], body, () => true, open), { dist: near.dist, inView: true, losClear: true }, 'by the nearest point of his skin');
+  assert.deepEqual(bodySight(eyeAt, [0, 0, 1], body, (p) => p !== null && p[2] > near.point[2] + 0.5, open), { dist: near.dist, inView: true, losClear: true }, 'that point off the screen: where I look at him counts');
+  assert.equal(bodySight(eyeAt, [0, 0, 1], body, () => false, open).inView, false, 'neither on the screen: unseen');
+  assert.equal(bodySight(eyeAt, [0, 0, 1], body, () => true, () => 1).losClear, false, 'a wall between: no blow');
   assert.match(dc, /landOnBoss\(boss, bossStrikeAt\(boss\.entity, damage, 'melee', playerWeapon\.strikingWeapon, null, false, \(n\) => hurtPlayer\(n\)\), HIT_KINDS\.Melee\);/);   // PIN MOVED (BOSS-TRAITS): the number resisted first (systems/bossTraits.js)
   // PIN MOVED (AUDIT FB1018f L3-7): a shaft his ward turns says its word ("Warded") beside the ward's ring
   assert.match(dc, /if \(boss && missileHitsCapsule\(m\.pos, boss\.ai\.feet, boss\.ai\.height, boss\.ai\.radius, _from\)\) \{\n\s*if \(boss\.warded\) \{ wardTurns\(boss\); reportPlayerAttack\(\{ hit: true, damage: 0, target: boss\.entity \}\); \}[^\n]*\n\s*else playerArrowHitFoe\(m, boss, \{[^\n]*dealDamage: \(t, d\) => landOnBoss\(boss, bossStrikeAt\(boss\.entity, d, 'arrow', null, null, false, \(n\) => hurtPlayer\(n\)\), HIT_KINDS\.Shaft\) \}\);/, 'a shaft meets his whole body');   // PIN MOVED (BOSS-TRAITS): resisted first
@@ -150,7 +157,8 @@ test('WB4b the seams, by source: the dungeon context meets him as a foe-shaped b
   assert.match(wm, /gateBoss: \(\) => host\.gateBoss\?\.\(\) \?\? null,/);
   assert.match(wm, /onBossHit: \(hit\) => !!host\.onBossHit\?\.\(hit\),/);
   const w = read('src/scenes/world.js');
-  assert.match(w, /send: \(hit\) => !!online\?\.sendGate\?\.\(\{ k: 'hit', \.\.\.hit \}\),/);
+  assert.match(w, /send: \(hit\) => gateSend\(\{ k: 'hit', \.\.\.hit \}\),/);   // PIN MOVED (BF-GATES1, Daggerfall Ultimate): through the gate's one sender
+  assert.match(w, /const gateSend = \(fr\) => \(soloGateRoom \? soloGateRoom\.send\(fr\) : !!online\?\.sendGate\?\.\(fr\)\);/, 'this device\'s own court in single player, else the relay');
   assert.match(w, /gateBoss: \(\) => gateCourt\?\.target\(\) \?\? null,/);
   assert.match(w, /onBossHit: \(hit\) => !!gateCourt\?\.hit\(hit\),/);
 });

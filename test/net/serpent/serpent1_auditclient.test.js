@@ -284,11 +284,11 @@ test('AUDIT SERPENT D4/B8/B10/B11 and the words: the inspect card and the accoun
 
 test('AUDIT SERPENT M4/S1/L4/D2/D6/D5 and L2/B6/T4: the world\'s wiring and the naval host\'s, by source - no `in` with the sea fight off; no refusal to the host (AUDIT SERPENT 2 F3); the kill said for my own site alone; the omen reset offline; the hoard at the fight\'s level, its grant\'s promise the carrier\'s; a ball in its hide a hit in the tally; the brace halving its blows; the guns leading it (mutants: each line reverted)', () => {
   const w = hostText('src/scenes/world.js'), n = src('src/scenes/naval/navalHost.js');
-  assert.match(w, /ready: \(cell\) => navalOn\(\) && !!online\?\.serpentReady\?\.\(cell\)/);
+  assert.match(w, /ready: \(cell\) => navalOn\(\) && \(!!soloSerpent \|\| !!online\?\.serpentReady\?\.\(cell\)\)/);   // PIN MOVED (SOLO-SERPENT, Daggerfall Ultimate): in single player the fight is this device's own - and still none with the sea fight off
   assert.doesNotMatch(w, /serpentHost\?\.refused/);
   assert.match(w, /onFell: \(day, f, at\) => \{ const site = serpentOmen\?\.current\?\.\(\)\?\.site; if \(!site \|\| site\.day !== day \|\| !sameSerpentSite\(site, at\)\) return;/);
   assert.match(w, /site: \(\) => serpentOmen\?\.current\?\.\(\)\?\.site \?\? null/);
-  assert.match(w, /fellAt: \(day, site\) => serpentLink\.fellAt\(day, site\)/);
+  assert.match(w, /fellAt: \(day, site\) => soloSerpent\?\.fellAt\(day\) \?\? serpentLink\.fellAt\(day, site\)/);
   assert.match(w, /if \(offline\) \{ serpentHost\?\.leave\(\); serpentOmen\?\.reset\(\); \}/);
   assert.match(w, /const level = spoilsLevel\(entry\.ch === characterIdOf\(playerEntity\) \? playerEntity\.level \?\? 1 : Number\(entry\.lv\) \|\| c\.l \|\| 1, c\.l\);/);
   assert.match(w, /return spoilsLock\(\(\) => serpentSpoils\.grant\(/);

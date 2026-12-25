@@ -142,7 +142,7 @@ test('MW-EARLY fillEquipTable: rebuildEquipState is it plus the armor values and
   assert.equal(slots.filter((s) => s === 'stale').length, 0, 'every slot emptied first');
   const src = rd('src/systems/equip.js');
   assert.match(src, /export function rebuildEquipState\(entity\) \{\n\s*const slots = fillEquipTable\(equipTableOf\(entity\), entity\.items\);/);
-  assert.equal((src.match(/if \(slots\[it\.equipSlot\]\) \{ delete it\.equipSlot; continue; \}/g) ?? []).length, 1, 'the fill loop has one home');
+  assert.equal((src.match(/if \(!isEquipTableSlot\(it\.equipSlot\) \|\| slots\[it\.equipSlot\]\) \{ delete it\.equipSlot; continue; \}/g) ?? []).length, 1, 'the fill loop has one home');   // PIN MOVED (the original's #1718): a mark that names no slot dropped too
 });
 
 test('MW-EARLY prebuildArmsForSave: counts a store nobody counted, builds the save\'s entity, and never throws - a null snapshot builds nothing', async () => {
@@ -234,7 +234,7 @@ test('MW-EARLY wiring: the world host starts the arms off the load door\'s own p
   assert.ok(world.indexOf('let bootSnapRead;') < early, 'the parse declared before the early build asks it');
   assert.match(world, /let bootSnapRead;\n\s*const bootSnap = \(\) => \(bootSnapRead === undefined \? \(bootSnapRead = pickedSaveSnap\(bootLoadPick \?\? \{\}\)\) : bootSnapRead\);\n[\s\S]{0,600}?const testRoomOffline = testRoomOnlineRefused\(params, \{ snap: bootSnap \}\);[\s\S]*?if \(bootLoadPick\) prebuildArmsForSave\(bootSnap\);/, 'one parse, read when first asked - the function handed over, never its answer');
   assert.match(world, /function pickedSaveSnap\(\{ key = null, mostRecent = false \} = \{\}\) \{\n\s*return key != null \? loadSlot\(key\) : mostRecent \? \(mostRecentRestorable\(\)\?\.snap \?\? null\) : null;\n\s*\}/);
-  assert.match(world, /const snap = bootSnap\(\);\n\s*bootSnapRead = null;\n\s*await worldQuickLoad\(\{ \.\.\.bootLoadPick, snap \}\);/, 'the door restores the pick the early build read, from the same parse, and lets it go');
+  assert.match(world, /const snap = bootSnap\(\);\n\s*bootSnapRead = null;\n(?:\s*if \(_fastOfflineBoot\) \{\n(?:[^\n]*\n){3}\s*\}\n)?(?:\s*const _endBootQl = [^\n]*\n)?\s*await worldQuickLoad\(\{ \.\.\.bootLoadPick, snap \}\);/, 'the door restores the pick the early build read, from the same parse, and lets it go');
   assert.match(world, /async function worldQuickLoad\(\{ mostRecent = false, key = null, snap: picked = null \} = \{\}\) \{/);
   assert.match(world, /const snap = picked \?\? \(key != null \|\| mostRecent \? pickedSaveSnap\(\{ key, mostRecent \}\)/, 'a snapshot handed in is the one restored');
   assert.equal((world.match(/params\.has\('loadkey'\)/g) ?? []).length, 1, 'the load door\'s pick is decided in one place');

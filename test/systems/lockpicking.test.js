@@ -237,12 +237,13 @@ test('R1 anti-grind: the discovery record blocks a retry until the skill RISES (
 });
 
 test('R1 mode: ONE global interaction mode - the singleton, the wrap, and townTalk still re-exports it', () => {
-  assert.deepEqual(MODES, ['steal', 'grab', 'info', 'dialogue']);
+  assert.deepEqual(MODES, ['steal', 'grab', 'info', 'dialogue', 'build', 'tactical']);   // PIN MOVED (Daggerfall Ultimate): the port's build and tactical modes after Daggerfall's four
   assert.equal(TOWN_MODES, MODES, 'townTalk re-exports the one list');
   const before = getInteractionMode();
   try {
     setInteractionMode('grab');
-    assert.equal(nextInteractionMode('dialogue'), 'steal', 'Steal > Grab > Info > Talk > wrap');
+    assert.equal(nextInteractionMode('dialogue'), 'build', 'Steal > Grab > Info > Talk > Build > Tactical > wrap');
+    assert.equal(nextInteractionMode('tactical'), 'steal');
     setInteractionMode('steal');
     assert.equal(getInteractionMode(), 'steal');
     assert.equal(setInteractionMode('bogus'), false, 'unknown modes refused');

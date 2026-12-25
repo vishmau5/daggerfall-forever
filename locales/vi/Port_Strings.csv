@@ -13027,3 +13027,108 @@ rvn.page.off,Oan hồn báo thù đã bị tắt trong cài đặt.
 menu.mods.depError,Lỗi phụ thuộc
 menu.mods.requires,Yêu cầu
 menu.mods.sharedAssets,Tài nguyên dùng chung
+cards.rummy.title,Rummy
+cards.rummy.press.play,Chơi Rummy
+cards.rummy.press.deal,Chia bài
+cards.rummy.press.deck,Rút từ chồng bài
+cards.rummy.press.take,Lấy lá vừa bỏ
+cards.rummy.press.lay,Hạ bài
+cards.rummy.press.add,Thêm vào phỏm
+cards.rummy.press.discard,Bỏ bài
+cards.rummy.held,"{n, plural, other {# lá bài}}"
+cards.rummy.rules,"Xếp bộ 3 hoặc 4 lá cùng số, hoặc dãy từ 3 lá liên tiếp cùng chất. Mỗi lượt, rút một lá, hạ những gì có thể rồi bỏ một lá. Ai hết bài trước sẽ thắng."
+cards.rummy.step.draw,Đến lượt bạn. Rút từ chồng bài hoặc lấy lá bỏ trên cùng.
+cards.rummy.step.play,"Chọn các lá để hạ hoặc thêm vào phỏm, rồi bỏ một lá để kết thúc lượt."
+cards.rummy.step.taken,Bạn không thể bỏ lá bài vừa lấy.
+cards.rummy.step.wait,{name} đang suy nghĩ...
+cards.rummy.count,"Hết bài để rút. Điểm còn trên tay: bạn {mine}, {name} {theirs}."
+cards.rummy.log.deck,{name} rút từ chồng bài.
+cards.rummy.log.take,{name} lấy {card}.
+cards.rummy.log.lay,{name} hạ {cards}.
+cards.rummy.log.add,{name} thêm {card} vào phỏm.
+cards.rummy.log.discard,{name} bỏ {card}.
+homestead.small,Nhà nhỏ
+homestead.hall,Đại sảnh
+homestead.garden,Vườn
+homestead.bedrooms,Phòng ngủ
+homestead.tower,Tháp pháp sư
+homestead.greenhouse,Nhà kính
+homestead.trophyRoom,Phòng chiến tích
+homestead.alchemyLab,Phòng giả kim
+homestead.storeroom,Nhà kho
+homestead.library,Thư phòng
+homestead.armory,Kho vũ khí
+homestead.kitchen,Nhà bếp
+homestead.tab,Trang viên
+homestead.claim,Mua mảnh đất này ({gold} vàng)
+homestead.hint,"Hãy quay mặt về khoảng đất trống khá bằng phẳng, xa thị trấn và đường đi, rồi mua."
+homestead.badLand,"Không thể xây ở đây: đất quá dốc, hoặc quá gần nước, đường đi hay thị trấn."
+homestead.tooMany,Bạn đã có đủ số trang viên cho phép.
+homestead.poor,Bạn cần {gold} vàng.
+homestead.claimed,Mảnh đất này là của bạn. Hãy dựng nhà từ bàn vẽ.
+homestead.build,Xây: {name}
+homestead.furnish,Bày trí: {name}
+homestead.done,Hoàn thành: {name}.
+homestead.mats,"Gỗ {timber}, đá {stone}, sắt {iron}"
+homestead.buyRest,Bạn thiếu vật liệu. Nhấn lần nữa để mua phần còn lại với giá {gold} vàng.
+homestead.cut,Đốn gỗ (1 giờ)
+homestead.quarry,Khai thác đá (1 giờ)
+homestead.foes,Không thể khi có kẻ địch ở gần.
+homestead.full,Đống vật liệu đã đầy.
+homestead.steward,Thuê quản gia ({gold} vàng)
+homestead.hired,Quản gia sẽ gom vật liệu cho trang viên mỗi ngày.
+homestead.style,Đổi kiểu dáng
+homestead.leave,Từ bỏ mảnh đất này
+homestead.leaveSure,Nhấn lần nữa để từ bỏ mảnh đất này cùng ngôi nhà.
+homestead.packFirst,Trước hết hãy thu dọn mọi thứ bạn đã đặt trên mảnh đất này.
+homestead.left,Bạn từ bỏ mảnh đất và nhận lại {gold} vàng.
+homestead.bench,Bàn vẽ
+homestead.bed,Giường của bạn
+homestead.stewardName,Quản gia
+features.dffHomesteads.title,Trang viên
+features.dffHomesteads.note,"Mua đất nơi hoang dã và xây nhà trên đó, từng phòng một, từ thẻ Trang viên của chế độ xây dựng."
+castle.keep,Tháp chính
+castle.walls,Tường thành
+castle.towers,Tháp canh
+castle.barracks,Doanh trại
+castle.chapel,Nhà nguyện
+castle.tab,Lâu đài
+castle.lord,Lãnh chúa
+castle.lady,Nữ lãnh chúa
+castle.title,{title} xứ {region}
+castle.petition,Thỉnh cầu triều đình ban tước hiệu {title} ({gold} vàng)
+castle.needs,"Triều đình đòi hỏi cấp {level}, uy tín pháp lý {legal} tại vùng này và uy tín {noble} với giới quý tộc. Của bạn: {hasLevel}, {hasLegal}, {hasNoble}."
+castle.refused,Triều đình từ chối lời thỉnh cầu của bạn.
+castle.granted,Triều đình chấp thuận lời thỉnh cầu. Giờ bạn là {title} và có thể dựng lâu đài trong vùng.
+castle.claim,Dựng lâu đài tại đây
+castle.hint,"Hãy quay mặt về khoảng đất trống rộng, khá bằng phẳng, xa thị trấn và đường đi."
+castle.wrongRegion,Lâu đài phải nằm trong vùng bạn cai trị: {region}.
+castle.claimed,Khu đất đã được đánh dấu. Hãy dựng lâu đài từ bàn vẽ.
+castle.vault,Ngân khố: {gold} vàng. Thuế: {day} vàng mỗi ngày.
+castle.withheld,Vùng này không nộp gì cho bạn chừng nào luật pháp ở đây còn chống lại bạn.
+castle.collect,Lấy hết ngân khố
+castle.collected,Bạn lấy {gold} vàng từ ngân khố.
+castle.tax,Thuế: {rate}
+castle.light,nhẹ
+castle.fair,công bằng
+castle.heavy,nặng
+castle.idle,Không ai chờ ở triều của bạn. Người thỉnh cầu đến mỗi tuần một lần.
+castle.plea.harvest,Tại triều: một nông dân mất mùa và xin bạn giúp đỡ.
+castle.plea.debt,Tại triều: một góa phụ xin bạn trả món nợ của chồng.
+castle.plea.well,Tại triều: dân làng xin bạn một cái giếng mới.
+castle.grant,Chấp thuận ({gold} vàng)
+castle.deny,Từ chối
+castle.thanks,Dân chúng nói tốt về người cai trị.
+castle.denied,Người thỉnh cầu ra về tay trắng.
+castle.throne,Ngai vàng của bạn
+castle.guard,Lính gác lâu đài
+castle.left,Bạn từ bỏ lâu đài. Tước hiệu vẫn là của bạn.
+features.dffCastles.title,Lãnh chúa và lâu đài
+features.dffCastles.note,"Giành tước hiệu từ triều đình của một vùng, dựng lâu đài ở đó và cai trị từ thẻ Lâu đài của chế độ xây dựng."
+features.dffRedMoon.title,Trăng Đỏ
+features.dffRedMoon.note,"Khoảng hai tuần một lần, vào một ngày ngẫu nhiên, mặt trời không mọc: một vầng trăng đỏ treo đơn độc trên trời và người chết trỗi dậy quanh bạn ở ngoài trời cho đến khi tử linh sư của chúng gục ngã."
+dff.redMoon.eve,Đêm nay Masser mọc lên màu đỏ. Ngày mai mặt trời sẽ không mọc và người chết sẽ bước đi. Hãy vào trong nhà trước nửa đêm.
+dff.redMoon.red,"Hôm nay không có mặt trời. Một vầng trăng đỏ đứng đơn độc trên trời, và những nấm mồ đang mở ra."
+dff.redMoon.lord,{name} đã đến tìm bạn. Hãy giết tử linh sư và người chết sẽ yên nghỉ.
+dff.redMoon.slain,Tử linh sư đã chết. Những nấm mồ gần bạn sẽ im lặng cho đến hết ngày.
+dff.redMoon.over,"Trăng đỏ lặn, và những người chết của nó ngã xuống theo. Mặt trời sẽ lại mọc."

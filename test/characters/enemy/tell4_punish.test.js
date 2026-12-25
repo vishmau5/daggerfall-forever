@@ -9,6 +9,7 @@
 // the first blow staggers, inside the guard it does not; its place gone ends it); the x1.3; the sprite's spent pose on
 // the real frame lists and end to end; the door; the ear.
 import '../../modsOff.js';
+import '../../lawAsWritten.js';   // the original's rule, Daggerfall Ultimate's switches over it off
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { setPref } from '../../../src/systems/uiPrefs.js';

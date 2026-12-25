@@ -498,6 +498,7 @@ test('S41 re-entrancy: the exhaustion collapse re-enters the tick, and one midni
       tick(dt) {
         const r = tickPlayerMinutes({
           entity: e, classicMinutes: worldMinutes(), dt, sinks,
+          activity: { climbing: true },   // PIN MOVED (KIT106, Daggerfall Ultimate): a walk costs no stamina now - a climb is what empties it
           rolls: () => 0.99, say: () => {},
         });
         setWorldMinutes(r.classicMinutes);          // shared.js:"setWorldMinutes(r.classicMinutes)" - the write-back
@@ -561,7 +562,7 @@ test('AUDIT 39: the collapse\'s RaiseTime(1 hour) survives the tick\'s write-bac
     };
     ticker = createPlayerTicker(e, { onExhausted });
 
-    ticker.tick(5.1, { running: false, swimming: false });   // one minute passes, the 11-point drain empties the pool
+    ticker.tick(5.1, { running: false, swimming: false, climbing: true });   // one minute passes, the climb's drain empties the pool   // PIN MOVED (KIT106, Daggerfall Ultimate): a walk costs none now
     assert.equal(collapses, 1, 'the fixture collapsed exactly once');
     assert.ok(worldMinutes() >= start + 60,
       `the hour must STAND, not be overwritten - moved ${worldMinutes() - start}`);

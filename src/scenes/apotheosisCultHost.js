@@ -5,6 +5,7 @@
 // ═══════════════════════════════════════════════════════════════════════════════
 
 import { t } from '../systems/textManager.js';
+import { drawnFlat } from '../characters/nudeFlats.js';   // NUDE-FLATS: Show Nudity off draws a nude figure's clothed stand-in
 import { BUILDING_TYPES } from '../world/buildingNames.js';
 import { DOOR_TYPE } from '../world/meshReader.js';
 import { MOBILE_TYPES } from '../characters/mobile/mobileTypes.js';
@@ -2554,8 +2555,8 @@ export function interiorCultAltarTargets(ctx, entity, building, mapId, renderer 
 
       if (!useModelStyle) {
         const flatStyle = playerStyle && playerStyle.kind === 'flat' ? playerStyle : null;
-        const archive = flatStyle ? flatStyle.archive : deityFlat.archive;
-        const record = flatStyle ? flatStyle.record : deityFlat.record;
+        const born = flatStyle ?? deityFlat;
+        const [archive, record] = drawnFlat(born.archive, born.record);
         if (pipeline.getTexture && renderer.createBillboardBatch) {
           Promise.resolve(pipeline.getTexture(archive)).then((tex) => {
             if (ctx._cultAltarState !== stateRec || !tex || tex.recordCount <= 0) return;

@@ -5,6 +5,7 @@
 // receipt is (net/questlineClaims.js); the Covens' Hoard's key is kept by the outcome the service reads. And the
 // runner (qlLineRunner.js): a line opens at its gate, its steps start one after another, a failed step comes again, the
 // service is asked at a witnessed step's start and end, and a load asks again what it never answered.
+import '../../lawAsWritten.js';   // the original's nemesis: only the special rise, and none under its Renown online
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

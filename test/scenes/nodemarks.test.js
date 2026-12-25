@@ -238,9 +238,9 @@ test('NODE-MARKS the kinds: each says its own - a patch while either harvest sta
   assert.equal(tree.mark({ key: 't' }, { specs: () => ({}) }), null, 'felled');
   assert.equal(fish.mark({ key: 's', school: true }, { specs: () => ({}) }), SCHOOL_MARK);
   assert.equal(fish.mark({ key: 'haul:1:2:3:x' }, { specs: () => ({}) }), null, 'the cast');
-  assert.equal(hunt.mark({ key: 'b' }, { specs: () => ({}) }), BODY_MARK);
+  assert.equal(hunt.mark({ key: 'b', hide: true }, { specs: () => ({}) }), BODY_MARK);
   taken.add('b|hide');
-  assert.equal(hunt.mark({ key: 'b' }, { specs: () => ({}) }), null);
+  assert.equal(hunt.mark({ key: 'b', hide: true }, { specs: () => ({}) }), null);
   for (const m of [PATCH_MARK, TREE_MARK, SCHOOL_MARK, BODY_MARK, ...Object.values(MINE_MARKS), NODE_MARK_SIZE]) assert.ok(m.w > 0.5 && m.w < 6 && m.h > 0.5 && m.h < 4, 'a node-sized glow');
   assert.ok(TREE_MARK.h > Math.max(PATCH_MARK.h, BODY_MARK.h, SCHOOL_MARK.h, ...Object.values(MINE_MARKS).map((m) => m.h)), 'up a trunk');
   assert.ok(SCHOOL_MARK.w > TREE_MARK.w && SCHOOL_MARK.h < PATCH_MARK.h, 'a school lies wide and low on the water');
@@ -260,7 +260,7 @@ test('NODE-MARKS the colours: one a profession, each its own and none the party\
   // the veins' colour since before the ships) stands beside those three by shape alone, every other node's by colour too
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   const others = { party: PARTY_GREEN_CSS, detect: '#9a1808', gate: '#ff5a2a', quest: QUEST_MARK_CSS, ...Object.fromEntries(Object.entries(SHIP_MARK_CSS).map(([k, v]) => [`ship ${k}`, v])) };
-  const byShape = { mining: ['gate', 'quest', 'ship hostile'] };
+  const byShape = { mining: ['gate', 'quest', 'ship hostile', 'ship salvage'], logging: ['ship salvage'] };
   for (const [p, hex] of Object.entries(NODE_MARK_CSS)) {
     for (const [o, ohex] of Object.entries(others)) if (!byShape[p]?.includes(o)) assert.ok(Math.hypot(...rgb(hex).map((v, i) => v - rgb(ohex)[i])) >= 75, `${p} ${hex} beside the ${o}'s ${ohex}`);
     for (const [q, qhex] of Object.entries(NODE_MARK_CSS)) if (q !== p) assert.ok(Math.hypot(...rgb(hex).map((v, i) => v - rgb(qhex)[i])) >= 75, `${p} beside ${q}`);

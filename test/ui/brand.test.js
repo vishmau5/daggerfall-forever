@@ -82,7 +82,8 @@ test('BR1: every surface the player reads carries the one name', () => {
   // AUDIT BR5 (Mac, 2026-10-11: "Use the new logo"): it is the product's
   // logo again, the game's own file, named by its alt.
   // BR6 (Mac, 2026-10-26): the dragon mark, at its own 1232 x 1034.
-  assert.ok(landing.includes(`<h1 class="wordmark"><img src="./src/assets/branding/dfo-online.png" alt="${NAME}" width="1232" height="1034" /></h1>`), 'the wordmark');
+  // PIN MOVED (Daggerfall Ultimate): this version's own logo, given by its owner on 23 December 2026, at its own 2048 x 997
+  assert.ok(landing.includes(`<h1 class="wordmark"><img src="./src/assets/branding/daggerfall-ultimate.webp" alt="${NAME}" width="2048" height="997" /></h1>`), 'the wordmark');
   assert.equal((landing.match(/<img\s/g) ?? []).length, 1, 'and it is the one image on the page');
   // THE WORDMARK SPLITS THE NAME ACROSS TWO ELEMENTS, so no adjacency
   // sweep can ever see it whole: the front door rendered DAGGERFALL over
@@ -109,7 +110,9 @@ test('BR1: every surface the player reads carries the one name', () => {
   const app = JSON.parse(read('app/package.json'));
   assert.equal(app.productName, NAME, 'the desktop shell');
   assert.equal(app.build.productName, NAME, 'and what electron-builder stamps into the installer');
-  assert.ok(app.build.artifactName.startsWith(`${FILE_NAME}-`), 'and the download\'s filename');
+  // PIN MOVED (Daggerfall Ultimate): the desktop files keep the original's names - its release job, its updater and the
+  // site's links go by them (app/lib/downloads.cjs, test/tooling/rel4_release.test.js)
+  assert.ok(app.build.artifactName.startsWith('Daggerfall-Forever-'), 'and the download\'s filename');
 
   const mainCjs = read('app/main.cjs');
   assert.match(mainCjs, new RegExp(`title: '${NAME}',`), 'the desktop window title');
@@ -141,10 +144,11 @@ test('BR1: the tagline is one sentence, and it is the same sentence everywhere',
 test('BR1: no surface still says the old name', () => {
   // git grep, so the sweep is over what is TRACKED - dist/ is a build
   // output and node_modules is not ours.
+  // Plain words (-F), every spelling its own: Android's git grep refuses `\b` in a pattern and takes minutes over an `|`.
   // git grep exits 1 when it finds NOTHING, which is the passing case.
   let hits = '';
   try {
-    hits = execFileSync('git', ['grep', '-n', '-E', 'Daggerfall ?JavaScript|DaggerfallJS|Daggerfall JS\\b', '--', ':!bible', ':!.agentrules', ':!test/ui/brand.test.js'],
+    hits = execFileSync('git', ['grep', '-n', '-F', '-e', 'Daggerfall JavaScript', '-e', 'DaggerfallJavaScript', '-e', 'DaggerfallJS', '-e', 'Daggerfall JS', '--', ':!bible', ':!.agentrules', ':!test/ui/brand.test.js'],
       { cwd: root, encoding: 'utf8' }).trim();
   } catch (e) {
     assert.equal(e.status, 1, `git grep failed: ${e.stderr || e.message}`);
@@ -152,13 +156,13 @@ test('BR1: no surface still says the old name', () => {
   // THE ONE EXEMPTION, and it is a path not a name: the desktop shell's
   // storage root keeps the folder the shipped versions created, so the
   // old spelling appears there on purpose. It is pinned below.
-  const survivors = hits.split('\n').filter((l) => l && !/appData/.test(l)).join('\n');
+  const survivors = hits.split('\n').filter((l) => /Daggerfall ?JavaScript|DaggerfallJS|Daggerfall JS\b/.test(l) && !/appData/.test(l)).join('\n');
   assert.equal(survivors, '', `the old name survives:\n${survivors}`);
 
   // ...and the split form the adjacency sweep above is blind to.
   let split = '';
   try {
-    split = execFileSync('git', ['grep', '-n', '-E', "<small>JavaScript</small>|el\\('small', null, 'JavaScript'\\)", '--', ':!test/ui/brand.test.js'],
+    split = execFileSync('git', ['grep', '-n', '-F', '-e', '<small>JavaScript</small>', '-e', "el('small', null, 'JavaScript')", '--', ':!test/ui/brand.test.js'],
       { cwd: root, encoding: 'utf8' }).trim();
   } catch (e) {
     assert.equal(e.status, 1, `git grep failed: ${e.stderr || e.message}`);
@@ -238,7 +242,10 @@ test('BR4: the logo is Mac’s transparent cut, and nothing blends it away - BR5
   const ratio = png.readUInt32BE(16) / png.readUInt32BE(20);
   // AUDIT BR5: the site's logo reserves the file's own size, so it does not move as it loads
   for (const page of ['index.html']) {
-    assert.match(read(page), new RegExp(`dfo-online\\.png" alt="${NAME}" width="${png.readUInt32BE(16)}" height="${png.readUInt32BE(20)}"`), `${page}: the logo's own size`);
+    // PIN MOVED (Daggerfall Ultimate): the site's logo is this version's, its size read from the file's own VP8X header
+    const own = readFileSync(join(root, 'src/assets/branding/daggerfall-ultimate.webp'));
+    assert.equal(own.toString('latin1', 8, 16), 'WEBPVP8X');
+    assert.match(read(page), new RegExp(`daggerfall-ultimate\\.webp" alt="${NAME}" width="${own.readUIntLE(24, 3) + 1}" height="${own.readUIntLE(27, 3) + 1}"`), `${page}: the logo's own size`);
   }
   const door = (w) => w * 769 / 2112 * ratio, film = (w) => w * 850 / 2112 * ratio;
   const px = (v) => `${Math.round(v)}px`, vw = (v) => `${Math.round(v * 10) / 10}vw`;
@@ -260,7 +267,7 @@ test('BR4: no surface still says the old name - whole, or split across a wordmar
   try {
     // Nor are the mutant records: a record's `new` is the old name ON
     // PURPOSE - it is how tools/mutants/br4.json proves this sweep fails.
-    hits = execFileSync('git', ['grep', '-n', '-E', 'Daggerfall ?Enhanced|DaggerfallEnhanced', '--', ':!bible', ':!test/ui/brand.test.js', ':!tools/mutants'],
+    hits = execFileSync('git', ['grep', '-n', '-F', '-e', 'Daggerfall Enhanced', '-e', 'DaggerfallEnhanced', '--', ':!bible', ':!test/ui/brand.test.js', ':!tools/mutants'],
       { cwd: root, encoding: 'utf8' }).trim();
   } catch (e) {
     assert.equal(e.status, 1, `git grep failed: ${e.stderr || e.message}`);
@@ -283,7 +290,7 @@ test('BR4: no surface still says the old name - whole, or split across a wordmar
 
   let split = '';
   try {
-    split = execFileSync('git', ['grep', '-n', '-E', "<small>Enhanced</small>|el\\('small', null, 'Enhanced'\\)", '--', ':!bible', ':!test/ui/brand.test.js', ':!tools/mutants'],
+    split = execFileSync('git', ['grep', '-n', '-F', '-e', '<small>Enhanced</small>', '-e', "el('small', null, 'Enhanced')", '--', ':!bible', ':!test/ui/brand.test.js', ':!tools/mutants'],
       { cwd: root, encoding: 'utf8' }).trim();
   } catch (e) {
     assert.equal(e.status, 1, `git grep failed: ${e.stderr || e.message}`);
@@ -322,7 +329,7 @@ test('BR5: no surface still says Daggerfall Online - whole, split across a wordm
   // the Ko-fi page) are no hit: they are named in the next test, on purpose.
   let hits = '';
   try {
-    hits = execFileSync('git', ['grep', '-n', '-E', 'Daggerfall ?Online|DaggerfallOnline|DAGGERFALL ?ONLINE|Daggerfall-Online', '--', ':!bible', ':!test/ui/brand.test.js', ':!tools/mutants'],
+    hits = execFileSync('git', ['grep', '-n', '-F', '-e', 'Daggerfall Online', '-e', 'DaggerfallOnline', '-e', 'DAGGERFALL ONLINE', '-e', 'DAGGERFALLONLINE', '-e', 'Daggerfall-Online', '--', ':!bible', ':!test/ui/brand.test.js', ':!tools/mutants'],
       { cwd: root, encoding: 'utf8' }).trim();
   } catch (e) {
     assert.equal(e.status, 1, `git grep failed: ${e.stderr || e.message}`);
@@ -336,7 +343,7 @@ test('BR5: no surface still says Daggerfall Online - whole, split across a wordm
   assert.equal(hits, '', `the old name survives:\n${hits}`);
   let split = '';
   try {
-    split = execFileSync('git', ['grep', '-n', '-E', "class=\"wordmark\">Daggerfall<small>Online</small>|el\\('div', 'sub', 'Daggerfall'\\)", '--', ':!bible', ':!test/ui/brand.test.js', ':!tools/mutants'],
+    split = execFileSync('git', ['grep', '-n', '-F', '-e', 'class="wordmark">Daggerfall<small>Online</small>', '-e', "el('div', 'sub', 'Daggerfall')", '--', ':!bible', ':!test/ui/brand.test.js', ':!tools/mutants'],
       { cwd: root, encoding: 'utf8' }).trim();
   } catch (e) {
     assert.equal(e.status, 1, `git grep failed: ${e.stderr || e.message}`);
@@ -509,7 +516,8 @@ test('LOGO-CENTRE: the mark stands on its letters\' centre, not its box\'s - mea
   const intro = read('src/ui/intro/introScreen.js'), style = read('src/ui/enhanced/enhancedStyle.js');
   assert.ok(intro.match(/\.intro-title \.brand-logo\{[^}]*\}/)[0].includes(`transform:${back}`), 'the film\'s title');
   assert.ok(style.match(/\n\.brand-logo \{[^}]*\}/)[0].includes(`transform: ${back};`), 'the door and the masthead');
-  assert.ok(read('index.html').match(/\.wordmark img \{[^}]*\}/)[0].includes(`transform: ${back};`), 'the site\'s page');
+  // PIN MOVED (Daggerfall Ultimate): the site's page shows this version's logo, cut to its paint - centred as it is
+  assert.doesNotMatch(read('index.html').match(/\.wordmark img \{[^}]*\}/)[0], /transform/, 'the site\'s page');
   assert.doesNotMatch(read('app/launcher/launcher.css').match(/\.wordmark img \{[^}]*\}/)[0], /transform/, 'the launcher sets it at its left edge, where its box is what lines up');
 });
 

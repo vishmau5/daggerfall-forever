@@ -116,6 +116,7 @@ export function createCoopPlay({ say = () => {}, room = () => null, homesChanged
 
   return function frame(now = performance.now()) {
     pauseFrame(now);
+    globalThis.__dffCoopLive = coopOn() && coopPeers().length > 0 && !isTacticalSimPaused();   // the phone's menu saver asks: is anyone playing on beside me
     homesFrame(now);
     coopPump(now);
   };

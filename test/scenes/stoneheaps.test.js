@@ -37,8 +37,8 @@ const infoAt = (px, py) => ({ climate: tamrielClimateAt(px, py), region: politic
 /** A stone zone of each province with boulders in its law (Black Marsh's swamps and rainforest stand none), a pixel
  *  inside it whole. */
 const ZONES = Object.freeze([
-  ['skyrimReach', 1426, -547], ['hammerfellAlikr', 290, 501], ['cyrodiilGoldCoast', 1806, 897], ['morrowindAshlands', 3752, -449],
-  ['highRockNorthpoint', 366, -485], ['elsweyrAnequina', 1952, 1427], ['summersetEtonNir', 0, 1713], ['valenwoodReapersMarch', 1588, 1265],
+  ['skyrimReach', 1426, -547], ['hammerfellAlikr', 290, 501], ['cyrodiilGoldCoast', 1450, 1100], ['morrowindAshlands', 3400, 0],
+  ['highRockNorthpoint', 366, -485], ['elsweyrAnequina', 1952, 1427], ['summersetEtonNir', 295, 1760], ['valenwoodReapersMarch', 1700, 1500],
 ]);
 const _ground = new Map();
 /** The kernel's ground for a pixel past the Bay, its zone's own flats - pixelBuild.js's call, its lands and woods on. */

@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parse } from 'acorn';
 import { createExteriorFoes, MAX_ACTIVE_ENCOUNTER_FOES } from '../../src/scenes/exteriorFoes.js';
+import { wildEnemyCap } from '../../src/config/wildEnemies.js';
 import { createCityGuards } from '../../src/scenes/cityGuards.js';
 import { createHitEffects } from '../../src/scenes/hitEffects.js';
 import { subscribeFoePools } from '../../src/scenes/shared.js';
@@ -192,24 +193,26 @@ test('AUDIT 68 S20-hiteffects-warm-leak: a splash whose archive fails to warm le
   assert.equal(fx2._live.length, 0, 'no texture at all');
 });
 
+const CAP = wildEnemyCap(MAX_ACTIVE_ENCOUNTER_FOES);
 // ---- S20-encounter-cap-race ---------------------------------------------------------------------------------------
 test('AUDIT 68 S20-encounter-cap-race: a camp that starts every member in one loop cannot stand the pool past its cap - a spawn crossing its awaits holds its slot, and a teardown hands the slot back', async () => {
+  // PIN MOVED (WILD-MORE, Daggerfall Ultimate): the pool's cap is fourteen in a game of one's own, eight on a public server
   const pool = createExteriorFoes(rig());
-  for (let i = 0; i < MAX_ACTIVE_ENCOUNTER_FOES - 1; i++) assert.ok(await pool.spawnFoe(0, [i * 3, 0, 0], { feetGiven: true }));
+  for (let i = 0; i < CAP - 1; i++) assert.ok(await pool.spawnFoe(0, [i * 3, 0, 0], { feetGiven: true }));
   const camp = await Promise.all([0, 1, 2, 3, 4].map((i) => pool.spawnFoe(0, [i * 3, 0, 10], { feetGiven: true })));
   assert.equal(camp.filter(Boolean).length, 1, 'one slot was left');
-  assert.equal(pool.activeCount(), MAX_ACTIVE_ENCOUNTER_FOES);
+  assert.equal(pool.activeCount(), CAP);
   // a quickload mid-camp: the teardown cancels the spawns in flight, and the saved foes restore into free slots
   pool.clearLive();
   const inFlight = [0, 1, 2].map((i) => pool.spawnFoe(0, [i * 3, 0, 20], { feetGiven: true }));
   pool.clearLive();
-  const restored = await Promise.all(Array.from({ length: MAX_ACTIVE_ENCOUNTER_FOES }, (_, i) => pool.spawnFoe(0, [i * 3, 0, 30], { feetGiven: true })));
+  const restored = await Promise.all(Array.from({ length: CAP }, (_, i) => pool.spawnFoe(0, [i * 3, 0, 30], { feetGiven: true })));
   assert.deepEqual(await Promise.all(inFlight), [null, null, null], 'the cancelled spawns stand nothing');
-  assert.equal(restored.filter(Boolean).length, MAX_ACTIVE_ENCOUNTER_FOES, 'and hold no slot in the next world');
+  assert.equal(restored.filter(Boolean).length, CAP, 'and hold no slot in the next world');
 });
 test('AUDIT 68 review R-scenes-loose-foe-squad-capped: a CreateFoeSpawner squad stood in one loop is not the encounter cap\'s - every member stands, and the rolls stay capped', async () => {
   const pool = createExteriorFoes(rig());
-  for (let i = 0; i < MAX_ACTIVE_ENCOUNTER_FOES - 1; i++) assert.ok(await pool.spawnFoe(0, [i * 3, 0, 0], { feetGiven: true }));
+  for (let i = 0; i < CAP - 1; i++) assert.ok(await pool.spawnFoe(0, [i * 3, 0, 0], { feetGiven: true }));
   const squad = await Promise.all([0, 1, 2, 3, 4].map((i) => pool.spawnFoe(0, [i * 3, 0, 10], { feetGiven: true, loose: true })));
   assert.equal(squad.filter(Boolean).length, 5, 'mutants: `loose` back under the cap - the squad is cut at the one free slot');
   assert.equal(await pool.spawnFoe(0, [0, 0, 40], { feetGiven: true }), null, 'an encounter roll is still refused over the cap');

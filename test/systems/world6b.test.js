@@ -20,6 +20,7 @@ import { OnlineSession } from '../../src/net/online.js';
 import { fakeRoom } from '../fakeRoom.mjs';
 import { fakeSocketClass } from '../fakeSocket.mjs';
 import { createExteriorFoes, MAX_ACTIVE_ENCOUNTER_FOES } from '../../src/scenes/exteriorFoes.js';
+import { wildEnemyCap } from '../../src/config/wildEnemies.js';
 import { runDayChange, dayRollsFor, setSharedClock, sharedClockOn, MINUTES_PER_DAY, worldRegionPricesOn } from '../../src/systems/worldTick.js';
 import { regionPriceAdjustment } from '../../src/systems/shopStock.js';   // ECON1
 import { seededRng } from '../../src/systems/wind/wind.js';
@@ -218,13 +219,14 @@ test('WORLD6b: the pool stands a peer\'s foes as PUPPETS - through the one spawn
   assert.deepEqual(pup.ai.feet, [20, 0, 20], 'at the streamed feet'); assert.equal(pup.ai.yaw, 1); assert.equal(pup.entity.health, 9, 'the streamed health');
   assert.equal(pool.activeCount(), 0, 'a puppet is not my cap\'s');
   // the cap: puppets stand past it
-  for (let i = 0; i < MAX_ACTIVE_ENCOUNTER_FOES; i++) pool.foes.push({ mobileType: 0, dead: false, ai: { feet: [0, 0, 0], height: 1.8 }, entity: {}, seq: 100 + i });
-  assert.equal(pool.activeCount(), MAX_ACTIVE_ENCOUNTER_FOES);
+  const cap = wildEnemyCap(MAX_ACTIVE_ENCOUNTER_FOES);   // PIN MOVED (WILD-MORE, Daggerfall Ultimate): 14 in a game of one's own
+  for (let i = 0; i < cap; i++) pool.foes.push({ mobileType: 0, dead: false, ai: { feet: [0, 0, 0], height: 1.8 }, entity: {}, seq: 100 + i });
+  assert.equal(pool.activeCount(), cap);
   assert.equal(await pool.spawnFoe(0, [1, 0, 1]), null, 'my own is refused at the cap');
   pool.applyFoes('bob-0002', { n: 4, k: 'world:3,12', full: 0, f: [{ i: 8, t: 0, x: 0, f: [25, 0, 25], y: 0, h: 9, d: 0, a: 0, m: 0 }] });
   await settle();
   assert.equal(puppets(pool).length, 2, 'a peer\'s stands past it');
-  pool.foes.splice(pool.foes.findIndex((f) => f.seq === 100), MAX_ACTIVE_ENCOUNTER_FOES);
+  pool.foes.splice(pool.foes.findIndex((f) => f.seq === 100), cap);
   // the stream moves it: eased, then snapped
   pool.applyFoes('bob-0002', { n: 5, k: 'world:3,12', full: 0, f: [{ i: 5, f: [21, 0, 20], y: 2, h: 5, m: 1 }] });
   pool.update(0.05, [0, 0, 0], [0, 1.6, 0]);

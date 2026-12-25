@@ -80,7 +80,7 @@ test('AUDIT 28 W12: held past MaxBowHeldDrawnSeconds the machine un-draws by its
   assert.equal(bow().gesture(0, 0, true, 1 / 60, DIM), 'StrikeUp', 'read live');
   resetToDefaults();
   assert.equal(LIVE['Controls/BowDrawback'], 'src/combat/playerWeapon.js');
-  assert.match(read('src/combat/weapon/weaponRig.js'), /\{ cancelHeld: activateHeld\(\) \}/, 'the rig hands the key to the gesture');
+  assert.match(read('src/combat/weapon/weaponRig.js'), /\{ cancelHeld: activateHeld\(\), pressed: _pressLatched, moveKeys: _moveKeys \}/, 'the rig hands the key to the gesture');   // PIN MOVED (Bunnyfall 0.2.245, Daggerfall Ultimate): the swing's direction and its press beside it
   for (const host of ['src/scenes/world.js', 'src/scenes/exterior.js', 'src/scenes/worldModes.js', 'src/scenes/dungeon.js']) {
     assert.match(read(host), /activateHeld: \(\) => held\(keys, 'ActivateCenterObject'\)/, `${host}: the activate key reaches a rig`);
   }

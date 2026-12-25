@@ -21,7 +21,10 @@ import { isEnhanced } from './uiSkin.js';   // AUDIT SUGGESTIONS-1019 L6-4: a li
 import { ROLL_GAIN_DAY_MAX, ROLL_BOOK_RANK_MAX, SEAT_RANK } from '../net/npcChapterLaw.js';   // SEAT-WORDS: the Chapters page's numbers, the law's own
 import { ETHER_WORD } from '../world/ethericSea.js';   // FOE-KEEPS: the open zone's page names the sea by its one home (ELTHERIC)
 
-/** @typedef {{ id: string, group: string, title: string, trigger: string, body: ReadonlyArray<string>, points?: ReadonlyArray<string> }} Tutorial */
+/** TIP-NAMES (Daggerfall Ultimate): `phone` a page's own words on a phone, whose hands hold no mouse and no keyboard; `friends`
+ *  its words in a game on the players' own server, which a menu does hold (systems/tutorials.js wordsOf).
+ *  @typedef {{ body?: ReadonlyArray<string>, points?: ReadonlyArray<string> }} TutorialWords
+ *  @typedef {{ id: string, group: string, title: string, trigger: string, body: ReadonlyArray<string>, points?: ReadonlyArray<string>, phone?: TutorialWords, friends?: TutorialWords }} Tutorial */
 
 /** The menu's sections, in order. */
 export const TUTORIAL_GROUPS = Object.freeze([
@@ -78,6 +81,14 @@ export const TUTORIALS = Object.freeze([
       '{FreeMouse} frees the cursor. Press it again to look around once more.',
       '{TogglePerspective} changes between first and third person.',
     ],
+    phone: {
+      body: ['Push the left side of the screen to walk, and all the way to run. Drag the right side to look around. {Jump} jumps and {Crouch} crouches.'],
+      points: [
+        'Jump at a ledge to pull yourself up, or walk into a wall to climb it.',
+        '{TogglePerspective} changes between first and third person.',
+        'Tools > Layout moves, resizes and hides the buttons.',
+      ],
+    },
   }),
   page({
     id: 'interacting', group: 'basics', title: 'Using Things', trigger: TOUR,
@@ -85,6 +96,7 @@ export const TUTORIALS = Object.freeze([
       'Look at a door, chest, lever or person and press {ActivateCenterObject} or {Interact}. The words beneath your crosshair tell you what will happen.',
       'Hold {ModeWheel} to choose Steal, Grab, Info or Talk. Info names a building from a distance.',
     ],
+    phone: { body: ['Look at a door, chest, lever or person and press {Interact}. The words beneath your crosshair tell you what will happen.', '{ModeWheel} goes from Steal to Grab, Info and Talk. Info names a building from a distance.'] },
   }),
   page({
     id: 'hud', group: 'basics', title: 'The Bars and the Compass', trigger: TOUR,
@@ -95,6 +107,7 @@ export const TUTORIALS = Object.freeze([
       '{Inventory} inventory, {CharacterSheet} character, {LogBook} quest log, {AutoMap} map.',
       '{Status} tells you where you are and the date.',
     ],
+    phone: { points: ['The Quick dial opens your skills, items, magic and the travel map, and lets you rest.', '{LogBook} lists your quests.', '{Status} tells you where you are and the date.'] },
   }),
   page({
     id: 'menu', group: 'basics', title: 'The Menu and Saving', trigger: TOUR,
@@ -106,6 +119,8 @@ export const TUTORIALS = Object.freeze([
       'Every feature DFO adds can be turned off under Settings > Features.',
       'Online, the world goes on while the menu is open.',
     ],
+    phone: { body: ['{Escape} opens the menu. Saving, loading and settings are under the System tab. Save often.'] },
+    friends: { points: ['Every feature DFO adds can be turned off under Settings > Features.', 'On your own server a menu holds the game for everyone. Any of you can press on.'] },
   }),
 
   // ── COMBAT & MAGIC ───────────────────────────────────────────
@@ -119,6 +134,7 @@ export const TUTORIALS = Object.freeze([
       '{SwitchHand} changes hands, or which hand leads when both are armed.',
       'Some weapons have a technique on {WeaponTechnique}, which costs fatigue and takes time to recover.',
     ],
+    phone: { body: ['{ReadyWeapon} draws your weapon and {SwingWeapon} attacks. Slide your finger on {SwingWeapon} to choose the way of the cut, or hold it for a heavy blow.', 'Missing often means low skill or a weapon too poor for the foe. You can always run.'] },
   }),
   page({
     id: 'death', group: 'combat', title: 'Dying', trigger: 'When you first die.',
@@ -133,6 +149,7 @@ export const TUTORIALS = Object.freeze([
       '{CastSpell} opens your spellbook. Choose a spell, then aim and cast it with {ActivateCenterObject}. With a one-handed weapon drawn and your other hand empty, the spell waits in that hand and {SwingWeapon} still swings the weapon.',
       '{RecastSpell} casts your last spell again and {AbortSpell} lets it go. The Mages Guild sells spells and lets you make your own.',
     ],
+    phone: { body: ['{CastSpell} opens your spellbook. Choose a spell, then aim and cast it with {SwingWeapon}. With a one-handed weapon drawn and your other hand empty, the spell waits in that hand.', '{RecastSpell} casts your last spell again and {AbortSpell} lets it go. The Mages Guild sells spells and lets you make your own.'] },
   }),
   page({
     id: 'spellmaker', group: 'combat', title: 'Making Spells', trigger: 'When you first open the spellmaker.',
@@ -161,6 +178,7 @@ export const TUTORIALS = Object.freeze([
       '{QuickUse1}, {QuickUse2}, {QuickSpell}, {QuickOffHand} and {Hotbar5} to {Hotbar10} use the items and spells on your hotbar.',
       'To fill a slot, drag an item from your inventory or a spell from your spellbook onto it.',
     ],
+    phone: { body: ['Tap a slot of the hotbar to use the item or spell in it.', 'To fill a slot, drag an item from your inventory or a spell from your spellbook onto it.'] },
   }),
 
   // ── YOUR CHARACTER ───────────────────────────────────────────
@@ -225,6 +243,7 @@ export const TUTORIALS = Object.freeze([
       '{AutoMap} shows a map of your surroundings: the parts of a dungeon you have explored, or the streets and buildings of a town.',
       'Drag to move it and scroll to zoom. Right-click to set a marker.',
     ],
+    phone: { body: ['{AutoMap} shows a map of your surroundings: the parts of a dungeon you have explored, or the streets and buildings of a town.', 'Drag to move it, and tap + or - to zoom.'] },
   }),
   page({
     id: 'dungeons', group: 'world', title: 'Dungeons', trigger: 'When you first enter a dungeon.',
@@ -281,6 +300,7 @@ export const TUTORIALS = Object.freeze([
       'Every town has a stable that sells horses. {Transport} chooses how you travel: on foot, on horseback or by cart.',
       '{HorseMount} mounts and dismounts. Your horse walks; hold {Run} to gallop. Do not gallop into people in town: trampling them is a crime. {HorseSummon} calls your horse and wagon to you.',
     ],
+    phone: { body: ['Every town has a stable that sells horses. {Transport} mounts and dismounts, calls your horse and wagon to you, and chooses how you travel: on foot, on horseback or by cart.', 'Your horse walks; push the stick all the way to gallop. Do not gallop into people in town: trampling them is a crime.'] },
   }),
   page({
     id: 'wagon', group: 'travel', title: 'Wagons', trigger: 'When you first use a wagon.',
@@ -600,6 +620,7 @@ export const TUTORIALS = Object.freeze([
     body: [
       'Online, everyone shares one world, with the same time, weather and events. The game does not pause while the menu is open.',
     ],
+    friends: { body: ['You and your friends share one world, with the same time, weather and events. A menu or a tactical pause holds the game for all of you, and any of you can press on.'] },
   }),
   page({
     id: 'chat', group: 'online', title: 'Chat', trigger: 'When you first open chat.',

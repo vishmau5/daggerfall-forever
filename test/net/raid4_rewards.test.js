@@ -314,9 +314,9 @@ test('RAID4 the world host by source: my receipt goes to the queue with the char
   const body = rh.slice(at, rh.indexOf('\n  });', at));
   assert.match(body, /onRaidReceipt: \(r, c, held\) => \{ \(c\?\.v \? grantStaffSpoils\([^)]*\) : host\.raidClaims\?\.add\(r, characterIdOf\(playerEntity\), typeof playerEntity\?\.name === 'string' \? playerEntity\.name : null, playerEntity\?\.level \?\? 1, held === true\)\); \},/);   // PIN MOVED (AUDIT WORLD-EVENTS L3-14): and whether the town was held, with the receipt;   // PIN MOVED (STAFF-EVENT THE REWARD): a staff event receipt (its claims name v) rolls its own spoils, a raid receipt goes on as before   // AUDIT RAID R4: with its level - the thanks wait for the service's word (onSpoils)
   assert.match(w, /onSpoils: \(entry\) => grantRaidSpoils\(entry\),/);
-  assert.match(w, /const raidClaims = params\.has\('online'\) \? createRaidClaims\(\{\n(?:\s+\/\/[^\n]*\n)*\s+claim: \(r, ch, \.\.\.a\) => _accountRaids\.claim\(r, ch, \.\.\.a\)\.then\([^\n]*\n\s+me: _accountRaids\.me,/);   // PIN MOVED (AUDIT CHAP3 C4: said on the fighting character's page); PIN MOVED (CHAP2b): the answer handed on to the Roll's refresh
+  assert.match(w, /const raidClaims = params\.has\('online'\) && settlesHere\(\) \? directClaims\(\(entry\) => grantRaidSpoils\(entry\)\) : params\.has\('online'\) \? createRaidClaims\(\{\n(?:\s+\/\/[^\n]*\n)*\s+claim: \(r, ch, \.\.\.a\) => _accountRaids\.claim\(r, ch, \.\.\.a\)\.then\([^\n]*\n\s+me: _accountRaids\.me,/);   // PIN MOVED (AUDIT CHAP3 C4: said on the fighting character's page); PIN MOVED (CHAP2b): the answer handed on to the Roll's refresh
   // SERPENT1 keeps its own guard beside it: this one is the raid queue's own, read inside its block
-  const rq = w.slice(w.indexOf("const raidClaims = params.has('online') ? createRaidClaims({"), w.indexOf('  }) : null;', w.indexOf("const raidClaims = params.has('online') ? createRaidClaims({")));
+  const rq = w.slice(w.indexOf("params.has('online') ? createRaidClaims({"), w.indexOf('  }) : null;', w.indexOf("params.has('online') ? createRaidClaims({")));   // PIN MOVED (CO-OP, Daggerfall Ultimate): a private game pays its raids itself (directClaims)
   assert.match(rq, /onRecorded: \(data\) => \{\n\s+if \(data\?\.renown\?\.character !== characterIdOf\(playerEntity\)\) return;/);
   assert.match(w, /raidClaims\?\.tick\(\);/);
 });

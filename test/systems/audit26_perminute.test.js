@@ -36,8 +36,12 @@ test('audit26 F083: a climbing minute drains 22, and climbing HEADS the band', (
   assert.equal(FATIGUE_LOSS.Climbing, 22, 'ClimbingFatigueLoss (:110)');
   assert.equal(drain({ climbing: true, running: true }), charged(FATIGUE_LOSS.Climbing),
     'climbing HEADS the band - a running climber pays the climb rate (:405-408 order)');
-  assert.equal(drain({ running: true }), charged(FATIGUE_LOSS.Running), 'running still 88 alone (on the scale)');
-  assert.equal(drain({}), charged(FATIGUE_LOSS.Default), 'and the resting default still 11 (on the scale)');
+  // PIN MOVED (KIT106, KIT108, Daggerfall Ultimate): a run and a walk charge the band nothing - a sprint pays as it goes; the water's two
+  // arms stand, DFU's numbers beside them
+  assert.equal(drain({ running: true }), 0, 'running: nothing in the band');
+  assert.equal(drain({}), 0, 'nor walking');
+  assert.equal(drain({ swimming: true }), charged(FATIGUE_LOSS.Swimming), 'a failed swim still 44 (on the scale)');
+  assert.deepEqual([FATIGUE_LOSS.Running, FATIGUE_LOSS.Default], [88, 11], 'RunningFatigueLoss, DefaultFatigueLoss');
 });
 
 test('audit26 F083: every activity producer reports the climb flag', () => {

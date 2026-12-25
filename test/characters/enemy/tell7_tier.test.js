@@ -7,6 +7,7 @@
 // The law (the tier, the whole set and what it adds, the cooldowns); on the real motor (a level-1 revenant winding up,
 // an elite's cooldown, a level raised live, an ordinary foe's set unchanged).
 import '../../modsOff.js';
+import '../../lawAsWritten.js';   // the original's rule, Daggerfall Ultimate's switches over it off
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { setPref } from '../../../src/systems/uiPrefs.js';
@@ -57,7 +58,7 @@ test('TELL7: the whole set - an elite, a champion or a revenant adds its kind\'s
     const whole = blowShapesOf(t, { eliteFoe: true });
     assert.deepEqual(whole, [...plain, ...extraShapesOf(t).filter((k) => k in BLOW)], `${t}: its family's and what exists of its set`);
   }
-  assert.deepEqual(blowShapesOf(M.Rat, { eliteFoe: true }), [], 'no family: no set');
+  assert.deepEqual(blowShapesOf(39, { eliteFoe: true }), [], 'no family: no set');   // PIN MOVED (BF-REN1, Daggerfall Ultimate): the horse, where the rat was - it has a family now
 });
 
 test('TELL7: the cooldowns - an ordinary foe 8-15 s, a champion 7-13, an elite 6-11 (the best of its tiers), a revenant less 8% a rank (rank 5: 4.8-9) (mutants: any tier\'s range; the rank ignored)', () => {

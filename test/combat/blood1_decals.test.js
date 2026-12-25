@@ -674,7 +674,7 @@ test('BLOOD1a by source: FOUR HOSTS, one spelling - the switch bag, the draw und
     const h = read(host);
     assert.equal(h.split(line).length - 1, 1, `${host}: draws the context’s ring exactly once`);
     const d = h.indexOf(line);
-    assert.ok(d < h.indexOf(bb) && h.indexOf(bb) - d < 400, `${host}: beside and before the level’s flats`);
+    assert.ok(d < h.indexOf(bb) && h.indexOf(bb) - d < 700, `${host}: beside and before the level’s flats`);
     // ...at the SAME depth as the flats' own draw beside it: not behind
     // a gate of its own (drawFoes' was `if (_mobileBatches.length || ...)`)
     const indentOf = (at) => h.slice(h.lastIndexOf('\n', at) + 1, at);
@@ -863,7 +863,8 @@ test('BLOOD1b: EVERY splash site hands its blow over, so the rate ladder actuall
   // LW7: the twenty-second - a traveller of the living world's roads struck down (world.js livingStrikeRoad; scenes/livingWorld/roadStrike.js
   // since FIELD BUGS 2026-10-25i ROAD-SPARE), the civilian's own rung, LETHAL_HIT.
   // WILD1: the twenty-third - a strike of mine that landed on a fair player of the open zone (world.js wildResultIn), their blood.
-  assert.equal(sites.length, 23, `twenty-three splash sites across six files - PEERFX1/PEERFX2's two are the sixteenth and seventeenth, WB11c's swing on his host the eighteenth, REVENANT-FATE's two executions the nineteenth and twentieth, LW7's road the twenty-second, WILD1's open zone the last (found ${sites.length})`);
+  // Daggerfall Ultimate: the twenty-fourth - an item thrown at a foe (scenes/thrownItemsHost.js onHitFoe), the foe's blood
+  assert.equal(sites.length, 24, `twenty-four splash sites across six files - PEERFX1/PEERFX2's two are the sixteenth and seventeenth, WB11c's swing on his host the eighteenth, REVENANT-FATE's two executions the nineteenth and twentieth, LW7's road the twenty-second, WILD1's open zone the last (found ${sites.length})`);
   for (const [f, args] of sites) {
     assert.ok(/bloodHit\(|LETHAL_HIT/.test(args),
       `${f}: a splash site that hands over no blow - the ladder would read it as a graze`);
@@ -1350,7 +1351,7 @@ test('BLOOD1b by source: the chunks ride the tick every host already makes', () 
   const tick = fx.slice(fx.indexOf('    tick(dt) {'), fx.indexOf('\n    },', fx.indexOf('    tick(dt) {')));
   assert.match(tick, /marks\?\.tick\?\.\(dt\);/, 'the chunks fly on the splash pool’s own tick');
   for (const host of ['src/scenes/world.js', 'src/scenes/exterior.js', 'src/scenes/dungeonContext.js']) {
-    assert.match(readFileSync(new URL(`../../${host}`, import.meta.url), 'utf8'), /hitEffects\??\.?\.tick\(dt\);/,
+    assert.match(readFileSync(new URL(`../../${host}`, import.meta.url), 'utf8'), /hitEffects\??\.?\.tick\((?:simDt|gamePaused\(\) \? 0 : dt \* combatSimScale\(\))\);/,
       `${host}: makes that call already`);
   }
   // NO RENDERER, NO GL, NO COLLIDER in the gib law either - same
@@ -1995,7 +1996,7 @@ test('MAC-BUG W4: a MARK takes the same light a CHUNK takes - the two passes of 
   // had to learn the hard way (AUDIT PERF-SUN/FOG F4: two decodes into
   // one scratch computed the moon term from the sun's colour).
   const fn = r.slice(r.indexOf('  drawDecals(batch, tex, ranges = null) {'), r.indexOf('\n  }\n', r.indexOf('  drawDecals(batch, tex, ranges = null) {')));
-  assert.match(fn, /const am = this\._c3\(this\._ambient, this\._decA\);/);
+  assert.match(fn, /const am = this\._nvAmb\(this\._ambient, this\._decA\);/);
   assert.match(fn, /const mc = this\._c3\(this\._moonColor, this\._decB\);/);
   assert.match(fn, /const sc = this\._c3\(this\._sunColor, this\._decC\);/);
   assert.equal(new Set(['_decA', '_decB', '_decC'].map((k) => fn.includes(k))).size, 1, 'three colours, three scratches');
@@ -2367,7 +2368,7 @@ test('BLOOD1 AUDIT 3: a mark on streamed terrain lies on the DRAWN ground, and t
   assert.match(world, /return surfaceHeightAt\(p\.samples, lx, lz, p\._stride \?\? 1\) \+ t\[1\];/, 'the drawn ground is the grass placer’s own sampler, on the pixel the point is in');
   // the ray walk: one translation array a bucket, and no boxed origin
   // (HOST-SPLIT 2: the buckets are laid by the pixel build, src/scenes/pixelBuild.js, which reads the state live - host.state)
-  assert.equal((world.match(/\(\(o\) => \(\) => host\.state\.pixelTranslation\(px, py, o\)\)\(\[0, 0, 0\]\)/g) ?? []).length, 10, 'every bucket translation reuses its own array');   // PIN MOVED (NOTICE-PANEL): ten - Gothway Garden's boards went with every town's. PIN MOVED (GHOSTFENCE): the eleventh the Ghostfence's pylons, curtain and gate (scenes/ghostfenceBuild.js); PIN MOVED (ROAD-LOOK): the tenth is a pixel's bridges, solid in its bucket   // PIN MOVED (URBANIZER U3): the ninth is a town past the Bay's fabric, solid in its pixel's bucket   // FIELD BUGS 2026-10-13e HILL-SEAT (PIN MOVED): the eighth is a block's hill pads, solid in the pixel's bucket   // GOTHWAY-BOARDS: the seventh is a Gothway Garden board's mesh (one a board), the patch's own   // TACT1: the sixth is the pixel's cover, in the pixel's own frame   // WOD2: the fourth is World of Daggerfall's models, whose sites open the pixel's bucket (a location's pixel never has one); WOD4: the fifth is the camp at Privateer's Hold's
+  assert.equal((world.match(/\(\(o\) => \(\) => host\.state\.pixelTranslation\(px, py, o\)\)\(\[0, 0, 0\]\)/g) ?? []).length, 11, 'every bucket translation reuses its own array');   // PIN MOVED (BF-FORTS2, Daggerfall Ultimate): eleven - a fort's walls   // PIN MOVED (NOTICE-PANEL): ten - Gothway Garden's boards went with every town's. PIN MOVED (GHOSTFENCE): the eleventh the Ghostfence's pylons, curtain and gate (scenes/ghostfenceBuild.js); PIN MOVED (ROAD-LOOK): the tenth is a pixel's bridges, solid in its bucket   // PIN MOVED (URBANIZER U3): the ninth is a town past the Bay's fabric, solid in its pixel's bucket   // FIELD BUGS 2026-10-13e HILL-SEAT (PIN MOVED): the eighth is a block's hill pads, solid in the pixel's bucket   // GOTHWAY-BOARDS: the seventh is a Gothway Garden board's mesh (one a board), the patch's own   // TACT1: the sixth is the pixel's cover, in the pixel's own frame   // WOD2: the fourth is World of Daggerfall's models, whose sites open the pixel's bucket (a location's pixel never has one); WOD4: the fifth is the camp at Privateer's Hold's
   assert.doesNotMatch(world, /\(\) => (?:host\.)?state\.pixelTranslation\(px, py\)[,)]/, 'no bucket allocates a translation per call');   // AUDIT HOST-SPLIT 2, the second read: the build's spelling too
   const col = read('src/player/collider.js');
   const box = col.slice(col.indexOf('export function segmentHitsBox('), col.indexOf('\n}', col.indexOf('export function segmentHitsBox(')));
@@ -2925,7 +2926,7 @@ test('BLOOD2c: the pool lays a drip at the feet and a corpse’s pool that sprea
   const VIEW = /\(\w\) => \(\{ feet: \w\.ai\?\.feet, health: \w\.entity\?\.health, maxHealth: \w\.entity\?\.maxHealth, bloodIndex: ENEMY_BASICS\[[\w.]+\]\?\.bloodIndex \?\? 0, dead: !!\w\.dead, corpse: !!\w\.corpse \}\)/;
   for (const [f, call] of [
     ['src/scenes/exteriorFoes.js', /hitEffects\?\.bleed\?\.\(dt, foes, foeBleedView\);/],
-    ['src/scenes/dungeonContext.js', /hitEffects\.bleed\(dt, foes, foeBleedView\);/],
+    ['src/scenes/dungeonContext.js', /hitEffects\.bleed\(isTacticalSimPaused\(\) \? 0 : dt, foes, foeBleedView\);/],
     ['src/scenes/cityGuards.js', /hitEffects\?\.bleed\?\.\(dt, guards, guardBleedView\);/],
   ]) {
     const src = read(f);
@@ -3425,7 +3426,7 @@ test('BLOOD AUDIT 4: by source - the dungeon quickload clears the blood, every p
   for (const [f, line] of [
     ['src/scenes/exteriorFoes.js', 'hitEffects?.bleed?.(dt, foes, foeBleedView);'],
     ['src/scenes/cityGuards.js', 'hitEffects?.bleed?.(dt, guards, guardBleedView);'],
-    ['src/scenes/dungeonContext.js', 'hitEffects.bleed(dt, foes, foeBleedView);'],
+    ['src/scenes/dungeonContext.js', 'hitEffects.bleed(isTacticalSimPaused() ? 0 : dt, foes, foeBleedView);'],
   ]) {
     const src = a4Read(f);
     const at = src.indexOf(line);
@@ -3495,15 +3496,15 @@ test('BLOOD2e: the player bleeds - the same ledger, no strides, no corpse, a sub
   for (const [f, line] of [
     // (BLOOD AUDIT 5: a held window passes dt 0 - no drip and no flash under
     // the inventory - and the world hosts hand the feet they hand everything else)
-    ['src/scenes/world.js', 'hitEffects.bleedPlayer(townTalk.overlayActive ? 0 : dt, walkMode && playerSpawned ? player.pos : cam.pos, playerEntity);'],
-    ['src/scenes/exterior.js', 'hitEffects.bleedPlayer(popDt, walkMode ? player.pos : cam.pos, playerEntity);'],
-    ['src/scenes/dungeonContext.js', 'hitEffects.bleedPlayer(dt, playerFeet, playerEntity);'],
+    ['src/scenes/world.js', 'hitEffects.bleedPlayer(gamePaused() ? 0 : dt, walkMode && playerSpawned ? player.pos : cam.pos, playerEntity);'],
+    ['src/scenes/exterior.js', 'hitEffects.bleedPlayer(gamePaused() ? 0 : popDt, walkMode ? player.pos : cam.pos, playerEntity);'],
+    ['src/scenes/dungeonContext.js', 'hitEffects.bleedPlayer(isTacticalSimPaused() ? 0 : dt, playerFeet, playerEntity);'],
     ['src/scenes/worldModes.js', 'interiorHitEffects.bleedPlayer(overlayHeld ? 0 : dt, player.pos, playerEntity);'],
   ]) {
     const src = a4Read(f);
     const at = src.indexOf(line);
     assert.ok(at > 0, `${f}: the player bleeds`);
-    assert.ok(src.slice(Math.max(0, at - 200), at).includes('.tick(dt);'), `${f}: beside the pool’s tick`);
+    assert.ok(src.slice(Math.max(0, at - 260), at).includes('.tick('), `${f}: beside the pool’s tick`);
   }
   assert.match(a4Read('src/scenes/hitEffects.js'), /dead: !\(health > 0\), corpse: false, strides: false/, 'the player’s view: no corpse, no strides');
 });
@@ -3643,7 +3644,7 @@ test('BLOOD2f: the lane glints a wet mark - the lamp and the sun seen in it at t
   // glint-shadowed too), the pow skipped where the mark is dry
   const loop = F_DECAL_FS.slice(F_DECAL_FS.indexOf('vec3 elPointLitWet(vec3 wp, vec3 n, float wet, out vec3 glint) {'), F_DECAL_FS.indexOf('\n}', F_DECAL_FS.indexOf('vec3 elPointLitWet(vec3 wp, vec3 n, float wet, out vec3 glint) {')));
   assert.ok(loop.length > 0, 'the lantern loop takes the wetness and answers the glint beside the diffuse');
-  assert.match(loop, /float att = sh \* elAttenuation\(d, uPointLights\[i\]\.w\);\s*\n\s*acc \+= att \* \(max\(dot\(n, Ln\), 0\.0\) \+ spec\) \* uPointColors\[i\];/, 'the diffuse as it was');
+  assert.match(loop, /float att = sh \* elAttenuation\(d, r\);\s*\n\s*acc \+= att \* \(ndl \+ spec\) \* uPointColors\[i\];/, 'the diffuse as it was');
   assert.match(loop, /if \(wet > 0\.0\) \{\s*\n\s*float g = pow\(max\(dot\(n, H\), 0\.0\), elWetPow\);[\s\S]*?\n\s*if \(g > 0\.0\) glint \+= att \* g \* wetFresnel\(dot\(V, H\)\) \* uPointColors\[i\];/, 'the glint on the SAME att - the same shadow, the same falloff - at the wet gloss, ITS colour, no pow when dry, and (AUDIT BLOOD3 F5) Schlick at ITS OWN half-vector');   // puddle stretch between the pow and the glint; elWetPow is the lobe
   assert.match(loop, new RegExp(`glint \\*= ${EL_WET_STRENGTH} \\* wet;`), 'scaled by the wetness');
   assert.match(F_DECAL_FS, /vec3 elPointLit\(vec3 wp, vec3 n\) \{ vec3 g; return elPointLitWet\(wp, n, 0\.0, g\); \}/, 'the mesh’s call is the dry case of the one loop');

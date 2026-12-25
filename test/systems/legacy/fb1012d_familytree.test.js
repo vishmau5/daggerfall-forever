@@ -31,7 +31,7 @@ import { loadFamily, readBirth } from '../../../src/systems/legacy/store.js';
 import { isTownEntry } from '../../../src/systems/legacy/places.js';
 import { createBootStart } from '../../../src/scenes/bootStartHost.js';   // BAY-LEFT-B: the boot's start, out of world.js
 import { BOOT_DOOR_KEYS, publishBootParams } from '../../../src/systems/online/onlineLane.js';
-import { testStartsOutdoors } from '../../../src/systems/testRoom.js';
+import { testStartsOutdoors, testStartLocation } from '../../../src/systems/testRoom.js';
 import { LOCATION_TYPES } from '../../../src/formats/mapsFile.js';
 import { modSaveRecords, restoreModSaveRecords, _resetModSaveData } from '../../../src/systems/modSaveData.js';
 import { setModSetting, _resetModSettings } from '../../../src/systems/modSettings.js';
@@ -175,7 +175,7 @@ async function frontDoor(choice, legacyBirth = null) {
   const params = new URLSearchParams('?fps');
   const load = async (p) => {
     if (p === './ui/enhanced/enhancedMenu.js') return { takePickedSaveKey: () => null, takePickedRealmId: () => null, takePickedLegacyBirth: () => legacyBirth };
-    if (p === './systems/testRoom.js') return { testStartsOutdoors };
+    if (p === './systems/testRoom.js') return { testStartsOutdoors, testStartLocation };
     throw new Error(`the front door imports ${p}: the pin needs it`);
   };
   let booted = null;

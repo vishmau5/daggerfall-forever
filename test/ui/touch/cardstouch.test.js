@@ -28,13 +28,14 @@ function stubEl() {
     fire(t, e) { for (const f of [...(this._l.get(t) ?? [])]) f(e); },
   };
 }
-function withTouch(hooks, drive) {
+function withTouch(hooks, drive, swipe = true) {
   const prev = { d: globalThis.document, w: globalThis.window, k: globalThis.KeyboardEvent };
   globalThis.KeyboardEvent = class { constructor(type, init = {}) { this.type = type; Object.assign(this, init); } };
   globalThis.document = { createElement: () => stubEl(), body: stubEl() };
   globalThis.window = { ontouchstart: null, dispatchEvent: () => true, prompt: () => null };
   resetPrefs();
   setPref('touchStickAnchor', 'float');
+  if (swipe) setPref('bfSwipeAttack', true);   // PIN MOVED (KIT86, Daggerfall Ultimate): a hold-and-drag swings where the player turned it on - the port's shipped touch looks
   const canvas = stubEl();
   const layer = attachTouch(canvas, hooks);
   try {
@@ -90,6 +91,13 @@ test('CARDS-TOUCH standing, the finger is the world\'s as it always was - and ou
   }
 });
 
+test('KIT86 as shipped a hold-and-drag only looks: the screen swings nothing until the player turns `Swipe to attack` on (Daggerfall Ultimate)', () => {
+  const { said, hooks } = rig({ mode: 'exterior', cardSeat: null });
+  withTouch(hooks, ({ canvas, ev }) => holdDrag(canvas, ev, 700, 300, 0), false);
+  assert.deepEqual(said.attack.filter((h) => h === true), [], 'no swing');
+  assert.ok(said.look > 0, 'the view turns');
+});
+
 test('CARDS-TOUCH a swing held as he sits down is let go once - never left held under the seat', () => {
   const state = { mode: 'interior', cardSeat: null };
   const { said, hooks } = rig(state);
@@ -119,4 +127,16 @@ test('CARDS-TOUCH by source: both hosts that enter a building through worldModes
   assert.ok(touch.includes('if (!hooks.cardTable?.()) hooks.tap?.(stickOrigin[0], stickOrigin[1], { lockOnly: true });'), 'no lock pick from the seat');
   // the pad is untouched: it presses through its keys, and its look and swing are the hooks' own, not the layer's
   assert.equal(read('src/ui/gamepadInput.js').includes('cardTable'), false);
+});
+
+test('ANDROID-TABLE seated, a finger sliding on the left half moves nobody - a step would stand him up and lose the stake; standing, it is the stick', () => {
+  for (const [cardSeat, moved] of [[{ table: 0, seat: 1 }, false], [null, true]]) {
+    const { hooks } = rig({ mode: 'interior', cardSeat });
+    const keys = [];
+    withTouch(hooks, ({ canvas, ev }) => {
+      globalThis.window.dispatchEvent = (e) => { keys.push(e.type); return true; };
+      drag(canvas, ev, 200, 400, 0);
+    });
+    assert.equal(keys.includes('keydown'), moved);
+  }
 });

@@ -493,7 +493,7 @@ test('WW2 the host\'s gates: one omen a lane, each saying its own lines with its
 test('WW2 the wiring: the world host stands the lanes off the registry (its gate lanes, its theatres\' scans, the relay\'s word on both links), says each lane\'s site past the Bay, and keeps a seat\'s gate the Bay\'s; the client says a site a gate, and none past the Bay to a relay that would close on it; the hub keeps a fall, a site, a herald and a rite a lane and hands a receipt a lane; the account service keeps a gate past the Bay out of a seat (mutants: the lanes\' links, the site said per gate, the hub\'s lane keys, the seat\'s lane)', () => {
   const world = src('src/scenes/world.js');
   assert.match(world, /const theatreGates = params\.has\('online'\) \? createTheatreGateScans\(\{\s*places: worldPlaces,/);
-  assert.match(world, /const gateOmen = params\.has\('online'\) \? createGateLanes\(\{/);
+  assert.match(world, /const gateOmen = \(params\.has\('online'\) \|\| _soloGates\) \? createGateLanes\(\{/);   // PIN MOVED (BF-GATES1, Daggerfall Ultimate): in single player too
   assert.match(world, /scans: theatreGates, lanesOk: \(\) => !!online\?\.gateLanesOk && !!socialLink\(\)\?\.gateLanesOk, here: \(\) => playerTravelPixel\(\)/);
   assert.match(world, /for \(const \{ lane, c \} of gateOmen\?\.currents\(\) \?\? \[\]\) if \(lane && c\.site\) socialLink\(\)\?\.sendGateSite\?\.\(c\.site\.day, c\.site\.px, c\.site\.py, c\.site\.place\)/);
   // PIN MOVED (WW-GATES-EVERYWHERE A2b): a lane past the Bay's kill names its province's region (scenes/gate/gateSeat.js) - the

@@ -544,9 +544,9 @@ edit('src/ui/enhanced/enhancedMenu.js', "prefRow('bfMeleeRework'",
   'weapon rework rows in Controls');
 
 // the straight swords' steady roll needs the attacker at the weapon's own damage mods
-edit('src/systems/entityMods.js', "export function weaponDamageMods(weapon, damage, attacker = null) {",
+edit('src/systems/entityMods.js', "export function weaponDamageMods(weapon, damage, attacker = ",
   "export function weaponDamageMods(weapon, damage) {\n  let d = damage;\n  for (const fn of _weaponMods.values()) d = fn(weapon, d);",
-  "export function weaponDamageMods(weapon, damage, attacker = null) {   // BF-COMBAT2: the attacker too (Bunnyfall's steady roll asks)\n  let d = damage;\n  for (const fn of _weaponMods.values()) d = fn(weapon, d, attacker);",
+  "export function weaponDamageMods(weapon, damage, attacker = undefined) {   // BF-COMBAT2: the attacker too (Bunnyfall's steady roll asks) - untold it is undefined, the player's own (apotheosisLive.js), where null was nobody and lost the War portfolio its 15%\n  let d = damage;\n  for (const fn of _weaponMods.values()) d = fn(weapon, d, attacker);",
   'weapon damage mods know the attacker');
 edit('src/combat/formulas.js', "weaponDamageMods(weapon, wMin + Math.floor(rolls() * (wMax + 1 - wMin)), attacker)",
   "  let damage = weaponDamageMods(weapon, wMin + Math.floor(rolls() * (wMax + 1 - wMin))) + damageMod;",
@@ -1697,10 +1697,10 @@ copyTree('src/systems/gate/solo');
     "    ready: () => !!online?.gateOk,   // WB3b",
     "    ready: () => _soloGates || !!online?.gateOk,   // BF-GATES1; WB3b",
     'gates: the gate stands offline');
-  edit(W, "const riteHost = gateOmen && params.has('online') ?",
+  edit(W, "// SOLO-RITE: in single player too, its word answered here",
     "  const riteHost = gateOmen ? createRiteHost({",
-    "  const riteHost = gateOmen && params.has('online') ? createRiteHost({   // BF-GATES1: the faithful's rite stays online",
-    'gates: no rite offline');
+    "  const riteHost = gateOmen ? createRiteHost({   // SOLO-RITE: in single player too, its word answered here",
+    'gates: the rite in single player too');
   edit(W, "const sigilBroker = gateOmen && params.has('online') ?",
     "  const sigilBroker = gateOmen ? createSigilBroker({",
     "  const sigilBroker = gateOmen && params.has('online') ? createSigilBroker({   // BF-GATES1: the Broker stays online",
@@ -1836,7 +1836,7 @@ copyTree('src/systems/gear');
     "    if (gearHost) { try { drawGear(gearHost, r, camera?.()?.feet); } catch (e) { console.warn('[gear] draw', e?.message ?? e); } }   // KIT74: the building pieces\n" +
     "    if (!_tent?.gpu || !r?.drawMesh) return 0;",
     'build: drawn in the world pass');
-  edit('src/scenes/world.js', "meshes: { getGpuMesh, cpuModels } },   // KIT74",
+  edit('src/scenes/world.js', ["meshes: { getGpuMesh, cpuModels } },   // KIT74", "// KIT74: the world host lends its collider and models"],
     "    gearHost: { pool: () => droppedLoot, toNatives: (p) => campToNatives(p), fromNatives: (n) => campFromNatives(n) },   // KIT73: place anywhere, outdoors",
     "    gearHost: { pool: () => droppedLoot, toNatives: (p) => campToNatives(p), fromNatives: (n) => campFromNatives(n), collider: () => collider, meshes: { getGpuMesh, cpuModels } },   // KIT74; KIT73: place anywhere, outdoors",
     'build: the world host lends its collider and models');
@@ -2337,9 +2337,9 @@ copyTree('src/systems/gear');
 // triangles of ground alone. On a phone the far ring now starts at 2: the 3 x 3 around the player full, the 16 beyond
 // at stride 4 (a sixteenth of the triangles each, skirts hiding the seams, as the game's own far ring always has).
 {
-  edit('src/scenes/world.js', "KIT103: a phone's far ring starts at 2",
+  edit('src/scenes/world.js', "KIT105: a phone's too, full ground detail again",
     "  const LOD_NEAR = 3;   // chebyshev distance where the far ring starts",
-    "  const LOD_NEAR = globalThis.DffAndroid ? 2 : 3;   // chebyshev distance where the far ring starts - KIT103: a phone's far ring starts at 2",
+    "  const LOD_NEAR = 3;   // chebyshev distance where the far ring starts - KIT105: a phone's too, full ground detail again",
     'phone: terrain LOD');
 }
 

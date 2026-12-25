@@ -13,6 +13,7 @@
 import '../modsOff.js';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { wildEnemyCap } from '../../src/config/wildEnemies.js';
 import { readFileSync } from 'node:fs';
 
 const _store = new Map();
@@ -176,9 +177,11 @@ test('RVN6 ON THE REAL STREET POOL: a rank-3 one stands with the first two of it
 test('RVN6 THE CAP: followers are trimmed first - the room the pool has left after its master, never past MAX_ACTIVE_ENCOUNTER_FOES; a puppet\'s stands none (mutants: the room unread; a puppet\'s band)', async () => {
   const p = me();
   assert.equal(MAX_ACTIVE_ENCOUNTER_FOES, 8);
-  const { pool, band } = await stood(p, 4, { fill: 6 });
-  assert.equal(band.length, 1, 'six and its master: room for one');
-  assert.ok(pool.activeCount() <= MAX_ACTIVE_ENCOUNTER_FOES);
+  // PIN MOVED (WILD-MORE, Daggerfall Ultimate): a game of one's own has room for fourteen
+  const cap = wildEnemyCap(MAX_ACTIVE_ENCOUNTER_FOES);
+  const { pool, band } = await stood(p, 4, { fill: cap - 2 });
+  assert.equal(band.length, 1, 'all but two and its master: room for one');
+  assert.ok(pool.activeCount() <= cap);
   assert.match(read('src/scenes/exteriorFoes.js'), /if \(revenant && band && !puppet && !allied && entity\.revenant\) Promise\.resolve\(\)\.then\(\(\) => standBand\(f, bandMembers\(revenant, effectiveLevel\(playerEntity\)\)\)\);/);   // PIN MOVED (RVN11c: a betrayer stands without one)
 });
 
@@ -266,7 +269,7 @@ test('RVN4 RANK 5, built with RVN6: at its last stand its band\'s survivors run 
   assert.ok(r.kin.length >= 3);
   // the room left: one portal and one of its kin (never a portal for a stand the cap refuses)
   N._resetRevenantForTests(); portalsOpened = 0;
-  const c = await stood(p, 5, { fill: 6 });
+  const c = await stood(p, 5, { fill: wildEnemyCap(MAX_ACTIVE_ENCOUNTER_FOES) - 2 });
   for (const g of c.band) { g.dead = true; }
   c.pool.damageFoe(c.f, 99999, [0, 0, 3], null, { fromPlayer: true });
   await settle();

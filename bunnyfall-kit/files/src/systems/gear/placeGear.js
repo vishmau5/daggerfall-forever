@@ -94,6 +94,7 @@ export const GEAR_STYLES = Object.freeze(['City', 'Farm', 'Mages', 'Manor', 'Mer
 const CELL = 3.2, STOREY = 3.225;
 
 registerCustomTemplates(GEAR_PIECES.map((p) => ({
+  group: 'MiscItems',   // the item law reads it (item/itemLaw.js templateGroups): without it a friend's game refused every piece, and the chest or shelf it lay in
   index: p.t, name: p.name, baseWeight: p.w, hitPoints: 100, basePrice: p.price, rarity: 1, stackable: p.kind === 'build' || p.kind === 'seed' || p.kind === 'crop',
   worldTextureArchive: p.a, worldTextureRecord: p.r, playerTextureArchive: 0, playerTextureRecord: 0,
 })));
@@ -406,6 +407,33 @@ function nearestBuild(nx, nz, r) {
     if (d < bd) { bd = d; best = e.build; }
   }
   return best;
+}
+
+/** HOMESTEAD (gear/homestead.js): one piece set down by the game itself, at natives `n` - the player's own from then on, as a
+ *  piece they placed is (opened, taken back, packed up by the hammer). */
+export function addGearAt(t, n) {
+  const p = BY_T.get(t), item = p && (p.kind === 'flat') ? createGearItem(t) : null;
+  if (!item || !n?.every?.(Number.isFinite)) return null;
+  const entry = { id: `gear:${_nextId++}`, t, n: [n[0], n[1], n[2]], a: p.a, r: p.r, items: [item], ...(p.farm ? { farm: { crop: null } } : {}) };
+  entries.push(entry);
+  syncAt = -Infinity;
+  return entry;
+}
+
+/** The ground moved under placed pieces: each rides by `by(pos, entry)` metres. A flat's pile is taken up, its things kept,
+ *  and stands again at the next sync. */
+export function moveGear(host, by) {
+  const pool = host?.pool?.();
+  for (const e of entries) {
+    let dy = 0;
+    try { dy = by(host.fromNatives(e.n), e); } catch { continue; }
+    if (!dy || !Number.isFinite(dy)) continue;
+    e.n[1] += dy;
+    if (e.build) { e.build.base += dy; continue; }
+    const pile = pool?._piles?.find((p) => p.gearId === e.id && !p.dead);
+    if (pile) { e.items = pile.items; pool.removePile(pile); }
+  }
+  syncAt = -Infinity;
 }
 
 function moveGhost(s, at) {
@@ -789,13 +817,15 @@ function stepTraps(host, nowMs) {
 }
 
 /** The lit pieces nearest the feet, for the host's light list. */
+/** The pieces that give light, by their picture: asked for every pile every frame. */
+const LIGHT_PIECES = new Map(GEAR_PIECES.filter((g) => g.light).map((g) => [g.a * 1000 + g.r, g]));
 export function gearLights(host, feet) {
   const pool = host?.pool?.();
   if (!pool || !feet) return [];
   const out = [];
   for (const p of pool._piles ?? []) {
     if (!p.gearId || p.dead || !p.items.length) continue;
-    const piece = GEAR_PIECES.find((g) => g.a === p.archive && g.r === p.record && g.light);
+    const piece = LIGHT_PIECES.get(p.archive * 1000 + p.record);
     if (!piece) continue;
     const d = Math.hypot(p.pos[0] - feet[0], p.pos[1] - feet[1], p.pos[2] - feet[2]);
     if (d <= GEAR_LIGHT_M) out.push([d, { x: p.pos[0], y: p.pos[1] + 0.8, z: p.pos[2], range: piece.light, key: p }]);
@@ -827,6 +857,15 @@ export const gearSession = () => session;
 let buildCtx = null;
 let buildBar = null;
 let buildTab = 'build';
+/** Another system's tab on the Build bar: { id, name(), on(), rows() -> [{ text, run?, gold? }] } - a row with no `run` only tells. */
+const extraTabs = [];
+export function registerBuildTab(tab) { if (!extraTabs.some((x) => x.id === tab.id)) extraTabs.push(tab); }
+/** Build mode opened at a tab. */
+export function openBuildTab(id) {
+  buildTab = id;
+  if (getInteractionMode() === 'build') refreshBuildBar();
+  else setInteractionMode('build', { source: 'build-tab' });
+}
 
 /** Register the active host's outdoor build context (called by scenes/camps.js). */
 export function setGearBuildContext(ctx) {
@@ -908,6 +947,9 @@ function refreshBuildBar() {
   for (const [id, name] of [['build', 'Structures'], ['flat', 'Camp'], ['trap', 'Traps']]) {
     hd.append(mkBtn(name, () => { buildTab = id; refreshBuildBar(); }, { active: buildTab === id }));
   }
+  const tabs = extraTabs.filter((x) => x.on());
+  if (buildTab !== 'build' && buildTab !== 'flat' && buildTab !== 'trap' && !tabs.some((x) => x.id === buildTab)) buildTab = 'build';
+  for (const x of tabs) hd.append(mkBtn(x.name(), () => { buildTab = x.id; refreshBuildBar(); }, { active: buildTab === x.id }));
   const ctx = resolveBuildCtx();
   const where = ctx?.place?.() ?? {};
   const outdoorsOk = !!(ctx?.host && !where.insideBuilding && !where.insideDungeon);
@@ -928,6 +970,19 @@ function refreshBuildBar() {
     note.textContent = 'Build mode works outdoors — step outside to place structures, camp gear, and traps.';
     note.style.cssText = 'color:#cfc8b8;font:500 11px/1.25 system-ui,sans-serif';
     row.append(note);
+  } else if (tabs.some((x) => x.id === buildTab)) {
+    // a list to scroll and press: its rows answer the finished tap, so a drag down the list never buys anything
+    row.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:5px;max-height:34vh;overflow-y:auto;padding-bottom:2px;touch-action:pan-y';
+    for (const r of tabs.find((x) => x.id === buildTab).rows()) {
+      const el = doc.createElement(r.run ? 'button' : 'span');
+      el.textContent = r.text;
+      if (r.run) {
+        el.type = 'button';
+        el.style.cssText = `min-height:40px;padding:5px 10px;border-radius:8px;border:1px solid ${r.gold ? '#c08a3e' : 'rgba(255,255,255,.2)'};background:rgba(255,255,255,.07);color:#eee;font:600 12px/1.2 system-ui,sans-serif;text-align:left;touch-action:pan-y`;
+        el.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); r.run(); const at = row.scrollTop; refreshBuildBar(); const now = buildBar?.lastChild; if (now) now.scrollTop = at; });
+      } else el.style.cssText = 'flex-basis:100%;color:#cfc8b8;font:500 12px/1.3 system-ui,sans-serif';
+      row.append(el);
+    }
   } else {
     const items = ctx.entity?.items ?? [];
     const owned = [];

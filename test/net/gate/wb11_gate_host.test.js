@@ -655,7 +655,8 @@ test('WB11 the damage chart: a court his host stood in shows each challenger\'s 
 
 test('WB11 the plumbing, read: the world host sends a blow on one of his host as the wire\'s `ahit` and hands the court\'s host down; the modes hand it to the dungeon context; the context meets it with the swing, the shaft and the spell, never in `foes`; the magic host routes a spell that met one through its door (mutants: the world host\'s door dropped; the swing blind to it)', () => {
   const w = read('src/scenes/world.js'), m = read('src/scenes/worldModes.js'), d = read('src/scenes/dungeonContext.js'), g = read('src/scenes/hostMagic.js'), r = read('server/src/index.js');
-  assert.match(w, /sendHost: \(hit\) => !!online\?\.sendGate\?\.\(\{ k: 'ahit', \.\.\.hit \}\),/);
+  assert.match(w, /sendHost: \(hit\) => gateSend\(\{ k: 'ahit', \.\.\.hit \}\),/);   // PIN MOVED (BF-GATES1, Daggerfall Ultimate): through the gate's one sender
+  assert.match(w, /const gateSend = \(fr\) => \(soloGateRoom \? soloGateRoom\.send\(fr\) : !!online\?\.sendGate\?\.\(fr\)\);/, 'this device\'s own court in single player, else the relay');
   assert.match(w, /gateHost: \(\) => gateCourt\?\.hostTargets\(\) \?\? null,/);
   assert.match(w, /onHostHit: \(hit\) => !!gateCourt\?\.hostHit\(hit\),/);
   assert.match(m, /gateHost: \(\) => host\.gateHost\?\.\(\) \?\? null,/);

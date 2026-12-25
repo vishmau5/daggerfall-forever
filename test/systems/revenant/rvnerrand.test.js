@@ -70,7 +70,7 @@ const party = () => RC.revenantParty();
 // ── the law ─────────────────────────────────────────────────────────
 
 test('RVN-ERRAND THE LAW: every number; the three ventures\' leans; the nine places - each a province of Tamriel with cities, its days and danger, its goods real materials with a pack form (mutants: a number moved; a lean moved; a place\'s days or danger moved; a good misspelt)', async () => {
-  assert.deepEqual(JSON.parse(JSON.stringify(E.ERRAND)), { MAX: 2, WON_LOYALTY: 4, GOLD: [10, 18], DANGER_GOLD: 0.25, RANK_HAUL: 0.1, ODDS: { BASE: 0.55, PER: 0.1, MIN: 0.3, MAX: 0.95, DEVOTED: 0.05 }, HARD_SHARE: 0.5, UNITS: { BASE: 3, PER_DANGER: 2, FINE_TIER: 5, FINE_A_DAY: 1 }, TIERS: { MAGIC: 0.5, RARE: [0.06, 0.03, 0.02], LEGENDARY: [0.005, 0.004, 0.003] }, STEP_MAX: 30 });
+  assert.deepEqual(JSON.parse(JSON.stringify(E.ERRAND)), { MAX: 2, WON_LOYALTY: 4, GOLD: [10, 18], DANGER_GOLD: 0.25, RANK_HAUL: 0.1, ODDS: { BASE: 0.55, PER: 0.1, MIN: 0.3, MAX: 0.95, DEVOTED: 0.05 }, HARD_SHARE: 0.5, UNITS: { BASE: 3, PER_DANGER: 2, FINE_TIER: 5, FINE_A_DAY: 1 }, TIERS: { MAGIC: 0.5, RARE: [0.06, 0.03, 0.02], LEGENDARY: [0.0025, 0.002, 0.0015] }, STEP_MAX: 30 });
   const { PLAYED_STEP_MAX_SECONDS } = await import('../../../src/systems/quest/clock.js');
   assert.equal(E.ERRAND.STEP_MAX, PLAYED_STEP_MAX_SECONDS / 60, 'a quest clock\'s played step, in minutes');
   const T = E.ERRAND.TIERS;

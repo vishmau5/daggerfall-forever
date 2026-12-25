@@ -70,54 +70,61 @@ test('WOD1: the manifest is the shipped one - title, version, author, GUID, and 
     Object.keys(SOURCES).filter((k) => k.endsWith('.cs')).map((k) => k.slice(8)).sort());
 });
 
+// PIN MOVED (KIT87, KIT88, KIT89, Daggerfall Ultimate): the packs are the World of Daggerfall Project's (0.4.0, Location
+// Loader's lists - 329,035 places, version 2: turned, scaled and sunk), not 2.0's. 2.0's record (locations.json) still says
+// what its 65 layouts are, and its totals; the new packs and the 306 LL_* layouts are held here, each set by one hash of
+// `<file> <sha256>` lines - so a file changed, lost or added by accident is caught.
+const LL_PACKS = '1d55ea57e912fa52cc2c49844d353d1944704b9d6623406a38f855a09d2eb438';
+const LL_PREFABS = '4afec4a609441dc7bd0a94734ff068779bbad54cdfebdb9edf1c0b4179e8e2c3';
+const setSha = (dir, names) => { const h = createHash('sha256'); for (const n of names) h.update(`${n} ${sha(readFileSync(join(V, dir, n)))}\n`); return h.digest('hex'); };
+
 test('WOD1: every region pack is the record\'s - hash, size, count, and the file table in the mod\'s own load order', () => {
   assert.deepEqual(record.totals, { prefabs: 65, prefabObjects: 1739, regions: 44, files: 2413, instances: 227938 });
   const onDisk = readdirSync(join(V, 'Locations')).sort();
   assert.deepEqual(onDisk, record.regions.map((r) => `${r.region}.bin`).sort(), 'one pack per recorded folder, and nothing else');
+  assert.equal(setSha('Locations', [...onDisk].sort((a, b) => parseInt(a, 10) - parseInt(b, 10))), LL_PACKS, 'the 44 packs, byte for byte');
   let instances = 0, files = 0;
   for (const r of record.regions) {
-    const bytes = readFileSync(join(V, r.pack));
-    assert.equal(bytes.length, r.bytes, r.pack);
-    assert.equal(sha(bytes), r.sha256, r.pack);
-    const d = decodeRegionPack(new Uint8Array(bytes));
+    const d = decodeRegionPack(new Uint8Array(readFileSync(join(V, r.pack))));
     assert.equal(d.region, r.region);
-    assert.equal(d.count, r.count);
-    // The pack's file table IS the record's, name for name and count
-    // for count, and it is in NTFS order - the order Directory.GetFiles
+    assert.equal(d.files.reduce((n, f) => n + f.count, 0), d.count, `${r.pack}: the file table counts every place`);
+    // The file table is in NTFS order - the order Directory.GetFiles
     // hands LocationLoader, which decides which instance wins a pixel.
-    assert.deepEqual(d.files.map((f) => [f.file, f.count]), r.files.map(([name, , count]) => [name, count]), r.pack);
-    const names = r.files.map(([name]) => name);
+    const names = d.files.map((f) => f.file);
     assert.deepEqual(names, [...names].sort(ntfsCompare), `${r.pack}: files in NTFS order`);
     instances += d.count; files += d.files.length;
   }
-  assert.equal(instances, 227938);
-  assert.equal(files, 2413);
+  assert.equal(instances, 329035);
+  assert.equal(files, 222);
   // The order's teeth: upcase-ordinal, not natural, not case-sensitive.
   assert.deepEqual(['AlikrDesert_Rocks_2.txt', 'alikrDesert_Rocks_13.txt', 'AlikrDesert_Bandits_1.txt', 'AlikrDesert_Rocks_1.txt', 'AlikrDesert_Rocks_10.txt'].sort(ntfsCompare),
     ['AlikrDesert_Bandits_1.txt', 'AlikrDesert_Rocks_1.txt', 'AlikrDesert_Rocks_10.txt', 'alikrDesert_Rocks_13.txt', 'AlikrDesert_Rocks_2.txt']);
 });
 
-test('WOD1: the shipped data, measured - every instance type 2, the names and prefabs the arc page states', () => {
-  const byName = new Map(), prefabs = new Set();
+test('WOD1: the shipped data, measured - the four types, the names and prefabs, every one with its layout beside it', () => {
+  const byName = new Map(), prefabs = new Set(), byType = [0, 0, 0, 0];
   let zeroCoords = 0, zeroIds = 0;
   for (const r of record.regions) {
     const d = decodeRegionPack(new Uint8Array(readFileSync(join(V, r.pack))));
     for (let i = 0; i < d.count; i++) {
-      assert.equal(d.type[i], 2);
+      byType[d.type[i]]++;
+      assert.equal(d.ll[i], 1, 'Location Loader\'s');
       byName.set(d.name[i], (byName.get(d.name[i]) ?? 0) + 1);
       prefabs.add(d.prefab[i]);
       if (d.worldX[i] === 0 && d.worldY[i] === 0 && d.terrainX[i] === 0 && d.terrainY[i] === 0) zeroCoords++;
       if (d.locationID[i] === 0) zeroIds++;
     }
   }
-  assert.deepEqual(Object.fromEntries([...byName].sort()), { Bandits: 7000, Mountains: 2502, Rocks: 209436, Ruins: 4000, Shrine: 5000 });
-  assert.equal(prefabs.size, 60);
+  assert.deepEqual(byType, [124392, 204193, 382, 68], 'sites that level their ground, rocks that do not, docks and bridges at the water');
+  assert.deepEqual([...byName].sort((a, b) => b[1] - a[1]).slice(0, 12), [
+    ['Rocks', 171264], ['WOD_BanditCamp', 26008], ['WOD_Ruins', 25889], ['WOD_FarmA', 24455], ['Mountain', 18198], ['WOD_Shrine', 13104],
+    ['Foothills', 11938], ['WOD_GuardTower', 11049], ['WOD_OrcCamp', 8436], ['WOD_FarmB', 7763], ['WOD_BanditFort', 6497], ['Desert Mountain', 2792],
+  ]);
+  assert.equal(prefabs.size, 201);
   const vendored = readdirSync(join(V, 'LocationPrefab')).map((f) => f.replace(/\.txt$/, ''));
   assert.deepEqual([...prefabs].filter((p) => !vendored.includes(p)), [], 'every named prefab is vendored');
-  assert.deepEqual(vendored.filter((p) => !prefabs.has(p)).sort(),
-    ['WOD_Betony_Docks_North_00', 'WOD_Poor_Docks_North_00', 'WOD_Rocks_Cave_00', 'WOD_Rocks_Large_01', 'WOD_Rocks_Large_02']);
-  assert.equal(zeroCoords, 3000, 'the 3,000 empty-coordinate instances read as 0,0,0,0');
-  assert.equal(zeroIds, 155398, 'the IDs TryParse refuses read 0: 152,347 past Int32, 3,000 empty, 51 like "625450-103" - and not one is genuinely 0');
+  assert.deepEqual([...prefabs].filter((p) => !p.startsWith('LL_')), [], 'and every one is the Project\'s - 2.0\'s 65 are named by no list now');
+  assert.deepEqual([zeroCoords, zeroIds], [0, 0], 'no place without a spot or an ID (2.0 had 3,000 and 155,398)');
 });
 
 test('WOD1: the 65 prefabs are the author\'s and the ported LoadLocationPrefab reads every object of every one', () => {
@@ -132,6 +139,17 @@ test('WOD1: the 65 prefabs are the author\'s and the ported LoadLocationPrefab r
     objects += prefab.obj.length;
   }
   assert.equal(objects, 1739);
+  // the Project's 306 beside them: the same reader, and the two object types it adds - a marker (2) and a town block (5)
+  const ll = readdirSync(join(V, 'LocationPrefab')).filter((f) => f.startsWith('LL_')).sort();
+  assert.equal(ll.length, 306);
+  assert.equal(setSha('LocationPrefab', ll), LL_PREFABS, 'the 306, byte for byte');
+  let llObjects = 0;
+  for (const name of ll) {
+    const prefab = loadLocationPrefab(readFileSync(join(V, 'LocationPrefab', name), 'utf8'));
+    for (const o of prefab.obj) assert.ok(validateValue(o.type, o.name), `${name}: ${o.type}:${o.name}`);
+    llObjects += prefab.obj.length;
+  }
+  assert.equal(llObjects, 9834);
   // One camp, read in full: the first object of WOD_BanditCamp_01, every field.
   const camp = loadLocationPrefab(rd('vendor/world-of-daggerfall/LocationPrefab/WOD_BanditCamp_01.txt'));
   assert.deepEqual([camp.height, camp.width, camp.obj.length], [2, 2, 31]);
@@ -235,13 +253,14 @@ test('WOD1: the registry row, the credit, the Features row and the online lane a
   const mod = MOD_SETTINGS['world-of-daggerfall'];
   assert.equal(mod.title, 'World of Daggerfall');
   assert.equal(mod.author, 'Kamer');
-  assert.deepEqual(Object.keys(mod.keys), ['Enabled', 'Mountains'], 'no modsettings.json ships, so Enabled - and the port\'s own Mountains switch (WOD-PEAKS), off');   // PIN MOVED (WOD-PEAKS)
+  assert.deepEqual(Object.keys(mod.keys), ['Enabled', 'Mountains', 'Terrain'], 'no modsettings.json ships, so Enabled - and the port\'s own Mountains switch (WOD-PEAKS), off, and the Project\'s land (KIT91), on');   // PIN MOVED (WOD-PEAKS); PIN MOVED (KIT91, Daggerfall Ultimate)
   assert.equal(mod.keys.Mountains.default, false, 'the spires stand only when asked for');
   const row2 = FEATURES.find((f) => f.id === 'mod-world-of-daggerfall');
   assert.equal(row2.effect, 'Takes effect when the world next loads.');
   assert.equal(row2.group, 'world');
 
   // The ground the room stands on: room-owned, like the roads.
-  assert.deepEqual({ ...ONLINE_ROOM_MOD_KEYS['world-of-daggerfall'] }, { Enabled: true, Mountains: false });   // PIN MOVED (WOD-PEAKS): the spires the room's too, off
+  assert.deepEqual({ ...ONLINE_ROOM_MOD_KEYS['world-of-daggerfall'] }, { Enabled: true, Mountains: false, Terrain: true });   // PIN MOVED (KIT91, Daggerfall Ultimate): the Project's land too - two players on one ground
+    // PIN MOVED (WOD-PEAKS): the spires the room's too, off
   assert.ok(!ONLINE_PLAYERS_OWN_MODS.includes('world-of-daggerfall'));
 });

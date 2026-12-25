@@ -1,4 +1,5 @@
 import '../modsOff.js';
+import '../lawAsWritten.js';   // the mirror between saves is a choice now
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MOBILE_TYPES } from '../../src/characters/mobile/mobileTypes.js';

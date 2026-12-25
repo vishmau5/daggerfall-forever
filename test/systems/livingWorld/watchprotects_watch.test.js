@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { getTargets, huntsCivilians, PLAYER_TARGET } from '../../../src/characters/enemy/enemyTargets.js';
 import { EnemyAI } from '../../../src/characters/enemy/enemyMotor.js';
 import { Collider } from '../../../src/player/collider.js';
-import { makeQuarry, QUARRY_BLOW, QUARRY_HEIGHT } from '../../../src/systems/livingWorld/quarry.js';
+import { makeQuarry, QUARRY_BLOW, QUARRY_HEALTH, QUARRY_HEIGHT } from '../../../src/systems/livingWorld/quarry.js';
 import { applyDamageToNonPlayer } from '../../../src/scenes/hostCombat.js';
 import { isTownThreat, createTownWatch, runTownWatchFrame } from '../../../src/systems/town/townWatch.js';
 import { synthTown, closeTown } from '../../lwTown.mjs';
@@ -34,6 +34,9 @@ const foe = (feet, team, { hostile = true, ranged = false, ...over } = {}) => {
   ai.isHostile = hostile;
   return { ai, entity: { team, mobileTeam: team }, mobile: { basics: { hasRangedAttack1: ranged } }, ...over };
 };
+// PIN MOVED (TOWN-FIGHT, Daggerfall Ultimate): a townsperson stands three of a monster's blows, where the first felled them
+assert.equal(QUARRY_HEALTH, 3);
+const strikeDown = (q, by = null) => { for (let i = 0; i < QUARRY_HEALTH; i++) q.hurtFromFoe(9, null, by); };
 /** A townsperson's body at `feet`, as the host stands it. */
 const quarry = (feet, struck = () => {}) => { const q = makeQuarry({ living: { id: 'L1.1' } }, struck); q.ai.feet = [...feet]; return q; };
 
@@ -61,23 +64,30 @@ test('WATCH-PROTECTS who hunts a townsperson (huntsCivilians): a hostile monster
   }
   // a townsperson struck down is nobody's quarry: the machine lets go of a body at no health
   near.hurtFromFoe(1, null, wolf);
+  assert.equal(near.entity.health, QUARRY_HEALTH - 1);
+  assert.equal(getTargets(wolf, [near], [0, 0, 20], { infighting: false }).target, near, 'hurt, and still hunted');
+  strikeDown(near, wolf);
   assert.equal(near.entity.health, 0);
 });
 
-test('WATCH-PROTECTS one landed blow: a townsperson\'s body falls to the first blow a monster lands, whatever it would deal (QUARRY_BLOW - the player\'s one hit on a civilian, DFU\'s), through the pools\' one non-player arm (the hit\'s sound and blood, the host\'s word once); the foe pool hands it that blow for a townsperson (mutants: the blow, the once, the arm)', () => {
+test('WATCH-PROTECTS one landed blow: a townsperson\'s body falls to the third blow a monster lands (TOWN-FIGHT; DFU\'s the first), whatever each would deal (QUARRY_BLOW - the player\'s one hit on a civilian, DFU\'s), through the pools\' one non-player arm (the hit\'s sound and blood, the host\'s word once); the foe pool hands it that blow for a townsperson (mutants: the blow, the once, the arm)', () => {
   const struck = [];
   const q = quarry([0, 0, 1], (body, by) => struck.push([body, by]));
   assert.equal(q.ai.height, QUARRY_HEIGHT);
   const wolf = foe([0, 0, 0], 'Wolves');
   const played = [], blood = [];
-  const dealt = applyDamageToNonPlayer(wolf, q, {
+  const blow = () => applyDamageToNonPlayer(wolf, q, {
     calculateAttackDamage: QUARRY_BLOW, direction: [0, 0, 1], rolls: () => 0.5,
     dealDamage: (t, d) => t.hurtFromFoe(d, [0, 0, 1], wolf),
     audio: { play3d: (clip) => played.push(clip) }, hitEffects: { showBloodSplash: (...a) => blood.push(a) },
   });
-  assert.equal(dealt, 1);
+  for (let i = 1; i < QUARRY_HEALTH; i++) {
+    assert.equal(blow(), 1);
+    assert.deepEqual([q.entity.health, struck.length], [QUARRY_HEALTH - i, 0], `blow ${i}: hurt, and standing`);
+  }
+  assert.equal(blow(), 1);
   assert.deepEqual(struck, [[q, wolf]], 'the host told, by whom');
-  assert.ok(played.length > 0 && blood.length === 1, 'the blow heard and seen');
+  assert.ok(played.length >= QUARRY_HEALTH && blood.length === QUARRY_HEALTH, 'each blow heard and seen');
   assert.equal(q.hurtFromFoe(9, null, wolf), 0, 'once');
   assert.equal(struck.length, 1);
   const pool = rd('src/scenes/exteriorFoes.js');
@@ -96,6 +106,8 @@ test('WATCH-PROTECTS the watch comes: a monster hunting a townsperson alive is t
   assert.equal(act, 'summon');
   assert.equal(guards.summoned, 1);
   wolf.ai.target.hurtFromFoe(1, null, wolf);
+  assert.equal(isTownThreat(wolf, rect), true, 'hurt, and the fight goes on');
+  strikeDown(wolf.ai.target, wolf);
   assert.equal(isTownThreat(wolf, rect), false, 'struck down: no fight to come to');
 });
 
@@ -311,6 +323,8 @@ test('WATCH-PROTECTS a townsperson struck down: the host\'s word is the town\'s 
   const id = victim.living.id;
   const q = makeQuarry(victim, (body) => body.living.town.killed(body.person));
   q.hurtFromFoe(1, null, null);
+  assert.deepEqual(t.killed, [], 'hurt is not killed');
+  strikeDown(q);
   assert.deepEqual(t.killed.map((k) => k[0]), [id], 'killed by another hand');
   for (let i = 0; i < 10; i++) frame(t);
   assert.ok(!t.town.pool.some((r) => r.res?.id === id), 'off the street');

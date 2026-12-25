@@ -60,9 +60,9 @@ test('AUDIT A1/A6: a judged revenant does no deed - executed, released or sworn,
   assert.equal(N.revenantDeed(me, e2, 'slew', { now: 40, rolls: () => 0 }), null, 'executed: no deed');
   assert.equal(N.allRevenants().length, before, 'and no second record under its id');
   assert.equal(N.revenantById(r2.id).fate, 'executed');
-  // the cap: the living full, one of them out in the world - a deserter coming back past it buries the weakest that is
-  // NOT out (PIN MOVED, UNQUIET - Revenants.md section 46: none rises past the cap, so the cap buries only for one turned
-  // back from the sworn)
+  // the cap: the living full, one of them out in the world - a deserter comes back past it, and none is forgotten for it
+  // (PIN MOVED, UNQUIET - Revenants.md section 46: none rises past the cap; PIN MOVED, the original's fix of 24 December
+  // 2026: the cap stops a rising and nothing more, where it buried the weakest that is not out)
   fresh();
   RC.setRetinuePlayer(me);
   const s = N.revenantDeed(me, orc({ champion: 'swift' }), 'fled', { now: -10, rolls: () => 0 });
@@ -73,9 +73,11 @@ test('AUDIT A1/A6: a judged revenant does no deed - executed, released or sworn,
   assert.equal(N.livingRevenants().length, N.REVENANT_MAX);
   N.revenantDeserts(me, N.revenantById(s.id), { now: 200 });
   assert.ok(N.livingRevenants().some((x) => x.id === out.id), 'the one standing is never buried');
-  assert.equal(N.livingRevenants().length, N.REVENANT_MAX, 'the cap holds');
+  assert.equal(N.livingRevenants().length, N.REVENANT_MAX + 1, 'nor any other: the deserter hunts beside them');
+  assert.equal(N.revenantDeed(me, orc(), 'slew', { now: 300, rolls: () => 0 }), null, 'and none rises while they hunt');
   // a tombstone's id is never worn again (AUDIT UNQUIET, Revenants.md section 49: past the cap no birth at all - room made)
   N.revenantSlain(me, { revenant: { id: out.id } });
+  N.revenantSlain(me, { revenant: { id: s.id } });   // two gone: under the cap again
   const e3 = orc({ revenant: { id: 'long-gone' } });
   const r3 = N.revenantDeed(me, e3, 'fled', { now: 500, rolls: () => 0 });
   assert.notEqual(r3.id, 'long-gone', 'a forgotten id is not reused');

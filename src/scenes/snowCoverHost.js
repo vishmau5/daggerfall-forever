@@ -55,6 +55,7 @@ import { mergeCapLine, capLineAt, CAP_NONE, ashShareAt, bareLine } from '../worl
  * buildings wear winter from. SNOW-BUDGET: `frameMs` - the asks within that much of the clock of the first of them are
  * one frame's, and share its budget (createSnowCoverHost's `budgetFor`).
  */
+const PHONE = !!(/** @type {any} */ (globalThis).DffAndroid);
 export const SNOW_COVER = Object.freeze({
   spacing: 2,
   radius: 5,
@@ -63,8 +64,19 @@ export const SNOW_COVER = Object.freeze({
   nowMinutes: 5,
   ease: 0.6,
   winter: 0.5,
-  frameMs: 12,
+  frameMs: PHONE ? 28 : 12, // a phone's frame is longer than 12 ms: its later asks each took a budget of their own
 });
+/** SNOW-AHEAD (Daggerfall Ultimate): the ms a frame given to the points the window will want next, made while it stands
+ *  - a few a frame, then their history - so they are there when it asks. The same points and the same packs, only earlier:
+ *    - THE LAND THAT MOVED: once a game the relief lands after the boot, and the lattice forgets every point made on the
+ *      old land (snowpack.js `fresh`). The window went on with its old ones until the player next crossed a lattice cell,
+ *      and then made all 121 in one frame and ran a year of weather for each: ~40 ms, then four seconds of heavy frames,
+ *      twice that on a phone, on the first ride out of every game;
+ *    - THE EDGE WALKED TOWARD: the eleven points a window that moves makes at once, just as the new pixels are built.
+ *  0 (off a phone): as it was. */
+export const SNOW_AHEAD_MS = PHONE ? 1.5 : 0;
+/** ...and how near the line where the window moves on the player is when its making begins (map pixels: 500 m). */
+const AHEAD_PX = 0.6;
 /** The PLACE-LRU key of a ground set's twin (renderer.js uploadTileArray: its summer records, then its winter ones). */
 export const twinKey = (summer) => `twin:${summer}`;
 /** A flat's own draw against the cover at its foot (0..1) - its place's hash, so a tree is snowy or not alike on every
@@ -143,6 +155,7 @@ export function createSnowCoverHost({
   arriving = null,
   clock = () => performance.now(),
   capLine = undefined,
+  aheadMs = SNOW_AHEAD_MS,
 }) {
   const lattice = new SnowpackLattice({ climateAt, spacing: SNOW_COVER.spacing });
   /** PEAKS1: a corner's cap line - the handed law's, else the land's own on the landforms' ground, else none */
@@ -211,6 +224,7 @@ export function createSnowCoverHost({
       nowRead = null;
       buildAt = null;
       ready = false;
+      aheadLetGo();
     }
     // the points asked again where the time may have turned a point's year or set the clock behind it
     if (!moved && window.length && t >= winT && yearOriginOf(t) === window[0].origin) {
@@ -220,6 +234,89 @@ export function createSnowCoverHost({
     winT = t;
     window.length = 0;
     for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) window.push(lattice.point(ci + i, cj + j, t));
+  };
+  // SNOW-AHEAD: the feet in map pixels (x east, y south - `winterAt` is told them every frame), where they were when the
+  // way was last read, the way (a sign an axis), the lists due (lattice indices), the points of the one in hand, and the
+  // step it left part-way
+  /** @type {number[]|null} */ let feet = null;
+  /** @type {number[]|null} */ let from = null;
+  const going = [0, 0];
+  let aheadFor = '';
+  /** @type {number[][][]} */ let edges = [];
+  /** @type {any[]} */ let aheadPts = [];
+  /** @type {string|null} */ let aheadPartial = null;
+  /** The window moved, or the way turned: what was made ahead is the lattice's own by now, and a step left part-way is
+   *  whoever comes to it next's to end. */
+  const aheadLetGo = () => {
+    if (aheadPartial !== null && lattice._partial === null) lattice._partial = aheadPartial;
+    aheadPartial = null;
+    aheadFor = '';
+    edges = [];
+    aheadPts = [];
+  };
+  /** The way walked, read every 25 m of it; a leap across the map is none. */
+  const readWay = () => {
+    if (!feet) return;
+    const d = from ? [feet[0] - from[0], feet[1] - from[1]] : null,
+      far = d ? Math.hypot(d[0], d[1]) : Infinity;
+    if (far < 0.03) return;
+    for (let a = 0; a < 2; a++) going[a] = d && far < 1 && Math.abs(d[a]) > 0.35 * far ? Math.sign(d[a]) : 0;
+    from = [feet[0], feet[1]];
+  };
+  /** How far (in map pixels) the feet are, along axis `a`, from the line where the window moves on. */
+  const lineAhead = (a) => {
+    const at0 = Math.floor(feet[a]),
+      i0 = centre[a];
+    let q = at0;
+    for (let k = 0; k < S + 1 && Math.round((q + 0.5) / S) === i0; k++) q += going[a];
+    return going[a] > 0 ? q - feet[a] : feet[a] - (q + 1);
+  };
+  const edgeOf = (a) => {
+    const list = [];
+    for (let k = -R; k <= R; k++) list.push(a ? [centre[0] + k, centre[1] + going[1] * (R + 1)] : [centre[0] + going[0] * (R + 1), centre[1] + k]);
+    return list;
+  };
+  /** The window's own points, forgotten by a lattice whose land moved. */
+  const windowLost = () => window.length > 0 && lattice.points.get(latticeKey(window[0].i, window[0].j)) !== window[0];
+  const lookAhead = (px, py, t) => {
+    lattice.fresh();
+    const lost = windowLost();
+    const near = lost || !feet || Math.floor(feet[0]) !== px || Math.floor(feet[1]) !== py ? [] : [0, 1].filter((a) => going[a] && lineAhead(a) < AHEAD_PX);
+    if (!lost && !near.length) return;
+    const left = budgetFor(aheadMs);
+    if (!(left > 0)) return;
+    const w0 = clock();
+    if (near.length > 1 && lineAhead(1) < lineAhead(0)) near.reverse();
+    const way = `${centre[0]},${centre[1]},${lost ? 'all' : near.map((a) => `${a}${going[a]}`)}`;
+    if (way !== aheadFor || (aheadPts.length && lattice.points.get(latticeKey(aheadPts[0].i, aheadPts[0].j)) !== aheadPts[0])) {
+      aheadLetGo();
+      aheadFor = way;
+      edges = lost ? [window.map((pt) => [pt.i, pt.j])] : near.map(edgeOf);
+    }
+    const e = edges[0];
+    if (e && aheadPts.length < e.length) {
+      do {
+        const [i, j] = e[aheadPts.length];
+        aheadPts.push(lattice.point(i, j, t));
+      } while (aheadPts.length < e.length && clock() - w0 < left);
+    } else if (e) {
+      const windows = lattice._partial;
+      lattice._partial = aheadPartial;
+      const stand = lattice.advance(aheadPts, t, left, clock);
+      aheadPartial = lattice._partial;
+      lattice._partial = windows;
+      if (stand) {
+        edges.shift();
+        aheadPts = [];
+        // the new land's points stand: the window takes them up at the next ask, and its lines are read off them
+        if (lost) {
+          window.length = 0;
+          nowRead = null;
+          buildAt = null;
+        }
+      }
+    }
+    spent += clock() - w0;
   };
   /** A point's lines at `t` - `target` off its pack now (the blend of its two step packs), `build` off its pack at the
    *  last step of the grid (`t` on the grid: its newer pack, else its older) - the first read's `shown` its own. */
@@ -459,6 +556,10 @@ export function createSnowCoverHost({
         sweepUntil(w0 + budgetFor(arriving ? SNOW_COVER.arriveMs : SNOW_COVER.budgetMs));
         spent += clock() - w0;
       }
+      if (aheadMs > 0) {
+        readWay();
+        if (ready && !sweepKeys && !arriving) lookAhead(px, py, t);
+      }
     },
     /**
      * THE BUILD WAITS FOR THE SNOW: a pixel built before the window about the player stands at the clock's minute would
@@ -605,6 +706,7 @@ export function createSnowCoverHost({
         c = state.compensation;
       const px = state.mapOrigin.x + Math.floor((pos[0] - c[0]) / PIXEL_M),
         py = state.mapOrigin.y - Math.floor((pos[2] - c[2]) / PIXEL_M);
+      if (aheadMs > 0) feet = [state.mapOrigin.x + (pos[0] - c[0]) / PIXEL_M, state.mapOrigin.y + 1 - (pos[2] - c[2]) / PIXEL_M]; // SNOW-AHEAD
       const t = now();
       if (Number.isFinite(t) && nowRead !== t) at(px, py, t, SNOW_COVER.budgetMs, false);
       const tr = state.pixelTranslation(px, py, [0, 0, 0]);

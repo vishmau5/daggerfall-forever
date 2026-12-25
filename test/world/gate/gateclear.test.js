@@ -18,7 +18,7 @@ import {
 } from '../../../src/world/gate/gateClearance.js';
 import { riteLocalOf } from '../../../src/net/gate/gateRite.js';
 import { RITE_TENT_R, RITE_BRAZIER_R, RITE_FIRE_R } from '../../../src/world/riteModel.js';
-import { wodPiecewise, WOD_SITE_OBJECT_RADIUS_M } from '../../../src/world/road/roadClearance.js';
+import { siteObjectXZ, wodPiecewise, WOD_SITE_OBJECT_RADIUS_M } from '../../../src/world/road/roadClearance.js';
 import { PIXEL_M, gateSpotLocal, GATE_SPOT_SPREAD_M } from '../../../src/net/gate/gateLaw.js';
 import { GATE_HALF_W } from '../../../src/world/gate/gateModel.js';
 import { GATE_LANDING_M } from '../../../src/world/gate/gateArena.js';
@@ -215,7 +215,7 @@ test('GATE-CLEAR over the shipped lists: a gate\'s spot DOES land in the mod\'s 
     for (const p of pickLocations(tile(x, y), session, getPrefab, paths, siteClear)) {
       for (const o of p.prefab.obj) {
         if (Math.abs(o.pos.y) > 1000) continue;   // the mountains' inert giant, 83 km down
-        const lx = p.rect.x * 6.4 + o.pos.x, lz = p.rect.y * 6.4 + o.pos.z;
+        const [lx, lz] = siteObjectXZ(p.rect, o);   // PIN MOVED (LL-SITES, Daggerfall Ultimate): where the piece stands
         if (pointNearGate(clear, x, y, lx, lz, 0)) n++;
       }
     }
@@ -240,14 +240,14 @@ test('GATE-CLEAR over the shipped lists: a gate\'s spot DOES land in the mod\'s 
       const whole = !wodPiecewise(session.prefab[p.index]);
       for (const o of p.prefab.obj) {
         if (Math.abs(o.pos.y) > 1000) continue;
-        const lx = p.rect.x * 6.4 + o.pos.x, lz = p.rect.y * 6.4 + o.pos.z;
+        const [lx, lz] = siteObjectXZ(p.rect, o);
         if (!pointNearGate(clear, x, y, lx, lz, 0)) continue;
         if (whole) leftWhole++; else left++;   // a piece: the placement's own box test refuses it
       }
     }
     if (ledger.refused) refused++;
   }
-  assert.ok(hit >= 150, `of ${spots} gate spots on the pixels the lists name, ${hit} stand within ${GATE_CLEAR_M} m of an object the mod stands`);
+  assert.ok(hit >= 60, `of ${spots} gate spots on the pixels the lists name, ${hit} stand within ${GATE_CLEAR_M} m of an object the mod stands`);   // PIN MOVED (KIT87, Daggerfall Ultimate): the Project's layouts are of fewer, larger pieces than 2.0's
   assert.ok(refused > 0, `the clearing held a whole site on ${refused} of them`);
   assert.equal(leftWhole, 0, 'no camp, fort, shrine, ruin, cave or nature spot stands in the clearing once its pick is asked');
   assert.ok(left > 0, `the rock fields' and mountains' pieces are the placement's to refuse, box by box: ${left} such positions`);
@@ -263,7 +263,7 @@ test('GATE-CLEAR by source: the build reads the clearing once and asks it at the
   assert.match(w, /\}, wodPathsPoint, \(name, prefab, rect\) => wodSiteClear\(terrainGen\.roads\(\), px, py, name, prefab, rect\)\);/, 'the road alone decides a pick');
   assert.match(w, /if \(picks\.length && onTheBay\(px, py\)\) \{ wodPicks = picks; wodHeld = picks\.map\(\(p\) => !gateSite\(p\.prefabName, p\.prefab, p\.rect\)\); \}/, 'then the gate, of each pick');
   assert.match(w, /wod: wodPicks \? \{ picks: wodPicks\.map\(/, 'the kernel levels every pick, held or not');
-  assert.match(w, /const stood = wodPicks\.filter\(\(_, i\) => !wodHeld\[i\]\);\n\s*const place = wod\.placements\(stood, wodAverages\.filter\(\(_, i\) => !wodHeld\[i\]\)\);/, 'a held pick stands none of its objects');
+  assert.match(w, /const stood = wodPicks\.filter\(\(_, i\) => !wodHeld\[i\]\);\n\s*const place = wod\.placements\(stood, wodAverages\.filter\(\(_, i\) => !wodHeld\[i\]\), \{ natureArchive \}\);/, 'a held pick stands none of its objects');   // PIN MOVED (KIT89, Daggerfall Ultimate): and the climate's trees for a farm's block
   assert.match(w, /\{ _wodOffRoad\+\+; continue; \}\n(?:\s*\/\/[^\n]*\n)*\s*if \(boxNearGate\(gateClear, px, py, box\[0\], box\[2\], box\[3\], box\[5\]\)\) \{ gateLedger\.refused = true; _wodOffGate\+\+; continue; \}\n\s*gateLedger\.reach\.push\(box\[0\], box\[2\], box\[3\], box\[5\], 0\);\n\s*unionBox\(box\);/,
     'a piece whose mesh box reaches the clearing is refused before it joins the bounds, the batch or the collider - and what stands is kept');
   // PIN MOVED (VERGE1, 2026-10-07): the clear roadsides' ask may stand between the road's and the gate's - a road refusal too
@@ -277,8 +277,8 @@ test('GATE-CLEAR by source: the build reads the clearing once and asks it at the
   assert.match(w, /function sweepGateClear\(\) \{\n\s*const clear = _gateClearNow\(\);\n\s*const again = gateClearSweep\.step\(clear, built\)\.map\(\(p\) => \(\{ px: p\.px, py: p\.py \}\)\);\n\s*if \(!again\.length\) return;\n\s*swap\.rebuild\(again\);/,
     'built again and queued nearest first - the late sweep\'s shape');
   assert.match(w, /let _gateClearNow = \(\) => null;/, 'offline, and until the gate\'s section installs it: the mod exactly');
-  assert.match(w, /if \(gateOmen\) _gateClearNow = \(\) => \{\n\s*if \(!_gateScan\) return null;\n\s*const day = gateAt\(Date\.now\(\) \+ _sharedOffsetMs\)\.day;\n\s*if \(_gateClearOf\.day !== day\) \{\n\s*let site = null;\n\s*try \{ site = findGateSite\(day, _gateScan\); \}[^\n]*\n\s*_gateClearOf = \{ day, site, clear: gateClearFor\(site\) \};/,
-    'the gate the relay\'s clock is about, on the omen\'s own scan and roll');
+  assert.match(w, /if \(gateOmen\) _gateClearNow = \(\) => \{\n\s*if \(!_gateScan\) return null;\n\s*const day = gateAt\(gateNowMs\(\)\)\.day;[^\n]*\n\s*if \(_gateClearOf\.day !== day\) \{\n\s*let site = null;\n\s*try \{ site = findGateSite\(day, _gateScan\); \}[^\n]*\n\s*_gateClearOf = \{ day, site, clear: gateClearFor\(site\) \};/,
+    'the gate the clock is about, on the omen\'s own scan and roll');   // PIN MOVED (BF-GATES1, Daggerfall Ultimate): the relay's clock online, the world's own offline (gateNowMs)
   assert.match(w, /bayGateSite: \(day\) => \{\n\s*if \(!maps\) return null;\n\s*try \{ const scan = gateScanOf\(\); return scan \? findGateSite\(day, scan\) : null; \}/, 'the omen names the same site the clearing keeps');   // PIN MOVED (WW2): the Bay's lane's site
   // AUDIT HOST-SPLIT 2, the second read: the build's text now stands in the module the join appends, so it is ordered
   // against the build's construction, where the build stood

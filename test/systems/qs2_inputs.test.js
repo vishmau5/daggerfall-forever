@@ -84,7 +84,10 @@ test('QS2: the three actions are APPENDED - past DFU\'s forty-four and past SOC5
 });
 
 test('QS2: the port\'s own actions YIELD in the classic windows - all four of them, because none of the four is on either classic face (mutant: the three left out of PORT_ACTIONS, so a classic player is told of a clash against a row they cannot see or clear)', () => {
-  assert.deepEqual([...PORT_ACTIONS], ['SocialInteract', ...QS, ...QL, 'FreeMouse', ...ACTIONS.slice(53)]);   // FREEMOUSE: the classic windows cannot draw its row either; KB1: nor any of its seventeen
+  // PIN MOVED (Daggerfall Ultimate): the port's later rows are among them, listed in the order they yield in
+  const rest = [...PORT_ACTIONS].slice(2 + QS.length + QL.length);
+  assert.deepEqual([...PORT_ACTIONS].slice(0, 2 + QS.length + QL.length), ['SocialInteract', ...QS, ...QL, 'FreeMouse']);
+  assert.deepEqual([...rest].sort(), [...ACTIONS.slice(53)].sort());   // FREEMOUSE: the classic windows cannot draw its row either; KB1: nor any of its seventeen
   // The claim PORT_ACTIONS makes is "not drawable by a classic window", and it
   // is derived here rather than asserted: the classic grid is ACTIONS[2..40)
   // and the ADVANCED popup is its six.

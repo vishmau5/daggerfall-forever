@@ -440,7 +440,7 @@ test('CSA-J (the audit): the load\'s doors - OnStartLoad ahead of the save\'s pl
   const q = w.slice(w.indexOf('async function worldQuickLoad('));
   assert.ok(q.indexOf('csaRuntime.OnStartLoad()') < q.indexOf('const extras = restorePlayer(playerEntity, snap, spellsByIndex);'), 'the world load: OnStartLoad first');
   // PIN MOVED (AUDIT WK-P4, 2026-10-01): the same door lifts the party first (crewAshore.clear), the mod's call unchanged
-  assert.match(w, /modStartLoad: \(\) => \{ crewAshore\.clear\(\); (?:(?:revenantAshore\.clear|clearSworn)\(\); )?if \(csaRuntime\) csaCall\(\(\) => csaRuntime\.OnStartLoad\(\)\); \},[^\n]*\n\s+modSaveLoad: \(modData\) => \{ restoreModSaveRecords\(modData, csaModLoadFailed\); \},[^\n]*\n\s+modLoaded: \(\) => \{ if \(csaRuntime\) csaCall\(\(\) => csaRuntime\.OnLoad\(\)\); \},/);
+  assert.match(w, /modStartLoad: \(\) => \{\s*crewAshore\.clear\(\);\s*clearSworn\(\);(?:\s*[^\n]*;\n)*?\s*if \(csaRuntime\) csaCall\(\(\) => csaRuntime\.OnStartLoad\(\)\);\s*\},[^\n]*\n\s+modSaveLoad: \(modData\) => \{\s*restoreModSaveRecords\(modData, csaModLoadFailed\);[\s\S]*?\n    \},[^\n]*\n\s+modLoaded: \(\) => \{ if \(csaRuntime\) csaCall\(\(\) => csaRuntime\.OnLoad\(\)\); \},/);
   const d = src('scenes/dungeonContext.js');
   assert.match(d, /opts\.modStartLoad\?\.\(\);[^\n]*\n\s+const extras = restorePlayer\(playerEntity, snap, spellsByIndex\);/);
   assert.match(d, /this\.restoreSaved\(extras, setPlayerPos\);\n\s+(?:opts\.outerCampsLoad\?\.\(extras\);[^\n]*\n\s+)?opts\.modLoaded\?\.\(\);/);   // AUDIT REST III A1 (RE-AIMED): the save's camps outside stand before OnLoad, the load's own
@@ -451,9 +451,9 @@ test('CSA-J (the audit): the load\'s doors - OnStartLoad ahead of the save\'s pl
   assert.equal((w.match(/csaElsewhere = true/g) ?? []).length, 3, 'the online wake, no door, a save of elsewhere');
   assert.match(w, /csaElsewhere = !pixel;[^\n]*\n\s+if \(!pixel\) townTalk\.say\('\(the dungeon you saved in could not be found/, 'the dungeon not found');
   assert.match(w, /townTalk\.say\(undergroundWakeText\(wake\.kind\)\);\n\s+csaElsewhere = true;/);
-  assert.match(w, /else \{ _wodInside = false; townTalk\.say\('\(the dungeon could not be entered[^\n]*\n\s+if \(!entered\) csaElsewhere = true;/);
+  assert.match(w, /else \{ _wodInside = false; townTalk\.say\('\(the dungeon could not be entered[^\n]*\n(?:\s+_qlStep\([^\n]*\n)?\s+if \(!entered\) csaElsewhere = true;/);
   assert.match(w, /return rec && rec\.currentBoat >= 0 \? \{ \.\.\.modData, \[COME_SAIL_AWAY_VENDOR\]: \{ \.\.\.rec, currentBoat: -1 \} \} : modData;/);
-  assert.match(w, /ohAbyss\?\.onRespawnerComplete\(\);[^\n]*\n\s+if \(csaRuntime\) await csa\.preload\(\);[^\n]*\n\s+if \(csaElsewhere\) extras\.modData = csaHelmLeft\(extras\.modData\);[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s+const hccRecord = extras\.modData\?\.\[HCC_VENDOR\] \?\? null;\n\s+if \(hccRecord\) hccRuntime\.restoreSaveData\(hccRecord, \{ elsewhere: csaElsewhere \}\);\n\s+restoreModSaveRecords\(extras\.modData, csaModLoadFailed\);/, 'both before the mod loop (and HCC\'s restore, which reads the same record set)');
+  assert.match(w, /ohAbyss\?\.onRespawnerComplete\(\);[^\n]*\n[^\n]*\n\s+if \(csaRuntime && saveNeedsCsaPreload\([^\n]*?\)\) await csa\.preload\(\);[^\n]*\n\s+if \(csaElsewhere\) extras\.modData = csaHelmLeft\(extras\.modData\);[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s+const hccRecord = extras\.modData\?\.\[HCC_VENDOR\] \?\? null;\n\s+if \(hccRecord\) hccRuntime\.restoreSaveData\(hccRecord, \{ elsewhere: csaElsewhere \}\);\n\s+restoreModSaveRecords\(extras\.modData, csaModLoadFailed\);/, 'both before the mod loop (and HCC\'s restore, which reads the same record set)');
   // PIN MOVED (ETHER-CROSSING, bible/03-World/Eltheric-Ocean.md): and the ship held while the crossing carries her across
   assert.match(w, /const paused = gamePaused\(\) \|\| _loading \|\| _partyArrivalPending \|\| _etherCrossing;/);
   assert.match(w, /const csaOn = \(\) => _csaOnAtLoad;/);

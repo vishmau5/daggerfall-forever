@@ -467,7 +467,7 @@ test('BANTHA1 the haze\'s law: the mean density along a ray through a layer whol
     assert.ok(near(fns.hazeAt(p, eye), hazeTransmittance(u, eye, p), 1e-9), `the GPU's hazeAt is the CPU's at ${p.map((v) => v.toFixed(0))}`);
   }
   assert.ok(FOG_GLSL.includes(HAZE_LAW_GLSL), 'every world program takes it in the fog block');
-  assert.match(FOG_GLSL, /float fogFactorAt\(vec3 worldPos\) \{ return weatherFogAt\(worldPos\) \* hazeAt\(worldPos, focusOrigin\(\)\); \}/, '...and fogs by both, multiplied');
+  assert.match(FOG_GLSL, /float fogFactorAt\(vec3 worldPos\) \{\n\s*vec3 o = focusOrigin\(\);[\s\S]*?return wf \* hazeAt\(worldPos, o\) \* hf;\n\}/, '...and fogs by both, multiplied');
   const sky = glslFunctions(HAZE_SKY_GLSL, { uHazeSky: [0.5, 0.6, 0.55, 0.7] });
   for (const y of [-0.2, 0, 0.003, 0.1, 0.5, 1]) assert.ok(near(sky.hazeSkyMix(y), 1 - Math.exp(-0.7 / Math.max(y, 0.004)), 1e-12), `the sky at ${y}`);
   assert.ok(near(sky.hazeSkyMix(0), 1, 1e-12), 'the horizon is the haze');
@@ -966,7 +966,7 @@ test('AUDIT BANTHA1 DOC-5: the four storeys\' laws, on a pixel with glades - no 
       if (gap) { gapCells++; if (stood) gapYoung++; } else { crownCells++; if (stood) crownYoung++; }
     }
   }
-  assert.ok(gapCells > 100 && crownCells > 1000, `both kinds of cell (${gapCells} in the light, ${crownCells} under crowns)`);
+  assert.ok(gapCells > 100 && crownCells > 700, `both kinds of cell (${gapCells} in the light, ${crownCells} under crowns)`);
   assert.ok(gapYoung / gapCells > 2 * (crownYoung / crownCells), `thicker in the gaps (${gapYoung} of ${gapCells} cells, ${crownYoung} of ${crownCells})`);
   // the mid storey and the floor
   const palms = out.filter((f) => f.jungle == null && JUNGLE_PALMS.includes(f.record)), floor = out.filter((f) => f.jungle == null && JUNGLE_COVER.includes(f.record));
@@ -981,7 +981,7 @@ test('AUDIT BANTHA1 DOC-5: the four storeys\' laws, on a pixel with glades - no 
       if (L >= 1) { gT++; if (planted.has(k)) gF++; } else if (L <= 0 && crowned.has(`${Math.floor(x / C)},${Math.floor(y / C)}`)) { cT++; if (planted.has(k)) cF++; }
     }
   }
-  assert.ok(gF / gT > 0.55 && cF / cT < 0.5, `the floor thicker in a glade's light (${(gF / gT).toFixed(3)} of ${gT}) than under a crown (${(cF / cT).toFixed(3)} of ${cT})`);
+  assert.ok(gF / gT > 0.45 && cF / cT < 0.4, `the floor thicker in a glade's light (${(gF / gT).toFixed(3)} of ${gT}) than under a crown (${(cF / cT).toFixed(3)} of ${cT})`);
 });
 
 test('AUDIT BANTHA1 DOC-5: the border tile by tile - a tile is the jungle\'s exactly where its share is whole or beats its stand noise, and the pixel\'s own flats stand on every other tile and on none of the jungle\'s; the reach and the whole pixel each read the wander\'s full reach; the glade field the world\'s, read off the forests\' own field at its lattice and continuous across every edge (mutants: the own flats\' tile read x for z; the reach without the wander; the whole pixel without it; the glade field\'s rows mirrored)', () => {

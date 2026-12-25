@@ -1,4 +1,5 @@
 import { test, afterEach } from 'node:test';
+import '../lawAsWritten.js';   // the original's rule, Daggerfall Ultimate's switches over it off
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';

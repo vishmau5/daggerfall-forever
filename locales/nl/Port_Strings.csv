@@ -13027,3 +13027,108 @@ rvn.page.off,Revenants zijn uitgeschakeld in de instellingen.
 menu.mods.depError,Afhankelijkheidsfout
 menu.mods.requires,Vereist
 menu.mods.sharedAssets,Gedeelde bronnen
+cards.rummy.title,Rummy
+cards.rummy.press.play,Rummy spelen
+cards.rummy.press.deal,Delen
+cards.rummy.press.deck,Van de stapel trekken
+cards.rummy.press.take,Afgelegde kaart pakken
+cards.rummy.press.lay,Neerleggen
+cards.rummy.press.add,Aanleggen
+cards.rummy.press.discard,Afleggen
+cards.rummy.held,"{n, plural, one {# kaart} other {# kaarten}}"
+cards.rummy.rules,"Maak groepen van 3 of 4 kaarten van dezelfde waarde, of reeksen van 3 of meer in één kleur. Trek elke beurt een kaart, leg neer wat je kunt en leg er dan een af. Wie het eerst geen kaarten meer heeft, wint."
+cards.rummy.step.draw,Jouw beurt. Trek van de stapel of pak de bovenste afgelegde kaart.
+cards.rummy.step.play,Kies kaarten om neer te leggen of aan te leggen en leg er dan een af om je beurt te beëindigen.
+cards.rummy.step.taken,Je kunt de kaart die je net hebt gepakt niet afleggen.
+cards.rummy.step.wait,{name} denkt na...
+cards.rummy.count,"De stapel is op. Punten in de hand: jij {mine}, {name} {theirs}."
+cards.rummy.log.deck,{name} trekt van de stapel.
+cards.rummy.log.take,{name} pakt {card}.
+cards.rummy.log.lay,{name} legt {cards} neer.
+cards.rummy.log.add,{name} legt {card} aan.
+cards.rummy.log.discard,{name} legt {card} af.
+homestead.small,Klein huis
+homestead.hall,Grote zaal
+homestead.garden,Tuin
+homestead.bedrooms,Slaapkamers
+homestead.tower,Magiërstoren
+homestead.greenhouse,Broeikas
+homestead.trophyRoom,Trofeeënkamer
+homestead.alchemyLab,Alchemielaboratorium
+homestead.storeroom,Voorraadkamer
+homestead.library,Bibliotheek
+homestead.armory,Wapenkamer
+homestead.kitchen,Keuken
+homestead.tab,Hoeve
+homestead.claim,Koop dit land ({gold} goud)
+homestead.hint,"Kijk naar open, redelijk vlak terrein ver van steden en wegen en koop het dan."
+homestead.badLand,"Je kunt hier niet bouwen: de grond is te steil of te dicht bij water, een weg of een stad."
+homestead.tooMany,Je bezit al zoveel hoeven als je mag.
+homestead.poor,Je hebt {gold} goud nodig.
+homestead.claimed,Dit land is van jou. Bouw je huis vanaf de tekentafel.
+homestead.build,Bouwen: {name}
+homestead.furnish,Inrichten: {name}
+homestead.done,Voltooid: {name}.
+homestead.mats,"Hout {timber}, steen {stone}, ijzer {iron}"
+homestead.buyRest,Je komt materiaal tekort. Druk nogmaals om de rest te kopen voor {gold} goud.
+homestead.cut,Hout hakken (1 uur)
+homestead.quarry,Steen houwen (1 uur)
+homestead.foes,Niet zolang er vijanden in de buurt zijn.
+homestead.full,Er past niets meer op de stapel.
+homestead.steward,Huur een rentmeester in ({gold} goud)
+homestead.hired,Je rentmeester verzamelt elke dag materiaal voor de hoeve.
+homestead.style,Uiterlijk wijzigen
+homestead.leave,Dit land opgeven
+homestead.leaveSure,Druk nogmaals om dit land en het huis erop op te geven.
+homestead.packFirst,Pak eerst alles in wat je op dit land hebt neergezet.
+homestead.left,Je geeft het land op en krijgt {gold} goud terug.
+homestead.bench,Tekentafel
+homestead.bed,Jouw bed
+homestead.stewardName,Rentmeester
+features.dffHomesteads.title,Hoeven
+features.dffHomesteads.note,"Koop land in de wildernis en bouw er kamer voor kamer een huis op, via het tabblad Hoeve van de bouwmodus."
+castle.keep,Donjon
+castle.walls,Ringmuren
+castle.towers,Torens
+castle.barracks,Kazerne
+castle.chapel,Kapel
+castle.tab,Kasteel
+castle.lord,Heer
+castle.lady,Vrouwe
+castle.title,{title} van {region}
+castle.petition,Verzoek de kroon om de titel {title} ({gold} goud)
+castle.needs,"De kroon vraagt niveau {level}, wettelijk aanzien {legal} in deze regio en aanzien {noble} bij de adel. Dat van jou: {hasLevel}, {hasLegal}, {hasNoble}."
+castle.refused,De kroon wijst je verzoek af.
+castle.granted,De kroon willigt je verzoek in. Je bent nu {title} en mag een kasteel bouwen in de regio.
+castle.claim,Bouw hier je kasteel
+castle.hint,"Kijk naar een breed, redelijk vlak stuk open terrein ver van steden en wegen."
+castle.wrongRegion,Je kasteel moet staan in de regio die je bestuurt: {region}.
+castle.claimed,De grond is afgebakend. Bouw je kasteel vanaf de tekentafel.
+castle.vault,Schatkist: {gold} goud. Belasting: {day} goud per dag.
+castle.withheld,De regio betaalt je niets zolang de wet daar tegen je is.
+castle.collect,Leeg de schatkist
+castle.collected,Je neemt {gold} goud uit de schatkist.
+castle.tax,Belasting: {rate}
+castle.light,licht
+castle.fair,redelijk
+castle.heavy,zwaar
+castle.idle,Niemand wacht aan je hof. Smekelingen komen eens per week.
+castle.plea.harvest,Aan het hof: een boer heeft zijn oogst verloren en vraagt je om hulp.
+castle.plea.debt,Aan het hof: een weduwe vraagt je te betalen wat haar man schuldig was.
+castle.plea.well,Aan het hof: de dorpelingen vragen je om een nieuwe put.
+castle.grant,Inwilligen ({gold} goud)
+castle.deny,Weigeren
+castle.thanks,Het volk spreekt goed over wie het bestuurt.
+castle.denied,De smekeling vertrekt met lege handen.
+castle.throne,Jouw troon
+castle.guard,Kasteelwacht
+castle.left,Je geeft het kasteel op. De titel blijft van jou.
+features.dffCastles.title,Heerschappij en kastelen
+features.dffCastles.note,"Verdien een titel van de kroon van een regio, bouw er een kasteel en bestuur vanaf het tabblad Kasteel van de bouwmodus."
+features.dffRedMoon.title,De Rode Maan
+features.dffRedMoon.note,"Ongeveer elke twee weken, op een willekeurige dag, komt de zon niet op: een rode maan hangt alleen aan de hemel en buiten staan de doden om je heen op tot hun necromancer valt."
+dff.redMoon.eve,Masser komt vannacht rood op. Morgen komt de zon niet op en zullen de doden wandelen. Wees voor middernacht binnen.
+dff.redMoon.red,Er is vandaag geen zon. Een rode maan staat alleen aan de hemel en de graven gaan open.
+dff.redMoon.lord,{name} is voor jou gekomen. Dood de necromancer en de doden zullen rusten.
+dff.redMoon.slain,De necromancer is dood. De graven bij jou in de buurt zijn de rest van de dag stil.
+dff.redMoon.over,De rode maan gaat onder en haar doden vallen met haar. De zon zal weer opkomen.

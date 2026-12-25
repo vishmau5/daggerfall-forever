@@ -1,3 +1,4 @@
+// @ts-check
 // ASTC (Daggerfall Ultimate): A PICTURE SQUEEZED TO A QUARTER for a phone's graphics chip - ASTC 4x4, LDR, 16 bytes a block of 16 texels.
 // One form of block a kind, so it is quick: an opaque block is two RGB ends at eight bits and sixteen three-bit weights, one with any
 // alpha two RGBA ends and two-bit weights. The ends are the block's own principal axis, once refined. Pure: no GL, no worker.

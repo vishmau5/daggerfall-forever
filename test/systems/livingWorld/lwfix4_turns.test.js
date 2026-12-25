@@ -200,7 +200,7 @@ test('LW-FIX4 the streaming host: the trips\' fate the dice\'s (`fated`, the tro
   // PIN MOVED (WW7-7): the memo and its freshness scenes/livingWorld/livingTrips.js's, the host's names its own
   assert.match(rd('src/scenes/livingWorld/livingTrips.js'), /memoFresh: \(\) => \{ if \(memo\.size > 40000 \|\| ways\.generation !== waysSeen \|\| index\.generation\(\) !== placesSeen\) \{ memo\.clear\(\); waysSeen = ways\.generation; placesSeen = index\.generation\(\); \} \},/);
   assert.match(w, /const \{ index: livingIndex, ways: livingWays, world: livingTripWorld, memo: _livingTripMemo, memoFresh: livingMemoFresh \} = createLivingTrips\(\{/);
-  assert.equal((w.match(/livingMemoFresh\(\);/g) ?? []).length, 6, 'the towns\', the roads\' frame, the rooms\' frame (AUDIT-E2), the divers\', the remains\' and the carried word\'s (LW16: PIN MOVED)');
+  assert.equal((w.match(/livingMemoFresh\(\);/g) ?? []).length, 7, 'the towns\', the towns\' roads a slice a frame (TOWN-SLICE), the roads\' frame, the rooms\' frame (AUDIT-E2), the divers\', the remains\' and the carried word\'s (LW16: PIN MOVED)');
   // the election, run: those within LIVE_M of the fight decide it - the lowest id among them
   const m = /owner: (\(feet\) => amGroupRollOwner\([^\n]*\)),\n/.exec(w);
   return import('../../../src/systems/campEncounters.js').then(({ amGroupRollOwner }) => {

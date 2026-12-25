@@ -103,7 +103,11 @@ test('SWIM-SPENT: a swimmer run out of fatigue on the real ticker lives through 
   const ashore = s.health;
   assert.ok(ashore > 0, `alive at the shore (${ashore})`);
   wet = false;
+  // PIN MOVED (KIT108, Daggerfall Ultimate): a run on dry land spends nothing, so it is no collapse; the climb up the bank is
+  const atShore = kinds.length;
   for (let u = 0; u < 20; u += dt) tk.tick(dt, { running: true, runningTally: true, swimming: false, climbing: false, jumped: false, standing: false });
+  assert.equal(kinds.length, atShore, 'running on spent legs: no collapse');
+  for (let u = 0; u < 20; u += dt) tk.tick(dt, { running: false, runningTally: false, swimming: false, climbing: true, jumped: false, standing: false });
   assert.ok(s.health >= ashore, 'no drowning on dry feet');
   assert.ok(s.fatigue > 0, 'the collapse there rests the hour');
   assert.equal(kinds.at(-1), 'rest');

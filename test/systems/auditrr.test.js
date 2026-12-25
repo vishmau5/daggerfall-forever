@@ -54,7 +54,7 @@ test('AUDIT-RR F1: the swing clock hands the rig\'s { entity, weaponType, usingR
   } finally { registerMeleeWeaponAnimTime(null); }
   assert.match(rd('src/characters/weaponStates.js'), /export function machineStep\(m, dt, liveSpeed, animCtx = null\)/);
   assert.match(rd('src/characters/weaponStates.js'), /getMeleeWeaponAnimTime\(liveSpeed, animCtx\)/);
-  assert.match(rd('src/combat/playerWeapon.js'), /machineStep\(this\.machine, dt, this\.liveSpeed, this\.animCtx\?\.\(\) \?\? null\)/);
+  assert.match(rd('src/combat/playerWeapon.js'), /machineStep\(this\.machine, dt \* this\.swingTempo, this\.liveSpeed, this\.animCtx\?\.\(\) \?\? null\)/);
   // PIN MOVED (TWO-HANDS, bible/05-Combat/Two-Hands.md): the rig's thunk is PlayerWeapon's swingCtx - the same three
   // fields off the hand in use (the striking hand while a strike of both hands is in flight, else the used hand, so one
   // hand in use is asked exactly as before) - and (PIN MOVED, TWO-HANDS AUDIT 2) nothing else: the off hand's burden is

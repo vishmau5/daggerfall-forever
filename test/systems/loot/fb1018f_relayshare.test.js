@@ -16,6 +16,7 @@
 //     five readers hold no share law of their own.
 
 import '../../modsOff.js';
+import '../../lawAsWritten.js';   // the original's blow: no Bunnyfall bonus, ability or stance in it (Daggerfall Ultimate's switches)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

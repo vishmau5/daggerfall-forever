@@ -9,10 +9,14 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { segmentHitsRect, boxNearPath, pointNearPath, wodSiteClear, wodPiecewise, PATH_HALF_WIDTH, UNITS_PER_METRE, WOD_PIECE_ROAD_CLEAR } from '../../../src/world/road/roadClearance.js';
+import { siteObjectXZ, segmentHitsRect, boxNearPath, pointNearPath, wodSiteClear, wodPiecewise, PATH_HALF_WIDTH, UNITS_PER_METRE, WOD_PIECE_ROAD_CLEAR } from '../../../src/world/road/roadClearance.js';
 import { playerOnPath, pathsDataPoint, N, E, S, W, NE, MP_WORLD_UNITS, HALF_MP_WORLD_UNITS } from '../../../src/systems/travel/travelPaths.js';
 import { MAP_W, MAP_H } from '../../../src/world/road/roadNetwork.js';
-import { LocationSession, pickLocations } from '../../../src/world/worldOfDaggerfall/wodLocationLoader.js';
+import { LocationSession, pickLocations, placeObjects } from '../../../src/world/worldOfDaggerfall/wodLocationLoader.js';
+import { objectMatrix } from '../../../src/world/worldOfDaggerfall/wodLocationObjects.js';
+import { registerWodModels, isWodModel } from '../../../src/world/worldOfDaggerfall/wodModels.js';
+import { customModelFor } from '../../../src/world/customModels.js';
+import { transformedAabb } from '../../../src/render/frustum.js';
 import { decodeRegionPack } from '../../../src/world/worldOfDaggerfall/wodLocationPack.js';
 import { loadLocationPrefab } from '../../../src/world/worldOfDaggerfall/wodLocationData.js';
 import { hostText } from '../../hostText.mjs';   // HOST-SPLIT 2: the world host whole
@@ -96,7 +100,10 @@ test('ROADS-CLEAR: a whole WoD site whose pieces reach a road is refused, a terr
     'the port: the first reaches the road, so the second stands');
 });
 
-test('ROADS-CLEAR over the shipped lists and Basic Roads: WoD pieces DO land on roads, and every one is a rock field or mountain piece', () => {
+// PIN MOVED (KIT88, Daggerfall Ultimate): over the World of Daggerfall Project's lists, whose authors laid them by Basic Roads' own
+// paths: no piece of theirs has its origin on a road (2.0's rock fields did, by the hundred), and it is the mountains'
+// shapes, a kilometre and more across, that reach one - asked with the shipped meshes, as the placement asks (pixelBuild.js)
+test('ROADS-CLEAR over the shipped lists and Basic Roads: WoD pieces DO reach roads, and every one is a rock field or mountain piece', () => {
   const V = join(ROOT, 'vendor/world-of-daggerfall');
   const rb = (n) => new Uint8Array(readFileSync(join(ROOT, 'vendor/roads-hazelnut', n)));
   const net = { roads: rb('roadData.bytes'), tracks: rb('trackData.bytes') };
@@ -107,16 +114,36 @@ test('ROADS-CLEAR over the shipped lists and Basic Roads: WoD pieces DO land on 
   const pixels = new Map();
   for (let i = 0; i < session.count; i++) pixels.set(`${session.worldX[i]},${session.worldY[i]}`, [session.worldX[i], session.worldY[i]]);
   let near = 0, nearWhole = 0;
+  registerWodModels(JSON.parse(readFileSync(join(ROOT, 'vendor/wod-models/models.json'), 'utf8')), readFileSync(join(ROOT, 'vendor/wod-models/models.bin')));
+  const boxes = new Map();
+  const boxOf = (id) => {
+    if (!boxes.has(id)) {
+      const P = customModelFor(id).positions, b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+      for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], P[i + k]); b[k + 3] = Math.max(b[k + 3], P[i + k]); }
+      boxes.set(id, b);
+    }
+    return boxes.get(id);
+  };
+  let reach = 0, reachOther = 0;
   for (const [, [x, y]] of pixels) {
     for (const p of pickLocations({ mapPixelX: x, mapPixelY: y, hasLocation: false, mapRegionIndex: -1, worldHeight: 10 }, session, (n) => prefabs.get(n) ?? null, (a, b) => pathsDataPoint(net, a, b))) {
       for (const o of p.prefab.obj) {
         if (Math.abs(o.pos.y) > 1000) continue;   // the mountains' inert giant, 83 km down (World-Of-Daggerfall.md B1)
-        const lx = (p.rect.x * 6.4 + o.pos.x) * UNITS_PER_METRE, lz = (p.rect.y * 6.4 + o.pos.z) * UNITS_PER_METRE;
-        if (pointNearPath(net, x, y, lx, lz, WOD_PIECE_ROAD_CLEAR)) { near++; if (!wodPiecewise(session.prefab[p.index])) nearWhole++; }
+        const [mx, mz] = siteObjectXZ(p.rect, o);   // PIN MOVED (LL-SITES, Daggerfall Ultimate): where the piece stands - the Project's turn about their centre
+        if (pointNearPath(net, x, y, mx * UNITS_PER_METRE, mz * UNITS_PER_METRE, WOD_PIECE_ROAD_CLEAR)) { near++; if (!wodPiecewise(session.prefab[p.index])) nearWhole++; }
+      }
+      for (const { obj, pos } of placeObjects(p, 0.1, () => true)) {
+        if (obj.type !== 0 || !isWodModel(obj.name)) continue;
+        const b = transformedAabb(boxOf(Number(obj.name)), objectMatrix(pos, obj.rot, obj.scale));
+        if (boxNearPath(net, x, y, b[0] * UNITS_PER_METRE, b[2] * UNITS_PER_METRE, b[3] * UNITS_PER_METRE, b[5] * UNITS_PER_METRE, WOD_PIECE_ROAD_CLEAR)) {
+          if (/^LL_WOD_Mountain_/.test(session.prefab[p.index])) reach++; else reachOther++;
+        }
       }
     }
   }
-  assert.ok(near > 300, `pieces whose own position is on a road band: ${near} (their mesh boxes reach more)`);
+  assert.equal(near, 0, 'no piece has its own position on a road band');
+  assert.ok(reach > 1000, `the mountains' pieces whose shape reaches a road, each left out alone: ${reach}`);
+  assert.equal(reachOther, 0, 'and of the rest none - no boulder, camp, fort, shrine or ruin');
   assert.equal(nearWhole, 0, 'no camp, fort, shrine or ruin piece is - the mod\'s own pixel test already holds those back');
 });
 

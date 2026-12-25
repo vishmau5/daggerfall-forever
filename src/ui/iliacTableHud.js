@@ -27,10 +27,11 @@ import { cardRules } from '../systems/iliac/iliacCardWords.js'; // KG-SET: a car
 import { ILIAC_HAND_MAX, ILIAC_HOLDINGS, ILIAC_MAGICKA_MAX, ILIAC_ROOM, ILIAC_TURNS } from '../net/iliac/iliacHand.js';
 import { ILIAC_CARD_ASPECT } from '../render/iliacCardFaces.js';
 import { cardCanvasCopy } from './card/cardBinderPage.js'; // CARDS-PLUS: the binder's own painting of a face, at its CSS size
-import { cardPanelChromeCss, dressCardPanel, foldWords } from './card/cardPanelKit.js'; // CARDS-PLUS: the kit and the face, both panels' one home
+import { cardPanelChromeCss, cardPanelPhoneCss, dressCardPanel, foldWords } from './card/cardPanelKit.js'; // CARDS-PLUS: the kit and the face, both panels' one home
 import { PIXELIFY_FIVE_FACE } from './pixelifyFive.js'; // FIX-D: the face's five, carried by every sheet that sets it
 import { t, localizedText } from '../systems/textManager.js'; // CARDS-PLUS (L10N4): the words this panel's look added, in the player's language
 import { playGambitWord } from './gambitTableWords.js'; // KG3: the third game's press, in the player's language
+import { swallowPresses } from './ownPresses.js';
 
 /** A temper as the panel names it. */
 export const TEMPER_WORDS = Object.freeze({ tight: 'careful', loose: 'reckless', bluffer: 'sly' });
@@ -547,15 +548,9 @@ body .dfiliac .pw.ahead{border-color:#f3cf86 #7a5424 #5c3f1a #c08a3e;color:#f3cf
 .dfiliac .msg.lost{color:#ffc4bb;border-left-color:#b83a2e}
 @media (max-width:540px){.dfiliac .holdart{display:none}.dfiliac .holdhead{min-height:0}.dfiliac .duel{flex-direction:column-reverse;gap:2px}.dfiliac .duelto{display:none}}
 @media (pointer:coarse){.dfiliac .opt{min-height:44px}}
+${cardPanelPhoneCss('.dfiliac')}
 @media (prefers-reduced-motion:reduce){.dfiliac .tray .ic,.dfiliac .tray .ic:hover,.dfiliac .tray .ic.picked{transform:none}}
 `;
-
-/** A press on the panel is the panel's - never a swing or a look (the Hold'em panel's own law). */
-const swallowPresses = (node) => {
-  const swallow = (e) => e.stopPropagation();
-  for (const t of ['pointerdown', 'mousedown', 'click', 'touchstart', 'wheel', 'contextmenu'])
-    node.addEventListener(t, swallow);
-};
 
 /**
  * The panel in the page. `onPress(id, value)`: 'deck' and 'foe' with an index, 'keeps', 'ranked', 'regulars', 'board', 'deal', 'holdem', 'pack',

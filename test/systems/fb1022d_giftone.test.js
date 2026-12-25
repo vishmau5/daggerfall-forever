@@ -8,6 +8,7 @@
 // wire's projection, the receiver's gift, and the receiver's own apply door (hostMagic applySpellToPlayer, as world.js
 // online.onCast calls it). AUDIT FB1022d A4: no duel pin - nothing has passed `duelCast` since INT8 sent a duel's spells
 // to the referee (world.js duelSpellOut), so a pin of it pinned a shape no producer mints.
+import '../lawAsWritten.js';   // a breaking Shield passes its overflow on: Daggerfall Ultimate's gate off
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCustomSpell } from '../../src/systems/spell/spellMaker.js';

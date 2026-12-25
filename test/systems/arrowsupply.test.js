@@ -3,6 +3,7 @@
 // bible/05-Combat/Arrow-Supply.md). STUCK-ARROWS, the lodge and the cap, FLETCH and SHOP-ARROWS - each by execution
 // through its real producer, the four hosts by their source.
 import { test } from 'node:test';
+import '../lawAsWritten.js';   // the original's rule, Daggerfall Ultimate's switches over it off
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -19,6 +20,7 @@ import { createThunderlock } from '../../src/systems/thunderlock.js';
 import { capLootList } from '../../src/systems/foeLootCap.js';
 import { stockShopShelf, shopArrowStack, shopAmmoStack, SHOP_ARROWS_MAX, SHOP_ITEM_GROUPS, endlessArrowsAt, GENERAL_STORE_ARROWS } from '../../src/systems/shopStock.js';
 import { BUILDING_TYPES as B } from '../../src/world/buildingNames.js';
+import { BALLISTA_TEMPLATE, BALLISTA_SHOP_QUALITY } from '../../src/combat/bunnyfall/heavyGear/heavyGear.js';
 import { useItem, usableItem } from '../../src/systems/useItem.js';
 import { fletchYield, FLETCH_TEMPLATES } from '../../src/systems/fletching.js';
 import { registerTemplateOverrides, templateByIndex } from '../../src/systems/item/itemTemplates.js';
@@ -189,7 +191,7 @@ test('STUCK-ARROWS: THE FOUR HOSTS - the three flights pass their pool (the worl
   }
   assert.match(dun, /if \(!spendAmmoFor\(playerEntity\.items, playerWeapon\.weapon, shot\)\) continue;\n\s*fireArrow\([^\n]*bowShotExtra\([^\n]*shot\.summoned, playerWeapon\.weapon\)\);/);   // PIN MOVED (BOW-BLOOM, BOW-FAST): the conjured round rides bowShotExtra
   assert.match(dun, /\.\.\.\(o\?\.summoned \? \{ summoned: true \} : \{\}\) \}\),/);
-  assert.match(read('src/scenes/droppedLoot.js'), /p\.owner !== 'wild' && !p\.unsaved\)/);
+  assert.match(read('src/scenes/droppedLoot.js'), /p\.owner !== 'wild' && !p\.unsaved && !p\.placed\)/);   // PIN MOVED (KIT73, Daggerfall Ultimate): nor a placed piece - its own registry's
 });
 
 test('STUCK-ARROWS: spendAmmoFor answers whether the round was conjured - DFU\'s isArrowSummoned, conjured first (mutants: never told; told the inverse)', () => {
@@ -260,7 +262,10 @@ test('SHOP-ARROWS ON THE COUNTER, FROM NO ROLL: the counter holds DFU\'s own dra
     // PIN MOVED (ENDLESS-ARROWS): a General Store's quiver is a whole one at any quality (test/systems/endless_arrows.test.js)
     assert.equal(arrowCount(counter.items), arrowCount(next.items) + (endlessArrowsAt(b) ? GENERAL_STORE_ARROWS : shopArrowStack(b, q)), `building ${b}: DFU's draw and the quiver`);
     assert.deepEqual([rows[0].group, rows[0].material, rows[0].currentCondition, rows[0].value], ['Weapons', 0, 0, 2], 'CreateWeapon\'s arrow');
-    if (b === B.WeaponSmith || b === B.Armorer) assert.equal(counter.n, next.n, `building ${b}: the same draws`);
+    // PIN MOVED (BF-GEAR1, Daggerfall Ultimate): a fine Weapon Smith's counter rolls once for a Royal Ballista and once more for its metal - its
+    // own draws, after DFU's
+    const ballista = b === B.WeaponSmith && q >= BALLISTA_SHOP_QUALITY ? (counter.items.some((it) => it.templateIndex === BALLISTA_TEMPLATE) ? 2 : 1) : 0;
+    if (b === B.WeaponSmith || b === B.Armorer) assert.equal(counter.n - ballista, next.n, `building ${b}: the same draws`);
   }
   // an all-zero stream shelves every weapon, DFU's own arrows among them: the quiver joins that stack
   const all = stockShopShelf({ buildingType: B.WeaponSmith, quality: 21 }, { level: 1 }, { rolls: () => 0 });

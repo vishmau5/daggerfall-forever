@@ -220,7 +220,7 @@ test('AUDIT WB14 WIRE-1 / SCREEN-8 a portent night\'s door refuses a relay from 
   assert.ok(!relaySupportsPortents(null));
   const o = read('src/net/online.js');
   assert.match(o, /if \(primary\) \{ this\.gateOk = relaySupportsGate\(relayV\); this\.portentsOk = relaySupportsPortents\(relayV\); \}/);
-  assert.match(read('src/scenes/world.js'), /gateRefusal: \(g\) => \(!online\?\.gateOk \|\| online\?\.terminal \|\| \(!!gatePortentsOf\(g\.day\) && !online\?\.portentsOk\) \? GATE_TEXT\.notYet/);
+  assert.match(read('src/scenes/world.js'), /gateRefusal: \(g\) => \(!_soloGates && \(!online\?\.gateOk \|\| online\?\.terminal \|\| \(!!gatePortentsOf\(g\.day\) && !online\?\.portentsOk\)\) \? GATE_TEXT\.notYet/);   // PIN MOVED (BF-GATES1, Daggerfall Ultimate): in single player no relay is asked - the court is this device's own
   assert.match(read('server/src/index.js'), /if \(this\._fight && !\('pt' in this\._fight\) && !this\._fight\.fell && !this\._fight\.wrath && gatePortentsOf\(this\._fight\.day\)\) \{ this\._fight = null; await this\.state\.storage\.delete\('gatefight'\); \}/);
   assert.ok('pt' in newFight(7, T0, WRATH, 'ruhn'), 'every fight since says its portents, a plain night\'s null');
   assert.equal(OPENING_MS > 0, true);

@@ -506,7 +506,7 @@ test('BA1: the four hosts gate the classic stride through the one gate, drive th
   for (const [name, src] of [['world', world], ['exterior', ext], ['worldModes', wm], ['dungeon', dj]]) {
     assert.match(src, /if \(_step && classicFootstepAllowed\(_step\.clip\)\) audio\.playOneShot\(_step\.clip, _step\.volume\);/, `${name}: the one gate`);
     assert.equal((src.match(/betterAmbience\.frame\(dt, \{/g) ?? []).length, 1, `${name}: one frame`);
-    assert.equal((src.match(/betterAmbience\.view\(lookAt\(/g) ?? []).length, name === 'worldModes' ? 2 : 1, `${name}: the view fold`);   // PIN MOVED (EG-ZN, Elite-Gates.md section 11.8): the mode machine folds the shake into a second view too - over a shaft's ledge the camera's own leaned view replaces the drawn one AFTER the aim view is taken, so each of the two views is shaken once
+    assert.equal((src.match(/betterAmbience\.view\(lookAt\(/g) ?? []).length, ['worldModes', 'dungeon'].includes(name) ? 2 : 1, `${name}: the view fold`);   // PIN MOVED (EG-ZN, Elite-Gates.md section 11.8): the mode machine folds the shake into a second view too - over a shaft's ledge the camera's own leaned view replaces the drawn one AFTER the aim view is taken, so each of the two views is shaken once
     assert.match(src, /import \{ betterAmbience, classicFootstepAllowed \} from '\.\.\/systems\/betterAmbience\.js'/, name);
     assert.match(src, /swimming: !!player\.isPlayerSwimming, motorSwimming: !!player\.swimming,/, `${name}: PlayerEnterExit.IsPlayerSwimming AND playerMotor.IsSwimming, the two the source reads`);
   }
@@ -535,7 +535,7 @@ test('BA1: the four hosts gate the classic stride through the one gate, drive th
   // every RemoveHealth sender hands its amount
   for (const f of ['src/scenes/world.js', 'src/scenes/exterior.js', 'src/scenes/worldModes.js', 'src/scenes/dungeonContext.js', 'src/scenes/shared.js', 'src/scenes/cityGuards.js', 'src/scenes/exteriorFoes.js', 'src/world/actionSystem.js']) {
     assert.equal((rd(f).match(/flashPlayerDamage\(\)/g) ?? []).length, 0, `${f}: no bare flash`);
-    assert.ok((rd(f).match(/flashPlayerDamage\((dmg|_fallDmg)\)/g) ?? []).length >= 1, `${f}: the amount rides`);
+    assert.ok((rd(f).match(/flashPlayerDamage\((dmg|finalDmg|_fallDmg)\)/g) ?? []).length >= 1, `${f}: the amount rides`);
   }
   assert.match(rd('src/systems/betterAmbience.js'), /setRemoveHealthListener\(\(amount\) => betterAmbience\.removeHealth\(amount, playerEntity\.maxHealth \?\? 0\)\);/);
   // the engine seams

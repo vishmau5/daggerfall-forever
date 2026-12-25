@@ -400,6 +400,15 @@ function measure(doc) {
       })
       .map(box)
       .filter(Boolean);
+  // PHONE-FIT (Daggerfall Ultimate): beside the phone's controller the plate stands in the free middle column, under the
+  // compass and the party list (android/web/android.js `dff-fit`), and never as low as the crosshair
+  if (doc.documentElement?.classList?.contains?.('dff-fit')) {
+    const party = box(doc.querySelector?.('.dfparty'));
+    const at = Math.round(Math.max((vh * 46) / 360, party ? party.bottom + 4 : 0));
+    if (root.style && root.style.top !== `${at}px`) root.style.top = `${at}px`;
+    room = Math.max(0, vh * 0.46 - at);
+    return;
+  }
   const me = box(root) ?? box(board);
   const left = me?.left ?? 14,
     right = me ? me.right : left + 300;

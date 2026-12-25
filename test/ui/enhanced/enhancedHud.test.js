@@ -226,7 +226,7 @@ test('PX30c: the HUD scales from a SETTING, and the percentage lives in the bar'
   // OWN PREFS, beside the other things only this port has.
   assert.doesNotMatch(read('src/systems/settings/settingsDefaults.js'), /hudScale|EnhancedHUDScale/);
   assert.doesNotMatch(read('src/systems/settings/settings.js'), /EnhancedHUDScale/);
-  assert.match(read('src/systems/uiPrefs.js'), /^\s*hudScale: 1,$/m);
+  assert.match(read('src/systems/uiPrefs.js'), /^\s*hudScale: globalThis\.DffAndroid \? 0\.8 : 1,/m);   // PIN MOVED (KIT71, Daggerfall Ultimate): a phone's starts smaller
   assert.match(src, /getPref\('hudScale'\)/);
   assert.match(read('src/ui/enhanced/enhancedMenu.js'), /setPref\('hudScale', next\);/);
   assert.match(read('src/ui/enhanced/enhancedMenu.js'), /'Gameplay HUD scale'/);

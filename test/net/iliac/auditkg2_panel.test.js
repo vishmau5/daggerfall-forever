@@ -17,6 +17,7 @@ import { autoFill, KG_POINT_BUDGET, KG_MAX_UNITS, KG_ROSTER } from '../../../src
 import { CARD_TABLE_W, CARD_TABLE_D } from '../../../src/world/card/cardTableProp.js';
 import { _resetForTests as resetPrefs } from '../../../src/systems/uiPrefs.js';
 import { xorshift } from '../../../tools/kgMeasure.mjs';
+import { FORK_FLAGS } from '../../../src/config/forkFlags.js';
 import { fakeDoc, text } from '../../decorFakes.mjs';
 
 beforeEach(() => resetPrefs());
@@ -34,6 +35,9 @@ function dealtTable() {
   return t;
 }
 const online = (o = {}) => ({ seats: [{ name: 'Ana', ready: false, mine: false }, { name: 'Bors', ready: false, mine: false }], names: ['Ana', 'Bors'], canSit: false, ready: false, step: 'watch', stepArgs: { a: 'Ana', b: 'Bors' }, watching: true, clock: 42, gold: true, stakes: null, staking: false, canBoard: true, ...o });
+
+// The online board's words are kept, behind the fork's switch (offline they are the regular's): stood on for this file
+FORK_FLAGS.ENABLE_ONLINE_PLAY = true;
 
 test('AUDIT KG II D2 + D3 + D4 + D5 THE WATCHER\'S PANEL: its presses and More in the phone\'s strip; the clock first, the actions by whose turn, the rest in More\'s sheet; nobody\'s own pieces; a gold game\'s pot the winner\'s (mutants: the strip; the clock\'s order; the chips\' more; the watcher\'s title, actions and info; the pot\'s words)', () => {
   const st = dealtTable().game;
@@ -87,11 +91,11 @@ test('AUDIT KG II D14 + D17 + D18 THE ARMY AND THE BOARD: the stake picks first;
   assert.equal(staking.actions.find((a) => a.id === 'ready').why, 'Placing your stake. Wait a moment.');
   const board = { season: { n: 4 }, rows: [{ rank: 1, name: 'Eira', rating: 1612, wins: 1, losses: 0, you: true }], me: { rating: 1612, wins: 1, losses: 0, games: 1 }, champion: null, titleNeeds: { games: 10, foes: 5 } };
   const set = gambitHudModel({ phase: 'setup', online: online({ watching: false, step: 'sit', canSit: true, seats: [{ name: 'Ana', ready: false, mine: true }, null] }), canOnline: true, crown: 'daggerfall', board, boardOpen: true });
-  assert.equal(set.actions.find((a) => a.id === 'board').label, 'Hide the season board');
-  assert.equal(set.board.rows[0].line, '1. Eira - rating 1612 (1 win, 0 losses)', 'the counts\' plurals (D20)');
+  assert.equal(set.actions.some((a) => a.id === 'board'), false, 'PIN MOVED (Daggerfall Ultimate): the single-player table offers no season board');
+  assert.equal(set.board ?? null, null, 'nor its rows');
   hud.render(set);
-  assert.equal(find(hud.root, (n) => String(n.className).split(/\s+/).includes('dfgambit-seat')).length, 2);
-  assert.equal(find(hud.root, (n) => String(n.className).split(/\s+/).includes('dfgambit-rank')).length, 1);
+  assert.equal(find(hud.root, (n) => String(n.className).split(/\s+/).includes('dfgambit-seat')).length, 0);   // PIN MOVED (Daggerfall Ultimate): no seats, no ranks at a table for one
+  assert.equal(find(hud.root, (n) => String(n.className).split(/\s+/).includes('dfgambit-rank')).length, 0);
   assert.ok(find(hud.root, (n) => /dfgambit-(seat|rank)/.test(String(n.className))).every((n) => n.tag !== 'button' && !n.attrs?.tabindex), 'read, never pressed');
 });
 

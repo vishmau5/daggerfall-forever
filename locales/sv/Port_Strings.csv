@@ -13027,3 +13027,108 @@ rvn.page.off,Gengångare är avstängda i inställningarna.
 menu.mods.depError,Beroendefel
 menu.mods.requires,Kräver
 menu.mods.sharedAssets,Delade resurser
+cards.rummy.title,Rummy
+cards.rummy.press.play,Spela rummy
+cards.rummy.press.deal,Ge kort
+cards.rummy.press.deck,Dra från leken
+cards.rummy.press.take,Ta det slängda kortet
+cards.rummy.press.lay,Lägg ut
+cards.rummy.press.add,Lägg till i en kombination
+cards.rummy.press.discard,Släng
+cards.rummy.held,"{n, plural, one {# kort} other {# kort}}"
+cards.rummy.rules,"Samla 3 eller 4 kort av samma valör, eller stegar på 3 eller fler i samma färg. Varje tur drar du ett kort, lägger ut det du kan och slänger ett. Den som först blir av med sina kort vinner."
+cards.rummy.step.draw,Din tur. Dra från leken eller ta det översta slängda kortet.
+cards.rummy.step.play,Välj kort att lägga ut eller lägga till i en kombination och släng sedan ett för att avsluta turen.
+cards.rummy.step.taken,Du kan inte slänga kortet du just tog.
+cards.rummy.step.wait,{name} tänker...
+cards.rummy.count,"Leken är slut. Poäng på handen: du {mine}, {name} {theirs}."
+cards.rummy.log.deck,{name} drar från leken.
+cards.rummy.log.take,{name} tar {card}.
+cards.rummy.log.lay,{name} lägger ut {cards}.
+cards.rummy.log.add,{name} lägger till {card} i en kombination.
+cards.rummy.log.discard,{name} slänger {card}.
+homestead.small,Litet hus
+homestead.hall,Storsal
+homestead.garden,Trädgård
+homestead.bedrooms,Sovrum
+homestead.tower,Magikertorn
+homestead.greenhouse,Växthus
+homestead.trophyRoom,Trofésal
+homestead.alchemyLab,Alkemilaboratorium
+homestead.storeroom,Förråd
+homestead.library,Bibliotek
+homestead.armory,Vapenkammare
+homestead.kitchen,Kök
+homestead.tab,Gård
+homestead.claim,Köp den här marken ({gold} guld)
+homestead.hint,"Vänd dig mot öppen, ganska jämn mark långt från städer och vägar och köp den sedan."
+homestead.badLand,"Du kan inte bygga här: marken är för brant eller för nära vatten, en väg eller en stad."
+homestead.tooMany,Du äger redan så många gårdar som du får.
+homestead.poor,Du behöver {gold} guld.
+homestead.claimed,Den här marken är din. Res ditt hus från ritbordet.
+homestead.build,Bygg: {name}
+homestead.furnish,Möblera: {name}
+homestead.done,Färdigt: {name}.
+homestead.mats,"Timmer {timber}, sten {stone}, järn {iron}"
+homestead.buyRest,Du saknar material. Tryck igen för att köpa resten för {gold} guld.
+homestead.cut,Hugg timmer (1 timme)
+homestead.quarry,Bryt sten (1 timme)
+homestead.foes,Inte medan fiender är nära.
+homestead.full,Högen rymmer inte mer.
+homestead.steward,Anställ en förvaltare ({gold} guld)
+homestead.hired,Din förvaltare samlar material till gården varje dag.
+homestead.style,Ändra utseendet
+homestead.leave,Ge upp den här marken
+homestead.leaveSure,Tryck igen för att ge upp marken och huset på den.
+homestead.packFirst,Packa först ihop allt du har ställt ut på den här marken.
+homestead.left,Du ger upp marken och får tillbaka {gold} guld.
+homestead.bench,Ritbord
+homestead.bed,Din säng
+homestead.stewardName,Förvaltare
+features.dffHomesteads.title,Gårdar
+features.dffHomesteads.note,"Köp mark i vildmarken och bygg ett hus på den, rum för rum, från fliken Gård i byggläget."
+castle.keep,Kärntorn
+castle.walls,Ringmurar
+castle.towers,Torn
+castle.barracks,Kasern
+castle.chapel,Kapell
+castle.tab,Borg
+castle.lord,Lord
+castle.lady,Lady
+castle.title,{title} av {region}
+castle.petition,Anhåll hos kronan om titeln {title} ({gold} guld)
+castle.needs,"Kronan kräver nivå {level}, rättsligt anseende {legal} i regionen och anseende {noble} hos dess adel. Ditt: {hasLevel}, {hasLegal}, {hasNoble}."
+castle.refused,Kronan avslår din anhållan.
+castle.granted,Kronan beviljar din anhållan. Du är nu {title} och får resa en borg i regionen.
+castle.claim,Res din borg här
+castle.hint,"Vänd dig mot ett brett, ganska jämnt stycke öppen mark långt från städer och vägar."
+castle.wrongRegion,Din borg måste stå i regionen du styr: {region}.
+castle.claimed,Marken är utstakad. Res din borg från ritbordet.
+castle.vault,Skattkammare: {gold} guld. Skatter: {day} guld om dagen.
+castle.withheld,Regionen betalar dig ingenting så länge dess lag är emot dig.
+castle.collect,Töm skattkammaren
+castle.collected,Du tar {gold} guld ur skattkammaren.
+castle.tax,Skatter: {rate}
+castle.light,låga
+castle.fair,rättvisa
+castle.heavy,höga
+castle.idle,Ingen väntar vid ditt hov. Bönfallare kommer en gång i veckan.
+castle.plea.harvest,Vid hovet: En bonde har förlorat skörden och ber om din hjälp.
+castle.plea.debt,Vid hovet: En änka ber dig betala vad hennes man var skyldig.
+castle.plea.well,Vid hovet: Byborna ber dig om en ny brunn.
+castle.grant,Bevilja ({gold} guld)
+castle.deny,Neka
+castle.thanks,Folket talar väl om den som styr dem.
+castle.denied,Bönfallaren går tomhänt därifrån.
+castle.throne,Din tron
+castle.guard,Borgvakt
+castle.left,Du ger upp borgen. Titeln är fortfarande din.
+features.dffCastles.title,Herravälde och borgar
+features.dffCastles.note,"Vinn en titel av kronan i en region, res en borg där och styr från fliken Borg i byggläget."
+features.dffRedMoon.title,Den röda månen
+features.dffRedMoon.note,"Ungefär varannan vecka, på en slumpmässig dag, går solen inte upp: en röd måne hänger ensam på himlen och de döda reser sig omkring dig utomhus tills deras nekromantiker faller."
+dff.redMoon.eve,"Masser går upp röd i natt. I morgon går solen inte upp, och de döda kommer att vandra. Var inomhus före midnatt."
+dff.redMoon.red,"Det finns ingen sol i dag. En röd måne står ensam på himlen, och gravarna öppnas."
+dff.redMoon.lord,{name} har kommit för att ta dig. Dräp nekromantikern så får de döda vila.
+dff.redMoon.slain,Nekromantikern är död. Gravarna nära dig är tysta resten av dagen.
+dff.redMoon.over,"Den röda månen går ner, och dess döda faller med den. Solen kommer att gå upp igen."

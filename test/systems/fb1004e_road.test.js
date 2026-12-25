@@ -70,7 +70,7 @@ function stands(over = {}) {
     _standEncounterFoe: (hit) => out.push(hit.mobileType), playerFeet: [0, 0, 0],
     revenantToReturn: () => null, now: 0, sharedClockOn: () => false, worldMinutes: () => 0, spawns: true,
     wildHere: () => false, WILD_GIANT,   // WILD3/ZONE-GIANTS: not in the open zone here (the slice's own two names - test/systems/auditpscale1.test.js)
-    getPref: (k) => (k === 'roadEncounters' ? over.pref : undefined), onTheRoad: () => !!over.road, trivialOnRoad, roadCompany, wandererCount,
+    wildWandererAsks: () => undefined, getPref: (k) => (k === 'roadEncounters' ? over.pref : undefined), onTheRoad: () => !!over.road, trivialOnRoad, roadCompany, wandererCount,
     Math: Object.create(Math, { random: { value: () => over.roll ?? 0.99 } }),
     ...over.scope,
   }, '}');

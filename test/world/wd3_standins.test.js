@@ -601,7 +601,7 @@ test('WD3 with ARENA2: the alias beds are built by the pipeline from the player\
 
 test('WD3 the towns\' scenery is never a person (AUDIT WD3 G1) - a street flat carries the trigger collider the ray meets only in a person archive (DaggerfallBillboard FlatTypes.NPC, RDBLayout.IsNPCFlat, the dungeons\' law); the mods\' lamps, food and animals carry faction ids and stay scenery', () => {
   const W = readFileSync(join(ROOT, 'src/scenes/worldModes.js'), 'utf8');
-  assert.match(W, /if \(!pn\.width\) return;\n(?: {6}\/\/.*\n)+ {6}if \(pn\.textureArchive != null && !isNpcFlat\(pn\.textureArchive\)\) return;\n {6}targets\.push\(\{ key: `person:\$\{i\}`/);
+  assert.match(W, /if \(!pn\.width\) return;\n(?: {6}\/\/.*\n)+ {6}if \(pn\.textureArchive != null && !pn\.sigilBroker && !isNpcFlat\(pn\.textureArchive\)\) return;\n {6}targets\.push\(\{ key: `person:\$\{i\}`/);
   for (const a of [334, 346, 357, 175, 184]) assert.equal(isNpcFlat(a), true, String(a));
   for (const a of [210, 10021, 10024, 10010, 201, 1200]) assert.equal(isNpcFlat(a), false, String(a));
 });

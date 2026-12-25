@@ -104,7 +104,7 @@ test('SD2c the Timers row: none while it has only risen, its fading once found, 
   assert.deepEqual(rows(k, k.next), [], 'and none once it may');
   assert.deepEqual(rows(f, T0 + 2 * H, { name: null, place: null }).map((x) => [x.title, x.where]), [['The Abyss Dungeon stands', null]], 'its name and city not known yet');
   assert.deepEqual(eventTimerRows({ now: T0 }).filter((x) => x.kind === 'super'), [], 'offline: no record');
-  assert.deepEqual(TIMER_KINDS.slice(0, 3), ['gate', 'serpent', 'super']);
+  assert.deepEqual(TIMER_KINDS.slice(0, 4), ['invasion', 'gate', 'serpent', 'super']);   // PIN MOVED (CITY-EVENTS, Daggerfall Ultimate): the invasion first
   assert.match(read('src/ui/enhanced/enhancedStyle.js'), /\.px-timerswin \.tm-super \{ --tm-kind: \$\{SD_RING_MAP_CSS\}; \}/, 'its row in the ring\'s brass');
 });
 

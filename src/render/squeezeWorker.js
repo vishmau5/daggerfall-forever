@@ -1,3 +1,4 @@
+// @ts-check
 // TEXTURE-SQUEEZE: a picture's ASTC levels made off the frame (astc.js). In: the layers' bytes; out: the levels, moved, not copied.
 import { squeeze } from './astc.js';
 

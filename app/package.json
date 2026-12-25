@@ -27,7 +27,7 @@
     "copyright": "Copyright © 2026 13",
     "icon": "../public/icons/icon-512.png",
     "afterPack": "./afterPack.cjs",
-    "artifactName": "Daggerfall-Ultimate-${os}-${arch}.${ext}",
+    "artifactName": "Daggerfall-Forever-${os}-${arch}.${ext}",
     "directories": {
       "output": "release"
     },
@@ -69,13 +69,13 @@
       ]
     },
     "nsis": {
-      "artifactName": "Daggerfall-Ultimate-win-${arch}-setup.${ext}",
+      "artifactName": "Daggerfall-Forever-win-${arch}-setup.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "perMachine": false
     },
     "portable": {
-      "artifactName": "Daggerfall-Ultimate-win-${arch}-portable.${ext}"
+      "artifactName": "Daggerfall-Forever-win-${arch}-portable.${ext}"
     },
     "mac": {
       "target": [

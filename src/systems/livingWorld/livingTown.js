@@ -137,6 +137,10 @@ export const ARRIVAL_PATH_CELLS = 24000;
  *  is stood where their day has them though the player sees it (the street as it was before the player came); after
  *  it, as any other - when unseen. The searches are run over frames now, so the street fills over a few. */
 export const ARRIVAL_SHOW_S = 1.5;
+/** TOWN-SLICE (Daggerfall Ultimate): the milliseconds of a frame the day is planned for on an arrival, where the street waits. */
+export const ARRIVAL_SLICE_MS = 10;
+/** TOWN-SLICE: the longest the beat waits for the slices (real seconds). */
+export const PLAN_WAIT_S = 3;
 /** AUDIT-G1: the searches a census beat may make for the walks not searched yet that may pass near the player. */
 export const CENSUS_PATHS = 4;
 /** AUDIT-G1: how far (m) a walk's path may stray outside the box its two ends make - a town's streets turn a path about
@@ -399,6 +403,10 @@ export class LivingTown {
     /** LW-SPACE: a count of the plans made (a company's file is read again when one changes), and each day's walks by
      *  where they leave from @type {number} */
     this._planGen = 0;
+    /** TOWN-SLICE: the day's incidents under way (`_planned`), and the real second its planning began @type {any} */
+    this._stirWork = null;
+    /** @type {number|null} */
+    this._planSince = null;
     /** @type {{ day: number, gen: number, from: Map<string, { t0: number, id: string, e: Entry }[]>, other?: any } | null} LW-DAWN `other`: the day kept beside it */
     this._departures = null;
     /** @type {Map<string, { t: number, said: boolean }>} when each last came by the player (the clock's minute), and
@@ -1196,7 +1204,45 @@ export class LivingTown {
   /** The census read: who is wanted on the street now, and the circles at the spots. */
   _tick(playerPos, viewYaw) {
     this._ticking = true; this._roadsMiss = null;   // ROADS-MISS
-    try { this._tickNow(playerPos, viewYaw); } finally { this._ticking = false; this._roadsMiss = null; }
+    try {
+      if (this.o.sliceMs > 0 && !this._planned(this._standing() ? Math.max(this.o.sliceMs, ARRIVAL_SLICE_MS) : this.o.sliceMs)) {   // TOWN-SLICE
+        this._timer = LIVING_TICK_S;   // the rest the next frame
+        if (this._standing()) this._arrivalUntil = this._realNow + ARRIVAL_SHOW_S;   // an arrival's street is still shown whole, once it is known
+        return;
+      }
+      this._tickNow(playerPos, viewYaw);
+    } finally { this._ticking = false; this._roadsMiss = null; }
+  }
+
+  /**
+   * TOWN-SLICE (Daggerfall Ultimate, the phone): THE DAY PLANNED A FEW MILLISECONDS A FRAME. The census's beat reads every
+   * resident's plan of the day and the day's incidents at every spot, and made them all in the beat that first asked - on
+   * coming near a town, again when the roads' word came in (every plan made before it is made again), and at every new
+   * day's first light: 70-100 ms in one frame, the freeze at every town's edge. Made here first, in the order the beat
+   * reads them, for `ms` of a frame - the beat waits, the street goes on as it stood - and kept where the beat finds them,
+   * so it reads the very plans and incidents it would have made. Answers whether all of them stand.
+   * @param {number} ms
+   */
+  _planned(ms) {
+    this._planSince ??= this._realNow;
+    if (this._realNow - this._planSince > PLAN_WAIT_S) { this._planSince = null; return true; }   // never the street's wait for good: the beat makes what is left, as it always did
+    const until = performance.now() + ms;
+    const day = this.dayOf(this._now);
+    /** @type {Resident[]} */
+    const everyone = [];
+    let made = this._planGen;
+    for (const res of [...this.peopleOf(day), ...this._crewsNow()]) {
+      if (!this._away(res) && this._gone(res)) continue;   // as the beat reads them
+      everyone.push(res);
+      this.planOf(res, day);
+      if (this._planGen !== made) { made = this._planGen; if (performance.now() >= until) return false; }
+    }
+    let w = this._stirWork;
+    if (!w || w.day !== day || w.gen !== made || w.n !== everyone.length) w = this._stirWork = { day, gen: made, n: everyone.length, steps: this._stirSteps(day, everyone) };
+    while (!w.steps.next().done) if (performance.now() >= until) return false;
+    this._stirWork = null;
+    this._planSince = null;
+    return true;
   }
 
   _tickNow(playerPos, viewYaw) {
@@ -1372,6 +1418,13 @@ export class LivingTown {
    * @returns {{ by: Map<string, import('./stir.js').Incident[]>, spots: Map<string, any> }}
    */
   _stirOf(day, everyone) {
+    const steps = this._stirSteps(day, everyone);
+    for (;;) { const r = steps.next(); if (r.done) return r.value; }
+  }
+
+  /** TOWN-SLICE: `_stirOf`, a spot's incidents a step (`_planned` works them over a few frames). @param {number} day
+   *  @param {readonly Resident[]} everyone @returns {Generator<void, { by: Map<string, import('./stir.js').Incident[]>, spots: Map<string, any> }, void>} */
+  *_stirSteps(day, everyone) {
     const rate = this._baseRate();
     const extra = this.o.extraPeople?.(day, this);
     const beyond = extra?.length ? new Set(extra.map((r) => r.id)) : null;
@@ -1392,6 +1445,7 @@ export class LivingTown {
         spots.set(e.at.key, e.at);
       }
     }
+    const gen = this._planGen;   // the plans the deal is made from (TOWN-SLICE: one made again between two steps is another deal's)
     /** @type {Map<string, import('./stir.js').Incident[]>} */
     const by = new Map();
     for (const [key, list] of stays) {
@@ -1399,8 +1453,9 @@ export class LivingTown {
       const at = sp?.building != null ? { building: sp.building, god: GOD_OF.get(this.places.factions?.get(sp.building) ?? 0) ?? null } : sp;   // AUDIT LW-ANTICS B7: its god
       const got = spotIncidents(key, list, day, this.o.town.mapId, lineMinutes(rate), rate, at);   // LW-ANTICS: the spot, for a priest's door
       if (got.length) by.set(key, got);
+      yield;
     }
-    const got = { sig, rate, gen: this._planGen, by, spots };   // (the plans the deal made counted)
+    const got = { sig, rate, gen, by, spots };   // (the plans the deal made counted)
     this._stirDays.set(day, got);
     for (const d of this._stirDays.keys()) if (d < day - 1) this._stirDays.delete(d);
     return got;

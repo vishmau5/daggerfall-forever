@@ -29,7 +29,8 @@ test('AUDIT FULLER-LW A7 the towns about a traveller at a time: townTripsSteps a
     const stepped = drain(townTripsSteps(town, noon, map.world, { mpm: MPM, memo }));
     assert.deepEqual(stepped.value?.map((tr) => tr.id), whole?.map((tr) => tr.id), `${town.mapId}: the same trips`);
     const travellers = map.world.rosterOf(town).filter((r) => (TRIP_CHANCE[r.job] ?? ROAD_TRIP_CHANCE[r.job] ?? 0) > 0).length;
-    assert.equal(stepped.yields, travellers, `${town.mapId}: a slice a traveller`);
+    // PIN MOVED (TOWN-SLICE, Daggerfall Ultimate): and one for each party's trouble read, with one after them all
+    assert.equal(stepped.yields, travellers + (whole?.length ? whole.length + 1 : 0), `${town.mapId}: a slice a traveller, and one a party`);
     assert.equal(drain(townTripsSteps(town, noon, map.world, { mpm: MPM, memo })).yields, 0, 'warm: none');
     towns++; yields += stepped.yields;
   }

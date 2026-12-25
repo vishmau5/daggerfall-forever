@@ -5,8 +5,10 @@
 // fighters (the brain's and the relay's), the climb's cost (the run, the elites, the judges' floor, the kit law, the
 // ticket), and the bout's holes (the sand's collapse, a dispelled champion, the player's live tag, a blow from the side).
 import '../modsOff.js';
+import '../lawAsWritten.js';   // the original's telegraphs and fights (Daggerfall Ultimate's off)
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { BF_REN1_KINDS } from '../../src/ai/blowShapes.js';
 import { readFileSync } from 'node:fs';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { Collider } from '../../src/player/collider.js';
@@ -63,11 +65,13 @@ test('AUDIT ARENA-LADDER T1: the families moved to the leaf by MobileTypes numbe
     assert.ok(Number.isInteger(M[k]), k);
     assert.deepEqual([...BLOW_FAMILY.get(M[k])], fam[first], `${k} (${M[k]})`);
   }
-  assert.equal(BLOW_FAMILY.size, Object.keys(named).length, 'no number the table names that the kinds do not');
+  // PIN MOVED (BF-REN1, Daggerfall Ultimate): and the fifty kinds Bunnyfall gives a wind-up, behind `Telegraphs for every creature`
+  assert.equal(BLOW_FAMILY.size, Object.keys(named).length + BF_REN1_KINDS.size, 'no number the table names that the kinds do not');
+  assert.ok(!Object.keys(named).some((k) => BF_REN1_KINDS.has(M[k])), 'none of the original\'s among them');
   assert.deepEqual([...BLOW_CASTERS].sort(), [M.Mage, M.Sorcerer, M.Healer].sort());
   for (const c of [M.Mage, M.Sorcerer, M.Healer]) assert.deepEqual(blowShapesOf(c), [], 'a caster throws none');
   assert.deepEqual([...blowShapesOf(M.Knight)], ['sweep', 'lunge'], 'a class with a blade');
-  assert.deepEqual(blowShapesOf(M.Rat), [], 'the small');
+  assert.deepEqual([blowShapesOf(M.Rat), BF_REN1_KINDS.has(M.Rat)], [['lunge'], true], 'the small: a shape of Bunnyfall\'s');
   assert.deepEqual(blowShapesOf(M.None), []);
   assert.equal(foeShapesOf, blowShapesOf, 'ai/foeBlows.js hands the leaf\'s own on');
   assert.equal(foeInBlow, inBlow);

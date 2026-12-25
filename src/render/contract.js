@@ -77,6 +77,7 @@
  * @property {boolean} [noShadow]                     F2: a thing lying on the ground casts nothing (a loot pile)
  * @property {boolean} [ghost]                        DEX2: wears the ghost shader though its archive is no classic ghost's (characters/enemy/foeLook.js - a Spectral row, or a mod's word)
  * @property {boolean} [selfCard]                     DISC24-C: the player's own body card - it casts as drawn
+ * @property {boolean} [_behind]                      TOWN-SIGHT: a walker the houses hide this frame - not drawn, his shadow kept (scenes/world.js)
  * @property {boolean} [castOnly]                     MWNPC5b: a foe standing in its Morrowind body - the billboard draws nothing (MWNPC16: nor casts - the body casts its own shape)
  * @property {boolean} [_dead]                        EL2: freed - a shadow record from the last frame may still hold it
  * @property {boolean} [dwColumn]                     DW-F: the host's - one flat standing in a carved sea's column (the water column's share)

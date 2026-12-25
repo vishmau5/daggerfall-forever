@@ -13,6 +13,7 @@
 import '../../modsOff.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { holdCorpse } from '../../../src/combat/bunnyfall/deathFall.js';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -76,6 +77,7 @@ function dungeon({ foes, stand = async (t, p) => ({ mobileType: t, feet: p }) })
   const log = { minted: [], freed: [], stood: [], hud: [], hits: [], unclocked: [] };
   const tex = { getSize: () => ({ width: 64, height: 40 }), getScale: () => ({ width: 0, height: 0 }), recordCount: 30, getFrameCount: () => 1 };
   const state = {
+    bfHoldCorpse: holdCorpse,   // BF-COMBAT1 (Daggerfall Ultimate): the corpse unseen until the body has landed
     foes, _layoutFoes: foes.length, _authority: true, _ctxDead: false, _locationKey: 'dungeon:7',
     _wallNow: () => null, roomBodyBorn: () => {}, floorLanding: (c, p) => p, collider: null,
     getTexture: async () => tex, uploadRecord: () => {}, uploadRecordFrame: () => {},

@@ -188,6 +188,27 @@ export function creditOfflineStore(material, qty, origin = 'bought') {
   return { ok: true, data: { store: s } };
 }
 
+/** How much of a material the offline Stores hold (HOMESTEAD: building from them). */
+export function offlineStoreCount(material) {
+  const s = isOfflineProfessionsActive() ? _activeRecord?.stores?.[material] : null;
+  return s ? Math.max(0, (s.own | 0) + (s.bought | 0) + (s.loose | 0) + (s.gold | 0)) : 0;
+}
+/** Up to `qty` of a material out of the offline Stores, bought goods before the player's own. Answers how many were taken. */
+export function spendOfflineStore(material, qty) {
+  let left = Math.min(Math.trunc(Number(qty) || 0), offlineStoreCount(material));
+  if (left < 1) return 0;
+  const took = left, s = _activeRecord.stores[material];
+  for (const origin of ['gold', 'loose', 'bought', 'own']) {
+    const take = Math.min(s[origin] | 0, left);
+    if (take > 0) { s[origin] -= take; left -= take; }
+  }
+  if (offlineStoreCount(material) === 0) delete _activeRecord.stores[material];
+  if (_activeCharId) saveOfflineRecord(_activeCharId, _activeRecord);
+  _activeProfBook?.applyStore?.({ ...s });
+  _activeProfBook?.refresh?.({ force: true })?.catch?.(() => {});
+  return took;
+}
+
 /**
  * Set an offline profession track rank directly (`0..100`) for QA/console testing.
  * @param {'provisioning'|'herbalism'} trackKey

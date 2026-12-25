@@ -13,6 +13,7 @@
 // him, the body DFU's SphereCast meets first. With the protection off the watch's own pass strikes him as DFU's box
 // pass does, and a blow is still Assault (Mac's call, recorded).
 import '../modsOff.js';
+import '../lawAsWritten.js';   // the town's defenders are spared (Daggerfall Ultimate's `Strike anyone` off)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

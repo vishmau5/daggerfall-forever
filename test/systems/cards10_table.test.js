@@ -372,9 +372,9 @@ test('CARDS10 the host\'s half on a fake page: the binder\'s lawful deck and the
   assert.ok(w.includes('    iliacStaked: () => !!iliacGame?.staked?.(),'), 'the save waits on a card staked');
   const W = read('src/scenes/world.js');
   assert.ok(W.includes("    if (host.modes?.iliacStaked?.()) { if (!quiet) townTalk.say('You cannot save with a card staked on the table.'); return false; }"));   // PIN MOVED (TESA's merge): the quick save is scenes/worldQuickSave.js's, `modes` its host's live name
-  assert.ok(W.includes('|| !!modes?.iliacStaked?.(),'), 'the pause\'s Save too');
+  assert.ok(/savingPrevented: [^\n]*\|\| !!modes\?\.iliacStaked\?\.\(\)(?: \|\| !!modes\?\.isPrivateVisit\?\.\(\))?,/.test(W), 'the pause\'s Save too');
   assert.match(w, /function closeIliacGame\(\{ concede = true \} = \{\}\) \{\s*const ig = iliacGame;\s*if \(!ig\) return;\s*iliacGame = null;\s*ig\.close\(\{ concede \}\);/, 'THE SLOT IS EMPTIED BEFORE THE OCCUPANT IS TOLD');
-  assert.ok(w.includes("friendly: !!host.realmAct || isOnlinePage(),"), 'a realm character or an online page: for fun');
+  assert.ok(w.includes("friendly: _onlinePlayAllowed() ? (!!host.realmAct || isOnlinePage()) : false,"), 'a realm character or an online page: for fun');
 });
 
 test('CARDS10 the painted panel: presses handed back, never reaching the game; a hand card, a holding, a staged card; gone once', () => {

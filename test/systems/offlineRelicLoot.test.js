@@ -139,18 +139,18 @@ afterEach(() => {
   }
 });
 
-test('1. itemLaw compliance: all 90 Aetheric pieces, 5 Gilded, 2 Guns, Last Lock, Resonant Maul, 13 EG Lord Arms, currencies & 16 Boss Cards pass itemFindings === []', () => {
+test('1. itemLaw compliance: all 119 Aetheric pieces, 6 Gilded, 2 Guns, Last Lock, Resonant Maul, 13 EG Lord Arms, currencies & 16 Boss Cards pass itemFindings === []', () => {
   for (const r of AETHERIC_RECORDS) {
     const it = mintAetheric(r, { party: 1 });
     assert.deepEqual(itemFindings(it), [], `Aetheric ${r.id} lawful`);
   }
-  assert.equal(AETHERIC_RECORDS.length, 90);
+  assert.equal(AETHERIC_RECORDS.length, 119);   // PIN MOVED (CITY-EVENTS, Daggerfall Ultimate): the Realm Defender's 29, a piece for every Daedric arm and armour
 
   for (const g of GILDED_RECORDS) {
     const it = mintGilded(g);
     assert.deepEqual(itemFindings(it), [], `Gilded ${g.id} lawful`);
   }
-  assert.equal(GILDED_RECORDS.length, 5);
+  assert.equal(GILDED_RECORDS.length, 6);   // PIN MOVED (CITY-EVENTS, Daggerfall Ultimate): Retribution's Call
 
   for (const kind of ['thunderlock', 'pistolet', 'lastlock']) {
     const gun = mintOfflineGun(kind, lcg(42));
@@ -364,11 +364,11 @@ test('6. lootCodex offline hints appear when offline Firmament wakes and leave o
   assert.match(maulRow.hint, /Laboratories|Dwemer/i);
 
   const gilded = codexGilded();
-  assert.equal(gilded.length, 5);
+  assert.equal(gilded.length, 6);
   for (const g of gilded) assert.notEqual(g.hint, GILDED_HINT);
 
   const sets = codexSets();
-  assert.equal(sets.length, 10);
+  assert.equal(sets.length, 11);
   for (const s of sets) assert.ok(s.hint.length > 10, `Set ${s.set} has offline Codex hint`);
 });
 

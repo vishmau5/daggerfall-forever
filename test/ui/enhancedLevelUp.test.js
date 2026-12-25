@@ -71,7 +71,7 @@ function player(over = {}) {
   return Object.assign(p, over);
 }
 const reader = (over = {}) => (k) => (k in over ? over[k] : MOD_SETTINGS[ORL_VENDOR].keys[k].default);
-const S = (over = {}) => levelingSettings(reader(over));
+const S = (over = {}) => levelingSettings(reader({ luckIncreaseCost: 4, ...over }));   // the mod's own price: Daggerfall Ultimate ships the row at 1
 function virtuePlayer(over = {}) {
   const p = player();
   initVirtueLeveling(p, LEVELING_VIRTUE);
@@ -249,7 +249,7 @@ test('LV1: IN A CORNER, the window names the control that still works - and the 
   // virtues and nothing that will take them.
   const p = virtuePlayer();
   for (const k of STAT_KEYS_ORDER) p.stats[k] = MAX_STAT_VALUE - 2;
-  const w = new VirtueLevelUpScreen(p, { settings: S(), rolls: seq(0) });
+  const w = new VirtueLevelUpScreen(p, { settings: S({ attributePoints: 12, maxUpdatableAttribute: 3 }), rolls: seq(0) });
   assert.ok(w.purse > 0);
   for (const k of ['endurance', 'personality', 'speed']) { raiseAt(w, k); raiseAt(w, k); }
   const rows = rolloutRows(w);

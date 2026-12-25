@@ -968,7 +968,7 @@ test('LPT1 the hosts: world.js and exterior.js stand the trees behind the mod\'s
   // PIN MOVED (AUDIT PRECIP HOST-7): logged wild, and marked by the log's grouping (scenes/pixelBuild.js groupFlats) - the build's and a re-skin's
   assert.match(w, /addFlat\(archive, f\.record, f\.x, f\.y, f\.z, \{ wild: base, tree \}\);/, 'the terrain layout\'s flats logged wild');
   assert.match(w, /if \(log\[j\]\.wild != null\) wild\.add\(`\$\{k\}#\$\{g\.length\}`\);/, '...and marked');
-  assert.match(w, /wild\[i\] = g\.wild\.has\(`\$\{k\}#\$\{i\}`\) \? 1 : 0;\n\s+const v = lptVariety\(g\.px, g\.py, c\[0\], c\[2\], !wild\[i\]\)\.scale;\n[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*if \(fit && !wild\[i\]\) fit\[i\] = Math\.min\(fit\[i\], lptTrunkCap\([^\n]*\n\s+scales\[i\] = \(fit \? Math\.min\(v, fit\[i\]\) : v\) \/ LPT_SCALE_MAX;/);   // PIN MOVED (LPT-FIT): the variety read into `v`, the far picture the lesser of it and the tree's fit; PIN MOVED (FB1020c TRUNK-FIT): that fit the lesser of the crown's and, for a location's tree, the trunk's
+  assert.match(w, /wild\[i\] = g\.wild\.has\(`\$\{k\}#\$\{i\}`\) \? 1 : 0;\n\s+const v = lptVariety\(g\.px, g\.py, c\[0\], c\[2\], !wild\[i\]\)\.scale;\n[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*if \(fit && !wild\[i\]\) fit\[i\] = Math\.min\(fit\[i\], lptTrunkCap\([^\n]*\n\s+const treeScale = fit \? Math\.min\(v, fit\[i\]\) : v;\n\s+scales\[i\] = treeScale \/ LPT_SCALE_MAX;/);   // PIN MOVED (LPT-FIT): the variety read into `v`, the far picture the lesser of it and the tree's fit; PIN MOVED (FB1020c TRUNK-FIT): that fit the lesser of the crown's and, for a location's tree, the trunk's
   assert.match(x, /buildTreeSet\(0, 0, lptGroups\)/, 'the location host: one set, none of it wild');
   assert.match(x, /lptGroups\.push\(\{ h: lptHandles\.length - 1, centers, wild: null \}\);/);
   assert.match(w, /lowPolyTrees: lptGroups\.length \? \{ px, py, ox: 0, oy: 0, oz: 0, handles: lptHandles, groups: lptGroups, trees: null, centers: null \} : null/);
@@ -993,7 +993,9 @@ test('LPT1 the hosts: world.js and exterior.js stand the trees behind the mod\'s
   for (const [name, src] of [['world.js', w], ['exterior.js', x]]) {
     // PIN MOVED (ECOTONE1, 2026-10-07): the streaming host's pixel asks by its nature set (its climate's and a border's)
     assert.match(src, name === 'world.js' ? /batch\.sway = floraSwayOf\(archive, g\.natureSet, plain\.h\);/ : /batch\.sway = floraSwayOf\(archive, natureArchive, plain\.h\);/, `${name}: the flat's sway share`);
-    assert.match(src, /coverProxies\(c, plain, \{ tree:/, `${name}: the flat's cover (AUDIT LPT D3)`);
+    // PIN MOVED (KIT111, Daggerfall Ultimate): the cover is as wide as the tree that is drawn - the flat's size or the 3D tree's, whichever is more
+    assert.match(src, /coverProxies\(c, covSize, \{ tree: isTree \}\)/, `${name}: the tree's cover (AUDIT LPT D3)`);
+    assert.match(src, /const covSize = \{ w: Math\.max\(plain\.w, lpt\.size\?\.w \?\? plain\.w\)[^\n]*h: Math\.max\(plain\.h, lpt\.size\?\.h \?\? plain\.h\)/, `${name}: never narrower than its flat`);
   }
   assert.ok(LPT_NEAR_M + LPT_BAND_M + LPT_REGATHER_M < 819.2, 'the 3x3 reaches every tree in reach');
 });

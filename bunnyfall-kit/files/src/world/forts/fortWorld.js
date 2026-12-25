@@ -11,7 +11,7 @@ import { isFortPlace } from '../../mods/forts/fortSites.js';
  */
 export function fortPlaces(maps) {
   const out = [];
-  for (let r = 0; r < maps.regionCount; r++) {
+  for (let r = 0; r < maps.regionCount; r++) {   // BAY-OWN: the mod's forts are places of MAPS.BSA's own regions
     const region = maps.getRegion(r);
     if (!region) continue;
     for (let l = maps.baseLocationCount(r); l < region.locationCount; l++) {

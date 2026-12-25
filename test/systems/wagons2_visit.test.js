@@ -405,7 +405,7 @@ test('WAGONS2-VISIT THE KNOWN BUG: inside my caravan online my room is the carav
   const args = { modes: { mode: 'interior', sailingCabin: null, roomIdentity: () => ({ kind: 'interior', private: true, privateRoom: visitRoom }) },
     state: { compensation: [0, 100, 0], localFromWorld: (x, z) => [x - 500, z - 600], worldCoords: (p) => ({ x: p[0] + 500, z: p[2] + 600 }) },
     player: { pos: [1, -30, 2] }, cam: { yaw: 0.2, pitch: 0.1 }, worldCoordToMapPixel, roomKeyFor, privateInteriorOf, withIndoorFloor, indoorSceneY,
-    _questLoc: () => null, privateRoomHere: town.privateRoomHere, siegeSession: null, royalSession: null, campToWire: (p) => [p[0] + 500, p[1] - 100, p[2] + 600] };
+    _questLoc: () => null, privateRoomHere: town.privateRoomHere, siegeSession: null, royalSession: null, coopOn: () => false, miniCorner: () => [0, 0, 0], /* CO-OP (Daggerfall Ultimate): no small dungeon here */ campToWire: (p) => [p[0] + 500, p[1] - 100, p[2] + 600] };
   const route = new Function(...Object.keys(args), `let onlineToScene, sceneToOnline; ${W.slice(start, end)} return { key, pose, onlineToScene };`)(...Object.values(args));
   assert.equal(route.key, visitRoom);
   assert.deepEqual([route.pose.x, route.pose.y, route.pose.z], [501, -130, 602], 'MapsFile\'s frame - the room stands at the caravan\'s pose in the world');

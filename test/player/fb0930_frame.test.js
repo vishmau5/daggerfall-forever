@@ -21,11 +21,11 @@ function statusOf() {
 test('FB0930-FRAME: a boot step names itself in the title, and a null step is the bare name', () => {
   const { doc, status } = statusOf();
   status('loading the saved game');
-  assert.equal(doc.title, 'Daggerfall Forever - loading the saved game');
+  assert.equal(doc.title, 'Daggerfall Ultimate - loading the saved game');
   status(null);
-  assert.equal(doc.title, 'Daggerfall Forever');
+  assert.equal(doc.title, 'Daggerfall Ultimate');   // PIN MOVED (Daggerfall Ultimate): this game's name
   status(undefined);
-  assert.equal(doc.title, 'Daggerfall Forever', 'an absent step is the boot done too');
+  assert.equal(doc.title, 'Daggerfall Ultimate', 'an absent step is the boot done too');
 });
 
 test('FB0930-FRAME: the world host takes its last boot step down where the loop is claimed, before the frame is defined', () => {

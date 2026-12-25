@@ -314,7 +314,8 @@ test('AoE Ally FF: AreaAtRange and AreaAroundCaster spare allies when OFF, and d
   resetPrefs();
 });
 
-test('AoE Ally FF: DoT rounds and direct AreaAtRange missile flight respect setting and keep zero aggro', () => {
+test('AoE Ally FF: DoT rounds and direct AreaAtRange missile flight respect setting and keep zero aggro', (tc) => {
+  tc.mock.method(Math, 'random', () => 0.5);   // every roll of the test the same: a chance save dropped the second round now and then
   resetPrefs();
   const ally = makeActor('allyDot', [0, 0, 3], { team: 'PlayerAlly', isHostile: false });
   const { player, magic, foeSinks, foeHurts } = makeHarness([ally]);

@@ -342,7 +342,7 @@ test('SURV3: by source - the three hosts stand the pool, feed the race, draw the
     assert.match(src, /if \(_race\.campWins\) \{ if \(_campPick\.distance > _campPick\.reach\) setMidScreenText\(tooFarAwayText\(\)\); else camps\.activate\(_campPick\.key, getInteractionMode\(\), plaqueActionFor\(_campPick\.key\)\); \}/, `${name}: the camp's arm refuses out loud`);
     assert.match(src, /else if \(_race\.waterWins\) \{ if \(_springPick\.distance > _springPick\.reach\) setMidScreenText\(tooFarAwayText\(\)\); else drinkAtSpring\(_springPick\.key\); \}/, `${name}: the water's arm`);
     assert.match(src, /camps\.draw\(renderer/, `${name}: the tents are drawn`);
-    assert.match(src, /\.\.\.camps\.lights\(\), \.\.\.droppedTorches\.lights\(\)\)/, `${name}: the fires light`);
+    assert.match(src, /\.\.\.camps\.lights\(\),(?: \.\.\.[^\n]*?,)? \.\.\.droppedTorches\.lights\(\)[,)]/, `${name}: the fires light`);
     assert.match(src, /openRest: \(\) => \{ townTalk\.closeOverlay\(\); toggleRest\(\); \}/, `${name}: the menu's picker leaves the slot before the rest window`);
     assert.match(src, /isWaterSourceFlat\(flat\.archive, flat\.record\) \|\| isDrySourceFlat\(flat\.archive, flat\.record\)/, `${name}: the fountains and wells off the block flats`);
     assert.match(src, /WATER_SOURCE_MODELS\.includes\(placed\.modelIdNum\)/, `${name}: the troughs off the models`);

@@ -29,6 +29,7 @@ import { HOLD_MS } from '../../src/ui/touch/touchGestures.js';
 import { attachTouch } from '../../src/ui/touch/touch.js';
 import { TOUCH_REF_HEIGHT } from '../../src/ui/touch/touchLook.js';   // TI2
 import { setBindings, held } from '../../src/ui/input.js';
+import { setPref } from '../../src/systems/uiPrefs.js';
 import { createBindings, setBinding, clearBinding } from '../../src/systems/inputActions.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
 
@@ -130,6 +131,7 @@ test('AUDIT 62 F6: the three combat hosts refuse the arm for a touch pointer (mu
 // ---------------------------------------------------------------
 // F7 - the pause gate
 // ---------------------------------------------------------------
+// PIN MOVED (KIT86, Daggerfall Ultimate): the swipe swings where the player turned it on (`Swipe to attack`); as shipped the screen only looks
 test('AUDIT 62 F7: under a window the finger\'s look is DROPPED and its held swipe refused, and the swipe in flight is released (mutant: route look/swipe ungated, or bank the delta)', () => {
   // DFU: InputManager.cs:230-236 clears mouseX/mouseY/lookX/lookY every
   // Update and :487-505 returns before currentActions is populated while
@@ -138,6 +140,7 @@ test('AUDIT 62 F7: under a window the finger\'s look is DROPPED and its held swi
   // outright when the game is paused.
   withTouchDom((_keys, attach) => {
     setBindings(defaultStore());
+    setPref('bfSwipeAttack', true);
     let paused = false;
     const looks = [], attacks = [], taps = [];
     const canvas = stubEl();

@@ -62,7 +62,7 @@ export const MAX_RETRIES = 40;
 export const INPUT_GRACE_MS = 400;
 export const WATCH_MS = 1000;
 /** The caption under the enhanced panel. */
-export const TUTORIAL_HINT = 'click or press any key';
+export const TUTORIAL_HINT = /** @type {any} */ (globalThis).DffAndroid ? 'tap to go on' : 'click or press any key';
 
 export const TUTORIAL_STYLE_ID = 'dfo-tutorial-style';
 const TUTORIAL_CSS = `
@@ -122,6 +122,8 @@ export function keyWord(code) {
 /** The key bound to an action now, as a player reads it off the keyboard; null when nothing a keyboard has is bound. */
 export function boundKeyName(action, store = null) {
   try {
+    const button = /** @type {any} */ (globalThis).__dffButtonName?.(action);   // TIP-NAMES (Daggerfall Ultimate): on a phone the button that does it (android/web/android.js)
+    if (button) return button;
     const code = codeForAction(store ?? bindings(), action);
     if (!code || /^Joystick/.test(code)) return null;
     return keyWord(code);

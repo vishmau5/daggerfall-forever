@@ -76,7 +76,8 @@ test('WOD7: a marker\'s site is the pixel and its objectID (or the Hold) - every
     const ids = [...t.matchAll(/<name>(\d+\.\d+)<\/name>[\s\S]*?<objectID>(-?\d+)<\/objectID>/g)].filter((m) => /^(199|216|457|478|201)\./.test(m[1])).map((m) => m[2]);
     if (new Set(ids).size !== ids.length) dup.push(f);
   }
-  assert.deepEqual(dup.sort(), ['WOD_Nature_01.txt', 'WOD_Ruins_04.txt'], 'two bears both 0; three warriors both 0');
+  // PIN MOVED (Daggerfall Ultimate, World of Daggerfall's Location Loader layouts beside them): the same two, and theirs
+  assert.deepEqual(dup.sort(), ['LL_WOD_Nature_01.txt', 'LL_WOD_Ruins_03.txt', 'WOD_Nature_01.txt', 'WOD_Ruins_04.txt'], 'two bears both 0; three warriors both 0');
   assert.deepEqual([...validSiteTags([[3, '1,1:5'], [-1, '1,1:6'], [4, 'nope'], [5], 'x', [6, '2,2:hold']])], [[3, '1,1:5'], [6, '2,2:hold']]);
   assert.ok(WOD_CAMP_PUPPETS_MAX > CELL_PUPPETS_MAX, 'a camp has room of its own beyond the encounter allowance');
 });

@@ -33,6 +33,9 @@ const pngSize = (b) => [b.readUInt32BE(16), b.readUInt32BE(20)];
 const BASE = 'dfmod/vanilla enhanced - base.dfmod';
 const MASKED = 'dfmod/vanilla enhanced - masked roads.dfmod';
 const SNOWLESS = 'dfmod/vanilla enhanced - snowless swamps and jungles.dfmod';
+// PIN MOVED (KIT90, Daggerfall Ultimate): the World of Daggerfall Project's ground ships too, and loads first - the Base names it as a
+// mod to load after (its manifest's own word), and draws those four grounds itself while it is on
+const BIOMES = 'dfmod/world of daggerfall - biomes.dfmod';
 const SANDS = 'dfmod/sands of the alikr.dfmod';
 const SNOWFALL = 'dfmod/snowfall.dfmod';
 /** The records the pack carries - every TEXTURE.002 record but 0, 3, 29 to 33, 50 and 54. */
@@ -94,13 +97,14 @@ test('ALIKR1/SNOWFALL1 the packs: each directory is its listing, byte for byte; 
   assert.deepEqual(snowIdx.index.deps, [['vanilla enhanced - base', true, false]], 'built on the Base, optionally');
   assert.equal(snowIdx.index.title, json('vendor/snowfall/snowfall.dfmod.json').ModTitle);
   assert.equal(snowIdx.index.version, json('vendor/snowfall/snowfall.dfmod.json').ModVersion);
-  assert.deepEqual(ENVIRONMENT_PACK_MODS.map((m) => [m.key, m.root]), [[SANDS, 'art/sands-of-the-alikr'], [SNOWFALL, 'art/snowfall']]);
+  // PIN MOVED (KIT90, Daggerfall Ultimate): and the World of Daggerfall Project's ground by climate
+  assert.deepEqual(ENVIRONMENT_PACK_MODS.map((m) => [m.key, m.root]), [[SANDS, 'art/sands-of-the-alikr'], [SNOWFALL, 'art/snowfall'], [BIOMES, 'art/wod-biomes']]);
 });
 
 test('ALIKR1/SNOWFALL1 the door: both ship ON by default, built on the Base - after it in the load order, so its walk meets them first; switched off, they are the player\'s choice (mutants: off by default; the dependency on the Base dropped)', () => {
   fresh();
   installVanillaEnhancedPack();
-  assert.deepEqual(attachedDfmods().map((m) => [m.key, m.shipped, m.enabled]), [[BASE, true, true], [SANDS, true, true], [SNOWFALL, true, true], [MASKED, true, false], [SNOWLESS, true, false]]);
+  assert.deepEqual(attachedDfmods().map((m) => [m.key, m.shipped, m.enabled]), [[BIOMES, true, true], [BASE, true, true], [SANDS, true, true], [SNOWFALL, true, true], [MASKED, true, false], [SNOWLESS, true, false]]);
   setDfmodEnabled([SANDS, SNOWFALL], false);
   assert.deepEqual(attachedDfmods().filter((m) => m.key === SANDS || m.key === SNOWFALL).map((m) => m.enabled), [false, false]);
 });
@@ -127,8 +131,23 @@ test('ALIKR1 the desert\'s ground: Sands of the Alik\'r decides TEXTURE.002 over
   };
   await setDfmodSources([KEY], async (k) => store.get(k) ?? (k === KEY ? new Uint8Array([1]) : null),
     { open: async () => dunes, saveIndex: async (k, j) => { store.set(k, new TextEncoder().encode(j)); }, background: false });
-  assert.deepEqual(attachedDfmods().map((m) => m.key).slice(0, 3), [BASE, SANDS, KEY], 'the attached mod after the pack it is built on');
+  assert.deepEqual(attachedDfmods().map((m) => m.key).slice(0, 4), [BIOMES, BASE, SANDS, KEY], 'the attached mod after the pack it is built on');
   assert.deepEqual(groundSource(2), { kind: 'array', key: KEY, name: '002-TexArray', depth: 56 });
+});
+
+test('KIT90 the four grounds the World of Daggerfall Project sets by climate (TEXTURE.003, .004, .104, .304): the Base\'s own arrays while it is on, the Project\'s records with the Base off, Daggerfall\'s with both', () => {
+  fresh();
+  installVanillaEnhancedPack();
+  const idx = json('vendor/wod-biomes/wod-biomes.index.json').Mods[0];
+  assert.equal(idx.key, BIOMES);
+  assert.deepEqual(idx.index.looseGround, [3, 4, 104, 304]);
+  assert.deepEqual(idx.index.textures.map(([n]) => n).sort(), ['003', '004', '104', '304'].flatMap((a) => Array.from({ length: 56 }, (_, r) => `${a}_${r}-0`)).sort());
+  assert.deepEqual(tracked('public/art/wod-biomes/').map((f) => f.split('/').pop().replace('.png', '')).sort(), idx.index.textures.map(([n]) => n).sort(), 'every picture it names is shipped');
+  for (const a of [3, 4, 104, 304]) assert.equal(groundSource(a)?.key, BASE, `${a}: the Base's`);
+  setDfmodEnabled(BASE, false);
+  for (const a of [3, 4, 104, 304]) assert.deepEqual(groundSource(a), { kind: 'records', pack: BIOMES }, `${a}: the Project's`);
+  setDfmodEnabled(BIOMES, false);
+  for (const a of [3, 4, 104, 304]) assert.notEqual(groundSource(a)?.pack, BIOMES);
 });
 
 test('SNOWFALL1 the winter\'s ground: Snowfall\'s record 0 decides TEXTURE.103, .303 and .403 over the Base\'s arrays - its own 56 records each; switched off, the Base\'s arrays again; the summer archives are the Base\'s (mutants: the dependency on the Base dropped - the Base would decide)', async () => {

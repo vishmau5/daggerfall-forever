@@ -239,7 +239,7 @@ test('ZONE-SAFE THE WORDS (zoneSafe.js zoneSafeFrame, ZONE_SAFE_TEXT; the frame,
   const me = { name: 'me' };
   setZoneEntity(me);
   zoneSafeFrame(true, false, quiet);
-  assert.match(tile().name, /^Open PvP - /);
+  assert.match(tile().name, /^Wild Province - /);
   assert.equal(statusTip({ key: 'wild', name: tile().name }, me).title, WILD_TEXT.chip);
   assert.ok(statusTip({ key: 'wild', name: tile().name }, me).lines.includes(ZONE_SAFE_TEXT.rule), 'the zone\'s tip says where its peace is');
   assert.equal(activeSpellIcons(me).other[0].displayName, WILD_TEXT.chip);
@@ -253,9 +253,10 @@ test('ZONE-SAFE THE WORDS (zoneSafe.js zoneSafeFrame, ZONE_SAFE_TEXT; the frame,
   const legend = buildZoneLegend(/** @type {any} */ (doc));
   const find = (e, cls) => (e.className?.split(' ').includes(cls) ? e : e.children?.map((c) => find(c, cls)).find(Boolean));
   const laws = find(legend, 'hmwild-rules').children.map((c) => c.textContent);   // PIN MOVED (the merge with AUDIT TESA II M5: Cyrodiil's travel law among the laws)
-  assert.deepEqual([laws[0], laws[1]], [ZONE_RULES[0], ZONE_SAFE_TEXT.rule], 'the settlements\' peace beside the first law');
+  // PIN MOVED (Daggerfall Ultimate, single player): no other player to be safe from, so the legend leaves the peace out
+  assert.deepEqual([laws[0], laws.includes(ZONE_SAFE_TEXT.rule)], [ZONE_RULES[0], false], 'the first law, and no players\' peace');
   assert.deepEqual(laws.filter((l) => l !== ZONE_SAFE_TEXT.rule && ZONE_RULES.includes(l)), [...ZONE_RULES], 'every other law, in its order');
-  assert.equal(laws.length, ZONE_RULES.length + 2, 'the zone\'s laws, the peace and the travel law');
+  assert.equal(laws.length, ZONE_RULES.length + 1, 'the zone\'s laws and the travel law');
   assert.match(rd('src/ui/heldMap.js'), /item\.title = this\._zoneLaws\(\) \? `\$\{WILD_TEXT\.chipTip\} \$\{ZONE_SAFE_TEXT\.rule\}` : ZONE_MAP_TEXT\.chipTipOffline\(\);/);   // PIN MOVED (the merge with AUDIT TESA II M5: online alone)
   // in the player's language
   tm.patchLocaleTable('de', 'Port_Strings', tm.loadStringTableCsv(rd('locales/de/Port_Strings.csv')));

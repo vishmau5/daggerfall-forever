@@ -9,6 +9,7 @@
 // overreach, no feint from an ordinary foe, a chain from the new facing holding the one-at-a-time and the punish
 // window for its last, a break ending it, no chain from an ordinary foe); the ground's dashed fade; the ear.
 import '../../modsOff.js';
+import '../../lawAsWritten.js';   // the original's rule, Daggerfall Ultimate's switches over it off
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -63,7 +64,8 @@ test('TELL5: the tiers and the families - an elite (either flag), a champion, a 
   assert.equal(blowFamily(M.GrizzlyBear), 'beast');
   assert.equal(blowFamily(M.Warrior), 'blade', 'a class foe');
   assert.equal(blowFamily(M.Mage), null, 'a caster throws none');
-  assert.equal(blowFamily(M.Rat), null);
+  assert.equal(blowFamily(M.Rat), 'beast', 'PIN MOVED (BF-REN1, Daggerfall Ultimate): every monster has a family');
+  assert.equal(blowFamily(M.Horse_Invalid ?? 39), null, 'but the horse');
   assert.equal(feints('blade', { eliteFoe: true }, 3), true);
   assert.equal(feints('blade', { eliteFoe: true }, 2), false, 'never two within three wind-ups');
   assert.equal(feints('brute', { eliteFoe: true }), false);

@@ -17,6 +17,7 @@ const DAGGER = 113;
 export const BALLISTA_ROW = Object.freeze({
   ...ITEM_TEMPLATES[LONG_BOW],
   index: BALLISTA_TEMPLATE,
+  group: 'Weapons',   // for the item law (systems/item/itemLaw.js templateGroups): a friend's game refused both without it
   name: 'Royal Ballista',
   baseWeight: 9,
   basePrice: 160,
@@ -28,6 +29,7 @@ export const BALLISTA_ROW = Object.freeze({
 export const GRAPPLE_ROW = Object.freeze({
   ...ITEM_TEMPLATES[DAGGER],
   index: GRAPPLE_TEMPLATE,
+  group: 'Weapons',
   name: 'Grappling Hook',
   baseWeight: 2,
   basePrice: 45,

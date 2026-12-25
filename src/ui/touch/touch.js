@@ -691,7 +691,8 @@ export function attachTouch(canvas, hooks = {}) {
       const fc = fixed ? fixedCentre() : null;
       const onStick = !fixed || Math.hypot(x - fc[0], y - fc[1]) <= STICK_RADIUS * FIXED_STICK_REACH;
       // AUDIT CARDS-6 E1: a finger the card table took is the table's - never the stick, whichever half it landed on
-      if (x < w / 2 && stickId === null && onStick && !hooks.cardHeld?.()) {
+      // ANDROID-TABLE: nor at the table at all - a finger that missed a card and slid was a step, which stands him up: the stake lost
+      if (x < w / 2 && stickId === null && onStick && !hooks.cardHeld?.() && !hooks.cardTable?.()) {
         stickId = t.identifier;
         stickStart = e.timeStamp; stickTravel = 0; stickX = stickY = 0;
         stickOrigin = fixed ? fc : [x, y];

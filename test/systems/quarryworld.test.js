@@ -85,7 +85,7 @@ test('QUARRY-WORLD the words (bountyBoard.js): the board names every monster the
   assert.match(en, /^bounty\.foes\.mudcrabs,"Mudcrabs"$/m, 'in the catalog');
   for (const lang of ['bg', 'cs', 'da', 'de', 'es', 'fr', 'id', 'it', 'ko', 'nb', 'pt-BR', 'ro', 'ru']) {
     const csv = readFileSync(new URL(`../../locales/${lang}/Port_Strings.csv`, import.meta.url), 'utf8');
-    assert.equal((csv.match(/^bounty\.foes\./gm) ?? []).length, 56, `${lang}: every word`);
+    assert.equal((csv.match(/^bounty\.foes\./gm) ?? []).length, new Set(rows.map((l) => l.match(/bounty\.foes\.\w+/)[0])).size, `${lang}: every word`);
   }
 });
 
@@ -143,8 +143,8 @@ test('QUARRY-WORLD the host (scenes/bountyHost.js): a board posts the land\'s be
 test('QUARRY-WORLD by source: the world host hands the board the land\'s wild over its maps', () => {
   assert.match(hostText('src/scenes/world.js'), /wildAt: bountyLandWild\(maps\),/);
   const host = rd('src/scenes/bountyHost.js');
-  assert.match(host, /dungeons: dungeonsFor\(b\.px, b\.py\), wild: wildFor\(b\.px, b\.py\) \}\);/);
-  assert.match(host, /dungeons: dungeonsFor\(town\.px, town\.py\), wild: wildFor\(town\.px, town\.py\) \}\);/);
+  assert.match(host, /dungeons: dungeonsFor\(b\.px, b\.py\), wild: wildFor\(b\.px, b\.py\), region \}\);/);
+  assert.match(host, /dungeons: dungeonsFor\(town\.px, town\.py\), wild: wildFor\(town\.px, town\.py\)(?:, [^\n]*?)? \}\);/);
   let asked = 0;
   const at = bountyLandWild({ getClimateIndex: () => { asked++; return CLIMATES.Desert; } });
   assert.deepEqual(at(5, 5), at(5, 5));

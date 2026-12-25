@@ -13027,3 +13027,108 @@ rvn.page.off,Revenanții sunt dezactivați în setări.
 menu.mods.depError,Eroare de dependență
 menu.mods.requires,Necesită
 menu.mods.sharedAssets,Resurse partajate
+cards.rummy.title,Rummy
+cards.rummy.press.play,Joacă rummy
+cards.rummy.press.deal,Împarte
+cards.rummy.press.deck,Trage din pachet
+cards.rummy.press.take,Ia cartea decartată
+cards.rummy.press.lay,Etalează
+cards.rummy.press.add,Adaugă la o combinație
+cards.rummy.press.discard,Decartează
+cards.rummy.held,"{n, plural, one {# carte} few {# cărți} other {# de cărți}}"
+cards.rummy.rules,"Formează grupuri de 3 sau 4 cărți de aceeași valoare ori suite de cel puțin 3 cărți de aceeași culoare. În fiecare tură tragi o carte, etalezi ce poți, apoi decartezi una. Câștigă primul rămas fără cărți."
+cards.rummy.step.draw,E rândul tău. Trage din pachet sau ia ultima carte decartată.
+cards.rummy.step.play,"Alege cărți de etalat sau de adăugat la o combinație, apoi decartează una ca să-ți închei tura."
+cards.rummy.step.taken,Nu poți decarta cartea pe care tocmai ai luat-o.
+cards.rummy.step.wait,{name} se gândește...
+cards.rummy.count,"Pachetul s-a terminat. Puncte în mână: tu {mine}, {name} {theirs}."
+cards.rummy.log.deck,{name} trage din pachet.
+cards.rummy.log.take,{name} ia {card}.
+cards.rummy.log.lay,{name} etalează {cards}.
+cards.rummy.log.add,{name} adaugă {card} la o combinație.
+cards.rummy.log.discard,{name} decartează {card}.
+homestead.small,Casă mică
+homestead.hall,Sala mare
+homestead.garden,Grădină
+homestead.bedrooms,Dormitoare
+homestead.tower,Turnul magului
+homestead.greenhouse,Seră
+homestead.trophyRoom,Sala trofeelor
+homestead.alchemyLab,Laborator de alchimie
+homestead.storeroom,Magazie
+homestead.library,Bibliotecă
+homestead.armory,Armurărie
+homestead.kitchen,Bucătărie
+homestead.tab,Gospodărie
+homestead.claim,Cumpără acest pământ ({gold} aur)
+homestead.hint,"Întoarce-te spre un teren deschis și destul de neted, departe de orașe și drumuri, apoi cumpără-l."
+homestead.badLand,"Nu poți construi aici: terenul e prea abrupt sau prea aproape de apă, de un drum ori de un oraș."
+homestead.tooMany,Deții deja câte gospodării ți se îngăduie.
+homestead.poor,Îți trebuie {gold} aur.
+homestead.claimed,Pământul acesta e al tău. Ridică-ți casa de la masa de desen.
+homestead.build,Construiește: {name}
+homestead.furnish,Mobilează: {name}
+homestead.done,Terminat: {name}.
+homestead.mats,"Lemn {timber}, piatră {stone}, fier {iron}"
+homestead.buyRest,Nu ai destule materiale. Apasă din nou ca să cumperi restul cu {gold} aur.
+homestead.cut,Taie lemne (1 oră)
+homestead.quarry,Scoate piatră (1 oră)
+homestead.foes,Nu cât timp sunt dușmani prin apropiere.
+homestead.full,În grămadă nu mai încape nimic.
+homestead.steward,Angajează un administrator ({gold} aur)
+homestead.hired,Administratorul va strânge zilnic materiale pentru gospodărie.
+homestead.style,Schimbă înfățișarea
+homestead.leave,Renunță la acest pământ
+homestead.leaveSure,Apasă din nou ca să renunți la acest pământ și la casa de pe el.
+homestead.packFirst,Mai întâi strânge tot ce ai așezat pe acest pământ.
+homestead.left,Renunți la pământ și primești înapoi {gold} aur.
+homestead.bench,Masă de desen
+homestead.bed,Patul tău
+homestead.stewardName,Administrator
+features.dffHomesteads.title,Gospodării
+features.dffHomesteads.note,"Cumpără pământ în sălbăticie și construiește pe el o casă, cameră cu cameră, din fila Gospodărie a modului de construcție."
+castle.keep,Donjon
+castle.walls,Ziduri de apărare
+castle.towers,Turnuri
+castle.barracks,Cazarmă
+castle.chapel,Capelă
+castle.tab,Castel
+castle.lord,Lord
+castle.lady,Lady
+castle.title,"{title}, {region}"
+castle.petition,Cere coroanei titlul {title} ({gold} aur)
+castle.needs,"Coroana cere nivelul {level}, reputație legală {legal} în această regiune și reputație {noble} printre nobilii ei. Ale tale: {hasLevel}, {hasLegal}, {hasNoble}."
+castle.refused,Coroana îți respinge cererea.
+castle.granted,Coroana îți acceptă cererea. Titlul tău este acum {title} și poți ridica un castel în regiune.
+castle.claim,Ridică-ți castelul aici
+castle.hint,"Întoarce-te spre un teren deschis, larg și destul de neted, departe de orașe și drumuri."
+castle.wrongRegion,Castelul tău trebuie să stea în regiunea pe care o conduci: {region}.
+castle.claimed,Locul e însemnat. Ridică-ți castelul de la masa de desen.
+castle.vault,Trezorerie: {gold} aur. Taxe: {day} aur pe zi.
+castle.withheld,Regiunea nu îți plătește nimic cât timp legea ei îți stă împotrivă.
+castle.collect,Golește trezoreria
+castle.collected,Iei {gold} aur din trezorerie.
+castle.tax,Taxe: {rate}
+castle.light,mici
+castle.fair,drepte
+castle.heavy,grele
+castle.idle,Nimeni nu așteaptă la curtea ta. Petiționarii vin o dată pe săptămână.
+castle.plea.harvest,La curte: un fermier și-a pierdut recolta și îți cere ajutorul.
+castle.plea.debt,La curte: o văduvă te roagă să plătești datoriile soțului ei.
+castle.plea.well,La curte: sătenii îți cer o fântână nouă.
+castle.grant,Acceptă ({gold} aur)
+castle.deny,Refuză
+castle.thanks,Oamenii își vorbesc de bine stăpânirea.
+castle.denied,Petiționarul pleacă cu mâinile goale.
+castle.throne,Tronul tău
+castle.guard,Gardă a castelului
+castle.left,Renunți la castel. Titlul rămâne al tău.
+features.dffCastles.title,Stăpânire și castele
+features.dffCastles.note,"Câștigă un titlu de la coroana unei regiuni, ridică acolo un castel și condu din fila Castel a modului de construcție."
+features.dffRedMoon.title,Luna Roșie
+features.dffRedMoon.note,"Cam la fiecare două săptămâni, într-o zi la întâmplare, soarele nu răsare: o lună roșie atârnă singură pe cer, iar morții se ridică în jurul tău în aer liber până când necromantul lor cade."
+dff.redMoon.eve,"Masser răsare roșie în noaptea asta. Mâine soarele nu va răsări, iar morții vor umbla. Fii sub un acoperiș până la miezul nopții."
+dff.redMoon.red,"Astăzi nu este soare. O lună roșie stă singură pe cer, iar mormintele se deschid."
+dff.redMoon.lord,{name} a venit după tine. Ucide necromantul și morții se vor odihni.
+dff.redMoon.slain,Necromantul este mort. Mormintele din apropiere vor fi liniștite tot restul zilei.
+dff.redMoon.over,"Luna roșie apune, iar morții ei cad odată cu ea. Soarele va răsări din nou."

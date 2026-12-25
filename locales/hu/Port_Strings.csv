@@ -13027,3 +13027,108 @@ rvn.page.off,A kísértetek ki vannak kapcsolva a beállításokban.
 menu.mods.depError,Függőségi hiba
 menu.mods.requires,Szükséges
 menu.mods.sharedAssets,Megosztott erőforrások
+cards.rummy.title,Römi
+cards.rummy.press.play,Römizés
+cards.rummy.press.deal,Osztás
+cards.rummy.press.deck,Húzás a pakliból
+cards.rummy.press.take,Eldobott lap felvétele
+cards.rummy.press.lay,Lerakás
+cards.rummy.press.add,Hozzárakás
+cards.rummy.press.discard,Eldobás
+cards.rummy.held,"{n, plural, one {# lap} other {# lap}}"
+cards.rummy.rules,"Gyűjts 3 vagy 4 azonos értékű lapot, vagy legalább 3 lapos sort egy színből. Minden körben húzz egy lapot, rakd le, amit tudsz, majd dobj el egyet. Az nyer, akinek először fogy el a lapja."
+cards.rummy.step.draw,"Te jössz. Húzz a pakliból, vagy vedd fel a felső eldobott lapot."
+cards.rummy.step.play,"Válassz lapokat lerakáshoz vagy hozzárakáshoz, majd dobj el egyet a köröd végén."
+cards.rummy.step.taken,Nem dobhatod el az imént felvett lapot.
+cards.rummy.step.wait,{name} gondolkodik...
+cards.rummy.count,"Elfogyott a pakli. Kézben maradt pontok: te {mine}, {name} {theirs}."
+cards.rummy.log.deck,{name} húz a pakliból.
+cards.rummy.log.take,{name} felveszi: {card}.
+cards.rummy.log.lay,{name} lerakja: {cards}.
+cards.rummy.log.add,{name} hozzárakja: {card}.
+cards.rummy.log.discard,{name} eldobja: {card}.
+homestead.small,Kis ház
+homestead.hall,Nagyterem
+homestead.garden,Kert
+homestead.bedrooms,Hálószobák
+homestead.tower,Mágustorony
+homestead.greenhouse,Üvegház
+homestead.trophyRoom,Trófeaterem
+homestead.alchemyLab,Alkímiai műhely
+homestead.storeroom,Raktár
+homestead.library,Könyvtár
+homestead.armory,Fegyvertár
+homestead.kitchen,Konyha
+homestead.tab,Birtok
+homestead.claim,Föld megvétele ({gold} arany)
+homestead.hint,"Fordulj nyílt, nagyjából sík terep felé, távol a városoktól és utaktól, majd vedd meg."
+homestead.badLand,"Itt nem építhetsz: a talaj túl meredek, vagy túl közel van vízhez, úthoz vagy városhoz."
+homestead.tooMany,"Már annyi birtokod van, amennyi megengedett."
+homestead.poor,{gold} aranyra van szükséged.
+homestead.claimed,Ez a föld a tiéd. Építsd fel a házad a rajzasztalnál.
+homestead.build,Építés: {name}
+homestead.furnish,Berendezés: {name}
+homestead.done,Elkészült: {name}.
+homestead.mats,"Fa {timber}, kő {stone}, vas {iron}"
+homestead.buyRest,"Kevés az anyagod. Nyomd meg újra, hogy a többit megvedd {gold} aranyért."
+homestead.cut,Favágás (1 óra)
+homestead.quarry,Kőfejtés (1 óra)
+homestead.foes,Ellenség közelében nem lehet.
+homestead.full,A rakásra nem fér több.
+homestead.steward,Intéző felfogadása ({gold} arany)
+homestead.hired,Az intéződ minden nap anyagot gyűjt a birtok számára.
+homestead.style,Külső megváltoztatása
+homestead.leave,Lemondás erről a földről
+homestead.leaveSure,"Nyomd meg újra, hogy lemondj erről a földről és a rajta álló házról."
+homestead.packFirst,"Előbb pakolj össze mindent, amit erre a földre letettél."
+homestead.left,"Lemondasz a földről, és visszakapsz {gold} aranyat."
+homestead.bench,Rajzasztal
+homestead.bed,Az ágyad
+homestead.stewardName,Intéző
+features.dffHomesteads.title,Birtokok
+features.dffHomesteads.note,"Vegyél földet a vadonban, és építs rá házat szobáról szobára az építési mód Birtok lapján."
+castle.keep,Öregtorony
+castle.walls,Várfalak
+castle.towers,Tornyok
+castle.barracks,Kaszárnya
+castle.chapel,Kápolna
+castle.tab,Vár
+castle.lord,Úr
+castle.lady,Úrnő
+castle.title,{title} – {region}
+castle.petition,Folyamodás a koronához e címért: {title} ({gold} arany)
+castle.needs,"A korona {level}. szintet, ebben a régióban {legal} törvényes hírnevet és a nemeseinél {noble} hírnevet kíván. A tiéd: {hasLevel}, {hasLegal}, {hasNoble}."
+castle.refused,A korona elutasítja a kérelmedet.
+castle.granted,A korona teljesíti a kérelmedet. Új címed: {title}. Várat emelhetsz a régióban.
+castle.claim,Várépítés ezen a helyen
+castle.hint,"Fordulj széles, nagyjából sík, nyílt terep felé, távol a városoktól és utaktól."
+castle.wrongRegion,A váradnak az általad uralt régióban kell állnia: {region}.
+castle.claimed,A helyet kijelölték. Építsd fel a várad a rajzasztalnál.
+castle.vault,Kincstár: {gold} arany. Adók: napi {day} arany.
+castle.withheld,"A régió semmit sem fizet neked, amíg a törvénye ellened szól."
+castle.collect,A kincstár kiürítése
+castle.collected,Kiveszel {gold} aranyat a kincstárból.
+castle.tax,Adók: {rate}
+castle.light,enyhe
+castle.fair,méltányos
+castle.heavy,súlyos
+castle.idle,Senki sem vár az udvarodban. Kérelmezők hetente egyszer jönnek.
+castle.plea.harvest,"Az udvarban: egy gazda elvesztette a termését, és a segítségedet kéri."
+castle.plea.debt,"Az udvarban: egy özvegy arra kér, fizesd ki a férje adósságát."
+castle.plea.well,Az udvarban: a falusiak új kutat kérnek tőled.
+castle.grant,Teljesítés ({gold} arany)
+castle.deny,Elutasítás
+castle.thanks,A nép jó szívvel beszél az uralkodójáról.
+castle.denied,A kérelmező üres kézzel távozik.
+castle.throne,A trónod
+castle.guard,Várőr
+castle.left,Lemondasz a várról. A cím a tiéd marad.
+features.dffCastles.title,Uraság és várak
+features.dffCastles.note,"Szerezz címet egy régió koronájától, emelj ott várat, és uralkodj az építési mód Vár lapjáról."
+features.dffRedMoon.title,A Vörös Hold
+features.dffRedMoon.note,"Nagyjából kéthetente, egy véletlen napon nem kel fel a nap: egyetlen vörös hold függ az égen, és a szabadban holtak kelnek fel körülötted, amíg a nekromantájuk el nem esik."
+dff.redMoon.eve,"Masser ma éjjel vörösen kel fel. Holnap a nap nem kel fel, és a holtak járni fognak. Éjfélre légy fedél alatt."
+dff.redMoon.red,"Ma nincs nap. Egy vörös hold áll magányosan az égen, és megnyílnak a sírok."
+dff.redMoon.lord,"{name} eljött érted. Öld meg a nekromantát, és a holtak megnyugszanak."
+dff.redMoon.slain,A nekromanta halott. A közeledben lévő sírok a nap hátralévő részében csendesek.
+dff.redMoon.over,"A vörös hold lenyugszik, és holtjai vele hullanak. A nap újra felkel majd."

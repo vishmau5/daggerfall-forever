@@ -2,7 +2,7 @@
 // REGIONAL STATE ENGINE (Living Tamriel)
 //
 // Manages dynamic political, crisis, and epidemiological states across all
-// 62 regions of Tamriel. Ticks daily via advanceWorldMinutes(1440).
+// 62 regions of Tamriel. Ticks once for each day the world clock passes.
 // ═══════════════════════════════════════════════════════════════════════════════
 
 import { BAY_REGION_COUNT, REGION_NAMES, regionOfTheatre } from '../../formats/mapsTables.js';

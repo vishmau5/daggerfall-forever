@@ -58,8 +58,8 @@ test('AUDIT FOE-KEEPS P4 THE WORDS READ WHEN SAID: the mountains\' entry and chi
     tm.setLocale('de');
     // PIN MOVED (WORLD-WIDE folded into TESA, #1184): the zone Cyrodiil (WW-C2), named bare in every language
     // PIN MOVED (PVP-WORDS): 'Tötet dich ein anderer Spieler, lässt du fallen, was du trägst.' - no bag drops at a kill
-    assert.equal(WILD_TEXT.enter, 'Du betrittst Cyrodiil, eine offene PvP-Zone. Gegner sind hier viermal so stark. Tötet dich ein anderer Spieler, darf er ein unversichertes getragenes Stück oder Gold nehmen.');
-    assert.match(WILD_TEXT.chipTip, /^Cyrodiil: Andere Spieler dürfen dich angreifen\..*Ein Spielertod kann dich unversicherte Ausrüstung oder Gold kosten\.$/);
+    assert.equal(WILD_TEXT.enter, 'Du betrittst Cyrodiil, eine wilde und gefährliche Provinz. Gegner sind hier viermal so stark.');
+    assert.match(WILD_TEXT.chipTip, /^Cyrodiil: eine wilde und gefährliche Provinz\. Gegner sind hier viermal so stark\.$/);
     assert.equal(WILD_TEXT.deathKept(), 'Nichts fällt zu Boden. Du zahlst den üblichen Preis des Todes.');   // PIN MOVED (PVP-WORDS): 'Nichts fällt zu Boden. Was du trägst, fällt nur, wenn dich ein Spieler tötet.'
   } finally { tm.setLocale(tm.BASE_LOCALE); }
   assert.match(WILD_TEXT.enter, /^You enter Cyrodiil/, 'English again');
@@ -68,13 +68,14 @@ test('AUDIT FOE-KEEPS P4 THE WORDS READ WHEN SAID: the mountains\' entry and chi
 test('FOE-KEEPS THE WORDS (wildZone.js WILD_TEXT, etherWild.js ETHER_WILD_TEXT, wildZoneMap.js ZONE_RULES, the tutorial): the mountains and the sea say a player\'s kill may take one uninsured worn piece or gold, never a bag dropped and never any death; a foe\'s death says nothing dropped and the usual penalty, a player\'s does not (mutants: the kept line unsaid; said at a kill; an old line back)', () => {
   // PIN MOVED (PVP-WORDS, PVP-REWARD): 'If another player kills you, you drop what you carry.' - the killer's one roll now
   const enter = /If another player kills you, they may take one uninsured worn piece, or gold\.$/, chip = /A player's kill may cost uninsured gear or gold\.$/;
-  for (const [name, w, law] of [['mountains enter', WILD_TEXT.enter, enter], ['mountains chip', WILD_TEXT.chipTip, chip], ['sea enter', ETHER_WILD_TEXT.enter(), enter], ['sea chip', ETHER_WILD_TEXT.chipTip(), chip]]) {
+  for (const [name, w, law] of [['mountains enter', WILD_TEXT.enter, /Foes here are four times as strong\.$/], ['mountains chip', WILD_TEXT.chipTip, /Foes here are four times as strong\.$/], ['sea enter', ETHER_WILD_TEXT.enter(), enter], ['sea chip', ETHER_WILD_TEXT.chipTip(), chip]]) {
     assert.match(w, law, name);
     assert.doesNotMatch(w, /what you carry|can lose|If you die/, `${name}: no bag drops, and never any death`);
   }
-  assert.match(WILD_TEXT.enter, /^You enter Cyrodiil, an open PvP zone\./);   // PIN MOVED (WORLD-WIDE folded into TESA, #1184)
+  assert.match(WILD_TEXT.enter, /^You enter Cyrodiil, an untamed and perilous province\./);   // PIN MOVED (WORLD-WIDE folded into TESA, #1184)
   // PIN MOVED (PVP-WORDS): 'If another player kills you, what you carry drops and lies there for 10 minutes. ...'
-  assert.ok(ZONE_RULES.includes('If another player kills you, nothing drops. They may take one uninsured worn piece, or gold. Insured gear is kept, but never a villain\'s.'), 'the zone map\'s legend');
+  // PIN MOVED (Daggerfall Ultimate, single player): the legend says no rule of another player's
+  assert.ok(ZONE_RULES.length > 0 && ZONE_RULES.every((l) => !/player/i.test(l)), 'the zone map\'s legend');
   assert.ok(ZONE_RULES.every((l) => !/what you carry|lies there/.test(l)), 'the legend drops no bag');
   // PIN MOVED (PVP-WORDS): 'If another player kills you there, your bag drops with a tenth of your gold, ...'
   assert.ok(rd('src/systems/tutorialCatalogue.js').includes("t('tutorials.wildZone.body2', 'If another player kills you there, nothing drops. They may take one uninsured worn piece"), 'the tutorial page');

@@ -152,7 +152,9 @@ export function weaponBlowMods(weapon, damage, attacker, target, info = NO_BLOW_
   } finally {
     closeBlowCeiling(was);
   }
-  return d;
+  // WHOLE-BLOWS (Daggerfall Ultimate): the original's modifiers each answer whole points; Bunnyfall's multiply, and a blow of 21.44
+  // left foes standing at "0" on a fraction of a point. Rounded once, after them all - never the Stats page's estimate.
+  return info?.estimate || Number.isInteger(d) || !(d > 0) ? d : Math.max(1, Math.round(d));
 }
 
 /** Run every fold and sum the channels onto `entity._mods`. Called at
@@ -221,7 +223,7 @@ export function entityResistMod(entity, elements) {
 }
 /** The weapon's rolled damage through every registered modifier, in
  *  registration order. */
-export function weaponDamageMods(weapon, damage, attacker = null) {   // BF-COMBAT2: the attacker too (Bunnyfall's steady roll asks)
+export function weaponDamageMods(weapon, damage, attacker = undefined) {   // BF-COMBAT2: the attacker too (Bunnyfall's steady roll asks) - untold it is undefined, the player's own (apotheosisLive.js), where null was nobody and lost the War portfolio its 15%
   let d = damage;
   for (const fn of _weaponMods.values()) d = fn(weapon, d, attacker);
   return d;

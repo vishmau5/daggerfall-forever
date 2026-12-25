@@ -337,7 +337,8 @@ test('ROAD-Ar R0: the streaming host arms the hold before the teardown and relea
   assert.match(world, /const _seasonHeld = _partyArrivalPending \|\| _seasonHoldKey !== null \|\| _seasonStraightening;/);
   assert.match(world, /if \(!_overlayHeld && !_seasonHeld && !_rideHeld\) player\.update\(dt,/,   // PIN MOVED (WAGONS1): a rider's held motor too
     'the motor must not integrate gravity while the ground is being rebuilt');
-  assert.match(world, /if \(!_seasonHeld\) applyFallLanding\(playerEntity, player\.landedFallDistance,/,
+  assert.match(world, /if \(!_seasonHeld && !\(performance\.now\(\) < \(globalThis\.__kit92Grace \?\? 0\)\)\) applyFallLanding\(playerEntity, player\.landedFallDistance,/,   // PIN MOVED (KIT92, Daggerfall Ultimate): nor in the moment after an arrival
+   
     'and a frame the motor never ran reports no landing');
   // The teleport core owns its own landing (player.spawn), so it drops
   // any hold on the way through rather than testing a stale key

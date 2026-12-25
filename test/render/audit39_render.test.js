@@ -190,7 +190,8 @@ test('audit39 F50: every draw in the file reports, not drawMesh alone', () => {
   // `gl.draw*` that draws nothing is `drawBuffers` (it names the
   // attachments a fragment shader writes), so that is the one
   // exclusion, and any future draw entry point is covered unasked.
-  const drawCalls = (s.match(/gl\.draw[A-Za-z]*\(/g) || []).filter((m) => m !== 'gl.drawBuffers(').length;
+  // PIN MOVED (TOWN-SIGHT, Daggerfall Ultimate): and WEBGL_multi_draw's one call, a town's squares in view as many ranges
+  const drawCalls = (s.match(/gl\.draw[A-Za-z]*\(|\.multiDraw[A-Za-z]*WEBGL\(/g) || []).filter((m) => m !== 'gl.drawBuffers(').length;
   const counted = (s.match(/this\.stats\.draws\+\+/g) || []).length;
   assert.equal(counted, drawCalls,
     `${drawCalls} gl.draw* sites, ${counted} counted - a draw the counter cannot see makes the terrain culling EV3 measures invisible`);

@@ -54,7 +54,9 @@ test('SPELL-HAND THE LIVE WORD: the rig\'s once-a-frame word, read by the cast\'
   tellSpellHand({ up: true, busy: true });
   assert.deepEqual([spellHandUp(), spellHandBusy()], [true, true]);
   tellSpellHand({ up: false, busy: true });
-  assert.deepEqual([spellHandUp(), spellHandBusy()], [false, false], 'a blow with no spell hand holds no cast');
+  // PIN MOVED (the original's fix of 24 December 2026, in Daggerfall Ultimate): a two-handed cast begun mid-blow let the hidden
+  // blow still land, a swing and a cast in the one moment - so a blow holds a cast whatever the hands
+  assert.deepEqual([spellHandUp(), spellHandBusy()], [false, true], 'a blow with no spell hand holds a cast too');
   _resetSpellHand();
   assert.equal(guardDrop(1, 100), 12, 'the guard: GUARD.LOWER of the picture\'s own height');
   assert.equal(guardDrop(0, 100), 0);

@@ -2,6 +2,7 @@
 // THE HOUSE - the law (systems/legacy/influence.js), the regard handed down (livingWorld/relations.js inherit), the
 // killer remembered (revenant.js killerOf / inheritRevenant), the towns' talk (lines.js KIN_NEWS, livingTown.js
 // familyNews) and the host's doors (scenes/legacyHost.js) through the real save records and store.
+import '../../lawAsWritten.js';   // the mirror between saves is a choice now
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

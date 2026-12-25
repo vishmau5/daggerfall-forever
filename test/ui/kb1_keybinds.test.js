@@ -343,7 +343,10 @@ test('KB1 law 5, swept: no gameplay code reads a key the registry binds by its r
   const RESERVED = {
     'src/scenes/world.js': { Escape: 'the back-button latch the accelerator reads (DFU GetBackButton is the literal Escape)', AltLeft: 'preventDefault only - the browser menu steals focus on Alt', KeyH: 'Travel Options\' help, the travel panel\'s own key while it is up' },
     'src/scenes/exterior.js': { Escape: 'the back-button latch', AltLeft: 'preventDefault only' },
-    'src/scenes/poiEditorHost.js': { ControlLeft: 'the POI editor modifier', KeyZ: 'the POI editor\'s Ctrl+Z, its own undo while it is open (the world hears no key then; its flight reads the registry)', KeyY: 'its Ctrl+Y, the redo', KeyS: 'its Ctrl+S, the draft saved', KeyD: 'its Ctrl+D, a part duplicated' },
+    // PIN MOVED (Daggerfall Ultimate): Right Ctrl is the Akaviri wheel's key now - the editor's modifier while the editor is open, as Left is; and the
+    // throw's own four, while an item is aimed (the world hears none of them then)
+    'src/combat/thrownItemsRig.js': { Escape: 'puts an aimed item away - never the pause, which does not hear it', KeyQ: 'the item before, while one is aimed', BracketLeft: 'the same', KeyE: 'the item after, while one is aimed', BracketRight: 'the same' },
+    'src/scenes/poiEditorHost.js': { ControlLeft: 'the POI editor modifier', ControlRight: 'the POI editor modifier', KeyZ: 'the POI editor\'s Ctrl+Z, its own undo while it is open (the world hears no key then; its flight reads the registry)', KeyY: 'its Ctrl+Y, the redo', KeyS: 'its Ctrl+S, the draft saved', KeyD: 'its Ctrl+D, a part duplicated' },
     'src/scenes/dungeon.js': { AltLeft: 'preventDefault only' },
     'src/scenes/townTalk.js': { KeyE: 'an open talk window\'s confirm alias - the window\'s key, while it is up' },
     'src/scenes/decor/decorTool.js': { Escape: 'the press that just closed the decorator\'s panel, not heard a second time as the pause', Tab: 'the decorator\'s own catalogue key while a piece is being placed - the window\'s key, while it is up (DECOR-ACCESS)' },

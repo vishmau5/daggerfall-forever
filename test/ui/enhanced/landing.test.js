@@ -61,7 +61,8 @@ test('U60: the root document is a page about the game, and the game is at /play/
   // picture and nothing else is one. It is the GAME's own file, which the
   // build carries for the front door already - one copy, so public/brand/
   // stays untracked and the site cannot show a logo the game does not.
-  const LOGO = '<h1 class="wordmark"><img src="./src/assets/branding/dfo-online.png" alt="Daggerfall Forever" width="1232" height="1034" /></h1>';
+  // PIN MOVED (Daggerfall Ultimate): this version's own logo and name
+  const LOGO = '<h1 class="wordmark"><img src="./src/assets/branding/daggerfall-ultimate.webp" alt="Daggerfall Ultimate" width="2048" height="997" /></h1>';
   assert.equal(landing.split(LOGO).length, 2, 'the wordmark is the product\'s logo, once');
   const drawn = landing.replace(LOGO, '').replace(/url\(data:font\/woff2;base64,[A-Za-z0-9+/=]+\)/g, '');
   assert.doesNotMatch(drawn, /<img\s|<canvas|<video|<picture|url\(/i, 'beyond the logo, the landing page draws nothing but CSS');
@@ -397,7 +398,8 @@ test('U63: the page is the pixel face\'s own idioms, not the shell it replaced',
   // AUDIT BR5: the wordmark is the product's logo again (BR3 had made it type), at the width the game's front door
   // gives it (src/ui/enhanced/enhancedStyle.js .px-wordmark:has(.brand-logo)), centred over the rule.
   // BR6: the dragon mark's 234px, and 46.7vw - the height BR5's 64vw gave its 1.63:1
-  assert.match(css, /\.wordmark img \{ display: block; width: min\(234px, 46\.7vw\); height: auto; margin: 0 auto; transform: translateX\(-10%\); \}/, 'the logo, sized as the door\'s (and LOGO-CENTRE\'s shift)');
+  // PIN MOVED (Daggerfall Ultimate): the wider logo at its own width, cut to its paint - no shift
+  assert.match(css, /\.wordmark img \{ display: block; width: min\(520px, 84vw\); height: auto; margin: 0 auto; \}/, 'the logo at its own width');
   assert.ok(read('src/ui/enhanced/enhancedStyle.js').includes('.px-wordmark:has(.brand-logo) { width: min(234px, 36.4vw);'), '...whose 234px it shares');
   assert.doesNotMatch(css, /\.wordmark small/, 'the type wordmark\'s sub-line went with it');
   assert.match(css, /rgb\(243,239,44\)/, 'the classic shadowed-label pair, for what is live');
@@ -579,7 +581,7 @@ test('U64: the live site is the custom domain, and the build does not care which
   // the vite comment says so rather than naming a host.
   assert.match(read('vite.config.js'), /base is '\.\/' - RELATIVE, so the same build serves from a project path/);
   assert.match(read('vite.config.js'), /base: '\.\/',/);
-  assert.match(read('README.md'), /^# Daggerfall Forever\n/);
+  assert.match(read('README.md'), /^# Daggerfall Ultimate\n/);   // PIN MOVED: this version's name
   assert.match(read('tools/verify-deploy.mjs'), /'https:\/\/daggerfalljs\.dev\/play\/'/);
   // The page's own links are RELATIVE, so nothing on it names a host at
   // all - the domain could move again and the page would not notice.

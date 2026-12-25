@@ -462,7 +462,8 @@ test('LW3 the streaming host: the trips\' world is the game\'s own populated row
   assert.match(w, /townTalk\.tryActivate\(cam\.pos, useFwd, _talkPersons\(\), _nonPersonRival\)/);
   assert.match(w, /const n = nearestPerson\(eye, dir, _talkPersons\(\)\);/);
   assert.match(w, /const _guardPool = \(\) => \(\(modes\?\.mode \?\? 'exterior'\) !== 'exterior' \? \[\] : _livePersons\.map\(/, 'the watch\'s conversion: the town\'s alone');
-  assert.match(w, /for \(const l of livingRoads\.speech\(eye\)\) \{/);
+  // PIN MOVED (LINES-KEPT, Daggerfall Ultimate): the talk near is heard eight times a second, its lines kept between
+  assert.match(w, /for \(const l of livingHeard\(livingRoads, \(\) => livingRoads\.speech\(eye\)\)\) \{/);
   // PIN MOVED (HOST-SPLIT 1, 2026-10-15): the Overworld's marks left world.js for scenes/travelViewMarks.js - the road's parties read live
   assert.match(rd('src/scenes/travelViewMarks.js'), /for \(const m of host\.livingRoads\.marks\(\)\) if \(markShown\(\{ kind: m\.kind \}\)\) marks\.push\(/);
   assert.match(w, /createTravelViewMarks\(\{[^]*?\n\s+get livingRoads\(\) \{ return livingRoads; \},[^]*?\n\s+\}\);/, 'handed over live');

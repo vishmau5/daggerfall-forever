@@ -2,6 +2,7 @@
 // (combat/twoHands/handsLaw.js), the swing it times and the blow it lands (combat/playerWeapon.js, characters/weaponStates.js),
 // and the sprite lane's two hands drawn through a real weapon rig (combat/twoHands/twoHands.js, combat/weapon/weaponRig.js) on a
 // synthetic WEAPON CIF. The Morrowind lane's pins are test/combat/twohands_mw.test.js.
+import '../lawAsWritten.js';   // the original's blow: no Bunnyfall bonus in the product (Daggerfall Ultimate's switches)
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

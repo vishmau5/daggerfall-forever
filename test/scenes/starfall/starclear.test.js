@@ -26,7 +26,7 @@ import { LocationSession, pickLocations, placeObjects } from '../../../src/world
 import { decodeRegionPack } from '../../../src/world/worldOfDaggerfall/wodLocationPack.js';
 import { loadLocationPrefab, validateValue } from '../../../src/world/worldOfDaggerfall/wodLocationData.js';
 import { classifyObject, objectMatrix } from '../../../src/world/worldOfDaggerfall/wodLocationObjects.js';
-import { wodPiecewise, wodSiteClear } from '../../../src/world/road/roadClearance.js';
+import { siteObjectXZ, wodPiecewise, wodSiteClear } from '../../../src/world/road/roadClearance.js';
 import { pathsDataPoint } from '../../../src/systems/travel/travelPaths.js';
 import { transformedAabb } from '../../../src/render/frustum.js';
 import { WoodsFile } from '../../../src/formats/woodsFile.js';
@@ -178,13 +178,15 @@ test('STAR-CLEAR over the shipped lists: a star\'s spot DOES land in the mod\'s 
   for (let i = 0; i < session.count; i++) { const k = session.worldX[i] + session.worldY[i] * 1000; if (!seen.has(k)) { seen.add(k); pixels.push([session.worldX[i], session.worldY[i]]); } }
   const tile = (x, y) => ({ mapPixelX: x, mapPixelY: y, hasLocation: false, worldHeight: 10 });
   let spots = 0, hit = 0, refused = 0, leftWhole = 0, left = 0;
-  for (let n = N; n < N + 1500; n++) for (let k = 0; k < STAR_PER_NIGHT; k++) {
+  // PIN MOVED (LL-SITES): eight times the nights - the Project's places have fewer camps, and its mountains are asked piece by piece
+  for (let n = N; n < N + 12000; n++) for (let k = 0; k < STAR_PER_NIGHT; k++) {
     const [x, y] = pixels[((n * 3 + k) * 7919) % pixels.length];
     const [sx, sz] = starSpotLocal(n, k);
     const clear = gateClearSet(null, [], [star(`${n}.${k}`, x, y, sx, sz)]);
     spots++;
     let within = 0;
-    for (const p of pickLocations(tile(x, y), session, getPrefab, paths, null)) for (const o of p.prefab.obj) if (Math.abs(o.pos.y) <= 1000 && pointNearGate(clear, x, y, p.rect.x * 6.4 + o.pos.x, p.rect.y * 6.4 + o.pos.z)) within++;
+    // PIN MOVED (LL-SITES, Daggerfall Ultimate): each piece where it stands - the Project's own places turn and scale theirs (siteObjectXZ)
+    for (const p of pickLocations(tile(x, y), session, getPrefab, paths, null)) for (const o of p.prefab.obj) if (Math.abs(o.pos.y) <= 1000 && pointNearGate(clear, x, y, ...siteObjectXZ(p.rect, o))) within++;
     if (within) hit++;
     const ledger = { refused: false, reach: [] };
     // PIN MOVED (GATE-AGREE, bible/01-Overview/bugs/Field-Bugs-2026-10-24b.md): the road alone picks, then the clearing asks
@@ -194,7 +196,7 @@ test('STAR-CLEAR over the shipped lists: a star\'s spot DOES land in the mod\'s 
       const whole = !wodPiecewise(session.prefab[p.index]);
       assert.ok(!whole || wodSiteOffGate(clear, x, y, session.prefab[p.index], p.prefab, p.rect));
       for (const o of p.prefab.obj) {
-        if (Math.abs(o.pos.y) > 1000 || !pointNearGate(clear, x, y, p.rect.x * 6.4 + o.pos.x, p.rect.y * 6.4 + o.pos.z)) continue;
+        if (Math.abs(o.pos.y) > 1000 || !pointNearGate(clear, x, y, ...siteObjectXZ(p.rect, o))) continue;
         if (whole) leftWhole++; else left++;
       }
     }

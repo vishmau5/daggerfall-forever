@@ -91,6 +91,9 @@ export const BLOW_FAMILY = Object.freeze(
     [286, BRUTE], [289, BRUTE], [290, BRUTE],
   ]),
 );
+/** BF-REN1: the kinds it gave a family to - none of theirs in the original's law (ai/foeBlows.js throwsBlows reads its switch). */
+export const BF_REN1_KINDS = Object.freeze(new Set([0, 1, 3, 11, 13, 10, 18, 21, 23, 2, 17, 32, 33, 35, 38,
+  ...Array.from({ length: 35 }, (_, i) => 256 + i)]));
 /** The casters among the classes - Mage 128, Sorcerer 131, Healer 132 - throw none. */
 export const BLOW_CASTERS = Object.freeze(new Set([128, 131, 132]));
 /** MobileTypes.None. */

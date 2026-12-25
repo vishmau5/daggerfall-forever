@@ -10,7 +10,11 @@ import { TEMPLATE } from './food.js';
 import { createSurvivalItem, spoilFood } from './items.js';
 import { isClassEnemyId } from '../../characters/enemy/enemyBasics.js'; // DEX1: DFU's class test (DaggerfallEntity.IsClassEnemyId) - a mod's monster past 255 is no class
 
-export const SURVIVAL_LOOT_HANDLER = 'survival';
+/** The handler's name, hoisted: the install below asks it before this body has run (see `_installed`). */
+function lootHandlerName() {
+  return 'survival';
+}
+export const SURVIVAL_LOOT_HANDLER = lootHandlerName();
 /** [min, max] raw meat by mobile type; the max grows by the luck mod. */
 export const MEAT_BY_TYPE = Object.freeze({
   [MOBILE_TYPES.Rat]: [1, 1],
@@ -109,13 +113,15 @@ export function humanoidFood(rolls = Math.random) {
   return createSurvivalItem(TEMPLATE.Waterskin, { water: 1.0 });
 }
 
-let _installed = false;
-let _enabled = () => false;
+// Hoisted, no first value: systems/worldTick.js installs this round an import circle, before this body has run, where a
+// `let` was still in its dead zone and the import threw (and an initializer here would switch it off again).
+var _installed;
+var _enabled;
 /** The corpse's food into the entity's items, which the corpse container is - when the installed switch says so.
  *  The death handler's roll, and CORPSE-FOOD's for a copy of a body whose death this machine did not raise (a
  *  dungeon joiner's: dungeonContext.js). Answers how many items it added. */
 export function addCorpseFood(entity, opts = {}) {
-  if (!_enabled() || !entity || !Array.isArray(entity.items)) return 0;
+  if (!_enabled?.() || !entity || !Array.isArray(entity.items)) return 0;
   const luck = opts.luck ?? 50; // AUDIT VC6: the raiser's own player, or the floor
   const before = entity.items.length;
   for (const item of corpseFood(entity, { luck, rolls: opts.rolls ?? Math.random })) entity.items.push(item);
@@ -126,7 +132,7 @@ export function installSurvivalLoot({ enabled = () => true } = {}) {
   if (_installed) return false;
   _installed = true;
   _enabled = enabled;
-  registerEnemyDeathHandler(SURVIVAL_LOOT_HANDLER, (entity, opts = {}) => {
+  registerEnemyDeathHandler(lootHandlerName(), (entity, opts = {}) => {
     addCorpseFood(entity, opts);
   });
   return true;

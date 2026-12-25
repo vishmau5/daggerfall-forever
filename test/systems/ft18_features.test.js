@@ -53,7 +53,7 @@ test('FT18: ten rows are four, and nothing they offered is lost - every key, def
   for (const gone of ['grass-density', 'grass-style', 'wind-wisps', 'flora-sway', 'quickslot-diamond', 'quickbar-style', 'blood-marks', 'blood-overkill', 'blood-screen', 'blood-gore']) {
     assert.equal(row(gone), undefined, `${gone} is condensed`);
   }
-  assert.equal(FEATURES.length, 133);
+  assert.equal(FEATURES.length, 227);   // PIN MOVED (Daggerfall Ultimate): the fork's own rows
   const want = { grassDensity: 0.5, grassStyle: 'meadow', floraSway: true, windWisps: true, quickbarStyle: 'hotbar', quickslots: true,   // HB-LYCFREE: the hotbar by default (PIN MOVED); MEADOW1: the meadow by default (PIN MOVED); grassDensity 0.5 default
     'blood-gore': GORE_DEFAULT, 'blood-marks': true, 'blood-overkill': true, 'blood-screen': true };
   for (const [k, v] of Object.entries(want)) assert.equal(FEATURE_PREF_DEFAULTS[k], v, `${k} keeps its default`);
@@ -150,7 +150,7 @@ test('FT18: the search finds by any word - title, note, part, group or a mod\'s 
   const ids = (q) => FEATURES.filter((f) => matchesFeatureQuery(f, q)).map((f) => f.id);
   assert.equal(ids('').length, FEATURES.length, 'an empty query finds everything');
   assert.deepEqual(ids('kamer'), ['mod-windmills-kamer', 'mod-low-poly-trees', 'mod-world-of-daggerfall', 'mod-warm-ashes-ships', 'mod-world-events-raiding-parties', 'mod-daggerfall-enemy-expansion'], 'by the author (DEX0: Daggerfall Enemy Expansion is Kamer\'s, with Kab; Warm Ashes - Ships is Kamer\'s too, RAID1\'s World Events - Raiding Parties, and LPT1\'s Low Poly Trees - SquidKamer)');
-  assert.deepEqual(ids('hotbar'), ['quick-slots'], 'by what a condensed row folded in');
+  assert.deepEqual(ids('hotbar'), ['quick-slots', 'dff-hotbar-bars', 'dff-hotbar-layout', 'dff-hotbar-chord'], 'by what a condensed row folded in');
   assert.deepEqual(ids('lens'), ['blood'], 'by a part');
   assert.ok(ids('sway').includes('wind'));
   assert.ok(ids('SOUND').includes('combat-voices'), 'by the group, whatever the case');

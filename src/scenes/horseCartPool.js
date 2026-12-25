@@ -104,6 +104,7 @@ import { readWagonLook, wagonLookOfCode, WAGON_OUTSIDE_LOOKS, CARAVAN_INSIDE_LOO
 import { validWagonKind, wagonHitchOf, WAGON_KINDS, wagonHorsesOf } from '../systems/wagon/wagonKinds.js';
 import { CARAVAN_TEXT } from '../systems/caravanRoom.js';
 import { recolorHorse, horseLookCode, horseLookOfCode, lookSuffix } from '../systems/horse/horseCoats.js';   // COATS1: the horses' looks, dyed as they upload
+import { createHorseDyer } from '../systems/horse/horseDyer.js';   // HORSE-DYER (Daggerfall Ultimate)
 import { ownMountLook, peerMountLook } from '../systems/horse/mountLook.js';   // STOREFRONT: and the owners' mount looks over them
 import { DECOR_DRAW, DECOR_SHADOW, DECOR_SKIP, castOnly } from './decor/decorRoom.js';   // PERF-TEAMS: the host's view verdict (world.js yardCull), as the merchant yards' wagons take it; PERF-WAGON: and the one maps-alone renderer
 import { noteFirstUse } from '../systems/tutorials.js';   // TUT1: the first touch of a system pops its tutorial page
@@ -125,6 +126,8 @@ export const HORSE_LOOKS_KEPT = 16;
  *  (2026-10-12, the live client: 29 of the 122 frames over 50 ms in two minutes' travel). Five a frame is the views in
  *  one, the walk frames over eight. */
 export const HORSE_DYE_PICTURES = 5;
+/** HORSE-DYER (Daggerfall Ultimate): the pictures of a look under way at once where a worker dyes them. */
+export const HORSE_DYE_AHEAD = 4;
 /** StationaryHorseVisual.Initialize [IL_40b7-IL_40d9]: 121 x 0.025 by 94 (or 95, the walk set) x 0.025. */
 export const HORSE_BILLBOARD_WIDTH = HORSE_SPRITE_WIDTH * GLOBAL_SCALE;
 export const HORSE_BILLBOARD_HEIGHT = HORSE_SPRITE_HEIGHT * GLOBAL_SCALE;
@@ -329,6 +332,7 @@ export function createHorseCartPool({
   // which looks are up: code -> { still, walk, used (the frame it was last drawn) }
   const _stillPx = new Map(), _walkPx = new Map();
   const _looksUp = new Map();
+  const dyer = /** @type {any} */ (globalThis).DffAndroid && typeof Worker !== 'undefined' ? createHorseDyer() : null;   // HORSE-DYER (Daggerfall Ultimate): a phone's horses are dyed beside the page
   let _dyeBudget = HORSE_DYE_PICTURES;   // PERF-DYE: the pictures dyed this frame, of any look - refilled by frame()
   let _frameNo = 0;
   // the billboards: mine and the peers'
@@ -490,6 +494,7 @@ export function createHorseCartPool({
     let up = _looksUp.get(c);
     if (!up) { up = { views: 0, walks: 0, used: _frameNo }; _looksUp.set(c, up); }
     up.used = _frameNo;
+    if (dyer && !dyer.failed) return dyeAside(c, up);   // HORSE-DYER
     if (up.views < _stillPx.size && _dyeBudget > 0) {
       const views = [..._stillPx];
       for (; up.views < views.length && _dyeBudget > 0; up.views++, _dyeBudget--) {
@@ -507,6 +512,24 @@ export function createHorseCartPool({
       }
     }
     return still && (up.walks >= _walkPx.size || !_walkReady);
+  }
+  /** HORSE-DYER (Daggerfall Ultimate, the phone): a look's pictures asked of the worker in ensureHorseLook's own order - the views, then
+   *  the walk frames once the bay's are up - HORSE_DYE_AHEAD of them under way, each uploaded as it comes back (in order: the
+   *  worker answers as it was asked, so `up.views` and `up.walks` count them as they do here). Answers as ensureHorseLook. */
+  function dyeAside(c, up) {
+    const all = _stillPx.size + (_walkReady ? _walkPx.size : 0);
+    up.asked ??= up.views + up.walks;
+    while (up.asked < all && up.asked - up.views - up.walks < HORSE_DYE_AHEAD) {
+      const i = up.asked++, still = i < _stillPx.size;
+      const [k, px] = still ? [..._stillPx][i] : [..._walkPx][i - _stillPx.size];
+      const [v, f] = still ? [Number(k), 0] : String(k).split('#').map(Number);
+      dyer.dye(px, c, { view: v }).then((img) => {
+        if (_looksUp.get(c) !== up) return;   // let go meanwhile (dropLook)
+        renderer.uploadTexture(HORSE_ARCHIVE, still ? horseStillRecord(v, c) : horseWalkRecord(v, f, c), img);
+        if (still) up.views++; else up.walks++;
+      }, () => { up.asked = undefined; });   // the worker is gone: the page dyes the rest, from the first not up
+    }
+    return up.views >= _stillPx.size && (up.walks >= _walkPx.size || !_walkReady);
   }
   /** COATS1: a look's dyed pictures let go (EVERY ALLOCATION HAS AN OWNER - the pool's). */
   function dropLook(c) {

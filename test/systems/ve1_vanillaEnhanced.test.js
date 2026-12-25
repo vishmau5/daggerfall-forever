@@ -82,6 +82,9 @@ const SNOWLESS = 'dfmod/vanilla enhanced - snowless swamps and jungles.dfmod';
 const WINTER = 'dfmod/vanilla enhanced - winter tracks.dfmod';
 // ALIKR1 / SNOWFALL1 (2026-10-08): the two environment packs ship through the same door, on by default and built on the
 // Base (test/systems/environs_texturePacks.test.js holds their own law); a pin over the whole door names them in their places
+// PIN MOVED (KIT90, Daggerfall Ultimate): the World of Daggerfall Project's ground ships too - a texture mod, and no add-on of the
+// look's (the Base loads after it and draws its four grounds itself)
+const BIOMES = 'dfmod/world of daggerfall - biomes.dfmod';
 const SANDS = 'dfmod/sands of the alikr.dfmod';
 const SNOWFALL = 'dfmod/snowfall.dfmod';
 
@@ -316,7 +319,7 @@ test('VE3/VE4 the Texture Overhaul card: Classic and Vanilla Enhanced - the pack
   assert.equal(currentOption(tex), ve, 'an attached Base is on');
   classic.apply();
   assert.deepEqual(attachedDfmods().map((m) => [m.title, m.enabled]), [
-    ['DREAM - Sprites', false], ['Improved Interior Lighting', true], ['Vanilla Enhanced - Base', false], ['Sands of the Alik\'r', false], ['Snowfall', false], ['Vanilla Enhanced - Masked Roads', false],
+    ['DREAM - Sprites', false], ['Improved Interior Lighting', true], ['Vanilla Enhanced - Base', false], ['Sands of the Alik\'r', false], ['Snowfall', false], ['World of Daggerfall - Biomes', false], ['Vanilla Enhanced - Masked Roads', false],
     ['Vanilla Enhanced - Snowless Swamps and Jungles', false], ['Vanilla Enhanced - Winter Tracks', false],
   ], 'every texture mod off; the lighting mod is not a texture mod');
   assert.deepEqual(getPref(VE_ADDONS_PREF), [SANDS, SNOWFALL, MASKED, WINTER], 'VE4: the add-ons it was worn with, kept for the next wear');
@@ -325,9 +328,9 @@ test('VE3/VE4 the Texture Overhaul card: Classic and Vanilla Enhanced - the pack
   setValue('Enhancements', 'AssetInjection', 'False');
   ve.apply();
   assert.equal(getBool('Enhancements', 'AssetInjection'), true, 'wearing the pack wears Replace Game Artwork with it');
-  assert.deepEqual(attachedDfmods().map((m) => m.enabled), [false, true, true, true, true, true, false, true], 'the Base and the add-ons it was worn with; DREAM and Snowless Swamps left as they were');
+  assert.deepEqual(attachedDfmods().map((m) => m.enabled), [false, true, true, true, true, false, true, false, true], 'the Base and the add-ons it was worn with; DREAM, the Project\'s ground and Snowless Swamps left as they were');
   assert.equal(currentOption(tex), ve);
-  setDfmodEnabled([VE, MASKED, WINTER, SANDS, SNOWFALL], false);
+  setDfmodEnabled([VE, MASKED, WINTER, SANDS, SNOWFALL, BIOMES], false);
   setDfmodEnabled('dfmod/dream - sprites.dfmod', true);
   assert.equal(currentOption(tex), null, 'DREAM alone is neither look: Custom');
   assert.match(tex.custom, /^Custom: a mix of texture mods/);

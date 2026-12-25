@@ -1,9 +1,11 @@
+// @ts-check
 // TEXTURE-SQUEEZE (Daggerfall Ultimate, the Android app): THE BIG PICTURES AT A QUARTER OF THEIR MEMORY. The ground's tile sets and the
 // repainted walls are 256 texels a side, four bytes a texel and their levels besides - a ground set alone is 39 MB, and the chip reads
 // every texel it draws out of that. Each goes up as it always did, so nothing waits; a worker makes its ASTC levels (astc.js), and they
 // take the picture's place in the same texture object, in one frame. Daggerfall's own small pictures are left as they are, and so is one
 // that would come out worse than LIKE_DB. A phone that cannot draw ASTC, a worker that fails, a texture let go meanwhile: as before.
 // `localStorage['dff.android.squeeze'] = '0'` (the Heat page's switch) leaves every picture whole.
+import { appStorage } from '../systems/appStorage.js';
 
 const SIDE = 128;
 const LIKE_DB = 33;
@@ -16,7 +18,7 @@ export const squeezeTally = () => tell;
 
 const wanted = () => {
   try {
-    return !!(/** @type {any} */ (globalThis).DffAndroid) && globalThis.localStorage?.getItem('dff.android.squeeze') !== '0' && typeof Worker !== 'undefined';
+    return !!(/** @type {any} */ (globalThis).DffAndroid) && appStorage()?.getItem('dff.android.squeeze') !== '0' && typeof Worker !== 'undefined';
   } catch {
     return false;
   }

@@ -456,7 +456,7 @@ test('WB4 the seams, by source: the world host makes the court on the link, fram
   assert.match(w, /strike: \(dmg, how\) => modes\?\.dungeonCtx\?\.strikePlayer\?\.\(dmg, how\),/);
   assert.match(w, /feet: \(\) => \(playerSpawned && modes\?\.gateArenaDay\?\.\(\) != null \? player\.feetAt\(\) : null\),/);
   // the frame's own, every online frame after the court's day is read (AUDIT WBX F10's is a second, in the collapse alone)
-  assert.match(w, /gateLink\.leave\(\);\n    try \{ gateCourt\?\.frame\(\); \} catch[^\n]*\/\/ WB4: the fight on this screen/);
+  assert.match(w, /gateLink\.leave\(\);\n    try \{ soloGateRoom\?\.tick\(courtDay\); \} catch[^\n]*\n    try \{ gateCourt\?\.frame\(\); \} catch[^\n]*\/\/ WB4: the fight on this screen/);   // PIN MOVED (BF-GATES1, Daggerfall Ultimate): the single player court's beat just before its frame
   assert.match(w, /extraBillboards: \(\) => \[[^\n]*\.\.\.\(gateCourt\?\.batches\(\) \?\? \[\]\)(?:, \.\.\.\(sdSpoilsPool\?\.batches\(\) \?\? \[\]\))?(?:, \.\.\.\(csaOn\(\) && !modes\?\.sailingCabin \? csa\.batches\(\) : \[\]\))?(?:, \.\.\.\(\(modes\?\.mode \?\? 'exterior'\) === 'dungeon' \? arenaBouts\.batches\(\) : \[\]\))?\],/);   // CSA-C: a boat's flats may follow; ARENA2: and the arena floor's crowd; SD9e: and the Brass Remnant's spoils (PIN MOVED)
   assert.match(w, /gateCourtLights: \(\) => gateCourt\?\.lights\(\) \?\? \[\],/);
   // WB6b: the telegraph's pass and the air's life share the hook - either drawn marks the seam, once

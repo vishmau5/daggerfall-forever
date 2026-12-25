@@ -34,6 +34,7 @@ import { isTargetImmuneToAlchemyPoison } from '../systems/alchemy/weaponPoison.j
 import { showFollowUp } from '../ui/hitNumbers.js';
 import { activeLootForRenderer } from './droppedLoot.js';
 import { activeHitEffectsForRenderer } from './hitEffects.js';
+import { bloodHit } from '../combat/blood/bloodDecals.js';
 
 /** Dedicated pseudo-archive for in-flight thrown item sprites (past PI_ICON_ARCHIVE 38161). */
 export const THROW_ICON_ARCHIVE = 38162;
@@ -357,7 +358,7 @@ export function createThrownItemsHost({
       pitch: heavy ? 0.82 : 1.05,
     });
     const fx = fxPool();
-    fx?.showBloodSplash?.(target.bloodIndex ?? 0, point, [-dir[0], 0, -dir[2]], dmg);
+    fx?.showBloodSplash?.(target.bloodIndex ?? 0, point, [-dir[0], 0, -dir[2]], bloodHit(dmg, target, { fromPlayer: true, weapon: p.item, forward: dir }));   // BLOOD1b: the blow whole - a bare number read as a graze
     const tag = p.profile.fragile
       ? t('throw.hitTag.shatter', 'Shatter')
       : heavy

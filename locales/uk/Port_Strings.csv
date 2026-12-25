@@ -13027,3 +13027,108 @@ rvn.page.off,Ревенанти вимкнені в налаштуваннях.
 menu.mods.depError,Помилка залежності
 menu.mods.requires,Потребує
 menu.mods.sharedAssets,Спільні ресурси
+cards.rummy.title,Рамі
+cards.rummy.press.play,Грати в рамі
+cards.rummy.press.deal,Роздати
+cards.rummy.press.deck,Взяти з колоди
+cards.rummy.press.take,Взяти скинуту карту
+cards.rummy.press.lay,Викласти
+cards.rummy.press.add,Додати до комбінації
+cards.rummy.press.discard,Скинути
+cards.rummy.held,"{n, plural, one {# карта} few {# карти} many {# карт} other {# карти}}"
+cards.rummy.rules,"Збирайте 3 або 4 карти однієї вартості чи ряди з 3 і більше карт однієї масті. Щоходу беріть карту, викладайте що можете і скидайте одну. Перемагає той, хто першим залишиться без карт."
+cards.rummy.step.draw,Ваш хід. Візьміть карту з колоди або верхню зі скинутих.
+cards.rummy.step.play,"Виберіть карти, щоб викласти їх або додати до комбінації, а потім скиньте одну, щоб завершити хід."
+cards.rummy.step.taken,Не можна скинути щойно взяту зі скинутих карту.
+cards.rummy.step.wait,{name} думає...
+cards.rummy.count,"Колода скінчилася. Очки на руках: ви {mine}, {name} {theirs}."
+cards.rummy.log.deck,{name} бере карту з колоди.
+cards.rummy.log.take,{name} бере {card}.
+cards.rummy.log.lay,{name} викладає {cards}.
+cards.rummy.log.add,{name} додає {card} до комбінації.
+cards.rummy.log.discard,{name} скидає {card}.
+homestead.small,Невеликий дім
+homestead.hall,Головна зала
+homestead.garden,Город
+homestead.bedrooms,Спальні
+homestead.tower,Вежа мага
+homestead.greenhouse,Теплиця
+homestead.trophyRoom,Зала трофеїв
+homestead.alchemyLab,Алхімічна лабораторія
+homestead.storeroom,Комора
+homestead.library,Бібліотека
+homestead.armory,Зброярня
+homestead.kitchen,Кухня
+homestead.tab,Садиба
+homestead.claim,Купити цю землю ({gold} зол.)
+homestead.hint,"Станьте обличчям до відкритої, доволі рівної місцини подалі від міст і доріг та купіть її."
+homestead.badLand,"Тут будувати не можна: схил надто крутий або надто близько вода, дорога чи місто."
+homestead.tooMany,"Ви вже маєте стільки садиб, скільки дозволено."
+homestead.poor,Вам потрібно {gold} зол.
+homestead.claimed,Ця земля ваша. Зводьте дім біля креслярського столу.
+homestead.build,Збудувати: {name}
+homestead.furnish,Умеблювати: {name}
+homestead.done,Готово: {name}.
+homestead.mats,"Деревина {timber}, камінь {stone}, залізо {iron}"
+homestead.buyRest,"Бракує матеріалів. Натисніть ще раз, щоб докупити решту за {gold} зол."
+homestead.cut,Рубати ліс (1 година)
+homestead.quarry,Добувати камінь (1 година)
+homestead.foes,"Не можна, поки поруч вороги."
+homestead.full,Більше в купу не вміститься.
+homestead.steward,Найняти управителя ({gold} зол.)
+homestead.hired,Управитель щодня збиратиме матеріали для садиби.
+homestead.style,Змінити вигляд
+homestead.leave,Відмовитися від цієї землі
+homestead.leaveSure,"Натисніть ще раз, щоб відмовитися від цієї землі разом із домом."
+homestead.packFirst,"Спершу зберіть усе, що ви розставили на цій землі."
+homestead.left,Ви відмовляєтеся від землі й отримуєте назад {gold} зол.
+homestead.bench,Креслярський стіл
+homestead.bed,Ваше ліжко
+homestead.stewardName,Управитель
+features.dffHomesteads.title,Садиби
+features.dffHomesteads.note,"Купуйте землю в глушині та зводьте на ній дім, кімната за кімнатою, на вкладці «Садиба» режиму будівництва."
+castle.keep,Донжон
+castle.walls,Фортечні мури
+castle.towers,Вежі
+castle.barracks,Казарми
+castle.chapel,Каплиця
+castle.tab,Замок
+castle.lord,Лорд
+castle.lady,Леді
+castle.title,"{title}, {region}"
+castle.petition,Просити в корони титул: {title} ({gold} зол.)
+castle.needs,"Корона вимагає рівень {level}, законну репутацію {legal} у цьому регіоні та репутацію {noble} серед його знаті. У вас: {hasLevel}, {hasLegal}, {hasNoble}."
+castle.refused,Корона відхиляє ваше прохання.
+castle.granted,Корона задовольняє ваше прохання. Ваш новий титул: {title}. Ви можете звести замок у цьому регіоні.
+castle.claim,Звести замок тут
+castle.hint,"Станьте обличчям до широкої, доволі рівної відкритої місцини подалі від міст і доріг."
+castle.wrongRegion,"Ваш замок має стояти в регіоні, яким ви правите: {region}."
+castle.claimed,Місце розмічено. Зводьте замок біля креслярського столу.
+castle.vault,Скарбниця: {gold} зол. Податки: {day} зол. на день.
+castle.withheld,"Регіон нічого вам не платить, поки його закон проти вас."
+castle.collect,Спорожнити скарбницю
+castle.collected,Ви берете зі скарбниці {gold} зол.
+castle.tax,Податки: {rate}
+castle.light,низькі
+castle.fair,справедливі
+castle.heavy,високі
+castle.idle,При вашому дворі ніхто не чекає. Прохачі приходять раз на тиждень.
+castle.plea.harvest,При дворі: селянин утратив урожай і просить вас про допомогу.
+castle.plea.debt,При дворі: вдова просить вас сплатити борги її чоловіка.
+castle.plea.well,При дворі: мешканці села просять у вас нову криницю.
+castle.grant,Задовольнити ({gold} зол.)
+castle.deny,Відмовити
+castle.thanks,Народ добре відгукується про свого правителя.
+castle.denied,Прохач іде ні з чим.
+castle.throne,Ваш трон
+castle.guard,Вартовий замку
+castle.left,Ви відмовляєтеся від замку. Титул залишається за вами.
+features.dffCastles.title,Титул лорда й замки
+features.dffCastles.note,"Здобудьте титул від корони регіону, зведіть там замок і правте на вкладці «Замок» режиму будівництва."
+features.dffRedMoon.title,Червоний місяць
+features.dffRedMoon.note,"Приблизно раз на два тижні, у випадковий день, сонце не сходить: у небі висить самотній червоний місяць, а просто неба довкола вас підводяться мерці, доки не впаде їхній некромант."
+dff.redMoon.eve,"Цієї ночі Массер зійде червоним. Завтра сонце не зійде, і мертві ходитимуть. Будьте під дахом до півночі."
+dff.redMoon.red,"Сьогодні сонця немає. У небі стоїть самотній червоний місяць, і могили розкриваються."
+dff.redMoon.lord,"{name} приходить по вас. Убийте некроманта, і мертві спочинуть."
+dff.redMoon.slain,Некромант мертвий. Могили поблизу вас будуть тихими до кінця цього дня.
+dff.redMoon.over,"Червоний місяць заходить, і його мерці падають разом із ним. Сонце зійде знову."

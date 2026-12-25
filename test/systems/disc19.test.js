@@ -23,6 +23,7 @@
 //       the one module nothing else imports (ai/enhancedMotor.js), a lazy-only chunk a deploy deletes under an open
 //       tab; the import failed, the subsystem was skipped, and every enemy stood as a flat no blow could reach.
 import '../modsOff.js';
+import '../lawAsWritten.js';   // the town's defenders are spared (Daggerfall Ultimate's `Strike anyone` off)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';

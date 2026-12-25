@@ -13027,3 +13027,108 @@ rvn.page.off,復仇怨靈已在設定中關閉。
 menu.mods.depError,相依性錯誤
 menu.mods.requires,需要
 menu.mods.sharedAssets,共用資源
+cards.rummy.title,拉密牌
+cards.rummy.press.play,玩拉密牌
+cards.rummy.press.deal,發牌
+cards.rummy.press.deck,從牌堆摸牌
+cards.rummy.press.take,拿棄牌
+cards.rummy.press.lay,放下
+cards.rummy.press.add,加入牌組
+cards.rummy.press.discard,棄牌
+cards.rummy.held,"{n, plural, other {# 張牌}}"
+cards.rummy.rules,湊成3或4張同點數的牌，或3張以上同花色的順子。每回合摸一張牌，放下能放的牌組，然後棄一張牌。先出完手牌者獲勝。
+cards.rummy.step.draw,輪到你了。從牌堆摸牌，或拿最上面的棄牌。
+cards.rummy.step.play,選擇要放下或加入牌組的牌，然後棄一張牌結束回合。
+cards.rummy.step.taken,不能棄掉剛拿的牌。
+cards.rummy.step.wait,{name}正在思考……
+cards.rummy.count,牌堆已空。手中剩餘點數：你 {mine}，{name} {theirs}。
+cards.rummy.log.deck,{name}從牌堆摸牌。
+cards.rummy.log.take,{name}拿走{card}。
+cards.rummy.log.lay,{name}放下{cards}。
+cards.rummy.log.add,{name}將{card}加入牌組。
+cards.rummy.log.discard,{name}棄掉{card}。
+homestead.small,小屋
+homestead.hall,主廳
+homestead.garden,菜園
+homestead.bedrooms,臥室
+homestead.tower,法師塔
+homestead.greenhouse,溫室
+homestead.trophyRoom,戰利品室
+homestead.alchemyLab,鍊金實驗室
+homestead.storeroom,儲藏室
+homestead.library,圖書室
+homestead.armory,軍械室
+homestead.kitchen,廚房
+homestead.tab,家園
+homestead.claim,買下這塊地（{gold} 金幣）
+homestead.hint,面向遠離城鎮和道路、開闊而較平坦的土地，然後買下它。
+homestead.badLand,這裡不能建造：地面太陡，或離水、道路或城鎮太近。
+homestead.tooMany,你擁有的家園已達上限。
+homestead.poor,你需要 {gold} 金幣。
+homestead.claimed,這塊地歸你了。到繪圖桌前建造你的房子吧。
+homestead.build,建造：{name}
+homestead.furnish,佈置：{name}
+homestead.done,完工：{name}。
+homestead.mats,木材 {timber}，石料 {stone}，鐵 {iron}
+homestead.buyRest,材料不足。再按一次，用 {gold} 金幣買下其餘部分。
+homestead.cut,砍伐木材（1 小時）
+homestead.quarry,開採石料（1 小時）
+homestead.foes,附近有敵人時不行。
+homestead.full,料堆已經放不下了。
+homestead.steward,僱用管家（{gold} 金幣）
+homestead.hired,管家每天都會為家園收集材料。
+homestead.style,更換外觀
+homestead.leave,放棄這塊地
+homestead.leaveSure,再按一次，放棄這塊地和上面的房子。
+homestead.packFirst,請先收起你在這塊地上放置的所有東西。
+homestead.left,你放棄了這塊地，拿回 {gold} 金幣。
+homestead.bench,繪圖桌
+homestead.bed,你的床
+homestead.stewardName,管家
+features.dffHomesteads.title,家園
+features.dffHomesteads.note,在荒野買地，並在建造模式的「家園」分頁中一間一間地建起房子。
+castle.keep,主堡
+castle.walls,城牆
+castle.towers,塔樓
+castle.barracks,兵營
+castle.chapel,禮拜堂
+castle.tab,城堡
+castle.lord,領主
+castle.lady,女領主
+castle.title,{region}{title}
+castle.petition,向王室請求「{title}」頭銜（{gold} 金幣）
+castle.needs,王室要求等級 {level}、在本地區的法律聲望 {legal}，以及在貴族中的聲望 {noble}。你目前為：{hasLevel}、{hasLegal}、{hasNoble}。
+castle.refused,王室拒絕了你的請求。
+castle.granted,王室准許了你的請求。你現在是{title}，可以在該地區建造城堡。
+castle.claim,在這裡建造城堡
+castle.hint,面向遠離城鎮和道路、寬闊而較平坦的空地。
+castle.wrongRegion,你的城堡必須建在你統治的地區：{region}。
+castle.claimed,地基已經劃定。到繪圖桌前建造你的城堡吧。
+castle.vault,金庫：{gold} 金幣。稅收：每天 {day} 金幣。
+castle.withheld,只要該地區的律法與你為敵，就不會向你繳稅。
+castle.collect,清空金庫
+castle.collected,你從金庫取出 {gold} 金幣。
+castle.tax,稅率：{rate}
+castle.light,輕
+castle.fair,公平
+castle.heavy,重
+castle.idle,沒有人在等候覲見。請願者每週來一次。
+castle.plea.harvest,覲見：一位農夫失去了收成，請求你的幫助。
+castle.plea.debt,覲見：一位寡婦請求你償還她丈夫欠下的債。
+castle.plea.well,覲見：村民們請求你修一口新井。
+castle.grant,准許（{gold} 金幣）
+castle.deny,拒絕
+castle.thanks,百姓稱頌他們的統治者。
+castle.denied,請願者空手而去。
+castle.throne,你的王座
+castle.guard,城堡守衛
+castle.left,你放棄了城堡。頭銜仍歸你所有。
+features.dffCastles.title,領主與城堡
+features.dffCastles.note,從某個地區的王室獲得頭銜，在那裡建造城堡，並在建造模式的「城堡」分頁中進行統治。
+features.dffRedMoon.title,紅月
+features.dffRedMoon.note,大約每兩週，會有隨機的一天太陽不再升起：空中只懸著一輪紅月，戶外的死者會在你周圍不斷復生，直到操縱他們的死靈法師倒下。
+dff.redMoon.eve,今夜馬瑟將以赤紅之色升起。明天太陽不會升起，死者將會行走。請在午夜前躲入室內。
+dff.redMoon.red,今天沒有太陽。一輪紅月獨懸天際，墳墓正在開啟。
+dff.redMoon.lord,{name}來找你了。殺死這名死靈法師，死者便會安息。
+dff.redMoon.slain,死靈法師已死。你附近的墳墓在今天剩餘的時間裡將歸於沉寂。
+dff.redMoon.over,紅月落下，它的死者也隨之倒下。太陽將再次升起。

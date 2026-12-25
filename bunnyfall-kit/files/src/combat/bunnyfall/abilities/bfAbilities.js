@@ -6,6 +6,7 @@
 // Off with the Controls switch "Bunnyfall weapon abilities".
 import { BF_ABILITY_TECHNIQUES } from './bfAbilityTechniques.js';
 import { getPref } from '../../../systems/uiPrefs.js';
+import { appStorage } from '../../../systems/appStorage.js';
 import { registerSkillRaisedListener } from '../../../systems/skills/skillRegistry.js';
 import { registerTechniqueUsedListener, registerTechniqueLandedListener } from '../../technique/techniqueBlow.js';
 import { applySpell } from '../../../systems/effects.js';
@@ -254,8 +255,8 @@ globalThis.__dffAbilities = () => {
 // (15 s), then with the other weapon drawn the same key strikes that enemy.
 export const BF_COMBO_RANKS = Object.freeze({ 5: 75, 6: 100 });
 const COMBO_PICK_KEY = (/** @type {number} */ fam, /** @type {number} */ rank) => `dff.bfCombo.${fam}.${rank}`;
-const recallPick = (/** @type {string} */ k) => { try { return globalThis.localStorage?.getItem(k) ?? null; } catch { return null; } };
-const rememberPick = (/** @type {string} */ k, /** @type {string} */ v) => { try { globalThis.localStorage?.setItem(k, v); } catch { /* the pick holds for the session */ } };
+const recallPick = (/** @type {string} */ k) => { try { return appStorage()?.getItem(k) ?? null; } catch { return null; } };
+const rememberPick = (/** @type {string} */ k, /** @type {string} */ v) => { try { appStorage()?.setItem(k, v); } catch { /* the pick holds for the session */ } };
 const _picks = new Map();
 
 /** The weapon in hand's family (a skill id), or null (claws, or a weapon no combination knows). */

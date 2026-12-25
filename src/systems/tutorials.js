@@ -156,12 +156,21 @@ export function wrapTutorialText(text, width = TUTORIAL_WRAP) {
   return out;
 }
 
+/** TIP-NAMES (Daggerfall Ultimate): the page's words for the game being played - a phone's own, a friends' server's own - over its first. */
+function wordsOf(t) {
+  /** @type {any} */ const g = globalThis;
+  const phone = g.DffAndroid ? t.phone : null,
+    friends = g.__dffPrivateServer ? t.friends : null;
+  return { body: friends?.body ?? phone?.body ?? t.body, points: friends?.points ?? phone?.points ?? t.points ?? [] };
+}
+
 /** The menu's article: the page's paragraphs and points with their keys filled. */
 export function tutorialText(t, keyName = null) {
+  const { body, points } = wordsOf(t);
   return {
     title: t.title,
-    body: t.body.map((p) => fillKeys(p, keyName)),
-    points: (t.points ?? []).map((p) => fillKeys(p, keyName)),
+    body: body.map((p) => fillKeys(p, keyName)),
+    points: points.map((p) => fillKeys(p, keyName)),
   };
 }
 

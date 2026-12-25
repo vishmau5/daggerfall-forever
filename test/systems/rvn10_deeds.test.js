@@ -9,6 +9,7 @@
 // fight's law (opened, carried, lapsed; the low since its start; ended by a death, a load, a judging); the rout's gates
 // one by one, its deed and its lesson; the street's distance before the cull; the jump's sweep and its exclusions; the
 // cards, the page's words, the save's ally.
+import '../lawAsWritten.js';   // the original's nemesis: only the special rise, and none under its Renown online
 import '../modsOff.js';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';

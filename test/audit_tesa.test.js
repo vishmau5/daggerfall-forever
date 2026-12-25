@@ -238,7 +238,7 @@ test('AUDIT-TESA A6-2: where a capital\'s models stand - a wall over a garden or
 
 test('AUDIT-TESA A7-1/A5-F1/A2-6: a load waits for the trace whenever a place past the Bay stands - a capital or the countryside, Arena or none; the land moving rolls the countryside\'s and the lairs\' pixels again; their ground\'s reads kept a fit and a land', () => {
   // PIN MOVED (TESA12): one wait - the town past the Bay's beside the capitals' and the countryside's
-  const i = W.indexOf('if ((_arenaTemplates || _countryTemplates || _capitalBase) && params.has(\'load\')) await Promise.race([arenaTraced, new Promise((r) => setTimeout(r, ARENA_LOAD_WAIT_MS))]);');
+  const i = W.indexOf('if ((_arenaTemplates || _countryTemplates || _capitalBase) && params.has(\'load\') && needsArenaTraceForSave({ online: params.has(\'online\'), snap: bootLoadPick ? bootSnap() : null, onBay: onTheBay, enabled: _fastOfflineBoot })) await Promise.race([arenaTraced, new Promise((r) => setTimeout(r, ARENA_LOAD_WAIT_MS))]);');
   assert.ok(i > 0, 'the wait');
   assert.match(W, /const rolled = moved && !!\(host\._countryTemplates \|\| host\._lairTemplates\) && !cap && !had\?\.capital && !had\?\.arena;\n\s+if \(rolled \|\| cap !== !!had\?\.capital\) again\.push/, 'the sweep');
   assert.match(read('src/world/tamrielCountry.js'), /if \(fit !== tamrielFit\(\) \|\| land !== tamrielLandVersion\(\)\) \{ dry\.clear\(\); fit = tamrielFit\(\); land = tamrielLandVersion\(\); \}/, 'the ground');
@@ -287,8 +287,8 @@ test('AUDIT-TESA A2-3: a pixel id past the Bay aliases a Bay row (y * 1000 + x) 
     // PIN MOVED (BAY-LEFT-MAPS, test/scenes/bayleft_places.test.js): the junction map's dot reads the Bay's row on the Bay
     // alone and past it the place found there (scenes/mapPlacesHost.js junctionPlaceAt)
     /if \(onTheBay\(x, y\)\) \{\n\s+const summary = travelLocationSummaryAt\(mapDict, x, y\);/,
-    /const summary = onTheBay\(pixel\.x, pixel\.y\) \? travelLocationSummaryAt\(mapDict, pixel\.x, pixel\.y\) : null;/,
-    /locationSummary: \(\) => \(onTheBay\(to\.x, to\.y\) \? travelLocationSummaryAt\(mapDict, to\.x, to\.y\) : null\),/,
+    /if \(onTheBay\(pixel\.x, pixel\.y\)\) \{\n\s+const summary = travelLocationSummaryAt\(mapDict, pixel\.x, pixel\.y\);/,
+    /locationSummary: \(\) => \(onTheBay\(to\.x, to\.y\) \? travelLocationSummaryAt\(mapDict, to\.x, to\.y\) : tvPlaceSummary\(to\.x, to\.y, true\)\),/,
     // PIN MOVED (BAY-LEFT-MAPS): past the Bay a place found - or one a quest names (`named`, OW-QUEST's press)
     // PIN MOVED (OW-BEYOND-KNOWN, test/systems/travel/owbeyondknown.test.js): or one known by its kind, as MAPS.BSA bakes the Bay's
     /return loc\.name && id && \(named \|\| knownByKind\(id, loc\.mapTableData\?\.locationType\) \|\| hasDiscoveredLocationId\(id\)\) \? \{ pixel: \{ x: px, y: py \}, name: loc\.name, mapId: id,/,

@@ -319,5 +319,6 @@ test('TAMRIEL2-WORKER: every module the terrain worker reaches, at any depth, li
   // PIN MOVED (FB1029 GROUND): 75 - ACROSS-EDGE's meet (world/terrain/townMeet.js) and ROAD-DRY's lift (world/road/roadDry.js), both pure
   // PIN MOVED (FOUNDATION F4): 77 - the land's rows (world/land/landLayer.js and its landEdits.json), asked by the ground, pure
   // Skyrim's plant catalog (world/tamriel/skyrimFlora.js) sits on the Lands table; bump when that import lands.
-  assert.ok(seen.size > 20 && seen.size < 79, `${seen.size} modules`);
+  // PIN MOVED (KIT87, Daggerfall Ultimate): 79 - Location Loader's law for the World of Daggerfall Project's sites (world/worldOfDaggerfall/wodLL.js), pure
+  assert.ok(seen.size > 20 && seen.size < 80, `${seen.size} modules`);
 });

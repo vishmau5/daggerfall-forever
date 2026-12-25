@@ -178,7 +178,7 @@ test('BAL2 one rule for every striker: a foe\'s weapon skill counts x1.5 to hit,
   assert.equal(landedOn(100), 25, 'crit / 4 = +25 to hit on every crit');
   // the source: one line for the hit, none of the old arms left
   const src = rd('src/combat/pcaao.js');
-  assert.match(src, /^ {2}chanceToHitMod = Math\.ceil\(F\(skill\(attacker, skillID\) \* F\(1\.5\)\)\);$/m);
+  assert.match(src, /^ {2}const baseSkillMod = Math\.ceil\(F\(skill\(attacker, skillID\) \* F\(1\.5\)\)\);\n {2}chanceToHitMod = baseSkillMod;$/m);
   assert.doesNotMatch(src, /^\s*critDamMulti = F\(F\(int\(crit \/ 5\) \* F\(0\.025\)\)|^\s*critHitAddi = int\(crit \/ 10\)|return dice100\(int\(crit \/ \(5 - luckTerm\)\)|isPlayer\(attacker\) \? Math\.ceil/m, 'the foe\'s lesser arms are gone');
   assert.match(src, /if \(isPlayer\(target\)\)\n\s*result = 100 - entityEnchantArmorMod\(target\) - entityArmorPoints\(target, struckBodyPart\);/, 'the armour term is the mod\'s: the player reads 100');
   assert.match(src, /else if \(isClassEnemy\(target\)\) result = 60;/, 'and a class foe its flat 60');
@@ -297,7 +297,7 @@ test('BAL3 the dungeon\'s seam by source: the dungeon\'s ladder tier read once a
   assert.ok(build > 0 && fn > build, 'the tier at the build, before the seam');
   const body = dc.slice(fn, dc.indexOf('\n  }\n', fn));
   assert.match(body, /const place = lootRarityOn\(\) \? _placeVeteran : 0;/, 'the ladder\'s switch at each spawn');
-  assert.match(body, /const share = puppet \? 0 : _dungeonShare;\n\s*const hero = ally \|\| _heroStage \? null : heroThreatOf\(foeDeps\.playerEntity, \{ puppet \}\);\n\s*if \(!\(share > 0\) && !\(place > 0\) && !hero\) return;/, 'no share, no place and no hero\'s threat: nothing');
+  assert.match(body, /const share = puppet \? 0 : _dungeonShare;\n\s*const hero = ally \|\| _heroStage \? null : heroThreatOf\(foeDeps\.playerEntity, \{ puppet \}\);\n\s*if \(share > 0 \|\| place > 0 \|\| hero\) \{/, 'no share, no place and no hero\'s threat: nothing');
   assert.match(body, /progressionScaling\(puppet \? null : combatStanding\(foeDeps\.playerEntity\), share, foeShare\(basics\?\.level \?\? entity\.level, entity\.isClass\), place, hero\);/);
   assert.match(dc, /import \{ combatStanding, dungeonShare, foeShare, progressionScaling, placeVeteran \} from '\.\.\/systems\/skillSoftcap\.js';/);
   assert.match(dc, /dungeonRarityTier, dungeonFamily, stampWonWeapons, lootRarityOn \} from '\.\.\/systems\/loot\/lootRarity\.js';/);

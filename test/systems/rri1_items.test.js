@@ -291,10 +291,12 @@ test('RRI1 the random makers: CreateRandomWeapon rolls over 19 + the registered 
   try {
     fresh();
     const at = (k, n) => () => (k + 0.5) / n;   // a roll that lands on slot k of n
-    assert.equal(createRandomWeapon(1, at(19, 21)).templateIndex, 513, 'slot 19 of 21: the Archer\'s Axe');
-    assert.equal(createRandomWeapon(1, at(20, 21)).templateIndex, 514);
-    assert.equal(createRandomWeapon(1, at(0, 21)).templateIndex, 113, 'slot 0: the dagger, as before');
-    assert.equal(createRandomWeapon(1, at(18, 21)).templateIndex, 131, 'slot 18: arrows, as before');
+    // PIN MOVED (HAND-WRAPS): twenty-two - the hand wraps (563) after the mod's two
+    assert.equal(createRandomWeapon(1, at(19, 22)).templateIndex, 513, 'slot 19 of 22: the Archer\'s Axe');
+    assert.equal(createRandomWeapon(1, at(20, 22)).templateIndex, 514);
+    assert.equal(createRandomWeapon(1, at(21, 22)).templateIndex, 563, 'the hand wraps');
+    assert.equal(createRandomWeapon(1, at(0, 22)).templateIndex, 113, 'slot 0: the dagger, as before');
+    assert.equal(createRandomWeapon(1, at(18, 22)).templateIndex, 131, 'slot 18: arrows, as before');
     const hauberk = createRandomArmor(1, at(11, 23));
     assert.equal(hauberk.templateIndex, 515, 'slot 11 of 23: the Hauberk');
     if (hauberk.material >= M.Iron) assert.equal(hauberk.name, 'Mail Hauberk'); else assert.equal(hauberk.name, 'Hauberk');   // AUDIT-RR F6: the ctor's template name, then the class's prefix
@@ -302,7 +304,8 @@ test('RRI1 the random makers: CreateRandomWeapon rolls over 19 + the registered 
     assert.equal(createRandomArmor(1, at(22, 23)).templateIndex, 526);
     assert.equal(createRandomArmor(1, at(10, 23)).templateIndex, 112, 'slot 10: the tower shield, as before');
     setModSetting(RRI_VENDOR, 'Enabled', false);
-    assert.equal(createRandomWeapon(1, at(18, 19)).templateIndex, 131, 'off: 19 slots');
+    assert.equal(createRandomWeapon(1, at(18, 20)).templateIndex, 131, 'off: 19 slots and the wraps\'');
+    assert.equal(createRandomWeapon(1, at(19, 20)).templateIndex, 563);
     assert.equal(createRandomArmor(1, at(10, 11)).templateIndex, 112, 'off: 11 slots');
   } finally { done(); }
 });

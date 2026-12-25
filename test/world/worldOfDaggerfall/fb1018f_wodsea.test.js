@@ -30,24 +30,29 @@ async function opened(regions) {
 
 test('WOD-SEA-TEST THE SEA ARM ASKS THE PIXEL: a pixel of the sea (its own region 31) at a WOODS height of 2 or less stands none of its list\'s sites, nor does a low pixel of the four coastal regions; over sea level, or a low pixel of another region, keeps its site; and a LOCATION\'s region (the mod\'s mapRegionIndex) is never the arm\'s (mutants: the location\'s region again, the arm unread)', async () => {
   const w = await opened([0]);
-  const tile = { mapPixelX: 625, mapPixelY: 418, hasLocation: false, worldHeight: 50 };   // WOD2's bandit camp
-  assert.equal(w.picksFor(tile).length, 1, 'on land it stands');
+  // PIN MOVED (KIT87, Daggerfall Ultimate): the Project's list - WOD2's contested pixel, a banner post, a farm and a ruin
+  const tile = { mapPixelX: 592, mapPixelY: 407, hasLocation: false, worldHeight: 50 };
+  assert.equal(w.picksFor(tile).length, 3, 'on land they stand');
   for (const h of [0, 1, 2]) assert.deepEqual(w.picksFor({ ...tile, regionIndex: 31, worldHeight: h }), [], `the sea at height ${h} refuses it`);
-  assert.equal(w.picksFor({ ...tile, regionIndex: 31, worldHeight: 3 }).length, 1, 'over the sea\'s line it stands');
+  assert.equal(w.picksFor({ ...tile, regionIndex: 31, worldHeight: 3 }).length, 3, 'over the sea\'s line they stand');
   for (const r of [3, 29, 28, 30]) assert.deepEqual(w.picksFor({ ...tile, regionIndex: r, worldHeight: 2 }), [], `region ${r}'s low ground is sea`);
-  assert.equal(w.picksFor({ ...tile, regionIndex: 17, worldHeight: 0 }).length, 1, 'a low pixel of another region keeps its site');
-  assert.equal(w.picksFor({ ...tile, mapRegionIndex: 31, worldHeight: 0 }).length, 1, 'a location\'s region is not the arm\'s');
+  assert.equal(w.picksFor({ ...tile, regionIndex: 17, worldHeight: 0 }).length, 3, 'a low pixel of another region keeps its sites');
+  assert.equal(w.picksFor({ ...tile, mapRegionIndex: 31, worldHeight: 0 }).length, 3, 'a location\'s region is not the arm\'s');
 });
 
-test('WOD-SEA-TEST EVERY SITE THE MOD SHIPS: the vendored lists hold only type-2 instances (rocks, shrines, camps, ruins, mountains and forts), the type the sea arm skips - so no site of the mod stands on a pixel of the sea', async () => {
+// PIN MOVED (KIT87, Daggerfall Ultimate): 2.0's lists were all type 2, which the sea arm skips. The Project's hold sites (0), rocks (1),
+// docks (2) and bridges (3) - and the first instance of the first list is a site, which ends the call on the sea
+test('WOD-SEA-TEST EVERY SITE THE MOD SHIPS: asked as a pixel of the sea, no pixel of the vendored lists stands anything - rock, camp, dock or bridge', async () => {
   const w = await opened(diskSources().regions());
   const s = w.session;
   assert.ok(s.count > 200000, `the whole lists (${s.count})`);
-  const types = new Set();
-  let rocks = 0;
-  for (let i = 0; i < s.count; i++) { types.add(s.type[i]); if (/Rocks/.test(s.prefab[i])) rocks++; }
-  assert.deepEqual([...types], [2], 'one type, the one the sea skips');
-  assert.ok(rocks > 200000, `the rock fields among them (${rocks})`);
+  const types = new Set(), pixels = new Map();
+  for (let i = 0; i < s.count; i++) { types.add(s.type[i]); pixels.set(s.worldX[i] + s.worldY[i] * 1000, [s.worldX[i], s.worldY[i]]); }
+  assert.deepEqual([[...types].sort(), s.type[0]], [[0, 1, 2, 3], 0], 'the four types, a site at the head of the list');
+  assert.ok(pixels.size > 100000, `${pixels.size} pixels named`);
+  let stood = 0;
+  for (const [x, y] of pixels.values()) stood += w.picksFor({ mapPixelX: x, mapPixelY: y, hasLocation: false, regionIndex: 31, worldHeight: 0 }).length;
+  assert.equal(stood, 0, 'none of them on the sea');
 });
 
 test('WOD-SEA-TEST THE REGION THE SEA ANSWERS: a pixel of the sea (politic 64) is region 31, as PlayerGPS reads it, a land pixel its own; the streaming build hands the pick the pixel\'s region, and carries no location\'s in its place', () => {

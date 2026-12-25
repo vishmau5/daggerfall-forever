@@ -25,6 +25,7 @@ import {
   setRaidingPartiesHost, restoreRaidSaveData, raidTimerList, raidRegionNow, raidKey, _resetRaidingParties,
 } from '../../src/systems/raidingParties.js';
 import { MINUTES_PER_DAY } from '../../src/systems/gameDate.js';
+import { setSharedClock } from '../../src/systems/worldTick.js';
 import { LOCATION_TYPES } from '../../src/formats/mapsFile.js';
 import { registerPresenter, _resetNotifyForTests } from '../../src/systems/notify.js';
 import { setPref, _resetForTests as resetPrefs } from '../../src/systems/uiPrefs.js';
@@ -193,6 +194,9 @@ test('EVENTS1 A RAID EARLY IN A DAY IS NAMED A QUARTER HOUR AHEAD: within the ah
   const relayOf = (m) => OPEN + (m - at.now) * 5000;
   assert.equal(raidTimerList(relayOf, () => '', EVENT_SOON_MS).length, 1, 'the regions not read yet: the day\'s alone');
   art = picker;
+  // PIN MOVED (OWN-RAIDS, Daggerfall Ultimate): in a game of one's own the next day's are picked about the player as the day comes
+  assert.equal(raidTimerList(relayOf, () => '', EVENT_SOON_MS).length, 1, 'offline: nothing to list ahead');
+  setSharedClock(() => at.now);   // a server's day, the same for everyone
   const ahead = raidTimerList(relayOf, () => '', EVENT_SOON_MS);
   assert.ok(ahead.length > 1, 'the next day\'s roll listed beside the day\'s');
   assert.ok(ahead.slice(1).every((r) => r.key.endsWith(`:${DAY + 1}`)), 'the next day\'s raids, keyed by their own day');
@@ -201,6 +205,7 @@ test('EVENTS1 A RAID EARLY IN A DAY IS NAMED A QUARTER HOUR AHEAD: within the ah
   assert.equal(raidTimerList(relayOf, () => '', EVENT_SOON_MS).length, 1, 'further out: the day\'s alone');
   at.now = AT(MINUTES_PER_DAY + 5);   // past the turn, the day not yet rolled
   assert.equal(raidTimerList(relayOf, () => '', EVENT_SOON_MS).length, 1, 'a list not rolled for today looks ahead of nothing');
+  setSharedClock(null);
   _resetRaidingParties();
 });
 

@@ -46,7 +46,8 @@ test('CHAP3c the shelf\'s quality: four poorer Failing, four richer Thriving and
     [6, 10, 14, 14, 1, 20, 20, 1]);
   assert.deepEqual([[10, null], [10, NaN], [0, 80], [10, '80']].map(([q, s]) => chapterShelfQuality(q, s)), [10, 10, 0, 10]);
   // DFU's own stock law reads it: a Thriving Mages Guild of quality 10 shelves 15 potions, a Failing one 7
-  assert.deepEqual([10, 50, 80].map((s) => stockGuildPotions({ quality: chapterShelfQuality(10, s), gameMinutes: 0 }).length), [7, 11, 15]);
+  // PIN MOVED (Daggerfall Ultimate): and an eighth as many toxic flasks beside them, one at least - 8, 12 and 17
+  assert.deepEqual([10, 50, 80].map((s) => stockGuildPotions({ quality: chapterShelfQuality(10, s), gameMinutes: 0 }).length), [8, 12, 17]);
 });
 
 // ── THE SHEET THE TAB HOLDS ─────────────────────────────────────────

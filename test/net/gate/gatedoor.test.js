@@ -154,5 +154,7 @@ test('GATE-DOOR a court that refuses me busy is an answer, not a silence: while 
   w.me.at = null;
   at(w, 200_000);
   assert.equal(w.c.silent(), false, 'out of the court, forgotten');
-  assert.match(src('src/scenes/world.js'), /\n {4}now: \(\) => Date\.now\(\) \+ _sharedOffsetMs, door: \(\) => online\?\.busyAt \?\? null,/, 'the host hands the court its session\'s door');
+  assert.match(src('src/scenes/world.js'), /\n {4}now: \(\) => gateNowMs\(\), door: \(\) => online\?\.busyAt \?\? null,/, 'the host hands the court its session\'s door');
+  // PIN MOVED (BF-GATES1, Daggerfall Ultimate): the gate's clock is one word - the relay's online, the game's own in single player
+  assert.match(src('src/scenes/world.js'), /const gateNowMs = \(\) => \(_soloGates \? Math\.floor\(wallMsForClassicMinutes\(worldMinutes\(\)\)\) : Date\.now\(\) \+ _sharedOffsetMs\);/, 'and online the clock is the relay\'s still');
 });

@@ -409,7 +409,10 @@
 
   var MENU_IDLE_FPS = 6, MENU_IDLE_MS = 600;
   var inGameNow = false, menuUpNow = false, lastInputAt = performance.now();
-  function isMenuIdle(now) { return inGameNow && menuUpNow && ((now || performance.now()) - lastInputAt) > MENU_IDLE_MS; }
+  var playingNow = false;   // ANDROID-UI: a card table or a lock being picked - a game under the finger, never slowed as a menu is
+  // CO-OP: my enemies are run by my phone and shown on my friend's. With a chat or a panel of mine up and the game going
+  // on, six frames a second made them jump on the friend's screen: the saver waits for a game that stands still.
+  function isMenuIdle(now) { return inGameNow && menuUpNow && !globalThis.__dffCoopLive && !playingNow && ((now || performance.now()) - lastInputAt) > MENU_IDLE_MS; }
 
   function effectiveCap(now) {
     var c = cap;
@@ -591,15 +594,19 @@
   // Which of the two is behind can't be read off a phone, so the step is tried and judged by what it brought: two steps that
   // brought nothing are taken back, and it is the game's own work that is long - fewer new wild enemies come instead. The
   // picture grows back once frames have been on time for a while; a growth that failed waits twice as long for the next.
-  var PICTURE_STEPS = [1, 0.88, 0.76, 0.66, 0.56];
+  // SHARP-FIRST: one thing can be read, though: how long the page's own work of a frame took. Where that alone fills most of
+  // the frame no smaller picture can bring it in, and a step tried there was kept whenever the road ahead happened to be
+  // lighter - a phone with chip to spare played at two thirds of its picture. There the picture is left whole, or given
+  // back a step at a time, and fewer new wild enemies come.
+  var PICTURE_STEPS = [1, 0.88, 0.76, 0.66, 0.56], OWN_WORK = 0.6;   // the share of a frame the page's own work may fill before it is the late one
   function makeGovernor() {
     var WAIT = 24, WAIT_MAX = 120, step = 0, floor = 0, busy = false, eased = false, lowN = 0, okN = 0, trial = null;
     var rest = 0, wait = WAIT, restWait = 40, busyWait = 40, avg = 0;
     function to(s) { step = Math.max(floor, Math.min(PICTURE_STEPS.length - 1, s)); lowN = okN = 0; avg = 0; }
     return {
-      // one window of play (1.5 s): the frames a second it had and the ones asked for
-      window: function (fps, target) {
-        var t = trial;
+      // one window of play (1.5 s): the frames a second it had, the ones asked for, and the page's own ms of a frame
+      window: function (fps, target, cpu) {
+        var t = trial, own = cpu > 0 && cpu * target > 1000 * OWN_WORK;
         if (rest > 0) rest--;
         if (t && ++t.n < 2) return;   // the first window after a step is the step's own hitch
         avg = avg ? avg * 0.6 + fps * 0.4 : fps;   // a single late window is no slow phone
@@ -609,8 +616,8 @@
           trial = null;
           if (t.up) {
             if (low) { wait = Math.min(WAIT_MAX, wait * 2); to(t.from); return; }
-          } else if (low && avg < t.fps * 1.06) {
-            if (t.second || step >= PICTURE_STEPS.length - 1) { to(t.first); busy = true; eased = false; rest = restWait; restWait = Math.min(320, restWait * 2); return; }
+          } else if (low && (own || avg < t.fps * 1.06)) {
+            if (own || t.second || step >= PICTURE_STEPS.length - 1) { to(t.first); busy = true; eased = false; rest = restWait; restWait = Math.min(320, restWait * 2); return; }
             trial = { n: 0, second: true, first: t.first, fps: t.fps };
             to(step + 1);
             return;
@@ -619,6 +626,12 @@
         if (low) {
           okN = 0;
           if (++lowN < 3) return;
+          if (own) {   // SHARP-FIRST
+            if (!busy && rest <= 0) { busy = true; eased = false; }
+            if (step > floor) to(step - 1);
+            lowN = 0;
+            return;
+          }
           if (eased) { busy = true; eased = false; busyWait = Math.min(640, busyWait * 2); rest = 20; lowN = 0; return; }   // fewer enemies had been the cure
           if (rest <= 0 && step < PICTURE_STEPS.length - 1) { trial = { n: 0, first: step, fps: avg }; to(step + 1); }
           return;
@@ -626,7 +639,7 @@
         lowN = 0; okN++;
         if (busy && okN >= busyWait) { busy = false; eased = true; okN = 0; }
         else if (eased && okN >= 80) { eased = false; busyWait = 40; }
-        if (step > floor && okN >= wait) { trial = { n: 0, up: true, from: step }; to(step - 1); }
+        if (step > floor && okN >= (own ? Math.min(wait, 6) : wait)) { trial = { n: 0, up: true, from: step }; to(step - 1); }
         else if (step <= floor && okN >= 80) wait = WAIT;
       },
       floor: function (f) { if (f === floor) return; floor = f; if (step < f) { trial = null; to(f); } },
@@ -637,20 +650,20 @@
   }
   var autoSmooth = getItem('dff.android.autosmooth') !== '0';
   var governor = makeGovernor();
-  var gov = { t: 0, frames: 0, worst: 0 };
+  var gov = { t: 0, frames: 0, worst: 0, cpu: 0 };
   function governTell() {
     globalThis.__dffAutoScale = autoSmooth ? governor.scale() : 1;
     globalThis.__dffBusy = autoSmooth && governor.busy();
   }
-  function governFrame(now, gap) {
+  function governFrame(now, gap, work) {
     if (!inGameNow || menuUpNow) { gov.t = 0; return; }
-    if (!gov.t) { gov.t = now; gov.frames = 0; gov.worst = 0; return; }
-    gov.frames++; if (gap > gov.worst) gov.worst = gap;
+    if (!gov.t) { gov.t = now; gov.frames = 0; gov.worst = 0; gov.cpu = 0; return; }
+    gov.frames++; gov.cpu += work; if (gap > gov.worst) gov.worst = gap;
     if (now - gov.t < 1500) return;
     var secs = (now - gov.t) / 1000, target = effectiveCap(now) || 60;
     governor.floor(autoCool ? (veryHot ? 2 : warm ? 1 : 0) : 0);
-    if (gov.worst < 400) governor.window(gov.frames / secs, target);   // a load's one long frame says nothing of the rest
-    gov.t = now; gov.frames = 0; gov.worst = 0;
+    if (gov.worst < 400) governor.window(gov.frames / secs, target, gov.cpu / gov.frames);   // a load's one long frame says nothing of the rest
+    gov.t = now; gov.frames = 0; gov.worst = 0; gov.cpu = 0;
     governTell();
   }
   governTell();
@@ -732,7 +745,7 @@
     var pdt = performance.now() - pt0;
     perf.frames++; perf.cpu += pdt; if (pdt > perf.cpuMax) perf.cpuMax = pdt;
     totalFrames++;
-    governFrame(now, sinceLast);
+    governFrame(now, sinceLast, pdt);
     if (glProbeOn) glProbeFrames++;
   }
   window.requestAnimationFrame = function (cb) {
@@ -900,7 +913,7 @@
       ['Turn left', '', 'TurnLeft'], ['Turn right', '', 'TurnRight'],
       ['Jump', '', 'Jump'], ['Crouch', '', 'Crouch'],
       ['Auto run', '', 'AutoRun'], ['Float up', '', 'FloatUp'], ['Float down', '', 'FloatDown'],
-      ['Follow path', '', 'FollowPaths']
+      ['Follow path', '', 'FollowPaths'], ['Walk', 'slow, on / off', 'WalkMode']
     ]],
     ['fight', 'Combat', [
       ['Ready weapon', '', 'ReadyWeapon'], ['Attack', '', 'SwingWeapon'],
@@ -909,7 +922,8 @@
       ['Recast', '', 'RecastSpell'], ['Cancel spell', '', 'AbortSpell'],
       ['Magic item', '', 'UseMagicItem'], ['Mode wheel', '', 'ModeWheel'],
       ['Tactical pause', '', 'TacticalPause'], ['Inspect', '', 'InspectTarget'],
-      ['Mystic art', 'Akaviri / Seize', 'MysticArt'], ['Mystic wheel', 'hold for wheel', 'MysticWheel']
+      ['Mystic art', 'Akaviri / Seize', 'MysticArt'], ['Mystic wheel', 'hold for wheel', 'MysticWheel'],
+      ['Martial technique', 'hold to aim', 'SignatureTechnique']
     ]],
     ['act', 'Actions', [
       ['Dodge', 'the way you move', 'dodge'], ['Swap weapon', 'other weapon', 'QuickSwap'],
@@ -926,14 +940,15 @@
       ['Loot all', '', 'QuickLootAll'], ['Open loot', '', 'QuickLootOpen'],
       ['Free mouse', '', 'FreeMouse'], ['Hold free mouse', '', 'HoldFreeMouse'],
       ['Torch light', '', 'TorchToggleLight'], ['Drop torch', '', 'TorchDrop'],
-      ['Throw torch', '', 'TorchThrow'], ['Family', '', 'LegacyFamily']
+      ['Throw torch', '', 'TorchThrow'], ['Family', '', 'LegacyFamily'],
+      ['Next choice', 'what the crosshair offers', 'ActChoice'], ['Ping', 'show your party a spot', 'PartyPing']
     ]],
     ['menu', 'Menus', [
       ['Character', '', 'CharacterSheet'], ['Inventory', '', 'Inventory'],
       ['Status', '', 'Status'], ['Logbook', '', 'LogBook'], ['Notebook', '', 'NoteBook'],
       ['Map', '', 'AutoMap'], ['Travel map', '', 'TravelMap'], ['Travel view', '', 'TravelView'],
       ['Quick save', '', 'QuickSave'], ['Quick load', '', 'QuickLoad'],
-      ['Screenshot', '', 'PrintScreen'], ['Menu', '', 'key:Escape'],
+      ['Professions', '', 'Professions'], ['Screenshot', '', 'PrintScreen'], ['Menu', '', 'key:Escape'],
       ['HUD layout', 'move HUD pieces', 'key:AltLeft+KeyU'],
       ['Command', 'open Cmd', 'tab:cmd'], ['Console', 'game console', 'key:Backquote']
     ]],
@@ -954,10 +969,11 @@
       ['Transport', '', 'Transport'], ['Mount', '', 'HorseMount'], ['Summon', '', 'HorseSummon'],
       ['Saddle', '', 'SaddlePanel'], ['Ship hold', '', 'ShipHold'],
       ['Disembark', '', 'BoatDisembark'], ['Boat light', '', 'BoatToggleLight'],
-      ['Sail', '', 'BoatToggleSail'], ['Sail up', '', 'ActChoice'], ['Sail down', '', 'BoatSailDown'],
+      ['Sail', '', 'BoatToggleSail'], ['Sail up', '', 'BoatSailUp'], ['Sail down', '', 'BoatSailDown'],
       ['Trim left', '', 'BoatTrimLeft'], ['Trim right', '', 'BoatTrimRight'],
       ['Trim modifier', '', 'BoatTrimModifier'], ['Time faster', '', 'BoatTimeScaleUp'],
-      ['Time slower', '', 'BoatTimeScaleDown'], ['Time normal', '', 'BoatTimeScaleReset']
+      ['Time slower', '', 'BoatTimeScaleDown'], ['Time normal', '', 'BoatTimeScaleReset'],
+      ['Spyglass', 'aboard', 'Spyglass'], ['Next shot', 'the guns\' load', 'ShotCycle']
     ]],
     ['undead', 'Minions', [
       ['Follow', '', 'UndeadFollow'], ['Guard', '', 'UndeadGuard'], ['Dismiss', '', 'UndeadDismiss'],
@@ -1003,7 +1019,9 @@
     MysticArt: 'F8', MysticWheel: 'ControlRight',
     WalkMode: 'F13', QuickSwap: 'F14', Slide: 'F15', GrapplingHook: 'F16',
     Ability1: 'F17', Ability2: 'F18', Ability3: 'F19', Ability4: 'F20',
-    Ability5: 'F21', Ability6: 'F22', Ability7: 'F23', Ability8: 'F24', Guard: 'F25'
+    Ability5: 'F21', Ability6: 'F22', Ability7: 'F23', Ability8: 'F24', Guard: 'F25',
+    // ALL-REACHED: what a phone had no button for. The first three share the key of the action beside them, as the game has it
+    Professions: 'ArrowDown', BoatSailUp: 'ArrowUp', Spyglass: 'KeyK', PartyPing: 'F26', SignatureTechnique: 'F27', ShotCycle: 'F28'
   };
 
   // Walk mode and Swap weapon have no key in the game by default, and Slide
@@ -1014,7 +1032,8 @@
   (function extraBinds() {
     var want = [['WalkMode', 'F13'], ['QuickSwap', 'F14'], ['Slide', 'F15'], ['GrapplingHook', 'F16'],
       ['Ability1', 'F17'], ['Ability2', 'F18'], ['Ability3', 'F19'], ['Ability4', 'F20'],
-      ['Ability5', 'F21'], ['Ability6', 'F22'], ['Ability7', 'F23'], ['Ability8', 'F24'], ['Guard', 'F25']];
+      ['Ability5', 'F21'], ['Ability6', 'F22'], ['Ability7', 'F23'], ['Ability8', 'F24'], ['Guard', 'F25'],
+      ['PartyPing', 'F26'], ['SignatureTechnique', 'F27'], ['ShotCycle', 'F28']];
     try {
       var raw = localStorage.getItem('dagger.keybinds');
       var kb = raw ? JSON.parse(raw) : null;
@@ -1184,6 +1203,17 @@
   }
 
   var CSS = [
+    // UI-LIGHT: no live frosted glass on a phone. Each blurred button or window made the GPU read back and blur the moving
+    // 3D picture behind it on every frame; a slightly darker, plain ground stands in. (The Spire's fall drains the screen's
+    // colour with the same property for a second: that one is its picture, and stays.)
+    '*:not(.eg-fall-drain),*::before,*::after{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}',
+    '.px-dial{background:rgba(10,12,17,.62) !important;transition:opacity .22s steps(5,end) !important}',
+    '.pack-shell{background:rgba(10,12,17,.68) !important;transition:opacity .22s steps(5,end) !important}',
+    // ...and the menu's sky stands instead of creeping 4% in 160 s, which kept the screen redrawing behind a still menu
+    '.px-ground{animation:none !important}',
+    // ANDROID-UI: seated at a card table the panel is the controls. A step, a jump, a swing or Action stands the player up,
+    // which folds the hand and gives up the stake, and those buttons lay over the panel's own.
+    'html.dff-table:not(.dff-editing) #dff-pad,html.dff-table:not(.dff-editing) #dff-fight,html.dff-table:not(.dff-editing) #dff-custom,html.dff-table:not(.dff-editing) #dff-fn,html.dff-table:not(.dff-editing) #dff-actbtn,html.dff-table:not(.dff-editing) #dff-mysticbtn,html.dff-table:not(.dff-editing) #dff-mystic-hud,html.dff-table:not(.dff-editing) #dff-mystic-pop,html.dff-table:not(.dff-editing) #dff-mystic-wheel,html.dff-table:not(.dff-editing) #dff-drawer,html.dff-table:not(.dff-editing) #dff-pop,html.dff-table:not(.dff-editing) #dff-slots,html.dff-table:not(.dff-editing) #dff-wheel,html.dff-table:not(.dff-editing) #dff-throw-bar,html.dff-table:not(.dff-editing) #dff-build-bar,html.dff-table:not(.dff-editing) #dff-place-bar,html.dff-table:not(.dff-editing) #dff-charge,html.dff-table:not(.dff-editing) #dff-hud,html.dff-table:not(.dff-editing) #touch-ui > .dftouch-btn,html.dff-table:not(.dff-editing) #touch-ui > .dff-stick,html.dff-table:not(.dff-editing) .dfchat button.dfchat-open,html.dff-table:not(.dff-editing) .dfchat button.dfchat-show,html.dff-table:not(.dff-editing) .dfchat button.dfchat-social-out,html.dff-table:not(.dff-editing) .dfchat button.dfchat-here{display:none !important}',
     '#dff-fn,#dff-panel{position:fixed;z-index:2147483000;font:600 13px/1.15 system-ui,sans-serif;',
     'color:#e9e4d9;-webkit-user-select:none;user-select:none}',
     '#dff-fn{left:50%;top:22px;transform:translate(-50%,-50%);',
@@ -1201,7 +1231,7 @@
     '#dff-tabs{display:flex;gap:4px;padding:6px;overflow-x:auto;flex:none;touch-action:pan-x;',
     'border-bottom:1px solid #2b323b;scrollbar-width:none}',
     '#dff-tabs::-webkit-scrollbar{display:none}',
-    '#dff-tabs button{flex:none;height:30px;padding:0 12px;border-radius:15px;border:1px solid #2b323b;',
+    '#dff-tabs button{flex:none;height:40px;padding:0 14px;border-radius:15px;border:1px solid #2b323b;',
     'background:#171b21;color:#9a9486;font:inherit}',
     '#dff-tabs button.on{color:#0e1013;background:#c08a3e;border-color:#c08a3e}',
     '#dff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;',
@@ -1242,7 +1272,7 @@
     'opacity:var(--dff-op,.5);font:600 13px/1.1 system-ui,sans-serif;touch-action:none;',
     '-webkit-user-select:none;user-select:none;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px}',
     '#dff-mysticbtn.hit,#dff-mysticbtn.open,#dff-actbtn.hit,#dff-actbtn.open{background:rgba(192,138,62,.75);border-color:#c08a3e;color:#0e1013;opacity:1 !important}',
-    'html.dff-pad #dff-actbtn,html.dff-pad #dff-mysticbtn{width:56px !important;height:68px !important;min-width:0 !important;padding:0 !important;margin:0;',
+    'html.dff-pad #dff-actbtn,html.dff-pad #dff-mysticbtn{width:46px !important;height:56px !important;min-width:0 !important;padding:0 !important;margin:0;',
     'border:0 !important;border-image:none !important;border-radius:0 !important;background-color:transparent !important;',
     'background-image:var(--dff-pad-bg) !important;background-size:56% auto,100% 100% !important;background-position:center 42%,center !important;',
     'background-repeat:no-repeat !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;',
@@ -1265,6 +1295,27 @@
     // the middle, over the crosshair; a place the player gave them (the game's own HUD layout) stays.
     'html.dff-ingame:not([data-tview-block]) .notice-stack:not([data-hm-moved]){left:50%;right:auto;top:29vh;transform:translateX(-50%);align-items:center;gap:3px;max-width:min(420px,38vw);max-height:62vh}',
     'html.dff-ingame:not([data-tview-block]) .notice-stack:not([data-hm-moved]) .notice.notice-toast{padding:3px 12px;transform:none}',
+    // MENU-FIT: a box to be read (a tutorial's page, a quest's word) is no toast - the toasts' cap cut its last lines and its
+    // "click or press any key" off. It stands whole in the middle, wide enough that its own lines stay lines.
+    'html.dff-ingame:not([data-tview-block]) .notice-stack:not([data-hm-moved]):has(> .notice:not(.notice-toast)){top:50%;transform:translate(-50%,-50%);max-width:min(620px,72vw);max-height:98vh}',
+    'html.dff-ingame:not([data-tview-block]) .notice-stack:not([data-hm-moved]) .notice:not(.notice-toast){max-width:100%;border-right:2px solid rgba(125,116,96,.6)}',
+    'html.dff-ingame .notice-stack .notice:not(.notice-toast) .notice-body{max-height:calc(98vh - 62px)}',
+    // MENU-FIT: under a window the world's own panels stand down (the Invasion's stood on the quick dial's Skills)
+    'html.dff-menu:not(.dff-editing) :is(.inv-hud,.star-hud,.kt-hud,.eg-hud,.sg-hud,.arena-hud,.dfparty,.evhud,.qtrack,.wb-dmg-chart){visibility:hidden}',
+    // MENU-FIT: the pause window takes the phone's screen - it stood in 60% of its height, its tabs on two rows. The date
+    // goes from the foot to the free corner above it.
+    '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui #enhanced-pause .px-over>.px-stage:not(.px-acctstage):not(.px-timersstage){justify-content:flex-start;padding:calc(56px / var(--dff-menu-z,1)) 0 0}html.dff-zoomui #enhanced-pause .px-over>.px-stage:not(.px-acctstage):not(.px-timersstage)>.px-win{width:calc((100vw - 2 * max(12px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))) / var(--dff-menu-z,1));height:calc((100dvh - 66px) / var(--dff-menu-z,1));max-height:none}}',
+    '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui #enhanced-pause .px-tabs{flex-wrap:nowrap;justify-content:space-between;gap:0;padding:4px 14px 2px;overflow-x:auto;scrollbar-width:none}html.dff-zoomui #enhanced-pause .px-tabs button{flex:none;white-space:nowrap;padding:4px 5px;min-height:42px}html.dff-zoomui #enhanced-pause .px-win>.px-body{padding:8px 18px 6px}html.dff-zoomui #enhanced-pause .px-qrail .px-qrow{min-height:41px}html.dff-zoomui #enhanced-pause .px-clock{left:calc(max(14px,env(safe-area-inset-left,0px)) / var(--dff-menu-z,1));right:auto;top:calc(12px / var(--dff-menu-z,1));bottom:auto;text-align:left;pointer-events:none}html.dff-zoomui #enhanced-pause .px-profile{top:calc(7px / var(--dff-menu-z,1));padding-left:10px;right:calc(max(12px,env(safe-area-inset-right,0px)) / var(--dff-menu-z,1))}}',
+    // MENU-FIT: the game's questions (an ambush, a parley, a toll). They were cut for a tall screen: with five answers and
+    // more the text shrank to a line and the last answers hung under the edge. The text stands left and the answers right.
+    'html .dlg-shell .dlg-win .dlg-acts{overflow-y:auto;overscroll-behavior:contain}html .dlg-shell .dlg-win .dlg-body{min-height:min(96px,24dvh);overscroll-behavior:contain}',
+    '@media (orientation:landscape) and (max-height:560px){html .dlg-shell{padding:8px max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px))}html .dlg-shell .dlg-win.px-win{max-width:min(660px,100%);max-height:calc(100dvh - 16px)}html .dlg-shell .dlg-head{padding:10px 20px 8px}html .dlg-shell .dlg-win .dlg-body{padding:14px 22px 12px;min-height:0}html .dlg-shell .dlg-row{font-size:16px;line-height:1.4}html .dlg-shell .dlg-win .dlg-acts{padding:10px 16px 12px;flex:none}}',
+    '@media (orientation:landscape) and (max-height:560px){html .dlg-shell .dlg-win.px-win:has(.dlg-btn:nth-child(4)){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto minmax(0,1fr);width:min(900px,100%);max-width:none}html .dlg-win:has(.dlg-btn:nth-child(4)) .dlg-head{grid-column:1/-1}html .dlg-shell .dlg-win:has(.dlg-btn:nth-child(4)) .dlg-body{text-align:left;padding:14px 16px;grid-column:1}html .dlg-shell .dlg-win:has(.dlg-btn:nth-child(4)) .dlg-acts{grid-column:2;flex-flow:column nowrap;justify-content:safe center;align-items:stretch;gap:6px;min-height:0;padding:10px 14px;border-top:0;border-left:2px solid rgba(125,116,96,.55)}html .dlg-win:has(.dlg-btn:nth-child(4)) .dlg-btn{flex:none;justify-content:flex-start;text-align:left;min-height:42px;padding:4px 12px;font-size:14.5px;line-height:1.2;letter-spacing:.02em;text-indent:0;text-transform:none}}',
+    // MENU-FIT: the arrows, Enter and abc are for the game's old screens; they stand down over a window with buttons of its
+    // own (they stood on the maps' Close and Find me) - data-dff-win: windowUp
+    'html[data-dff-win] #touch-ui [data-dff-key="g_↑"],html[data-dff-win] #touch-ui [data-dff-key="g_↓"],html[data-dff-win] #touch-ui [data-dff-key="g_+"],html[data-dff-win] #touch-ui [data-dff-key="g_−"],html[data-dff-win] #touch-ui [data-dff-key="g_⏎"],html[data-dff-win] #touch-ui [data-dff-key="g_abc"],html[data-dff-win] #touch-ui [data-dff-key="g_✓"],html[data-dff-win] #touch-ui [data-dff-key="g_✕"]{display:none !important}',
+    // ...the pause window's way out: a tap beside it has always closed it - the place says so now
+    '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui #enhanced-pause .px-home.px-over:not(.px-title)::after{content:"\\2715";position:absolute;left:50%;top:calc(8px / var(--dff-menu-z,1));transform:translateX(-50%);width:52px;height:44px;line-height:42px;text-align:center;font-size:19px;color:#f1dfb6;background:rgba(24,20,16,.85);border:2px solid #7d7460;box-sizing:border-box;pointer-events:none}}',
     '#dff-mystic-hud{opacity:var(--dff-op,.5);transform-origin:center !important;z-index:2147482890 !important}',
     '#dff-mystic-hud .ma-cluster{border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.58);box-shadow:0 2px 8px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}',
     '#dff-mystic-hud .ma-wheel-btn{border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(14,16,19,.55)}',
@@ -1284,7 +1335,7 @@
     'html.dff-mystic-aiming #dff-mystic-pop{opacity:.12;pointer-events:none}',
     '#dff-mystic-pop .hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-bottom:1px solid #2b323b}',
     '#dff-mystic-pop .hd span{color:#e6c07b;font:700 11px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}',
-    '#dff-mystic-pop .hd .x{width:28px;height:28px;border-radius:8px;border:1px solid #2b323b;background:#171b21;color:#cfc8b8;font:700 13px/1 system-ui,sans-serif;touch-action:none}',
+    '#dff-mystic-pop .hd .x{width:40px;height:40px;border-radius:8px;border:1px solid #2b323b;background:#171b21;color:#cfc8b8;font:700 13px/1 system-ui,sans-serif;touch-action:none}',
     '#dff-mystic-pop .sec{padding:6px 6px 2px;color:#8ccbb9;font:700 10px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}',
     '#dff-mystic-pop .sec.seize{color:#e0b86b}',
     '#dff-mystic-pop .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:4px 6px 6px}',
@@ -1340,7 +1391,7 @@
     '-webkit-user-select:none;user-select:none;white-space:nowrap}',
     '.dff-editing #dff-editbar{display:flex}',
     '#dff-editbar span{font-weight:400;color:#cfc8b8;padding:0 4px}',
-    '#dff-editbar button{height:36px;padding:0 14px;border-radius:8px;border:1px solid #2b323b;',
+    '#dff-editbar button{height:44px;padding:0 14px;border-radius:8px;border:1px solid #2b323b;',
     'background:#171b21;color:inherit;font:inherit}',
     '#dff-editbar button.main{background:#c08a3e;border-color:#c08a3e;color:#0e1013}',
     '#dff-grid .slider{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:4px 2px}',
@@ -1392,6 +1443,9 @@
     '#dff-lanbtn{position:fixed;z-index:2147482999;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 12px);max-width:46vw;min-height:44px;padding:8px 16px;border:1px solid rgba(255,255,255,.28);border-radius:12px;background:rgba(14,16,19,.82);color:#eee;font:700 14px/1.2 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     'html.dff-ingame #dff-lanbtn,html.dff-editing #dff-lanbtn,html.dff-lan #dff-lanbtn{display:none}',
     '.dff-editing #dff-custom button{outline:2px dashed #c08a3e;outline-offset:3px}',
+    // NET-PLACE: the HUD editor's own shift on the chat box, though it is none, made that box the page to the fixed buttons in it -
+    // Chat and Social stood as far off their places as the box stands from the corner, past the screen's foot
+    'html.dff-ingame .dfchat:not([data-hm-moved]){translate:none !important;scale:none !important}',
     // NET-BTN: the look of an added button for the chat box's own (Chat, Social, Play online here)
     NET_BTN.map(function (s) { return 'html ' + s; }).join(',') + '{box-sizing:border-box;margin:0 !important;min-width:64px;height:48px;min-height:0 !important;padding:0 10px;border-radius:14px;' +
     'border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.55);color:#eee;box-shadow:0 2px 8px rgba(0,0,0,.35);opacity:var(--dff-op,.5);' +
@@ -1401,7 +1455,7 @@
     NET_BTN.map(function (s) { return 'html.dff-editing ' + s; }).join(',') + '{outline:2px dashed #c08a3e;outline-offset:3px}',
     NET_BTN.map(function (s) { return 'html ' + s + '>.dfchat-badge'; }).join(',') + '{visibility:visible;position:absolute;right:-10px;top:-12px;margin:0;z-index:1;font:700 12px/18px system-ui,sans-serif}',
     // beside the on-screen controller they are caps like its own, the word under each
-    NET_CAP.map(function (s) { return 'html.dff-pad ' + s; }).join(',') + '{width:48px !important;height:56px !important;min-width:0 !important;padding:0 !important;border:0 !important;border-image:none !important;' +
+    NET_CAP.map(function (s) { return 'html.dff-pad ' + s; }).join(',') + '{width:40px !important;height:47px !important;min-width:0 !important;padding:0 !important;border:0 !important;border-image:none !important;' +
     'border-radius:0 !important;background-color:transparent !important;background-image:var(--dff-pad-bg) !important;background-size:58% auto,100% 100% !important;background-position:center 40%,center !important;' +
     'background-repeat:no-repeat !important;box-shadow:none !important;image-rendering:pixelated;color:transparent !important;text-shadow:none !important}',
     NET_CAP.map(function (s) { return 'html.dff-pad ' + s + '::after'; }).join(',') + '{content:attr(data-dff-name) !important;visibility:visible;position:absolute;inset:auto;left:50%;top:100%;right:auto;bottom:auto;transform:translateX(-50%);' +
@@ -1428,6 +1482,45 @@
     '#dff-pad button.dff-combo-chord{opacity:1 !important;filter:drop-shadow(0 0 9px #ffd678) brightness(1.45)}',
     '#dff-pad button span{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;font:600 10px/1.1 system-ui,sans-serif;color:#f1dfb6;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap;pointer-events:none}',
     '.dff-editing #dff-pad button{outline:2px dashed #c08a3e;outline-offset:3px;opacity:1}',
+    // PHONE-FIT: a finger is wider than its aim - a press just outside a cap is still its press
+    '#dff-pad button::before,html.dff-pad #dff-actbtn::before,html.dff-pad #dff-mysticbtn::before{content:"";position:absolute;inset:-4px}',
+    // ...the Akaviri rings at a thumb's size whatever the HUD's scale, their word close under them
+    'html.dff-fit #dff-mystic-hud{transform:none !important;gap:3px;align-items:center}',
+    'html.dff-fit #dff-mystic-hud .ma-shout{position:absolute;left:0;right:0;top:63px;margin:0 9px}',
+    'html.dff-fit #dff-mystic-hud .ma-sub{max-width:176px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}',
+    // ...and the HUD's own pieces in the free middle column, none under a button. One the player moved (Alt+U) stays his.
+    'html.dff-fit .hud .hud-compass:not([data-hm-len]){width:min(520px,60vw,calc(var(--dff-mid) / var(--hud-scale,1)))}',
+    'html.dff-fit .hud .hud-bottom{transform:translateX(-50%) scale(min(var(--hud-scale),var(--dff-hb)))}',
+    'html.dff-fit #dff-hud{left:50%;top:auto;bottom:1px;transform:translateX(-50%);white-space:nowrap}',
+    'html.dff-fit.dff-ingame .hudstatus:not([data-hm-moved]){left:calc(8px + env(safe-area-inset-left,0px));top:auto;bottom:3px;max-width:var(--dff-side);font-size:11px}',
+    'html.dff-fit.dff-ingame .dfparty:not([data-hm-moved]){left:var(--dff-side);right:auto;top:calc(46 * var(--dff-u));bottom:auto;transform:scale(.7);transform-origin:left top;max-height:calc(150 * var(--dff-u) / .7)}',
+    'html.dff-fit.dff-ingame .dfparty-title{text-align:left}',
+    'html.dff-fit.dff-ingame .evhud:not([data-hm-moved]){left:var(--dff-side);width:230px;transform:scale(.72);max-width:none}',
+    // the chat's last lines under the party list and the event board (--dff-chat-top: fitStack)
+    'html.dff-fit.dff-ingame .dfchat:not([data-state="open"]):not([data-hm-moved]){left:var(--dff-side);top:var(--dff-chat-top,64px);width:calc(var(--dff-mid) * .7);--dfchat-scale:.86}',
+    'html.dff-fit.dff-ingame .dfchat:not([data-state="open"]) .dfchat-peek>:nth-last-child(n+3){display:none}',
+    'html.dff-fit.dff-ingame .qtrack:not([data-hm-moved]){right:var(--dff-side);left:auto;top:calc(46 * var(--dff-u));width:230px;transform:scale(.72);transform-origin:right top}',
+    'html.dff-fit.dff-ingame .lootbanner-stack:not([data-hm-moved]){left:50%;right:auto;top:calc(34 * var(--dff-u)) !important;transform:translateX(-50%) scale(.75);transform-origin:center top;align-items:center}',
+    'html.dff-fit.dff-ingame .rvncard-stack:not([data-hm-moved]){left:50%;right:auto;top:calc(34 * var(--dff-u));transform:translateX(-50%) scale(.75);transform-origin:center top}',
+    'html.dff-fit.dff-ingame .wb-boss-bar:not([data-hm-len]):not([data-hm-moved]){width:min(460px,var(--dff-mid))}',
+    'html.dff-fit.dff-ingame .helmpanel.touch .helmpanel-bar:not([data-hm-moved]){left:50%;top:calc(32 * var(--dff-u));max-width:calc(var(--dff-mid) / .8);transform:translateX(-50%) scale(.8);transform-origin:center top}',
+    'html.dff-fit.dff-ingame .saddlepanel .saddlepanel-bar:not([data-hm-moved]){left:50%;right:auto;transform:translateX(-50%) scale(.85);transform-origin:center bottom}',
+    // ...and the events' own: every tracker of theirs hung on the right edge, under the buttons (the Invasion's stood on
+    // Abilities and Attack). They hang in the middle column's right side, under the quest card; the wide bars and the
+    // damage chart are drawn no wider than the column.
+    'html.dff-fit.dff-ingame :is(.inv-hud,.star-hud,.kt-hud,.eg-hud){right:var(--dff-side);left:auto;top:min(calc(92px + var(--dfquest-h,0px)),calc(46 * var(--dff-u) + 1000 * var(--dfquest-h,0px)));transform-origin:right top}',
+    'html.dff-fit.dff-ingame .inv-hud{max-width:var(--dff-mid)}',
+    'html.dff-fit.dff-ingame :is(.star-hud,.kt-hud,.eg-hud){width:min(240px,calc(var(--dff-mid) * .86));padding:6px 9px 7px;transform:scale(.76)}',
+    'html.dff-fit.dff-ingame body:has(.wb-boss-bar:not([style*="display: none"])) :is(.inv-hud,.star-hud,.kt-hud,.eg-hud){top:max(calc(92px + var(--dfquest-h,0px)),calc(120 * var(--dff-u)))}',
+    'html.dff-fit.dff-ingame .eg-spire .eg-col{left:auto;right:var(--dff-side);top:calc(46 * var(--dff-u));transform:scale(.76);transform-origin:right top;align-items:flex-end}',
+    'html.dff-fit.dff-ingame .sg-hud{top:calc(34 * var(--dff-u));width:calc(var(--dff-mid) / .8);max-width:none;transform:translateX(-50%) scale(.8);transform-origin:center top;white-space:pre-wrap}',
+    'html.dff-fit.dff-ingame .sg-hud .sg-card{width:auto;max-width:none;margin-top:8px}',
+    'html.dff-fit.dff-ingame .sg-hud .sg-self{position:static;margin-top:3px;text-align:center}',
+    'html.dff-fit.dff-ingame .arena-hud{width:calc(var(--dff-mid) / .74);max-width:none;transform:translateX(-50%) scale(.74);transform-origin:center top}',
+    'html.dff-fit.dff-ingame .arena-session-btn{right:var(--dff-side);top:calc(46 * var(--dff-u))}',
+    'html.dff-fit.dff-ingame :is(.wb-gate-banner,.dffreeze,.dfduel-toast){max-width:var(--dff-mid);box-sizing:border-box}',
+    'html.dff-fit.dff-ingame .wb-dmg-chart{left:50%;right:auto;bottom:calc(92 * var(--dff-u));max-width:calc(var(--dff-mid) / .86);transform:translateX(-50%) scale(.86);transform-origin:center bottom}',
+    'html.dff-nonames #dff-pad button span,html.dff-nonames #dff-actbtn>span,html.dff-nonames #dff-mysticbtn>span{display:none !important}',
     // update 129: the abilities wheel - update 127's rose look, smaller, round the finger
     '#dff-wheel{display:none;position:fixed;inset:0;z-index:2147483200;touch-action:none}',
     'html.dff-wheel-open #dff-wheel{display:block}',
@@ -1450,18 +1543,18 @@
     'html.dff-slots-open #dff-slots{display:flex}',
     // update 132: the dedicated boxes, in the compass rose's look
     // update 132/134: the boxes, minimal - a dim glass card by the button, plain words, a gold wash when pressed
-    '#dff-pop{display:none;position:fixed;left:50%;top:50%;z-index:2147483150;max-width:min(460px,60vw);max-height:80vh;overflow:auto;padding:6px;background:rgba(10,12,17,.62);border-radius:12px;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);touch-action:none}',
+    '#dff-pop{display:none;position:fixed;left:50%;top:50%;z-index:2147483150;max-width:min(460px,60vw);max-height:80vh;overflow:auto;padding:6px;background:rgba(10,12,17,.86);border-radius:12px;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);touch-action:none}',
     'html.dff-pop-open #dff-pop{display:block}',
     '#dff-pop .h{color:#8a826c;font:600 9px/1 system-ui,sans-serif;letter-spacing:.25em;text-transform:uppercase;margin:4px 6px 4px}',
     '#dff-pop .g{display:grid;grid-template-columns:repeat(2,minmax(92px,1fr));gap:2px;margin-bottom:4px}',
     '#dff-pop.k-ride .g{grid-template-columns:repeat(4,minmax(80px,1fr))}',
-    '#dff-pop .g button{min-height:34px;padding:4px 8px;background:transparent;border:0;border-radius:8px;color:#e2d9bd;font:500 12px/1.1 system-ui,sans-serif;text-align:left;text-shadow:0 1px 2px rgba(0,0,0,.8);touch-action:none}',
+    '#dff-pop .g button{min-height:44px;padding:4px 8px;background:transparent;border:0;border-radius:8px;color:#e2d9bd;font:500 12px/1.1 system-ui,sans-serif;text-align:left;text-shadow:0 1px 2px rgba(0,0,0,.8);touch-action:none}',
     '#dff-pop .g button.hit{background:rgba(243,239,44,.16);color:#f3ef2c}',
     '#dff-pop .x{display:none}',
     // update 133: with the controller on, the Tool button goes (the Console button's box opens the tools); the panel closes itself
     'html.dff-pad:not(.dff-editing) #dff-fn{display:none !important}',
     '#dff-panel-x{position:absolute;right:6px;top:6px;width:40px;height:36px;border:0;border-radius:10px;background:rgba(14,16,19,.8);color:#eee;font:700 16px/1 system-ui,sans-serif;z-index:2}',
-    '#dff-panel #dff-tabs{padding-right:52px}',
+    '#dff-panel #dff-tabs{margin-right:52px}',   // PANEL-TABS: the tabs end before the X, not under it
     '#dff-slots .slot{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:2px solid #3a342c;background:rgba(40,44,52,.9);color:#c5bda2;font:700 16px/1 system-ui,sans-serif;text-shadow:1px 1px 0 #000}',
     '#dff-slots .slot.on{border-color:#f3ef2c;color:#f3ef2c;background:rgba(93,77,12,.6);box-shadow:0 0 0 2px #5d4d0c}',
     '#dff-wheel .item.on,#dff-wheel .item:active{color:#f3ef2c;text-shadow:1px 1px 0 #5d4d0c;opacity:1}',
@@ -1544,7 +1637,8 @@
   // ---- On-screen button layout (Fn panel > Layout) -----------------------
   // Positions are the button's center as a fraction of the screen, so they
   // survive rotation and different phones. Saved in localStorage.
-  var LAYOUT_KEY = 'dff.android.layout';
+  var LAYOUT_KEY = 'dff.android.layout', LAYOUT_OLD_KEY = 'dff.android.layoutOld';
+  var NAMES_KEY = 'dff.android.names';   // PHONE-FIT: '0' hides the words under the buttons
   var LAYOUT_DEFAULT = {
     opacity: 0.5, size: 1,   // update 123: see-through by default (was 0.8)
     pos: { fn: [0.072, 0.22], tech: [0.93, 0.14], atk: [0.92, 0.34], block: [0.93, 0.55], actbtn: [0.74, 0.72], mysticbtn: [0.94, 0.26], mystichud: [0.68, 0.14],
@@ -1556,9 +1650,59 @@
       n_chat: [0.26, 0.4], n_social: [0.26, 0.2], n_here: [0.5, 0.34] },
     op: {},      // per-button opacity: key -> 0.1..1 (missing = use the global one)
     sz: {},      // update 122: per-button size: key -> 0.5..2 (x the global size)
+    fit: 1,      // PHONE-FIT: the places are worked out from the screen (0: the ones saved before it, as they were)
+    own: {},     // PHONE-FIT: the buttons the player moved himself: key -> 1
+    preset: 'pad',
     custom: []   // buttons the player added: {id, label, target, pos: [x, y]}
   };
   function okPos(p) { return p && p.length === 2 && isFinite(p[0]) && isFinite(p[1]); }
+  // PHONE-FIT: WHERE THE CONTROLLER'S BUTTONS STAND. A place kept as a share of the screen put LT on LB and the d-pad on
+  // the clock, because a button's size was fixed and the page's is not: the same phone is 780 or 960 px wide by its
+  // "Screen zoom". So one measure serves both: a unit is 1/360 of the screen's height - on a phone about 0.18 mm, so 48 of
+  // them are a thumb's 9 mm whatever the zoom - and a button stands so many units in from its side and up from the foot
+  // (a tablet's hands hold it low). A button the player moves is his (layout.own) and stays where he put it.
+  // [side, units in from that side, units down from the top of a phone's 360]
+  var FIT = {
+    pad: {   // the controller: shoulders in the corners, the d-pad left, A B X Y under the right thumb, the menus on top
+      p_LT: ['L', 46, 42], p_LB: ['L', 46, 118], p_Start: ['L', 106, 34], p_Console: ['L', 152, 34], p_Select: ['L', 198, 34],
+      p_Dial: ['L', 112, 106], p_Up: ['L', 190, 126], p_Left: ['L', 146, 170], p_Right: ['L', 234, 170], p_Down: ['L', 190, 214],
+      p_RT: ['R', 46, 42], p_RB: ['R', 46, 118], mystichud: ['R', 156, 39], p_Abil: ['R', 112, 106], mysticbtn: ['R', 166, 106], actbtn: ['R', 220, 106],
+      p_Y: ['R', 112, 176], p_X: ['R', 160, 222], p_B: ['R', 64, 222], p_A: ['R', 112, 268],
+      n_social: ['R', 152, 322], n_chat: ['R', 198, 322], n_here: ['C', 0, 118]
+    },
+    thumb: {   // for two thumbs: everything a fight needs round the right thumb, Attack the biggest
+      p_RB: ['R', 82, 276, 1.45], p_LT: ['R', 162, 292], p_LB: ['R', 164, 224, 0.9], p_Y: ['R', 44, 196, 0.95], p_A: ['R', 104, 196, 0.95],
+      p_X: ['R', 44, 124, 0.9], p_RT: ['R', 104, 124, 0.9], p_B: ['R', 218, 240, 0.9],
+      mystichud: ['R', 110, 39], p_Abil: ['R', 158, 106], mysticbtn: ['R', 212, 106], actbtn: ['R', 218, 173, 0.92],
+      p_Start: ['L', 40, 34], p_Console: ['L', 86, 34], p_Select: ['L', 132, 34], p_Dial: ['L', 46, 106],
+      p_Up: ['L', 190, 66], p_Left: ['L', 146, 110], p_Right: ['L', 234, 110], p_Down: ['L', 190, 154],
+      n_social: ['L', 178, 322], n_chat: ['L', 224, 322], n_here: ['C', 0, 118]
+    }
+  };
+  var FIT_KEY = /^(p_|n_)|^(actbtn|mysticbtn|mystichud)$/;   // the buttons it places
+  var FIT_MID = 262;   // units: where the free middle column begins, on either side
+  // how much bigger a button is drawn now than before, so the old places come back at their old size
+  var OLD_SIZE = { p_Y: 50 / 48, p_X: 50 / 48, p_B: 50 / 48, p_A: 50 / 48, p_RB: 70 / 64, p_LB: 70 / 64, p_RT: 56 / 52, p_LT: 56 / 52, p_Up: 48 / 44, p_Down: 48 / 44,
+    p_Left: 48 / 44, p_Right: 48 / 44, p_Start: 40 / 38, p_Select: 40 / 38, p_Console: 44 / 40, p_Abil: 56 / 46, p_Dial: 56 / 46, actbtn: 56 / 46, mysticbtn: 56 / 46,
+    n_chat: 48 / 40, n_social: 48 / 40 };
+  function fitUnit() {
+    var W = window.innerWidth || 780, H = window.innerHeight || 360;
+    // the keyboard up shortens the page: never less than a long phone's own height
+    return Math.max(0.8, Math.min(1.4, Math.max(H, W * 0.4) / 360, W / 640));
+  }
+  function fitted() { return !!layout.fit && padOn(); }
+  function fitSpot(key) {
+    var f = FIT[layout.preset] || FIT.pad;
+    return f[key] || FIT.pad[key] || null;
+  }
+  // a fitted button's centre, as a share of the screen (what the layout keeps)
+  function fitPos(key) {
+    var d = fitSpot(key);
+    if (!d) return null;
+    var W = window.innerWidth || 780, H = Math.max(window.innerHeight || 360, W * 0.4), u = fitUnit();
+    var x = d[0] === 'L' ? d[1] * u : d[0] === 'R' ? W - d[1] * u : W / 2 + d[1] * u;
+    return [x / W, (H - (360 - d[2]) * u) / (window.innerHeight || 360)];
+  }
   // Update 71: the game's menus (main menu, settings, About, pause menu) drawn smaller to fit a phone. Auto: the
   // screen's height over 520 px (a 390 px tall landscape phone gets 75%), or the size set in Tool > Layout.
   // BUTTON SKINS (update 115): art from three packs the user supplied, embedded as data URIs.
@@ -1779,13 +1923,22 @@
     return 'Combination (auto)';
   }
   var PAD_BTNS = [
-    ['Y', 50, 60, 'Jump'], ['X', 50, 60, 'ReadyWeapon'], ['B', 50, 60, 'Crouch'], ['A', 50, 60, 'Interact'],
-    ['RB', 70, 60, 'SwingWeapon'], ['RT', 56, 66, 'WeaponTechnique'], ['LB', 70, 60, 'BlockParry'], ['LT', 56, 66, 'dodge'],
-    ['Up', 48, 54, 'ThrowItem'], ['Down', 48, 54, 'Ability7'], ['Left', 48, 54, ''], ['Right', 48, 54, ''],
-    ['Start', 40, 49, 'key:Escape'], ['Select', 40, 49, 'game:mode'],
-    ['Console', 44, 49, 'pop:sys'], ['Abil', 56, 68, 'wheel:abil'],   // update 127
-    ['Dial', 56, 68, 'rose:dial']   // update 130/131: the quick dial - the game's rose, slide to choose
+    ['Y', 48, 58, 'Jump'], ['X', 48, 58, 'ReadyWeapon'], ['B', 48, 58, 'Crouch'], ['A', 48, 58, 'Interact'],   // PHONE-FIT: in units
+    ['RB', 64, 54, 'SwingWeapon'], ['RT', 52, 61, 'WeaponTechnique'], ['LB', 64, 54, 'BlockParry'], ['LT', 52, 61, 'dodge'],
+    ['Up', 44, 49, 'ThrowItem'], ['Down', 44, 49, 'Ability7'], ['Left', 44, 49, ''], ['Right', 44, 49, ''],
+    ['Start', 38, 46, 'key:Escape'], ['Select', 38, 46, 'game:mode'],
+    ['Console', 40, 44, 'pop:sys'], ['Abil', 46, 56, 'wheel:abil'],   // update 127
+    ['Dial', 46, 56, 'rose:dial']   // update 130/131: the quick dial - the game's rose, slide to choose
   ];
+  // PHONE-FIT: the word under a cap - short, so it never runs under the next one
+  var CAP_WORD = { 'game:mode': 'Mode', 'key:Escape': 'Menu', 'rose:dial': 'Quick dial', 'wheel:abil': 'Abilities', 'wheel:dial': 'Quick dial', Ability7: 'Racial', ThrowItem: 'Throw',
+    ReadyWeapon: 'Weapon', WeaponTechnique: 'Technique', 'pop:act': 'Actions', 'pop:ride': 'Horse', 'game:social': 'Player' };
+  function capWord(t) {
+    if (!t) return '';
+    if (CAP_WORD[t]) return CAP_WORD[t];
+    var n = actionName(t).replace(/\s*\(.*\)$/, '');
+    return n.length > 11 ? n.slice(0, 10).replace(/\s+\S*$/, '') : n;
+  }
   var _padOn = (function () { try { return localStorage.getItem(PAD_KEY) !== '0'; } catch (e) { return true; } })();
   function padOn() { return _padOn; }
   function setPadOn(v) { _padOn = !!v; try { localStorage.setItem(PAD_KEY, _padOn ? '1' : '0'); } catch (e) { } }
@@ -1797,6 +1950,8 @@
   function padTarget(id) {
     var m = padMap();
     if (Object.prototype.hasOwnProperty.call(m, id)) return m[id];
+    // CO-OP: the two arrows that did nothing are the friend before you (trade, party, a duel) and the spot you show them
+    if (globalThis.__dffPrivateServer && (id === 'Right' || id === 'Left')) return id === 'Right' ? 'game:social' : 'PartyPing';
     for (var i = 0; i < PAD_BTNS.length; i++) if (PAD_BTNS[i][0] === id) return PAD_BTNS[i][3];
     return '';
   }
@@ -1839,6 +1994,20 @@
     if (t === 'ActivateCenterObject') return 'Action';
     return t.indexOf('key:') === 0 ? t.slice(4) : t;
   }
+  // TIP-NAMES: the game's tips say which key does a thing ("[E]", "[F5]") - a phone has none. They say the button: the one
+  // on the screen, as the layout names it, else the quick dial's arm, else where it stands in the Tools panel.
+  var TIP_ROAD = { Inventory: 'Quick dial > Items', CharacterSheet: 'Quick dial > Skills', TravelMap: 'Quick dial > Map', CastSpell: 'Quick dial > Magic', Rest: 'Quick dial > Rest',
+    Transport: 'Action > Transport', HorseMount: 'Action > Transport', HorseSummon: 'Action > Transport', LogBook: 'Menu > Quests', Escape: 'Menu', Tutorial: 'Menu > Tutorials',
+    ModeWheel: 'Mode', ActivateCursor: 'Chat', SocialInteract: '\u263a', Run: 'stick all the way' };
+  globalThis.__dffButtonName = function (action) {
+    if (padOn()) {
+      var same = { ActivateCenterObject: 'Interact', SocialInteract: 'game:social', ModeWheel: 'game:mode', Escape: 'key:Escape' }[action] || action;
+      for (var i = 0; i < PAD_BTNS.length; i++) if (padTarget(PAD_BTNS[i][0]) === same) return capWord(same);
+    }
+    if (TIP_ROAD[action]) return TIP_ROAD[action];
+    for (var t = 0; t < TABS.length; t++) for (var k = 0; TABS[t][2] && k < TABS[t][2].length; k++) if (TABS[t][2][k][2] === action) return 'Tools > All tools > ' + TABS[t][1] + ' > ' + TABS[t][2][k][0];
+    return '';
+  };
   var MENU_SIZE_KEY = 'dff.android.menuSize';
   function menuSizeSaved() {
     var v = parseFloat(localStorage.getItem(MENU_SIZE_KEY) || '');
@@ -1856,7 +2025,18 @@
     var l = JSON.parse(JSON.stringify(LAYOUT_DEFAULT));
     try {
       var saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null');
+      // PHONE-FIT, once: the places saved before it are kept whole (Tools > Layout > My old places) and the controller's
+      // buttons take the new ones; what else was set - see-through, added buttons, the classic buttons' places - stays
+      if (saved && saved.fit === undefined) {
+        if (!localStorage.getItem(LAYOUT_OLD_KEY)) localStorage.setItem(LAYOUT_OLD_KEY, JSON.stringify(saved));
+        saved.fit = 1; saved.own = {}; saved.size = 1;
+        if (saved.sz) for (var fz in saved.sz) if (FIT_KEY.test(fz)) delete saved.sz[fz];
+        localStorage.setItem(LAYOUT_KEY, JSON.stringify(saved));
+      }
       if (saved) {
+        l.fit = saved.fit ? 1 : 0;
+        if (saved.preset === 'thumb') l.preset = 'thumb';
+        if (saved.own && typeof saved.own === 'object') for (var ok in saved.own) if (saved.own[ok] && okPos(saved.pos && saved.pos[ok])) l.own[ok] = 1;
         if (saved.opacity >= 0.1 && saved.opacity <= 1) l.opacity = saved.opacity;
         // update 123, once: the old 80% default becomes the new see-through 50% (a value the player chose stays)
         if (localStorage.getItem('dff.android.transp123') !== '1') {
@@ -1917,20 +2097,30 @@
   }
   function posOf(key) {
     var c = customOf(key);
-    return c ? c.pos : layout.pos[key];
+    if (c) return c.pos;
+    if (layout.fit && FIT_KEY.test(key) && !layout.own[key]) return (padOn() && fitPos(key)) || LAYOUT_DEFAULT.pos[key];
+    return layout.pos[key];
   }
   function setPos(key, p) {
     var c = customOf(key);
-    if (c) c.pos = p; else layout.pos[key] = p;
+    if (c) { c.pos = p; return; }
+    layout.pos[key] = p;
+    if (FIT_KEY.test(key)) layout.own[key] = 1;
   }
   var movable = {}; // key -> element
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-  function sizeOf(key) { return layout.size * (layout.sz && layout.sz[key] ? layout.sz[key] : 1); }
+  function sizeOf(key) {
+    var k = layout.size * (layout.sz && layout.sz[key] ? layout.sz[key] : 1);
+    if (!FIT_KEY.test(key)) return k;
+    if (!fitted()) return k * (padOn() && OLD_SIZE[key] || 1);
+    var d = fitSpot(key);
+    return k * fitUnit() * (key === 'mystichud' ? 0.78 : 1) * (d && d[3] || 1);
+  }
   // Update 122: a game button (#touch-ui .dftouch-btn) is the game's - it re-styles its own transform on every press,
   // so it is moved with left/top and the separate translate / scale properties, inline and !important (the port's
   // own CSS places some of them with !important). Never moved: the game's own place, at its size.
   function placeGame(key, el) {
-    var p = layout.pos[key];
+    var p = /^g_/.test(key) ? layout.pos[key] : posOf(key);
     var st = el.style;
     if (p) {
       if (!el._dffOrig) el._dffOrig = { left: st.left, top: st.top, right: st.right, bottom: st.bottom };
@@ -1958,7 +2148,16 @@
     el.style.opacity = layout.op[key] != null ? String(layout.op[key]) : '';
   }
   function applyLayout() {
-    document.documentElement.style.setProperty('--dff-op', String(layout.opacity));
+    var root = document.documentElement, u = fitUnit(), W = window.innerWidth || 780;
+    root.style.setProperty('--dff-op', String(layout.opacity));
+    // PHONE-FIT: the unit, and the free middle column's width and edge - the HUD's own pieces stand in it
+    root.style.setProperty('--dff-u', u.toFixed(4) + 'px');
+    root.style.setProperty('--dff-side', Math.round(FIT_MID * u) + 'px');
+    root.style.setProperty('--dff-mid', Math.max(160, Math.round(W - 2 * FIT_MID * u)) + 'px');
+    // the hotbar and the bars are drawn no wider than the room between the buttons beside them (510 their own width)
+    root.style.setProperty('--dff-hb', Math.max(0.4, (W - 2 * (layout.preset === 'thumb' ? 246 : 205) * u) / 510).toFixed(3));
+    root.classList.toggle('dff-fit', fitted());
+    root.classList.toggle('dff-nonames', recall(NAMES_KEY) === '0');   // PHONE-FIT: the words under the buttons (Tools > Layout)
     for (var k in movable) place(k);
   }
 
@@ -2004,13 +2203,22 @@
   var SAVE_RE = /^dagger\.(save|saveinfo|saveshot)\.|^dagger\.quicksave$/;
   var AUTO_KEY = 'dff.android.autobackup', LAST_KEY = 'dff.android.backupLast';
   var ASK_KEY = 'dff.android.backupAsk';
+  // BACKUP-KEEP: the chosen folder holds saves this phone does not have (a new install): nothing is written over them until
+  // they are restored, or given up by a tap.
+  var HOLD_KEY = 'dff.android.backupHold', giveUpAt = 0;
+  function backupHeld() { return recall(HOLD_KEY) === '1'; }
+  function holdBackup(on) { remember(HOLD_KEY, on ? '1' : '0'); }
+  function onlyInBackup(o) {
+    var here = localKeys();
+    return o && o.keys ? countSaves(Object.keys(o.keys).filter(function (k) { return here.indexOf(k) < 0; })) : 0;
+  }
   var backupTimer = null, backupNote = '';
   var savesListeners = [];
   function savesChanged() { savesListeners.forEach(function (f) { try { f(); } catch (e) { } }); }
 
   function keepKey(k) {
     if (!k || /^dagger\.(account|online)/.test(k)) return false;   // sign-in secrets stay out
-    if (k === LAST_KEY || k === ASK_KEY) return false;
+    if (k === LAST_KEY || k === ASK_KEY || k === HOLD_KEY) return false;
     return /^dagger\.|^dff\./.test(k);
   }
   function countSaves(keys) {
@@ -2036,6 +2244,14 @@
     var keys = {}, names = localKeys().filter(keepKey);
     var n = countSaves(names);
     if (!n) return 'No saves to back up yet.';
+    if (backupHeld()) {
+      var gone = onlyInBackup(readBackup());
+      if (gone && !(Date.now() - giveUpAt < 10000)) {
+        giveUpAt = Date.now();
+        return 'That folder has ' + gone + (gone === 1 ? ' save' : ' saves') + ' this phone does not have. Restore first, or tap again to write over ' + (gone === 1 ? 'it.' : 'them.');
+      }
+      holdBackup(false);
+    }
     names.forEach(function (k) { try { keys[k] = localStorage.getItem(k); } catch (e) { } });
     var json = JSON.stringify({ app: 'Daggerfall Ultimate', kind: 'saves', version: 1,
       time: new Date().toISOString(), saves: n, keys: keys });
@@ -2082,7 +2298,7 @@
     })();
   }
   function scheduleBackup() {
-    if (!canBackup || !autoBackup()) return;
+    if (!canBackup || !autoBackup() || backupHeld()) return;
     clearTimeout(backupTimer);
     turns = null;   // a save written meanwhile: read them all again
     backupTimer = setTimeout(function () { backupTimer = null; if (saveFolder()) backupInTurns(); }, 3000);
@@ -2134,6 +2350,7 @@
       if (!keepKey(k) || typeof o.keys[k] !== 'string') return;
       try { rawSet.call(localStorage, k, o.keys[k]); } catch (e) { failed++; }
     });
+    if (!failed) holdBackup(false);
     if (failed) return 'Restored, but ' + failed + ' entries did not fit in the game storage.';
     setTimeout(function () { location.reload(); }, 300);
     return 'Restored ' + o.count + (o.count === 1 ? ' save' : ' saves') + '. Reloading...';
@@ -2159,8 +2376,10 @@
   function afterPick(label, say) {
     if (!label) { say('No folder chosen.'); return; }
     remember(ASK_KEY, 'done');
-    if (localSaveCount()) { say('Folder: ' + label + '. ' + backupNow()); return; }
     var o = readBackup();
+    holdBackup(onlyInBackup(o) > 0);
+    if (backupHeld()) { offerRestore(o, label); return; }
+    if (localSaveCount()) { say('Folder: ' + label + '. ' + backupNow()); return; }
     if (o && o.count) offerRestore(o, label);
     else say('Folder: ' + label + '. Saves will be copied there every time the game saves.');
   }
@@ -2921,15 +3140,17 @@
     function say(text) { showBar(text, [['OK', null, true]]); setTimeout(function () { bar.classList.remove('show'); }, 6000); }
     offerRestore = function (o, label) {
       showBar('Found ' + o.count + (o.count === 1 ? ' save' : ' saves') + ' in ' + label + ' (backup from ' + backupAge(o) + '). Restore them?',
-        [['Restore', function () { showBar(restoreBackup(o), []); }, true], ['Not now', null]]);
+        [['Restore', function () { showBar(restoreBackup(o), []); }, true]].concat(localSaveCount()
+          ? [['Use this phone\'s', function () { giveUpAt = Date.now(); say(backupNow()); }]] : [], [['Not now', null]]));
     };
     function askLater() { remember(ASK_KEY, 'never'); }
     function checkBar() {
       if (!canBackup || document.documentElement.classList.contains('dff-ingame')) return;
       var f = saveFolder(), n = localSaveCount(), ask = recall(ASK_KEY);
-      if (f && !n) {
+      if (f && (!n || backupHeld())) {
         var o = readBackup();
-        if (o && o.count) offerRestore(o, f);
+        holdBackup(onlyInBackup(o) > 0);
+        if (o && o.count && (!n || backupHeld())) offerRestore(o, f);
         return;
       }
       if (f || ask === 'never' || ask === 'done') return;
@@ -3060,14 +3281,56 @@
       resetBtn.addEventListener('click', function () {
         if (!window.confirm('Put all buttons back in their default places and sizes? ' +
             'Buttons you added are kept.')) return;
-        var keep = layout.custom;
+        var keep = layout.custom, op = layout.opacity, kind = layout.preset;
         layout = JSON.parse(JSON.stringify(LAYOUT_DEFAULT));
-        layout.custom = keep;
+        layout.custom = keep; layout.opacity = op; layout.preset = kind;
         saveLayout();
         applyLayout();
         show('layout');
       });
       grid.appendChild(resetBtn);
+
+      // PHONE-FIT: the ready-made places, and the ones from before them
+      if (padOn()) {
+        [['pad', 'Controller', 'shoulders in the corners'], ['thumb', 'Two thumbs', 'attack, dodge, block by the right thumb']].forEach(function (k) {
+          var on = !!layout.fit && layout.preset === k[0];
+          var pb = document.createElement('button');
+          pb.type = 'button';
+          if (on) pb.className = 'on';
+          pb.innerHTML = k[1] + '<small>' + (on ? 'in use' : k[2]) + '</small>';
+          pb.addEventListener('click', function () {
+            layout.fit = 1; layout.preset = k[0]; layout.own = {}; layout.size = 1;
+            Object.keys(layout.sz).forEach(function (z) { if (FIT_KEY.test(z)) delete layout.sz[z]; });
+            saveLayout(); applyLayout(); show('layout');
+          });
+          grid.appendChild(pb);
+        });
+        var nb = document.createElement('button');
+        nb.type = 'button';
+        var named = recall(NAMES_KEY) !== '0';
+        if (named) nb.className = 'on';
+        nb.innerHTML = 'Button names<small>' + (named ? 'shown under each button' : 'hidden') + '</small>';
+        nb.addEventListener('click', function () {
+          try { localStorage.setItem(NAMES_KEY, named ? '0' : '1'); } catch (e) { }
+          applyLayout(); show('layout');
+        });
+        grid.appendChild(nb);
+        if (recall(LAYOUT_OLD_KEY)) {
+          var ob = document.createElement('button');
+          ob.type = 'button';
+          if (!layout.fit) ob.className = 'on';
+          ob.innerHTML = 'My old places<small>' + (layout.fit ? 'as they were before' : 'in use') + '</small>';
+          ob.addEventListener('click', function () {
+            var old = null;
+            try { old = JSON.parse(recall(LAYOUT_OLD_KEY)); } catch (e) { }
+            if (!old) return;
+            old.fit = 0; old.own = {}; old.custom = layout.custom; old.opacity = layout.opacity;
+            try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(old)); } catch (e) { }
+            layout = loadLayout(); saveLayout(); applyLayout(); show('layout');
+          });
+          grid.appendChild(ob);
+        }
+      }
 
       function slider(label, min, max, step, value, fmt, onChange) {
         var row = document.createElement('div');
@@ -3285,6 +3548,7 @@
       remember('dff.android.tab', id);
       Array.prototype.forEach.call(tabs.children, function (t) {
         t.classList.toggle('on', t.dataset.id === id);
+        if (t.dataset.id === id) setTimeout(function () { tabs.scrollLeft = t.offsetLeft - (tabs.clientWidth - t.offsetWidth) / 2; }, 0);   // PANEL-TABS: the open one in sight
       });
       grid.innerHTML = '';
       grid.scrollTop = 0;
@@ -3558,6 +3822,7 @@
     // Always available in-game (both Controller and Classic modes) and movable / resizable / fadeable in Layout.
     var actBtn = document.createElement('button');
     actBtn.id = 'dff-actbtn';
+    actBtn.className = 'dftouch-btn';
     actBtn.type = 'button';
     actBtn.setAttribute('aria-label', 'Actions: Minions and Transport');
     actBtn.innerHTML = '<span>Action</span>';
@@ -3679,7 +3944,7 @@
         try { tt.setHeld(false); } catch (e) { }
         aiming = false;
       }
-      document.documentElement.classList.toggle('dff-throwing', aiming);
+      if (document.documentElement.classList.contains('dff-throwing') !== aiming) document.documentElement.classList.toggle('dff-throwing', aiming);   // UI-LIGHT: written on a change
     }
 
     // Floating aim controls while holding Throw: switch pack item or cancel without lifting Throw thumb.
@@ -3708,6 +3973,7 @@
     // and supports holding any skill button (or holding the Mystic button itself) to aim in 3D and release to cast.
     var mysticBtn = document.createElement('button');
     mysticBtn.id = 'dff-mysticbtn';
+    mysticBtn.className = 'dftouch-btn';
     mysticBtn.type = 'button';
     mysticBtn.setAttribute('aria-label', 'Mystic Arts: Akaviri Art and Celestial Seize');
     mysticBtn.innerHTML = '<span>Mystic</span>';
@@ -4300,6 +4566,7 @@
       var otherTrig = id === 'RT' ? 'LT' : 'RT';
       var b = document.createElement('button');
       b.type = 'button';
+      b.className = 'dftouch-btn';   // PHONE-FIT: a touch button by the game's own word, so its buffs, event board and portraits keep clear of it
       b.style.width = d[1] + 'px';
       b.style.height = d[2] + 'px';
       b.style.backgroundImage = 'url(' + (PAD_ART[id] || PAD_ART.Abil) + ')';
@@ -4465,14 +4732,16 @@
       padEls[id] = { b: b, cap: cap };
       pad.appendChild(b);
     });
+    var padForCoop = !!globalThis.__dffPrivateServer;
     function paintPad() {
       PAD_BTNS.forEach(function (d) {
         var e = padEls[d[0]];
         var t = padTarget(d[0]);
-        e.cap.textContent = t ? actionName(t) : '';
+        e.cap.textContent = capWord(t);
         e.b.setAttribute('aria-label', d[0] + (t ? ': ' + actionName(t) : ''));
       });
       document.documentElement.classList.toggle('dff-pad', padOn());
+      applyLayout();   // PHONE-FIT: the shared buttons have a place of their own beside the controller
       if (typeof refreshFight === 'function') refreshFight();
     }
     shield(pad);
@@ -4904,6 +5173,7 @@
         if (o) { el.style.left = o.left; el.style.top = o.top; el.style.right = o.right; el.style.bottom = o.bottom; el._dffOrig = null; }
       } else if (!customOf(key) && LAYOUT_DEFAULT.pos[key]) {
         layout.pos[key] = LAYOUT_DEFAULT.pos[key].slice();
+        delete layout.own[key];
       }
       saveLayout(); place(key); select(key);
     });
@@ -5001,7 +5271,8 @@
         if (movable[key] !== live) movable[key] = live;
         if (key !== 'n_here') {
           var badge = live.querySelector('.dfchat-badge');
-          live.classList.toggle('dff-unread', !!(badge && badge.textContent));
+          var unread = !!(badge && badge.textContent);
+          if (live.classList.contains('dff-unread') !== unread) live.classList.toggle('dff-unread', unread);   // UI-LIGHT
         }
       });
     }
@@ -5090,6 +5361,19 @@
       }
     }
 
+    // MENU-FIT: the window of the game's new skin that is up, by kind ('' none: one of its old screens, or no window)
+    var lastWin = '';
+    function shownNode(n) { return !!n && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden'; }
+    function windowUp() {
+      if (shownNode(document.getElementById('enhanced-travelmap'))) return 'map';
+      if (shownNode(document.getElementById('enhanced-pause'))) return 'pause';
+      var up = document.querySelectorAll('body > [id^="enhanced-"] > .px-over,body > .port-host > .px-over,body > [id^="enhanced-"] > .shell');
+      for (var i = 0; i < up.length; i++) if (shownNode(up[i])) return 'win';
+      if (shownNode(document.querySelector('.dlg-shell:not(.dlg-covered)'))) return 'dlg';
+      var hint = document.querySelector('.notice-stack > .notice:not(.notice-toast):not(.notice-out) > .notice-hint');
+      if (hint && /^(click|tap)/i.test(hint.textContent) && shownNode(hint)) return 'box';   // a tap anywhere puts it away
+      return '';
+    }
     function gameMenuOpen(touchUi) {
       if (typeof globalThis.__dffMenuOpen === 'function') {
         try { return !!globalThis.__dffMenuOpen(); } catch (e) { }
@@ -5117,11 +5401,35 @@
     }
 
     // The open chat box and the Social panel are menus too: the controls under them stand aside, so taps reach them.
+    // PHONE-FIT: the chat's last lines stand under what stands over them in the middle column's left
+    var chatTop = '';
+    function fitStack() {
+      if (!layout.fit || !padOn() || !document.querySelector('.dfchat')) return;
+      var y = 46 * fitUnit();
+      ['.dfparty', '.evhud'].forEach(function (q) {
+        var e = document.querySelector(q);
+        if (!e || e.hasAttribute('data-hm-moved')) return;
+        var r = e.getBoundingClientRect();
+        if (r.height) y = Math.max(y, r.bottom + 4);
+      });
+      var t = Math.round(y) + 'px';
+      if (t !== chatTop) { chatTop = t; document.documentElement.style.setProperty('--dff-chat-top', t); }
+    }
     function chatUp() {
       return !!document.querySelector('.dfchat[data-state="open"]:not([data-hidden="1"]) .dfchat-box, .dfsocial[data-open="1"]');
     }
+    // ANDROID-UI: a card table's panel or the lock-picking window is up: the screen is the game's, its frame rate kept.
+    var atTable = false;
+    function refreshTable(on) {
+      if (on === atTable) return;
+      atTable = playingNow = on;
+      document.documentElement.classList.toggle('dff-table', on);
+      if (on) { closeDrawer(); closeMysticPop(); latchers.forEach(function (f) { f(); }); }
+    }
     var inGame = false, bodyDirty = true;
-    new MutationObserver(function () { bodyDirty = true; }).observe(document.body, { childList: true });
+    function gameUp() { return !!document.getElementById('touch-ui') && !!document.querySelector('.dfcards,.dfiliac,.dfgambit,#lockpick-host'); }
+    // each of them stands on the body: hidden as it opens, not at the next 300 ms look
+    new MutationObserver(function () { bodyDirty = true; refreshTable(gameUp()); }).observe(document.body, { childList: true });
     function refreshInGame() {
       if (document.hidden) return;
       var touchUi = bodyDirty || !watchedTouchUi || !watchedTouchUi.isConnected ? document.getElementById('touch-ui') : watchedTouchUi;
@@ -5136,7 +5444,7 @@
           touchUiObs.observe(touchUi, { childList: true });
         }
       }
-      if (touchUi) tuneNetButtons();
+      if (touchUi) { tuneNetButtons(); fitStack(); }
       if (touchUi && touchUiDirty) {
         touchUiDirty = false;
         tuneGameTouch(touchUi);
@@ -5157,6 +5465,7 @@
       }
       bindMysticHud();
       refreshTactical();
+      if (padForCoop !== !!globalThis.__dffPrivateServer) { padForCoop = !padForCoop; paintPad(); }
       var loading = document.body.classList.contains('ld-up') || !!document.getElementById('enhanced-loading');
       if (document.documentElement.classList.contains('dff-loading') !== loading) {
         document.documentElement.classList.toggle('dff-loading', loading);
@@ -5167,10 +5476,16 @@
         }
       }
       var menu = !!touchUi && !editing && !panel.classList.contains('open') && (gameMenuOpen(touchUi) || chatUp());
+      var win = menu ? windowUp() : '';
+      if (win !== lastWin) {
+        lastWin = win;
+        if (win) document.documentElement.setAttribute('data-dff-win', win); else document.documentElement.removeAttribute('data-dff-win');
+      }
       if (document.documentElement.classList.contains('dff-menu') !== menu) {
         document.documentElement.classList.toggle('dff-menu', menu);
         if (menu) { closeDrawer(); closeMysticPop(); latchers.forEach(function (f) { f(); }); }
       }
+      refreshTable(gameUp());
       var prevMenuUp = menuUpNow;
       menuUpNow = menu || panel.classList.contains('open');
       if (menuUpNow) { closeDrawer(); closeMysticPop(); }

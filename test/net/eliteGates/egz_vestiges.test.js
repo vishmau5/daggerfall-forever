@@ -9,6 +9,7 @@
 // fold, the holder from the breach client's own frame, each door its own (hurtPlayer, savingChance, calculateCastCost,
 // PlayerMotor, createEgSpan, createEgFight, createEgClient).
 import test, { beforeEach } from 'node:test';
+import '../../lawAsWritten.js';   // the original's rule, Daggerfall Ultimate's switches over it off
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { validEgOut, validEgIn } from '../../../src/net/wire.js';

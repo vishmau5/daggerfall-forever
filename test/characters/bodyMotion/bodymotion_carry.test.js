@@ -363,7 +363,7 @@ test('BODY-MOTION THE WIRING, by source: poseAssembly lays the `motion` slot aft
   assert.match(fp, /applyFirstPersonNeck\([^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*assembly\.aimFit = aim \? aim\(skeleton, pose, GRAPH_ROOT, fns\.skelMats\) : null;\n(?:\s*\/\/[^\n]*\n)*\s*assembly\.motionFit = motion \? motion\(skeleton, pose, GRAPH_ROOT, fns\.skelMats\) : null;\n(?:\s*\/\/[^\n]*\n)*\s*assembly\.runFit = run/);
   const arm = readFileSync(new URL('../../../src/combat/fpArm.js', import.meta.url), 'utf8');
   assert.equal((arm.match(/motion: motion\.slot,/g) ?? []).length, 1, 'one pose takes the slot');
-  assert.match(arm, /hold: rifleHold\('third', t\),[^\n]*\n\s*motion: motion\.slot,/, 'the third-person body\'s');
+  assert.match(arm, /hold: rifleHold\('third', t\)(?: \|\| blockHold\('third', t\))?,[^\n]*\n\s*motion: motion\.slot,/, 'the third-person body\'s');
   assert.match(arm, /aimFactor = aimingFactor\(aimFactor, accurateAiming\(upper\), dt\);\n(?:\s*\/\/[^\n]*\n)*\s*motion\.step\(dt, motionWord\(\{\s*cam, third: viewMode === 'third', rig: thirdBuilt, built, dead, hit: !!hitState && !actionState,/, 'stepped after the clips, every frame - a recoil taking the body only out of a blow (PIN MOVED, AUDIT BODY-MOTION MELEE-5: taken mid-blow, the layer let go and the raw attack clip froze the legs)');
   assert.match(arm, /hipLantern\.step\(cam, dt, motion\.stride\(\)\.move > 0\.5 \? motion\.stride\(\)\.phase : /, 'the lantern on the gait\'s stride');
   const features = readFileSync(new URL('../../../src/systems/features.js', import.meta.url), 'utf8');

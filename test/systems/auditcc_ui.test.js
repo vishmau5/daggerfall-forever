@@ -310,7 +310,7 @@ test('AUDIT C&C S5 (decisions D1, D2): A NEED\'S CHIP IS RED EXACTLY WHERE THE L
   });
   // the one law the three surfaces read, said for every stage as the table above (a reader that hands no tier reads
   // the default's)
-  assert.equal(needLevel('sleep', 'tired', { rules: HARD }), 'danger'); assert.equal(needLevel('sleep', 'tired'), 'warn');
+  assert.equal(needLevel('sleep', 'tired', { rules: HARD }), 'danger'); assert.equal(needLevel('sleep', 'tired', { rules: CASUAL }), 'warn');
   assert.equal(needLevel('stiff', 'stiff', { rules: HARD }), 'danger'); assert.equal(needLevel('stiff', 'stiff', { rules: CASUAL }), 'warn');
   assert.equal(needLevel('wet', 'drenched', { rules: HARD }), 'warn');
   // REST6's Waking Salts hold the sleep's penalties and its drain: a Hard Tired and a Casual Exhausted under them cost

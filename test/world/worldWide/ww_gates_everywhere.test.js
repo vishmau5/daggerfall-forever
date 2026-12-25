@@ -209,7 +209,7 @@ test('WW-GATES-EVERYWHERE THE COURT: a province\'s gate\'s court is laid in its 
   assert.deepEqual([court.regionIndex, court.regionName, court.gate], [64, 'Skyrim', n]);
   const w = src('src/scenes/world.js');
   assert.match(w, /const site = gateOmen\?\.siteOf\?\.\(g\.day\);\s+const mine = site\?\.day === g\.day;\n\s+return \{ climateBase: climateType, season: INTERIOR_SEASON, climate: \{ worldClimate: ci, climateType \}, regionIndex: mine \? site\.region : -1, regionName: mine \? site\.regionName : '' \};/, 'the host lays the court in the site\'s region');
-  assert.match(w, /if \(gateOmen\) _gateClearNow = \(\) => \{\n\s+if \(!_gateScan\) return null;\n\s+const day = gateAt\(Date\.now\(\) \+ _sharedOffsetMs\)\.day;/, 'the clearing the Bay\'s lane\'s');
+  assert.match(w, /if \(gateOmen\) _gateClearNow = \(\) => \{\n\s+if \(!_gateScan\) return null;\n\s+const day = gateAt\(gateNowMs\(\)\)\.day;/, 'the clearing the Bay\'s lane\'s');   // PIN MOVED (BF-GATES1, Daggerfall Ultimate): on the gates' own clock, single player's too
 });
 
 // ─── A2c: the scans in the page's idle moments ──────────────────────────────────────────────────

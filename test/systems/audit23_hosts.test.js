@@ -70,8 +70,11 @@ test('AUDIT 23 C5: the shared ticker sink clamps and raises the exhaustion colla
   let collapsed = 0;
   const entity = { ...tickEntity(), fatigue: 5, stats: { strength: 50, endurance: 50 } };
   const ticker = createPlayerTicker(entity, { onExhausted: () => { collapsed++; } });
-  // one minute passes; the default 11-point drain empties the pool
+  // one minute passes; the water's drain, 11 points or 44, empties the pool - PIN MOVED (KIT106, Daggerfall Ultimate): walking
+  // drains nothing by the minute, and comes to no collapse
   ticker.tick(5.1, { running: false, swimming: false });
+  assert.deepEqual([entity.fatigue, collapsed], [5, 0], 'on foot: nothing');
+  ticker.tick(5.1, { running: false, swimming: true });
   assert.equal(entity.fatigue, 0);
   assert.equal(collapsed, 1, 'hitting 0 with health left raises OnExhausted');
   // ...and restoreFatigue clamps at the live MaxFatigue
@@ -126,13 +129,15 @@ test('AUDIT 64 F7: the tally gate and the fatigue gate are DIFFERENT conditions'
   tickPlayerMinutes({ entity: tickEntity(), classicMinutes: 59.9, dt: 1.0, sinks: bandSinks,
     activity: { running: true, runningTally: true }, rolls: () => 0.5 });
   const scaled = (loss) => Math.trunc(loss * FATIGUE_DRAIN_SCALE);   // BALANCE1: each band on exertion's scale
-  assert.ok(drains.includes(scaled(FATIGUE_LOSS.Running)), `the moving runner pays RunningFatigueLoss (got ${drains})`);
+  // PIN MOVED (KIT108, Daggerfall Ultimate): a run pays as it goes (combat/bunnyfall/dodgeCost.js), nothing by the minute
+  assert.ok(!drains.some((n) => n > 0), `the moving runner pays no RunningFatigueLoss (got ${drains})`);
+  assert.ok(scaled(FATIGUE_LOSS.Running) > 0);
   const drains2 = [];
   const standSinks = { ...sinks(), drainFatigue: (n) => drains2.push(n) };
   tickPlayerMinutes({ entity: tickEntity(), classicMinutes: 59.9, dt: 1.0, sinks: standSinks,
     activity: { running: false, runningTally: true }, rolls: () => 0.5 });
   assert.equal(drains2.includes(scaled(FATIGUE_LOSS.Running)), false, 'the STANDING runner pays the default band, not 88');
-  assert.ok(drains2.includes(scaled(FATIGUE_LOSS.Default)), `the standing runner pays DefaultFatigueLoss (got ${drains2})`);
+  assert.ok(!drains2.some((n) => n > 0), `nor the standing runner DefaultFatigueLoss (got ${drains2})`);   // PIN MOVED (KIT106, Daggerfall Ultimate)
 });
 
 test('AUDIT 23 C14 + combat-4: the exterior swing arms drain, tally fully, and never double-count', () => {

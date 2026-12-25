@@ -193,7 +193,7 @@ test('TEMP-UI: the pack\'s live reading IS the minute law\'s - feltNow over the 
   stand(e, BLIZZARD, 2);
   assert.equal(e.survival.felt, live, 'the next minute charges what the pack showed');
   assert.deepEqual(feltCtx(e, e.survival, lastSurvivalFeed(e).ctx).raceId, RACES.Breton);
-  assert.match(read('src/systems/survival/needs.js'), /const ctx = feltCtx\(entity, s, deps\.ctx\);/, 'the law builds its context through the seam');
+  assert.match(read('src/systems/survival/needs.js'), /const ctx = feltCtx\(entity, s, deps\.ctx, entity\?\._mods, now\);/, 'the law builds its context through the seam');
 });
 
 test('TEMP-UI: the HUD plate, executed - UI-CALM: in the bottom-left corner\'s caption, first; hidden with the arc Off, with its part switched off, and before a reading; shown with the number, the word, the way it runs, the strip\'s level and the mark on the scale; written only when what it says changes', async () => {

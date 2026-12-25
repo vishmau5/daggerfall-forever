@@ -306,7 +306,7 @@ export function duelWearDamage(dmg, weapon, attacker) {
   const d = Number.isFinite(dmg) && dmg > 0 ? Math.trunc(dmg) : 0;
   if (!weapon || !d) return 0;
   const top =
-    weaponDamageMods(weapon, baseDamageMax(weapon)) +
+    weaponDamageMods(weapon, baseDamageMax(weapon), attacker) +
     damageModifier(liveStat(attacker, 'strength')) +
     (WEAPON_MATERIAL_MODIFIER[weapon.material] ?? 0);
   return Math.min(d, Math.max(1, top) * DUEL_WEAR_MULT);

@@ -20,6 +20,7 @@
 // spares is a fight near the player (encounters.js fightNear), a party member's foes - puppets in this pool, which run no
 // senses of this player's - too.
 import '../../modsOff.js';
+import '../../lawAsWritten.js';   // the original's rule, Daggerfall Ultimate's switches over it off
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -30,6 +31,7 @@ import { QuestMachine } from '../../../src/systems/quest/machine.js';
 import { mintQuestFoeWave } from '../../../src/scenes/quest/questFoeHost.js';
 import { createExteriorFoes } from '../../../src/scenes/exteriorFoes.js';
 import { createCityGuards } from '../../../src/scenes/cityGuards.js';
+import { playMissSwing } from '../../../src/scenes/hostCombat.js';
 import { areEnemiesNearby, fightNear } from '../../../src/systems/encounters.js';
 import { PlayerWeapon } from '../../../src/combat/playerWeapon.js';
 import { setValue } from '../../../src/systems/settings/settings.js';
@@ -192,14 +194,14 @@ test('ROAD-SPARE the bounty, measured: with the protection off a swing in the fi
 test('ROAD-SPARE the host: world.js builds the road\'s strike over its own street pool (whose law it asks) and the open world alone, and offers it a swing that met nobody in the street - struck, it surfaces; spared, it whooshes and no door behind the traveller is bashed (AUDIT 29g\'s law); nobody, the door\'s (mutants: the struck answer unsurfaced; the open world unasked)', () => {
   const src = rd('src/scenes/world.js');
   assert.match(src, /const livingStrikeRoad = createRoadStrike\(\{ roads: \(\) => livingRoads, open: \(\) => livingWorldOn\(\) && _mode\(\) === 'exterior', collider, cityGuards, hitEffects, playerEntity \}\);/);
-  const at = src.indexOf('{ onMurder: () => _crimeResponse(), onHitSound: guardHitSound, swing }).then((r) => {');
-  assert.ok(at > 0, 'the civilian arm\'s tail');
+  const at = src.indexOf('{ onMurder: (immediate = true) => _spawnGuards(immediate), onHitSound: guardHitSound, swing, checkWitness: checkCrimeWitness, resist: townResist(swing) }).then((r) => {');
+  assert.ok(at > 0, 'the civilian arm\'s tail');   // PIN MOVED (WITNESS, TOWN-FIGHT, Daggerfall Ultimate): a crime seen, and a townsperson who stands to fight, in its options
   const body = src.slice(src.indexOf('{\n', at) + 1, src.indexOf("}).catch((e) => console.error('[civil]', e));", at));
   const tail = (r, road) => {
     const d = { bashed: 0, whoosh: 0, surfaced: 0, road: 0 };
-    new Function('r', 'modes', 'audio', 'surfacePlayer', 'tallySwingSkills', 'swingSoundFor', 'weaponRig', 'playerEntity', 'cam', 'lookFwd', 'livingStrikeRoad', body)(
+    new Function('r', 'modes', 'audio', 'surfacePlayer', 'tallySwingSkills', 'swingSoundFor', 'weaponRig', 'playerEntity', 'cam', 'lookFwd', 'livingStrikeRoad', 'playMissSwing', body)(
       r, { attemptExteriorDoorBash: () => { d.bashed++; return true; } }, { playOneShot: () => { d.whoosh++; } }, () => { d.surfaced++; }, () => {},
-      () => 'swing', { playerWeapon: {} }, {}, { pos: [0, 1.6, 0] }, [0, 0, 1], () => { d.road++; return road; });
+      () => 'swing', { playerWeapon: {} }, {}, { pos: [0, 1.6, 0] }, [0, 0, 1], () => { d.road++; return road; }, playMissSwing);
     return d;
   };
   assert.deepEqual(tail(false, ROAD_STRUCK), { bashed: 0, whoosh: 0, surfaced: 1, road: 1 }, 'a traveller struck down');

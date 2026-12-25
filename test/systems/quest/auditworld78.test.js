@@ -124,7 +124,9 @@ test('AUDIT WORLD7/8 A4/A10/C7/C9: the records and the residue - the machine tic
   // PIN MOVED (AUDIT SCALE B1): world.js listens for one visibilitychange - the account heartbeat's, so a knock waiting
   // as the page hides goes then - and it ticks the heartbeat alone, nothing of the quest machine's
   assert.deepEqual((w.match(/^.*visibilitychange.*$/gm) ?? []).map((l) => l.trim()),
-    ["globalThis.document?.addEventListener?.('visibilitychange', () => { heartbeat.tick(); });"], 'no hidden-tab timer drives it');
+    ["globalThis.document?.addEventListener?.('visibilitychange', () => { heartbeat.tick(); });",
+      // PIN MOVED (PUT AWAY, Daggerfall Ultimate): and the phone's - the game saved as Android puts it away; it saves alone, nothing of the quest machine's
+      "globalThis.document?.addEventListener?.('visibilitychange', () => { if (globalThis.document.visibilityState === 'hidden') putAway(); });"], 'no hidden-tab timer drives it');
   assert.match(rd('src/systems/quest/clock.js'), /a hidden tab runs no frames and charges one step\s*\n\s*\* {2}when it comes back/, 'the constant\'s note');
   assert.match(rd('src/scenes/exterior.js'), /AUDIT WORLD5 C10 \/ WORLD7: the quest clocks' played step, this host's word too/, 'A10: the host\'s import comment');
 });

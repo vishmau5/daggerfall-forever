@@ -213,7 +213,7 @@ test('RW1 rooms R6: both mesh shaders carry the one block and its four lines whe
     const iD = at(main, 'RW_MAIN_DERIVS'), iDisc = at(main, 'discard'), iTex = at(main, 'vec4 tex = texture(uTex, vUV);'), iCut = at(main, 'RW_MAIN_CUTOUT');
     const iEm = at(main, 'vec3 emission = '), iG = at(main, 'RW_MAIN_GLASS'), iAlb = at(main, 'vec3 albedo = '), iRoom = at(main, 'RW_MAIN_ROOM'), iOut = at(main, 'outColor = vec4(');
     assert.ok(iD > 0 && iD < iDisc, `${label}: the derivatives before the first discard`);
-    assert.ok(iTex < iCut && iCut < at(main, 'vec3 n = normalize(vNormal);'), `${label}: the cutout right after the picture`);
+    assert.ok(iTex < iCut && iCut < main.search(/vec3 ng? = normalize\(vNormal\);/), `${label}: the cutout right after the picture`);
     assert.ok(iEm < iG && iG < iAlb, `${label}: the glass between the emission and the albedo`);
     assert.ok(iRoom > iAlb && iRoom < iOut, `${label}: the room before the output`);
   };
@@ -239,7 +239,7 @@ test('RW1 rooms R7: THE FOUR HOSTS - world.js and exterior.js ask for rooms afte
     const s = rd(host);
     const ask = s.indexOf('renderer.setWindowRooms(realWindowsMode());');
     const begin = s.indexOf('renderer.beginFrame(proj, view, sunDirection(minute), WORLD_FRAME);');
-    assert.ok(ask > 0 && begin > 0 && ask > begin && ask - begin < 6000, `${host}: asked after its exterior beginFrame`);
+    assert.ok(ask > 0 && begin > 0 && ask > begin && ask - begin < 9000, `${host}: asked after its exterior beginFrame`);
     assert.equal(s.split('renderer.setWindowRooms(').length - 1, 1, `${host}: once`);
     assert.match(s, /\n {4}outsideView,   \/\/ RW1: the street through a building's glass/, `${host}: the modes are handed the street`);
   }

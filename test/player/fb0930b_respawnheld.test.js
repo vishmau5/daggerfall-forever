@@ -121,7 +121,7 @@ test('RESPAWN-HELD the latch: the arrival\'s latch is up from the teleport\'s fi
   assert.equal(heldWhile(false), false, 'and nothing else here does');
   assert.match(W, /if \(_overlayHeld \|\| _seasonHeld \|\| _rideHeld\) player\.holdFrame\(\);/);   // PIN MOVED (WAGONS1): a rider's held motor too
   assert.match(W, /if \(!_overlayHeld && !_seasonHeld && !_rideHeld\) player\.update\(dt,/);
-  assert.match(W, /if \(!_seasonHeld\) applyFallLanding\(playerEntity, player\.landedFallDistance,/);
+  assert.match(W, /if \(!_seasonHeld && !\(performance\.now\(\) < \(globalThis\.__kit92Grace \?\? 0\)\)\) applyFallLanding\(playerEntity, player\.landedFallDistance,/);   // PIN MOVED (KIT92, Daggerfall Ultimate): nor in the moment after an arrival, the ground still settling under it
   // why the dungeon needed it: its death screen is the mode's own, and the exit takes it before the await
   const r0 = W.indexOf('  function respawnOnlinePlayer() {');
   const r = W.slice(r0, W.indexOf('\n  }\n', r0));

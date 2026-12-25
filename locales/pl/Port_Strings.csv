@@ -13027,3 +13027,108 @@ rvn.page.off,Upiory zemsty są wyłączone w ustawieniach.
 menu.mods.depError,Błąd zależności
 menu.mods.requires,Wymaga
 menu.mods.sharedAssets,Współdzielone zasoby
+cards.rummy.title,Remik
+cards.rummy.press.play,Zagraj w remika
+cards.rummy.press.deal,Rozdaj
+cards.rummy.press.deck,Dobierz z talii
+cards.rummy.press.take,Weź odrzuconą kartę
+cards.rummy.press.lay,Wyłóż
+cards.rummy.press.add,Dołóż do układu
+cards.rummy.press.discard,Odrzuć
+cards.rummy.held,"{n, plural, one {# karta} few {# karty} many {# kart} other {# karty}}"
+cards.rummy.rules,"Zbieraj po 3 lub 4 karty tej samej wartości albo sekwensy co najmniej 3 kart w jednym kolorze. W każdej turze dobierz kartę, wyłóż, co możesz, i odrzuć jedną. Wygrywa ten, kto pierwszy pozbędzie się kart."
+cards.rummy.step.draw,Twoja tura. Dobierz z talii albo weź wierzchnią odrzuconą kartę.
+cards.rummy.step.play,"Wybierz karty do wyłożenia lub dołożenia do układu, a potem odrzuć jedną, by zakończyć turę."
+cards.rummy.step.taken,"Nie możesz odrzucić karty, którą właśnie bierzesz."
+cards.rummy.step.wait,{name} myśli...
+cards.rummy.count,"Talia się skończyła. Punkty na ręce: ty {mine}, {name} {theirs}."
+cards.rummy.log.deck,{name} dobiera z talii.
+cards.rummy.log.take,{name} bierze {card}.
+cards.rummy.log.lay,{name} wykłada {cards}.
+cards.rummy.log.add,{name} dokłada {card} do układu.
+cards.rummy.log.discard,{name} odrzuca {card}.
+homestead.small,Mały dom
+homestead.hall,Główna sala
+homestead.garden,Ogród
+homestead.bedrooms,Sypialnie
+homestead.tower,Wieża maga
+homestead.greenhouse,Szklarnia
+homestead.trophyRoom,Sala trofeów
+homestead.alchemyLab,Pracownia alchemiczna
+homestead.storeroom,Spiżarnia
+homestead.library,Biblioteka
+homestead.armory,Zbrojownia
+homestead.kitchen,Kuchnia
+homestead.tab,Posiadłość
+homestead.claim,Kup tę ziemię ({gold} szt. złota)
+homestead.hint,"Stań przodem do otwartego, dość równego terenu z dala od miast i dróg, a potem go kup."
+homestead.badLand,"Nie można tu budować: teren jest zbyt stromy albo leży za blisko wody, drogi lub miasta."
+homestead.tooMany,"Masz już tyle posiadłości, ile wolno."
+homestead.poor,Potrzebujesz {gold} szt. złota.
+homestead.claimed,Ta ziemia należy do ciebie. Wznieś swój dom przy stole kreślarskim.
+homestead.build,Zbuduj: {name}
+homestead.furnish,Umebluj: {name}
+homestead.done,Ukończono: {name}.
+homestead.mats,"Drewno {timber}, kamień {stone}, żelazo {iron}"
+homestead.buyRest,"Brakuje ci materiałów. Naciśnij ponownie, by dokupić resztę za {gold} szt. złota."
+homestead.cut,Rąb drewno (1 godzina)
+homestead.quarry,Wydobywaj kamień (1 godzina)
+homestead.foes,"Nie, gdy w pobliżu są wrogowie."
+homestead.full,Na stosie nie ma już miejsca.
+homestead.steward,Zatrudnij zarządcę ({gold} szt. złota)
+homestead.hired,Zarządca będzie codziennie gromadził materiały dla posiadłości.
+homestead.style,Zmień wygląd
+homestead.leave,Zrzeknij się tej ziemi
+homestead.leaveSure,"Naciśnij ponownie, by zrzec się tej ziemi wraz z domem."
+homestead.packFirst,"Najpierw spakuj wszystko, co stoi na tej ziemi."
+homestead.left,Zrzekasz się ziemi i odzyskujesz {gold} szt. złota.
+homestead.bench,Stół kreślarski
+homestead.bed,Twoje łóżko
+homestead.stewardName,Zarządca
+features.dffHomesteads.title,Posiadłości
+features.dffHomesteads.note,"Kup ziemię w dziczy i wznieś na niej dom, pokój po pokoju, z karty Posiadłość w trybie budowy."
+castle.keep,Donżon
+castle.walls,Mury obronne
+castle.towers,Wieże
+castle.barracks,Koszary
+castle.chapel,Kaplica
+castle.tab,Zamek
+castle.lord,Lord
+castle.lady,Lady
+castle.title,"{title}, {region}"
+castle.petition,Poproś koronę o tytuł {title} ({gold} szt. złota)
+castle.needs,"Korona wymaga poziomu {level}, reputacji prawnej {legal} w tym regionie i reputacji {noble} wśród jego szlachty. Twoje: {hasLevel}, {hasLegal}, {hasNoble}."
+castle.refused,Korona odrzuca twoją prośbę.
+castle.granted,Korona przychyla się do twojej prośby. Twój tytuł to teraz {title}. Możesz wznieść zamek w tym regionie.
+castle.claim,Wznieś tu swój zamek
+castle.hint,"Stań przodem do szerokiego, dość równego, otwartego terenu z dala od miast i dróg."
+castle.wrongRegion,"Twój zamek musi stać w regionie, którym rządzisz: {region}."
+castle.claimed,Teren wytyczono. Wznieś swój zamek przy stole kreślarskim.
+castle.vault,Skarbiec: {gold} szt. złota. Podatki: {day} szt. złota dziennie.
+castle.withheld,"Region nic ci nie płaci, dopóki jego prawo jest przeciw tobie."
+castle.collect,Opróżnij skarbiec
+castle.collected,Zabierasz ze skarbca {gold} szt. złota.
+castle.tax,Podatki: {rate}
+castle.light,niskie
+castle.fair,uczciwe
+castle.heavy,wysokie
+castle.idle,Nikt nie czeka na twoim dworze. Petenci przychodzą raz w tygodniu.
+castle.plea.harvest,Na dworze: rolnik stracił plony i prosi cię o pomoc.
+castle.plea.debt,Na dworze: wdowa prosi o spłacenie długów jej męża.
+castle.plea.well,Na dworze: mieszkańcy wioski proszą cię o nową studnię.
+castle.grant,Spełnij prośbę ({gold} szt. złota)
+castle.deny,Odmów
+castle.thanks,Lud dobrze mówi o swoim władcy.
+castle.denied,Petent odchodzi z niczym.
+castle.throne,Twój tron
+castle.guard,Strażnik zamkowy
+castle.left,Zrzekasz się zamku. Tytuł pozostaje twój.
+features.dffCastles.title,Władztwo i zamki
+features.dffCastles.note,"Zdobądź tytuł od korony regionu, wznieś tam zamek i rządź z karty Zamek w trybie budowy."
+features.dffRedMoon.title,Czerwony Księżyc
+features.dffRedMoon.note,"Mniej więcej co dwa tygodnie, w losowy dzień, słońce nie wschodzi: na niebie wisi samotny czerwony księżyc, a pod gołym niebem wokół ciebie powstają umarli, dopóki nie padnie ich nekromanta."
+dff.redMoon.eve,"Masser wschodzi dziś w nocy czerwony. Jutro słońce nie wzejdzie, a umarli będą chodzić. Schroń się pod dachem przed północą."
+dff.redMoon.red,"Dziś nie ma słońca. Na niebie stoi samotny czerwony księżyc, a groby się otwierają."
+dff.redMoon.lord,"{name} przybywa po ciebie. Zabij nekromantę, a umarli zaznają spoczynku."
+dff.redMoon.slain,Nekromanta nie żyje. Groby w pobliżu będą ciche do końca dnia.
+dff.redMoon.over,"Czerwony księżyc zachodzi, a jego umarli padają razem z nim. Słońce znów wzejdzie."

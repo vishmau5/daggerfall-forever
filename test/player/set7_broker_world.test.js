@@ -599,7 +599,7 @@ test('SET7 the race: the Broker is a family of her own - she beats what is behin
 
 test('SET7 the host\'s seams: online alone (with the omen), stood each frame right after the gate, on the flats\' axis in the street, raced and armed after the gate in the press, raced and named after it in the plaque, the sale through the law behind the pack\'s carry gate and its clink, the stock and the record the shared clock\'s day, the record in every host\'s save, the window\'s chunk warmed with the doors (mutants: each seam removed) - BROKER-CAGE: her site the omen\'s cage site, her freedom the rite\'s cleared word, her cage drawn beside the circle', () => {
   const w = read('src/scenes/world.js');
-  assert.match(w, /const sigilBroker = gateOmen \? createSigilBroker\(\{/, 'with the omen: online alone');
+  assert.match(w, /const sigilBroker = gateOmen && params\.has\('online'\) \? createSigilBroker\(\{/, 'with the omen: online alone');   // PIN MOVED (BF-GATES1, Daggerfall Ultimate): said out loud, now the omen comes in single player
   assert.match(w, /site: \(\) => gateOmen\.cageSite\(\),/, 'BROKER-CAGE: the breach the clock is about, omen to midnight');
   assert.match(w, /freed: \(day, px, py\) => _relayKeepsRite === false \|\| !!riteHost\?\.isCleared\(day, px, py, _relayKeepsCage !== true\),/, 'BROKER-CAGE: free once every one of the faithful fell - AUDIT C6: the hub\'s word alone where the relay says it; C4: free where the relay stands no faithful');
   assert.match(w, /freedAt: \(day, px, py\) => riteHost\?\.clearedAt\(day, px, py\) \?\? NaN,/, 'AUDIT C8: when the hub said it');

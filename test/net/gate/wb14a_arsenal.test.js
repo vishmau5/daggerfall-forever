@@ -413,7 +413,7 @@ test('WB14a the court wires it: the arsenal judged beside his own blows, the rin
   assert.match(gc, /peril: order \?\? onMe, blindAt: arsenal\.blindAt\(\)/);   // PIN MOVED (WB14d): the blow on my feet his or his Flame's (onMe)
   assert.match(gc, /pull: \(vx, vz\) => !watching\(\) && pull\(vx, vz\)/, 'a watcher is never reeled');
   const w = read('src/scenes/world.js');
-  assert.match(w, /\.\.\.arsenalSeams\(player, \(\) => online, BLOW_PUSH_DECAY\),/);   // PIN MOVED (HOST-SPLIT, at the merge of QUESTLINES): the three seams in one entry, made in the arsenal's module
+  assert.match(w, /\.\.\.arsenalSeams\(player, \(\) => online \?\? soloGateRoom\?\.peer \?\? null, BLOW_PUSH_DECAY\),/);   // PIN MOVED (BF-GATES1, Daggerfall Ultimate): in a single player court, my own seat   // PIN MOVED (HOST-SPLIT, at the merge of QUESTLINES): the three seams in one entry, made in the arsenal's module
   let on = null;
   const pushed = [];
   const S = arsenalSeams({ blowPush: (vx, vz) => pushed.push([vx, vz]) }, () => on, 12);

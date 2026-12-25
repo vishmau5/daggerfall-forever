@@ -713,7 +713,7 @@ test('WORLD-HOVER: the dungeon\'s target list has ONE builder, and the hover rea
   // - but it is still that one list and no other.
   assert.match(ctx, /ground: pickActivatableHit\(eye, d, [\s\S]{0,60}?, collider\),/,
     'the plaque races the same list the press does');
-  assert.match(ctx, /foe: \(\(ft\) => peacefulFoePass\(pickActivatableHit\(eye, d, ft, collider\), ft, doorDistanceOf\(eye, d, api\.dungeonActivationTargets\(\), collider\), getInteractionMode\(\)\)\)\(liveFoeTargets\(foes, 'mobileFoe'\)\),/,
+  assert.match(ctx, /const ft = liveFoeTargets\(foes, 'mobileFoe'\);\n\s*const foeHit = pickActivatableHit\(eye, d, ft, collider\);[\s\S]{0,700}?foe: peacefulFoePass\(foeHit, ft, doorDist, mode\),/,
     '...and the live foes beside it, through the one precedence');
   // BOTH ladders read it, and neither composes one.
   for (const [f, src] of [['src/scenes/worldModes.js', read('src/scenes/worldModes.js')],
@@ -1712,7 +1712,7 @@ test('AUDIT-WH2 L1-F1/F2: the door\'s word is dropped when the ray leaves it, an
   assert.equal((head.match(/return _doorText;/g) ?? []).length, 4,
     'the cache hit and all three misses hand back the same door\'s last word rather than caching a null');
   assert.doesNotMatch(head, /return null;/, 'and none of them caches the negative');
-  assert.match(arm, /_doorText = staticDoorName\('building', \{[\s\S]{0,600}?\}\);\n[\s\S]{0,800}?\n\s+_doorTextKey = key; _doorTextGen = gen; _doorTextHomes = homesV; _doorTextVerbs = verbsSig;\n\s+return _doorText;/,   // HOME1 re-aim: a home's line joins the text before the stamp, and the stamp takes the homes' version; HOME2: and the door's verbs join it (800: their comment and two lines); PIN MOVED (QUEST-RESIDENCE, FIELD BUGS 2026-10-15c): the building's object 438 characters with the quest's name - 600
+  assert.match(arm, /_doorText = staticDoorName\('building', \{[\s\S]{0,900}?\}\);\n[\s\S]{0,1400}?\n\s+_doorTextKey = key; _doorTextGen = gen; _doorTextHomes = homesV; _doorTextVerbs = verbsSig; _doorTextProsperity = prospShift;\n\s+return _doorText;/,   // HOME1 re-aim: a home's line joins the text before the stamp, and the stamp takes the homes' version; HOME2: and the door's verbs join it (800: their comment and two lines); PIN MOVED (QUEST-RESIDENCE, FIELD BUGS 2026-10-15c): the building's object 438 characters with the quest's name - 600
     'the stamp is the LAST thing the success path does');
 });
 
@@ -1809,7 +1809,7 @@ test('AUDIT-WH H4/L2/L3/L4/L6: every host branch that returns above the hover sa
   const rawModeWrites = (wm.match(/^\s*mode = (?!next;)/gm) ?? []);
   assert.equal(rawModeWrites.length, 0,
     `every mode flip goes through setMode - found ${rawModeWrites.length} raw assignment(s) beside it`);
-  assert.equal((wm.match(/^\s*setMode\('(exterior|interior|dungeon)'\);$/gm) ?? []).length, 5,
+  assert.equal((wm.match(/^\s*setMode\('(exterior|interior|dungeon)'\);$/gm) ?? []).length, 6,
     'both ways in, both ways out, and the teardown that forgot');
 });
 
@@ -1849,8 +1849,8 @@ test('AUDIT-WH M1: every family in the ray carries a reach, and the widest of th
     const bare = [...read(f).matchAll(/key: [^\n]*distance: RAY_DISTANCE(?![^\n]*reach)/g)];
     assert.deepEqual(bare.map((m) => m[0].slice(0, 70)), [], `${f}: a family reaching for the ray with no reach of its own`);
   }
-  // PIN MOVED (NOTICE-PANEL): the board that family was is gone from the ray - no board stands in a town
-  assert.doesNotMatch(read('src/scenes/worldModes.js'), /key: `board:/);
+  // PIN MOVED (Daggerfall Ultimate, BOUNTY-BOARDS): boards stand in the streets again, and theirs says its own reach
+  assert.match(read('src/scenes/worldModes.js'), /key: `board:\$\{i\}`,[^\n]*distance: RAY_DISTANCE, reach: STATIC_NPC_ACTIVATION_DISTANCE/);
 });
 
 test('AUDIT-WH M2/M3/M4/M9: the mod\'s own asymmetries, ported as the mod has them', async () => {
@@ -1884,7 +1884,7 @@ test('AUDIT-WH M2/M3/M4/M9: the mod\'s own asymmetries, ported as the mod has th
   // take "(northern)"/"(southern)"). The mod passes false HERE and
   // nowhere else, and the port took the default - so a quest plant
   // stand read a word the mod does not put on it.
-  const plant = { group: 'PlantIngredients1', templateIndex: 3, name: 'Yellow Rose', identified: true };
+  const plant = { group: 'PlantIngredients1', templateIndex: 10, name: 'Yellow Rose', identified: true };
   assert.doesNotMatch(String(questResourceName(plant)), /northern|southern/,
     'the quest stand takes the resolver with the differentiation OFF');
   const { itemLongName } = await import('../../src/systems/item/itemInfo.js');

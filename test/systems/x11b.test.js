@@ -546,7 +546,7 @@ test('X11b hosts: a spell window lands in the slot the CURRENT mode draws', () =
   // module scope. Its lifetime is the window's now, in the commit
   // closure openTradeWindow builds per window.
   assert.ok(!/^\s*let _identifySpell/m.test(s), 'the module-level identify latch is back');
-  assert.ok(s.includes('identifySpell = null } = {}'), 'openTradeWindow does not take the latch');
+  assert.match(s, /identifySpell = null(?:, freeTrade = false)? \} = \{\}/, 'openTradeWindow does not take the latch');   // PIN MOVED (0.9.0): a free trade after it
   assert.ok(s.includes('commitTrade(shelf, m, staged, price, proceeds, identifySpell, '),   // PIN MOVED (AUDIT TOWN-ECON 2 PRICE-1): and the purchase's holiday and guild after it
     'the commit closure does not carry the latch');
 });
@@ -633,6 +633,7 @@ test('X11b: the potion maker really consumes its ingredients now', () => {
   // No door is the offline maker: DFU's own mix, spent by the window's walk.
   const hooks = potionMakerHooks({ player, icons, door: () => null });
   const maker = new PotionMakerWindow(hooks);
+  maker._alchemyMode = 'recipes';   // PIN MOVED (0.9.0): DFU's own mix is the maker's recipe side now - the other holds three ingredients
   const grid = maker.ingredients();
   for (const reagent of [berries, trollBlood, elixirVitae, mercury]) {
     const unit = grid.find((it) => it.group === reagent.group && it.templateIndex === reagent.templateIndex);

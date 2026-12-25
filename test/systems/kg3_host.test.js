@@ -475,7 +475,7 @@ function cardHost({ friendly = false } = {}) {
     isOnlinePage: () => false, mwViewFirstPerson: () => {}, homeTownOf: (b) => b?.townMapId || 0, worldMinutes: () => 0, MINUTES_PER_DAY: 1440,
     RemoteCardTable, mode: 'interior', regularsToStand, regularBark, BARK_MS, showdownWinners: hudm.showdownWinners, HOLDEM_REFUSALS: hudm.HOLDEM_REFUSALS,
     cardPackPrice, buyCardPack, openIliacTableGame: (o) => openIliacTableGame({ ...o, doc }), iliacGrade, skillValue, SKILLS, liveStat,
-    gambitTableOn, openGambitTableGame: (o) => openGambitTableGame({ ...o, doc }), isTouchDevice: () => false, regularLook, seatTopByte, cursorKeyClaimed: () => false, gambitBoardKey, audio: null,
+    playRummyWord: () => 'Play Rummy', gambitTableOn, openGambitTableGame: (o) => openGambitTableGame({ ...o, doc }), isTouchDevice: () => false, regularLook, seatTopByte, cursorKeyClaimed: () => false, gambitBoardKey, audio: null,
     canvas: { clientWidth: W, clientHeight: H, getBoundingClientRect: () => ({ left: 0, top: 0 }), setPointerCapture() {} }, ...hand, CARD_W, CARD_L, chipDiscs, cardMatrix,
     worldViewportRect: () => null, rayDirFromScreen, projectToScreen, performance,
     // the cloth's listeners want a window: the page's own, faked - and the two things that silence them, quiet
@@ -524,7 +524,7 @@ test('KG3 THE HOST\'S WIRING (scenes/worldModes.js\'s card block, run as the six
   assert.equal(door({ gambitStaked: h.api.gambitStaked }, { say: (x) => told.push(x) }, false, stakedSaveRefusal), false, 'the quick save refused');
   assert.equal(door({ gambitStaked: h.api.gambitStaked }, { say: (x) => told.push(x) }, true, stakedSaveRefusal), false, 'the quiet checkpoint too');
   assert.deepEqual(told, [stakedSaveRefusal()], 'said once, to the save pressed');
-  assert.equal(new Function('naval', 'modes', `return (${SAVE_PREVENTED})();`)(null, { gambitStaked: h.api.gambitStaked }), true, 'the pause\'s Save says why');
+  assert.equal(new Function('ohAbyss', '_traveling', 'direnniSiege', 'naval', 'modes', `return (${SAVE_PREVENTED})();`)(null, false, null, null, { gambitStaked: h.api.gambitStaked }), true, 'the pause\'s Save says why');
   // its regulars in the chairs its setup lists (the seat's free chairs, 1 to 3)
   const standing = h.api.cardRegularsNow(0);
   assert.deepEqual(standing.map((r) => [r.key.split(':')[0], Number(r.key.split(':').pop())]).sort(), [['gambit', 1], ['gambit', 2], ['gambit', 3]], 'a regular in each free chair');

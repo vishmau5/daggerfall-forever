@@ -257,7 +257,7 @@ test('AUDIT LIVED1 J (K6): an hour raised from INSIDE a tick is a bare move of t
   ticker.subscribe(() => { ticks++; });
   e.fatigue = 1;   // the minute's drain empties it inside the tick
   t.clock += 1;
-  ticker.tick(1 / 60);
+  ticker.tick(1 / 60, { swimming: true });   // PIN MOVED (KIT106, Daggerfall Ultimate): in the water - walking drains nothing by the minute, and collapses nobody
   assert.equal(inside, true, 'the collapse fired inside the tick');
   // AUDIT LIVED1b K1: ...and its walk is the ticker's catch-up the moment the window in hand is done - a second tick,
   // AFTER the first (never inside it), in the same frame, so no save can come between the raise and its walk

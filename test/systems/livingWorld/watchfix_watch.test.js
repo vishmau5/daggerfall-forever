@@ -339,7 +339,7 @@ test('WATCH-FIX online: the watch\'s record names the resident its watchman stan
   assert.equal(validFoeRecord({ i: 3, t: 146, lr: 'Robert\'); DROP' }), null, 'a record with a bad name is refused whole');
   assert.equal(validFoeRecord({ i: 3, t: 146, lr: 7 }), null);
   const xf = rd('src/scenes/exteriorFoes.js');
-  assert.match(xf, /if \(onWatch && typeof f\.livingFrom\?\.id === 'string' && LIVING_ID_RE\.test\(f\.livingFrom\.id\)\) r\.lr = f\.livingFrom\.id;/, 'the writer: a watch record, its resident\'s id');
+  assert.match(xf, /if \(\(onWatch \|\| f\.townsfolk\) && typeof f\.livingFrom\?\.id === 'string' && LIVING_ID_RE\.test\(f\.livingFrom\.id\)\) r\.lr = f\.livingFrom\.id;/, 'the writer: a watch record, its resident\'s id');   // PIN MOVED (TOWN-FIGHT, Daggerfall Ultimate): and a townsperson who stood to fight
   assert.match(xf, /f\.livingId = typeof r\.lr === 'string' \? r\.lr : null;/, 'the reader: the puppet carries it');
   const w = hostText('src/scenes/world.js');
   assert.match(w, /for \(const f of exteriorFoes\.foes\) if \(f\.puppet && typeof f\.livingId === 'string'\) _livingPeerWatch\.add\(f\.livingId\);\n\s*for \(const p of built\.values\(\)\) p\.population\?\.peerLend\?\.\(_livingPeerWatch\);/, 'the host tells every town');

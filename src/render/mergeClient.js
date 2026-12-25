@@ -1,7 +1,10 @@
+// @ts-check
 // MERGE-THREAD: THE CLIENT of mergeWorker.js. A town's merge is every vertex of its houses turned, copied and measured - sliced
 // (PERF-EXT23) it froze no frame, but all of it was the main thread's, frames on end, as a town streamed in. The worker is
 // made for the first town and let go when none has come for a while: a phone's memory is short. No Worker, one that failed or one that
 // does not answer: the page merges as it always did.
+
+import { pageParam } from '../systems/pageQuery.js';
 
 const IDLE_MS = 20000;
 const ANSWER_MS = 20000;
@@ -11,7 +14,7 @@ const COPY_BYTES = 384 * 1024;
 /** The escape hatch, the terrain worker's shape. */
 const off = () => {
   try {
-    return /[?&]mergethread=off\b/.test(globalThis.location?.search ?? '');
+    return pageParam('mergethread') === 'off';   // PERF-URL: parsed once a search
   } catch {
     return false;
   }

@@ -213,7 +213,12 @@ test('predictThrowArc & thrownItemsHost: durable heavy item damages foe and land
   // Fragile bottle shatters on enemy hit and does NOT drop on the ground
   const bottle = mkItem('UselessItems1', TEMPLATES.Glass_Bottle, { weightInKg: 0.25, potionRecipeKey: 1 });
   const bProfile = computeThrowProfile(bottle, hero, 1.0);
-  const bLaunch = computeThrowLaunch(cam, bProfile);
+  // PIN MOVED (Daggerfall Ultimate): the lob starts eight degrees over the crosshair, so a light, fast bottle thrown dead level
+  // clears a man's head at three metres (the arc shows it) - aimed at the body, it breaks on him
+  const level = computeThrowLaunch(cam, bProfile);
+  assert.equal(predictThrowArc({ origin: level.origin, vel: level.vel, gravity: bProfile.gravity, collider, foes: [foe] }).hitFoe, null, 'level: over his head, and the arc says so');
+  const bLaunch = computeThrowLaunch({ ...cam, pitch: -0.12 }, bProfile);
+  assert.equal(predictThrowArc({ origin: bLaunch.origin, vel: bLaunch.vel, gravity: bProfile.gravity, collider, foes: [foe] }).hitFoe, foe, 'at the body: the arc is on him');
   foe.ai.feet = [0.3, 0, 3.0];
   const prevDrops = dropped.length;
   host.spawnThrownItem(bottle, { origin: bLaunch.origin, vel: bLaunch.vel, profile: bProfile });

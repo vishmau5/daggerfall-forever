@@ -307,7 +307,11 @@ export const MOD_CURATED = Object.freeze({
     'Adamantium', 'Ebony', 'Orcish', 'Daedric']),
   'roads-hazelnut': Object.freeze(['SmoothRoads', 'RiversAndStreams']),
   // WOD-PEAKS: the port's own switch for the mod's mountain spires - off, the landforms' rounded peaks stand instead.
-  'world-of-daggerfall': Object.freeze(['Mountains']),
+  // KIT91 (Daggerfall Ultimate): the World of Daggerfall Project's hand-made land, a switch no page showed. WOD-PEAKS' own moved 2.0's
+  // spires alone, which no list names now (the Project's mountains are models of its own), so the tile offers it no more.
+  'world-of-daggerfall': Object.freeze(['Terrain']),
+  // BF-FORTS (Daggerfall Ultimate): the forts' garrisons and their quests, each a switch of its own that no page showed
+  fortsofdaggerfall: Object.freeze(['People', 'Quests']),
   // DW-D: twenty-four keys in one section, and these six are what a player
   // reaches for first - how far the sea lets you see and how thick it is,
   // how much of it shows through from above, the swim's burst and speed,
@@ -3173,6 +3177,33 @@ export const FEATURES = Object.freeze([
       online: 'player',
       tiers: ALCHEMY_PROGRESSION_TIERS,
     }),
+  }),
+  Object.freeze({
+    id: 'dff-homesteads',
+    group: 'world',
+    get title() { return t('features.dffHomesteads.title', 'Homesteads'); },
+    get note() { return t('features.dffHomesteads.note', 'Buy land in the wilderness and build a house on it, room by room, from the Homestead tab of Build mode.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'homesteads', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
+    id: 'dff-castles',
+    group: 'world',
+    get title() { return t('features.dffCastles.title', 'Lordship and Castles'); },
+    get note() { return t('features.dffCastles.note', 'Earn a title from the crown of a region, raise a castle there and rule it, from the Castle tab of Build mode.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'castles', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
+    id: 'dff-red-moon',
+    group: 'world',
+    get title() { return t('features.dffRedMoon.title', 'The Red Moon'); },
+    get note() { return t('features.dffRedMoon.note', 'About every two weeks, on a random day, there is no sun, only a red moon. The dead rise around you outdoors until their necromancer falls.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'redMoon', initial: true, online: 'player' }),
   }),
   Object.freeze({
     id: 'dff-offline-chapters',

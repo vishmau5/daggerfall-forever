@@ -149,7 +149,7 @@ export function shadowCells(positions, indices, size) {
 export const SHADOW_CELL_SIZE = 16;
 
 export class StaticBatchBuilder {
-  /** @param {{ shadowCell?: number, pieces?: boolean, windows?: ((archive: number, record: number) => boolean) | null }} [opts] shadowCell: LA-AUDIT A1's cell side; 0 (the default)
+  /** @param {{ shadowCell?: number, pieces?: boolean, windows?: ((archive: number, record: number) => boolean) | null, thread?: any, drawCells?: boolean }} [opts] shadowCell: LA-AUDIT A1's cell side; 0 (the default)
    *  builds no cells. pieces: RW1 - every merged sub-mesh also carries one sphere per model that went into it
    *  (`pieces`, [cx, cy, cz, r] each), so a window's glass measured on the screen is that model's, not the whole batch's
    *  (render/realWindows.js: the view out is cropped to the glass a frame met). Off by default: a city pixel's batch

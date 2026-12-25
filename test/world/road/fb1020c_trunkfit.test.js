@@ -141,6 +141,6 @@ test('TRUNK-FIT by source: the world host measures the pixel\'s solid things fir
   assert.match(w, /const trunk = LPT_TRUNKS\[lpt\.key\] \?\? 0;/);
   assert.match(w, /const fit = crown > 0 \|\| \(trunk > 0 && solids\.length\) \? new Float32Array\(centers\.length\) : null;/);
   assert.match(w, /if \(fit\) fit\[i\] = lptFitCap\(lptPathMask, g\.vergeNet, g\.px, g\.py, c\[0\], c\[2\], crown, v\);\n(?:\s*\/\/.*\n)*\s*if \(fit && !wild\[i\]\) fit\[i\] = Math\.min\(fit\[i\], lptTrunkCap\(solids, c\[0\], c\[2\], trunk, v\)\);/, 'the lesser of the two fits, a location\'s tree alone');
-  assert.match(w, /scales\[i\] = \(fit \? Math\.min\(v, fit\[i\]\) : v\) \/ LPT_SCALE_MAX;/, 'the far picture');
+  assert.match(w, /const treeScale = fit \? Math\.min\(v, fit\[i\]\) : v;\n\s*scales\[i\] = treeScale \/ LPT_SCALE_MAX;/, 'the far picture');   // PIN MOVED (KIT111, Daggerfall Ultimate): the one size, the tree's solid body's too
   assert.match(w, /lptGroups\.push\(\{ h: lptHandles\.length - 1, centers, wild, fit \}\);/, 'the near set');
 });

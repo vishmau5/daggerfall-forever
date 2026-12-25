@@ -508,14 +508,15 @@ test('WB9c the seams, by source: the relay judges an `xhit` by applyCrystalHit a
   const relay = read('server/src/index.js');
   assert.match(relay, /if \(m\.k === 'xhit'\) this\._gateFan\(applyCrystalHit\(f, a\.sub, m\.c, m\.d, m\.r, at, now, m\.q\)\);/);   // PIN MOVED (INT11): from `at` - its pose, alive by its word and the count's (test/net/gate/wb11_gate_host.test.js pins it)   // AUDIT WB11 W3: by its blow's sequence
   const w = read('src/scenes/world.js');
-  assert.match(w, /sendCrystal: \(hit\) => !!online\?\.sendGate\?\.\(\{ k: 'xhit', \.\.\.hit \}\),/);
+  assert.match(w, /sendCrystal: \(hit\) => gateSend\(\{ k: 'xhit', \.\.\.hit \}\),/);   // PIN MOVED (BF-GATES1, Daggerfall Ultimate): through the gate's one sender
+  assert.match(w, /const gateSend = \(fr\) => \(soloGateRoom \? soloGateRoom\.send\(fr\) : !!online\?\.sendGate\?\.\(fr\)\);/, 'this device\'s own court in single player, else the relay');
   assert.match(w, /gateCrystals: \(\) => gateCourt\?\.crystalTargets\(\) \?\? null,/);
   assert.match(w, /onCrystalHit: \(hit\) => !!gateCourt\?\.crystalHit\(hit\),/);
   const wm = read('src/scenes/worldModes.js');
   assert.match(wm, /gateCrystals: \(\) => host\.gateCrystals\?\.\(\) \?\? null,/);
   assert.match(wm, /onCrystalHit: \(hit\) => !!host\.onCrystalHit\?\.\(hit\),/);
   const dc = read('src/scenes/dungeonContext.js');
-  assert.match(dc, /if \(f\.crystal != null\) return bossSight\(eye, inViewFn, f\);/);
+  assert.match(dc, /if \(f\.crystal != null\) return bossSight\(eye, inViewFn, f, lookDir\);/);
   assert.match(dc, /for \(const cr of gateCrystalBodies\(\)\) \{ cr\._backFacing = false; live\.push\(cr\); \}/);
   assert.match(dc, /if \(foe\.crystal != null\) \{ hitEnemy = true; swingOnCrystal\(foe, damage\); continue; \}/);
   assert.match(dc, /const landOnCrystal = \(cr, damage, r\) => \{ damage \+= takeOwed\(cr\.entity\); return isDelveCrystal\(cr\.crystal\) \? delve\.hit\(cr\.crystal, damage, r\) : sdRemnant \? sdRemnant\.heartHit\(\{ c: cr\.crystal, d: damage, r \}\) : !!opts\.onCrystalHit\?\.\(\{ c: cr\.crystal, d: damage, r \}\); \};/);   // PIN MOVED (DELVE II DLV4): a dungeon encounter's piece, to its host; PIN MOVED (SD8c): a Heart's of the Reset in the Hour; PIN MOVED (FIELD BUGS 2026-10-12g OPEN-HAND): and the follow-up the blow owes

@@ -93,7 +93,7 @@ test('DISC23-B2: the PROFILE carries the skin - every set as its own picture, th
     const tiles = () => find(card.root, hasClass('skintile'));
     const worn = () => tiles().filter((t) => t.attrs['aria-pressed'] === 'true').map((t) => find(t, hasClass('skinname'))[0].textContent);
     const wornHeads = () => heads().map((h) => find(h, hasClass('skinname'))[0].textContent);
-    assert.deepEqual(wornHeads(), ['Light Fighter (female)', 'Light Fighter (female)'], 'the first set on foot and in the saddle');
+    assert.deepEqual(wornHeads(), ['Light Fighter (female)', 'Medium Fighter (male)'], 'the switches\' own defaults on foot and in the saddle');
     assert.equal(find(card.root, hasClass('skinhint')).length, 1, 'until one is chosen, the others see the class - and the card says so');
     heads()[0].onclick();
     assert.equal(tiles().length, sets.foot.length);

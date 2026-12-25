@@ -6,6 +6,8 @@
 
 import { bountyHash } from '../systems/bounty/bountyBoard.js';
 import { trs, multiply } from '../world/mat4.js';
+import { drawSeen } from './decor/decorRoom.js';   // PERF-WAGON: one mesh by the street's view test
+import { sphereAabb } from '../render/frustum.js';
 import { onFloatingFrame } from '../player/collider.js';
 import { getFortPreset, pickFortPresetName } from '../world/bountyFortPresets.js';
 
@@ -291,7 +293,8 @@ export function createBountyForts(deps) {
   }
 
   /** Draw forts in the world pass. */
-  function draw(r) {
+  /** `cull` the street's view test (scenes/world.js yardCull): a piece out of the view and of every shadow's reach is not drawn. */
+  function draw(r, cull = null) {
     if (!r?.drawMesh) return 0;
     let n = 0;
     for (const f of forts.values()) {
@@ -300,8 +303,8 @@ export function createBountyForts(deps) {
       const t = deps.pixelTranslation(f.px, f.py);
       const pm = trs(t[0], t[1], t[2], 0, 0, 0);
       for (const m of f.models) {
-        r.drawMesh(m.gpu, multiply(pm, m.local, _world), pixel?.texRemap ?? null);
-        n++;
+        const at = multiply(pm, m.local, _world);
+        if (drawSeen(r, cull, cull ? sphereAabb(m.gpu.bounds, at) : null, m.gpu, at, pixel?.texRemap ?? null)) n++;
       }
     }
     return n;

@@ -10,6 +10,7 @@
 
 import '../modsOff.js';
 import { test } from 'node:test';
+import { esRelicCodexRows } from '../../src/systems/esRelics/esRelicsStore.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
@@ -125,7 +126,7 @@ test('LOOT10: the page - every record (the thirty, and AUDIT LOOT F8 a registere
   const sets = CX.codexSets();
   assert.equal(sets.reduce((n, s) => n + s.pieces.length, 0), AETHERIC_RECORDS.length);
   assert.deepEqual(CX.codexCount(), { legendary: 1, legendaries: LR.allLegendaries().length, aetheric: 0, aetherics: AETHERIC_RECORDS.length, gilded: 0, gildeds: GILDED_RECORDS.length }, 'GILDED1: and the Gilded rung\'s records (PIN MOVED, GILDED2: three; KETCH: five)');
-  assert.equal(GILDED_RECORDS.length, 5, 'GILDED2: the Hourlock, the Dragonfire Oath and the Sunken Sovereign; KETCH (PIN MOVED): Volendrung\'s Echo and the Ketchmaster\'s Word');
+  assert.equal(GILDED_RECORDS.length, 6, 'PIN MOVED (CITY-EVENTS, Daggerfall Ultimate): Retribution\'s Call; GILDED2: the Hourlock, the Dragonfire Oath and the Sunken Sovereign; KETCH (PIN MOVED): Volendrung\'s Echo and the Ketchmaster\'s Word');
 });
 
 test('LOOT10: the imprint - a known, unworn Rare takes a found power of its group, once, for 20 shards and 5,000 gold; its card and its power', () => {
@@ -187,7 +188,7 @@ test('LOOT10: the pages - the Codex alone from the pack, the Imprint at the guil
       assert.equal(shell.attrs['aria-label'], CODEX_TITLE);
       assert.equal(one(shell, 'reforge-tabs').attrs.hidden, '', 'one page: no tabs');
       const rows = kids(shell, 'codex-row');
-      assert.equal(rows.length, LR.allLegendaries().length);
+      assert.equal(rows.length, LR.allLegendaries().length + esRelicCodexRows().length);   // PIN MOVED: the Elder Scrolls Relics' own rows below
       assert.equal(rows.filter((r) => r.classList.contains('found')).length, 1);
       const nw = rows.find((r) => r.dataset.record === 'nightwhisper');
       assert.equal(one(nw, 'broker-name').textContent, 'Nightwhisper');

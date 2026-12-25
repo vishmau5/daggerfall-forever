@@ -55,7 +55,7 @@ const family = (m, id) => m.families.find((f) => f.id === id);
 
 test('GROWTH1 THE TAB: Growth stands after Stats in the window\'s one list; a landing names it, a page of it, or a family\'s guide - each a Growth landing, no other tab\'s (mutants: the tab left out; a family landing unread; the leaf drifting from the tab)', () => {
   const menu = rd('src/ui/enhanced/enhancedMenu.js');
-  assert.match(menu, /const PAUSE_TABS = Object\.freeze\(\[\['quests', 'Quests'\], \['stats', 'Stats'\], \['growth', 'Growth'\], \['holdings', 'Holdings'\],/);
+  assert.match(menu, /const PAUSE_TABS = Object\.freeze\(\[\['quests', 'Quests'\], \['stats', 'Stats'\], \['growth', 'Growth'\], \['bestiary', 'Bestiary'\], \['holdings', 'Holdings'\],/);
   assert.match(menu, /growth: pauseGrowth,/);
   assert.match(menu, /else if \(growthPageAt\(at\)\) pauseTab = 'growth';/);
   assert.match(menu, /resetGrowthTab\(at\);/);

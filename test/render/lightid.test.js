@@ -45,6 +45,7 @@ test('LIGHT-ID: THE ONE CONSTRUCTION SEAM - no light is written into a frame\'s 
     if (rel === 'src/render/lightId.js') continue;
     readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
       const code = line.replace(/\/\/.*$/, '');
+      if (/\b_iconPt\[0\]/.test(code)) return;   // the parry icon's place on the screen, no light
       if (LITERAL.some((re) => re.test(code))) hits.push(`${rel}:${i + 1}: ${line.trim().slice(0, 100)}`);
     });
   }

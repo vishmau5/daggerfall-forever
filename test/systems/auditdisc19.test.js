@@ -21,6 +21,7 @@
 //   D1 the stale-chunk notice was set mid-build at 1.5 s and ran off the classic panel.
 //   B1 the underground candle burned the dungeon's shared colour, not its own white.
 import '../modsOff.js';
+import '../lawAsWritten.js';   // the town's defenders are spared (Daggerfall Ultimate's `Strike anyone` off)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

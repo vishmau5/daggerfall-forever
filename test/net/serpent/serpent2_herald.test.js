@@ -363,7 +363,7 @@ test('SERPENT2 client: the omen finds the site AHEAD of the bells (from its quie
   none.frame();
   assert.equal(none.ahead(), null, 'no site found: nothing said');
   const w = rd('src/scenes/world.js');
-  assert.match(w, /const serpentFrame = \(\) => \{\n\s*try \{ serpentOmen\?\.frame\(\); \}[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*try \{ const a = serpentOmen\?\.ahead\?\.\(\); if \(a && !a\.site\.told\) socialLink\(\)\?\.sendSerpentSite\?\.\(a\.day, a\.site\.sx, a\.site\.sz, a\.site\.near\); \}/, 'on the serpent\'s frame, after its omen');   // PIN MOVED (WW7-12): a site the hub told is never said back
+  assert.match(w, /const serpentFrame = \(\) => \{\n\s*soloSerpent\?\.tick\(\);[^\n]*\n\s*try \{ serpentOmen\?\.frame\(\); \}[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*try \{ const a = serpentOmen\?\.ahead\?\.\(\); if \(a && !a\.site\.told\) socialLink\(\)\?\.sendSerpentSite\?\.\(a\.day, a\.site\.sx, a\.site\.sz, a\.site\.near\); \}/, 'on the serpent\'s frame, after its omen');   // PIN MOVED (WW7-12): a site the hub told is never said back
 });
 
 test('SERPENT2 config: the role is a var beside the gate\'s, empty by default (the gate\'s pinged); the webhook is the gate\'s secret; the relay reads the serpent\'s role by the name the bible gives', () => {
@@ -398,7 +398,7 @@ test('SERPENT2 timers: the serpent\'s row through its day - its rising counted d
   assert.equal(rowsAt(T.omenAt + 1000)[0].where, null, 'no host: nowhere named');
   assert.deepEqual(rowsAt(T.soundAt + SERPENT_DIVE_MS).map((r) => [r.id, r.title, r.at]), [[`serpent:${DAY + 2}`, 'Sethrakul rises', N.riseAt]], 'gone: the clock is about the next');
   // its kind in the window: after the gate's, in its waters' own colour, named in the button
-  assert.deepEqual(TIMER_KINDS.slice(0, 2), ['gate', 'serpent']);
+  assert.deepEqual(TIMER_KINDS.slice(0, 3), ['invasion', 'gate', 'serpent']);   // PIN MOVED (CITY-EVENTS, Daggerfall Ultimate): the Invasion's row before them
   assert.ok(ENHANCED_CSS.includes(`.px-timerswin .tm-serpent { --tm-kind: ${SERPENT_RING_MAP_CSS}; }`));
   assert.match(rd('src/ui/enhanced/enhancedTimers.js'), /"Timers: the provinces' turns, gates, the sea serpent, the Abyss Dungeon, the Starfall, the Sky-Ketch, raids, battles and resets"/);   // PIN MOVED (AUDIT FRONTS B13): the provinces' turns first; PIN MOVED (SD2c): the Super dungeon's row beside the serpent's; ABYSS-NAME: named the player's way; STAR6: the Starfall's; KETCH: the Sky-Ketch's
   const w = rd('src/scenes/world.js');

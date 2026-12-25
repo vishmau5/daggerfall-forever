@@ -4,6 +4,7 @@
 // now (ai/tactics.js targetFeet, judgedHere), and the sand's draw range reaching AUDIT TELL's shards as it reaches the
 // live marks.
 import '../modsOff.js';
+import '../lawAsWritten.js';   // the original's rule, Daggerfall Ultimate's switches over it off
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { setPref } from '../../src/systems/uiPrefs.js';

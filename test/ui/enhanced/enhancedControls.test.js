@@ -220,7 +220,7 @@ test('KB1: the pane draws the standard\'s groups - every action once, the two DF
   const all = ACTION_GROUPS.flatMap((g) => g.rows.map((r) => r.action));
   assert.equal(new Set(all).size, all.length, 'no action in two groups');
   assert.deepEqual([...all, ...HIDDEN_ACTIONS].sort(), [...ACTIONS].sort(), 'every action is in a group, or hidden');
-  assert.deepEqual([...HIDDEN_ACTIONS], ['ToggleConsole', 'Slide'], 'hidden: DFU\'s console key (no console) and Slide (read by nothing in DFU either)');
+  assert.deepEqual([...HIDDEN_ACTIONS], ['ToggleConsole', 'Slide', 'UndeadDetonate'], 'hidden: DFU\'s console key (no console), Slide (read by nothing in DFU either) and the minions\' detonation (Corpse Explosion\'s now)');
   assert.deepEqual(ACTION_GROUPS.filter((g) => g.mod).map((g) => g.mod), ['handheld-torches', 'eye-of-the-beholder', 'travel-options', 'horse-cart-and-cargo', 'come-sail-away', 'project-legacy']);   // CSA-D: the helm's two keys; LEGACY1: the family tree
   const torches = 'handheld-torches';
   const was = modSetting(torches, 'Enabled');
@@ -320,6 +320,7 @@ test('FIX-F: a key held under a modifier binds the COMBO', () => {
     // itself (EVENT_MODIFIERS excludes its own two codes).
     keyBtn(view, 'Sneak').onclick();
     doc.listeners[0].fn(keyEvent('ControlRight', { ctrlKey: true }));
+    answer(view, true);   // PIN MOVED (MYSTIC-WHEEL, Daggerfall Ultimate): the arts' wheel holds Right Ctrl - asked for, and given up
     assert.equal(currentDict(controlsStaging()).get('Sneak'), 'ControlRight');
   });
 });

@@ -110,7 +110,7 @@ test('AUDIT LIVED1b K1 (K2): a collapse fired from inside a round walks its hour
   ticker.subscribe(() => { ticks++; });
   e.fatigue = 1;
   t.clock += 1;
-  ticker.tick(1 / 60);
+  ticker.tick(1 / 60, { swimming: true });   // PIN MOVED (KIT106, Daggerfall Ultimate): in the water - walking drains nothing by the minute, and collapses nobody
   assert.equal(inside, true);
   assert.equal(ticks, 2, 'the window in hand, then the hour\'s own walk');
   assert.equal(e.lastGameMinutes, Math.floor(ownMinutes()), 'walked this frame');

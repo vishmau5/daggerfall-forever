@@ -27,7 +27,7 @@ const flat = (/** @type {number[]} */ a, /** @type {number[]} */ b) => Math.hypo
 const alive = (/** @type {any} */ f) => !!f && !f.dead && (f.entity?.health ?? 1) > 0;
 /** The map pixel of the town the player is outdoors in (DFU's CurrentMapID & 0xfffff), or -1. The DFLocation keeps its map id
  * in mapTableData; it has no mapId of its own. */
-const townPixel = (/** @type {any} */ t) => (t ? mapPixelId(t.loc?.mapTableData?.mapId ?? (t.py * 1000 + t.px)) : -1);
+const townPixel = (/** @type {any} */ t) => (t ? mapPixelId(t.loc?.mapTableData?.mapId ?? (t.py * 1000 + t.px)) : -1);   // BAY-OWN: MapsFile's own id, asked against the forts' (fortQuestLaw.js mapPixelId)
 const foeName = (/** @type {any} */ foe) => String(foe?.displayName || foe?.symbol?.name || '');
 
 /** The UI the world host borrows from the mode host (worldModes.js): a message box, a yes/no, a pick list, an offer. */

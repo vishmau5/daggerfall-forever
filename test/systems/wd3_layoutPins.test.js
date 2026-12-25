@@ -251,7 +251,7 @@ test('WD3 an interior\'s cached scene carries its town\'s layout through the sav
   assert.match(src('src/systems/banking.js'), /return regionDeeds\(houses, regionIndex\)\.some\(\(d\) => d\.buildingKey === buildingKey && deedStands\(d\) && deedHeldIn\(d, mapId\)\);/);
   // AUDIT WD3 R4: stamped with the layout the visit began in
   assert.match(W, /_visitLayout = visitLayoutNow\(\);/);
-  assert.match(W, /const visitLayoutNow = \(\) => \{ const k = layoutLocationKeyOfMapId\(questSceneCtx\?\.\(\)\?\.mapId \?\? 0\); return k != null \? layoutStampAt\(k\) : null; \};/);
+  assert.match(W, /const visitLayoutNow = \(\) => layoutStampOfVisit\(questSceneCtx\?\.\(\)\?\.mapId \?\? 0, host\.currentLocation\?\.\(\)\);/);   // PIN MOVED (the original's #1778): one law, a town with no known key read by its own blocks (test/world/layoutRoomKey.test.js)
 });
 
 test('WD3 the discoveries: a town\'s found buildings carry the layout they were found in, through the save; a load where the layout moved forgets them (the town itself stays found), a town in its layout or one the host cannot place keeps them', () => {

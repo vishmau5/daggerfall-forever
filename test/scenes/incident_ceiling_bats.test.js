@@ -222,7 +222,8 @@ test('bats review: every host passes centreOffset; the watch sizes its capsule t
   // only where they read a FOE (`missileHitsFoe(m.pos`, plus the shared
   // flight's foe arm `missileHitsCapsule(m.pos, t.feet`). Revert any
   // contact site to a point and its file drops below its number.
-  const CENTRE = /const c = \[[fg]\.ai\.feet\[0\], [fg]\.ai\.feet\[1\] \+ \([fg]\.ai\.height \?\? (?:CAPSULE_HEIGHT|1\.8)\) \/ 2, [fg]\.ai\.feet\[2\]\]/g;
+  // PIN MOVED (Bunnyfall 0.2.245, Daggerfall Ultimate): the swing's canSee reads the height once, `h`, for the reach's own capsule too (combat/meleeSight.js)
+  const CENTRE = /(?:const h = ([fg])\.ai\.height \?\? (?:CAPSULE_HEIGHT|1\.8);\n\s*const c = \[\1\.ai\.feet\[0\], \1\.ai\.feet\[1\] \+ h \/ 2, \1\.ai\.feet\[2\]\]|const c = \[[fg]\.ai\.feet\[0\], [fg]\.ai\.feet\[1\] \+ \([fg]\.ai\.height \?\? (?:CAPSULE_HEIGHT|1\.8)\) \/ 2, [fg]\.ai\.feet\[2\]\])/g;
   const FOE_CONTACT = /missileHitsFoe\(m\.pos|missileHitsCapsule\(m\.pos, t\.feet/g;
   for (const [f, centres, contacts] of [
     ['src/scenes/dungeonContext.js', 1, 3], ['src/scenes/exteriorFoes.js', 1, 0],

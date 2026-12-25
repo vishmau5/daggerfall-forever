@@ -1,3 +1,4 @@
+// @ts-check
 // MERGE-THREAD: a pixel's static merge (staticBatch.js), off the frame. The page sends each model once and the list of its
 // placements; this adds them in the page's own order through the same builder and hands the merged arrays back, moved, not copied.
 import { StaticBatchBuilder } from './staticBatch.js';

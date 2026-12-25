@@ -13,6 +13,7 @@ import { stealthChance, STEALTH_MAX_DISTANCE, SIGHT_RADIUS } from '../../src/cha
 import { foeAlerted, foeHostile, areEnemiesNearby } from '../../src/systems/encounters.js';
 import { isLocalPlayerTarget, PLAYER_TARGET } from '../../src/characters/enemy/enemyTargets.js';
 import { drawWildMarks, destroyWildMarks, wildMarksMounted, wildMarkScale, wildMarkAlpha, WILD_MARK_RANGE, WILD_MARKS_MAX, WILD_MARKS_IDLE_MS } from '../../src/ui/wild/wildMarks.js';
+import { createBandTrailLost } from '../../src/systems/travel/bandTrailLost.js';
 import { fakeDoc } from '../decorFakes.mjs';
 
 const W = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
@@ -180,7 +181,7 @@ test('WILD-ALERT host wiring: the pools leave the gated foe off its list (the ta
   assert.match(sh, /playerCrouching = false, wildUnaware = null \} = \{\}\)/);
   assert.match(sh, /\n\s*wildUnaware,\n\s*playerEntity: playerEntity \?\? entity,/);
   assert.match(W, /wildUnaware: \(f\) => wildGated\(f\),/);
-  assert.match(W, /wildFoesFrame\(foeDt\);[^\n]*\n\s*(?:const frame\w+ = \(\) => \{   \/\/ PERF-V8\n\s*)?if \(\(modes\?\.mode \?\? 'exterior'\) === 'exterior'\) \{\n[^\n]*\n\s*exteriorFoes\.update\(foeDt, _pf, cam\.pos, _foeSenses\(\)\);/);   // PERF-V8 (PIN MOVED): the pool update a closure of its own
+  assert.match(W, /wildFoesFrame\(foeDt\);[^\n]*\n\s*(?:const frame\w+ = \(\) => \{   \/\/ PERF-V8\n\s*)?(?:if \([^\n]*direnniSiege\?\.active\) direnniSiege\.abandon\(\);\n\s*)?if \(\(modes\?\.mode \?\? 'exterior'\) === 'exterior'\) \{\n[^\n]*\n\s*exteriorFoes\.update\(foeDt, _pf, cam\.pos, _foeSenses\(\)\);/);   // PERF-V8 (PIN MOVED): the pool update a closure of its own
   assert.match(W, /areEnemiesNearby\(\[\.\.\.cityGuards\.guards, \.\.\.wildSeen\(exteriorFoes\.foes\)\]\)/, 'the journey\'s stop');
   assert.match(W, /danger: \(\) => duelEnemyNear\(\) \|\| \(!playerEntity\.staffHidden && areEnemiesNearby\(wildSeen\(exteriorFoePool\(\)\)\)\) \|\| navalHostileNear\(\),/, 'the view\'s danger');   // PIN MOVED (TIME-DILATION: a hostile ship too)
   assert.match(W, /if \(!foeAlerted\(f\) \|\| !f\.ai\.feet \|\| f\.ai\.unreachable\) continue;/, 'the clock held for an alerted foe alone');
@@ -203,6 +204,7 @@ test('WILD-ALERT host run: A BAND NOTICES ON THE CHECK - lifted bandFrame over t
       worldTimeScale: () => 60, bandPlace: (b) => b.at, bandMake: () => ({ mobileTypes: [1, 2], name: 'Orc' }), bandPeerChase: () => null,
       playerAfloat: () => false, journeyMet: () => null, owSaySpent: () => {},
       wildBands: createWildAlert({ rng: () => die }), wildStealth: () => stealth,
+      bandTrailLost: createBandTrailLost({ wanderPlaceOf: (b) => b.at }), bandAttacked: () => false, sayBandAvoided: () => {},   // the original's #1884: a band that lost the trail walks back
     };
     const names = Object.keys(d);
     const f = new Function('d', 'law', `const { ${names.join(', ')} } = d;

@@ -988,7 +988,7 @@ test('WB12d the omen\'s order: right after the omen\'s line, before tonight\'s m
   assert.deepEqual(run({ ready: false }).said.slice(1), [marks, pt]);
   const w = read('src/scenes/world.js');
   assert.match(w, /riteBroken: \(day, s\) => !!riteHost\?\.isBroken\(day, s\?\.px, s\?\.py\),/);
-  assert.match(w, /riteReady: \(\) => !!online\?\.riteOk,/);
+  assert.match(w, /riteReady: \(\) => _soloGates \|\| !!online\?\.riteOk,/);   // PIN MOVED (BF-GATES1, SOLO-RITE, Daggerfall Ultimate): in single player this device keeps the rite
 });
 
 test('AUDIT WB12d (D2): the Summoner by his own name in the classic lines - "You see the Summoner.", "The Summoner just died." and "The Summoner (dead)"; the faithful by their careers (mutants: each line by his kind)', () => {
@@ -1101,7 +1101,7 @@ test('WB12d the world host by source: the host made beside the gate on the camps
   const deps = w.slice(at, w.indexOf('}) : null;', at));
   assert.match(deps, /omen: \(\) => gateOmen\.nearCurrent\(\),/);   // PIN MOVED (WW2): the nearest gate's - its circle stands where the player is
   assert.match(deps, /fellAt: \(day\) => gateLink\?\.fellAt\(day\) \?\? null,/);
-  assert.match(deps, /online: \(\) => !!online\?\.riteOk,/);
+  assert.match(deps, /online: \(\) => _soloGates \|\| !!online\?\.riteOk,/);   // PIN MOVED (SOLO-RITE, Daggerfall Ultimate)
   assert.match(deps, /return exteriorFoes\.spawnFoe\(career, \[x, y, z\], \{ \.\.\.o, placed: true, groundAlign: \{ hitDist: hitDistance\(hit\) \} \}\);/);   // PIN MOVED (STAR-MASTER-FLED): the rite's options whole - its yaw, site, transient and `eventFoe`
   assert.match(deps, /drop: \(site\) => exteriorFoes\.dropSiteFoes\(site\),/);
   assert.match(deps, /remove: \(f\) => exteriorFoes\.removeFoe\(f\),/);
@@ -1114,7 +1114,7 @@ test('WB12d the world host by source: the host made beside the gate on the camps
   assert.match(deps, /struckAt: \(f\) => renownStruckAt\(f\),/);
   assert.match(deps, /collider: \(\) => collider,/);
   assert.match(deps, /pixelTranslation: \(px, py, out\) => state\.pixelTranslation\(px, py, out\),/);
-  assert.match(deps, /send: \(w, cell\) => !!online\?\.sendRite\?\.\(w, cell\),/);
+  assert.match(deps, /send: \(w, cell\) => \(_soloGates \? soloRite\(w\) : !!online\?\.sendRite\?\.\(w, cell\)\),/);   // PIN MOVED (SOLO-RITE, Daggerfall Ultimate): in single player its word is answered on this device
   assert.match(deps, /droppedLoot\.seedPile\(items, feet, \{ archive: RANDOM_TREASURE_ARCHIVE, record: 0 \}, null, pixelKey, \{ unsaved: true, drawn: false \}\), keyOf: \(p\) => `droppedLoot:\$\{p\.id\}` \},[^\n]*\n\s*level: \(\) => playerEntity\.level \?\? 1,/);
   assert.match(w, /try \{ riteHost\?\.frame\(\); \}/);
   assert.equal(w.split('...(riteHost?.lights() ?? [])').length - 1, 2, 'both light lists');

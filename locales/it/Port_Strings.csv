@@ -13027,3 +13027,108 @@ rvn.page.off,I revenant sono disattivati nelle impostazioni.
 menu.mods.depError,Errore di dipendenza
 menu.mods.requires,Richiede
 menu.mods.sharedAssets,Risorse condivise
+cards.rummy.title,Ramino
+cards.rummy.press.play,Gioca a ramino
+cards.rummy.press.deal,Dai le carte
+cards.rummy.press.deck,Pesca dal mazzo
+cards.rummy.press.take,Prendi lo scarto
+cards.rummy.press.lay,Cala
+cards.rummy.press.add,Attacca a una combinazione
+cards.rummy.press.discard,Scarta
+cards.rummy.held,"{n, plural, one {# carta} other {# carte}}"
+cards.rummy.rules,"Forma gruppi di 3 o 4 carte dello stesso valore o scale di 3 o più dello stesso seme. A ogni turno pesca una carta, cala quello che puoi, poi scartane una. Vince chi resta per primo senza carte."
+cards.rummy.step.draw,Tocca a te. Pesca dal mazzo o prendi l’ultimo scarto.
+cards.rummy.step.play,"Scegli le carte da calare o attaccare a una combinazione, poi scartane una per finire il turno."
+cards.rummy.step.taken,Non puoi scartare la carta che hai appena preso.
+cards.rummy.step.wait,{name} sta pensando...
+cards.rummy.count,"Il mazzo è finito. Punti in mano: tu {mine}, {name} {theirs}."
+cards.rummy.log.deck,{name} pesca dal mazzo.
+cards.rummy.log.take,{name} prende {card}.
+cards.rummy.log.lay,{name} cala {cards}.
+cards.rummy.log.add,{name} attacca {card} a una combinazione.
+cards.rummy.log.discard,{name} scarta {card}.
+homestead.small,Casa piccola
+homestead.hall,Salone principale
+homestead.garden,Orto
+homestead.bedrooms,Camere da letto
+homestead.tower,Torre del mago
+homestead.greenhouse,Serra
+homestead.trophyRoom,Sala dei trofei
+homestead.alchemyLab,Laboratorio di alchimia
+homestead.storeroom,Magazzino
+homestead.library,Biblioteca
+homestead.armory,Armeria
+homestead.kitchen,Cucina
+homestead.tab,Tenuta
+homestead.claim,Compra questo terreno ({gold} oro)
+homestead.hint,"Rivolgiti verso un terreno aperto e abbastanza piano, lontano da città e strade, poi compralo."
+homestead.badLand,"Non puoi costruire qui: il terreno è troppo ripido o troppo vicino all'acqua, a una strada o a una città."
+homestead.tooMany,Possiedi già il massimo di tenute consentito.
+homestead.poor,Ti servono {gold} monete d'oro.
+homestead.claimed,Questo terreno è tuo. Costruisci la tua casa dal tavolo da disegno.
+homestead.build,Costruisci: {name}
+homestead.furnish,Arreda: {name}
+homestead.done,Completato: {name}.
+homestead.mats,"Legname {timber}, pietra {stone}, ferro {iron}"
+homestead.buyRest,Ti mancano dei materiali. Premi di nuovo per comprare il resto per {gold} monete d'oro.
+homestead.cut,Taglia legname (1 ora)
+homestead.quarry,Cava pietra (1 ora)
+homestead.foes,Non mentre ci sono nemici vicini.
+homestead.full,Il mucchio non può contenere altro.
+homestead.steward,Assumi un castaldo ({gold} oro)
+homestead.hired,Il tuo castaldo raccoglierà ogni giorno materiali per la tenuta.
+homestead.style,Cambia aspetto
+homestead.leave,Rinuncia a questo terreno
+homestead.leaveSure,Premi di nuovo per rinunciare a questo terreno e alla casa.
+homestead.packFirst,Prima raccogli tutto ciò che hai posato su questo terreno.
+homestead.left,Rinunci al terreno e riottieni {gold} monete d'oro.
+homestead.bench,Tavolo da disegno
+homestead.bed,Il tuo letto
+homestead.stewardName,Castaldo
+features.dffHomesteads.title,Tenute
+features.dffHomesteads.note,"Compra un terreno nelle terre selvagge e costruiscici una casa, stanza per stanza, dalla scheda Tenuta della modalità costruzione."
+castle.keep,Mastio
+castle.walls,Mura di cinta
+castle.towers,Torri
+castle.barracks,Caserma
+castle.chapel,Cappella
+castle.tab,Castello
+castle.lord,Lord
+castle.lady,Lady
+castle.title,{title} di {region}
+castle.petition,Chiedi alla corona il titolo di {title} ({gold} oro)
+castle.needs,"La corona chiede livello {level}, reputazione legale {legal} in questa regione e reputazione {noble} tra i suoi nobili. I tuoi: {hasLevel}, {hasLegal}, {hasNoble}."
+castle.refused,La corona respinge la tua richiesta.
+castle.granted,La corona accoglie la tua richiesta. Ora il tuo titolo è {title} e puoi erigere un castello nella regione.
+castle.claim,Erigi qui il tuo castello
+castle.hint,"Rivolgiti verso un terreno aperto, ampio e abbastanza piano, lontano da città e strade."
+castle.wrongRegion,Il tuo castello deve sorgere nella regione che governi: {region}.
+castle.claimed,Il terreno è segnato. Erigi il tuo castello dal tavolo da disegno.
+castle.vault,Tesoro: {gold} monete d'oro. Tasse: {day} monete d'oro al giorno.
+castle.withheld,La regione non ti paga nulla finché la sua legge ti è contro.
+castle.collect,Svuota il tesoro
+castle.collected,Prendi {gold} monete d'oro dal tesoro.
+castle.tax,Tasse: {rate}
+castle.light,leggere
+castle.fair,giuste
+castle.heavy,pesanti
+castle.idle,Nessuno attende alla tua corte. I supplici vengono una volta alla settimana.
+castle.plea.harvest,A corte: un contadino ha perso il raccolto e chiede il tuo aiuto.
+castle.plea.debt,A corte: una vedova ti chiede di pagare i debiti del marito.
+castle.plea.well,A corte: gli abitanti del villaggio ti chiedono un nuovo pozzo.
+castle.grant,Concedi ({gold} oro)
+castle.deny,Rifiuta
+castle.thanks,Il popolo parla bene di chi lo governa.
+castle.denied,Il supplice se ne va a mani vuote.
+castle.throne,Il tuo trono
+castle.guard,Guardia del castello
+castle.left,Rinunci al castello. Il titolo resta tuo.
+features.dffCastles.title,Signoria e castelli
+features.dffCastles.note,"Ottieni un titolo dalla corona di una regione, erigi lì un castello e governa dalla scheda Castello della modalità costruzione."
+features.dffRedMoon.title,La Luna Rossa
+features.dffRedMoon.note,"All’incirca ogni due settimane, in un giorno a caso, il sole non sorge: una luna rossa resta sola nel cielo e i morti si levano intorno a te all’aperto finché non cade il loro negromante."
+dff.redMoon.eve,Masser sorge rossa stanotte. Domani il sole non sorgerà e i morti cammineranno. Sii al chiuso entro mezzanotte.
+dff.redMoon.red,Oggi non c’è sole. Una luna rossa sta sola nel cielo e le tombe si aprono.
+dff.redMoon.lord,{name} è venuto per te. Uccidi il negromante e i morti riposeranno.
+dff.redMoon.slain,Il negromante è morto. Le tombe vicine taceranno per il resto del giorno.
+dff.redMoon.over,La luna rossa tramonta e i suoi morti cadono con lei. Il sole sorgerà di nuovo.

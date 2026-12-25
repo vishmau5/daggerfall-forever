@@ -13,6 +13,7 @@
 //   F56  A crewman's AreaAroundCaster spell struck the player and his mates: the cast executor's caster wrapper carried
 //        no foe, so the one engine could not tell the blast was a crewman's.
 import '../modsOff.js';
+import '../lawAsWritten.js';   // the original's rule, Daggerfall Ultimate's switches over it off
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

@@ -114,7 +114,7 @@ test('UXB1-F: a mod\'s keys, as its tile names them - the Controls page\'s own l
   assert.deepEqual(modKeyRows('handheld-torches', store).map((r) => [r.label, r.key]),
     [['Light or douse', 'O'], ['Drop the light', 'G'], ['Throw a torch (hold to charge)', 'X']], 'drop torch');
   assert.deepEqual(modKeyRows('horse-cart-and-cargo', store).map((r) => [r.label, r.key]),
-    [['Mount or dismount', ','], ['Summon horse and wagon', '.']], 'summon horse, summon cart');
+    [['Mount or dismount', '.'], ['Summon horse and wagon', ',']], 'summon horse, summon cart');
   store.primary.delete(codeForAction(store, 'TorchDrop'));
   assert.equal(modKeyRows('handheld-torches', store)[1].key, 'NONE');
   assert.deepEqual(modKeyRows('seasons-iliac-bay', store), [], 'a mod with no keys names none');

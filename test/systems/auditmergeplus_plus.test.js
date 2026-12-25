@@ -71,7 +71,7 @@ function bootSlices() {
   for (let i = W.indexOf('const shedY = '); i >= 0;) {
     while (/\s/.test(W[i])) i++;
     const s = statementAt(W, i);
-    if (!/^(?:const shedY|const nativeFrame|const pose|onlineToScene|sceneToOnline) =/.test(s)) break;
+    if (!/^(?:const shedY|const nativeFrame|const _mc|const pose|onlineToScene|sceneToOnline) =/.test(s)) break;   // PIN MOVED (CO-OP, Daggerfall Ultimate): a mini-dungeon's corner
     frame.push(s); i += s.length;
   }
   assert.ok(frame.length >= 3, 'the frame\'s slice: shedY, the pose and its law');
@@ -82,7 +82,7 @@ function bootSlices() {
 }
 /** One player's boot, as far as a blow of theirs goes - their floating origin, where they stand, the laws, the
  *  observer (strict, as the module is), and a frame in a given mode. */
-function bootOf(slices, { origin, comp, pos }) {
+function bootOf(slices, { origin, comp, pos, corner = [0, 0, 0] }) {
   const state = new StreamingWorldState();
   state.mapOrigin = { ...origin };
   state.compensation = comp.slice();
@@ -91,7 +91,7 @@ function bootOf(slices, { origin, comp, pos }) {
   const host = mount(
     `'use strict';\n${slices.camp}\n${slices.toScene}\n${slices.toWire}\n${slices.observer}\n`
       + `const frameIn = (mode, key = null) => { const overworld = mode === 'exterior'; const wc = state.worldCoords(player.pos);\n${slices.frame}\nreturn pose; };`,
-    { state, player, privateInteriorOf, withIndoorFloor, indoorSceneY, modes: null, cam: { yaw: 0.5, pitch: -0.1 }, noteMyBlow, peerFxPlayer: { splashed() {} }, setSplashObserver: (fn) => { observer = fn; } },
+    { state, player, privateInteriorOf, withIndoorFloor, indoorSceneY, miniCorner: () => corner, modes: null, cam: { yaw: 0.5, pitch: -0.1 }, noteMyBlow, peerFxPlayer: { splashed() {} }, setSplashObserver: (fn) => { observer = fn; } },
     'return { frameIn, toScene: (p) => onlineToScene(p), campToWire };');
   return { ...host, strike: (pos) => observer(3, pos.slice(), { fromPlayer: true, damage: 5, maxHealth: 20 }) };
 }
@@ -114,7 +114,7 @@ test('AUDIT MERGE-PLUS B1 the struck point rides the mode\'s own law, by source:
   assert.match(W, /let onlineToScene = \(p\) => \[p\.x, p\.y, p\.z\];\s+let sceneToOnline = campToWire;/, 'declared beside the pose\'s own law');
   assert.match(W, /setSplashObserver\(\(bloodIndex, pos, hit\) => \{ peerFxPlayer\.splashed\(pos\); if \(hit\?\.fromPlayer\) noteMyBlow\(pos, bloodIndex, hit, \(q\) => sceneToOnline\(q\)\); \}\);/, 'my blow goes out through the law of the frame it was struck in');
   assert.ok(!/noteMyBlow\([^;]*campToWire/.test(W), 'no blow of mine is mapped by the overworld\'s law alone');
-  assert.match(frame, /\(p\) => \[p\.x, shedY \? indoorSceneY\(p, mode === 'interior' && modes\?\.interiorCtx, state\.compensation\[1\]\) : p\.y, p\.z\];\s*sceneToOnline = nativeFrame \? campToWire : \(q\) => \[q\[0\], shedY \? q\[1\] - state\.compensation\[1\] : q\[1\], q\[2\]\];$/, 'written each frame, beside its inverse');   // PIN MOVED (INDOOR-FLOOR, FIELD BUGS 2026-10-30b): over the room's floor where both say one
+  assert.match(frame, /\(p\) => \[p\.x \+ _mc\[0\], shedY \? indoorSceneY\(p, mode === 'interior' && modes\?\.interiorCtx, state\.compensation\[1\]\) : p\.y, p\.z \+ _mc\[2\]\];\s*sceneToOnline = nativeFrame \? campToWire : \(q\) => \[q\[0\] - _mc\[0\], shedY \? q\[1\] - state\.compensation\[1\] : q\[1\], q\[2\] - _mc\[2\]\];$/, 'written each frame, beside its inverse');   // PIN MOVED (CO-OP, Daggerfall Ultimate): off a mini-dungeon's own corner   // PIN MOVED (INDOOR-FLOOR, FIELD BUGS 2026-10-30b): over the room's floor where both say one
   assert.equal((W.match(/\bsceneToOnline =/g) ?? []).length, 2, 'the declaration and the frame, nowhere else');
 });
 
@@ -148,6 +148,17 @@ test('AUDIT MERGE-PLUS B1 a blow struck in the overworld, a building or a dungeo
       near(minus(blows[0].at, them.toScene(wire)), minus(Q, P), `${mode}: where it was struck, beside the striker's drawn body`);
       if (mode === 'dungeon') near(blows[0].at, Q, 'a dungeon\'s frame is its own and shared: the very point');
     }
+    // CO-OP (Daggerfall Ultimate): a mini-dungeon stands at a corner of each game's own - the pose and the blow go out off it, and
+    // come in on the other's
+    _resetPeerFxForTests();
+    const mine = [102.4, 0, 51.2], theirs = [0, 0, 204.8];
+    const at = bootOf(slices, { origin: { x: 207, y: 213 }, comp: [30, 4, -20], pos: P, corner: mine });
+    const by = bootOf(slices, { origin: { x: 206, y: 214 }, comp: [-8, -2.5, 11], pos: [0, 0, 0], corner: theirs });
+    const inMini = at.frameIn('dungeon'); by.frameIn('dungeon');
+    near([inMini.x, inMini.y, inMini.z], minus(P, mine), 'the pose goes out off my corner');
+    near(minus(by.toScene(inMini), theirs), minus(P, mine), 'and stands at the same place off theirs');
+    at.strike(P);
+    near(poseFx().hp, [inMini.x, inMini.y, inMini.z], 'my blow rides the same law');
     // one host, frame after frame: the law is the overworld's until a frame runs, then each frame's own mode
     _resetPeerFxForTests();
     const me = bootOf(slices, { origin: { x: 207, y: 213 }, comp: [30, 4, -20], pos: P });

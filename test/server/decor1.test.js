@@ -576,7 +576,7 @@ test('DECOR1c the room\'s host (worldModes.js): one pool on the room\'s own coll
   // PIN MOVED (DECOR-ACCESS): the plaque's name is the piece's own name, else the catalogue's, else a storage piece's container (systems/worldTooltips.js indoorDecorHover)
   assert.match(m, /catalogueName: piece \? \(piece\.name \|\| \(decorNames\.get\(decorKey\(piece\)\) \?\? null\)\) : null,\n {10}containerName: piece\?\.model != null \? houseContainerName\(piece\.model\) : null,/);
   assert.match(src('src/systems/worldTooltips.js'), /const t = catalogueName \?\? \(piece\.storage && piece\.model != null \? containerName : null\);/);
-  assert.match(w, /const homeDecor = params\.has\('online'\) \? accountDecor\(\{ fetch: \(u, i\) => globalThis\.fetch\(u, i\), storage: appStorage\(\) \}\) : null;/);
+  assert.match(w, /const homeDecor = cloudPlay \? accountDecor\(\{ fetch: \(u, i\) => globalThis\.fetch\(u, i\), storage: appStorage\(\) \}\) : null;/);   // PIN MOVED (CO-OP, Daggerfall Ultimate): a private game has no account service behind it
   assert.match(w, /\n    homeDecor,   \/\/ DECOR1c/);
 });
 

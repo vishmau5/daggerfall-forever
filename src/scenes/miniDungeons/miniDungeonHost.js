@@ -20,7 +20,8 @@ import {
   owDungeonGrow,
   startDungeonLoads,
 } from '../../systems/travel/travelDungeonModels.js';
-import { transformedAabb } from '../../render/frustum.js';
+import { transformedAabb, sphereAabb } from '../../render/frustum.js';
+import { drawSeen } from '../decor/decorRoom.js';   // PERF-WAGON: one mesh by the street's view test
 import { bindCoopMini, coopMiniFrame, coopRunsSite } from './coopMini.js';   // CO-OP
 
 const DEG2RAD = Math.PI / 180;
@@ -1010,7 +1011,8 @@ export function createMiniDungeonsHost(deps) {
     }
   }
 
-  function draw(renderer) {
+  /** `cull` the street's view test (scenes/world.js yardCull): a piece out of the view and of every shadow's reach is not drawn. */
+  function draw(renderer, cull = null) {
     if (!renderer?.drawMesh) return;
     for (const st of stands.values()) {
       if (!st.ready) continue;
@@ -1025,7 +1027,7 @@ export function createMiniDungeonsHost(deps) {
       _drawTrans[12] = tVec[0]; _drawTrans[13] = tVec[1]; _drawTrans[14] = tVec[2];
       for (const m of st.meshes) {
         multiply(_drawTrans, m.local, m.matrix);
-        renderer.drawMesh(m.gpu, m.matrix, st.texRemap);
+        drawSeen(renderer, cull, cull ? sphereAabb(m.gpu.bounds, m.matrix) : null, m.gpu, m.matrix, st.texRemap);
       }
     }
   }

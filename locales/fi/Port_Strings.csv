@@ -13027,3 +13027,108 @@ rvn.page.off,Kostonhenget on poistettu käytöstä asetuksissa.
 menu.mods.depError,Riippuvuusvirhe
 menu.mods.requires,Vaatii
 menu.mods.sharedAssets,Jaetut resurssit
+cards.rummy.title,Rommi
+cards.rummy.press.play,Pelaa rommia
+cards.rummy.press.deal,Jaa
+cards.rummy.press.deck,Nosta pakasta
+cards.rummy.press.take,Ota poistettu kortti
+cards.rummy.press.lay,Laske pöytään
+cards.rummy.press.add,Lisää yhdistelmään
+cards.rummy.press.discard,Poista kortti
+cards.rummy.held,"{n, plural, one {# kortti} other {# korttia}}"
+cards.rummy.rules,"Kerää 3 tai 4 samanarvoista korttia tai vähintään 3 kortin suoria samaa maata. Nosta joka vuorolla kortti, laske pöytään mitä voit ja poista yksi. Ensimmäisenä kätensä tyhjentänyt voittaa."
+cards.rummy.step.draw,Sinun vuorosi. Nosta pakasta tai ota päällimmäinen poistettu kortti.
+cards.rummy.step.play,"Valitse kortit, jotka lasket tai lisäät yhdistelmään, ja päätä vuorosi poistamalla yksi kortti."
+cards.rummy.step.taken,"Et voi poistaa korttia, jonka juuri otit."
+cards.rummy.step.wait,{name} miettii...
+cards.rummy.count,"Pakka loppui. Pisteitä kädessä: sinä {mine}, {name} {theirs}."
+cards.rummy.log.deck,{name} nostaa pakasta.
+cards.rummy.log.take,{name} ottaa kortin {card}.
+cards.rummy.log.lay,{name} laskee pöytään: {cards}.
+cards.rummy.log.add,{name} lisää yhdistelmään kortin {card}.
+cards.rummy.log.discard,{name} poistaa kortin {card}.
+homestead.small,Pieni talo
+homestead.hall,Pääsali
+homestead.garden,Puutarha
+homestead.bedrooms,Makuuhuoneet
+homestead.tower,Maagin torni
+homestead.greenhouse,Kasvihuone
+homestead.trophyRoom,Palkintohuone
+homestead.alchemyLab,Alkemian laboratorio
+homestead.storeroom,Varasto
+homestead.library,Kirjasto
+homestead.armory,Asevarasto
+homestead.kitchen,Keittiö
+homestead.tab,Kotitila
+homestead.claim,Osta tämä maa ({gold} kultaa)
+homestead.hint,"Käänny kohti avointa, melko tasaista maata kaukana kaupungeista ja teistä ja osta se sitten."
+homestead.badLand,"Tähän ei voi rakentaa: maa on liian jyrkkää tai liian lähellä vettä, tietä tai kaupunkia."
+homestead.tooMany,Omistat jo niin monta kotitilaa kuin saat.
+homestead.poor,Tarvitset {gold} kultaa.
+homestead.claimed,Tämä maa on sinun. Rakenna talosi piirustuspöydän äärellä.
+homestead.build,Rakenna: {name}
+homestead.furnish,Kalusta: {name}
+homestead.done,Valmis: {name}.
+homestead.mats,"Puuta {timber}, kiveä {stone}, rautaa {iron}"
+homestead.buyRest,"Materiaaleja puuttuu. Paina uudelleen, niin ostat loput hintaan {gold} kultaa."
+homestead.cut,Kaada puuta (1 tunti)
+homestead.quarry,Louhi kiveä (1 tunti)
+homestead.foes,"Ei silloin, kun vihollisia on lähellä."
+homestead.full,Kasaan ei mahdu enempää.
+homestead.steward,Palkkaa taloudenhoitaja ({gold} kultaa)
+homestead.hired,Taloudenhoitajasi kerää kotitilalle materiaaleja joka päivä.
+homestead.style,Vaihda ulkoasua
+homestead.leave,Luovu tästä maasta
+homestead.leaveSure,"Paina uudelleen, niin luovut tästä maasta ja sen talosta."
+homestead.packFirst,"Pakkaa ensin kaikki, mitä olet asettanut tälle maalle."
+homestead.left,Luovut maasta ja saat takaisin {gold} kultaa.
+homestead.bench,Piirustuspöytä
+homestead.bed,Sänkysi
+homestead.stewardName,Taloudenhoitaja
+features.dffHomesteads.title,Kotitilat
+features.dffHomesteads.note,Osta maata erämaasta ja rakenna sille talo huone kerrallaan rakennustilan Kotitila-välilehdeltä.
+castle.keep,Päätorni
+castle.walls,Kehämuurit
+castle.towers,Tornit
+castle.barracks,Kasarmi
+castle.chapel,Kappeli
+castle.tab,Linna
+castle.lord,Lordi
+castle.lady,Lady
+castle.title,"{title}, {region}"
+castle.petition,Ano kruunulta arvonimeä {title} ({gold} kultaa)
+castle.needs,"Kruunu vaatii tason {level}, lainkuuliaisuuden maineen {legal} tällä alueella ja maineen {noble} sen aatelisten keskuudessa. Sinun: {hasLevel}, {hasLegal}, {hasNoble}."
+castle.refused,Kruunu hylkää anomuksesi.
+castle.granted,"Kruunu hyväksyy anomuksesi. Arvonimesi on nyt {title}, ja saat rakentaa alueelle linnan."
+castle.claim,Rakenna linnasi tähän
+castle.hint,"Käänny kohti laajaa, melko tasaista aukeaa kaukana kaupungeista ja teistä."
+castle.wrongRegion,Linnasi on seistävä hallitsemallasi alueella: {region}.
+castle.claimed,Paikka on merkitty. Rakenna linnasi piirustuspöydän äärellä.
+castle.vault,Aarrekammio: {gold} kultaa. Verot: {day} kultaa päivässä.
+castle.withheld,Alue ei maksa sinulle mitään niin kauan kuin sen laki on sinua vastaan.
+castle.collect,Tyhjennä aarrekammio
+castle.collected,Otat aarrekammiosta {gold} kultaa.
+castle.tax,Verot: {rate}
+castle.light,kevyet
+castle.fair,kohtuulliset
+castle.heavy,raskaat
+castle.idle,Hovissasi ei odota ketään. Anojia tulee kerran viikossa.
+castle.plea.harvest,Hovissa: maanviljelijä on menettänyt satonsa ja pyytää apuasi.
+castle.plea.debt,Hovissa: leski pyytää sinua maksamaan miehensä velat.
+castle.plea.well,Hovissa: kyläläiset pyytävät sinulta uutta kaivoa.
+castle.grant,Myönny ({gold} kultaa)
+castle.deny,Kieltäydy
+castle.thanks,Kansa puhuu hyvää hallitsijastaan.
+castle.denied,Anoja lähtee tyhjin käsin.
+castle.throne,Valtaistuimesi
+castle.guard,Linnanvartija
+castle.left,Luovut linnasta. Arvonimi pysyy sinulla.
+features.dffCastles.title,Lordius ja linnat
+features.dffCastles.note,"Ansaitse arvonimi alueen kruunulta, rakenna sinne linna ja hallitse sitä rakennustilan Linna-välilehdeltä."
+features.dffRedMoon.title,Punainen kuu
+features.dffRedMoon.note,"Suunnilleen joka toinen viikko, satunnaisena päivänä, aurinko ei nouse: punainen kuu riippuu yksin taivaalla ja kuolleet nousevat ympärilläsi ulkona, kunnes heidän nekromanttinsa kaatuu."
+dff.redMoon.eve,"Masser nousee tänä yönä punaisena. Huomenna aurinko ei nouse, ja kuolleet kävelevät. Ole sisällä ennen keskiyötä."
+dff.redMoon.red,"Tänään ei ole aurinkoa. Punainen kuu seisoo yksin taivaalla, ja haudat aukeavat."
+dff.redMoon.lord,"{name} on tullut hakemaan sinua. Surmaa nekromantti, niin kuolleet saavat levon."
+dff.redMoon.slain,Nekromantti on kuollut. Haudat lähelläsi ovat hiljaa loppupäivän.
+dff.redMoon.over,"Punainen kuu laskee, ja sen kuolleet kaatuvat sen mukana. Aurinko nousee jälleen."

@@ -196,7 +196,7 @@ test('RVN8 BACK: carried at every stand (once); slain carrying it, the record le
 
 test('RVN8 THE CAP AND THE SAVE: the cap never buries one holding a piece; the save\'s copy of what it took wins over the app\'s mirror - a load never brings back a piece the save holds (mutants: one holding a piece buried; the mirror\'s copy kept)', () => {
   const p = me();
-  // PIN MOVED (UNQUIET, Revenants.md section 46): none rises past the cap - the cap buries only for a deserter coming back
+  // PIN MOVED (UNQUIET, Revenants.md section 46): none rises past the cap. PIN MOVED (the original's fix of 24 December 2026): and it buries no one, a deserter coming back or not
   const sw = N.revenantDeed(p, { ...killer(), champion: 'swift' }, 'fled', { mobileType: M.Orc, rolls: () => 0 });
   N.revenantSpared(p, { revenant: { id: sw.id } }, { state: 'away' });
   const r = slain(p);
@@ -207,7 +207,7 @@ test('RVN8 THE CAP AND THE SAVE: the cap never buries one holding a piece; the s
   assert.equal(N.livingRevenants().length, N.REVENANT_MAX);
   N.revenantDeserts(p, N.revenantById(sw.id), { now: 50 });
   assert.ok(N.livingRevenants().some((x) => x.id === r.id), 'never buried while it holds a piece');
-  assert.equal(N.livingRevenants().length, N.REVENANT_MAX, 'the cap holds');
+  assert.equal(N.livingRevenants().length, N.REVENANT_MAX + 1, 'nor any other');
   // the save's copy wins: a save made before the theft knows no piece; the mirror (newer) does
   N._resetRevenantForTests(); _store.clear();
   const q = me('char-rvn8s');
@@ -237,6 +237,6 @@ test('RVN8 THE HOSTS: the online respawn takes it beside the death penalty and t
   // PIN MOVED (EG-H2, bible/11-Multiplayer/Elite-Gates.md section 24): the made level's law (systems/madeLevel.js): DEATH-PENALTY exempted where a made level's law says so (the Spire)
   // PIN MOVED (FOE-KEEPS, bible/11-Multiplayer/Wild-Zone.md section 4): a kill in the zone (wildKilled) - a foe's death there pays the tenth
   assert.match(w, /const goldLost = wildKilled \|\| madeRuleHere\('deathPenalty'\) === 'none' \? 0 : applyDeathPenalty\(playerEntity\);[\s\S]{0,1200}?arrestFlow\.abandon\(\);[^\n]*\n\s*const took = revenantTakes\(playerEntity, \{ online: true \}\);/);
-  assert.match(w, /new ActionTextBox\(\[respawnFlavorText\(kind\), deathPenaltyText\(goldLost\), took\?\.line\]\.filter\(Boolean\)\)/);
+  assert.match(w, /new ActionTextBox\(\[respawnFlavorText\(kind\), deathPenaltyText\(goldLost\), timeLine, took\?\.line\]\.filter\(Boolean\)\)/);   // PIN MOVED (OFFLINE-RESPAWN, Daggerfall Ultimate): and the time that passed
   assert.match(read('src/systems/revenant/revenantFate.js'), /const back = revenantHandBack\(player, r, f\.entity\);/);
 });

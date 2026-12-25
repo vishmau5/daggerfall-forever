@@ -133,7 +133,7 @@ test('PROVINCE-COURTS the door: every province faction a dictionary lacks, added
   const store = createFactionRep(new Map([[41, { id: 41, name: 'The Fighters Guild', parent: 0, children: null }]]));
   assert.equal(store.dict.size, 1 + 36, 'Reset (:331): a fresh store carries them');
   assert.equal(store.dict.get(6364).name, 'People of Skyrim');
-  assert.match(rd('src/scenes/townTalk.js'), /addCustomFactions\(factions\.factionDict, factions\.factionNameToId\);/, 'the talk reader comes in by the same door');
+  assert.match(rd('src/scenes/townTalk.js'), /addCustomFactions\(loadedFactions\.factionDict, loadedFactions\.factionNameToId\);/, 'the talk reader comes in by the same door');
   assert.match(rd('src/systems/faction/factionRep.js'), /export function addCustomFactions\(dict, nameToId = null\) \{[^}]*addProvinceFactions\(dict, nameToId\);/);
 });
 

@@ -17,6 +17,14 @@ nobody else.
 **Permission: granted by the author - the same grant that brought his
 Windmills of Daggerfall into this tree - confirmed by Mac 2026-09-23.**
 
+## Daggerfall Ultimate: the World of Daggerfall Project's lists stand here now
+
+`Locations/<region>.bin` are the World of Daggerfall Project's own instance lists (0.4.0: 329,035 places, pack version 2 -
+turned, scaled and sunk), and the 306 `LocationPrefab/LL_WOD_*.txt` are its layouts. Mod 249 on Nexus, by the World of
+Daggerfall team: https://www.nexusmods.com/daggerfallunity/mods/249. **The team's permission is still to be asked**: its page
+says the mod may not be uploaded elsewhere or converted for another game. The rest of this page is Kamer's 2.0, whose 65
+layouts, scripts and record (`locations.json`) are still beside them.
+
 ## What is here
 
 - `Scripts/` - the mod's whole implementation, eight C# files and 3,267

@@ -13027,3 +13027,108 @@ rvn.page.off,Revenant dimatikan di pengaturan.
 menu.mods.depError,Kesalahan dependensi
 menu.mods.requires,Membutuhkan
 menu.mods.sharedAssets,Aset Bersama
+cards.rummy.title,Remi
+cards.rummy.press.play,Main Remi
+cards.rummy.press.deal,Bagikan
+cards.rummy.press.deck,Ambil dari dek
+cards.rummy.press.take,Ambil kartu buangan
+cards.rummy.press.lay,Turunkan
+cards.rummy.press.add,Tambahkan ke kombinasi
+cards.rummy.press.discard,Buang
+cards.rummy.held,"{n, plural, other {# kartu}}"
+cards.rummy.rules,"Kumpulkan 3 atau 4 kartu bernilai sama, atau urutan 3 kartu atau lebih dari satu jenis. Tiap giliran, ambil satu kartu, turunkan yang bisa, lalu buang satu. Yang pertama menghabiskan kartunya menang."
+cards.rummy.step.draw,Giliranmu. Ambil dari dek atau ambil kartu buangan teratas.
+cards.rummy.step.play,"Pilih kartu untuk diturunkan atau ditambahkan ke kombinasi, lalu buang satu untuk mengakhiri giliran."
+cards.rummy.step.taken,Kamu tidak bisa membuang kartu yang baru saja diambil.
+cards.rummy.step.wait,{name} sedang berpikir...
+cards.rummy.count,"Dek habis. Poin di tangan: kamu {mine}, {name} {theirs}."
+cards.rummy.log.deck,{name} mengambil dari dek.
+cards.rummy.log.take,{name} mengambil {card}.
+cards.rummy.log.lay,{name} menurunkan {cards}.
+cards.rummy.log.add,{name} menambahkan {card} ke kombinasi.
+cards.rummy.log.discard,{name} membuang {card}.
+homestead.small,Rumah Kecil
+homestead.hall,Aula Utama
+homestead.garden,Kebun
+homestead.bedrooms,Kamar Tidur
+homestead.tower,Menara Penyihir
+homestead.greenhouse,Rumah Kaca
+homestead.trophyRoom,Ruang Trofi
+homestead.alchemyLab,Laboratorium Alkimia
+homestead.storeroom,Gudang
+homestead.library,Perpustakaan
+homestead.armory,Ruang Senjata
+homestead.kitchen,Dapur
+homestead.tab,Tanah Hunian
+homestead.claim,Beli tanah ini ({gold} emas)
+homestead.hint,"Hadapkan diri ke tanah terbuka yang cukup rata, jauh dari kota dan jalan, lalu belilah."
+homestead.badLand,"Tidak bisa membangun di sini: tanahnya terlalu curam atau terlalu dekat dengan air, jalan, atau kota."
+homestead.tooMany,Jumlah tanah hunianmu sudah mencapai batas.
+homestead.poor,Kamu butuh {gold} emas.
+homestead.claimed,Tanah ini milikmu. Dirikan rumahmu dari meja gambar.
+homestead.build,Bangun: {name}
+homestead.furnish,Isi perabot: {name}
+homestead.done,Selesai: {name}.
+homestead.mats,"Kayu {timber}, batu {stone}, besi {iron}"
+homestead.buyRest,Bahanmu kurang. Tekan lagi untuk membeli sisanya seharga {gold} emas.
+homestead.cut,Tebang kayu (1 jam)
+homestead.quarry,Tambang batu (1 jam)
+homestead.foes,Tidak bisa selama ada musuh di dekatmu.
+homestead.full,Tumpukan sudah penuh.
+homestead.steward,Pekerjakan pengurus rumah ({gold} emas)
+homestead.hired,Pengurus rumahmu akan mengumpulkan bahan setiap hari.
+homestead.style,Ganti tampilan
+homestead.leave,Lepaskan tanah ini
+homestead.leaveSure,Tekan lagi untuk melepaskan tanah ini beserta rumahnya.
+homestead.packFirst,Kemasi dulu semua yang kamu letakkan di tanah ini.
+homestead.left,Kamu melepaskan tanah ini dan menerima kembali {gold} emas.
+homestead.bench,Meja Gambar
+homestead.bed,Tempat Tidurmu
+homestead.stewardName,Pengurus Rumah
+features.dffHomesteads.title,Tanah Hunian
+features.dffHomesteads.note,"Beli tanah di alam liar dan bangun rumah di atasnya, ruang demi ruang, dari tab Tanah Hunian di mode Bangun."
+castle.keep,Menara Utama
+castle.walls,Tembok Kastel
+castle.towers,Menara
+castle.barracks,Barak
+castle.chapel,Kapel
+castle.tab,Kastel
+castle.lord,Tuan
+castle.lady,Nyonya
+castle.title,{title} {region}
+castle.petition,Ajukan gelar {title} kepada takhta ({gold} emas)
+castle.needs,"Takhta meminta level {level}, reputasi hukum {legal} di wilayah ini, dan reputasi {noble} di antara bangsawannya. Milikmu: {hasLevel}, {hasLegal}, {hasNoble}."
+castle.refused,Takhta menolak permohonanmu.
+castle.granted,Takhta mengabulkan permohonanmu. Kini kamu adalah {title} dan boleh mendirikan kastel di wilayah itu.
+castle.claim,Dirikan kastelmu di sini
+castle.hint,"Hadapkan diri ke tanah terbuka yang luas dan cukup rata, jauh dari kota dan jalan."
+castle.wrongRegion,Kastelmu harus berdiri di wilayah yang kamu perintah: {region}.
+castle.claimed,Lahannya sudah ditandai. Dirikan kastelmu dari meja gambar.
+castle.vault,Perbendaharaan: {gold} emas. Pajak: {day} emas per hari.
+castle.withheld,Wilayah ini tidak membayarmu selama hukumnya menentangmu.
+castle.collect,Kosongkan perbendaharaan
+castle.collected,Kamu mengambil {gold} emas dari perbendaharaan.
+castle.tax,Pajak: {rate}
+castle.light,ringan
+castle.fair,adil
+castle.heavy,berat
+castle.idle,Tidak ada yang menunggu di balairungmu. Pemohon datang seminggu sekali.
+castle.plea.harvest,Di balairung: seorang petani kehilangan panennya dan meminta bantuanmu.
+castle.plea.debt,Di balairung: seorang janda memintamu melunasi utang suaminya.
+castle.plea.well,Di balairung: penduduk desa memintamu membuat sumur baru.
+castle.grant,Kabulkan ({gold} emas)
+castle.deny,Tolak
+castle.thanks,Rakyat memuji penguasa mereka.
+castle.denied,Pemohon itu pergi dengan tangan hampa.
+castle.throne,Singgasanamu
+castle.guard,Penjaga Kastel
+castle.left,Kamu melepaskan kastel itu. Gelarnya tetap milikmu.
+features.dffCastles.title,Gelar Bangsawan dan Kastel
+features.dffCastles.note,"Raih gelar dari takhta suatu wilayah, dirikan kastel di sana, dan perintahlah dari tab Kastel di mode Bangun."
+features.dffRedMoon.title,Bulan Merah
+features.dffRedMoon.note,"Kira-kira setiap dua minggu, pada hari acak, matahari tidak terbit: bulan merah menggantung sendirian di langit dan orang mati bangkit di sekitarmu di luar ruangan sampai ahli nujum mereka tumbang."
+dff.redMoon.eve,"Masser terbit merah malam ini. Besok matahari tidak akan terbit, dan orang mati akan berjalan. Beradalah di dalam ruangan sebelum tengah malam."
+dff.redMoon.red,"Tidak ada matahari hari ini. Bulan merah berdiri sendirian di langit, dan kuburan-kuburan terbuka."
+dff.redMoon.lord,{name} datang untukmu. Bunuh ahli nujum itu dan orang mati akan beristirahat.
+dff.redMoon.slain,Ahli nujum itu mati. Kuburan di dekatmu akan sunyi sepanjang sisa hari ini.
+dff.redMoon.over,"Bulan merah terbenam, dan orang matinya tumbang bersamanya. Matahari akan terbit lagi."

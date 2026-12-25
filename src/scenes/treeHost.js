@@ -89,7 +89,7 @@ export const axeHandFrame = (swing) => (swing > 0 ? { state: 'StrikeDownRight', 
  * WW-C1: `region` - the pixel's, a forest province's richness on confirmed ground (net/nodeLaw.js nodeSlots). AUDIT TESA II
  * J5: `jungle` - a jungle zone's pixel past the Bay (gatherHost.js withJungleWord), the jungle's trees on confirmed ground.
  * @param {{ px: number, py: number, day: number, climate: number, region?: number|null, confirmed?: boolean, jungle?: boolean,
- *   forest?: { trees: Array<{ id: number, group: string, i: number, x: number, y: number, z: number, wood?: number }> }|null,
+ *   forest?: { trees: Array<{ id: number, group: string, i: number, x: number, y: number, z: number, wood?: number }>, groups?: Map<string, { centers: number[][] }> }|null,
  *   rocks?: number[][] }} p
  */
 export function standTrees({ px, py, day, climate, region = null, confirmed = false, jungle = false, forest = null, rocks = [] }) {
@@ -99,7 +99,7 @@ export function standTrees({ px, py, day, climate, region = null, confirmed = fa
   const woods = all.filter((f) => (f.wood ?? 0) >= FOREST.woods);   // FOREST1 (F3)
   // NODE-CLEAR (AUDIT 2026-10-01 part four): never a tree inside a rock piece, where no look reaches it - asked once a
   // flat, not once a flat a tree (JUNGLE-WOODS: the jungle's 48 trees a day over its ~5,400 tree flats)
-  const flats = (woods.length ? woods : all).filter((f) => !insideRocks(rocks, f.x, f.z));
+  const flats = (woods.length ? woods : all).filter((f) => !insideRocks(rocks, f.x, f.z) && !CLEARED.has(forest.groups?.get(f.group)?.centers?.[f.i]));   // HOMESTEAD: nor one cleared off a homestead's land
   const claimed = new Set();
   for (const t of trees({ x: px, y: py, day, climate, region, confirmed, jungle })) {   // AUDIT TESA II J5: the jungle's past the Bay, on its confirmed word
     const lx = t.u * TERRAIN_SIZE, lz = t.v * TERRAIN_SIZE;
@@ -138,7 +138,7 @@ export function sinkFelled(forest, sunk, renderer) {
     const had = g.sunkN ?? 0;
     let n = 0;
     const centers = g.centers.map((c, i) => {
-      const felled = sunk.has(`${gk}#${i}`);
+      const felled = sunk.has(`${gk}#${i}`) || CLEARED.has(c);   // HOMESTEAD: or cleared for good
       if (felled) FELLED.add(c); else FELLED.delete(c);   // AUDIT TACT B1: the tree's cover (ai/cover.js) - a felled one is no cover, a regrown one is
       if (felled) n++;
       return drawnCentre(g, c, i, felled);   // FLORA-GROUND, THE RINGS: on the ground its pixel draws, a felled one under it (scenes/floraSeat.js)
@@ -321,4 +321,34 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
     answered() { noteAct('wood-chopped'); },   // QL11: wood chopped
     title: () => 'Woodcutter',
   };
+}
+
+/** HOMESTEAD (systems/gear/homestead.js): the flats cleared off a homestead's land, by their own centre arrays - sunk with the
+ *  day's felled trees, and never stood again while their pixel stands. */
+const CLEARED = new WeakSet();
+/** The lands a forest group has been cleared for already, so a group is walked once a land. */
+const clearedFor = new WeakMap();
+const CLEAR_REACH = 45;
+/**
+ * The plants on a homestead's land sunk in every built pixel it touches. `key` the land's own, `at` its scene point, `inside`
+ * (x, z) whether a scene point is on it; `restand(p)` a pixel whose trees went - its nodes stood again without them.
+ */
+export function clearLandIn(built, state, renderer, key, at, inside, restand = null) {
+  for (const p of built.values()) {
+    if (!p.forest?.groups?.size) continue;
+    const tr = state.pixelTranslation(p.px, p.py);
+    if (at[0] < tr[0] - CLEAR_REACH || at[0] > tr[0] + TERRAIN_SIZE + CLEAR_REACH || at[2] < tr[2] - CLEAR_REACH || at[2] > tr[2] + TERRAIN_SIZE + CLEAR_REACH) continue;
+    let hit = false;
+    for (const g of p.forest.groups.values()) {
+      const done = clearedFor.get(g) ?? new Set();
+      if (done.has(key)) continue;
+      clearedFor.set(g, done.add(key));
+      for (const c of g.centers) if (!CLEARED.has(c) && inside(c[0] + tr[0], c[2] + tr[2])) { CLEARED.add(c); hit = true; }
+    }
+    if (!hit) continue;
+    const sunk = new Set();
+    for (const [k, g] of p.forest.groups) g.centers.forEach((c, i) => { if (FELLED.has(c)) sunk.add(`${k}#${i}`); });   // the day's own stay down
+    sinkFelled(p.forest, sunk, renderer);
+    restand?.(p);
+  }
 }

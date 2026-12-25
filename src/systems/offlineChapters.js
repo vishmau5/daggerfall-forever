@@ -11,6 +11,7 @@
 import { FORK_FLAGS } from '../config/forkFlags.js';
 import { getPref } from './uiPrefs.js';
 import { appStorage } from './appStorage.js';
+import { pageHas } from './pageQuery.js';
 import { characterIdOf } from './characterId.js';
 import { registerModSaveData } from './modSaveData.js';
 import { isOfflineProfessionsActive } from './offlineProfessions.js';
@@ -174,8 +175,7 @@ function createFreshState() {
 /** Whether the current page is running in online mode (?online). */
 export function isOnlinePage() {
   try {
-    const search = globalThis.location?.search ?? '';
-    return new URLSearchParams(search).has('online');
+    return pageHas('online');   // PERF-URL: parsed once a search
   } catch {
     return false;
   }

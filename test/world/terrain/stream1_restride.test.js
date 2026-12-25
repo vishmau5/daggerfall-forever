@@ -24,10 +24,11 @@ const read = (p) => readFileSync(new URL('../../../' + p, import.meta.url), 'utf
 test('STREAM1: a crossing promotes FIVE pixels whatever the land view distance is - the ring boundary is not the radius', () => {
   const world = hostText('src/scenes/world.js');
   const near = Number(world.match(/const LOD_NEAR = (\d+);/)[1]);
-  const lodStride = Number(world.match(/const LOD_STRIDE = (\d+);/)[1]);
-  assert.equal(near, 3); assert.equal(lodStride, 4);
-  const cls = (dx, dy) => (Math.max(Math.abs(dx), Math.abs(dy)) >= near ? lodStride : 1);
-  for (const radius of [3, 4, 5, 6]) {
+  // PIN MOVED (KIT104, Daggerfall Ultimate): a phone's far ring twice as fine - the class changes at the same boundary, so the count is one
+  const strides = world.match(/const LOD_STRIDE = globalThis\.DffAndroid \? (\d+) : (\d+);/).slice(1).map(Number);
+  assert.equal(near, 3); assert.deepEqual(strides, [2, 4], 'a phone\'s and a computer\'s');
+  for (const lodStride of strides) for (const radius of [3, 4, 5, 6]) {
+    const cls = (dx, dy) => (Math.max(Math.abs(dx), Math.abs(dy)) >= near ? lodStride : 1);
     let promote = 0, demote = 0;
     for (let px = -radius; px <= radius; px++) {
       for (let py = -radius; py <= radius; py++) {

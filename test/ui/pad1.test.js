@@ -267,6 +267,10 @@ test('PAD1-E every registry action has a consumer, or is on the recorded list of
   // that names them (HOTBAR_SLOT_ACTIONS, beside the registry), so it is counted as their reader.
   const hotbarRead = files.some(([, src]) => /const slotOfActions = \(acts\) => acts\.map\(\(a\) => HOTBAR_SLOT_ACTIONS\.indexOf\(a\)\)/.test(src) && /slotOfActions\(eventActions\(/.test(src));   // AUDIT KB1: the event's own read; UXB1-S: each action a shared key carries
   assert.ok(hotbarRead, 'the bar reads its ten slots through HOTBAR_SLOT_ACTIONS');
+  // PIN MOVED (Daggerfall Ultimate): the touch wheel's hint begins with the word (`Slide to an art and let go`, ui/mysticArtsUi.js) - a sentence, no
+  // reader of DFU's Slide, which stays consumed by nothing
+  assert.ok(!files.some(([, src]) => /['"`]Slide['"`]/.test(src)), 'no file names the action');
+  if (!unread.includes('Slide')) unread.push('Slide');
   const left = unread.filter((a) => !(hotbarRead && HOTBAR_SLOT_ACTIONS.includes(a)));
   assert.deepEqual(left.sort(), [...HIDDEN_ACTIONS].sort(), `unrouted: ${left}`);
 });

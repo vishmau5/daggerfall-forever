@@ -293,6 +293,7 @@ test('ENC-CEIL: the encumbrance penalty reads the pack\'s own ceiling - PlayerEn
   const ring = { name: 'Ring', templateIndex: 135, group: ITEM_GROUPS.Jewellery, currentCondition: 100, maxCondition: 100, equipSlot: 9, enchantments: [{ type: ENCHANTMENT_TYPES.IncreasedWeightAllowance, param: 1 }] };
   const laden = (n) => {
     const p = { isPlayer: true, stats: { strength: 40, speed: 60 }, activeEffects: [], items: [ring, ...Array.from({ length: n }, () => mint({ group: 'Weapons', templateIndex: WEAPONS.Claymore, material: 0 }))], health: 20, fatigue: 5000 };
+    equipTableOf(p)[ring.equipSlot] = ring;   // worn as a player's is: the round's dress fold stands the table (DRESS1), and a worn piece is read off it
     computeEnchantmentMods(p, {});
     computeEntityMods(p);
     return p;
@@ -419,7 +420,7 @@ test('RR1 underworldExpulsion: the two guild classes - expulsion allowed, the jo
   assert.equal(MOD_SETTINGS[V].keys.fightersTeachHandToHand, undefined, 'the switch is off the pane');
   assert.equal(trainingSkills(GUILDS.FightersGuild), TRAINING_SKILLS.FightersGuild);
   assert.ok(GUILDS.FightersGuild.skills.includes(SKILLS.HandToHand) && GUILDS.FightersGuild.skills.includes(SKILLS.Giantish));
-  assert.equal(trainingSkills(GUILDS.MagesGuild), TRAINING_SKILLS.MagesGuild);
+  assert.deepEqual(trainingSkills(GUILDS.MagesGuild), [...TRAINING_SKILLS.MagesGuild, 'dff:alchemy', 'dff:conjuration']);   // PIN MOVED (Daggerfall Ultimate): the guild trains the fork's two own magics too
   reset();
 });
 
@@ -439,7 +440,7 @@ test('RR1 bedSleeping and the wiring: the three bed models, listed by the interi
   assert.match(wm, /joinGuild\(memberships, guild, ownDate\(\), store\);/);   // LIVED1: a join is dated on the character's own clock (the rank wait's)
   assert.match(wm, /const doused = rrDouseOnDungeonExit\(playerEntity, \{ isDay: isDayFromMinutes\(Math\.floor\(skyMinutes\(\)\)\) \}\);[^\n]*\n      if \(doused\) townTalk\?\.showOverlay\?\.\(new ActionTextBox\(\[expandItemMacro\(USE_TEXT\.lightDouse, doused\)\]\)\);/, 'the douse on the dungeon exit with the light\'s own box');
   assert.match(wm, /setRrHostSeams\(\{ spawnFoe: \(mobileType, opts\) => standInteriorLooseFoe\(mobileType, opts\) \}\);/);
-  assert.match(rd('src/combat/formulas.js'), /chanceToHitMod \+= _overrides\.get\('calculateWeaponToHit'\)\?\.\(weapon\) \?\? \(WEAPON_MATERIAL_MODIFIER\[weapon\.material\] \?\? 0\) \* 10;/);
+  assert.match(rd('src/combat/formulas.js'), /const wepMatHit = _overrides\.get\('calculateWeaponToHit'\)\?\.\(weapon\) \?\? \(getEffectiveWeaponMaterialModifier\(weapon\.material\) \* 10\);\n\s*chanceToHitMod \+= wepMatHit;/);
   assert.match(rd('src/combat/formulas.js'), /if \(_overrides\.get\('applyConditionDamageThroughPhysicalHit'\)\?\.\(item, owner, damage, \{ say, rolls \}\) === true\) return;/);   // BALANCE1: the override is handed the rolls, for the wear scale's rounding
   assert.match(rd('src/player/climbing.js'), /const chance =\n\s*climbingChanceOverride\(base, \{ \.\.\.i, say: this\.deps\.say \?\? null \}\) \?\?\n\s*climbingChance\(/);
   assert.match(rd('src/combat/weapon/weaponRig.js'), /const poseProbe = \(\) => \(\{ \.\.\.weaponPoseOf\(playerWeapon\), weaponType: weaponTypeForItem\(playerWeapon\.weapon\) \}\);/, 'the pair through its one law (HARD2c)');

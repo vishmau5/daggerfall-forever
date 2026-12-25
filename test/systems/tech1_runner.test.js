@@ -194,10 +194,12 @@ test('TECH1 THE KEY - REFUSALS: no technique, the beast, the ladder off, a duel,
     T.stepTechnique(1 / 60, ctx(true, s.extra ?? {}));
     return { said: log.said.at(-1) ?? null, started: log.started.length, fatigue: me.fatigue };
   };
-  assert.equal(said(() => ({ pw: weaponOf(LR.applyRarity(createWeapon(120, 1), 'rare', lcg(1))) })).said, T.NO_TECHNIQUE_TEXT);
+  // PIN MOVED (INNATE, Daggerfall Ultimate): a weapon with none found on it has its family's own - a long blade's is the leap, which wants a place to land
+  const plain = said(() => ({ pw: weaponOf(LR.applyRarity(createWeapon(120, 1), 'rare', lcg(1))) }));
+  assert.deepEqual([plain.said, plain.started, plain.fatigue], [T.NOT_HERE_TEXT, 0, 6400]);
   assert.equal(said(() => { const pw = weaponOf(null); pw.weapon = { werecreatureClaws: true }; return { pw }; }).said, T.BEAST_TEXT);
   const off = said(() => { const pw = weaponOf(piece(() => createWeapon(120, 1), 'whirlwind')); setPref('lootRarity', false); return { pw }; });
-  assert.deepEqual([off.said, off.started, off.fatigue], [T.LADDER_OFF_TEXT, 0, 6400]);
+  assert.deepEqual([off.said, off.started, off.fatigue], [T.NOT_HERE_TEXT, 0, 6400], 'the ladder off: the found line sleeps, and the family\'s own answers');
   assert.equal(said(() => { setSigilDueling(true); return { pw: weaponOf(piece(() => createWeapon(120, 1), 'whirlwind')) }; }).said, T.DUEL_TEXT);
   setSigilDueling(false);
   assert.equal(said(() => { const pw = weaponOf(piece(() => createWeapon(120, 1), 'whirlwind')); pw.sheathed = true; return { pw }; }).said, T.SHEATHED_TEXT);
@@ -218,7 +220,8 @@ test('TECH1 THE KEY - REFUSALS: no technique, the beast, the ladder off, a duel,
   const { log, ctx } = rig({ pw: fists, entity: me });
   T.stepTechnique(1 / 60, ctx(true));
   assert.deepEqual(log.started, ['StrikeRight']);
-  assert.equal(T.techniqueInHand(me, weaponOf(createWeapon(120, 1))), null, 'a weapon in hand: the gauntlets sleep');
+  const drawn = T.techniqueInHand(me, weaponOf(createWeapon(120, 1)));
+  assert.deepEqual([drawn.id, drawn.innate], ['leap', true], 'a weapon in hand: the gauntlets sleep');
   // asked again at the release: a duel begun while the aim is held - the key says so, and nothing goes or is paid
   reset();
   const me3 = player(); me3.items.push(arrows(9));
@@ -523,7 +526,7 @@ test('TECH1 THE SCREEN: the marks in the ground pass at their own sizes, nothing
   const { ctx } = rig({ pw, entity: me });
   T.stepTechnique(1 / 60, ctx(true));
   assert.deepEqual(T.techniqueHudChips(me, pw, 'MOUSE3'), [{ key: 'technique', set: 'technique', name: 'Whirlwind', text: '10s', state: 'recovering' }]);
-  assert.deepEqual(T.techniqueHudChips(me, weaponOf(createWeapon(120, 1))), [], 'no technique in hand');
+  assert.deepEqual(T.techniqueHudChips(me, weaponOf(createWeapon(120, 1))).map((c) => c.name), [TECHNIQUES.leap.name], 'none found: the family\'s own');
   // the ring of a swing that strikes all round, and its recentre
   const ring = T.techniqueMarks(0);
   assert.deepEqual(ring.map((m) => [m.blow.kind, m.blow.r]), [['leap', 3]]);

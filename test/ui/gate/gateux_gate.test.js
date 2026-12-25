@@ -312,6 +312,6 @@ test('GATE-UX 4 the seams: the court draws the chart once he has fallen - from w
   assert.match(c, /marksSaid = false; fedHeard = null; marksAt = null; chartAt = null;/, 'a new fight (or none) forgets it');
   assert.match(c, /drawGateMarksCard\(null\);   \/\/ WB9a\n\s*drawGateDamageChart\(null\);/, 'gone as I leave');
   const w = read('src/scenes/world.js');
-  assert.match(w, /me: \(\) => online\?\.name \?\? null,/);
+  assert.match(w, /me: \(\) => online\?\.name \?\? \(soloGateRoom \? String\(playerEntity\.name \?\? 'You'\)\.slice\(0, 24\) : null\),/);   // PIN MOVED (BF-GATES1, Daggerfall Ultimate): in a single player court, my character's name
   assert.match(w, /drawGateMarksCard\(null\); drawGateDamageChart\(null\); drawGateGround\(null\);/);
 });

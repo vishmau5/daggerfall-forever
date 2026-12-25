@@ -19,6 +19,8 @@ import { buildingLockValue } from '../../src/systems/buildingLocks.js';
 import { CRIMES } from '../../src/systems/court.js';
 import { WEAPON_REACH } from '../../src/combat/playerWeapon.js';
 import { DEFAULT_ACTIVATION_DISTANCE } from '../../src/player/activate.js';
+import { playMissSwing } from '../../src/scenes/hostCombat.js';
+import { swingSoundFor } from '../../src/systems/soundClips.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -144,10 +146,15 @@ test('ROAD-B: both exterior hosts offer a missed swing to the doors before ringi
   for (const [host, ray] of [['src/scenes/world.js', 'cam.pos, lookFwd'], ['src/scenes/exterior.js', 'eye, fwd']]) {
     const s = read(host);
     // AUDIT 29g: a swing STOPPED on a spared body ({spared: true}) met someone - it whooshes and no door is offered it
-    assert.ok(s.includes(`else if (r?.spared || !modes?.attemptExteriorDoorBash?.(${ray})) audio.playOneShot(swingSoundFor(weaponRig.playerWeapon.weapon), 1.1);`),
+    assert.ok(s.includes(`else if (r?.spared || !modes?.attemptExteriorDoorBash?.(${ray})) playMissSwing(audio, weaponRig, weaponRig.playerWeapon.weapon);`),   // PIN MOVED (Bunnyfall 0.2.245, Daggerfall Ultimate): the miss through its one door - silent where the swing was heard already
       `${host}: the door arm runs on the no-enemy swing, and a consumed swing rings nothing`);
     // ...and the old unconditional miss sound is gone
     assert.ok(!s.includes('else audio.playOneShot(swingSoundFor(weaponRig.playerWeapon.weapon), 1.1);'),
       `${host}: the miss sound is no longer unconditional`);
   }
+  const heard = [], audio = { playOneShot: (clip, volume) => heard.push([clip, volume]) };
+  assert.equal(playMissSwing(audio, { swingSoundTaken: () => false }, null), true);
+  assert.deepEqual(heard, [[swingSoundFor(null), 1.1]], 'a miss is heard');
+  assert.equal(playMissSwing(audio, { swingSoundTaken: () => true }, null), false, 'never twice in one swing');
+  assert.equal(heard.length, 1);
 });

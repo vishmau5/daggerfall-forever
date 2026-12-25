@@ -13027,3 +13027,108 @@ rvn.page.off,Les revenants sont désactivés dans les paramètres.
 menu.mods.depError,Erreur de dépendance
 menu.mods.requires,Requiert
 menu.mods.sharedAssets,Ressources partagées
+cards.rummy.title,Rami
+cards.rummy.press.play,Jouer au rami
+cards.rummy.press.deal,Distribuer
+cards.rummy.press.deck,Piocher
+cards.rummy.press.take,Prendre la défausse
+cards.rummy.press.lay,Poser
+cards.rummy.press.add,Ajouter à une combinaison
+cards.rummy.press.discard,Défausser
+cards.rummy.held,"{n, plural, one {# carte} other {# cartes}}"
+cards.rummy.rules,"Formez des brelans ou carrés de même valeur, ou des suites de 3 cartes ou plus de la même couleur. À chaque tour, piochez une carte, posez ce que vous pouvez, puis défaussez-en une. Le premier à vider sa main gagne."
+cards.rummy.step.draw,À vous. Piochez ou prenez la dernière carte défaussée.
+cards.rummy.step.play,"Choisissez des cartes à poser ou à ajouter à une combinaison, puis défaussez-en une pour finir votre tour."
+cards.rummy.step.taken,Vous ne pouvez pas défausser la carte que vous venez de prendre.
+cards.rummy.step.wait,{name} réfléchit...
+cards.rummy.count,"La pioche est épuisée. Points en main : vous {mine}, {name} {theirs}."
+cards.rummy.log.deck,{name} pioche.
+cards.rummy.log.take,{name} prend {card}.
+cards.rummy.log.lay,{name} pose {cards}.
+cards.rummy.log.add,{name} ajoute {card} à une combinaison.
+cards.rummy.log.discard,{name} défausse {card}.
+homestead.small,Petite maison
+homestead.hall,Grande salle
+homestead.garden,Jardin
+homestead.bedrooms,Chambres
+homestead.tower,Tour de mage
+homestead.greenhouse,Serre
+homestead.trophyRoom,Salle des trophées
+homestead.alchemyLab,Laboratoire d'alchimie
+homestead.storeroom,Réserve
+homestead.library,Bibliothèque
+homestead.armory,Armurerie
+homestead.kitchen,Cuisine
+homestead.tab,Domaine
+homestead.claim,Acheter ce terrain ({gold} pièces d'or)
+homestead.hint,"Faites face à un terrain dégagé et assez plat, loin des villes et des routes, puis achetez-le."
+homestead.badLand,"Impossible de bâtir ici : le sol est trop pentu, ou trop près de l'eau, d'une route ou d'une ville."
+homestead.tooMany,Vous possédez déjà autant de domaines que permis.
+homestead.poor,Il vous faut {gold} pièces d'or.
+homestead.claimed,Ce terrain est à vous. Bâtissez votre maison depuis la table à dessin.
+homestead.build,Bâtir : {name}
+homestead.furnish,Meubler : {name}
+homestead.done,Terminé : {name}.
+homestead.mats,"Bois {timber}, pierre {stone}, fer {iron}"
+homestead.buyRest,Il vous manque des matériaux. Appuyez encore pour acheter le reste pour {gold} pièces d'or.
+homestead.cut,Couper du bois (1 heure)
+homestead.quarry,Extraire de la pierre (1 heure)
+homestead.foes,Pas tant que des ennemis sont proches.
+homestead.full,Le tas ne peut rien contenir de plus.
+homestead.steward,Engager un intendant ({gold} pièces d'or)
+homestead.hired,Votre intendant rassemblera chaque jour des matériaux pour le domaine.
+homestead.style,Changer l'apparence
+homestead.leave,Renoncer à ce terrain
+homestead.leaveSure,Appuyez encore pour renoncer à ce terrain et à sa maison.
+homestead.packFirst,Remballez d'abord tout ce que vous avez posé sur ce terrain.
+homestead.left,Vous renoncez au terrain et récupérez {gold} pièces d'or.
+homestead.bench,Table à dessin
+homestead.bed,Votre lit
+homestead.stewardName,Intendant
+features.dffHomesteads.title,Domaines
+features.dffHomesteads.note,"Achetez un terrain dans la nature et bâtissez-y une maison, pièce par pièce, depuis l'onglet Domaine du mode construction."
+castle.keep,Donjon
+castle.walls,Remparts
+castle.towers,Tours
+castle.barracks,Caserne
+castle.chapel,Chapelle
+castle.tab,Château
+castle.lord,Seigneur
+castle.lady,Dame
+castle.title,{title} ({region})
+castle.petition,Demander à la couronne le titre {title} ({gold} pièces d'or)
+castle.needs,"La couronne exige le niveau {level}, une réputation légale de {legal} dans cette région et une réputation de {noble} auprès de ses nobles. Les vôtres : {hasLevel}, {hasLegal}, {hasNoble}."
+castle.refused,La couronne rejette votre demande.
+castle.granted,"La couronne accède à votre demande. Votre titre est désormais {title}, et vous pouvez bâtir un château dans la région."
+castle.claim,Bâtir votre château ici
+castle.hint,"Faites face à un vaste terrain dégagé et assez plat, loin des villes et des routes."
+castle.wrongRegion,Votre château doit se dresser dans la région que vous gouvernez : {region}.
+castle.claimed,Le terrain est délimité. Bâtissez votre château depuis la table à dessin.
+castle.vault,Trésor : {gold} pièces d'or. Impôts : {day} pièces d'or par jour.
+castle.withheld,La région ne vous verse rien tant que sa loi est contre vous.
+castle.collect,Vider le trésor
+castle.collected,Vous prenez {gold} pièces d'or dans le trésor.
+castle.tax,Impôts : {rate}
+castle.light,légers
+castle.fair,justes
+castle.heavy,lourds
+castle.idle,Personne n'attend à votre cour. Les solliciteurs viennent une fois par semaine.
+castle.plea.harvest,À la cour : un fermier a perdu sa récolte et demande votre aide.
+castle.plea.debt,À la cour : une veuve vous demande de payer les dettes de son mari.
+castle.plea.well,À la cour : les villageois vous demandent un nouveau puits.
+castle.grant,Accorder ({gold} pièces d'or)
+castle.deny,Refuser
+castle.thanks,Le peuple dit du bien de qui le gouverne.
+castle.denied,Le solliciteur repart les mains vides.
+castle.throne,Votre trône
+castle.guard,Garde du château
+castle.left,Vous renoncez au château. Le titre vous reste.
+features.dffCastles.title,Seigneurie et châteaux
+features.dffCastles.note,"Obtenez un titre de la couronne d'une région, bâtissez-y un château et gouvernez depuis l'onglet Château du mode construction."
+features.dffRedMoon.title,La Lune rouge
+features.dffRedMoon.note,"Environ toutes les deux semaines, un jour au hasard, le soleil ne se lève pas : une lune rouge reste seule dans le ciel et les morts se relèvent autour de vous à l’extérieur jusqu’à la chute de leur nécromancien."
+dff.redMoon.eve,"Masser se lève rouge cette nuit. Demain, le soleil ne se lèvera pas et les morts marcheront. Soyez à l’abri avant minuit."
+dff.redMoon.red,"Il n’y a pas de soleil aujourd’hui. Une lune rouge est seule dans le ciel, et les tombes s’ouvrent."
+dff.redMoon.lord,{name} est venu pour vous. Tuez le nécromancien et les morts reposeront.
+dff.redMoon.slain,Le nécromancien est mort. Les tombes proches de vous se tairont pour le reste du jour.
+dff.redMoon.over,"La lune rouge se couche, et ses morts tombent avec elle. Le soleil se lèvera de nouveau."

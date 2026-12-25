@@ -5,6 +5,7 @@
 // its aim locked, the swing comes at the landing, a step out of the shape dodges it, a knock breaks it, one at a time
 // near the player and a cooldown between; below the tier, against another foe, or with the switch off, never.
 import '../../modsOff.js';
+import '../../lawAsWritten.js';   // the original's rule, Daggerfall Ultimate's switches over it off
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -41,7 +42,9 @@ test('TACT4: who telegraphs - level 5 and up or an elite, of a family that has a
   assert.deepEqual(blowShapesOf(M.Orc), ['sweep', 'lunge']);
   assert.deepEqual(blowShapesOf(M.Warrior), ['sweep', 'lunge'], 'a class');
   assert.deepEqual(blowShapesOf(M.Knight_CityWatch), ['sweep', 'lunge'], 'the watch');
-  for (const n of ['Mage', 'Sorcerer', 'Healer', 'Ghost', 'Wraith', 'Imp', 'GiantBat', 'Rat', 'Lich', 'None']) assert.deepEqual(blowShapesOf(M[n]), [], n);
+  for (const n of ['Mage', 'Sorcerer', 'Healer', 'None']) assert.deepEqual(blowShapesOf(M[n]), [], n);
+  // PIN MOVED (BF-REN1, Daggerfall Ultimate): these have a shape now, thrown only with its switch on (test/ai/ultimate_fights.test.js)
+  for (const n of ['Ghost', 'Wraith', 'Imp', 'GiantBat', 'Rat', 'Lich']) assert.equal(throwsBlows({ level: 30, mobileType: M[n] }), false, n);
   for (const k of Object.values(M)) assert.ok(blowShapesOf(k).length <= 2, `one or two (${k})`);
   assert.equal(throwsBlows({ level: 12, mobileType: M.Orc }), true);
   assert.equal(throwsBlows({ level: 12, mobileType: M.Mage }), false);
@@ -291,13 +294,13 @@ test('TACT4: never below the tier, never a caster, never with the switch off', (
 test('TACT4: every host resolves the blow through the verdict and the weight, and draws the ground under the bodies', () => {
   const ex = rd('src/scenes/exteriorFoes.js');
   assert.match(ex, /if \(blowConnects\(f\.ai, meleeHitConnects\(f\.ai\._dist, f\.ai\.inSight, withinYaw\(f\.ai\.yaw, hdx, hdz, MELEE_HIT_YAW_DEG\)\)\)\) \{/);
-  assert.match(ex, /const dmg = blowScaled\(f\.ai, partyHit\(calculateAttackDamage\(f\.entity, playerEntity, \{/);
+  assert.match(ex, /dmg = blowScaled\(f\.ai, partyHit\(calculateAttackDamage\(f\.entity, playerEntity, \{/);
   const g = rd('src/scenes/cityGuards.js');
   assert.match(g, /if \(blowConnects\(g\.ai, meleeHitConnects\(g\.ai\._dist, g\.ai\.inSight, withinYaw\(g\.ai\.yaw, hdx, hdz, MELEE_HIT_YAW_DEG\)\)\)\) \{/);
-  assert.match(g, /const dmg = blowScaled\(g\.ai, calculateAttackDamage\(g\.entity, playerEntity, \{/);
+  assert.match(g, /dmg = blowScaled\(g\.ai, calculateAttackDamage\(g\.entity, playerEntity, \{/);
   const d = rd('src/scenes/dungeonContext.js');
   assert.match(d, /if \(!blowConnects\(f\.ai, foeDeps\.meleeHitConnects\(f\.ai\._dist, f\.ai\.inSight, foeDeps\.withinYaw\(f\.ai\.yaw, hdx, hdz, foeDeps\.MELEE_HIT_YAW_DEG\)\)\)\) \{/);
-  assert.match(d, /const dmg = blowScaled\(f\.ai, _weighHit\(f, foeDeps\.calculateAttackDamage\(/);
+  assert.match(d, /dmg = blowScaled\(f\.ai, _weighHit\(f, foeDeps\.calculateAttackDamage\(/);
   const a = rd('src/characters/enemy/enemyAttack.js');
   assert.match(a, /if \(ai\._blowSwing\) \{\n\s*ai\._blowSwing = false;/, 'the forced swing');
   for (const f of ['src/scenes/world.js', 'src/scenes/exterior.js', 'src/scenes/dungeon.js']) assert.match(rd(f), /renderer\.drawFoeTelegraphs\?\.\(drawableBlows\(tacticsNow\(\), /, f);

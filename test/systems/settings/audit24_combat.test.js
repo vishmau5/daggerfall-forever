@@ -102,9 +102,11 @@ test('audit24 combat: the bow RISE edge, the tracking reset, and the angle sign'
     bow.update(1 / 60);
     if (bow.gesture(0, 0, true, 1 / 60, DIM, DRAWN)) extra++;
   }
-  assert.equal(extra, 0, 'HOLDING it fires nothing more - the edge is the whole rule');
+  // PIN MOVED (KIT113, Daggerfall Ultimate): the press the recovering bow refused is kept while it is held
+  assert.equal(extra, 1, 'it draws once, when the bow can - and HOLDING it fires nothing more: the edge is the whole rule');
   // release, then press again
-  assert.equal(bow.gesture(0, 0, false, 1 / 60, DIM, DRAWN), null, 'the release itself fires nothing');
+  assert.equal(bow.gesture(0, 0, false, 1 / 60, DIM, DRAWN), 'StrikeDown', 'the release looses that one');
+  for (let i = 0; i < 200; i++) { bow.update(1 / 60); assert.equal(bow.gesture(0, 0, false, 1 / 60, DIM, DRAWN), null, 'the button up, nothing fires'); }
   assert.equal(bow.gesture(0, 0, true, 1 / 60, DIM, DRAWN), 'StrikeUp', 'and the NEXT press draws again');
 
   // THE TRACKING RESET is `if (!this._tracking)` - the frame tracking

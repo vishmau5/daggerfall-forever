@@ -278,6 +278,8 @@ import { HOLDEM_STAKE_MAX_BB, HOLDEM_TOPUP_MIN_BB, holdemGoldTable } from '../ne
 import { regularsToStand, regularBark, regularLook, BARK_MS } from '../world/card/cardRegulars.js';   // CARDS4b: the regulars in their chairs
 import { openIliacTableGame } from './iliacTableGame.js';   // CARDS10: Iliac Hand on the seat
 import { openGambitTableGame, gambitTableOn } from './gambitTableGame.js';   // KG3: The King's Gambit on the seat
+import { openRummyTableGame } from './rummyTableGame.js';   // RUMMY: the fourth game on the seat
+import { playRummyWord } from '../ui/rummyTableHud.js';
 import { gambitBoardKey } from '../ui/gambitTableHud.js';   // KG3: the board's own keys (14.3)
 import { RemoteGambitTable } from '../systems/gambit/gambitRemoteTable.js';   // KG5: a watched King's Gambit table, as the relay tells it
 import { readGambitReceipt } from '../net/gambit/gambitReceipt.js';   // KG6: a rated game's result, acked by its id
@@ -470,7 +472,7 @@ import { arenaFloorLocation, arenaFloorBlocks, isArenaFloor, arenaExitDoors, flo
 import { ARENA_TEXT } from '../systems/arena/arenaText.js';   // ARENA1: the Herald's word
 import { isNpcFlat } from '../world/rdbLayout.js';   // WD3 (AUDIT WD3 G1): a street flat is a person's only in a person archive
 import { WORLD_CONTEXT } from '../systems/teleportAnchor.js';   // A10: SetAnchor's world context, one enum for the three hosts
-import { stampLayout, layoutStampAt, layoutLocationKeyOfMapId, layoutsMatch } from '../systems/layoutPins.js';   // WD3: an interior's scene keeps its town's layout
+import { stampLayout, layoutStampOfVisit, layoutLocationKeyOfMapId, layoutsMatch } from '../systems/layoutPins.js';   // WD3: an interior's scene keeps its town's layout
 // S40: resting where the player has a claim - the rented-room finder
 // the tavern rents through, and FightersGuild.CanRest.
 import { findRentedRoom, removeExpiredRooms } from '../systems/tavern.js';
@@ -679,6 +681,7 @@ export function createWorldModes(host) {
     closeCardGame({ cashOut });   // CARDS4: every road off the seat cashes the table out
     closeIliacGame({ concede: cashOut });   // CARDS10: and concedes an Iliac game under way (a load's road: the game the load threw away)
     closeGambitGame({ concede: cashOut });   // KG3: and forfeits a King's Gambit under way (a load's road: nothing settles - the save predates the deal)
+    closeRummyGame({ concede: cashOut });   // RUMMY: and gives up a game under way
   }
   // SIT1 (world/chairSeat.js; Mac: "Implement the ability to interact and sit on chairs. Morrowind model should use the
   // sitting animation we use for the card game"): A CHAIR SAT ON. A press on one of the room's chairs, benches or thrones
@@ -742,6 +745,7 @@ export function createWorldModes(host) {
     if (cardGame) closeCardGame();
     closeIliacGame();
     closeGambitGame();   // KG3: one game a cloth
+    closeRummyGame();
     const t = interiorCtx?.tables?.[cardSeat.table];
     if (!t) return;
     const seats = cardSeatsOf(cardSeat.table);
@@ -790,6 +794,7 @@ export function createWorldModes(host) {
     if (cardGame) closeCardGame();
     closeIliacGame();
     closeGambitGame();
+    closeRummyGame();
     const t = interiorCtx?.tables?.[cardSeat.table];
     if (!t) return;
     const seats = cardSeatsOf(cardSeat.table);
@@ -825,6 +830,32 @@ export function createWorldModes(host) {
     gg.regulars = new Map(seeds.map((r, i) => [names[i], r]));   // CARDS4b's look for each regular in their chair (cardRegularsNow)
     gambitGame = gg;
     gg.unlisten = gambitListen(gg);
+  }
+  // RUMMY: the fourth slot beside the other three, its half in scenes/rummyTableGame.js - a panel alone, no cloth of its own
+  let rummyGame = null;
+  function closeRummyGame({ concede = true } = {}) {
+    const rg = rummyGame;
+    if (!rg) return;
+    rummyGame = null;
+    rg.close({ concede });
+  }
+  function openRummyGame() {
+    if (!cardSeat) return;
+    if (cardGame) closeCardGame();
+    closeIliacGame();
+    closeGambitGame();
+    closeRummyGame();
+    const free = cardSeat.free ?? [];
+    const names = tavernRegulars(Math.max(1, Math.min(5, free.length)));
+    const seeds = regularSeeds(names.length);
+    rummyGame = openRummyTableGame({
+      entity: playerEntity, say, holdCursor, relock: () => host.relock?.(), rand32: cardRand32, now: () => performance.now(),
+      day: cardDay, key: cardTavernKey(), friendly: _onlinePlayAllowed() ? (!!host.realmAct || isOnlinePage()) : false,
+      regulars: free.map((chair, i) => (names[i] ? { name: names[i], seed: seeds[i].seed, chair } : null)).filter(Boolean),
+      onHoldem: () => { closeRummyGame(); if (cardSeat) openCardGame((cardSeat.free?.length ?? 0) + 1); },
+      onStand: () => standFromCardTable(),
+    });
+    rummyGame.regulars = new Map(seeds.map((r, i) => [names[i], r]));   // the regular's look in their chair (cardRegularsNow)
   }
   /** KG3 (Kings-Gambit.md section 14.3): THE CLOTH UNDER THE HAND, AND THE KEYS. While a battle is on, a press on the table
    *  is the game's - a cell, or the felt round the board - never the seat's swing or its activate, which stand the player
@@ -961,6 +992,7 @@ export function createWorldModes(host) {
     if (cardGame) closeCardGame();
     closeIliacGame();   // KG3: one game a cloth - each opens by closing the others
     closeGambitGame();
+    closeRummyGame();
     const stakes = stakesFor(interiorBuilding?.quality ?? 10);
     // CARDS6: online, a realm character plays for gold at the relay's table - its stake held by the service (net/card/cardStakes.js)
     const goldOnline = _onlinePlayAllowed() && cardTableGold(cardSeat?.table ?? -1) && !!host.cardOnline?.ok?.() && !!host.cardStakes?.goldOk?.();   // TAVERN-TABLES: at the gold table alone - a realm character plays for chips at the other
@@ -1065,7 +1097,7 @@ export function createWorldModes(host) {
     g.paintedAt = performance.now();
     g.hud.render(cardHudModel({ phase: g.phase, view: table?.view() ?? null, legal: table?.legal() ?? null, buyIn: g.buyIn, stakes: g.stakes, friendly: g.friendly, log: g.log, why: g.why, refused: g.refused ?? null,
       online: g.remote ? { waiting: g.remote.seated < 2 && !g.remote.state?.hand, clock: Math.ceil(g.remote.clockLeft(g.paintedAt) / 1000), error: g.remote.error, regulars: !!cardSeat?.free.length && !g.goldOnline } : null,
-      gold: !!g.goldOnline, staking: !!g.staking, topUp: cardTopUpAmount(g), iliac: true, gambit: gambitTableOn(), packPrice: cardPackHere() }));   // CARDS6; section 24: the top-up; CARDS9/10: a pack, and the other game; KG3: and the third
+      gold: !!g.goldOnline, staking: !!g.staking, topUp: cardTopUpAmount(g), iliac: true, gambit: gambitTableOn(), rummy: playRummyWord(), packPrice: cardPackHere() }));   // CARDS6; section 24: the top-up; CARDS9/10: a pack, and the other game; KG3: and the third
   }
   function cardPress(game, id, value) {
     if (game !== cardGame) return;   // a press from a panel already gone
@@ -1073,6 +1105,7 @@ export function createWorldModes(host) {
     if (id === 'stand') { standFromCardTable(); return; }
     if (id === 'iliac') { openIliacGame(); return; }   // CARDS10: the other game at this table
     if (id === 'gambit') { openGambitGame(); return; }   // KG3: and the third
+    if (id === 'rummy') { openRummyGame(); return; }
     if (id === 'pack') { const r = buyCardPackHere(); say(r.ok ? `You buy a pack of Iliac Hand cards for ${r.price} gold. Use it from your pack to open it.` : `A pack costs ${r.price} gold. Your purse is short.`); paintCardGame(); return; }   // CARDS9: the house's packs
     if (game.remote) {
       // CARDS5: the relay's table - an action is a word to it, and the relay answers with the table; alone, the regulars
@@ -1196,6 +1229,12 @@ export function createWorldModes(host) {
         const id = `gambit:${cardTableKey()}:${r.chair}`;
         return { key: id, res: { id, name: r.name, look: regularLook(who.seed, who.bank, who.gender) }, feet: chair.feet, yaw: chair.yaw, st: seatTopByte(chair.top), say: r.say };
       }).filter(Boolean);
+    }
+    const rg = cardSeat ? rummyGame?.seated() : null;
+    if (rg) {   // RUMMY: the regular played, in their chair - unless another player took it
+      const seats = cardSeatsOf(cardSeat.table);
+      if (takenSeats(seats, host.seatedPeers?.() ?? []).includes(rg.chair)) return [];
+      return regularsToStand({ session: rg.session, seats, seatOf: [cardSeat.seat, rg.chair], regulars: rummyGame.regulars ?? new Map(), key: cardTableKey() });
     }
     const ig = iliacGame?.g;
     if (ig?.session && cardSeat) {   // CARDS10: Iliac Hand's regular sits in the chair he plays from
@@ -5149,7 +5188,7 @@ export function createWorldModes(host) {
   let _sceneHeldForLayout = null;
   /** WD3: the layout of the town the player is in, now - null where the host cannot place the town (its scene is
    *  stamped with none, and its room is keyed as Daggerfall's). One answer for the scene, the room and its memory. */
-  const visitLayoutNow = () => { const k = layoutLocationKeyOfMapId(questSceneCtx?.()?.mapId ?? 0); return k != null ? layoutStampAt(k) : null; };
+  const visitLayoutNow = () => layoutStampOfVisit(questSceneCtx?.()?.mapId ?? 0, host.currentLocation?.());
   let _visitLayout = null;   // WD3 (AUDIT WD3 R4): the town's layout when this visit began - its scene is stamped with it
 
   /** DECOR1c: WHO OWNS THE ROOM'S PLACED PIECES - the character whose online home it is; else (offline, or a building
@@ -11017,6 +11056,7 @@ export function createWorldModes(host) {
     if (mode === 'interior') cardGameFrame(performance.now());   // CARDS4: the card table's patrons think and deal on, under any window
     if (mode === 'interior') iliacGame?.frame(performance.now());   // CARDS10: and the Iliac regular thinks and the turn turns over
     if (mode === 'interior') gambitGame?.frame(performance.now());   // KG3: and The King's Gambit's regular, at the mod's beats
+    if (mode === 'interior') rummyGame?.frame(performance.now());   // RUMMY: and the regular across the rummy table
     host.cardRegulars?.(mode === 'interior' ? cardRegularsNow(performance.now()) : [], dt, cam.pos);   // CARDS4b: the regulars in their chairs, drawn as peers are (world.js) - none outside a building
     // Q4-v: the quest layer's modal frame. Behaviours update every
     // frame (Unity Update runs whatever Time.timeScale is); the
@@ -14489,7 +14529,7 @@ export function createWorldModes(host) {
     get footstepKind() { return _modeFootstepKind; },
     cardTableLive: () => !!cardGame?.session && !cardGame.friendly,   // AUDIT CARDS-2 H1: chips on the table - the save refuses (world.js worldQuickSave); AUDIT CARDS-3 E-N5: a friendly game's chips are no gold
     iliacStaked: () => !!iliacGame?.staked?.(),
-    gambitStaked: () => !!gambitGame?.staked?.(),   // KG3: gold staked on The King's Gambit - the save waits (world.js's two doors)
+    gambitStaked: () => !!gambitGame?.staked?.() || !!rummyGame?.staked(),   // KG3: gold staked on The King's Gambit - the save waits (world.js's two doors)
     gambitOnlineFrame,   // KG5: the relay's King's Gambit table's frames (world.js online.onGambit)
     iliacOnlineFrame,   // CARDS10: the relay's Iliac table's frames (world.js online.onIliac)   // CARDS10: a game of Iliac Hand for keeps under way - a card in play the save would not know (world.js worldQuickSave)
     cardOnlineFrame,   // CARDS5: the relay's card table's frames (world.js online.onHoldem)

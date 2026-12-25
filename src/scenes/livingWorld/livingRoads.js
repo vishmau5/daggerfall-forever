@@ -22,7 +22,7 @@
 //  - LW4b: THE FIGHT STOOD (scenes/roadFights.js `fights`): a beset party near the player on the ground is fought for
 //    real - its foes and its armed the encounter pool's bodies, which the roads then draw not; a fight a peer stands
 //    (online) shows no foes of the roads' own - the peer's come through the stream.
-import { partiesOfTown, partyAt, wayAt, laneAt, membersAt, remainsOfTown, NATIVE_PER_M, NATIVE_PIXEL, TRIP_REACH_PX } from '../../systems/livingWorld/trips.js';
+import { partiesOfTown, townTripsSteps, partyAt, wayAt, laneAt, membersAt, remainsOfTown, NATIVE_PER_M, NATIVE_PIXEL, TRIP_REACH_PX } from '../../systems/livingWorld/trips.js';
 import { ENEMY_BASICS } from '../../characters/enemy/enemyBasics.js';
 import { circleLine, lineMinutes, ROUND_S } from '../../systems/livingWorld/meetups.js';
 import { ROAD_GREETINGS, ROAD_PASS_SCRIPTS, ROAD_PASS_WARNINGS, BAND_WARNINGS, COMPANY_GREETINGS, fillLine, firstNameOf } from '../../systems/livingWorld/lines.js';
@@ -42,6 +42,9 @@ export const ROADS_PLAY_M = 360;
 export const ROADS_VIEW_PX = 6;
 /** LW-PERF: the towns a frame reads of the roads' read under way (the parties and the fallen near, town by town). */
 export const ROADS_TOWNS_PER_FRAME = 12;
+/** TOWN-SLICE (Daggerfall Ultimate): the most of a phone's frame the read is worked for, and whether this is the phone. */
+export const ROADS_SLICE_MS = 2.5;
+const SLICED = !!(/** @type {any} */ (globalThis).DffAndroid);
 /** LW-PERF: a player this far (map pixels) from the last read's pixel has jumped there (a fast travel, a teleport): the
  *  read is whole at once - a journey at x100 takes seconds over one pixel. */
 export const ROADS_JUMP_PX = 2;
@@ -363,7 +366,7 @@ export function createLivingRoads(deps) {
   const memo = deps.memo ?? new Map();
   const dayOf = (t) => Math.floor((t - DAY_START_MIN) / DAY_MIN);
   /** LW-PERF: the read under way - the towns near, read ROADS_TOWNS_PER_FRAME a frame - and the pixel of the last read
-   *  done. @type {{ towns: any[], i: number, px: number, py: number, parties: any[], remains: any[] } | null} */
+   *  done. @type {{ towns: any[], i: number, px: number, py: number, parties: any[], remains: any[], steps?: any } | null} */
   let sweep = null;
   /** @type {number[]|null} */
   let readAt = null;
@@ -372,8 +375,19 @@ export function createLivingRoads(deps) {
   function sweepOn(t, n) {
     const s = /** @type {NonNullable<typeof sweep>} */ (sweep);
     const o = { mpm: deps.mpm, memo };
+    // TOWN-SLICE (Daggerfall Ultimate, the phone): a town not read before is a frame of its own (up to 27 ms cold), and
+    // twelve of them a frame were a freeze at every new stretch of country - so its trips are read a traveller at a time
+    // first (townTripsSteps: the same trips, left in the same book), for ROADS_SLICE_MS of a frame, and taken up there
+    // the next. The read whole on the way in (`n` Infinity) stands: a road met empty would fill under the player's eyes.
+    const until = SLICED && n !== Infinity ? performance.now() + ROADS_SLICE_MS : Infinity;
     for (let k = 0; k < n && s.i < s.towns.length; k++, s.i++) {
       const town = s.towns[s.i];
+      if (until !== Infinity) {
+        if (k > 0 && performance.now() >= until) return;
+        s.steps ??= townTripsSteps(town, t, deps.world, o);
+        while (!s.steps.next().done) if (performance.now() >= until) return;
+        s.steps = null;
+      }
       const ps = partiesOfTown(town, s.px, s.py, t, deps.world, o, ROADS_VIEW_PX);
       if (ps) for (const p of ps) s.parties.push(p);
       const rs = remainsOfTown(town, s.px, s.py, t, deps.world, o, ROADS_VIEW_PX);

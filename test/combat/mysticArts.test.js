@@ -14,6 +14,7 @@ import {
   executeMeridianTouch,
   executeCelestialSeize,
 } from '../../src/combat/mysticArts.js';
+import { MYSTIC_FORMS } from '../../src/combat/mysticForms.js';
 import { FEATURES, checkFeature } from '../../src/systems/features.js';
 import { whereIs } from '../../src/ui/settings/settingsMap.js';
 import { setPref, _resetForTests as resetPrefs } from '../../src/systems/uiPrefs.js';
@@ -115,7 +116,11 @@ test('Settings & KB1 contract: feat:dff-mystic-arts and MysticArt/MysticWheel ac
     assert.ok(combatRows.includes('MysticArt'));
     assert.ok(combatRows.includes('MysticWheel'));
     assert.equal(MYSTIC_ARTS.length, 2);
-    assert.equal(MERIDIAN_ACUPOINTS.length, 4);
+    // PIN MOVED (MYSTIC-FORMS): the three forms - Tai Chi, Serene Breeze and Blinding Mist - beside the four touches
+    assert.deepEqual(MERIDIAN_ACUPOINTS.slice(0, 4).map((a) => a.id), ['immobilize', 'vital-break', 'calm-seal', 'grapple']);
+    assert.deepEqual(MERIDIAN_ACUPOINTS.slice(4), [...MYSTIC_FORMS]);
+    assert.equal(MYSTIC_FORMS.length, 3);
+    for (const a of MERIDIAN_ACUPOINTS) assert.ok(a.name && a.tag && a.desc, `${a.id} has its words`);
     const grappleProf = computeMeridianProfile(makePlayer(), 'grapple', null);
     assert.equal(grappleProf.acupoint.id, 'grapple');
     assert.equal(grappleProf.damage, 0);
@@ -135,11 +140,11 @@ test('Meridian Touch: immobilizes normal foes with Paralyze, staggers bosses wit
   });
   assert.ok(target && target.foe === foe);
 
-  // Stillpoint immobilizes normal foe (10% damage scaled by Strength & Intelligence)
+  // Stillpoint immobilizes normal foe (a light blow; PIN MOVED, LEVEL-BALANCE: grown with the player's level, ten here)
   const freezeRes = executeMeridianTouch({ entity: player, target, acupointId: 'immobilize', roll: () => 0.1 });
   assert.equal(freezeRes.ok, true);
   assert.equal(freezeRes.outcome, 'immobilized');
-  assert.equal(freezeRes.damage, 2);
+  assert.equal(freezeRes.damage, 4);
   assert.ok(foe.staggers.length >= 1);
 
   // Vital Break shatters stance & drains fatigue (10% damage scaled by Strength & Intelligence)
@@ -147,7 +152,9 @@ test('Meridian Touch: immobilizes normal foes with Paralyze, staggers bosses wit
   const vitalRes = executeMeridianTouch({ entity: player, target, acupointId: 'vital-break', roll: () => 0.1 });
   assert.equal(vitalRes.ok, true);
   assert.equal(vitalRes.outcome, 'vital-break');
-  assert.equal(vitalRes.damage, 5);
+  assert.equal(vitalRes.damage, 9);
+  const at = (level) => computeMeridianProfile(makePlayer({ level }), 'vital-break', null).damage;
+  assert.ok(at(1) < at(10) && at(10) < at(30), `a level tells: ${at(1)}, ${at(10)}, ${at(30)}`);
   assert.ok(vitalRes.damage > freezeRes.damage);
   assert.ok(foe.entity.fatigue < fatBefore);
 

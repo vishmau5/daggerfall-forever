@@ -51,7 +51,8 @@ function fakeGl() {
 }
 
 test('FAR-FLORA the near law at a middle-ring sample: the forest field at its world tile, the ground classes tileDataAt lays at four corners about it, none under the beach line or on a face over 50 degrees; packed four bytes (mutant: the tile, the field\'s sign, a corner, the beach, the face, the packing)', () => {
-  assert.deepEqual(JSON.parse(JSON.stringify(FLORA)), { dfu: { 1: 0.2, 2: 0.9, 3: 0.05 }, desert: 0.25, steep: 50, woodShare: 0.45, grazing: 2.2, lift: 0.7, ground: { 1: 0.054, 2: 0.927, 3: 0.019 } });
+  assert.deepEqual(JSON.parse(JSON.stringify(FLORA)), { dfu: { 1: 0.16, 2: 0.72, 3: 0.04 }, desert: 0.25, steep: 50, woodShare: 0.45, grazing: 2.2, lift: 0.7, ground: { 1: 0.054, 2: 0.927, 3: 0.019 } });
+  // PIN MOVED (Daggerfall Ultimate): DFU's 0.2, 0.9 and 0.05 less a fifth, the near scatter's own (world/terrain/terrainNature.js)
   assert.deepEqual([FLORA_WOOD, FLORA_DIRT, FLORA_GRASS, FLORA_STONE], [0, 8, 16, 24]);
   const sub = 8, w = sub + 1, px = 398, py = 251;
   const flat = new Float32Array(w * w).fill(300);   // well over the beach line, level
@@ -86,12 +87,12 @@ test('FAR-FLORA the trees a tile grows: FOREST1\'s chance by the field and the g
   assert.ok(Math.abs(treesPerTile(1, 0.5, 0, 0.5, WOODS_SPEC) - FOREST.forestTree * (0.5 * FOREST.ground[1] + 0.5 * FOREST.ground[3])) < 1e-12, 'dirt and stone at their shares');
   const dfu = floraSpec(504, false, false);
   assert.deepEqual(dfu, { forests: false, desert: false, treeShare: 9 / 31 });
-  assert.ok(Math.abs(treesPerTile(1, 0, 1, 0, dfu, 64) - 0.9 * 0.5 * 9 / 31) < 1e-12, 'DFU: the grass chance, half the elevation, the Tree records\' share');
-  assert.ok(Math.abs(treesPerTile(0, 1, 0, 0, dfu, 10) - 0.2 * 0.4 * 9 / 31) < 1e-12, 'the elevation scale floored at 0.4');
-  assert.ok(Math.abs(treesPerTile(0, 0, 0, 1, dfu, 400) - 0.05 * 9 / 31) < 1e-12, 'and capped at 1');
+  assert.ok(Math.abs(treesPerTile(1, 0, 1, 0, dfu, 64) - 0.72 * 0.5 * 9 / 31) < 1e-12, 'DFU: the grass chance, half the elevation, the Tree records\' share');
+  assert.ok(Math.abs(treesPerTile(0, 1, 0, 0, dfu, 10) - 0.16 * 0.4 * 9 / 31) < 1e-12, 'the elevation scale floored at 0.4');
+  assert.ok(Math.abs(treesPerTile(0, 0, 0, 1, dfu, 400) - 0.04 * 9 / 31) < 1e-12, 'and capped at 1');
   const desert = floraSpec(503, true, true);
   assert.deepEqual(desert, { forests: false, desert: true, treeShare: 6 / 31 }, 'a desert keeps DFU\'s scatter with the switch on');
-  assert.ok(Math.abs(treesPerTile(1, 0, 1, 0, desert, 128) - 0.9 * 0.25 * 6 / 31) < 1e-12, 'the desert\'s quarter');
+  assert.ok(Math.abs(treesPerTile(1, 0, 1, 0, desert, 128) - 0.72 * 0.25 * 6 / 31) < 1e-12, 'the desert\'s quarter');
   assert.equal(treesPerTile(1, 0, 1, 0, floraSpec(999, false, true)), 0, 'no Tree table: no trees');
   assert.equal(canopyCover(0, 6), 0);
   const t = 0.3, crown = 6, want = 1 - Math.exp(-t * 2.2 * crown * crown * (Math.PI / 4) / (6.4 * 6.4));

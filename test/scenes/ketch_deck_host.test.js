@@ -266,7 +266,7 @@ test('KETCH-LOOK KL1 THE SKY ON THE HOUR OFF THE STREET: a made level that draws
     assert.equal(seen.length, drew[0], 'the street\'s draw retimes nothing');
   } finally { globalThis.fetch = fetchWas; console.warn = warn; }
   const world = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
-  assert.match(world, /drawSky: \(yaw, pitch, fov, aspect, vp\) => \{ sky\.draw\(yaw, pitch, fov, aspect, vp, minuteNow\(\), playerTicker\.classicMinutes, skyMinutes\(\)\); renderer\.markForeignPass\(\); \},/, 'the door hands the clocks');
+  assert.match(world, /drawSky: \(yaw, pitch, fov, aspect, vp\) => \{ sky\.draw\(yaw, pitch, fov, aspect, vp, skyLitMinute\(\), playerTicker\.classicMinutes, skyMinutes\(\)\); renderer\.markForeignPass\(\); \},/, 'the door hands the clocks');
   // her moon: the world's sky's own term on the clock - none by day, Masser's bearing by night, its share the moon's
   const { ketchMoonNow } = await import('../../src/scenes/ketch/ketchDeckHost.js');
   const { moonlightTerm, skyState } = await import('../../src/render/enhancedSky.js');

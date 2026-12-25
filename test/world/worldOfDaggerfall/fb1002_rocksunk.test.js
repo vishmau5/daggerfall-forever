@@ -14,7 +14,8 @@ import { fileURLToPath } from 'node:url';
 import { isWodShrub, WOD_BUSH_MODEL, WOD_ROCK_SITES, objectMatrix } from '../../../src/world/worldOfDaggerfall/wodLocationObjects.js';
 import { WodWorld } from '../../../src/world/worldOfDaggerfall/worldOfDaggerfall.js';
 import { loadLocationPrefab } from '../../../src/world/worldOfDaggerfall/wodLocationData.js';
-import { decodeRegionPack } from '../../../src/world/worldOfDaggerfall/wodLocationPack.js';
+import { decodeRegionPack, encodeRegionPack } from '../../../src/world/worldOfDaggerfall/wodLocationPack.js';
+import { wodPiecewise } from '../../../src/world/road/roadClearance.js';
 import { LocationSession } from '../../../src/world/worldOfDaggerfall/wodLocationLoader.js';
 import { transformedAabb } from '../../../src/render/frustum.js';
 import { hostText } from '../../hostText.mjs';   // HOST-SPLIT 2: the world host whole
@@ -36,7 +37,7 @@ function bushPlacements() {
 }
 
 test('ROCK-SUNK: the camps\' shrub stands on the ground; a rock field\'s or a massif\'s boulder of the same model keeps the mod\'s height', () => {
-  assert.deepEqual(WOD_ROCK_SITES, ['Rocks', 'Mountains']);
+  assert.deepEqual(WOD_ROCK_SITES, ['Rocks', 'Mountains', 'Mountain', 'Foothills', 'Desert Mountain']);   // PIN MOVED (KIT88, Daggerfall Ultimate): and the Project's own three names
   for (const site of ['Bandits', 'Ruins', 'Shrine']) assert.equal(isWodShrub(WOD_BUSH_MODEL, site), true, `a ${site} site's 60610 is the shrub`);
   for (const site of ['Rocks', 'Mountains']) assert.equal(isWodShrub(WOD_BUSH_MODEL, site), false, `a ${site} site's 60610 is a boulder`);
   assert.equal(isWodShrub(60711, 'Bandits'), false, 'only the shrub model is stood');
@@ -50,17 +51,20 @@ test('ROCK-SUNK: the mod\'s own site names part the layouts - Rocks and Mountain
     const k = kind.get(s.prefab[i]) ?? new Set();
     k.add(s.name[i]); kind.set(s.prefab[i], k);
   }
+  // PIN MOVED (KIT88, Daggerfall Ultimate): the lists are the World of Daggerfall Project's - a foothill layout stands in the
+  // deserts too, under a second rock name - and LL-SITES: the names and the layouts' own kind (roadClearance.js wodPiecewise,
+  // which the roads, the gate and the woods ask) part them alike
   for (const [prefab, names] of kind) {
-    assert.equal(names.size, 1, `${prefab} is stood under one name`);
-    const rock = /^WOD_(?:Rocks_|Mountain_)/.test(prefab);
-    assert.equal(WOD_ROCK_SITES.includes([...names][0]), rock, `${prefab} (${[...names][0]}) is ${rock ? '' : 'not '}a rock site`);
+    const rock = /^LL_WOD_(?:Rocks_|Mountain_)/.test(prefab);
+    assert.equal(wodPiecewise(prefab), rock, `${prefab} is ${rock ? '' : 'not '}answered piece by piece`);
+    for (const name of names) assert.equal(WOD_ROCK_SITES.includes(name), rock, `${prefab} (${name}) is ${rock ? '' : 'not '}a rock site`);
   }
   // the 202 placements: 45 shrubs in the camps, the nature spot and two ruins (scales 1.7 to 14.6, never sunk past 28 m);
   // 157 in the rock layouts (150 in the fields Rocks stands, 7 in the cave no instance names), scaled 5.6 to 95
   const all = bushPlacements();
   const rock = all.filter((p) => /^WOD_(?:Rocks_|Mountain_)/.test(p.name)), shrub = all.filter((p) => !/^WOD_(?:Rocks_|Mountain_)/.test(p.name));
   assert.deepEqual([all.length, shrub.length, rock.length], [202, 45, 157]);
-  assert.equal(rock.filter((p) => kind.has(p.name)).length, 150, 'the stood fields carry 150 of them');
+  assert.equal(all.filter((p) => kind.has(p.name)).length, 0, 'and none of them is in a layout the lists name now: the Project\'s are built of its own models');
   const big = (o) => Math.max(Math.abs(o.scale.x), Math.abs(o.scale.y), Math.abs(o.scale.z));
   assert.ok(rock.every((p) => big(p.o) >= 5.5), 'a rock layout\'s 60610 is a boulder, 5.6 to 95 times the pebble');
   assert.ok(rock.filter((p) => p.o.pos.y < -50).length >= 50, 'and many sit deep in the ground on purpose');
@@ -68,7 +72,16 @@ test('ROCK-SUNK: the mod\'s own site names part the layouts - Rocks and Mountain
 });
 
 test('ROCK-SUNK on the real producer: round Hadus a rock field\'s 60610s keep the mod\'s height and a bandit camp\'s are stood', async () => {
-  const w = new WodWorld({ regions: () => [], pack: async (r) => packOf(r), prefabs: async () => prefabTexts() }, { warn: () => {}, schedule: () => {} });
+  // PIN MOVED (KIT88, Daggerfall Ultimate): 2.0's own rows round Hadus, as its Myrkwasa list had them - the shipped list there is the
+  // Project's now, and 2.0's layouts are still the loader's to stand
+  const row = (name, prefab, worldX, worldY, terrainX, terrainY) => ({ name, prefab, type: 2, worldX, worldY, terrainX, terrainY, locationID: 0 });
+  const hadus = encodeRegionPack(46, [{ file: 'Myrkwasa.txt', instances: [
+    row('Rocks', 'WOD_Rocks_Large_03', 297, 427, 60, 69), row('Rocks', 'WOD_Rocks_Large_04r2', 296, 427, 13, 34), row('Rocks', 'WOD_Rocks_Small_05r1', 297, 427, 1, 18),
+    row('Rocks', 'WOD_Rocks_Medium_02r1', 296, 427, 61, 62), row('Rocks', 'WOD_Rocks_Small_04', 297, 427, 10, 80), row('Rocks', 'WOD_Rocks_Small_01', 297, 428, 92, 3),
+    row('Rocks', 'WOD_Rocks_Medium_03', 297, 427, 81, 55), row('Rocks', 'WOD_Rocks_Large_00', 296, 427, 81, 62), row('Rocks', 'WOD_Rocks_Medium_04r1', 297, 428, 39, 63),
+    row('Bandits', 'WOD_BanditCamp_02', 291, 428, 22, 23),
+  ] }]);
+  const w = new WodWorld({ regions: () => [], pack: async (r) => (r === 46 ? hadus : null), prefabs: async () => prefabTexts() }, { warn: () => {}, schedule: () => {} });
   await w.open();
   w.noteRegion(46);   // Myrkwasa, Hadus's region
   await w.settle();

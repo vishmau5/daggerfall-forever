@@ -108,8 +108,23 @@ export function boxNearPath(net, px, py, x0, z0, x1, z1, clearance = 0) {
 export const pointNearPath = (net, px, py, x, z, radius = 0) => boxNearPath(net, px, py, x, z, x, z, radius);
 
 /** World of Daggerfall's layouts that are TERRAIN - rock fields and mountains - filter piece by piece; every other
- *  site (camps, forts, shrines, ruins, the cave, the nature spots) is one place and goes whole or not at all. */
-export const wodPiecewise = (prefabName) => /^WOD_(?:Rocks_(?!Cave)|Mountain_)/.test(String(prefabName ?? ''));
+ *  site (camps, forts, shrines, ruins, the cave, the nature spots) is one place and goes whole or not at all.
+ *  LL-SITES (Daggerfall Ultimate): the World of Daggerfall Project's layouts are named LL_WOD_*, and read as whole sites
+ *  here: one boulder near a road took its whole field away, and the woods closed round every rock field as round a camp. */
+export const wodPiecewise = (prefabName) => /^(?:LL_)?WOD_(?:Rocks_(?!Cave)|Mountain_)/.test(String(prefabName ?? ''));
+
+/** LL-SITES: where a site's object stands on its pixel, metres, x east and z north - the placement's own position: 2.0's
+ *  from the rect's corner (wodLocationLoader.js placeObjects), Location Loader's turned and scaled about the site's
+ *  centre (wodLL.js llPlaceObjects), which its rect carries as `ll`. Asked from the corner, a turned camp's tents were
+ *  looked for up to a site's width from where they stand - so a camp stood on a road, or went for one it never touched. */
+export function siteObjectXZ(rect, o, tileMetres = 6.4) {
+  const ll = rect.ll;
+  if (!ll) return [rect.x * tileMetres + o.pos.x, rect.y * tileMetres + o.pos.z];
+  const a = (ll.rot * Math.PI) / 180,
+    c = Math.cos(a) * ll.scale,
+    s = Math.sin(a) * ll.scale;
+  return [ll.cx * tileMetres + o.pos.x * c + o.pos.z * s, ll.cy * tileMetres - o.pos.x * s + o.pos.z * c];
+}
 
 /** A WoD site's own objects stand within this of their position (a tent, a fire, a wagon) - the site test's margin. */
 export const WOD_SITE_OBJECT_RADIUS_M = 8;
@@ -125,8 +140,9 @@ export function wodSiteFootprint(prefab, rect, tileMetres = 6.4) {
     yMax = rect.y + rect.height;
   const m = WOD_SITE_OBJECT_RADIUS_M / tileMetres;
   for (const o of prefab?.obj ?? []) {
-    const x = rect.x + o.pos.x / tileMetres,
-      y = rect.y + o.pos.z / tileMetres;
+    const at = siteObjectXZ(rect, o, tileMetres);
+    const x = at[0] / tileMetres,
+      y = at[1] / tileMetres;
     xMin = Math.min(xMin, Math.floor(x - m));
     xMax = Math.max(xMax, Math.ceil(x + m));
     yMin = Math.min(yMin, Math.floor(y - m));
@@ -145,9 +161,8 @@ export function wodSiteClear(net, px, py, prefabName, prefab, rect, tileMetres =
   if (!net || wodPiecewise(prefabName)) return true;
   const r = WOD_SITE_OBJECT_RADIUS_M * UNITS_PER_METRE;
   for (const o of prefab?.obj ?? []) {
-    const x = (rect.x * tileMetres + o.pos.x) * UNITS_PER_METRE;
-    const z = (rect.y * tileMetres + o.pos.z) * UNITS_PER_METRE;
-    if (pointNearPath(net, px, py, x, z, r)) return false;
+    const at = siteObjectXZ(rect, o, tileMetres);
+    if (pointNearPath(net, px, py, at[0] * UNITS_PER_METRE, at[1] * UNITS_PER_METRE, r)) return false;
   }
   return true;
 }

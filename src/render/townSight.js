@@ -1,3 +1,4 @@
+// @ts-check
 // TOWN-SIGHT (Daggerfall Ultimate, the Android app): WHAT A TOWN'S WALLS HIDE IS NOT DRAWN. A town is drawn by its squares (drawCells.js); one
 // off the screen is left out at once, and one that stands wholly behind others is found by asking the chip: the square's box is drawn, unseen,
 // over the finished picture's depth, and the chip says whether any of it showed (an occlusion query). The answer comes a frame or two later,
@@ -10,6 +11,7 @@
 // hidden wall or walker still throws its shadow. Foes, guards and other players are never hidden.
 // `localStorage['dff.android.sight'] = '0'` (the Heat page's switch) draws everything.
 import { aabbOutside } from './frustum.js';
+import { appStorage } from '../systems/appStorage.js';
 
 export const NEAR_M = 26;
 export const HIDE_AFTER = 2;
@@ -226,7 +228,7 @@ export class TownSight {
 
 function wanted() {
   try {
-    return !!(/** @type {any} */ (globalThis).DffAndroid) && globalThis.localStorage?.getItem('dff.android.sight') !== '0';
+    return !!(/** @type {any} */ (globalThis).DffAndroid) && appStorage()?.getItem('dff.android.sight') !== '0';
   } catch {
     return false;
   }

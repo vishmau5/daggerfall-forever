@@ -445,7 +445,7 @@ test('AUDIT 64 F14: both hosts swap the DRAW mesh AND the collider, in a bucket 
     assert.ok(s.includes('collider.removeBucket(g.bucketKey);'),
       `${p} re-points the collider - GameObjectHelper.cs:246-250 changes the MeshCollider too, so a closed gate BLOCKS`);
     assert.ok(/gate:/.test(s), `${p} gives the gate a private collider bucket`);
-    assert.ok(s.includes('tickCityGates(minute);'), `${p} ticks it every frame, as DFU's Update is`);
+    assert.ok(s.includes('tickCityGates(minute);') || s.includes('tickCityGates(minuteNow());'), `${p} ticks it every frame, as DFU's Update is`);
   }
   // Both variants resident before the first swap - the streaming loader
   // is async and a mid-frame fetch cannot swap in place.

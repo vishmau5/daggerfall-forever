@@ -68,7 +68,7 @@ export const NOTICE_SLIDE_MS = 260;  import { TOAST_FADE_MS } from './enhancedFr
 /** A box that has not drawn for this long is gone: slide its panel out. */
 export const NOTICE_WATCHDOG_MS = 400;
 /** ClickAnywhereToClose, said the enhanced way - a quiet caption under the text. */
-export const NOTICE_HINT = 'click or press a key';
+export const NOTICE_HINT = /** @type {any} */ (globalThis).DffAndroid ? 'tap to go on' : 'click or press a key';   // a phone has no key to press
 
 let stack = null;
 /** key -> { host, rows, last, watchdog } - one entry per live box. */

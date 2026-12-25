@@ -462,7 +462,8 @@ test('TECHFX1 THE CAMERA\'S CHANNEL: the climb\'s view step folds the technique\
   // the host's source: the step first, the fold after the climb's
   const src = code('src/player/climb/climbFeel.js');
   assert.match(src, /frame\(dt, held = false\) \{\s*stepTechniqueFx\(dt\);\s*const m = player\(\);\s*if \(!m \|\| held\) return;/);
-  assert.match(src, /if \(this\.applied\) applyClimbView\(view, this\.applied\);\s*this\.tech = firstPerson \? techniqueView\(\) : null;\s*if \(this\.tech\) applyClimbView\(view, this\.tech\);\s*return view;/);
+  // PIN MOVED (MOVE-FEEL, Daggerfall Ultimate): the landing's dip between the two
+  assert.match(src, /if \(this\.applied\) applyClimbView\(view, this\.applied\);\s*this\.movedApplied = firstPerson && this\.moved \? this\.moved : null;\s*if \(this\.movedApplied\) applyClimbView\(view, this\.movedApplied\);\s*this\.tech = firstPerson \? techniqueView\(\) : null;\s*if \(this\.tech\) applyClimbView\(view, this\.tech\);\s*return view;/);
 });
 
 test('TECHFX1 THE HANDS\' DIP: the rig lowers its classic layer by the spring through the renderer\'s screen offset (screen heights of its own canvas, down only), over whatever offset stood, and puts it back however the layer leaves; at rest it touches nothing; the Morrowind arm takes the dip through its own screen transform instead (mutants: the dip dropped; the offset not restored; the dip off the canvas\'s width; the arm on the renderer\'s offset)', () => {
@@ -484,7 +485,7 @@ test('TECHFX1 THE HANDS\' DIP: the rig lowers its classic layer by the spring th
   assert.deepEqual(renderer.screenOffset, [3, 4]);
   // the source: the arm through its transform, the classic lane through the offset, restored in a finally
   const src = code('src/combat/weapon/weaponRig.js');
-  assert.match(src, /function drawInner\(o\) \{\s*const dy = techniqueHands\(\)\.y;\s*if \(!\(dy > 0\)\) return drawLayer\(o\);\s*if \(fpArm\.active\(\)\) \{ _armDip = dy; try \{ return drawLayer\(o\); \} finally \{ _armDip = 0; \} \}/);
+  assert.match(src, /function drawInner\(o\) \{\s*const dy = techniqueHands\(\)\.y \+ tacticalConsumeHandsDip\(\);\s*if \(!\(dy > 0\)\) return drawLayer\(o\);\s*if \(fpArm\.active\(\)\) \{ _armDip = dy; try \{ return drawLayer\(o\); \} finally \{ _armDip = 0; \} \}/);
   assert.match(src, /_dipPx = dy \* \(cv\(\)\?\.height \?\? 0\);\s*renderer\.setScreenOffset\(ox, oy \+ _dipPx\);\s*try \{ return drawLayer\(o\); \} finally \{ renderer\.setScreenOffset\(ox, oy\); _dipPx = 0; \}/);
   assert.match(src, /if \(_armDip > 0\) \{ const armsBase = fpArm\.screenTransform\(\); fpArm\.setScreenTransform\(\(base\) => techniqueDipRect\(armsBase \? armsBase\(base\) : base, _armDip, base\.h\)\); \}/);
   assert.match(src, /try \{ return onUiScreen\(renderer, cv\(\), \(\) => drawInner\(\{ paralyzed \}\)\); \} finally \{/);
@@ -571,7 +572,7 @@ test('TECHFX1 THE FOUR HOSTS\' DOORS: each hands its rig the burst (its cast eng
 
 test('TECHFX1 THE SETTING: "Technique camera motion" is a port row under Game (Full, 75%, Half, Low, Off), found by its key, and Settings > Accessibility > Motion lists it after the recoil\'s strength (mutants: the row unbuilt; unmapped; the default off)', () => {
   const menu = code('src/ui/enhanced/enhancedMenu.js');
-  assert.match(menu, /return \[row, techniqueMotionRow\(\)\];/);
+  assert.match(menu, /const rows = \[row, techniqueMotionRow\(\), reflexesRow\(\{ pause \}\)\];/);
   assert.match(menu, /choiceRow\('techniqueMotion', 'Technique camera motion',[^;]*\[\[1, 'Full'\], \[0\.75, '75%'\], \[0\.5, 'Half'\], \[0\.25, 'Low'\], \[0, 'Off'\]\]\);/);
   assert.match(menu, /row\.dataset\.opt = 'techniqueMotion';/);
   const motion = CATEGORIES.find((c) => c.id === 'accessibility').sections.find((s) => s.id === 'motion').items;

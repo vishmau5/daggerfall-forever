@@ -99,6 +99,41 @@ export function deathCounted(res, k, turns) {
   return !!turns?.fallen?.has(turnKey(res, k)) || handDeath(res, k, turns) != null || quietBefore(res, k, turns);
 }
 
+/** LIVES-FAST (Daggerfall Ultimate): whether any of the character's turns of fate is of this place. @param {any} res @param {Turns} [turns] */
+function turned(res, turns) {
+  if (!turns) return false;
+  let at = '';
+  for (const kept of [turns.spared, turns.fallen, turns.slain, turns.died, turns.killed]) {
+    if (!kept?.size) continue;
+    at ||= `${placeKeyOf(res)}@`;
+    for (const key of kept.keys()) if (key.startsWith(at)) return true;
+  }
+  return false;
+}
+
+/**
+ * LIVES-FAST (Daggerfall Ultimate): placeAt where no turn of the character's is of the place - every place but a handful - by the dice
+ * alone. Looking back to the last counted death read four cycles' keys at each cycle, a string and a pattern apiece, and
+ * for a job the road never takes it read back to the world's first cycle: 2 ms a place, a town's hundred of them the
+ * freeze of a new stretch of road. The same dice, in the same order. @param {any} res @param {number} k
+ */
+function placeByDice(res, k) {
+  const h = hazardOf(res.job);
+  if (!(h > 0)) return { vacant: false, holder: null, dies: false, diced: false, since: null, hand: null };
+  const { town, slot } = res;
+  const hits = (/** @type {number} */ j) => lwRoll(town, slot, j, FATE) < h;
+  const counted = (/** @type {number} */ j) => {
+    if (!hits(j)) return false;
+    for (let i = j - VACANT_CYCLES; i < j; i++) if (hits(i)) return false;
+    return true;
+  };
+  let last = null;
+  for (let j = k - 1; j >= 0; j--) if (counted(j)) { last = j; break; }
+  if (last != null && k - last <= VACANT_CYCLES) return { vacant: true, holder: null, dies: false, diced: false, since: last, hand: null };
+  const dies = counted(k);
+  return { vacant: false, holder: last, dies, diced: dies, since: last, hand: null };
+}
+
 /**
  * THE PLACE in cycle `k`: `holder` the generation holding it (null: the census's own; a number: the cycle of the death
  * the newcomer came after), or `vacant` while it stands empty, and `dies` whether the road takes its holder this cycle.
@@ -109,6 +144,7 @@ export function deathCounted(res, k, turns) {
  * @returns {{ vacant: boolean, holder: number|null, dies: boolean, diced: boolean, since: number|null, hand: number|null }}
  */
 export function placeAt(res, k, turns) {
+  if (!turned(res, turns)) return placeByDice(res, k);
   let last = null;
   // back from the cycle to the first counted death (a slot's hazard is percents a cycle: a few dozen cycles at most) -
   // to the world's first cycle, never a window, so a death long ago never falls out of the reading and back to the census

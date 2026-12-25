@@ -22,15 +22,17 @@ import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second
 const rd = (p) => hostText(p);
 
 test('BALANCE1: the two scales, and DFU\'s own numbers untouched beneath them', () => {
-  assert.equal(FATIGUE_DRAIN_SCALE, 0.75, 'exertion costs a quarter less');
+  assert.equal(FATIGUE_DRAIN_SCALE, 0.4, 'exertion costs two fifths of DFU\'s');   // PIN MOVED (KIT94, Daggerfall Ultimate): 0.75 before
   assert.equal(CONDITION_WEAR_SCALE, 1, 'WEAR-VANILLA (2026-10-01): a blow wears what DFU says - the mods\' wear modules are off by default (wear_vanilla.test.js)');
   // DFU's losses stay DFU's (PlayerEntity.cs:109-113, WeaponManager.cs:72): the scale is applied where they are charged
   assert.deepEqual({ ...FATIGUE_LOSS }, { Default: 11, Climbing: 22, Running: 88, Swimming: 44, Jumping: 11 });
   assert.equal(SWING_WEAPON_FATIGUE_LOSS, 11);
-  assert.equal(SWING_FATIGUE_COST, Math.trunc(11 * 0.75), 'a swing charges 8');
+  assert.equal(SWING_FATIGUE_COST, Math.trunc(11 * 0.4), 'a swing charges 4');
 });
 
-test('BALANCE1: what a full bar is worth now - STR/END 50, 6400 raw: walking 66.7 real minutes (DFU 48.5), running 8.1 (DFU 6.1)', () => {
+// PIN MOVED (KIT92, KIT106, KIT108, Daggerfall Ultimate): walking and running are free by the minute - a sprint pays as it goes and
+// stamina climbs back - and a jump is one stamina point
+test('BALANCE1: what a full bar is worth now - STR/END 50, 6400 raw: on foot it is spent by nothing (DFU: walking 48.5 real minutes, running 6.1), and it holds ninety-nine jumps', () => {
   const minute = (activity) => {
     let n = 0;
     tickPlayerMinutes({
@@ -41,10 +43,9 @@ test('BALANCE1: what a full bar is worth now - STR/END 50, 6400 raw: walking 66.
     return n;
   };
   const walk = minute({}), run = minute({ running: true }), jump = minute({ jumped: true }) - walk;
-  assert.deepEqual([walk, run, jump], [8, 66, 8], 'a walking minute, a running minute, a jump');
+  assert.deepEqual([walk, run, jump], [0, 0, 64], 'a walking minute, a running minute, a jump');
+  assert.equal(Math.floor((6400 - 1) / jump), 99);
   const realMinutes = (perMinute) => 6400 / perMinute / CLASSIC_MINUTES_PER_SECOND / 60;
-  assert.equal(realMinutes(walk).toFixed(1), '66.7');
-  assert.equal(realMinutes(run).toFixed(1), '8.1');
   assert.equal(realMinutes(FATIGUE_LOSS.Default).toFixed(1), '48.5', 'DFU\'s walk, for the record');
   assert.equal(realMinutes(FATIGUE_LOSS.Running).toFixed(1), '6.1', 'DFU\'s run');
 });

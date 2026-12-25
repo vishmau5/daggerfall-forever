@@ -1242,8 +1242,9 @@ export function drawEnhancedHud(vitals, heading01, dt = 0, opts = {}) {
   // is a lie the classic compass takes care not to tell either.
   // GRIM3: the heading said on the compass too, so a dress that draws the strip as one picture (DFO Grimoire's - the
   // pack's own COMPASS strip in its COMPBOX dome) slides it by the same law
-  const hv = (((heading01 % 1) + 1) % 1).toFixed(4);
-  if (last.heading !== hv) { last.heading = hv; parts.compass.style.setProperty('--hud-heading', hv); }
+  // UI-LIGHT: only while that dress is worn - it alone reads it, and a variable written on the compass restyles all in it
+  const hv = document.documentElement?.dataset?.plusDress === 'grimoire' ? (((heading01 % 1) + 1) % 1).toFixed(4) : (last.heading ?? null);
+  if (last.heading !== hv && hv !== null) { last.heading = hv; parts.compass.style.setProperty('--hud-heading', hv); }
   for (const m of parts.marks) {
     const at = compassPlace(Number(m.dataset.at), heading01);
     if (at === null) {

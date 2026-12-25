@@ -23,7 +23,7 @@ export const fortFactsOfKey = (/** @type {number} */ key) => BY_KEY.get(key) ?? 
 /** The forts Bunnyfall serves (the fit rules, fortSites.js). */
 export const servedForts = () => FORT_FACTS.filter((f) => f.served);
 /** A map id with the flag bits above the pixel number cleared, as a fort id. */
-export const mapPixelId = (/** @type {number} */ mapId) => (mapId >>> 0) & 0xfffff;
+export const mapPixelId = (/** @type {number} */ mapId) => (mapId >>> 0) & 0xfffff;   // BAY-OWN: the forts are the Bay's - a place past it carries 500,000 and up in these bits (systems/discovery.js), no fort's number
 
 // --- numbers ---------------------------------------------------------------------------------------------------------
 export const ALLOWANCE_BASE = 100, ALLOWANCE_PER_LEVEL = 20, ALLOWANCE_DAYS = 7;   // see the header

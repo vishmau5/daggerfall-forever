@@ -241,7 +241,7 @@ test('Chronomancy Rewind Flesh, Echo Step, and Shift the Hour in hostMagic + sav
 
   // Save/load preserves customSkills['dff:chronomancy'] and all 8 Chronomancy spells
   const snap = snapshotPlayer(hero);
-  const restored = { ...structuredClone(hero), spells: [], customSkills: {} };
+  const restored = { ...JSON.parse(JSON.stringify(hero)), spells: [], customSkills: {} };
   restorePlayer(restored, snap, null);
   assert.equal(restored.customSkills[CHRONOMANCY_SKILL].value, 55);
   assert.equal(restored.spells.length, 8);

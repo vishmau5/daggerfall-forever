@@ -5,6 +5,7 @@
 // says so, the rest decays the alert on the session's minute, and a bow shot's hit frame skips no draw.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { holdCorpse } from '../../src/combat/bunnyfall/deathFall.js';
 import { readFileSync } from 'node:fs';
 import * as acorn from 'acorn';
 import { makeWindowStack, pauseWhileOpen } from '../../src/ui/windowStack.js';
@@ -108,6 +109,7 @@ function killHarness({ foes, foeDeps = null, getTexture = async () => ({ recordC
     ...ROOM_LOOT_OFF,   // PIN MOVED (PARTY-LOOT): the dungeon's room-loot seams, answering as an offline dungeon's (test/roomLootOff.mjs)
     foes, foeDeps, ARENA_PUPPET_OWNER, blowClassOf, feudWeakBlow, _authority: true, _layoutFoes: foes.length, opts: {}, lastPlayerFeet: [0, 0, 0], _ecvT: 0, _ctxDead: false,
     playerEntity: { isPlayer: true, items: [], luck: 50 },
+    bfHoldCorpse: holdCorpse,   // BF-COMBAT1 (Daggerfall Ultimate): the corpse unseen until the body has landed
     markFoeStruck: () => {}, markConcealedHit: () => {}, makeEnemiesHostile: () => {}, peerCandidate: () => null, renownFoeStruck, renownFoeDied, reportPlayerKill, killFxOf,   // RENOWN1: the kill door's two stamps, the real ones (no handler: nothing paid)
     partyFoeLoses, noteFighter, foeFighters, takeWholeBlow, PARTY_ME, registerFoeDoor, bossStrikeAt, bossTakeAt, bossClockS, strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame,   // BOSS-TRAITS: the door's two halves   // PSCALE1: the real weight - only my own blows land here, so every foe fights one and every blow lands whole
     ownRides: () => false,   // PSCALE-OWN / SUMMON-SYNC: nothing of mine on the own lane here

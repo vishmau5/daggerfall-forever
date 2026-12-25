@@ -13027,3 +13027,108 @@ rvn.page.off,Ревенантите са изключени в настройк�
 menu.mods.depError,Грешка в зависимостта
 menu.mods.requires,Изисква
 menu.mods.sharedAssets,Споделени ресурси
+cards.rummy.title,Руми
+cards.rummy.press.play,Играй Руми
+cards.rummy.press.deal,Раздай
+cards.rummy.press.deck,Тегли от тестето
+cards.rummy.press.take,Вземи изчистената карта
+cards.rummy.press.lay,Свали
+cards.rummy.press.add,Добави към комбинация
+cards.rummy.press.discard,Изчисти
+cards.rummy.held,"{n, plural, one {# карта} other {# карти}}"
+cards.rummy.rules,"Събирайте групи от 3 или 4 карти с еднаква стойност или поредици от 3 или повече в една боя. Всеки ход теглите карта, сваляте каквото можете и изчиствате една. Печели първият, който остане без карти."
+cards.rummy.step.draw,Ваш ред е. Теглете от тестето или вземете най-горната изчистена карта.
+cards.rummy.step.play,"Изберете карти за сваляне или добавяне към комбинация, после изчистете една, за да завършите хода си."
+cards.rummy.step.taken,"Не можете да изчистите картата, която току-що взехте."
+cards.rummy.step.wait,{name} мисли...
+cards.rummy.count,"Тестето свърши. Точки в ръката: вие {mine}, {name} {theirs}."
+cards.rummy.log.deck,{name} тегли от тестето.
+cards.rummy.log.take,{name} взема {card}.
+cards.rummy.log.lay,{name} сваля {cards}.
+cards.rummy.log.add,{name} добавя {card} към комбинация.
+cards.rummy.log.discard,{name} изчиства {card}.
+homestead.small,Малка къща
+homestead.hall,Главна зала
+homestead.garden,Градина
+homestead.bedrooms,Спални
+homestead.tower,Кула на мага
+homestead.greenhouse,Оранжерия
+homestead.trophyRoom,Зала с трофеи
+homestead.alchemyLab,Алхимична лаборатория
+homestead.storeroom,Склад
+homestead.library,Библиотека
+homestead.armory,Оръжейна
+homestead.kitchen,Кухня
+homestead.tab,Имение
+homestead.claim,Купи тази земя ({gold} злато)
+homestead.hint,"Застани с лице към открит, сравнително равен терен далеч от градове и пътища и го купи."
+homestead.badLand,"Тук не може да се строи: теренът е твърде стръмен или твърде близо до вода, път или град."
+homestead.tooMany,"Вече притежаваш толкова имения, колкото е позволено."
+homestead.poor,Трябват ти {gold} злато.
+homestead.claimed,Тази земя е твоя. Построй къщата си от чертожната маса.
+homestead.build,Построй: {name}
+homestead.furnish,Обзаведи: {name}
+homestead.done,Готово: {name}.
+homestead.mats,"Дървен материал {timber}, камък {stone}, желязо {iron}"
+homestead.buyRest,"Не ти достигат материали. Натисни отново, за да купиш останалото за {gold} злато."
+homestead.cut,Сечи дървен материал (1 час)
+homestead.quarry,Добивай камък (1 час)
+homestead.foes,Не и докато наблизо има врагове.
+homestead.full,Купчината не побира повече.
+homestead.steward,Наеми иконом ({gold} злато)
+homestead.hired,Икономът ти ще събира материали за имението всеки ден.
+homestead.style,Смени облика
+homestead.leave,Откажи се от тази земя
+homestead.leaveSure,"Натисни отново, за да се откажеш от тази земя и от къщата върху нея."
+homestead.packFirst,"Първо прибери всичко, което си поставил на тази земя."
+homestead.left,Отказваш се от земята и получаваш обратно {gold} злато.
+homestead.bench,Чертожна маса
+homestead.bed,Твоето легло
+homestead.stewardName,Иконом
+features.dffHomesteads.title,Имения
+features.dffHomesteads.note,"Купи земя сред дивата природа и построй къща върху нея, стая по стая, от раздела „Имение“ в режима за строеж."
+castle.keep,Цитадела
+castle.walls,Крепостни стени
+castle.towers,Кули
+castle.barracks,Казарма
+castle.chapel,Параклис
+castle.tab,Замък
+castle.lord,Лорд
+castle.lady,Лейди
+castle.title,"{title}, {region}"
+castle.petition,Помоли короната за титлата {title} ({gold} злато)
+castle.needs,"Короната иска ниво {level}, законова репутация {legal} в този регион и репутация {noble} сред благородниците му. Твоите: {hasLevel}, {hasLegal}, {hasNoble}."
+castle.refused,Короната отхвърля молбата ти.
+castle.granted,Короната удовлетворява молбата ти. Вече си {title} и можеш да издигнеш замък в региона.
+castle.claim,Издигни замъка си тук
+castle.hint,"Застани с лице към широк, сравнително равен открит терен далеч от градове и пътища."
+castle.wrongRegion,"Замъкът ти трябва да стои в региона, който управляваш: {region}."
+castle.claimed,Мястото е очертано. Издигни замъка си от чертожната маса.
+castle.vault,Съкровищница: {gold} злато. Данъци: {day} злато на ден.
+castle.withheld,"Регионът не ти плаща нищо, докато законът му е срещу теб."
+castle.collect,Изпразни съкровищницата
+castle.collected,Вземаш {gold} злато от съкровищницата.
+castle.tax,Данъци: {rate}
+castle.light,леки
+castle.fair,справедливи
+castle.heavy,тежки
+castle.idle,Никой не чака в двора ти. Просители идват веднъж седмично.
+castle.plea.harvest,В двора: земеделец е изгубил реколтата си и моли за помощ.
+castle.plea.debt,В двора: вдовица те моли да платиш дълговете на мъжа ѝ.
+castle.plea.well,В двора: селяните те молят за нов кладенец.
+castle.grant,Удовлетвори ({gold} злато)
+castle.deny,Откажи
+castle.thanks,Хората говорят с добро за владетеля си.
+castle.denied,Просителят си тръгва с празни ръце.
+castle.throne,Твоят трон
+castle.guard,Замъчен страж
+castle.left,Отказваш се от замъка. Титлата остава твоя.
+features.dffCastles.title,Владетелство и замъци
+features.dffCastles.note,"Спечели титла от короната на някой регион, издигни там замък и управлявай от раздела „Замък“ в режима за строеж."
+features.dffRedMoon.title,Червената луна
+features.dffRedMoon.note,"Приблизително на всеки две седмици, в случаен ден, слънцето не изгрява: червена луна виси сама в небето и мъртвите се надигат около вас на открито, докато некромантът им не падне."
+dff.redMoon.eve,Тази нощ Масер изгрява червена. Утре слънцето няма да изгрее и мъртвите ще ходят. Бъдете на закрито до полунощ.
+dff.redMoon.red,Днес няма слънце. Червена луна стои сама в небето и гробовете се отварят.
+dff.redMoon.lord,{name} дойде за вас. Убийте некроманта и мъртвите ще намерят покой.
+dff.redMoon.slain,Некромантът е мъртъв. Гробовете край вас са тихи до края на този ден.
+dff.redMoon.over,Червената луна залязва и мъртвите ѝ падат с нея. Слънцето отново ще изгрее.

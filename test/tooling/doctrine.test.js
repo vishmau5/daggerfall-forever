@@ -887,6 +887,13 @@ const PUBLIC_ALLOWLIST = new Map([
   ...SADDLE_PICTURES.map((n) => [`public/${DWARVEN_DRAGON_ART}${n}.png`, "OURS - the Dwarven Dragon's saddle view (DRAGON-RIDE, 2026-10-28), rendered from our own model, 320x97 indexed"]),
   // Skyrim's plant billboards under src/assets/skyrim/flora/ - original artist PNGs for the four Lands zones
   // (pinewood, reach, frozenCoast, tundra), stood as archive 38362 (world/tamriel/skyrimFloraArt.js).
+  // HEAVY-GEAR (Daggerfall Ultimate): the ballista and the grappling hook in the hand and in the pack - drawn by Bunnyfall's
+  // own owner (their originals sit under public/art/bunnyfall-ballista/owner and bunnyfall-grapple/owner in that repository)
+  ...['ballista/ballista-frames.png', 'ballista/ballista-icon.png', 'grapple/grapple-frames.png', 'grapple/grapple-icon.png'].map((p) => /** @type {[string, string]} */ ([
+    `public/art/bunnyfall-${p}`, "THIRD-PARTY - Bunnyfall (Killbow/bunnyfall, AGPL-3.0); its owner's own drawings for Dungeon Systems' heavy gear, no Daggerfall record"])),
+  // LAUNCHER-ICON (Daggerfall Ultimate): the app's icon on the phone, cut from the logo this version's owner supplied
+  ...['xxhdpi/ic_launcher.png', 'xxxhdpi/ic_launcher_back.png', 'xxxhdpi/ic_launcher_front.png'].map((p) => /** @type {[string, string]} */ ([
+    `android/app/src/main/res/mipmap-${p}`, "SUPPLIED - Daggerfall Ultimate's logo, given by its owner for the app's icon; no ARENA2 pixel in it"])),
   ...SKYRIM_FLORA_PATHS.map((p) => [p, "SUPPLIED - Skyrim plant billboard, original artist PNG under src/assets/skyrim/flora/; no ARENA2 pixel in it"]),
 ]);
 
@@ -930,7 +937,12 @@ test('doctrine: no raster of game data is tracked anywhere in the repo', () => {
   const RASTER = /\.(png|jpg|jpeg|gif|bmp|webp|tga|ico)$/i;
   const rasters = tracked('.').filter((f) => RASTER.test(f));
   const allowed = new Set([...PUBLIC_ALLOWLIST.keys()]);
-  const unexplained = rasters.filter((f) => !allowed.has(f) && !bundleArt(f) && !studioArt(f) && !f.startsWith('docs/'));
+  // KIT-COPY (Daggerfall Ultimate): bunnyfall-kit/files/ holds what the kit installs, so a picture in it is judged as the
+  // picture it installs - and only while it is that picture, byte for byte
+  const KIT = 'bunnyfall-kit/files/';
+  const installs = (/** @type {string} */ f) => (f.startsWith(KIT) && existsSync(join(root, f.slice(KIT.length)))
+    && readFileSync(join(root, f)).equals(readFileSync(join(root, f.slice(KIT.length)))) ? f.slice(KIT.length) : f);
+  const unexplained = rasters.filter((f) => !allowed.has(installs(f)) && !bundleArt(installs(f)) && !studioArt(installs(f)) && !f.startsWith('docs/'));
   assert.deepEqual(unexplained, [],
     `tracked raster images outside the doctrine allow-list:\n${unexplained.join('\n')}`);
 });

@@ -13027,3 +13027,108 @@ rvn.page.off,Οι εκδικητές είναι απενεργοποιημένο
 menu.mods.depError,Σφάλμα εξάρτησης
 menu.mods.requires,Απαιτεί
 menu.mods.sharedAssets,Κοινόχρηστοι πόροι
+cards.rummy.title,Ραμί
+cards.rummy.press.play,Παίξε Ραμί
+cards.rummy.press.deal,Μοίρασε
+cards.rummy.press.deck,Τράβα από την τράπουλα
+cards.rummy.press.take,Πάρε το πεταμένο φύλλο
+cards.rummy.press.lay,Κατέβασε
+cards.rummy.press.add,Πρόσθεσε σε συνδυασμό
+cards.rummy.press.discard,Πέτα
+cards.rummy.held,"{n, plural, one {# φύλλο} other {# φύλλα}}"
+cards.rummy.rules,"Φτιάξε ομάδες 3 ή 4 φύλλων ίδιας αξίας ή σειρές 3 ή περισσότερων του ίδιου χρώματος. Σε κάθε γύρο τράβα ένα φύλλο, κατέβασε ό,τι μπορείς και πέτα ένα. Κερδίζει όποιος αδειάσει πρώτος το χέρι του."
+cards.rummy.step.draw,Σειρά σου. Τράβα από την τράπουλα ή πάρε το πάνω πεταμένο φύλλο.
+cards.rummy.step.play,Διάλεξε φύλλα για να κατεβάσεις ή να προσθέσεις σε συνδυασμό και μετά πέτα ένα για να τελειώσει η σειρά σου.
+cards.rummy.step.taken,Δεν μπορείς να πετάξεις το φύλλο που μόλις πήρες.
+cards.rummy.step.wait,{name}: σκέφτεται...
+cards.rummy.count,"Η τράπουλα τελείωσε. Πόντοι στο χέρι: εσύ {mine}, {name} {theirs}."
+cards.rummy.log.deck,{name}: τραβά από την τράπουλα.
+cards.rummy.log.take,{name}: παίρνει {card}.
+cards.rummy.log.lay,{name}: κατεβάζει {cards}.
+cards.rummy.log.add,{name}: προσθέτει {card} σε συνδυασμό.
+cards.rummy.log.discard,{name}: πετά {card}.
+homestead.small,Μικρό σπίτι
+homestead.hall,Κύρια αίθουσα
+homestead.garden,Κήπος
+homestead.bedrooms,Υπνοδωμάτια
+homestead.tower,Πύργος μάγου
+homestead.greenhouse,Θερμοκήπιο
+homestead.trophyRoom,Αίθουσα τροπαίων
+homestead.alchemyLab,Εργαστήριο αλχημείας
+homestead.storeroom,Αποθήκη
+homestead.library,Βιβλιοθήκη
+homestead.armory,Οπλοστάσιο
+homestead.kitchen,Κουζίνα
+homestead.tab,Αγρόκτημα
+homestead.claim,Αγορά αυτής της γης ({gold} χρυσά)
+homestead.hint,"Στρέψου προς ανοιχτό, σχετικά επίπεδο έδαφος μακριά από πόλεις και δρόμους και αγόρασέ το."
+homestead.badLand,"Δεν μπορείς να χτίσεις εδώ: το έδαφος είναι πολύ απότομο ή πολύ κοντά σε νερό, δρόμο ή πόλη."
+homestead.tooMany,Κατέχεις ήδη όσα αγροκτήματα επιτρέπεται.
+homestead.poor,Χρειάζεσαι {gold} χρυσά.
+homestead.claimed,Αυτή η γη είναι δική σου. Χτίσε το σπίτι σου από το σχεδιαστήριο.
+homestead.build,Χτίσιμο: {name}
+homestead.furnish,Επίπλωση: {name}
+homestead.done,Ολοκληρώθηκε: {name}.
+homestead.mats,"Ξυλεία {timber}, πέτρα {stone}, σίδερο {iron}"
+homestead.buyRest,Σου λείπουν υλικά. Πάτησε ξανά για να αγοράσεις τα υπόλοιπα με {gold} χρυσά.
+homestead.cut,Κόψε ξυλεία (1 ώρα)
+homestead.quarry,Βγάλε πέτρα (1 ώρα)
+homestead.foes,Όχι όσο υπάρχουν εχθροί κοντά.
+homestead.full,Ο σωρός δεν χωράει άλλα.
+homestead.steward,Πρόσλαβε επιστάτη ({gold} χρυσά)
+homestead.hired,Ο επιστάτης σου θα μαζεύει κάθε μέρα υλικά για το αγρόκτημα.
+homestead.style,Αλλαγή εμφάνισης
+homestead.leave,Παράτησε αυτή τη γη
+homestead.leaveSure,Πάτησε ξανά για να παρατήσεις αυτή τη γη και το σπίτι της.
+homestead.packFirst,Πρώτα μάζεψε όλα όσα έχεις τοποθετήσει σε αυτή τη γη.
+homestead.left,Παρατάς τη γη και παίρνεις πίσω {gold} χρυσά.
+homestead.bench,Σχεδιαστήριο
+homestead.bed,Το κρεβάτι σου
+homestead.stewardName,Επιστάτης
+features.dffHomesteads.title,Αγροκτήματα
+features.dffHomesteads.note,"Αγόρασε γη στην άγρια φύση και χτίσε πάνω της ένα σπίτι, δωμάτιο προς δωμάτιο, από την καρτέλα «Αγρόκτημα» της λειτουργίας χτισίματος."
+castle.keep,Ακρόπυργος
+castle.walls,Τείχη
+castle.towers,Πύργοι
+castle.barracks,Στρατώνας
+castle.chapel,Παρεκκλήσι
+castle.tab,Κάστρο
+castle.lord,Λόρδος
+castle.lady,Λαίδη
+castle.title,"{title}, {region}"
+castle.petition,Ζήτησε από το στέμμα τον τίτλο {title} ({gold} χρυσά)
+castle.needs,"Το στέμμα ζητά επίπεδο {level}, νομική φήμη {legal} σε αυτή την περιοχή και φήμη {noble} στους ευγενείς της. Τα δικά σου: {hasLevel}, {hasLegal}, {hasNoble}."
+castle.refused,Το στέμμα απορρίπτει το αίτημά σου.
+castle.granted,Το στέμμα δέχεται το αίτημά σου. Ο τίτλος σου είναι πλέον {title} και μπορείς να χτίσεις κάστρο στην περιοχή.
+castle.claim,Χτίσε το κάστρο σου εδώ
+castle.hint,"Στρέψου προς μια πλατιά, σχετικά επίπεδη ανοιχτή έκταση μακριά από πόλεις και δρόμους."
+castle.wrongRegion,Το κάστρο σου πρέπει να βρίσκεται στην περιοχή που κυβερνάς: {region}.
+castle.claimed,Το έδαφος χαράχτηκε. Χτίσε το κάστρο σου από το σχεδιαστήριο.
+castle.vault,Θησαυροφυλάκιο: {gold} χρυσά. Φόροι: {day} χρυσά την ημέρα.
+castle.withheld,Η περιοχή δεν σου πληρώνει τίποτα όσο ο νόμος της είναι εναντίον σου.
+castle.collect,Άδειασε το θησαυροφυλάκιο
+castle.collected,Παίρνεις {gold} χρυσά από το θησαυροφυλάκιο.
+castle.tax,Φόροι: {rate}
+castle.light,ελαφροί
+castle.fair,δίκαιοι
+castle.heavy,βαριοί
+castle.idle,Κανείς δεν περιμένει στην αυλή σου. Ικέτες έρχονται μία φορά την εβδομάδα.
+castle.plea.harvest,Στην αυλή: ένας αγρότης έχασε τη σοδειά του και ζητά τη βοήθειά σου.
+castle.plea.debt,Στην αυλή: μια χήρα σου ζητά να πληρώσεις τα χρέη του άντρα της.
+castle.plea.well,Στην αυλή: οι χωρικοί σου ζητούν ένα νέο πηγάδι.
+castle.grant,Δέξου το ({gold} χρυσά)
+castle.deny,Αρνήσου
+castle.thanks,Ο λαός μιλά με καλά λόγια για τον άρχοντά του.
+castle.denied,Ο ικέτης φεύγει με άδεια χέρια.
+castle.throne,Ο θρόνος σου
+castle.guard,Φρουρός του κάστρου
+castle.left,Παρατάς το κάστρο. Ο τίτλος παραμένει δικός σου.
+features.dffCastles.title,Αρχοντιά και κάστρα
+features.dffCastles.note,"Κέρδισε έναν τίτλο από το στέμμα μιας περιοχής, χτίσε εκεί ένα κάστρο και κυβέρνησε από την καρτέλα «Κάστρο» της λειτουργίας χτισίματος."
+features.dffRedMoon.title,Το Κόκκινο Φεγγάρι
+features.dffRedMoon.note,"Περίπου κάθε δύο εβδομάδες, σε μια τυχαία μέρα, ο ήλιος δεν ανατέλλει: ένα κόκκινο φεγγάρι στέκει μόνο στον ουρανό και οι νεκροί σηκώνονται γύρω σας στην ύπαιθρο, ώσπου να πέσει ο νεκρομάντης τους."
+dff.redMoon.eve,Ο Μάσερ ανατέλλει κόκκινος απόψε. Αύριο ο ήλιος δεν θα ανατείλει και οι νεκροί θα περπατήσουν. Βρείτε στέγη πριν τα μεσάνυχτα.
+dff.redMoon.red,Σήμερα δεν υπάρχει ήλιος. Ένα κόκκινο φεγγάρι στέκει μόνο στον ουρανό και οι τάφοι ανοίγουν.
+dff.redMoon.lord,Ο εχθρός {name} ήρθε για εσάς. Σκοτώστε τον νεκρομάντη και οι νεκροί θα αναπαυθούν.
+dff.redMoon.slain,Ο νεκρομάντης είναι νεκρός. Οι τάφοι κοντά σας θα μείνουν ήσυχοι για το υπόλοιπο της μέρας.
+dff.redMoon.over,Το κόκκινο φεγγάρι δύει και οι νεκροί του πέφτουν μαζί του. Ο ήλιος θα ανατείλει ξανά.

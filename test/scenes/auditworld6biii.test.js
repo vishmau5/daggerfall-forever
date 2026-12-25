@@ -11,6 +11,7 @@
 // runs here). These pins EXECUTE the pool on a crafted MONSTER.BSA (a rat and an imp), the shared magic engine over
 // stubs, and the wire.
 import '../modsOff.js';
+import '../lawAsWritten.js';   // a foe's spell loosed as it is chosen (Daggerfall Ultimate's spell wind-ups off)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

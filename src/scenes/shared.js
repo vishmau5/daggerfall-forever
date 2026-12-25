@@ -22,6 +22,7 @@ import { releaseUnloadGuard } from '../systems/unloadGuard.js';   // MAC-L3: a d
 import { EnhancedSkyRenderer, skyState, easeWeather, weatherRow, CLOUD_SHADOW, moonlightTerm, WEATHER_EASE_MINUTES, WIND_SECONDS_PER_MINUTE } from '../render/enhancedSky.js';   // ES1: the enhanced sky, behind the skin; EV5: its moons light the world
 import { meterFor } from '../render/perfMeter.js';   // VC6d: `?perf=zones` - the sky's own span
 import { dreadGrade, DREAD_SKY_WORD } from '../world/dreadSky.js';   // EVENT1: the live event's grade and the sky it wears
+import { RED_MOON_GRADE, createRedMoonMaterial, redMoonMoons, redMoonState } from '../world/redMoonSky.js';   // RED-MOON
 import { sunbabyHaze, sunbabyWaterSky } from '../world/sunbabySky.js';   // SUNBABY1: the sun baby's haze and the sky the water mirrors under it
 import { sdBrassGrade } from '../systems/superDungeon/sdOmen.js';   // SD19: the brass air near a standing Hollow
 import { SunbabySkyRenderer } from '../render/sunbabySkyRenderer.js';   // SUNBABY1: its flower sky, over every sky
@@ -312,6 +313,10 @@ export function createSkyController(gl, params) {
   const dynamic = dynamicOn ? new DynamicSkies(dynamicSkiesAssets(), modSettingsOf('dynamic-skies')) : null;   // no clock here: the first use() is Init's WorldTime.Now, and its tick runs ChangeLunarPhases first
   let brassW = 0;   // SD19: the brass air's weight this frame (setBrass) - 0 is none, and nothing below changes
   let dreadW = 0;   // EVENT1: the live event's weight this frame (setDread) - 0 is no event, and nothing below changes
+  let redMoonW = 0;   // RED-MOON: the Red Moon's weight this frame (setRedMoon) - 0 is no red moon, and nothing below changes
+  const redMoonMat = createRedMoonMaterial();
+  /** RED-MOON: a colour of the haze or the water's sky under its crimson. */
+  const reddened = (c) => (redMoonW > 0 ? dreadGrade(c, redMoonW * RED_MOON_GRADE) : c);
   let dreadGlow = 0;   // EVENT1: and the red strikes' glow in the cloud deck this frame (the composite's flash, beside the storm's)
   // SUNBABY1: the sun baby's weight this frame (setSunbaby) - 0 is no event, and nothing below changes - and its pass,
   // built the first time the event shows (a session that never sees one never compiles it); null after a failed build
@@ -335,7 +340,7 @@ export function createSkyController(gl, params) {
   const brassed = (ws) => (brassW > 0 ? { ...ws, zenith: sdBrassGrade(ws.zenith, brassW), horizon: sdBrassGrade(ws.horizon, brassW) } : ws);
   const dreaded = (ws) => brassed(sunbabyWaterSky(dreadW > 0 ? { zenith: dreadGrade(ws.zenith, dreadW), horizon: dreadGrade(ws.horizon, dreadW) } : ws, sunbabyW, sunbabyEvil));   // SUNBABY2: the wrath's sky
   /** VALENWOOD-CANOPY: and under a closed canopy, the leaves' (world/jungle/jungleCanopy.js canopyWaterSky). */
-  const leaved = (ws) => canopyWaterSky(ws, canopyLeaves);
+  const leaved = (ws) => canopyWaterSky(ws && redMoonW > 0 ? { ...ws, zenith: reddened(ws.zenith), horizon: reddened(ws.horizon) } : ws, canopyLeaves);
   /** SKYRIM-AURORA: and the aurora's dome map, for the water to reflect (render/waterSurface.js) - null under none. */
   const auroraIn = (ws) => { const map = aurora?.skyMap ?? null; return map ? { ...ws, aurora: map } : ws; };
   /** EV5: the moons' term (`moonlight` below) - the dome's own state; DS1: the same term from the mod's own moons - where
@@ -475,7 +480,7 @@ export function createSkyController(gl, params) {
      *  any other sky, SetSkyFogColor's law over the sky's own horizon,
      *  as before. */
     fogColorFor(fogNow) {
-      const own = litAir(dynamic?.fogColor ?? outdoorFogColor(fogNow, (enhancedSky ?? dynamicSky ?? sky).clearColor));   // NIGHT-FOG: never darker than the lit air (systems/weather/nightFog.js)
+      const own = reddened(litAir(dynamic?.fogColor ?? outdoorFogColor(fogNow, (enhancedSky ?? dynamicSky ?? sky).clearColor)));   // NIGHT-FOG: never darker than the lit air (systems/weather/nightFog.js)
       const c = sunbabyW > 0 ? sunbabyHaze(own, sunbabyW, sunbabyEvil) : own;   // SUNBABY1: the land's haze is the flower sky's horizon (SUNBABY2: the wrath's, burning)
       const d = dreadW > 0 ? dreadGrade(c, dreadW) : c;   // EVENT1: the land's haze is the sky's colour under the dread too
       return brassW > 0 ? sdBrassGrade(d, brassW) : d;   // SD19: and brass near a standing Hollow
@@ -488,6 +493,12 @@ export function createSkyController(gl, params) {
       dreadW = Math.max(0, Math.min(1, Number(w) || 0));
       dreadGlow = dreadW > 0 ? Math.max(0, Math.min(1, Number(glow) || 0)) : 0;
       for (const r of [sky, enhancedSky, dynamicSky, clouds]) if (r) r.dread = dreadW;
+    },
+    /** RED-MOON (systems/redMoon/redMoon.js): the Red Moon's weight this frame, 0..1 - Masser alone, full and red
+     *  (world/redMoonSky.js), a clear sky for it, and a part of the dread's crimson without its storm. After setDread: the greater of the two grades the sky. */
+    setRedMoon(w) {
+      redMoonW = Math.max(0, Math.min(1, Number(w) || 0));
+      if (redMoonW > 0) for (const r of [sky, enhancedSky, dynamicSky, clouds]) if (r) r.dread = Math.max(dreadW, redMoonW * RED_MOON_GRADE);
     },
     /** SD19: the brass air's weight this frame near a standing Hollow, 0..1 (systems/superDungeon/sdOmen.js sdAirWeight) - the fog and
      *  the water's sky lean to it, and (AUDIT SD III, V8) every pass that draws the sky grades by it as the haze is graded:
@@ -661,6 +672,7 @@ export function createSkyController(gl, params) {
     use(skyIndex, minuteOfDay, showNightSky = true, extra = null) {
       lastUse.index = skyIndex; lastUse.night = showNightSky; lastUse.extra = extra;   // KETCH-LOOK KL1: what retime takes again
       if (sunbabyOn && extra) extra = { ...extra, violence: extra.weather, cells: null, cloudBase: null, approach: 0 };   // SUNBABY1: the clear day, whole
+      if (redMoonW > 0 && extra) extra = { ...extra, violence: extra.weather, cells: null, cloudBase: null, approach: 0 };   // RED-MOON: and its clear one
       airAt.minute = minuteOfDay; airAt.sun = extra?.sun ?? 1;   // NIGHT-FOG: the air's hour and the weather's sunlight scale (the host's one, AUDIT 61)
       clouds = cloudArrival?.poll(skyViewport ?? [0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight]) ?? null;   // CLOUD-COMPILE: built before this frame's state is handed to them
       cloudsShown = cloudArrival?.shown() ?? null;
@@ -734,7 +746,7 @@ export function createSkyController(gl, params) {
         // SKYRIM-AURORA: the eased cover hides it as the clouds come; the port's dome reads no WeatherStyle (its cover is
         // the front's), the mod's presets switch on it; over the sky's own decks it goes sooner; the sun baby's flower
         // sky puts it out (its water's sky is the flower's)
-        aurora?.use(minuteOfDay, skyNow, weatherRowNow.cover, (dynamic ? showNightSky : true) && !sunbabyOn && !(sunbabyW > 0), !cloudsShown, nowMin);
+        aurora?.use(minuteOfDay, skyNow, weatherRowNow.cover, (dynamic ? showNightSky : true) && !sunbabyOn && !(sunbabyW > 0) && !(redMoonW > 0), !cloudsShown, nowMin);
         // WIND2: the cloud DRIFT is integrated here, once - the one place
         // the wind and the clock meet. Every deck reads this offset
         // instead of multiplying wind by time, which with a wind that
@@ -760,9 +772,10 @@ export function createSkyController(gl, params) {
             weatherScale: extra?.sun ?? weatherSunlightScale(weatherName, winter),   // SunlightManager.ScaleFactor, as WeatherManager sets it
             playerPos: extra?.pos ?? null,   // FlashOnce reads playerTransform.position live (MODS AUDIT)
           });
-          dynamicSky.setState(st);
+          const night = redMoonW > 0 ? redMoonMat(st.mat, redMoonW) : st.mat;   // RED-MOON
+          dynamicSky.setState(night === st.mat ? st : { ...st, mat: night });
           dynamicDeck = { cover: weatherRowNow.cover, soft: Math.max(1e-3, weatherRowNow.soft), wind: weatherRowNow.wind, time: seconds, drift: driftXZ, amount: 0 };
-          dynamicMoons = dynamicMoonState(dynamic, minuteOfDay, weatherRowNow.cover);
+          dynamicMoons = redMoonMoons(dynamicMoonState(dynamic, minuteOfDay, weatherRowNow.cover), night, redMoonW);
           // DS2: the clouds over the mod's sky - the port's cloud colours
           // on the eased row, lit by the MOD's sun and moons, fading to
           // the MOD's horizon; and the ground's deck takes their shadow.
@@ -774,7 +787,7 @@ export function createSkyController(gl, params) {
           }
           return;
         }
-        enhancedSky.setState(skyState({
+        enhancedSky.setState(redMoonState(skyState({
           minuteOfDay,
           weather: skyWord,   // EVENT1
           classicMinutes: extra?.classicMinutes ?? 0,
@@ -782,7 +795,7 @@ export function createSkyController(gl, params) {
           seconds,
           drift: driftXZ,   // WIND2
           row: weatherRowNow,
-        }));
+        }), redMoonW));
         // VC3: the clouds take the dome's state, the SAME eased row and
         // the SAME front-stretched ease dt (their profile eases on it),
         // the one drift integral, and the host's lightning flash.
@@ -794,7 +807,7 @@ export function createSkyController(gl, params) {
           const cb = dreadW > 0 ? { word: skyWord, row: weatherRowNow } : cloudBaseOf(extra, weatherName, weatherRowNow);   // EVENT1: as above
           // SKY-HZN: the clear air's colours, but the far fade is the dome's own horizon - the colour the fog and the dome
           // wear at the horizon, greyed by the worn row (the base's ungreyed palette painted the lid's bottom rows bright)
-          const cloudSky = cb.row === weatherRowNow ? enhancedSky.state : { ...skyState({ minuteOfDay, weather: cb.word, classicMinutes: extra?.classicMinutes ?? 0, skyMinutes: skyNow, seconds, drift: driftXZ, row: cb.row }), horizon: enhancedSky.state.horizon };
+          const cloudSky = cb.row === weatherRowNow ? enhancedSky.state : { ...redMoonState(skyState({ minuteOfDay, weather: cb.word, classicMinutes: extra?.classicMinutes ?? 0, skyMinutes: skyNow, seconds, drift: driftXZ, row: cb.row }), redMoonW), horizon: enhancedSky.state.horizon };
           clouds.setState(cloudSky, cb.row, cb.word, easeDt, driftXZ, (extra?.flash ?? 0) + dreadGlow, extra?.pos ?? null, extra?.cells ?? null);   // WEATHER2c: the field's cells; EVENT1: the red strikes' glow
         }
         // VC4: the ground's deck carries the slab's own shadow map and its square; OW-HORIZON: and the ground past the

@@ -56,7 +56,7 @@ test('FB1029 GRAVE-PACK the stand from the crypt\'s door: the camp\'s own stand,
   const rand = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
   const run = (place) => {
     const spawned = [];
-    const deps = { collider: new Collider(() => 0), player: { feetAt: () => [30, 0, 0] }, bountyFarms: { inBuilding: () => false }, _inRock: () => false,
+    const deps = { collider: new Collider(() => 0), player: { feetAt: () => [30, 0, 0] }, bountyFarms: { inBuilding: () => false }, bountyForts: { inBuilding: () => false }, _inRock: () => false,
       cam: { yaw: 0 }, fieldOfView: () => Math.PI / 2, campAnchorSpot, LOOSE_FOE_PLACE_ATTEMPTS,
       _inAnyLocationRect: rectLaw({ '0,0': 153.6 }), _nearRoad: () => false, _overDeepWater: () => false,
       CAMP_ROAD_CLEAR_M, PACK_SPACING, PACK_ALERT_RADIUS, CAMP_SIGHT_RADIUS,

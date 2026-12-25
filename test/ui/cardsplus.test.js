@@ -206,7 +206,8 @@ test('CARDS-PLUS the words are their own: every class either panel paints - read
     const ch = createCardTableHud({ onPress: () => {}, doc });
     ch.render(cardHudModel({ phase: 'buyin', buyIn: { min: 100, max: 500 }, stakes: { sb: 5, bb: 10 }, refused: 'No.', iliac: true, packPrice: 30, gold: true }));
     take(ch.root);
-    for (const w of ['tablehead', 'tabletitle', 'tablenote', 'tableacts', 'fold', 'msg']) assert.equal(all(ch.root, w).length, 1, `Hold'em's own ${w}`);
+    for (const w of ['tablehead', 'tabletitle', 'tableacts', 'fold', 'msg']) assert.equal(all(ch.root, w).length, 1, `Hold'em's own ${w}`);
+    assert.equal(all(ch.root, 'tablenote').length, 0, 'offline: no note on the realm\'s gold');   // PIN MOVED (Daggerfall Ultimate, FORK_FLAGS.ENABLE_ONLINE_PLAY off)
     const s = new CardTableSession({ player: { id: 'you', name: 'You', stack: 500 }, patrons: [{ id: 'p0', name: 'Ana', temper: 'tight', stack: 500 }, { id: 'p1', name: 'Bors', temper: 'loose', stack: 500 }], stakes: { sb: 5, bb: 10 }, rand32: src32(4), now: 0 });
     s.tick(0);
     ch.render(cardHudModel({ phase: 'playing', view: s.view(), legal: s.legal(), stakes: { sb: 5, bb: 10 }, log: ['You sit down.'] }));
@@ -239,8 +240,9 @@ test('CARDS-PLUS the words are their own: every class either panel paints - read
     mid.hand.toAct = 4;
     ch.render(cardHudModel({ phase: 'playing', view: mid, legal: null, stakes: { sb: 5, bb: 10 } })); take(ch.root);
   }
-  for (const w of ['dfcards', 'dfiliac', 'tablehead', 'tabletitle', 'tableacts', 'msg', 'log', 'fold', 'card-face', 'painted', 'seat', 'board', 'pot', 'opt', 'optname', 'opttemper', 'optword', 'season', 'box', 'ilbar', 'track', 'pip', 'gem', 'foe', 'mb', 'hold', 'holdhead', 'holdart', 'holdname', 'holdrule', 'lane', 'slot', 'duel', 'duelside', 'pw', 'tray', 'ic', 'p', 'verdict', 'collapsed',
+  for (const w of ['dfcards', 'dfiliac', 'tablehead', 'tabletitle', 'tableacts', 'msg', 'log', 'fold', 'card-face', 'painted', 'seat', 'board', 'pot', 'opt', 'optname', 'opttemper', 'optword', 'box', 'ilbar', 'track', 'pip', 'gem', 'foe', 'mb', 'hold', 'holdhead', 'holdart', 'holdname', 'holdrule', 'lane', 'slot', 'duel', 'duelside', 'pw', 'tray', 'ic', 'p', 'verdict', 'collapsed',
     'foestate', 'down', 'drawn', 'duelpart', 'duelto', 'you', 'gone', 'out', 'folded', 'all-in', 'to-act', 'won']) assert.ok(words.has(w), `the painters wrote ${w} (the sweep reads what they paint)`);
+  assert.equal(words.has('season'), false, 'offline: no season board');   // PIN MOVED (Daggerfall Ultimate, FORK_FLAGS.ENABLE_ONLINE_PLAY off)
   for (const w of ['card', 'row', 'note', 'head', 'side', 'acts']) assert.equal(words.has(w), false, `the bare '${w}' - the enhanced sheet's component`);
   const { rules: all_ } = await uiSheetRules();
   const own = new Set(['dfcards', 'dfiliac']);
@@ -297,7 +299,7 @@ test('CARDS-PLUS Iliac Hand\'s model: who holds each holding as the board stands
   const setup = iliacHudModel({ phase: 'setup', setup: { decks: [{ name: 'A' }], foes: [{ name: 'Ana', temper: 'tight' }], deck: 0, foe: 0 } });
   assert.deepEqual([setup.tone, setup.actions[0].kind, setup.actions.at(-1).kind], [null, 'primary', 'quiet']);
   assert.equal(iliacHudModel({ phase: 'setup', setup: { decks: [{ name: 'B', word: 'x' }], foes: [], deck: 0 } }).tone, 'warn', 'no deck to play');
-  assert.equal(iliacHudModel({ phase: 'setup', online: { busy: true }, setup: { decks: [{ name: 'A' }], foes: [], deck: 0 } }).tone, 'wait', 'the realm vouching');
+  assert.equal(iliacHudModel({ phase: 'setup', online: { busy: true }, setup: { decks: [{ name: 'A' }], foes: [], deck: 0 } }).tone, null, 'offline: no realm to wait for');   // PIN MOVED (Daggerfall Ultimate, FORK_FLAGS.ENABLE_ONLINE_PLAY off)
   assert.equal(iliacHudModel({ phase: 'playing', view: null, online: { watching: true } }).spectator, true);
   assert.equal(m.spectator, false);
 });
@@ -440,9 +442,10 @@ test('CARDS-PLUS the words the panel\'s look added are the player\'s language\'s
       return out;
     });
     const en = shown();
-    for (const w of ['Your deck', 'Play against', 'has paid a card tonight', 'Play for a card', 'The loser pays one from their deck', 'Ranked', 'Counts on the season board. Uses your realm character\'s cards.', 'Turn', 'Magicka', 'Committed', 'No cards in hand.']) {
+    for (const w of ['Your deck', 'Play against', 'has paid a card tonight', 'Play for a card', 'The loser pays one from their deck', 'Turn', 'Magicka', 'Committed', 'No cards in hand.']) {
       assert.ok(en.some((x) => x.words.includes(w)), `the English: ${w}`);
     }
+    assert.ok(!en.some((x) => x.words.includes('Ranked')), 'offline: no ranked game offered');   // PIN MOVED (Daggerfall Ultimate, FORK_FLAGS.ENABLE_ONLINE_PLAY off)
     assert.equal(en[0].fold, 'Collapse the panel', 'AUDIT CARDS-PLUS D5: what the fold does to the panel');
     assert.equal(en[3].verdict, { won: 'Victory', lost: 'Defeat', drawn: 'A draw', void: 'No contest' }[models[3].outcome]);
     const fr = Object.fromEntries(tm.parseStringTableCsv(read('locales/fr/Port_Strings.csv')));
@@ -451,7 +454,7 @@ test('CARDS-PLUS the words the panel\'s look added are the player\'s language\'s
     assert.deepEqual(shown(), en, 'English stands until French is chosen');
     tm.setLocale('fr');
     const said = shown();
-    const keys = ['cards.iliac.setup.deck', 'cards.iliac.setup.against', 'cards.iliac.setup.paid', 'cards.iliac.setup.keeps', 'cards.iliac.setup.keepsWhy', 'cards.iliac.setup.ranked', 'cards.iliac.setup.rankedWhy', 'cards.iliac.track.turn', 'cards.iliac.foe.committed', 'cards.iliac.hand.empty'];
+    const keys = ['cards.iliac.setup.deck', 'cards.iliac.setup.against', 'cards.iliac.setup.paid', 'cards.iliac.setup.keeps', 'cards.iliac.setup.keepsWhy', 'cards.iliac.track.turn', 'cards.iliac.foe.committed', 'cards.iliac.hand.empty'];
     for (const k of keys) {
       assert.ok(fr[k], `the French table has ${k}`);
       assert.ok(said.some((x) => x.words.includes(fr[k])), `${k} said in French: ${fr[k]}`);

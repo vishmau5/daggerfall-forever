@@ -21,7 +21,7 @@ import { mineKind, standMineNodes, BOULDER_LIFT } from '../../src/scenes/mineHos
 import { treeKind } from '../../src/scenes/treeHost.js';
 import { trees, veins, boulders, utcDayOfMs } from '../../src/net/nodeLaw.js';
 import { groundAt } from '../../src/world/terrain/terrainNature.js';
-import { keyEdges, noteKeyDown, beginInputFrame, pressed, held } from '../../src/ui/input.js';
+import { keyEdges, noteKeyDown, beginInputFrame, pressed, held, swingPressed } from '../../src/ui/input.js';
 import { CHOP_ACT, MINE_ACT } from '../../src/net/professionLaw.js';
 import { createForagingItem, setForagingHost } from '../../src/systems/foraging/foragingInstall.js';
 import { FT } from '../../src/systems/foraging/foragingLaw.js';
@@ -292,7 +292,7 @@ test('ACT-CLICK: the act\'s strike is either button - the world host\'s input re
   const keys = new Set();
   const csaRuntime = null;
   // PIN MOVED (HOST-SPLIT PROFESSIONS): the closure reads the ring and the keys live through its host
-  const input = new Function('held', 'pressed', 'host', 'csaRuntime', `return (${body});`)(held, pressed, { latch, keys }, csaRuntime);
+  const input = new Function('held', 'pressed', 'swingPressed', 'host', 'csaRuntime', `return (${body});`)(held, pressed, swingPressed, { latch, keys }, csaRuntime);
   const frame = (code) => { if (code) { keys.add(code); noteKeyDown(latch.edge, code); } beginInputFrame(latch.edge); const r = input(); if (code) keys.delete(code); return r.attack; };
   assert.equal(frame('Mouse1'), true, 'the right button (SwingWeapon) strikes, as before');
   assert.equal(frame('Mouse0'), true, 'the left (ActivateCenterObject) strikes too');

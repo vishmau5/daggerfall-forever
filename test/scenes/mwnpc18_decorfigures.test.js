@@ -162,6 +162,8 @@ test('MWNPC18e EVERY HOST THAT DRAWS DAGGERFALL\'S PEOPLE stands them in bodies 
     'src/scenes/worldModes.js': 'peopleBodies.offer(personActor(',
   };
   const PICTURES = {
+    'src/scenes/apotheosisCultHost.js': 'a god\'s altar - its statue, not a person standing',
+    'src/scenes/apotheosisRoadShrinesHost.js': 'a road shrine\'s god - its statue, not a person standing',
     'src/scenes/arena/arenaBouts.js': 'the arena\'s seated crowd - up to 420 flats (section 4)',
     'src/scenes/decor/decorTool.js': 'the decorator\'s ghost - a picture being placed, not a person standing',
     'src/scenes/interiorContext.js': 'a building\'s people, stood as flats here and offered by its host (worldModes.js)',

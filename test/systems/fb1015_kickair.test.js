@@ -9,6 +9,7 @@
 // Collider, built as the hosts build theirs (exterior.js, world.js: motorStats, the Jumping skill's boost, the Jump
 // spell's air control). bible/05-Combat/Weapon-Techniques.md; the Field-Bugs page of 2026-10-15.
 import '../modsOff.js';
+import '../lawAsWritten.js';   // the original's fatigue: Daggerfall Ultimate's stamina, which climbs back as the test's seconds pass, off
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';

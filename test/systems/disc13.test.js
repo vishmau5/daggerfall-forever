@@ -157,9 +157,9 @@ test('DISC13-A: the Light spell\'s candle hangs off the render feet the host han
   // the four hosts: world, exterior and the world's interior arm hand the render feet; the dungeon context takes them from
   // both of its mounts (the standalone dungeon and the world's dungeon arm) and passes them on (AUDIT CLIMB-ARC F10: aimed
   // with the view before the climb's feel, `aim`; CLIMB6: the climb's snapshot and that aim ride after the feet)
-  for (const f of ['src/scenes/world.js', 'src/scenes/exterior.js']) assert.match(rd(f), /magic\.update\(dt, player\.pos, _mfwd, player\.height, player\.feetAt\(\)\);/, f);
-  assert.match(rd('src/scenes/worldModes.js'), /magic\.update\(dt, player\.pos, eyeDir\(\), player\.height, player\.feetAt\(\)\);/);
-  assert.match(rd('src/scenes/dungeonContext.js'), /magic\.update\(dt, playerFeet, \[-aimed\[2\], -aimed\[6\], -aimed\[10\]\], playerHeight, playerRenderFeet\);/);
+  for (const f of ['src/scenes/world.js', 'src/scenes/exterior.js']) assert.match(rd(f), /magic\.update\(gamePaused\(\) \? 0 : dt \* combatSimScale\(\), player\.pos, _mfwd, player\.height, player\.feetAt\(\)\);/, f);
+  assert.match(rd('src/scenes/worldModes.js'), /magic\.update\(overlayHeld \? 0 : dt \* combatSimScale\(\), player\.pos, eyeDir\(\), player\.height, player\.feetAt\(\)\);/);
+  assert.match(rd('src/scenes/dungeonContext.js'), /magic\.update\(isTacticalSimPaused\(\) \? 0 : dt, playerFeet, \[-aimed\[2\], -aimed\[6\], -aimed\[10\]\], playerHeight, playerRenderFeet\);/);
   for (const f of ['src/scenes/dungeon.js', 'src/scenes/worldModes.js']) assert.match(rd(f), /drawFoes\(dt, canvas[^\n]*!!player\.crouching, player\.feetAt\(\), climbRigInput\(player, cam\.yaw\), aimView\);/, f);
 });
 

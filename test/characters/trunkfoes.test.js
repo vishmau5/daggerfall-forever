@@ -8,6 +8,7 @@ import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { setPref } from '../../src/systems/uiPrefs.js';
 import { spaceFoes, keepFoesOffBodies } from '../../src/characters/foeSpacing.js';
 import { Collider } from '../../src/player/collider.js';
 import { CAPSULE_RADIUS } from '../../src/player/motor.js';
@@ -68,12 +69,17 @@ test('TRUNK-FOES every nature body, the Bay\'s and past it - a tree\'s, a rock\'
     keepFoesOffBodies([f], field([b]));
     assert.ok(Math.abs(from(f, at(b)) - (b.r + CAPSULE_RADIUS)) < 1e-6, `${name}: out of it (${from(f, at(b)).toFixed(3)})`);
   }
+  // PIN MOVED (KIT111, Daggerfall Ultimate): with Solid trees and rocks on, a made thing keeps a foe out as nature does; off, it holds none
   for (const [archive, name] of [[205, 'a barrel'], [202, 'a statue']]) {
     const b = flatBody([0, 0, 0], pic, archive, 0, { w: 2, h: 3 });
     assert.equal(b.nature, false, name);
+    setPref('bfSolidProps', false);
     const f = foe(0.1, 0.05);
     assert.equal(keepFoesOffBodies([f], field([b])), 0, `${name} holds no foe`);
     assert.deepEqual(f.ai.feet, [0.1, 0, 0.05]);
+    setPref('bfSolidProps', true);
+    assert.equal(keepFoesOffBodies([f], field([b])), 1, `${name}, solid`);
+    assert.ok(Math.abs(from(f, at(b)) - (b.r + CAPSULE_RADIUS)) < 1e-6, `${name}: out of it`);
   }
   // a pixel's frame: the trunk where its frame puts it, and none where it stood
   const framed = jungleBody([0, 0, 0], 3, 1);

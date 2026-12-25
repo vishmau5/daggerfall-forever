@@ -129,12 +129,17 @@ export const ENTRY_WORDS = Object.freeze({
   lockArmed: () => null,
 });
 
-const _customEntryWords = new Map();
+// Hoisted, and made on first use: the spell and mod registries reach this module round an import circle and register
+// before its body has run, where a `const` was still in its dead zone and the whole boot threw.
+var _customEntryWords;
+function customEntryWords() {
+  return (_customEntryWords ??= new Map());
+}
 export function registerStatusTip(kind, fn) {
-  if (typeof kind === 'string' && kind && typeof fn === 'function') _customEntryWords.set(kind, fn);
+  if (typeof kind === 'string' && kind && typeof fn === 'function') customEntryWords().set(kind, fn);
 }
 export function unregisterStatusTip(kind) {
-  _customEntryWords.delete(kind);
+  customEntryWords().delete(kind);
 }
 /** An entry kind with no sentence of its own, said from its name ("waterWalkingSilent" - "Water walking silent"). */
 export const kindSaid = (kind) => {
@@ -229,9 +234,9 @@ export function spellTipLines(entity, bundleId, { perspective = 'player' } = {})
       }
     }
     let say = null;
-    if (_customEntryWords.has(a.kind)) {
+    if (customEntryWords().has(a.kind)) {
       try {
-        say = _customEntryWords.get(a.kind)(a);
+        say = customEntryWords().get(a.kind)(a);
       } catch {
         say = null;
       }

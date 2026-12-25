@@ -9,6 +9,7 @@
 // says so; the hosts, which read the gate only through the laws.
 
 import '../modsOff.js';
+import '../lawAsWritten.js';   // the original's nemesis: only the special rise, and none under its Renown online
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';

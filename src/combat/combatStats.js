@@ -269,11 +269,11 @@ function damageModel(ctx, swing, foe) {
   if (!weapon) {
     const h2h = skillValue(entity, SKILLS.HandToHand);
     for (let r = handToHandMinDamage(h2h); r <= handToHandMaxDamage(h2h); r++)
-      rolls.push(wraps ? weaponDamageMods(wraps, r) : r);
+      rolls.push(wraps ? weaponDamageMods(wraps, r, entity) : r);
     strMod = core.overhaul ? pcaaoDamageModifier(str) : damageModifier(str);
     matMod = clawMetalDamage(entity); // BAL6-GAUNTLETS: both cores add it where a weapon's material stands
   } else {
-    for (let r = baseDamageMin(weapon); r <= baseDamageMax(weapon); r++) rolls.push(weaponDamageMods(weapon, r));
+    for (let r = baseDamageMin(weapon); r <= baseDamageMax(weapon); r++) rolls.push(weaponDamageMods(weapon, r, entity)); // the attacker told, as the blow tells him: a straight sword's steady roll shows
     matMod = WEAPON_MATERIAL_MODIFIER[weapon.material] ?? 0;
     strMod = core.overhaul ? pcaaoDamageModifier(str) * (twoHanded ? 2 : 1) : damageModifier(str);
   }

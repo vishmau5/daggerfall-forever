@@ -414,3 +414,54 @@
   - **Pass 4 — 3D Models API (`modModelRegistry.js`, `customModels.js`, `mwProps3d.js`):** Added pure-leaf `modModelRegistry.js` (`parseStaticNifBytes`, `validateCustomMeshData`, `decodeModPropTexture`), isolated `_modModels`/`_modAliases` override layers in `customModels.js` preserving built-in models, static `.nif` flat-to-3D prop replacement in `mwProps3d.js` working with or without Morrowind data (and with immediate GPU VAO/VBO disposal on mod unload), and declarative `data.models` / `api.models`.
   - **Pass 5 — E2E DAEDRA Simulation & Docs (`modApiV23DaedraIntegration.test.js`, `docs/modding/`):** Added full 3-mod integration test (`daedra-core` + zero-JS `daedra-asset-pack` + `daedra-sub-media`) covering topological boot, all 4 pillars, QuickLoad retention, and clean cascade disable back to vanilla, plus updated `docs/modding/index.md` and `docs/modding/getting-started.md`.
 - **Key Modules:** `src/systems/mods/` (`modRegistry.js`, `modPluginLoader.js`, `modPluginApi.js`, `modDataSync.js`, `modAudioRegistry.js`, `modModelRegistry.js`), `src/systems/audio.js`, `src/systems/music.js`, `src/systems/musicReplacement.js`, `src/systems/mwMusic.js`, `src/systems/textureReplacement.js`, `src/systems/dfmodTextures.js`, `src/world/customModels.js`, `src/scenes/mwProps3d.js`, `src/ui/enhanced/enhancedModsPane.js`.
+
+---
+
+## 35. Rummy at the Tavern Card Table
+- **Essence & Intent:** A fourth game at every tavern's card table: ten-card rummy against one regular, for gold or for fun.
+- **What Changed:**
+  - **Rules (`rummyLaw.js`):** Draw from the deck or the discard pile, lay down sets and runs, add to any meld on the table, discard one; the first empty hand wins. The deck is remade once, then the fewest points in hand win and level points return the stake.
+  - **Regulars & Gold (`rummyTableSession.js`, `rummyTableGame.js`):** Regulars use The King's Gambit's tiers, stakes (×1, ×2, ×5) and nightly payout book, shared between both games. The stake is held from the deal, saving waits while it is down, and leaving mid-game loses it.
+  - **Panel (`rummyTableHud.js`):** Opened from the Hold'em panel, by touch, mouse or keyboard; localized in all 26 languages.
+- **Key Modules:** `src/systems/rummy/`, `src/scenes/rummyTableGame.js`, `src/ui/rummyTableHud.js`, `src/scenes/worldModes.js`, `src/ui/card/cardTableHud.js`.
+
+---
+
+## 36. Android Interface: Lighter & Clearer
+- **Essence & Intent:** Less work for the phone's GPU, and a card table that can be played with a thumb.
+- **What Changed:**
+  - **No blur behind windows and buttons:** The Android layer drops `backdrop-filter` (the Spire fall's drain aside), which the phone redrew over the live 3D picture each frame. Darker grounds stand in for it.
+  - **Card tables & lockpicking:** Every on-screen control, the move stick and the chat buttons hide while a card game or the lock window is up, and a finger on the table never moves the player (a step stood them up and gave up the stake). Lockpicking is no longer slowed to a menu's frame rate. On a phone held sideways, the Hold'em, Rummy and Iliac Hand panels use the screen's width and keep their buttons at the foot.
+  - **Touch targets:** Tool tabs, layout bar, pop-up boxes and the Mystic Arts close button are 40-44 px tall.
+- **Key Modules:** `android/web/android.js`, `src/ui/card/cardPanelKit.js`, `src/ui/card/cardTableHud.js`, `src/ui/iliacTableHud.js`, `src/ui/rummyTableHud.js`.
+
+---
+
+## 37. Homesteads
+- **Essence & Intent:** Buy wild land and build a house on it room by room, in the spirit of Skyrim's Hearthfire, in all 71 regions.
+- **What Changed:**
+  - **Land & House (`homestead.js`, `homesteadModel.js`):** Up to 3 homesteads, bought from Build mode's **Homestead** tab (5,000 gold, the house-purchase reputation rules apply). A small house, a main hall with a gallery, and a west, north and east wing, each one of three rooms; furnishing, a garden and three looks. Walked into with no loading; trees on the land are cleared.
+  - **Materials:** Paid from the homestead's pile, then planks, logs, stone and ingots in the pack and the offline Stores, then gold (second press). The pile is filled by hourly work or a hired steward.
+  - **Living there:** Beds, hearths (rest, cooking, warmth), and chests, lanterns and garden plots that are ordinary placed gear.
+  - **One mesh a house:** Each configuration is baked into a single custom model, so a finished manor costs one mesh.
+- **Key Modules:** `src/systems/gear/homestead.js`, `src/world/homesteadModel.js`, `src/systems/gear/placeGear.js`, `src/scenes/camps.js`, `src/scenes/treeHost.js`.
+
+---
+
+## 38. Lordship and Castles
+- **Essence & Intent:** Become the lord of a region by the game's own reputation, then raise a walkable castle there and rule from it, in all 71 regions.
+- **What Changed:**
+  - **The Title (`lordship.js`):** The crown asks level 10, legal standing 25 in the region, standing 10 with its nobility or ruler, and 50,000 gold. Reads and changes only the vanilla stores (`legalRep`, `sGroupReputations`, `factionRep`, `regionConditions`); the title alone is new state.
+  - **The Castle (`castleModel.js`):** A second plan of the homestead system (section 37): keep with a throne room and the lord's chamber, curtain walls with a gate and a wall-walk, towers, barracks and a chapel, in three looks. One castle at a time, in the region ruled, one baked mesh.
+  - **Ruling:** Taxes fill a treasury by the day at a light, fair or heavy rate; war, plague, famine, bad harvests and crime waves cut them, heavy rates cost legal standing, and a region whose law stands against its lord pays nothing. A petitioner comes to court once a week.
+- **Key Modules:** `src/systems/gear/lordship.js`, `src/systems/gear/homestead.js`, `src/world/castleModel.js`.
+
+---
+
+## 39. The Red Moon
+- **Essence & Intent:** A world event: on a random game day the sun does not rise, a red moon stands alone in the sky, and the dead walk. In all 71 regions, in single player and private co-op.
+- **What Changed:**
+  - **The Day (`redMoonLaw.js`):** One day in every 14, midnight to midnight, drawn from the calendar and the character, so nothing new goes in a save and a reload never moves it. Foretold at 18:00 the evening before; never in a character's first three days.
+  - **The Sky (`redMoonSky.js`):** Drawn at the sky's own midnight all day: Masser full, red and high, Secunda gone, the weather clear, part of the dread's crimson over it. Only light and what follows it (street crowds, lamps, night music, sunlight harm) take the held midnight; shops, city gates, quests and dates keep the clock. The classic sky takes the crimson only.
+  - **The Dead (`redMoon.js`):** Outdoors, waves of the undead horde's own roster rise within the wanderers' limit of 8, fewer below level 10. After 12 are put down their necromancer comes, with the horde's boss and spoils; its fall lays the day's dead.
+- **Key Modules:** `src/systems/redMoon/`, `src/world/redMoonSky.js`, `src/scenes/shared.js`, `src/scenes/world.js`. Setting `feat:dff-red-moon`; console `redmoon on | off | auto | lord | status`.

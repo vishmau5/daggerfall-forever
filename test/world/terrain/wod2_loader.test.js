@@ -285,29 +285,38 @@ test('WOD2: Awake reads region 17 first, then each region as it is entered, in E
   w.noteRegion(0);    // revisited
   await w.settle();
   assert.deepEqual(w.session.regions, [17, 0, 20]);
-  assert.equal(w.prefabs.size, 65);
+  assert.equal(w.prefabs.size, 371);   // PIN MOVED (KIT87, Daggerfall Ultimate): 2.0's 65 and the World of Daggerfall Project's 306
 });
 
-test('WOD2: a contested pixel goes to the first instance in load order - the bandit camp over three rock fields', async () => {
+// PIN MOVED (KIT87, Daggerfall Ultimate): the shipped lists are the World of Daggerfall Project's, which stands several
+// sites on one pixel, each clear of the others (2.0's law, one site a pixel, is held over made lists above and in
+// test/systems/flow2_fast_tests.test.js) - so a contested pixel's ground goes to the first in load order, spot by spot
+test('WOD2: a contested pixel goes to the first instance in load order, each spot of it - the banner post over a farm laid on it, the farm and the ruin beside them; a camp\'s own things stand; a location\'s pixel is never touched', async () => {
   const w = new WodWorld(diskSources(), { warn: () => {} });
   await w.open();
   w.noteRegion(0);
   await w.settle();
-  const tile = { mapPixelX: 625, mapPixelY: 418, hasLocation: false, mapRegionIndex: -1, worldHeight: 50 };
-  const [pick] = w.picksFor(tile);
-  assert.equal(w.session.prefab[pick.index], 'WOD_BanditCamp_06');
-  assert.deepEqual(pick.rect, { x: 2, y: 12, width: 3, height: 3 });
-  // Its objects: nine models, the campfire and its light, two horses
-  // calling, the remains, two treasure spawners and four warriors'.
-  const place = w.placements([pick], [0.1]);
-  assert.equal(place.models.length, 9);
+  const at = (x, y) => ({ mapPixelX: x, mapPixelY: y, hasLocation: false, regionIndex: -1, worldHeight: 50 });
+  const listed = [];
+  for (let i = 0; i < w.session.count; i++) if (w.session.worldX[i] === 592 && w.session.worldY[i] === 407) listed.push(w.session.prefab[i]);
+  assert.deepEqual(listed, ['LL_WOD_AlikrDesert_BannerPost_01', 'LL_WOD_Farmba00', 'LL_WOD_Farmba01', 'LL_WOD_Ruins_02'], 'the pixel\'s list');
+  const picks = w.picksFor(at(592, 407));
+  assert.deepEqual(picks.map((p) => p.prefabName), ['LL_WOD_AlikrDesert_BannerPost_01', 'LL_WOD_Farmba01', 'LL_WOD_Ruins_02'], 'the farm laid over the post is refused, the two clear of it stand');
+  assert.ok(picks.every((p) => p.flatten), 'and each levels its ground');
+  assert.deepEqual(picks[0].rect, { x: 64, y: 48, width: 2, height: 2, ll: { cx: 65, cy: 49, rot: 90, scale: 1 } }, 'centred on its spot, turned');
+  // A camp in the Bay's middle: its ten models, the campfire and its light, two horses calling, the remains - and the
+  // markers' two foes and two treasures, which are what stands them (wodLL.js llClassify)
+  const camp = w.picksFor(at(233, 132)).filter((p) => p.name === 'WOD_BanditCamp');
+  assert.deepEqual(camp.map((p) => p.prefabName), ['LL_WOD_BanditCamp_06']);
+  const place = w.placements(camp, [0.1]);
+  assert.equal(place.models.length, 10);
   assert.deepEqual(place.flats.map((f) => `${f.archive}.${f.record}`), ['210.1', '201.0', '201.1', '100.0', '100.1', '100.1', '100.13']);
   assert.deepEqual(place.lights.map((f) => f.record), [1]);
   assert.deepEqual(place.animals.map((f) => f.record), [0, 1]);
   assert.deepEqual(place.spawners.map((s) => `${s.archive}.${s.record}:${s.spawnType}/${s.enemyID}`),
-    ['216.33:3/0', '216.40:3/0', '478.1:2/3', '478.1:2/3', '478.1:2/3', '478.1:2/3']);
+    ['199.16:2/1138', '199.16:2/1138', '199.19:3/0', '199.19:3/0']);
   // A location's own pixel is never touched.
-  assert.deepEqual(w.picksFor({ ...tile, hasLocation: true, mapRegionIndex: 0 }), []);
+  assert.deepEqual(w.picksFor({ ...at(592, 407), hasLocation: true }), []);
 });
 
 test('WOD2: online the list is the room\'s - every folder, 17 first, then ascending - so every player stands the same ground', async () => {
@@ -315,7 +324,7 @@ test('WOD2: online the list is the room\'s - every folder, 17 first, then ascend
   await w.open();
   const all = readdirSync(join(V, 'Locations')).map((f) => Number(f.replace('.bin', ''))).sort((a, b) => a - b);
   assert.deepEqual(w.session.regions, [17, ...all.filter((r) => r !== 17)]);
-  assert.equal(w.session.count, 227938);
+  assert.equal(w.session.count, 329035);   // PIN MOVED (KIT89, Daggerfall Ultimate): the Project's lists
   w.noteRegion(0);
   await w.settle();
   assert.equal(w.session.regions.length, 44, 'nothing more to announce');
@@ -396,7 +405,7 @@ test('WOD2: the streaming host wires the loader where DFU does - decision before
   assert.match(w, /wod: wodPicks \? \{ picks: wodPicks\.map\(\(p\) => \(\{ flatten: p\.flatten, rect: p\.rect, hide: !wodPiecewise\(p\.prefabName\), bounds: forests \|\| jungle \? wodSiteFootprint\(p\.prefab, p\.rect\) : null \}\)\) \} : null,[^\n]*/);   // FOREST1: and which picks are sites, with their footprints
   assert.match(w, /return net\?\.source === 'basic-roads' \? basicRoadsPathsPoint\(net, x, y\) : 0;/, 'only his mod answers getPathsPoint');
   // The object block: a collider per model, no climate remap, no doors.
-  const block = w.slice(w.indexOf('const place = wod.placements(stood, wodAverages.filter((_, i) => !wodHeld[i]));'), w.indexOf('// EV7: the nature layout arrived'));   // PIN MOVED (GATE-AGREE): the picks whose objects stand
+  const block = w.slice(w.indexOf('const place = wod.placements(stood, wodAverages.filter((_, i) => !wodHeld[i]), { natureArchive });'), w.indexOf('// EV7: the nature layout arrived'));   // PIN MOVED (GATE-AGREE): the picks whose objects stand
   assert.ok(block.length > 100, 'the object block');
   assert.match(block, /late\.add\(key, cpu\.positions, cpu\.indices, m\.matrix, \{ translation: wodBucket \}\);/);   // PIN MOVED (ROCK-CLEAR): the pixel's solids through the world collider's gate (player/lateSolid.js; test/scenes/fb1019f_rockclear.test.js)
   assert.match(block, /addStatic\(cpu, m\.matrix, false, m\.normalMatrix\);/);

@@ -10,6 +10,7 @@
 // strike in the wind-up, the strike within a frame step of the landing); the cues (each once, a person's, a feint's, a
 // break's); the glint's curve, its colour and its batch; the shaders, the ground's pass and the three pools, pinned.
 import '../../modsOff.js';
+import '../../lawAsWritten.js';   // the original's telegraphs (Daggerfall Ultimate's off)
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

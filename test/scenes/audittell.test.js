@@ -6,6 +6,7 @@
 //   section 28's duel harness and the massive poise floor it tuned, and section 29's two missing pins (P from the real
 //   street pool's foes by weight class; a push stopped by a wall).
 import '../modsOff.js';
+import '../lawAsWritten.js';   // the original's fights: no fight styles, no telegraph of Daggerfall Ultimate's
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -159,7 +160,7 @@ test('AUDIT TELL B2/B3/B6/B7/B8/B9/B10/B11 by source: the run breaks as the wind
   assert.match(t, /if \(s\.state === 'dash'\) return dashTurn\(ai, s, now, skipped\);/);
   assert.match(t, /\/\/ AUDIT TELL B3: a leap lands on its disc only where its foe got to/);
   // PIN MOVED (RVN5: a signature and a pyre never feint either - bible/12-Enhanced-AI/Feud-Arc.md 16.1)
-  assert.match(t, /if \(\n\s*chain === 0 &&\n\s*!sig &&\n\s*shape !== 'aimed' &&\n\s*shape !== 'pyre' &&\n\s*!GAP_CLOSERS\.includes\(shape\) &&\n\s*feints\(/, 'B6: a charge and a leap never feint');
+  assert.match(t, /if \(\n\s*chain === 0 &&\n\s*!sig &&\n\s*shape !== 'aimed' &&\n\s*shape !== 'pyre' &&\n\s*!GAP_CLOSERS\.includes\(shape\) &&\n\s*\(feints\(/, 'B6: a charge and a leap never feint');
   assert.match(t, /\/\/ AUDIT TELL B7: aimed at its TARGET's feet/);
   assert.match(t, /b\.key = targetKey\(ai\); \/\/ AUDIT TELL B8/);
   assert.match(t, /tf = ck === s\.chainKey \? targetFeet\(ai, ck\) : null;/, 'B8: the chain at its own target');

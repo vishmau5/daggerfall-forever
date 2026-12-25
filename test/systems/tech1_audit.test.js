@@ -240,8 +240,10 @@ test('AUDIT TECH1 THE REFUSALS: the open water refuses a leap, as DFU refuses a 
   // the gauntlets' line with a sword drawn
   const g = piece(() => mintCondition(setItemFields({ group: 'Armor', templateIndex: 103, material: 0x0201 })), 'haymaker');
   const me = player(); me.equip.slots[EQUIP_SLOTS.Gloves] = g;
-  assert.deepEqual(said(() => ({ pw: weaponOf(createWeapon(120, 1)) }), me), [T.GAUNTLETS_TEXT]);
-  assert.deepEqual(said(() => ({ pw: weaponOf(createWeapon(120, 1)) })), [T.NO_TECHNIQUE_TEXT], 'no gauntlets\' line: the plain word');
+  // PIN MOVED (INNATE, Daggerfall Ultimate): the sword's own leap answers the key, with the gauntlets or without them
+  assert.equal(T.techniqueInHand(me, weaponOf(createWeapon(120, 1))).id, 'leap');
+  assert.deepEqual(said(() => ({ pw: weaponOf(createWeapon(120, 1)) }), me), [T.NOT_HERE_TEXT]);
+  assert.deepEqual(said(() => ({ pw: weaponOf(createWeapon(120, 1)) })), [T.NOT_HERE_TEXT]);
 });
 
 test('AUDIT TECH1 A LOAD AND THE NAME: a load (systems/save/save.js restoresSoFar - the player\'s entity is one object, refilled in place) starts the cooldowns, the aim and the act fresh; an unidentified piece\'s technique works and is named no more than its card names it (mutants: the load unread; the name told)', () => {

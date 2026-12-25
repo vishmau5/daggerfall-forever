@@ -129,7 +129,9 @@ test('AUDIT-D carrier: the hoard on `spoils: true` alone; one cid a receipt acro
 
 test('AUDIT-D world host by source: the serpent queue\'s own guard, relay clock and store; the hoard\'s owner, lock, keys, crash door, slot save and realm hooks', () => {
   const w = src('src/scenes/world.js');
-  const at = w.indexOf("const serpentClaims = params.has('online') ? createSerpentClaims({");
+  // PIN MOVED (SOLO-SERPENT and CO-OP, Daggerfall Ultimate): a game of one's own pays its serpent itself; online the queue
+  assert.ok(w.includes("const serpentClaims = _soloSerpent || (params.has('online') && settlesHere()) ? directClaims((entry) => grantSerpentSpoils(entry)) : params.has('online') ? createSerpentClaims({"));
+  const at = w.indexOf("params.has('online') ? createSerpentClaims({");
   const q = w.slice(at, w.indexOf('  }) : null;', at));
   assert.match(q, /nowS: relayNowS,/); assert.match(q, /store: _spoilsStore,/);
   assert.match(q, /onRecorded: \(data\) => \{\n\s+if \(data\?\.renown\?\.character !== characterIdOf\(playerEntity\)\) return;/);

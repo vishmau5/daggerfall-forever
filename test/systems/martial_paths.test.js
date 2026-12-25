@@ -9,6 +9,7 @@
 // combat/pcaao.js), the player's damage door (characters/playerEntity.js), the swing's and the shaft's one resolution
 // (combat/playerWeapon.js resolveHit, combat/arrowFlight.js playerArrowHitFoe) and the sky (net/firmament/firmamentTree.js).
 import '../modsOff.js';
+import '../lawAsWritten.js';   // the original's blow: no Bunnyfall bonus, ability or stance in it (Daggerfall Ultimate's switches)
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -230,9 +231,12 @@ test('MARTIAL3 THE SIGNATURE IN HAND: the technique key\'s answer with no line o
   const hand = techniqueInHand(ranger, { weapon: bow });
   assert.deepEqual([hand.value, hand.known, hand.signature, hand.tech.name], [0, true, 'ranger', 'Mark of the Hunt']);
   assert.equal(techniqueInHand(ranger, { weapon: bow }), hand, 'kept while nothing it was read from moves');
-  assert.equal(techniqueInHand(ranger, { weapon: weapon(WEAPONS.War_Axe) }), null, 'an axe is no Ranger\'s');
-  assert.equal(techniqueInHand(ranger, { weapon: null }), null, 'nor the bare hand');
-  assert.equal(techniqueInHand(ranger, { weapon: weapon(THUNDERLOCK_TEMPLATE) }), null, 'the Thunderlock is a gun, no bow\'s');
+  // PIN MOVED (INNATE, Daggerfall Ultimate): where no line and no path answers, each kind of weapon has a technique of its own - the
+  // key was dead for most weapons - and it is no signature: `innate`, always known, its value none
+  const innate = (pw) => { const h = techniqueInHand(ranger, pw); return [h.id, h.value, h.known, !!h.innate, h.signature]; };
+  assert.deepEqual(innate({ weapon: weapon(WEAPONS.War_Axe) }), ['cleave', 0, true, true, undefined], 'an axe is no Ranger\'s: the axe\'s own');
+  assert.deepEqual(innate({ weapon: null }), ['kick', 0, true, true, undefined], 'nor the bare hand: the hand\'s own');
+  assert.deepEqual(innate({ weapon: weapon(THUNDERLOCK_TEMPLATE) }), ['pierce', 0, true, true, undefined], 'the Thunderlock is a gun, no bow\'s: the gun\'s own');
   const lined = weapon(WEAPONS.Longsword, { affixes: [{ id: 'technique', param: 'leap', value: 20 }] });
   assert.equal(techniqueInHand(ranger, { weapon: lined })?.id, 'leap', 'a line on the weapon wins');
   const dancer = pathFighter('bladedancer');
@@ -243,12 +247,15 @@ test('MARTIAL3 THE SIGNATURE IN HAND: the technique key\'s answer with no line o
   equipTableOf(dancer)[EQUIP_SLOTS.Gloves] = gauntlets({ affixes: [{ id: 'technique', param: 'kick', value: 20 }] });
   assert.equal(techniqueInHand(dancer, { weapon: null })?.id, 'kick', 'gauntlets with a line: the line');
   const off = pathFighter('ranger'); off._online = false; off.masterSkills = false;
-  assert.equal(techniqueInHand(off, { weapon: sword }), null, 'a path not held answers nothing');
+  assert.deepEqual([techniqueInHand(off, { weapon: sword }).id, techniqueInHand(off, { weapon: sword }).innate], ['leap', true], 'a path not held answers nothing: the long blade\'s own');
   // the ladder off: a found line sleeps, a signature does not - and answers the key the sleeping line leaves free (PIN
   // MOVED, AUDIT MARTIAL L4 L6); with no path held, the line's own refusal
   setPref(LOOT_RARITY_KEY, false);   // set back by reset() at the next test's start and the file's end (AUDIT MARTIAL L5 L2)
   assert.equal(techniqueInHand(ranger, { weapon: lined })?.id, 'huntersPounce', 'the line asleep: the signature');
-  assert.equal(refusal(techniqueInHand(off, { weapon: lined }), press(off, lined)), LADDER_OFF_TEXT);
+  // PIN MOVED (INNATE, Daggerfall Ultimate): with no path held the weapon's own technique answers there, no found line - so it is not refused for the ladder
+  assert.deepEqual([techniqueInHand(off, { weapon: lined }).innate, techniqueInHand(off, { weapon: lined }).value], [true, 0]);
+  off.fatigue = maxFatigue(off);
+  assert.notEqual(refusal(techniqueInHand(off, { weapon: lined }), press(off, lined)), LADDER_OFF_TEXT);
   ranger.fatigue = maxFatigue(ranger);
   assert.equal(refusal(techniqueInHand(ranger, { weapon: sword }), press(ranger, sword)), 'Not here.', 'past the ladder\'s gate - a pounce asks a motor this press has none of');
   const cm = pathFighter('crusader'); cm.fatigue = maxFatigue(cm);

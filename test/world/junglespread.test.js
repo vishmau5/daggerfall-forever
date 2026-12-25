@@ -40,7 +40,8 @@ test('SPREAD the canopy\'s trunks: none nearer than a site\'s diagonal less its 
   assert.ok(nn[0] >= least - 1e-6, `the nearest two trunks ${nn[0].toFixed(2)} m apart`);
   assert.ok(nn[Math.floor(nn.length / 2)] > 14, `the median ${nn[Math.floor(nn.length / 2)].toFixed(1)} m`);
   const canopy = canopyOf(a).length, sites = (128 / JUNGLE.cell) ** 2 / 2;
-  assert.ok(canopy > sites * 0.6 && canopy <= sites, `a site's tree (${canopy} of ${sites} sites)`);
+  // PIN MOVED (Daggerfall Ultimate): a fifth fewer trees - JUNGLE.canopy is 0.72, where it was 0.9 and this 0.6
+  assert.ok(canopy > sites * JUNGLE.canopy * (0.6 / 0.9) && canopy <= sites * JUNGLE.canopy, `a site's tree (${canopy} of ${sites} sites)`);
 });
 
 test('SPREAD the understorey: a young tree or a palm a cell at most, so never nearer each other than a cell less its spot\'s jitter; the jungle\'s trees one to 220 m² and more, the nearest neighbour 10 m and more at the median - where they stood one to 118 m² and 7 m (mutants: the understorey a tile\'s; its spot the whole cell; a plant of the floor on its tile)', () => {

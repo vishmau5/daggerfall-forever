@@ -12,7 +12,8 @@ import { brandMark } from '../../src/ui/brandMark.js';
 const read = (p) => readFileSync(new URL('../../' + p, import.meta.url));
 /** INTRO-REVERT II (the owner, 2026-10-26: "Intro music currently isnt working. We need to revert before we started
  *  tinkering with this"): systems/introTheme.js as INTRO2 left it, before INTRO3's #906 and THEME-BUFFER. */
-const INTRO2_THEME_SHA256 = '6954cf4c01f2a32e098a08c4ae4edb81b00823573076fd1c74c2f9c5ac24c8ec';
+// PIN MOVED (TITLE-MUSIC, Daggerfall Ultimate): INTRO2's file and one thing over it - a player's own title music, asked for first
+const INTRO2_THEME_SHA256 = '01ad703f7c37601a6519f813e8e926b40d9293a8138fecd961f9b6507f1bd19a';
 
 test('INTRO2: supplied logo and Mac\u2019s remastered recording are byte-exact; timing cannot drift behind a replacement track', () => {
   // BR4 (2026-09-27) shipped Mac's earlier cut as he supplied it
@@ -224,12 +225,15 @@ test('INTRO2: disposing during fetch prevents late audio and releases the loadin
 });
 
 test('INTRO2: the shared logo has accessible text and its exact natural aspect ratio', () => {
-  const textMark = brandMark({ createElement: (tag) => ({ tag }) });
+  // PIN MOVED (Daggerfall Ultimate): this game's name, and the port's byline under it
+  const node = (tag) => ({ tag, style: {}, kids: [], append(...k) { this.kids.push(...k); } });
+  const textMark = brandMark({ createElement: node });
   assert.equal(textMark.tag, 'span');
   assert.equal(textMark.className, 'brand-text');
-  assert.equal(textMark.textContent, 'Daggerfall Forever');
-  const logo = brandMark({ createElement: (tag) => ({ tag }) }, { textOnly: false });
-  assert.equal(logo.tag, 'img'); assert.equal(logo.alt, 'Daggerfall Forever');   // BR5: the product's name alone - the mark names no other game
+  assert.equal(textMark.textContent, 'Daggerfall Ultimate');
+  assert.deepEqual(textMark.kids.map((k) => [k.className, k.textContent]), [['brand-byline', 'Ported by Vishesh']]);
+  const logo = brandMark({ createElement: node }, { textOnly: false });
+  assert.equal(logo.tag, 'img'); assert.equal(logo.alt, 'Daggerfall Ultimate');   // BR5: the product's name alone - the mark names no other game
   // BR4: the element's size is the FILE's, read from its own IHDR - a new
   // logo dropped in without its dimensions reddens here, not in a layout
   // (BR5's did: 2112 x 850 to 526 x 322; BR6's: to 1232 x 1034).

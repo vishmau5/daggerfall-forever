@@ -106,9 +106,9 @@ test('AUDIT WB B5 the seams: the door asked again once the fire has closed; a re
   assert.match(world, /onRefused: \(why\) => \{ if \(modes\?\.gateArenaDay\?\.\(\) != null\) ejectFromCourt\(gateRefusalText\(why\)\); \},/);   // GATE-RELOAD: in what the word means (net/gate/gateLink.js gateRefusalText)
   assert.match(world, /else if \(courtDay != null && online\?\.terminal\) ejectFromCourt\(GATE_NO_TEXT\[online\.error\] \?\? COURT_TEXT\.lost\);/);
   const refusal = world.slice(world.indexOf('gateRefusal: (g) =>'), world.indexOf('gateRefusal: (g) =>') + 600);   // PIN MOVED (AUDIT WB14 WIRE-1): the longer for the portents' clause
-  assert.match(refusal, /!online\?\.gateOk \|\| online\?\.terminal \|\| \(!!gatePortentsOf\(g\.day\) && !online\?\.portentsOk\) \? GATE_TEXT\.notYet/, 'no relay to hold it (AUDIT WB14 WIRE-1: nor, on a portent night, one from before them)');
+  assert.match(refusal, /!_soloGates && \(!online\?\.gateOk \|\| online\?\.terminal \|\| \(!!gatePortentsOf\(g\.day\) && !online\?\.portentsOk\)\) \? GATE_TEXT\.notYet/, 'no relay to hold it (AUDIT WB14 WIRE-1: nor, on a portent night, one from before them)');
   assert.match(refusal, /Number\.isFinite\(gateLink\?\.fellAt\(g\.day\)\) \? GATE_NO_TEXT\['the gate is closing'\]/, 'its master fallen');
-  assert.match(refusal, /!gateAdmits\(g\.day, Date\.now\(\) \+ _sharedOffsetMs\) \? GATE_TEXT\.sealed : null/, 'sealed while the fire burned');
+  assert.match(refusal, /!gateAdmits\(g\.day, gateNowMs\(\)\) \? GATE_TEXT\.sealed : null/, 'sealed while the fire burned');   // PIN MOVED (BF-GATES1, Daggerfall Ultimate): on the gate's clock
   const modes = read('src/scenes/worldModes.js');
   const door = modes.slice(modes.indexOf('async function enterGateArena(g) {'), modes.indexOf('/** WB6c: THE STEP THROUGH THE FIRE'));
   assert.match(door, /const no = host\.gateRefusal\?\.\(g\) \?\? null;\n\s+if \(no\) \{ setMidScreenText\(no\); return false; \}/);

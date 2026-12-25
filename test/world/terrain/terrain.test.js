@@ -377,8 +377,8 @@ test('terrain: nature scatter rules - rect, beach, tile classes, slope sink', as
     climateType: 99, locationRect: null,
   };
   const flats = layoutNature(flat, grass, base);
-  // Full chance on grass (elevationScale 1): ~90% of 16384 tiles.
-  assert.ok(flats.length > 13500 && flats.length < 16000, String(flats.length));
+  // Full chance on grass (elevationScale 1): ~72% of 16384 tiles - PIN MOVED (Daggerfall Ultimate: a fifth fewer plants, for the phone): DFU's is 90%.
+  assert.ok(flats.length > 11000 && flats.length < 12600, String(flats.length));
   // Flat ground: no slope sink; y = sample * worldHeight exactly.
   approx(flats[0].y, 0.1 * MAX_TERRAIN_HEIGHT * 1.25, 1e-3);
 

@@ -47,7 +47,7 @@
 // Not a DFU member: a port departure from World of Daggerfall 1:1, recorded on its page. Ledger A (WB).
 import { PIXEL_M } from '../../net/gate/gateLaw.js';
 import { riteLocalOf } from '../../net/gate/gateRite.js';
-import { wodPiecewise, WOD_SITE_OBJECT_RADIUS_M } from '../road/roadClearance.js';
+import { siteObjectXZ, wodPiecewise, WOD_SITE_OBJECT_RADIUS_M } from '../road/roadClearance.js';
 
 /** The clearing about the gate's foot, metres: its stone (world/gate/gateModel.js GATE_HALF_W 7.7 either side, its spines'
  *  points - GATE-FBX: Mac's gate; WB2's plinth reached 8.2 and its horns' roots 8.8), the way home's landing
@@ -282,17 +282,8 @@ export const pointNearGate = (clear, px, py, x, z, margin = 0) => boxNearGate(cl
 export function wodSiteOffGate(clear, px, py, prefabName, prefab, rect, tileMetres = 6.4) {
   if (!clear || wodPiecewise(prefabName)) return true;
   for (const o of prefab?.obj ?? []) {
-    if (
-      pointNearGate(
-        clear,
-        px,
-        py,
-        rect.x * tileMetres + o.pos.x,
-        rect.y * tileMetres + o.pos.z,
-        WOD_SITE_OBJECT_RADIUS_M,
-      )
-    )
-      return false;
+    const at = siteObjectXZ(rect, o, tileMetres); // LL-SITES: where it stands
+    if (pointNearGate(clear, px, py, at[0], at[1], WOD_SITE_OBJECT_RADIUS_M)) return false;
   }
   return true;
 }
@@ -313,8 +304,7 @@ export function gateSiteTest(clear, px, py, ledger, tileMetres = 6.4) {
     }
     if (!wodPiecewise(prefabName)) {
       for (const o of prefab?.obj ?? []) {
-        const x = rect.x * tileMetres + o.pos.x,
-          z = rect.y * tileMetres + o.pos.z;
+        const [x, z] = siteObjectXZ(rect, o, tileMetres);
         ledger.reach.push(x, z, x, z, WOD_SITE_OBJECT_RADIUS_M);
       }
     }

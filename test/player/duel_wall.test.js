@@ -168,5 +168,5 @@ test('DUEL1 the world host by source: the wall built in every skin (a shader tha
   assert.match(x, /_onHccClear\?\.\(\);[^\n]*\n\s*_onDuelClear\?\.\(\);/, 'and cleared with the puppets');
   // PIN MOVED (TELL6e: the step's input is emptied while knocked down - `moveInput` - and a blow's push moves the feet
   // after the step; the clamp stands after both, so no push leaves the ring)
-  assert.match(rd('src/player/motor.js'), /this\._step\(step, moveInput, yaw, pitch\);\s*\n\s*this\._pushStep\(step\);[^\n]*\n\s*if \(this\.arena\) this\._keepInArena\(\);/, 'the clamp after the collider\'s move, every step');
+  assert.match(rd('src/player/motor.js'), /this\._step\(step, moveInput, yaw, pitch\);\s*\n\s*this\._stepDodge\(step\);[^\n]*\n\s*this\._pushStep\(step\);[^\n]*\n\s*if \(this\.arena\) this\._keepInArena\(\);/, 'the clamp after the collider\'s move, every step');   // PIN MOVED (BF-DODGE, Daggerfall Ultimate): a dodge's step before it too - no dodge leaves the ring
 });

@@ -35,6 +35,9 @@ const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const NOON = 100000 * 1440 + 12 * 60;
 const FIGHTING_LINE = 'You are too exhausted to fight. Get clear and rest!';
 const DRY_WALK = { running: false, runningTally: false, swimming: false, climbing: false, jumped: false, standing: false };
+// PIN MOVED (KIT106, KIT108, Daggerfall Ultimate): walking and running drain nothing by the minute, so it is a climb - on dry stone, no
+// water under it - that empties the bar as the walk did, or a swing (below)
+const DRY_CLIMB = Object.freeze({ ...DRY_WALK, climbing: true });
 
 function fighter({ fatigue = 5, maxHealth = 100 } = {}) {
   const entity = {
@@ -136,7 +139,7 @@ test('SPENT-ASHORE: the report on the real ticker - full health, a sliver of fat
     const h = streetHost(e, [close]);
     const dt = 1 / 30;
     let t = 0;
-    const walk = (seconds) => { for (const end = t + seconds; t < end && e.health > 0; t += dt) h.ticker.tick(dt, DRY_WALK); };
+    const walk = (seconds) => { for (const end = t + seconds; t < end && e.health > 0; t += dt) h.ticker.tick(dt, DRY_CLIMB); };
     walk(6);
     assert.deepEqual(h.kinds, ['spent'], 'the first drain to nothing, foes about, on dry feet');
     assert.equal(seen.deaths, 0, 'no death screen');
@@ -159,6 +162,8 @@ test('SPENT-ASHORE: the report on the real ticker - full health, a sliver of fat
     e.lastGameMinutes = NOON;
     const h = streetHost(e, [far]);
     for (let u = 0; u < 6; u += 1 / 30) h.ticker.tick(1 / 30, DRY_WALK);
+    assert.deepEqual([h.kinds, e.fatigue], [[], 5], 'a walk spends nothing');
+    for (let u = 0; u < 6; u += 1 / 30) h.ticker.tick(1 / 30, DRY_CLIMB);
     assert.deepEqual(h.kinds, ['rest'], 'the collapse is the rest hour it always was');
     assert.equal(h.boxes(), 1, 'with its box');
     assert.ok(e.health >= 100 && e.fatigue > 0, 'and pays it');
@@ -242,7 +247,7 @@ test('SPENT-ASHORE: all four hosts take the arm - a line, the share through the 
   for (const file of ['src/scenes/world.js', 'src/scenes/exterior.js']) {
     const src = code(rd(file));
     assert.match(src, /onExhausted: onExhaustedExterior,/, `${file}: the ticker's collapse`);
-    assert.equal((src.match(/drainExteriorFatigue\(SWING_FATIGUE_COST\)/g) ?? []).length, 2, `${file}: the melee and the bow swing`);
+    assert.equal((src.match(/drainExteriorFatigue\(swingFatigueCost\(weaponRig\.playerWeapon\.weapon, playerEntity\)\)/g) ?? []).length, 2, `${file}: the melee and the bow swing`);   // PIN MOVED (KIT85, Daggerfall Ultimate): the weapon's own cost
   }
   assert.match(code(rd('src/scenes/worldModes.js')), /onExhausted: onExhaustedInterior,/, 'worldModes.js: the interior ticker\'s collapse');
   // the arena: under a bout's spare the collapse is still the bout's fall, asked before the spent arm

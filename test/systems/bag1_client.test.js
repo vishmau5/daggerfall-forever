@@ -33,6 +33,7 @@ import { localClickDecision } from '../../src/systems/tradeModes.js';
 import { tradeRefusal, BAG_TRADE_TEXT } from '../../src/systems/tradePack.js';
 import { tradeableRecord } from '../../src/net/realm/realmTradeLaw.js';
 import { carriedItemLists } from '../../src/net/realm/realmGoldLaw.js';
+import { setPref } from '../../src/systems/uiPrefs.js';
 import { stockShopShelf } from '../../src/systems/shopStock.js';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
 import { snapshotPlayer, restorePlayer, bagTakesSaved, removeAllOrphanedItems } from '../../src/systems/save/save.js';
@@ -198,9 +199,12 @@ test('BAG1 bought: every General Store shelves one online - on every shelf, whoe
     // and on every shelf, as the horse and the cart were (MERCHANT-YARDS: the yards' now) - the first shelf is only the first model the building lists
     const second = stockShopShelf({ buildingType: BUILDING_TYPES.GeneralStore, quality: 10 }, { items: [], level: 1 }, { rolls: () => 0.5, torchesFromItems: false, shelfIndex: 1 });
     assert.deepEqual([second.some((it) => it.templateIndex === BAG_TEMPLATE), second.some((it) => it.group === 'Transportation')], [true, false]);   // PIN MOVED (MERCHANT-YARDS): the second shelf no longer carries the horse and the cart
+    // PIN MOVED (Daggerfall Ultimate's offline Professions & Gathering): offline gathers into it too, while that switch is on
     globalThis.location = { search: '' };
-    assert.equal(shelf({ items: [], level: 1 }).some((it) => it.templateIndex === BAG_TEMPLATE), false, 'offline nothing gathers into it');
-  } finally { globalThis.location = where; }
+    assert.equal(shelf({ items: [], level: 1 }).some((it) => it.templateIndex === BAG_TEMPLATE), true, 'offline professions on: shelved');
+    setPref('offlineProfessions', false);
+    assert.equal(shelf({ items: [], level: 1 }).some((it) => it.templateIndex === BAG_TEMPLATE), false, 'off, nothing gathers into it');
+  } finally { setPref('offlineProfessions', true); globalThis.location = where; }
 });
 
 test('BAG1 the save keeps the bag\'s list, and the realm counts it with the pack and the wagon; AUDIT2: and the deposits\' stamps, to a deposit\'s bounds (mutants: the list unsaved; the realm blind to it; the stamp unsaved; the stamp dropped on load)', () => {
@@ -990,7 +994,7 @@ test('BAG1 wired: the world host hands the book its hands on the bag and the pac
   assert.match(w, /give: \(key, n\) => \{ const got = giveCarried\(playerEntity, key, n, carryOpts\(key\)\);/);
   assert.match(w, /stamped: \(id\) => Object\.hasOwn\(bagTakesOf\(playerEntity\), id\),/);
   assert.match(w, /stamps: \(\) => Object\.entries\(bagTakesOf\(playerEntity\)\)\.map\(\(\[id, t\]\) => \(\{ id, \.\.\.t \}\)\),/);
-  assert.match(w, /flush: async \(\) => \{\n\s+try \{ const r = await onlineCheckpointLanded\(\); return r === true \|\| r\?\.ok === true; \} catch \{ return false; \}/);
+  assert.match(w, /flush: async \(\) => \{\n\s+if \(!cloudPlay\) \{ saveSoon\?\.changed\?\.\(\); return true; \}\n\s+try \{ const r = await onlineCheckpointLanded\(\); return r === true \|\| r\?\.ok === true; \} catch \{ return false; \}/);
   assert.match(src('src/systems/save/save.js'), /snap\.bagTakes = bagTakesSaved\(entity\.bagTakes\);/);
   assert.match(w, /const _storesReached = \(\) => \(modes\?\.mode \?\? 'exterior'\) !== 'dungeon' && _musicInLocationRect\(\)/);
   assert.match(w, /const ready = await profBook\.ensureInStores\(\[\{ key: material, n: Number\(ask\.units\) \|\| 0 \}\]\);/);

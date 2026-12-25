@@ -131,7 +131,8 @@ test('RVN11b ITS PACK: the better half kept on its record (its room what it took
   assert.equal(byId[q.id], `${y.given} broke its oath and left you. It kept your ${itemLongName(q1)}. It left the rest of its pack to you.`);
 });
 
-test('RVN11b THE CAP: a deserter living again past REVENANT_MAX forgets the weakest, oldest living one - never itself, nor one holding a piece (mutants: no trim; the deserter buried)', () => {
+// PIN MOVED (Daggerfall Ultimate): the cap stops a rising and nothing more - a deserter hunts past it, and no other is forgotten to make room
+test('RVN11b THE CAP: a deserter living again past REVENANT_MAX hunts beside them all - none is forgotten for it, and none rises while they are that many (mutants: a trim; the deserter buried)', () => {
   const r = sworn('away', { loyalty: 3 });
   N.revenantById(r.id).rank = 1;
   const weak = [];
@@ -141,9 +142,10 @@ test('RVN11b THE CAP: a deserter living again past REVENANT_MAX forgets the weak
   }
   N.revenantFester(me, at(10, () => 0));
   N.revenantFester(me, at(11, () => 0));
-  assert.equal(N.livingRevenants().length, N.REVENANT_MAX);
-  assert.ok(N.revenantById(r.id), 'never itself');
-  assert.equal(N.revenantById(weak[0].id), null, 'the oldest of the weakest');
+  assert.equal(N.livingRevenants().length, N.REVENANT_MAX + 1);
+  assert.ok(N.revenantById(r.id), 'the deserter');
+  assert.ok(weak.every((x) => N.revenantById(x.id)), 'and every one that hunted before it');
+  assert.equal(N.revenantDeed(me, { mobileType: M.Orc, level: 6, champion: 'mighty', unquiet: true, health: 5, maxHealth: 50, team: 'Monster' }, 'fled', { mobileType: M.Orc, rolls: () => 0, now: 500 }), null, 'no other rises past it');
 });
 
 test('RVN11b THE SAVE THAT KNEW IT SWORN: a reload to before it deserted - its pack split since - stands it as the save had it (mutants: the deserter kept over the save)', () => {

@@ -47,7 +47,7 @@ test('MAP-SCALE row: Auto then the fixed scales, a range held at its ends; the w
   const menu = read('src/ui/enhanced/enhancedMenu.js');
   assert.match(menu, /row\.dataset\.opt = 'mapScale'; row\.dataset\.pref = 'mapScale';/);
   assert.match(menu, /const next = nextMapScale\(getPref\('mapScale'\), dir\);\s*\n\s*setPref\('mapScale', next\);/);
-  assert.match(menu, /out\.push\(hudScaleRow\(\)\);\s*\n\s*out\.push\(mapScaleRow\(\)\);/, 'on the Interface card, under the HUD\'s');
+  assert.match(menu, /out\.push\(hudScaleRow\(\)\);[\s\S]{0,500}?\n\s*out\.push\(mapScaleRow\(\)\);/, 'on the Interface card, under the HUD\'s');
   const maps = CATEGORIES.find((t) => t.id === 'interface').sections.find((s) => s.id === 'maps');
   assert.equal(maps.items[0], 'port:mapScale', 'first under Maps');
 });

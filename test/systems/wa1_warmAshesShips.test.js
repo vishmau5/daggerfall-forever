@@ -336,9 +336,9 @@ test('WA1 the host: the events where DFU raises them, the coroutine\'s clock, th
   const board = w.slice(w.indexOf('async function boardOrDisembark()'), w.indexOf('// ---- A10 - THE RECALL ANCHOR', w.indexOf('async function boardOrDisembark()')));
   assert.ok(board.indexOf('hudFade.smashHUDToBlack();') < board.indexOf('await _teleportToPixel(') && board.indexOf('hudFade.fadeHUDFromBlack();') > board.indexOf('await _teleportToPixel('), 'black, the teleport, the fade back');
   assert.match(w, /function shipTransportMode\(\) \{\n\s+if \(\(modes\?\.mode \?\? 'exterior'\) !== 'exterior'\) modes\?\.forceExitToExterior\(\);\n\s+return boardOrDisembark\(\);/);
-  assert.match(w, /modData: \{ \[HCC_VENDOR\]: hccRuntime\.getSaveData\(\), \.\.\.modSaveRecords\(\) \}/);
+  assert.match(read('src/scenes/worldQuickSave.js'), /const md = \{ \[HCC_VENDOR\]: hccRuntime\.getSaveData\(\), \.\.\.modSaveRecords\(\) \};/);   // PIN MOVED: the quick save's own module
   assert.match(w, /if \(hccRecord\) hccRuntime\.restoreSaveData\(hccRecord, \{ elsewhere: csaElsewhere \}\);\n\s+restoreModSaveRecords\(extras\.modData, csaModLoadFailed\);/);   // CSA-D: with SaveLoadManager's per-mod catch
-  assert.match(w, /if \(!_loadedGame\) newGameModSaveRecords\(\);/);
+  assert.match(w, /if \(!_loadedGame\) \{\n\s*newGameModSaveRecords\(\);/);
   const d = read('src/scenes/dungeonContext.js');
   assert.match(d, /opts\.modSaveLoad\?\.\(extras\.modData \?\? null\);[^\n]*\n\s+opts\.horseCartLoad\?\./);
   // OH-D: and worldModes hands both into the dungeon's build - the host's two seams stopped there, so a dungeon save

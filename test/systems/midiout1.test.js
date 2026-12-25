@@ -356,7 +356,7 @@ test('MIDI-OUT1 AUDIT: a song asked for before the first gesture plays as soon a
     assert.equal(svc._pending, null);
     assert.ok(svc.player instanceof MidiOutSongPlayer && svc.player.playing && a.log.some((m) => (m[0] & 0xf0) === 0x90), 'it plays on the device');
     heard.length = 0;
-    globalThis.document = { createElement: () => { const n = { children: [], dataset: {}, classList: { add() {} }, append(...c) { n.children.push(...c); }, setAttribute() {} }; return n; } };
+    globalThis.document = { createElement: () => { const n = { children: [], dataset: {}, style: {}, classList: { add() {} }, append(...c) { n.children.push(...c); }, setAttribute() {} }; return n; } };
     try { restoreTabDefaults(CATEGORIES.find((c) => c.id === 'audio')); } finally { delete globalThis.document; }
     assert.equal(midiOutName(), '');
     assert.deepEqual(heard, [''], 'the music was told');

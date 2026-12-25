@@ -125,7 +125,7 @@ import { overlayOpen } from './enhanced/enhancedOverlays.js'; // PADPLUS2: the e
 import { getInt, getBool } from '../systems/settings/settings.js';
 import { quickLootSelection, quickLootWheel } from '../systems/quickLoot.js'; // PADPLUS6: the loot plaque's list, on the d-pad   // PADPLUS2: the swing mode decides the stroke
 import { lookScale } from './lookSettings.js';
-import { getInteractionMode, nextInteractionMode, MODE_ACTIONS } from '../player/interactionMode.js'; // PADPLUS10: hold up = the next mode
+import { getInteractionMode, nextInteractionMode, MODE_ACTIONS, MODES } from '../player/interactionMode.js'; // PADPLUS10: hold up = the next mode
 import { setControllerLook } from '../player/lookFilter.js';
 import { cursorActive } from '../player/pointerLock.js'; // PADMOUSE: the freed mouse (FreeMouse) is the pad's pointer mode too
 import { padFamilyOf, setPadFamily } from './padGlyphs.js'; // QS3: which family of button glyph the HUD's quickslot tags draw
@@ -151,6 +151,12 @@ const MENU_BUTTONS = Object.freeze([
 const DPAD_DOWN = 'JoystickAxis7Button1';
 /** PADPLUS10: the registry action that selects an interaction mode ('grab' -> 'GrabMode'). */
 const modeActionOf = (mode) => Object.keys(MODE_ACTIONS).find((a) => MODE_ACTIONS[a] === mode) ?? null;
+/** The mode the pad's NextMode goes on to: the next one that has an action - Build and Tactical have none, and stopped it at Talk. */
+const nextPadMode = () => {
+  let m = getInteractionMode();
+  for (let i = 0; i < MODES.length; i++) if (modeActionOf((m = nextInteractionMode(m)))) break;
+  return m;
+};
 /** PADPLUS9: how long a d-pad direction is held before it is its HOLD action (down: the travel map) rather than its tap. */
 export const DPAD_HOLD_S = 0.45;
 /** AUDIT CAPTAIN'S SEA S2: a SHARE's action (inputActions.js DEFAULT_SHARES - the Spyglass on K beside the road's follow)
@@ -482,7 +488,7 @@ export function attachGamepad(
     // PADPLUS10: one d-pad action - its registry key pressed; NextMode presses the key of the mode after the current one
     const fireDpad = (action, code) => {
       if (!action) return;
-      const name = action === NEXT_MODE ? modeActionOf(nextInteractionMode(getInteractionMode())) : action;
+      const name = action === NEXT_MODE ? modeActionOf(nextPadMode()) : action;
       if (SHARE_ACTIONS.has(name)) {
         try {
           if (hooks.padAction?.(name)) return;

@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { intermittentEnemySpawn, timeForSpawn } from '../../src/systems/encounters.js';
 import { CLIMATES } from '../../src/formats/mapsFile.js';
 import { createExteriorFoes, MAX_ACTIVE_ENCOUNTER_FOES } from '../../src/scenes/exteriorFoes.js';
+import { wildEnemyCap, WILD_ENEMIES } from '../../src/config/wildEnemies.js';
 import { createCityGuards } from '../../src/scenes/cityGuards.js';
 import {
   wouldBeSpawnedInClassic, CLASSIC_SPAWN_XZ, CLASSIC_SPAWN_Y_UPPER,
@@ -154,8 +155,11 @@ const deadRecord = () => ({ mobileType: 0, dead: false, ai: { feet: [0, 0, 0], h
 test('AUDIT 62 F12: a saturated pool refuses a plain spawn and ACCEPTS the transform\'s re-stand', async () => {
   const calls = { n: 0 };
   const pool = createExteriorFoes(poolRig(calls));
-  for (let i = 0; i < MAX_ACTIVE_ENCOUNTER_FOES; i++) pool.foes.push(deadRecord());
-  assert.equal(pool.foes.filter((f) => !f.dead).length, 8, 'the street is full');
+  // PIN MOVED (WILD-MORE, Daggerfall Ultimate): a game of one's own holds 14 wanderers at once, a public server the original's 8
+  const cap = wildEnemyCap(MAX_ACTIVE_ENCOUNTER_FOES);
+  assert.deepEqual([cap, wildEnemyCap(MAX_ACTIVE_ENCOUNTER_FOES, true)], [WILD_ENEMIES.cap, 8]);
+  for (let i = 0; i < cap; i++) pool.foes.push(deadRecord());
+  assert.equal(pool.foes.filter((f) => !f.dead).length, 14, 'the street is full');
 
   // the port's own bound, unchanged for an ordinary spawn
   const err = console.error;

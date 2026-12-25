@@ -408,6 +408,6 @@ test('HOME-RENT the host by source: the door lists a tenant\'s and a room-to-ren
   assert.match(wm, /rent: \(\) => decorRentDoor\(\),/);
   assert.match(wm, /if \(!api \|\| !interiorHome\?\.own \|\| !b\) return null;/, 'the owner\'s alone');
   const w = src('src/scenes/world.js');
-  assert.match(w, /const homesApi = params\.has\('online'\) \? accountHomes\(/);
+  assert.match(w, /const homesApi = cloudPlay \? accountHomes\(/);   // PIN MOVED (CO-OP, Daggerfall Ultimate): a private game has no account service behind it
   assert.match(w, /homesApi,   \/\/ HOME-RENT/);
 });

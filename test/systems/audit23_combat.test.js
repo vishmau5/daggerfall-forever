@@ -96,11 +96,14 @@ test('AUDIT 23 C9/combat-2: the hosts own the swing sounds - whiff whoosh at hit
   const dc = src('src/scenes/dungeonContext.js');
   assert.ok(dc.includes("if (ev === 'bowSound') { audio.playOneShot(SOUND.ArrowShoot, 1.1); continue; }"),
     'dungeon: bow frame-4 sound');
-  assert.ok(dc.includes('else audio.playOneShot(swingSoundFor(playerWeapon.weapon), 1.1);'),
+  // PIN MOVED (FEEL-12, Bunnyfall 0.2.245, Daggerfall Ultimate): through one door, which stands down where the widget has just said the swing
+  assert.ok(dc.includes('else playMissSwing(audio, weaponRig, playerWeapon.weapon);'),
     'dungeon: no-enemy swing sound at the hit frame');
   const wm = src('src/scenes/worldModes.js');
   assert.ok(wm.includes("if (ev === 'bowSound') { audio.playOneShot(SOUND.ArrowShoot, 1.1); continue; }"),
     'interior: bow frame-4 sound');
-  assert.ok(wm.includes('audio.playOneShot(swingSoundFor(interiorWeapon.playerWeapon.weapon), 1.1);'),
+  assert.ok(wm.includes('playMissSwing(audio, interiorWeapon, interiorWeapon.playerWeapon.weapon);'),
     'interior: the no-enemy swing sound');
+  const door = src('src/scenes/hostCombat.js');
+  assert.match(door, /export function playMissSwing\(audio, rig, weapon\) \{\n[^\n]*\n\s*audio\?\.playOneShot\?\.\(swingSoundFor\(weapon\), 1\.1\);/, 'the same whoosh at the same height');
 });

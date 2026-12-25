@@ -188,7 +188,7 @@ test('TELL6e: the pools\' word - a fresh telegraphed landing that did damage que
 test('TELL6e: ON THE MOTOR the brain stamps a landing that hit - its shape and guard - and never a miss (mutants: every landing stamped)', () => {
   const run = (f, secs, p) => { for (let s = 0; s < Math.round(secs * 60); s++) { T += 1 / 60; noteLocalPlayer(p, [0, 0, 1]); f.ai.update(1 / 60, p); f.atk.update(1 / 60, f.ai, p); } };
   const mk = () => { const ent = { health: 100, maxHealth: 100, mobileType: M.Orc, level: 12 }; return { ent, ai: new EnemyAI(new Collider(() => 0), [0, 0, 8], Math.PI, { vitals: () => ent }), atk: new EnemyAttack({ liveSpeed: () => 50, playerLevel: () => 5, reflexes: 2 }) }; };
-  const wind = (f, p) => { for (let i = 0; i < 3600; i++) { run(f, 1 / 60, p); if (f.ai._tac?.state === 'windup') return liveBlows().get(f.ai); } return null; };
+  const wind = (f, p) => { for (let i = 0; i < 3600; i++) { run(f, 1 / 60, p); if (f.ai._tac?.state === 'windup') { const w = liveBlows().get(f.ai); if (!w.feint) return w; } } return null; };   // PIN MOVED (KIT113, Daggerfall Ultimate): a duelist feints at any level, and a feint lands nothing
   const f = mk(), p = [0, 0, 0];
   const b = wind(f, p);
   run(f, b.land - T + 0.1, p);

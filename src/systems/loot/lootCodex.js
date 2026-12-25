@@ -191,6 +191,7 @@ const OFFLINE_SET_HINT_DEFAULTS = Object.freeze({
   thieftaker: 'Drops in Prisons, Barbarian Strongholds, and from rogues or assassins (Lv 12+).',
   coilscale: 'Drops in Natural Caves, sea holds, and from Dreugh or Lamia (Lv 12+).',
   eltheric: 'Drops in Natural Caves, Prisons, and sea holds (Lv 12+).',
+  defender: "Won from an invasion's champion: stand and fight when a town is invaded.", // CITY-EVENTS
 });
 
 const OFFLINE_GILDED_HINT_DEFAULTS = Object.freeze({

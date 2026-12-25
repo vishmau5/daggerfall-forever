@@ -127,7 +127,7 @@ test('enhancedHotbar: spell slot shows cast cost, dims when unaffordable, and bu
     mountHotbarDock(dock);
 
     drawEnhancedHotbar(e, { hidden: false, paused: false });
-    const slot0 = dock.querySelector('.hb-slot');
+    const slot0 = [...dock.querySelectorAll('.hb-slot')].find((n) => n.classList.contains('hb-spell'));   // PIN MOVED: the second bar stands over the first
     assert.ok(slot0);
     const countEl = slot0.querySelector('.hb-count');
     assert.ok(Number(countEl.textContent) > 0, 'spell cost shown in slot corner');

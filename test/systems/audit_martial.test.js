@@ -6,6 +6,7 @@
 // round, the swing law and both mods' arms, the Stats page's estimate, the relay's stand-in (bossStandIn), the shaft's
 // door into a body the relay runs, the classic sheet's own drawing and the law's words in the player's language. Each
 // pin fails on the frozen code.
+import '../lawAsWritten.js';   // the original's blow: no Bunnyfall bonus in it (Daggerfall Ultimate's switches)
 import { modsOff } from '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -688,7 +689,8 @@ test('AUDIT MARTIAL L5 M2 / L5 L1: THE LAW\'S GUARDS - a mentored Ranger keeps t
   for (const [have, label] of [[[LB], 'Archery'], [[AR], 'Long Blade']]) {
     const forged = fighter(have, 150); forged.martialPath = 'ranger';
     assert.equal(MP.martialHeld(forged), null, `${label} unmastered: nothing held`);
-    assert.equal(techniqueInHand(forged, { weapon: weapon(have[0] === LB ? WEAPONS.Longsword : WEAPONS.Long_Bow) }), null);
+    const hand = techniqueInHand(forged, { weapon: weapon(have[0] === LB ? WEAPONS.Longsword : WEAPONS.Long_Bow) });
+    assert.deepEqual([!!hand.innate, hand.signature], [true, undefined], `${label} unmastered: no signature, the weapon's own (PIN MOVED: INNATE, Daggerfall Ultimate)`);
   }
   const archer = fighter([AR], 200);
   assert.equal(WM.weaponPastPct(weapon(THUNDERLOCK_TEMPLATE), archer, realFoe(ORC), { online: true }), 40, 'the Thunderlock is scored on Archery, and paid on it');

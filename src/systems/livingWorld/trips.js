@@ -1026,6 +1026,22 @@ export function setsOut(res, town, k, world, o) {
  * @returns {Trip[]|undefined}
  */
 export function townTrips(town, t, world, o) {
+  const p = partiesMade(town, t, world, o);
+  if (!p) return undefined;
+  if (p.out) return p.out;
+  const { kept, pass, made } = p;
+  const out = world.fate ? made.map((tr) => /** @type {Trip} */ (/** @type {any} */ (world.fate)(tr))) : made;   // LW4: each party's trouble
+  // AUDIT LW-II E1: a trouble that waits on a way (a patrol's round its cover reads) is a way still asked - nothing kept
+  if (out.some((tr) => !tr)) return undefined;
+  kept.pass = pass; kept.out = out;
+  return out;
+}
+
+/** The town's parties at minute `t` made, their trouble not yet read (TOWN-SLICE: apart, so townTripsSteps can read that a
+ *  party at a time) - or the ones kept with it (`out`); null while a way is asked.
+ * @param {LwTown} town @param {number} t @param {TripWorld} world @param {{ mpm: number, memo?: Map<string, Trip|null> }} o
+ * @returns {{ out?: Trip[], kept?: any, pass?: number[], made?: Trip[] } | null} */
+function partiesMade(town, t, world, o) {
   const scale = paceScale(o.mpm);
   const day = Math.floor(t / DAY_MIN);
   const roster = world.rosterOf(town);
@@ -1057,7 +1073,7 @@ export function townTrips(town, t, world, o) {
         if (trip) cands.push(trip);
       }
     }
-    if (pending) return undefined;
+    if (pending) return null;
     kept = { world, scale, cands, pass: /** @type {number[]|null} */ (null), out: /** @type {Trip[]|null} */ (null) };
     memo?.set(key, kept);
   }
@@ -1065,15 +1081,11 @@ export function townTrips(town, t, world, o) {
   const pass = [];
   for (let i = 0; i < kept.cands.length; i++) { const trip = kept.cands[i]; if (trip.backT1 > t - DAY_MIN && trip.outT0 < t + DAY_MIN) pass.push(i); }
   const same = (/** @type {number[]} */ a, /** @type {number[]} */ b) => a.length === b.length && a.every((x, i) => x === b[i]);
-  if (kept.out && same(kept.pass, pass)) return kept.out;
+  if (kept.out && same(kept.pass, pass)) return { out: kept.out };
   const trips = pass.map((i) => kept.cands[i]);
   const made = formCaravans(town, trips, roster, tripOf, scale, world.holderOf, world.fated);
-  if (pending) return undefined;
-  const out = world.fate ? made.map((tr) => /** @type {Trip} */ (/** @type {any} */ (world.fate)(tr))) : made;   // LW4: each party's trouble
-  // AUDIT LW-II E1: a trouble that waits on a way (a patrol's round its cover reads) is a way still asked - nothing kept
-  if (out.some((tr) => !tr)) return undefined;
-  kept.pass = pass; kept.out = out;
-  return out;
+  if (pending) return null;
+  return { kept, pass, made };
 }
 
 /**
@@ -1091,6 +1103,13 @@ export function* townTripsSteps(town, t, world, o) {
       for (const k of cyclesAbout(res, town, cycleOf(res, day, scale).k, world, scale)) { const holder = world.holderOf ? world.holderOf(res, k) : res; if (holder) memoTrip(holder, town, k, world, o); }
       yield;
     }
+  }
+  // TOWN-SLICE (Daggerfall Ultimate): and each party's trouble a slice of its own - the world keeps what it read (`fate`), so
+  // the whole read below finds every one of them known
+  if (o.memo && world.fate) {
+    const p = partiesMade(town, t, world, o);
+    if (p?.made) for (const tr of p.made) { yield; /** @type {any} */ (world.fate)(tr); }
+    if (p?.made?.length) yield;
   }
   return townTrips(town, t, world, o);
 }

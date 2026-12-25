@@ -11,6 +11,7 @@
 // loop - is pinned by SOURCE SWEEP over the host files, which is what
 // this repo already does for host-gap defects. Those are labelled.
 
+import '../lawAsWritten.js';   // DFU's fatigue by the minute (Daggerfall Ultimate's running stamina off)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -590,26 +591,30 @@ test('audit18 sweep: the Athleticism fatigue multiplier is applied and truncated
     let drained = 0;
     const entity = { chargenDone: true, skillUses: new Array(35).fill(0), stats: {}, skills: 30, activeEffects: [], lastSkillCheckTime: 0 };
     tickPlayerMinutes({
-      entity, classicMinutes: 0, dt: 5.1, activity, fatigueMultiplier: mult, rolls: () => 0.5,
+      entity, classicMinutes: 0, dt: 5.1, activity, fatigueMultiplier: mult, rolls: () => activity.roll ?? 0.5,
       sinks: { drainFatigue: (n) => { drained += n; }, hurt() {}, heal() {}, drainMagicka() {}, restoreFatigue() {}, restoreMagicka() {}, say() {} },
     });
     return drained;
   };
   // BALANCE1: each is DFU's loss x the multiplier x exertion's scale, truncated once (charged)
-  assert.equal(runTick(1.0, { running: false, swimming: false }), charged(11), 'Default');
-  assert.equal(runTick(0.9, { running: false, swimming: false }), charged(11, 0.9), 'Default with Athleticism');
-  assert.equal(runTick(1.0, { running: true, swimming: false }), charged(88), 'Running');
-  assert.equal(runTick(0.9, { running: true, swimming: false }), charged(88, 0.9), 'Running with Athleticism');
+  // PIN MOVED (KIT106, KIT108, Daggerfall Ultimate): walking and running are free of the band; the water's two arms and a jump
+  // pay, and the multiplier rides them (`Default` kept afloat, `Swimming` not)
+  const afloat = { swimming: true, roll: 0.01 }, under = { swimming: true, roll: 0.99 };
+  for (const m of [1, 0.9, 0.8]) assert.deepEqual([runTick(m, { running: false }), runTick(m, { running: true })], [0, 0], `on foot, x${m}`);
+  assert.equal(runTick(1.0, afloat), charged(11), 'Default');
+  assert.equal(runTick(0.9, afloat), charged(11, 0.9), 'Default with Athleticism');
+  assert.equal(runTick(1.0, under), charged(44), 'Swimming');
+  assert.equal(runTick(0.9, under), charged(44, 0.9), 'Swimming with Athleticism');
   // F044: and the enchantment's arm, which had no reachable value
   // before - 0.8 is only ever produced FOR an Athleticism career.
-  assert.equal(runTick(0.8, { running: false, swimming: false }), charged(11, 0.8), 'Default with Improved Athleticism');
-  assert.equal(runTick(0.8, { running: true, swimming: false }), charged(88, 0.8), 'Running with Improved Athleticism');
+  assert.equal(runTick(0.8, afloat), charged(11, 0.8), 'Default with Improved Athleticism');
+  assert.equal(runTick(0.8, under), charged(44, 0.8), 'Swimming with Improved Athleticism');
   // AUDIT 23 (C6): the jump edge drains its own 11 x multiplier in the
   // SAME tick (PlayerEntity.cs:427), on top of the minute's band.
-  assert.equal(runTick(1.0, { running: false, swimming: false, jumped: true }), charged(11) + charged(11), 'jump + minute');
-  assert.equal(runTick(0.9, { running: false, swimming: false, jumped: true }), charged(11, 0.9) + charged(11, 0.9), 'jump truncates after its multiply too');
+  assert.equal(runTick(1.0, { ...afloat, jumped: true }), charged(11) + charged(11), 'jump + minute');
+  assert.equal(runTick(0.9, { ...afloat, jumped: true }), charged(11, 0.9) + charged(11, 0.9), 'jump truncates after its multiply too');
   // (the pre-merge audit 0927b: x0.8 tells a truncated jump from a rounded one at this scale - 6.6 is 6, not 7)
-  assert.equal(runTick(0.8, { running: false, swimming: false, jumped: true }), charged(11, 0.8) + charged(11, 0.8), 'and at x0.8');
+  assert.equal(runTick(0.8, { ...afloat, jumped: true }), charged(11, 0.8) + charged(11, 0.8), 'and at x0.8');
   // PlayerEntity.cs:405 casts to int AFTER the multiply: 11 -> 9, 88 -> 79, 44 -> 39
   assert.equal(Math.trunc(11 * 0.9), 9);
   assert.equal(Math.trunc(88 * 0.9), 79);

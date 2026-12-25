@@ -173,6 +173,8 @@ function walk(dir, out = []) {
 }
 /** THE HOSTS THAT DRAW PEOPLE: each asks drawnFlat for the picture it draws. */
 const PERSON_HOSTS = Object.freeze([
+  'src/scenes/apotheosisCultHost.js',         // a god's altar statue: Azura's is one of the table's figures
+  'src/scenes/apotheosisRoadShrinesHost.js',  // and the same on a road shrine's pedestal
   'src/scenes/arena/arenaBouts.js',       // the tiers' seated crowd (NUDE-HOSTS)
   'src/scenes/decor/decorRoom.js',        // a room's or a yard's placed pieces - Vendors among them (NUDE-DECOR)
   'src/scenes/decor/decorTool.js',        // the decorator's ghost and its pictures (NUDE-DECOR)
@@ -182,6 +184,7 @@ const PERSON_HOSTS = Object.freeze([
   'src/scenes/pixelBuild.js',       // HOST-SPLIT 2: the world's pixel build, moved out of world.js - every flat a streamed pixel batches
   'src/scenes/world.js',            // NUDE-FLATS: every flat a streamed pixel batches, its street people
   'src/scenes/worldModes.js',       // NUDE-FLATS: a quest's person
+  'src/systems/gear/homestead.js',   // HOMESTEAD: a homestead's steward (and its hearths' flames)
 ]);
 /** EVERY OTHER HOST, and why it draws no person - a claim, so it says what it draws instead. */
 const NO_PERSON = Object.freeze({
@@ -223,6 +226,8 @@ const NO_PERSON = Object.freeze({
   'src/scenes/naval/navalCrew.js': 'crews as mobile units',
   'src/scenes/naval/navalFlames.js': 'a ship\'s flames',
   'src/scenes/portalFx.js': 'a portal',
+  'src/scenes/thrownItemsHost.js': 'a thrown weapon in flight, off its own pack icon',
+  'src/combat/bunnyfall/deathFall.js': 'the slain foe\'s own living batch, laid down - what it draws was asked at its birth',
   'src/scenes/portHost.js': 'a port\'s shipmaster, crewmaster, sailors, shipwrights and lightkeeper as walkers (PERSON_TEXTURES, never the table\'s flats)',   // SHIPYARDS
   'src/scenes/riteHost.js': 'a rite\'s fire',
   'src/scenes/siegeNpcs.js': 'a siege\'s fighters as mobile units',

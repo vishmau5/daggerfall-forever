@@ -8,6 +8,7 @@
 // giant's slam iron, every blow held and none weighed, landing where it was aimed, red on the body, a paralysis still
 // breaking it; an elite's sweep iron, a plain orc's not); the door; the ground's second rim and hatch.
 import '../../modsOff.js';
+import '../../lawAsWritten.js';   // the original's rule, Daggerfall Ultimate's switches over it off
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { setPref } from '../../../src/systems/uiPrefs.js';
@@ -58,8 +59,9 @@ test('TELL3: the guard - a heavy or massive body\'s slam and ring are iron, by D
     if (!blowShapesOf(t).includes('slam')) continue;
     (blowGuard('slam', ENEMY_BASICS[t].weight) === 'iron' ? iron : poise).push(name);
   }
-  assert.deepEqual(iron.sort(), ['DaedraLord', 'FleshAtronach', 'Giant', 'IronAtronach', 'OrcWarlord']);
-  assert.deepEqual(poise.sort(), ['Daedroth', 'Dreugh', 'Gargoyle']);
+  // PIN MOVED (BF-REN1, Daggerfall Ultimate): the brutes it gave a family to weigh in by the same law
+  assert.deepEqual(iron.sort(), ['DaedraLord', 'FireAtronach', 'FleshAtronach', 'Giant', 'IceAtronach', 'IronAtronach', 'OrcWarlord', 'Zombie']);
+  assert.deepEqual(poise.sort(), ['AncientLich', 'Daedroth', 'Dreugh', 'Gargoyle', 'Lich', 'Spriggan']);
 });
 
 test('TELL3: an elite\'s blow is iron one time in three - whatever its shape, the gold\'s or an Elite Dungeon\'s; the roll drawn only for an elite (mutants: the share moved; every elite blow iron)', () => {

@@ -4,6 +4,7 @@
 // yet)" marks disappear as the arms land.
 
 import { test } from 'node:test';
+import '../lawAsWritten.js';   // the original's rule, Daggerfall Ultimate's switches over it off
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

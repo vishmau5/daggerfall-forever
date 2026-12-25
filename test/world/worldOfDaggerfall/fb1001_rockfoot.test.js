@@ -23,6 +23,9 @@ import { objectMatrix } from '../../../src/world/worldOfDaggerfall/wodLocationOb
 import { loadLocationPrefab } from '../../../src/world/worldOfDaggerfall/wodLocationData.js';
 import { LocationSession, pickLocations, placeObjects, WOD_TERRAIN_HEIGHT_MAX } from '../../../src/world/worldOfDaggerfall/wodLocationLoader.js';
 import { decodeRegionPack } from '../../../src/world/worldOfDaggerfall/wodLocationPack.js';
+import { registerWodModels, isWodModel } from '../../../src/world/worldOfDaggerfall/wodModels.js';
+import { customModelFor } from '../../../src/world/customModels.js';
+import { wodPiecewise } from '../../../src/world/road/roadClearance.js';
 import { transformedAabb } from '../../../src/render/frustum.js';
 import { CLIMATES } from '../../../src/formats/mapsFile.js';
 import { HEIGHTMAP_DIMENSION, TERRAIN_SIZE } from '../../../src/world/terrain/terrainSampler.js';
@@ -171,31 +174,35 @@ test('ROCK-FOOT over the shipped rock fields, where the game stands them (FOOT-I
   for (const f of readdirSync(new URL('LocationPrefab/', V))) prefabs.set(f.replace(/\.txt$/, ''), loadLocationPrefab(readFileSync(new URL(`LocationPrefab/${f}`, V), 'utf8')));
   const session = new LocationSession();
   for (const f of readdirSync(new URL('Locations/', V)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10))) session.appendRegion(parseInt(f, 10), decodeRegionPack(new Uint8Array(readFileSync(new URL(`Locations/${f}`, V)))));
-  const ROCKY = /^WOD_(?:Rocks_(?!Cave)|Mountain_)/;
+  // PIN MOVED (KIT88, Daggerfall Ultimate): the fields are the World of Daggerfall Project's, and its rocks ship with the
+  // game (vendor/wod-models) - so the real meshes are asked, where 2.0's were ARENA2's and a cube stood in for each
+  const ROCKY = { test: wodPiecewise };
+  registerWodModels(JSON.parse(readFileSync(new URL('../wod-models/models.json', V), 'utf8')), readFileSync(new URL('../wod-models/models.bin', V)));
   const pixels = new Map();
   for (let i = 0; i < session.count; i++) if (ROCKY.test(session.prefab[i] ?? '')) pixels.set(`${session.worldX[i]},${session.worldY[i]}`, [session.worldX[i], session.worldY[i]]);
-  const sample = [...pixels.values()].filter((_, i) => i % 97 === 0);
+  const sample = [...pixels.values()].filter((_, i) => i % 197 === 0);
   assert.ok(sample.length > 300, `${sample.length} rock-field pixels`);
-  // a model a metre across, its origin at its middle and at its foot: what a real rock's is lies between
-  for (const [label, mesh] of [['centred', boxMesh(-0.5, -0.5, -0.5, 0.5, 0.5, 0.5)], ['on its origin', boxMesh(-0.5, 0, -0.5, 0.5, 1, 0.5)]]) {
-    let want = 0, stood = 0;
+  {
+    const count = { fields: [0, 0], mountains: [0, 0] };   // [the law's boulders, those that stand]
     for (const [x, y] of sample) {
       const picks = pickLocations({ mapPixelX: x, mapPixelY: y, hasLocation: false, mapRegionIndex: -1, worldHeight: 10 }, session, (nm) => prefabs.get(nm) ?? null, null);
       const rocks = [];
       for (const pick of picks) {
         if (!ROCKY.test(session.prefab[pick.index] ?? '')) continue;
         for (const { obj, pos } of placeObjects(pick, G / WOD_TERRAIN_HEIGHT_MAX, () => true)) {
-          if (obj.type !== 0 || obj.scale.x >= 1e5) continue;   // never object 2, the mountains' rock a million times over (the road's test refuses it)
+          if (obj.type !== 0 || !isWodModel(obj.name)) continue;
+          const mesh = customModelFor(Number(obj.name));
           const r = rockFootprint(mesh.positions, mesh.indices, objectMatrix(pos, obj.rot, obj.scale), samples);
           if (r) rocks.push(r);
         }
       }
       if (!rocks.length) continue;
+      const of = picks.some((p) => /_Mountain_/.test(session.prefab[p.index] ?? '')) ? count.mountains : count.fields;
       for (const climate of [WOODS, CLIMATES.MountainWoods, MOUNTAIN, CLIMATES.Desert]) {
-        want += nodeCount(climate, 'boulder');
+        of[0] += nodeCount(climate, 'boulder');
         for (const n of standMineNodes({ px: x, py: y, day: DAY, climate, region: GLENUMBRA, samples, tilemap: grass, rocks })) {
           if (n.what !== 'boulder') continue;
-          stood++;
+          of[1]++;
           assert.equal(insideRocks(rocks, n.local[0], n.local[2]), false, `${x},${y}: no boulder inside a piece`);
           assert.ok(n.local[0] >= FOOT_INSET_M && n.local[0] <= TERRAIN_SIZE - FOOT_INSET_M && n.local[2] >= FOOT_INSET_M && n.local[2] <= TERRAIN_SIZE - FOOT_INSET_M, `${x},${y}: on its own pixel`);
           const d = Math.hypot(Math.max(n.rock[0] - n.local[0], 0, n.local[0] - n.rock[3]), Math.max(n.rock[2] - n.local[2], 0, n.local[2] - n.rock[5]));
@@ -203,6 +210,10 @@ test('ROCK-FOOT over the shipped rock fields, where the game stands them (FOOT-I
         }
       }
     }
-    assert.ok(stood / want > 0.85, `${label}: ${stood} of ${want} boulders stand`);   // ROCK-SHARE: a field's pieces hold one on each side
+    const [want, stood] = count.fields;
+    assert.ok(want > 3000 && stood / want > 0.99, `the rock fields: ${stood} of ${want} boulders stand`);   // ROCK-SHARE: a field's pieces hold one on each side
+    // a mountain is one to three kilometres across and stands over most of its square: what of its foot is on the square holds some
+    const [mw, ms] = count.mountains;
+    assert.ok(mw > 1000 && ms > mw * 0.1, `the mountains: ${ms} of ${mw}`);
   }
 });

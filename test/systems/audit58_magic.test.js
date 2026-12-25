@@ -2,6 +2,7 @@
 // wave paid, each pinned at the exact value the port had wrong. Every
 // assertion here is RED under the pre-fix source.
 import { test } from 'node:test';
+import '../lawAsWritten.js';   // the original's rule, Daggerfall Ultimate's switches over it off
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';

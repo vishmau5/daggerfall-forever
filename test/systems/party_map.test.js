@@ -108,7 +108,7 @@ test('PARTY-MAP hub by source: the relay\'s arm meters, keeps to the hub and the
   const hub = rd('server/src/index.js');
   assert.match(hub, /if \(m\.t === 'amap'\) \{[\s\S]{0,900}?a = this\._meterAmap\(ws, a, now\); if \(!a\) return;\s*\n\s*if \(!isSocialRoom\(a\.key\) \|\| !a\.acct\) \{ this\._junk\(ws\); return; \}/);
   assert.match(hub, /const budget = tokenGate\(this\._roomAmap, now, AMAP_ROOM_HZ_MAX\);/);
-  assert.match(hub, /for \(const member of party\.members\) \{ if \(member === a\.acct\) continue; for \(const other of this\._socketsOf\(member\)\) this\._send\(other, out\); \}[^\n]*\n\s*return;\s*\n\s*\}\s*\n\s*if \(m\.t === 'who'\)/);
+  assert.match(hub, /for \(const member of party\.members\) \{ if \(member === a\.acct\) continue; for \(const other of this\._socketsOf\(member\)\) this\._send\(other, out\); \}[^\n]*\n\s*return;\s*\n\s*\}\s*\n(?:\s*if \(m\.t === 'coop'\) \{[^\n]*\n(?:[^\n]*\n){1,4}?\s{4}\}\n)?\s*if \(m\.t === 'who'\)/);   // PIN MOVED (CO-OP, Daggerfall Ultimate): two friends' own word between
 });
 
 // ─── the session ─────────────────────────────────────────────────────────────────────────────────────────────────
