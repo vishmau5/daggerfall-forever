@@ -67,6 +67,7 @@ import {
 } from '../../net/recipeLaw.js';
 import {
   temperCost,
+  reforgeEssence,
 } from '../../net/temperLaw.js';
 import {
   potionById,
@@ -76,6 +77,10 @@ import {
   potentPct,
   potentAble,
   DISTILLER,
+  DISENCHANTER,
+  piecePoints,
+  essenceOf,
+  disenchantXp,
 } from '../../net/alchemyLaw.js';
 import { craftProductOf } from '../../net/craftWritLaw.js';
 import { HALL_WRIT_REP } from '../../net/npcChapterLaw.js';
@@ -769,7 +774,7 @@ export function createLocalProfDoor(playerEntity, deps) {
       const r = recipeById(recipe);
       if (!r) return { ok: false, error: 'bad-recipe' };
       const cost = temperCost(r);
-      if (cost && !deductFromStore(rec, cost.key, cost.n)) return { ok: false, error: 'prof-materials' };
+      if (cost && !spendStores(rec, [cost])) return { ok: false, error: 'prof-materials' };
       const prof = trackOf(r.profession);
       const gainedXp = (r.tier ?? 1) * 25;
       const t = addXp(rec, prof, gainedXp);
@@ -811,15 +816,27 @@ export function createLocalProfDoor(playerEntity, deps) {
 
     async disenchant(character, provenance, rid, realm = null) {
       const rec = getRecord();
-      const s = addToStore(rec, 'essence:arcane', 1, 'own');
-      const t = addXp(rec, 'enchanting', 60);
+      const piece = (playerEntity?.items ?? []).find((/** @type {any} */ it) => it?.provenance && it.provenance === provenance);
+      const r = recipeById(piece?.recipe);
+      if (!piece || !r) return { ok: false, error: 'prof-no-piece' };
+      // The figures the enchanting station shows (ui/professions/profPages.js disenchantableOf).
+      const points = r.kind === 'jewel' && Number.isSafeInteger(piece.enchantmentPoints) ? piece.enchantmentPoints : piecePoints(r);
+      const track = ensureTrack(rec, 'enchanting');
+      const essence = essenceOf(points, track.specs?.[50] === DISENCHANTER);
+      if (essence < 1) return { ok: false, error: 'prof-no-essence' };
+      const fXp = xpPct(firmamentStats(), 'enchanting');
+      const baseXp = disenchantXp(r, track.rank, essenceOf(points), true);
+      const xp = fXp ? scaleXp(baseXp, fXp) : baseXp;
+      const s = addToStore(rec, 'essence:arcane', essence, 'own');
+      const t = addXp(rec, 'enchanting', xp);
       saveRecord(rec);
       saveSoon?.changed?.();
       return {
         ok: true,
         data: {
-          essence: 1,
-          stores: [s],
+          essence,
+          xp,
+          store: s,
           track: t,
         },
       };
@@ -827,7 +844,9 @@ export function createLocalProfDoor(playerEntity, deps) {
 
     async reforge(character, tier, rid, count = 0) {
       const rec = getRecord();
-      if (!deductFromStore(rec, 'essence:arcane', 2)) return { ok: false, error: 'prof-materials' };
+      const price = reforgeEssence(tier, count);
+      if (price == null) return { ok: false, error: 'bad-recipe' };
+      if (!spendStores(rec, [{ key: 'essence:arcane', n: price }])) return { ok: false, error: 'prof-materials' };
       const t = addXp(rec, 'enchanting', 40);
       saveRecord(rec);
       saveSoon?.changed?.();
@@ -838,7 +857,7 @@ export function createLocalProfDoor(playerEntity, deps) {
           count,
           seed: Math.floor(Math.random() * 1000000),
           track: t,
-          stores: [rec.stores['essence:arcane'] ?? { material: 'essence:arcane', own: 0, bought: 0 }],
+          store: rec.stores['essence:arcane'] ?? { material: 'essence:arcane', own: 0, bought: 0 },
         },
       };
     },

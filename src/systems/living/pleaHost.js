@@ -14,6 +14,39 @@ import { getLivingDirectorState } from './livingDirector.js';
 import { SKILLS } from '../skills.js';
 import { resolveLivingRoll } from './livingRolls.js';
 import { changeLegalRep } from '../court.js';
+import { maxFatigue } from '../statMods.js';
+import { potionRecipeByKey } from '../potions.js';
+import { isPotion } from '../item/itemKinds.js';
+import { isLocked } from '../item/itemLock.js';
+
+/** The potions each plea takes in place of gold, by recipe name, the first held spent first. */
+const PLEA_POTIONS = Object.freeze({
+  PLAGUE_CURE: Object.freeze(['cureDisease', 'healing', 'healTrue']),
+  STRAY_HOUND_HANDLER: Object.freeze(['healing', 'healTrue']),
+});
+
+/** Spend one potion `type` takes from the pack - never a quest's or a locked one. Answers whether one was spent. */
+function spendPleaPotion(items, type) {
+  if (!Array.isArray(items)) return false;
+  for (const name of PLEA_POTIONS[type] ?? []) {
+    const i = items.findIndex(
+      (it) => isPotion(it) && !it.questItem && !it.isQuestItem && !isLocked(it) && potionRecipeByKey(it.potionRecipeKey)?.name === name,
+    );
+    if (i < 0) continue;
+    if ((items[i].stackCount ?? 1) > 1) items[i].stackCount--;
+    else items.splice(i, 1);
+    return true;
+  }
+  return false;
+}
+
+/** Give back `share` (0..1) of the most fatigue the entity can hold. The player has no `maxFatigue` field: it is a law of the stats. */
+export function restoreFatigueShare(entity, share) {
+  const max = entity?.stats ? maxFatigue(entity) : Number(entity?.maxFatigue);
+  if (!Number.isFinite(max) || max <= 0) return;
+  const cur = Number(entity.fatigue) || 0;
+  entity.fatigue = Math.max(cur, Math.min(max, cur + Math.round(max * share)));
+}
 
 export const PLEA_TYPE = Object.freeze({
   PLAGUE_CURE: 'PLAGUE_CURE',         // Asking for a cure or remedy in plague outbreak
@@ -159,19 +192,7 @@ export function resolvePleaResponse({
     plea?.type !== PLEA_TYPE.ESCORT_REQUEST;
 
   if (response === 'HELP') {
-    let potionUsed = false;
-    if (
-      (plea.type === PLEA_TYPE.PLAGUE_CURE || plea.type === PLEA_TYPE.STRAY_HOUND_HANDLER) &&
-      Array.isArray(playerEntity?.items)
-    ) {
-      const pIdx = playerEntity.items.findIndex(
-        (it) => it && (it.group === 'Potions' || /potion|cure|heal|remedy|elixir/i.test(String(it.shortName || it.name || ''))),
-      );
-      if (pIdx >= 0) {
-        playerEntity.items.splice(pIdx, 1);
-        potionUsed = true;
-      }
-    }
+    const potionUsed = spendPleaPotion(playerEntity?.items, plea.type);
 
     if (!potionUsed && goldOffered < plea.requiredGold) {
       return {
@@ -221,9 +242,7 @@ export function resolvePleaResponse({
             playerEntity.currentHealth = playerEntity.maxHealth;
           }
         }
-        if (typeof playerEntity.maxFatigue === 'number') {
-          playerEntity.fatigue = playerEntity.maxFatigue;
-        }
+        restoreFatigueShare(playerEntity, 1);
       } else {
         if (typeof playerEntity.health === 'number' && typeof playerEntity.maxHealth === 'number') {
           playerEntity.health = Math.min(playerEntity.maxHealth, playerEntity.health + 15);
@@ -231,9 +250,7 @@ export function resolvePleaResponse({
         if (typeof playerEntity.currentHealth === 'number' && typeof playerEntity.maxHealth === 'number') {
           playerEntity.currentHealth = Math.min(playerEntity.maxHealth, playerEntity.currentHealth + 15);
         }
-        if (plea.type === PLEA_TYPE.STRAY_HOUND_HANDLER && typeof playerEntity.maxFatigue === 'number') {
-          playerEntity.fatigue = Math.min(playerEntity.maxFatigue, Number(playerEntity.fatigue ?? 0) + 50);
-        }
+        if (plea.type === PLEA_TYPE.STRAY_HOUND_HANDLER) restoreFatigueShare(playerEntity, 0.25); // a camp's rest (adventurerSim)
       }
     }
     const regState = getRegionState(regionIndex);

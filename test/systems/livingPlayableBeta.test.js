@@ -1,3 +1,4 @@
+import { makePotion, potionRecipeKey, POTION_RECIPES } from '../../src/systems/potions.js';
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -446,7 +447,7 @@ describe('Living Tamriel Playable Beta — Steps 1–3 Wiring', () => {
       health: 50,
       maxHealth: 100,
       goldPieces: 1000,
-      items: [{ group: 'Potions', shortName: 'Potion of Healing' }],
+      items: [makePotion(potionRecipeKey(POTION_RECIPES.find((r) => r.name === 'healing').ingredients))],
       skills: { Etiquette: 80, Streetwise: 85 },
       stats: { Personality: 75, Luck: 70 },
       regionalReputations: { 17: 0 },

@@ -156,7 +156,7 @@ import {
 import { addApotheosisFaith } from '../apotheosis/apotheosisStage2.js';
 import { shiftRegionInfluence } from '../apotheosis/apotheosisStage3.js';
 import { isAscendedGod } from '../apotheosis/apotheosisLive.js';
-import { evaluatePleaEncounter, resolvePleaResponse, PLEA_OUTCOME, PLEA_TYPE } from './pleaHost.js';
+import { evaluatePleaEncounter, resolvePleaResponse, PLEA_OUTCOME, PLEA_TYPE, restoreFatigueShare } from './pleaHost.js';
 import { SKILLS, tallySkill } from '../skills.js';
 import { dailyStockRolls } from '../shopStock.js';
 import {
@@ -4130,7 +4130,7 @@ export function createLivingSceneHost(deps) {
           action: () => {
             if (player) {
               player.health = Math.min(Number(player.maxHealth ?? player.health), Number(player.health) + 35);
-              player.fatigue = Math.min(Number(player.maxFatigue ?? player.fatigue), Number(player.fatigue) + 100);
+              restoreFatigueShare(player, 0.5);
             }
             deps.say?.(LIVING_WORDS.travelerRestRestSay(), 6);
           },

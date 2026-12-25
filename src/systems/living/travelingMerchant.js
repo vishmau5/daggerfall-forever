@@ -6,6 +6,7 @@
  * roadside fencing of illicit spoils, and dynamic purse economics for wayfaring merchants.
  */
 
+import { CLIMATES } from '../../formats/mapsTables.js';
 import { stockShopShelf } from '../shopStock.js';
 import { mintHealingPotion, mintMagickaPotion } from '../healingSupply.js';
 import { createPotion } from '../loot/loot.js';
@@ -93,9 +94,8 @@ export function stockTravelingMerchantTrunk({
   );
 
   // 3. Climate Adaptation
-  // Climates: 224, 225 = Desert; 226..229 = Mountain / Highlands; 230 = Woods; 231 = Swamp
-  const isDesert = climateIndex === 224 || climateIndex === 225;
-  const isMountain = climateIndex >= 226 && climateIndex <= 229;
+  const isDesert = climateIndex === CLIMATES.Desert || climateIndex === CLIMATES.Desert2;
+  const isMountain = climateIndex === CLIMATES.Mountain || climateIndex === CLIMATES.MountainWoods;
 
   if (isDesert) {
     // Deserts require stamina and extra hydration
