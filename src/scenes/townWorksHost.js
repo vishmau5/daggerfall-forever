@@ -12,12 +12,13 @@ import { townWorks, townRiders, WORKS_IDS } from '../systems/politics/townWorks.
 import { GLOBAL_SCALE } from '../player/activate.js';
 
 const MODEL_BASE = 5960000, STAND_M = 260, RETRY_MS = 5000, RISES = [1.2, 2.2, 3.4], OVER = 0.15;
-const idOf = (/** @type {any} */ w) => MODEL_BASE + WORKS_IDS.indexOf(w.id) * 10 + (w.building && !w.level ? 0 : w.level);
+const idOf = (/** @type {any} */ w) => MODEL_BASE + WORKS_IDS.indexOf(w.id) * 10 + (w.building && !w.level ? 0 : w.level + (w.id === 'training' ? (w.look || 0) * 100 : 0));   // a people's own training ground, by hundreds
 let registered = false;
 function register() {
   if (registered) return;
   registered = true;
   WORKS_IDS.forEach((id, t) => { for (let level = 0; level <= 3; level++) registerCustomModel(MODEL_BASE + t * 10 + level, () => buildWorksModel({ id, level }), () => true, { climateFree: true }); });
+  for (let look = 1; look <= 3; look++) for (let level = 1; level <= 3; level++) registerCustomModel(MODEL_BASE + WORKS_IDS.indexOf('training') * 10 + look * 100 + level, () => buildWorksModel({ id: 'training', level, look }), () => true, { climateFree: true });
 }
 let _seek = /** @type {any} */ (null);
 /** Land for a new building near the player: { n, yaw } in natives, or null. The world's own answer, once it stands. */

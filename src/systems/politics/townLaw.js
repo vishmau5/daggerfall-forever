@@ -149,6 +149,7 @@ export function dayOver(/** @type {Place} */ p, /** @type {any} */ rec, /** @typ
     rec.q = diluted(skillOf(rec), rec.s, new_) || undefined;
     if (rec.q === undefined) delete rec.q;
     if (rec.hr) rec.hr = diluted(rec.hr, rec.s, new_);
+    if (rec.el) rec.el = diluted(rec.el, rec.s, new_);
     rec.s += new_;
     if (rec.s >= most) delete rec.s;
   }
@@ -175,7 +176,7 @@ export function holdElection(/** @type {Place} */ p, /** @type {any} */ rec, /**
   return { won, was, same, list };
 }
 /** Whether a record says nothing any more. */
-export const isPlain = (/** @type {any} */ rec) => !['s', 'v', 'l', 'w', 'own', 'g', 'c', 'b', 'bq', 'bs', 'q', 'j', 'st', 'hr', 'cp', 'fm', 'up', 'sf', 'vf'].some((k) => rec[k] != null);
+export const isPlain = (/** @type {any} */ rec) => !['s', 'v', 'l', 'w', 'own', 'g', 'c', 'b', 'bq', 'bs', 'q', 'j', 'st', 'hr', 'cp', 'fm', 'up', 'sf', 'vf', 'ls', 'el'].some((k) => rec[k] != null);
 
 // ---- diplomacy
 export const MOVES_REACH = 24;      // map pixels a trade route or an ally's soldiers cross

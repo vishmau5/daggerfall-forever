@@ -33,6 +33,9 @@ export const secretOf = (/** @type {number} */ p) => (mix(p, 0x5ec) % 100 < 55 ?
 export const PLOTS = Object.freeze({
   sway: { base: 75, days: 6, cost: 0.05, quiet: true }, spy: { base: 65, days: 7, cost: 0.1 }, hook: { base: 45, days: 10, cost: 0.2 },
   claim: { base: 65, days: 10, cost: 0.3 }, murder: { base: 30, days: 14, cost: 0.5 },
+  informant: { base: 60, days: 8, cost: 0.15 }, scandal: { base: 50, days: 9, cost: 0.25 },   // the courts of High Rock (cultureLaw.js PLOT_OF)
+  sabotage: { base: 60, days: 6, cost: 0.15 }, falseflag: { base: 45, days: 10, cost: 0.3 }, merchants: { base: 60, days: 7, cost: 0.15 },   // Hammerfell's
+  ring: { base: 65, days: 5, cost: 0.2 },
 });
 export const PLOTS_MOST = 2;
 /** `power` the plotter's (0..100), `opinion` the target's of them, `guard` the target's. */
@@ -91,7 +94,8 @@ export function moreOf(/** @type {any} */ army, /** @type {string} */ rank) {
   if (from && a[rank] < 100) { a[rank] += 10; a[from] -= 10; }
   return a;
 }
-export const armyOfTown = (/** @type {number} */ seed) => { let a = { ...ARMY }; for (let i = 0; i < 4; i++) a = /** @type {any} */ (moreOf(a, RANKS[mix(seed, 40 + i) % 4])); return a; };
+/** `lean` [more of, less of]: how its people fight. */
+export const armyOfTown = (/** @type {number} */ seed, /** @type {readonly string[]|null} */ lean = null) => { let a = /** @type {any} */ ({ ...ARMY }); if (lean) { a[lean[0]] += 10; a[lean[1]] -= 10; } for (let i = 0; i < 4; i++) a = /** @type {any} */ (moreOf(a, RANKS[mix(seed, 40 + i) % 4])); return a; };
 /** How much better than its number an army fights: its ranks against the other's, its formation, its marshal and its lord. */
 export function might(/** @type {any} */ army, /** @type {any} */ foe, /** @type {string} */ form, /** @type {boolean} */ attacking, /** @type {number} */ extra) {
   let edge = 0;

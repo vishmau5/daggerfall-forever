@@ -84,6 +84,8 @@ export function cleanTown(/** @type {any} */ r) {
   if (r.j != null) { r.j = cleanJobs(r.j); if (!Object.keys(r.j).length) delete r.j; }
   if (r.st != null) { if (obj(r.st)) r.st = Object.fromEntries(GOODS.map((g) => [g, num(r.st[g])])); else delete r.st; }
   if (r.hr != null) { r.hr = num(r.hr, 0, 0.5); if (!r.hr) delete r.hr; }
+  if (r.el != null) { r.el = num(r.el, 0, 0.2); if (!r.el) delete r.el; }
+  if (r.ls != null && typeof r.ls !== 'string') delete r.ls;
   for (const f of ['sf', 'vf']) if (r[f] != null) { r[f] = Math.floor(num(r[f])); if (!r[f]) delete r[f]; }
   if (r.cp != null) { r.cp = who(r.cp); if (!r.cp) delete r.cp; }
   if (r.fm != null) { const fm = Object.fromEntries(GOODS.map((g) => [g, who(r.fm?.[g])]).filter((x) => x[1])); if (Object.keys(fm).length) r.fm = fm; else delete r.fm; }

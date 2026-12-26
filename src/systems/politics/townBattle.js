@@ -23,6 +23,7 @@ const side = (/** @type {number} */ n) => { const each = Math.max(1, Math.ceil(n
  * `there()` whether the player is still in the town, `dead()` whether they fell; `done({ how, foes, friends })`: 'won', 'lost' or 'fled'.
  * Orders: `army` the ranks of each side of 100 ({ us, them }), `form()` and `order()` what the player has called, `edge` how well they are led (of 100);
  * `horse` the share of the player's who ride; `who()` the next of them by name ({ art, skill, captain }), `fell(who)` one of those dead;
+ * `taught` what the player's soldiers were taught, `elite` the share of knights, sword-singers or marines among them, `eliteType(i)` their kind, `eliteDoes`; `foeElite` { share, type };
  * `feet()` and `ahead()` (a unit [x, z]) the player's.
  * @param {any} o
  */
@@ -33,12 +34,15 @@ export function createTownBattle(o) {
     const i = s.sent++;
     if (s === us && Math.floor((i + 1) * rogues) > Math.floor(i * rogues)) return { rank: 'rogue', type: ROGUES[i % ROGUES.length] };
     if (s === them && theirs?.length) return { rank: 'foot', type: theirs[i % theirs.length] };
+    const best = s === us ? o.elite ?? 0 : theirs ? 0 : o.foeElite?.share ?? 0, bestType = s === us ? o.eliteType?.(i) : o.foeElite?.type;
+    if (best > 0 && bestType != null && Math.floor((i + 1) * best + 0.3) > Math.floor(i * best + 0.3)) return { rank: 'elite', type: bestType };
     const horse = s === us ? o.horse ?? 0 : 0;
     if (horse > 0 && Math.floor((i + 1) * horse + 0.5) > Math.floor(i * horse + 0.5)) return { rank: 'horse', type: RANKS.horse };
     const rank = rankAt((s === us ? o.army?.()?.us : o.army?.()?.them) ?? ARMY, i);
     return { rank, type: /** @type {any} */ (RANKS)[rank] };
   };
   const theirs = /** @type {number[]|null} */ (o.foeKinds ?? null);   // the wild lands' own: no soldiers
+  const taught = { hit: 0, life: 0, pace: 0, horse: 0, bow: 0, elite: 0, ...(o.taught ?? {}) };   // what their lessons are worth (cultureLaw.js)
   const form = () => o.form?.() ?? 'line', order = () => o.order?.() ?? 'charge';
   let anchor = /** @type {number[]|null} */ (null), face = [0, 1], last = /** @type {number[]|null} */ (null), seen = /** @type {number[]|null} */ (null), said = '';
   /** Where the leader stands and faces: the player, or the ground they were told to hold. */
@@ -58,7 +62,7 @@ export function createTownBattle(o) {
   function post(/** @type {any} */ f) {
     const leash = /** @type {any} */ (LEASH)[order()], b = f.townPost;
     const does = /** @type {any} */ (FORM_DOES)[form()] ?? FORM_DOES.line;
-    f.entity.damageScale = b.base * (1 + (does.hit + (o.edge ?? 0) + (b.rank === 'horse' ? (order() === 'charge' ? 50 : 15) : 0)) / 100) * b.hit * (1 + drums);
+    f.entity.damageScale = b.base * (1 + (does.hit + (o.edge ?? 0) + (b.rank === 'horse' ? (order() === 'charge' ? 50 : 15) : 0)) / 100) * (1 + (b.rank === 'rogue' ? 0 : taught.hit + (b.rank === 'horse' ? taught.horse : b.rank === 'archer' ? taught.bow : b.rank === 'elite' ? taught.elite : 0))) * b.hit * (1 + drums);
     if (does.hold > 0 && f.entity.health > 0 && f.entity.maxHealth > 0) f.entity.health = Math.min(f.entity.maxHealth, f.entity.health + f.entity.maxHealth * does.hold * 0.0002);   // shields together: a tight rank wears its wounds longer
     if (leash == null || !o.feet) { f.ai.follow = null; return; }
     if (f.ai.follow !== b.follow) f.ai.follow = b.follow;
@@ -109,7 +113,11 @@ export function createTownBattle(o) {
               f.townPost.who = who; f.townPost.hit = 1 + (art.hit ?? 0) * k + (who.captain ? 0.15 : 0); f.townPost.mend = (art.mend ?? 0) * k; f.townPost.all = (art.all ?? 0) * k;
               if (f.entity.maxHealth > 0) { const life = Math.max(1, Math.round(f.entity.maxHealth * (1 + (art.life ?? 0) * k + (who.captain ? 0.3 : 0)))); f.entity.maxHealth = life; f.entity.health = life; }
             }
-            if (next.rank === 'horse') { f.townMount = RIDE_LIFT; if (f.ai) f.ai.ridePace = RIDE_SPEED; }
+            const best = next.rank === 'elite' ? o.eliteDoes : null, life = (best?.life ?? 1) * (next.rank === 'rogue' ? 1 : 1 + taught.life);
+            if (best) f.townPost.hit *= best.hit;
+            if (life !== 1 && f.entity.maxHealth > 0) { f.entity.maxHealth = Math.max(1, Math.round(f.entity.maxHealth * life)); f.entity.health = f.entity.maxHealth; }
+            if (next.rank === 'horse') f.townMount = RIDE_LIFT;
+            if (f.ai && (next.rank === 'horse' || (taught.pace > 0 && next.rank !== 'rogue'))) f.ai.ridePace = (next.rank === 'horse' ? RIDE_SPEED : 1) * (1 + taught.pace);
           }
           s.up.push(f);
         });
@@ -126,7 +134,7 @@ export function createTownBattle(o) {
     each: () => ({ foes: them.each, friends: us.each }),
     left: () => ({ foes: them.men, friends: us.men }),
     /** The player's own who stand now, by rank. */
-    ranks: () => { const n = /** @type {any} */ ({ rogue: 0, horse: 0 }); for (const r of ARMS) n[r] = 0; for (const f of us.up) if (!f.dead) n[f.townPost?.rank ?? 'foot']++; return n; },
+    ranks: () => { const n = /** @type {any} */ ({ rogue: 0, horse: 0, elite: 0 }); for (const r of ARMS) n[r] = 0; for (const f of us.up) if (!f.dead) n[f.townPost?.rank ?? 'foot']++; return n; },
     /** Those beside the player now who have names. */
     named: () => us.up.filter((f) => !f.dead && f.townPost?.who).map((f) => f.townPost.who),
     /** The horsemen, for the world to stand their horses under. */

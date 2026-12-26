@@ -2,7 +2,7 @@
 // scenes/townWorksHost.js stands them), made of the homestead's walls and roofs (world/homesteadModel.js).
 // THE FRAME: metres, the floor at y 0, the front on +z; the foundation goes WORKS_FOOT_M down, so uneven ground is covered.
 import { MeshBuilder } from './detStandIns.js';
-import { CAPITAL_ART as A, art, squareTower } from './capitalShapes.js';
+import { CAPITAL_ART as A, art, dome, squareTower } from './capitalShapes.js';
 import { vanillaTexels } from './capitalModels.js';
 import { HOMESTEAD_STYLES, T, box, wall, win, door, gable, lid, rack } from './homesteadModel.js';
 
@@ -124,6 +124,86 @@ function mine(mb, s, level) {
   for (let i = 0; i < 3 + level * 2; i++) { const x = 3.4 + (i % 3) * 0.9, z = 1.2 + Math.floor(i / 3) * 0.9; box(mb, i % 2 ? A.bronze : A.rock, x, x + 0.7, 0, 0.4 + (i % 2) * 0.2, z, z + 0.7); }
   if (level >= 3) { for (const x of [-6.6, -3.4]) for (const z of [0.6, 3.6]) box(mb, A.timber, x, x + 0.14, 0, 2.4, z, z + 0.14); gable(mb, s, [-6.8, -3.1, 0.4, 3.9], 2.4, 1.1, true, [0.2, 0.2]); box(mb, A.dark, -5.6, -4.4, 0, 0.9, 1.6, 2.6); }
 }
+// ---- the training ground as each people builds it; all leave WORKS_POSTS.training free
+/** A low wall round the yard with a way in at the front: [tex, height, merlons every so far]. */
+function yardWall(mb, tex, h, teeth, [x0, x1, z0, z1], gap = 2.2) {
+  const side = (ax0, ax1, az0, az1) => box(mb, tex, ax0, ax1, 0, h, az0, az1);
+  side(x0, x1, z0, z0 + 0.5); side(x0, x0 + 0.5, z0 + 0.5, z1); side(x1 - 0.5, x1, z0 + 0.5, z1); side(x0 + 0.5, -gap, z1 - 0.5, z1); side(gap, x1 - 0.5, z1 - 0.5, z1);
+  if (!teeth) return;
+  for (let x = x0 + 0.1; x < x1 - 0.7; x += teeth) { box(mb, tex, x, x + 0.7, h, h + 0.55, z0, z0 + 0.5); if (x + 0.7 < -gap || x > gap) box(mb, tex, x, x + 0.7, h, h + 0.55, z1 - 0.5, z1); }
+  for (let z = z0 + 1.2; z < z1 - 0.8; z += teeth) for (const x of [x0, x1 - 0.5]) box(mb, tex, x, x + 0.5, h, h + 0.55, z, z + 0.7);
+}
+/** A post with an arm that turns: a shield on one end, a sack on the other. */
+function quintain(mb, x, z) { box(mb, LOG, x - 0.1, x + 0.1, 0, 2.1, z - 0.1, z + 0.1); box(mb, A.timber, x - 1.3, x + 1.3, 2.1, 2.22, z - 0.07, z + 0.07); box(mb, A.cloth, x - 1.4, x - 0.7, 1.3, 2.1, z - 0.1, z - 0.02); box(mb, STRAW, x + 1, x + 1.4, 1.35, 2.1, z - 0.2, z + 0.2); }
+/** The Bretons': a castle bailey. The tilt runs down the middle, the wards are cast among the stones on the left. */
+function tiltYard(mb, s, level) {
+  const yard = [-10.4, 10.4, -7.9, 7.9];
+  ground(mb, yard, A.mossStone);
+  steps(mb, 7.9, 3);
+  yardWall(mb, A.wallStone, level >= 2 ? 2.4 : 1.5, 1.5, yard);
+  box(mb, A.timber, -8, 8, 0.25, 1.15, 3.32, 3.48); box(mb, A.cloth, -8, 8, 0.55, 1, 3.28, 3.52); for (let x = -8; x <= 8; x += 2) box(mb, LOG, x - 0.08, x + 0.08, 0, 1.3, 3.3, 3.5);   // the tilt
+  quintain(mb, 8, -0.8); if (level >= 2) quintain(mb, 8, -3.6);
+  for (const x of [-1.8, 1.4, 4.4].slice(0, level >= 2 ? 3 : 2)) dummy(mb, x, -1.2);
+  for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2, x = -6.6 + Math.cos(a) * 1.9, z = -3.4 + Math.sin(a) * 1.9; box(mb, A.nordStone, x - 0.2, x + 0.2, 0, 1 + (i % 2) * 0.5, z - 0.2, z + 0.2); }   // the warding stones
+  box(mb, A.water, -7.1, -6.1, 0, 0.12, -3.9, -2.9);
+  rack(mb, 9.4, 3, 'z'); banner(mb, -2.9, 7.1, 5.4); banner(mb, 2.7, 7.1, 5.4);
+  if (level >= 2) { for (let r = 0; r < 3; r++) box(mb, A.timber, -2.6, 6.2, r * 0.45, r * 0.45 + 0.12, -4.6 - r * 0.7, -3.9 - r * 0.7); for (const x of [-2.6, 6.1]) box(mb, LOG, x, x + 0.12, 0, 3, -7.2, -7.08); if (level === 2) { for (const x of [-2.6, 6.1]) box(mb, LOG, x, x + 0.12, 0, 2.6, -4.2, -4.08); gable(mb, s, [-2.8, 6.4, -7.3, -4], 2.8, 0.9, true, [0.2, 0.2]); } }   // seats for the ladies and the judges
+  if (level >= 3) {   // the chapterhouse: the order's hall, over the seats, between two towers
+    box(mb, A.wallStone, -3, 6.6, 2.9, 3.05, -7.9, -3.8); for (const x of [-3, 0, 3.2, 6.3]) box(mb, A.wallStone, x, x + 0.3, 0, 2.9, -4.1, -3.8);
+    box(mb, A.wallStone, -3, 6.6, 3.05, 5.6, -7.9, -4.1); for (const x of [-1.8, 0.4, 2.6, 4.8]) box(mb, A.dark, x, x + 0.6, 3.7, 5, -4.12, -4.06);
+    gable(mb, s, [-3.1, 6.7, -8, -4], 5.6, 2.2, true, [0.3, 0.3]);
+    for (const x of [-9.2, 9.2]) squareTower(mb, x, -6.7, 2.4, 6.6, { roofH: 2.6, wall: art(A.wallStone), roof: art(A.blueSlate), foot: 0 });
+    for (const x of [-0.6, 3.8]) box(mb, A.cloth, x, x + 0.8, 3.2, 5.2, -4.04, -4);
+  }
+}
+/** The Crowns': the Hall of the Virtues of War. Sandstone, a pit of sand, and the Book in its niche. */
+function virtuesHall(mb, s, level) {
+  const yard = [-10.4, 10.4, -7.9, 7.9];
+  ground(mb, yard, A.sandstone);
+  steps(mb, 7.9, 3);
+  yardWall(mb, A.sandstone, level >= 2 ? 2.8 : 1.8, 0, yard);
+  for (const [x0, x1, z0, z1] of [[-3.6, 3.6, -1.6, -1.2], [-3.6, 3.6, 3, 3.4], [-3.6, -3.2, -1.2, 3], [3.2, 3.6, -1.2, 3]]) box(mb, A.terracotta, x0, x1, 0, 0.3, z0, z1);
+  box(mb, A.ochre, -3.2, 3.2, 0, 0.06, -1.2, 3);   // the pit
+  for (const x of [-7.6, 7.6].slice(0, level >= 2 ? 2 : 1)) { dummy(mb, x, -1.6); dummy(mb, x, 4.6); }
+  for (const x of [-2.8, 2.4]) { box(mb, A.sandstone, x, x + 0.4, 0, 4.2, 7.1, 7.5); box(mb, A.bronze, x - 0.08, x + 0.48, 4.2, 4.5, 7.02, 7.58); }
+  box(mb, A.sandstone, -2.8, 2.8, 4.5, 5, 7, 7.6);   // the gate
+  // the niche of the Book of Circles
+  box(mb, A.sandstone, -1.6, 1.6, 0, 0.5, -7.4, -5.4); box(mb, A.sandstone, -1.6, -1.1, 0.5, 2.8, -7.4, -6.6); box(mb, A.sandstone, 1.1, 1.6, 0.5, 2.8, -7.4, -6.6); box(mb, A.sandstone, -1.7, 1.7, 2.8, 3.2, -7.5, -6.5);
+  box(mb, A.timber, -0.5, 0.5, 0.5, 1.3, -7.1, -6.7); box(mb, A.cloth, -0.4, 0.4, 1.3, 1.4, -7.1, -6.7);
+  rack(mb, -9.4, 0.4, 'z'); if (level >= 2) rack(mb, 9.4, 0.4, 'z');
+  if (level >= 2) {   // shade along both sides of the niche
+    for (const x of [-9, -6.4, -3.8, 3.4, 6, 8.6]) box(mb, A.sandstone, x, x + 0.4, 0, 2.9, -4.4, -4);
+    for (const [x0, x1] of [[-9.9, -3], [3, 9.9]]) { box(mb, A.sandstone, x0, x1, 2.9, 3.3, -7.9, -3.8); if (level === 2) box(mb, A.terracotta, x0 - 0.1, x1 + 0.1, 3.3, 3.42, -7.9, -3.7); }
+  }
+  if (level >= 3) {   // the academy's upper floor, and its dome
+    box(mb, A.sandstone, -3, 3, 3.2, 3.5, -7.9, -3.8); for (const x of [-3, 2.6]) box(mb, A.sandstone, x, x + 0.4, 0, 3.2, -4.4, -4);
+    box(mb, A.sandstone, -9.9, 9.9, 3.5, 5.6, -7.9, -4.6); for (let x = -8.6; x < 8.4; x += 2.4) box(mb, A.dark, x, x + 0.7, 4, 5, -4.62, -4.56);
+    box(mb, A.terracotta, -10, 10, 5.6, 5.75, -7.95, -4.5);
+    dome(mb, art(A.bronze), 0, 5.75, -6.25, 1.6, 1.7, { n: 12, rings: 5 });
+    for (const x of [-8.6, 8.2]) box(mb, A.sandstone, x, x + 0.4, 5.75, 6.6, -5, -4.6);
+  }
+}
+/** The Forebears': a naval garrison. A deck, a mast to climb, a boat on its stocks. */
+function navalGarrison(mb, s, level) {
+  const yard = [-10.4, 10.4, -7.9, 7.9];
+  ground(mb, yard, A.timber);
+  steps(mb, 7.9, 3);
+  for (const [x, z] of [[-10.2, -7.7], [-5, -7.7], [0, -7.7], [5, -7.7], [10.2, -7.7], [-10.2, 7.7], [-3, 7.7], [3, 7.7], [10.2, 7.7], [-10.2, 0], [10.2, 0]]) box(mb, LOG, x - 0.18, x + 0.18, -1, 1.2, z - 0.18, z + 0.18);
+  for (const y of [0.55, 1]) { box(mb, A.bark, -10.2, 10.2, y, y + 0.08, -7.74, -7.66); for (const x of [-10.24, 10.16]) box(mb, A.bark, x, x + 0.08, y, y + 0.08, -7.7, 7.7); }
+  const tall = 7 + level; box(mb, LOG, -0.18, 0.18, 0, tall, -1.4, -1.04);   // the mast
+  for (const [y, w] of [[tall * 0.5, 2.6], [tall * 0.8, 1.8]]) { box(mb, A.timber, -w, w, y, y + 0.16, -1.3, -1.14); box(mb, A.cloth, -w + 0.2, w - 0.2, y - 0.4, y, -1.28, -1.16); }
+  for (const x of [-1.5, 1.4]) for (let y = 0.3; y < tall * 0.5; y += 0.5) box(mb, A.cane, Math.min(x, x * 0.55), Math.max(x, x * 0.55), y, y + 0.05, -1.24, -1.2);
+  // a longboat on its stocks
+  for (const [x0, x1, z0, z1] of [[-9, -4.2, -5.8, -5.6], [-9, -4.2, -3.8, -3.6]]) box(mb, A.timber, x0, x1, 0.6, 1.4, z0, z1);
+  box(mb, A.timber, -9, -4.2, 0.5, 0.62, -5.6, -3.8); box(mb, A.timber, -9.2, -9, 0.6, 1.6, -5.8, -3.6); box(mb, A.timber, -4.2, -3.6, 0.7, 1.7, -5.3, -4.1);
+  for (const x of [-8, -6.4, -5]) box(mb, A.bark, x, x + 0.3, 1.1, 1.2, -5.6, -3.8); for (const x of [-8.2, -5]) box(mb, LOG, x, x + 0.25, 0, 0.5, -5.9, -3.5);
+  for (const x of level >= 2 ? [3, 5.4, 7.8] : [3.4, 6.8]) target(mb, x, -6.6);
+  for (const [x, z] of [[8.4, 4.8], [9.1, 5.4], [8.3, 5.9], [-9, 5.2]]) { box(mb, A.bark, x - 0.32, x + 0.32, 0, 0.9, z - 0.32, z + 0.32); box(mb, A.bronze, x - 0.34, x + 0.34, 0.6, 0.68, z - 0.34, z + 0.34); }
+  rack(mb, -9.6, 2, 'z'); if (level >= 2) rack(mb, 9.4, 1.6, 'z');
+  if (level >= 2) { for (const x of [2.2, 9]) for (const z of [-4.8, -2.6]) box(mb, LOG, x, x + 0.16, 0, 2.6, z, z + 0.16); gable(mb, s, [2, 9.4, -5, -2.2], 2.6, 1, true, [0.2, 0.2]); }
+  if (level >= 3) { squareTower(mb, -8.6, -6.2 + 8.2 - 0.2, 2.2, 7.4, { roofH: 0.6, wall: art(A.sandstone), roof: art(A.terracotta), foot: 0 }); box(mb, A.bronze, -8.9, -8.3, 8, 8.5, 1.5, 2.1); for (const x of [-9.7, -7.7]) box(mb, A.timber, x, x + 0.12, 7.4, 8.2, 0.7, 0.82); }   // the harbour light
+}
+const SCHOOLS = [null, tiltYard, virtuesHall, navalGarrison];
 const SHAPES = { barracks, training, stable, lumber, orchard, mine };
 /** Not raised yet: the ground laid, the timber stacked, the frame going up. */
 function works(mb, id) {
@@ -134,8 +214,10 @@ function works(mb, id) {
   for (let i = 0; i < 4; i++) box(mb, A.timber, -2, 2, i * 0.2, i * 0.2 + 0.18, z1 - 2.6 + (i % 2) * 0.1, z1 - 1.6 - (i % 2) * 0.1);
   box(mb, A.wallStone, 3, 4.2, 0, 0.8, z1 - 2.4, z1 - 1.4);
 }
-export function buildWorksModel({ id, level, style = 1 }) {
+/** `look`: the training ground as a people builds it, 1 Breton, 2 the Crowns', 3 the Forebears'; 0 the plain one. */
+export function buildWorksModel({ id, level, style = 1, look = 0 }) {
+  if (look >= 2) style = 2;
   const mb = new MeshBuilder(), s = HOMESTEAD_STYLES[style] ?? HOMESTEAD_STYLES[1];
-  if (!level) works(mb, id); else SHAPES[id](mb, s, level);
+  if (!level) works(mb, id); else ((id === 'training' && SCHOOLS[look]) || SHAPES[id])(mb, s, level);
   return vanillaTexels(mb.build());
 }

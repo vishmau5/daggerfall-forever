@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as U from '../../../src/systems/politics/cultureLaw.js';
+import { REGION_NAMES, REGION_RACES } from '../../../src/formats/mapsTables.js';
+import { MOBILE_TYPES } from '../../../src/characters/mobile/mobileTypes.js';
 import * as V from '../../../src/systems/politics/villageLaw.js';
 import * as L from '../../../src/systems/politics/townLaw.js';
 import { createTownPolitics, _politicsForTests, POLITICS_VENDOR } from '../../../src/systems/politics/townPolitics.js';
@@ -533,4 +536,42 @@ test('BATTLE: people of a name fight beside the player, some on horses, and the 
   const { g } = await HALL({ places: () => ALONE, ...site }); g.pol.force('lord'); const r = g.rec(PLACES[0]); r.s = 30; r.hr = 0.5; g.pol.force('defend', 24); await g.run(12);
   const mine = g.foes.filter((f) => f.ally); assert.ok(mine.length >= 3, String(mine.length)); assert.ok(mine.some((f) => f.townPost?.who?.name)); assert.ok(mine.some((f) => f.townMount > 0)); assert.ok(g.pol.riders().length > 0);
   const f = mine.find((x) => x.townPost?.who); f.dead = true; await g.run(3); assert.ok(g.said.some((x) => /has fallen/.test(x)), g.said.join('|'));
+});
+
+test('PEOPLES: Bretons north, Redguards south, Forebears by the sea, every order in its own kingdom', () => {
+  const want = { Daggerfall: 'dragon', Anticlere: 'flame', Glenpoint: 'owl', Wayrest: 'rose', Dwynnen: 'raven', Sentinel: 'candle', Lainlyn: 'horn', Santaki: 'hawk', 'Abibon-Gora': 'wheel', Totambu: 'scarab' };
+  for (const [r, o] of Object.entries(want)) assert.equal(U.ORDER_OF[REGION_NAMES.indexOf(r)], o, r); assert.equal(Object.keys(U.ORDER_OF).length, 10);
+  assert.equal(U.cultureOf(17, REGION_RACES[17], true, 5), 'breton'); assert.equal(U.cultureOf(U.ORC_LAND, 0, false, 5), null); assert.equal(REGION_NAMES[U.ORC_LAND], 'Orsinium Area'); assert.equal(U.cultureOf(64, REGION_RACES[64], true, 5), null);
+  let sea = 0, sand = 0; for (let i = 0; i < 400; i++) { if (U.cultureOf(20, 1, true, i * 97) === 'forebear') sea++; if (U.cultureOf(20, 1, false, i * 97) === 'crown') sand++; } assert.ok(sea > 300 && sea < 380 && sand > 300 && sand < 380, `${sea} ${sand}`);
+  for (const c of U.CULTURES) { assert.equal(U.LESSONS[c].length, 3); for (const l of U.LESSONS[c]) assert.ok(U.LESSON_DOES[l].edge > 0); } assert.ok(U.lessonForce(3, 100) === 1 && Math.abs(U.lessonForce(1, 0) - 0.1) < 1e-9);
+});
+const CLEAN = (x) => assert.ok(!/undefined|NaN|\{\w+\}|null in/.test(JSON.stringify(x)), JSON.stringify(x).match(/.{60}(undefined|NaN|\{\w+\}).{30}/)?.[0]);
+for (const [c, race, sea, head, elite] of [['breton', 0, false, /Tilt yard|chapterhouse/, /Knights of the Dragon/], ['crown', 1, false, /Hall of the Virtues of War/, /Sword-singers/], ['forebear', 1, true, /Naval garrison/, /Marines/]]) test(`SCHOOLS, ${c}: its own ground, lessons and best soldiers, in the window and in the street`, async () => {
+  let k = 0; while (U.cultureOf(17, race, sea, L.seedOf({ ...PLACES[0], px: 100 + k })) !== c) k++; const home = { ...PLACES[0], px: 100 + k };
+  const { g, h } = await HALL({ places: () => [home], people: () => race, sea: () => sea, here: () => home, ...site }); g.pol.force('lord'); g.pol.open(); g.pol.force('build', 3); const r = () => g.rec(home);
+  assert.equal(g.pol.works().find((x) => x.id === 'training').look, 1 + U.CULTURES.indexOf(c)); assert.equal(g.pol.works().find((x) => x.id === 'mine').look, 0);
+  const all = () => h.ctrl.view('build').blocks.flatMap((b) => [b, ...(b.items ?? [])]).flatMap((b) => [b, ...(b.items ?? [])]), act = (re) => { h.sheet = null; const a = all().find((x) => re.test(x.label ?? '')); assert.ok(a, String(re)); a.act(); }, row = (i) => { const x = h.sheet.rows.at(i); (x.act ?? x[1])(); };
+  assert.ok(all().some((x) => head.test(x.h ?? '') && elite.test((x.lines ?? []).join(' ')))); CLEAN(h.ctrl.view('build'));
+  act(/^Change what/); CLEAN(h.sheet); row(0); assert.equal(r().ls, U.LESSONS[c][1]);
+  r().q = 10; act(/^Raise (knights|sword-singers|marines)/); assert.equal(r().el, undefined, 'raw men are no knights'); r().q = 80; r().s = 40; act(/^Raise (knights|sword-singers|marines)/); CLEAN(h.sheet); row(-1); assert.ok(r().el > 0.15 && r().el <= 0.2);
+  h.ctrl.close?.(); g.pol.force('defend', 24); await g.run(30); const best = g.foes.filter((f) => f.townPost?.rank === 'elite'); assert.ok(best.length >= 1, 'an elite fighter stands'); assert.ok([MOBILE_TYPES.Knight, MOBILE_TYPES.Spellsword, MOBILE_TYPES.Warrior, MOBILE_TYPES.Ranger].includes(best[0].hit.mobileType)); assert.ok(best[0].entity.maxHealth > 40 && best[0].townPost.hit > 1.2);
+  if (c === 'crown') assert.ok(g.foes.some((f) => f.townPost?.rank === 'foot'));
+});
+test('INTRIGUE: each land plots its own way, and the plots do what they say', async () => {
+  const mk = async (race) => { const x = await HALL({ people: () => race, sea: () => false, ...site }); x.g.pol.force('lord'); x.g.pol.open(); return x; }, foe = L.keyOf(PLACES[1]), foe2 = PLACES[1];
+  const court = () => _politicsForTests().solo.court, all = (h) => h.ctrl.view('plots').blocks;
+  const plan = async (g, h, re) => { h.sheet = null; const lord = all(h).flatMap((b) => b.items ?? []).find((x) => /Bham/.test(x.meta ?? '') && x.act); lord.act(); const go = (q) => { const x = h.sheet.rows.find((y) => q.test(y.label ?? y[0])); assert.ok(x, `${q} in ${h.sheet.rows.map((y) => y.label ?? y[0])}`); h.sheet = null; (x.act ?? x[1])(); }; go(/secret/); CLEAN(h.sheet); go(re); assert.equal(court().plots.length, 1); court().plots[0].pr = 99; g.day++; await g.run(1); assert.equal(court().plots.length, 0); };
+  { const { g, h } = await mk(0); CLEAN(all(h)); await plan(g, h, /informant/); assert.ok(court().eyes[foe] > g.day); await plan(g, h, /scandal/); assert.equal(Object.values(court().hooks)[0].s, 1); assert.ok(!all(h).some((b) => /Crowns or/.test(b.h ?? '')));
+    await plan(g, h, /smuggler/); const at = g.day; while (g.day < at + 5) { g.day++; await g.run(1); } assert.ok(court().loot > 5); const had = g.gold; all(h).flatMap((b) => b.items ?? []).flatMap((b) => b.items ?? []).find((x) => /^Take the smug/.test(x.label ?? '')).act(); assert.ok(g.gold > had && court().loot === 0); CLEAN(all(h));
+    h.sheet = null; }
+  { const { g, h } = await mk(1); const was = L.menNow(foe2, g.rec(foe2), g.day); await plan(g, h, /Burn/); assert.ok(L.menNow(foe2, g.rec(foe2), g.day) < was); await plan(g, h, /merchants/); assert.ok(court().spies > g.day + 30);
+    _politicsForTests().solo.wars = []; await plan(g, h, /false flag/); assert.ok(_politicsForTests().solo.wars.some((w) => w.a === foe) || g.said.concat(_politicsForTests().solo.news.map((n) => n.text)).some((x) => /marches on it with/.test(x)));
+    const side = () => all(h).find((b) => /Crowns or/.test(b.h ?? '')).items; side()[0].act(); assert.equal(court().side, 'crown'); side()[1].act(); assert.equal(court().side, 'crown', 'not twice in a month'); CLEAN(all(h));
+    restoreModSaveRecords(JSON.parse(JSON.stringify(modSaveRecords()))); assert.equal(court().side, 'crown'); assert.ok(court().spies > 0); }
+});
+test('THE NIGHT WAR: Crowns and Forebears strike each other now and then, the same in every game', () => {
+  const towns = [{ culture: 'crown' }, { culture: 'forebear' }, { culture: 'crown' }]; let n = 0; for (let d = 0; d < 1000; d++) { const x = U.covert(20, d, towns); assert.deepEqual(x, U.covert(20, d, towns)); if (x) { n++; assert.notEqual(x[0].culture, x[1].culture); } } assert.ok(n > 40 && n < 110, String(n)); assert.equal(U.covert(20, 3, [towns[0]]), null);
+});
+test('THE SHAPES of the three schools stand within the land', () => {
+  const [x0, x1, z0] = WORKS_LAND.training; for (let look = 1; look <= 3; look++) for (let level = 1; level <= 3; level++) { const m = buildWorksModel({ id: 'training', level, look }); assert.ok(m.positions.length > 1000); for (let i = 0; i < m.positions.length; i += 3) assert.ok(Number.isFinite(m.positions[i + 1]) && m.positions[i] >= x0 - 0.8 && m.positions[i] <= x1 + 0.8 && m.positions[i + 2] >= z0 - 0.8, `${look} ${level}`); }
 });
