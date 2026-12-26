@@ -310,14 +310,27 @@ export function proficiencyModifiers(attacker, weapon) {
   return mods;
 }
 
+/** The weapon skills Orc Might strengthens, and the level share it adds: the Redguard's bonus on the two kinds Orcs are
+ *  famed for, so an Orc gains less than a Redguard with any other weapon. */
+const ORC_MIGHT_SKILLS = Object.freeze([SKILLS.Axe, SKILLS.BluntWeapon]);
+const ORC_MIGHT_LEVEL_DIVISOR = 3;
+const IMPERIAL_DISCIPLINE_SKILLS = Object.freeze([SKILLS.LongBlade, SKILLS.BluntWeapon]);
+const IMPERIAL_DISCIPLINE_LEVEL_DIVISOR = 4;
+
 export function racialModifiers(attacker, weapon) {
   const mods = { damageMod: 0, toHitMod: 0 };
   if (!weapon) return mods;
   const set = (n) => { mods.damageMod = n; mods.toHitMod = n; };
+  const weaponSkill = weaponSkillUsed(weapon.templateIndex);
   if (attacker.raceId === RACES.DarkElf) set(Math.trunc(attacker.level / 4));
-  else if (weaponSkillUsed(weapon.templateIndex) === SKILLS.Archery) {
+  else if (weaponSkill === SKILLS.Archery) {
     if (attacker.raceId === RACES.WoodElf) set(Math.trunc(attacker.level / 3));
   } else if (attacker.raceId === RACES.Redguard) set(Math.trunc(attacker.level / 3));
+  else if (attacker.raceId === RACES.Orc && ORC_MIGHT_SKILLS.includes(weaponSkill)) {
+    set(Math.trunc(attacker.level / ORC_MIGHT_LEVEL_DIVISOR));
+  } else if (attacker.raceId === RACES.Imperial && IMPERIAL_DISCIPLINE_SKILLS.includes(weaponSkill)) {
+    set(Math.trunc(attacker.level / IMPERIAL_DISCIPLINE_LEVEL_DIVISOR));
+  }
   return mods;
 }
 
@@ -1290,6 +1303,16 @@ export function enemyWeightClassicUnits(isClass, gender, mobileWeight, items = n
   const itemWeightsClassic = Math.trunc(totalWeight(items ?? []) * 4);
   const baseWeight = !isClass ? (mobileWeight ?? 0) : (gender === 'female' ? 240 : 350);
   return itemWeightsClassic + baseWeight;
+}
+
+/**
+ * A foe's weight in classic units, read from its entity alone: its class and gender, its kind's own weight
+ * (`basics`) and its kit (enemyWeightClassicUnits).
+ * @param {any} entity a foe's entity
+ * @returns {number}
+ */
+export function enemyEntityWeight(entity) {
+  return enemyWeightClassicUnits(entity?.isClass, entity?.gender, entity?.basics?.weight, entity?.items);
 }
 
 /** PT1: CalculateShopliftingChance, verbatim

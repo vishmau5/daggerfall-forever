@@ -120,6 +120,17 @@ export class CifRciFile extends BaseImageFile {
   }
 
   /**
+   * Where an uncompressed record's pixels start in the file, or -1 for any other record: what a tool that recolours a
+   * record in place writes over.
+   * @param {number} record @returns {number}
+   */
+  getPixelDataPosition(record) {
+    const header = this._records[record]?.header;
+    if (!header || this._records[record].fileType !== RECORD_TYPES.MultiImage) return -1;
+    return header.compression === COMPRESSION_FORMATS.Uncompressed ? header.dataPosition : -1;
+  }
+
+  /**
    * Indexed 8-bit bitmap for specified record and frame:
    * {width, height, data: Uint8Array, palette}. Decoded lazily, cached.
    */
@@ -148,9 +159,11 @@ export class CifRciFile extends BaseImageFile {
       return;
     }
 
-    // Plain CIF: a contiguous array of single-frame IMG records.
+    // Plain CIF: a contiguous array of single-frame IMG records. DFU's array of 64 bounds them as it bounds a weapon's,
+    // so a file of empty records ends here, not in memory.
     let pos = 0;
     do {
+      if (this._records.length >= MAX_WEAPON_RECORDS) throw new Error('CifRciFile: record overflow');
       const header = this.readImgFileHeader(pos);
       this._records.push({
         header,

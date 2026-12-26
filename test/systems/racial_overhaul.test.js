@@ -43,7 +43,11 @@ import {
   racialNightVisionBoost,
   isGreenPactProtected,
   racialOverhaulInfo,
+  racialStaggerDurationMult,
+  racialBlockFatigueMult,
+  isImperialShieldStance,
 } from '../../src/systems/racialOverhaulData.js';
+import { applyPlayerStagger, clearPlayerStagger, playerStaggerState } from '../../src/systems/blowEffects.js';
 import {
   installRacialOverhaul,
   recalcEntityForRacialToggle,
@@ -159,7 +163,7 @@ describe('Racial Overhaul', () => {
     const nord = makePlayer(RACES.Nord, 10);
     const frostOn = savingChance(ELEMENTS.Frost, EFFECT_FLAGS.Frost, nord);
     const shockOn = savingChance(ELEMENTS.Shock, EFFECT_FLAGS.Shock, nord);
-    assert.deepEqual(frostOn, { immune: false, chance: 95 }); // 50 + 30 + 20 + 5 = 105 -> clamped to 95 (not hard immune)
+    assert.deepEqual(frostOn, { immune: false, chance: 95, scale: 1 }); // 50 + 30 + 20 + 5 = 105 -> clamped to 95 (not hard immune)
     assert.equal(shockOn.chance, 85); // 50 + 30 + 5 (willpower 50/10)
 
     const highElf = makePlayer(RACES.HighElf, 10);
@@ -168,7 +172,7 @@ describe('Racial Overhaul', () => {
 
     const argonian = makePlayer(RACES.Argonian, 10);
     assert.equal(inflictPoison(argonian, POISONS.Arsenic, false), null);
-    assert.deepEqual(savingChance(ELEMENTS.DiseaseOrPoison, EFFECT_FLAGS.Disease, argonian), { immune: false, chance: 95 }); // 50 + 30 + 20 + 5 -> 95 (not hard immune)
+    assert.deepEqual(savingChance(ELEMENTS.DiseaseOrPoison, EFFECT_FLAGS.Disease, argonian), { immune: false, chance: 95, scale: 1 }); // 50 + 30 + 20 + 5 -> 95 (not hard immune)
 
     withRacialOverhaulState(false, () => {
       computeEntityMods(nord);
@@ -455,8 +459,8 @@ describe('Racial Overhaul', () => {
   it('passes runAllRacesMatrixAudit(10) and integrates with session, combat, timeline loggers, and raceaudit console command', () => {
     const matrix = runAllRacesMatrixAudit(10);
     assert.equal(matrix.ok, true);
-    assert.equal(matrix.passed, 8);
-    assert.equal(matrix.total, 8);
+    assert.equal(matrix.passed, 10);
+    assert.equal(matrix.total, 10);
 
     clearTimeline();
     const prevSnapshotRace = { race: playerEntity.race, raceId: playerEntity.raceId, level: playerEntity.level, health: playerEntity.health, maxHealth: playerEntity.maxHealth, magicka: playerEntity.magicka, maxMagicka: playerEntity.maxMagicka, fatigue: playerEntity.fatigue };
@@ -502,7 +506,7 @@ describe('Racial Overhaul', () => {
       assert.ok(events.includes('RACIAL_SAVE_RESTORED'));
 
       const cmdAll = executeConsoleLine('raceaudit all 10');
-      assert.match(cmdAll, /8\/8 PASS/);
+      assert.match(cmdAll, /10\/10 PASS/);
     } finally {
       Object.assign(playerEntity, prevSnapshotRace);
     }
@@ -713,5 +717,118 @@ describe('Racial Overhaul Stage-3 regression fixes', () => {
     assert.doesNotMatch(slSrc, /addEventListener\(['"](beforeunload|pagehide)['"]/);
     assert.match(dmSrc, /_exitFlushed/);
     assert.match(dmSrc, /playerEntity\?\.chargenDone/);
+  });
+
+  it('Orc integrates into Racial Overhaul with stat/social penalties, Iron Poise stagger reduction, armor, and quick start', () => {
+    const orc = makePlayer(RACES.Orc, 10, { race: 'Orc' });
+    computeEntityMods(orc);
+    assert.equal(liveStat(orc, 'strength'), 70);
+    assert.equal(liveStat(orc, 'endurance'), 70);
+    assert.equal(liveStat(orc, 'personality'), 40);
+    assert.equal(liveStat(orc, 'willpower'), 45);
+    assert.deepEqual(orc._mods.armorParts, [8, 8, 8, 8, 8, 8, 8]);
+    assert.equal(orc._mods.coldDegrees, 10);
+
+    // Low-stat floor guard: penalties never drop Personality/Willpower below 5
+    const lowOrc = makePlayer(RACES.Orc, 1, {
+      race: 'Orc',
+      stats: { strength: 50, intelligence: 50, willpower: 7, agility: 50, endurance: 50, personality: 8, speed: 50, luck: 50 },
+    });
+    computeEntityMods(lowOrc);
+    assert.equal(liveStat(lowOrc, 'personality'), 5);
+    assert.equal(liveStat(lowOrc, 'willpower'), 5);
+
+    // Social penalty & dressStanding breakdown
+    const bd = dressStandingBreakdown(orc);
+    assert.deepEqual(bd.racialGroups, [-5, -10, 0, -10, 0]);
+
+    // Favored weapons: Axe & BluntWeapon only
+    assert.ok(overhaulRacialCombatMods(orc, {}, SKILLS.Axe).damageMod > 0);
+    assert.ok(overhaulRacialCombatMods(orc, {}, SKILLS.BluntWeapon).toHitMod > 0);
+    assert.equal(overhaulRacialCombatMods(orc, {}, SKILLS.LongBlade).damageMod, 0);
+
+    // Iron Poise: 0.5x hard player stagger duration
+    assert.equal(racialStaggerDurationMult(orc), 0.5);
+    clearPlayerStagger(orc);
+    applyPlayerStagger({ entity: orc, now: 100, bypassGuard: true, skipShake: true, lockSeconds: 0.6 });
+    const stOrc = playerStaggerState(100);
+    assert.ok(Math.abs(stOrc.lockRemaining - 0.3) < 1e-6, `expected 0.3s lock, got ${stOrc.lockRemaining}`);
+    clearPlayerStagger(orc);
+
+    // Test Room dropdown preset parses cleanly
+    const p1 = parseTestRaceId('race-Orc-1');
+    const p10 = parseTestRaceId('race-Orc-10');
+    assert.equal(p1?.tpl?.key, 'Orc');
+    assert.equal(p10?.level, 10);
+
+    // Full 10-race matrix audit
+    const matrix = runAllRacesMatrixAudit(10);
+    assert.equal(matrix.total, 10);
+    assert.equal(matrix.passed, 10, JSON.stringify(matrix.results.filter((r) => !r.ok).map((r) => ({ race: r.race, anomalies: r.anomalies }))));
+  });
+
+  it('Imperial integrates into Racial Overhaul with Legion Discipline shield stance, standing, favored weapons, and quick start', () => {
+    const imp = makePlayer(RACES.Imperial, 12, { race: 'Imperial' });
+    computeEntityMods(imp);
+    assert.equal(liveStat(imp, 'personality'), 60);
+    assert.equal(liveStat(imp, 'luck'), 55);
+    assert.equal(skillValue(imp, SKILLS.Mercantile), 45);
+    assert.equal(skillValue(imp, SKILLS.Etiquette), 45);
+    assert.equal(skillValue(imp, SKILLS.Streetwise), 40);
+
+    // Social standing & dressStanding breakdown
+    const bd = dressStandingBreakdown(imp);
+    assert.deepEqual(bd.racialGroups, [5, 10, 0, 10, 0]);
+
+    // Favored weapons: Long Blade & Blunt Weapon only
+    assert.ok(overhaulRacialCombatMods(imp, {}, SKILLS.LongBlade).damageMod > 0);
+    assert.ok(overhaulRacialCombatMods(imp, {}, SKILLS.BluntWeapon).toHitMod > 0);
+    assert.equal(overhaulRacialCombatMods(imp, {}, SKILLS.Axe).damageMod, 0);
+
+    // Classic racialModifiers: +level/4 on Long Blade & Blunt Weapon
+    assert.deepEqual(racialModifiers(imp, { templateIndex: WEAPONS.Longsword }), { damageMod: 3, toHitMod: 3 });
+    assert.deepEqual(racialModifiers(imp, { templateIndex: WEAPONS.Mace }), { damageMod: 3, toHitMod: 3 });
+    assert.deepEqual(racialModifiers(imp, { templateIndex: WEAPONS.Battleaxe }), { damageMod: 0, toHitMod: 0 });
+
+    // Without shield: no Legion Discipline bonus
+    assert.equal(isImperialShieldStance(imp), false);
+    assert.deepEqual(imp._mods.armorParts, [0, 0, 0, 0, 0, 0, 0]);
+    assert.equal(racialStaggerDurationMult(imp), 1);
+    assert.equal(racialBlockFatigueMult(imp), 1);
+
+    // With shield in LeftHand (EQUIP_SLOTS.LeftHand = 21)
+    imp.equip.slots[EQUIP_SLOTS.LeftHand] = { group: 'Armor', templateIndex: 110, isShield: true };
+    computeEntityMods(imp);
+    assert.equal(isImperialShieldStance(imp), true);
+    assert.deepEqual(imp._mods.armorParts, [6, 6, 6, 6, 6, 6, 6]);
+    assert.equal(racialStaggerDurationMult(imp), 0.75);
+    assert.equal(racialBlockFatigueMult(imp), 0.75);
+
+    clearPlayerStagger(imp);
+    applyPlayerStagger({ entity: imp, now: 200, bypassGuard: true, skipShake: true, lockSeconds: 0.8 });
+    const stImp = playerStaggerState(200);
+    assert.ok(Math.abs(stImp.lockRemaining - 0.6) < 1e-6, `expected 0.6s lock, got ${stImp.lockRemaining}`);
+    clearPlayerStagger(imp);
+
+    // Test Room dropdown preset parses cleanly
+    const p1 = parseTestRaceId('race-Imperial-1');
+    const p10 = parseTestRaceId('race-Imperial-10');
+    assert.equal(p1?.tpl?.key, 'Imperial');
+    assert.equal(p10?.level, 10);
+  });
+
+  it('verifyRacialSaveRoundTrip handles clothed Orc, Imperial and Breton from Test Room without false save_roundtrip_reaction_stack', () => {
+    for (const [raceId, raceKey, expectedMods] of [
+      [RACES.Orc, 'Orc', [1, -10, 0, -16, 0]],
+      [RACES.Imperial, 'Imperial', [11, 10, 0, 4, 0]],
+      [RACES.Breton, 'Breton', [6, 0, 10, 4, 0]],
+    ]) {
+      const entity = makePlayer(raceId, 1, { race: raceKey, gender: 'male' });
+      seedTestRaceQuickStart(entity, { level: 1 });
+      const rt = verifyRacialSaveRoundTrip(entity);
+      assert.equal(rt.ok, true, `${raceKey} anomalies: ${rt.anomalies.join(',')}`);
+      assert.deepEqual(rt.anomalies, []);
+      assert.deepEqual(rt.tripleLoadReactionMods.slice(0, 5), expectedMods);
+    }
   });
 });

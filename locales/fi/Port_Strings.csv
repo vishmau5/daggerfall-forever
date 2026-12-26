@@ -9588,8 +9588,8 @@ prof.page.how.herbalism,"Paina käyttönäppäintä erämaan yrttikasvustolla. Y
 prof.page.how.hunting,"Kun repussasi on Nylkyveitsi, voit nylkeä tappamasi olennon. Pidä käyttönäppäintä pohjassa viivan alussa ja vedä veistä sitä pitkin. Kun käytät veistä pikapalkista tai pikapaikasta, sitä pidetään puolestasi: seuraa viivaa katseellasi. Raadon luettelosta voit myös tutkia sen."
 prof.page.how.logging,"Paina käyttönäppäintä erämaan puun kohdalla. Vaatii Kirveen repussasi. Kultakin alueelta voi kaataa päivittäin vain osan puista. Toimii myös pikapalkista tai pikapaikasta. Repusta käytettynä työkalu vain kertoo, missä se toimii."
 prof.page.how.mining,"Paina käyttönäppäintä malmisuonen tai lohkareen kohdalla erämaassa tai suonen kohdalla luolastossa. Vaatii Hakun repussasi. Toimii myös pikapalkista tai pikapaikasta. Repusta käytettynä työkalu vain kertoo, missä se toimii."
-prof.page.how.miningGround,"Suonissa on enintään Hopeaa, kunnes kolme eri pelaajaa, joiden kunkin tili on vähintään viikon vanha, on kerännyt tällä maalla. Sitten voi ilmestyä Kultaa, Platinaa ja Mithrilia vuorilla sekä alueen omaa malmia. Luolastojen syvissä suonissa voi olla mitä tahansa niiden malmeista, muun muassa Kääpiöromua ja Adamantiumia, missä tahansa luolastossa; vain metsäluolaston Kuukivi odottaa, että kolme pelaajaa kerää siellä. Osoita paljasta maata maailmankartalla nähdäksesi, mitä sen suonet sisältävät ja onko se jo todistettu."
-prof.page.how.miningSurveyor,"As a {name}, you need no witnesses: your veins can give any ore the land holds. A region's own ore still needs the other players."
+prof.page.how.miningGround,Suonissa on kaikkialla niiden ilmaston metalleja. Harvinaisia malmeja on vain niistä tunnetuilla mailla. Luolastojen syvissä suonissa voi olla mitä tahansa niiden malmeista. Osoita maata maailmankartalla nähdäksesi sen malmit.
+prof.page.how.miningSurveyor,{name}-hahmona löydät harvinaisia malmeja suonistasi kaksi kertaa useammin.
 prof.page.how.outfitting,"Vaatetus vaatii kangaspuut: vaatekaupoissa ja kodissasi on sellaiset. Ne parkitsevat vuodat nahaksi, kutovat Juurenköynnöksistä Pellavaa ja kehräävät turkiksista Villaa. Ne tekevät nahkahaarniskoja, vaatteita, mattoja ja seinävaatteita. Kutojat myyvät myös Pellavaa ja Villaa."
 prof.page.how.smithing,"Smith at a forge: Weaponsmiths, Armorers and your home have one. It smelts ore into ingots; its anvil makes weapons, armor and tools, even from raw ore. Jewelry needs a jeweler's bench, in Pawn Shops, Gem Stores and your home."
 prof.page.jewel,"Kultasepän pöytä"
@@ -9754,7 +9754,7 @@ prof.page.unlocks.carpentry6,"Rautapuu, Aavepuu: sauvat ja jouset"
 prof.page.unlocks.cooking1,"Metsästäjän muhennos, Kalastajan illallinen"
 prof.page.unlocks.cooking2,"Hedelmätarhan piiras"
 prof.page.unlocks.cooking6,"Lieden juhla-ateria"
-prof.page.unlocks.fishing1,"Raaka kala missä tahansa vedessä; ylimääräinen kala parvesta; Helmi tai Teurastajakala merellä todistetulla alueella; pokaali"
+prof.page.unlocks.fishing1,Raaka kala missä tahansa vedessä; ylimääräinen kala parvesta; Musta Helmi tai Teurastajakala merellä; pokaali
 prof.page.unlocks.herbalism1,"Yleiset yrtit ja Korin ruoka"
 prof.page.unlocks.herbalism2,"Harvinaisehkot yrtit"
 prof.page.unlocks.herbalism3,"Harvinaiset yrtit"
@@ -13132,3 +13132,368 @@ dff.redMoon.red,"Tänään ei ole aurinkoa. Punainen kuu seisoo yksin taivaalla,
 dff.redMoon.lord,"{name} on tullut hakemaan sinua. Surmaa nekromantti, niin kuolleet saavat levon."
 dff.redMoon.slain,Nekromantti on kuollut. Haudat lähelläsi ovat hiljaa loppupäivän.
 dff.redMoon.over,"Punainen kuu laskee, ja sen kuolleet kaatuvat sen mukana. Aurinko nousee jälleen."
+travelView.bandAvoided,Vältit vaeltavan vihollisjoukon.
+travelView.ok,OK
+ketch.arrivedWest,"Taivasketsi on saapunut {city}-kaupungin ylle. Sen ankkurihissi on laskettu pelloille kaupungin länsipuolelle."
+ketch.sightedWest,"Taivasketsi on havaittu {city}-kaupungin länsipuolella."
+ketch.sky.sightedWest,"Näkyvissä lännessä"
+world.landCarry.nearest,"Maa Iliac Bayn tuolla puolen on muuttunut viime käyntisi jälkeen. Heräät lähimmässä kaupungissa."
+world.landCarry.questsEnded,"Maa Iliac Bayn tuolla puolen on muuttunut. Tehtäväsi, joiden paikkoja siellä ei enää ole, ovat päättyneet ilman että asemasi kärsi."
+world.landCarry.town,"Maa Iliac Bayn tuolla puolen on muuttunut viime käyntisi jälkeen. Heräät kaupungissa {town}."
+combat.fistsForbidden,"Luokkasi kieltää Käsikähmän. Et voi taistella paljain nyrkein."
+stats.critWeak,"Kriittinen heikkous: se, mikä osuu sinuun, tekee kaksinkertaista vahinkoa."
+eliteFoes.deathWard,"Eliittiviholliset, mestarit, pomot ja Suurjättiläiset ovat immuuneja välittömälle kuolemalle."
+quickLoot.lootAll,"Ota kaikki"
+stats.breakdown.draw,"Veto"
+stats.breakdown.drawTip,"Tämän jousen raskas veto moninkertaistaa jokaisen laukauksen vahingon."
+stats.shot.pace,"Täysi vahinko"
+stats.shot.paceTip,"Tätä aiemmin edellisen jälkeen ammuttu laukaus menettää 20 %, ja 20 % lisää jokaisesta peräkkäisestä nopeasta laukauksesta, enintään 80 %. Tähtäimen rengas täyttyy, kunnes seuraava laukauksesi tekee täyden vahingon."
+stats.shot.paceValue,"laukaus {seconds} s välein"
+features.dffRiskHotspots.title,Vaarapesäkkeet
+features.dffRiskHotspots.note,"Lisää vaarallisia alueita, kriisikeskuksia, biomikolosseja ja eliittisaleja ympäri Tamrielia. Eläytyvä tila paljastaa ne tutkimalla, majataloista, ilmoitustauluilta ja tiehuhuista."
+features.dffRiskHotspots.effect,Astuu voimaan heti.
+features.dffRiskHotspots.off,Pois
+features.dffRiskHotspots.immersive,Eläytyvä
+features.dffRiskHotspots.always,Aina näkyvissä
+features.dffHotspotStrength.title,Pesäkkeiden voima
+features.dffHotspotStrength.note,"Säätää vihollisten terveyttä, vahinkoa ja uhkabonusta aktiivisissa vaarapesäkkeissä ja eliittisaleissa."
+features.dffHotspotStrength.mild,Lievä (+0.5 / +1)
+features.dffHotspotStrength.standard,Normaali (+1 / +2)
+features.dffHotspotStrength.brutal,Brutaali (+2 / +3)
+features.dffHotspotDensity.title,Pesäkkeiden tiheys
+features.dffHotspotDensity.note,Kuinka monta dynaamista pesäkettä syntyy kuhunkin nykyisen alueen 40x40 karttapikselin sektoriin.
+features.dffHotspotDensity.sparse,Harva (1-2 / sektori)
+features.dffHotspotDensity.balanced,Tasapainoinen (2-4 / sektori)
+features.dffHotspotDensity.dense,Tiheä (4-6 / sektori)
+features.dffHotspotRotation.title,Pesäkkeiden kierto
+features.dffHotspotRotation.note,Kuinka monta pelipäivää rauhanajan dynaamiset pesäkkeet pysyvät paikoillaan ennen siirtymistä.
+features.dffHotspotRotation.d3,3 päivää
+features.dffHotspotRotation.d7,7 päivää
+features.dffHotspotRotation.d14,14 päivää
+features.dffHotspotRotation.d30,30 päivää
+features.dffHotspotRotation.d90,90 päivää
+hotspots.hud.foot,Taso {roman}
+hotspots.hud.crisisFoot,Kriisi · Taso {roman}
+hotspots.hud.aria,"Vaarapesäke: {name}, taso {roman}"
+hotspots.map.toggle,Pesäkkeet (R)
+hotspots.map.tip,Näytä tai piilota löydetyt vaarapesäkkeet kartalla
+hotspots.map.keyTitle,Vaara
+hotspots.talk.topicLabel,Vaaralliset maat
+hotspots.talk.reply,Matkaajat varoittavat paikasta {name} suunnassa {dir} — taso {roman}. Merkitsin sen kartallesi.
+hotspots.board.title,Tiedustelijan varoitus: {name}
+hotspots.board.body,"Tiedustelijat raportoivat vaarasta kohteessa {name} ({dir}, taso {roman}). Kulje aseistettuna."
+hotspots.board.from,Paikallinen vartiosto
+hotspots.discover.log,Löydetty vaarapesäke: {name} (taso {roman})
+hotspots.hall.name,Eliittisali: {name}
+hotspots.hall.cleared,Eliittisali puhdistettu: {name}!
+hotspots.colossus.spawned,Biomikolossi liikehtii lähistöllä: {name}!
+hotspots.colossus.defeated,Biomikolossi surmattu: {name}!
+hotspots.threat.1,"puhutaan, että tiet siellä ovat tavallista karumpia"
+hotspots.threat.2,jopa aseistetut karavaanit epäröivät ylittää tuota seutua
+hotspots.threat.3,harva matkaaja palaa noilta mailta ilman arpia
+hotspots.threat.4,"se on vaarallisin seutu, josta olen koskaan kuullut"
+hotspots.threat.crisis,koko seutu makaa synkän varjon alla
+hotspots.enter.1,Ilma käy kireäksi lähellä paikkaa {name}. Pidä käsi lähellä terää.
+hotspots.enter.2,"Astut alueelle {name}. Tarinat varoittavat, että täällä liikkuu rosvoja pahempaa."
+hotspots.enter.3,Kylmyys laskeutuu paikan {name} ylle. Vain rohkeat tai epätoivoiset viipyvät täällä.
+hotspots.enter.4,Astut paikan {name} kirotulle maalle. Kuolema vaanii jokaisesta varjosta.
+hotspots.enter.crisis,Raskas pelko leijuu paikan {name} yllä. Onnettomuus vaivaa näitä maita.
+hotspots.hud.t1,Levoton erämaa
+hotspots.hud.t2,Vaarallinen maa
+hotspots.hud.t3,Pelätty alue
+hotspots.hud.t4,Kirottu maa
+hotspots.hud.crisis,Kärsivä seutu
+hotspots.hud.immersiveAria,{name} — {label}
+hotspots.npc.refuse.rude,Näytänkö muka tiedustelijalta? Vahdi teitä itse.
+hotspots.npc.refuse.neutral,En ole kuullut muurien ulkopuolelta mitään mainittavaa.
+hotspots.npc.refuse.polite,"Valitettavasti en ole kuullut luotettavia uutisia erämaan vaaroista, ystävä. Kysy majatalonpitäjältä."
+hotspots.npc.mark,Kansa kuiskii paikasta {name} suunnassa {dir} — {threat}. Annahan kun merkitsen sen kartallesi.
+hotspots.npc.rumor,"Jos ratsastat suuntaan {dir}, varo paikkaa {name} — {threat}. En osaa osoittaa sitä pergamentilta."
+hotspots.board.immersiveBody,Matkaajat ja tiedustelijat varoittavat paikasta {name} suunnassa {dir} — {threat}. Pidä miekka valmiina.
+hotspots.discover.immersiveLog,Kartallasi on uusi merkintä: {name}.
+hotspots.hall.immersiveName,Syvä pyhättö: {name}
+hotspots.hall.immersiveCleared,Pimeys paikan {name} sisällä on murrettu!
+hotspots.colossus.immersiveSpawned,Maa järisee — {colossus} vaanii paikassa {name}!
+hotspots.colossus.immersiveDefeated,Paikan {name} vartija on kaadettu!
+hotspots.npc.allKnown,"Kuulostaa siltä, että tunnet jo jokaisen pimeän kolkan näillä mailla, matkaaja."
+race.orc.name,Örkki
+race.orc.home,Orsinium
+chargen.race.orc.home,"Örkit ovat kotoisin Orsiniumista, High Rockin Wrothgarian vuorilta."
+chargen.race.orc.people,"Kuulut vahvaan, vihreäihoiseen kansaan, joka tunnetaan pelottomina sotureina ja Tamrielin parhaina seppinä."
+chargen.race.orc.gifts,"Örkit lyövät kovaa kirveillä ja nuijilla, sietävät myrkkyä ja tauteja sekä kestävät vuorten kylmyyttä."
+chargen.race.orc.ask,Tuleeko hahmostasi örkki?
+race.overhaul.desc.Orc,"Suosiaseet: Kirves & Tylppä ase (osuma & vahinko tason mukaan). +10 Voima & Kestävyys, -10 Persoonallisuus, -5 Tahdonvoima. +30% myrkky- & tautivastus, +10° kylmänsieto, +8 panssari kaikkiin osiin, -50% horjahduksen kesto (Rautaryhti), +5 seppälaatu, -5 maine rahvaassa / -10 kauppiaissa & aatelissa."
+menu.rail.replacements,"Korvaukset"
+menu.repl.allMetals,"Kaikki metallit"
+menu.repl.background,"Tausta"
+menu.repl.body,"Vartalo"
+menu.repl.bodyFemaleBare,"Nainen, ilman vaatteita"
+menu.repl.bodyFemaleClothed,"Nainen, puettuna"
+menu.repl.bodyMaleBare,"Mies, ilman vaatteita"
+menu.repl.bodyMaleClothed,"Mies, puettuna"
+menu.repl.byMod,"{name} ({mod})"
+menu.repl.cart,"Kärryt"
+menu.repl.casting,"Loitsivat kädet: {element}"
+menu.repl.childFaces,"Lasten kasvot"
+menu.repl.choose,"Valitse…"
+menu.repl.cifFile,"CIF-tiedosto: {name}"
+menu.repl.cifShape,"Hylätty: tämän CIF:n tietueet ja kehykset eivät vastaa pelin tiedostoa {name}."
+menu.repl.cifSize,"Hylätty: tietue {record} on {width} x {height}. Sen on oltava {sizes} tai suurempi samoin mittasuhtein."
+menu.repl.cifTooBig,"Hylätty: tietue {record} on {width} x {height}. Se on liian suuri pelin luettavaksi."
+menu.repl.claws,"Petomuodon kynnet (ensimmäinen persoona)"
+menu.repl.clear,"Tyhjennä"
+menu.repl.clearAll,"Tyhjennä kaikki"
+menu.repl.clearAllAsk,"Tämä tyhjentää kaikki peliin tekemäsi korvaukset. Oletko varma?"
+menu.repl.clearCif,"Tyhjennä CIF"
+menu.repl.clearSelected,"Tyhjennä valittu"
+menu.repl.climbGrip,"Nyrkki seinällä"
+menu.repl.climbHands,"Kiipeilykädet"
+menu.repl.climbNote,"Piirrä vasen käsi. Peli peilaa sen oikeaksi."
+menu.repl.climbReach,"Ojentuva käsi"
+menu.repl.cold,"Kylmä"
+menu.repl.curses,"Hahmokuva: kiroukset"
+menu.repl.cut,"{name} (malli {number})"
+menu.repl.desert,"aavikko"
+menu.repl.empty,"Täällä ei voi vielä korvata mitään."
+menu.repl.export,"Vie"
+menu.repl.exportFailed,"Vientiä ei voitu tallentaa. Mitään ei kirjoitettu."
+menu.repl.exported,"Viety kohteeseen {name}: {count, plural, one {# korvaus} other {# korvausta}}."
+menu.repl.exporting,"Viedään korvauksiasi…"
+menu.repl.fileTooLarge,"Hylätty: tiedosto on yli 64 Mt."
+menu.repl.filter,"Suodata"
+menu.repl.filterLabel,"Suodata luetteloa"
+menu.repl.fire,"Tuli"
+menu.repl.firstPerson,"Ensimmäinen persoona"
+menu.repl.firstPersonEnchanted,"Ensimmäinen persoona, lumottu"
+menu.repl.fpShared,"Kaikki tämänlaiset aseet jakavat nämä kuvat."
+menu.repl.fromCif,"Omasta tiedostostasi {name}"
+menu.repl.guard,"Kaupunginvartija"
+menu.repl.gunFrames,"Ensimmäisen persoonan kehykset rinnakkain"
+menu.repl.hands,"Kädet (ensimmäinen persoona)"
+menu.repl.head,"Pää"
+menu.repl.headsFemale,"Naisten päät"
+menu.repl.headsMale,"Miesten päät"
+menu.repl.heldMap,"Kartta käsissä"
+menu.repl.heldMapNote,"Pidä paperi paikallaan. Kartta piirretään sen päälle."
+menu.repl.horse,"Hevonen"
+menu.repl.import,"Tuo"
+menu.repl.importedCount,"Tuotu: {count, plural, one {# kuva} other {# kuvaa}}."
+menu.repl.importedFiles,"Tuotu: {count, plural, one {# CIF-tiedosto} other {# CIF-tiedostoa}}."
+menu.repl.later,"Muutos näkyy, kun peli seuraavan kerran lataa kuvan, esimerkiksi uudella alueella tai uudelleenlatauksen jälkeen."
+menu.repl.layered,"Layered Gearing piirtää sinut jalan. Poista se käytöstä Skin-kortilla nähdäksesi tämän ulkoasun."
+menu.repl.legendOverhaul,"Sininen: uudistuksen muuttama."
+menu.repl.legendOwn,"Vihreä: oma korvauksesi."
+menu.repl.loadCif,"Lataa CIF…"
+menu.repl.magic,"Taikuus"
+menu.repl.mens,"{name} (miesten)"
+menu.repl.mensCut,"{name} (miesten, malli {number})"
+menu.repl.metal,"Metalli"
+menu.repl.missile,"Loitsun ammus: {element}"
+menu.repl.morrowind,"Morrowind-malli piirtää tämän, kun Morrowindin tiedostot on liitetty."
+menu.repl.morrowindNear,"Morrowind-mallit piirtävät lähimmät. Muut käyttävät kuvaasi."
+menu.repl.mountain,"vuori"
+menu.repl.needs,"Tarvitaan PNG-kuva, kooltaan {sizes} tai suurempi samoin mittasuhtein."
+menu.repl.next,"Seuraava kuva"
+menu.repl.noClassic,"Tätä kuvaa ei ole pelitiedostoissasi."
+menu.repl.none,"Ei mitään"
+menu.repl.noneReplaced,"Et ole korvannut tällä välilehdellä vielä mitään."
+menu.repl.notCif,"Hylätty: tiedosto ei ole CIF."
+menu.repl.notPng,"Hylätty: tiedosto ei ole PNG."
+menu.repl.notZip,"Hylätty: tiedosto ei ole zip."
+menu.repl.onFoot,"Jalan: {look}"
+menu.repl.onHorse,"Ratsailla: {look}"
+menu.repl.onlyReplaced,"Näytä vain korvatut"
+menu.repl.or," tai "
+menu.repl.original,"Alkuperäinen"
+menu.repl.overhaul,"Uudistus"
+menu.repl.painted.abyss,"Kuilu: salit, portaat ja repeämät"
+menu.repl.painted.blood,"Veri"
+menu.repl.painted.cairn,"Eliittirepeämä: Sielujen kumpu"
+menu.repl.painted.court,"Dagonin repeämä: Palava piha"
+menu.repl.painted.figureheads,"Keulakuvat"
+menu.repl.painted.fissures,"Messinkihalkeamat"
+menu.repl.painted.galleries,"Eliittirepeämä: Rikotut galleriat"
+menu.repl.painted.gate,"Dagonin repeämä: portti"
+menu.repl.painted.ghostfence,"Aavemuuri"
+menu.repl.painted.guild,"Kiltasalit: niiden materiaalit"
+menu.repl.painted.ketch,"Taivasketsi"
+menu.repl.painted.remnants,"Kuilu: sen jäänteet"
+menu.repl.painted.shade,"Eliittirepeämä: Vaarallinen varjo"
+menu.repl.painted.starfall,"Tähtisade: pudonneet tähdet"
+menu.repl.painted.wellhead,"Eliittirepeämä: Tuhon lähde"
+menu.repl.paperDoll,"Hahmokuva: {race}"
+menu.repl.part,"{part}, kehys {number}/{count}"
+menu.repl.partDown,"Isku alas"
+menu.repl.partDownLeft,"Isku alas vasemmalle"
+menu.repl.partDownRight,"Isku alas oikealle"
+menu.repl.partIdle,"Valmiina"
+menu.repl.partLeft,"Isku vasemmalle"
+menu.repl.partRight,"Isku oikealle"
+menu.repl.partUp,"Isku ylös"
+menu.repl.pause,"Tauko"
+menu.repl.person,"{caption} ({archive}-{record})"
+menu.repl.personNumber,"Henkilö {archive}-{record}"
+menu.repl.picture,"Kuva {number}/{count}"
+menu.repl.pictureNumber,"Kuvan numero"
+menu.repl.play,"Toista"
+menu.repl.poison,"Myrkky"
+menu.repl.previewAlt,"Korvaava kuvasi: {name}"
+menu.repl.previous,"Edellinen kuva"
+menu.repl.raceMan,"{race}, mies"
+menu.repl.raceWoman,"{race}, nainen"
+menu.repl.rain,"sade"
+menu.repl.reading,"Luetaan kuvia…"
+menu.repl.readingZip,"Luetaan {name}…"
+menu.repl.replacement,"Korvaus"
+menu.repl.riding,"Ratsastus (ensimmäinen persoona)"
+menu.repl.shock,"Sähkö"
+menu.repl.skippedCif,"Ei vastaa pelin tiedostoja: {count, plural, one {# CIF-tiedosto} other {# CIF-tiedostoa}}."
+menu.repl.skippedShape,"Väärän muotoinen: {count, plural, one {# kuva} other {# kuvaa}}."
+menu.repl.skippedTooBig,"Liian suuri pelin luettavaksi: {count, plural, one {# kuva} other {# kuvaa}}."
+menu.repl.skippedUnknown,"Ei vastaavaa kuvaa pelissä: {count, plural, one {# tiedosto} other {# tiedostoa}}."
+menu.repl.skippedUnreadable,"Ei luettavissa PNG-kuvana: {count, plural, one {# tiedosto} other {# tiedostoa}}."
+menu.repl.specialFaces,"Erikoiskasvot"
+menu.repl.spellIcons,"Loitsukuvakkeet"
+menu.repl.studio.carrack,"Karakki"
+menu.repl.studio.galleon,"Kaljuuna"
+menu.repl.studio.hangings,"Kaupunkien kuvakudokset, viirit ja matot"
+menu.repl.studio.largeboat,"Iso vene"
+menu.repl.studio.lefay,"LeFayn muistomerkki"
+menu.repl.studio.port,"Telakka ja majakka"
+menu.repl.studio.wagons,"Vankkurit, kärryt ja karavaani"
+menu.repl.studio.yards,"Talli, vankkuripiha ja puusepänverstas"
+menu.repl.swamp,"suo"
+menu.repl.tab.enemies,"Viholliset"
+menu.repl.tab.gear,"Varusteet"
+menu.repl.tab.items,"Esineet"
+menu.repl.tab.magic,"Taikuus"
+menu.repl.tab.npcs,"NPC:t"
+menu.repl.tab.player,"Pelaaja"
+menu.repl.tab.world,"Maailma"
+menu.repl.talkFaces,"Keskustelukasvot"
+menu.repl.temperate,"lauhkea"
+menu.repl.texture,"Tekstuuri {number}"
+menu.repl.tooBig,"Hylätty: kuva on {width} x {height}. Se on liian suuri pelin luettavaksi."
+menu.repl.townsman,"Kaupunkilaismies, {race}: {look}"
+menu.repl.townswoman,"Kaupunkilaisnainen, {race}: {look}"
+menu.repl.unreadable,"Hylätty: kuvaa ei voitu lukea."
+menu.repl.vampireBackdrop,"Vampyyrin tausta"
+menu.repl.vampireHeads,"Vampyyrin päät"
+menu.repl.wereboar,"Ihmiskarjumuoto"
+menu.repl.wereboarDoll,"Ihmiskarju"
+menu.repl.werewolf,"Ihmissusimuoto"
+menu.repl.werewolfDoll,"Ihmissusi"
+menu.repl.winter,"talvi"
+menu.repl.womens,"{name} (naisten)"
+menu.repl.womensCut,"{name} (naisten, malli {number})"
+menu.repl.worldSet,"{words} ({number})"
+menu.repl.wrongSize,"Hylätty: kuva on {width} x {height}. Sen on oltava {sizes} tai suurempi samoin mittasuhtein."
+menu.repl.zipKind,"Zip-tiedosto"
+menu.repl.zipTooBig,"Hylätty: zipin kuva on liian suuri."
+menu.repl.zipTooMuch,"Hylätty: zip on liian suuri. Tuo kerralla enintään 1 Gt ja 20 000 tiedostoa."
+features.dffOuterDungeonRerolls.title,Ulkomaiden luolastojen uudelleenarpominen
+features.dffOuterDungeonRerolls.note,"Arpoo ajoittain uudelleen Iliacinlahden ulkopuolisten luolien tyypin, pohjaratkaisun, nimen, koon (mukaan lukien harvinaiset Valtavat) ja aarteiden runsauden. Aktiiviset tehtävät, tallennukset, Paluu-ankkurit ja perillisten jäännökset lukitsevat pohjan. Klassiset pienemmät luolastot menevät yhä edelle."
+features.dffOuterDungeonRerolls.effect,Astuu voimaan heti lataamattomille luolille ja seuraavassa kierrossa.
+features.dffOuterDungeonRerolls.off,Pois
+features.dffOuterDungeonRerolls.d1,Päivittäin
+features.dffOuterDungeonRerolls.d7,7 päivän välein
+features.dffOuterDungeonRerolls.d14,14 päivän välein
+features.dffOuterDungeonRerolls.d30,30 päivän välein
+dungeon.richness.rich,Edessä pölyssä kimmeltävät unohdetut kolikot ja koskemattomat arkut.
+dungeon.richness.poor,"Kuluneet laatat ja ryöstetyt syvennykset vihjaavat, että haaskalinnut ovat jo tyhjentäneet nämä salit."
+dungeon.lair.recallShifted,"Käytävät täällä ovat siirtyneet sen jälkeen, kun asetit merkkisi; saavut sisäänkäynnille."
+ore.tip.mainSource,Pääasiallinen lähde: {ores}
+ore.tip.rare,Harvinaiset suonet: {ores}
+ore.tip.rich,{land}: {n}× enemmän suonia
+race.imperial.name,Keisarillinen
+race.imperial.home,Cyrodiil
+chargen.race.imperial.home,"Keisarilliset ovat kotoisin Cyrodiilista, Tamrielin keisarikunnan kosmopoliittisesta sydänmaasta."
+chargen.race.imperial.people,"Kuulut kurinalaiseen ja sanavalmiiseen kansaan, joka tunnetaan ovelina diplomaatteina, varakkaina kauppiaina ja Keisarillisen legioonan lujina sotilaina."
+chargen.race.imperial.gifts,"Keisarilliset taistelevat harjaantuneella miekka- ja kilpikurilla, loistavat kaupankäynnissä ja suostuttelussa ja nauttivat laajaa suosiota sivistyneillä mailla."
+chargen.race.imperial.ask,Tuleeko hahmostasi keisarillinen?
+race.overhaul.desc.Imperial,"Suosiaseet: Pitkä terä ja tylpät aseet (tason mukaan skaalautuva osuma ja vahinko). +10 Persoonallisuus, +5 Onni. +10 Kaupankäynti ja Etiketti, +5 Katutaito, +10 maine Kauppiailla ja Aatelilla / +5 Tavallisella kansalla. Legioonan kuri (kilven kanssa): +6 Panssari joka osaan, -25% torjunta- ja työntöväsymys, -25% horjumisen kesto."
+item.appa.mortar.journeyman,Huhmare ja survin (Kisälli)
+item.appa.mortar.master,Huhmare ja survin (Mestari)
+item.appa.mortar.grandmaster,Huhmare ja survin (Suurmestari)
+item.appa.mortar.secretMaster,Huhmare ja survin (Salainen mestari)
+item.appa.alembic.apprentice,Tislauskolvi (Oppipoika)
+item.appa.alembic.journeyman,Tislauskolvi (Kisälli)
+item.appa.alembic.master,Tislauskolvi (Mestari)
+item.appa.alembic.grandmaster,Tislauskolvi (Suurmestari)
+item.appa.alembic.secretMaster,Tislauskolvi (Salainen mestari)
+item.appa.retort.apprentice,Retortti (Oppipoika)
+item.appa.retort.journeyman,Retortti (Kisälli)
+item.appa.retort.master,Retortti (Mestari)
+item.appa.retort.grandmaster,Retortti (Suurmestari)
+item.appa.retort.secretMaster,Retortti (Salainen mestari)
+item.appa.calcinator.apprentice,Kalsinaattori (Oppipoika)
+item.appa.calcinator.journeyman,Kalsinaattori (Kisälli)
+item.appa.calcinator.master,Kalsinaattori (Mestari)
+item.appa.calcinator.grandmaster,Kalsinaattori (Suurmestari)
+item.appa.calcinator.secretMaster,Kalsinaattori (Salainen mestari)
+alch.appa.tier.apprentice,Oppipoika
+alch.appa.tier.journeyman,Kisälli
+alch.appa.tier.master,Mestari
+alch.appa.tier.grandmaster,Suurmestari
+alch.appa.tier.secretMaster,Salainen mestari
+alch.appa.kind.mortar,Huhmare
+alch.appa.kind.alembic,Tislauskolvi
+alch.appa.kind.retort,Retortti
+alch.appa.kind.calcinator,Kalsinaattori
+alch.appa.quality,Laatu {q}
+alch.appa.station,Asema
+alch.appa.none,Ei ole
+alch.appa.stat.mortar,Kaikki juomat +{p}% · Väkevä +{c}%
+alch.appa.stat.mortarUse,Avaa kannettavan alkemian
+alch.appa.stat.alembicCut,Haittavaikutukset -{p}%
+alch.appa.stat.alembicPoison,Myrkyn kesto +{p}%
+alch.appa.stat.alembicSave,Puhtaus: säästä ainesosa +{p}%
+alch.appa.stat.retort,Hyvät vaikutukset +{p}%
+alch.appa.stat.calcinator,Kaikki vaikutukset +{p}%
+alch.appa.short.potency,Teho
+alch.appa.short.sideEffects,Haitat
+alch.appa.short.poisonDur,Myrkyn kesto
+broker.coven.secretAppa,Salaisen mestarin välineet
+broker.coven.secretAppaSub,10 hiiltä + 2 tähtilasia → Löytämätön työkalu
+broker.coven.secretAppaDone,Kaikki {n}/{n} löydetty — vaihto antaa kaksoiskappaleen
+broker.coven.gotSecretAppa,Noitapiiri salakuljettaa sinulle: {name}.
+features.alchemyApparatus.title,Alkemiavälineet
+features.alchemyApparatus.note,"Lisää 5 tasoa huhmareesta, tislauskolvista, retortista ja kalsinaattorista (legendaarisiin välineisiin asti). Käyttää parasta lajistaan repussa tai vaunuissa."
+features.dffOfflineMarket.title,Offline-ilmoitustaulumarkkinat
+features.dffOfflineMarket.note,"Simuloi alueellisten seikkailijoiden saalista, kulkijoiden löytöjä ja paikallisten käsityöläisten tuotteita kullasta peliajan kuriiritoimituksella."
+features.dffOfflineMarket.off,Pois
+features.dffOfflineMarket.standard,Normaali
+features.dffOfflineMarket.abundant,Runsas
+features.dffOfflineMarketReach.title,Kuriirien toimitusmatka
+features.dffOfflineMarketReach.note,Näyttävätkö offline-ilmoitustaulut vain nykyisen alueen vai myös naapurialueiden kuriirilla toimitettavia tavaroita.
+features.dffOfflineMarketReach.region,Vain nykyinen alue
+features.dffOfflineMarketReach.neighbors,Alue ja naapurit
+notice.tab.market,Markkinat
+market.offline.wayfarerOrigin,Ohikulkija
+market.offline.courierArrived,Kuriiri toimitti kohteen {name}.
+market.offline.gone,Tätä ilmoitusta ei ole enää taululla.
+market.offline.noGold,Kultasi ei riitä ostokseen ja kuriirimaksuun.
+market.offline.here,täällä
+market.offline.etaHours,"{hours, number} t"
+market.offline.etaDays,"{days, number} pv"
+market.offline.endingSoon,päättyy pian
+market.offline.daysLeft,"{days, number} pv jäljellä"
+market.offline.boughtHere,Ostettu {name} hintaan {total}.
+market.offline.boughtCourier,Ostettu {name} hintaan {total}. Kuriiri saapuu ajassa {eta}.
+market.offline.reachHere,Nykyinen alue
+market.offline.reachNeighbors,"Alue ja {count, number} naapuria"
+market.offline.wallet,Kultasi (kukkaro ja pankki): {gold}
+market.offline.viewGoods,Tavarat
+market.offline.viewCrafted,Käsityöt
+market.offline.viewMaterials,Materiaalit
+market.offline.viewHistory,Historia
+market.offline.onTheRoad,Matkalla
+market.offline.arriving,saapuu nyt
+market.offline.inTransitEta,{eta} jäljellä
+market.offline.search,Haku
+market.offline.buy,Osta
+market.offline.regional,paikallinen erikoisuus
+market.offline.mastersWork,Mestarin työ
+market.offline.noHistory,Markkinahintoja ei ole vielä kirjattu.
+market.offline.recentTrades,Viimeisimmät ostokset
+market.offline.empty,Mikään tavara ei vastaa suodattimiasi.

@@ -9,6 +9,8 @@
 // which is exactly the dungeon convention already on record.
 
 import { DecisionBoxWindow } from '../ui/decisionBox.js';   // REST-WARN2: the Plus decision box
+import { dayRollOf, sameDayRoll } from '../world/dungeon/dungeonDayRoll.js';
+import { richnessOf, richerGold } from '../world/dungeon/dungeonRichness.js';
 import { restAilmentLines } from '../systems/rest/restWarning.js';   // REST-WARN
 import { isShopShelfModel } from '../systems/shopStock.js';   // AUDIT-SEATS: a castle's shelf-set models, a crown's Hall of Records
 import { IIL_LIGHT_ARCHIVE } from '../systems/improvedInteriorLighting.js';   // IIL1
@@ -20,6 +22,7 @@ import { effectiveLevel } from '../systems/mentorMode.js';   // SOFTCAP1
 import { heroThreatOf } from '../systems/heroThreat.js';   // BAL11: the hero's threat
 import { applyCombatLethality } from '../systems/combatLethality.js';
 import { applyRegionRiskToFoe } from '../systems/regionRisk.js';
+import { hotspotHallFoes, applyHotspotRiskToFoe } from '../systems/riskHotspots.js';
 import { quickslotHand } from '../ui/quickslotTags.js';   // DISC21-C: an empty quickslot press reads the hand   // PX30
 import { lycanthropeAttackVoice, lycanthropeMoveSound } from '../systems/lycanthropy.js';   // V4: the beast's attack voice; LM1: the 4-20s move-sound loop; DISC10-E L3: the inventory refusal moved INTO the window door
 import { layoutDungeon, isDungeonExitDoor } from '../world/dungeon/dungeonLayout.js';
@@ -79,6 +82,7 @@ import { longitudeLatitudeToMapPixel } from '../formats/mapsFile.js';   // MAC6 
 import { openPixelDial } from '../ui/pixelDial.js';   // PX15b: the Tab compass rose
 import { ActionTextBox, ActionInputBox } from '../ui/actionText.js';
 import { searchableKind, searchName, SEARCH_KINDS, SEARCH_FOES_PER_PLAYER, SEARCH_FOE_SPACING, SEARCH_DOOR_REACH_M, searchKey, searchCooldownLeft, markSearched, isPicked, markPicked, searchedText, searchReachFor, searchLockValue, rollSearchOutcome, pickSearchUndead, pickRosterFoe, rollSearchElite, searchMessage, mintSearchFind, setSearchClock } from '../systems/searchables.js';   // SEARCH1: coffins, shelves, headstones, chests and crates
+import { pickFoeKin } from '../characters/foeKin.js';   // a search's group: the named foe and its kin, mixed
 import { silverFindAt } from '../systems/silverFinds.js';   // SILVER-FINDS: a body, a treasure pile or a search's find holds silver now and then
 import { createLockpickHost, LOCKPICK_HOST_WORDS } from './lockpickHost.js';   // LOCKPICK: Steal mode's pick plays the lock's tumblers - SEARCH1's locked chest picks as an interior door does (its `inside`)
 import { registerPresenter, messageBox } from '../systems/notify.js';   // ENH-NOTICE3: this context's window stack and its PopupText, offered to the one door every message goes through - and the door itself, for the seams that name a KIND
@@ -130,6 +134,7 @@ import { setMidScreenText, midScreenText } from '../ui/midScreenText.js';   // A
 // were static elsewhere already, so the lazy block's gate never saved
 // their bytes; this one module is ~16 KB of source.
 import { EnhancedEnemyAI, makeNavWorld } from '../ai/enhancedMotor.js';
+import { drainFoeFatigue, restoreFoeFatigue } from '../characters/enemy/foeFatigue.js';   // an empty foe staggers
 import { navGoalOn } from './interiorNav.js';   // INDOOR-WATCH AUDIT: the motor's off-mesh goal over the dungeon's own bake
 import { foeFrameDt } from '../characters/enemy/enemyMotor.js';   // FOE-CATCHUP: the one cap every pool hands its foes
 import { ownerFoes } from './ownerCatchUp.js';   // HOST-CLOCK: the foes' step through the page's one catch-up (OWNER-CLOCK's parity)
@@ -280,7 +285,8 @@ import { isWildRegion, applyWildFoe, wildLootOpts, wildPileMore, wildMask, WILD_
 import { wildRingAtPlace } from '../systems/wild/etherWild.js';
 import { cyrodiilMask } from '../systems/wild/cyrodiilZone.js';   // AUDIT TESA II Z8: the zone's own mask, where none is registered yet
 import { seaPileMore } from '../systems/sea/seaSpoils.js';   // SEA-SET: the deep's Tidemail, a ruin's pile's last roll   // WILD2: a place's ring by its map pixel - ETHER-WILD: an isle's ruin of the open sea by its band
-import { elitesAllowed, pickDungeonElites, promoteEliteFoe, grantEliteLoot, eliteGlow, setBatchEliteGlow, eliteSize, isEliteCorpse, markEliteCorpseBatch, eliteCorpseSize, eliteHash } from '../systems/eliteFoes.js';   // ELITE FOES: 3-4 champions in an Elite Dungeon
+import { drawSpecialFoe } from './specialFoeLook.js';   // an Unquiet foe's or a champion's name, once, and every glow's pulse
+import { elitesAllowed, pickDungeonElites, promoteEliteFoe, grantEliteLoot, refusesInstantDeath, eliteSize, glowsAfterDeath, glowsYellow, markEliteCorpseBatch, eliteCorpseSize, eliteHash } from '../systems/eliteFoes.js';   // ELITE FOES: 3-4 champions in an Elite Dungeon
 import { ELITE_FOE_MULTIPLIER, ELITE_HEALTH_SCALE, ELITE_DAMAGE_SCALE, ELITE_LOOT_DROP_MULT, ELITE_LOOT_QUALITY_MULT } from '../world/spawnedDungeons.js';   // ELITE: an elite spawn's foe count and strength
 import { superFoeLevel, scaleSuperFoe, SUPER_ELITE_FOES, SUPER_LOOT_OPTS, SUPER_LOOT_DROP_MULT, SUPER_LOOT_QUALITY_MULT, sdEndMarks, sdRiftPlace, sdReturnPlace, sdLandingPlace } from '../world/superDungeon/sdDungeon.js';   // SD4a: a Super dungeon's difficulty; SD4b: its end's place
 import { reachableEndOf, LAIR_WALK_WAIT_MS } from '../world/dungeon/dungeonEnd.js';   // SD4b: RVN7d's lair law, lifted - the lair's stand and a Super dungeon's end read one law
@@ -413,6 +419,7 @@ import { FORK_FLAGS } from '../config/forkFlags.js';
 import { startDeathFall as bfStartDeathFall, holdCorpse as bfHoldCorpse, deathFallBatches as bfDeathFallBatches } from '../combat/bunnyfall/deathFall.js';   // BF-COMBAT1
 import { setCleaveDoor as bfSetCleaveDoor } from '../combat/bunnyfall/meleeCleave.js';
 import { bowShotAim, bowShotExtra } from '../ui/bowBloomRing.js';   // BOW-BLOOM: the player's bow shot inside its circle; BOW-FAST: its stacks
+import { madeOnOlderLand } from '../world/tamriel/landCarry.js';   // a save from an older land is carried by the world's load
 
 
 
@@ -1228,7 +1235,11 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   if (dfLocation?.wildRing > 0) {
     const swapped = wildHallFoes(_layoutEnemies, dfLocation.wildRing, dfLocation.dungeon.recordElement.header.locationId >>> 0);
     for (let i = 0; i < swapped.length; i++) _layoutEnemies[i] = swapped[i];
+  } else if (dfLocation?.hotspotHall) {
+    const swapped = hotspotHallFoes(_layoutEnemies, dfLocation.hotspotHall.tier, dfLocation.dungeon.recordElement.header.locationId >>> 0);
+    for (let i = 0; i < swapped.length; i++) _layoutEnemies[i] = swapped[i];
   }
+  let _hotspotHallClearedNotified = false;
   let _zeroStonePos = null;
   let _direnniReinforcer = null;
   let _apoShadowSpawned = false;
@@ -1576,10 +1587,11 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       const online = (typeof isOnlinePage === 'function' ? isOnlinePage() : false) || (typeof opts !== 'undefined' && opts?.selfId?.() != null);
       applyCombatLethality(entity, { online });
       applyRegionRiskToFoe(entity, dfLocation?.regionIndex ?? null, { online });
+      if (dfLocation?.hotspotHall) applyHotspotRiskToFoe(entity, dfLocation.hotspotHall, { online });
     }
   }
   function applyEliteScaling(entity, e) {
-    if (e?.eliteFoe && entity && promoteEliteFoe(entity, { eliteDungeon: !!e.elite, superDungeon: !!e.superTier, checkLevel: false })) { if (e.elite) entity.elite = true; eliteTraits(entity, e.eliteSeed); return; }   // BOSS-TRAITS: its trait off the pick's own seed - every client the same   // ELITE-FLOOR: the pick's own (by the kind's level, every client alike)   // ELITE FOES: 5x health, 3x damage - 7x / 4x in an Elite Dungeon, in place of its doubling
+    if (e?.eliteFoe && entity && promoteEliteFoe(entity, { eliteDungeon: !!e.elite, superDungeon: !!e.superTier, checkLevel: false })) { if (e.elite) entity.elite = true; if (Array.isArray(e.forcedBossTraits) && e.forcedBossTraits.length) giveBossTraits(entity, e.forcedBossTraits, { own: true }); else eliteTraits(entity, e.eliteSeed); return; }   // BOSS-TRAITS: its trait off the pick's own seed - every client the same   // ELITE-FLOOR: the pick's own (by the kind's level, every client alike)   // ELITE FOES: 5x health, 3x damage - 7x / 4x in an Elite Dungeon, in place of its doubling
     if (e?.superTier && entity) { scaleSuperFoe(entity); return void applyChampion(entity, e.champion); }   // SD4a: a Super dungeon's - x4 health, x2.5 damage, an Elite dungeon's marks at the least
     if (!e?.elite || !entity) return void applyChampion(entity, e?.champion);   // LOOT7: a plain dungeon's champion (its loot reads the mark, so before it)
     entity.maxHealth = Math.max(1, Math.round(entity.maxHealth * ELITE_HEALTH_SCALE));
@@ -3710,8 +3722,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     heal: (n) => healFoe(f, n),   // AUDIT PSCALE1 DOORS-5: a heal on a shared foe is a heal of the bigger pool
     drainMagicka: foeDrainMagicka(f.entity),
     restoreMagicka: (n) => { if (n > 0) f.entity.magicka = Math.min(f.entity.maxMagicka ?? Infinity, (f.entity.magicka ?? 0) + n); },
-    drainFatigue: (n) => { if (n > 0) f.entity.fatigue = Math.max(0, (f.entity.fatigue ?? 0) - n); },
-    restoreFatigue: (n) => { if (n > 0) f.entity.fatigue = Math.min(maxFatigue(f.entity), (f.entity.fatigue ?? 0) + n); },
+    drainFatigue: (n) => drainFoeFatigue(f, n),
+    restoreFatigue: (n) => restoreFoeFatigue(f, n),
   });
   // M3: THE ONE CAST ENGINE. dungeonContext's audited player-cast stack
   // moved to scenes/hostMagic.js (M1) and every host now consumes the
@@ -4340,11 +4352,14 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // and gender, their Luck, their Renown, their finders, Math.random), the room's for a room's shared base (roomPileBase)
   function rollPileItems({ rolls = Math.random, level = effectiveLevel(playerEntity), gender = playerEntity.gender, luck = liveStat(playerEntity, 'luck'), quarters = undefined, find = undefined } = {}) {
     const elite = !!dfLocation?.elite;   // ELITE: the piles get the same +20% drops and +20% quality as the foes
-    const items = generateLootItems(lootKey, { level, gender }, rolls, _superTier ? { itemChanceScale: SUPER_LOOT_DROP_MULT } : elite ? { itemChanceScale: ELITE_LOOT_DROP_MULT } : {});   // SD4a: a Super dungeon's +50%
+    const richness = richnessOf(dfLocation);   // Wave 6A: rolled outer-Tamriel lair pile richness (0.5 / 1 / 1.5)
+    const baseScale = _superTier ? SUPER_LOOT_DROP_MULT : elite ? ELITE_LOOT_DROP_MULT : 1;
+    const dropScale = baseScale * richness;
+    const items = generateLootItems(lootKey, { level, gender }, rolls, dropScale !== 1 ? { itemChanceScale: dropScale } : {});   // SD4a: a Super dungeon's +50%
     addPileLootExtras(items, lootKey, rolls, { locationIndex: dfLocation.mapTableData.dungeonType, luck, level, where: 'dungeon', quarters });   // FORAGE3: OnLootSpawned at the dungeon type's index; REALM P0.4: online, the level's gold divided back; AUDIT OH-F B3: the dungeon's own
     rollLootRarity(items, { ...pileSource(dungeonRarityTier(dfLocation.mapTableData.dungeonType)), qualityMult: _superTier ? SUPER_LOOT_QUALITY_MULT : elite ? ELITE_LOOT_QUALITY_MULT : 1, family: dungeonFamily(dfLocation.mapTableData.dungeonType) }, { luck, rolls, find, level });   // LOOT-GATE: the roll's own level
     stampWonWeapons(items, 1, { rolls });   // SIGIL1: a pile found online, its weapons' sigils rolled at the mint
-    return items;
+    return richness !== 1 ? richerGold(items, richness) : items;
   }
   {
     for (const [bi, b] of dungeon.blocks.entries()) {   // the PLACED blocks (layout + origins) - NOT the BlocksFile reader parameter (the S2 black-screen bug: 't is not iterable' at boot with real data)
@@ -4749,7 +4764,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // so this arms nothing today, but DFU gives corpses the same
     // billboard and lets the data decide, and so does this.
     armFlatAnim(batch, t, ct.archive, ct.record, flatAnims, uploadRecordFrame);
-    if (isEliteCorpse(f.entity)) markEliteCorpseBatch(batch, Math.random(), !!f.entity.staffBoss);   // ELITE FOES: the blue outline stays, the embers stop
+    if (glowsAfterDeath(f.entity)) markEliteCorpseBatch(batch, Math.random(), glowsYellow(f.entity));   // ELITE FOES: the outline stays, blue or yellow, the embers stop
     bfHoldCorpse(batch, f._fallUntil); f._fallUntil = 0;   // BF-COMBAT1: unseen until the body has landed
     f.corpseBatch = batch;   // SL2: the rewind frees a corpse BY ITS FOE
     batch.castOnly = !!_npcLane?.has('foe', foeId(f));   // AUDIT MW-NPC II H3: the body stands from the kill - the flat minted under it casts alone from its first frame (the level's pass draws it before drawFoes marks it)
@@ -6799,7 +6814,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     const mt = dfLocation?.mapTableData;
     if (!mt || !Number.isFinite(mt.longitude) || !Number.isFinite(mt.latitude)) return null;
     const p = longitudeLatitudeToMapPixel(mt.longitude, mt.latitude);
-    return { pixel: { x: p.x, y: p.y }, mapId: mt.mapId ?? null, ...(opts.placeRecord?.() ?? {}) };   // INSTANCES (the audit): and the instance it was entered as (`ins`) - a load re-enters it
+    const dayRoll = dayRollOf(dfLocation);
+    return { pixel: { x: p.x, y: p.y }, mapId: mt.mapId ?? null, ...(dayRoll ? { dayRoll } : {}), ...(opts.placeRecord?.() ?? {}) };   // INSTANCES (the audit): and the instance it was entered as (`ins`) - a load re-enters it
   };
   function collectWorld() {
     return {
@@ -7232,7 +7248,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         }
       }
     }
-    if (foe.yielded || foe.executing || foe.sparing || foe.leaving || foe.roaring) return;   // REVENANT-FATE: a beaten revenant takes no blow - its fate is the player's choice (RVN3: nor one tearing away; RVN4: nor one roaring)
+    if (foe.yielded || foe.executing || foe.sparing || foe.leaving || foe.roaring || refusesInstantDeath(foe.entity, { kind, whole })) return;   // REVENANT-FATE: a beaten revenant takes no blow - its fate is the player's choice (RVN3: nor one tearing away; RVN4: nor one roaring); a hard foe takes no instant death
     // AUDIT PSCALE1 DOORS-1: a KILL is not a blow - a Disintegrate, a stat drained to zero (the sinks' `whole`), the
     // Razor's whole-health strike (its mark on the foe) - and no fighters' toughness divides it, here or at the host
     const _whole = whole || takeWholeBlow(foe.entity);
@@ -7449,6 +7465,13 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       if (!peer) sayEnemyDied((l) => hudText.add(l), foe.mobileType, foe.entity);
       if (foe.entity?.revenant) scatterDungeonBand(foe);   // RVN7d: it dies - its band breaks
       if (foe.entity?.revenant) { const nr = revenantSlain(playerEntity, foe.entity); if (nr && !peer) revenantSay(revenantSlainEvent(nr, playerEntity?.name, { archive: foe.mobileArchive }), (l) => hudText.add(l)); }   // REVENANT-DUNGEON: one that killed me here and stood, slain at last
+      if (!peer && dfLocation?.hotspotHall && !_hotspotHallClearedNotified) {
+        const remainingHostile = foes.some((f) => f && !f.dead && f !== foe && !f.allied && f.entity?.team !== 'PlayerAlly' && f.livingRole !== 'recruited_companion' && !f.entity?.questBehaviour);
+        if (foe.entity?.eliteFoe || !remainingHostile) {
+          _hotspotHallClearedNotified = true;
+          try { opts.onHotspotHallCleared?.(dfLocation.hotspotHall); } catch { /* optional */ }
+        }
+      }
       // PARTY-LOOT: a room's body is the room's base - its kit's ladder, its sigils and its death's subscribers are
       // rolled inside it, on the room's dice (roomBodyBase, from spawnCorpse); this copy rolls none of them on its own
       const _suppressCompLoot = foe.livingRole === 'recruited_companion' || foe._suppressLoot;
@@ -8180,6 +8203,14 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // block read the music and the ambient take.
       insideDungeonCastle: lastPlayerFeet ? castleBlockAt(lastPlayerFeet[0], lastPlayerFeet[2]) : false,
     });
+    if (_senses.candidates) {
+      let _candBase = null;
+      _senses.candidates = (streamed = false, rec = null) => [
+        ...(_candBase ??= foes.filter((f) => !f.dead && f.ai)),
+        ...((_authority && streamed) || ownLoose(rec) ? peerCandidates() : (ownQuestTag(rec) ? peerCandidates().filter((c) => ownShare()?.peerMayHit?.(c.id, rec)) : [])),
+        ...delve.wards(),
+      ];
+    }
     // AUDIT 18: the PLAYER half of this tick moved to systems/worldTick.js
     // and is now called by every host - it used to run only here, so a
     // character who stayed above ground never aged an effect, never
@@ -8736,7 +8767,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         if (ecv.kind === 'hidden') continue;
         f.batch.conceal = ecv.kind === 'conceal' ? ecv.visual : null;
         setBatchHitFlash(f.batch, foeHitFlash(f, _nowSec));   // HITFLASH1: a foe struck flashes red - any blow, mine, a peer's, or its owner's stream
-        setBatchEliteGlow(f.batch, eliteGlow(f.entity, _nowSec, (f.mobileType * 1.7) % 6.28), _nowSec);   // ELITE FOES: the pulse
+        drawSpecialFoe(f, _nowSec, (f.mobileType * 1.7) % 6.28, playerEntity);   // an Unquiet foe or a champion named where it stands, then its glow's pulse
         const _dv = f.executing || f.sparing || f.portalFx ? fateDissolve(f, Date.now()) : null;   // REVENANT-FATE / COMPANION-PORTAL: burning away, or through a portal
         if (!_dv && f.portalFx && f.portalFx.dir === 'in') f.portalFx = null;
         setBatchDissolve(f.batch, _dv ? _dv[0] : 0, _dv ? _dv.slice(1) : undefined);
@@ -9223,9 +9254,10 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       rows = searchMessage(sb.kind, 'foe', { foeName: enemyDisplayName(type) ?? 'creature', elite, count: searchFoeCount() });
       onClose = () => {
         if (_ctxDead) return;
-        // two for every player here; the first is the one the message named, elite or not - the rest its plain kin
+        // two for every player here; the first is the one the message named, elite or not - each of the rest one of its
+        // plain kin, drawn on its own, so the group is mixed
         for (const [n, spot] of searchFoeSpots(sb, searchFoeCount()).entries()) {
-          Promise.resolve(spawnLooseFoe(type, spot.at, { yawRad: spot.yawRad, eliteFoe: elite && n === 0 })).catch((e) => console.warn('[search] a foe would not stand', e));
+          Promise.resolve(spawnLooseFoe(n === 0 ? type : pickFoeKin(type, level), spot.at, { yawRad: spot.yawRad, eliteFoe: elite && n === 0 })).catch((e) => console.warn('[search] a foe would not stand', e));
         }
       };
     } else if (outcome === 'loot') {
@@ -10164,8 +10196,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // intercept lives inside it, so a probe that killed a foe any
     // other way would be testing a path the game never takes.
     damageFoe,
-    spawnFoe: async (mobileType, pos, { gender = 'unspecified' } = {}) => {
-      return await buildFoeAt({ x: pos[0], y: pos[1], z: pos[2], mobileType, gender }, true, { feetGiven: true });
+    spawnFoe: async (mobileType, pos, { gender = 'unspecified', eliteFoe = false, forcedBossTraits = null, traits = undefined, level = undefined, champion = undefined } = {}) => {
+      return await buildFoeAt({ x: pos[0], y: pos[1], z: pos[2], mobileType, gender, eliteFoe: !!eliteFoe, forcedBossTraits, traits, level, champion }, true, { feetGiven: true });
     },
     // C10: the rig's clickAttack carries the sheathed gate the inline
     // version missed - a touch tap while sheathed no longer swings
@@ -10461,7 +10493,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // travel-on-load pends there alone).
       // AUDIT OH-F B2: and a load the drowned dungeon stands in (the abyss shares its template's key) - DFU REBUILDS on
       // every load (PlayerEnterExit.cs:453-457); a patch in place cannot undo a flooding, a rename, a destroyed light
-      if (opts.worldLoad && snap.locationKey != null && (snap.locationKey !== _locationKey || opts.loadRebuilds?.(snap))) {
+      if (opts.worldLoad && snap.locationKey != null && (snap.locationKey !== _locationKey || opts.loadRebuilds?.(snap) || madeOnOlderLand(snap) || !sameDayRoll(snap.dungeon?.dayRoll ?? null, dayRollOf(dfLocation)))) {   // a save from an older land or another lair epoch too: only the world's load carries it onto today's layout
         const k = key;
         Promise.resolve().then(() => opts.worldLoad(k));
         return;

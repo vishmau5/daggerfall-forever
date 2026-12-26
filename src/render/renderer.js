@@ -10,6 +10,7 @@
 import { CLOUD_SHADOW_GLSL, cloudFarOf } from './cloudShadow.js';   // EE5 / VC4: the cloud shadow's reader - VC6c's one home, shared with the air pass's shafts; OW-HORIZON: and the ground past its square
 import { BAYER_GLSL, DISSOLVE_GLSL } from './orderedDither.js';   // SHIP-FADE: the mesh shader's dissolve over the port's one bayer4
 import { pixelFadeShare } from './pixelFade.js';   // MID-RING: a just-built pixel's tint, eased out (a leaf)
+import { fitToTextureLimit } from '../formats/resample.js';   // a picture past the device's texture limit, shrunk to fit
 import { LPT_FS_HEAD, LPT_FS_KEEP, LPT_FS_TEXEL } from './lowPolyTreesGlsl.js';   // LPT1: a low-poly tree's fragment half, both lanes' billboard shaders
 import { LPT_IMPOSTOR_LIGHT } from '../world/lowPolyTrees.js';   // FLORA-GROUND: the sky's light a tree's faces take (a leaf: no imports of its own)
 import { FOG_GLSL } from './fogGlsl.js';
@@ -734,6 +735,7 @@ import { TextureSqueeze } from './textureSqueeze.js';   // TEXTURE-SQUEEZE
 import { billboardKey, sortByKey } from './billboardKey.js';   // AUDIT 68 S16-bbkey-stale-shadow-reach: the batch's texture key - one home with the two replays; LA-COST2: and the cutout pass's sort by it
 import { cullDisabled } from './frustum.js';   // PERF-CROWD2: the billboard pass culls for every host, so no host can forget to
 import { getPref } from '../systems/uiPrefs.js';   // GRAIN2: the ground-sharpness dial, read where the tile array is built
+import { paintedUpload, paintedGlow } from './paintedOverride.js';   // the player's own picture for one the port paints
 import { puddleProxyOn } from '../systems/weather/wetness.js';   // Full tier owns puddle colour; Wet keeps winGlint
 import { WET_PROXY_GATE } from './puddleProxyGlsl.js';
 
@@ -1753,6 +1755,7 @@ export class Renderer {
     const gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' });
     if (!gl) throw new Error('WebGL2 required');
     this.gl = gl;
+    this._textureLimit = 0;   // MAX_TEXTURE_SIZE, read on the first upload (textureLimit)
     this._shadowCacheWanted = true;   // SC1: the static shadow cache's door (setShadowCache - the lane's install reads the page's, shadowPass.js shadowCacheOn); CACHE-COPY: on, as SC1 built it
 
     // EL1: THE WORLD PROGRAM SET - mesh, character, billboard, terrain -
@@ -1865,6 +1868,14 @@ export class Renderer {
     this._wl = new WindowLightPass(gl, { activeTexture: (u) => this._activeTexture(u) });
     this._wlGlass = (k) => (this.windowMasks?.has(k) ? 'window' : this.glassMasks?.has(k) || this._cutoutKeys.has(k) ? 'glass' : null);   // a resolved key's glass
     this._wlKind = null; this._wlLive = false; this._wlSun = null; this._wlNow = 0; this._wlViewport = null;
+    this._wlEyeScratch = [0, 0, 0];
+    this._wlDecOut = [0, 0, 0];
+    this._wlFrameOpts = { kind: '', eye: this._wlEyeScratch, view: null, proj: null, now: 0, lamp: null, shadows: false, glass: null, decode: null, dayOnly: false };
+    this._wlDecodeFn = (c) => this._lane.decode3(c, this._wlDecOut);
+    this._wlUploads = [
+      { sp: null, row: WL_GRID_ROW, base: WL_LIST_BASE },
+      { sp: null, row: WL_FAR_GRID_ROW, base: WL_FAR_LIST_BASE },
+    ];
     this._rwMode = 'off';   // the Real windows row as a host last said it (setWindowRooms, captureOutsideLight)
     this._cutoutKeys = new Set();
     /** @type {((archive: number, record: number) => boolean) | null} */
@@ -2935,21 +2946,52 @@ export class Renderer {
     return wlKindFor(e && e[0] + e[1] + e[2] > 0 ? 'street' : 'inside', light, wlDayShare(this._wl?.outside) > 0);   // AUDIT FB1031 L1: Day only while the day has a share - the frame fades by it
   }
 
+  /** Static prop batch helper: skips per-prop CULL_FACE and VAO teardown/rebind inside drawCharacter. */
+  beginStaticCharBatch() {
+    if (this._inCharBatch) return false;
+    this._inCharBatch = true;
+    return true;
+  }
+  endStaticCharBatch() {
+    if (!this._inCharBatch) return;
+    this._inCharBatch = false;
+    const gl = this.gl;
+    if (gl) {
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      this._tex0Bound = null;
+      this._bindVao(null);
+      gl.enable(gl.CULL_FACE);
+    }
+  }
+
   /** WL1: THE FRAME'S WINDOW LIGHTS (render/windowLight.js WindowLightPass.frame), their band of LC1's grid up and its
    *  frame set for the viewport this frame draws into (the view out's own target). Answers whether any light stands. */
   _wlFrame(kind, proj, view) {
     const now = this._wlNow, v = view;
-    const eye = [-(v[0] * v[12] + v[1] * v[13] + v[2] * v[14]), -(v[4] * v[12] + v[5] * v[13] + v[6] * v[14]), -(v[8] * v[12] + v[9] * v[13] + v[10] * v[14])];
+    const eye = this._wlEyeScratch;
+    eye[0] = -(v[0] * v[12] + v[1] * v[13] + v[2] * v[14]);
+    eye[1] = -(v[4] * v[12] + v[5] * v[13] + v[6] * v[14]);
+    eye[2] = -(v[8] * v[12] + v[9] * v[13] + v[10] * v[14]);
     const room = kind === 'street' ? roomLightFor(this._windowEmission, this._ambient) : null;
-    const n = this._wl.frame({
-      kind, eye, view, proj, now, lamp: room?.night ? room.lamp : null, shadows: !!this._wlSun,
-      glass: this._wlGlass,
-      decode: this._lane ? (c) => this._lane.decode3(c, [0, 0, 0]) : null,
-      dayOnly: windowLightMode() === 'day',   // AUDIT FB1031 L1: Day only fades the light by the day's share
-    });
+    const wlFrameOpts = this._wlFrameOpts;
+    wlFrameOpts.kind = kind;
+    wlFrameOpts.eye = eye;
+    wlFrameOpts.view = view;
+    wlFrameOpts.proj = proj;
+    wlFrameOpts.now = now;
+    wlFrameOpts.lamp = room?.night ? room.lamp : null;
+    wlFrameOpts.shadows = !!this._wlSun;
+    wlFrameOpts.glass = this._wlGlass;
+    wlFrameOpts.decode = this._lane ? this._wlDecodeFn : null;
+    wlFrameOpts.dayOnly = windowLightMode() === 'day';
+    const n = this._wl.frame(wlFrameOpts);
     if (!n) return false;
     const gl = this.gl;
-    for (const { sp, row, base } of [{ sp: this._wl.space, row: WL_GRID_ROW, base: WL_LIST_BASE }, { sp: this._wl.farSpace, row: WL_FAR_GRID_ROW, base: WL_FAR_LIST_BASE }]) {   // LIGHT-REACH: and the far rows' band
+    const wlUploads = this._wlUploads;
+    wlUploads[0].sp = this._wl.space;
+    wlUploads[1].sp = this._wl.farSpace;
+    for (let ui = 0; ui < 2; ui++) {   // LIGHT-REACH: and the far rows' band
+      const { sp, row, base } = wlUploads[ui];
       this._activeTexture(gl.TEXTURE0 + CLUSTER_GRID_UNIT);
       gl.bindTexture(gl.TEXTURE_2D, this._clusterTex.grid);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, row, CLUSTER_GRID_W, CLUSTER_GRID_H, gl.RG_INTEGER, gl.UNSIGNED_SHORT, sp.grid);
@@ -4113,8 +4155,10 @@ export class Renderer {
       this.stats.texBinds++; this.stats.draws++;
     }
     if (glow) this._drawWeaponGlows(mesh, modelMatrix, skin, true);
-    gl.bindTexture(gl.TEXTURE_2D, null);
-    this._tex0Bound = null;   // PERF-TEX3: this path owns unit 0 - the shadow may not speak for it
+    if (!this._inCharBatch) {
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      this._tex0Bound = null;   // PERF-TEX3: this path owns unit 0 - the shadow may not speak for it
+    }
     gl.uniform1f(c.useTex, 0);
     gl.uniform1f(c.alphaCut, 0);
     if (skin) {
@@ -4125,12 +4169,15 @@ export class Renderer {
       this._skinUnitHolds = this._skinIdentity;
     }
     this._activeTexture(gl.TEXTURE0);
-    this._bindVao(null);
+    if (!this._inCharBatch) this._bindVao(null);
     // MAC-Q: the rig's particle effects, over the body, in the same pass -
     // never recorded for the shadows (a flame casts none in the reference
     // either: osgParticle draws in the transparent bin)
-    if (mesh.effects && mesh.effects.length) this._drawParticleEffects(mesh, modelMatrix);
-    gl.enable(gl.CULL_FACE);
+    if (mesh.effects && mesh.effects.length) {
+      if (this._inCharBatch) this._bindVao(null);
+      this._drawParticleEffects(mesh, modelMatrix);
+    }
+    if (!this._inCharBatch) gl.enable(gl.CULL_FACE);
   }
 
   /**
@@ -4431,7 +4478,6 @@ export class Renderer {
     // rigs uploaded is forgotten on the way in, and this one on the way out (the finally). Only the character
     // program draws in here, and the borrows are all put back, so the other three blocks stand.
     this._cFrameStamp = -1;
-    this._charQuadVerts = null;
     // AUDIT 65 RS-2: EVERY borrow above is returned in ONE finally, the
     // GL state first and the JS caches after. drawCharacter dereferences
     // the mesh (`mesh.vao`, `mesh.ranges`), so it can throw, and the
@@ -4463,7 +4509,6 @@ export class Renderer {
       this._proj = sp; this._view = sv; this._fogMode = sf; this._dwFog[0] = sw; this._haze[4] = sh;
       this._spriteDepth--;   // AUDIT-EL F2
       this._cFrameStamp = -1;
-    this._charQuadVerts = null;   // LA-COST1: the sprite's block is no world rig's
       if (sd) { this._cloudShadow = sd; this._csStamp++; }
     }
     return cs.tex;
@@ -4530,10 +4575,42 @@ export class Renderer {
         const n = packSpriteTiles(items, at, S);
         const tex = this._renderCharacterSpriteTiles(items, at, at + n);
         binds++;
-        for (let i = at; i < at + n; i++) {
-          const it = items[i], q = it.quad;
-          this.drawCharacterSpriteQuad(tex, q.at, q.halfW, q.halfH, q.right, it.pw / S, it.ph / S,
-            q.hitFlash, q.conceal, q.up, [it.tx / S, it.ty / S], q.fx, q.depth);   // MWNPC5: and its tells; BODY-DEPTH: and where its texels stand
+        const gl = this.gl;
+        let hoisted = false;
+        try {
+          if (gl && n > 1 && this._ensureCharQuadProgram) {
+            this._close2D();
+            this._ensureCharQuadProgram();
+          }
+          if (gl && n > 1 && this._charQuad && this._charQuadVAO) {
+            this._use(this.charQuadProgram);
+            const c = this._charQuad;
+            gl.uniformMatrix4fv(c.proj, false, this._proj);
+            gl.uniformMatrix4fv(c.view, false, this._view);
+            this._bindTex0(tex);
+            this.stats.texBinds++;
+            gl.uniform1i(c.tex, 0);
+            this._uploadFog(this._charQuad);
+            const dtex = this._csRT?.depth ?? null;
+            if (dtex) { this._bindEmission(dtex); this._depthOnUnit1 = true; }
+            gl.uniform1i(c.depthTex, 1);
+            this._bindVao(this._charQuadVAO);
+            gl.bindBuffer(gl.ARRAY_BUFFER, this._charQuadVBO);
+            gl.disable(gl.CULL_FACE);
+            this._charQuadBatchActive = true;
+            hoisted = true;
+          }
+          for (let i = at; i < at + n; i++) {
+            const it = items[i], q = it.quad;
+            this.drawCharacterSpriteQuad(tex, q.at, q.halfW, q.halfH, q.right, it.pw / S, it.ph / S,
+              q.hitFlash, q.conceal, q.up, [it.tx / S, it.ty / S], q.fx, q.depth);   // MWNPC5: and its tells; BODY-DEPTH: and where its texels stand
+          }
+        } finally {
+          if (hoisted) {
+            this._charQuadBatchActive = false;
+            gl.enable(gl.CULL_FACE);
+            this._bindVao(null);
+          }
         }
         at += n;
       }
@@ -4556,8 +4633,8 @@ export class Renderer {
     const sw = this._dwFog[0], sh = this._haze[4];   // BANTHA1: the haze borrowed off with the fogs
     this._fogMode = 0; this._dwFog[0] = 0; this._haze[4] = 0;
     this._cFrameStamp = -1;
-    this._charQuadVerts = null;   // LA-COST1: the first tile uploads the frame's character block once for the batch
     this._spriteDepth++;
+    this._inCharBatch = true;
     try {
       const c = this._char;
       for (let i = from; i < to; i++) {
@@ -4577,13 +4654,17 @@ export class Renderer {
         if (it.also) for (const o of it.also) this.drawCharacter(o.mesh, o.model);   // COATS3D: a rider's horse, in the rider's picture
       }
     } finally {
+      this._inCharBatch = false;
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      this._tex0Bound = null;
+      this._bindVao(null);
+      gl.enable(gl.CULL_FACE);
       gl.disable(gl.SCISSOR_TEST);
       gl.bindFramebuffer(gl.FRAMEBUFFER, this._frameFbo ?? null);
       this._restoreWorldViewport();
       this._proj = sp; this._view = sv; this._fogMode = sf; this._dwFog[0] = sw; this._haze[4] = sh;
       this._spriteDepth--;
       this._cFrameStamp = -1;
-    this._charQuadVerts = null;
     }
     return cs.tex;
   }
@@ -4593,18 +4674,44 @@ export class Renderer {
    *  to leave the GPU as an image. Y is flipped on the way out (GL rows
    *  run bottom-up); the RT is borrowed and returned exactly as above. */
   renderCharacterSpriteImage(mesh, modelMatrix, proj, view, pw, ph, { studio = true } = {}) {
-    this._close2D();   // PERF-2D: the baseline back, before anything that needs it
+    this._drawSpriteImage(mesh, modelMatrix, proj, view, pw, ph, studio);
     const gl = this.gl;
-    // PX23 (Mac: the new sprites and the character display are quite
-    // dark in the inventory): THE IMAGE IS LIT BY A STUDIO, NOT BY THE
-    // WORLD. The sprite pass reads the frame's lighting - a dungeon's
-    // ambient, a night's sun - which is right for a body standing in
-    // that world and wrong for a picture on a UI panel. So the UI
-    // read-back borrows the frame's light state, sets a neutral studio
-    // (a bright even ambient, a full key light from the camera's own
-    // direction, no point lights, no indirect) and returns every value
-    // afterward, the same borrow-and-return the sprite RT already does
-    // for the clear colour.
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this._charSpriteRT().fbo);
+    const raw = new Uint8Array(pw * ph * 4);
+    // AUDIT 65 RS-2: the read-back's own bind is returned in a finally
+    // for the same reason the sprite pass's is - this one runs under
+    // itemIcon's catch too.
+    try { gl.readPixels(0, 0, pw, ph, gl.RGBA, gl.UNSIGNED_BYTE, raw); }
+    finally { gl.bindFramebuffer(gl.FRAMEBUFFER, this._frameFbo ?? null); }   // EL4
+    return this._topRowFirst(raw, pw, ph);
+  }
+
+  /** renderCharacterSpriteImage for a caller that can wait: drawn now, its pixels collected on a later frame, so the page
+   *  never stops for the GPU. `readLater` is pixelReadback.js's readPixelsLater, handed in by the caller: the renderer is in
+   *  the page's first load, which takes on no file it can do without. The mesh and its textures may be let go as soon as
+   *  this returns.
+   *  @returns {Promise<{ width: number, height: number, data: Uint8ClampedArray }|null>} null when the context is lost */
+  async renderCharacterSpriteImageLater(readLater, mesh, modelMatrix, proj, view, pw, ph, { studio = true } = {}) {
+    this._drawSpriteImage(mesh, modelMatrix, proj, view, pw, ph, studio);
+    const gl = this.gl;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this._charSpriteRT().fbo);
+    let pixels;
+    try { pixels = readLater(gl, pw, ph); }
+    finally { gl.bindFramebuffer(gl.FRAMEBUFFER, this._frameFbo ?? null); }
+    const raw = await pixels;
+    return raw && this._topRowFirst(raw, pw, ph);
+  }
+
+  /** GL's pixels, the bottom row first, as a picture's. */
+  _topRowFirst(raw, pw, ph) {
+    const out = new Uint8ClampedArray(pw * ph * 4);
+    for (let y = 0; y < ph; y++) out.set(raw.subarray(y * pw * 4, (y + 1) * pw * 4), (ph - 1 - y) * pw * 4);
+    return { width: pw, height: ph, data: out };
+  }
+
+  /** A character drawn into the sprite target for a picture on a panel, lit by a STUDIO and not by the world. */
+  _drawSpriteImage(mesh, modelMatrix, proj, view, pw, ph, studio) {
+    this._close2D();   // PERF-2D: the baseline back, before anything that needs it
     const saved = studio ? {
       lightDir: this._lightDir, ambient: this._ambient, sunScale: this._sunScale,
       sunColor: this._sunColor, pointLights: this._pointLights, indirect: this._indirect,
@@ -4633,17 +4740,6 @@ export class Renderer {
       // every frame block binds the eye's own image again at its next draw
       if (studio) this._frameStamp++;
     }
-    const cs = this._charSpriteRT();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, cs.fbo);
-    const raw = new Uint8Array(pw * ph * 4);
-    // AUDIT 65 RS-2: the read-back's own bind is returned in a finally
-    // for the same reason the sprite pass's is - this one runs under
-    // itemIcon's catch too.
-    try { gl.readPixels(0, 0, pw, ph, gl.RGBA, gl.UNSIGNED_BYTE, raw); }
-    finally { gl.bindFramebuffer(gl.FRAMEBUFFER, this._frameFbo ?? null); }   // EL4
-    const out = new Uint8ClampedArray(pw * ph * 4);
-    for (let y = 0; y < ph; y++) out.set(raw.subarray(y * pw * 4, (y + 1) * pw * 4), (ph - 1 - y) * pw * 4);
-    return { width: pw, height: ph, data: out };
   }
 
   /** Composite the sprite into the world: camera-facing quad at the
@@ -4663,9 +4759,12 @@ export class Renderer {
    *  picture taken through the frame's own lens (characterSprite.js cropPicture), whose depth texel IS the frame's depth,
    *  written as it stands. */
   drawCharacterSpriteQuad(tex, center, halfW, halfH, right, u1 = 1, v1 = 1, hitFlash = 0, conceal = null, up = null, origin = null, fx = null, depth = null) {
-    this._close2D();   // PERF-2D: the baseline back, before anything that needs it
+    const hoisted = !!this._charQuadBatchActive;
     const gl = this.gl;
-    this._ensureCharQuadProgram();
+    if (!hoisted) {
+      this._close2D();   // PERF-2D: the baseline back, before anything that needs it
+      this._ensureCharQuadProgram();
+    }
     const [cx, cy, cz] = center, [rx, ry, rz] = right;   // BODY-CROP: a cropped picture's right is the view's own, which may tilt; every card's is level
     const ux = up ? up[0] * halfH : 0, uy = up ? up[1] * halfH : halfH, uz = up ? up[2] * halfH : 0;
     const v = (this._charQuadVerts ??= new Float32Array(20));
@@ -4673,14 +4772,16 @@ export class Renderer {
     v[5] = cx - rx * halfW + ux; v[6] = cy - ry * halfW + uy; v[7] = cz - rz * halfW + uz; v[8] = 0; v[9] = v1;
     v[10] = cx + rx * halfW + ux; v[11] = cy + ry * halfW + uy; v[12] = cz + rz * halfW + uz; v[13] = u1; v[14] = v1;
     v[15] = cx + rx * halfW - ux; v[16] = cy + ry * halfW - uy; v[17] = cz + rz * halfW - uz; v[18] = u1; v[19] = 0;
-    this._use(this.charQuadProgram);
     const c = this._charQuad;
-    gl.uniformMatrix4fv(c.proj, false, this._proj);
-    gl.uniformMatrix4fv(c.view, false, this._view);
-    this._bindTex0(tex);   // PERF-TEX3
-    gl.uniform1i(c.tex, 0);
+    if (!hoisted) {
+      this._use(this.charQuadProgram);
+      gl.uniformMatrix4fv(c.proj, false, this._proj);
+      gl.uniformMatrix4fv(c.view, false, this._view);
+      this._bindTex0(tex);   // PERF-TEX3
+      gl.uniform1i(c.tex, 0);
+    }
     gl.uniform1f(c.hitFlash, hitFlash > 0 ? hitFlash : 0);   // HITFLASH1: a struck Morrowind body's red (0 for every other sprite)
-    this._uploadFog(this._charQuad);
+    if (!hoisted) this._uploadFog(this._charQuad);
     gl.uniform4f(c.conceal, conceal ? conceal.mode : 0, conceal ? conceal.alpha : 0, conceal ? conceal.t : 0, conceal ? conceal.phase : 0);   // INVIS-LOOK: plain unless a concealed body says otherwise
     gl.uniform2f(c.span, u1, v1);   // INVIS-LOOK: the RT's sub-rect, so the ripple is the sprite's own
     gl.uniform2f(c.origin, origin ? origin[0] : 0, origin ? origin[1] : 0);   // MWNPC2: and where it starts
@@ -4691,21 +4792,28 @@ export class Renderer {
     // BODY-DEPTH: the target's depth on unit 1 whenever the target stands (unit 1's one door and its shadow - the sampler
     // never reads a texture the frame is drawing into), read only when this picture says where its texels stand
     const dtex = this._csRT?.depth ?? null;
-    if (dtex) { this._bindEmission(dtex); this._depthOnUnit1 = true; }   // let go before the target is drawn into (_charSpriteRT)
-    gl.uniform1i(c.depthTex, 1);
+    if (!hoisted) {
+      if (dtex) { this._bindEmission(dtex); this._depthOnUnit1 = true; }   // let go before the target is drawn into (_charSpriteRT)
+      gl.uniform1i(c.depthTex, 1);
+    }
     const dp = dtex && depth ? depth : null, ray = dp && !dp.window ? dp : null;   // BODY-CROP: a window's depth is read as it stands, along no ray
     gl.uniform4f(c.depthK, ray ? ray.near : 0, ray ? ray.range : 0, ray ? ray.base : 0, dp ? (dp.window ? 2 : 1) : 0);
     gl.uniform3f(c.depthDir, ray ? ray.dir[0] : 0, ray ? ray.dir[1] : 0, ray ? ray.dir[2] : 0);
-    this._bindVao(this._charQuadVAO);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this._charQuadVBO);
+    if (!hoisted) {
+      this._bindVao(this._charQuadVAO);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this._charQuadVBO);
+    }
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, v);
-    gl.disable(gl.CULL_FACE);
+    if (!hoisted) gl.disable(gl.CULL_FACE);
     if (conceal) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); }   // INVIS-LOOK: the billboards' blended phase, its state
     gl.drawArrays(gl.TRIANGLE_FAN, 0, 4);
     if (conceal) { gl.depthMask(true); gl.disable(gl.BLEND); }
-    this.stats.texBinds++; this.stats.draws++;
-    gl.enable(gl.CULL_FACE);
-    this._bindVao(null);
+    if (!hoisted) this.stats.texBinds++;
+    this.stats.draws++;
+    if (!hoisted) {
+      gl.enable(gl.CULL_FACE);
+      this._bindVao(null);
+    }
   }
 
   /** PERF-WARM: build the character-sprite quad's program and VAO -
@@ -5695,6 +5803,11 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     this._uploadSink?.(false, key);
     return true;
   }
+  /** The largest texture this device takes on a side (MAX_TEXTURE_SIZE), read once; 2048 where it cannot say. */
+  textureLimit() {
+    if (!this._textureLimit) this._textureLimit = Number(typeof this.gl?.getParameter === 'function' ? this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE) : 0) || 2048;
+    return this._textureLimit;
+  }
   uploadTexture(archive, record, color32, opts = {}) {
     // (see textureParams below - the decision is pure and pinned there)
     // AUDIT 19 F10: the SAMPLING MODE is part of the key. The cache is
@@ -5719,7 +5832,9 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
       this.textures.delete(key);
       if (old) this.gl.deleteTexture(old);
     }
+    color32 = paintedUpload(this, archive, record, opts) ?? color32;   // a picture the port paints: the player's own in its place
     const gl = this.gl;
+    color32 = fitToTextureLimit(color32, this.textureLimit());   // a picture past what this device takes (a player's own, a mod's) is shrunk, never refused
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     this._tex0Bound = null;   // PERF-TEX3: this path owns unit 0 - the shadow may not speak for it
@@ -7362,6 +7477,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     if (opts.white) this.emissionWhite.add(key);
     if (opts.window) (this.windowMasks ??= new Set()).add(key);   // RW1: DFU's window mask - the rooms' glass outdoors, the street's indoors
     if (this.emissionTextures.has(key)) return this.emissionTextures.get(key);
+    color32 = paintedGlow(this, archive, record, color32, opts) ?? color32;   // and its glow, from the player's own picture
     const gl = this.gl;
     const tex = gl.createTexture();
     this._activeTexture(gl.TEXTURE1);
@@ -7946,8 +8062,8 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
   }
   /** Upload/cache a ground archive as a 64x64 TEXTURE_2D_ARRAY. */
-  uploadTileArray(archive, layers) {
-    const steps = this.uploadTileArraySteps(archive, layers);
+  uploadTileArray(archive, layers, opts) {
+    const steps = this.uploadTileArraySteps(archive, layers, opts);
     for (;;) { const r = steps.next(); if (r.done) return r.value; }
   }
 
@@ -7956,8 +8072,8 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
    *  scenes/groundSets.js), the array registered only once every layer and its mips stand, so nothing draws a half
    *  array. A Vanilla Enhanced twin is 112 layers of 256 texels, 29 MB, that went up inside one build. Each step binds
    *  the array again: a frame between two steps binds what it draws. uploadTileArray runs it to its end. */
-  *uploadTileArraySteps(archive, layers) {
-    if (this.tileArrays.has(archive)) return this.tileArrays.get(archive);
+  *uploadTileArraySteps(archive, layers, { replace = false } = {}) {
+    if (!replace && this.tileArrays.has(archive)) return this.tileArrays.get(archive);
     const gl = this.gl;
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex);
@@ -7970,7 +8086,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
       gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, w, h, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(layers[i].colors.buffer, layers[i].colors.byteOffset, w * h * 4));
       if ((i + 1) % TILE_LAYERS_A_STEP === 0 && i + 1 < layers.length) { yield; gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex); }
     }
-    if (this.tileArrays.has(archive)) { gl.deleteTexture(tex); return this.tileArrays.get(archive); }   // another upload of the key finished first (a caller that did not wait on this one)
+    if (!replace && this.tileArrays.has(archive)) { gl.deleteTexture(tex); return this.tileArrays.get(archive); }   // another upload of the key finished first (a caller that did not wait on this one)
     // GRAIN1 (2026-09-19, Mac: "distance terrian has a weird grain look"):
     // THE MIPMAP, AND WHY THE MAGNIFIER DOES NOT MOVE.
     //
@@ -8017,10 +8133,16 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     if (!this._retroMips) gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAX_LEVEL, 0);   // RETRO1: loaded under retro mode without mip maps (_applyRetroMips)
+    const prev = replace ? this.tileArrays.get(archive) : undefined;
     this.tileArrays.set(archive, tex);
     if (kept) this.squeezer.squeeze(tex, kept, w, h, { array: true, alive: () => this.tileArrays.get(archive) === tex });   // TEXTURE-SQUEEZE
     this._tileDims.set(archive, [w, h, layers.length]);   // PRECIP4
     this._arrLayers.set(tex, layers.length);   // AUDIT PRECIP GROUND-1: a twin's winter half is the texture's own fact
+    if (prev && prev !== tex) {
+      this.gl.deleteTexture(prev);
+      this._tArrayTex = null;
+      (this._tEcoTex ??= [null, null, null]).fill(null);
+    }
     return tex;
   }
 
@@ -9481,11 +9603,12 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     if (!wire && !noShadow && this._casting) this._shadows.recordMesh(mesh, modelMatrix, texRemap, 1 - (this._dissolve ?? 1));   // EL2; AUDIT BAY A12: a fading ship's share of her shadow; AUDIT WAGON-HITCH B2: never a grown mesh's
     this._bindVao(wire ? wireMesh.vao : mesh.vao);
     const sight = wire ? null : mesh.cellMask;   // TOWN-SIGHT (render/townSight.js): the squares of it to draw, this call's alone
+    let _anyEmis = false, _anyMiss = false, _emisDirty = mesh._evEmisGen !== this._texGen || mesh._evEmisRemap !== texRemap, _emisSubs = null;
     for (let smi = 0; smi < mesh.subMeshes.length; smi++) {
       const sm = mesh.subMeshes[smi];
       if (sight && sm.cellRuns) {
         if (sm._runsGen !== sight.gen) { sm._runs = runsUnder(sm.cellRuns, sight.mask, sm._runs, !!this._multi); sm._runsGen = sight.gen; }
-        if (!sm._runs.length) continue;
+        if (!sm._runs.length) { _anyMiss = true; continue; }   // out of sight: its glow is not known yet, so the mesh's list is not kept
       }
       // EV2: the resolved textures cache on the sub-mesh, stamped with
       // the texture generation and the remap's identity. The old body
@@ -9523,9 +9646,14 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
           if (sm._evCut) mesh._evAnyCut = true;   // the shadow replay draws this mesh's sub-meshes one by one, the cut ones cut
           sm._evGen = this._texGen;
           sm._evRemap = texRemap;
+          _emisDirty = true;
         }
       }
-      if (!tex) continue;
+      if (!tex) { _anyMiss = true; continue; }
+      if (_emisDirty && sm._evEmis && sm._evEmis !== this._blackTex && sm._evWin !== GLASS_INTERIOR) {
+        _anyEmis = true;
+        (_emisSubs ??= []).push(smi);
+      }
       // F49: an auto-emissive record's mask is its own albedo and wears
       // Color.white; only a window mask wears the window style.
       const emisColor = sm._evEmisWhite ? EMISSION_WHITE : this._windowEmission;
@@ -9553,6 +9681,17 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
       } else {
         gl.drawElements(gl.TRIANGLES, sm.primitiveCount * 3, gl.UNSIGNED_INT, sm.startIndex * 4);
         this.stats.draws++;
+      }
+    }
+    if (_emisDirty) {
+      if (_anyMiss) {
+        mesh._evAnyEmis = undefined;
+        mesh._evEmisSubs = null;
+      } else {
+        mesh._evAnyEmis = _anyEmis;
+        mesh._evEmisSubs = _anyEmis ? _emisSubs : null;
+        mesh._evEmisGen = this._texGen;
+        mesh._evEmisRemap = texRemap;
       }
     }
     if (this._rwModeUp > 0 || this._rwCutUp > 0) this._rwRest();   // RW1: no other draw on the mesh program inherits a window mode or a cutout

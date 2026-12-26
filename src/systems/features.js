@@ -205,6 +205,17 @@ const CHAPTER_SEASON_LENGTH_TIERS = Object.freeze([
   tier('year', () => t('features.dffChapterSeasonLength.year', '1 year (48 weeks)')),
 ]);
 
+const OFFLINE_MARKET_TIERS = Object.freeze([
+  tier('off', () => t('features.dffOfflineMarket.off', 'Off')),
+  tier('standard', () => t('features.dffOfflineMarket.standard', 'Standard')),
+  tier('abundant', () => t('features.dffOfflineMarket.abundant', 'Abundant')),
+]);
+
+const OFFLINE_MARKET_REACH_TIERS = Object.freeze([
+  tier('region', () => t('features.dffOfflineMarketReach.region', 'Current region only')),
+  tier('neighbors', () => t('features.dffOfflineMarketReach.neighbors', 'Region & neighbors')),
+]);
+
 const LT_LOCATION_COOLDOWN_TIERS = Object.freeze([
   tier(120, () => t('features.ltLocationCooldown.2h', '2 Hours')),
   tier(480, () => t('features.ltLocationCooldown.8h', '8 Hours')),
@@ -224,6 +235,32 @@ const REGION_RISK_TIERS_UI = Object.freeze([
   tier('off', () => t('features.regionalRiskZones.off', 'Off (Uniform)')),
   tier('standard', () => t('features.regionalRiskZones.standard', 'Standard')),
   tier('harsh', () => t('features.regionalRiskZones.harsh', 'Harsh')),
+]);
+
+const RISK_HOTSPOTS_TIERS_UI = Object.freeze([
+  tier('off', () => t('features.dffRiskHotspots.off', 'Off')),
+  tier('immersive', () => t('features.dffRiskHotspots.immersive', 'Immersive')),
+  tier('always', () => t('features.dffRiskHotspots.always', 'Always Shown')),
+]);
+
+const HOTSPOT_STRENGTH_TIERS_UI = Object.freeze([
+  tier('mild', () => t('features.dffHotspotStrength.mild', 'Mild (+0.5 / +1)')),
+  tier('standard', () => t('features.dffHotspotStrength.standard', 'Standard (+1 / +2)')),
+  tier('brutal', () => t('features.dffHotspotStrength.brutal', 'Brutal (+2 / +3)')),
+]);
+
+const HOTSPOT_DENSITY_TIERS_UI = Object.freeze([
+  tier('sparse', () => t('features.dffHotspotDensity.sparse', 'Sparse (1-2 / sector)')),
+  tier('balanced', () => t('features.dffHotspotDensity.balanced', 'Balanced (2-4 / sector)')),
+  tier('dense', () => t('features.dffHotspotDensity.dense', 'Dense (4-6 / sector)')),
+]);
+
+const HOTSPOT_ROTATION_TIERS_UI = Object.freeze([
+  tier('3', () => t('features.dffHotspotRotation.d3', '3 days')),
+  tier('7', () => t('features.dffHotspotRotation.d7', '7 days')),
+  tier('14', () => t('features.dffHotspotRotation.d14', '14 days')),
+  tier('30', () => t('features.dffHotspotRotation.d30', '30 days')),
+  tier('90', () => t('features.dffHotspotRotation.d90', '90 days')),
 ]);
 
 const HERO_THREAT_TIERS_UI = Object.freeze([
@@ -2897,6 +2934,63 @@ export const FEATURES = Object.freeze([
     control: Object.freeze({ store: 'prefs', key: 'regionalRiskZones', initial: 'standard', online: 'player', tiers: REGION_RISK_TIERS_UI }),
   }),
   Object.freeze({
+    id: 'dff-risk-hotspots',
+    group: 'combat',
+    get title() { return t('features.dffRiskHotspots.title', 'Risk Hotspots'); },
+    get note() { return t('features.dffRiskHotspots.note', 'Adds dangerous lore pockets, crisis epicenters, Biome Colossi, and Elite Halls across Tamriel. Immersive mode reveals them via exploration, taverns, Notice Boards, and Road Intel.'); },
+    get effect() { return t('features.dffRiskHotspots.effect', 'Takes effect immediately.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'dffRiskHotspots', initial: 'immersive', online: 'player', tiers: RISK_HOTSPOTS_TIERS_UI }),
+  }),
+  Object.freeze({
+    id: 'dff-hotspot-strength',
+    group: 'combat',
+    get title() { return t('features.dffHotspotStrength.title', 'Hotspot Strength'); },
+    get note() { return t('features.dffHotspotStrength.note', 'Controls enemy health, damage, and threat bonus inside active Risk Hotspots and their Elite Halls.'); },
+    get effect() { return t('features.combatLethality.effect', 'Takes effect for newly spawned enemies.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'dffHotspotStrength', initial: 'standard', online: 'player', tiers: HOTSPOT_STRENGTH_TIERS_UI }),
+  }),
+  Object.freeze({
+    id: 'dff-hotspot-density',
+    group: 'combat',
+    get title() { return t('features.dffHotspotDensity.title', 'Hotspot Density'); },
+    get note() { return t('features.dffHotspotDensity.note', 'Controls how many dynamic hotspots spawn per local 40x40 map-pixel travel sector in your current region.'); },
+    get effect() { return t('features.dffRiskHotspots.effect', 'Takes effect immediately.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'dffHotspotDensity', initial: 'balanced', online: 'player', tiers: HOTSPOT_DENSITY_TIERS_UI }),
+  }),
+  Object.freeze({
+    id: 'dff-hotspot-rotation',
+    group: 'combat',
+    get title() { return t('features.dffHotspotRotation.title', 'Hotspot Rotation'); },
+    get note() { return t('features.dffHotspotRotation.note', 'How many in-game days peacetime dynamic hotspots remain before shifting to new locations in your current region.'); },
+    get effect() { return t('features.dffRiskHotspots.effect', 'Takes effect immediately.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'dffHotspotRotation', initial: '14', online: 'player', tiers: HOTSPOT_ROTATION_TIERS_UI }),
+  }),
+  Object.freeze({
+    id: 'dff-outer-dungeon-rerolls',
+    group: 'world',
+    get title() { return t('features.dffOuterDungeonRerolls.title', 'Outer-Tamriel Dungeon Rerolls'); },
+    get note() { return t('features.dffOuterDungeonRerolls.note', 'Periodically rerolls dungeon type, layout, name, size (including rare Huge layouts), and treasure richness for lairs beyond the Iliac Bay. Active quests, saves, Recall anchors, and fallen heir remains lock their layout. Classic Smaller Dungeons still takes priority when enabled.'); },
+    get effect() { return t('features.dffOuterDungeonRerolls.effect', 'Takes effect immediately for unloaded lairs and on the next rotation.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({
+      store: 'prefs',
+      key: 'dffOuterDungeonRerolls',
+      initial: '14',
+      online: 'player',
+      tiers: Object.freeze([
+        tier('off', () => t('features.dffOuterDungeonRerolls.off', 'Off')),
+        tier('1', () => t('features.dffOuterDungeonRerolls.d1', 'Every day')),
+        tier('7', () => t('features.dffOuterDungeonRerolls.d7', 'Every 7 days')),
+        tier('14', () => t('features.dffOuterDungeonRerolls.d14', 'Every 14 days')),
+        tier('30', () => t('features.dffOuterDungeonRerolls.d30', 'Every 30 days')),
+      ]),
+    }),
+  }),
+  Object.freeze({
     id: 'hero-threat-scaling',
     group: 'combat',
     get title() { return t('features.heroThreatScaling.title', 'Hero Threat Scaling'); },
@@ -3233,6 +3327,20 @@ export const FEATURES = Object.freeze([
     control: Object.freeze({ store: 'prefs', key: 'mainStory', initial: false, online: 'player' }),
   }),
   Object.freeze({
+    id: 'alchemy-apparatus',
+    group: 'character',
+    get title() { return t('features.alchemyApparatus.title', 'Alchemy Apparatus'); },
+    get note() { return t('features.alchemyApparatus.note', 'Adds 5 tiers of Mortar and Pestle, Alembic, Retort, and Calcinator (up to legendary Secret Master tools). The Potion Maker uses the best of each kind in your pack or wagon.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({
+      store: 'prefs',
+      key: 'alchemyApparatus',
+      initial: true,
+      online: 'player',
+    }),
+  }),
+  Object.freeze({
     id: 'dff-offline-chapters',
     group: 'character',
     get title() { return t('features.dffOfflineChapters.title', 'Guild Chapters & Notice Boards'); },
@@ -3259,6 +3367,36 @@ export const FEATURES = Object.freeze([
       initial: 'month',
       online: 'player',
       tiers: CHAPTER_SEASON_LENGTH_TIERS,
+    }),
+  }),
+  Object.freeze({
+    id: 'dff-offline-market',
+    group: 'character',
+    get title() { return t('features.dffOfflineMarket.title', 'Offline Notice Board Market'); },
+    get note() { return t('features.dffOfflineMarket.note', 'Simulates regional adventurer loot, wayfarer finds, and local artisan wares on offline notice boards for gold, with in-game courier delivery.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({
+      store: 'prefs',
+      key: 'offlineMarket',
+      initial: 'standard',
+      online: 'player',
+      tiers: OFFLINE_MARKET_TIERS,
+    }),
+  }),
+  Object.freeze({
+    id: 'dff-offline-market-reach',
+    group: 'character',
+    get title() { return t('features.dffOfflineMarketReach.title', 'Market Courier Reach'); },
+    get note() { return t('features.dffOfflineMarketReach.note', 'Whether offline notice boards list wares from the current region only or also from neighboring regions delivered by courier.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({
+      store: 'prefs',
+      key: 'offlineMarketReach',
+      initial: 'neighbors',
+      online: 'player',
+      tiers: OFFLINE_MARKET_REACH_TIERS,
     }),
   }),
   Object.freeze({

@@ -9588,8 +9588,8 @@ prof.page.how.herbalism,"Tryk på brugstasten ved en urteplet i vildmarken. Almi
 prof.page.how.hunting,"Med en Flåkniv i din oppakning kan du flå et væsen, du har dræbt. Hold brugstasten ved linjens start, og træk kniven langs den. Bruger du kniven fra din genvejslinje eller en hurtigplads, holdes den for dig: følg linjen med blikket. Kadaverets liste lader dig også gennemsøge det."
 prof.page.how.logging,"Tryk på brugstasten ved et træ i vildmarken. Kræver en Brændeøkse i din oppakning. Kun nogle træer i hvert område kan fældes hver dag. Det virker også fra din genvejslinje eller en hurtigplads. Brugt fra din oppakning fortæller et værktøj blot, hvor det virker."
 prof.page.how.mining,"Tryk på brugstasten ved en malmåre eller en kampesten i vildmarken eller en åre i et fangehul. Kræver en Hakke i din oppakning. Det virker også fra din genvejslinje eller en hurtigplads. Brugt fra din oppakning fortæller et værktøj blot, hvor det virker."
-prof.page.how.miningGround,"Årer rummer højst Sølv, indtil tre forskellige spillere, hver med en konto, der er mindst en uge gammel, har samlet på den jord. Derefter kan Guld, Platin og Mithril i bjergene og regionens egen malm dukke op. Dybe årer i fangehuller kan rumme enhver af deres malme, blandt dem Dværgeskrot og Adamantium, i ethvert fangehul; kun et skovfangehuls Månesten venter på, at tre spillere samler i det. Peg på bar jord på verdenskortet for at se, hvad dens årer rummer, og om den er bevidnet endnu."
-prof.page.how.miningSurveyor,"Som {name} behøver du ingen vidner: dine årer kan give enhver malm, landet rummer. En regions egen malm kræver stadig de andre spillere."
+prof.page.how.miningGround,"Årer rummer deres klimas metaller overalt. Sjældne malme dukker kun op i de lande, der er kendt for dem. Dybe årer i fangehuller rummer enhver af deres malme. Peg på jorden på verdenskortet for at se dens malme."
+prof.page.how.miningSurveyor,Som {name} finder du sjældne malme dobbelt så ofte i dine årer.
 prof.page.how.outfitting,"Skrædderi kræver en væv: Tøjbutikker og dit hjem har en. Den garver skind til læder, væver Rodranker til Linned og spinder pelsskind til Uld. Den laver læderrustninger, tøj, tæpper og vægtæpper. Væverne sælger også Linned og Uld."
 prof.page.how.smithing,"Smed ved en esse: Våbensmede, Rustningssmede og dit hjem har en. Den smelter malm til barrer; dens ambolt laver våben, rustninger og værktøj, selv af rå malm. Smykker kræver en juvelerbænk, hos Pantelånere, i Juvelbutikker og i dit hjem."
 prof.page.jewel,"Juvelerbænken"
@@ -9754,7 +9754,7 @@ prof.page.unlocks.carpentry6,"Jerntræ, Spøgelsestræ: stave og buer"
 prof.page.unlocks.cooking1,"Jægergryde, Fiskerens aftensmad"
 prof.page.unlocks.cooking2,"Frugthavetærte"
 prof.page.unlocks.cooking6,"Arnens festmåltid"
-prof.page.unlocks.fishing1,"Rå fisk i alt vand; ekstra fisk fra en stime; en Perle eller en Slaughterfish til søs på bevidnet grund; et trofæ"
+prof.page.unlocks.fishing1,Rå fisk i alt vand; ekstra fisk fra en stime; en Sort Perle eller en Slaughterfish til søs; et trofæ
 prof.page.unlocks.herbalism1,"Almindelige urter og Kurvens føde"
 prof.page.unlocks.herbalism2,"Ualmindelige urter"
 prof.page.unlocks.herbalism3,"Sjældne urter"
@@ -13132,3 +13132,368 @@ dff.redMoon.red,"Der er ingen sol i dag. En rød måne står alene på himlen, o
 dff.redMoon.lord,"{name} er kommet efter dig. Dræb nekromantikeren, og de døde får fred."
 dff.redMoon.slain,Nekromantikeren er død. Gravene nær dig er stille resten af dagen.
 dff.redMoon.over,"Den røde måne går ned, og dens døde falder med den. Solen vil stå op igen."
+travelView.bandAvoided,Du undgik en omstrejfende flok fjender.
+travelView.ok,OK
+ketch.arrivedWest,"Himmelketchen er ankommet over {city}. Ankerliften er nede på markerne vest for byen."
+ketch.sightedWest,"Himmelketchen er i sigte vest for {city}."
+ketch.sky.sightedWest,"I sigte mod vest"
+world.landCarry.nearest,"Landet hinsides Iliac Bay har forandret sig, siden du sidst stod der. Du vågner i den nærmeste by."
+world.landCarry.questsEnded,"Landet hinsides Iliac Bay har forandret sig. Dine opgaver, hvis steder der er forsvundet, er afsluttet uden tab af anseelse."
+world.landCarry.town,"Landet hinsides Iliac Bay har forandret sig, siden du sidst stod der. Du vågner i {town}."
+combat.fistsForbidden,"Din klasse forbyder Nærkamp. Du kan ikke kæmpe med bare næver."
+stats.critWeak,"Kritisk svaghed: det, der rammer dig, gør dobbelt skade."
+eliteFoes.deathWard,"Elitefjender, mestre, bosser og Storkæmper er immune over for øjeblikkelig død."
+quickLoot.lootAll,"Tag alt"
+stats.breakdown.draw,"Træk"
+stats.breakdown.drawTip,"Denne bues tunge træk ganger skaden fra hvert skud."
+stats.shot.pace,"Fuld skade"
+stats.shot.paceTip,"Et skud tidligere end dette efter dit sidste mister 20 %, og 20 % mere for hvert hurtigt skud i træk, op til 80 %. Ringen ved sigtekornet fyldes, til dit næste skud gør fuld skade."
+stats.shot.paceValue,"ét skud pr. {seconds} s"
+features.dffRiskHotspots.title,Farezoner
+features.dffRiskHotspots.note,"Tilføjer farlige områder, krisecentre, biomkolosser og elitehaller i hele Tamriel. Fordybelsestilstand afslører dem via udforskning, kroer, opslagstavler og vejrygter."
+features.dffRiskHotspots.effect,Træder i kraft med det samme.
+features.dffRiskHotspots.off,Fra
+features.dffRiskHotspots.immersive,Fordybende
+features.dffRiskHotspots.always,Altid vist
+features.dffHotspotStrength.title,Zonestyrke
+features.dffHotspotStrength.note,"Styrer fjenders helbred, skade og trusselsbonus i aktive farezoner og elitehaller."
+features.dffHotspotStrength.mild,Mild (+0.5 / +1)
+features.dffHotspotStrength.standard,Standard (+1 / +2)
+features.dffHotspotStrength.brutal,Brutal (+2 / +3)
+features.dffHotspotDensity.title,Zonetæthed
+features.dffHotspotDensity.note,Hvor mange dynamiske farezoner der opstår pr. lokal 40x40 kortpixelsektor i din nuværende region.
+features.dffHotspotDensity.sparse,Sparsom (1-2 / sektor)
+features.dffHotspotDensity.balanced,Afbalanceret (2-4 / sektor)
+features.dffHotspotDensity.dense,Tæt (4-6 / sektor)
+features.dffHotspotRotation.title,Zonerotation
+features.dffHotspotRotation.note,Hvor mange spildage fredelige dynamiske zoner forbliver før de flytter sig i din nuværende region.
+features.dffHotspotRotation.d3,3 dage
+features.dffHotspotRotation.d7,7 dage
+features.dffHotspotRotation.d14,14 dage
+features.dffHotspotRotation.d30,30 dage
+features.dffHotspotRotation.d90,90 dage
+hotspots.hud.foot,Niveau {roman}
+hotspots.hud.crisisFoot,Krise · Niveau {roman}
+hotspots.hud.aria,"Farezone: {name}, niveau {roman}"
+hotspots.map.toggle,Zoner (R)
+hotspots.map.tip,Vis eller skjul opdagede farezoner på kortet
+hotspots.map.keyTitle,Fare
+hotspots.talk.topicLabel,Farlige egne
+hotspots.talk.reply,Rejsende advarer om {name} mod {dir} — niveau {roman}. Jeg har markeret det på kortet.
+hotspots.board.title,Spejderadvarsel: {name}
+hotspots.board.body,"Spejdere melder om øget fare ved {name} ({dir}, niveau {roman}). Rejs bevæbnet."
+hotspots.board.from,Lokal vagt
+hotspots.discover.log,Opdaget farezone: {name} (niveau {roman})
+hotspots.hall.name,Elitehal: {name}
+hotspots.hall.cleared,Elitehal ryddet: {name}!
+hotspots.colossus.spawned,En biomkolos rører på sig nær: {name}!
+hotspots.colossus.defeated,Biomkolos besejret: {name}!
+hotspots.threat.1,"folk siger, at vejene der er mere barske end normalt heromkring"
+hotspots.threat.2,"selv bevæbnede karavaner tænker sig om to gange, før de krydser der"
+hotspots.threat.3,få rejsende vender tilbage fra de egne uden ar
+hotspots.threat.4,"det er den mest dødbringende strækning, jeg nogensinde har hørt om"
+hotspots.threat.crisis,hele egnen ligger under en mørk skygge der
+hotspots.enter.1,Luften bliver anspændt nær {name}. Hold hånden tæt på stålet.
+hotspots.enter.2,"Du træder ind i {name}. Historier advarer om, at værre end banditter går her."
+hotspots.enter.3,En kulde lægger sig over {name}. Kun de modige eller desperate bliver længe.
+hotspots.enter.4,Du betræder {name}s forbandede jord. Døden lurer i enhver skygge.
+hotspots.enter.crisis,En tung uro hviler over {name}. Ulykke har ramt disse egne.
+hotspots.hud.t1,Uroligt vildnis
+hotspots.hud.t2,Farlig grund
+hotspots.hud.t3,Frygtet område
+hotspots.hud.t4,Forbandet jord
+hotspots.hud.crisis,Plaget land
+hotspots.hud.immersiveAria,{name} — {label}
+hotspots.npc.refuse.rude,Ligner jeg en spejder? Hold selv øje med vejene.
+hotspots.npc.refuse.neutral,Jeg har ikke hørt noget nævneværdigt uden for murene på det seneste.
+hotspots.npc.refuse.polite,"Jeg er bange for, at jeg ikke har pålidelige nyheder om fare derude, ven. Prøv en kroejer."
+hotspots.npc.mark,Folk hvisker om {name} mod {dir} — {threat}. Lad mig sætte et mærke på dit kort.
+hotspots.npc.rumor,"Hvis du rider mod {dir}, så pas på nær {name} — {threat}. Jeg kan ikke pege på det på pergament."
+hotspots.board.immersiveBody,Rejsende og spejdere advarer om {name} mod {dir} — {threat}. Hold klingen klar.
+hotspots.discover.immersiveLog,Dit kort har fået et nyt mærke: {name}.
+hotspots.hall.immersiveName,Dybe helligdom i {name}
+hotspots.hall.immersiveCleared,Mørket i {name} er blevet brudt!
+hotspots.colossus.immersiveSpawned,Jorden skælver — {colossus} hærger {name}!
+hotspots.colossus.immersiveDefeated,Vogteren af {name} er blevet fældet!
+hotspots.npc.allKnown,"Det lyder som om, du allerede kender hver en mørk krog af disse egne, rejsende."
+race.orc.name,Ork
+race.orc.home,Orsinium
+chargen.race.orc.home,Orkerne stammer fra Orsinium i Wrothgarian-bjergene i High Rock.
+chargen.race.orc.people,"Du tilhører et stærkt, grønhudet folk, berømt som frygtløse krigere og de dygtigste smede i Tamriel."
+chargen.race.orc.gifts,"Orker slår hårdt med økser og køller, modstår gift og sygdom og tåler bjergekulden."
+chargen.race.orc.ask,Skal din karakter være en ork?
+race.overhaul.desc.Orc,"Foretrukne våben: Økse & Slagvåben (træfsikkerhed og skade efter niveau). +10 Styrke & Udholdenhed, -10 Personlighed, -5 Viljestyrke. +30% gift- & sygdomsmodstand, +10° kuldetolerance, +8 rustning på alle dele, -50% varighed af rystelse (Jernholdning), +5 smedjekvalitet, -5 hos almuen / -10 hos købmænd & adel."
+menu.rail.replacements,"Erstatninger"
+menu.repl.allMetals,"Alle metaller"
+menu.repl.background,"Baggrund"
+menu.repl.body,"Krop"
+menu.repl.bodyFemaleBare,"Kvinde, uden tøj"
+menu.repl.bodyFemaleClothed,"Kvinde, påklædt"
+menu.repl.bodyMaleBare,"Mand, uden tøj"
+menu.repl.bodyMaleClothed,"Mand, påklædt"
+menu.repl.byMod,"{name} ({mod})"
+menu.repl.cart,"Vogn"
+menu.repl.casting,"Hænder ved trylleformel: {element}"
+menu.repl.childFaces,"Børneansigter"
+menu.repl.choose,"Vælg…"
+menu.repl.cifFile,"CIF-fil: {name}"
+menu.repl.cifShape,"Afvist: denne CIF-fils poster og billeder passer ikke til spillets {name}."
+menu.repl.cifSize,"Afvist: post {record} er {width} x {height}. Den skal være {sizes} eller større i samme forhold."
+menu.repl.cifTooBig,"Afvist: post {record} er {width} x {height}. Den er for stor til, at spillet kan læse den."
+menu.repl.claws,"Kløer i dyreskikkelse (førsteperson)"
+menu.repl.clear,"Ryd"
+menu.repl.clearAll,"Ryd alle"
+menu.repl.clearAllAsk,"Dette rydder alle de erstatninger, du har lavet i spillet. Er du sikker?"
+menu.repl.clearCif,"Ryd CIF"
+menu.repl.clearSelected,"Ryd valgte"
+menu.repl.climbGrip,"Næve på væggen"
+menu.repl.climbHands,"Klatrehænder"
+menu.repl.climbNote,"Tegn en venstre hånd. Spillet spejlvender den til den højre."
+menu.repl.climbReach,"Arm der rækker ud"
+menu.repl.cold,"Kulde"
+menu.repl.curses,"Figur: forbandelser"
+menu.repl.cut,"{name} (snit {number})"
+menu.repl.desert,"ørken"
+menu.repl.empty,"Her kan endnu intet erstattes."
+menu.repl.export,"Eksportér"
+menu.repl.exportFailed,"Eksporten kunne ikke gemmes. Intet blev skrevet."
+menu.repl.exported,"Eksporterede {count, plural, one {# erstatning} other {# erstatninger}} til {name}."
+menu.repl.exporting,"Eksporterer dine erstatninger…"
+menu.repl.fileTooLarge,"Afvist: filen er større end 64 MB."
+menu.repl.filter,"Filtrer"
+menu.repl.filterLabel,"Filtrer listen"
+menu.repl.fire,"Ild"
+menu.repl.firstPerson,"Førsteperson"
+menu.repl.firstPersonEnchanted,"Førsteperson, fortryllet"
+menu.repl.fpShared,"Alle våben af denne slags deler disse billeder."
+menu.repl.fromCif,"Fra din {name}"
+menu.repl.guard,"Byvagt"
+menu.repl.gunFrames,"Førstepersonsbilleder side om side"
+menu.repl.hands,"Hænder (førsteperson)"
+menu.repl.head,"Hoved"
+menu.repl.headsFemale,"Kvindehoveder"
+menu.repl.headsMale,"Mandshoveder"
+menu.repl.heldMap,"Kort i hænderne"
+menu.repl.heldMapNote,"Lad papiret blive, hvor det er. Kortet tegnes oven på det."
+menu.repl.horse,"Hest"
+menu.repl.import,"Importér"
+menu.repl.importedCount,"Importeret: {count, plural, one {# billede} other {# billeder}}."
+menu.repl.importedFiles,"Importeret: {count, plural, one {# CIF-fil} other {# CIF-filer}}."
+menu.repl.later,"En ændring ses, næste gang spillet indlæser billedet, fx i et nyt område eller efter en genindlæsning."
+menu.repl.layered,"Layered Gearing tegner dig til fods. Slå det fra på Skin-kortet for at se dette udseende."
+menu.repl.legendOverhaul,"Blå: ændret af en omarbejdning."
+menu.repl.legendOwn,"Grøn: din erstatning."
+menu.repl.loadCif,"Indlæs CIF…"
+menu.repl.magic,"Magi"
+menu.repl.mens,"{name} (herre)"
+menu.repl.mensCut,"{name} (herre, snit {number})"
+menu.repl.metal,"Metal"
+menu.repl.missile,"Trylleprojektil: {element}"
+menu.repl.morrowind,"En Morrowind-model tegner dette, så længe Morrowind-data er tilknyttet."
+menu.repl.morrowindNear,"Morrowind-modeller tegner de nærmeste. Resten bruger dit billede."
+menu.repl.mountain,"bjerg"
+menu.repl.needs,"Kræver en PNG på {sizes} eller større i samme forhold."
+menu.repl.next,"Næste billede"
+menu.repl.noClassic,"Dette billede findes ikke i dine spilfiler."
+menu.repl.none,"Ingen"
+menu.repl.noneReplaced,"Du har ikke erstattet noget på denne fane."
+menu.repl.notCif,"Afvist: filen er ikke en CIF."
+menu.repl.notPng,"Afvist: filen er ikke en PNG."
+menu.repl.notZip,"Afvist: filen er ikke en zip."
+menu.repl.onFoot,"Til fods: {look}"
+menu.repl.onHorse,"Til hest: {look}"
+menu.repl.onlyReplaced,"Vis kun erstattede"
+menu.repl.or," eller "
+menu.repl.original,"Original"
+menu.repl.overhaul,"Omarbejdning"
+menu.repl.painted.abyss,"Afgrunden: sale, trapper og revner"
+menu.repl.painted.blood,"Blod"
+menu.repl.painted.cairn,"Elitebruddet: Sjælegraven"
+menu.repl.painted.court,"Dagons brud: Det Brændende Hof"
+menu.repl.painted.figureheads,"Galionsfigurer"
+menu.repl.painted.fissures,"Messingkløfterne"
+menu.repl.painted.galleries,"Elitebruddet: De Knuste Gallerier"
+menu.repl.painted.gate,"Dagons brud: porten"
+menu.repl.painted.ghostfence,"Spøgelseshegnet"
+menu.repl.painted.guild,"Laugshaller: materialer"
+menu.repl.painted.ketch,"Himmelketchen"
+menu.repl.painted.remnants,"Afgrunden: rester"
+menu.repl.painted.shade,"Elitebruddet: Den Farlige Skygge"
+menu.repl.painted.starfall,"Stjernefald: de faldne stjerner"
+menu.repl.painted.wellhead,"Elitebruddet: Kaoskilden"
+menu.repl.paperDoll,"Figur: {race}"
+menu.repl.part,"{part}, billede {number} af {count}"
+menu.repl.partDown,"Hug nedad"
+menu.repl.partDownLeft,"Hug nedad og til venstre"
+menu.repl.partDownRight,"Hug nedad og til højre"
+menu.repl.partIdle,"Klar"
+menu.repl.partLeft,"Hug til venstre"
+menu.repl.partRight,"Hug til højre"
+menu.repl.partUp,"Hug opad"
+menu.repl.pause,"Pause"
+menu.repl.person,"{caption} ({archive}-{record})"
+menu.repl.personNumber,"Person {archive}-{record}"
+menu.repl.picture,"Billede {number} af {count}"
+menu.repl.pictureNumber,"Billednummer"
+menu.repl.play,"Afspil"
+menu.repl.poison,"Gift"
+menu.repl.previewAlt,"Din erstatning for {name}"
+menu.repl.previous,"Forrige billede"
+menu.repl.raceMan,"{race}, mand"
+menu.repl.raceWoman,"{race}, kvinde"
+menu.repl.rain,"regn"
+menu.repl.reading,"Læser billederne…"
+menu.repl.readingZip,"Læser {name}…"
+menu.repl.replacement,"Erstatning"
+menu.repl.riding,"Ridning (førsteperson)"
+menu.repl.shock,"Lyn"
+menu.repl.skippedCif,"{count, plural, one {# CIF-fil passer} other {# CIF-filer passer}} ikke til spillets."
+menu.repl.skippedShape,"{count, plural, one {# billede har en anden form} other {# billeder har en anden form}}."
+menu.repl.skippedTooBig,"{count, plural, one {# billede er for stort} other {# billeder er for store}} til, at spillet kan læse det."
+menu.repl.skippedUnknown,"{count, plural, one {# fil passer} other {# filer passer}} ikke til noget billede i spillet."
+menu.repl.skippedUnreadable,"{count, plural, one {# fil} other {# filer}} kunne ikke læses som PNG."
+menu.repl.specialFaces,"Særlige ansigter"
+menu.repl.spellIcons,"Trylleformelikoner"
+menu.repl.studio.carrack,"Karakken"
+menu.repl.studio.galleon,"Galeonen"
+menu.repl.studio.hangings,"Byernes gobeliner, bannere og tæpper"
+menu.repl.studio.largeboat,"Den store båd"
+menu.repl.studio.lefay,"LeFay-monumentet"
+menu.repl.studio.port,"Skibsværftet og fyrtårnet"
+menu.repl.studio.wagons,"Vogne, kærrer og karavanen"
+menu.repl.studio.yards,"Stalden, vognpladsen og snedkeriet"
+menu.repl.swamp,"sump"
+menu.repl.tab.enemies,"Fjender"
+menu.repl.tab.gear,"Udstyr"
+menu.repl.tab.items,"Genstande"
+menu.repl.tab.magic,"Magi"
+menu.repl.tab.npcs,"NPC'er"
+menu.repl.tab.player,"Spiller"
+menu.repl.tab.world,"Verden"
+menu.repl.talkFaces,"Samtaleansigter"
+menu.repl.temperate,"tempereret"
+menu.repl.texture,"Tekstur {number}"
+menu.repl.tooBig,"Afvist: billedet er {width} x {height}. Det er for stort til, at spillet kan læse det."
+menu.repl.townsman,"Byboer (mand), {race}: {look}"
+menu.repl.townswoman,"Byboer (kvinde), {race}: {look}"
+menu.repl.unreadable,"Afvist: billedet kunne ikke læses."
+menu.repl.vampireBackdrop,"Vampyrbaggrund"
+menu.repl.vampireHeads,"Vampyrhoveder"
+menu.repl.wereboar,"Varvildsvineform"
+menu.repl.wereboarDoll,"Varvildsvin"
+menu.repl.werewolf,"Varulveform"
+menu.repl.werewolfDoll,"Varulv"
+menu.repl.winter,"vinter"
+menu.repl.womens,"{name} (dame)"
+menu.repl.womensCut,"{name} (dame, snit {number})"
+menu.repl.worldSet,"{words} ({number})"
+menu.repl.wrongSize,"Afvist: billedet er {width} x {height}. Det skal være {sizes} eller større i samme forhold."
+menu.repl.zipKind,"Zip-fil"
+menu.repl.zipTooBig,"Afvist: et billede i denne zip er for stort."
+menu.repl.zipTooMuch,"Afvist: denne zip er for stor. Importér højst 1 GB og 20.000 filer ad gangen."
+features.dffOuterDungeonRerolls.title,Omrulning af fangehuller uden for bugten
+features.dffOuterDungeonRerolls.note,"Ændrer løbende type, opbygning, navn, størrelse (inklusive sjældne Enorme) og skatteigdom for huler uden for Iliacbugten. Aktive opgaver, gemte spil, Tilbagekaldelsesankre og arvingers rester låser planen. Klassiske mindre fangehuller har stadig forrang."
+features.dffOuterDungeonRerolls.effect,Træder i kraft straks for ikke-indlæste huler og ved næste rotation.
+features.dffOuterDungeonRerolls.off,Fra
+features.dffOuterDungeonRerolls.d1,Hver dag
+features.dffOuterDungeonRerolls.d7,Hver 7. dag
+features.dffOuterDungeonRerolls.d14,Hver 14. dag
+features.dffOuterDungeonRerolls.d30,Hver 30. dag
+dungeon.richness.rich,Glimt af glemte mønter og urørte kister hviler i støvet forude.
+dungeon.richness.poor,"Slidte fliser og plyndrede nicher tyder på, at ådselsædere allerede har tømt disse haller."
+dungeon.lair.recallShifted,"Gangene her har flyttet sig, siden du satte dit mærke; du ankommer ved indgangen."
+ore.tip.mainSource,Hovedkilde til {ores}
+ore.tip.rare,Sjældne årer: {ores}
+ore.tip.rich,{land}: {n} gange så mange årer
+race.imperial.name,Kejserlig
+race.imperial.home,Cyrodiil
+chargen.race.imperial.home,"Kejserlige stammer fra Cyrodiil, det kosmopolitiske hjerte i det tamrielske kejserrige."
+chargen.race.imperial.people,"Du tilhører et disciplineret, veltalende folk, kendt som skarpe diplomater, velhavende købmænd og standhaftige soldater i den kejserlige legion."
+chargen.race.imperial.gifts,"Kejserlige kæmper med øvet sværd-og-skjold-disciplin, udmærker sig i handel og overtalelse og nyder bred velvilje i civiliserede lande."
+chargen.race.imperial.ask,Skal din figur være en Kejserlig?
+race.overhaul.desc.Imperial,"Foretrukne våben: Langt sværd & stumpvåben (niveau-skaleret træf & skade). +10 Personlighed, +5 Held. +10 Handel & Etikette, +5 Gadesmarthed, +10 Købmænd & Adel / +5 Almue-anseelse. Legionens disciplin (med skjold): +6 Rustning på alle kropsdele, -25% blok- & skub-udmattelse, -25% rystelsesvarighed."
+item.appa.mortar.journeyman,Morter og støder (Svend)
+item.appa.mortar.master,Morter og støder (Mester)
+item.appa.mortar.grandmaster,Morter og støder (Stormester)
+item.appa.mortar.secretMaster,Morter og støder (Hemmelig Mester)
+item.appa.alembic.apprentice,Alembik (Lærling)
+item.appa.alembic.journeyman,Alembik (Svend)
+item.appa.alembic.master,Alembik (Mester)
+item.appa.alembic.grandmaster,Alembik (Stormester)
+item.appa.alembic.secretMaster,Alembik (Hemmelig Mester)
+item.appa.retort.apprentice,Retort (Lærling)
+item.appa.retort.journeyman,Retort (Svend)
+item.appa.retort.master,Retort (Mester)
+item.appa.retort.grandmaster,Retort (Stormester)
+item.appa.retort.secretMaster,Retort (Hemmelig Mester)
+item.appa.calcinator.apprentice,Kalcinator (Lærling)
+item.appa.calcinator.journeyman,Kalcinator (Svend)
+item.appa.calcinator.master,Kalcinator (Mester)
+item.appa.calcinator.grandmaster,Kalcinator (Stormester)
+item.appa.calcinator.secretMaster,Kalcinator (Hemmelig Mester)
+alch.appa.tier.apprentice,Lærling
+alch.appa.tier.journeyman,Svend
+alch.appa.tier.master,Mester
+alch.appa.tier.grandmaster,Stormester
+alch.appa.tier.secretMaster,Hemmelig Mester
+alch.appa.kind.mortar,Morter
+alch.appa.kind.alembic,Alembik
+alch.appa.kind.retort,Retort
+alch.appa.kind.calcinator,Kalcinator
+alch.appa.quality,Kvalitet {q}
+alch.appa.station,Station
+alch.appa.none,Ingen
+alch.appa.stat.mortar,Alle bryg +{p}% · Kraftig +{c}%
+alch.appa.stat.mortarUse,Åbner bærbar eliksirmager
+alch.appa.stat.alembicCut,Bivirkninger -{p}%
+alch.appa.stat.alembicPoison,Giftvarighed +{p}%
+alch.appa.stat.alembicSave,Renhed: spar ingrediens +{p}%
+alch.appa.stat.retort,Positive effekter +{p}%
+alch.appa.stat.calcinator,Alle effekter +{p}%
+alch.appa.short.potency,Styrke
+alch.appa.short.sideEffects,Bivirkninger
+alch.appa.short.poisonDur,Giftvarighed
+broker.coven.secretAppa,Hemmelig Mesters Udstyr
+broker.coven.secretAppaSub,10 Gløder + 2 Stjerneglas → Ukendt værktøj
+broker.coven.secretAppaDone,Alle {n}/{n} fundet — giver en tilfældig dublet
+broker.coven.gotSecretAppa,Pagten smugler dig: {name}.
+features.alchemyApparatus.title,Alkymiudstyr
+features.alchemyApparatus.note,"Tilføjer 5 niveauer af morter, alembik, retort og kalcinator (op til legendariske redskaber). Bruger det bedste af hver slags i oppakning eller vogn."
+features.dffOfflineMarket.title,Offline opslagstavlemarked
+features.dffOfflineMarket.note,"Simulerer bytte fra regionale eventyrere, rejsendes fund og lokale håndværkeres varer for guld med kurérlevering i spiltid."
+features.dffOfflineMarket.off,Fra
+features.dffOfflineMarket.standard,Standard
+features.dffOfflineMarket.abundant,Rigeligt
+features.dffOfflineMarketReach.title,Markedets kurérrækkevidde
+features.dffOfflineMarketReach.note,Om offline opslagstavler kun viser varer fra den nuværende region eller også fra naboregioner med kurér.
+features.dffOfflineMarketReach.region,Kun nuværende region
+features.dffOfflineMarketReach.neighbors,Region og naboer
+notice.tab.market,Marked
+market.offline.wayfarerOrigin,Forbipasserende rejsende
+market.offline.courierArrived,En kurér har leveret {name}.
+market.offline.gone,Dette opslag er ikke længere på tavlen.
+market.offline.noGold,Du har ikke nok guld til købet og kurérgebyret.
+market.offline.here,her
+market.offline.etaHours,"{hours, number} t"
+market.offline.etaDays,"{days, number} d"
+market.offline.endingSoon,udløber snart
+market.offline.daysLeft,"{days, number} d tilbage"
+market.offline.boughtHere,Købte {name} for {total}.
+market.offline.boughtCourier,Købte {name} for {total}. Kuréren ankommer om {eta}.
+market.offline.reachHere,Nuværende region
+market.offline.reachNeighbors,"Region og {count, number} naboer"
+market.offline.wallet,Dit guld (pung og bank): {gold}
+market.offline.viewGoods,Varer
+market.offline.viewCrafted,Håndværk
+market.offline.viewMaterials,Materialer
+market.offline.viewHistory,Historik
+market.offline.onTheRoad,På vej
+market.offline.arriving,ankommer nu
+market.offline.inTransitEta,{eta} tilbage
+market.offline.search,Søg
+market.offline.buy,Køb
+market.offline.regional,lokal specialitet
+market.offline.mastersWork,Mesterværk
+market.offline.noHistory,Ingen markedspriser registreret endnu.
+market.offline.recentTrades,Seneste køb
+market.offline.empty,Ingen varer matcher dine filtre på denne tavle.

@@ -18,6 +18,7 @@ import { DecisionBoxWindow } from '../ui/decisionBox.js';   // REST-WARN2: the P
 import { wildGiantsAt, WILD_GIANT_STAND_M, WILD_GIANT_RESPAWN_MS, giantGroundBlocked } from '../systems/wild/wildGiants.js';   // ZONE-GIANTS
 import { cyrodiilMask } from '../systems/wild/cyrodiilZone.js';   // WW-C2: the open zone is Cyrodiil's
 import { createZoneHalls } from './zoneHallsHost.js';   // WW-C2: the zone's halls and their ground, out of bootWorld   // ZONE-GIANTS
+import { createHotspotHalls } from './hotspotHallsHost.js';   // Wave 4C: offline Risk Hotspot Elite Halls
 import { pixelKeyText } from '../world/pixelKeys.js';   // PIXEL-KEYS: a built pixel's key text made once
 import { FORK_FLAGS } from '../config/forkFlags.js';
 import { discoverMods } from '../systems/mods/modRegistry.js';
@@ -62,7 +63,8 @@ import { attachTouch } from '../ui/touch/touch.js';
 import { attachGamepad, GLASS_PAD_ZOOM } from '../ui/gamepadInput.js';   // GP1: the pad speaks the same hooks - AUDIT CAPTAIN'S SEA S3: the glass's magnifying click
 import { BlocksFile } from '../formats/blocksFile.js';
 import { applyWodTerrain } from '../world/worldOfDaggerfall/wodTerrain.js';   // KIT91
-import { bindWorldDataBlocks, worldDataBlocksServing } from '../formats/worldData/worldDataReplacement.js';   // RR3b
+import { worldDataBlocksServing } from '../formats/worldData/worldDataReplacement.js';   // RR3b
+import { readWorldFiles, readWorldFilesBesideJoin, dilateWorldClimate } from './worldFilesHost.js';   // HOST-SPLIT: the world's first files, read and parsed
 import { customModelFor, hasCustomModel, customModelNeeds, classicModelIdOf } from '../world/customModels.js';   // ARENA1: RuntimeMaterials' ApplyClimate 0 - the colosseum wears its own pictures; AUDIT MERCHANT-YARDS G1: the yards measure the registered models
 import { isUndercroftDoor, undercroftLocation, isArenaUndercroft, standsArena, inArenaCell, ARENA_REGION, ARENA_LOCATION, ARENA_BLOCK, ARENA_GATE_PEOPLE } from '../world/arena/arenaCity.js';   // ARENA1: the undercroft's stair and its record, the city's cell; ARENA2: the colosseum's block in a built pixel, the Herald's place; ARENA-MAP: its name on the town map
 import { isFurnishing } from '../systems/decor/decorFurnish.js';   // ARENA2: a moved house's furniture back among the furnishings
@@ -70,6 +72,7 @@ import { createArenaBouts } from './arena/arenaBouts.js';   // ARENA2: the bout 
 import { createArenaSound } from '../systems/arena/arenaSound.js';   // ARENA2: the crowd, heard - built from DAGGER.SND's own voices
 import { arenaScoreSongs, ARENA_SCORE_SILENCE } from '../systems/arena/arenaScore.js';   // ARENA2: the march and the fanfare
 import { drawArenaHud } from '../ui/arena/arenaHud.js';   // ARENA2: the versus bar, the crowd's meter, the clock
+import { drainFoeFatigue, restoreFoeFatigue } from '../characters/enemy/foeFatigue.js';   // an empty foe staggers
 import { setPlayerBout, inBout } from '../characters/enemy/enemyTargets.js';   // ARENA2: the bout team's player arm; AUDIT ARENA-LADDER A2: a fighter on the sand is its bout's
 import { ARENA_GROUND_M } from '../systems/arena/arenaGround.js';   // CURSE-OFF-SAND: the curse's dead keep off the arena's grounds
 import { exhibitionFor, nextLadderBout, arenaLadderRestore, practiceBout } from '../systems/arena/arenaLadder.js';   // ARENA2: the hour's exhibition, the ladder's next bout
@@ -84,9 +87,8 @@ import { closeArenaDoor, arenaDoorOpen } from '../ui/arena/arenaDoor.js'; import
 import { cityFloorCentre, standsRail, SAND_R } from '../world/arena/arenaFloor.js';   // ARENA2: the city floor's sand, in its block's frame
 import { ARENA_TEXT } from '../systems/arena/arenaText.js';   // ARENA1: the Daggerfall Bank's letter
 import { moveArenaRecords, arenaHomeFor, emptyArenaScene } from '../systems/arena/arenaMove.js';   // ARENA1: a deed whose house the arena took, moved once; ARENA4b: and an online home, by its owner's client
-import { loadModWorldData, ensureWorldDataPack, worldDataPacksMissing, lastModWorldDataProfile, prefetchModWorldDataPacks } from './modWorldData.js';   // RR3b; WD3: a pack a save's pins let in
+import { ensureWorldDataPack, worldDataPacksMissing, lastModWorldDataProfile, prefetchModWorldDataPacks } from './modWorldData.js';   // RR3b; WD3: a pack a save's pins let in
 import { configureLayoutPins, layoutRecordsOf, pinsFrom, setLayoutPins, admitPinnedPacks, stampLayout, layoutStampOfMapId, layoutsMatch, HOME_LAYOUTS_WAIT_MS, HOME_LAYOUTS_RETRIES, PINS_DROPPED_LINE } from '../systems/layoutPins.js';   // WD3: a town keeps the layout a save's things were made in; FIELD BUGS 2026-10-07 CRATE-LAYOUT: a moved home's town, as it stands
-import { DFPalette } from '../formats/dfPalette.js';
 import { MapsFile, getWorldClimateSettings, longitudeLatitudeToMapPixel, getPixelFromPixelID, REGION_RACES, LOCATION_TYPES, CLIMATES, REGION_NAMES } from '../formats/mapsFile.js';   // SPAWNED-DUNGEONS1: the ocean gate and the synthesized location's region name
 import { questTracker } from '../ui/quest/questTracker.js';   // GUIDE5: the quest the player follows - its places, marked
 import { marksOn, questMapMarks } from '../ui/quest/questMarks.js'; import { boatCompassPoints } from '../ui/boatMarks.js';   // GUIDE5: where the quests point, on the held map and the compass; BOAT-MARK: where my boats lie, on the compass
@@ -94,7 +96,8 @@ import { settlementsOf, loadModRoads, retryModRoads, basicRoadsPathsPoint, WATER
 import { modSetting, modSettingsOf, modSettingsGeneration, MOD_SETTINGS, latchModLoaded } from '../systems/modSettings.js';   // ROADS 24; HCC: the mod's eight switches; CSA-D: a mod's title for the load's failure line; AUDIT PRE-MERGE 0928 S4: the next-load mods latched at mount
 import { hasPortFor, hasPort, setSeatHarbours, setWorldPorts, PORT_LOCATION_IDS } from '../systems/travel/travelPorts.js';   // AUDIT-RR2 G22: Travel Options' port list for RR's ship gate; SEAT2b part two: a members' Harbour among them (hasPortFor)
 import { WoodsFile, MAP_WIDTH, MAP_HEIGHT } from '../formats/woodsFile.js';
-import { buildTerrainIndices, isOutdoorWaterTile, TERRAIN_TILE_DIM, surfaceHeightAt, surfaceNormalAt, terrainSampleHeightAt, walkGroundAt } from '../world/terrain/terrainSurface.js';   // GRASS-LIT2: the ground's normal under a blade; SNOWFALL1: and a pixel's that keeps none; FLORA-GROUND: the ground's one law
+import { buildTerrainIndices, isOutdoorWaterTile, TERRAIN_TILE_DIM, surfaceHeightAt, surfaceNormalAt, terrainSampleHeightAt, walkGroundAt, convertTile } from '../world/terrain/terrainSurface.js';   // GRASS-LIT2: the ground's normal under a blade; SNOWFALL1: and a pixel's that keeps none; FLORA-GROUND: the ground's one law
+import { waterAt } from '../world/tamriel/tamrielWaters.js';   // CYRODIIL-WATERS: carved rivers and lakes past the Bay for spawn/band water checks
 import { waterUniforms, buildWaterIndices, waterSwitchOn } from '../render/waterSurface.js';   // WATER1: the enhanced water surface over the pixel's own grid; WATER-AUDIT: its own index set
 import { bedFields, sheetDepthsOf } from '../world/water/waterBed.js';   // WATER-NEXT 2: the bed under the water, carved for the eye alone (AUDIT WATER-NEXT H1: the cap's re-carve asks its depths)
 import { createRipples, createRippleStir, RIPPLE_SPAN, RIPPLE_CELLS, BOAT_STIR, BOAT_WAKE_SPEED } from '../world/water/waterRipples.js';   // WATER-NEXT 4: the rings and wakes
@@ -135,7 +138,13 @@ import {
 } from '../systems/living/quarantineGate.js';
 import { targetAimPoint, missileAimDirection, isLocalPlayerTarget, PLAYER_TARGET } from '../characters/enemy/enemyTargets.js';   // AUDIT WORLD6b-iii(a) C3: the ONE aim law for an enemy missile (the peer's transform, mine otherwise); HCC: CollectThreats' `senses.Target == player`
 import { setupExteriorQuestStaticNpcs } from '../characters/exteriorNpcs.js';   // C2 / AUDIT 26: RMBLayout's street StaticNPCs; E3: their quest pass
-import { installConsoleProbe, registerCommand, setDebugSceneContext, registerMiniDungeonRuntime } from '../systems/consoleCommands.js';   // E3: the console's door; CSA-C: the mod's commands
+import { installConsoleProbe, registerCommand, setDebugSceneContext, registerMiniDungeonRuntime, registerHotspotRuntime, registerOuterLairRuntime, registerGatherAuditRuntime } from '../systems/consoleCommands.js';   // E3: the console's door; CSA-C: the mod's commands
+import { veins as rolledVeins, trees as rolledTrees, herbPatches as rolledHerbs } from '../net/nodeLaw.js';
+import { regionalDraws, homeHerbDraws } from '../net/regionalNodes.js';
+import { createDungeonDayLocks } from './dungeonDayLocks.js';
+import { dayRollOf, sameDayRoll, lairEpochOf, outerDungeonRerollDays, OUTER_DUNGEON_REROLL_PREF } from '../world/dungeon/dungeonDayRoll.js';
+import { richnessKeyOf } from '../world/dungeon/dungeonRichness.js';
+import { lairCellOfId, lairPlaceId } from '../world/tamrielDungeons.js';
 import { registerTravelMapConsoleCommands } from '../ui/travel/travelMapWindow.js';   // E3: TravelMapConsoleCommands
 // E3: ...and the person HOST the quest machine's away arm writes through.
 // It is not interior law - it is the StaticNPC GameObject's one act,
@@ -175,8 +184,10 @@ import { createTownTable } from '../world/worldWide/townTable.js';   // WW7: a t
 import { createLivingTrips } from './livingWorld/livingTrips.js';   // WW1: the living world's towns and dungeons, off the registry; WW7-7: its trips' world, everywhere
 import { createWorldPorts, portIdOf, portIdOfLocation, COMPASS_WAYS } from '../world/worldWide/worldPorts.js';   // WW3: the world's ports past the Bay, off the registry
 import { rumareSeaPixel } from '../world/rumareWaters.js';   // RUMARE-WATER: the Imperial City's lake the sea's - its ports' shore, its voyages' water
-import { createWorldLanes, onWorldSea, bayLaneWater } from './naval/worldLanes.js';   // The Bay's packet lanes and the sea's past it, one book
+import { createWorldLanes, onWorldSea, bayLaneWaters } from './naval/worldLanes.js';   // The Bay's packet lanes and the sea's past it, one book
+import { createWorldLanesAhead } from './naval/worldLanesClient.js';   // the lanes past the Bay made on their own worker
 import { createKernelSea } from '../world/water/kernelSea.js';   // the lanes' and raiders' sea the ground the game builds
+import { travelWaterOf } from '../world/water/travelWater.js';
 import { stockShopShelf, shopBuysItem } from '../systems/shopStock.js';   // LW11: a caravan's counter, the shops' own roll
 import { townTrips as tripsOfTown, partyAt as livingPartyAt } from '../systems/livingWorld/trips.js';   // LW11: a merchant's trip, and where a party is
 import { createRoadFights, LIVE_M } from './roadFights.js';   // LW4b: a beset party's fight, stood live
@@ -351,12 +362,12 @@ import { createJungleHost } from './jungleHost.js';   // BANTHA1: Bantha's jungl
 import { canopyLight, canopyKey, canopyMoon } from '../world/jungle/jungleCanopy.js';   // VALENWOOD-CANOPY: the light under a closed canopy
 import { createJungleFloorHost, floorPictures } from './jungleFloorHost.js';   // BANTHA2: the jungle's floor - a second field of the grass
 import { createSnowCoverHost } from './snowCoverHost.js';
+import { createGrassGroundHost } from './grassGroundHost.js';   // the ground the grass asks, a frame at a time, and its worker's jobs
 import { createGroundSets } from './groundSets.js';   // OW-HITCH: a ground set made and uploaded a breath at a time (HOST-SPLIT)   // PRECIP4: the snow the ground keeps, about the player
 import { realForestsOn, roadVergesOn, climateBlendOn, jungleOn, jungleHazeOn } from './shared.js';   // FOREST1: the Real forests switch, and the places the woods hide; VERGE1: the clear roadsides' switch; ECOTONE1: the blended climates'
 import { landformsOn, tamrielLandOn, tamrielTraceOn, etherSeaOn, etherCrossOutOn, arenaPlacesOn } from './shared.js';   // LANDFORM1-3: the Landforms switch; TAMRIEL2: the land beyond the Bay's; TAMRIEL3: the trace's door; ETHER-SEA: the Eltheric Ocean's
-import { preloadTamrielTrace } from '../ui/tamrielTrace.js';   // TAMRIEL3: Daggerfall's own map of Tamriel, off the player's two files
+import { preloadLoreTrace, bayOfReads } from '../world/tamriel/loreTrace.js';   // the continent: the lore land seamed to the player's own Bay
 import { tamrielLandVersion } from '../world/tamriel/tamrielLand.js';   // WW2: which picture a theatre's gate scan read
-import { keptBayFit } from '../world/tamriel/bayFitKept.js';   // TAMRIEL3: where the Bay stands on it; FIRST-VISIT: kept across launches
 import { arenaPlaces, arenaPixels, setArenaStanding, pastBayLakeAt } from '../world/arenaPlaces.js';   // TESA1: the places on it (TESA12: the port's own); TESA2: the pixels they stand on
 import { arenaRoadsLayer, setArenaRoads } from '../world/arenaRoads.js';   // TESA4: the roads past the Bay's layer
 import { arenaTemplates, ARENA_LOAD_WAIT_MS } from '../world/arenaLocations.js';   // TESA2: the places stood, each a Daggerfall town or dungeon cloned
@@ -389,7 +400,8 @@ import { freePull } from '../systems/travel/freePull.js';   // OW-FREE-STRAIGHT,
 import { createGrantHost } from './grantHost.js';   // GRANT2-GRANT4: the spawn grants - my stands' and my reading of others' (bible/11-Multiplayer/Spawn-Grants.md)
 import { wireOwnerClock } from './ownerCatchUp.js';   // OWNER-CLOCK: my foes' steps on the clock their frames carry, and the street's kept to my frame's pace while anyone else is in my room
 import { createBootStart } from './bootStartHost.js';   // HOST-SPLIT: the boot's start, moved out of bootWorld
-import { isProvinceRegion, BAY_REGION_COUNT, theatreOfRegion } from '../formats/mapsTables.js';   // BAY-LEFT-B: a province's region the quest layer's table (the talk's Regional rows)
+import { isProvinceRegion, BAY_REGION_COUNT, theatreOfRegion, regionOfTheatre } from '../formats/mapsTables.js';   // BAY-LEFT-B: a province's region the quest layer's table (the talk's Regional rows)
+import { theatreAt } from '../world/worldWide/worldGrid.js';
 import { createCraftWritHost } from './craftWritHost.js';   // CRAFT-WRITS: the Work tab's crafting writs, handed over from the pack
 import { createSeasonBook } from './seasonBookHost.js';   // SEASON-BOOK: the laurel's boards, asked while its window is open
 import { rollNoticeDoors } from './rollNoticeHost.js';   // SEAT-WORDS / STANDING-WORDS: what the Roll's tracker says
@@ -547,7 +559,7 @@ import { brokerStock, brokerDay, brokerBought, makeBrokerSale, spendableStonesIn
 import {
   offlinePanoplyRows, buyOfflinePanoply, starglassCount, spendableStarglassIn,
   tradeableAethericsIn, exchangeStarglassForEmbers, exchangeStarglassForWitchPiece,
-  exchangeAethericForEmbers, exchangeEmberForPellets, exchangeDaedricReliquary,
+  exchangeAethericForEmbers, exchangeEmberForPellets, exchangeDaedricReliquary, exchangeSecretMasterApparatus,
 } from '../systems/sigil/offlineBroker.js';
 import { rollOfflinePreApotheosisSpoils } from '../systems/offlineRelicLoot.js';
 import { drawGateBanner } from '../ui/gate/gateBanner.js';
@@ -658,7 +670,7 @@ import { frameInterval, lastBusy, lendFrame, framesBegun } from '../systems/fram
 import { arrivalClampMinutes, playerTravelPosition, travelDays, setSeaTide } from '../systems/travel/travel.js';   // F-slice; F114: the ship-aware travel origin; SHIP-SAIL: the passage's days, as the map counts them
 import { TIDE_EFFECTS } from '../net/tideLaw.js';   // SEASON1 part two: a Storm Season's sea (Seats-Arc 9.3)
 import { hallOfRecordsWindow } from '../ui/hallOfRecords.js';   // SEASON1 part three: a seat's Chronicle as a book (Seats-Arc 9.2)
-import { hasSpecialAbility, SPECIAL_ABILITY } from '../systems/rest/rest.js';   // F-slice: the NoRegen restore gate
+import { restMagickaCeiling } from '../systems/rest/rest.js';   // the magicka a rest brings, a no-regen career's under its max
 import { buildingCompassDirection, directionHintString } from '../systems/talk/talk.js';   // wave 26: %di's remote arm + the region-faction search; the LOCAL arm beside it; SPAWNED-DUNGEONS2b: the same eight-word compass
 import { seasonValue, MINUTES_PER_DAY, dateFromClassicMinutes, dateTimeString, midDateTimeString } from '../systems/gameDate.js';   // AUDIT 23 (wts-1); Q4-v: the notebook's header shapes
 import { regionPriceAdjustment, worldPriceTiltOf, TRANSPORT_HORSE, TRANSPORT_SMALL_CART } from '../systems/shopStock.js';   // Q4-v: CreateGold's regional term (the shops' own producer); U41: Items.Contains(Transportation, ...)
@@ -822,7 +834,10 @@ import { UNITS_PER_METRE, CAMP_ROAD_CLEAR_M } from '../world/road/roadClearance.
 import { nearRoad } from '../world/road/roadBand.js';   // AUDIT TAMRIEL-WIDE C2: ROADS-CLEAR past the Bay
 import { gateClearFor, createGateClearSweep } from '../world/gate/gateClearance.js';   // GATE-CLEAR: WoD's rock off the day's Oblivion Gate
 import { raidMapMarks } from '../ui/eventMapMarks.js';   // EVENT-TIP: the towns under attack, on the held map
+import { createNearestFirstWalk } from './frameKept.js';   // the frame's pixel walk, kept and refilled when the order moves
 import { StreamingWorldState, TerrainSlots, worldCoordToMapPixel, locationWorldRect, isInLocationRect, mapPixelToWorldCoords, SCENE_MAP_RATIO } from '../world/streamingWorld.js';   // HCC: StreamingWorld.SceneMapRatio; AUDIT BRANCH (WoD) L1-3: DFU's terrain array; AUDIT 68 S22: the load list's one order
+import { createStreamOrder } from '../world/streamOrder.js';   // the build queue in view-first order: the ground underfoot, then what the player faces
+import { createLandFirst } from './landFirst.js';   // while the land near the player or in view is owed, the build first
 import { horseNameTooltip } from '../ui/horseNameTooltip.js';   // AUDIT HCC U6: the mod's HUD label, both skins
 import { createHorseCartPool, ownedLine } from './horseCartPool.js';
 import { wagonPoolDeps } from '../world/wagonModels.js';   // WAGONS1: the pool's two words, one seam for both hosts
@@ -844,6 +859,8 @@ import { recordWorldEvent } from '../systems/gameLog.js';
 import { EVENT_SOON_MS } from '../systems/eventBoard.js';   // AUDIT EVENTS1 A4: the board's horizon, the raids' look ahead
 import { localWhenText, gateEventId as gateLineId } from '../systems/eventTimers.js';   // AUDIT MINE-PERKS: a Motherlode's hour as the timers say a moment - this machine's clock, its weekday where it is not today
 import { takeFeastGift } from '../systems/cookItems.js';   // PROF9: a feast shared with the party at the table
+import { landCarried, landCarriedText } from './landCarryHost.js';   // a save from an older land past the Bay wakes in a town of today's
+import { carryPastLand } from '../world/tamriel/landCarry.js';   // and is carried before the character reads it
 import { packSavedFires, CAMP_TEXT } from '../systems/survival/camp.js';   // PROF9: C&C's Skillet widens the pan's window; AUDIT REST II H5: a dungeon save's fires carried out
 import { allyCastFrame } from '../systems/allyCast.js';   // PROF9: a feast reaches a party mate as ALLY-CAST's gift
 import { questActionsExtensionTemplates } from '../systems/quest/questActionsExtension.js';   // FORAGE1: QAE's four actions, which Foraging's quests say
@@ -932,7 +949,8 @@ import { horseOffsetHeight as csaHorseOffsetHeight } from '../ui/hud/hudLarge.js
 import { raycastColliders, rayBoxEntry, colliderPoses, invertAffine, BUILTIN_COLLIDER_MESHES, boxColliderTriangles } from '../world/prefabColliders.js';   // CSA-C: a boat's colliders under the ray; CSA-D: and in the world's collider
 import { DECK_STEP, DECK_HEADROOM, intoDeck, outOfDeck, mainLevel } from '../systems/naval/navalDeck.js';   // DECK-WALK: a body off her deck by more than a tread has left it; her deck's frame (AUDIT NAV2 F33: the headroom a deck point's ray starts under)
 import { warmAshesOn, LeaveShip, setWarmAshesHost, onPreFastTravel as warmAshesPreTravel, onPostFastTravel as warmAshesPostTravel, frame as warmAshesFrame, raidAtSea as warmAshesRaidAtSea, raidRefusal as warmAshesRaidRefusal, raidUnderWay as warmAshesRaidUnderWay, WA_RAID_QUESTS, WA_SEA_REGION } from '../systems/warmAshesShips.js';   // WA1: Warm Ashes - Ships, the ambush at sea; OWS3: its raid, seen coming; THE MERGE (NAV-D, OWS3): one raid at a time
-import { laneNetwork, laneWay, packetsAt, packetAt, LANE_DWELL_S } from '../systems/naval/seaLanes.js';   // SEA-LANES: the Bay's packets; LW5: where one is, and her dwell
+import { laneNetwork, laneWay, packetAt, LANE_DWELL_S } from '../systems/naval/seaLanes.js';   // SEA-LANES: the Bay's packets; LW5: where one is, and her dwell
+import { createLaneShips } from './naval/laneShips.js';   // the lanes' packets about the player, handed to the naval host
 import { raidersNear, raiderAt, raiderSight, chaseStep as raiderChaseStep, pixelOfNative, NATIVE_PIXEL as RAID_NATIVE_PIXEL, RAIDER_CONTACT_M, RAIDER_CONTACT_PLAY_M, RAIDER_CHASE_MPS, RAIDERS_WIRE_MAX, RAIDER_WORD_MS, raiderWordOf, validRaiderWord, raiderLifeOf, raiderNearMe, RAIDER_LIFE_MS } from '../systems/seaRaiders.js';   // OWS3: Warm Ashes' raiders on the Overworld's sea
 import { RAIDER_LEAD_S } from '../systems/naval/navalRaiders.js';   // NAV-R: a raider ship steers its seeded course this far on
 import { raidFrame as raidingPartiesFrame, raidState, raidActive, raidingPartiesOn, raidTimerList, raidRegionNow, raidDefendingHere, raidWireWord, raidObjWord, raidWasHeld, raidOffsetAll, raidPeerWord, raidRelayWord, raidTownsFor, raidPoolCleared, raidRelayState } from '../systems/raidingParties.js';   // RAID1: World Events - Raiding Parties, the towns' raids
@@ -1058,8 +1076,41 @@ import { createFirmamentBook, setFirmamentBook } from '../net/firmament/firmamen
 import { setFirmamentTree, setFirmamentOnline, setFirmamentOffline } from '../systems/firmamentLive.js';   // FIRM1: the tree in force, online alone
 import { isOfflineFirmamentActive, createOfflineFirmamentBook, initOfflineRenown, onOfflineFoeKilled, onOfflineQuestEnded, getActiveOfflineRecord, addOfflineRenownXp } from '../systems/offlineFirmament.js';
 import { recordQuestCompleted } from '../systems/apotheosis/apotheosisCore.js';
-import { isOfflineProfessionsActive, createOfflineProfBook, grantOfflineTrackXp } from '../systems/offlineProfessions.js';
+import {
+  HOTSPOT_SAVE_VENDOR,
+  HOTSPOT_PREF_MODE,
+  HOTSPOT_PREF_DENSITY,
+  HOTSPOT_PREF_ROTATION,
+  riskHotspotsMode,
+  getActiveHotspotsFor,
+  getAllMapHotspots,
+  hotspotAtPixel,
+  pickUndiscoveredHotspot,
+  discoverHotspot,
+  cardinalDirection,
+  pruneHotspotState,
+  getHotspotSaveData,
+  restoreHotspotSaveData,
+  resetHotspotState,
+  clearRuntimeHotspotRefs,
+  setActiveHotspotHud,
+  clearHotspotCaches,
+  markColossusDefeated,
+  isColossusOnCooldown,
+  markHotspotHallCleared,
+  pickBiomeColossus,
+  immersiveThreatPhrase,
+  immersiveEntryLine,
+  resolveNpcHotspotTalk,
+  permanentRawCoords,
+  hotspotCycleOf,
+} from '../systems/riskHotspots.js';
+import { PERMANENT_HOTSPOTS } from '../systems/riskHotspotsData.js';
+import { registerRoadIntelHotspotHook } from '../systems/living/travelDirector.js';
+import { isOfflineProfessionsActive, createOfflineProfBook, grantOfflineTrackXp, creditOfflineStore } from '../systems/offlineProfessions.js';
 import { isOfflineChaptersActive, createOfflineNoticeBook, createOfflineChapterSheet, backOfflineChapterSide, onOfflineChaptersReset, onOfflineChaptersChanged, recordOfflineDuty, offlineGameDay, OFFLINE_PATRON_GUILD_ID, offlineSeatRankHere, setOfflineChapterFocus, sponsorOfflineChapterPatron, claimOfflineChapterStipend, offlineHallOfRecordsData, offlineSupplierUnitGold, buyOfflineSupplierStock, offlineRegionCommissions, deliverOfflineCommission, getOfflineMyChaptersOverview, setOfflineChapterHeraldry, witnessOfflineRegionHalls } from '../systems/offlineChapters.js';
+import { isOfflineMarketActive } from '../systems/offlineMarket/offlineMarketConfig.js';
+import { bindOfflineMarketRuntime, pollOfflineMarketDeliveries, hasInTransitOfflineDeliveries, getOfflineMarketStatus } from '../systems/offlineMarket/offlineMarketStore.js';
 import { awardAlchemyProgression, alchemyProgressionMode } from '../systems/alchemy/alchemyEngine.js';
 import { starsFor } from '../net/firmament/firmamentLaw.js';   // FIRM1: the Stars a Renown level brings, said with it
 import { withoutFirmament } from '../systems/firmamentPowers.js';   // FIRM1: a strike or a spell at a player - a duel's, a siege's, the Wrothgarian zone's - is rolled with the sky off
@@ -1312,7 +1363,7 @@ import { createSunbaby, sunbabyLight, SUNBABY_WEATHER, sunbabyKey, createSunbaby
 import { relayKnowsLiveEvent } from '../net/wire.js';   // SUNBABY1: a word staged only on a relay that knows it
 import { createStaffTeleportClient, validStaffDestination, staffDestinationKey, followStaffPlayer, staffTpLine } from '../net/staffTeleport.js';   // STAFF-PANEL5-FOLLOW: and the line a /tp @player ends on
 import { createStaffPull } from './staffPullHost.js';   // STAFF-PULL: /tpa and the panel's Bring to me
-import { gameMaps, gamePlaces } from '../net/staffPlaces.js';   // STAFF-EVENT: the game's maps, for the Staff Panel's place picker; AUDIT RELEASE R2-7: and the world's places past the Bay
+import { gamePlaces } from '../net/staffPlaces.js';   // AUDIT RELEASE R2-7: the world's places past the Bay
 import { staffFollowOnPage, relinkGame } from './staffFollowHost.js';   // STAFF-PANEL5-FOLLOW: the game's staff hook (net/staffHook.js) and the host's half of a follow; STAFF-HIDE-TOGGLE: and the panel's relink
 import { createStaffViewHost } from './staffViewHost.js';   // STAFF-VIEW1: the staff tags, Shift+M and a tag's follow
 import { privateInteriorPrefix, privateInteriorRoom, privateBoatRoom, privateInteriorOf } from '../net/privateInterior.js';
@@ -1399,7 +1450,7 @@ import { rayUprightCapsule } from '../world/passiveFish.js';   // DW-E3: a fish'
 import { installDeepWatersFishIcons, createFishItem, normalizeFishItems, fishPictureUrl, fishIconArchive } from '../systems/deepWater/deepWatersFishItems.js';   // DW-E3: the fish as items
 import { clearEdgeBlackPixels } from '../world/underwater/underwaterDecorations.js';   // DW-E3: a fish's picture, edge-cleaned   // DW-E2: the seafloor's decorations   // DW-D: DeepWaterRuntime's load grace
 import { carvedFloorLocalY } from './deepWater/deepWatersHost.js';   // DW-D: the shore probes see no terrain over a carved cell
-import { etherPlaceRects } from '../world/etherWatersBake.js';   // ETHER-DEEP: the Eltheric Ocean's places' rects, for its own bake
+import { keptEtherPlaceRects } from '../world/terrain/locationRectsKept.js';   // ETHER-DEEP: the Eltheric Ocean's places' rects, for its own bake
 import { breathStep, setWaterBreathingRule } from '../systems/breath.js';   // DW-D: the dungeon's breath law, on the open sea; ApplyArgonianInfiniteBreath
 import { CLASSIC_UPDATE_INTERVAL } from '../characters/weaponStates.js';   // DW-D: PlayerEntity's classic cadence, the dungeon's import
 import { RACES } from '../systems/races.js';   // DW-D: ArgonianInfiniteBreath
@@ -1581,7 +1632,9 @@ export async function bootWorld(canvas, renderer, params, status) {
   const privateHost = privateBoot(params, publishBootParams, () => playerEntity.name);
   const realmNew = params.has('online') && params.has('realmnew');
   const realmIoNow = () => realmIo({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() });
-  const realmBoot = params.has('online') && params.has('realm') && params.has('load') ? await openRealmBoot({ io: realmIoNow(), id: params.get('realm') }) : null;
+  const realmJoin = params.has('online') && params.has('realm') && params.has('load') ? openRealmBoot({ io: realmIoNow(), id: params.get('realm') }) : null;
+  const worldFilesEarly = realmJoin ? readWorldFilesBesideJoin() : null;   // the world's files read while the join waits on the network
+  const realmBoot = realmJoin ? await realmJoin : null;
   if (realmBoot && !realmBoot.ok) { setRealmNotice(globalThis.sessionStorage, realmRefusalText(realmBoot.error)); exitToTitleMenu(); return; }
   const realmRefused = params.has('online') && !realmBoot && !realmNew;
   if (realmRefused) { params.delete('online'); publishBootParams(params); }
@@ -1758,30 +1811,9 @@ export async function bootWorld(canvas, renderer, params, status) {
   const _bootSettled = new Promise((r) => { _resolveBootSettled = r; });
   status('loading data');
   const _endArena2 = _prof.begin('arena2Fetch');
-  const [palBytes, blocksBytes, archBytes, mapsBytes, climateBytes, politicBytes, woodsBytes] =
-    await Promise.all([
-      fetchBytes('ART_PAL.COL'),
-      fetchBytes('BLOCKS.BSA'),
-      fetchBytes('ARCH3D.BSA'),
-      fetchBytes('MAPS.BSA'),
-      fetchBytes('CLIMATE.PAK'),
-      fetchBytes('POLITIC.PAK'),
-      fetchBytes('WOODS.WLD'),
-    ]);
+  const { palette, blocks, arch, maps, mapsBytes, climateBytes, politicBytes, woodsBytes } = await (worldFilesEarly ?? readWorldFiles());
   _endArena2();
-  const _endBlocksAndMods = _prof.begin('blocksAndWorldData');
-  const palette = new DFPalette();
-  palette.load(palBytes, 'ART_PAL.COL');
-  const blocks = new BlocksFile();
-  blocks.load(blocksBytes);
-  bindWorldDataBlocks(blocks);   // RR3b: WorldDataReplacement's ContentReader.BlockFileReader - the new block indices start past this BSA's count
-  await loadModWorldData();   // RR3b: ModManager's world-data assets on the door before the first region or block loads
-  _endBlocksAndMods();
   const _endMapsWoods = _prof.begin('mapsWoodsTerrainInit');
-  const arch = new Arch3dFile();
-  arch.load(archBytes);
-  const maps = gameMaps(new MapsFile());   // STAFF-EVENT: the maps the Staff Panel's place picker reads (net/staffPlaces.js)
-  maps.load(mapsBytes, climateBytes, politicBytes);
   // AUDIT NAV1 (B2): a Warm Ashes raid parsed at sea reads the crown of these waters' region (waRaidQuest) - declared up
   // here with maps, before townTalk's load can reach _questRegionIndex (FIELD 2026-09-27's order, below)
   let _questRegionPin = null;
@@ -1801,7 +1833,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // dilation hides the raised square coastline by pushing land climate
   // into the ocean pixels beside it, the smoothing flattens a steep
   // location's 3x3 neighbourhood. Classic-lane law, no gate.
-  const dilated = dilateCoastalClimate(maps, 2);
+  const dilated = dilateWorldClimate(maps);   // the front door's, when it dilated this same map (scenes/worldFilesHost.js)
   const smoothedLocations = smoothLocationNeighbourhood(mapDict, woods);
   // ...and the worker builds its OWN reader from the raw bytes, so the
   // smoothed heights go back into them BEFORE the client copies them.
@@ -2446,7 +2478,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   const townEcon = createTownEconHost({ online: isOnlinePage, townOf: (mapId) => _townOfMapId.get(mapId), seatAt: seatHere, nowMs: battleNowMs, chapters: chapterSheet, clockHeard: () => _sharedClockHeard,   // AUDIT TOWN-ECON LAW-2: the relay's clock, as every shared day is (AUDIT TOWN-ECON 2 CLI-6: a tick's life the relay's once heard); TE3: the chapters' patrons
     seats: () => (seatBook?.open === true ? seatBook.data?.seats ?? null : null), seatsHeard: () => !seatBook || seatBook.open != null, onBandsReady: () => _livingTripMemo.clear(),   // unread: nothing said of the area, never "no guild"; AUDIT TOWN-ECON 2 CLI-1: the market's band kept once the shares and the seats have answered, the trips planned before made again
     raidedAt: (px, py) => raidingPartiesOn() && raidState().raids.some((r) => r.px === px && r.py === py && raidActive(r, worldMinutes())), regionHere: () => { const p = playerTravelPixel(); try { return maps.getRegionIndexAt(p.x, p.y); } catch { return null; } },   // AUDIT TOWN-ECON 2 SVC-1: the `/town audit`'s region
-    locAt: (x, y) => locationIndex.get(`${x},${y}`)?.mapTableData ?? null, portLanes: () => (_lanesReady && mapDict ? worldLanes.all() : null) });   // TE2: a Watch tick is kept where a town stands; SEA-TRADE: a port's town and its lanes (the lanes once they stand - BOOT-TDZ II; WW7-10: the world's)
+    locAt: (x, y) => locationIndex.get(`${x},${y}`)?.mapTableData ?? null, portLanes: () => (_lanesReady && mapDict ? worldLanes.all() : null), bayLanes: () => (_lanesReady && mapDict ? worldLanes.bay() : null) });   // TE2: a Watch tick is kept where a town stands; SEA-TRADE: a port's town and its lanes (the lanes once they stand - BOOT-TDZ II; WW7-10: the world's)
   // SEASON1 part two: a Storm Season's slow sea, on every voyage this client reckons (systems/travel/travel.js) - online alone
   setSeaTide(seatBook ? (end) => (seatBook.tideAt(maps.getRegionIndexAt(end.x, end.y)) === 'storms' ? TIDE_EFFECTS.stormsSea : 1) : null);
   registerEntityFold(FESTIVE_FOLD, (e) => (e === playerEntity && seatEdicts.festive() ? festiveMods(STAT_KEYS_ORDER) : EMPTY_MODS));
@@ -2880,9 +2912,23 @@ export async function bootWorld(canvas, renderer, params, status) {
   /** WW-C2: THE ZONE'S HALLS (scenes/zoneHallsHost.js) - Cyrodiil's, their ground the continent's own whatever the land
    *  switch, a place's pixels the registry's; the giants walk the same ground. */
   const zoneHalls = createZoneHalls({ maps, woods, places: worldPlaces, locationIndex, isMainStory: isMainStoryDungeon, dayNow: wdunDayNow, indexMoved: () => { _locIndexGen += 1; } });
+  const hotspotHalls = createHotspotHalls({
+    maps,
+    locationIndex,
+    isMainStory: isMainStoryDungeon,
+    getActiveHotspots: (px, py) => {
+      try {
+        const reg = inBay(px, py) ? maps.getRegionIndexAt(px, py) : regionOfTheatre(theatreAt(px, py));
+        return getActiveHotspotsFor(px, py, reg, hotspotWorldCtx());
+      } catch {
+        return [];
+      }
+    },
+    indexMoved: () => { _locIndexGen += 1; },
+  });
   const { _locationToBuild } = createSpawnStand({   // HOST-SPLIT: src/scenes/spawnStandHost.js
     _arenaTemplates, _capitalBase, _countryTemplates, _insideSpawn, _spawnGround, _spawnLedger, _spawnSalt,
-    _spawnUnroaded, etherPlaceAt, etherSea, locationIndex, maps, params, terrainGen, zoneHalls,
+    _spawnUnroaded, etherPlaceAt, etherSea, locationIndex, maps, params, terrainGen, zoneHalls, hotspotHalls,
     get _locIndexGen() { return _locIndexGen; }, set _locIndexGen(v) { _locIndexGen = v; },
     get _spawnClock() { return _spawnClock; },
     get _spawnCloneAt() { return _spawnCloneAt; },
@@ -2908,10 +2954,32 @@ export async function bootWorld(canvas, renderer, params, status) {
     locationIndex.set(key, loc);
     return loc;
   }
+  const dungeonDayLocks = createDungeonDayLocks({
+    currentMinutes: () => worldMinutes(),
+    questMachine: () => questBridge?.machine ?? null,
+    remains: () => legacyHost?.remainsWhere?.() ?? [],
+  });
+  const rebuildLoadedLairs = () => {
+    for (const [k, p] of built) {
+      if (!p?.location?.country?.dungeon) continue;
+      lairLocationAt(p.location.country.px, p.location.country.py);
+      _reskin.mark(k);
+    }
+    const curPx = typeof playerTravelPixel === 'function' ? playerTravelPixel() : null;
+    if (curPx && locationIndex.get(`${curPx.x},${curPx.y}`)?.country?.dungeon) {
+      lairLocationAt(curPx.x, curPx.y);
+    }
+  };
+  let _lastLairEpoch = lairEpochOf(0);
+  addPrefListener(OUTER_DUNGEON_REROLL_PREF, () => {
+    _lastLairEpoch = lairEpochOf(worldMinutes());
+    rebuildLoadedLairs();
+  });
   const { _tamrielRoads, arenaLocationAt, arenaWarm, capitalLocationAt, countryLocationAt, lairLocationAt, nearestTownOf, provinceQuestPlaces, tamrielPlaceName } = createTamrielPlaces({   // HOST-SPLIT: src/scenes/tamrielPlacesHost.js; WW7: arenaWarm registers TESA's places
     _arenaTemplates, _capitalBase, _capitalNames, _countryCounts, _countryTemplates, _lairCounts, _lairPools,
     _lairTemplates, arenaJoinLand, arenaRoadsLanded, arenaStands, blocks, locationIndex, maps, tamrielLand, terrainGen,
     townSeats, woodsBytes, worldPlaces, zoneHalls,   // AUDIT TESA II P7: the places past the Bay on the world's registry; Z7: the rolls the zone's halls keep off
+    lairDayEntry: (id) => dungeonDayLocks.effectiveEntry(id),
     get _locIndexGen() { return _locIndexGen; }, set _locIndexGen(v) { _locIndexGen = v; },
     get woods() { return woods; },
   });
@@ -3213,6 +3281,439 @@ export async function bootWorld(canvas, renderer, params, status) {
     getSaveData: () => rollKept,
     restoreSaveData: (rec) => { rollKept = rollKeptOf(rec); },
   });
+  // Wave 4C: Regional Risk Hotspots state & save/restore hooks
+  let _insideHotspotHallKey = null;
+  let _insideHotspotHallId = null;
+  let _hotspotFrameAt = 0;
+  let _hotspotColossiAt = 0;
+  let _lastHotspotHudId = null;
+  let _lastHotspotCycle = -1;
+  /** @type {Map<string, { foe: any, hs: any, at: number }>} */
+  const _activeHotspotColossi = new Map();
+  const hotspotWorldCtx = () => ({
+    online: params.has('online'),
+    gameDay: Math.floor(worldMinutes() / 1440),
+    placesGen: worldPlaces?.generation?.() ?? 0,
+    climateAt: (x, y) => {
+      try { return inBay(x, y) ? maps.getClimateIndex(x, y) : tamrielClimateAt(x, y); } catch { return CLIMATES.Woodlands; }
+    },
+    regionAt: (x, y) => {
+      try { return inBay(x, y) ? maps.getRegionIndexAt(x, y) : regionOfTheatre(theatreAt(x, y)); } catch { return -1; }
+    },
+    isWater: (x, y) => {
+      try { return Boolean(tvWater(x, y)); } catch { return false; }
+    },
+    isNearTown: (x, y, buf) => {
+      if (!worldPlaces?.at) return false;
+      for (let dy = -buf; dy <= buf; dy++) {
+        for (let dx = -buf; dx <= buf; dx++) {
+          if (dx * dx + dy * dy < buf * buf && worldPlaces.at(x + dx, y + dy)) return true;
+        }
+      }
+      return false;
+    },
+  });
+  const revealNearbyHotspot = (via, regOverride = null) => {
+    if (params.has('online') || riskHotspotsMode() === 'off') return null;
+    const orig = playerTravelOrigin();
+    if (!orig) return null;
+    const reg = Number.isInteger(regOverride) ? regOverride : _questRegionIndex();
+    const hs = pickUndiscoveredHotspot(orig.x, orig.y, reg, hotspotWorldCtx());
+    if (!hs) return null;
+    if (discoverHotspot(hs, via, worldMinutes())) {
+      const msg = immersiveEntryLine(hs);
+      townTalk?.say?.(msg);
+      setMidScreenText?.(msg, 4);
+      saveSoon?.changed?.();
+    }
+    return hs;
+  };
+  const buildHotspotTalkTopic = (info = null) => {
+    if (params.has('online') || riskHotspotsMode() === 'off') return null;
+    const orig = playerTravelOrigin();
+    if (!orig) return null;
+    const reg = _questRegionIndex();
+    const list = getActiveHotspotsFor(orig.x, orig.y, reg, hotspotWorldCtx());
+    if (!list.length) return null;
+    return {
+      label: t('hotspots.talk.topicLabel', 'Dangerous Lands'),
+      question: t('hotspots.talk.topicLabel', 'Dangerous Lands'),
+      answer: () => {
+        const inTavern = Boolean(info?.isInnkeeper) || (Boolean(info?.isStatic) && modes?.mode === 'interior');
+        const res = resolveNpcHotspotTalk({
+          npcSeed: Number(info?.npcSeed) || 0,
+          socialGroup: Number(info?.socialGroup) || 0,
+          reactionTier: Number.isInteger(info?.reactionTier) ? info.reactionTier : 1,
+          isInnkeeper: inTavern,
+          px: orig.x,
+          py: orig.y,
+          regionIndex: reg,
+          ctx: hotspotWorldCtx(),
+          nowMinutes: worldMinutes(),
+        });
+        if (res.newlyMarked && res.hotspot) {
+          const markMsg = t('hotspots.discover.immersiveLog', 'Your map bears a new mark: {name}.', { name: res.hotspot.name });
+          setMidScreenText?.(markMsg, 4);
+          townTalk?.say?.(markMsg);
+          saveSoon?.changed?.();
+        } else if (res.revealed) {
+          saveSoon?.changed?.();
+        }
+        return res.reply;
+      },
+    };
+  };
+  const buildHotspotNoticeCard = (town, region) => {
+    if (params.has('online') || riskHotspotsMode() === 'off') return null;
+    const px = town?.px ?? playerTravelOrigin()?.x;
+    const py = town?.py ?? playerTravelOrigin()?.y;
+    const reg = Number.isInteger(region) ? region : _questRegionIndex();
+    if (!Number.isFinite(px) || !Number.isFinite(py)) return null;
+    const hs = pickUndiscoveredHotspot(px, py, reg, hotspotWorldCtx());
+    if (!hs) return null;
+    const dir = cardinalDirection(px, py, hs.x, hs.y);
+    const threat = immersiveThreatPhrase(hs.effectiveTier, hs.isCrisis);
+    return {
+      key: `hotspot:${hs.id}`,
+      seal: 'town',
+      subject: t('hotspots.board.title', 'Scout Warning: {name}', { name: hs.name }),
+      body: t('hotspots.board.immersiveBody', 'Travelers and scouts warn of {name} to the {dir} — {threat}. Keep your blade close if you ride that way.', {
+        name: hs.name,
+        dir,
+        threat,
+      }),
+      from: t('hotspots.board.from', 'Local Watch'),
+      isNew: true,
+      onOpen: () => {
+        if (discoverHotspot(hs, 'board', worldMinutes())) {
+          const msg = t('hotspots.discover.immersiveLog', 'Your map bears a new mark: {name}.', { name: hs.name });
+          townTalk?.say?.(msg);
+          saveSoon?.changed?.();
+        }
+      },
+    };
+  };
+  const buildHotspotMapState = () => {
+    if (params.has('online') || riskHotspotsMode() === 'off') return { list: [], sig: '' };
+    const orig = playerTravelOrigin();
+    const px = orig?.x ?? 0;
+    const py = orig?.y ?? 0;
+    const reg = _questRegionIndex();
+    const ctx = hotspotWorldCtx();
+    const curCycle = hotspotCycleOf(ctx.gameDay);
+    if (curCycle !== _lastHotspotCycle) {
+      _lastHotspotCycle = curCycle;
+      const active = getActiveHotspotsFor(px, py, reg, ctx);
+      const activeDyn = new Set(active.filter((h) => h.isDynamic).map((h) => h.id));
+      pruneHotspotState(activeDyn, _insideHotspotHallId, worldMinutes());
+      const activeKeys = new Set(active.filter((h) => h.hasHall).map((h) => `${h.x},${h.y}`));
+      hotspotHalls.evictStale(activeKeys, _insideHotspotHallKey);
+    }
+    const list = getAllMapHotspots(px, py, reg, ctx);
+    const digest = list.map((h) => `${h.id}@${h.x},${h.y}:${h.discovered ? 1 : 0}${h.cleared ? 1 : 0}`).join(';');
+    return { list, sig: `${riskHotspotsMode()}|${digest}` };
+  };
+  const hotspotEntryFrame = () => {
+    if (params.has('online') || riskHotspotsMode() === 'off') {
+      if (_lastHotspotHudId !== null) { _lastHotspotHudId = null; setActiveHotspotHud(null); }
+      return;
+    }
+    if (worldMoveBusy()) return;
+    const now = Date.now();
+    if (now - _hotspotFrameAt < 500) return;
+    _hotspotFrameAt = now;
+    const _curLairEpoch = lairEpochOf(worldMinutes());
+    if (_curLairEpoch !== _lastLairEpoch) {
+      _lastLairEpoch = _curLairEpoch;
+      if (modes?.mode !== 'dungeon') rebuildLoadedLairs();
+    }
+    const orig = playerTravelOrigin();
+    if (!orig) return;
+    const reg = _questRegionIndex();
+    const ctx = hotspotWorldCtx();
+    const curCycle = hotspotCycleOf(ctx.gameDay);
+    if (curCycle !== _lastHotspotCycle) {
+      _lastHotspotCycle = curCycle;
+      const active = getActiveHotspotsFor(orig.x, orig.y, reg, ctx);
+      const activeDyn = new Set(active.filter((h) => h.isDynamic).map((h) => h.id));
+      pruneHotspotState(activeDyn, _insideHotspotHallId, worldMinutes());
+      const activeKeys = new Set(active.filter((h) => h.hasHall).map((h) => `${h.x},${h.y}`));
+      hotspotHalls.evictStale(activeKeys, _insideHotspotHallKey);
+    }
+    if (modes?.mode !== 'exterior' || _isPlayerInTownStrict()) {
+      if (_lastHotspotHudId !== null) { _lastHotspotHudId = null; setActiveHotspotHud(null); }
+      return;
+    }
+    const hs = hotspotAtPixel(orig.x, orig.y, reg, ctx);
+    const nextId = hs?.id ?? null;
+    if (nextId !== _lastHotspotHudId) {
+      _lastHotspotHudId = nextId;
+      setActiveHotspotHud(hs);
+      if (hs) {
+        const isNew = discoverHotspot(hs, 'enter', worldMinutes());
+        const msg = immersiveEntryLine(hs);
+        townTalk?.say?.(msg);
+        setMidScreenText?.(msg, 5);
+        if (isNew) saveSoon?.changed?.();
+      }
+    }
+  };
+  const hotspotColossiFrame = () => {
+    if (params.has('online') || riskHotspotsMode() === 'off') return;
+    if (worldMoveBusy()) return;
+    const now = Date.now();
+    if (now - _hotspotColossiAt < 500) return;
+    _hotspotColossiAt = now;
+    const wm = worldMinutes();
+    for (const [id, rec] of [..._activeHotspotColossi]) {
+      const f = rec.foe;
+      if (!f) { if (now - rec.at > 15_000) _activeHotspotColossi.delete(id); continue; }
+      if (f.entity?.health <= 0) {
+        _activeHotspotColossi.delete(id);
+        markColossusDefeated(id, wm);
+        const msg = t('hotspots.colossus.immersiveDefeated', 'The guardian of {name} has been laid low!', { name: rec.hs.name });
+        setMidScreenText?.(msg, 5);
+        townTalk?.say?.(msg);
+        recordOfflineDuty({
+          kind: 'bounty',
+          id: `hotspot:colossus:${id}:${offlineGameDay(wm)}`,
+          region: rec.hs.regionIndex,
+          worldMinutes: wm,
+          playerEntity,
+          maps,
+          meritMultiplier: 2,
+        });
+        saveSoon?.changed?.();
+        continue;
+      }
+      if (!exteriorFoes.foes.includes(f)) _activeHotspotColossi.delete(id);
+    }
+    if (modes?.mode !== 'exterior' || _isPlayerInTownStrict() || playerEntity.health <= 0) return;
+    const orig = playerTravelOrigin();
+    if (!orig) return;
+    const reg = _questRegionIndex();
+    const list = getActiveHotspotsFor(orig.x, orig.y, reg, hotspotWorldCtx());
+    const feet = player.feetAt();
+    for (const hs of list) {
+      if (!hs.hasColossus || _activeHotspotColossi.has(hs.id) || isColossusOnCooldown(hs.id, wm)) continue;
+      const near = tvSceneOf(hs.x * 32768, (500 - hs.y) * 32768, 0);
+      if (!near || !Number.isFinite(near[1])) continue;
+      if (Math.hypot(near[0] - feet[0], near[2] - feet[2]) > WILD_GIANT_STAND_M) continue;
+      const spot = giantFieldSpot(near);
+      if (!spot) continue;
+      const climate = inBay(hs.x, hs.y) ? maps.getClimateIndex(hs.x, hs.y) : tamrielClimateAt(hs.x, hs.y);
+      const col = pickBiomeColossus(hs, climate);
+      const rec = { foe: null, hs, at: now };
+      _activeHotspotColossi.set(hs.id, rec);
+      const yaw = Math.atan2(feet[0] - spot[0], feet[2] - spot[2]);
+      exteriorFoes.spawnFoe(col.mobileType, [spot[0], spot[1], spot[2]], {
+        yaw,
+        hotspot: hs,
+        hotspotColossus: { id: hs.id, sizeScale: col.sizeScale, title: col.title },
+        transient: true,
+      }).then((f) => {
+        if (f) {
+          rec.foe = f;
+          const msg = t('hotspots.colossus.immersiveSpawned', 'The earth trembles — {colossus} stalks {name}!', { colossus: col.title, name: hs.name });
+          setMidScreenText?.(msg, 4);
+          townTalk?.say?.(msg);
+        } else {
+          _activeHotspotColossi.delete(hs.id);
+        }
+      }).catch(() => { _activeHotspotColossi.delete(hs.id); });
+    }
+  };
+  registerHotspotRuntime({
+    list: () => {
+      const orig = playerTravelOrigin();
+      const px = orig?.x ?? 0;
+      const py = orig?.y ?? 0;
+      const reg = _questRegionIndex();
+      return {
+        mode: riskHotspotsMode(),
+        strength: getPref('dffHotspotStrength') ?? 'standard',
+        density: getPref('dffHotspotDensity') ?? 'balanced',
+        rotation: getPref('dffHotspotRotation') ?? '14',
+        cycle: hotspotCycleOf(Math.floor(worldMinutes() / 1440)),
+        regionIndex: reg,
+        px,
+        py,
+        list: getActiveHotspotsFor(px, py, reg, hotspotWorldCtx()),
+      };
+    },
+    reveal: (all) => {
+      if (params.has('online') || riskHotspotsMode() === 'off') return 'Risk Hotspots are off or online.';
+      const orig = playerTravelOrigin();
+      if (!orig) return 'No player position.';
+      const reg = _questRegionIndex();
+      const list = getActiveHotspotsFor(orig.x, orig.y, reg, hotspotWorldCtx());
+      if (all) {
+        let count = 0;
+        for (const hs of list) if (discoverHotspot(hs, 'console', worldMinutes())) count++;
+        saveSoon?.changed?.();
+        return `Revealed ${count} hotspot(s) in region ${reg} (${list.length} active).`;
+      }
+      const hs = revealNearbyHotspot('console', reg);
+      return hs ? `Revealed: ${hs.name} (${hs.x},${hs.y}) Tier ${hs.effectiveTier}` : 'No undiscovered hotspots in current region/sector.';
+    },
+    teleport: async (target) => {
+      const orig = playerTravelOrigin();
+      const px = orig?.x ?? 0;
+      const py = orig?.y ?? 0;
+      const reg = _questRegionIndex();
+      const list = getActiveHotspotsFor(px, py, reg, hotspotWorldCtx());
+      const idx = /^\d+$/.test(target) ? Number(target) : -1;
+      const hs = idx >= 0
+        ? list[idx]
+        : list.find((h) => h.id === target || h.slug === target || h.id.includes(target) || h.name.toLowerCase().includes(target.toLowerCase()));
+      let tx, ty, label, suffix = '';
+      if (hs) {
+        tx = hs.x; ty = hs.y; label = hs.name; suffix = ` Tier ${hs.effectiveTier}`;
+      } else {
+        const perm = PERMANENT_HOTSPOTS.find((p) => p.id === target || p.slug === target || p.slug.includes(target) || p.fallbackName.toLowerCase().includes(target.toLowerCase()));
+        if (!perm) return `Hotspot "${target}" not found. Run 'hotspots' to list active entries.`;
+        const raw = permanentRawCoords(perm);
+        tx = Math.round(raw.x); ty = Math.round(raw.y); label = perm.fallbackName;
+      }
+      const pick = { pixel: { x: tx, y: ty }, name: label };
+      hudFade.smashHUDToBlack();
+      let ok = false;
+      try {
+        ok = await teleportTo(pick, { zoneFree: true });
+      } finally {
+        if (!ok) hudFade.clearFade();
+      }
+      return ok ? `Teleported to ${label} (${tx},${ty})${suffix}.` : `Teleport busy or refused for ${label} (${tx},${ty}).`;
+    },
+    spawnColossus: async () => {
+      if (params.has('online') || riskHotspotsMode() === 'off') return 'Risk Hotspots are off or online.';
+      if (modes?.mode !== 'exterior') return 'Step outdoors first to spawn a Biome Colossus.';
+      const orig = playerTravelOrigin();
+      if (!orig) return 'No player position.';
+      const reg = _questRegionIndex();
+      const list = getActiveHotspotsFor(orig.x, orig.y, reg, hotspotWorldCtx());
+      const hs = list.find((h) => h.hasColossus) ?? list[0] ?? { id: 'console:colossus', name: 'Test Colossus', effectiveTier: 3, regionIndex: reg, biomeHint: 'mountain' };
+      const feet = player.feetAt();
+      const fwd = [Math.sin(cam.yaw), 0, Math.cos(cam.yaw)];
+      const tx = feet[0] + (fwd[0] || 0) * 25;
+      const tz = feet[2] + (fwd[2] || 1) * 25;
+      const ty = Number.isFinite(heightAt(tx, tz)) ? heightAt(tx, tz) : feet[1];
+      const climate = inBay(orig.x, orig.y) ? maps.getClimateIndex(orig.x, orig.y) : tamrielClimateAt(orig.x, orig.y);
+      const col = pickBiomeColossus(hs, climate);
+      const f = await exteriorFoes.spawnFoe(col.mobileType, [tx, ty, tz], {
+        yaw: Math.atan2(feet[0] - tx, feet[2] - tz),
+        hotspot: hs,
+        hotspotColossus: { id: hs.id, sizeScale: col.sizeScale, title: col.title },
+        transient: true,
+      });
+      if (!f) return 'Failed to spawn Biome Colossus (encounter cap or invalid spot).';
+      _activeHotspotColossi.set(hs.id, { foe: f, hs, at: Date.now() });
+      return `Spawned ${col.title} (mobileType=${col.mobileType}, scale=${col.sizeScale}) for ${hs.name}.`;
+    },
+  });
+  registerModSaveData(HOTSPOT_SAVE_VENDOR, {
+    newSaveData: () => { resetHotspotState(); _lastHotspotHudId = null; _lastHotspotCycle = -1; _hotspotFrameAt = 0; _hotspotColossiAt = 0; hotspotHalls.evictStale(null, null); return getHotspotSaveData(); },
+    getSaveData: () => getHotspotSaveData(),
+    restoreSaveData: (r) => { restoreHotspotSaveData(r); _lastHotspotHudId = null; _lastHotspotCycle = -1; _hotspotFrameAt = 0; _hotspotColossiAt = 0; _activeHotspotColossi.clear(); _insideHotspotHallKey = null; _insideHotspotHallId = null; hotspotHalls.evictStale(null, null); },
+    newGame: () => { resetHotspotState(); _lastHotspotHudId = null; _lastHotspotCycle = -1; _hotspotFrameAt = 0; _hotspotColossiAt = 0; _activeHotspotColossi.clear(); _insideHotspotHallKey = null; _insideHotspotHallId = null; hotspotHalls.evictStale(null, null); },
+  });
+  registerPlayerRestoreHook(() => { dungeonDayLocks.resetTransient(); clearRuntimeHotspotRefs(); _lastHotspotHudId = null; _lastHotspotCycle = -1; _hotspotFrameAt = 0; _hotspotColossiAt = 0; _activeHotspotColossi.clear(); _insideHotspotHallKey = null; _insideHotspotHallId = null; hotspotHalls.evictStale(null, null); });
+  registerOuterLairRuntime({
+    info: () => {
+      const curEpoch = lairEpochOf(worldMinutes());
+      if (curEpoch !== _lastLairEpoch && modes?.mode !== 'dungeon') {
+        _lastLairEpoch = curEpoch;
+        rebuildLoadedLairs();
+      }
+      const period = outerDungeonRerollDays();
+      const loc = modes?.mode === 'dungeon' ? modes?.dungeonLocation : locationIndex.get(`${playerTravelPixel().x},${playerTravelPixel().y}`);
+      if (!loc?.country?.dungeon) {
+        return `Outer-Tamriel lair rerolls: period=${period > 0 ? `${period}d` : 'off'}, epoch=${curEpoch}. Stand at or inside an outer-Tamriel lair for details (try: lair_tp huge|rich|poor|any).`;
+      }
+      const mapId = loc.mapTableData?.mapId ?? 0;
+      const roll = dayRollOf(loc);
+      const rich = richnessKeyOf(loc);
+      const lock = dungeonDayLocks.lockStateOf(mapId);
+      const blocks = loc.dungeon?.blocks?.length ?? 0;
+      const size = roll?.roll?.size ?? (blocks <= 5 ? 'small' : blocks <= 8 ? 'medium' : 'full');
+      return `${loc.name} | mapId=${mapId} @ (${loc.country.px},${loc.country.py}) | kind=${loc.mapTableData?.locationType}, type=${loc.mapTableData?.dungeonType}, size=${size} (${blocks} blocks), richness=${rich}, epoch=${roll?.day ?? 'static'}, lock=${lock}, setting=${period > 0 ? `${period}d` : 'off'}`;
+    },
+    teleport: async (filter = 'any') => {
+      if (params.has('online')) return 'lair_tp is for offline outer-Tamriel lairs.';
+      const orig = playerTravelOrigin();
+      const base = orig && !inBay(orig.x, orig.y) ? { x: orig.x, y: orig.y } : { x: 1390, y: 550 };
+      let found = null;
+      for (let r = 0; r <= 24 && !found; r++) {
+        for (let dy = -r; dy <= r && !found; dy++) {
+          for (let dx = -r; dx <= r && !found; dx++) {
+            if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+            const px = Math.round(base.x) + dx * LAIR_CELL;
+            const py = Math.round(base.y) + dy * LAIR_CELL;
+            const c = lairCellOf(px, py);
+            if (c < 0) continue;
+            const site = lairSite(c);
+            if (inBay(site.px, site.py)) continue;
+            if (capitalLocationAt(site.px, site.py) || (_arenaTemplates && arenaLocationAt(site.px, site.py)) || countryLocationAt(site.px, site.py)) continue;
+            const loc = lairLocationAt(site.px, site.py);
+            if (!loc?.country?.dungeon) continue;
+            const roll = dayRollOf(loc)?.roll;
+            if (filter === 'huge' && roll?.size !== 'huge') continue;
+            if (filter === 'rich' && roll?.richness !== 'rich') continue;
+            if (filter === 'poor' && roll?.richness !== 'poor') continue;
+            found = { loc, px: site.px, py: site.py };
+          }
+        }
+      }
+      if (!found) return `No matching outer-Tamriel lair (${filter}) found nearby (setting=${outerDungeonRerollDays() > 0 ? `${outerDungeonRerollDays()}d` : 'off'}).`;
+      if (travelView?.active) travelView.exit?.();
+      const pick = { pixel: { x: found.px, y: found.py }, name: found.loc.name };
+      hudFade.smashHUDToBlack();
+      let ok = false;
+      try { ok = await teleportTo(pick, { zoneFree: true }); } finally { if (!ok) hudFade.clearFade(); }
+      const r = dayRollOf(found.loc)?.roll;
+      return ok
+        ? `Teleported to ${found.loc.name} (${found.px},${found.py}) | size=${r?.size ?? 'static'} (${found.loc.dungeon?.blocks?.length ?? 0} blocks), richness=${richnessKeyOf(found.loc)}, epoch=${dayRollOf(found.loc)?.day ?? 'static'}.`
+        : `Teleport busy or refused for ${found.loc.name} (${found.px},${found.py}).`;
+    },
+  });
+  registerGatherAuditRuntime({
+    audit: () => {
+      const px = playerTravelPixel();
+      const climate = (() => { try { return maps.getClimateIndex(px.x, px.y); } catch { return -1; } })();
+      const region = (() => { try { return maps.getRegionIndexAt(px.x, px.y); } catch { return -1; } })();
+      const regionName = REGION_NAMES[region] ?? `Region ${region}`;
+      const surveyed = profBook?.state?.open === true && profBook.track('mining').specs?.[100] === SURVEYOR;
+      const day = Math.floor(worldMinutes() / 1440);
+      const tip = oreMapTip({ climate, region });
+      const rareOres = regionalDraws('vein', climate, region, surveyed).map((d) => `${d.material} (${(d.chance * 100).toFixed(1)}%)`);
+      const rareWoods = regionalDraws('tree', climate, region, false).map((d) => `${d.material} (${(d.chance * 100).toFixed(1)}%)`);
+      const rareHerbs = homeHerbDraws(climate, region).map((d) => `plant:${d.herb} (${(d.chance * 100).toFixed(1)}%)`);
+      const vList = rolledVeins({ x: px.x, y: px.y, day, climate, region, confirmed: true, surveyed }).map((v) => v.regional ? `${v.material}*` : v.material);
+      const tList = rolledTrees({ x: px.x, y: px.y, day, climate, region, confirmed: true }).map((t) => t.rare ? `${t.material}*` : t.material);
+      const hList = rolledHerbs({ x: px.x, y: px.y, day, climate, region, confirmed: true }).map((h) => `plant:${h.herb}(T${h.tier})`);
+      return [
+        `gather_audit @ (${px.x},${px.y}) | ${regionName} (#${region}) | climate=${climate} | day=${day} | surveyor=${surveyed ? 'ON (2x rare ore)' : 'off'}`,
+        `Card: ${tip ? tip.lines.join(' | ') : 'none (water/no veins)'}`,
+        `Regional ores: ${rareOres.length ? rareOres.join(', ') : 'none'}`,
+        `Regional woods: ${rareWoods.length ? rareWoods.join(', ') : 'none'}`,
+        `Regional herbs: ${rareHerbs.length ? rareHerbs.join(', ') : 'none'}`,
+        `Today veins (${vList.length}): ${vList.length ? vList.join(', ') : 'none'}`,
+        `Today trees (${tList.length}): ${tList.length ? tList.join(', ') : 'none'}`,
+        `Today herbs (${hList.length}): ${hList.length ? hList.join(', ') : 'none'}`,
+      ].join('\n');
+    },
+  });
+  registerRoadIntelHotspotHook((regIdx) => { revealNearbyHotspot('roadIntel', regIdx); });
+  for (const _hpKey of [HOTSPOT_PREF_MODE, HOTSPOT_PREF_DENSITY, HOTSPOT_PREF_ROTATION]) {
+    addPrefListener(_hpKey, () => {
+      clearHotspotCaches();
+      _lastHotspotHudId = null;
+      _lastHotspotCycle = -1;
+      _hotspotFrameAt = 0;
+      _hotspotColossiAt = 0;
+      if (riskHotspotsMode() === 'off') { setActiveHotspotHud(null); hotspotHalls.evictStale(null, _insideHotspotHallKey); }
+    });
+  }
   registerModSaveData(LIVING_WORLD_VENDOR, {
     newSaveData: () => null,
     // AUDIT LW-II-2 C3: the caravan host's counters written first - what left a shelf reached the record only at its next
@@ -3279,7 +3780,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     zoneAt: tamrielLand ? tamrielBiomeAt : null, version: tamrielLand ? biomeStamp : null }) : null;   // TESA-BIOME: Cyrodiil's jungle past the Bay (world/tamriel/tamrielBiomes.js); VALENWOOD-CANOPY: and Valenwood's, its canopy closed
   const jungleFloor = jungle && labGrass ? createJungleFloorHost({ gl: renderer.gl, jungle, pictures: floorPictures({ getTexture, palette }), density: grassDensity / LAB_GRASS.density, provoke: pageParam('provoke') !== 'last', onArrive: () => { labGrassField = null; } }) : null;   // BANTHA2: the jungle's floor, a second field of the grass (scenes/jungleFloorHost.js) - made when the jungle comes near; the meadow's field placed again beside it
   let _snowArrival = null;   // AUDIT PRECIP HOST-2: a trip's arrival minute (the event clock's) while its time has yet to run - declared before the host that reads it
-  const snowCover = createSnowCoverHost({ renderer, climateAt, mapHeight: MAP_H, stateOf: () => state, builtOf: () => built, owns: precipLawOn, markReskin: (key) => _reskin.skin(key), markRebuild: (key) => _reskin.mark(key), now: () => (_snowArrival !== null && worldMinutes() < _snowArrival ? _snowArrival : ((_snowArrival = null), worldMinutes())), place: () => ({ px: state.current.x, py: state.current.y }), arriving: () => !playerSpawned });   // AUDIT PRECIP HOST-2: ONE clock - a trip's arrival minute until its own time has run   // PRECIP4 (scenes/snowCoverHost.js): the ground's snow on the enhanced lane - its draws, its builds' seasons, the sweep
+  const snowCover = createSnowCoverHost({ renderer, climateAt, mapHeight: MAP_H, stateOf: () => state, builtOf: () => built, owns: precipLawOn, markReskin: (key) => _reskin.skin(key), markRebuild: (key) => _reskin.mark(key), now: () => (_snowArrival !== null && worldMinutes() < _snowArrival ? _snowArrival : ((_snowArrival = null), worldMinutes())), place: () => ({ px: state.current.x, py: state.current.y }), arriving: () => !playerSpawned, climateMap: { pak: maps.climatePak, tamrielLand, ether: etherSea } });   // AUDIT PRECIP HOST-2: ONE clock - a trip's arrival minute until its own time has run   // PRECIP4 (scenes/snowCoverHost.js): the ground's snow on the enhanced lane - its draws, its builds' seasons, the sweep
   const trees = createTreesHost({ renderer, getTexture, seasons, seasonsActive: () => seasonsActive, lowPolyTreesOn: modSetting('low-poly-trees', 'Enabled') && params.get('trees') !== 'off', jungle, breathe: () => breather.breathe(), yards: () => yards });
   const { lowPolyTrees, lptSway: _lptSway, lptWindfall: _lptWindfall } = trees;   // LPT1: the door, and the flats' shares of the wind by prototype (the build writes them)
   mwViewAttachHorse(renderer);   // COATS3D: the 3D horse under the Morrowind body
@@ -4655,6 +5156,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     },
     afloat: () => (!!csaRuntime?.isSailing?.() || !!csaAboard?.aboard?.boat || !!naval?.aboard?.()) && !_musicInLocationRect(),
     heightAt: (x, z) => collider.heightAt?.(x, z) ?? 0,
+    isWaterAt: (x, z, r = 0) => _inExteriorWater(x, z, r),
     collider,
     raycastHit: (o, d, m) => collider?.raycastHit?.(o, d, m),
     lodgedIn: (feet) => (collider ? lodgedIn(collider, feet) : false),
@@ -4798,6 +5300,7 @@ export async function bootWorld(canvas, renderer, params, status) {
         mapId: _musicLoc?.mapTableData?.mapId ?? null,
         playerFeet: walkMode && playerSpawned ? player.feetAt() : cam.pos,
         heightAt: (x, z) => collider.heightAt?.(x, z) ?? 0,
+    isWaterAt: (x, z, r = 0) => _inExteriorWater(x, z, r),
     collider,
     raycastHit: (o, d, m) => collider?.raycastHit?.(o, d, m),
     lodgedIn: (feet) => (collider ? lodgedIn(collider, feet) : false),
@@ -5521,7 +6024,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     // - its places' rects read off the isles' templates once, as the Bay's are off its locations: a template's rect is
     // its blocks' alone, read as a clone reads them (the isles' region and an isle's own index - WD3 names the town
     // whose blocks come next, and no variant names a clone)
-    ether: etherSea ? etherPlaceRects(_etherTemplates, locationRectReader(maps, blocks, { regionIndex: ETHER_REGION, locationIndex: -1000 })) : null,   // AUDIT ETHER-OW C1-4: one tilemap for the walk; BOOT-RECTS: and each block parsed once (terrainTiles.js locationRectReader)
+    ether: etherSea ? keptEtherPlaceRects(_etherTemplates, locationRectReader(maps, blocks, { regionIndex: ETHER_REGION, locationIndex: -1000 })) : null,   // AUDIT ETHER-OW C1-4: one tilemap for the walk; BOOT-RECTS: and each block parsed once (terrainTiles.js locationRectReader)
   }) : null;
   /** OH-B: THERE'S A HOLE IN THE BOTTOM OF THE OCEAN 1.1.0 (jet082, vendor/ocean-holes/) - made below, after the decorations its
    *  pits keep out; the sea's floor builds are late-bound to it (a promote lands only after the world is up). */
@@ -6304,6 +6807,22 @@ export async function bootWorld(canvas, renderer, params, status) {
    *  suppression reads (0.25) - where a land camp does not stand: the chunk roll asked only the PLAYER's feet, and the
    *  anchor's ground answered the carved seabed. */
   const _overDeepWater = (x, z) => { const c = dwPlayer?.rawColumnAt?.(x, z); return !!c && c.depth >= 0.25; };
+  // Keep land placements (mini-dungeons, bounty farms/forts, Living Tamriel squads) out of both Deep Waters and carved river/lake tiles.
+  const _isWetXZ = (wx, wz) => {
+    if (_overDeepWater(wx, wz)) return true;
+    const g = groundSampleAt([wx, 0, wz]);
+    if (g) return WATER_DRAW_MASK_TABLE[convertTile(g.tile)] !== 0;
+    const wc = state.worldCoords([wx, 0, wz]);
+    const px = Math.floor(wc.x / 32768), py = 499 - Math.floor(wc.z / 32768);
+    return !!(tamrielLand && !inBay(px, py) && waterAt(wc.x / 32768, 499 - wc.z / 32768));
+  };
+  const _inExteriorWater = (x, z, r = 0) => {
+    if (_isWetXZ(x, z)) return true;
+    if (r > 0) {
+      if (_isWetXZ(x + r, z) || _isWetXZ(x - r, z) || _isWetXZ(x, z + r) || _isWetXZ(x, z - r)) return true;
+    }
+    return false;
+  };
   // BOUNTY-ROCK (FIELD BUGS 2026-10-03, Flylight: "Bounty packs can spawn inside rocks"): a spot on the terrain's floor
   // that stands INSIDE a World of Daggerfall rock or mountain (the collider's own point-in-solid, half a metre up off the
   // ground) - where a pack, a camp or a band was pitched, the ring law and the terrain both blind to it
@@ -6437,13 +6956,19 @@ export async function bootWorld(canvas, renderer, params, status) {
     speed: player?.speed ?? 0, dt, scale, maxFrameDt: MAX_FRAME_DT,
     floor: TRAVEL_LOOKAHEAD, margin: TRAVEL_LOOKAHEAD_MARGIN,
   });
+  // The grass's ground: the near ring a frame at a time, the ground law over it, and the cells placed on the grass worker.
+  const grassGround = labGrass ? createGrassGroundHost({
+    built, translationOf: (p) => state.pixelTranslation(p.px, p.py, [0, 0, 0]), size: TERRAIN_SIZE, winter: SEASON.Winter,
+    sea: SCALED_OCEAN_ELEVATION * STREAMING_TERRAIN_SCALE + 0.5, tables: { grassRecords, floorRecords, groundPuddles, groundMeanColour },
+    snowCover, jungleFloor, clearing: () => riteHost?.clearing() ?? starfall?.clearing() ?? passSeason?.clearing() ?? null,
+  }) : null;
   /** R9: A GROUND ARCHIVE'S TILE SET, ready for a pixel's draw and its grass - held by the pixel's place (`hold`, its
    *  PLACE-LRU door), uploaded once (a texture mod's set first), the ground-sharpness tier on every cached set, and the
    *  grass's three tables learned. The pixel's own archive, and ECOTONE1's neighbours' at a climate border (the sets
    *  the ground's border samples - render/ecotoneGlsl.js). OW-HITCH (HOST-SPLIT): its home is scenes/groundSets.js -
    *  a set made a record a breath, uploaded a few layers a breath, once a key. Made before the stream's build state
    *  (`inFlight`, the breather below - asked at its breaths, never at the making). */
-  const { loadGroundSet } = createGroundSets({ renderer, getTexture, labGrass, breathe: () => breather.breathe(), grassRecords, floorRecords, groundPuddles, groundMeanColour, groundDrawnMeans });
+  const { loadGroundSet } = createGroundSets({ renderer, getTexture, labGrass, breathe: () => breather.breathe(), grassRecords, floorRecords, groundPuddles, groundMeanColour, groundDrawnMeans, onGroundRefresh: () => { labGrassField = null; } });
   const inFlight = new Map();
   /** ECOTONE1: a border pixel's neighbours for its ground's draw (renderer.drawTerrain's `eco`) - their sets as the
    *  renderer holds them now. Null for a pixel with none, and while any of them is missing (the pixel's hold keeps them,
@@ -6542,8 +7067,9 @@ export async function bootWorld(canvas, renderer, params, status) {
   // to the frame clock and the `?perf=cpu` meter as `build`: until now
   // neither saw the stream at all.
   let _streamSince = null;   // PERF-EXT24: when the pump's current run of builds began; null while it is idle
+  const landFirst = createLandFirst();
   const breather = createBreather({   // PERF7: one slice clock for the stream; each build resets it
-    budget: () => frameFitBudget({ intervalMs: frameInterval(), busyMs: lastBusy(), streamingMs: _streamSince == null ? 0 : performance.now() - _streamSince, awaited: _awaitedBuilds > 0, overworld: !!travelView?.active, loading: !params.has('online') && _awaitedBuilds > 0 && (!_bootLoaded || _offlineLoading) }),   // OW-BUILD: the Overworld's ground first
+    budget: () => frameFitBudget({ intervalMs: frameInterval(), busyMs: lastBusy(), streamingMs: _streamSince == null ? 0 : performance.now() - _streamSince, awaited: _awaitedBuilds > 0, overworld: !!travelView?.active, loading: !params.has('online') && _awaitedBuilds > 0 && (!_bootLoaded || _offlineLoading), landOwed: landFirst.isBuildFirst }),   // OW-BUILD: the Overworld's ground first
     onSlice: (ms) => { lendFrame(ms); meterFor(renderer.gl)?.addCpu('build', ms); },
     frames: framesBegun,   // PERF-EXT24 (the review): a slice a frame ran inside held a wait, and is not lent
   });
@@ -7591,6 +8117,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     // time, which is what makes it live in the first place.
     regionIndex: () => _questRegionIndex(),
     nowMinutes: () => Math.floor(playerTicker.ownMinutes),
+    hotspotIntelTopic: (info) => buildHotspotTalkTopic(info),
     nameBank: () => provinceBankHere(),   // TESA3: past the Bay the province's people
     onCrime: () => _crimeResponse(),   // G1: late-bound - the guards mount below
     // QP1: GetBuildingList's questor half lands in the pool. Late-bound
@@ -7751,12 +8278,9 @@ export async function bootWorld(canvas, renderer, params, status) {
   };
   if (_deferSecondaryArt) _deferredArt.push(_warmArtB); else _warmArtB();
   preloadMessageBoxArt({ renderer, fetchBytes, palette });   // U11: SPOP/BUTTONS warm at boot
-  // TAMRIEL3 (Mac: "It doesnt look like the map thats in daggerfall"): THE CONTINENT OFF THE PLAYER'S OWN PICTURE.
-  // TMAP00I0 and TAMRIEL2 traced to a land and a province mask (ui/tamrielTrace.js), the Bay's place and scale on the
-  // picture FIT by laying its own land over the picture's (world/tamriel/tamrielLand.js fitBayToPicture), and both installed in
-  // the land module and the frame for every reader - the held map's ink, the ground beyond the Bay on this thread and
-  // on the worker (terrainGen.setTamriel), the stream's frame. Until it lands the authored shape stands; a missing
-  // file leaves it standing and says so. `?tamrieltrace=off` the door.
+  // THE CONTINENT: the lore land seamed to the player's own Bay (world/tamriel/loreTrace.js), installed for every reader
+  // here and on the workers (terrainGen.setTamriel), and the stream's frame. Until it lands the authored shape stands.
+  // `?tamrieltrace=off` the door.
   // TESA1 (bible/03-World/Arena-Provinces.md): THE PLACES PAST THE BAY - TESA12: the port's own (world/tamrielPlaces.js),
   // made on the trace as soon as it lands (~60 ms, once a trace) so the map's first open does not pay for it. Before the
   // trace, and without one, the authored cities stand. `?arenaplaces=off` the door. The store a copy of Arena was once
@@ -7769,16 +8293,13 @@ export async function bootWorld(canvas, renderer, params, status) {
   let arenaTraceAsked = false;
   if (tamrielTraceOn()) {
     arenaTraceAsked = true;
-    preloadTamrielTrace({ fetchBytes, palette }).then(async (trace) => {
-      if (!trace) { console.warn('[tamriel] the picture traced to nothing; the authored continent stands'); return; }
-      const fit = await keptBayFit({ bayLand: (x, y) => !isWaterPixel(filedClimate(x, y, maps.getClimateIndex(x, y)), filedHeight(x, y, woods.getHeightMapValue(x, y))), trace });   // AUDIT FOUNDATION II L1: the Bay as it came
-      trace = keepTwoLands(trace);   // TWO-LANDS: once the Bay is fitted on the whole picture
-      const fitPx = fit ? { ox: fit.ox * fit.ppu, oy: fit.oy * fit.ppu, ppu: fit.ppu } : null;
-      terrainGen.setTamriel({ trace, fit: fitPx });
+    const filedWoods = (x, y) => filedHeight(x, y, woods.getHeightMapValue(x, y));   // the Bay as its files came, as the game server reads it
+    preloadLoreTrace(bayOfReads({ landAt: (x, y) => !isWaterPixel(filedClimate(x, y, maps.getClimateIndex(x, y)), filedWoods(x, y)), heightAt: filedWoods, regionAt: (x, y) => maps.getRegionIndexAt(x, y) })).then(({ trace, fit }) => {
+      trace = keepTwoLands(trace);   // TWO-LANDS: the lore land's other seven provinces are sea
+      terrainGen.setTamriel({ trace, fit });
       StreamingWorldState.frame = tamrielLand ? tamrielFrameInBay() : null;
-      console.log(`[tamriel] the picture traced: ${trace.land.reduce((n, v) => n + v, 0)} land pixels; the Bay fitted at picture (${fit?.ox}, ${fit?.oy}) x${fit?.ppu}, ${fit ? Math.round((100 * fit.score) / fit.cells) : 0}% of its cells and ${fit ? Math.round((100 * fit.seam) / fit.edge) : 0}% of its edge agreeing`);   // TAMRIEL4: the seam the fit is made for
       arenaWarm();   // TESA1: the places onto the trace that just landed
-    }).catch((e) => console.warn('[tamriel] TMAP00I0/TAMRIEL2 unavailable; the authored continent stands:', e?.message ?? e))
+    }).catch((e) => console.warn('[tamriel] the lore land did not load; the authored continent stands:', e?.message ?? e))
       .finally(() => arenaTraceLanded());   // TESA2: landed, or never will
   }
   if (!arenaTraceAsked) arenaTraceLanded();   // TESA2: the door shut - no trace to wait for
@@ -9293,7 +9814,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // and Unity's Collider.bounds over the boat's nodes, which only the models answer
   setEotbComeSailAway(csaRuntime ? { send: csaRuntime.MessageReceiver, colliderBounds: (go) => csaColliderBoundsInChildren({ models: csa.models }, go) } : null);
   if (csaRuntime) {
-    csa.preload();
+    landFirst.whenLandStands().then(() => csa.preload());   // a load that restores boats asks for their models at once (below)
     registerModSaveData(COME_SAIL_AWAY_VENDOR, csaRuntime);   // IHasModSaveData: ComeSailAwaySaveData
     // Start's five boat commands (1081-1085), giveboat first (CSA-H: it makes a deed)
     for (const k of ['giveboat', 'placeboat', 'printboats', 'identifyboat', 'purgeboat']) registerCommand(CSA_CONSOLE[k].name, CSA_CONSOLE[k].description, CSA_CONSOLE[k].usage, (args) => csaRuntime.console[k](args ?? []));
@@ -13848,6 +14369,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     },
   });
   createProfessionsHost({   // HOST-SPLIT: src/scenes/professionsHost.js
+    isOnlinePage: params.has('online'),
     BAG_DEPOSIT_KEPT_TEXT, actKeyWord, built, cam, canvas, collider, cookFireHere, craftStation, csaRuntime,
     deepWaters, exteriorFoes, gamePaused, getTexture, heightAt, locationIndex, maps, marksBook, motherlodeBook,
     pieceKept, player, playerTravelPixel, profBook, profChoose, profMint, profMintCraft, realmSession, renderer,
@@ -13906,8 +14428,8 @@ export async function bootWorld(canvas, renderer, params, status) {
     heal: (n) => { if (!(n > 0)) return; if (g._encounter) exteriorFoes.healFoe(g, n); else g.entity.health = Math.min(g.entity.maxHealth ?? Infinity, g.entity.health + n); },   // AUDIT PSCALE1 DOORS-5: an encounter foe's heal through its pool, weighed as its damage is
     drainMagicka: (n) => { if (n > 0) g.entity.magicka = Math.max(0, (g.entity.magicka ?? 0) - n); },
     restoreMagicka: (n) => { if (n > 0) g.entity.magicka = Math.min(g.entity.maxMagicka ?? Infinity, (g.entity.magicka ?? 0) + n); },
-    drainFatigue: (n) => { if (n > 0) g.entity.fatigue = Math.max(0, (g.entity.fatigue ?? 0) - n); },
-    restoreFatigue: (n) => { if (n > 0) g.entity.fatigue = Math.min(maxFatigue(g.entity), (g.entity.fatigue ?? 0) + n); },
+    drainFatigue: (n) => drainFoeFatigue(g, n),
+    restoreFatigue: (n) => restoreFoeFatigue(g, n),
   });
   // X11: hoisted out of the createPlayerMagic literal it used to be
   // written inline in. The enchantment door below needs the SAME set:
@@ -14410,7 +14932,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       (a, r) => applyClimate(a, r, c, p.season), pipeline, c),   // AUDIT PRECIP HOST-7: kept in the table's recipe - a re-skin asks it again
     spotOk: (x, z, r) => {
       const y = collider.heightAt?.(x, z) ?? 0;
-      return !_inAnyLocationRect([x, y, z]) && !_nearRoad([x, y, z], r) && !_overDeepWater(x, z)
+      return !_inAnyLocationRect([x, y, z]) && !_nearRoad([x, y, z], r) && !_inExteriorWater(x, z, r)
         && !_inRock(x, y, z);   // BOUNTY-ROCK: no farmstead raised inside a rock
     },
     feet: () => (walkMode && playerSpawned ? player.feetAt() : cam.pos),
@@ -14427,7 +14949,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       (a, r) => applyClimate(a, r, c, p.season), pipeline, c),
     spotOk: homesteadLandOk = (x, z, r) => {   // HOMESTEAD: a house's land is asked as a fort's
       const y = collider.heightAt?.(x, z) ?? 0;
-      return !_inAnyLocationRect([x, y, z]) && !_nearRoad([x, y, z], r) && !_overDeepWater(x, z)
+      return !_inAnyLocationRect([x, y, z]) && !_nearRoad([x, y, z], r) && !_inExteriorWater(x, z, r)
         && !_inRock(x, y, z) && !(bountyFarms?.occupied?.(x, z, r) ?? false);
     },
     feet: () => (walkMode && playerSpawned ? player.feetAt() : cam.pos),
@@ -14735,9 +15257,13 @@ export async function bootWorld(canvas, renderer, params, status) {
   // townspeople on the street, none of the watch, each a body at their world feet that a hostile monster fighting hand to
   // hand may hunt (characters/enemy/enemyTargets.js huntsCivilians); struck, killed by another hand (livingTown.js killed)
   const _quarryOf = new WeakMap();
+  let _foeTickId = 0, _quarryTick = -1;
+  const _quarryCache = [];
   const livingQuarry = () => {
     if (!livingWorldOn() || _mode() !== 'exterior') return [];
-    const out = [];
+    if (_quarryTick === _foeTickId) return _quarryCache;
+    _quarryTick = _foeTickId;
+    _quarryCache.length = 0;
     for (const seat of _livePersons) {
       const p = seat.person, living = p?.living;
       if (!living?.town || p.guard) continue;
@@ -14745,9 +15271,9 @@ export async function bootWorld(canvas, renderer, params, status) {
       if (!q || q.living !== living) { q = makeQuarry(p, (body) => body.living.town.killed(body.person)); _quarryOf.set(p, q); }   // a row dressed anew: another body
       if (q.entity.health <= 0) continue;
       q.ai.feet[0] = seat.pos[0]; q.ai.feet[1] = seat.pos[1]; q.ai.feet[2] = seat.pos[2]; q.ai.yaw = p.yaw;
-      out.push(q);
+      _quarryCache.push(q);
     }
-    return out;
+    return _quarryCache;
   };
   // WATCH-PROTECTS: the monsters a town's people run from (livingTown.js PANIC_M) - this host's foes, alive, hostile, and
   // neither the player's ally nor a companion, at their feet in the location frame of the town at px, py
@@ -14765,7 +15291,10 @@ export async function bootWorld(canvas, renderer, params, status) {
    *  read the player's Stealth as 0, tallied it never, and - because
    *  gameMinutes defaulted to 0 - froze each foe's detection on its
    *  first roll for the rest of its life. */
-  const _foeSenses = () => sensesContext(playerEntity, playerTicker.ownMinutes, {
+  const _foeSenses = () => {
+    _foeTickId++;
+    let _candsMemo = null;
+    const _s = sensesContext(playerEntity, playerTicker.ownMinutes, {
     movingLessThanHalfSpeed: player.movingLessThanHalfSpeed ?? true, playerHeight: player.height, playerCrouching: !!player.crouching,   // AUDIT 62 F23: playerHeight is the LIVE capsule (crouch 0.9, ride 2.6, swim), not the standing constant   // ROAD-H H1b: PlayerMotor.IsCrouching, the LATCHED state an enemy archer's dip reads (DaggerfallMissile.cs:584) - a swimming player is 0.9 tall too and takes none
     // MT-ii: THE SHARED CANDIDATE LIST - DFU's
     // ActiveGameObjectDatabase.GetActiveEnemyBehaviours (EnemySenses
@@ -14781,7 +15310,11 @@ export async function bootWorld(canvas, renderer, params, status) {
     candidates: () => [...cityGuards.guards, ...exteriorFoes.foes, ...livingQuarry(), ...(starfall?.wards() ?? [])].filter((f) => !f.dead && !f.puppet),   // STAR5: a fallen star, its own coven's quarry   // AUDIT WORLD6b B8: a puppet is nobody's target here - it lands no blow and takes none of mine (a foe hunting a peer is 6b-ii's)
     playerEntity,
     wildUnaware: (f) => wildGated(f),   // WILD-ALERT: a wilderness foe that has not noticed a fast traveller leaves them off its list
-  });
+    });
+    const _rawCands = _s.candidates;
+    _s.candidates = () => (_candsMemo ??= _rawCands());
+    return _s;
+  };
   // U32: ONE construction for the world inventory and spellbook - F6
   // and Backspace open them, and so do the character sheet's buttons.
   // G6: the `extra` bag is the CHOOSE-ONE seam (and whatever a
@@ -15575,7 +16108,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   /** SHIP-DECK: a collider bucket of a boat's or a sea ship's hull (csaSyncColliders' keys). */
   const isDeckBucket = (key) => typeof key === 'string' && key.startsWith('csaBoat:');
   const exteriorSurfaceNow = () => {
-    const cy = player.pos[1] + player.height / 2;   // transform.position on a CharacterController
+    const cy = player.pos[1] + Math.max(CAPSULE_RADIUS, player.height / 2);   // transform.position on a CharacterController (clamped sphere centre when sunk)
     const rayDistance = rayDistanceFor(isOnFoot(player.transportMode));
     const _ground = playerGroundSample();
     const _down = collider.raycastHit([player.pos[0], cy, player.pos[2]], _SURFACE_DOWN, rayDistance * 2);
@@ -15705,6 +16238,10 @@ export async function bootWorld(canvas, renderer, params, status) {
     // landing to the new place.
     cameraRecoiler.reset();
     climbFeel.reset();   // AUDIT CLIMB-ARC F6: no climb's turn or cue rides a teleport
+    if (travelView && (travelView.active || travelView.state !== 'off')) {
+      travelView.exit('door', true);
+      setFlatLean(0);
+    }
     // AUDIT CAPTAIN'S SEA G2/P7: a pixel this game does not stream lands where the world stands - before the helm's word
     const unstreamed = _streamedLanding(px, py);
     if (unstreamed) { px = unstreamed.px; py = unstreamed.py; localPos = null; resolveArrival = null; }
@@ -15850,8 +16387,9 @@ export async function bootWorld(canvas, renderer, params, status) {
     // coordinates, and the respawn, Recall, a quest's teleport and the cemetery all leave a dungeon for here
     const eye = walkMode ? player.pos : cam.pos;
     if (!(eye[0] >= 0 && eye[0] < TERRAIN_SIZE && eye[2] >= 0 && eye[2] < TERRAIN_SIZE)) {
-      if (walkMode) player.spawn(TERRAIN_SIZE / 2, player.pos[1], TERRAIN_SIZE / 2);
-      cam.pos = walkMode ? player.eyeAt() : [TERRAIN_SIZE / 2, cam.pos[1], TERRAIN_SIZE / 2];
+      const safeY = Number.isFinite(player.pos[1]) ? player.pos[1] : 0;
+      if (walkMode) player.spawn(TERRAIN_SIZE / 2, safeY, TERRAIN_SIZE / 2);
+      cam.pos = walkMode ? [...player.eyeAt()] : [TERRAIN_SIZE / 2, Number.isFinite(cam.pos[1]) ? cam.pos[1] : 0, TERRAIN_SIZE / 2];
     }
     _loadingDest = { x: px, y: py }; setLoadingPlace(placeAtPixel(px, py));   // LOAD1: the loading screen's place, named before the build is waited on
     const first = queue.shift();
@@ -15930,8 +16468,12 @@ export async function bootWorld(canvas, renderer, params, status) {
     // landing is committed. A missing hull must not expose the seabed fallback.
     const resolved = resolveArrival ? await resolveArrival(pos) : null;
     if (resolved) pos = resolved.pos;
+    if (!pos || !Number.isFinite(pos[0]) || !Number.isFinite(pos[1]) || !Number.isFinite(pos[2])) {
+      const fallbackY = (Number.isFinite(dest?.centerHeight) ? dest.centerHeight : 0) + (Number.isFinite(state.compensation?.[1]) ? state.compensation[1] : 0) + 2;
+      pos = [TERRAIN_SIZE / 2, fallbackY, TERRAIN_SIZE / 2];
+    }
     if (walkMode) { player.spawn(pos[0], pos[1], pos[2]); playerSpawned = true; }
-    cam.pos = [pos[0], pos[1] + (walkMode ? 0 : 40), pos[2]];
+    cam.pos = walkMode ? [...player.eyeAt()] : [pos[0], pos[1] + 40, pos[2]];
     // PositionPlayerToLocation sets the facing itself, through
     // PlayerMouseLook.SetFacing (:1552-1584), so the yaw lands with the
     // position rather than being left to the caller.
@@ -16279,6 +16821,12 @@ export async function bootWorld(canvas, renderer, params, status) {
         modes?.forceExitToExterior({ cacheScene: plan.cacheScene === 'building' });
       }
       const a = plan.anchor;
+      if (plan.arrive === 'dungeon' && !onTheBay(a.pixel.x, a.pixel.y)) {
+        const c = lairCellOf(a.pixel.x, a.pixel.y);
+        if (c >= 0 && lairSite(c).px === a.pixel.x && lairSite(c).py === a.pixel.y) {
+          dungeonDayLocks.holdSaved(lairPlaceId(c), a.dungeon?.dayRoll ?? null);
+        }
+      }
       _wodInside = plan.arrive === 'dungeon' || plan.arrive === 'building';   // WOD6: an arrival that lands inside
       await _teleportToPixel(a.pixel.x, a.pixel.y);
       // RestorePositionHelper's three arms (PlayerEnterExit.cs
@@ -16292,9 +16840,9 @@ export async function bootWorld(canvas, renderer, params, status) {
         // after it, which is the respawner's RestorePosition (:242).
         landed = !!(await modes?.startInDungeon?.({ recorded: a.dungeon ?? {} }));   // INSTANCES (the audit): the room and layout the anchor was set in - an anchor from before records the public room
         if (landed) {
-          // `landed` implies modes existed, but the wave-37 law is the
-          // GUARD ON THE OBJECT above its declaration - hold the shape.
-          modes?.setPlayerLocalPosition(anchorLanding(a));
+          const sameEpoch = a.dungeon?.dayRoll === undefined || sameDayRoll(dayRollOf(modes?.dungeonLocation), a.dungeon?.dayRoll ?? null);
+          if (sameEpoch) modes?.setPlayerLocalPosition(anchorLanding(a));
+          else townTalk.say(t('dungeon.lair.recallShifted', 'The passages here have shifted since you set your mark; you arrive at the entrance.'));
         } else {
           // No entrance at the anchor's pixel: DFU's "all else fails"
           // exterior landing (:645-655), the same fallback the quest
@@ -17295,7 +17843,7 @@ export async function bootWorld(canvas, renderer, params, status) {
         }));
         }
       }
-      // cautious arrival heals in full; magicka honors NoRegenSpellPoints
+      // cautious arrival heals in full; magicka as a rest brings it (restMagickaCeiling)
       // AUDIT WORLD5 C14: the heal is the trip's NIGHTS - DFU's cautious traveller arrives rested because the days
       // passed. LIVED1: online they pass too - on the character's own clock (the advance below), with every cost the
       // days carry (effects run out, the needs, the curses, a room and a loan run on) - so the heal is paid for again,
@@ -17303,9 +17851,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       if (opts.speedCautious) {
         playerEntity.health = playerEntity.maxHealth;
         playerEntity.fatigue = maxFatigue(playerEntity);
-        if (!hasSpecialAbility(playerEntity.career, SPECIAL_ABILITY.NoRegenSpellPoints)) {
-          playerEntity.magicka = playerEntity.maxMagicka;
-        }
+        playerEntity.magicka = Math.max(playerEntity.magicka ?? 0, restMagickaCeiling(playerEntity));
       }
       // RaiseTime through the ONE clock: the U24 advance runs the same
       // tick, so magic rounds and disease days catch up inside the jump.
@@ -17419,6 +17965,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     HCC_VENDOR, _spawnLedger, cam, campToRecord, camps, cityGuards, droppedLoot, droppedTorches, exteriorFoes,
     groundFrameHeight, groundFrameNative, hccRuntime, player, playerTicker, playerTravelPixel, state,
     townTalk, walkMode, weaponRig,
+    get _questLoc() { return _questLoc; },   // the place a save names (world/tamriel/landCarry.js placeOfSave)
     get magic() { return magic; },   // the seam's law: a name the host's scope writes (a shadow's spelling) is read live
     get _traveling() { return _traveling; },
     get direnniSiege() { return direnniSiege; },
@@ -17692,6 +18239,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   async function worldQuickLoad({ mostRecent = false, key = null, snap: picked = null } = {}) {
     if (_loading) return;
     if (worldMoveBusy()) { townTalk.say('Loading is disabled while traveling.'); return; }   // AUDIT 68 S22: never a second teleport beside one in flight
+    dungeonDayLocks.resetTransient();
     // ONLINE-LOAD1 (world/exterior + building interior, which routes
     // straight to this same function - see worldModes.js's `quickLoad:
     // host.quickLoad`): guarded HERE, at the source, not only in the
@@ -17778,6 +18326,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       const _qlRestoreAt = performance.now();
       closeWindowsForLoad();   // AUDIT DUPE-LOAD: and once more after the last await - a window opened while the load waited (a door's build, the spell table) goes too
       if (csaRuntime) csaCall(() => csaRuntime.OnStartLoad());   // CSA-D: ComeSailAway.OnStartLoad - the riders dropped, the helm left; CSA-J (the audit): AHEAD of the save's player (SaveLoadManager.cs:1378, the restore at :1497) - its StopSailing hands a lent ship back, and after restorePlayer it took the loaded character's own
+      const landCarry = carryPastLand(snap);   // a save from an older land lets its records past the Bay go before the character reads them
       const extras = restorePlayer(playerEntity, snap, spellsByIndex);
       if (!extras) { townTalk.say('Save version mismatch.'); return; }
       autoBuildArms(playerEntity);   // MWA1: the loaded character's arms (a boot into ?load has no chargenDone until here)
@@ -17831,7 +18380,13 @@ export async function bootWorld(canvas, renderer, params, status) {
       await applyLayoutPins(extras);   // WD3: the save's towns in the layouts its things were made in, before its place is built
       _qlStep('applyLayoutPins', _qlPinsAt);
       let csaElsewhere = false;   // CSA-J (the audit): the load did not land where its save stood
-      if (extras.locationKey === 'world' && extras.world?.pixel) {
+      const carried = landCarried(landCarry, { worldPlaces, nearestTownOf, quests: questBridge?.machine ?? null, entity: playerEntity, say: (line) => townTalk.say(line) });   // the land past the Bay changed under the save, and its quests there with it
+      if (carried) {
+        await _teleportToPixel(carried.x, carried.y, null, { modEvent: 'load', reposition: REPOSITION.RandomStartMarker });
+        townTalk.say(landCarriedText(carried.name));
+        csaElsewhere = true;   // the helm let go, and the team called to the player
+        (playerEntity.items ??= []).push(...packSavedFires(extras.world?.camps));   // the camps it left stood on other ground
+      } else if (extras.locationKey === 'world' && extras.world?.pixel) {
         const w = extras.world;
         _wodInside = !!extras.interior;   // WOD6: an inside save lands inside
         const _qlTpAt = performance.now();
@@ -17980,6 +18535,9 @@ export async function bootWorld(canvas, renderer, params, status) {
           standOuterCamps(); carrySavedFires();   // AUDIT REST II H5 + H6: woken outside - my fires come with me
         } else {
           _wodInside = true;   // WOD6: a dungeon save lands inside - no marker hears this load
+          if (lairCellOfId(extras.dungeon?.mapId) !== null) {
+            dungeonDayLocks.holdSaved(extras.dungeon.mapId, extras.dungeon?.dayRoll ?? null);
+          }
           const _qlTpAt = performance.now();
           await _teleportToPixel(pixel.x, pixel.y, null, { modEvent: 'load' });   // SIB2: SaveLoadManager.OnLoad
           _qlStep('teleportToPixel', _qlTpAt);
@@ -17999,7 +18557,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       }
       ohAbyss?.onRespawnerComplete();   // OH-D: RestorePositionHelper's respawn completes (LoadInProgress) before the mod loop restores the save's record
       const _qlModsAt = performance.now();
-      if (csaRuntime && saveNeedsCsaPreload({ online: params.has('online'), extras, vendor: COME_SAIL_AWAY_VENDOR, enabled: _fastOfflineBoot })) await csa.preload();   // CSA-J (the audit): SpawnBoat is synchronous in the C# - the boats' models in before the mod loop, so a load's boats stand at once and no floating-origin shift can land while they are held (the hold stays for models that never come)
+      if (csaRuntime && saveNeedsCsaPreload({ online: params.has('online'), extras, vendor: COME_SAIL_AWAY_VENDOR, enabled: _fastOfflineBoot })) await csa.loadHulls();   // CSA-J (the audit): SpawnBoat is synchronous in the C# - the boats' models in before the mod loop, so a load's boats stand at once and no floating-origin shift can land while they are held (the hold stays for models that never come)
       if (csaElsewhere) extras.modData = csaHelmLeft(extras.modData);   // CSA-J (the audit): landed elsewhere - the helm let go before the mod loop reads it
       // AUDIT HCC H3: RestoreSaveData [IL_93ac] once the save's place stands - a world save, a dungeon save, a wake
       // at a temple alike; a save without the record stays the fresh start OnStartLoad made above. HORSE-WAKE: a load
@@ -18432,6 +18990,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     townTalk, playerEntity, mode: _mode, house: () => modes?.portalBookHere?.() ?? null, pixel: () => playerTravelPixel(),
     townName: (px) => portalGates.destOf(px.x, px.y)?.name ?? null, campToWire: (p) => campToWire(p),
     openToSpot: (spot) => openToSpot(spot), saved: () => saveSoon.changed(),
+    places: worldPlaces,   // each kept spot follows its town past the Bay
   });
 
   // ── TO1: TRAVEL OPTIONS ────────────────────────────────────────────
@@ -18879,23 +19438,7 @@ export async function bootWorld(canvas, renderer, params, status) {
    *  gathering host (gatherHost.askPixels - a pixel it stands is stood again on the answer, as its own ask does), and
    *  the card asked again (`again`) when the word comes. A pixel asked is never asked again on this page: a refused or
    *  silent ask leaves the card saying the rule, not a loop. */
-  const ORE_ASK_MS = 400;
-  const _oreAsked = new Set();
-  let _oreAskTimer = null;
-  const oreMapAt = (px, py, again) => {
-    const fact = profBook?.state?.open === true ? profBook.pixel(px, py) : null;
-    const k = `${px},${py}`;
-    if (!fact && profBook?.state?.open === true && gatherHost && !_oreAsked.has(k)) {
-      clearTimeout(_oreAskTimer);
-      _oreAskTimer = setTimeout(() => {
-        if (_oreAsked.has(k)) return;
-        _oreAsked.add(k);
-        gatherHost?.askPixels([[px, py]]).then(() => again?.(), () => {});
-      }, ORE_ASK_MS);
-    }
-    const surveyed = profBook?.state?.open === true && profBook.track('mining').specs?.[100] === SURVEYOR;   // MINE-PERKS
-    return oreMapTip({ climate: maps.getClimateIndex(px, py), region: maps.getRegionIndexAt(px, py), fact, surveyed });
-  };
+  const oreMapAt = (px, py) => oreMapTip({ climate: maps.getClimateIndex(px, py), region: maps.getRegionIndexAt(px, py) });
   /** ONE construction for the map, because G5 gave it a second opener
    *  and the dependency list is long enough that two copies would
    *  drift (the ONE CONSTRUCTION SEAM rule). U61: the DOOR now forks
@@ -18918,6 +19461,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     return createTravelMapWindow({
       maps, mapDict, woods,
       apotheosisInfluence: () => buildApotheosisMapSnapshot(playerEntity),
+      hotspotMapState: () => buildHotspotMapState(),
       roads: () => terrainGen.roads(),   // ROADS 7: the map draws the network
       tamrielPlacesIn: tamrielLand ? (x0, y0, x1, y1) => knownPastBayIn(x0, y0, x1, y1) : null,   // TESA13: the countryside and the lairs past the Bay, in the view - TESA15: the ones the roads' regions laid - AUDIT TAMRIEL-WIDE D2: the known ones
       tamrielPlaceName: tamrielLand ? tamrielPlaceName : null,   // TESA15: and a mark's name, as the hover asks
@@ -18975,7 +19519,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       // MINE-PERKS (Professions-Arc 43): a Motherlode Sense's day's Motherlodes - each on its pixel from the day's start,
       // its ore and its hour (ui/lodeMapMark.js); none without the Sense, nor with the professions shut
       lodes: () => lodeMapMarksNow(),
-      witnessed: profBook ? witnessMapReader(profBook) : null,   // the witnessed tiles in view, online with the professions open; tiles, never a region at a time
+      witnessed: params.has('online') && profBook ? witnessMapReader(profBook) : null,   // the witnessed tiles in view, online with the professions open; tiles, never a region at a time
       pois: () => poiMapMarks(poiHost?.marks() ?? []),   // POI-2: the approved POIs that ask to be marked
       seaSites: () => seaSitesToMapMarks(harbourOffice.sites()),
       // HOME-VENDOR: the trader's waypoint - its town's pixel, the house's owner and the town, on both maps (ui/vendor/vendorMapMark.js)
@@ -19105,6 +19649,14 @@ export async function bootWorld(canvas, renderer, params, status) {
         townTalk.say(stip.message);
         saveSoon?.changed?.();
       }
+      if (hasInTransitOfflineDeliveries()) {
+        pollOfflineMarketDeliveries(worldMinutes(), {
+          playerEntity,
+          creditStore: creditOfflineStore,
+          say: (text) => chatNotice(text),
+          saveSoon,
+        });
+      }
     }
     const px = playerTravelPixel();
     const key = `${px.x},${px.y}`;
@@ -19207,6 +19759,8 @@ export async function bootWorld(canvas, renderer, params, status) {
       Math.min(tilePos.y * tileSide + extentZ + 120, TERRAIN_SIZE - 1),
     ];
   }
+
+  const streamOrder = createStreamOrder({ state, cam, terrainSize: TERRAIN_SIZE, verticalFieldOfView: fieldOfView, worldAspect: largeHudWorldAspect, isOverworld: () => !!travelView?.active });
 
   async function pump() {
     if (building || !state.owes(queue) || !capitalPrebuild.firstReady(queue)) return;   // QUEUE-OWED: a pixel the stream let go while it waited is never built; IC-STUTTER (scenes/capitalPrebuild.js): nor one of the Imperial City whose pieces its workers have not made - the next one ready first
@@ -20389,12 +20943,15 @@ export async function bootWorld(canvas, renderer, params, status) {
   // AUDIT TACT C4: THE STREET'S DOORWAYS, ONCE A GENERATION. Mapping every streamed door through shiftedDoor each frame
   // was the WORLD-HOVER cost all over again (0.1-1.1 ms a frame); the world spots move only when a door arrives or leaves
   // or the origin moves - each of which bumps doorGeneration - so they are mapped then, and a frame only filters them.
-  let _tactDoorGen = -1, _tactDoorWorld = [];
+  let _tactDoorGen = -1, _tactDoorWorld = [], _tactDoorOut = [], _tactDoorX = NaN, _tactDoorZ = NaN, _tactDoorR = -1;
   const _tactDoorSpots = (near, range = 40) => {
-    if (_tactDoorGen !== doorGeneration) { _tactDoorGen = doorGeneration; _tactDoorWorld = doorSpotsNear(buildingDoors, null, Infinity, shiftedDoor); }
-    const out = [];
-    for (const d of _tactDoorWorld) if (Math.hypot(d.pos[0] - near[0], d.pos[2] - near[2]) <= range) out.push(d);
-    return out;
+    const genChanged = _tactDoorGen !== doorGeneration;
+    if (genChanged) { _tactDoorGen = doorGeneration; _tactDoorWorld = doorSpotsNear(buildingDoors, null, Infinity, shiftedDoor); }
+    if (!genChanged && _tactDoorR === range && Math.hypot(near[0] - _tactDoorX, near[2] - _tactDoorZ) < 2.0) return _tactDoorOut;
+    _tactDoorX = near[0]; _tactDoorZ = near[2]; _tactDoorR = range;
+    _tactDoorOut.length = 0;
+    for (const d of _tactDoorWorld) if (Math.hypot(d.pos[0] - near[0], d.pos[2] - near[2]) <= range) _tactDoorOut.push(d);
+    return _tactDoorOut;
   };
   const shiftedDoor = (entry) => {
     const [px, py] = entry.pixelKey.split(',').map(Number);
@@ -27134,6 +27691,17 @@ export async function bootWorld(canvas, renderer, params, status) {
       surfacePlayer();
       return r;
     },
+    secretMasterApparatus: () => {
+      playerEntity.items = playerEntity.items || [];
+      const r = exchangeSecretMasterApparatus({
+        items: playerEntity.items,
+        canCarry: (item, rest) => planTake(item, { bag: rest, entity: playerEntity, dryRun: true }).ok,
+      });
+      if (!r.ok) return r.reason === 'heavy' ? { ...r, text: cannotCarryText() } : r;
+      audio.playOneShot(SOUND.GoldPieces, 1);
+      surfacePlayer();
+      return r;
+    },
     emberToPellets: () => {
       playerEntity.items = playerEntity.items || [];
       const r = exchangeEmberForPellets({
@@ -28901,6 +29469,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       // shares its region's row, the Arena's Undercroft its city's - and the size it was built at (Smaller Dungeons: another
       // size is another layout, where the fallen's floor position is some other room or none)
       dungeon: dl ? { regionIndex: dl.regionIndex, locationIndex: dl.locationIndex, key: modes?.dungeonCtx?.locationKey?.() ?? null, size: dungeonRoomSize(modes?.dungeonLocation) } : null,
+      ...(mode === 'dungeon' && dayRollOf(modes?.dungeonLocation) ? { dayRoll: dayRollOf(modes?.dungeonLocation) } : {}),
       pos: mode === 'dungeon' ? pos : null,
       // FB1013d: and the height they stood at - the body stands there (a roof, a bridge): a record's, so in DFU's frame
       // (AUDIT LANDFORMS C1) on the ground it was measured on (TERRAIN-SCALE1), as the Recall anchor keeps its own.
@@ -29216,6 +29785,14 @@ export async function bootWorld(canvas, renderer, params, status) {
   // settles it is asked (the town's board is read on arrival anyway, for the count over it).
   // CRAFT-WRITS (bible/06-Systems/Professions-Arc.md section 49): the Work tab's crafting writs, their goods out of the pack and the record
   onOfflineChaptersReset(() => profBook?.forgetWrits?.());
+  if (!params.has('online')) {
+    bindOfflineMarketRuntime({
+      playerEntity,
+      creditStore: creditOfflineStore,
+      say: (text) => chatNotice(text),
+      saveSoon,
+    });
+  }
   onOfflineChaptersChanged(() => {
     profBook?.forgetWrits?.();
     chapterBanners?.invalidate?.();
@@ -29322,6 +29899,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     return showNoticeWindow({
       town: { name: town.name, mapId: town.mapId }, rumour: rumour ?? [], bountyLine: !!town.bountyLine,
       offline: isOffChap,
+      hotspotWarning: () => buildHotspotNoticeCard(town, region),
       gate: () => noticeGateCard(), sd: () => noticeSdCard(), answer: (note) => answerNote(note),
       work: work ? { ...work, offline: isOffChap } : null,
       suppliers: isOffChap && profBook?.state?.open === true
@@ -29358,6 +29936,35 @@ export async function bootWorld(canvas, renderer, params, status) {
           }
         : null,
       market: isOffChap ? null : market,
+      offlineMarket: isOffChap && isOfflineMarketActive() && Number.isInteger(region)
+        ? {
+            region,
+            regionName: REGION_NAMES[region] ?? 'the region',
+            townName: town.name ?? '',
+            townPixel: Number.isFinite(town.px) && Number.isFinite(town.py) ? [town.px, town.py] : null,
+            hubs: marketHubs(),
+            worldMinutes: () => worldMinutes(),
+            playerEntity,
+            wallet: (r) => {
+              playerEntity.bankAccounts ??= createBankAccounts(BANK_REGION_COUNT);
+              const account = playerEntity.bankAccounts[goldRegion(playerEntity.bankAccounts, r)] ?? null;
+              return {
+                gold: () => totalGoldAmount(playerEntity) + Math.max(0, account?.accountGold ?? 0),
+                pay: (n) => payUndoable(playerEntity, n, account),
+              };
+            },
+            creditStore: creditOfflineStore,
+            name: (k) => materialLabel(k),
+            countName: materialCountLabel,
+            regionNameOf: (r) => REGION_NAMES[r] ?? 'another region',
+            picture: (k, wake) => materialPicture(k, { onReady: wake }),
+            itemPicture: (it, wake, box) => itemPicture(it, { onReady: wake, box }),
+            maps,
+            saveSoon,
+            say: (text) => chatNotice(text),
+            inTransitCount: () => getOfflineMarketStatus(region, worldMinutes()).counts.inTransit,
+          }
+        : null,
       vendors: isOffChap ? null : (market ? vendorBoardHost(region) : null),   // HOME-VENDOR: the region's traders, searched, a waypoint set on one
       guilds: isOffChap ? false : true,   // GUILD1e: the Guilds tab - the town's recruitment posters, and the reader's own guild's board
       seatBattle: (st, f) => siegeEnter(st, f), seatRoyal: (st, r, w) => royalEnter(st, r, w), seatRecords: (st) => openRecordsFromBoard(st), seat: isOffChap ? null : (seatAt ? { seat: seatAt, book: seatBook, nameOf: (k) => seatAtMapId(townSeats, k)?.name ?? null, port: coastalAt(town.px, town.py, seaPixel, csaIsPortTown(town.px, town.py)), countName: materialCountLabel } : null),   // SEAT1b: a seat town's standings   // SEAT2a part four: the battle's door
@@ -31162,7 +31769,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       (a, r) => applyClimate(a, r, c, p.season), pipeline, c),
     spotOk: (x, z, r) => {
       const y = collider.heightAt?.(x, z) ?? 0;
-      return !_inAnyLocationRect([x, y, z]) && !_nearRoad([x, y, z], r) && !_overDeepWater(x, z)
+      return !_inAnyLocationRect([x, y, z]) && !_nearRoad([x, y, z], r) && !_inExteriorWater(x, z, r)
         && !_inRock(x, y, z) && !(bountyFarms?.occupied?.(x, z, r) ?? false) && !(bountyForts?.occupied?.(x, z, r) ?? false);
     },
     worldMinutes,
@@ -31493,11 +32100,36 @@ export async function bootWorld(canvas, renderer, params, status) {
     wildHallEpoch: () => { const h = wildHallHere(); return h ? (_wdunEpoch.get(h.key) ?? 0) : 0; },   // PVPDUNGEONS: its reset's epoch
     wildNoBank: () => { if (zoneBankOpen(wildHere(), playerTravelPixel(), _locationToBuild)) return false; townTalk.say(ZONE_SAFE_TEXT.bank); return true; },   // ZONE-BANK (systems/wild/zoneSafe.js): a settlement's bank serves
     onDungeonLeave: () => { if (_wdunInside) wdunLeft(false); const n = handOverRoomFoes(); if (n) console.info(`[foes] handed ${n} quest foe(s) at the dungeon's door`); doorToken.leaving(); gatherHost?.leaveDungeon(); worldPublish(performance.now(), true); },   // WORLD1: the room's memory goes out while the dungeon still stands; QUEST-PARTY phase 3c: my shared quest's foes to the party who stay   // DOOR-TOKEN: the cell outside's token, if the walk to the door did not mint it
+    onDungeonDayEnter: (hit) => {
+      const id = hit?.dfLocation?.mapTableData?.mapId;
+      if (lairCellOfId(id) === null) return;
+      const entry = dungeonDayLocks.effectiveEntry(id);
+      dungeonDayLocks.holdInside(id, entry);
+      const px = hit?.dfLocation?.country?.px;
+      const py = hit?.dfLocation?.country?.py;
+      if (Number.isInteger(px) && Number.isInteger(py)) {
+        const fresh = lairLocationAt(px, py);
+        if (fresh && fresh.mapTableData?.mapId === id) hit.dfLocation = fresh;
+      }
+    },
+    onDungeonDayLeave: () => {
+      dungeonDayLocks.releaseInside();
+      const curEpoch = lairEpochOf(worldMinutes());
+      if (curEpoch !== _lastLairEpoch) { _lastLairEpoch = curEpoch; rebuildLoadedLairs(); }
+    },
     // OH-D: the four DFU events There's a Hole in the Bottom of the Ocean subscribes to (its Install), raised by the doors
     onSetDungeon: (ctx) => ohAbyss?.onDungeonSet(ohDungeonOf(ctx)),   // DaggerfallDungeon.OnSetDungeon
-    onTransitionDungeonInterior: (ctx) => { navalStow(); ohAbyss?.onDungeonEntered(ohDungeonOf(ctx)); csaOnTransition(); dungeonTierSay(); navalTransition(); },   // PlayerEnterExit.OnTransitionDungeonInterior (CSA-C: Come Sail Away's OnTransition after OceanHoles' - the mods' load order); TIER1: the tier said, online
+    onTransitionDungeonInterior: (ctx) => {
+      const _hh = ctx?.dfLocation?.hotspotHall ?? _questLoc()?.hotspotHall ?? null;
+      if (_hh?.id) {
+        _insideHotspotHallId = _hh.id;
+        const _orig = playerTravelOrigin();
+        _insideHotspotHallKey = _orig ? `${_orig.x},${_orig.y}` : null;
+      }
+      navalStow(); ohAbyss?.onDungeonEntered(ohDungeonOf(ctx)); csaOnTransition(); dungeonTierSay(); navalTransition();
+    },   // PlayerEnterExit.OnTransitionDungeonInterior (CSA-C: Come Sail Away's OnTransition after OceanHoles' - the mods' load order); TIER1: the tier said, online
     onFailedTransition: () => { ohAbyss?.onTransitionFailed(); },   // PlayerEnterExit.OnFailedTransition
-    onTransitionDungeonExterior: () => { navalStow(); ohAbyss?.onDungeonExited(); csaOnTransition(); navalTransition(); },   // PlayerEnterExit.OnTransitionDungeonExterior (and Come Sail Away's)
+    onTransitionDungeonExterior: () => { _insideHotspotHallKey = null; _insideHotspotHallId = null; navalStow(); ohAbyss?.onDungeonExited(); csaOnTransition(); navalTransition(); },   // PlayerEnterExit.OnTransitionDungeonExterior (and Come Sail Away's)
     onEnemySpawn: (rec) => { const d = ohDungeonOf(modes?.dungeonCtx); if (d) ohAbyss?.onEnemySpawned(d, d.foeView(rec)); },   // OH-E: GameManager.OnEnemySpawn
     // OH-E: OceanHoles.LateUpdate's presentation over the bound abyss, or null - off the dungeon's own water fog and
     // PlayerAmbientLight's DungeonAmbientLight (the component the port always has), DungeonAmbientLightScale on top
@@ -31954,6 +32586,25 @@ export async function bootWorld(canvas, renderer, params, status) {
       clearAllCorpses();
       if (csaRuntime) csaCall(() => csaRuntime.OnStartLoad());
     },   // AUDIT WK-P4: a same-dungeon load lifts the party first too, as worldQuickLoad does (AUDIT CC-A8)
+    onHotspotHallCleared: (hall) => {
+      if (!hall?.id) return;
+      const wm = worldMinutes();
+      if (markHotspotHallCleared(hall.id, wm)) {
+        const msg = t('hotspots.hall.immersiveCleared', 'The darkness within {name} has been broken!', { name: hall.name });
+        setMidScreenText?.(msg, 5);
+        townTalk?.say?.(msg);
+        recordOfflineDuty({
+          kind: 'raid',
+          id: `hotspot:hall:${hall.id}:${offlineGameDay(wm)}`,
+          region: hall.regionIndex,
+          worldMinutes: wm,
+          playerEntity,
+          maps,
+          meritMultiplier: 2,
+        });
+        saveSoon?.changed?.();
+      }
+    },
     modSaveLoad: (modData) => {
       restoreModSaveRecords(modData, csaModLoadFailed);
       if (FORK_FLAGS.ENABLE_MODS) {
@@ -32461,8 +33112,12 @@ export async function bootWorld(canvas, renderer, params, status) {
     if (!hit) return `Location "${name}" not found.`;
     const pick = { pixel: { x: hit.px, y: hit.py }, name: hit.name };
     hudFade.smashHUDToBlack();
-    const ok = await teleportTo(pick, { zoneFree: true });
-    if (!ok) hudFade.clearFade();
+    let ok = false;
+    try {
+      ok = await teleportTo(pick, { zoneFree: true });
+    } finally {
+      if (!ok) hudFade.clearFade();
+    }
     return ok ? `Teleported to ${hit.name} (${hit.px}, ${hit.py})` : `Failed to teleport to ${hit.name}`;
   };
   if (!params.has('online')) installConsoleProbe();
@@ -32684,6 +33339,11 @@ export async function bootWorld(canvas, renderer, params, status) {
       setSyntheticTimeIncrease(true);
       playerTicker.advance(minutes);
       _lastEncMinutes = Math.floor(playerTicker.ownMinutes);
+      const _curLairEpoch = lairEpochOf(worldMinutes());
+      if (_curLairEpoch !== _lastLairEpoch) {
+        _lastLairEpoch = _curLairEpoch;
+        if (modes?.mode !== 'dungeon') rebuildLoadedLairs();
+      }
       return playerTicker.classicMinutes;
     },
     getActiveFamily: () => legacyHost?.family ?? null,
@@ -33170,8 +33830,12 @@ export async function bootWorld(canvas, renderer, params, status) {
       const name = locationIndex.get(`${x},${y}`)?.name ?? `${x}, ${y}`;
       const pick = { pixel: { x, y }, name };
       hudFade.smashHUDToBlack();
-      const ok = await teleportTo(pick, { zoneFree: true });
-      if (!ok) hudFade.clearFade();
+      let ok = false;
+      try {
+        ok = await teleportTo(pick, { zoneFree: true });
+      } finally {
+        if (!ok) hudFade.clearFade();
+      }
       return ok ? `Teleported to ${name} (${x}, ${y})` : `Failed to teleport to (${x}, ${y})`;
     },
     tele2crisis: async (filterType = null) => {
@@ -33584,7 +34248,9 @@ export async function bootWorld(canvas, renderer, params, status) {
   ambience.onPlayEffect = (clip, playerPos) => sky.onAmbientEffect(playerPos, ambientWord === 'thunder');
   let skyInside = false;   // DS1 (AUDIT 61): PlayerEnterExit's transition edge, for the mod's listener and flash
   let _lastPlayerPos = null, _playerStill = false;   // T2: the politeness still-tracker
-const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first - a scratch, refilled per frame
+const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first - a scratch, refilled when the order moves
+const _grassEyeScratch = new Float32Array(3);
+  const nearestFirstInto = createNearestFirstWalk();
   const _camRight = new Float32Array(3);   // EV2: the billboard right axis, refilled per frame
   const _waterRows = [];   // PERF-EXT13: the frame's water pixels, one reused row each, handed to drawWaterSurfaces
   // EV3: THE FRUSTUM. The hatch reads once at build (?cull=off, the
@@ -33808,7 +34474,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
   };
   // TV-BEYOND: off the map is the sea where the world streams nothing there (DFU's empty edge), and the ground's own
   // bytes where TAMRIEL2 streams the land beyond the Bay - `woods` is its composed reader then, the sea past the frame
-  const tvWater = (px, py) => (!woods.isTamrielGround && !woods.etherLaw?.(px, py) && (px < 0 || py < 0 || px >= 1000 || py >= 500)) || woods.getHeightMapValue(px, py) <= WATER_BYTE;   // AUDIT CAPTAIN'S SEA G5: the Eltheric Ocean's isles land, whatever the continent's switch says
+  const tvWater = travelWaterOf(woods);   // the travel map's water, the Eltheric Ocean's isles land whatever the continent's switch says
   const kernelSea = createKernelSea(() => woods);   // the kernel's sea at a native point (world/water/kernelSea.js) - the lanes' and the raiders'
   setSeaLegKernel(kernelSea, tvWater);   // a journey's sailed legs mended round the kernel's land (systems/travel/seaLegsMend.js)
   /** The trip is over when Travel Options no longer walks it - arrived, stopped, or replaced by a journey of its own. */
@@ -34835,6 +35501,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
    *  II F6: and the land past the Bay (systems/tamrielFauna.js bandGroundPastBay - its zone's wild, off its places). */
   const bandOk = (x, z) => {
     const px = Math.floor(x / 32768), py = 499 - Math.floor(z / 32768);
+    if (tamrielLand && !inBay(px, py) && waterAt(x / 32768, 499 - z / 32768)) return false;
     return (onBayOrEther(px, py) || (tamrielLand && bandGroundPastBay(px, py, tamrielPlaceName))) && !tvWater(px, py) && !_bandPlacePixels.has(`${px},${py}`) && !etherPlaceIsle(px, py);   // AUDIT OW4 B2; AUDIT TESA II F6: and the land past the Bay, off its places
   };
   function travelViewBands() {
@@ -35306,38 +35973,17 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
    *  climate, so the towns on a lake run their packets on it - the lake harbours' own traffic, which stays (Mac,
    *  2026-10-15: the lake harbours are kept). The serpent's site asks a 3 x 3 of it, which no lake of the real map holds
    *  (none in 3,650 days); a reader that means the open sea asks `openSea`. */
-  const laneOpen = bayLaneWater(tvWater, (px, py) => (inBay(px, py) ? undilatedClimateIndex(maps, px, py) : maps.getClimateIndex(px, py)) === CLIMATES.Ocean);   // its square's four corners, CLIMATE.PAK's own climate (scenes/naval/worldLanes.js)
-  const laneOpenNative = (x, z) => { if (!(x >= 0 && z >= 0 && x < 1000 * RAID_NATIVE_PIXEL && z < 500 * RAID_NATIVE_PIXEL)) return false; const p = pixelOfNative(x, z); return laneOpen(p.x, p.y); };
+  const { open: laneOpen, openNative: laneOpenNative } = bayLaneWaters(tvWater, maps);   // its square's four corners, CLIMATE.PAK's own climate (scenes/naval/worldLanes.js)
   // WW3 (bible/03-World/World-Wide.md WW3): THE WORLD'S LANES (scenes/naval/worldLanes.js) - the Bay's, between its ports
   // over its water, as they always were; and the sea's past it, between the world's ports (world/worldWide/worldPorts.js)
   // over the continent's sea where its land stands - one book of both, each lane's way kept once
   const worldLanes = createWorldLanes({ mapDict: () => mapDict, maps, portIds: PORT_LOCATION_IDS, ports: worldPorts, bayOpen: laneOpen, bayOpenNative: laneOpenNative, water: tvWater, beyond: () => tamrielLand, kernel: kernelSea });   // the kernel's sea
+  const laneFeed = createLaneShips({ lanes: worldLanes, here: () => playerTravelPixel(), clock: () => raidNowMs(), naval: () => naval, ready: () => !!mapDict, state,
+    ahead: createWorldLanesAhead({ lanes: worldLanes, ports: worldPorts, world: () => ({ woodsBytes, climatePak: maps.climatePak, tamriel: tamrielLand, ether: etherSea }) }) });   // the lanes past the Bay off the page's thread
   _lanesReady = true;   // BOOT-TDZ II: every binding the lanes read stands from here (raidNowMs above it)
   /** The lanes of the whole world - every client's the same: the Bay's, then the ones past it. */
   function laneNet() { return worldLanes.all(); }
-  function laneShips() {
-    const t = performance.now();
-    if (t - _laneAt < LANE_LIST_MS || !naval?.enabled || !mapDict) return;
-    _laneAt = t;
-    const here = playerTravelPixel(), ms = raidNowMs();
-    const list = [];
-    const portOf = (p) => (p ? { key: `port:${p.id}`, name: p.name } : null);   // her harbour's key, as navalHarbourNear's
-    for (const lane of laneNet()) {
-      // a ship on a lane within reach of the player: its ports near enough (scenes/naval/worldLanes.js near - AUDIT TESA II
-      // P7: past the Bay its own law, its ways hundreds of pixels long)
-      if (!worldLanes.near(lane, here)) continue;
-      const way = worldLanes.way(lane);
-      if (!way) continue;
-      const out = way.pts.map((q) => state.localFromWorld(q.x, q.z)), home = [...out].reverse();   // her legs in the scene (AUDIT BAY A6)
-      for (const p of packetsAt(lane, way, ms)) {
-        const [x, z] = state.localFromWorld(p.at.x, p.at.z);
-        const [dx, dz] = state.localFromWorld(p.at.x + p.dir.x, p.at.z + p.dir.z);
-        list.push({ id: p.id, seed: p.seed, seeds: p.seeds, classId: p.cls.id, region: p.region, area: lane.a.area ?? -1, phase: p.phase, pos: [x, 0, z], yaw: Math.atan2(dx - x, dz - z),
-          leg: p.leg === way.pts ? out : home, port: portOf(p.port), to: portOf(p.to), from: portOf(p.from) });
-      }
-    }
-    naval.liners(list);
-  }
+  function laneShips() { laneFeed.step(); }
   /** NAV-R: the naval host stands the raiders - the sea fight on and Warm Ashes' raiders sailing. */
   const navalRaidersOn = () => navalOn() && !!naval?.enabled && warmAshesOn();
   let _raidShipsAt = -Infinity;
@@ -35766,6 +36412,10 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     spoilsRecoverFrame();   // WB5: a boss's spoils no save holds, back to their character as it stands up - before it can save, online or not
     if (onlineOn && playerSpawned) { if (!online) onlineStart(); onlineFrame(now, dt); } else { if (_peerCandleLights.length) peerCandlesFrame([], dt);   /* PEERLIGHT2: offline, no one's candle stays lit */ if (_soloSerpent && playerSpawned) serpentFrame(); /* SOLO-SERPENT */ else serpentAway(!onlineOn); /* SERPENT1: its bar put away - offline, my ship let go of its coil */ dragonSky?.away(!onlineOn); /* DRAGON3: and the dragon's */ sdFightAway(); /* SD8c: and the Remnant's */ if (!onlineOn && modes?.gateArenaDay?.() != null) { ejectFromCourt(COURT_TEXT.collapse); gateCourt?.leave(); /* AUDIT SS: and its floor into the pack - online, the frame's own court does it */ } if (player.arena) player.arena = modes?.gateArenaDay?.() != null ? courtRing() : null; if (!player.arena) player.arena = arenaBouts.ring(); /* ARENA2: my bout's ring on the arena's sand */ siegeHud?.hide(); /* AUDIT-SEATS C1: no online frame (a load, a spawn), no battle's tick - its HUD hidden, never frozen; the next tick draws it again */ }   // DUEL1: no online frame, no duel's law to hold the body - the ring is the live duel's alone; WB3b: the court's is its floor's, and offline there is no court   // ONLINE1: the pose out, the peers in - after the look is paid, before the camera is read and any mode draws
     deadlandsAirFrame();   // WB6b: after the court's ways out have run, online or not - the frame it is gone is the frame its air falls silent
+    if (!onlineOn && playerSpawned) {
+      try { hotspotEntryFrame(); } catch (e) { console.warn('[hotspots]', e?.message ?? e); }
+      try { hotspotColossiFrame(); } catch (e) { console.warn('[hotspots] colossi', e?.message ?? e); }
+    }
     sdAirFrame();   // SD14b: and the Hour's, the same way
     if (onlineOn && playerSpawned && (seatOut() || townTalk.overlay instanceof DeathScreen || modes?.deathUp?.())) { siegeHud?.hide(); siegeNpcs?.leave(); }   // AUDIT SEATS-2 C4: the dead and a tab out of the seat draw no battle - the online frame returns before its tick
     arenaFrame(dt);   // ARENA2: the bout on the city's floor or the instance's - before the modal return, so the instance's runs too
@@ -37412,6 +38062,8 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       try { bountyForts?.sync(bountyHost?.fortsWanted() ?? []); } catch (e) { console.warn('[bounty] forts', e); }
     }
     if (state.failed.size) queue.push(...state.retryDue(performance.now()));   // BUILD-RETRY: a failed pixel's wait over, the stream asks for it again
+    if (!building) streamOrder.order(queue, canvas.clientWidth, canvas.clientHeight);   // the next pixel picked view first; before the workers are asked ahead, so they make pieces in the same order
+    landFirst.frame(streamOrder.isLandOwed(queue, _building.values(), canvas.clientWidth, canvas.clientHeight));
     pump();
 
     meterFor(renderer.gl)?.markCpu('view');   // PERF-SIM1: the projection, the cameras (the Morrowind camera machine, the travel view, the helm)
@@ -37511,7 +38163,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     if (_wodLate.size && !building) sweepWodLate();   // WOD6: a late region's pixels, the same way
     if (!building) sweepGateClear();   // GATE-CLEAR: the gate the clock is about turned - its clearing in, the last one's rock back
     if (_sdLate.size && !building) sweepSdLate();   // SD2b: the Hollow's pixel, the same way
-    if (_tamrielRoads) _tamrielRoads.frame(state.current);   // TESA14: the roads past the Bay, as the places that stand move
+    if (_tamrielRoads) _tamrielRoads.frame(state.current, landFirst.isOwed);   // TESA14: the roads past the Bay, as the places that stand move
     if (_arenaTemplates && !building) sweepArenaPixels();   // TESA2: Arena's places landed or changed - their pixels, the same way
     if (_capitalBase && !building) sweepCapitalPixels();   // TESA10: the fit or the land moved - the capitals' pixels, the same way
     if (!building) beyondSites.refresh();   // BAY-LEFT-GROUND (D1): the places past the Bay moved - their sites, and the pixels they reach built again
@@ -38039,9 +38691,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     const _peopleOn = streetPeople.frame();   // MWNPC8b
     npcMarks.begin();   // NPC-MARKS: the street's candidates, gathered as its people are offered
     standingHorses.begin(tvf ? null : mwViewHorseRig(), mwv.eye);   // STAND-HORSE: the standing horses' frame - the lane's rig (none under the travel view)
-    _pixelOrder.length = 0;
-    for (const p of built.values()) { p._dist2 = (p.px - state.current.x) ** 2 + (p.py - state.current.y) ** 2; _pixelOrder.push(p); }
-    _pixelOrder.sort((a, b) => a._dist2 - b._dist2);
+    nearestFirstInto(_pixelOrder, built, state.current.x, state.current.y);   // each pixel's grid distance from the player's own; sorted again only when the order moves
     const framePixelWalk = () => {   // PERF-V8
     renderer.setCloudShadow(sky?.cloudShadow ?? null);
     for (const p of _pixelOrder) {
@@ -38159,6 +38809,12 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       // a pixel seen or in a shadow's reach (PERF-ORDER: ahead of each batch's own box, the cheaper test first)
       if (pixelVisible || pixelCasts) for (const b of p.batches) {
         if (!farFlatVisibleAt(ring, b.farH ?? b.size?.h ?? 0, b.frame != null)) continue;   // MAC1 (a far flat the rule drops casts nothing either); PERF-EXT12: positional, no object a batch a frame (flatDistance.js); PERF-ORDER (2026-10-11): asked FIRST - three compares, where the box and the reach were asked of every batch it then dropped (Knightstale by night: 655 of the 1,361 a frame); each test only skips, so the batches kept are the same
+        // Better Town Performance: tiny static flats in neighbouring 819 m ring-1 pixels past 160 m are sub-pixel noise
+        if (ring === 1 && b.frame == null && (b.farH ?? b.size?.h ?? 0) < 1.8 && b._box) {
+          const bcx = (b._box[0] + b._box[3]) * 0.5 + t[0] - mwv.eye[0];
+          const bcz = (b._box[2] + b._box[5]) * 0.5 + t[2] - mwv.eye[2];
+          if (bcx * bcx + bcz * bcz > 160 * 160) continue;
+        }
         const off = !pixelVisible || (cullOn && aabbOutside(_planes, b._box, t[0], t[1], t[2]));   // EV3
         if (off && !renderer.shadowReach(b._box, t[0], t[1], t[2])) continue;   // SHADOW-REACH: off screen and out of every shadow's reach
         b.origin = t;
@@ -38170,7 +38826,8 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
         if (!pn.standBatch) continue;
         const f = pn._mwFeet ??= [0, 0, 0];
         f[0] = pn.x + t[0]; f[1] = pn.y + t[1]; f[2] = pn.z + t[2];
-        const look = _peopleOn && ring <= 1 ? streetLook(pn, f) : null;
+        const dxN = f[0] - mwv.eye[0], dzN = f[2] - mwv.eye[2];
+        const look = _peopleOn && ring <= 1 && (dxN * dxN + dzN * dzN <= 72 * 72) ? streetLook(pn, f) : null;
         if (!look) { pn.standBatch.castOnly = false; continue; }
         streetPeople.offer(personActor(pn, look, f, mwv.eye, dt), pn.standBatch);
         npcMarks.consider(pn, streetMarkCtx);   // NPC-MARKS
@@ -38186,7 +38843,8 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
         }
         const f = sf._mwFeet ??= [0, 0, 0];
         f[0] = sf.x + t[0]; f[1] = sf.y + t[1]; f[2] = sf.z + t[2];
-        const look = _peopleOn ? figureLook(sf, yardFigureCtx, f) : null;
+        const dxS = f[0] - mwv.eye[0], dzS = f[2] - mwv.eye[2];
+        const look = _peopleOn && (dxS * dxS + dzS * dzS <= 72 * 72) ? figureLook(sf, yardFigureCtx, f) : null;
         if (!look) { sf.batch.castOnly = false; continue; }
         streetPeople.offer(personActor(sf, look, f, mwv.eye, dt), sf.batch);
       }
@@ -38198,9 +38856,12 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     portBodies(mwv.eye, dt);   // SHIPYARDS: the shipmasters, crewmasters, sailors, shipwrights and lightkeepers, standing people as the yards' keepers are
     offerCrews(mwv.eye, townTalk.overlayActive ? 0 : dt, _peopleOn);   // STAND-FLAT: the boats' crews, standing people (their flats ride livePersonBatches)
     if (merchantYards && _mode() === 'exterior') merchantYards.offerBodies(offerStreetPerson, mwv.eye, townTalk.overlayActive ? 0 : dt);   // AUDIT MW-NPC II P1: the Stables' and the Wagon Yards' keepers, standing people (their flats ride livePersonBatches)
-    streetPeople.draw(canvas, proj, view, mwv.eye, townTalk.overlayActive ? 0 : dt);   // MWNPC8b: the standing people's bodies - before the flats draw
-    standingHorsesFrame(canvas, proj, view, mwv.eye, dt);   // STAND-HORSE: the standing horses in 3D, their billboards drawing nothing - before the flats draw
-    siegeNpcs?.drawBodies(canvas, proj, view, mwv.eye, dt);   // MWNPC10: and the siege's fighters' (their batches ride the flats)
+    renderer.beginCharacterSpriteBatch();
+    try {
+      streetPeople.draw(canvas, proj, view, mwv.eye, townTalk.overlayActive ? 0 : dt);   // MWNPC8b: the standing people's bodies - before the flats draw
+      standingHorsesFrame(canvas, proj, view, mwv.eye, dt);   // STAND-HORSE: the standing horses in 3D, their billboards drawing nothing - before the flats draw
+      siegeNpcs?.drawBodies(canvas, proj, view, mwv.eye, dt);   // MWNPC10: and the siege's fighters' (their batches ride the flats)
+    } finally { renderer.flushCharacterSpriteBatch(); }
     // SNOWFALL1 (AUDIT ENVIRONS G7): THE SNOW BEFORE THE GROUND UNDER IT - GROUND-LAST's own law a layer up: an opaque
     // surface over the ground (SNOW_LAYER keeps it over whichever is drawn first), so a ground fragment under the snow
     // fails the depth test before its shader runs, and the picture is the same. By the ground's own program, the
@@ -38487,16 +39148,19 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     framePopulation();
     // AUDIT LEGACY III W4: held under a talk window, as the street is (the member met walked on the spot behind their card)
     if (familyStreet) { familyStreet.end(townTalk.overlayActive ? 0 : dt, cam.pos); livePersonBatches.push(...familyStreet.batches()); }
-    folkStreet.draw(canvas, proj, view, mwv.eye, townTalk.overlayActive ? 0 : dt);   // MWNPC7: the walkers' bodies - held under a talk, as the street is
-    // LW3: THE ROADS - the living world's parties near, in file by day and about their fires by night (scenes/
-    // livingRoads.js), on the ground and grown under the Overworld; the planner asked a few ways a frame
-    livingWays.frame(); livingMemoFresh();   // LW3: a new network, new ways (AUDIT-B8: and the memo's bound)
-    livingTurnsFresh();   // LW4: a turn of fate made, or a save loaded - the books made again
-    if (livingWorldOn() && _mode() === 'exterior') {
-      livingRoadsOf().frame(townTalk.overlayActive ? 0 : dt, cam.pos, { overworld: tvf ? { grow: tvf.grow, blend: tvf.blend } : null });
-      livePersonBatches.push(...livingRoads.batches());
-      livingRoads.drawBodies(canvas, proj, view, mwv.eye, townTalk.overlayActive ? 0 : dt);   // MWNPC10c: the road's people in their bodies - before the person billboards draw
-    } else if (livingRoads) livingRoads.clear();
+    renderer.beginCharacterSpriteBatch();
+    try {
+      folkStreet.draw(canvas, proj, view, mwv.eye, townTalk.overlayActive ? 0 : dt);   // MWNPC7: the walkers' bodies - held under a talk, as the street is
+      // LW3: THE ROADS - the living world's parties near, in file by day and about their fires by night (scenes/
+      // livingRoads.js), on the ground and grown under the Overworld; the planner asked a few ways a frame
+      livingWays.frame(); livingMemoFresh();   // LW3: a new network, new ways (AUDIT-B8: and the memo's bound)
+      livingTurnsFresh();   // LW4: a turn of fate made, or a save loaded - the books made again
+      if (livingWorldOn() && _mode() === 'exterior') {
+        livingRoadsOf().frame(townTalk.overlayActive ? 0 : dt, cam.pos, { overworld: tvf ? { grow: tvf.grow, blend: tvf.blend } : null });
+        livePersonBatches.push(...livingRoads.batches());
+        livingRoads.drawBodies(canvas, proj, view, mwv.eye, townTalk.overlayActive ? 0 : dt);   // MWNPC10c: the road's people in their bodies - before the person billboards draw
+      } else if (livingRoads) livingRoads.clear();
+    } finally { renderer.flushCharacterSpriteBatch(); }
     caravanStep(dt);   // LW11: the hold-ups, the reports carried in, the escort - anywhere (a report lands, an escort ends, indoors too)
     if (livingWorldOn() && _mode() === 'exterior' && !tvf) { livingHideoutsHostOf().frame(dt); livePersonBatches.push(...livingHideoutsHostOf().batches()); }   // LW12: a band's hideout near, stood
     else _livingHideoutsHost?.clear();
@@ -38618,9 +39282,12 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       }
       livePersonBatches.length = keep;
     }
-    navalCrew.drawBodies(canvas, proj, view, mwv.eye, foeDt);   // MWNPC10: the crews' hands on their decks
-    cityGuards.drawBodies(canvas, proj, view, mwv.eye, foeDt);   // MWNPC6: and the watch's, the same way
-    exteriorFoes.drawBodies(canvas, proj, view, mwv.eye, foeDt);   // MWNPC5c: the foes in their bodies - what batches() offered this frame, before the billboards draw (cast-only where a body stands)
+    renderer.beginCharacterSpriteBatch();
+    try {
+      navalCrew.drawBodies(canvas, proj, view, mwv.eye, foeDt);   // MWNPC10: the crews' hands on their decks
+      cityGuards.drawBodies(canvas, proj, view, mwv.eye, foeDt);   // MWNPC6: and the watch's, the same way
+      exteriorFoes.drawBodies(canvas, proj, view, mwv.eye, foeDt);   // MWNPC5c: the foes in their bodies - what batches() offered this frame, before the billboards draw (cast-only where a body stands)
+    } finally { renderer.flushCharacterSpriteBatch(); }
     if (deepWaters && livePersonBatches.length) dwFlagColumnFlats(livePersonBatches);   // DW-F: the foes, the corpses and the piles in a carved sea take the column's share
     renderer.holdBlended(livePersonBatches);   // GRASS-PORTAL (FIELD BUGS 2026-10-12b): the blended flats write no depth - drawn after the grass (drawHeld)
     if (livePersonBatches.length) renderer.drawBillboards(livePersonBatches, camRight, bbUp);
@@ -38729,127 +39396,14 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     const frameGrass = () => {   // PERF-V8
     if (labGrass && !tvf) {   // TV1: from 150 m up a blade is under a pixel - the field waits for the traveller's eye
       const ex = cam.pos[0]; const ez = cam.pos[2];
-      // GR5: THE FIELD IS ANCHORED TO THE WORLD. GR2's walk placed every
-      // blade relative to the eye and swapped the whole field when the
-      // eye moved 60m - the switch, and the hitch of one 60MB upload.
-      // Now each world cell keeps its own blades whoever is looking;
-      // walking fills cells at the leading edge and frees them at the
-      // trailing one, a couple a frame, inside the range fade. The
-      // keep()/ground() closures below only capture the near pieces and
-      // cost nothing to rebuild; the cells they answer for are the ones
-      // being filled this frame.
-      const sea = SCALED_OCEAN_ELEVATION * STREAMING_TERRAIN_SCALE + 0.5;
-      // PERF10 (2026-09-19, Mac: "further out in the wilderniss it loaded
-      // many chunks and grass the performance still degrades"): THE
-      // INDEX IS BUILT ONLY WHEN A CELL IS ACTUALLY FILLED. `near` spread
-      // every streamed pixel into an array, mapped it into a second one
-      // (a fresh translation triple apiece) and built a Map over it -
-      // EVERY FRAME, whether or not the field had a cell to place. The
-      // further out you walk the more pixels are streamed and the longer
-      // that costs, and on a standing field it is spent for nothing at
-      // all: `keep`/`ground` are called only from placeLabGrassCell.
-      // One lazy memo per frame, so a frame that fills nothing allocates
-      // nothing and a frame that fills two cells pays exactly what it
-      // paid before.
-      let _pieceAt = null;
-      let _near = null;
-      const nearPieces = () => (_near ??= [...built.values()].filter((p) => p._stride === 1 && p.tilemapBytes && (snowCover.on || p.season !== SEASON.Winter)));   // PRECIP4: on the snow lane every pixel, each blade asked (keep)
-      const pieceAt = (x, z) => (_pieceAt ??= pieceIndex(   // PERF8: one Map read per blade instead of a scan of every near pixel
-        nearPieces().map((p) => ({ p, t: state.pixelTranslation(p.px, p.py, [0, 0, 0]), grass: grassRecords.get(p.groundArchive) })),
-        TERRAIN_SIZE))(x, z);
-      // GRASS4 measured this pair and left it alone, which is worth
-      // recording so nobody "fixes" it again: `ground` repeats the
-      // lookup `keep` just did, and caching the answer across the two
-      // saves NOTHING once pieceIndex's key is a number rather than a
-      // string (labGrass.js pieceKey). The duplicate was only ever
-      // expensive because of the string it built; the arithmetic it
-      // repeats is free. A stash here would be mutable state and a
-      // coordinate guard bought for no measured gain.
-      const _bare = riteHost?.clearing() ?? starfall?.clearing() ?? passSeason?.clearing() ?? null;   // AUDIT WB12d (G2): the faithful's burned earth, this frame; STAR4: or a star's crater (a star never falls beside the gate)
-      const keep = (x, z, floor = false) => {   // BANTHA2: `floor` the jungle floor's keep - its records (grass and dirt), and the meadow kept out of every point it claims
-        const hit = pieceAt(x, z);
-        if (!hit) return null;
-        const { p, t, grass } = hit;
-        const lx = x - t[0]; const lz = z - t[2];
-        const tx = Math.floor(lx / 6.4); const tz = Math.floor(lz / 6.4);
-        const ti = tz * TERRAIN_TILE_DIM + tx;
-        const byte = p.tilemapBytes[ti];
-        const rec = byte >> 2;
-        // ECOTONE1: at a climate border the root stands in the climate the ground's border gives it - its grass, its puddles
-        const ga = p.ecoGround ? borderGround(p, lx, lz) : p.groundArchive;
-        const g = ga === p.groundArchive ? grass : grassRecords.get(ga);
-        if (rec === 0 || !(floor ? floorRecords.get(ga) : g)?.has(rec) || (!floor && jungleFloor?.claims(x, z))) return null;
-        // GRASS-PATH1 (2026-09-19, Mac: "Grass shouldnt be on dirt
-        // paths"): the road painter's own mask. A track across grass
-        // writes 10/11/12/51 - the SAME records the natural dirt-grass
-        // marching squares write - so the record cannot tell a path from
-        // a field's edge and the placer grew a lawn straight down every
-        // track. The painter knows, and now says (world/road/roadPainter.js).
-        if (p.paths?.[ti]) return null;
-        // WOD2: and not across a World of Daggerfall site - DFU keeps its
-        // nature off the loader's locationRect, and the grass is this
-        // lane's nature underfoot; a camp's floor or a rock field's
-        // stones would otherwise stand in a lawn.
-        if (p.wodSite && tx >= p.wodSite.xMin && tx < p.wodSite.xMax && tz >= p.wodSite.yMin && tz < p.wodSite.yMax) return null;
-        // AUDIT WB12d (G2): nor through the faithful's sigil - the rite's circle is burned earth (scenes/riteHost.js)
-        if (_bare && (x - _bare.x) * (x - _bare.x) + (z - _bare.z) * (z - _bare.z) <= _bare.r * _bare.r) return null;
-        // GRASS-WET1 (2026-09-19, Mac: "some textures not taking the
-        // water tile"): NOT A CORNER OF IT IN WATER. `rec === 0` above
-        // rejects only tiles that are water WHOLE; the water-grass shore
-        // records (20-22, 49) a stream or a town's own ground tiles
-        // write are mostly-grass by texel count, so grassRecordsOf takes
-        // them and blades grew out of the water - a green mottled patch
-        // in the middle of a pond, which is the water tile not reading
-        // as water. The corner table (world/water/waterCorners.js) is the one
-        // law for that question; the water pass and the player's feet
-        // already read it, and now the grass does too.
-        // WATER-PUDDLE (2026-09-25): a puddle record is wet only where
-        // its own art is water - the pass draws it so now, and a blade
-        // refused the whole tile left its dry ground bald.
-        if (waterCorners(byte, WATER_DRAW_MASK_TABLE)) {
-          const puddle = PUDDLE_RECORDS.includes(rec) ? groundPuddles.get(ga)?.[rec] : null;
-          if (!puddle || puddleWetAt(puddle, byte, lx / 6.4 - tx, lz / 6.4 - tz)) return null;
-        }
-        // GRASS3: the height of the surface that is DRAWN, not a
-        // bilinear patch over the same samples - the terrain is cut into
-        // triangles and bilinear is a different surface. On real grades
-        // the two are under 0.08 world units apart against a blade of
-        // 0.25-0.72, so this is correctness rather than a fix anyone
-        // would see; it is also the exact law a GPU-placed field has to
-        // run, where there is no baked height to fall back on.
-        // The grass only stands on the stride-1 ring, so its drawn ground
-        // is the ground's one law (FLORA-GROUND: the walker's and every
-        // plant's, terrainSurface.js walkGroundAt).
-        const h = walkGroundAt(p.samples, lx, lz);
-        if (h <= sea) return null;
-        if (snowCover.on && snowCover.buries(p, lx, lz, h + t[1])) return null;   // PRECIP4: no blade through the snow the ground shows there (AUDIT PRECIP HOST-9: at the blade's own height)
-        return h + t[1];
-      };
-      // GR4: the SAME lookup keep makes, answering with the tile's mean
-      // colour instead of its height - so the root under a blade takes
-      // the colour of the very tile keep let it stand on.
-      const ground = (x, z) => {
-        const hit = pieceAt(x, z);   // PERF8
-        if (!hit) return null;
-        const { p, t } = hit;
-        const lx = x - t[0]; const lz = z - t[2];
-        const tx = Math.floor(lx / 6.4); const tz = Math.floor(lz / 6.4);
-        const rec = p.tilemapBytes[tz * TERRAIN_TILE_DIM + tx] >> 2;
-        return groundMeanColour.get(p.ecoGround ? borderGround(p, lx, lz) : p.groundArchive)?.[rec] ?? null;   // ECOTONE1: the border's
-      };
-      // GRASS-LIT2: the ground's normal under a blade - the drawn surface's own (the near grid's vertex normals over the
-      // triangle the root stands in), so a field on a hillside is lit as the hillside is. Written into one scratch; the
-      // placer copies it before it asks again.
-      const slope = (x, z) => {
-        const hit = pieceAt(x, z);   // PERF8
-        if (!hit?.p.groundNormals) return null;
-        const { p, t } = hit;
-        return surfaceNormalAt(p.groundNormals, x - t[0], z - t[2], grassNormalScratch);
-      };
-      if (!labGrassField) labGrassField = jungleFloor ? jungleFloor.pair(createGrassField(labGrass, { keep, ground, slope, density: grassDensity })) : createGrassField(labGrass, { keep, ground, slope, density: grassDensity });   // PERF1: the pref's fraction of the lab's field; BANTHA2: the floor's paired with it
+      // Each world cell keeps its own blades whoever looks; walking fills the leading edge and frees the trailing one.
+      // The ground's answers are gathered once a frame, and only when a cell is placed.
+      grassGround.newFrame();
+      const { keep, ground, slope, placer } = grassGround;
+      if (!labGrassField) labGrassField = jungleFloor ? jungleFloor.pair(createGrassField(labGrass, { keep, ground, slope, density: grassDensity, placer })) : createGrassField(labGrass, { keep, ground, slope, density: grassDensity, placer });   // PERF1: the pref's fraction of the lab's field; BANTHA2: the floor's paired with it
       labGrassField.update(ex, ez, keep, ground, slope);
       jungleFloor?.update(ex, ez, (x, z) => keep(x, z, true), ground, slope);   // BANTHA2: the jungle's floor, where it claims
-      window.__grassStats = () => ({ blades: labGrass.count, drawn: labGrass.drawn, vertsPerBlade: labGrass._meadow ? labGrass.vertsCards : labGrass._oneQuad ? labGrass.vertsFar : labGrass.verts, nearPixels: nearPieces().length, cells: labGrassField?.live.size ?? 0, slots: labGrassField?.slots ?? 0,   // GRASS AUDIT 1: `verts` below is the near blade's; `vertsPerBlade` is the frame's (MEADOW1: a near tuft's cards in the meadow). PERF-URL: `cells` and `slots` had been swallowed by this comment - the hook answered without them
+      window.__grassStats = () => ({ blades: labGrass.count, drawn: labGrass.drawn, vertsPerBlade: labGrass._meadow ? labGrass.vertsCards : labGrass._oneQuad ? labGrass.vertsFar : labGrass.verts, nearPixels: grassGround.nearPieces().length, thread: placer.counts, cells: labGrassField?.live.size ?? 0, slots: labGrassField?.slots ?? 0,   // GRASS AUDIT 1: `verts` below is the near blade's; `vertsPerBlade` is the frame's (MEADOW1: a near tuft's cards in the meadow). PERF-URL: `cells` and `slots` had been swallowed by this comment - the hook answered without them
         perCell: labGrass.perCell, range: LAB_GRASS.range, height: LAB_GRASS.height, verts: labGrass.verts,
         // GRASS2: what the field HOLDS, against what a slot-sized draw
         // would have submitted - the pad, measured rather than assumed.
@@ -38862,8 +39416,14 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       // windDrive.js) - the grass, the rain, the wisps and the flats read
       // the same numbers by construction.
       meterFor(renderer.gl)?.mark('grass');   // GRASS2
-      renderer.snapshotAoDepth();   // GRASS-LIT: the AO reads the world without the field (render/airPass.js snapshotAoDepth)
-      labGrass.draw(proj, view, new Float32Array(cam.pos), windClock,
+      const _grassEye = _grassEyeScratch;
+      _grassEye[0] = cam.pos[0]; _grassEye[1] = cam.pos[1]; _grassEye[2] = cam.pos[2];
+      const _grassVis = !labGrass.prepareVisible || labGrass.prepareVisible(proj, view, _grassEye, LAB_GRASS.range);
+      const _jungleR = jungleFloor?.renderer ?? null;
+      const _jungleVis = !!(_jungleR && (!_jungleR.prepareVisible || _jungleR.prepareVisible(proj, view, _grassEye, LAB_GRASS.range)));
+      if (_grassVis || _jungleVis) {
+        renderer.snapshotAoDepth();   // GRASS-LIT: the AO reads the world without the field (render/airPass.js snapshotAoDepth)
+        labGrass.draw(proj, view, _grassEye, windClock,
         // WIND4 (Mac: "grass doesnt get darker at night"): the WHOLE of
         // the scene's light, not three of its five terms - the sun's
         // SCALE is what sets with the sun, and the moon is what is left
@@ -38883,7 +39443,8 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
           points: renderer._pointLights, pointColors: renderer._pointColorData(renderer._pointLights.length >> 2, true) },
         { dir: wd.dir, speed: wd.slider * wd.gust, windV: wd.windV, sway: floraSwayOn() && wd.on },   // AUDIT MEADOW1: the trees' sway switch - the meadow sways while they do
         LAB_GRASS.range, getPref('grassStyle'));   // GRASS-PX: the row's word, read live - the style is a uniform, so it flips without a reload
-      jungleFloor?.drawBeside(labGrass);   // BANTHA2: the jungle's floor, under the meadow's light and wind
+        jungleFloor?.drawBeside(labGrass);   // BANTHA2: the jungle's floor, under the meadow's light and wind
+      }
       // GRASS2: the field had been inside the WORLD's span, which is the
       // one number that cannot say whether the grass is worth what it
       // costs. It marks its own now, and hands the frame straight back.
@@ -38939,13 +39500,16 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     poiHost?.drawTranslucent(renderer, mwv.eye, yardCull);   // POI-2: a POI's glass and its like, after every opaque thing and the sea's top, the farthest first; AUDIT POI R4: and after the grass, the banners, the Windfall and the haze, which write depth its glass does not (RAIN-OVER-GRASS's law) - and R14: the farthest from the view's own eye
     if (poiEditor?.drawLines(proj, view)) renderer.markForeignPass();   // POI-3: the editor's boxes where the models stand, then its handles over everything (AUDIT POI R4: over the glass too, moved with it)
     drawFalling();   // RAIN-OVER-GRASS: after the grass and the banners, before the translucent bodies and the fires
-    exteriorFoes.drawVeiledBodies();   // MWNPC5c: the concealed foes' bodies, beside the peers'
-    cityGuards.drawVeiledBodies();   // MWNPC6: and the watch's
-    navalCrew.drawVeiledBodies();   // MWNPC10: and a concealed owner's crew
-    livingRoads?.drawVeiledBodies();   // MWNPC13: and a road's ghosts
-    folkStreet.drawVeiled();   // MWNPC7: and the walkers'
-    drawVeiledPeerBodies();   // INVIS-LOOK: the concealed peers' bodies, translucent - after the opaque world, the flats and the grass
-    hcc.drawVeiled3d();   // AUDIT COATS3D A5: and a concealed owner's 3D horses beside them
+    renderer.beginCharacterSpriteBatch();
+    try {
+      exteriorFoes.drawVeiledBodies();   // MWNPC5c: the concealed foes' bodies, beside the peers'
+      cityGuards.drawVeiledBodies();   // MWNPC6: and the watch's
+      navalCrew.drawVeiledBodies();   // MWNPC10: and a concealed owner's crew
+      livingRoads?.drawVeiledBodies();   // MWNPC13: and a road's ghosts
+      folkStreet.drawVeiled();   // MWNPC7: and the walkers'
+      drawVeiledPeerBodies();   // INVIS-LOOK: the concealed peers' bodies, translucent - after the opaque world, the flats and the grass
+      hcc.drawVeiled3d();   // AUDIT COATS3D A5: and a concealed owner's 3D horses beside them
+    } finally { renderer.flushCharacterSpriteBatch(); }
     if (!tvf && ambientLife.drawLights(renderer, proj, view)) renderer.markForeignPass();   // AMBIENT-LIFE (AUDIT B7): the fireflies' light, added once the blended flats and the veiled bodies stand, which would paint over it
     // DUEL1: THE RINGS' WALLS - my own duel's, rising in and dying away, and every duel the cells around me say stands
     // (each once: both duellists say it). After the grass, from the view's own eye (mwv.eye, the bolts' law), fogged as
@@ -39285,24 +39849,61 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
           pick: () => {
             const _groundHover = modes.exteriorActivationHit(cam.pos, _hd);
             const _groundDist = _groundHover?.distance ?? Infinity;
+            const _hcBase = collider;
+            let _hcHitCached = false, _hcHitDist = -1, _hcHitVal = null;
+            let _hcRayCached = false, _hcRayDist = -1, _hcRayVal = Infinity;
+            const _hc = _hcBase ? Object.create(_hcBase) : _hcBase;
+            if (_hc) {
+              if (_hcBase.raycastHit) _hc.raycastHit = (e, d, maxD) => {
+                if (_hcHitCached && maxD <= _hcHitDist) {
+                  if (!_hcHitVal || _hcHitVal.dist == null || !Number.isFinite(_hcHitVal.dist) || _hcHitVal.dist <= maxD) return _hcHitVal;
+                }
+                const res = _hcBase.raycastHit(e, d, maxD);
+                if (!_hcHitCached || maxD > _hcHitDist) { _hcHitCached = true; _hcHitDist = maxD; _hcHitVal = res; }
+                return res;
+              };
+              if (_hcBase.raycast) _hc.raycast = (e, d, maxD) => {
+                if (_hcRayCached && maxD <= _hcRayDist) {
+                  if (!Number.isFinite(_hcRayVal) || _hcRayVal <= maxD) return _hcRayVal;
+                }
+                const res = _hcBase.raycast(e, d, maxD);
+                if (!_hcRayCached || maxD > _hcRayDist) { _hcRayCached = true; _hcRayDist = maxD; _hcRayVal = res; }
+                return res;
+              };
+            }
+            const _cLoot = cityGuards.lootTargets();
+            const _fLoot = exteriorFoes.lootTargets();
+            const _dwLoot = dwLootTargets();
+            const _torches = droppedTorches.targets();
+            const _wagons = mwViewWagonTargets(RAY_DISTANCE);
+            const _hccT = hcc.targets();
+            const _dragonT = dragonSky ? dragonSky.keepTargets() : null;
+            const _campT = camps.targets();
+            const _yardT = yards?.targets();
+            const _springT = springTargets();
+            const _gateT = gatePool ? gatePool.targets() : null;
+            const _riteT = gatePool ? riteHost?.targets() : null;
+            const _brokerT = sigilBroker ? sigilBroker.targets() : null;
+            const _extLive = exteriorFoes.liveTargets();
+            const _grdLive = cityGuards.liveTargets();
             return profHoverOver(modes.exteriorHoverPick(cam.pos, _hd, {
               groundHit: _groundHover,
-              corpse: pickActivatableHit(cam.pos, _hd, [...cityGuards.lootTargets(), ...exteriorFoes.lootTargets()], collider),
-              pile: pickActivatableHit(cam.pos, _hd, dwLootTargets(), collider),
-              torch: pickActivatableHit(cam.pos, _hd, droppedTorches.targets(), collider),
-              wagon: pickActivatableHit(cam.pos, _hd, mwViewWagonTargets(RAY_DISTANCE), collider),
-              horseCart: pickActivatableHit(cam.pos, _hd, hcc.targets(), collider),   // HCC
-              dragon: dragonSky ? pickActivatableHit(cam.pos, _hd, dragonSky.keepTargets(), collider) : null,   // DRAGON5b
-              camp: pickActivatableHit(cam.pos, _hd, [...camps.targets(), ...(yards?.targets() ?? [])], collider),
-              water: pickActivatableHit(cam.pos, _hd, springTargets(), collider),
-              gate: gatePool ? pickActivatableHit(cam.pos, _hd, [...gatePool.targets(), ...(riteHost?.targets() ?? [])], collider) : null,   // WB2; WB12d: the casket
-              broker: sigilBroker ? pickActivatableHit(cam.pos, _hd, sigilBroker.targets(), collider) : null,   // SET7
+              corpse: (_cLoot.length || _fLoot.length) ? pickActivatableHit(cam.pos, _hd, _cLoot.length ? (_fLoot.length ? [..._cLoot, ..._fLoot] : _cLoot) : _fLoot, _hc) : null,
+              pile: _dwLoot.length ? pickActivatableHit(cam.pos, _hd, _dwLoot, _hc) : null,
+              torch: _torches.length ? pickActivatableHit(cam.pos, _hd, _torches, _hc) : null,
+              wagon: _wagons.length ? pickActivatableHit(cam.pos, _hd, _wagons, _hc) : null,
+              horseCart: _hccT.length ? pickActivatableHit(cam.pos, _hd, _hccT, _hc) : null,   // HCC
+              dragon: _dragonT?.length ? pickActivatableHit(cam.pos, _hd, _dragonT, _hc) : null,   // DRAGON5b
+              camp: (_campT.length || _yardT?.length) ? pickActivatableHit(cam.pos, _hd, _yardT?.length ? (_campT.length ? [..._campT, ..._yardT] : _yardT) : _campT, _hc) : null,
+              water: _springT.length ? pickActivatableHit(cam.pos, _hd, _springT, _hc) : null,
+              gate: (_gateT?.length || _riteT?.length) ? pickActivatableHit(cam.pos, _hd, _riteT?.length ? (_gateT?.length ? [..._gateT, ..._riteT] : _riteT) : _gateT, _hc) : null,   // WB2; WB12d: the casket
+              broker: _brokerT?.length ? pickActivatableHit(cam.pos, _hd, _brokerT, _hc) : null,   // SET7
               boat: csaActivationPick(cam.pos, _hd),   // CSA-D
               // WORLD-HOVER H2: the two the PRESS races in its own arms
               // above raceActivation - a live foe and a walking
               // townsperson. Without them the plaque named the shopfront
               // behind whoever was standing in front of it.
-              foe: ((ft) => peacefulFoePass(pickActivatableHit(cam.pos, _hd, ft, collider), ft, _groundDist, getInteractionMode()))([...exteriorFoes.liveTargets(), ...cityGuards.liveTargets()]),   // TACT3d: a peaceful guard in front of a door is no hit
+              foe: (_extLive.length || _grdLive.length) ? ((ft) => peacefulFoePass(pickActivatableHit(cam.pos, _hd, ft, _hc), ft, _groundDist, getInteractionMode()))(_extLive.length ? (_grdLive.length ? [..._extLive, ..._grdLive] : _extLive) : _grdLive) : null,   // TACT3d: a peaceful guard in front of a door is no hit
               person: _hoverPersonPick(cam.pos, _hd),
               peer: _hoverPeerPick(cam.pos, _hd),   // PEER-PLAQUE1: another player, raced as the F key picks them
             }));

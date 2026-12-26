@@ -52,11 +52,12 @@
 import { mapPixelToLongitudeLatitude, LOCATION_TYPES } from '../formats/mapsFile.js';
 import { hash32, BLOCK_M } from './spawnedDungeons.js';
 import { capitalCastleDungeon, CASTLE_DUNGEON_TYPE } from './capitalCastles.js';   // WW7-4
-import { pictureToBay, tamrielFit, inBay } from './tamriel/tamrielFrame.js';
-import { provinceKeyBeyondBay, tamrielLandVersion, canalAt } from './tamriel/tamrielLand.js';   // NIBEN-SEA: the Waterfront's canal
+import { pictureToBay, bayToPicture, tamrielFit, inBay } from './tamriel/tamrielFrame.js';
+import { provinceKeyBeyondBay, tamrielLandVersion, canalAt, tamrielTrace, harbourWaterAt } from './tamriel/tamrielLand.js';   // NIBEN-SEA: the Waterfront's canal
 import { CITIES } from './tamriel/tamrielGeography.js';   // AUDIT TESA II C15: a capital's point TAMRIEL1's city's, one home
 import { tamrielHeightByte } from './tamriel/tamrielGround.js';   // AUDIT TESA II (lane R's R2): a gate the roads can reach
 import { WATER_BYTE } from './roadsProducer.js';
+import { worldPixelKey } from './worldWide/worldGrid.js';
 import { IMPERIAL, IMPERIAL_MODELS, IMPERIAL_CARRY, IMPERIAL_SPAN, IMPERIAL_CELLS, IMPERIAL_PARTS, IMPERIAL_OUTSKIRTS, IMPERIAL_ARENA_CODE, imperialSlicePlan, imperialSliceName, imperialDistrictOfCell, imperialCodeCell, imperialCell, bridgeLine } from './imperialCity.js';   // TESA11: the Imperial City over nine pixels; TS5 over forty-nine; IC-GRAND over 625, its plan a slice at a time
 import { imperialSliceMarkers, imperialOwnName, imperialAnchorCarrier, imperialSliceCarrier, imperialViewName, imperialBlockOf, NEAR_RING, NEAR_SLACK } from './imperialBlocks.js';   // IC-GRAND: its blocks a family, near and far
 import { ARENA_BLOCK } from './arena/arenaCity.js';   // IC-GRAND: Daggerfall's arena in the Arena District
@@ -310,9 +311,41 @@ const isSeaSlice = (cap, s) => (capitalDims(cap).sea ?? []).includes(s);
 /** How far, Bay pixels, a capital looks from its point for its own province's land - however far the picture's coast
  *  lies from TAMRIEL1's point (world/arenaPlaces.js SHORE_REACH's). */
 export const CAPITAL_REACH = 320;
-/** Is a pixel past the Bay the sea - no province's land under its centre (world/tamriel/tamrielLand.js: the trace's, or the
- *  authored shape's where none is set). */
-const seaAt = (bx, by) => !inBay(bx, by) && provinceKeyBeyondBay(bx, by) === null;
+/** A pixel of the Bay itself, to the capitals' search: no province's land past the Bay, and not its sea. */
+const IN_THE_BAY = '';
+/** Water past the Bay that no ship reaches (a pond, an inlet behind a narrow mouth): neither land nor the sea, so a
+ *  shore capital's harbour never faces it. */
+const STILL_WATER = '~';
+/**
+ * Is the water under a pixel's centre water a ship reaches (world/tamriel/tamrielLand.js harbourWaterAt)? With no trace
+ * set, the authored shape's sea is all of it.
+ * @param {number} bx
+ * @param {number} by
+ */
+function shipWaterAt(bx, by) {
+  const trace = tamrielTrace();
+  if (!trace) return true;
+  const [px, py] = bayToPicture(bx + 0.5, by + 0.5);
+  return harbourWaterAt(trace, px, py);
+}
+/**
+ * What a pixel's centre stands on, for one capital's search: its province's key past the Bay, null at the sea a ship
+ * reaches (world/tamriel/tamrielLand.js: the trace's land, or the authored shape's where none is set), STILL_WATER at
+ * water none reaches, IN_THE_BAY inside the Bay. Each pixel is read once.
+ * @returns {(bx: number, by: number) => string|null}
+ */
+function pixelGroundReader() {
+  const groundByPixel = new Map();
+  return (bx, by) => {
+    const pixelKey = worldPixelKey(bx, by);
+    let ground = groundByPixel.get(pixelKey);
+    if (ground === undefined) {
+      ground = inBay(bx, by) ? IN_THE_BAY : (provinceKeyBeyondBay(bx, by) ?? (shipWaterAt(bx, by) ? null : STILL_WATER));
+      groundByPixel.set(pixelKey, ground);
+    }
+    return ground;
+  };
+}
 /**
  * AUDIT TESA II C9: THE HEIGHTS A SIDE OF A SPAN IS LAID FROM. Daggerfall's ground over a pixel is a patch from its
  * north-west neighbour's height (its north-west corner) to its own (its south-east corner) - world/terrain/terrainSampler.js
@@ -338,13 +371,16 @@ export function spanSideBytes(x0, y0, w, h, side) {
 export function capitalPixel(cap) {
   const [x, y] = pictureToBay(cap.at[0] + 0.5, cap.at[1] + 0.5);
   const D = capitalDims(cap);
-  const land = (bx, by) => !inBay(bx, by) && provinceKeyBeyondBay(bx, by) === cap.province;
+  const groundAt = pixelGroundReader();
+  const isSeaPixel = (bx, by) => groundAt(bx, by) === null;
+  const isOwnLand = (bx, by) => groundAt(bx, by) === cap.province;
+  const seaSlices = Array.from({ length: D.w * D.h }, (_, slice) => isSeaSlice(cap, slice));
   const ok = (bx, by) => {
     for (let sy = 0; sy < D.h; sy++) for (let sx = 0; sx < D.w; sx++) {
       const px = bx + sx - D.mx, py = by + sy - D.my;
-      if (isSeaSlice(cap, sy * D.w + sx) ? !seaAt(px, py) : !land(px, py)) return false;
+      if (seaSlices[sy * D.w + sx] ? !isSeaPixel(px, py) : !isOwnLand(px, py)) return false;
     }
-    const wet = (side) => spanSideBytes(bx - D.mx, by - D.my, D.w, D.h, side).every(([px, py]) => seaAt(px, py));
+    const wet = (side) => spanSideBytes(bx - D.mx, by - D.my, D.w, D.h, side).every(([px, py]) => isSeaPixel(px, py));
     return cap.sea ? cap.sea.every(wet) : !cap.shore || ['N', 'S', 'W', 'E'].some(wet);   // a shore capital of no plan's side: any side the sea
   };
   const fx = Math.floor(x), fy = Math.floor(y);

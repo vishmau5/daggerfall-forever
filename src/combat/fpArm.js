@@ -58,7 +58,7 @@ import { isInfiniteArrow } from '../characters/infiniteArrowIds.js';
 import { parseNif } from '../formats/morrowind/mwNifFile.js';
 import { flattenNif } from '../formats/morrowind/mwNifMesh.js';
 import {
-  assembleFirstPersonArm, poseAssembly, armPieceRows, clipReport, clipUnionBounds, clipSweepTimes, bindPartsInto,
+  assembleFirstPersonArm, poseAssembly, armPieceRows, clipReport, clipUnionBounds, bindPartsInto,
   armReport, armMeshPaths, bodyParts,
   weaponRecords, dfWeaponToMw, dfWeaponShape, pickWeaponRecord, weaponAttachBone, MW_WEAPON_TYPE,
   ammoTypeFor, arrowAttachBone, ARROW_FALLBACK_NODE, reloadsItself, shootsRatherThanSwings,
@@ -78,6 +78,8 @@ import {
   posePartClocks, WEAPON_CLASS, MW_WEAPON_CLASS,   // MW-BOW1: the weapon's own clock
   placeAtBone,   // TWO-HANDS AUDIT 2: a blade placed at rest, for the pair's guard (bladePictureHeight)
 } from '../formats/morrowind/mwFirstPerson.js';
+import { rigReachBound } from '../formats/morrowind/mwRigReach.js';
+import { readPixelsLater } from '../render/pixelReadback.js';
 import { PART_BONES, dfRaceKeyOf } from '../formats/morrowind/mwNpc.js';
 import { isHandWraps } from '../characters/handWrapsIds.js';   // HAND-WRAPS: the empty hand, glowing
 import { portraitFeatures, headFeatures, hairFeatures, matchFace, FACE_MATCH_VERSION } from '../formats/morrowind/mwFaceMatch.js';
@@ -659,6 +661,13 @@ export function armReach(eye, unionBounds) {
     }
   }
   return far || 1;
+}
+
+/** How far the arm may reach from the eye in any pose of any clip it can play, in RIG units: what the far plane must
+ *  clear. @param {{ arm: any, sources: any[], cameraRef: number, idleReach: number }} rig a build's, or the live one
+ *  @returns {number} */
+function everyClipReach({ arm, sources, cameraRef, idleReach }) {
+  return Math.max(idleReach, rigReachBound(arm, sources.map((source) => source.trackMap), cameraRef));
 }
 
 /**
@@ -2668,7 +2677,8 @@ async function renderHeadAssembly(renderer, cat, { skeletonPath, skinRows, heads
     r.alphaCut = m && m.alphaTest ? (m.alphaThreshold || 0) / 255 : 0;
   }
   try {
-    return renderer.renderCharacterSpriteImage(mesh, model, proj, view, w, h);
+    // collected on a later frame: a face is asked for while the world loads, with the GPU's queue at its longest
+    return renderer.renderCharacterSpriteImageLater(readPixelsLater, mesh, model, proj, view, w, h);
   } finally {
     if (renderer.gl) {
       renderer.gl.deleteVertexArray(mesh.vao);
@@ -3200,13 +3210,7 @@ export async function buildFpArm({
     // "your full arms don't show", exactly. Sweeping every source's
     // every clip costs one build-time pass over poses already
     // computable, and cannot under-measure a pose the rig can reach.
-    stage('meshes');   // MF1: the sweep below is posing, not loading - it gets its own span
-    // MWNPC3: A BODY NO ONE LOOKS OUT OF SWEEPS NOTHING. The sweep poses the first-person arm at nine samples of every
-    // clip of every source - the build's one pure-posing span (MF1's `sweep`), and it frames only the first-person
-    // lens. A peer's body, the family's, the card table's and every NPC's are drawn in third person alone, so their
-    // builds (`reachSweep: false` - peerBuildOpts) take the idle's reach for both planes and skip the sweep.
-    const sweep = reachSweep ? clipSweepTimes(sources, idleCheck) : null;
-    const union = sweep ? clipUnionBounds(arm, poseAt, sweep) : null;
+    stage('meshes');   // MF1: measuring the reach below is posing, not loading - it gets its own span
     const c = idleCheck;
     const idleTimes = Array.from({ length: 25 }, (_, i) => c.startTime + ((c.stopTime - c.startTime) * i) / 24);
     poseAt(c.startTime);
@@ -3225,18 +3229,14 @@ export async function buildFpArm({
         rows: wanted,
       };
     }
-    // AUDIT 37 F1: TWO REACHES, because the two planes want opposite
-    // answers. PX27 swept every clip so the FAR plane could not cut a
-    // swing short - and both planes hang off the same number, so the
-    // same change pushed the NEAR plane out with it (near = reach/200).
-    // A rig whose widest pose is four times its idle would have started
-    // clipping the knuckles off the camera to fix the elbow. The far
-    // plane takes the SWEEP; the near plane keeps the IDLE's reach,
-    // which is the pose it was tuned against and the one the arm holds
-    // closest to the eye.
+    // TWO REACHES, because the two planes want opposite answers. The near plane keeps the IDLE's reach: the pose the arm
+    // holds closest to the eye, so a wide swing never pushes the plane into the knuckles. The far plane has to clear
+    // every clip - a swing extends the arm, a bow draw pulls it back - and takes the rig's own limit, off its bones'
+    // lengths: posing the arm through every clip to measure it would hold the page for half a second at each change of gear.
+    // A rig no one looks out of (`reachSweep: false` - a peer's, an NPC's) is never framed here and keeps the idle's.
     const eye = firstPersonEye(arm.mats, cameraRef);
     const idleReach = armReach(eye, clipUnionBounds(arm, poseAt, idleTimes));
-    const reach = union ? armReach(eye, union) : idleReach;   // MWNPC3: no sweep, the idle's
+    const reach = reachSweep ? everyClipReach({ arm, sources, cameraRef, idleReach }) : idleReach;
     poseAt(c.startTime);
     if (weaponInfo) weaponInfo.side = weaponRestSide(arm, weaponInfo.bone);
     if (arrowInfo) arrowInfo.side = weaponRestSide(arm, arrowInfo.bone);
@@ -3622,6 +3622,7 @@ export function gpuSkinOn(renderer, search) {
   return !!(renderer && typeof renderer.createSkinnedCharacterMesh === 'function') && pageParam('gpuskin', search) !== 'off';
 }
 
+const _mwArgPool = {};
 export function createFpArm({ allowModAnimations = false } = {}) {
   let lastModAnimVer = getModAnimationVersion();
   const modLayerMasks = new WeakMap();
@@ -5795,14 +5796,12 @@ export function createFpArm({ allowModAnimations = false } = {}) {
             ...resolved.notes,
           ];
           token.pieces = armPieceRows(arm.pieces).length;
-          // Reach follows the new silhouette - the build's own 25-pose
-          // sweep, same arithmetic.
+          // Reach follows the new silhouette.
+          token.reach = everyClipReach(token);
           const poseAt = (t) => poseAssembly(arm, {
             tracks: token.tracks, sampleTrack, time: t, accumRoot: token.accumRoot,
           });
           const c = token.clip;
-          const times = Array.from({ length: 25 }, (_, i) => c.startTime + ((c.stopTime - c.startTime) * i) / 24);
-          token.reach = armReach(firstPersonEye(arm.mats, token.cameraRef), clipUnionBounds(arm, poseAt, times));   // PX27: `times` here is the swap's own sweep
           poseAt(c.startTime);
           if (token.weapon) token.weapon.side = weaponRestSide(arm, token.weapon.bone);
           if (token.arrow) token.arrow.side = weaponRestSide(arm, token.arrow.bone);
@@ -6688,11 +6687,14 @@ export function createFpArm({ allowModAnimations = false } = {}) {
       aimFactor = aimingFactor(aimFactor, accurateAiming(upper), dt);
       // BODY-MOTION: its clocks, after the clips so a blow reads this frame's section (a frame that does not pose still walks)
       // the word the layer reads, a line for each of what it says: the body, its blow, its hands (AUDIT BODY-MOTION RIG-10)
-      motion.step(dt, motionWord({
-        cam, third: viewMode === 'third', rig: thirdBuilt, built, dead, hit: !!hitState && !actionState, climb: climbWorld.w, upper: UPPER_BODY_NAME[upper],
-        attackType, reversed: attackReversed, hand: attackHand, progress: actionState ? clipCompletion(actionState) : 0, strength: attackStrength,
-        shown: weaponInHand(), hands: handsMode, torch: torchVisible(), spell: spellStance(), spellHand: spellHand && spellInHand, rifle: rifle.w, guard: pairDip(),
-      }));
+      const _mwArgScratch = _mwArgPool;
+      _mwArgScratch.cam = cam; _mwArgScratch.third = viewMode === 'third'; _mwArgScratch.rig = thirdBuilt; _mwArgScratch.built = built; _mwArgScratch.dead = dead;
+      _mwArgScratch.hit = !!hitState && !actionState; _mwArgScratch.climb = climbWorld.w; _mwArgScratch.upper = UPPER_BODY_NAME[upper];
+      _mwArgScratch.attackType = attackType; _mwArgScratch.reversed = attackReversed; _mwArgScratch.hand = attackHand;
+      _mwArgScratch.progress = actionState ? clipCompletion(actionState) : 0; _mwArgScratch.strength = attackStrength;
+      _mwArgScratch.shown = weaponInHand(); _mwArgScratch.hands = handsMode; _mwArgScratch.torch = torchVisible();
+      _mwArgScratch.spell = spellStance(); _mwArgScratch.spellHand = spellHand && spellInHand; _mwArgScratch.rifle = rifle.w; _mwArgScratch.guard = pairDip();
+      motion.step(dt, motionWord(_mwArgScratch));
       const modOv = allowModAnimations && !nonBiped() && !deathState && hasActiveModOverlays()
         ? stepAndSelectModOverlay(viewMode === 'third' ? 'thirdPerson' : 'firstPerson', dt, rig()?.arm?.skeleton, rig()?.sources)
         : null;

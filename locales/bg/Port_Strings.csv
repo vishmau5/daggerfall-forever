@@ -9588,8 +9588,8 @@ prof.page.how.herbalism,"Натиснете клавиша за използва
 prof.page.how.hunting,"С нож за одиране в багажа можете да одерете убито от вас същество. Задръжте клавиша за използване в началото на линията и плъзнете ножа по нея. Когато го използвате от лентата или бърз слот, ножът се държи вместо вас: следвайте линията с поглед. Списъкът на тялото ви позволява и да го претърсите."
 prof.page.how.logging,"Натиснете клавиша за използване при дърво в пустошта. Изисква брадва в багажа. Само някои дървета във всяка област могат да бъдат отсечени всеки ден. Работи и от лентата ви или бърз слот. Използван от багажа, инструментът само казва къде работи."
 prof.page.how.mining,"Натиснете клавиша за използване при рудна жила или канара в пустошта или при жила в подземие. Изисква кирка в багажа. Работи и от лентата ви или бърз слот. Използван от багажа, инструментът само казва къде работи."
-prof.page.how.miningGround,"Жилите съдържат най-много Сребро, докато трима различни играчи, всеки с акаунт на поне седмица, не са събирали на тази земя. Тогава могат да се появят Злато, Платина и Митрил в планините, както и собствената руда на региона. Дълбоките жили в подземията могат да съдържат всяка от своите руди, сред тях Джуджешки скрап и Адамантий, във всяко подземие; само Лунният камък на горско подземие чака трима играчи да съберат в него. Посочете гола земя на картата на света, за да видите какво съдържат жилите ѝ и дали вече е засвидетелствана."
-prof.page.how.miningSurveyor,"Като {name} нямате нужда от свидетели: жилите ви могат да дадат всяка руда, която земята крие. Собствената руда на региона все още изисква другите играчи."
+prof.page.how.miningGround,"Жилите съдържат металите на своя климат навсякъде. Редките руди се появяват само в земите, известни с тях. Дълбоките жили в подземията съдържат всяка от своите руди. Посочете земя на световната карта, за да видите рудите ѝ."
+prof.page.how.miningSurveyor,Като {name} намирате редки руди в жилите си два пъти по-често.
 prof.page.how.outfitting,"Шивачеството изисква стан: има такъв в Магазините за дрехи и във вашия дом. Той щави кожи в обработена кожа, тъче Коренови пипала на Лен и преде кожи с косъм на Вълна. Прави кожени брони, облекло, килими и гоблени. Тъкачите също продават Лен и Вълна."
 prof.page.how.smithing,"Ковете в ковашко огнище: има такова при Оръжейниците, Бронниците и във вашия дом. То топи руда в слитъци; наковалнята му прави оръжия, брони и инструменти, дори от сурова руда. Бижутата изискват маса на бижутер, в Заложните къщи, Магазините за скъпоценности и вашия дом."
 prof.page.jewel,"Масата на бижутера"
@@ -9754,7 +9754,7 @@ prof.page.unlocks.carpentry6,"Желязно дърво, Призрачно дъ
 prof.page.unlocks.cooking1,"Ловджийска яхния, Рибарска вечеря"
 prof.page.unlocks.cooking2,"Овощен пай"
 prof.page.unlocks.cooking6,"Пиршество на огнището"
-prof.page.unlocks.fishing1,"Сурова риба във всяка вода; допълнителна риба от пасаж; Перла или Касапска риба в морето на засвидетелствана земя; трофей"
+prof.page.unlocks.fishing1,Сурова риба във всяка вода; допълнителна риба от пасаж; Черна перла или Касапска риба в морето; трофей
 prof.page.unlocks.herbalism1,"Обикновени билки и храната от Кошницата"
 prof.page.unlocks.herbalism2,"Необичайни билки"
 prof.page.unlocks.herbalism3,"Редки билки"
@@ -13132,3 +13132,368 @@ dff.redMoon.red,Днес няма слънце. Червена луна стои
 dff.redMoon.lord,{name} дойде за вас. Убийте некроманта и мъртвите ще намерят покой.
 dff.redMoon.slain,Некромантът е мъртъв. Гробовете край вас са тихи до края на този ден.
 dff.redMoon.over,Червената луна залязва и мъртвите ѝ падат с нея. Слънцето отново ще изгрее.
+travelView.bandAvoided,Избегнахте скитаща група врагове.
+travelView.ok,ОК
+ketch.arrivedWest,"Небесната шхуна пристигна над {city}. Котвеният подемник е спуснат в полята на запад от града."
+ketch.sightedWest,"Небесната шхуна е забелязана на запад от {city}."
+ketch.sky.sightedWest,"Забелязана на запад"
+world.landCarry.nearest,"Земите отвъд Iliac Bay са се променили, откакто бяхте там за последен път. Събуждате се в най-близкия град."
+world.landCarry.questsEnded,"Земите отвъд Iliac Bay са се променили. Задачите ви, чиито места там вече ги няма, приключиха без загуба на репутация."
+world.landCarry.town,"Земите отвъд Iliac Bay са се променили, откакто бяхте там за последен път. Събуждате се в {town}."
+combat.fistsForbidden,"Класът ви забранява Ръкопашен бой. Не можете да се биете с голи юмруци."
+stats.critWeak,"Критична слабост: това, което ви улучи, нанася двойни щети."
+eliteFoes.deathWard,"Елитните противници, шампионите, босовете и Висшите великани са неуязвими за мигновена смърт."
+quickLoot.lootAll,"Вземи всичко"
+stats.breakdown.draw,"Опън"
+stats.breakdown.drawTip,"Тежкият опън на този лък умножава щетите от всеки изстрел."
+stats.shot.pace,"Пълни щети"
+stats.shot.paceTip,"Изстрел по-рано от това след предишния губи 20%, и още 20% за всеки бърз изстрел подред, до 80%. Кръгът при мерника се пълни, докато следващият ви изстрел нанесе пълни щети."
+stats.shot.paceValue,"по един изстрел на {seconds} с"
+features.dffRiskHotspots.title,Огнища на опасност
+features.dffRiskHotspots.note,"Добавя опасни зони, епицентри на кризи, биомни Колоси и елитни Зали из целия Тамриел. Потапящият режим ги разкрива чрез изследване, таверни, табла и пътни вести."
+features.dffRiskHotspots.effect,Влиза в сила веднага.
+features.dffRiskHotspots.off,Изкл.
+features.dffRiskHotspots.immersive,Потапящ
+features.dffRiskHotspots.always,Винаги видими
+features.dffHotspotStrength.title,Сила на огнищата
+features.dffHotspotStrength.note,"Определя здравето, щетите и бонуса заплаха на враговете в активните огнища и елитните Зали."
+features.dffHotspotStrength.mild,Лека (+0.5 / +1)
+features.dffHotspotStrength.standard,Стандартна (+1 / +2)
+features.dffHotspotStrength.brutal,Брутална (+2 / +3)
+features.dffHotspotDensity.title,Плътност на огнищата
+features.dffHotspotDensity.note,Колко динамични огнища се появяват във всеки локален сектор 40x40 пиксела от картата в текущия регион.
+features.dffHotspotDensity.sparse,Рядко (1-2 / сектор)
+features.dffHotspotDensity.balanced,Балансирано (2-4 / сектор)
+features.dffHotspotDensity.dense,Гъсто (4-6 / сектор)
+features.dffHotspotRotation.title,Ротация на огнищата
+features.dffHotspotRotation.note,Колко игрови дни мирните динамични огнища остават преди да се преместят в текущия регион.
+features.dffHotspotRotation.d3,3 дни
+features.dffHotspotRotation.d7,7 дни
+features.dffHotspotRotation.d14,14 дни
+features.dffHotspotRotation.d30,30 дни
+features.dffHotspotRotation.d90,90 дни
+hotspots.hud.foot,Ниво {roman}
+hotspots.hud.crisisFoot,Криза · Ниво {roman}
+hotspots.hud.aria,"Огнище на опасност: {name}, ниво {roman}"
+hotspots.map.toggle,Огнища (R)
+hotspots.map.tip,Показване или скриване на откритите огнища на картата
+hotspots.map.keyTitle,Опасност
+hotspots.talk.topicLabel,Опасни земи
+hotspots.talk.reply,Пътници предупреждават за {name} на {dir} — ниво {roman}. Отбелязах го на картата.
+hotspots.board.title,Предупреждение от разузнавачи: {name}
+hotspots.board.body,"Разузнавачите съобщават за опасност при {name} ({dir}, ниво {roman}). Пътувайте въоръжени."
+hotspots.board.from,Местна стража
+hotspots.discover.log,Открито огнище на опасност: {name} (ниво {roman})
+hotspots.hall.name,Елитна зала: {name}
+hotspots.hall.cleared,Елитната зала е прочистена: {name}!
+hotspots.colossus.spawned,Наблизо се пробужда биомен Колос: {name}!
+hotspots.colossus.defeated,Биомният Колос е победен: {name}!
+hotspots.threat.1,"казват, че пътищата там са по-сурови от обичайното наоколо"
+hotspots.threat.2,"дори въоръжените кервани се замислят два пъти, преди да минат оттам"
+hotspots.threat.3,малко пътници се връщат от тези земи без белези
+hotspots.threat.4,"това е най-смъртоносното място, за което съм чувал"
+hotspots.threat.crisis,цялата околност там лежи под тъмна сянка
+hotspots.enter.1,Въздухът край {name} натежава. Дръж ръката си близо до стоманата.
+hotspots.enter.2,"Влизаш в {name}. Разказите предупреждават, че тук бродят по-страшни неща от разбойници."
+hotspots.enter.3,Студ обгръща {name}. Само смелите или отчаяните се задържат дълго.
+hotspots.enter.4,Стъпваш по прокълнатата земя на {name}. Смъртта дебне от всяка сянка.
+hotspots.enter.crisis,Тежко предчувствие тегне над {name}. Беда е обхванала тези земи.
+hotspots.hud.t1,Неспокойни пущинаци
+hotspots.hud.t2,Опасна земя
+hotspots.hud.t3,Страшна област
+hotspots.hud.t4,Прокълната земя
+hotspots.hud.crisis,Поразена земя
+hotspots.hud.immersiveAria,{name} — {label}
+hotspots.npc.refuse.rude,Да не ти приличам на разузнавач? Пази си сам пътищата.
+hotspots.npc.refuse.neutral,Напоследък не съм чул нищо особено отвъд стените.
+hotspots.npc.refuse.polite,"Боя се, че нямам сигурни вести за опасности из пущинаците, приятелю. Питай ханджията."
+hotspots.npc.mark,Хората шепнат за {name} на {dir} — {threat}. Нека го отбележа на картата ти.
+hotspots.npc.rumor,"Ако тръгнеш на {dir}, пази се край {name} — {threat}. Не мога да го посоча на пергамент."
+hotspots.board.immersiveBody,Пътници и съгледвачи предупреждават за {name} на {dir} — {threat}. Дръж меча си готов.
+hotspots.discover.immersiveLog,На картата ти се появи нов знак: {name}.
+hotspots.hall.immersiveName,Дълбоко светилище: {name}
+hotspots.hall.immersiveCleared,Мракът в {name} бе разбит!
+hotspots.colossus.immersiveSpawned,Земята трепери — {colossus} дебне край {name}!
+hotspots.colossus.immersiveDefeated,Пазителят на {name} бе повален!
+hotspots.npc.allKnown,"Изглежда вече познаваш всяко тъмно кътче на тези земи, пътнико."
+race.orc.name,Орк
+race.orc.home,Орсиниум
+chargen.race.orc.home,Орките произлизат от Орсиниум в Ротгарианските планини на Хай Рок.
+chargen.race.orc.people,"Вие сте част от силен, зеленокож народ, прочут с безстрашните си воини и най-добрите ковачи в Тамриел."
+chargen.race.orc.gifts,"Орките удрят тежко с брадви и боздугани, устояват на отрови и болести и понасят планинския студ."
+chargen.race.orc.ask,Вашият герой ще бъде ли орк?
+race.overhaul.desc.Orc,"Любими оръжия: Брадва и Тъпо оръжие (точност и щети по ниво). +10 Сила и Издръжливост, -10 Харизма, -5 Воля. +30% устойчивост на отрови и болести, +10° поносимост към студ, +8 броня на всички части, -50% продължителност на зашеметяване (Желязна стойка), +5 запас за качество в ковачеството, -5 репутация при простолюдието / -10 при търговците и благородниците."
+menu.rail.replacements,"Замени"
+menu.repl.allMetals,"Всички метали"
+menu.repl.background,"Фон"
+menu.repl.body,"Тяло"
+menu.repl.bodyFemaleBare,"Жена, без дрехи"
+menu.repl.bodyFemaleClothed,"Жена, облечена"
+menu.repl.bodyMaleBare,"Мъж, без дрехи"
+menu.repl.bodyMaleClothed,"Мъж, облечен"
+menu.repl.byMod,"{name} ({mod})"
+menu.repl.cart,"Каруца"
+menu.repl.casting,"Ръце при заклинание: {element}"
+menu.repl.childFaces,"Детски лица"
+menu.repl.choose,"Избери…"
+menu.repl.cifFile,"CIF файл: {name}"
+menu.repl.cifShape,"Отхвърлено: записите и кадрите на този CIF не съвпадат с {name} на играта."
+menu.repl.cifSize,"Отхвърлено: запис {record} е {width} x {height}. Трябва да е {sizes} или по-голям в същите пропорции."
+menu.repl.cifTooBig,"Отхвърлено: запис {record} е {width} x {height}. Твърде голям е, за да го прочете играта."
+menu.repl.claws,"Нокти на звяр-оборотен (от първо лице)"
+menu.repl.clear,"Изчисти"
+menu.repl.clearAll,"Изчисти всички"
+menu.repl.clearAllAsk,"Това ще изчисти всички замени, които си направил в играта. Сигурен ли си?"
+menu.repl.clearCif,"Изчисти CIF"
+menu.repl.clearSelected,"Изчисти избраното"
+menu.repl.climbGrip,"Юмрук на стената"
+menu.repl.climbHands,"Ръце при катерене"
+menu.repl.climbNote,"Нарисувай лява ръка. Играта я обръща огледално за дясната."
+menu.repl.climbReach,"Протегната ръка"
+menu.repl.cold,"Студ"
+menu.repl.curses,"Персонаж: проклятия"
+menu.repl.cut,"{name} (кройка {number})"
+menu.repl.desert,"пустинен"
+menu.repl.empty,"Тук все още нищо не може да се замени."
+menu.repl.export,"Експорт"
+menu.repl.exportFailed,"Експортът не можа да бъде запазен. Нищо не е записано."
+menu.repl.exported,"Експортирани в {name}: {count, plural, one {# замяна} other {# замени}}."
+menu.repl.exporting,"Замените се експортират…"
+menu.repl.fileTooLarge,"Отхвърлено: този файл е по-голям от 64 MB."
+menu.repl.filter,"Филтър"
+menu.repl.filterLabel,"Филтриране на списъка"
+menu.repl.fire,"Огън"
+menu.repl.firstPerson,"От първо лице"
+menu.repl.firstPersonEnchanted,"От първо лице, омагьосано"
+menu.repl.fpShared,"Всички оръжия от този вид споделят тези картини."
+menu.repl.fromCif,"От твоя {name}"
+menu.repl.guard,"Градски страж"
+menu.repl.gunFrames,"Кадри от първо лице, един до друг"
+menu.repl.hands,"Ръце (от първо лице)"
+menu.repl.head,"Глава"
+menu.repl.headsFemale,"Женски глави"
+menu.repl.headsMale,"Мъжки глави"
+menu.repl.heldMap,"Карта в ръце"
+menu.repl.heldMapNote,"Остави хартията на мястото ѝ. Картата се рисува върху нея."
+menu.repl.horse,"Кон"
+menu.repl.import,"Импорт"
+menu.repl.importedCount,"Импортирани: {count, plural, one {# картина} other {# картини}}."
+menu.repl.importedFiles,"Импортирани: {count, plural, one {# CIF файл} other {# CIF файла}}."
+menu.repl.later,"Промяната се вижда, когато играта зареди картината отново, например в нова област или след презареждане."
+menu.repl.layered,"Layered Gearing ви рисува пеша. Изключете го от картата Облик, за да видите този облик."
+menu.repl.legendOverhaul,"Синьо: променено от преработка."
+menu.repl.legendOwn,"Зелено: вашата замяна."
+menu.repl.loadCif,"Зареди CIF…"
+menu.repl.magic,"Магия"
+menu.repl.mens,"{name} (мъжко)"
+menu.repl.mensCut,"{name} (мъжко, кройка {number})"
+menu.repl.metal,"Метал"
+menu.repl.missile,"Магически снаряд: {element}"
+menu.repl.morrowind,"Докато данните на Morrowind са прикачени, това се рисува от модел на Morrowind."
+menu.repl.morrowindNear,"Най-близките се рисуват от модели на Morrowind. Останалите използват вашата картина."
+menu.repl.mountain,"планински"
+menu.repl.needs,"Нужен е PNG с размер {sizes} или по-голям в същите пропорции."
+menu.repl.next,"Следваща картина"
+menu.repl.noClassic,"Тази картина не е във файловете на играта ви."
+menu.repl.none,"Няма"
+menu.repl.noneReplaced,"Още не си заменил нищо в този раздел."
+menu.repl.notCif,"Отхвърлено: този файл не е CIF."
+menu.repl.notPng,"Отхвърлено: този файл не е PNG."
+menu.repl.notZip,"Отхвърлено: този файл не е zip."
+menu.repl.onFoot,"Пеша: {look}"
+menu.repl.onHorse,"На кон: {look}"
+menu.repl.onlyReplaced,"Само заменените"
+menu.repl.or," или "
+menu.repl.original,"Оригинал"
+menu.repl.overhaul,"Преработка"
+menu.repl.painted.abyss,"Бездната: зали, стъпала и разломи"
+menu.repl.painted.blood,"Кръв"
+menu.repl.painted.cairn,"Елитен пробив: Гробницата на душите"
+menu.repl.painted.court,"Пробивът на Дагон: Горящият двор"
+menu.repl.painted.figureheads,"Носови фигури"
+menu.repl.painted.fissures,"Месинговите разломи"
+menu.repl.painted.galleries,"Елитен пробив: Разрушените галерии"
+menu.repl.painted.gate,"Пробивът на Дагон: портата"
+menu.repl.painted.ghostfence,"Призрачната ограда"
+menu.repl.painted.guild,"Гилдийни зали: материали"
+menu.repl.painted.ketch,"Небесната шхуна"
+menu.repl.painted.remnants,"Бездната: останки"
+menu.repl.painted.shade,"Елитен пробив: Опасната сянка"
+menu.repl.painted.starfall,"Звездопад: падналите звезди"
+menu.repl.painted.wellhead,"Елитен пробив: Изворът на хаоса"
+menu.repl.paperDoll,"Персонаж: {race}"
+menu.repl.part,"{part}, кадър {number} от {count}"
+menu.repl.partDown,"Удар надолу"
+menu.repl.partDownLeft,"Удар надолу и наляво"
+menu.repl.partDownRight,"Удар надолу и надясно"
+menu.repl.partIdle,"Готовност"
+menu.repl.partLeft,"Удар наляво"
+menu.repl.partRight,"Удар надясно"
+menu.repl.partUp,"Удар нагоре"
+menu.repl.pause,"Пауза"
+menu.repl.person,"{caption} ({archive}-{record})"
+menu.repl.personNumber,"Персонаж {archive}-{record}"
+menu.repl.picture,"Картина {number} от {count}"
+menu.repl.pictureNumber,"Номер на картината"
+menu.repl.play,"Пусни"
+menu.repl.poison,"Отрова"
+menu.repl.previewAlt,"Вашата замяна за {name}"
+menu.repl.previous,"Предишна картина"
+menu.repl.raceMan,"{race}, мъж"
+menu.repl.raceWoman,"{race}, жена"
+menu.repl.rain,"дъждовен"
+menu.repl.reading,"Четене на картините…"
+menu.repl.readingZip,"Чете се {name}…"
+menu.repl.replacement,"Замяна"
+menu.repl.riding,"Езда (от първо лице)"
+menu.repl.shock,"Мълния"
+menu.repl.skippedCif,"Не съвпадат с играта: {count, plural, one {# CIF файл} other {# CIF файла}}."
+menu.repl.skippedShape,"Други пропорции: {count, plural, one {# картина} other {# картини}}."
+menu.repl.skippedTooBig,"Твърде големи за играта: {count, plural, one {# картина} other {# картини}}."
+menu.repl.skippedUnknown,"Без съответна картина в играта: {count, plural, one {# файл} other {# файла}}."
+menu.repl.skippedUnreadable,"Не се четат като PNG: {count, plural, one {# файл} other {# файла}}."
+menu.repl.specialFaces,"Специални лица"
+menu.repl.spellIcons,"Икони на заклинания"
+menu.repl.studio.carrack,"Каракът"
+menu.repl.studio.galleon,"Галеонът"
+menu.repl.studio.hangings,"Гоблени, знамена и килими в градовете"
+menu.repl.studio.largeboat,"Голямата лодка"
+menu.repl.studio.lefay,"Паметникът на ЛеФей"
+menu.repl.studio.port,"Корабостроителницата и фарът"
+menu.repl.studio.wagons,"Каруци, коли и керванът"
+menu.repl.studio.yards,"Конюшнята, дворът за каруци и дърводелницата"
+menu.repl.swamp,"блатист"
+menu.repl.tab.enemies,"Врагове"
+menu.repl.tab.gear,"Екипировка"
+menu.repl.tab.items,"Предмети"
+menu.repl.tab.magic,"Магия"
+menu.repl.tab.npcs,"NPC"
+menu.repl.tab.player,"Играч"
+menu.repl.tab.world,"Свят"
+menu.repl.talkFaces,"Лица в разговор"
+menu.repl.temperate,"умерен"
+menu.repl.texture,"Текстура {number}"
+menu.repl.tooBig,"Отхвърлено: тази картина е {width} x {height}. Твърде голяма е, за да я прочете играта."
+menu.repl.townsman,"Гражданин, {race}: {look}"
+menu.repl.townswoman,"Гражданка, {race}: {look}"
+menu.repl.unreadable,"Отхвърлено: тази картина не може да бъде прочетена."
+menu.repl.vampireBackdrop,"Фон на вампир"
+menu.repl.vampireHeads,"Глави на вампир"
+menu.repl.wereboar,"Форма на глиган-върколак"
+menu.repl.wereboarDoll,"Глиган-върколак"
+menu.repl.werewolf,"Форма на върколак"
+menu.repl.werewolfDoll,"Върколак"
+menu.repl.winter,"зимен"
+menu.repl.womens,"{name} (дамско)"
+menu.repl.womensCut,"{name} (дамско, кройка {number})"
+menu.repl.worldSet,"{words} ({number})"
+menu.repl.wrongSize,"Отхвърлено: тази картина е {width} x {height}. Трябва да е {sizes} или по-голяма в същите пропорции."
+menu.repl.zipKind,"Zip файл"
+menu.repl.zipTooBig,"Отхвърлено: картина в този zip е твърде голяма."
+menu.repl.zipTooMuch,"Отхвърлено: този zip е твърде голям. Импортирай най-много 1 GB и 20 000 файла наведнъж."
+features.dffOuterDungeonRerolls.title,Прехвърляне на подземия извън залива
+features.dffOuterDungeonRerolls.note,"Периодично сменя типа, плана, името, размера (включително редки Огромни) и богатството на съкровищата в леговищата извън Илиакския залив. Активните куестове, запазвания, котви за Връщане и тленни останки заключват плана. Класическите по-малки подземия имат предимство."
+features.dffOuterDungeonRerolls.effect,Влиза в сила веднага за незаредените леговища и при следващата ротация.
+features.dffOuterDungeonRerolls.off,Изкл.
+features.dffOuterDungeonRerolls.d1,Всеки ден
+features.dffOuterDungeonRerolls.d7,На всеки 7 дни
+features.dffOuterDungeonRerolls.d14,На всеки 14 дни
+features.dffOuterDungeonRerolls.d30,На всеки 30 дни
+dungeon.richness.rich,В праха напред проблясват забравени монети и непокътнати сандъци.
+dungeon.richness.poor,"Изтърканите плочи и разграбените ниши подсказват, че плячкаджии вече са минали оттук."
+dungeon.lair.recallShifted,"Проходите тук са се изменили, откакто остави белега си; пристигаш на входа."
+ore.tip.mainSource,Главен източник на {ores}
+ore.tip.rare,Редки жили: {ores}
+ore.tip.rich,{land}: {n} пъти повече жили
+race.imperial.name,Имперец
+race.imperial.home,Сиродил
+chargen.race.imperial.home,Имперците произхождат от Сиродил — космополитното сърце на Тамриелската империя.
+chargen.race.imperial.people,"Вие сте част от дисциплиниран, сладкодумен народ, прочут с проницателни дипломати, заможни търговци и непоколебими войници на Имперския легион."
+chargen.race.imperial.gifts,"Имперците се бият с изпитан ред с меч и щит, блестят в търговията и убеждението и се радват на благоразположение в цивилизованите земи."
+chargen.race.imperial.ask,Да бъде ли вашият герой имперец?
+race.overhaul.desc.Imperial,"Предпочитани оръжия: Дълги остриета и тъпо оръжие (попадения и щети според нивото). +10 Харизма, +5 Късмет. +10 Търговия и Етикет, +5 Улична мъдрост, +10 репутация сред Търговци и Аристокрация / +5 сред Обикновените хора. Дисциплина на легиона (с щит): +6 Броня на всички части, -25% разход на издръжливост за блок и отблъскване, -25% времетраене на зашеметяване."
+item.appa.mortar.journeyman,Хаван и чукало (Калфа)
+item.appa.mortar.master,Хаван и чукало (Майстор)
+item.appa.mortar.grandmaster,Хаван и чукало (Гросмайстор)
+item.appa.mortar.secretMaster,Хаван и чукало (Таен майстор)
+item.appa.alembic.apprentice,Аламбик (Чирак)
+item.appa.alembic.journeyman,Аламбик (Калфа)
+item.appa.alembic.master,Аламбик (Майстор)
+item.appa.alembic.grandmaster,Аламбик (Гросмайстор)
+item.appa.alembic.secretMaster,Аламбик (Таен майстор)
+item.appa.retort.apprentice,Реторта (Чирак)
+item.appa.retort.journeyman,Реторта (Калфа)
+item.appa.retort.master,Реторта (Майстор)
+item.appa.retort.grandmaster,Реторта (Гросмайстор)
+item.appa.retort.secretMaster,Реторта (Таен майстор)
+item.appa.calcinator.apprentice,Калцинатор (Чирак)
+item.appa.calcinator.journeyman,Калцинатор (Калфа)
+item.appa.calcinator.master,Калцинатор (Майстор)
+item.appa.calcinator.grandmaster,Калцинатор (Гросмайстор)
+item.appa.calcinator.secretMaster,Калцинатор (Таен майстор)
+alch.appa.tier.apprentice,Чирак
+alch.appa.tier.journeyman,Калфа
+alch.appa.tier.master,Майстор
+alch.appa.tier.grandmaster,Гросмайстор
+alch.appa.tier.secretMaster,Таен майстор
+alch.appa.kind.mortar,Хаван
+alch.appa.kind.alembic,Аламбик
+alch.appa.kind.retort,Реторта
+alch.appa.kind.calcinator,Калцинатор
+alch.appa.quality,Качество {q}
+alch.appa.station,Станция
+alch.appa.none,Няма
+alch.appa.stat.mortar,Всички отвари +{p}% · Мощно +{c}%
+alch.appa.stat.mortarUse,Отваря преносим алхимик
+alch.appa.stat.alembicCut,Странични ефекти -{p}%
+alch.appa.stat.alembicPoison,Трайност на отровата +{p}%
+alch.appa.stat.alembicSave,Чистота: пести реагент +{p}%
+alch.appa.stat.retort,Полезни ефекти +{p}%
+alch.appa.stat.calcinator,Всички ефекти +{p}%
+alch.appa.short.potency,Сила
+alch.appa.short.sideEffects,Странични
+alch.appa.short.poisonDur,Трайност яд
+broker.coven.secretAppa,Апаратура на Тайния майстор
+broker.coven.secretAppaSub,10 въглена + 2 звездно стъкло → Ненамерен уред на Тайния майстор
+broker.coven.secretAppaDone,Всички {n}/{n} намерени — размяната дава случаен дубликат
+broker.coven.gotSecretAppa,Ковенът тайно ви дава: {name}.
+features.alchemyApparatus.title,Алхимична апаратура
+features.alchemyApparatus.note,"Добавя 5 нива на хаван и чукало, аламбик, реторта и калцинатор (до легендарни уреди на Тайния майстор). Използва най-добрите от раницата или каруцата."
+features.dffOfflineMarket.title,Офлайн пазар на таблото
+features.dffOfflineMarket.note,"Симулира плячка на регионални приключенци, находки на пътници и стоки на местни занаятчии срещу злато с доставка от куриер по игрово време."
+features.dffOfflineMarket.off,Изкл.
+features.dffOfflineMarket.standard,Стандартен
+features.dffOfflineMarket.abundant,Изобилен
+features.dffOfflineMarketReach.title,Обхват на пазарните куриери
+features.dffOfflineMarketReach.note,Дали офлайн таблата показват стоки само от текущия регион или и от съседни региони чрез куриер.
+features.dffOfflineMarketReach.region,Само текущият регион
+features.dffOfflineMarketReach.neighbors,Регион и съседи
+notice.tab.market,Пазар
+market.offline.wayfarerOrigin,Минаващ пътник
+market.offline.courierArrived,Куриер достави {name}.
+market.offline.gone,Тази обява вече не е на таблото.
+market.offline.noGold,Нямате достатъчно злато за покупката и куриера.
+market.offline.here,тук
+market.offline.etaHours,"{hours, number} ч"
+market.offline.etaDays,"{days, number} д"
+market.offline.endingSoon,изтича скоро
+market.offline.daysLeft,"ост. {days, number} д"
+market.offline.boughtHere,Купено: {name} за {total}.
+market.offline.boughtCourier,Купено: {name} за {total}. Куриерът пристига след {eta}.
+market.offline.reachHere,Текущ регион
+market.offline.reachNeighbors,"Регион и {count, number} съседни"
+market.offline.wallet,Вашето злато (кесия и банка): {gold}
+market.offline.viewGoods,Стоки
+market.offline.viewCrafted,Изработки
+market.offline.viewMaterials,Материали
+market.offline.viewHistory,История
+market.offline.onTheRoad,На път
+market.offline.arriving,пристига сега
+market.offline.inTransitEta,ост. {eta}
+market.offline.search,Търсене
+market.offline.buy,Купи
+market.offline.regional,местен специалитет
+market.offline.mastersWork,Майсторска работа
+market.offline.noHistory,Все още няма записани цени.
+market.offline.recentTrades,Последни покупки
+market.offline.empty,Няма стоки по избраните филтри.

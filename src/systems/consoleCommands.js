@@ -41,6 +41,8 @@
 // :51-53) - the console is refused when the setting is off.
 
 import { getBool } from './settings/settings.js';
+import { skillAdvanceProgress } from './advancement.js';
+import { masterSkillsActive, isMasteredSkill } from './masterSkills.js';
 import { lockpicks, LOCKPICK_TEMPLATE } from './lockpick/lockpickItem.js';
 import { staffPowers, setStaffPowers, staffNoclip, playerEntity, surfacePlayer, forcePlayerDeath } from '../characters/playerEntity.js';
 import { addGoldPieces, addItem, letterOfCredit } from './inventory.js';
@@ -109,6 +111,21 @@ import {
 } from './spell/spellTome.js';
 import { isNonDisguiseNecroSpell } from './necromancy/necromanticSpells.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
+import {
+  OFFLINE_MARKET_TUNING,
+  setOfflineMarketTuning,
+  resetOfflineMarketTuning,
+} from './offlineMarket/offlineMarketConfig.js';
+import {
+  ensureRegionMarketPopulated,
+  getOfflineMarketStatus,
+  simulateOfflineMarketDays,
+  clearOfflineMarketListings,
+  forceDeliverAllOfflineMarket,
+} from './offlineMarket/offlineMarketStore.js';
+import { rarityOf } from './loot/lootRarity.js';
+import { itemMetalTier } from './offlineMarket/offlineMarketPricing.js';
+import { isMasterWork } from '../net/masterLaw.js';
 import {
   APOTHEOSIS_QUEST_STEPS,
   APOTHEOSIS_SOURCES,
@@ -403,6 +420,16 @@ import { createMortarAndPestle } from './mortarAndPestle.js';
 import { getModCustomItemMeta, isModDataSynced, syncModData } from './mods/modDataSync.js';
 import { discoverMods, isModsInitialized } from './mods/modRegistry.js';
 import { isSkyrimAlchemyOn, getAlchemySkillContext, computeAlchemyPotentChance } from './alchemy/alchemyEngine.js';
+import {
+  ALCHEMY_APPARATUS,
+  APPRENTICE_APPARATUS_IDS,
+  JOURNEYMAN_APPARATUS_IDS,
+  MASTER_APPARATUS_IDS,
+  GRANDMASTER_APPARATUS_IDS,
+  SECRET_MASTER_APPARATUS_IDS,
+  createApparatus,
+  resolveActiveApparatus,
+} from './alchemy/alchemyApparatus.js';
 import { setOfflineProfessionRank, creditOfflineStore } from './offlineProfessions.js';
 import { allAlchemyIngredientIds } from './alchemy/alchemyIngredients.js';
 import { revealAllAlchemyEffects, resetAlchemyKnowledge, alchemyDiscoveryStats } from './alchemy/alchemyStore.js';
@@ -1923,6 +1950,34 @@ registerCommand('level', 'Set player character level: level <level>', 'level <le
 registerCommand('setskill', 'Set player skill value: setskill <name> <value>', 'setskill <skillName> <value>', (args = []) => getConsoleCommand('set_skill').callback(args));
 registerCommand('skill', 'Set player skill value: skill <name> <value>', 'skill <skillName> <value>', (args = []) => getConsoleCommand('set_skill').callback(args));
 
+function handleSkillDebugCommand(args = []) {
+  const query = args.join(' ').trim();
+  if (!query) return 'Usage: skill_debug <skillName>';
+  const resolved = resolveSkillId(query);
+  if (!resolved) return `Unknown skill "${query}". Example: LongBlade, Destruction, Stealth, Medical.`;
+  const id = resolved.id;
+  const val = resolved.isCustom
+    ? (playerEntity.customSkills?.[id]?.value ?? 0)
+    : (Array.isArray(playerEntity.skills) ? (playerEntity.skills[id] ?? 0) : 0);
+  const uses = resolved.isCustom
+    ? (playerEntity.customSkills?.[id]?.uses ?? 0)
+    : (Array.isArray(playerEntity.skillUses) ? (playerEntity.skillUses[id] ?? 0) : 0);
+  const frac = resolved.isCustom
+    ? (playerEntity.customSkillUseFrac?.[id] ?? 0)
+    : (Array.isArray(playerEntity.skillUseFrac) ? (playerEntity.skillUseFrac[id] ?? 0) : 0);
+  const prog = skillAdvanceProgress(playerEntity, id);
+  const pct = prog.need > 0 ? Math.min(100, (prog.have / prog.need) * 100).toFixed(1) : '0.0';
+  const masterActive = masterSkillsActive(playerEntity);
+  const mastered = isMasteredSkill(playerEntity, id);
+  const ch = playerEntity._skillChallenge;
+  const challengeText = ch
+    ? `tier=${ch.tier.toFixed(1)} (r=${(ch.tier / Math.max(1, val)).toFixed(2)}, age=${Math.round((Date.now() - ch.at) / 1000)}s)`
+    : 'none';
+  return `Skill ${resolved.name} (id=${id}): value=${val}, masterActive=${masterActive}, mastered=${mastered}, uses=${uses} (+${frac.toFixed(2)} frac), progress=${prog.have}/${prog.need} (${pct}%), lastChallenge=${challengeText}`;
+}
+registerCommand('skill_debug', 'Inspect skill progress and last foe challenge tier: skill_debug <skillName>', 'skill_debug <skillName>', handleSkillDebugCommand);
+registerCommand('skilldebug', 'Alias for skill_debug', 'skilldebug <skillName>', handleSkillDebugCommand);
+
 function handleGiveChainSpells() {
   playerEntity.spells = playerEntity.spells || [];
   let added = 0;
@@ -2255,16 +2310,44 @@ const aoeFireballDotSpell = () => ({
   ],
 });
 
+const fatigueDrainSpell = () => ({
+  index: -1104,
+  name: 'Exhaust Foe',
+  icon: 0,
+  rangeType: 2, // TargetAtRange
+  element: 4,   // Magic
+  custom: true,
+  effects: [
+    {
+      type: 4,
+      subType: 1, // Damage Fatigue
+      durationBase: 0,
+      durationMod: 0,
+      durationPerLevel: 1,
+      chanceBase: 100,
+      chanceMod: 0,
+      chancePerLevel: 1,
+      magnitudeBaseLow: 150,
+      magnitudeBaseHigh: 150,
+      magnitudeLevelBase: 0,
+      magnitudeLevelHigh: 0,
+      magnitudePerLevel: 1,
+    },
+  ],
+});
+
 registerCommand(
   'addspell',
-  'Add spell(s) to player spellbook: addspell <fireball|firestorm|fireball_dot|animate_dead|mass_animate_dead|corpse_explosion|life_tap|bone_armor|suture_cadaver|finger_of_death|arch_lichdom|paralyzing_touch|dark_flight|control_undead|disguise|all_necro>',
-  'addspell <fireball|firestorm|fireball_dot|animate_dead|mass_animate_dead|corpse_explosion|life_tap|bone_armor|suture_cadaver|finger_of_death|arch_lichdom|paralyzing_touch|dark_flight|control_undead|disguise|all_necro>',
+  'Add spell(s) to player spellbook: addspell <fireball|firestorm|fireball_dot|fatigue_drain|animate_dead|mass_animate_dead|corpse_explosion|life_tap|bone_armor|suture_cadaver|finger_of_death|arch_lichdom|paralyzing_touch|dark_flight|control_undead|disguise|all_necro>',
+  'addspell <fireball|firestorm|fireball_dot|fatigue_drain|animate_dead|mass_animate_dead|corpse_explosion|life_tap|bone_armor|suture_cadaver|finger_of_death|arch_lichdom|paralyzing_touch|dark_flight|control_undead|disguise|all_necro>',
   (args = []) => {
     const key = String(args[0] || 'all_necro').toLowerCase().replace(/[\s_-]/g, '');
     const map = {
       fireball: aoeFireballSpell,
       firestorm: aoeFirestormSpell,
       fireballdot: aoeFireballDotSpell,
+      fatiguedrain: fatigueDrainSpell,
+      exhaust: fatigueDrainSpell,
       animatedead: animateDeadSpell,
       massanimatedead: massAnimateDeadSpell,
       massraisedead: massAnimateDeadSpell,
@@ -2317,7 +2400,7 @@ registerCommand(
       surfacePlayer?.();
       return `Added spell "${name}" to spellbook.`;
     }
-    return 'Usage: addspell <fireball | firestorm | fireball_dot | animate_dead | corpse_explosion | life_tap | bone_armor | arch_lichdom | paralyzing_touch | dark_flight | control_undead | disguise | all_necro>';
+    return 'Usage: addspell <fireball | firestorm | fireball_dot | fatigue_drain | animate_dead | corpse_explosion | life_tap | bone_armor | arch_lichdom | paralyzing_touch | dark_flight | control_undead | disguise | all_necro>';
   }
 );
 
@@ -2937,16 +3020,48 @@ function handleAlchemyCommand(args = []) {
     resetAlchemyKnowledge();
     return 'Reset all alchemy reagent discoveries.';
   }
+  if (sub === 'tools') {
+    const actor = getDebugSceneContext()?.playerEntity ?? playerEntity;
+    actor.items = actor.items ?? [];
+    const tier = String(args[1] || 'all').toLowerCase();
+    const map = {
+      apprentice: APPRENTICE_APPARATUS_IDS,
+      journeyman: JOURNEYMAN_APPARATUS_IDS,
+      master: MASTER_APPARATUS_IDS,
+      grandmaster: GRANDMASTER_APPARATUS_IDS,
+      secret: SECRET_MASTER_APPARATUS_IDS,
+      secretmaster: SECRET_MASTER_APPARATUS_IDS,
+      all: ALCHEMY_APPARATUS.map((a) => a.templateIndex),
+    };
+    const ids = map[tier];
+    if (!ids) {
+      return 'Usage: alch tools [apprentice|journeyman|master|grandmaster|secret|all]';
+    }
+    let added = 0;
+    for (const id of ids) {
+      const it = createApparatus(id);
+      if (it) {
+        addItem(actor.items, it);
+        added++;
+      }
+    }
+    surfacePlayer?.();
+    return `Granted ${added} alchemy apparatus (${tier}).`;
+  }
   if (sub === 'stats') {
     const actor = getDebugSceneContext()?.playerEntity ?? playerEntity;
     const ctx = getAlchemySkillContext(actor);
-    const potentOdds = computeAlchemyPotentChance(ctx, { atStation: false });
+    const appa = resolveActiveApparatus(actor, { atStation: false });
+    const potentOdds = computeAlchemyPotentChance(ctx, { atStation: false, apparatus: appa });
     const st = alchemyDiscoveryStats();
     const coated = equippedPoisonableWeapons(actor)
       .filter((w) => w.item.alchPoison)
       .map((w) => `${w.slot}:${w.item.alchPoison.name}(${Math.ceil(w.item.alchPoison.remainingS)}s)`)
       .join(', ') || 'none';
-    return `SkyrimAlchemy=${isSkyrimAlchemyOn()} | Mode=${ctx.mode} (${ctx.source}) | BrewRank=${ctx.brewRank} HerbRank=${ctx.herbRank} | Power=${ctx.skillPower.toFixed(2)}x | SaveChance=${ctx.reagentSaveChance}% | PotentChance=${potentOdds}% | Purity=${ctx.purity} | Discovered=${st.discoveredSlots}/${st.totalSlots} (${st.fullyKnown}/${st.totalIngredients} full) | Coated=${coated}`;
+    const appaStr = appa.enabled
+      ? ['mortar', 'alembic', 'retort', 'calcinator'].map((k) => `${k}:${appa[k]?.tier ?? 'none'}`).join(',')
+      : 'disabled';
+    return `SkyrimAlchemy=${isSkyrimAlchemyOn()} | Mode=${ctx.mode} (${ctx.source}) | BrewRank=${ctx.brewRank} HerbRank=${ctx.herbRank} | Power=${ctx.skillPower.toFixed(2)}x | SaveChance=${ctx.reagentSaveChance}% | PotentChance=${potentOdds}% | Purity=${ctx.purity} | Tools=[${appaStr}] | Discovered=${st.discoveredSlots}/${st.totalSlots} (${st.fullyKnown}/${st.totalIngredients} full) | Coated=${coated}`;
   }
   if (sub === 'prof') {
     const track = String(args[1] || '').toLowerCase();
@@ -2957,9 +3072,9 @@ function handleAlchemyCommand(args = []) {
     const setRank = setOfflineProfessionRank(track, rank);
     return `Offline profession "${track}" rank set to ${setRank}.`;
   }
-  return 'Usage: alch <give|reveal|reset|stats|prof <provisioning|herbalism> <rank>>';
+  return 'Usage: alch <give|tools|reveal|reset|stats|prof <provisioning|herbalism> <rank>>';
 }
-registerCommand('alch', 'QA Skyrim Alchemy: alch <give|reveal|reset|stats|prof>', 'alch <subcommand>', handleAlchemyCommand);
+registerCommand('alch', 'QA Skyrim Alchemy: alch <give|tools|reveal|reset|stats|prof>', 'alch <subcommand>', handleAlchemyCommand);
 
 function handleHousingCommand(args = []) {
   const sub = String(args[0] || 'list').toLowerCase();
@@ -3056,6 +3171,7 @@ registerCommand(
   'chapters <status|turn|season|set|merit|event|shut|duty|seat|focus|patron|heraldry|stipend|buy|commissions|overview|give|raid|history>',
   (args = []) => {
     const sub = String(args[0] || 'status').toLowerCase();
+    const ctx = getDebugSceneContext();
     const wm = worldMinutes();
     const curReg = defaultRegion();
     const regName = (r) => REGION_NAMES[r] ?? `Region ${r}`;
@@ -3365,6 +3481,127 @@ registerCommand(
   },
 );
 registerCommand('profession', 'Manage offline professions: profession <list|set|addxp>', 'profession <subcommand>', handleProfCommand);
+
+registerCommand(
+  'market',
+  'Offline Notice Board Market: market <status|list|sim|restock|tune|deliver|clear>',
+  'market <status|list|sim|restock|tune|deliver|clear>',
+  (args = []) => {
+    const sub = String(args[0] || 'status').toLowerCase();
+    const ctx = getDebugSceneContext();
+    const wm = worldMinutes();
+    const curReg = defaultRegion();
+    const regName = (r) => REGION_NAMES[r] ?? `Region ${r}`;
+    const parseReg = (v) => {
+      if (v == null || v === '') return curReg;
+      const n = parseInt(v, 10);
+      return Number.isInteger(n) && n >= 0 && n <= 70 ? n : curReg;
+    };
+
+    if (sub === 'status') {
+      const r = parseReg(args[1]);
+      ensureRegionMarketPopulated(r, wm, { maps: ctx?.maps ?? null });
+      const st = getOfflineMarketStatus(r, wm);
+      return [
+        `<b>Offline Market Status (${regName(r)} #${r})</b>`,
+        `Active: ${st.active ? 'YES' : 'NO'} | Reach: ${st.reach} (${st.regions.length} regions) | Density: ${st.density}x`,
+        `Goods: ${st.counts.goods} (Daedric: ${st.counts.daedric}, Legendary: ${st.counts.legendary}, Exalted: ${st.counts.exalted})`,
+        `Crafted: ${st.counts.crafted} (Master's Work: ${st.counts.mastersWork}, Cook: ${st.counts.cooks}, Mason: ${st.counts.masons})`,
+        `Materials: ${st.counts.materials} | In-transit couriers: ${st.counts.inTransit}`,
+      ].join('\n');
+    }
+
+    if (sub === 'list') {
+      const kind = String(args[1] || 'goods').toLowerCase();
+      const r = parseReg(args[2]);
+      ensureRegionMarketPopulated(r, wm, { maps: ctx?.maps ?? null });
+      const st = getOfflineMarketStatus(r, wm);
+      const rows = kind === 'crafted' ? st.crafted : kind === 'materials' ? st.materials : st.goods;
+      if (!rows.length) return `No ${kind} listed in ${regName(r)} (+ neighbors).`;
+      return rows
+        .slice()
+        .sort((a, b) => b.price - a.price)
+        .slice(0, 15)
+        .map((l) => {
+          const days = Math.max(0, Math.ceil((l.expiresAtMin - wm) / 1440));
+          if (l.kind === 'material') {
+            return `[${regName(l.region)}] ${l.material} x${l.units} — ${l.price}g ea (${l.sellerName}, ${days}d)`;
+          }
+          const tag = isMasterWork(l.item) ? "Master's Work" : rarityOf(l.item);
+          const metal = itemMetalTier(l.item);
+          return `[${regName(l.region)}] ${l.item?.name || l.recipeId} (${tag}${metal >= 9 ? '/Daedric' : ''}) — ${l.price.toLocaleString('en-US')}g (${l.sellerName}, ${days}d)`;
+        })
+        .join('\n');
+    }
+
+    if (sub === 'sim') {
+      const days = Math.max(1, Math.min(365, parseInt(args[1], 10) || 30));
+      const r = parseReg(args[2]);
+      const res = simulateOfflineMarketDays(days, r, wm, { maps: ctx?.maps ?? null, playerEntity });
+      const lines = [
+        `<b>Simulated ${res.days} days for ${regName(r)} (${res.regions.length} regions)</b>`,
+        `Goods: ${res.counts.goods} (Daedric: ${res.counts.daedric}, Legendary: ${res.counts.legendary}, Exalted: ${res.counts.exalted})`,
+        `Crafted: ${res.counts.crafted} (Master's Work: ${res.counts.mastersWork}, Cook: ${res.counts.cooks}, Mason: ${res.counts.masons})`,
+        `Materials: ${res.counts.materials}`,
+        `Gear prices: min ${res.prices.min.toLocaleString('en-US')}g | median ${res.prices.median.toLocaleString('en-US')}g | max ${res.prices.max.toLocaleString('en-US')}g`,
+      ];
+      if (res.top5.length) {
+        lines.push('<b>Top 5 listings:</b>');
+        for (const t5 of res.top5) {
+          lines.push(`- ${t5.name} [${t5.kind}/${t5.rarity}] — ${t5.price.toLocaleString('en-US')}g (${t5.seller})`);
+        }
+      }
+      return lines.join('\n');
+    }
+
+    if (sub === 'restock') {
+      const r = parseReg(args[1]);
+      const st = getOfflineMarketStatus(r, wm);
+      for (const reg of st.regions) {
+        ensureRegionMarketPopulated(reg, wm, { maps: ctx?.maps ?? null, force: true });
+      }
+      return `Restocked ${st.regions.length} region(s) around ${regName(r)}.`;
+    }
+
+    if (sub === 'tune') {
+      const key = args[1];
+      if (!key) {
+        return Object.entries(OFFLINE_MARKET_TUNING)
+          .map(([k, v]) => `${k} = ${v}`)
+          .join('\n');
+      }
+      if (key === 'reset') {
+        resetOfflineMarketTuning();
+        return 'Offline market tuning reset to defaults.';
+      }
+      if (args[2] == null) {
+        return Object.hasOwn(OFFLINE_MARKET_TUNING, key)
+          ? `${key} = ${OFFLINE_MARKET_TUNING[key]}`
+          : `Unknown tuning key "${key}".`;
+      }
+      const res = setOfflineMarketTuning(key, Number(args[2]));
+      return res.ok ? `Set ${res.key} = ${res.value}` : res.error;
+    }
+
+    if (sub === 'deliver') {
+      const n = forceDeliverAllOfflineMarket(wm, {
+        playerEntity,
+        creditStore: creditOfflineStore,
+        say: (msg) => ctx?.say?.(msg),
+        saveSoon: ctx?.saveSoon ?? null,
+      });
+      return `Delivered ${n} in-transit courier order(s).`;
+    }
+
+    if (sub === 'clear') {
+      const r = args[1] != null ? parseReg(args[1]) : null;
+      clearOfflineMarketListings(r);
+      return r == null ? 'Cleared all offline market listings.' : `Cleared listings in ${regName(r)}.`;
+    }
+
+    return 'Usage: market <status|list|sim|restock|tune|deliver|clear>';
+  },
+);
 
 registerCommand(
   'addmats',
@@ -6313,6 +6550,259 @@ registerCommand('wereboar', 'Become a transformed wereboar (or unmorph/cure/stat
 );
 
 registerCommand(
+  'vampire',
+  'Become a vampire (default Lyrezi), check status, feed, or cure: vampire [clan|status|feed|cure]',
+  'vampire [vraseth|haarvenu|thrafey|lyrezi|montalion|khulari|garlythi|anthotis|selenu|status|feed|cure]',
+  async (args = []) => {
+    if (!playerEntity) return 'No player entity found.';
+    const [{ VAMPIRE_CLANS }, vamp, { playerInSunlight }] = await Promise.all([
+      import('./infection.js'),
+      import('./vampirism.js'),
+      import('./passiveSpecials.js'),
+    ]);
+    const now = Math.floor(worldMinutes());
+    const clanEntries = Object.entries(VAMPIRE_CLANS).filter(([name]) => name !== 'None');
+    const clanNameOf = (id) => clanEntries.find(([, cid]) => cid === id)?.[0] ?? 'None';
+    const raw = String(args?.[0] ?? '').trim().toLowerCase();
+
+    if (raw === 'status') {
+      const cur = vamp.liveVampirism(playerEntity);
+      if (!cur) return 'Vampirism: None (mortal).';
+      const sunAverse = vamp.racialSunAverse(playerEntity);
+      const inSun = playerInSunlight(now);
+      const mod = vamp.vampireStatMod(now, sunAverse);
+      const sat = vamp.isVampireSatiated(playerEntity, now);
+      return `Vampirism: ${clanNameOf(cur.clan)} | satiated=${sat} | inSunlight=${inSun} | sunAverse=${sunAverse} | statMod=${mod >= 0 ? `+${mod}` : mod}`;
+    }
+
+    if (raw === 'feed') {
+      if (!vamp.liveVampirism(playerEntity)) return 'Not a vampire.';
+      vamp.onVampireHit(playerEntity, now);
+      vamp.vampirismMagicRound(playerEntity, { nowMinutes: now, skyMinutes: now });
+      computeEntityMods(playerEntity);
+      surfacePlayer?.();
+      return 'Vampirism: fed (satiated=true).';
+    }
+
+    if (raw === 'cure') {
+      const ok = vamp.cureVampirism(playerEntity);
+      if (!ok) return 'Not a vampire.';
+      computeEntityMods(playerEntity);
+      surfacePlayer?.();
+      return 'Vampirism cured.';
+    }
+
+    let clanName = 'Lyrezi';
+    let clanId = VAMPIRE_CLANS.Lyrezi;
+    if (raw) {
+      const match =
+        clanEntries.find(([n]) => n.toLowerCase() === raw) ??
+        clanEntries.find(([n]) => n.toLowerCase().startsWith(raw));
+      if (!match) {
+        return `Usage: vampire [${clanEntries.map(([n]) => n.toLowerCase()).join('|')}|status|feed|cure]`;
+      }
+      [clanName, clanId] = match;
+    }
+
+    const cur = vamp.liveVampirism(playerEntity);
+    if (cur && cur.clan === clanId) {
+      vamp.vampirismMagicRound(playerEntity, { nowMinutes: now, skyMinutes: now });
+      computeEntityMods(playerEntity);
+      surfacePlayer?.();
+      return `Already a vampire (clan ${clanName}).`;
+    }
+    if (cur) vamp.cureVampirism(playerEntity);
+
+    const entry = vamp.createVampirismCurse(playerEntity, clanId, { now });
+    if (!entry) {
+      return 'Cannot apply vampirism: another racial override is active. Cure it first (e.g. lycan cure).';
+    }
+    vamp.vampirismMagicRound(playerEntity, { nowMinutes: now, skyMinutes: now });
+    computeEntityMods(playerEntity);
+    surfacePlayer?.();
+    const spells = (playerEntity.spells ?? []).filter((s) => s.tag === 'vampire').length;
+    return `Vampirism applied: clan ${clanName} (${spells} clan spell(s) granted). Note: guild memberships swapped to the vampire book — run guild_max after vampire if testing guilds.`;
+  },
+);
+registerCommand('vampirism', 'Alias for vampire', 'vampirism [clan|status|feed|cure]', (args = []) =>
+  getConsoleCommand('vampire').callback(args),
+);
+registerCommand('vamp', 'Alias for vampire', 'vamp [clan|status|feed|cure]', (args = []) =>
+  getConsoleCommand('vampire').callback(args),
+);
+
+registerCommand(
+  'guild_max',
+  'Set max rank (or specific rank 0..9) in all guilds or one guild: guild_max [all|<guild> [rank=9]|status]',
+  'guild_max [all|<guild> [rank=9]|status]',
+  async (args = []) => {
+    if (!playerEntity) return 'No player entity found.';
+    const [guildsMod, variantsMod, repMod, { GUILD_GROUPS }] = await Promise.all([
+      import('./guild/guilds.js'),
+      import('./guild/guildVariants.js'),
+      import('./faction/factionRep.js'),
+      import('../formats/factionFile.js'),
+    ]);
+    const {
+      GUILDS,
+      activeMemberships,
+      joinGuild,
+      membershipKey,
+      membershipOf,
+      joinedGuildOfGroup,
+      daySinceZero,
+      getTitle,
+      RANK_REQ_REPUTATION,
+    } = guildsMod;
+    const { DIVINES, ORDERS, templeOf, orderOf } = variantsMod;
+    const { getReputation, setReputation } = repMod;
+
+    const nowDate = dateFromClassicMinutes(worldMinutes());
+    const book = activeMemberships(playerEntity);
+    const norm = (s) => String(s ?? '').toLowerCase().replace(/[\s_:-]/g, '');
+
+    const coreAliases = new Map([
+      ['fightersguild', GUILDS.FightersGuild],
+      ['fighters', GUILDS.FightersGuild],
+      ['fighter', GUILDS.FightersGuild],
+      ['fg', GUILDS.FightersGuild],
+      ['magesguild', GUILDS.MagesGuild],
+      ['mages', GUILDS.MagesGuild],
+      ['mage', GUILDS.MagesGuild],
+      ['mg', GUILDS.MagesGuild],
+      ['thievesguild', GUILDS.ThievesGuild],
+      ['thieves', GUILDS.ThievesGuild],
+      ['thief', GUILDS.ThievesGuild],
+      ['tg', GUILDS.ThievesGuild],
+      ['darkbrotherhood', GUILDS.DarkBrotherhood],
+      ['brotherhood', GUILDS.DarkBrotherhood],
+      ['dark', GUILDS.DarkBrotherhood],
+      ['db', GUILDS.DarkBrotherhood],
+    ]);
+
+    const currentTemple = () => {
+      const m = joinedGuildOfGroup(book, GUILD_GROUPS.HolyOrder);
+      const name = m?.guild?.startsWith('Temple:') ? m.guild.slice('Temple:'.length) : null;
+      return (name && templeOf(name)) || templeOf('Julianos');
+    };
+    const currentOrder = () => {
+      const m = joinedGuildOfGroup(book, GUILD_GROUPS.KnightlyOrder);
+      const name = m?.guild?.startsWith('Order:') ? m.guild.slice('Order:'.length) : null;
+      return (name && orderOf(name)) || orderOf('Dragon');
+    };
+
+    const resolveGuild = (query) => {
+      const key = norm(query);
+      if (coreAliases.has(key)) return coreAliases.get(key);
+      if (key === 'temple' || key === 'holyorder') return currentTemple();
+      if (key === 'order' || key === 'knightly' || key === 'knightlyorder' || key === 'knights') return currentOrder();
+      for (const divine of Object.keys(DIVINES)) {
+        const dKey = divine.toLowerCase();
+        if (key === dKey || key === `temple${dKey}`) return templeOf(divine);
+      }
+      for (const order of Object.keys(ORDERS)) {
+        const oKey = order.toLowerCase();
+        if (key === oKey || key === `order${oKey}`) return orderOf(order);
+      }
+      return null;
+    };
+
+    const applyGuildRank = (guild, rawRank) => {
+      const rank = Number.isFinite(rawRank) ? Math.max(0, Math.min(9, Math.trunc(rawRank))) : 9;
+      if (!membershipOf(book, guild)) {
+        joinGuild(book, guild, nowDate, playerEntity.factionRep ?? null);
+      }
+      const m = book[membershipKey(guild)];
+      m.rank = rank;
+      m.lastRankChange = daySinceZero(nowDate);
+      m.probation = false;
+      if (playerEntity.factionRep) {
+        const curRep = getReputation(playerEntity.factionRep, guild.factionId);
+        const wantRep = rank === 9 ? 100 : Math.max(curRep, RANK_REQ_REPUTATION[rank] ?? 0);
+        setReputation(playerEntity.factionRep, guild.factionId, wantRep);
+      }
+      return `${guild.name} -> Rank ${rank} (${getTitle(m, playerEntity, guild)})`;
+    };
+
+    const a0 = String(args?.[0] ?? 'all').trim();
+    const a0Low = a0.toLowerCase();
+
+    if (a0Low === 'status' || a0Low === 'list') {
+      const entries = Object.values(book);
+      if (!entries.length) return 'No active guild memberships in current book.';
+      const lines = entries.map((m) => {
+        const g = resolveGuild(m.guild);
+        const rep = g && playerEntity.factionRep ? getReputation(playerEntity.factionRep, g.factionId) : 'n/a';
+        return `${m.guild}: Rank ${m.rank} (${g ? getTitle(m, playerEntity, g) : 'n/a'}), Rep=${rep}`;
+      });
+      return lines.join(' | ');
+    }
+
+    const parseRank = (tok) => {
+      if (tok == null || tok === '') return 9;
+      const n = Number.parseInt(String(tok), 10);
+      return Number.isNaN(n) ? null : n;
+    };
+
+    if (a0Low === 'all' || a0Low === '') {
+      const rank = parseRank(args?.[1]);
+      if (rank === null) return 'Usage: guild_max [all [0..9] | <guild> [0..9] | status]';
+      const targets = [
+        GUILDS.FightersGuild,
+        GUILDS.MagesGuild,
+        GUILDS.ThievesGuild,
+        GUILDS.DarkBrotherhood,
+        currentTemple(),
+        currentOrder(),
+      ].filter(Boolean);
+      const out = targets.map((g) => applyGuildRank(g, rank));
+      computeEntityMods(playerEntity);
+      surfacePlayer?.();
+      return out.join(' | ');
+    }
+
+    if (/^\d+$/.test(a0)) {
+      const rank = parseRank(a0);
+      const targets = [
+        GUILDS.FightersGuild,
+        GUILDS.MagesGuild,
+        GUILDS.ThievesGuild,
+        GUILDS.DarkBrotherhood,
+        currentTemple(),
+        currentOrder(),
+      ].filter(Boolean);
+      const out = targets.map((g) => applyGuildRank(g, rank));
+      computeEntityMods(playerEntity);
+      surfacePlayer?.();
+      return out.join(' | ');
+    }
+
+    const guild = resolveGuild(a0);
+    if (!guild) {
+      return `Unknown guild "${a0}". Use: all, fighters, mages, thieves, db, <divine> (e.g. julianos/arkay), <order> (e.g. dragon/rose), or status.`;
+    }
+    const rank = parseRank(args?.[1]);
+    if (rank === null) return 'Usage: guild_max <guild> [0..9]';
+    const msg = applyGuildRank(guild, rank);
+    computeEntityMods(playerEntity);
+    surfacePlayer?.();
+    return msg;
+  },
+);
+registerCommand('max_guilds', 'Alias for guild_max', 'max_guilds [all|<guild> [rank=9]|status]', (args = []) =>
+  getConsoleCommand('guild_max').callback(args),
+);
+registerCommand('guild_rank', 'Alias for guild_max: guild_rank <guild|all> [rank=9]', 'guild_rank <guild|all> [rank=9]', (args = []) =>
+  getConsoleCommand('guild_max').callback(args),
+);
+registerCommand('set_guild_rank', 'Alias for guild_max: set_guild_rank <guild|all> [rank=9]', 'set_guild_rank <guild|all> [rank=9]', (args = []) =>
+  getConsoleCommand('guild_max').callback(args),
+);
+registerCommand('guildrank', 'Alias for guild_max: guildrank <guild|all> [rank=9]', 'guildrank <guild|all> [rank=9]', (args = []) =>
+  getConsoleCommand('guild_max').callback(args),
+);
+
+registerCommand(
   'raceaudit',
   'Audit RacialOverhaul: raceaudit [all [lvl]]',
   'raceaudit [all [lvl]]',
@@ -6353,6 +6843,110 @@ let _miniDungeonRt = null;
 export function registerMiniDungeonRuntime(rt) {
   _miniDungeonRt = rt || null;
 }
+
+let _hotspotRt = null;
+export function registerHotspotRuntime(rt) {
+  _hotspotRt = rt || null;
+}
+
+let _outerLairRt = null;
+export function registerOuterLairRuntime(rt) {
+  _outerLairRt = rt || null;
+}
+
+let _gatherAuditRt = null;
+export function registerGatherAuditRuntime(rt) {
+  _gatherAuditRt = rt || null;
+}
+
+registerCommand(
+  'hotspots',
+  'List active Regional Risk Hotspots in the current region/local sector: hotspots',
+  'hotspots',
+  () => {
+    if (!_hotspotRt?.list) return 'Risk Hotspots runtime unavailable (load into world first).';
+    const info = _hotspotRt.list();
+    if (!info) return 'Risk Hotspots unavailable.';
+    const head = `Hotspots settings: mode=${info.mode}, strength=${info.strength}, density=${info.density}, rotation=${info.rotation}d, cycle=${info.cycle ?? '?'} | Region ${info.regionIndex} @ (${info.px},${info.py})`;
+    if (!info.list.length) return `${head}\n(none active)`;
+    const rows = info.list.map((h, i) => {
+      const tags = [
+        h.isDynamic ? 'DYNAMIC' : 'PERMANENT',
+        h.isCrisis ? `CRISIS:${h.crisisType}` : null,
+        h.hasHall ? 'Hall' : null,
+        h.hasColossus ? 'Colossus' : null,
+        h.discovered ? 'disc' : 'hidden',
+        h.cleared ? 'CLEARED' : null,
+      ].filter(Boolean).join(',');
+      return `  [${i}] ${h.name} (${h.x},${h.y}) T${h.effectiveTier} [${tags}] id=${h.id}`;
+    });
+    return `${head}\n${rows.join('\n')}`;
+  },
+);
+
+registerCommand(
+  'hotspot_reveal',
+  'Reveal nearest undiscovered Risk Hotspot (or all active in region): hotspot_reveal [all]',
+  'hotspot_reveal [all]',
+  (args = []) => {
+    if (!_hotspotRt?.reveal) return 'Risk Hotspots runtime unavailable (load into world first).';
+    return _hotspotRt.reveal(String(args[0] ?? '').toLowerCase() === 'all');
+  },
+);
+
+registerCommand(
+  'hotspot_tp',
+  'Teleport to an active Risk Hotspot by index or id/slug: hotspot_tp <index|slug>',
+  'hotspot_tp <index|slug>',
+  async (args = []) => {
+    if (!_hotspotRt?.teleport) return 'Risk Hotspots runtime unavailable (load into world first).';
+    const target = String(args[0] ?? '').trim();
+    if (!target) return 'Usage: hotspot_tp <index|slug>';
+    return await _hotspotRt.teleport(target);
+  },
+);
+
+registerCommand(
+  'lair_info',
+  'Show outer-Tamriel lair reroll state for current/nearest dungeon: lair_info',
+  'lair_info',
+  () => {
+    if (!_outerLairRt?.info) return 'Outer-Tamriel lair runtime unavailable (load into world first).';
+    return _outerLairRt.info();
+  },
+);
+
+registerCommand(
+  'lair_tp',
+  'Teleport to an outer-Tamriel lair matching [any|huge|rich|poor]: lair_tp [any|huge|rich|poor]',
+  'lair_tp [any|huge|rich|poor]',
+  async (args = []) => {
+    if (!_outerLairRt?.teleport) return 'Outer-Tamriel lair runtime unavailable (load into world first).';
+    const filter = String(args[0] ?? 'any').trim().toLowerCase() || 'any';
+    if (!['any', 'huge', 'rich', 'poor'].includes(filter)) return 'Usage: lair_tp [any|huge|rich|poor]';
+    return await _outerLairRt.teleport(filter);
+  },
+);
+
+registerCommand(
+  'gather_audit',
+  'Show regional gathering tables, ore card, Surveyor status, and current-pixel veins/trees/herbs: gather_audit',
+  'gather_audit',
+  () => {
+    if (!_gatherAuditRt?.audit) return 'Gathering audit runtime unavailable (load into world first).';
+    return _gatherAuditRt.audit();
+  },
+);
+
+registerCommand(
+  'hotspot_colossus',
+  'Spawn the nearest/current hotspot Biome Colossus ~25m ahead: hotspot_colossus',
+  'hotspot_colossus',
+  async () => {
+    if (!_hotspotRt?.spawnColossus) return 'Risk Hotspots runtime unavailable (load into world first).';
+    return _hotspotRt.spawnColossus();
+  },
+);
 
 registerCommand(
   'md_list',
@@ -7475,6 +8069,70 @@ registerCommand(
     const s = props3d.mwPropsStatus();
     const errSuffix = s.templatesFailed > 0 && s.errors?.length ? ` [${s.errors.join('; ')}]` : '';
     return `Morrowind 3D Props: mode=${s.mode}, budget=${s.budget}, radius=${s.radius}m, active=${s.active}/${s.total}, templates(ready=${s.templatesReady}, loading=${s.templatesLoading}, failed=${s.templatesFailed})${errSuffix}`;
+  },
+);
+
+const MW_2D_DEFAULTS = Object.freeze({
+  mwPlayerFp: '2d',
+  mwPlayerTp: '2d',
+  mwInventoryBody: 'paperdoll',
+  mwItemIcons: 'off',
+  mwFoeBodies: 'off',
+  mwNpcBodies: 'off',
+});
+const MW_3D_FALLBACK = Object.freeze({
+  mwPlayerFp: '3d',
+  mwPlayerTp: '3d',
+  mwInventoryBody: 'follow',
+  mwItemIcons: '3d-equip',
+  mwFoeBodies: 'near',
+  mwNpcBodies: 'near',
+});
+let _mw2dSnapshot = null;
+
+function handlePrefCommand(args = []) {
+  const key = String(args[0] ?? '').trim();
+  if (!key) return 'Usage: pref <key> [value]';
+  const cur = getPref(key);
+  if (args.length < 2) return `pref ${key} = ${JSON.stringify(cur)}`;
+  const raw = args.slice(1).join(' ');
+  let next;
+  if (raw === 'true') next = true;
+  else if (raw === 'false') next = false;
+  else if (typeof cur === 'number' && raw !== '' && Number.isFinite(Number(raw))) next = Number(raw);
+  else if (/^-?\d+(\.\d+)?$/.test(raw)) next = Number(raw);
+  else next = raw;
+  setPref(key, next);
+  return `pref ${key}: ${JSON.stringify(cur)} -> ${JSON.stringify(getPref(key))}`;
+}
+
+registerCommand('pref', 'Read or set a uiPrefs key: pref <key> [value]', 'pref <key> [value]', handlePrefCommand);
+registerCommand('set_pref', 'Alias for pref', 'set_pref <key> [value]', handlePrefCommand);
+registerCommand('setpref', 'Alias for pref', 'setpref <key> [value]', handlePrefCommand);
+
+registerCommand(
+  'mw2d',
+  'Toggle all 5 Morrowind 2D/3D display prefs for sprite QA: mw2d [on|off|status]',
+  'mw2d [on|off|status]',
+  (args = []) => {
+    const sub = String(args[0] ?? 'status').toLowerCase();
+    const keys = Object.keys(MW_2D_DEFAULTS);
+    if (sub === 'on') {
+      if (!_mw2dSnapshot) {
+        _mw2dSnapshot = {};
+        for (const k of keys) _mw2dSnapshot[k] = getPref(k);
+      }
+      for (const k of keys) setPref(k, MW_2D_DEFAULTS[k]);
+      return `mw2d ON (classic 2D active): ${keys.map((k) => `${k}=${getPref(k)}`).join(', ')}`;
+    }
+    if (sub === 'off') {
+      const restore = _mw2dSnapshot ?? MW_3D_FALLBACK;
+      for (const k of keys) setPref(k, restore[k]);
+      _mw2dSnapshot = null;
+      return `mw2d OFF (restored): ${keys.map((k) => `${k}=${getPref(k)}`).join(', ')}`;
+    }
+    if (sub !== 'status') return 'Usage: mw2d [on|off|status]';
+    return `mw2d status: ${keys.map((k) => `${k}=${getPref(k)}`).join(', ')}`;
   },
 );
 

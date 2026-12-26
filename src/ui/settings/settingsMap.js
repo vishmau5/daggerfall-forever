@@ -179,6 +179,7 @@ export const CATEGORIES = Object.freeze([
       'Experimental/SmallerDungeons',
       'feat:medium-dungeons',
       'feat:world-dungeon-sizes',
+      'feat:dff-outer-dungeon-rerolls',
       'feat:dungeon-encounters',
       'feat:varied-dungeon-monsters',
       'Enhancements/AlternateRandomEnemySelection',
@@ -226,6 +227,10 @@ export const CATEGORIES = Object.freeze([
       'preset:difficulty',
       'feat:combat-lethality',
       'feat:regional-risk-zones',
+      'feat:dff-risk-hotspots',
+      'feat:dff-hotspot-strength',
+      'feat:dff-hotspot-density',
+      'feat:dff-hotspot-rotation',
       'feat:hero-threat-scaling',
       'feat:tactical-stagger',
       'feat:tactical-packs',
@@ -633,6 +638,7 @@ export const CATEGORIES = Object.freeze([
     sec('alchemy', () => t('settings.sec.alchemy', 'Alchemy'), [
       'feat:skyrim-alchemy',
       'feat:alchemy-progression',
+      'feat:alchemy-apparatus',
     ]),
     sec('parley', () => t('settings.sec.parley', 'Parley & Languages'), [
       'feat:dff-parley',
@@ -644,6 +650,8 @@ export const CATEGORIES = Object.freeze([
     sec('offlineGuilds', () => t('settings.sec.offlineGuilds', 'Offline Guilds'), [
       'feat:dff-offline-chapters',
       'feat:dff-chapter-season-length',
+      'feat:dff-offline-market',
+      'feat:dff-offline-market-reach',
     ]),
   ]),
 ]);

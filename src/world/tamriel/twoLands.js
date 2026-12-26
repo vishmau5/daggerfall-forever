@@ -3,7 +3,7 @@
 // provinces are taken off the land the world stands on - open sea, with no cities, roads, rivers or lairs - and the held map's sheet is no wider
 // than the two. A public server's Tamriel is never touched. PURE but for one flag, set as the world mounts.
 import { BAY_H, BAY_W, pictureToBay, tamrielFrameInBay } from './tamrielFrame.js';
-import { PROVINCE_OF_ID, tamrielLandVersion, tamrielTrace } from './tamrielLand.js';
+import { PROVINCE_OF_ID, provinceKeyAt, tamrielLandVersion, tamrielTrace } from './tamrielLand.js';
 
 export const TWO_LANDS = Object.freeze(['HighRock', 'Hammerfell']);
 /** The sheet's margin round them, picture pixels. */
@@ -20,8 +20,22 @@ export function keepTwoLands(/** @type {any} */ trace) {
   if (!_on || !trace) return trace;
   const land = Uint8Array.from(trace.land), province = Uint8Array.from(trace.province);
   for (let i = 0; i < land.length; i++) if (!keepsId(province[i])) { land[i] = 0; province[i] = 0; }
+  // the lore land's fine cells: their provinces and their heights (loreTrace.js)
+  const fine = /** @type {Record<string, Uint8Array>} */ ({});
+  if (trace.labels) {
+    fine.labels = Uint8Array.from(trace.labels);
+    if (trace.relief) fine.relief = Uint8Array.from(trace.relief);
+    for (let i = 0; i < fine.labels.length; i++) if (!keepsId(fine.labels[i])) { fine.labels[i] = 0; if (fine.relief) fine.relief[i] = 0; }
+  }
   const { dist: _dist, ...rest } = trace;
-  return { ...rest, land, province, ...(trace.cacheKey ? { cacheKey: `${trace.cacheKey}:two` } : {}) };
+  return { ...rest, ...fine, land, province, ...(trace.cacheKey ? { cacheKey: `${trace.cacheKey}:two` } : {}) };
+}
+
+/** Is a spot on the picture on the two lands, or within a few squares of them - a lake's own middle, a river's course? */
+export function byTheTwoLands(/** @type {number} */ px, /** @type {number} */ py, reach = 3) {
+  if (!_on) return true;
+  for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) if (TWO_LANDS.includes(/** @type {any} */ (provinceKeyAt(px + dx * reach, py + dy * reach)))) return true;
+  return false;
 }
 
 /** @type {{ key: string, box: { x0: number, y0: number, w: number, h: number } }|null} */

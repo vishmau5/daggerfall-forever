@@ -9588,8 +9588,8 @@ prof.page.how.herbalism,"Tekan tombol pakai di petak herba di alam liar. Herba b
 prof.page.how.hunting,"Dengan Pisau Kuliti di ranselmu, kamu bisa menguliti makhluk yang kamu bunuh. Tahan tombol pakai di awal garis dan seret pisau di sepanjang garis itu. Jika dipakai dari bilah pintas atau slot cepat, pisau ditahankan untukmu: ikuti garisnya dengan pandanganmu. Daftar bangkai itu juga memungkinkanmu menggeledahnya."
 prof.page.how.logging,"Tekan tombol pakai di pohon di alam liar. Memerlukan Kapak Kayu di ranselmu. Hanya sebagian pohon di setiap area yang bisa ditebang setiap hari. Juga berfungsi dari bilah pintas atau slot cepat. Jika dipakai dari ransel, alat hanya memberitahumu di mana ia bekerja."
 prof.page.how.mining,"Tekan tombol pakai di urat bijih atau bongkahan batu di alam liar, atau urat di ruang bawah tanah. Memerlukan Beliung di ranselmu. Juga berfungsi dari bilah pintas atau slot cepat. Jika dipakai dari ransel, alat hanya memberitahumu di mana ia bekerja."
-prof.page.how.miningGround,"Urat paling banyak menyimpan Perak sampai tiga pemain berbeda, masing-masing dengan akun berumur paling sedikit seminggu, sudah mengumpulkan di tanah itu. Setelah itu, Emas, Platina, dan Mithril di pegunungan, serta bijih khas wilayah itu, bisa muncul. Urat dalam di ruang bawah tanah bisa menyimpan bijih mana pun miliknya, di antaranya Rongsokan Kurcaci dan Adamantium, di ruang bawah tanah mana saja; hanya Batu Bulan di ruang bawah tanah hutan yang menunggu tiga pemain mengumpulkan di sana. Arahkan ke tanah kosong di peta dunia untuk melihat isi uratnya dan apakah tanah itu sudah disaksikan."
-prof.page.how.miningSurveyor,"Sebagai {name}, kamu tidak perlu saksi: uratmu bisa memberi bijih apa pun yang ada di tanah itu. Bijih khas sebuah wilayah tetap membutuhkan pemain lain."
+prof.page.how.miningGround,Urat menyimpan logam iklimnya di mana saja. Bijih langka hanya muncul di negeri yang terkenal karenanya. Urat dalam di ruang bawah tanah menyimpan bijih mana pun miliknya. Tunjuk tanah di peta dunia untuk melihat bijihnya.
+prof.page.how.miningSurveyor,"Sebagai {name}, kamu menemukan bijih langka di uratmu dua kali lebih sering."
 prof.page.how.outfitting,"Penjahitan memerlukan alat tenun: Toko Pakaian dan rumahmu punya satu. Alat tenun menyamak kulit hewan menjadi kulit samak, menenun Sulur Akar menjadi Linen, dan memintal bulu menjadi Wol. Alat tenun membuat zirah kulit, pakaian, permadani, dan tapestri. Penenun juga menjual Linen dan Wol."
 prof.page.how.smithing,"Menempalah di tungku tempa: Pandai Senjata, Pandai Zirah, dan rumahmu punya satu. Tungku melebur bijih menjadi batangan; landasannya membuat senjata, zirah, dan perkakas, bahkan dari bijih mentah. Perhiasan memerlukan meja perhiasan, di Rumah Gadai, Toko Permata, dan rumahmu."
 prof.page.jewel,"Meja Perhiasan"
@@ -9754,7 +9754,7 @@ prof.page.unlocks.carpentry6,"Kayu Besi, Kayu Hantu: tongkat dan busur"
 prof.page.unlocks.cooking1,"Semur Pemburu, Santap Malam Nelayan"
 prof.page.unlocks.cooking2,"Tar Kebun Buah"
 prof.page.unlocks.cooking6,"Pesta Perapian"
-prof.page.unlocks.fishing1,"Ikan Mentah di perairan mana pun; ikan tambahan dari kawanan; Mutiara atau Slaughterfish di laut pada tanah yang disaksikan; trofi"
+prof.page.unlocks.fishing1,Ikan Mentah di perairan mana pun; ikan tambahan dari kawanan; Mutiara Hitam atau Slaughterfish di laut; trofi
 prof.page.unlocks.herbalism1,"Herba biasa, dan makanan dari Keranjang"
 prof.page.unlocks.herbalism2,"Herba tidak biasa"
 prof.page.unlocks.herbalism3,"Herba langka"
@@ -13132,3 +13132,368 @@ dff.redMoon.red,"Tidak ada matahari hari ini. Bulan merah berdiri sendirian di l
 dff.redMoon.lord,{name} datang untukmu. Bunuh ahli nujum itu dan orang mati akan beristirahat.
 dff.redMoon.slain,Ahli nujum itu mati. Kuburan di dekatmu akan sunyi sepanjang sisa hari ini.
 dff.redMoon.over,"Bulan merah terbenam, dan orang matinya tumbang bersamanya. Matahari akan terbit lagi."
+travelView.bandAvoided,Anda berhasil menghindari sekelompok musuh yang berkelana.
+travelView.ok,OK
+ketch.arrivedWest,"Kapal Langit telah tiba di atas {city}. Lift jangkarnya sudah turun di ladang sebelah barat kota."
+ketch.sightedWest,"Kapal Langit terlihat di sebelah barat {city}."
+ketch.sky.sightedWest,"Terlihat di barat"
+world.landCarry.nearest,"Daratan di seberang Iliac Bay telah berubah sejak terakhir kali kamu berada di sana. Kamu terbangun di kota terdekat."
+world.landCarry.questsEnded,"Daratan di seberang Iliac Bay telah berubah. Misimu yang tempatnya di sana sudah tiada telah berakhir, tanpa kehilangan reputasi."
+world.landCarry.town,"Daratan di seberang Iliac Bay telah berubah sejak terakhir kali kamu berada di sana. Kamu terbangun di {town}."
+combat.fistsForbidden,"Kelasmu melarang Pertarungan Tangan Kosong. Kamu tidak bisa bertarung dengan kepalan kosong."
+stats.critWeak,"Kelemahan Kritis: yang mengenaimu memberi kerusakan ganda."
+eliteFoes.deathWard,"Musuh elit, juara, bos, dan Raksasa Agung kebal terhadap kematian instan."
+quickLoot.lootAll,"Ambil semua"
+stats.breakdown.draw,"Tarikan"
+stats.breakdown.drawTip,"Tarikan berat busur ini melipatgandakan kerusakan setiap tembakan."
+stats.shot.pace,"Kerusakan penuh"
+stats.shot.paceTip,"Tembakan yang lebih cepat dari ini setelah tembakan terakhirmu kehilangan 20%, dan 20% lagi untuk setiap tembakan cepat berturut-turut, hingga 80%. Cincin di bidikan terisi sampai tembakan berikutmu memberi kerusakan penuh."
+stats.shot.paceValue,"satu tembakan tiap {seconds} dtk"
+features.dffRiskHotspots.title,Titik Bahaya
+features.dffRiskHotspots.note,"Menambahkan area berbahaya, pusat krisis, Kolosus Bioma, dan Aula Elit di seluruh Tamriel. Mode Imersif mengungkapkannya lewat penjelajahan, kedai, papan pengumuman, dan kabar jalan."
+features.dffRiskHotspots.effect,Langsung berlaku.
+features.dffRiskHotspots.off,Mati
+features.dffRiskHotspots.immersive,Imersif
+features.dffRiskHotspots.always,Selalu Tampil
+features.dffHotspotStrength.title,Kekuatan Titik
+features.dffHotspotStrength.note,"Mengatur darah, kerusakan, dan bonus ancaman musuh di dalam Titik Bahaya aktif dan Aula Elitnya."
+features.dffHotspotStrength.mild,Ringan (+0.5 / +1)
+features.dffHotspotStrength.standard,Standar (+1 / +2)
+features.dffHotspotStrength.brutal,Brutal (+2 / +3)
+features.dffHotspotDensity.title,Kepadatan Titik
+features.dffHotspotDensity.note,Berapa banyak titik dinamis muncul per sektor lokal 40x40 piksel peta di wilayahmu saat ini.
+features.dffHotspotDensity.sparse,Jarang (1-2 / sektor)
+features.dffHotspotDensity.balanced,Seimbang (2-4 / sektor)
+features.dffHotspotDensity.dense,Padat (4-6 / sektor)
+features.dffHotspotRotation.title,Rotasi Titik
+features.dffHotspotRotation.note,Berapa hari permainan titik dinamis masa damai bertahan sebelum berpindah di wilayahmu.
+features.dffHotspotRotation.d3,3 hari
+features.dffHotspotRotation.d7,7 hari
+features.dffHotspotRotation.d14,14 hari
+features.dffHotspotRotation.d30,30 hari
+features.dffHotspotRotation.d90,90 hari
+hotspots.hud.foot,Tingkat {roman}
+hotspots.hud.crisisFoot,Krisis · Tingkat {roman}
+hotspots.hud.aria,"Titik Bahaya: {name}, Tingkat {roman}"
+hotspots.map.toggle,Titik (R)
+hotspots.map.tip,Tampilkan atau sembunyikan Titik Bahaya yang ditemukan di peta
+hotspots.map.keyTitle,Bahaya
+hotspots.talk.topicLabel,Tanah Berbahaya
+hotspots.talk.reply,Para pelancong memperingatkan soal {name} di arah {dir} — Tingkat {roman}. Sudah kutandai di petamu.
+hotspots.board.title,Peringatan Pengintai: {name}
+hotspots.board.body,"Pengintai melaporkan bahaya meningkat di {name} ({dir}, Tingkat {roman}). Bepergianlah dengan senjata."
+hotspots.board.from,Penjaga Lokal
+hotspots.discover.log,Area berbahaya ditemukan: {name} (Tingkat {roman})
+hotspots.hall.name,Aula Elit: {name}
+hotspots.hall.cleared,Aula Elit dibersihkan: {name}!
+hotspots.colossus.spawned,Kolosus Bioma bergerak di dekat sini: {name}!
+hotspots.colossus.defeated,Kolosus Bioma dikalahkan: {name}!
+hotspots.threat.1,kabarnya jalanan di sana jauh lebih keras daripada biasanya di sekitar sini
+hotspots.threat.2,bahkan kafilah bersenjata pun berpikir dua kali sebelum melintas
+hotspots.threat.3,jarang ada pengelana kembali dari sana tanpa bekas luka
+hotspots.threat.4,itu adalah tempat paling mematikan yang pernah kudengar
+hotspots.threat.crisis,seluruh daerah di sana diselimuti bayangan gelap
+hotspots.enter.1,Udara terasa tegang di dekat {name}. Dekatkan tanganmu pada baja.
+hotspots.enter.2,Kamu memasuki {name}. Kisah memperingatkan ada hal yang lebih buruk dari bandit di sini.
+hotspots.enter.3,Hawa dingin menyelimuti {name}. Hanya yang berani atau nekat bertahan lama.
+hotspots.enter.4,Kamu menjejak tanah terkutuk {name}. Kematian mengintai dari setiap bayangan.
+hotspots.enter.crisis,Rasa takut berat menggantung di atas {name}. Bencana mencengkeram tanah ini.
+hotspots.hud.t1,Rimba Gelisah
+hotspots.hud.t2,Tanah Berbahaya
+hotspots.hud.t3,Wilayah Mencekam
+hotspots.hud.t4,Tanah Terkutuk
+hotspots.hud.crisis,Tanah Terlanda
+hotspots.hud.immersiveAria,{name} — {label}
+hotspots.npc.refuse.rude,Apakah aku tampak seperti pengintai? Awasi jalanan sendiri.
+hotspots.npc.refuse.neutral,Aku tak mendengar kabar berarti dari balik tembok akhir-akhir ini.
+hotspots.npc.refuse.polite,"Maaf, aku tak punya kabar pasti tentang bahaya di alam liar, kawan. Coba tanya pemilik penginapan."
+hotspots.npc.mark,Orang-orang berbisik soal {name} di arah {dir} — {threat}. Biar kutandai di petamu.
+hotspots.npc.rumor,"Jika berkuda ke {dir}, hati-hati di dekat {name} — {threat}. Aku tak bisa menunjukkannya di perkamen."
+hotspots.board.immersiveBody,Pengelana dan pengintai memperingatkan tentang {name} di arah {dir} — {threat}. Siapkan pedangmu.
+hotspots.discover.immersiveLog,Petamu kini memiliki tanda baru: {name}.
+hotspots.hall.immersiveName,Tempat Suci Dalam {name}
+hotspots.hall.immersiveCleared,Kegelapan di dalam {name} telah dipatahkan!
+hotspots.colossus.immersiveSpawned,Tanah bergetar — {colossus} mengintai {name}!
+hotspots.colossus.immersiveDefeated,Penjaga {name} telah ditumbangkan!
+hotspots.npc.allKnown,"Sepertinya kamu sudah mengenal setiap sudut gelap tanah ini, pengelana."
+race.orc.name,Orc
+race.orc.home,Orsinium
+chargen.race.orc.home,"Bangsa Orc berasal dari Orsinium, di Pegunungan Wrothgarian, High Rock."
+chargen.race.orc.people,"Engkau bagian dari kaum kuat berkulit hijau, terkenal sebagai pejuang tak kenal takut dan pandai besi terbaik di Tamriel."
+chargen.race.orc.gifts,"Orc menghantam keras dengan kapak dan gada, kebal terhadap sebagian racun dan penyakit, serta tahan dingin pegunungan."
+chargen.race.orc.ask,Apakah karaktermu akan menjadi seorang Orc?
+race.overhaul.desc.Orc,"Senjata pilihan: Kapak & Tumpul (akurasi & kerusakan sesuai level). +10 Kekuatan & Daya Tahan, -10 Kepribadian, -5 Tekad. +30% ketahanan racun & penyakit, +10° toleransi dingin, +8 zirah di semua bagian, -50% durasi goyah (Sikap Besi), +5 kualitas tempa, -5 rakyat jelata / -10 pedagang & bangsawan."
+menu.rail.replacements,"Pengganti"
+menu.repl.allMetals,"Semua logam"
+menu.repl.background,"Latar"
+menu.repl.body,"Tubuh"
+menu.repl.bodyFemaleBare,"Wanita, tanpa pakaian"
+menu.repl.bodyFemaleClothed,"Wanita, berpakaian"
+menu.repl.bodyMaleBare,"Pria, tanpa pakaian"
+menu.repl.bodyMaleClothed,"Pria, berpakaian"
+menu.repl.byMod,"{name} ({mod})"
+menu.repl.cart,"Gerobak"
+menu.repl.casting,"Tangan perapal: {element}"
+menu.repl.childFaces,"Wajah anak-anak"
+menu.repl.choose,"Pilih…"
+menu.repl.cifFile,"Berkas CIF: {name}"
+menu.repl.cifShape,"Ditolak: rekaman dan bingkai CIF ini tidak cocok dengan {name} milik game."
+menu.repl.cifSize,"Ditolak: rekaman {record} berukuran {width} x {height}. Harus {sizes}, atau lebih besar dengan proporsi yang sama."
+menu.repl.cifTooBig,"Ditolak: rekaman {record} berukuran {width} x {height}. Terlalu besar untuk dibaca gim."
+menu.repl.claws,"Cakar wujud buas (sudut pandang orang pertama)"
+menu.repl.clear,"Kosongkan"
+menu.repl.clearAll,"Kosongkan semua"
+menu.repl.clearAllAsk,"Ini akan mengosongkan semua pengganti yang kamu buat di gim. Kamu yakin?"
+menu.repl.clearCif,"Kosongkan CIF"
+menu.repl.clearSelected,"Kosongkan pilihan"
+menu.repl.climbGrip,"Kepalan di dinding"
+menu.repl.climbHands,"Tangan memanjat"
+menu.repl.climbNote,"Gambar tangan kiri. Game mencerminkannya untuk tangan kanan."
+menu.repl.climbReach,"Lengan terulur"
+menu.repl.cold,"Dingin"
+menu.repl.curses,"Boneka: kutukan"
+menu.repl.cut,"{name} (potongan {number})"
+menu.repl.desert,"gurun"
+menu.repl.empty,"Belum ada yang bisa diganti di sini."
+menu.repl.export,"Ekspor"
+menu.repl.exportFailed,"Ekspor tidak dapat disimpan. Tidak ada yang ditulis."
+menu.repl.exported,"Diekspor ke {name}: {count, plural, other {# pengganti}}."
+menu.repl.exporting,"Mengekspor penggantimu…"
+menu.repl.fileTooLarge,"Ditolak: berkas ini lebih besar dari 64 MB."
+menu.repl.filter,"Saring"
+menu.repl.filterLabel,"Saring daftar"
+menu.repl.fire,"Api"
+menu.repl.firstPerson,"Sudut pandang orang pertama"
+menu.repl.firstPersonEnchanted,"Sudut pandang orang pertama, bermantra"
+menu.repl.fpShared,"Semua senjata jenis ini memakai gambar-gambar ini."
+menu.repl.fromCif,"Dari {name} milikmu"
+menu.repl.guard,"Penjaga kota"
+menu.repl.gunFrames,"Bingkai sudut pandang orang pertama berjajar"
+menu.repl.hands,"Tangan (sudut pandang orang pertama)"
+menu.repl.head,"Kepala"
+menu.repl.headsFemale,"Kepala wanita"
+menu.repl.headsMale,"Kepala pria"
+menu.repl.heldMap,"Peta di tangan"
+menu.repl.heldMapNote,"Biarkan kertasnya di tempatnya. Peta digambar di atasnya."
+menu.repl.horse,"Kuda"
+menu.repl.import,"Impor"
+menu.repl.importedCount,"Diimpor: {count, plural, other {# gambar}}."
+menu.repl.importedFiles,"Diimpor: {count, plural, other {# berkas CIF}}."
+menu.repl.later,"Perubahan terlihat saat permainan memuat gambar itu lagi, misalnya di area baru atau setelah dimuat ulang."
+menu.repl.layered,"Saat berjalan kaki, kamu digambar oleh Layered Gearing. Matikan di kartu Skin untuk melihat tampilan ini."
+menu.repl.legendOverhaul,"Biru: diubah oleh perombakan."
+menu.repl.legendOwn,"Hijau: penggantimu."
+menu.repl.loadCif,"Muat CIF…"
+menu.repl.magic,"Sihir"
+menu.repl.mens,"{name} (pria)"
+menu.repl.mensCut,"{name} (pria, potongan {number})"
+menu.repl.metal,"Logam"
+menu.repl.missile,"Proyektil mantra: {element}"
+menu.repl.morrowind,"Model Morrowind menggambar ini selama data Morrowind terlampir."
+menu.repl.morrowindNear,"Model Morrowind menggambar yang terdekat. Sisanya memakai gambarmu."
+menu.repl.mountain,"pegunungan"
+menu.repl.needs,"Butuh PNG berukuran {sizes}, atau lebih besar dengan proporsi yang sama."
+menu.repl.next,"Gambar berikutnya"
+menu.repl.noClassic,"Gambar ini tidak ada di berkas permainanmu."
+menu.repl.none,"Tidak ada"
+menu.repl.noneReplaced,"Kamu belum mengganti apa pun di tab ini."
+menu.repl.notCif,"Ditolak: berkas ini bukan CIF."
+menu.repl.notPng,"Ditolak: berkas ini bukan PNG."
+menu.repl.notZip,"Ditolak: berkas ini bukan zip."
+menu.repl.onFoot,"Berjalan kaki: {look}"
+menu.repl.onHorse,"Berkuda: {look}"
+menu.repl.onlyReplaced,"Tampilkan yang diganti saja"
+menu.repl.or," atau "
+menu.repl.original,"Asli"
+menu.repl.overhaul,"Perombakan"
+menu.repl.painted.abyss,"Jurang: aula, tangga, dan retakan"
+menu.repl.painted.blood,"Darah"
+menu.repl.painted.cairn,"Celah Elit: Makam Jiwa"
+menu.repl.painted.court,"Celah Dagon: Burning Court"
+menu.repl.painted.figureheads,"Patung haluan"
+menu.repl.painted.fissures,"Rekahan Kuningan"
+menu.repl.painted.galleries,"Celah Elit: Galeri yang Runtuh"
+menu.repl.painted.gate,"Celah Dagon: gerbang"
+menu.repl.painted.ghostfence,"Pagar Hantu"
+menu.repl.painted.guild,"Aula serikat: bahan-bahannya"
+menu.repl.painted.ketch,"Kapal Langit"
+menu.repl.painted.remnants,"Jurang: sisa-sisanya"
+menu.repl.painted.shade,"Celah Elit: Bayang Berbahaya"
+menu.repl.painted.starfall,"Hujan Bintang: bintang yang jatuh"
+menu.repl.painted.wellhead,"Celah Elit: Mata Air Malapetaka"
+menu.repl.paperDoll,"Boneka: {race}"
+menu.repl.part,"{part}, bingkai {number} dari {count}"
+menu.repl.partDown,"Serang ke bawah"
+menu.repl.partDownLeft,"Serang ke kiri bawah"
+menu.repl.partDownRight,"Serang ke kanan bawah"
+menu.repl.partIdle,"Siaga"
+menu.repl.partLeft,"Serang ke kiri"
+menu.repl.partRight,"Serang ke kanan"
+menu.repl.partUp,"Serang ke atas"
+menu.repl.pause,"Jeda"
+menu.repl.person,"{caption} ({archive}-{record})"
+menu.repl.personNumber,"Orang {archive}-{record}"
+menu.repl.picture,"Gambar {number} dari {count}"
+menu.repl.pictureNumber,"Nomor gambar"
+menu.repl.play,"Putar"
+menu.repl.poison,"Racun"
+menu.repl.previewAlt,"Penggantimu untuk {name}"
+menu.repl.previous,"Gambar sebelumnya"
+menu.repl.raceMan,"{race}, pria"
+menu.repl.raceWoman,"{race}, wanita"
+menu.repl.rain,"hujan"
+menu.repl.reading,"Membaca gambar…"
+menu.repl.readingZip,"Membaca {name}…"
+menu.repl.replacement,"Pengganti"
+menu.repl.riding,"Berkuda (sudut pandang orang pertama)"
+menu.repl.shock,"Petir"
+menu.repl.skippedCif,"{count, plural, other {# berkas CIF}} tidak cocok dengan milik game."
+menu.repl.skippedShape,"{count, plural, other {# gambar}} bentuknya berbeda."
+menu.repl.skippedTooBig,"{count, plural, other {# gambar}} terlalu besar untuk dibaca gim."
+menu.repl.skippedUnknown,"{count, plural, other {# berkas}} tidak cocok dengan gambar mana pun di gim."
+menu.repl.skippedUnreadable,"{count, plural, other {# berkas}} tidak dapat dibaca sebagai PNG."
+menu.repl.specialFaces,"Wajah khusus"
+menu.repl.spellIcons,"Ikon mantra"
+menu.repl.studio.carrack,"Karak"
+menu.repl.studio.galleon,"Galiung"
+menu.repl.studio.hangings,"Permadani, panji, dan karpet kota"
+menu.repl.studio.largeboat,"Perahu besar"
+menu.repl.studio.lefay,"Monumen LeFay"
+menu.repl.studio.port,"Galangan kapal dan mercusuar"
+menu.repl.studio.wagons,"Kereta, gerobak, dan karavan"
+menu.repl.studio.yards,"Istal, halaman kereta, dan bengkel kayu"
+menu.repl.swamp,"rawa"
+menu.repl.tab.enemies,"Musuh"
+menu.repl.tab.gear,"Perlengkapan"
+menu.repl.tab.items,"Barang"
+menu.repl.tab.magic,"Sihir"
+menu.repl.tab.npcs,"NPC"
+menu.repl.tab.player,"Pemain"
+menu.repl.tab.world,"Dunia"
+menu.repl.talkFaces,"Wajah percakapan"
+menu.repl.temperate,"iklim sedang"
+menu.repl.texture,"Tekstur {number}"
+menu.repl.tooBig,"Ditolak: gambar ini berukuran {width} x {height}. Terlalu besar untuk dibaca gim."
+menu.repl.townsman,"Warga pria, {race}: {look}"
+menu.repl.townswoman,"Warga wanita, {race}: {look}"
+menu.repl.unreadable,"Ditolak: gambar ini tidak bisa dibaca."
+menu.repl.vampireBackdrop,"Latar vampir"
+menu.repl.vampireHeads,"Kepala vampir"
+menu.repl.wereboar,"Wujud manusia babi hutan"
+menu.repl.wereboarDoll,"Manusia babi hutan"
+menu.repl.werewolf,"Wujud manusia serigala"
+menu.repl.werewolfDoll,"Manusia serigala"
+menu.repl.winter,"musim dingin"
+menu.repl.womens,"{name} (wanita)"
+menu.repl.womensCut,"{name} (wanita, potongan {number})"
+menu.repl.worldSet,"{words} ({number})"
+menu.repl.wrongSize,"Ditolak: gambar ini berukuran {width} x {height}. Harus {sizes}, atau lebih besar dengan proporsi yang sama."
+menu.repl.zipKind,"Berkas zip"
+menu.repl.zipTooBig,"Ditolak: ada gambar dalam zip ini yang terlalu besar."
+menu.repl.zipTooMuch,"Ditolak: zip ini terlalu besar. Impor paling banyak 1 GB dan 20.000 berkas sekaligus."
+features.dffOuterDungeonRerolls.title,Pengacakan Ulang Ruang Bawah Tanah Luar
+features.dffOuterDungeonRerolls.note,"Secara berkala mengacak ulang jenis, tata letak, nama, ukuran (termasuk ukuran Raksasa yang langka), dan kekayaan harta sarang di luar Teluk Iliac. Misi aktif, simpanan, jangkar Recall, dan sisa pewaris mengunci tata letak. Ruang bawah tanah kecil klasik tetap diprioritaskan."
+features.dffOuterDungeonRerolls.effect,Berlaku segera untuk sarang yang belum dimuat dan pada rotasi berikutnya.
+features.dffOuterDungeonRerolls.off,Mati
+features.dffOuterDungeonRerolls.d1,Setiap hari
+features.dffOuterDungeonRerolls.d7,Setiap 7 hari
+features.dffOuterDungeonRerolls.d14,Setiap 14 hari
+features.dffOuterDungeonRerolls.d30,Setiap 30 hari
+dungeon.richness.rich,Kilauan koin terlupakan dan peti yang belum tersentuh tampak di balik debu.
+dungeon.richness.poor,Ubin tergores dan relung yang dijarah menandakan pemulung telah menguras aula ini.
+dungeon.lair.recallShifted,Lorong-lorong di sini telah bergeser sejak kau menaruh tandamu; kau tiba di pintu masuk.
+ore.tip.mainSource,Sumber utama {ores}
+ore.tip.rare,Urat langka: {ores}
+ore.tip.rich,{land}: urat {n} kali lipat
+race.imperial.name,Imperial
+race.imperial.home,Cyrodiil
+chargen.race.imperial.home,"Kaum Imperial berasal dari Cyrodiil, jantung kosmopolitan Kekaisaran Tamriel."
+chargen.race.imperial.people,"Anda adalah bagian dari bangsa yang disiplin dan pandai berbicara, terkenal sebagai diplomat ulung, pedagang kaya, dan prajurit tangguh Legiun Kekaisaran."
+chargen.race.imperial.gifts,"Kaum Imperial bertarung dengan disiplin pedang dan perisai yang terlatih, unggul dalam dagang dan persuasi, serta disukai di negeri-negeri beradab."
+chargen.race.imperial.ask,Apakah karakter Anda seorang Imperial?
+race.overhaul.desc.Imperial,"Senjata favorit: Pedang Panjang & Senjata Tumpul (Hit & Damage mengikuti level). +10 Kepribadian, +5 Keberuntungan. +10 Dagang & Etiket, +5 Kecerdikan Jalanan, reputasi +10 Pedagang & Bangsawan / +5 Rakyat Jelata. Disiplin Legiun (dengan perisai): +6 Armor di semua bagian, -25% biaya Fatigue tangkisan & dorongan, -25% durasi terhuyung."
+item.appa.mortar.journeyman,Lesung dan alu Pekerja
+item.appa.mortar.master,Lesung dan alu Ahli
+item.appa.mortar.grandmaster,Lesung dan alu Maha Ahli
+item.appa.mortar.secretMaster,Lesung dan alu Ahli Rahasia
+item.appa.alembic.apprentice,Alembik Magang
+item.appa.alembic.journeyman,Alembik Pekerja
+item.appa.alembic.master,Alembik Ahli
+item.appa.alembic.grandmaster,Alembik Maha Ahli
+item.appa.alembic.secretMaster,Alembik Ahli Rahasia
+item.appa.retort.apprentice,Retort Magang
+item.appa.retort.journeyman,Retort Pekerja
+item.appa.retort.master,Retort Ahli
+item.appa.retort.grandmaster,Retort Maha Ahli
+item.appa.retort.secretMaster,Retort Ahli Rahasia
+item.appa.calcinator.apprentice,Kalsinator Magang
+item.appa.calcinator.journeyman,Kalsinator Pekerja
+item.appa.calcinator.master,Kalsinator Ahli
+item.appa.calcinator.grandmaster,Kalsinator Maha Ahli
+item.appa.calcinator.secretMaster,Kalsinator Ahli Rahasia
+alch.appa.tier.apprentice,Magang
+alch.appa.tier.journeyman,Pekerja
+alch.appa.tier.master,Ahli
+alch.appa.tier.grandmaster,Maha Ahli
+alch.appa.tier.secretMaster,Ahli Rahasia
+alch.appa.kind.mortar,Lesung
+alch.appa.kind.alembic,Alembik
+alch.appa.kind.retort,Retort
+alch.appa.kind.calcinator,Kalsinator
+alch.appa.quality,Kualitas {q}
+alch.appa.station,Stasiun
+alch.appa.none,Tidak ada
+alch.appa.stat.mortar,Semua ramuan +{p}% · Kuat +{c}%
+alch.appa.stat.mortarUse,Membuka peracik portabel
+alch.appa.stat.alembicCut,Efek samping -{p}%
+alch.appa.stat.alembicPoison,Durasi racun +{p}%
+alch.appa.stat.alembicSave,Kemurnian: hemat bahan +{p}%
+alch.appa.stat.retort,Efek positif +{p}%
+alch.appa.stat.calcinator,Semua efek +{p}%
+alch.appa.short.potency,Kekuatan
+alch.appa.short.sideEffects,Efek samping
+alch.appa.short.poisonDur,Durasi racun
+broker.coven.secretAppa,Alat Ahli Rahasia
+broker.coven.secretAppaSub,10 Bara + 2 Kaca Bintang → Alat yang belum ditemukan
+broker.coven.secretAppaDone,Semua {n}/{n} ditemukan — memberi salinan acak
+broker.coven.gotSecretAppa,Perkumpulan menyelundupkan {name} untukmu.
+features.alchemyApparatus.title,Peralatan Alkimia
+features.alchemyApparatus.note,"Menambahkan 5 tingkat lesung, alembik, retort, dan kalsinator (hingga alat legendaris Ahli Rahasia). Menggunakan yang terbaik di tas atau gerobak."
+features.dffOfflineMarket.title,Pasar Papan Pengumuman Luring
+features.dffOfflineMarket.note,"Mensimulasikan jarahan petualang wilayah, temuan pengembara, dan barang perajin lokal dengan emas serta pengiriman kurir berbasis waktu gim."
+features.dffOfflineMarket.off,Mati
+features.dffOfflineMarket.standard,Standar
+features.dffOfflineMarket.abundant,Melimpah
+features.dffOfflineMarketReach.title,Jangkauan Kurir Pasar
+features.dffOfflineMarketReach.note,Apakah papan pengumuman luring hanya menampilkan barang dari wilayah saat ini atau juga dari wilayah tetangga melalui kurir.
+features.dffOfflineMarketReach.region,Wilayah saat ini saja
+features.dffOfflineMarketReach.neighbors,Wilayah & tetangga
+notice.tab.market,Pasar
+market.offline.wayfarerOrigin,Pengembara lewat
+market.offline.courierArrived,Seorang kurir telah mengantar {name}.
+market.offline.gone,Daftar tersebut sudah tidak ada di papan.
+market.offline.noGold,Emasmu tidak cukup untuk pembelian ini dan biaya kurir.
+market.offline.here,di sini
+market.offline.etaHours,"{hours, number}j"
+market.offline.etaDays,"{days, number}h"
+market.offline.endingSoon,segera berakhir
+market.offline.daysLeft,"sisa {days, number}h"
+market.offline.boughtHere,Membeli {name} seharga {total}.
+market.offline.boughtCourier,Membeli {name} seharga {total}. Kurir tiba dalam {eta}.
+market.offline.reachHere,Wilayah saat ini
+market.offline.reachNeighbors,"Wilayah & {count, number} tetangga"
+market.offline.wallet,Emasmu (kantong & bank): {gold}
+market.offline.viewGoods,Barang
+market.offline.viewCrafted,Kerajinan
+market.offline.viewMaterials,Material
+market.offline.viewHistory,Riwayat
+market.offline.onTheRoad,Dalam perjalanan
+market.offline.arriving,segera tiba
+market.offline.inTransitEta,sisa {eta}
+market.offline.search,Cari
+market.offline.buy,Beli
+market.offline.regional,spesialisasi lokal
+market.offline.mastersWork,Karya Master
+market.offline.noHistory,Belum ada harga pasar yang tercatat.
+market.offline.recentTrades,Pembelian terakhirmu
+market.offline.empty,Tidak ada barang yang cocok dengan filtermu.

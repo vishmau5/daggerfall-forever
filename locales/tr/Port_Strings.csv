@@ -9588,8 +9588,8 @@ prof.page.how.herbalism,"Press the use key at a patch of herbs in the wilderness
 prof.page.how.hunting,"With a Skinning Knife in your pack, you can skin a creature you killed. Hold the use key at the start of the line and drag the knife along it. Used from your hotbar or a quick slot, the knife is held for you: follow the line with your eyes. The carcass's list also lets you search it."
 prof.page.how.logging,"Press the use key at a tree in the wilderness. You need a Wood-Axe in your pack. Only some trees in each place can be felled each day. The axe can also be used from your hotbar or quick slots. Used from your pack, a tool only tells you where it can be used."
 prof.page.how.mining,"Press the use key at a vein of ore or a boulder in the wilderness, or at a vein in a dungeon. You need a Pick-Axe in your pack. The pick can also be used from your hotbar or quick slots. Used from your pack, a tool only tells you where it can be used."
-prof.page.how.miningGround,"Damarlar, hesabı en az bir haftalık üç farklı oyuncu o toprakta toplayana kadar en fazla Gümüş verir. Sonra dağlarda Altın, Platin ve Mithril ile bölgenin kendi cevheri çıkabilir. Zindanlardaki derin damarlar her zindanda, aralarında Cüce Hurdası ve Adamantium da olmak üzere cevherlerinden herhangi birini verebilir; yalnızca bir orman zindanının Ay Taşı, içinde üç oyuncunun toplamasını bekler. Bir toprağın damarlarının ne verdiğini ve tanıklı olup olmadığını görmek için dünya haritasında açık bir toprağı göster."
-prof.page.how.miningSurveyor,"As a {name}, you need no witnesses: your veins can give any ore the land holds. A region's own ore still needs the other players."
+prof.page.how.miningGround,Damarlar her yerde iklimlerinin metallerini verir. Nadir cevherler yalnızca onlarla bilinen topraklarda çıkar. Zindanlardaki derin damarlar cevherlerinden herhangi birini verebilir. Bir toprağın cevherlerini görmek için dünya haritasında onu göster.
+prof.page.how.miningSurveyor,Bir {name} olarak damarlarında nadir cevherleri iki kat daha sık bulursun.
 prof.page.how.outfitting,"Terzilik için bir dokuma tezgâhı gerekir: Giyim Mağazaları'nda ve evinde bir tane vardır. Tezgâh postları deriye tabaklar, Kök Sülüklerini Keten olarak dokur ve kürkleri Yün olarak eğirir. Deri zırh, giysi, kilim ve duvar halısı yapar. Dokumacılar da Keten ve Yün satar."
 prof.page.how.smithing,"Smith at a forge: Weaponsmiths, Armorers and your home have one. It smelts ore into ingots; its anvil makes weapons, armor and tools, even from raw ore. Jewelry needs a jeweler's bench, in Pawn Shops, Gem Stores and your home."
 prof.page.jewel,"The Jeweler's Bench"
@@ -9754,7 +9754,7 @@ prof.page.unlocks.carpentry6,"Ironwood, Ghostwood: staves and bows"
 prof.page.unlocks.cooking1,"Hunter's Stew, Fisherman's Supper"
 prof.page.unlocks.cooking2,"Orchard Tart"
 prof.page.unlocks.cooking6,"Feast of the Hearth"
-prof.page.unlocks.fishing1,"Raw Fish in any water; extra fish from a school; a Pearl or a Slaughterfish at sea on witnessed ground; a trophy"
+prof.page.unlocks.fishing1,Her suda Çiğ Balık; sürüden fazladan balık; denizde Siyah İnci veya Slaughterfish; bir ganimet
 prof.page.unlocks.herbalism1,"Common herbs, and the Basket's food"
 prof.page.unlocks.herbalism2,"Uncommon herbs"
 prof.page.unlocks.herbalism3,"Rare herbs"
@@ -13132,3 +13132,368 @@ dff.redMoon.red,Bugün güneş yok. Gökyüzünde kızıl bir ay tek başına du
 dff.redMoon.lord,"{name} senin için geldi. Nekromantı öldür, ölüler huzura kavuşsun."
 dff.redMoon.slain,Nekromant öldü. Yakınındaki mezarlar günün geri kalanında sessiz kalacak.
 dff.redMoon.over,Kızıl ay batıyor ve ölüleri onunla birlikte düşüyor. Güneş yeniden doğacak.
+travelView.bandAvoided,Gezgin bir düşman grubundan kaçındınız.
+travelView.ok,Tamam
+ketch.arrivedWest,"Gök Gemisi {city} üzerine geldi. Çapa asansörü şehrin batısındaki tarlalara indi."
+ketch.sightedWest,"Gök Gemisi, {city} şehrinin batısında görüldü."
+ketch.sky.sightedWest,"Batıda göründü"
+world.landCarry.nearest,"Iliac Körfezi’nin ötesindeki topraklar, en son orada bulunduğunuzdan beri değişti. En yakın şehirde uyanıyorsunuz."
+world.landCarry.questsEnded,"Iliac Körfezi’nin ötesindeki topraklar değişti. Oradaki yerleri artık olmayan görevleriniz, itibar kaybı olmadan sona erdi."
+world.landCarry.town,"Iliac Körfezi’nin ötesindeki topraklar, en son orada bulunduğunuzdan beri değişti. {town} şehrinde uyanıyorsunuz."
+combat.fistsForbidden,"Sınıfınız Silahsız Dövüş'ü yasaklıyor. Çıplak yumruklarla dövüşemezsiniz."
+stats.critWeak,"Kritik Zayıflık: size isabet eden çift hasar verir."
+eliteFoes.deathWard,"Elit düşmanlar, şampiyonlar, patronlar ve Büyük Devler anında ölüme karşı bağışıktır."
+quickLoot.lootAll,"Hepsini al"
+stats.breakdown.draw,"Çekiş"
+stats.breakdown.drawTip,"Bu yayın ağır çekişi her atışın hasarını katlar."
+stats.shot.pace,"Tam hasar"
+stats.shot.paceTip,"Bir öncekinden sonra bundan erken yapılan atış %20 kaybeder, art arda her hızlı atış için %20 daha, en çok %80. Nişangâhtaki halka, sonraki atışınız tam hasar verene dek dolar."
+stats.shot.paceValue,"{seconds} sn'de bir atış"
+features.dffRiskHotspots.title,Risk Odakları
+features.dffRiskHotspots.note,"Tamriel genelinde tehlikeli lore bölgeleri, kriz merkezleri, Biyom Devleri ve Elit Salonlar ekler. Sürükleyici mod bunları keşif, hanlar, ilan panoları ve yol haberleriyle açığa çıkarır."
+features.dffRiskHotspots.effect,Hemen uygulanır.
+features.dffRiskHotspots.off,Kapalı
+features.dffRiskHotspots.immersive,Sürükleyici
+features.dffRiskHotspots.always,Her Zaman Görünür
+features.dffHotspotStrength.title,Odak Gücü
+features.dffHotspotStrength.note,"Aktif Risk Odakları ve Elit Salonlar içindeki düşman can, hasar ve tehdit bonusunu belirler."
+features.dffHotspotStrength.mild,Hafif (+0.5 / +1)
+features.dffHotspotStrength.standard,Standart (+1 / +2)
+features.dffHotspotStrength.brutal,Acımasız (+2 / +3)
+features.dffHotspotDensity.title,Odak Yoğunluğu
+features.dffHotspotDensity.note,Mevcut bölgenizde her yerel 40x40 harita pikseli sektöründe kaç dinamik odak çıkacağını belirler.
+features.dffHotspotDensity.sparse,Seyrek (1-2 / sektör)
+features.dffHotspotDensity.balanced,Dengeli (2-4 / sektör)
+features.dffHotspotDensity.dense,Yoğun (4-6 / sektör)
+features.dffHotspotRotation.title,Odak Rotasyonu
+features.dffHotspotRotation.note,Barış zamanı dinamik odaklarının mevcut bölgenizde yer değiştirmeden önce kaç oyun günü kalacağı.
+features.dffHotspotRotation.d3,3 gün
+features.dffHotspotRotation.d7,7 gün
+features.dffHotspotRotation.d14,14 gün
+features.dffHotspotRotation.d30,30 gün
+features.dffHotspotRotation.d90,90 gün
+hotspots.hud.foot,Kademe {roman}
+hotspots.hud.crisisFoot,Kriz · Kademe {roman}
+hotspots.hud.aria,"Risk Odağı: {name}, Kademe {roman}"
+hotspots.map.toggle,Odaklar (R)
+hotspots.map.tip,Keşfedilen Risk Odaklarını haritada göster veya gizle
+hotspots.map.keyTitle,Tehlike
+hotspots.talk.topicLabel,Tehlikeli Topraklar
+hotspots.talk.reply,Yolcular {dir} yönündeki {name} hakkında uyarıyor — Kademe {roman}. Haritanıza işaretledim.
+hotspots.board.title,Gözcü Uyarısı: {name}
+hotspots.board.body,"Gözcüler {name} ({dir}, Kademe {roman}) bölgesinde yüksek tehlike bildiriyor. Silahlı yolculuk edin."
+hotspots.board.from,Yerel Muhafız
+hotspots.discover.log,Tehlike bölgesi keşfedildi: {name} (Kademe {roman})
+hotspots.hall.name,Elit Salon: {name}
+hotspots.hall.cleared,Elit Salon temizlendi: {name}!
+hotspots.colossus.spawned,Yakınlarda bir Biyom Devi uyanıyor: {name}!
+hotspots.colossus.defeated,Biyom Devi alt edildi: {name}!
+hotspots.threat.1,oralarda yolların buralardan çok daha çetin olduğu söyleniyor
+hotspots.threat.2,silahlı kervanlar bile oradan geçmeden önce iki kez düşünür
+hotspots.threat.3,o diyarlardan yarasız dönen yolcu pek azdır
+hotspots.threat.4,duyduğum en ölümcül toprak parçasıdır
+hotspots.threat.crisis,orada bütün kır karanlık bir gölge altında yatıyor
+hotspots.enter.1,{name} yakınında hava ağırlaşıyor. Eliniz kılıcınıza yakın dursun.
+hotspots.enter.2,{name} topraklarına giriyorsunuz. Efsaneler burada haydutlardan daha kötü şeylerin dolaştığını söyler.
+hotspots.enter.3,{name} üzerine bir ürperti çöküyor. Yalnızca cesurlar ya da çaresizler burada uzun kalır.
+hotspots.enter.4,{name} topraklarının lanetli zeminine basıyorsunuz. Ölüm her gölgeden gözetliyor.
+hotspots.enter.crisis,{name} üzerinde ağır bir korku var. Bu toprakları bela sarmış.
+hotspots.hud.t1,Huzursuz Yaban
+hotspots.hud.t2,Tehlikeli Toprak
+hotspots.hud.t3,Korkulu Bölge
+hotspots.hud.t4,Lanetli Toprak
+hotspots.hud.crisis,Vurulmuş Toprak
+hotspots.hud.immersiveAria,{name} — {label}
+hotspots.npc.refuse.rude,Gözcüye mi benziyorum? Yolları kendin kolla.
+hotspots.npc.refuse.neutral,Son zamanlarda surların dışından kayda değer bir şey duymadım.
+hotspots.npc.refuse.polite,"Korkarım yabandaki tehlikelere dair güvenilir bir haberim yok, dostum. Bir hancıya sor."
+hotspots.npc.mark,Halk {dir} yönündeki {name} hakkında fısıldaşıyor — {threat}. Dur haritana işaretleyeyim.
+hotspots.npc.rumor,{dir} yönüne sürersen {name} yakınında dikkatli ol — {threat}. Parşömende gösteremem.
+hotspots.board.immersiveBody,Yolcular ve gözcüler {dir} yönündeki {name} için uyarıyor — {threat}. Kılıcını hazır tut.
+hotspots.discover.immersiveLog,Haritanızda yeni bir işaret belirdi: {name}.
+hotspots.hall.immersiveName,{name} Derin Mabedi
+hotspots.hall.immersiveCleared,{name} içindeki karanlık kırıldı!
+hotspots.colossus.immersiveSpawned,"Yer sarsılıyor — {colossus}, {name} civarında kol geziyor!"
+hotspots.colossus.immersiveDefeated,{name} muhafızı yere serildi!
+hotspots.npc.allKnown,"Görünüşe göre bu toprakların her karanlık köşesini zaten biliyorsun, yolcu."
+race.orc.name,Ork
+race.orc.home,Orsinium
+chargen.race.orc.home,"Orklar, High Rock’taki Wrothgarian Dağları’nda bulunan Orsinium’dan gelir."
+chargen.race.orc.people,"Korkusuz savaşçıları ve Tamriel’in en iyi demircileriyle ünlü, güçlü ve yeşil tenli bir halkın parçasısınız."
+chargen.race.orc.gifts,"Orklar balta ve gürzlerle sert vurur, zehir ve hastalığa direnir ve dağ soğuğuna katlanır."
+chargen.race.orc.ask,Karakteriniz bir Ork mu olsun?
+race.overhaul.desc.Orc,"Tercih edilen silahlar: Balta ve Ezici Silah (seviyeye bağlı isabet ve hasar). +10 Güç ve Dayanıklılık, -10 Kişilik, -5 İrade. +%30 zehir ve hastalık direnci, +10° soğuk direnci, tüm parçalarda +8 zırh, -%50 sersemleme süresi (Demir Duruş), +5 demircilik kalite payı, -5 halk / -10 tüccarlar ve soylular itibarı."
+menu.rail.replacements,"Değiştirmeler"
+menu.repl.allMetals,"Tüm metaller"
+menu.repl.background,"Arka plan"
+menu.repl.body,"Beden"
+menu.repl.bodyFemaleBare,"Kadın, çıplak"
+menu.repl.bodyFemaleClothed,"Kadın, giyinik"
+menu.repl.bodyMaleBare,"Erkek, çıplak"
+menu.repl.bodyMaleClothed,"Erkek, giyinik"
+menu.repl.byMod,"{name} ({mod})"
+menu.repl.cart,"Araba"
+menu.repl.casting,"Büyü yapan eller: {element}"
+menu.repl.childFaces,"Çocuk yüzleri"
+menu.repl.choose,"Seç…"
+menu.repl.cifFile,"CIF dosyası: {name}"
+menu.repl.cifShape,"Reddedildi: bu CIF'in kayıtları ve kareleri oyunun {name} dosyasıyla uyuşmuyor."
+menu.repl.cifSize,"Reddedildi: {record}. kayıt {width} x {height}. {sizes} ya da aynı oranlarda daha büyük olmalı."
+menu.repl.cifTooBig,"Reddedildi: {record}. kayıt {width} x {height}. Oyunun okuyamayacağı kadar büyük."
+menu.repl.claws,"Hayvan biçiminin pençeleri (birinci şahıs)"
+menu.repl.clear,"Temizle"
+menu.repl.clearAll,"Tümünü temizle"
+menu.repl.clearAllAsk,"Bu, oyunda yaptığın tüm değişiklikleri temizler. Emin misin?"
+menu.repl.clearCif,"CIF'i temizle"
+menu.repl.clearSelected,"Seçileni temizle"
+menu.repl.climbGrip,"Duvardaki yumruk"
+menu.repl.climbHands,"Tırmanma elleri"
+menu.repl.climbNote,"Bir sol el çiz. Oyun sağ el için aynalar."
+menu.repl.climbReach,"Uzanan kol"
+menu.repl.cold,"Soğuk"
+menu.repl.curses,"Figür: lanetler"
+menu.repl.cut,"{name} ({number}. kesim)"
+menu.repl.desert,"çöl"
+menu.repl.empty,"Burada henüz değiştirilebilecek bir şey yok."
+menu.repl.export,"Dışa aktar"
+menu.repl.exportFailed,"Dışa aktarma kaydedilemedi. Hiçbir şey yazılmadı."
+menu.repl.exported,"{count, plural, one {# değiştirme} other {# değiştirme}} {name} dosyasına aktarıldı."
+menu.repl.exporting,"Değiştirmelerin dışa aktarılıyor…"
+menu.repl.fileTooLarge,"Reddedildi: bu dosya 64 MB'tan büyük."
+menu.repl.filter,"Filtre"
+menu.repl.filterLabel,"Listeyi filtrele"
+menu.repl.fire,"Ateş"
+menu.repl.firstPerson,"Birinci şahıs"
+menu.repl.firstPersonEnchanted,"Birinci şahıs, büyülü"
+menu.repl.fpShared,"Bu türdeki tüm silahlar bu resimleri paylaşır."
+menu.repl.fromCif,"Senin {name} dosyandan"
+menu.repl.guard,"Kasaba muhafızı"
+menu.repl.gunFrames,"Birinci şahıs kareleri yan yana"
+menu.repl.hands,"Eller (birinci şahıs)"
+menu.repl.head,"Baş"
+menu.repl.headsFemale,"Kadın başları"
+menu.repl.headsMale,"Erkek başları"
+menu.repl.heldMap,"Eldeki harita"
+menu.repl.heldMapNote,"Kâğıdı yerinde bırak. Harita onun üstüne çizilir."
+menu.repl.horse,"At"
+menu.repl.import,"İçe aktar"
+menu.repl.importedCount,"{count, plural, one {# resim} other {# resim}} içe aktarıldı."
+menu.repl.importedFiles,"{count, plural, one {# CIF dosyası} other {# CIF dosyası}} içe aktarıldı."
+menu.repl.later,"Değişiklik, oyun resmi bir sonraki yüklediğinde görünür; örneğin yeni bir bölgede ya da yeniden yüklemeden sonra."
+menu.repl.layered,"Yürürken seni Layered Gearing çizer. Bu görünüşü görmek için onu Kostüm kartında kapat."
+menu.repl.legendOverhaul,"Mavi: bir yenilemeyle değişti."
+menu.repl.legendOwn,"Yeşil: kendi resmin."
+menu.repl.loadCif,"CIF yükle…"
+menu.repl.magic,"Büyü"
+menu.repl.mens,"{name} (erkek)"
+menu.repl.mensCut,"{name} (erkek, {number}. kesim)"
+menu.repl.metal,"Metal"
+menu.repl.missile,"Büyü mermisi: {element}"
+menu.repl.morrowind,"Morrowind verileri eklenmişken bunu bir Morrowind modeli çizer."
+menu.repl.morrowindNear,"En yakındakileri Morrowind modelleri çizer. Geri kalanlar senin resmini kullanır."
+menu.repl.mountain,"dağ"
+menu.repl.needs,"{sizes} boyutunda ya da aynı oranlarda daha büyük bir PNG gerekir."
+menu.repl.next,"Sonraki resim"
+menu.repl.noClassic,"Bu resim oyun dosyalarında yok."
+menu.repl.none,"Yok"
+menu.repl.noneReplaced,"Bu sekmede henüz hiçbir şeyi değiştirmedin."
+menu.repl.notCif,"Reddedildi: bu dosya CIF değil."
+menu.repl.notPng,"Reddedildi: bu dosya PNG değil."
+menu.repl.notZip,"Reddedildi: bu dosya zip değil."
+menu.repl.onFoot,"Yaya: {look}"
+menu.repl.onHorse,"Atlı: {look}"
+menu.repl.onlyReplaced,"Yalnızca değiştirilenleri göster"
+menu.repl.or," ya da "
+menu.repl.original,"Orijinal"
+menu.repl.overhaul,"Yenileme"
+menu.repl.painted.abyss,"Uçurum: salonlar, basamaklar ve yarıklar"
+menu.repl.painted.blood,"Kan"
+menu.repl.painted.cairn,"Elit Gedik: Ruh Höyüğü"
+menu.repl.painted.court,"Dagon Gediği: Yanan Avlu"
+menu.repl.painted.figureheads,"Pruva figürleri"
+menu.repl.painted.fissures,"Pirinç Yarıklar"
+menu.repl.painted.galleries,"Elit Gedik: Yıkık Galeriler"
+menu.repl.painted.gate,"Dagon Gediği: kapı"
+menu.repl.painted.ghostfence,"Hayalet Çit"
+menu.repl.painted.guild,"Lonca salonları: malzemeleri"
+menu.repl.painted.ketch,"Gök Gemisi"
+menu.repl.painted.remnants,"Uçurum: kalıntıları"
+menu.repl.painted.shade,"Elit Gedik: Tehlikeli Gölge"
+menu.repl.painted.starfall,"Yıldız Yağmuru: düşen yıldızlar"
+menu.repl.painted.wellhead,"Elit Gedik: Kaos Pınarı"
+menu.repl.paperDoll,"Figür: {race}"
+menu.repl.part,"{part}, kare {number}/{count}"
+menu.repl.partDown,"Aşağı vuruş"
+menu.repl.partDownLeft,"Sol aşağı vuruş"
+menu.repl.partDownRight,"Sağ aşağı vuruş"
+menu.repl.partIdle,"Hazır"
+menu.repl.partLeft,"Sola vuruş"
+menu.repl.partRight,"Sağa vuruş"
+menu.repl.partUp,"Yukarı vuruş"
+menu.repl.pause,"Duraklat"
+menu.repl.person,"{caption} ({archive}-{record})"
+menu.repl.personNumber,"Kişi {archive}-{record}"
+menu.repl.picture,"Resim {number} / {count}"
+menu.repl.pictureNumber,"Resim numarası"
+menu.repl.play,"Oynat"
+menu.repl.poison,"Zehir"
+menu.repl.previewAlt,"{name} için kendi resmin"
+menu.repl.previous,"Önceki resim"
+menu.repl.raceMan,"{race}, erkek"
+menu.repl.raceWoman,"{race}, kadın"
+menu.repl.rain,"yağmur"
+menu.repl.reading,"Resimler okunuyor…"
+menu.repl.readingZip,"{name} okunuyor…"
+menu.repl.replacement,"Kendi resmin"
+menu.repl.riding,"Binicilik (birinci şahıs)"
+menu.repl.shock,"Şimşek"
+menu.repl.skippedCif,"{count, plural, one {# CIF dosyası} other {# CIF dosyası}} oyununkilerle uyuşmuyor."
+menu.repl.skippedShape,"{count, plural, one {# resmin} other {# resmin}} biçimi farklı."
+menu.repl.skippedTooBig,"{count, plural, one {# resim} other {# resim}} oyunun okuyamayacağı kadar büyük."
+menu.repl.skippedUnknown,"{count, plural, one {# dosya} other {# dosya}} oyundaki hiçbir resimle eşleşmiyor."
+menu.repl.skippedUnreadable,"{count, plural, one {# dosya} other {# dosya}} PNG olarak okunamadı."
+menu.repl.specialFaces,"Özel yüzler"
+menu.repl.spellIcons,"Büyü simgeleri"
+menu.repl.studio.carrack,"Karaka"
+menu.repl.studio.galleon,"Kalyon"
+menu.repl.studio.hangings,"Kasabaların duvar halıları, sancakları ve kilimleri"
+menu.repl.studio.largeboat,"Büyük tekne"
+menu.repl.studio.lefay,"LeFay anıtı"
+menu.repl.studio.port,"Tersane ve deniz feneri"
+menu.repl.studio.wagons,"Arabalar, el arabaları ve kervan"
+menu.repl.studio.yards,"Ahır, araba avlusu ve marangozhane"
+menu.repl.swamp,"bataklık"
+menu.repl.tab.enemies,"Düşmanlar"
+menu.repl.tab.gear,"Teçhizat"
+menu.repl.tab.items,"Eşyalar"
+menu.repl.tab.magic,"Büyü"
+menu.repl.tab.npcs,"Kişiler"
+menu.repl.tab.player,"Oyuncu"
+menu.repl.tab.world,"Dünya"
+menu.repl.talkFaces,"Konuşma yüzleri"
+menu.repl.temperate,"ılıman"
+menu.repl.texture,"Doku {number}"
+menu.repl.tooBig,"Reddedildi: bu resim {width} x {height}. Oyunun okuyamayacağı kadar büyük."
+menu.repl.townsman,"Kasabalı erkek, {race}: {look}"
+menu.repl.townswoman,"Kasabalı kadın, {race}: {look}"
+menu.repl.unreadable,"Reddedildi: bu resim okunamadı."
+menu.repl.vampireBackdrop,"Vampir arka planı"
+menu.repl.vampireHeads,"Vampir başları"
+menu.repl.wereboar,"Domuz adam biçimi"
+menu.repl.wereboarDoll,"Domuz adam"
+menu.repl.werewolf,"Kurt adam biçimi"
+menu.repl.werewolfDoll,"Kurt adam"
+menu.repl.winter,"kış"
+menu.repl.womens,"{name} (kadın)"
+menu.repl.womensCut,"{name} (kadın, {number}. kesim)"
+menu.repl.worldSet,"{words} ({number})"
+menu.repl.wrongSize,"Reddedildi: bu resim {width} x {height}. {sizes} ya da aynı oranlarda daha büyük olmalı."
+menu.repl.zipKind,"Zip dosyası"
+menu.repl.zipTooBig,"Reddedildi: bu zip içindeki bir resim çok büyük."
+menu.repl.zipTooMuch,"Reddedildi: bu zip çok büyük. Bir seferde en fazla 1 GB ve 20.000 dosya içe aktar."
+features.dffOuterDungeonRerolls.title,Dış Tamriel Zindan Yenilemesi
+features.dffOuterDungeonRerolls.note,"Iliac Körfezi dışındaki inlerin türünü, düzenini, adını, boyutunu (nadir Devasa düzenler dahil) ve hazine zenginliğini düzenli olarak yeniden belirler. Etkin görevler, kayıtlar, Geri Dönüş çapaları ve varis kalıntıları düzeni kilitler. Klasik küçük zindan ayarı yine önceliklidir."
+features.dffOuterDungeonRerolls.effect,Yüklü olmayan inler için hemen ve bir sonraki dönüşümde etkili olur.
+features.dffOuterDungeonRerolls.off,Kapalı
+features.dffOuterDungeonRerolls.d1,Her gün
+features.dffOuterDungeonRerolls.d7,Her 7 günde
+features.dffOuterDungeonRerolls.d14,Her 14 günde
+features.dffOuterDungeonRerolls.d30,Her 30 günde
+dungeon.richness.rich,İlerideki tozun içinde unutulmuş sikkeler ve dokunulmamış sandıklar parıldıyor.
+dungeon.richness.poor,"Çizilmiş taşlar ve yağmalanmış nişler, talancıların bu salonları çoktan boşalttığını gösteriyor."
+dungeon.lair.recallShifted,İşaretini koyduğundan beri buradaki geçitler değişmiş; girişe ulaşıyorsun.
+ore.tip.mainSource,{ores} ana kaynağı
+ore.tip.rare,Nadir damarlar: {ores}
+ore.tip.rich,{land}: {n}× daha fazla damar
+race.imperial.name,İmparatorluklu
+race.imperial.home,Cyrodiil
+chargen.race.imperial.home,"İmparatorluklular, Tamriel İmparatorluğu’nun kozmopolit kalbi Cyrodiil’dendir."
+chargen.race.imperial.people,"Kurnaz diplomatları, zengin tüccarları ve İmparatorluk Lejyonu’nun metanetli askerleriyle tanınan disiplinli ve tatlı dilli bir halkın üyesisiniz."
+chargen.race.imperial.gifts,"İmparatorluklular eğitimli kılıç-kalkan disipliniyle dövüşür, ticaret ve iknada öne çıkar ve medeni topraklarda geniş bir itibara sahiptir."
+chargen.race.imperial.ask,Karakteriniz bir İmparatorluklu mu olsun?
+race.overhaul.desc.Imperial,"Sevilen silahlar: Uzun Kılıç ve Ezici Silah (seviyeye bağlı İsabet ve Hasar). +10 Kişilik, +5 Şans. +10 Ticaret ve Görgü, +5 Sokak Bilgisi, +10 Tüccar ve Soylu / +5 Halk itibarı. Lejyon Disiplini (kalkanla): tüm bölgelere +6 Zırh, -25% blok ve itme Yorgunluğu, -25% sersemleme süresi."
+item.appa.mortar.journeyman,Kalfa Havan ve tokmak
+item.appa.mortar.master,Usta Havan ve tokmak
+item.appa.mortar.grandmaster,Büyükusta Havan ve tokmak
+item.appa.mortar.secretMaster,Gizli Usta Havan ve tokmak
+item.appa.alembic.apprentice,Çırak İmbik
+item.appa.alembic.journeyman,Kalfa İmbik
+item.appa.alembic.master,Usta İmbik
+item.appa.alembic.grandmaster,Büyükusta İmbik
+item.appa.alembic.secretMaster,Gizli Usta İmbik
+item.appa.retort.apprentice,Çırak Retort
+item.appa.retort.journeyman,Kalfa Retort
+item.appa.retort.master,Usta Retort
+item.appa.retort.grandmaster,Büyükusta Retort
+item.appa.retort.secretMaster,Gizli Usta Retort
+item.appa.calcinator.apprentice,Çırak Kalsinatör
+item.appa.calcinator.journeyman,Kalfa Kalsinatör
+item.appa.calcinator.master,Usta Kalsinatör
+item.appa.calcinator.grandmaster,Büyükusta Kalsinatör
+item.appa.calcinator.secretMaster,Gizli Usta Kalsinatör
+alch.appa.tier.apprentice,Çırak
+alch.appa.tier.journeyman,Kalfa
+alch.appa.tier.master,Usta
+alch.appa.tier.grandmaster,Büyükusta
+alch.appa.tier.secretMaster,Gizli Usta
+alch.appa.kind.mortar,Havan
+alch.appa.kind.alembic,İmbik
+alch.appa.kind.retort,Retort
+alch.appa.kind.calcinator,Kalsinatör
+alch.appa.quality,Kalite {q}
+alch.appa.station,İstasyon
+alch.appa.none,Yok
+alch.appa.stat.mortar,Tüm iksirler +{p}% · Güçlü +{c}%
+alch.appa.stat.mortarUse,Taşınabilir iksir yapıcıyı açar
+alch.appa.stat.alembicCut,Yan etkiler -{p}%
+alch.appa.stat.alembicPoison,Zehir süresi +{p}%
+alch.appa.stat.alembicSave,Saflık: malzeme koruma +{p}%
+alch.appa.stat.retort,Olumlu etkiler +{p}%
+alch.appa.stat.calcinator,Tüm etkiler +{p}%
+alch.appa.short.potency,Güç
+alch.appa.short.sideEffects,Yan etki
+alch.appa.short.poisonDur,Zehir süresi
+broker.coven.secretAppa,Gizli Usta Aletleri
+broker.coven.secretAppaSub,10 Kor + 2 Yıldız Camı → Bulunmamış Gizli Usta aleti
+broker.coven.secretAppaDone,{n}/{n} tamamı bulundu — rastgele bir kopya verir
+broker.coven.gotSecretAppa,Meclis size gizlice {name} ulaştırır.
+features.alchemyApparatus.title,Simya Aletleri
+features.alchemyApparatus.note,"5 kademe havan, imbik, retort ve kalsinatör ekler (efsanevi Gizli Usta aletlerine kadar). Çantanızdaki veya arabanızdaki en iyilerini kullanır."
+features.dffOfflineMarket.title,Çevrimdışı İlan Panosu Pazarı
+features.dffOfflineMarket.note,"Bölgesel maceracı ganimetlerini, gezgin buluntularını ve yerel zanaatkâr mallarını oyun içi zamanlı kurye teslimatıyla altın karşılığı simüle eder."
+features.dffOfflineMarket.off,Kapalı
+features.dffOfflineMarket.standard,Standart
+features.dffOfflineMarket.abundant,Bol
+features.dffOfflineMarketReach.title,Pazar Kurye Menzili
+features.dffOfflineMarketReach.note,Çevrimdışı panoların yalnızca mevcut bölgedeki malları mı yoksa kuryeyle gelen komşu bölge mallarını da mı göstereceğini belirler.
+features.dffOfflineMarketReach.region,Yalnızca mevcut bölge
+features.dffOfflineMarketReach.neighbors,Bölge ve komşular
+notice.tab.market,Pazar
+market.offline.wayfarerOrigin,Yoldan geçen gezgin
+market.offline.courierArrived,Bir kurye {name} teslim etti.
+market.offline.gone,Bu ilan artık panoda değil.
+market.offline.noGold,Bu satın alım ve kurye ücreti için yeterli altının yok.
+market.offline.here,burada
+market.offline.etaHours,"{hours, number} sa"
+market.offline.etaDays,"{days, number} g"
+market.offline.endingSoon,yakında bitiyor
+market.offline.daysLeft,"{days, number} g kaldı"
+market.offline.boughtHere,"{name}, {total} karşılığında satın alındı."
+market.offline.boughtCourier,"{name}, {total} karşılığında satın alındı. Kurye {eta} içinde ulaşır."
+market.offline.reachHere,Mevcut bölge
+market.offline.reachNeighbors,"Bölge ve {count, number} komşu"
+market.offline.wallet,Altının (kese ve banka): {gold}
+market.offline.viewGoods,Mallar
+market.offline.viewCrafted,El İşi
+market.offline.viewMaterials,Malzemeler
+market.offline.viewHistory,Geçmiş
+market.offline.onTheRoad,Yolda
+market.offline.arriving,ulaşmak üzere
+market.offline.inTransitEta,{eta} kaldı
+market.offline.search,Ara
+market.offline.buy,Satın Al
+market.offline.regional,yerel özel ürün
+market.offline.mastersWork,Usta İşi
+market.offline.noHistory,Henüz kayıtlı pazar fiyatı yok.
+market.offline.recentTrades,Son satın alımlar
+market.offline.empty,Filtrelerine uyan mal bulunamadı.

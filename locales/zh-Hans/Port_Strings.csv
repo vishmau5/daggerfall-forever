@@ -9588,8 +9588,8 @@ prof.page.how.herbalism,"Press the use key at a patch of herbs in the wilderness
 prof.page.how.hunting,"With a Skinning Knife in your pack, you can skin a creature you killed. Hold the use key at the start of the line and drag the knife along it. Used from your hotbar or a quick slot, the knife is held for you: follow the line with your eyes. The carcass's list also lets you search it."
 prof.page.how.logging,"Press the use key at a tree in the wilderness. You need a Wood-Axe in your pack. Only some trees in each place can be felled each day. The axe can also be used from your hotbar or quick slots. Used from your pack, a tool only tells you where it can be used."
 prof.page.how.mining,"Press the use key at a vein of ore or a boulder in the wilderness, or at a vein in a dungeon. You need a Pick-Axe in your pack. The pick can also be used from your hotbar or quick slots. Used from your pack, a tool only tells you where it can be used."
-prof.page.how.miningGround,"在三名不同的玩家（各自账号至少一周）于该土地采集之前，矿脉最多只出银。之后山区会出现金、铂和秘银，以及该地区特有的矿石。地下城的深层矿脉在任何地下城都可能出它们的任何一种矿石，其中包括矮人废料和精金；只有森林地下城的月长石要等三名玩家在其中采集。在世界地图上指向空地，即可查看其矿脉有什么、是否已获确认。"
-prof.page.how.miningSurveyor,"As a {name}, you need no witnesses: your veins can give any ore the land holds. A region's own ore still needs the other players."
+prof.page.how.miningGround,矿脉在各处都出其气候的金属。稀有矿石只出现在以其闻名的土地上。地下城的深层矿脉可能出它们的任何一种矿石。在世界地图上指向土地，即可查看其矿石。
+prof.page.how.miningSurveyor,作为{name}，你在矿脉中发现稀有矿石的几率翻倍。
 prof.page.how.outfitting,"制衣需要织布机：服装店和你的家里都有。它把生皮鞣成皮革，把根须织成亚麻，把毛皮纺成羊毛。它能制作皮甲、衣物、地毯和挂毯。织工也出售亚麻和羊毛。"
 prof.page.how.smithing,"Smith at a forge: Weaponsmiths, Armorers and your home have one. It smelts ore into ingots; its anvil makes weapons, armor and tools, even from raw ore. Jewelry needs a jeweler's bench, in Pawn Shops, Gem Stores and your home."
 prof.page.jewel,"The Jeweler's Bench"
@@ -9754,7 +9754,7 @@ prof.page.unlocks.carpentry6,"Ironwood, Ghostwood: staves and bows"
 prof.page.unlocks.cooking1,"Hunter's Stew, Fisherman's Supper"
 prof.page.unlocks.cooking2,"Orchard Tart"
 prof.page.unlocks.cooking6,"Feast of the Hearth"
-prof.page.unlocks.fishing1,"Raw Fish in any water; extra fish from a school; a Pearl or a Slaughterfish at sea on witnessed ground; a trophy"
+prof.page.unlocks.fishing1,任何水域中的生鱼；鱼群中的额外鱼类；海中的黑珍珠或食人鱼；战利品
 prof.page.unlocks.herbalism1,"Common herbs, and the Basket's food"
 prof.page.unlocks.herbalism2,"Uncommon herbs"
 prof.page.unlocks.herbalism3,"Rare herbs"
@@ -13132,3 +13132,368 @@ dff.redMoon.red,今天没有太阳。一轮红月独悬天际，坟墓正在开�
 dff.redMoon.lord,{name}来找你了。杀死这名死灵法师，死者便会安息。
 dff.redMoon.slain,死灵法师已死。你附近的坟墓在今天余下的时间里将归于沉寂。
 dff.redMoon.over,红月落下，它的死者也随之倒下。太阳将再次升起。
+travelView.bandAvoided,你避开了一伙游荡的敌人。
+travelView.ok,确定
+ketch.arrivedWest,"天空帆船已抵达 {city} 上空。锚升降台已降到城西的田野上。"
+ketch.sightedWest,"{city} 以西出现了天空帆船。"
+ketch.sky.sightedWest,"出现在西方"
+world.landCarry.nearest,"自你上次到过那里以来，Iliac 湾以外的土地已经改变。你在最近的城镇醒来。"
+world.landCarry.questsEnded,"Iliac 湾以外的土地已经改变。你那些地点已不复存在的任务已经结束，声望不受影响。"
+world.landCarry.town,"自你上次到过那里以来，Iliac 湾以外的土地已经改变。你在{town}醒来。"
+combat.fistsForbidden,"你的职业禁止徒手格斗。你不能赤手空拳作战。"
+stats.critWeak,"致命弱点：命中你的伤害加倍。"
+eliteFoes.deathWard,"精英敌人、冠军、首领和上位巨人免疫即死。"
+quickLoot.lootAll,"全部拾取"
+stats.breakdown.draw,"拉力"
+stats.breakdown.drawTip,"这把弓的强大拉力会倍增每一箭的伤害。"
+stats.shot.pace,"全额伤害"
+stats.shot.paceTip,"距上一箭不足此时间就射出，伤害减少20%，连续每多一次快射再减20%，最多80%。准星处的圆环填满后，你的下一箭造成全额伤害。"
+stats.shot.paceValue,"每{seconds}秒一箭"
+features.dffRiskHotspots.title,风险热点
+features.dffRiskHotspots.note,在泰姆瑞尔各地加入危险传闻区域、危机震中、群系巨像与精英大厅。沉浸模式下需通过探索、酒馆、公告板与道路情报逐步揭露。
+features.dffRiskHotspots.effect,立即生效。
+features.dffRiskHotspots.off,关闭
+features.dffRiskHotspots.immersive,沉浸
+features.dffRiskHotspots.always,始终显示
+features.dffHotspotStrength.title,热点强度
+features.dffHotspotStrength.note,调整活跃风险热点及其精英大厅内敌人的生命、伤害与威胁加成。
+features.dffHotspotStrength.mild,温和 (+0.5 / +1)
+features.dffHotspotStrength.standard,标准 (+1 / +2)
+features.dffHotspotStrength.brutal,残酷 (+2 / +3)
+features.dffHotspotDensity.title,热点密度
+features.dffHotspotDensity.note,决定当前区域内每个 40x40 地图像素扇区生成的动态热点数量。
+features.dffHotspotDensity.sparse,稀疏 (1-2 / 扇区)
+features.dffHotspotDensity.balanced,均衡 (2-4 / 扇区)
+features.dffHotspotDensity.dense,密集 (4-6 / 扇区)
+features.dffHotspotRotation.title,热点轮换
+features.dffHotspotRotation.note,和平时期动态热点在当前区域更换位置前保持的游戏天数。
+features.dffHotspotRotation.d3,3天
+features.dffHotspotRotation.d7,7天
+features.dffHotspotRotation.d14,14天
+features.dffHotspotRotation.d30,30天
+features.dffHotspotRotation.d90,90天
+hotspots.hud.foot,层级 {roman}
+hotspots.hud.crisisFoot,危机 · 层级 {roman}
+hotspots.hud.aria,风险热点：{name}，层级 {roman}
+hotspots.map.toggle,热点 (R)
+hotspots.map.tip,在地图上显示或隐藏已发现的风险热点
+hotspots.map.keyTitle,危险
+hotspots.talk.topicLabel,危险之地
+hotspots.talk.reply,旅人警告称 {dir} 方向的 {name} 颇为危险——层级 {roman}。我已为你标记在地图上。
+hotspots.board.title,斥候警告：{name}
+hotspots.board.body,斥候报告 {name}（{dir}，层级 {roman}）危险加剧。请武装前往或绕行。
+hotspots.board.from,当地守卫
+hotspots.discover.log,发现危险区域：{name}（层级 {roman}）
+hotspots.hall.name,精英大厅：{name}
+hotspots.hall.cleared,精英大厅已肃清：{name}！
+hotspots.colossus.spawned,附近有群系巨像苏醒：{name}！
+hotspots.colossus.defeated,已击败群系巨像：{name}！
+hotspots.threat.1,听说那边的路比这附近平日里难走多了
+hotspots.threat.2,就连武装商队经过那片地方也要三思
+hotspots.threat.3,很少有旅人能不带伤痕地从那里回来
+hotspots.threat.4,那是我听过最要命的地方
+hotspots.threat.crisis,那一带整个都笼罩在黑暗的阴影之下
+hotspots.enter.1,{name}附近的空气变得紧张。手别离剑柄太远。
+hotspots.enter.2,你踏入了{name}。传说这里游荡着比强盗更可怕的东西。
+hotspots.enter.3,寒意笼罩了{name}。只有勇者或绝望之人才会久留。
+hotspots.enter.4,你正踏在{name}受诅咒的土地上。死亡在每道阴影里窥视。
+hotspots.enter.crisis,沉重的不祥笼罩着{name}。灾祸正吞噬这片土地。
+hotspots.hud.t1,动荡荒野
+hotspots.hud.t2,险恶之地
+hotspots.hud.t3,可怖领域
+hotspots.hud.t4,诅咒之地
+hotspots.hud.crisis,受难之土
+hotspots.hud.immersiveAria,{name} — {label}
+hotspots.npc.refuse.rude,我看上去像斥候吗？路自己看着走。
+hotspots.npc.refuse.neutral,近来我没听说城墙外有什么特别的事。
+hotspots.npc.refuse.polite,恐怕我没有关于荒野危险的确切消息，朋友。不妨问问旅店老板。
+hotspots.npc.mark,人们压低声音谈起{dir}方向的{name}——{threat}。来，我帮你标在地图上。
+hotspots.npc.rumor,若往{dir}去，在{name}附近多加小心——{threat}。我没法在羊皮纸上指给你看。
+hotspots.board.immersiveBody,旅人与斥候警告称{dir}方向的{name}颇为凶险——{threat}。骑行时把刀握紧。
+hotspots.discover.immersiveLog,你的地图上多了一处新标记：{name}。
+hotspots.hall.immersiveName,{name}深处圣所
+hotspots.hall.immersiveCleared,{name}中的黑暗已被打破！
+hotspots.colossus.immersiveSpawned,大地颤动——{colossus}正盘踞在{name}！
+hotspots.colossus.immersiveDefeated,{name}的守护者已被击倒！
+hotspots.npc.allKnown,听起来你早已熟知这片土地的每个阴暗角落了，旅人。
+race.orc.name,兽人
+race.orc.home,奥辛纽姆
+chargen.race.orc.home,兽人来自高岩省沃斯加山脉的奥辛纽姆。
+chargen.race.orc.people,你属于一个强壮的绿皮民族，以无畏的战士和泰姆瑞尔最精湛的铁匠而闻名。
+chargen.race.orc.gifts,兽人挥舞战斧和重锤威力惊人，能抵御毒素与疾病，并忍耐山中严寒。
+chargen.race.orc.ask,你的角色要成为一名兽人吗？
+race.overhaul.desc.Orc,擅长武器：斧与钝器（命中与伤害随等级提升）。力量与耐力+10，魅力-10，意志力-5。毒素与疾病抗性+30%，耐寒+10°，全身体位护甲+8，硬直时长-50%（铁壁姿态），锻造品质余量+5，平民声望-5／商人与贵族声望-10。
+menu.rail.replacements,"替换"
+menu.repl.allMetals,"所有金属"
+menu.repl.background,"背景"
+menu.repl.body,"身体"
+menu.repl.bodyFemaleBare,"女性，无衣着"
+menu.repl.bodyFemaleClothed,"女性，着装"
+menu.repl.bodyMaleBare,"男性，无衣着"
+menu.repl.bodyMaleClothed,"男性，着装"
+menu.repl.byMod,"{name}（{mod}）"
+menu.repl.cart,"马车"
+menu.repl.casting,"施法之手：{element}"
+menu.repl.childFaces,"儿童的脸"
+menu.repl.choose,"选择…"
+menu.repl.cifFile,"CIF 文件：{name}"
+menu.repl.cifShape,"已拒绝：此 CIF 的记录和帧与游戏的 {name} 不一致。"
+menu.repl.cifSize,"已拒绝：记录 {record} 为 {width} x {height}。必须为 {sizes}，或同比例更大。"
+menu.repl.cifTooBig,"已拒绝：记录 {record} 为 {width} x {height}，太大，游戏无法读取。"
+menu.repl.claws,"兽形之爪（第一人称）"
+menu.repl.clear,"清除"
+menu.repl.clearAll,"全部清除"
+menu.repl.clearAllAsk,"这将清除你在游戏中做出的所有替换。确定吗？"
+menu.repl.clearCif,"清除 CIF"
+menu.repl.clearSelected,"清除所选"
+menu.repl.climbGrip,"抓墙的拳头"
+menu.repl.climbHands,"攀爬的手"
+menu.repl.climbNote,"请画左手。游戏会为右手做镜像翻转。"
+menu.repl.climbReach,"伸出的手臂"
+menu.repl.cold,"寒冷"
+menu.repl.curses,"人物：诅咒"
+menu.repl.cut,"{name}（款式 {number}）"
+menu.repl.desert,"沙漠"
+menu.repl.empty,"这里暂时没有可以替换的内容。"
+menu.repl.export,"导出"
+menu.repl.exportFailed,"无法保存导出文件，未写入任何内容。"
+menu.repl.exported,"已将 {count, plural, other {# 项替换}}导出到 {name}。"
+menu.repl.exporting,"正在导出你的替换…"
+menu.repl.fileTooLarge,"已拒绝：此文件大于 64 MB。"
+menu.repl.filter,"筛选"
+menu.repl.filterLabel,"筛选列表"
+menu.repl.fire,"火焰"
+menu.repl.firstPerson,"第一人称"
+menu.repl.firstPersonEnchanted,"第一人称，附魔"
+menu.repl.fpShared,"这类武器都共用这些图片。"
+menu.repl.fromCif,"来自你的 {name}"
+menu.repl.guard,"城镇卫兵"
+menu.repl.gunFrames,"第一人称帧（并排）"
+menu.repl.hands,"手（第一人称）"
+menu.repl.head,"头"
+menu.repl.headsFemale,"女性头部"
+menu.repl.headsMale,"男性头部"
+menu.repl.heldMap,"手持地图"
+menu.repl.heldMapNote,"请保持纸张位置不变。地图会画在纸上。"
+menu.repl.horse,"马"
+menu.repl.import,"导入"
+menu.repl.importedCount,"已导入 {count, plural, other {# 张图片}}。"
+menu.repl.importedFiles,"已导入 {count, plural, other {# 个 CIF 文件}}。"
+menu.repl.later,"游戏下次加载该图片时（例如进入新区域或重新加载后），更改才会显示。"
+menu.repl.layered,"步行时由 Layered Gearing 绘制你的形象。要显示这个造型，请在外观卡片上将其关闭。"
+menu.repl.legendOverhaul,"蓝色：被全面改造更改。"
+menu.repl.legendOwn,"绿色：你的替换。"
+menu.repl.loadCif,"载入 CIF…"
+menu.repl.magic,"魔法"
+menu.repl.mens,"{name}（男款）"
+menu.repl.mensCut,"{name}（男款，款式 {number}）"
+menu.repl.metal,"金属"
+menu.repl.missile,"法术飞弹：{element}"
+menu.repl.morrowind,"连接 Morrowind 数据时，此项由 Morrowind 模型绘制。"
+menu.repl.morrowindNear,"距离最近的由 Morrowind 模型绘制。其余使用你的图片。"
+menu.repl.mountain,"山地"
+menu.repl.needs,"需要 {sizes} 的 PNG，或同比例更大的 PNG。"
+menu.repl.next,"下一张图片"
+menu.repl.noClassic,"你的游戏文件中没有此图片。"
+menu.repl.none,"无"
+menu.repl.noneReplaced,"你还没有替换此标签页中的任何内容。"
+menu.repl.notCif,"已拒绝：此文件不是 CIF。"
+menu.repl.notPng,"已拒绝：此文件不是 PNG。"
+menu.repl.notZip,"已拒绝：此文件不是 zip。"
+menu.repl.onFoot,"步行：{look}"
+menu.repl.onHorse,"骑马：{look}"
+menu.repl.onlyReplaced,"只显示已替换的"
+menu.repl.or," 或 "
+menu.repl.original,"原版"
+menu.repl.overhaul,"全面改造"
+menu.repl.painted.abyss,"深渊：厅堂、台阶与裂隙"
+menu.repl.painted.blood,"血"
+menu.repl.painted.cairn,"精英裂隙：灵魂石冢"
+menu.repl.painted.court,"达贡裂隙：燃烧庭院"
+menu.repl.painted.figureheads,"船首像"
+menu.repl.painted.fissures,"黄铜裂隙"
+menu.repl.painted.galleries,"精英裂隙：破碎回廊"
+menu.repl.painted.gate,"达贡裂隙：门"
+menu.repl.painted.ghostfence,"幽灵围栏"
+menu.repl.painted.guild,"公会大厅：其材料"
+menu.repl.painted.ketch,"天空帆船"
+menu.repl.painted.remnants,"深渊：其残骸"
+menu.repl.painted.shade,"精英裂隙：危险之影"
+menu.repl.painted.starfall,"星坠：坠落之星"
+menu.repl.painted.wellhead,"精英裂隙：浩劫之泉"
+menu.repl.paperDoll,"人物：{race}"
+menu.repl.part,"{part}，第 {number}/{count} 帧"
+menu.repl.partDown,"向下攻击"
+menu.repl.partDownLeft,"向左下攻击"
+menu.repl.partDownRight,"向右下攻击"
+menu.repl.partIdle,"就绪"
+menu.repl.partLeft,"向左攻击"
+menu.repl.partRight,"向右攻击"
+menu.repl.partUp,"向上攻击"
+menu.repl.pause,"暂停"
+menu.repl.person,"{caption}（{archive}-{record}）"
+menu.repl.personNumber,"人物 {archive}-{record}"
+menu.repl.picture,"图片 {number}/{count}"
+menu.repl.pictureNumber,"图片编号"
+menu.repl.play,"播放"
+menu.repl.poison,"毒"
+menu.repl.previewAlt,"{name} 的替换图片"
+menu.repl.previous,"上一张图片"
+menu.repl.raceMan,"{race}，男"
+menu.repl.raceWoman,"{race}，女"
+menu.repl.rain,"雨天"
+menu.repl.reading,"正在读取图片…"
+menu.repl.readingZip,"正在读取 {name}…"
+menu.repl.replacement,"替换"
+menu.repl.riding,"骑乘（第一人称）"
+menu.repl.shock,"闪电"
+menu.repl.skippedCif,"{count, plural, other {# 个 CIF 文件}}与游戏的不一致。"
+menu.repl.skippedShape,"{count, plural, other {# 张图片}}比例不对。"
+menu.repl.skippedTooBig,"{count, plural, other {# 张图片}}太大，游戏无法读取。"
+menu.repl.skippedUnknown,"{count, plural, other {# 个文件}}与游戏中的图片都不匹配。"
+menu.repl.skippedUnreadable,"{count, plural, other {# 个文件}}无法作为 PNG 读取。"
+menu.repl.specialFaces,"特殊面孔"
+menu.repl.spellIcons,"法术图标"
+menu.repl.studio.carrack,"卡拉克帆船"
+menu.repl.studio.galleon,"盖伦帆船"
+menu.repl.studio.hangings,"城镇的挂毯、旗帜与地毯"
+menu.repl.studio.largeboat,"大船"
+menu.repl.studio.lefay,"勒菲纪念碑"
+menu.repl.studio.port,"造船厂与灯塔"
+menu.repl.studio.wagons,"马车、货车与商队"
+menu.repl.studio.yards,"马厩、车场与木工坊"
+menu.repl.swamp,"沼泽"
+menu.repl.tab.enemies,"敌人"
+menu.repl.tab.gear,"装备"
+menu.repl.tab.items,"物品"
+menu.repl.tab.magic,"魔法"
+menu.repl.tab.npcs,"NPC"
+menu.repl.tab.player,"玩家"
+menu.repl.tab.world,"世界"
+menu.repl.talkFaces,"对话面孔"
+menu.repl.temperate,"温带"
+menu.repl.texture,"纹理 {number}"
+menu.repl.tooBig,"已拒绝：此图片为 {width} x {height}，太大，游戏无法读取。"
+menu.repl.townsman,"镇民（男），{race}：{look}"
+menu.repl.townswoman,"镇民（女），{race}：{look}"
+menu.repl.unreadable,"已拒绝：无法读取此图片。"
+menu.repl.vampireBackdrop,"吸血鬼背景"
+menu.repl.vampireHeads,"吸血鬼头像"
+menu.repl.wereboar,"野猪人形态"
+menu.repl.wereboarDoll,"野猪人"
+menu.repl.werewolf,"狼人形态"
+menu.repl.werewolfDoll,"狼人"
+menu.repl.winter,"冬季"
+menu.repl.womens,"{name}（女款）"
+menu.repl.womensCut,"{name}（女款，款式 {number}）"
+menu.repl.worldSet,"{words}（{number}）"
+menu.repl.wrongSize,"已拒绝：此图片为 {width} x {height}。必须为 {sizes}，或同比例更大。"
+menu.repl.zipKind,"Zip 文件"
+menu.repl.zipTooBig,"已拒绝：此 zip 中有图片太大。"
+menu.repl.zipTooMuch,"已拒绝：此 zip 太大。每次最多导入 1 GB 和 20,000 个文件。"
+features.dffOuterDungeonRerolls.title,外域泰姆瑞尔地城重随
+features.dffOuterDungeonRerolls.note,定期重新随机生成伊利亚克湾之外巢穴的地城类型、布局、名称、规模（含罕见的巨型布局）与宝藏丰度。进行中的任务、存档、召回锚点与后裔遗骸会锁定布局。经典小型地城选项开启时仍优先。
+features.dffOuterDungeonRerolls.effect,对未加载的巢穴立即生效，并在下次轮换时更新。
+features.dffOuterDungeonRerolls.off,关闭
+features.dffOuterDungeonRerolls.d1,每天
+features.dffOuterDungeonRerolls.d7,每7天
+features.dffOuterDungeonRerolls.d14,每14天
+features.dffOuterDungeonRerolls.d30,每30天
+dungeon.richness.rich,前方的尘土中隐约闪烁着遗落的金币与未曾开启的宝箱。
+dungeon.richness.poor,磨损的石板与被翻空的壁龛表明，这里早已被掠夺者洗劫一空。
+dungeon.lair.recallShifted,自你设下印记以来，这里的通道已然移位；你来到了入口处。
+ore.tip.mainSource,{ores}的主要产地
+ore.tip.rare,稀有矿脉：{ores}
+ore.tip.rich,{land}：矿脉数量为{n}倍
+race.imperial.name,帝国人
+race.imperial.home,赛瑞迪尔
+chargen.race.imperial.home,帝国人来自赛瑞迪尔——泰姆瑞尔帝国四海汇聚的心脏地带。
+chargen.race.imperial.people,你属于一个严明而善辩的民族，以精明的外交官、富有的商人和帝国军团坚毅的士兵闻名。
+chargen.race.imperial.gifts,帝国人擅长娴熟的剑盾纪律作战，精于贸易与游说，在文明之地广受青睐。
+chargen.race.imperial.ask,你的角色要成为帝国人吗？
+race.overhaul.desc.Imperial,擅长武器：长刃与钝器（命中与伤害随等级提升）。魅力+10、幸运+5。经商与礼仪+10、街头常识+5、商人及贵族声望+10／平民+5。军团纪律（持盾时）：全部位护甲+6、格挡与推击耐力消耗-25%、硬直时间-25%。
+item.appa.mortar.journeyman,熟练研钵和杵
+item.appa.mortar.master,大师研钵和杵
+item.appa.mortar.grandmaster,宗师研钵和杵
+item.appa.mortar.secretMaster,秘传大师研钵和杵
+item.appa.alembic.apprentice,学徒蒸馏器
+item.appa.alembic.journeyman,熟练蒸馏器
+item.appa.alembic.master,大师蒸馏器
+item.appa.alembic.grandmaster,宗师蒸馏器
+item.appa.alembic.secretMaster,秘传大师蒸馏器
+item.appa.retort.apprentice,学徒曲颈瓶
+item.appa.retort.journeyman,熟练曲颈瓶
+item.appa.retort.master,大师曲颈瓶
+item.appa.retort.grandmaster,宗师曲颈瓶
+item.appa.retort.secretMaster,秘传大师曲颈瓶
+item.appa.calcinator.apprentice,学徒煅烧炉
+item.appa.calcinator.journeyman,熟练煅烧炉
+item.appa.calcinator.master,大师煅烧炉
+item.appa.calcinator.grandmaster,宗师煅烧炉
+item.appa.calcinator.secretMaster,秘传大师煅烧炉
+alch.appa.tier.apprentice,学徒
+alch.appa.tier.journeyman,熟练
+alch.appa.tier.master,大师
+alch.appa.tier.grandmaster,宗师
+alch.appa.tier.secretMaster,秘传大师
+alch.appa.kind.mortar,研钵
+alch.appa.kind.alembic,蒸馏器
+alch.appa.kind.retort,曲颈瓶
+alch.appa.kind.calcinator,煅烧炉
+alch.appa.quality,品质 {q}
+alch.appa.station,工作台
+alch.appa.none,无
+alch.appa.stat.mortar,所有炼制 +{p}% · 强效 +{c}%
+alch.appa.stat.mortarUse,打开便携炼金
+alch.appa.stat.alembicCut,副作用 -{p}%
+alch.appa.stat.alembicPoison,毒药时长 +{p}%
+alch.appa.stat.alembicSave,提纯：节省材料 +{p}%
+alch.appa.stat.retort,正面效果 +{p}%
+alch.appa.stat.calcinator,所有效果 +{p}%
+alch.appa.short.potency,效用
+alch.appa.short.sideEffects,副作用
+alch.appa.short.poisonDur,毒药时长
+broker.coven.secretAppa,秘传大师器具
+broker.coven.secretAppaSub,10 余烬 + 2 星陨玻璃 → 未获得的秘传器具
+broker.coven.secretAppaDone,已收集全部 {n}/{n} — 兑换随机重复器具
+broker.coven.gotSecretAppa,集会暗中交给你：{name}。
+features.alchemyApparatus.title,炼金器具
+features.alchemyApparatus.note,增加5个等级的研钵和杵、蒸馏器、曲颈瓶与煅烧炉（最高至传说秘传大师）。自动使用背包或马车中最好的同类器具。
+features.dffOfflineMarket.title,离线布告栏集市
+features.dffOfflineMarket.note,以金币模拟区域冒险者战利品、旅人收获与本地工匠货物，并提供按游戏时间计算的信使送达。
+features.dffOfflineMarket.off,关闭
+features.dffOfflineMarket.standard,标准
+features.dffOfflineMarket.abundant,充裕
+features.dffOfflineMarketReach.title,集市信使范围
+features.dffOfflineMarketReach.note,决定离线布告栏仅显示当前区域的货物，还是同时包含由信使送达的邻近区域货物。
+features.dffOfflineMarketReach.region,仅当前区域
+features.dffOfflineMarketReach.neighbors,区域及邻近区域
+notice.tab.market,集市
+market.offline.wayfarerOrigin,过路旅人
+market.offline.courierArrived,信使已送达 {name}。
+market.offline.gone,该挂单已从布告栏撤下。
+market.offline.noGold,你的金币不足以支付此次购买与信使费用。
+market.offline.here,本地
+market.offline.etaHours,"{hours, number}小时"
+market.offline.etaDays,"{days, number}天"
+market.offline.endingSoon,即将下架
+market.offline.daysLeft,"剩余{days, number}天"
+market.offline.boughtHere,已花费 {total} 购入 {name}。
+market.offline.boughtCourier,已花费 {total} 购入 {name}。信使将在 {eta} 后送达。
+market.offline.reachHere,当前区域
+market.offline.reachNeighbors,"区域及 {count, number} 个邻区"
+market.offline.wallet,你的金币（随身与银行）：{gold}
+market.offline.viewGoods,战利品
+market.offline.viewCrafted,打造
+market.offline.viewMaterials,材料
+market.offline.viewHistory,历史
+market.offline.onTheRoad,运送中
+market.offline.arriving,即将送达
+market.offline.inTransitEta,剩余 {eta}
+market.offline.search,搜索
+market.offline.buy,购买
+market.offline.regional,本地特产
+market.offline.mastersWork,大师杰作
+market.offline.noHistory,暂无记录的集市价格。
+market.offline.recentTrades,最近购买
+market.offline.empty,布告栏上没有符合筛选条件的货物。

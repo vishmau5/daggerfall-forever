@@ -20,6 +20,8 @@ export const SPANS = Object.freeze({
   Breton: 90,
   Nord: 90,
   Redguard: 80,
+  Orc: 80,
+  Imperial: 90,
   Khajiit: 85,
   Argonian: 85,
   WoodElf: 150,

@@ -15,7 +15,9 @@ test('UI-LIGHT: the phone drops every backdrop filter but the Spire fall\'s drai
 
 test('UI-LIGHT: the hotbar writes a slot\'s page only when it changes', () => {
   const h = rd('src/ui/enhanced/enhancedHotbar.js');
-  assert.equal((h.match(/if \(s\.node\.dataset\.page !== (bot|top)Word\) s\.node\.dataset\.page = \1Word;/g) ?? []).length, 2);
+  // v0.9.1's own way: the row's chrome is written when its signature moves, and the pages with it
+  const at = h.indexOf('if (chromeSig !== lastChromeSig) {'), end = h.indexOf('\n  }\n', at);
+  assert.ok(at > 0 && end > at); assert.equal((h.match(/\.node\.dataset\.page = /g) ?? []).length, (h.slice(at, end).match(/\.node\.dataset\.page = /g) ?? []).length);
 });
 
 test('UI-LIGHT: the heading variable is written only for the dress whose sheet reads it', () => {

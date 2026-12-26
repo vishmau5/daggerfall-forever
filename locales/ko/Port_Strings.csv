@@ -9588,8 +9588,8 @@ prof.page.how.herbalism,"야생의 약초 군락에서 사용 키를 누르세�
 prof.page.how.hunting,"소지품에 가죽 벗기는 칼이 있으면 처치한 생물의 가죽을 벗길 수 있습니다. 선의 시작점에서 사용 키를 누르고 선을 따라 칼을 끄세요. 핫바나 퀵 슬롯에서 칼을 쓰면 칼을 대신 잡아 주니, 시선으로 선을 따라가세요. 사체의 목록에서 뒤질 수도 있습니다."
 prof.page.how.logging,"야생의 나무에서 사용 키를 누르세요. 소지품에 벌목 도끼가 필요합니다. 지역마다 하루에 일부 나무만 벨 수 있습니다. 핫바나 퀵 슬롯에서도 쓸 수 있습니다. 소지품에서 쓰면 도구는 어디서 쓰는지만 알려 줍니다."
 prof.page.how.mining,"야생의 광맥이나 바위, 또는 던전의 광맥에서 사용 키를 누르세요. 소지품에 곡괭이가 필요합니다. 핫바나 퀵 슬롯에서도 쓸 수 있습니다. 소지품에서 쓰면 도구는 어디서 쓰는지만 알려 줍니다."
-prof.page.how.miningGround,"서로 다른 플레이어 세 명(각자 계정이 일주일 이상 된)이 그 땅에서 채집하기 전까지 광맥에는 기껏해야 은만 있습니다. 그 뒤로는 산에서 금, 백금, 미스릴이, 그리고 지역 고유 광석이 나올 수 있습니다. 던전의 깊은 광맥에는 어느 던전에서든 드워프 고철과 아다만티움을 포함해 그 광석 무엇이든 나올 수 있습니다. 숲 던전의 월장석만은 그곳에서 플레이어 세 명이 채집할 때까지 기다립니다. 월드 지도에서 빈 땅을 가리키면 그곳 광맥에 무엇이 있는지, 이미 확인되었는지 볼 수 있습니다."
-prof.page.how.miningSurveyor,"{name}인 당신은 증인이 필요 없습니다. 당신의 광맥은 그 땅의 어떤 광석이든 줄 수 있습니다. 지역 고유 광석에는 여전히 다른 플레이어가 필요합니다."
+prof.page.how.miningGround,광맥에는 어디서나 그 기후의 금속이 있습니다. 희귀 광석은 그 광석으로 알려진 땅에서만 나옵니다. 던전의 깊은 광맥에는 그 광석 무엇이든 있습니다. 세계 지도에서 땅을 가리키면 그곳의 광석을 볼 수 있습니다.
+prof.page.how.miningSurveyor,{name}인 당신은 광맥에서 희귀 광석을 두 배 더 자주 찾습니다.
 prof.page.how.outfitting,"재봉에는 베틀이 필요합니다. 옷가게와 당신의 집에 있습니다. 가죽을 무두질하고, 뿌리 덩굴손을 짜서 리넨을, 모피를 자아서 양모를 만듭니다. 가죽 방어구, 옷, 깔개, 태피스트리를 만듭니다. 직조공 조합도 리넨과 양모를 팝니다."
 prof.page.how.smithing,"대장 일은 화로에서 합니다. 무기 대장장이, 갑옷 대장장이, 당신의 집에 있습니다. 화로는 광석을 주괴로 제련하고, 모루는 원광석으로도 무기, 방어구, 도구를 만듭니다. 장신구에는 보석 세공대가 필요하며, 전당포, 보석상, 당신의 집에 있습니다."
 prof.page.jewel,"보석 세공대"
@@ -9754,7 +9754,7 @@ prof.page.unlocks.carpentry6,"철목, 유령목: 지팡이와 활"
 prof.page.unlocks.cooking1,"사냥꾼의 스튜, 어부의 저녁"
 prof.page.unlocks.cooking2,"과수원 타르트"
 prof.page.unlocks.cooking6,"화덕의 연회"
-prof.page.unlocks.fishing1,"모든 물에서 날생선, 물고기 떼에서 추가 물고기, 확인된 땅의 바다에서 진주나 슬로터피시, 트로피"
+prof.page.unlocks.fishing1,"모든 물에서 날생선, 물고기 떼에서 추가 물고기, 바다에서 흑진주나 슬로터피시, 트로피"
 prof.page.unlocks.herbalism1,"흔한 약초와 바구니 먹을거리"
 prof.page.unlocks.herbalism2,"드문 약초"
 prof.page.unlocks.herbalism3,"희귀 약초"
@@ -13132,3 +13132,368 @@ dff.redMoon.red,오늘은 해가 없습니다. 하늘에는 붉은 달만 떠 �
 dff.redMoon.lord,"{name}, 그자가 당신을 찾아왔습니다. 강령술사를 처치하면 죽은 자들이 잠들 것입니다."
 dff.redMoon.slain,강령술사가 죽었습니다. 근처의 무덤은 오늘 하루가 끝날 때까지 잠잠할 것입니다.
 dff.redMoon.over,붉은 달이 지고 그 죽은 자들도 함께 쓰러집니다. 해는 다시 떠오를 것입니다.
+travelView.bandAvoided,떠도는 적 무리를 피했습니다.
+travelView.ok,확인
+ketch.arrivedWest,"하늘 케치가 {city} 상공에 도착했습니다. 닻 승강기가 도시 서쪽 들판에 내려와 있습니다."
+ketch.sightedWest,"{city} 서쪽에서 하늘 케치가 목격되었습니다."
+ketch.sky.sightedWest,"서쪽 하늘에 출현"
+world.landCarry.nearest,"일리악 만 너머의 땅이 당신이 마지막으로 머문 뒤로 바뀌었습니다. 가장 가까운 마을에서 깨어납니다."
+world.landCarry.questsEnded,"일리악 만 너머의 땅이 바뀌었습니다. 그곳의 장소가 사라진 퀘스트는 평판 손실 없이 종료되었습니다."
+world.landCarry.town,"일리악 만 너머의 땅이 당신이 마지막으로 머문 뒤로 바뀌었습니다. {town}에서 깨어납니다."
+combat.fistsForbidden,"당신의 직업은 맨손 격투를 금지합니다. 맨주먹으로 싸울 수 없습니다."
+stats.critWeak,"치명적 약점: 명중한 공격은 두 배의 피해를 줍니다."
+eliteFoes.deathWard,"정예 적, 챔피언, 보스, 상급 거인에게는 즉사가 통하지 않는다."
+quickLoot.lootAll,"모두 가져가기"
+stats.breakdown.draw,"장력"
+stats.breakdown.drawTip,"이 활의 강한 장력이 매 사격의 피해를 배로 늘립니다."
+stats.shot.pace,"최대 피해"
+stats.shot.paceTip,"이전 사격 후 이보다 빨리 쏘면 20%를 잃고, 연속된 속사마다 20%씩 더 잃어 최대 80%까지 잃습니다. 조준점의 고리가 다 차면 다음 사격이 최대 피해를 줍니다."
+stats.shot.paceValue,"{seconds}초마다 한 발"
+features.dffRiskHotspots.title,위험 지대
+features.dffRiskHotspots.note,"탐리엘 전역에 위험한 전승 지역, 위기 진원지, 바이옴 거신, 정예 전당을 추가합니다. 몰입 모드에서는 탐험, 선술집, 게시판, 길 위 소식으로 발견됩니다."
+features.dffRiskHotspots.effect,즉시 적용됩니다.
+features.dffRiskHotspots.off,끄기
+features.dffRiskHotspots.immersive,몰입
+features.dffRiskHotspots.always,항상 표시
+features.dffHotspotStrength.title,위험 지대 강도
+features.dffHotspotStrength.note,"활성 위험 지대와 정예 전당 내부 적의 생명력, 피해량, 위협 보너스를 조절합니다."
+features.dffHotspotStrength.mild,약함 (+0.5 / +1)
+features.dffHotspotStrength.standard,표준 (+1 / +2)
+features.dffHotspotStrength.brutal,혹독함 (+2 / +3)
+features.dffHotspotDensity.title,위험 지대 밀도
+features.dffHotspotDensity.note,현재 지역의 40x40 지도 픽셀 구역마다 생성되는 동적 위험 지대 수를 조절합니다.
+features.dffHotspotDensity.sparse,드묾 (1-2 / 구역)
+features.dffHotspotDensity.balanced,균형 (2-4 / 구역)
+features.dffHotspotDensity.dense,빽빽함 (4-6 / 구역)
+features.dffHotspotRotation.title,위험 지대 순환
+features.dffHotspotRotation.note,평시 동적 위험 지대가 현재 지역에서 위치를 옮기기까지 유지되는 게임 내 일수입니다.
+features.dffHotspotRotation.d3,3일
+features.dffHotspotRotation.d7,7일
+features.dffHotspotRotation.d14,14일
+features.dffHotspotRotation.d30,30일
+features.dffHotspotRotation.d90,90일
+hotspots.hud.foot,등급 {roman}
+hotspots.hud.crisisFoot,위기 · 등급 {roman}
+hotspots.hud.aria,"위험 지대: {name}, 등급 {roman}"
+hotspots.map.toggle,위험 지대 (R)
+hotspots.map.tip,발견한 위험 지대를 지도에 표시하거나 숨깁니다
+hotspots.map.keyTitle,위험
+hotspots.talk.topicLabel,위험한 땅
+hotspots.talk.reply,여행자들이 {dir} 쪽의 {name}(등급 {roman})을 경고합니다. 지도에 표시해 두었습니다.
+hotspots.board.title,정찰병 경고: {name}
+hotspots.board.body,"정찰병이 {name}({dir}, 등급 {roman})의 위험 증가를 보고했습니다. 무장하고 이동하십시오."
+hotspots.board.from,지역 경비대
+hotspots.discover.log,위험 지대 발견: {name} (등급 {roman})
+hotspots.hall.name,정예 전당: {name}
+hotspots.hall.cleared,정예 전당 소탕 완료: {name}!
+hotspots.colossus.spawned,근처에서 바이옴 거신이 깨어납니다: {name}!
+hotspots.colossus.defeated,바이옴 거신 처치: {name}!
+hotspots.threat.1,그쪽 길은 이 근방보다 훨씬 험하다는 소문이 있소
+hotspots.threat.2,무장한 대상들조차 그 땅을 건너길 망설인다오
+hotspots.threat.3,흉터 없이 돌아오는 여행자가 드문 곳이지
+hotspots.threat.4,내가 들어본 곳 중 가장 목숨을 잃기 쉬운 땅이라오
+hotspots.threat.crisis,그 일대 전체가 어두운 그림자 아래 놓여 있소
+hotspots.enter.1,{name} 근처의 공기가 팽팽해집니다. 검에서 손을 떼지 마십시오.
+hotspots.enter.2,{name}에 들어섰습니다. 산적보다 더 끔찍한 것들이 배회한다고 전해집니다.
+hotspots.enter.3,한기가 {name}을 감쌉니다. 대담하거나 절박한 자만이 오래 머뭅니다.
+hotspots.enter.4,저주받은 땅 {name}을 밟고 있습니다. 모든 그림자에서 죽음이 지켜봅니다.
+hotspots.enter.crisis,무거운 불길함이 {name}을 덮고 있습니다. 재앙이 이 땅을 옭아맵니다.
+hotspots.hud.t1,불안한 황야
+hotspots.hud.t2,위험한 땅
+hotspots.hud.t3,두려운 지대
+hotspots.hud.t4,저주받은 땅
+hotspots.hud.crisis,피폐한 땅
+hotspots.hud.immersiveAria,{name} — {label}
+hotspots.npc.refuse.rude,내가 정찰병처럼 보이오? 길은 직접 살피시오.
+hotspots.npc.refuse.neutral,요즘 성벽 밖에서 들려온 별다른 소식은 없소.
+hotspots.npc.refuse.polite,미안하지만 황야의 위험에 대한 확실한 소식은 듣지 못했소. 여관 주인에게 물어보구려.
+hotspots.npc.mark,사람들이 {dir} 쪽의 {name}을 두고 수군거린다오 — {threat}. 지도에 표시해 주겠소.
+hotspots.npc.rumor,{dir} 쪽으로 간다면 {name} 근처를 조심하시오 — {threat}. 양피지 위로는 가리키지 못하오.
+hotspots.board.immersiveBody,여행자와 정찰병들이 {dir} 쪽의 {name}을 경고합니다 — {threat}. 칼을 가까이 두십시오.
+hotspots.discover.immersiveLog,지도에 새로운 표식이 새겨졌습니다: {name}.
+hotspots.hall.immersiveName,{name}의 깊은 성소
+hotspots.hall.immersiveCleared,{name}의 어둠이 무너졌습니다!
+hotspots.colossus.immersiveSpawned,대지가 흔들립니다 — {colossus}가 {name}을 배회합니다!
+hotspots.colossus.immersiveDefeated,{name}의 수호자가 쓰러졌습니다!
+hotspots.npc.allKnown,"여행자여, 이 땅의 어두운 구석구석을 이미 다 아는 듯하구려."
+race.orc.name,오크
+race.orc.home,오르시니움
+chargen.race.orc.home,오크는 하이 록의 로스가리아 산맥에 있는 오르시니움 출신입니다.
+chargen.race.orc.people,당신은 두려움을 모르는 전사이자 탐리엘 최고의 대장장이로 이름난 강인한 녹색 피부 민족의 일원입니다.
+chargen.race.orc.gifts,"오크는 도끼와 철퇴로 강력한 일격을 가하며, 독과 질병에 강하고 산악의 추위를 잘 견딥니다."
+chargen.race.orc.ask,캐릭터를 오크로 선택하시겠습니까?
+race.overhaul.desc.Orc,"주무기: 도끼 & 둔기(레벨에 비례한 명중/피해). 힘/지구력 +10, 매력 -10, 의지력 -5. 독/질병 저항 +30%, 추위 내성 +10°, 전 부위 방어구 +8, 경직 지속 -50%(강철 태세), 대장간 품질 +5, 평민 평판 -5 / 상인·귀족 -10."
+menu.rail.replacements,"교체"
+menu.repl.allMetals,"모든 금속"
+menu.repl.background,"배경"
+menu.repl.body,"몸"
+menu.repl.bodyFemaleBare,"여성, 옷 없음"
+menu.repl.bodyFemaleClothed,"여성, 옷 입음"
+menu.repl.bodyMaleBare,"남성, 옷 없음"
+menu.repl.bodyMaleClothed,"남성, 옷 입음"
+menu.repl.byMod,"{name} ({mod})"
+menu.repl.cart,"수레"
+menu.repl.casting,"주문 시전 손: {element}"
+menu.repl.childFaces,"아이 얼굴"
+menu.repl.choose,"선택…"
+menu.repl.cifFile,"CIF 파일: {name}"
+menu.repl.cifShape,"거부됨: 이 CIF의 레코드와 프레임이 게임의 {name}와 맞지 않습니다."
+menu.repl.cifSize,"거부됨: 레코드 {record}는 {width} x {height}입니다. {sizes} 크기이거나 같은 비율로 더 커야 합니다."
+menu.repl.cifTooBig,"거부됨: 레코드 {record}는 {width} x {height}입니다. 너무 커서 게임이 읽을 수 없습니다."
+menu.repl.claws,"짐승 형태의 발톱 (1인칭)"
+menu.repl.clear,"지우기"
+menu.repl.clearAll,"모두 지우기"
+menu.repl.clearAllAsk,"게임에서 만든 모든 교체를 지웁니다. 계속하시겠습니까?"
+menu.repl.clearCif,"CIF 지우기"
+menu.repl.clearSelected,"선택 항목 지우기"
+menu.repl.climbGrip,"벽을 잡은 주먹"
+menu.repl.climbHands,"등반하는 손"
+menu.repl.climbNote,"왼손을 그리세요. 오른손은 게임이 좌우 반전합니다."
+menu.repl.climbReach,"뻗은 팔"
+menu.repl.cold,"냉기"
+menu.repl.curses,"장비: 저주"
+menu.repl.cut,"{name} ({number}번 재단)"
+menu.repl.desert,"사막"
+menu.repl.empty,"아직 여기에는 교체할 수 있는 것이 없습니다."
+menu.repl.export,"내보내기"
+menu.repl.exportFailed,"내보내기를 저장하지 못했습니다. 아무것도 쓰지 않았습니다."
+menu.repl.exported,"교체 {count, plural, other {#개}}를 {name}(으)로 내보냈습니다."
+menu.repl.exporting,"교체를 내보내는 중…"
+menu.repl.fileTooLarge,"거부됨: 이 파일은 64MB보다 큽니다."
+menu.repl.filter,"필터"
+menu.repl.filterLabel,"목록 필터"
+menu.repl.fire,"화염"
+menu.repl.firstPerson,"1인칭"
+menu.repl.firstPersonEnchanted,"1인칭, 마법 부여"
+menu.repl.fpShared,"이 종류의 무기는 모두 이 그림들을 함께 씁니다."
+menu.repl.fromCif,"내 {name}에서"
+menu.repl.guard,"마을 경비병"
+menu.repl.gunFrames,"1인칭 프레임 (나란히)"
+menu.repl.hands,"손 (1인칭)"
+menu.repl.head,"머리"
+menu.repl.headsFemale,"여성 머리"
+menu.repl.headsMale,"남성 머리"
+menu.repl.heldMap,"손에 든 지도"
+menu.repl.heldMapNote,"종이는 그 자리에 두세요. 지도는 그 위에 그려집니다."
+menu.repl.horse,"말"
+menu.repl.import,"가져오기"
+menu.repl.importedCount,"그림 {count, plural, other {#개}}를 가져왔습니다."
+menu.repl.importedFiles,"CIF 파일 {count, plural, other {#개}}를 가져왔습니다."
+menu.repl.later,"변경 사항은 새 지역에 들어가거나 다시 불러온 뒤처럼, 게임이 다음에 그 그림을 불러올 때 보입니다."
+menu.repl.layered,"도보일 때는 Layered Gearing이 당신을 그립니다. 이 외형을 보려면 스킨 카드에서 끄세요."
+menu.repl.legendOverhaul,"파란색: 오버홀이 바꾼 것."
+menu.repl.legendOwn,"초록색: 내가 교체한 것."
+menu.repl.loadCif,"CIF 불러오기…"
+menu.repl.magic,"마법"
+menu.repl.mens,"{name} (남성용)"
+menu.repl.mensCut,"{name} (남성용, {number}번 재단)"
+menu.repl.metal,"금속"
+menu.repl.missile,"주문 투사체: {element}"
+menu.repl.morrowind,"Morrowind 데이터가 연결되어 있는 동안에는 Morrowind 모델이 이것을 그립니다."
+menu.repl.morrowindNear,"가까운 것은 Morrowind 모델이 그립니다. 나머지는 내 그림을 씁니다."
+menu.repl.mountain,"산악"
+menu.repl.needs,"{sizes} 크기이거나 같은 비율로 더 큰 PNG가 필요합니다."
+menu.repl.next,"다음 그림"
+menu.repl.noClassic,"이 그림은 게임 파일에 없습니다."
+menu.repl.none,"없음"
+menu.repl.noneReplaced,"이 탭에서 아직 아무것도 교체하지 않았습니다."
+menu.repl.notCif,"거부됨: 이 파일은 CIF가 아닙니다."
+menu.repl.notPng,"거부됨: 이 파일은 PNG가 아닙니다."
+menu.repl.notZip,"거부됨: 이 파일은 zip이 아닙니다."
+menu.repl.onFoot,"도보: {look}"
+menu.repl.onHorse,"기마: {look}"
+menu.repl.onlyReplaced,"교체한 것만 보기"
+menu.repl.or," 또는 "
+menu.repl.original,"원본"
+menu.repl.overhaul,"오버홀"
+menu.repl.painted.abyss,"심연: 전당, 계단, 균열"
+menu.repl.painted.blood,"피"
+menu.repl.painted.cairn,"정예 균열: 영혼의 돌무덤"
+menu.repl.painted.court,"데이곤의 균열: 불타는 궁정"
+menu.repl.painted.figureheads,"선수상"
+menu.repl.painted.fissures,"황동 균열"
+menu.repl.painted.galleries,"정예 균열: 무너진 회랑"
+menu.repl.painted.gate,"데이곤의 균열: 관문"
+menu.repl.painted.ghostfence,"유령 울타리"
+menu.repl.painted.guild,"길드 회관: 재료"
+menu.repl.painted.ketch,"하늘 케치"
+menu.repl.painted.remnants,"심연: 잔해"
+menu.repl.painted.shade,"정예 균열: 위험한 그림자"
+menu.repl.painted.starfall,"별의 추락: 떨어진 별"
+menu.repl.painted.wellhead,"정예 균열: 혼돈의 샘"
+menu.repl.paperDoll,"장비: {race}"
+menu.repl.part,"{part}, 프레임 {number}/{count}"
+menu.repl.partDown,"아래로 공격"
+menu.repl.partDownLeft,"왼쪽 아래로 공격"
+menu.repl.partDownRight,"오른쪽 아래로 공격"
+menu.repl.partIdle,"준비"
+menu.repl.partLeft,"왼쪽으로 공격"
+menu.repl.partRight,"오른쪽으로 공격"
+menu.repl.partUp,"위로 공격"
+menu.repl.pause,"일시정지"
+menu.repl.person,"{caption} ({archive}-{record})"
+menu.repl.personNumber,"인물 {archive}-{record}"
+menu.repl.picture,"그림 {number}/{count}"
+menu.repl.pictureNumber,"그림 번호"
+menu.repl.play,"재생"
+menu.repl.poison,"독"
+menu.repl.previewAlt,"{name}의 교체 그림"
+menu.repl.previous,"이전 그림"
+menu.repl.raceMan,"{race}, 남성"
+menu.repl.raceWoman,"{race}, 여성"
+menu.repl.rain,"비"
+menu.repl.reading,"그림을 읽는 중…"
+menu.repl.readingZip,"{name} 읽는 중…"
+menu.repl.replacement,"교체"
+menu.repl.riding,"승마 (1인칭)"
+menu.repl.shock,"전격"
+menu.repl.skippedCif,"CIF 파일 {count, plural, other {#개}}가 게임의 것과 맞지 않습니다."
+menu.repl.skippedShape,"그림 {count, plural, other {#개}}가 모양이 다릅니다."
+menu.repl.skippedTooBig,"그림 {count, plural, other {#개}}가 너무 커서 게임이 읽을 수 없습니다."
+menu.repl.skippedUnknown,"파일 {count, plural, other {#개}}가 게임 속 그림과 맞지 않습니다."
+menu.repl.skippedUnreadable,"파일 {count, plural, other {#개}}를 PNG로 읽을 수 없습니다."
+menu.repl.specialFaces,"특별한 얼굴"
+menu.repl.spellIcons,"주문 아이콘"
+menu.repl.studio.carrack,"캐랙선"
+menu.repl.studio.galleon,"갤리온선"
+menu.repl.studio.hangings,"마을의 태피스트리, 깃발, 양탄자"
+menu.repl.studio.largeboat,"큰 배"
+menu.repl.studio.lefay,"르페이 기념비"
+menu.repl.studio.port,"조선소와 등대"
+menu.repl.studio.wagons,"마차, 수레, 대상"
+menu.repl.studio.yards,"마구간, 마차 마당, 목공소"
+menu.repl.swamp,"늪"
+menu.repl.tab.enemies,"적"
+menu.repl.tab.gear,"장비"
+menu.repl.tab.items,"물품"
+menu.repl.tab.magic,"마법"
+menu.repl.tab.npcs,"NPC"
+menu.repl.tab.player,"플레이어"
+menu.repl.tab.world,"월드"
+menu.repl.talkFaces,"대화 얼굴"
+menu.repl.temperate,"온대"
+menu.repl.texture,"텍스처 {number}"
+menu.repl.tooBig,"거부됨: 이 그림은 {width} x {height}입니다. 너무 커서 게임이 읽을 수 없습니다."
+menu.repl.townsman,"마을 남자, {race}: {look}"
+menu.repl.townswoman,"마을 여자, {race}: {look}"
+menu.repl.unreadable,"거부됨: 이 그림을 읽을 수 없습니다."
+menu.repl.vampireBackdrop,"흡혈귀 배경"
+menu.repl.vampireHeads,"흡혈귀 머리"
+menu.repl.wereboar,"멧돼지인간 형태"
+menu.repl.wereboarDoll,"멧돼지인간"
+menu.repl.werewolf,"늑대인간 형태"
+menu.repl.werewolfDoll,"늑대인간"
+menu.repl.winter,"겨울"
+menu.repl.womens,"{name} (여성용)"
+menu.repl.womensCut,"{name} (여성용, {number}번 재단)"
+menu.repl.worldSet,"{words} ({number})"
+menu.repl.wrongSize,"거부됨: 이 그림은 {width} x {height}입니다. {sizes} 크기이거나 같은 비율로 더 커야 합니다."
+menu.repl.zipKind,"Zip 파일"
+menu.repl.zipTooBig,"거부됨: 이 zip의 그림이 너무 큽니다."
+menu.repl.zipTooMuch,"거부됨: 이 zip은 너무 큽니다. 한 번에 최대 1GB, 파일 20,000개까지 가져오세요."
+features.dffOuterDungeonRerolls.title,외부 탐리엘 던전 재추첨
+features.dffOuterDungeonRerolls.note,"일리아크 만 바깥 소굴의 유형, 구조, 이름, 크기(희귀한 거대 크기 포함), 보물 풍부도를 주기적으로 다시 추첨합니다. 진행 중인 퀘스트, 저장 데이터, 귀환 앵커, 후계자의 유해는 구조를 고정합니다. 클래식 소형 던전 설정이 켜져 있으면 여전히 우선합니다."
+features.dffOuterDungeonRerolls.effect,불러오지 않은 소굴과 다음 교체 시점에 즉시 적용됩니다.
+features.dffOuterDungeonRerolls.off,끄기
+features.dffOuterDungeonRerolls.d1,매일
+features.dffOuterDungeonRerolls.d7,7일마다
+features.dffOuterDungeonRerolls.d14,14일마다
+features.dffOuterDungeonRerolls.d30,30일마다
+dungeon.richness.rich,앞쪽 먼지 속에 잊혀진 동전과 손대지 않은 상자의 반짝임이 남아 있습니다.
+dungeon.richness.poor,긁힌 바닥돌과 털린 벽감으로 보아 약탈자들이 이미 이곳을 쓸어간 듯합니다.
+dungeon.lair.recallShifted,표식을 남긴 이후로 이곳의 통로가 달라졌습니다. 입구에 도착합니다.
+ore.tip.mainSource,{ores}의 주산지
+ore.tip.rare,희귀 광맥: {ores}
+ore.tip.rich,{land}: 광맥 {n}배
+race.imperial.name,임페리얼
+race.imperial.home,시로딜
+chargen.race.imperial.home,임페리얼은 탐리엘 제국의 개방적인 중심지 시로딜 출신입니다.
+chargen.race.imperial.people,"당신은 절제되고 언변이 뛰어난 민족의 일원으로, 노련한 외교관과 부유한 상인, 제국 군단의 든든한 병사들로 이름나 있습니다."
+chargen.race.imperial.gifts,"임페리얼은 숙련된 검과 방패의 전술로 싸우며, 거래와 설득에 뛰어나고 문명화된 땅 어디서나 폭넓은 호의를 얻습니다."
+chargen.race.imperial.ask,임페리얼로 캐릭터를 생성하시겠습니까?
+race.overhaul.desc.Imperial,"선호 무기: 장검 및 둔기(레벨 비례 명중 및 피해). 매력 +10, 운 +5. 상술·예절 +10, 뒷골목 지식 +5, 상인·귀족 평판 +10 / 평민 +5. 군단의 규율(방패 착용 시): 모든 부위 방어도 +6, 방어·밀치기 피로 소모 -25%, 경직 시간 -25%."
+item.appa.mortar.journeyman,숙련의 막자사발과 막자
+item.appa.mortar.master,장인의 막자사발과 막자
+item.appa.mortar.grandmaster,거장의 막자사발과 막자
+item.appa.mortar.secretMaster,비밀의 거장의 막자사발과 막자
+item.appa.alembic.apprentice,수습의 증류기
+item.appa.alembic.journeyman,숙련의 증류기
+item.appa.alembic.master,장인의 증류기
+item.appa.alembic.grandmaster,거장의 증류기
+item.appa.alembic.secretMaster,비밀의 거장의 증류기
+item.appa.retort.apprentice,수습의 레토르트
+item.appa.retort.journeyman,숙련의 레토르트
+item.appa.retort.master,장인의 레토르트
+item.appa.retort.grandmaster,거장의 레토르트
+item.appa.retort.secretMaster,비밀의 거장의 레토르트
+item.appa.calcinator.apprentice,수습의 소성기
+item.appa.calcinator.journeyman,숙련의 소성기
+item.appa.calcinator.master,장인의 소성기
+item.appa.calcinator.grandmaster,거장의 소성기
+item.appa.calcinator.secretMaster,비밀의 거장의 소성기
+alch.appa.tier.apprentice,수습
+alch.appa.tier.journeyman,숙련
+alch.appa.tier.master,장인
+alch.appa.tier.grandmaster,거장
+alch.appa.tier.secretMaster,비밀의 거장
+alch.appa.kind.mortar,막자사발
+alch.appa.kind.alembic,증류기
+alch.appa.kind.retort,레토르트
+alch.appa.kind.calcinator,소성기
+alch.appa.quality,품질 {q}
+alch.appa.station,작업대
+alch.appa.none,없음
+alch.appa.stat.mortar,모든 조합 +{p}% · 강력 +{c}%
+alch.appa.stat.mortarUse,휴대용 조합창 열기
+alch.appa.stat.alembicCut,부작용 -{p}%
+alch.appa.stat.alembicPoison,독 지속 +{p}%
+alch.appa.stat.alembicSave,순수: 재료 보존 +{p}%
+alch.appa.stat.retort,긍정 효과 +{p}%
+alch.appa.stat.calcinator,모든 효과 +{p}%
+alch.appa.short.potency,효력
+alch.appa.short.sideEffects,부작용
+alch.appa.short.poisonDur,독 지속
+broker.coven.secretAppa,비밀의 거장 기구
+broker.coven.secretAppaSub,불씨 10 + 별유리 2 → 미발견 기구
+broker.coven.secretAppaDone,{n}/{n} 모두 발견 — 무작위 중복 획득
+broker.coven.gotSecretAppa,마녀단이 은밀히 {name}을(를) 건넸습니다.
+features.alchemyApparatus.title,연금술 기구
+features.alchemyApparatus.note,"막자사발, 증류기, 레토르트, 소성기 5등급(전설의 비밀의 거장까지)을 추가합니다. 가방이나 마차의 최고 등급 기구를 자동 사용합니다."
+features.dffOfflineMarket.title,오프라인 게시판 시장
+features.dffOfflineMarket.note,"지역 모험가의 전리품, 나그네의 발견품, 지역 장인의 물품을 게임 내 시간 배달부와 함께 골드로 거래합니다."
+features.dffOfflineMarket.off,끔
+features.dffOfflineMarket.standard,표준
+features.dffOfflineMarket.abundant,풍부
+features.dffOfflineMarketReach.title,시장 배달부 범위
+features.dffOfflineMarketReach.note,"오프라인 게시판에 현재 지역 물품만 표시할지, 인접 지역의 배달 가능 물품도 포함할지 설정합니다."
+features.dffOfflineMarketReach.region,현재 지역만
+features.dffOfflineMarketReach.neighbors,지역 및 인접 지역
+notice.tab.market,시장
+market.offline.wayfarerOrigin,지나가는 나그네
+market.offline.courierArrived,배달부가 {name}을(를) 전달했습니다.
+market.offline.gone,해당 매물은 더 이상 게시판에 없습니다.
+market.offline.noGold,구매 비용과 배달료를 지불할 골드가 부족합니다.
+market.offline.here,여기
+market.offline.etaHours,"{hours, number}시간"
+market.offline.etaDays,"{days, number}일"
+market.offline.endingSoon,곧 종료
+market.offline.daysLeft,"{days, number}일 남음"
+market.offline.boughtHere,{name}을(를) {total}에 구매했습니다.
+market.offline.boughtCourier,{name}을(를) {total}에 구매했습니다. 배달부는 {eta} 후 도착합니다.
+market.offline.reachHere,현재 지역
+market.offline.reachNeighbors,"지역 및 인접 {count, number}곳"
+market.offline.wallet,보유 골드(지갑 및 은행): {gold}
+market.offline.viewGoods,물품
+market.offline.viewCrafted,제작품
+market.offline.viewMaterials,재료
+market.offline.viewHistory,기록
+market.offline.onTheRoad,배송 중
+market.offline.arriving,곧 도착
+market.offline.inTransitEta,{eta} 남음
+market.offline.search,검색
+market.offline.buy,구매
+market.offline.regional,지역 특산
+market.offline.mastersWork,장인의 걸작
+market.offline.noHistory,아직 기록된 시장 가격이 없습니다.
+market.offline.recentTrades,최근 구매
+market.offline.empty,필터와 일치하는 매물이 없습니다.
