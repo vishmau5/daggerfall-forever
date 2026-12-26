@@ -113,6 +113,7 @@ import { bloodCentre } from './hitEffects.js';   // AUDIT 24 (wave 39): EnemyBlo
 import { bloodHit, LETHAL_HIT } from '../combat/blood/bloodDecals.js';   // BLOOD1b: the blow, in the shape the mark's ladder reads
 import { bloodAtlas } from '../combat/blood/bloodArt.js';
 import { onPlayerMeleeSwing, onPlayerDamagedFrom, onFoeBackstabSwing, takePlayerHitMeta } from '../combat/combatFeel.js';
+import { poseBody, isDown } from '../combat/bodyWeight.js';   // BODY-WEIGHT
 import { resolveIncomingBlock, willParryIncoming, performShove, resolveFoeTelegraphGlint } from '../combat/activeBlock.js';
 import { EQUIP_SLOTS } from '../systems/equip.js';
 import { mwViewThirdPerson } from '../player/mwView.js';
@@ -1358,7 +1359,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
         tickEnemySound(g.sounds, g.ai.feet, g.fleeing ? null : playerFeet, dt, { audio, collider, hearing: acuteHearingMultiplier(playerEntity) });   // WERE-FRIGHT: a man running from a beast calls no halt - the attract bark asks no hostility, only the player inside 16 m, so a fleer is handed no player (the cadence steps as DFU's does with the player out of range)
       }
       g.mobile.frameSpeedDivisor = Math.max(1, Math.trunc((g.entity.stats?.speed ?? 50) / Math.max(8, liveStat(g.entity, 'speed'))));   // AUDIT 23 (characters-11)
-      if (!_gParalyzed && _tgt) g.attack.update(foeFrameDt(dt) * _chronoScale, g.ai, _tgt);   // MT-ii: at the SELECTED target;/ AUDIT (pre-merge) P5: FOE-CATCHUP's step - the motor's clock, not the frame's (a 1 s hitch no longer swings at once)
+      if (!_gParalyzed && _tgt && !isDown(g)) g.attack.update(foeFrameDt(dt) * _chronoScale, g.ai, _tgt);   // MT-ii: at the SELECTED target;/ AUDIT (pre-merge) P5: FOE-CATCHUP's step - the motor's clock, not the frame's (a 1 s hitch no longer swings at once)
       const seq = g.attack.swingSeq;   // AUDIT 68 S04-strike-edge-cut: EnemyAttack's own start count, the foes' one edge law
       const strikeEdge = seq !== g._swingSeq;
       g._swingSeq = seq;
@@ -1555,6 +1556,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
       g.batch.record = rkey;
       g.batch.size = { w: o.flip ? -sz.w : sz.w, h: sz.h };
       g.batch.origin = g.ai.feet;
+      poseBody(g);   // BODY-WEIGHT: rocked, reeling or down
       setBatchGlint(g.batch, resolveFoeTelegraphGlint(g, foeGlint(g.ai, undefined, prefersReducedMotion()), null, prefersReducedMotion(), g.batch.origin, sz.h));
       g.batch.castOnly = false;   // MWNPC6: drawn until drawBodies says his body stands
       if (npcLane && isClassFoe(g)) { npcLane.stand('watch', foeActor(g, g.id), g.batch.conceal ?? null, g.batch.hitFlash || 0, foeFx(g)); _npcStood.push(g); }

@@ -39,6 +39,7 @@
 // certified, and it is what kept the ungated MagicItems arm (F104)
 // from being read as the bug it was.
 
+import { townPriceFactor } from './politics/townPrices.js'; // TOWN-POLITICS
 import { heavyGearShelfStock as bfHeavyGearShelfStock } from '../combat/bunnyfall/heavyGear/heavyGear.js';   // BF-GEAR1
 import { dice100 } from '../combat/formulas.js';
 import { rand } from '../formats/dfRandom.js'; // F209: StockHouseContainer's one classic-stream draw
@@ -1304,6 +1305,8 @@ export function calculateTradePrice(
     (((Math.trunc((merchantLevel << 8) / 200) + 128) * (Math.trunc(((100 - personality) << 8) / 200) + 128)) >> 8) << 6;
   let buy = Math.floor(((((192 * dm) >> 8) + (dp >> 8)) * cost) / 256); // TRADE-WRAP: never int32's wrap
   if (repMod.buyMult !== 1.0) buy = Math.max(1, Math.floor(buy * repMod.buyMult));
+  const town = townPriceFactor(); // TOWN-POLITICS: the lord's tax here and the town's opinion of the player; 1 with none
+  if (town !== 1 && buy > 0) buy = Math.max(1, Math.round(buy * town));
   return buy;
 }
 

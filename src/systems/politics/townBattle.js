@@ -1,0 +1,157 @@
+// @ts-check
+// TOWN POLITICS, A BATTLE FOUGHT BEFORE THE PLAYER: two numbers of soldiers, stood a few at a time in the street. A fighter
+// speaks for several soldiers where there are many (`each`), so a city's garrison is a fight and not a slaughter. It ends when one
+// side has nobody left to stand, or the player falls or walks away. The numbers left are the towns' own to count.
+import { MOBILE_TYPES } from '../../characters/mobile/mobileTypes.js';
+import { ART_DOES } from './villageLaw.js';
+import { ARMY, FORM_DOES, RANKS as ARMS, rankAt, slotOf } from './courtLaw.js';
+
+export const FIGHTERS = 12;       // the most fighters one side sends in a battle
+export const FOES_UP = 5, FRIENDS_UP = 6;
+export const FIRST_WAVE_S = 4, WAVE_S = 5;
+export const FLED_S = 25;         // out of the town so long is a retreat
+const RANKS = Object.freeze({ foot: MOBILE_TYPES.Warrior, archer: MOBILE_TYPES.Archer, knight: MOBILE_TYPES.Knight, shock: MOBILE_TYPES.Barbarian, horse: MOBILE_TYPES.Knight });
+export const RIDE_SPEED = 1.6, RIDE_LIFT = 0.95;   // a horseman's pace beside a man on foot, and how high they sit
+/** How far one leaves its place for a foe, by the order it stands under; null: no place to keep. */
+const LEASH = Object.freeze({ follow: 13, hold: 9, back: 4, charge: null });
+const ROGUES = Object.freeze([MOBILE_TYPES.Rogue, MOBILE_TYPES.Thief, MOBILE_TYPES.Burglar]);   // hired bandits, at the player's side
+
+const side = (/** @type {number} */ n) => { const each = Math.max(1, Math.ceil(n / FIGHTERS)); return { men: Math.max(0, Math.floor(n)), each, up: /** @type {any[]} */ ([]), asked: 0, sent: 0 }; };
+
+/**
+ * `foes`, `friends` the soldiers of each side; `stand(hit)`, `inPool(f)`, `remove(f)` the street's foes; `level()` the player's;
+ * `there()` whether the player is still in the town, `dead()` whether they fell; `done({ how, foes, friends })`: 'won', 'lost' or 'fled'.
+ * Orders: `army` the ranks of each side of 100 ({ us, them }), `form()` and `order()` what the player has called, `edge` how well they are led (of 100);
+ * `horse` the share of the player's who ride; `who()` the next of them by name ({ art, skill, captain }), `fell(who)` one of those dead;
+ * `feet()` and `ahead()` (a unit [x, z]) the player's.
+ * @param {any} o
+ */
+export function createTownBattle(o) {
+  const them = side(o.foes), us = side(o.friends), rogues = o.friends > 0 ? (o.rogues ?? 0) / o.friends : 0;
+  /** The next fighter's kind: bandits stand among the player's as often as they are of them. */
+  const rankOf = (/** @type {ReturnType<typeof side>} */ s) => {
+    const i = s.sent++;
+    if (s === us && Math.floor((i + 1) * rogues) > Math.floor(i * rogues)) return { rank: 'rogue', type: ROGUES[i % ROGUES.length] };
+    if (s === them && theirs?.length) return { rank: 'foot', type: theirs[i % theirs.length] };
+    const horse = s === us ? o.horse ?? 0 : 0;
+    if (horse > 0 && Math.floor((i + 1) * horse + 0.5) > Math.floor(i * horse + 0.5)) return { rank: 'horse', type: RANKS.horse };
+    const rank = rankAt((s === us ? o.army?.()?.us : o.army?.()?.them) ?? ARMY, i);
+    return { rank, type: /** @type {any} */ (RANKS)[rank] };
+  };
+  const theirs = /** @type {number[]|null} */ (o.foeKinds ?? null);   // the wild lands' own: no soldiers
+  const form = () => o.form?.() ?? 'line', order = () => o.order?.() ?? 'charge';
+  let anchor = /** @type {number[]|null} */ (null), face = [0, 1], last = /** @type {number[]|null} */ (null), seen = /** @type {number[]|null} */ (null), said = '';
+  /** Where the leader stands and faces: the player, or the ground they were told to hold. */
+  function lead() {
+    const at = o.feet?.();
+    if (!at) return;
+    if (seen) {   // the world is laid out again round the player as they walk: every kept place moves by the same step
+      const jx = at[0] - seen[0], jz = at[2] - seen[2];
+      if (Math.hypot(jx, jz) > 60) { if (anchor) { anchor[0] += jx; anchor[2] += jz; } if (last) { last[0] += jx; last[2] += jz; } }
+    }
+    seen = [...at];
+    if (said !== order()) { said = order(); face = o.ahead?.() ?? face; anchor = said === 'hold' ? [at[0], at[1], at[2]] : null; last = [...at]; }
+    if (anchor) return;
+    if (last) { const dx = at[0] - last[0], dz = at[2] - last[2], d = Math.hypot(dx, dz); if (d > 2.5) { face = [dx / d, dz / d]; last = [...at]; } } else last = [...at];   // they turn when the player walks, not with every look
+  }
+  /** One of the player's own put in its place in the formation. */
+  function post(/** @type {any} */ f) {
+    const leash = /** @type {any} */ (LEASH)[order()], b = f.townPost;
+    const does = /** @type {any} */ (FORM_DOES)[form()] ?? FORM_DOES.line;
+    f.entity.damageScale = b.base * (1 + (does.hit + (o.edge ?? 0) + (b.rank === 'horse' ? (order() === 'charge' ? 50 : 15) : 0)) / 100) * b.hit * (1 + drums);
+    if (does.hold > 0 && f.entity.health > 0 && f.entity.maxHealth > 0) f.entity.health = Math.min(f.entity.maxHealth, f.entity.health + f.entity.maxHealth * does.hold * 0.0002);   // shields together: a tight rank wears its wounds longer
+    if (leash == null || !o.feet) { f.ai.follow = null; return; }
+    if (f.ai.follow !== b.follow) f.ai.follow = b.follow;
+    b.follow.leash = leash;
+  }
+  /** The players' own who mend and drum: what the living ones do for the rest. */
+  let drums = 0;
+  function mates(/** @type {number} */ dt) {
+    let mend = 0;
+    drums = 0;
+    for (const f of us.up) if (!f.dead) { mend += f.townPost?.mend ?? 0; drums += f.townPost?.all ?? 0; }
+    if (mend > 0) for (const f of us.up) if (!f.dead && f.entity.health > 0 && f.entity.maxHealth > 0) f.entity.health = Math.min(f.entity.maxHealth, f.entity.health + f.entity.maxHealth * mend * dt);
+  }
+  const placeOf = (/** @type {any} */ f) => {
+    const at = anchor ?? o.feet?.(), i = us.up.indexOf(f);
+    if (!at || i < 0) return null;
+    let [right, ahead] = slotOf(form(), i, us.up.length, f.townPost.rank);
+    if (order() === 'back') ahead -= 7;
+    return [at[0] + face[0] * ahead - face[1] * right, at[1], at[2] + face[1] * ahead + face[0] * right];
+  };
+  let wait = FIRST_WAVE_S, look = 0, gone = 0, over = false, epoch = 0;
+
+  function muster(/** @type {ReturnType<typeof side>} */ s) {
+    s.up = s.up.filter((f) => {
+      if (f.dead) { s.men = Math.max(0, s.men - s.each); if (f.townPost?.who) o.fell?.(f.townPost.who); return false; }
+      return o.inPool(f);   // one the street let go (walked away from) is not dead: it stands again
+    });
+  }
+  function send(/** @type {ReturnType<typeof side>} */ s, /** @type {number} */ most, /** @type {any} */ spawn) {
+    const fighters = Math.ceil(s.men / s.each), room = Math.min(most, fighters) - s.up.length - s.asked;
+    for (let i = 0; i < Math.min(room, 2); i++) {
+      const at = epoch;
+      s.asked++;
+      const next = rankOf(s);
+      Promise.resolve(o.stand({ mobileType: next.type, minDistance: s === us ? 4 : 11, maxDistance: s === us ? 14 : 26, lineOfSightCheck: false,
+        spawn: { level: Math.max(1, o.level() + (s.sent % 3) - 1), champion: null, eliteFoe: false, traits: false, transient: true, ...spawn } }))
+        .catch(() => null).then((f) => {
+          if (at !== epoch) { if (f) o.remove(f); return; }
+          s.asked--;
+          if (!f?.ai || !f.entity) return;
+          f.townSoldier = true;
+          if (s === them) f.ai.isHostile = true; else {
+            f._suppressLoot = true;
+            f.townPost = { rank: next.rank, base: f.entity.damageScale > 0 ? f.entity.damageScale : 1, follow: { feet: () => placeOf(f), stop: 0.9, leash: 13 }, hit: 1, mend: 0, all: 0, who: null };
+            const who = next.rank === 'rogue' ? null : o.who?.() ?? null, art = who && /** @type {any} */ (ART_DOES)[who.art];
+            if (art) {   // somebody, and what they are good at
+              const k = who.skill * (who.captain ? 1.6 : 1);
+              f.townPost.who = who; f.townPost.hit = 1 + (art.hit ?? 0) * k + (who.captain ? 0.15 : 0); f.townPost.mend = (art.mend ?? 0) * k; f.townPost.all = (art.all ?? 0) * k;
+              if (f.entity.maxHealth > 0) { const life = Math.max(1, Math.round(f.entity.maxHealth * (1 + (art.life ?? 0) * k + (who.captain ? 0.3 : 0)))); f.entity.maxHealth = life; f.entity.health = life; }
+            }
+            if (next.rank === 'horse') { f.townMount = RIDE_LIFT; if (f.ai) f.ai.ridePace = RIDE_SPEED; }
+          }
+          s.up.push(f);
+        });
+    }
+  }
+  function end(/** @type {string} */ how) {
+    if (over) return;
+    over = true; epoch++;
+    for (const f of [...them.up, ...us.up]) if (!f.dead && o.inPool(f)) { f._suppressLoot = true; o.remove(f); }
+    them.up = []; us.up = [];
+    o.done({ how, foes: them.men, friends: us.men });
+  }
+  return {
+    each: () => ({ foes: them.each, friends: us.each }),
+    left: () => ({ foes: them.men, friends: us.men }),
+    /** The player's own who stand now, by rank. */
+    ranks: () => { const n = /** @type {any} */ ({ rogue: 0, horse: 0 }); for (const r of ARMS) n[r] = 0; for (const f of us.up) if (!f.dead) n[f.townPost?.rank ?? 'foot']++; return n; },
+    /** Those beside the player now who have names. */
+    named: () => us.up.filter((f) => !f.dead && f.townPost?.who).map((f) => f.townPost.who),
+    /** The horsemen, for the world to stand their horses under. */
+    riders: () => us.up.filter((f) => !f.dead && f.townMount),
+    standing: () => ({ foes: them.up.length, friends: us.up.length }),
+    get over() { return over; },
+    end,
+    frame(/** @type {number} */ dt) {
+      if (over) return;
+      if (o.dead()) return end('lost');
+      if (!(dt > 0)) return;
+      gone = o.there() ? 0 : gone + dt;
+      if (gone > FLED_S) return end('fled');
+      if ((look -= dt) <= 0) {
+        look = 0.4;
+        muster(them); muster(us);
+        lead();
+        mates(0.4);
+        for (const f of us.up) if (f.townPost) post(f);
+        if (them.men <= 0) return end('won');
+      }
+      if (gone > 0 || (wait -= dt) > 0) return;
+      wait = WAVE_S;
+      send(them, FOES_UP, { team: 'TownSoldiers' });
+      send(us, FRIENDS_UP, { allied: true });
+    },
+  };
+}

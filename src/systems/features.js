@@ -3206,6 +3206,15 @@ export const FEATURES = Object.freeze([
     control: Object.freeze({ store: 'prefs', key: 'redMoon', initial: true, online: 'player' }),
   }),
   Object.freeze({
+    id: 'dff-town-politics',
+    group: 'world',
+    get title() { return t('features.dffTownPolitics.title', 'Town Politics'); },
+    get note() { return t('features.dffTownPolitics.note', 'Every city, town and village has its own lord, soldiers, villagers, laws, opinion of you and elections. Settlements march on each other, and you can stand for lord, rule, attack and conquer.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'townPolitics', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
     id: 'dff-offline-chapters',
     group: 'character',
     get title() { return t('features.dffOfflineChapters.title', 'Guild Chapters & Notice Boards'); },

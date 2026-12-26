@@ -139,6 +139,7 @@ import { techniqueHands, techniqueMotion } from '../technique/techniqueFx.js';  
 import { tacticalConsumeHandsDip } from '../tacticalConsume.js';
 import { isDfuCastMode, isTacticalCasting, tacticalCastElement, tacticalCastFrameIndex, cancelTacticalCast, takeTacticalReleaseOpts } from '../tacticalCast.js';
 import { combatSimScale, onPlayerEnvHit } from '../combatFeel.js';
+import { stepBodyWeight } from '../bodyWeight.js';   // BODY-WEIGHT
 import { playerHarmedWithin } from '../../systems/harmMark.js';   // RIFLE-STANCE: a foe's harm on the player - the fight a long gun's aim reads
 import { RIFLE_EASE } from '../gun/rifleStance.js';
 import { drawnPiece } from '../../net/appearanceLaw.js';   // APPEARANCES: a held weapon's look
@@ -2096,6 +2097,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       bindBfRaceView(entity, playerWeapon, () => technique?.motor?.() ?? null, () => readiedSpell?.() ?? null);   // BF-RACE1: the racial conditions
       stepBfUtility(entity, !!tc.bfHeld?.[7], say);   // BF-UTIL1: the Utility key, and Trailblazer's end near an enemy
       stepBfKits(entity, playerWeapon, dt, tc.cam?.feet ?? null, tc.cam?.yaw ?? 0, () => technique?.motor?.() ?? null);   // BF-KIT1: kit timers, bleeds, Focus, Momentum
+      stepBodyWeight(tc.cam?.feet ?? null, dt);   // BODY-WEIGHT: how fast the player comes in
       bfStepGuard(entity, { want: !!actionDown?.('Guard') || touchHeld('Guard') || (bfBlockIsGuard(entity) && (blockHeld ? !!blockHeld() : !!actionDown?.('BlockParry'))), able: !paralyzed && !climbing && !playerWeapon.sheathed && playerWeapon.machine.state === 'Idle' && !fpsSpellCasting.isPlayingAnim && (entity?.equipCountdown ?? 0) <= 0, dt });   // BF-REN1: the shield guard
       bfStepFullDraw(playerWeapon, audio);   // BF-REN1: a bow's full draw creaks and flashes the crosshair
       tc.held2 = !!actionDown?.(SIGNATURE_ACTION) || touchHeld(SIGNATURE_ACTION);   // TECH-KEY2: the martial path's own key - or its touch button (AUDIT TECH-FEEDBACK II F6)

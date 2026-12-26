@@ -563,6 +563,19 @@ import { createSerpentLink } from '../net/serpent/serpentLink.js'; import { read
 import { createSerpentHost } from './serpentHost.js';   // SERPENT1: the client's half of the fight - the `in`, the volleys, the blows on my ship, the coil and the whirl
 import { createInvasionField, invasionFightHere } from './invasionField.js';   // CITY-EVENTS: an invasion on this screen
 import { createCityEvents } from '../systems/cityEvents/cityEvents.js';   // CITY-EVENTS: an invasion or a dragon attack near the player, by itself
+import { createTownPolitics, TOWN_LAW_CRIME } from '../systems/politics/townPolitics.js';   // TOWN-POLITICS: every settlement's lord, soldiers, laws, votes and wars
+import { createTownHallWindow } from '../ui/enhanced/enhancedTownHall.js';
+import { createTownHud } from '../ui/townHud.js';
+import { setTownWorks, setTownRiders } from '../systems/politics/townWorks.js';
+import { wildKind } from '../systems/politics/realmLaw.js';
+import { seekWorksLand } from './townWorksHost.js';
+import { offlineStoreCount, spendOfflineStore } from '../systems/offlineProfessions.js';
+import { LOGS as TOWN_LOGS, METALS as TOWN_METALS, ORES as TOWN_ORES } from '../net/professionLaw.js';
+import { setTownPrices } from '../systems/politics/townPrices.js';
+import { keptPlaces } from '../net/staffPlaces.js';
+import { registerPlayerKillListener } from '../systems/playerKills.js';
+import { lordOf } from '../systems/gear/lordship.js';
+import { residentName } from '../systems/livingWorld/census.js';
 import { createRedMoon, RED_MOON_WEATHER } from '../systems/redMoon/redMoon.js';   // RED-MOON: a day of no sun, one red moon and the dead
 import { cityEventCities, payInvasion } from '../systems/cityEvents/cityEventWorld.js';
 import { invasionLaugh } from '../systems/cityEvents/invasionRun.js';
@@ -3108,6 +3121,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // and light), and while it is staged the land wears the clear day: the SHOWN weather, never the sim's, which is the
   // world's (rolled, shared on the weather map, saved) and comes back the frame the event ends. Offline nothing sets it.
   const sunbaby = createSunbaby();
+  let townPolitics = /** @type {ReturnType<typeof createTownPolitics>|null} */ (null);   // TOWN-POLITICS
   let redMoon = /** @type {ReturnType<typeof createRedMoon>|null} */ (null);   // RED-MOON
   const shownWeather = () => (sunbaby.on ? SUNBABY_WEATHER : redMoon?.on ? RED_MOON_WEATHER : seaStormShown() ?? currentWeather());   // SEA-EVENTS: the Aether Storm's thunder over the player at sea (scenes/seaVenturesHost.js), shown as the Sun Baby's clear day is
   let seenSystem = weatherSystemStamp(); const weatherStale = () => shownWeather() !== weather || weatherSystemStamp() !== seenSystem;   // AUDIT PRECIP FALL-2: the word, or the system under it, moved
@@ -13663,6 +13677,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     say: (l) => townTalk.say(l),
     playerLevel: () => effectiveLevel(playerEntity),
     killed: (f, living, mine) => {
+      townPolitics?.folkSlain(mine);   // TOWN-POLITICS: one villager fewer
       const body = living ? { living, pos: livingLocalOf(living.town, f.ai.feet) } : null;
       if (!mine) { if (body) living.town.killed?.(body); return; }
       if (body) living.town.slain?.(body);
@@ -18972,6 +18987,9 @@ export async function bootWorld(canvas, renderer, params, status) {
       } : null,
       // SEAT1a: each seat's ring (and a crown's crown, a March's and a Free Land's second ring) - while the seats are open
       seatAt: seatBook ? (summary) => seatHere(summary?.mapID ?? summary?.mapId) : null,
+      ...(citySolo || privateHost ? {   // TOWN-POLITICS: allies, enemies and the rest, on the map
+        stanceAt: (px, py) => townPolitics?.stance(px, py) ?? null, stanceKey: () => townPolitics?.stanceKey() ?? '', stanceCard: (px, py) => townPolitics?.card(px, py) ?? null, stanceWords: () => townPolitics?.words() ?? {}, lands: () => townPolitics?.lands() ?? [],
+      } : {}),
       townTipAt: (summary) => townEcon.tipAt(summary?.mapID ?? summary?.mapId),   // TOWN-ECON TE1: every town's card - its economy and its guild control
       carriageAt: (summary) => carriageTown(summary?.mapID ?? summary?.mapId),   // OW-HUBS: a carriage town's wheel
       placeSummaryAt: (x, y, forceNamed = true) => tvPlaceSummary(x, y, forceNamed),
@@ -26117,6 +26135,35 @@ export async function bootWorld(canvas, renderer, params, status) {
     player: playerEntity, level: () => effectiveLevel(playerEntity), place: () => { const p = playerTravelPixel(); return { regionIndex: _questRegionIndex() ?? 0, climateIndex: maps.getClimateIndex(p.x, p.y) }; },
     say: (text) => { townTalk.say(text, 8); },
   }) : null;
+  const TOWN_GOODS = { wood: TOWN_LOGS, ore: [...TOWN_METALS, ...TOWN_ORES] };   // TOWN-POLITICS: what the player cut and dug themselves, for a town's store
+  // TOWN-POLITICS (systems/politics/townPolitics.js): where the city events run - never on a public server
+  const _townPlaces = (() => { let from = /** @type {any} */ (null), size = -1, list = /** @type {any[]} */ ([]);
+    return () => { const all = keptPlaces()?.all?.() ?? []; if (all !== from || all.length !== size) { from = all; size = all.length; list = all.flatMap((p) => { if (!p?.name) return []; if (p.type >= LOCATION_TYPES.TownCity && p.type <= LOCATION_TYPES.TownVillage) return [p]; const wild = wildKind(p); return wild ? [{ name: p.name, region: p.region, px: p.px, py: p.py, type: 3, wild }] : []; }); } return list; }; })();
+  townPolitics = citySolo || privateHost ? createTownPolitics({
+    solo: citySolo, on: () => getPref('townPolitics') !== false, day: () => Math.floor(skyMinutes() / 1440), minute: () => skyMinutes() % 1440, places: _townPlaces,
+    here: () => ((modes?.mode ?? 'exterior') !== 'dungeon' && playerSpawned && _musicInLocationRect() ? (({ x, y }) => ({ px: x, py: y }))(playerTravelPixel()) : null),
+    outdoors: () => cityStreet() && walkMode && !wildTravelling() && !travelOptions?.isTravelActive, busy: () => townTalk.overlayActive,
+    region: () => _questRegionIndex() ?? -1, regionName: (r) => REGION_NAMES[r] ?? 'the Iliac Bay', rulesRegion: (r) => lordOf() != null && lordOf() === r,
+    who: () => soloSub(characterIdOf(playerEntity)), name: () => playerEntity.name || t('dff.town.nameless', 'Adventurer'), level: () => effectiveLevel(playerEntity), personality: () => liveStat(playerEntity, 'personality'),
+    speech: () => Math.max(skillValue(playerEntity, SKILLS.Etiquette), skillValue(playerEntity, SKILLS.Streetwise)),
+    pay: (n) => { if (totalGoldAmount(playerEntity) < n) return false; deductGold(playerEntity, n); return true; }, give: (n) => addGoldPieces(playerEntity, n),
+    say: (text) => { townTalk.say(text, 7); }, choose: (lines, options) => townTalk.showOverlay(new ChoiceWindow({ lines, options })),
+    person: (seed, region) => residentName(seed, getNameBankOfRegion(region), seed & 1),
+    drawn: () => !weaponRig.playerWeapon.sheathed, danger: () => livingTravelEnemies() || raidDefendingHere() || exteriorFoes.foes.some((f) => !f.dead && f.ai?.isHostile && Math.hypot(f.ai.feet[0] - player.pos[0], f.ai.feet[2] - player.pos[2]) < 40),
+    crime: () => playerEntity.crimeCommitted, offence: () => { if (!playerEntity.crimeCommitted) setCrimeCommitted(playerEntity, CRIMES[TOWN_LAW_CRIME]); _spawnGuards(true); },
+    disgrace: (region, n) => changeLegalRep(playerEntity, region, n),
+    window: (ctrl) => { if (!isEnhanced()) return null; const w = createTownHallWindow(ctrl); return townTalk.showOverlay(w) === false ? null : w; },
+    pixel: () => { const p = playerTravelPixel(); return { px: p.x, py: p.y }; }, stealth: () => skillValue(playerEntity, SKILLS.Stealth), regionAt: (px, py) => (maps.getPoliticIndex(px, py) === 64 ? -1 : maps.getRegionIndexAt(px, py)), worksLand: (id) => seekWorksLand(id),
+    goods: { count: (g) => TOWN_GOODS[g].reduce((n, m) => n + offlineStoreCount(m.key), 0), take: (g, n) => { let left = n; for (const m of TOWN_GOODS[g]) { if (left <= 0) break; left -= spendOfflineStore(m.key, left); } return n - left; } },
+    reveal: (k) => { const [x, y] = k.split(',').map(Number), l = locationIndex.get(k), s = travelLocationSummaryAt(mapDict, x, y), id = s?.mapID ?? s?.mapId ?? l?.mapTableData?.mapId; if (id == null) return false; discoverLocation(id, { regionName: REGION_NAMES[maps.getRegionIndexAt(x, y)] ?? '', locationName: l?.name ?? '' }); return true; },
+    feet: () => player.feetAt(), ahead: () => [Math.sin(cam.yaw), Math.cos(cam.yaw)],
+    stand: (hit) => _standEncounterFoe(hit, player.feetAt()), inPool: (f) => exteriorFoes.foes.includes(f), remove: (f) => exteriorFoes.removeFoe(f), dead: () => !(playerEntity.health > 0),
+  }) : null;
+  setTownWorks(townPolitics ? townPolitics.works : null); setTownRiders(townPolitics ? townPolitics.riders : null);
+  setTownPrices(townPolitics ? townPolitics.prices : null);
+  const townHud = townPolitics ? createTownHud({ open: () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'TownHall' })), order: () => townPolitics?.nextOrder(), form: () => townPolitics?.nextForm() }) : null;
+  registerPlayerKillListener('town-politics', townPolitics ? (entity) => { if (entity?.mobileType === MOBILE_TYPES.Knight_CityWatch) townPolitics?.guardSlain(); else townPolitics?.foeSlain(); } : null);
+  window.addEventListener('keydown', (e) => { if (e.code === 'TownHall' && !e.repeat && playerSpawned && !townTalk.overlayActive && !modes?.overlayHeld) { if ((modes?.mode ?? 'exterior') === 'exterior') townPolitics?.open(); else townTalk.say(t('dff.town.outside', 'Go out into the street first.'), 5); } });
   if (cityEvents) invasionField = createInvasionField({
     now: cityNowMs, events: () => cityEvents.invasions(), send: (w) => cityEvents.send('i', w), cue: cityLaugh, renderer,
     pixel: () => (cityStreet() ? playerTravelPixel() : null), pool: () => (cityStreet() ? exteriorFoes : null), player: playerEntity,
@@ -32658,6 +32705,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     },
     triggerWildernessEncounter: (kind, forcedEventId = null) => triggerWildernessEncounter(kind, forcedEventId),
     redMoon: (what) => redMoon?.force(what) ?? null,
+    townPolitics: (what, arg) => townPolitics?.force(what, arg) ?? null,
     spawnStarfall: (opts) => starfall?.spawnDebugStar?.(opts) ?? null,
     clearStarfall: () => starfall?.clearDebugStar?.(),
     starfallStatus: () => starfall?.debugStatus?.() ?? null,
@@ -35702,6 +35750,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     if (csaRuntime && walkMode && playerSpawned && !modes?.transitioning && !travelView?.active && hccActionPressed('ShipHold')) holdDoor.press();
     if (navalOn() && hccActionPressed('ShotCycle')) naval?.cycleShot?.(1);   // SHOT-KINDS: the guns' load, from its key (at a helm with guns - the host's own test)
     shipFlags.frame();   // SHIP-COLOURS: the flags flown this frame, and the pennants they replace
+    if (townPolitics && playerSpawned) { try { townPolitics.frame(gamePaused() ? 0 : dt); townHud?.draw((modes?.mode ?? 'exterior') === 'exterior' && !townTalk.overlayActive && !townTalk.hudHidden ? townPolitics.hud() : null); } catch (e) { console.warn('[town politics] frame', e?.message ?? e); } }   // TOWN-POLITICS: in every mode - its prices are asked indoors
     if (redMoon && playerSpawned) redMoon.frame(gamePaused() ? 0 : dt);   // RED-MOON: in every mode - its day turns indoors too
     saddleDrawPanel();   // STEED-UI: the saddle panel, as the helm's below - every mode, so a door takes it down
     csaDrawHelmPanel();   // CSA-L: the helm panel, once a frame in every mode

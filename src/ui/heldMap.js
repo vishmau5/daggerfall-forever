@@ -82,6 +82,7 @@
 // answers Enter and E, the fee is asked with the pick.
 // ═══════════════════════════════════════════════════════════════════
 
+import { landPicture } from './realmMap.js';   // TOWN-POLITICS
 import { MAP_WIDTH, MAP_HEIGHT } from '../formats/woodsFile.js';
 import { REGION_NAMES, longitudeLatitudeToMapPixel, patchRegionIndex } from '../formats/mapsFile.js';
 import { theatreOfRegion } from '../formats/mapsTables.js';
@@ -126,6 +127,7 @@ import {
   paintInkMarks,   // AUDIT TESA II M4: the zone's halls, inked over its fog
   viewCentredOn, zoomAt, toPaper, toMap, BAND_MARKS, PARTY_LABEL_STACK, GATE_RING_MIN_PX,
   markKind, markInks, mapKeyGroups, KIND_WORD, paintKeyChip, KEY_CHIP_PX,   // MAP-KEY: the key, and each kind in its classic hue
+  STANCE_INK,   // TOWN-POLITICS
   PEN,   // AUDIT GUIDE U16: the followed quest's diamond is the pen's ink, in the legend as on the sheet
   penOf,   // AUDIT FB1031 W2: the witnessed ground's cull, where it has no bitmap
 } from './ink/inkMap.js';
@@ -1005,6 +1007,7 @@ export class HeldMapWindow {
     this._clock += dt;
     if (this._findMeT > 0) { this._findMeT -= dt; this._dirty = true; }
     { const hs = (this.deps.wildDungeons?.() ?? []).map((h) => h.key).join(','); if (hs !== (this._hallSig ?? '')) { this._marksDirty = true; this._dirty = true; this._hallSig = hs; } }   // PVPDUNGEONS: a new day's halls re-mark the sheet
+    if (this.deps.stanceKey && (this._stanceT = (this._stanceT ?? 0) - dt) <= 0) { this._stanceT = 0.5; const k = this.deps.stanceKey(); if (k !== (this._stanceKey ?? '')) { this._stanceKey = k; this._marksDirty = true; this._dirty = true; this._renderLegend(); } }   // TOWN-POLITICS: a town won, lost or allied while the map stands open
     // PVPDUNGEONS: the crows and the flames move - the overlay alone (the kept layer is one drawImage), at FX_HZ, and only
     // while there is something moving: crows over a hall, or the pointer on the zone on the world map
     if (this.deps.wildGiants && this.deps.wildMask?.()) { const gb = Math.floor(this._clock * 2); if (gb !== this._giantBeat) { this._giantBeat = gb; this._dirty = true; } }   // ZONE-GIANTS: they walk - the sheet redrawn twice a second
@@ -1435,6 +1438,7 @@ export class HeldMapWindow {
           markedMapId: this._it ? -1 : this.markedMapId,   // AUDIT IT1 C1: the mod's maps draw no mark
           markColor: rgbaCss(this._to?.settings?.markLocationColor),
           inks: this._markInks(),   // MAP-KEY: each kind in its classic dot's hue, or the pen with no palette
+          land: this.deps.lands ? () => this._landPictures() : null,   // TOWN-POLITICS
           continent: this._tamriel && onContinent(env.view.scale, this._bayFit()),   // REGION-LINES: out on the continent the Bay's capitals stand in the continent's layer
         };
         // AUDIT TESA II M4: the zone's halls (PVPDUNGEONS: the day's halls, the Bay painter's own place rows) are inked OVER
@@ -2086,6 +2090,7 @@ export class HeldMapWindow {
         nameOf: (s) => this._summaryName(s),
         hubAt: (s) => this.deps.hubAt?.(s) ?? null,   // HUB1: online, the region's hub flies its pennant
         seatAt: (s) => this.deps.seatAt?.(s) ?? null,   // SEAT1a: online, while the seats are open, a seat's ring
+        stanceAt: this.deps.stanceAt,   // TOWN-POLITICS: ally, enemy and the rest, a ring round each settlement
         carriageAt: (s) => !!this.deps.carriageAt?.(s),   // OW-HUBS: a carriage at the town's gate - its wheel
       }).map((m) => (m.summary?.wildHall ? { ...m, kind: 'hall', wildHall: m.summary.wildHall } : m));
     }
@@ -2478,7 +2483,12 @@ export class HeldMapWindow {
     if (!leg) return;
     leg.innerHTML = '';
     const trav = this._trav.filter((t) => playersOnMaps() && playerShown(t));   // OW-WHO; MAP-PLAYERS: the legend speaks for the players the sheet draws
-    if (!this._party.length && !this._gate && !this._gates.length && !this._serpent && !this._sds?.length && !this._arch && !this._ketches.length && !this._bounties.length && !this._revenants.length && !this._raids.length && !this._stars.length && !this._starRings.length && !this._fissures.length && !trav.length && !this._quests.length && !this._pois.length && !this._seaSites.length && !this._witnessed.length && !this._vendor && !this._lodes.length) { leg.classList.toggle('open', false); leg.style.display = 'none'; return; }
+    if (!this._stanceKey && !this._party.length && !this._gate && !this._gates.length && !this._serpent && !this._sds?.length && !this._arch && !this._ketches.length && !this._bounties.length && !this._revenants.length && !this._raids.length && !this._stars.length && !this._starRings.length && !this._fissures.length && !trav.length && !this._quests.length && !this._pois.length && !this._seaSites.length && !this._witnessed.length && !this._vendor && !this._lodes.length) { leg.classList.toggle('open', false); leg.style.display = 'none'; return; }
+    if (this._stanceKey) for (const [id, word] of Object.entries(this.deps.stanceWords?.() ?? {})) {   // TOWN-POLITICS: the settlements' rings
+      const dot = el('span', 'hmlegdot');
+      dot.style.background = STANCE_INK[id];
+      leg.append(dot, el('span', 'hmlegtext', word));
+    }
     if (this._party.length) {
       const dot = el('span', 'hmlegdot');
       dot.style.background = this._party.some((m) => m.online) ? PARTY_MARK_CSS : PARTY_OFFLINE_CSS;
@@ -3089,6 +3099,18 @@ export class HeldMapWindow {
     const summary = locationSummaryAt(this.deps.mapDict, q.px, q.py);
     if (!summary || !this._discovered(summary)) return null;
     return { x: q.px + 0.5, y: q.py + 0.5, colorIndex: 11, kind: 'city', name: '', summary };
+  }
+
+  /** TOWN-POLITICS: the realms' ground (ui/realmMap.js), a picture a region, painted again only when an owner changes. */
+  _landPictures() {
+    const kept = (this._landKept ??= new Map()), out = [];
+    for (const l of this.deps.lands?.() ?? []) {
+      const id = l.sig.split('|')[0];
+      let p = kept.get(id);
+      if (!p || p.sig !== l.sig) kept.set(id, p = { sig: l.sig, canvas: landPicture(l.cells, l.look, 255), x0: l.cells.x0, y0: l.cells.y0, w: l.cells.w, h: l.cells.h });
+      if (p.canvas) out.push(p);
+    }
+    return out;
   }
 
   /** EVENT-TIP: the gate's ring under the cursor - it marks an AREA (bible World-Bosses.md section 2), so anywhere
@@ -4537,10 +4559,12 @@ export class HeldMapWindow {
       // control, a seat's lines after the town's (deps.townTipAt, net/townEconLaw.js townTipOf)
       const rawCard = this.deps.townTipAt?.(m.summary) ?? (m.seat ? seatTipOf(m.seat) : null);
       const riskLine = getRegionRiskLine(m.summary.regionIndex, { online: this._zoneLaws() });
-      const card = riskLine
+      const stand = m.stance ? this.deps.stanceCard?.(Math.floor(m.x), Math.floor(m.y)) ?? null : null;   // TOWN-POLITICS: what it is to the player, its lord and soldiers
+      const first = [...(stand ?? []), ...(riskLine ? [riskLine] : [])];
+      const card = first.length
         ? (rawCard
-          ? { ...rawCard, lines: [riskLine, ...(rawCard.lines ?? [])] }
-          : { title: name, lines: [riskLine] })
+          ? { ...rawCard, lines: [...first, ...(rawCard.lines ?? [])] }
+          : { title: name, lines: first })
         : rawCard;
       const tip = card ? readTip(card, { textMax: SEAT_TIP_TEXT_MAX, linesMax: TOWN_TIP_LINES_MAX }) : null;
       return { label: (region && name ? `${region} : ${name}` : name) + hub + (tier ? ` (${tier})` : ''), cursor: 'pointer', ...(tip ? { tip } : {}) };

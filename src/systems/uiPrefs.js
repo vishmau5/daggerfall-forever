@@ -169,6 +169,7 @@ export const PREF_DEFAULTS = Object.freeze({
   // a control; off is DFU's linear cursor, on both skins
   padCursorAssist: true,
   dodgeTap: true,   // BF-DODGE: double-tap a direction to dodge
+  bodyWeight: true,   // BODY-WEIGHT: foes rock, reel, go down and get up by the weight of a blow (combat/bodyWeight.js)
   bfDeathFall: true,   // BF-COMBAT1: a slain enemy tips over before its corpse shows (combat/bunnyfall/deathFall.js)
   bfGlance: true,   // BF-COMBAT1: Dodging and Agility turn some landed blows into glances (combat/bunnyfall/glance.js)
   bfCleave: true,   // BF-COMBAT1: a two-handed blow carries into the bodies beside (combat/bunnyfall/meleeCleave.js)

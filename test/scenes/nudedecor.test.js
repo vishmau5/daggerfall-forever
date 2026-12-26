@@ -185,6 +185,7 @@ const PERSON_HOSTS = Object.freeze([
   'src/scenes/world.js',            // NUDE-FLATS: every flat a streamed pixel batches, its street people
   'src/scenes/worldModes.js',       // NUDE-FLATS: a quest's person
   'src/systems/gear/homestead.js',   // HOMESTEAD: a homestead's steward (and its hearths' flames)
+  'src/scenes/townWorksHost.js',   // TOWN-POLITICS: the soldiers before a barracks and on a training ground
 ]);
 /** EVERY OTHER HOST, and why it draws no person - a claim, so it says what it draws instead. */
 const NO_PERSON = Object.freeze({

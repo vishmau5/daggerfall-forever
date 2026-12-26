@@ -119,8 +119,8 @@
 
   // NET-BTN: the buttons the chat box stands on the screen in co-op and online play. The game writes their class names
   // itself, so they are found by them. Chat has two (the second one while the chat lines are hidden): one place for both.
-  var NET_BTN = ['.dfchat button.dfchat-open', '.dfchat button.dfchat-show', '.dfchat button.dfchat-social-out', '.dfchat button.dfchat-here'];
-  var NET_CAP = NET_BTN.slice(0, 3);
+  var NET_BTN = ['.dfchat button.dfchat-open', '.dfchat button.dfchat-show', '.dfchat button.dfchat-social-out', '.dfchat button.dfchat-here', 'button.town-open'];
+  var NET_CAP = NET_BTN.slice(0, 3).concat(NET_BTN[4]);
   var SETTINGS = 'dagger.settings.v1'; // { Video: { TargetFrameRate: "30" }, ... }
   var PREFS = 'dagger.ui.v1';          // { renderScale: 0.75, fxaa: false, ... }
   var MARK = 'dff.android.preset';     // which preset the player picked
@@ -946,7 +946,7 @@
     ['menu', 'Menus', [
       ['Character', '', 'CharacterSheet'], ['Inventory', '', 'Inventory'],
       ['Status', '', 'Status'], ['Logbook', '', 'LogBook'], ['Notebook', '', 'NoteBook'],
-      ['Map', '', 'AutoMap'], ['Travel map', '', 'TravelMap'], ['Travel view', '', 'TravelView'],
+      ['Town hall', 'lord, laws, wars', 'key:TownHall'], ['Map', '', 'AutoMap'], ['Travel map', '', 'TravelMap'], ['Travel view', '', 'TravelView'],
       ['Quick save', '', 'QuickSave'], ['Quick load', '', 'QuickLoad'],
       ['Professions', '', 'Professions'], ['Screenshot', '', 'PrintScreen'], ['Menu', '', 'key:Escape'],
       ['HUD layout', 'move HUD pieces', 'key:AltLeft+KeyU'],
@@ -1647,7 +1647,7 @@
       p_LT: [0.19, 0.1], p_LB: [0.19, 0.26], p_Up: [0.2, 0.47], p_Left: [0.14, 0.59], p_Right: [0.26, 0.59],
       p_Down: [0.2, 0.71], p_Start: [0.56, 0.2], p_Select: [0.44, 0.2], p_Console: [0.33, 0.2], p_Abil: [0.75, 0.4], p_Dial: [0.33, 0.42],
       // NET-BTN: clear of the touch buttons and of the on-screen controller
-      n_chat: [0.26, 0.4], n_social: [0.26, 0.2], n_here: [0.5, 0.34] },
+      n_chat: [0.26, 0.4], n_social: [0.26, 0.2], n_here: [0.5, 0.34], n_town: [0.72, 0.47] },
     op: {},      // per-button opacity: key -> 0.1..1 (missing = use the global one)
     sz: {},      // update 122: per-button size: key -> 0.5..2 (x the global size)
     fit: 1,      // PHONE-FIT: the places are worked out from the screen (0: the ones saved before it, as they were)
@@ -1668,7 +1668,7 @@
       p_Dial: ['L', 112, 106], p_Up: ['L', 190, 126], p_Left: ['L', 146, 170], p_Right: ['L', 234, 170], p_Down: ['L', 190, 214],
       p_RT: ['R', 46, 42], p_RB: ['R', 46, 118], mystichud: ['R', 156, 39], p_Abil: ['R', 112, 106], mysticbtn: ['R', 166, 106], actbtn: ['R', 220, 106],
       p_Y: ['R', 112, 176], p_X: ['R', 160, 222], p_B: ['R', 64, 222], p_A: ['R', 112, 268],
-      n_social: ['R', 152, 322], n_chat: ['R', 198, 322], n_here: ['C', 0, 118]
+      n_social: ['R', 152, 322], n_chat: ['R', 198, 322], n_here: ['C', 0, 118], n_town: ['R', 214, 170]
     },
     thumb: {   // for two thumbs: everything a fight needs round the right thumb, Attack the biggest
       p_RB: ['R', 82, 276, 1.45], p_LT: ['R', 162, 292], p_LB: ['R', 164, 224, 0.9], p_Y: ['R', 44, 196, 0.95], p_A: ['R', 104, 196, 0.95],
@@ -1676,7 +1676,7 @@
       mystichud: ['R', 110, 39], p_Abil: ['R', 158, 106], mysticbtn: ['R', 212, 106], actbtn: ['R', 218, 173, 0.92],
       p_Start: ['L', 40, 34], p_Console: ['L', 86, 34], p_Select: ['L', 132, 34], p_Dial: ['L', 46, 106],
       p_Up: ['L', 190, 66], p_Left: ['L', 146, 110], p_Right: ['L', 234, 110], p_Down: ['L', 190, 154],
-      n_social: ['L', 178, 322], n_chat: ['L', 224, 322], n_here: ['C', 0, 118]
+      n_social: ['L', 178, 322], n_chat: ['L', 224, 322], n_here: ['C', 0, 118], n_town: ['L', 98, 160]
     }
   };
   var FIT_KEY = /^(p_|n_)|^(actbtn|mysticbtn|mystichud)$/;   // the buttons it places
@@ -1851,7 +1851,7 @@
   // what each button means, by the game button's first face, the port button's key, or an added button's action
   var ICON_FACE = { '\u2191\u2191': 'up', 'Z': 'sword', '\u2694': 'sword', 'E': 'hand', 'Crouch': 'down', 'Rest': 'heart',
     'Pack': 'bag', 'Tech': 'star', 'Hook': 'hook', 'G': 'shield', '\u25c6': 'compass', '\u2261': 'home', '\u263a': 'smile' };
-  var ICON_KEY = { fn: 'gear', tech: 'star', atk: 'sword', block: 'shield', actbtn: 'hand', mysticbtn: 'energy', n_chat: 'bubble', n_social: 'people' };
+  var ICON_KEY = { fn: 'gear', tech: 'star', atk: 'sword', block: 'shield', actbtn: 'hand', mysticbtn: 'energy', n_chat: 'bubble', n_social: 'people', n_town: 'home' };
   var ICON_TARGET = { Crouch: 'down', Dodge: 'energy', dodge: 'energy', GrapplingHook: 'hook', Jump: 'up', Rest: 'heart', Guard: 'shield',
     BlockParry: 'shield', SwingWeapon: 'sword', ReadyWeapon: 'sword', Inventory: 'bag', ActivateCenterObject: 'hand',
     Interact: 'hand', QuickDial: 'compass', 'key:Escape': 'home', 'key:Backquote': 'console', WeaponTechnique: 'star',
@@ -1979,7 +1979,7 @@
   // every action the panel knows, by target: [name, target]
   function allActions() {
     var seen = {}, out = [['Dodge', 'dodge'], ['Racial ability', 'Ability7'], ['Abilities wheel', 'wheel:abil'], ['Quick dial (slide)', 'rose:dial'], ['Actions', 'pop:act'], ['Horse & boat', 'pop:ride'], ['Tools', 'pop:sys'], ['Quick dial wheel', 'wheel:dial'], ['Interaction mode', 'game:mode'],
-      ['Player menu', 'game:social'], ['Console', 'key:Backquote']];
+      ['Player menu', 'game:social'], ['Town hall', 'key:TownHall'], ['Console', 'key:Backquote']];
     out.forEach(function (o) { seen[o[1]] = 1; });
     TABS.forEach(function (tab) {
       if (!tab[2] || !tab[2].forEach) return;
@@ -4337,7 +4337,7 @@
     }
     function popSections(kind) {
       if (kind === 'sys') {   // update 133: the Console button's box - the tools the Tool button used to open
-        return [['Tools', [['Console', 'the game\'s', 'key:Backquote'], ['Commands', 'Cmd', 'tab:cmd'], ['Co-op', '', 'tab:coop'],
+        return [['Tools', [['Town hall', '', 'key:TownHall'], ['Console', 'the game\'s', 'key:Backquote'], ['Commands', 'Cmd', 'tab:cmd'], ['Co-op', '', 'tab:coop'],
           ['Layout', '', 'tab:layout'], ['Heat', 'settings', 'tab:heat'], ['Controller', 'keys', 'tab:pad'], ['Saves', '', 'tab:saves'],
           ['All tools', 'every tab', 'tab:menu']]]];
       }
@@ -5136,7 +5136,7 @@
     document.body.appendChild(editbar);
 
     var selected = null;
-    var NAMES = { fn: 'Tool', tech: 'Tech', atk: 'Attack', block: 'Block', actbtn: 'Action', n_chat: 'Chat', n_social: 'Social', n_here: 'Play here', mysticbtn: 'Mystic', mystichud: 'Akaviri Art' };
+    var NAMES = { fn: 'Tool', tech: 'Tech', atk: 'Attack', block: 'Block', actbtn: 'Action', n_chat: 'Chat', n_social: 'Social', n_here: 'Play here', n_town: 'Town', mysticbtn: 'Mystic', mystichud: 'Akaviri Art' };
     function select(key) {
       if (selected && movable[selected]) movable[selected].classList.remove('dff-sel');
       selected = key && movable[key] ? key : null;
@@ -5251,6 +5251,17 @@
     };
     // NET-BTN: the chat box's buttons join the layout editor as the game's own do. Built anew with each scene.
     function tuneNetButtons() {
+      // TOWN-POLITICS: the Town button of the game's screen (src/ui/townHud.js), there in a settlement
+      var town = document.querySelector('button.town-open');
+      if (town && !town._dffTwins) {
+        town._dffTwins = [town];
+        makeMovable('n_town', town);
+        movable.n_town = town;
+        place('n_town');
+        town.dataset.dffName = 'Town';
+        town.style.setProperty('--dff-pad-bg', 'url(' + ICON_ART.home + '), url(' + PAD_ART.Abil + ')');
+        setIcon(town, 'home');
+      }
       var chat = document.querySelector('.dfchat');
       if (!chat) return;
       var open = chat.querySelector('.dfchat-open'), show = chat.querySelector('.dfchat-show');

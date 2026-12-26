@@ -700,6 +700,7 @@ export function buildInkModel(deps) {
  * @param {{ summaries?: Iterable<any>, filters?: any,
  *   isDiscovered?: (summary: any) => boolean, nameOf?: (summary: any) => string,
  *   isPort?: (summary: any) => boolean, hubAt?: (summary: any) => any, seatAt?: (summary: any) => any,
+ *   stanceAt?: (px: number, py: number) => string | null,
  *   carriageAt?: (summary: any) => boolean }} deps   OW-HUBS: `carriageAt` - a carriage stands at the town's gate
  */
 export function buildInkMarks({
@@ -710,6 +711,7 @@ export function buildInkMarks({
   isPort = () => false,
   hubAt = () => null,
   seatAt = () => null,
+  stanceAt = undefined, // TOWN-POLITICS
   carriageAt = () => false,
 }) {
   const opts = isDiscovered ? { isDiscovered } : {};
@@ -724,9 +726,13 @@ export function buildInkMarks({
     port: !!isPort(m.summary),
     carriage: !!carriageAt(m.summary), // OW-HUBS
     hub: hubAt(m.summary) ?? null,
+    ...stanceOfMark(stanceAt?.(Math.floor(m.x), Math.floor(-m.z))), // TOWN-POLITICS
     ...seatMarkOf(seatAt(m.summary)),
   }));
 }
+/** TOWN-POLITICS: what a settlement is to the player (systems/politics/townPolitics.js stance), on the map: the ring round its glyph. */
+export const STANCE_INK = Object.freeze({ mine: '#d9a520', ally: '#2f9e44', neutral: '#6f7f8f', hostile: '#e8730c', enemy: '#d01c1c', wild: '#5a3a20' });
+const stanceOfMark = (stance) => (stance && STANCE_INK[stance] ? { stance } : {});
 /** SEAT1a: a mark's seat and its marks - `{ seat, seatMark }`, or nothing for a place that is none. */
 const seatMarkOf = (seat) => (seat ? { seat, seatMark: seatMapMark(seat) } : {});
 
@@ -1250,6 +1256,13 @@ export function paintInkMarks(ctx, model, view, opts) {
   // restricts ship travel to ports (the classic page's ports button
   // shows under the same condition, TravelOptionsMapWindow.cs:148)
   const shown = BAND_MARKS[band] ?? BAND_MARKS.near;
+  if (opts.land && !opts.continent) {   // TOWN-POLITICS: whose the ground is, under every mark
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.globalAlpha = 0.42;
+    for (const l of opts.land()) { const [lx, ly] = toPaper(view, l.x0, l.y0); ctx.drawImage(l.canvas, lx, ly, l.w * view.scale, l.h * view.scale); }
+    ctx.restore();
+  }
   // REGION-LINES (2026-10-25, the owner: "daggerfall's clustered icons need to be fixed amd standardized across tamriel"):
   // out on the continent the Bay inks no mark of its own - its capitals stand with every other province's, in the
   // continent's layer (ui/tamrielInk.js bayCapitals) - and none of the ports' anchors, the carriage wheels, the hubs' and
@@ -1264,7 +1277,7 @@ export function paintInkMarks(ctx, model, view, opts) {
   const wheels = []; // OW-HUBS: [beside, x, y] - a carriage town's wheel, at every band, as a port's anchor
   for (const m of model.marks) {
     if (continent || !visible(m.x, m.y, reach)) continue;
-    const ink = shown.has(m.colorIndex);
+    const ink = shown.has(m.colorIndex) || (!!m.stance && m.stance !== 'neutral'); // TOWN-POLITICS: a friend or a foe shows from the first look
     if (ink) inked.push([m, ...toPaper(view, m.x, m.y)]);
     if (opts.ports && m.port) harbours.push([ink, ...toPaper(view, m.x, m.y)]);
     if (m.carriage) wheels.push([ink, ...toPaper(view, m.x, m.y), m]);
@@ -1274,6 +1287,8 @@ export function paintInkMarks(ctx, model, view, opts) {
     if (m.hub) paintHubCircle(ctx, x, y, markReach(m) - (m.seat ? SEAT_RING_PAD : 0), !!m.hub.capital);
   // SEAT1a (Seats-Arc 3.3): a seat's ring, in HUB1's order - under the glyph, round any hub's circle
   for (const [m, x, y] of inked) if (m.seatMark) paintSeatRing(ctx, x, y, markReach(m), m.seatMark);
+  // TOWN-POLITICS: whose a settlement is to the player - a neutral one's ring thin, for there are hundreds of them
+  for (const [m, x, y] of inked) if (m.stance) paintStanceRing(ctx, x, y, markReach(m), m.stance);
   for (const [m, x, y] of inked) paintGlyph(ctx, m.kind, x, y, true);
   for (const [m, x, y] of inked) {
     paintGlyph(ctx, m.kind, x, y, false, opts.inks?.[m.kind] ?? (m.kind === 'hall' ? HALL_INK : undefined)); // MAP-KEY: in its classic dot's hue, where there is a palette (PVPDUNGEONS: a hall its own)
@@ -1933,6 +1948,21 @@ export function paintSeatRing(ctx, x, y, r, mark) {
     ctx.fillStyle = mark.crown;
     ctx.fill();
   }
+}
+/** TOWN-POLITICS: one settlement's ring at paper (x, y). Skin. */
+export function paintStanceRing(ctx, x, y, r, stance) {
+  const quiet = stance === 'neutral';
+  ctx.beginPath();
+  ctx.arc(x, y, r + (quiet ? 2.5 : 3.5), 0, Math.PI * 2);
+  if (!quiet) {
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = STANCE_INK[stance];
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  ctx.strokeStyle = STANCE_INK[stance];
+  ctx.lineWidth = quiet ? 1.4 : 2.6;
+  ctx.stroke();
 }
 /** Paint one hub's circle at paper (x, y): the wash, then the rim. Skin. */
 export function paintHubCircle(ctx, x, y, r, capital = false) {

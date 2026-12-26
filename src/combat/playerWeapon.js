@@ -75,6 +75,7 @@ import { getItemHands } from '../systems/equip.js'; // TWO-HANDS: a hand's item 
 import { readSwing } from './swingLaw.js'; // TWO-HANDS: the striking weapon's weight and the Strength, for the off hand's burden
 import { liveStat } from '../systems/statMods.js'; // TWO-HANDS: the off hand's sureness reads the live Agility
 import { intentStrike, heavyStrike } from './bunnyfall/swingIntent.js';
+import { bodyStruck, cutLanded, flowTempo } from './bodyWeight.js';   // BODY-WEIGHT
 import { HEAVY, chargeLevel, heavyMult, heavyHoldS, heavySwingsOn } from './bunnyfall/heavySwing.js';
 import { holdFoe, bossLike } from './bunnyfall/kits/kitCore.js';
 
@@ -407,7 +408,7 @@ export class PlayerWeapon {
   get swingTempo() {
     if (this.techniqueBlow?.tempo > 1) return this.techniqueBlow.tempo;
     if (this.heavy != null) return HEAVY.tempo;
-    return 1;
+    return this.machine && !this.machine.isBow ? flowTempo(this, this.machine.state) : 1;   // BODY-WEIGHT: a cut that flows out of the last
   }
 
   /**
@@ -1379,6 +1380,10 @@ export class PlayerWeapon {
       if (!techOn(foe) && this.heavy != null && damage > 0) {
         damage = Math.max(1, Math.round(damage * heavyMult(this.heavy)));
         if (!bossLike(foe.entity)) holdFoe(foe, heavyHoldS(this.heavy));
+      }
+      if (damage > 0 && !playerBody(foe)) {   // BODY-WEIGHT: never a player's body
+        damage = bodyStruck(foe, damage, { weapon: this.strikingWeapon, state: this.machine.state, heavy: techOn(foe) ? null : this.heavy });
+        cutLanded(this, this.machine.state);
       }
       results.push({ foe, damage });
       this.onAttackResult?.({ foe, damage }); // WW1: OnAttackDamageCalculated's one consumer, the weapon widget's recoil

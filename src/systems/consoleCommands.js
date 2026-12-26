@@ -1045,6 +1045,13 @@ registerCommand(
 );
 
 registerCommand(
+  'town',
+  'Town politics where you stand: the town hall, who is lord, your name there, a war on it, an attack',
+  'town <open | status | lord | name <n> | war | attack <soldiers>>',
+  (args = []) => getDebugSceneContext()?.townPolitics?.(String(args[0] ?? 'status').toLowerCase(), args[1]) ?? 'Town politics is unavailable here (single player or private co-op, in the world).'
+);
+
+registerCommand(
   'encounter',
   'Trigger an immediate Living Tamriel encounter: encounter [random|wild|camp|merchant|adv|bandit|plea|nemesis|checkpoint|skirmish [EVT_ID]|war|naval]',
   'encounter [random|wild|camp|merchant|adv|bandit|plea|nemesis|checkpoint|skirmish [EVT_ID]|war|naval]',
