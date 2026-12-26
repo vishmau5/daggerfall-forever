@@ -218,7 +218,7 @@ test('ALLIANCE, COALITION: asked for, sworn, and at the wall unasked when a swor
 test('BANDITS: hired, paid by the day, sent to rob, beside the player in a fight', async () => {
   const g = await DIP(calm);
   g.hall(/My lands/); g.press(/Bandits/); g.press(/Hire 5/); assert.equal(g.S().band.n, 5); assert.equal(g.gold, 100000 - 200);
-  g.day++; await g.run(1); assert.equal(g.gold, 100000 - 210);
+  g.day++; await g.run(1); assert.equal(g.gold, 100000 - 210 + 250, 'and the first quest of the road paid');
   g.at = PLACES[1]; await g.run(1); g.hall(/Attack/); g.press(/Bandits: 5/); assert.equal(g.S().band.n, 0);
   await g.run(5); assert.ok(g.foes.some((f) => f.ally)); await g.winFight(); g.press(/Spare it/); assert.equal(g.S().band.n, 5, 'home again');
   assert.equal(g.pol.stance(104, 100), 'enemy');
@@ -574,4 +574,27 @@ test('THE NIGHT WAR: Crowns and Forebears strike each other now and then, the sa
 });
 test('THE SHAPES of the three schools stand within the land', () => {
   const [x0, x1, z0] = WORKS_LAND.training; for (let look = 1; look <= 3; look++) for (let level = 1; level <= 3; level++) { const m = buildWorksModel({ id: 'training', level, look }); assert.ok(m.positions.length > 1000); for (let i = 0; i < m.positions.length; i += 3) assert.ok(Number.isFinite(m.positions[i + 1]) && m.positions[i] >= x0 - 0.8 && m.positions[i] <= x1 + 0.8 && m.positions[i + 2] >= z0 - 0.8, `${look} ${level}`); }
+});
+const QS = () => _politicsForTests().solo.cq;
+test('THE CONQUEROR\'S ROAD: step by step, paid once, kept in the save, in the journal', async () => {
+  const { g, h } = await HALL(site); const road = () => g.pol.questEntries().find((e) => e.id === 'TOWNQ:road');
+  assert.match(road().name, /Swords for Hire/); assert.equal(road().questName, 'TOWN_ROAD'); CLEAN(g.pol.questEntries());
+  g.pol.force('bandits', 5); let had = g.gold; await g.run(2); assert.equal(g.gold, had + 250); assert.equal(QS().at, 1); assert.match(road().name, /Lawless Ground/); await g.run(3); assert.equal(g.gold, had + 250);
+  QS().ct.land = 1; await g.run(1); g.pol.force('lord'); g.pol.force('build', 1); await g.run(1); assert.equal(QS().at, 3);
+  g.at = PLACES[1]; await g.run(1); g.pol.force('attack', 60); await g.run(2); await g.winFight(); g.press(/Take|Rule|lord/i); await g.run(2); assert.equal(QS().ct.take, 1); assert.equal(QS().at, 4);
+  restoreModSaveRecords(JSON.parse(JSON.stringify(modSaveRecords()))); assert.equal(QS().at, 4); assert.match(road().name, /Friend at the Border/);
+  g.pol.open(); CLEAN(h.ctrl.view('quests')); assert.ok(h.ctrl.tabs().some((x) => x.id === 'quests'));
+  QS().at = 11; assert.equal(road(), undefined); CLEAN(h.ctrl.view('quests'));
+});
+test('JOBS: a lord asks, the player takes it on, it is paid, given up, or comes too late', async () => {
+  const tracked = [], { g, h } = await HALL({ ...site, track: (id) => tracked.push(id) }); QS().at = 11;
+  const jobs = () => g.pol.questEntries(), asks = () => { g.pol.open(); return h.flat('quests').filter((b) => b.type === 'acts' && b.items.some((x) => /Take the job/.test(x.label))); };
+  let kinds = new Set();
+  for (let d = 0; d < 120 && kinds.size < 3; d += 6) { g.day = 1000 + d; for (const p of PLACES.slice(0, 4)) { g.at = p; _politicsForTests().solo.wars = []; await g.run(1); if (!asks().length) continue; CLEAN(h.ctrl.view('quests')); QS().jobs = []; asks()[0].items[0].act(); const j = QS().jobs[0]; kinds.add(j.type); CLEAN(jobs()); assert.equal(jobs()[0].messages[0].townPlace.name, PLACES.find((x) => L.keyOf(x) === j.k).name); assert.notEqual(j.type === 'send' ? 0 : j.k, j.giver); } }
+  assert.ok(kinds.size >= 2, [...kinds].join()); assert.ok(tracked.length && tracked[0].startsWith('TOWNQ:'));
+  const giver = L.keyOf(PLACES[0]), k = L.keyOf(PLACES[1]), job = (x) => ({ id: `t${Math.random()}`, giver, k, end: g.day + 20, n: 9, need: 0, got: 0, ...x });
+  g.at = null; QS().jobs = [job({ type: 'take' })]; let had = g.gold, name = g.rep(PLACES[0]); _politicsForTests().solo.rec[k] = { ..._politicsForTests().solo.rec[k], l: { me: 'me1', name: 'V' } }; await g.run(1); assert.ok(g.gold > had); assert.equal(QS().jobs.length, 0); assert.ok(g.rep(PLACES[0]) > name);
+  QS().jobs = [job({ type: 'send', k: giver, need: 3 })]; await g.run(1); assert.equal(QS().jobs.length, 1); name = g.rep(PLACES[0]); had = g.gold; g.day += 21; await g.run(1); assert.equal(QS().jobs.length, 0); assert.ok(g.gold <= had);
+  QS().jobs = [job({ type: 'weaken', k: L.keyOf(PLACES[2]), need: 0 })]; const n = QS().jobs.length; h.flat; g.at = PLACES[0]; await g.run(1); g.pol.open(); h.act('quests', /Give it up/); assert.equal(QS().jobs.length, n - 1);
+  restoreModSaveRecords({ [POLITICS_VENDOR]: { v: 1, solo: { cq: { at: 99, jobs: [{ id: 1 }, 'x', null], ct: { take: 'z' }, gone: { a: 'b' } } } } }); assert.deepEqual(QS().jobs, []); g.pol.questEntries();
 });

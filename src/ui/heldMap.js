@@ -153,6 +153,7 @@ import { tamrielInkFor, paintTamrielInk, paintPastBay, pastBayStamp, tamrielHove
 import { foundMadePlaces, discoveryGeneration } from '../systems/discovery.js';   // FIND-FOUND: the places past the Bay found, and when that moves
 import { eventWay } from '../systems/eventBoard.js';   // AUDIT FIND-FOUND F1: a homonym's way from the player, the board's own words
 import { tamrielFrameInBay, inBay } from '../world/tamriel/tamrielFrame.js';
+import { tamrielSheetFrame } from '../world/tamriel/twoLands.js';   // TWO-LANDS: the sheet no wider than the lands on it
 import { tamrielLandVersion } from '../world/tamriel/tamrielLand.js';   // TAMRIEL3: the trace's version, in the static key
 import { arenaPlacesVersion } from '../world/arenaPlaces.js';   // TESA1: the places' version past the Bay, beside it
 import { arenaRoadsVersion } from '../world/arenaRoads.js';   // TESA13: and the roads past the Bay, landing while it stands (AUDIT TESA II M9: the tick's word)
@@ -1390,7 +1391,7 @@ export class HeldMapWindow {
       size: () => this._size,
       // TAMRIEL1: the box the view may pan over is the whole continent's frame, in the Bay's own coordinates (the Bay
       // at 0..1000, 0..500 inside it) - the Bay's pixels, picks, marks and range checks never move
-      frame: () => (this._tamriel ? tamrielFrameInBay() : null),
+      frame: () => (this._tamriel ? tamrielSheetFrame() : null),
       ensure: () => this._ensureWorldModel(),
       // AUDIT FB1031 W2: the kept layer's key is the marks' and the witnessed ground's read - the marks' bake reads its own
       staticKey: () => {
@@ -2344,7 +2345,7 @@ export class HeldMapWindow {
    *  since WW-C2) is up; the Bay's own sheet else. One box for every reader, so no mark the sheet can draw is dropped by a
    *  bound the sheet does not have. */
   _marksBox() {
-    return this._tamriel || this._zoneMap ? tamrielFrameInBay() : { x0: 0, y0: 0, w: this._size.width, h: this._size.height };
+    return this._zoneMap ? tamrielFrameInBay() : this._tamriel ? tamrielSheetFrame() : { x0: 0, y0: 0, w: this._size.width, h: this._size.height };
   }
 
   // ── SOC6: THE PARTY ON THE MAP ─────────────────────────────────

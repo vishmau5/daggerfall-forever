@@ -685,7 +685,7 @@ export function createQuestBridge(ctx, { label = 'host' } = {}) {
     // a uid a later quest could be minted under (the uid counter is re-derived from the loaded quests, Q4-iv)
     if (questTracker.pinned != null) {
       const q = machine.quests.get(Number(questTracker.pinned));
-      if (!q || q.questComplete || isShelved(q)) questTracker.pinned = null;   // QUEST-SHELF: one set aside is let go too
+      if (/^\d+$/.test(String(questTracker.pinned)) ? !q || q.questComplete || isShelved(q) : questTracker.views.length > 0 && !questTracker.shown()) questTracker.pinned = null;   // TOWN-POLITICS: a quest of a host's own (a conquest, a bounty, a hunt) is no quest of the machine's - it is let go when the log holds it no more   // QUEST-SHELF: one set aside is let go too
     }
     if (!follow && (questTracker.views.length || questTracker.follow != null)) questTracker.forget();
     if (!herald && !follow) { lookedLast = false; return; }

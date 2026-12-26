@@ -516,7 +516,7 @@ test('TAMRIEL1 sweep: the window paints the continent AFTER the Bay\'s ink and u
   assert.match(sheet, /const continentOn = this\._tamriel \|\| this\._zoneMap;/, 'the zone map always on the continent');   // PIN MOVED (ZOOM-FAST): the sheet's three parts read it
   // PIN MOVED (ZONE-NAMES-OVER): the zone over the continent's land and under its names - painted through its `under`, else after it
   assert.match(sheet, /part: 'over', under: paintZone, nameless: zoneMask \? \(c\) => wildInside\(zoneMask, c\.x, c\.y\) : null \}\);\n\s+if \(!zoneDone\) paintZone\(\);/, 'the zone over the continent (PIN MOVED, AUDIT TESA II M6: the zone map\'s cities named by the zone map)');
-  assert.match(sheet, /frame: \(\) => \(this\._tamriel \? tamrielFrameInBay\(\) : null\)/, 'the frame through the sheet, off when the switch is');
+  assert.match(sheet, /frame: \(\) => \(this\._tamriel \? tamrielSheetFrame\(\) : null\)/, 'the frame through the sheet, off when the switch is');
   assert.match(sheet, /homeView: \(lim\) => \(this\._tamriel && lim/, 'the home view is the Bay\'s fit while the frame is round it');
   assert.match(sheet, /band: env\.band,\n/, 'the band is the band');
   assert.match(sheet, /continent: this\._tamriel && onContinent\(env\.view\.scale, this\._bayFit\(\)\),/, 'the flag the Bay\'s ink thins for');

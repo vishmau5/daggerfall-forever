@@ -259,6 +259,7 @@ function saidOf(message, symbolName) {
  * map, and not where the player already is.
  */
 export function entryTarget(message, where = {}) {
+  if (message?.townPlace) return townTarget(message.townPlace, where);
   // A raw token array (a host's filed entry, a test's fixture) has no resources to name: it points nowhere.
   if (typeof message?.getTextTokens !== 'function') return null;
   let place = lastPlaceMentionedInMessage(message, QUIET_ROLL);
@@ -314,6 +315,12 @@ export function entryTarget(message, where = {}) {
           }
         : null,
   };
+}
+
+/** TOWN-POLITICS: a conquest quest's place - a settlement or a lawless place of the Bay's own map, named outright, so always on it. */
+function townTarget(p, where) {
+  const here = !!where.currentLocationName && where.currentLocationName() === p.name, regionName = REGION_NAMES[p.region] ?? '';
+  return { symbol: null, kind: null, locationName: p.name, regionName, buildingName: null, building: null, onMap: true, here, find: here ? null : { regionIndex: p.region, regionName, locationName: p.name } };
 }
 
 /** QUEST-TOWN: the Place a person the message names stands at (`place npc ... at`), where NEAR-SITE took it in another

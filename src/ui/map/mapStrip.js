@@ -39,6 +39,7 @@
 // the laws below are exercised with nothing rendered.
 // ═══════════════════════════════════════════════════════════════════
 
+import { twoLands } from '../../world/tamriel/twoLands.js';   // TWO-LANDS: no Tamriel to name
 import { MAP_SHEETS, sheetsFor, openOn } from '../../systems/map/mapTabs.js';
 import { PEN, HALO_PEN, NAME_FACE } from '../ink/inkMap.js';
 import { t } from '../../systems/textManager.js'; // AUDIT TAMRIEL-WIDE D3: the tabs in the player's language
@@ -68,7 +69,7 @@ export function sheetTitle(sheet, context, continent = false) {
   if (sheet === 'automap')
     return context === 'building' ? t('map.sheet.interior', 'Interior') : t('map.sheet.dungeon', 'Dungeon');
   if (sheet === 'town') return t('map.sheet.town', 'Town');
-  return continent ? t('map.sheet.tamriel', 'Tamriel') : t('map.sheet.bay', 'The Bay');
+  return continent && !twoLands() ? t('map.sheet.tamriel', 'Tamriel') : t('map.sheet.bay', 'The Bay');
 }
 
 /** The face the tabs are lettered in - the sheet's own, at the strip's

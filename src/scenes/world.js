@@ -374,6 +374,8 @@ import { tamrielBiomeAt, biomeStamp } from '../world/tamriel/tamrielBiomes.js'; 
 import { faunaBandAt, installTamrielFauna, bandGroundPastBay } from '../systems/tamrielFauna.js';   // TESA-BIOME: each zone's wild, on the encounter tables' door; AUDIT TESA II F6: its bands' ground
 import { etherWoods, etherClimateIndex, etherPoliticIndex, etherFrame, inEther, inEtherLaw, onBayOrEther, isleAt, islesNear, veilhaven, ETHER_SEA_NAME, ETHER_SEA_TITLE, CROSS_X, etherLight, ETHER_KEY_TINT } from '../world/ethericSea.js';   // ETHER-SEA: the Eltheric Ocean's ground and its box
 import { etherTemplates, etherTemplateOf, synthesizeEtherLocation, etherPlaceIsle, etherPlaceRows, ETHER_REGION, ETHER_REGION_NAME, isEtherPlaceId } from '../world/etherPlaces.js';   // ETHER-PLACES: the isles' towns and ruins; ETHER-OW: their pixels and far rows, the Overworld's
+import { keepTwoLands, setTwoLands } from '../world/tamriel/twoLands.js';   // TWO-LANDS
+import { setStoryOffHere } from '../systems/quest/storyOff.js';   // STORY-OFF
 import { tamrielFrameInBay, inBay, inBay as onTheBay } from '../world/tamriel/tamrielFrame.js';   // TAMRIEL2: the frame the world streams over, and the Bay's own ground (WW3 reads it as inBay, TESA as onTheBay)
 import { createLandforms, landformSites, landformClimates } from '../world/landforms.js';
 import { fortPlaces as bfFortPlaces } from '../world/forts/fortWorld.js';   // BF-FORTS2
@@ -1584,6 +1586,9 @@ export async function bootWorld(canvas, renderer, params, status) {
   const realmRefused = params.has('online') && !realmBoot && !realmNew;
   if (realmRefused) { params.delete('online'); publishBootParams(params); }
   privateHost?.online();
+  // TWO-LANDS, STORY-OFF: alone and among friends, never on a public server; friends stand on one land, so there the switch is not asked
+  setTwoLands(privateHost ? true : !params.has('online') && getPref('twoLands') !== false);
+  setStoryOffHere(!!privateHost || !params.has('online'));
   const cloudPlay = params.has('online') && !privateHost;   // CO-OP: online, with the account service behind it - a private server has none
   /** The playing tab's session over the realm character (systems/realmSaves.js): every save of it is the service's
    *  checkpoint (the composers' sink, scenes/shared.js realmSaveSink), and its end - another tab joined it, it was
@@ -7767,6 +7772,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     preloadTamrielTrace({ fetchBytes, palette }).then(async (trace) => {
       if (!trace) { console.warn('[tamriel] the picture traced to nothing; the authored continent stands'); return; }
       const fit = await keptBayFit({ bayLand: (x, y) => !isWaterPixel(filedClimate(x, y, maps.getClimateIndex(x, y)), filedHeight(x, y, woods.getHeightMapValue(x, y))), trace });   // AUDIT FOUNDATION II L1: the Bay as it came
+      trace = keepTwoLands(trace);   // TWO-LANDS: once the Bay is fitted on the whole picture
       const fitPx = fit ? { ox: fit.ox * fit.ppu, oy: fit.oy * fit.ppu, ppu: fit.ppu } : null;
       terrainGen.setTamriel({ trace, fit: fitPx });
       StreamingWorldState.frame = tamrielLand ? tamrielFrameInBay() : null;
@@ -21490,7 +21496,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     const baseQuestLog = questBridge.questLog.bind(questBridge);
     questBridge.questLog = (o) => {   // AUDIT FB1022d E8: the lens's `{ windows: false }` reaches the walk (questBridge.js)
       const log = baseQuestLog(o);
-      const extra = [...(bountyHost?.questLogEntries?.() ?? []), ...revenantHuntEntries(rumorHere()), ...(legacyHost?.questLogEntries() ?? []), ...getLivingQuestLogEntries(skyMinutes())];   // LEGACY4: and the death quests   // RVN7c: and each hunt - a lair heard of, the way there from where I stand   // LIVING-TAMRIEL: active regional crisis contracts & rival quest interceptions
+      const extra = [...(bountyHost?.questLogEntries?.() ?? []), ...revenantHuntEntries(rumorHere()), ...(legacyHost?.questLogEntries() ?? []), ...getLivingQuestLogEntries(skyMinutes()), ...(townPolitics?.questEntries() ?? [])];   // LEGACY4: and the death quests   // RVN7c: and each hunt - a lair heard of, the way there from where I stand   // LIVING-TAMRIEL: active regional crisis contracts & rival quest interceptions
       return extra.length ? { ...log, active: [...(log?.active ?? []), ...extra] } : log;
     };
   }
@@ -26153,6 +26159,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     crime: () => playerEntity.crimeCommitted, offence: () => { if (!playerEntity.crimeCommitted) setCrimeCommitted(playerEntity, CRIMES[TOWN_LAW_CRIME]); _spawnGuards(true); },
     disgrace: (region, n) => changeLegalRep(playerEntity, region, n),
     window: (ctrl) => { if (!isEnhanced()) return null; const w = createTownHallWindow(ctrl); return townTalk.showOverlay(w) === false ? null : w; },
+    track: (id) => { if (questTracker.pinned == null) questTracker.pinned = id; },
     pixel: () => { const p = playerTravelPixel(); return { px: p.x, py: p.y }; }, stealth: () => skillValue(playerEntity, SKILLS.Stealth), regionAt: (px, py) => (maps.getPoliticIndex(px, py) === 64 ? -1 : maps.getRegionIndexAt(px, py)), sea: (px, py) => maps.getClimateIndex(px, py) === CLIMATES.Ocean, people: (r) => REGION_RACES[r] ?? null, worksLand: (id) => seekWorksLand(id),
     goods: { count: (g) => TOWN_GOODS[g].reduce((n, m) => n + offlineStoreCount(m.key), 0), take: (g, n) => { let left = n; for (const m of TOWN_GOODS[g]) { if (left <= 0) break; left -= spendOfflineStore(m.key, left); } return n - left; } },
     reveal: (k) => { const [x, y] = k.split(',').map(Number), l = locationIndex.get(k), s = travelLocationSummaryAt(mapDict, x, y), id = s?.mapID ?? s?.mapId ?? l?.mapTableData?.mapId; if (id == null) return false; discoverLocation(id, { regionName: REGION_NAMES[maps.getRegionIndexAt(x, y)] ?? '', locationName: l?.name ?? '' }); return true; },
