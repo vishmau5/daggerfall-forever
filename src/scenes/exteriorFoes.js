@@ -126,6 +126,7 @@ import { EnemySoundSource, acuteHearingMultiplier } from '../characters/enemy/en
 import { flashPlayerDamage } from '../ui/damageFlash.js';   // AUDIT 24 (wave 39): ShowPlayerDamage   // AUDIT 24 (wave 38): EnemyDeath's one home
 import { bloodAtlas } from '../combat/blood/bloodArt.js';
 import { onPlayerMeleeSwing, onPlayerDamagedFrom, onFoeBackstabSwing, takePlayerHitMeta } from '../combat/combatFeel.js';
+import { RIDE_LIFT as TOWN_RIDE_LIFT } from '../systems/politics/townBattle.js';
 import { poseBody, isDown } from '../combat/bodyWeight.js';   // BODY-WEIGHT
 import { resolveIncomingBlock, willParryIncoming, performShove, resolveFoeTelegraphGlint } from '../combat/activeBlock.js';
 import { EQUIP_SLOTS, rebuildEquipState } from '../systems/equip.js';
@@ -1369,7 +1370,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
         const wildUnaware = !!senses.wildUnaware?.(f) && !isLocalPlayerTarget(ai.target);
         // AUDIT BRANCH (WoD) M1: a PLACED foe hunts no peer - it never rides, so no peer holds its puppet, and a blow at
         // a peer lands only through the puppet the peer stands; its site is the peer's own, with its own foes
-        const result = runTargetMachine(f, [...senses.candidates(), PLAYER_TARGET, ...(f.placed && !f.site ? [] : _questLike(f) ? questPeerCandidates(f) : peerCandidates()), ...coopCandidates(f)], pf, cdt, {   // QUEST-PARTY: a quest foe hunts only the party it rides to
+        const result = runTargetMachine(f, [...senses.candidates(), PLAYER_TARGET, ...(f.placed && !f.site ? [] : _questLike(f) ? questPeerCandidates(f) : f.townFoeSide ? peerCandidates().filter((c) => !f.townFoeSide(c.id)) : peerCandidates()), ...coopCandidates(f)], pf, cdt, {   // QUEST-PARTY: a quest foe hunts only the party it rides to
           noTargetMode: campAsleep,   // WORLD6b-ii: the peers are MY foes' candidates; AUDIT WORLD6b-ii A5: after ME (a peer never beats me on a tie), A9: a puppet never steps here
           dropLocal: wildUnaware,   // AUDIT-F5: the unaware leave ME off the list and no one else - a peer it fights stays its foe (noTargetMode dropped the peers too)
           playerEntity: senses.playerEntity ?? null,
@@ -3139,7 +3140,13 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     return Math.max(0, Math.min(FOE_HEALTH_MAX, k < 1 ? Math.round(e.health * k) : e.health));
   };
   /** CO-OP: a raised undead or a conjured helper of mine - on my side, so on my friends'. */
-  const myHelper = (f) => !!f && f.entity?.team === 'PlayerAlly' && (f.companion != null || f.livingRole === 'undead_minion' || f.livingRole === 'conjuration_summon');
+  const myHelper = (f) => !!f && f.entity?.team === 'PlayerAlly' && (f.companion != null || f.livingRole === 'undead_minion' || f.livingRole === 'conjuration_summon' || !!f.townPost);   // TOWN-POLITICS: and my town's soldiers
+  let _townSide = /** @type {((from: string, seq: number) => { ally: boolean, mount: boolean } | null) | null} */ (null);
+  /** TOWN-POLITICS: whose a peer's soldier is in a town's battle (systems/politics/townPolitics.js side). */
+  function setTownSide(fn) { _townSide = typeof fn === 'function' ? fn : null; }
+  const crewOf = (from, i, crew) => _townSide?.(from, i)?.ally ?? crew.has(i);
+  /** The peers' horsemen that stand here, each marked as one. */
+  const mountedPeers = () => { const out = []; if (_townSide) for (const f of _pupIndex.values()) { const m = !f.dead && !!_townSide(f.puppet, f.seq)?.mount; if (m || f.townMount) f.townMount = m ? TOWN_RIDE_LIFT : 0; if (m) out.push(f); } return out; };
   function foesFrame(full = false, force = false, heirOf = null) {
     if (!_net?.toWire) return null;
     _net.grants?.tick();   // GRANT3: my grants' clock - renewed, carried, the tally handed on (update's too: alone, nothing frames)
@@ -3383,7 +3390,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       if (site && (f || _pupPending.has(key))) stood.add(site);   // AUDIT WOD7: standing or building here
       if (f) {
         if ((r.t !== undefined && r.t !== f.mobileType) || (r.d === 0 && f.dead) || (r.l !== undefined && isClassEnemyId(f.mobileType) && r.l !== (f.builtLevel | 0))) removePuppet(f);   // AUDIT WORLD6b-ii B2: a CLASS foe's level is its owner's word (its skills and health are built from it) - a monster's is its species' (makeEnemyEntity), whatever the record says; AUDIT FOES FOE8: against the level it was BUILT at, which a City Watch's constructor re-rolls
-        else { if (campTags.has(r.i)) f._pupCamp = campTags.get(r.i); applyPuppetRecord(f, r); f._heirElse = heirElse(r); if (heirIsMe(r)) adopted += adopt(from, f, r.it); if (f.mobileType === KNIGHT_CITYWATCH_ID) alliedWatchPuppet(f, allied.has(r.i)); crewPuppet(f, crew.has(r.i), comp.has(r.i)); f.companionName = compNames.get(r.i) ?? null; continue; }   // OW6: its camp, as the owner last said it
+        else { if (campTags.has(r.i)) f._pupCamp = campTags.get(r.i); applyPuppetRecord(f, r); f._heirElse = heirElse(r); if (heirIsMe(r)) adopted += adopt(from, f, r.it); if (f.mobileType === KNIGHT_CITYWATCH_ID) alliedWatchPuppet(f, allied.has(r.i)); crewPuppet(f, crewOf(from, r.i, crew), comp.has(r.i)); f.companionName = compNames.get(r.i) ?? null; continue; }   // OW6: its camp, as the owner last said it
       }
       // AUDIT (the pre-merge audit, D2): a foe of theirs I took, streamed ALIVE by them again (a socket back under the
       // same id, a tab that woke) - theirs again: mine goes, and their record stands it here as their puppet
@@ -3404,7 +3411,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       _pupPending.set(key, { ...r, _site: site, _deep: deep, _quest: qt, _raid: raidKey, _camp: campTags.get(r.i) ?? null, _cp: cp != null });
       if (site) stood.add(site);
       const gen = o.gen;
-      const shipmate = crew.has(r.i);
+      const shipmate = crewOf(from, r.i, crew);
       spawnFoe(r.t, feet, { puppet: from, seq: r.i, gender: GENDER_BIT[r.x === 1 ? 1 : 0], feetGiven: true, yaw: r.y ?? null, level: r.l ?? null, site, allied: (r.t === KNIGHT_CITYWATCH_ID && allied.has(r.i)) || shipmate || refugees.has(r.i), champion: cp })   // RAID2: a watchman the owner names its ally stands as mine - SHIPMATES: and a crewman
         .then((nf) => {
           if (!nf) return;
@@ -3690,6 +3697,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     // their puppet of it carries no side (a cell record says none), and turned my ally on them - and a kill said `slain`
     if (f.entity?.team === 'PlayerAlly') return false;
     const onWatch = !foes.includes(f);
+    if (f.townFoeSide && !!f.townPost !== f.townFoeSide(from)) return false;   // TOWN-POLITICS: nobody strikes their own side's soldiers
     const kind = data.kind === 'arrow' || data.kind === 'spell' ? data.kind : 'melee';
     if (onWatch) {
       // AUDIT WATCH1 B2: THE WATCH IS THE CRIME'S RESPONSE, AND FIVE HIT FRAMES FROM ANYWHERE IN THE CELL ENDED IT -
@@ -3732,7 +3740,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     // kills is no Murder of mine - the crime stays whose it was, Multiplayer.md's lock). The knockback still lands
     // (the gate is knockDir's), the shield still absorbs, the corpse still falls and rides the next frame as `d: 1`.
     if (onWatch) _net.watch.hurt(f, dmg, at, dir, data.wc != null ? hitClassOf(data) : null, kind);   // (the provenance - a peer's, not this player's - is the host's to add: world.js hands `{ fromPlayer: false, peer: true }`); TELL8: and its blow's class; AUDIT TELL P1: and its kind (a shaft weighs as a shaft)
-    else damageFoe(f, blow, at, dir, { fromPlayer: true, kind, peer: true, peerId: from, whole: data.z === 1, ...(data.wc != null ? { wc: hitClassOf(data) } : {}) });   // AUDIT PSCALE1 DOORS-1: a peer's kill is a kill; TELL8: its blow's class
+    else damageFoe(f, blow, at, dir, { fromPlayer: !f.townPost, kind, peer: true, peerId: from, whole: data.z === 1, ...(data.wc != null ? { wc: hitClassOf(data) } : {}) });   // AUDIT PSCALE1 DOORS-1: a peer's kill is a kill; TELL8: its blow's class
     if (!onWatch && data.wc != null && hitClassOf(data)?.weak && f.entity?.revenant?.id) feudRevealWeak(f.entity);   // RVN13 (Feud-Arc.md 25): a peer's blow of my revenant's weakness reveals it to me
     // WORLD6b-iii(e): the shaft, where BowDamage puts it (:145-147) - the body's pile says so (o) and the grant carries it.
     // AUDIT WORLD6b-iii(e) A1: BOUNDED - HIT_ARROWS_MAX Arrows a body from peers' shafts, past it the blow lands and no
@@ -3997,6 +4005,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     setQuestShare,   // QUEST-PARTY
     setOnSites, removeSiteFoes, dropSiteFoes, reclaimSite,   // WOD7; AUDIT WB12d (C1): a site left behind, and one taken back
     setOnRaids,   // RAID2
+    setTownSide, mountedPeers,   // TOWN-POLITICS
     setOnCsa,   // CSA-J
     setOnBands,   // TV7b
     setOnSeaRaiders,   // OW6
