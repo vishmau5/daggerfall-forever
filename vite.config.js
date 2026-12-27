@@ -215,6 +215,8 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+    // BUILD-MEM (Daggerfall Ultimate): the game is built on the phone too - no zipping of every chunk only to print its size
+    reportCompressedSize: false,
     // AUDIT DEPS1 (the review): Vite 8 minifies CSS with Lightning CSS -
     // every page's inline <style> too - for `cssTarget`, which defaults to
     // `target`, and es2022 reads as Safari 16.4. At 16.4 Lightning CSS drops

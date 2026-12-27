@@ -67,9 +67,10 @@ function model(sp) {
   return {
     content,
     feed(calls) {
+      live.clear(); cache.clear();   // LAMPS-ASKED: the arrays grow with the lamps
       sp.pointFbos.forEach((fb, i) => live.set(fb, i));
       sp.cacheFbos.forEach((fb, i) => cache.set(fb, i));
-      assert.ok(live.size === 6 * SHADOW_POINT_CASTERS, 'the live layers known');
+      assert.ok(live.size === 6 * sp._pointCap, 'the live layers known');
       const drawn = new Map();   // live layer -> what this frame drew into it
       for (const c of calls) {
         const [k, a, b, m] = c;
@@ -95,7 +96,7 @@ function model(sp) {
 /** Every live face of every slot in use holds its cache plus this frame's draws into it - and nothing else. */
 function assertPicture(sp, m, drawn, label) {
   let faces = 0;
-  if (sp._slotCached.some(Boolean)) assert.ok(sp.cacheFbos.length === 6 * SHADOW_POINT_CASTERS && [...m.content.keys()].some((l) => l[0] === 'C' && m.content.get(l).size), `${label}: the caches are seen, and hold something`);
+  if (sp._slotCached.some(Boolean)) assert.ok(sp.cacheFbos.length === 6 * sp._pointCap && sp._pointCap >= 4 && [...m.content.keys()].some((l) => l[0] === 'C' && m.content.get(l).size), `${label}: the caches are seen, and hold something`);
   for (let k = 0; k < SHADOW_POINT_CASTERS; k++) {
     if (!sp._slotCached[k]) continue;   // a slot with no cache in use this frame
     for (let face = 0; face < 6; face++) {

@@ -176,7 +176,23 @@ export const CELL_EXACT = 16;
 // A `fill` builds when what waits is at least half of what is built; a read builds the rest. Building at every fill made
 // grouped adds quadratic (300 adds of 40 flats: 5 -> 185 ms); building only at a read left unread sets as plain arrays.
 const NO_F64 = new Float64Array(0),
-  NO_I32 = new Int32Array(0);
+  NO_I32 = new Int32Array(0),
+  NO_U8 = new Uint8Array(0);
+// BODY-COLUMNS (Daggerfall Ultimate): the bodies too. A wood's trunks were two or three objects a tree, each with three
+// numbers of its own on the heap - 30 MB about a town - and are columns by body index like the cover: the foot by reference,
+// the radius, height and lift, and whether it is nature's. A reader is handed the four in a small object of its own.
+/** What a body says that a column does not hold: one with more to it is kept whole beside them (`bodyOwn`). */
+const BODY_KNOWN = new Set(['c', 'r', 'h', 'lift', 'body', 'nature', '_mark']);
+const saysMore = (/** @type {any} */ it) => {
+  for (const k in it) if (!BODY_KNOWN.has(k)) return true;
+  return false;
+};
+/** A Uint8 column of `n` slots holding `a`'s first ones. */
+function resizedU8(/** @type {Uint8Array} */ a, /** @type {number} */ n) {
+  const b = new Uint8Array(n);
+  b.set(a.length > n ? a.subarray(0, n) : a);
+  return b;
+}
 /** A grid of no cells; `pk`/`pi` are the keys and indices filed since its lists were built. */
 const freshCells = () => ({ keys: NO_F64, off: new Int32Array(1), idx: NO_I32, pk: [], pi: [] });
 function fileIn(cells, k, i) {
@@ -284,7 +300,7 @@ export const coverSwitchOn = () => getPref('enhancedAI') === true;
  * @typedef {{ keys: Float64Array, off: Int32Array, idx: Int32Array, pk: number[], pi: number[] }} CoverCells
  * @typedef {{ n: number, bases: any[], r: Float64Array, h: Float64Array, lift: Float64Array, mark: Int32Array,
  *   stamp: number, t: () => number[], grid: CoverCells, wide: CoverCells, wideR: number, min: number[], max: number[],
- *   bodies: any[], bodyN: number, bodyCells: CoverCells, bodyMark: Int32Array, bodyStamp: number, bodyBox: number[],
+ *   bodies: any[], bodyR: Float64Array, bodyH: Float64Array, bodyLift: Float64Array, bodyKind: Uint8Array, bodyOwn: Map<number, any>|null, bodyN: number, bodyCells: CoverCells, bodyMark: Int32Array, bodyStamp: number, bodyBox: number[],
  *   dirty: boolean }} CoverSet
  */
 
@@ -316,6 +332,11 @@ export function createCoverIndex({ enabled = coverSwitchOn } = {}) {
     min: [Infinity, Infinity, Infinity],
     max: [-Infinity, -Infinity, -Infinity],
     bodies: [],
+    bodyR: NO_F64,
+    bodyH: NO_F64,
+    bodyLift: NO_F64,
+    bodyKind: NO_U8,
+    bodyOwn: null,
     bodyN: 0,
     bodyCells: freshCells(),
     bodyMark: NO_I32,
@@ -378,7 +399,19 @@ export function createCoverIndex({ enabled = coverSwitchOn } = {}) {
     const [x, , z] = it.c;
     const i = set.bodyN++,
       box = set.bodyBox;
-    set.bodies.push(it);
+    if (i >= set.bodyR.length) {
+      const room = Math.max(16, i + (i >> 1));
+      set.bodyR = resized(set.bodyR, room);
+      set.bodyH = resized(set.bodyH, room);
+      set.bodyLift = resized(set.bodyLift, room);
+      set.bodyKind = resizedU8(set.bodyKind, room);
+    }
+    set.bodies.push(it.c);
+    set.bodyR[i] = it.r;
+    set.bodyH[i] = it.h;
+    set.bodyLift[i] = it.lift ?? 0;
+    set.bodyKind[i] = it.nature ? 1 : 0;
+    if (saysMore(it)) (set.bodyOwn ??= new Map()).set(i, it);
     box[0] = Math.min(box[0], x - it.r);
     box[1] = Math.min(box[1], z - it.r);
     box[2] = Math.max(box[2], x + it.r);
@@ -405,6 +438,13 @@ export function createCoverIndex({ enabled = coverSwitchOn } = {}) {
     }
     set.bases = set.bases.slice(); // an exact copy: a pushed array keeps up to half again in slack
     set.bodies = set.bodies.slice();
+    const m = set.bodyN;
+    if (set.bodyR.length !== m) {
+      set.bodyR = resized(set.bodyR, m);
+      set.bodyH = resized(set.bodyH, m);
+      set.bodyLift = resized(set.bodyLift, m);
+      set.bodyKind = resizedU8(set.bodyKind, m);
+    }
     if (set.mark.length !== n) set.mark = new Int32Array(n);
     if (set.bodyMark.length !== set.bodyN) set.bodyMark = new Int32Array(set.bodyN);
     buildCells(set.grid);
@@ -435,13 +475,16 @@ export function createCoverIndex({ enabled = coverSwitchOn } = {}) {
             const i = idx[q];
             if (mark[i] === stamp) continue;
             mark[i] = stamp;
-            const it = set.bodies[i],
-              c = it.c;
+            const c = set.bodies[i];
             if (FELLED.has(c) || c.noCover) continue;
             const dx = x - c[0],
               dz = z - c[2],
-              R = it.r + reach;
-            if (dx * dx + dz * dz < R * R) visit(it, c[0] + t[0], c[1] + t[1] + (it.lift ?? 0), c[2] + t[2]);
+              R = set.bodyR[i] + reach;
+            if (dx * dx + dz * dz < R * R) {
+              const lift = set.bodyLift[i];
+              const it = set.bodyOwn?.get(i) ?? { c, r: set.bodyR[i], h: set.bodyH[i], lift, body: true, nature: set.bodyKind[i] === 1 };
+              visit(it, c[0] + t[0], c[1] + t[1] + lift, c[2] + t[2]);
+            }
           }
         }
       }
