@@ -5,7 +5,7 @@
 # Native tools (aapt2, zip, zipalign) run in Termux.
 # Java tools (javac, d8, apksigner, keytool) run in Termux too, as jars on its own openjdk.
 set -euo pipefail
-export NODE_OPTIONS=--max-old-space-size=2560
+export NODE_OPTIONS=--max-old-space-size=4096
 
 # BUILD-ALL (update 100): run on its own, build-apk.sh first does everything rebuild.sh does - the patches, the
 # game kit, the web build and the copy into the app - then builds the APK. rebuild.sh sets DFF_FROM_REBUILD so the
