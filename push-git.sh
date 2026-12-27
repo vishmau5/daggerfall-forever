@@ -64,7 +64,9 @@ if git rev-parse -q --verify "$UP" >/dev/null && ! git merge-base --is-ancestor 
   git -c user.name="$ME" -c user.email="$ME@users.noreply.github.com" merge --no-edit -q "$UP" || { git merge --abort; die "the changes on GitHub clash with the ones here. Nothing was sent"; }
 fi
 # everything about to be sent, older saves included: a file deleted later would still be public
-git log --no-renames --diff-filter=AM --name-only --format= "${RANGE[@]}" | sort -u | grep -v "^$WWW/" | grep -E "$SECRET|$MEDIA" > .git/dff-bad.txt
+# (what Daggerfall Forever itself has published - v0.9.1, joined in here - is public already: its sounds are not yours to hide)
+PUBLIC=(); for c in f761cb7e873b1ec8890f30edb11e48449c12edfb; do git cat-file -e "$c^{commit}" 2>/dev/null && PUBLIC+=("$c"); done
+git log --no-renames --diff-filter=AM --name-only --format= "${RANGE[@]}" "${PUBLIC[@]}" | sort -u | grep -v "^$WWW/" | grep -E "$SECRET|$MEDIA" > .git/dff-bad.txt
 if [ -s .git/dff-bad.txt ]; then sed 's/^/  /' .git/dff-bad.txt | head -20; die "an earlier save holds the files above, which should not be public. Nothing was sent"; fi
 echo "$(git rev-list --count "${RANGE[@]}") new commits, no private files in them."
 

@@ -54,6 +54,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { LOCATION_TYPES } from '../../formats/mapsFile.js';
 import { createLivingIndex, livingSide, capitalStreet, LIVING_SIDES } from './livingIndex.js';
+import { createWaysAhead } from './waysAhead.js';
 import { createWayBook } from '../../systems/livingWorld/ways.js';
 import { createBeyondWays, BEYOND_FAR_PX } from '../../systems/livingWorld/beyondWays.js';
 import { routeGround } from '../../systems/travel/travelRoute.js';
@@ -94,13 +95,15 @@ export function createLivingTrips({ places, populated, peopleAt, maps, woods, ro
   const index = createLivingIndex({ places, populated, peopleAt, beyond: pastTheBay ? { epoch, placesIn: pastBayPlacesIn, landedIn, landed: () => landed } : null });
   /** @type {any} */ let ground = null;
   const groundOf = () => (ground ??= routeGround((px, py) => maps.getClimateIndex(px, py), (px, py) => woods.getHeightMapValue(px, py), WATER_BYTE, 1000, 500));
-  const beyondWays = createBeyondWays({ layer: arenaRoadsLayer, dry: (x, y) => !!woods.isTamrielGround && woods.getHeightMapValue(x, y) > WATER_BYTE,
+  const ahead = createWaysAhead();   // WAYS-THREAD (Daggerfall Ultimate): the searches off the page
+  const beyondWays = createBeyondWays({ ahead, layer: arenaRoadsLayer, dry: (x, y) => !!woods.isTamrielGround && woods.getHeightMapValue(x, y) > WATER_BYTE,
     bay: () => { const raw = roads(); return raw ? { roads: raw.roads ?? null, tracks: raw.tracks ?? null, isWater: groundOf().isWater } : null; }, landedIn });   // WW7-9: across the edge the Bay's own ground; a window once its land is laid
   pastTheBay?.onRegion((grid) => { landed++; beyondWays.drop(grid.x0, grid.y0, grid.x1, grid.y1); });   // WW7-9: a region landed
   const ways = createWayBook({
     roads,
     ground: groundOf,
     beyond: { epoch, plan: beyondWays.plan, frame: beyondWays.frame, clear: beyondWays.clear },
+    ahead,
   });
   const rosters = new WeakMap();   // WW7: by the town's record - a registry's generation (TESA's places landing) a new record, so a roster made off a bare one before them is made again
   /** @type {((nx: number, nz: number) => boolean) | null} */

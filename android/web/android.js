@@ -319,6 +319,13 @@
   if (!currentPreset()) applyPreset('cool');
   else if (getItem('dff.android.presetVer') !== PRESET_VER) applyPreset(currentPreset());
   setItem('dff.android.presetVer', PRESET_VER);
+  // STEADY-30: a fixed 30 frames a second, set once over whatever stood before (the settings and the Heat panel still change it).
+  if (getItem('dff.android.steady30') !== '1') {
+    var s30 = load(SETTINGS); s30.Video = s30.Video || {}; s30.Video.TargetFrameRate = '30'; save(SETTINGS, s30);
+    var a30 = parseInt(getItem('dff.android.fps'), 10) || 0; if (a30 > 0 && a30 < 30) setItem('dff.android.fps', '30');
+    setItem('dff.android.steady30', '1');
+  }
+  globalThis.__dffKeepOld = getItem('dff.android.tilesave') === '0';   // TILE-SAVE's own switch (render/renderTarget.js)
   // Bunnyfall #33 on Android: default MeleeAttackDetection to Quality (1, 5-point capsule body check)
   // once if the player has not already chosen a value, so touch-screen melee swings register reliably.
   if (getItem('dff.android.bf33Melee') !== '1') {
@@ -386,7 +393,8 @@
   // Update 93 (the phone at 48 C): cool-down starts earlier and has a second, harder step.
   // AUTO-SMOOTH: in steps. Warm (37 C) draws a smaller picture at the full frame rate; only hot (40 C, or Android's own word that
   // the phone is being held back) lowers the frame rate, and very hot (43 C) lowers it again.
-  var WARM_C = 37, HOT_C = 40, HOT_FPS = 20, VERY_HOT_C = 43, VERY_HOT_FPS = 15, COOLED_C = 38;
+  // STEADY-30 (you asked for a fixed 30): a hot phone keeps its 30 frames a second and draws a smaller picture instead (governor.floor, below).
+  var WARM_C = 37, HOT_C = 40, HOT_FPS = 30, VERY_HOT_C = 43, VERY_HOT_FPS = 30, COOLED_C = 38;
   var warm = false;
   var veryHot = false;
   if (getItem('dff.android.autocoolV93') !== '1') { setItem('dff.android.autocool', '1'); setItem('dff.android.autocoolV93', '1'); }   // update 93: switched back on once
@@ -2677,7 +2685,10 @@
       toggleButton('Small textures', 'on: a quarter of the memory', 'off: restart to apply',
         function () { return getItem('dff.android.squeeze') !== '0'; },
         function () { remember('dff.android.squeeze', getItem('dff.android.squeeze') === '0' ? '1' : '0'); });
-      toggleButton('Auto cool-down', 'on: 20 fps above ' + HOT_C + ' C', 'off',
+      toggleButton('Light on the chip', 'on: old pictures are not read back', 'off: try this if the game crawls',
+        function () { return !globalThis.__dffKeepOld; },
+        function () { globalThis.__dffKeepOld = !globalThis.__dffKeepOld; remember('dff.android.tilesave', globalThis.__dffKeepOld ? '0' : '1'); });
+      toggleButton('Auto cool-down', 'on: smaller picture from ' + WARM_C + ' C', 'off',
         function () { return autoCool; },
         function () { autoCool = !autoCool; remember('dff.android.autocool', autoCool ? '1' : '0'); });
       toggleButton('Show fps & temp', 'on screen', 'hidden',

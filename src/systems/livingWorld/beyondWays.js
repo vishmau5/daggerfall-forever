@@ -66,7 +66,7 @@ const tileKey = (/** @type {number} */ tx, /** @type {number} */ ty) => (ty + 40
  * @typedef {{ pixels: { x: number, y: number }[], kinds?: string[], cost?: number }} WayPlan
  * @param {{ layer: () => ({ roads: Map<number, number>, tracks: Map<number, number>, join?: Map<number, number> } | null), dry: (x: number, y: number) => boolean,
  *   bay?: () => ({ roads: ArrayLike<number>|null, tracks: ArrayLike<number>|null, isWater: (x: number, y: number) => boolean } | null),
- *   landedIn?: (x0: number, y0: number, x1: number, y1: number) => boolean, plan?: typeof planRoute, tilesPerFrame?: number }} deps -
+ *   landedIn?: (x0: number, y0: number, x1: number, y1: number) => boolean, plan?: typeof planRoute, tilesPerFrame?: number, ahead?: any }} deps -
  *   `layer` the roads past the Bay (world/arenaRoads.js arenaRoadsLayer), `dry` whether a pixel PAST THE BAY is dry ground
  *   (the Bay's own pixels are this planner's water whatever it answers, but a pair's across the edge); WW7-9 `bay` the
  *   Bay's own ground for a pair across the edge (the drawn network, null till it is built, and the Bay table's water),
@@ -79,6 +79,7 @@ export function createBeyondWays({
   landedIn = () => true,
   plan = planRoute,
   tilesPerFrame = BEYOND_TILES_PER_FRAME,
+  ahead = /** @type {any} */ (null),
 }) {
   /** @type {Map<number, { roads: Uint8Array, tracks: Uint8Array, water: Uint8Array }>} */
   const tiles = new Map();
@@ -88,6 +89,9 @@ export function createBeyondWays({
   const edgeTiles = new Map();
   /** @type {any} */ let edgeNet = null;
   let budget = tilesPerFrame;
+  /** WAYS-THREAD: the thread's answers over the tiles as they stand (`stamp`). @type {Map<string, any>} */
+  const answers = new Map();
+  let stamp = 0;
   const T = BEYOND_TILE;
   /** WW7-9: whether tile (tx, ty) holds a pixel of the Bay. */
   const holdsBay = (/** @type {number} */ tx, /** @type {number} */ ty) =>
@@ -191,6 +195,22 @@ export function createBeyondWays({
     const w = Math.max(a.x, b.x) + reach - x0 + 1,
       h = Math.max(a.y, b.y) + reach - y0 + 1;
     if (!landedIn(x0, y0, x0 + w, y0 + h)) return undefined;
+    if (ahead?.on) {
+      // WAYS-THREAD: the window is read once, when it is asked; the near answer is kept while the wider one is searched
+      const key = `past:${stamp}:${a.x},${a.y}>${b.x},${b.y}:${reach}:${cross ? 1 : 0}`;
+      let got = answers.get(key);
+      if (got === undefined) {
+        got = ahead.ask(key, () => {
+          const win = windowOf(x0, y0, w, h, cross);
+          return win && { from: { x: a.x - x0, y: a.y - y0 }, to: { x: b.x - x0, y: b.y - y0 }, win: { ...win, width: w, height: h, margins: [...margins] } };
+        });
+        if (got === undefined) return undefined;
+        got = got ? { ...got, pixels: got.pixels.map((/** @type {{ x: number, y: number }} */ p) => ({ x: p.x + x0, y: p.y + y0 })) } : null;
+        if (answers.size > 256) answers.clear();
+        answers.set(key, got);
+      }
+      return got;
+    }
     const win = windowOf(x0, y0, w, h, cross);
     if (!win) return undefined;
     const { water } = win;
@@ -220,12 +240,16 @@ export function createBeyondWays({
     },
     /** The roads past the Bay laid again (or the land moved): every tile read again. */
     clear() {
+      stamp++;
+      answers.clear();
       tiles.clear();
       edgeTiles.clear();
     },
     /** WW7-9: a region landed on x0 <= x < x1, y0 <= y < y1 - every tile with a pixel there read again.
      *  @param {number} x0 @param {number} y0 @param {number} x1 @param {number} y1 */
     drop(x0, y0, x1, y1) {
+      stamp++;
+      answers.clear();
       for (const book of [tiles, edgeTiles]) {
         for (const k of [...book.keys()]) {
           const tx = (k % 8192) - 4096,

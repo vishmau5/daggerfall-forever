@@ -48,7 +48,8 @@ export const WAYS_MAX_PER_FRAME = 32;
  * planner's, as they always were.
  * @typedef {{ pixels: { x: number, y: number }[], kinds?: string[] }} WayPlan
  * @param {{ roads: () => ({ roads: any, tracks: any } | null), ground: () => object, plan?: typeof planRoute, now?: () => number, keep?: typeof keepLandPieces,
- *   beyond?: { epoch: () => number, plan: (a: { x: number, y: number }, b: { x: number, y: number }, cross?: boolean) => (WayPlan | null | undefined), frame?: () => void, clear?: () => void } | null }} deps -
+ *   beyond?: { epoch: () => number, plan: (a: { x: number, y: number }, b: { x: number, y: number }, cross?: boolean) => (WayPlan | null | undefined), frame?: () => void, clear?: () => void } | null,
+ *   ahead?: ReturnType<typeof import('../../scenes/livingWorld/waysAhead.js').createWaysAhead> | null }} deps - `ahead` (WAYS-THREAD) the thread the ways are searched on, or none;
  *   `roads` the drawn network (null until it is built); `ground` the planner's ground (travelRoute.js routeGround's);
  *   `now` the clock the frame's asking is timed by (PERF-WAYS1; milliseconds); WW7-7 `beyond` the ways past the Bay
  */
@@ -59,6 +60,7 @@ export function createWayBook({
   now = () => performance.now(),
   beyond = null,
   keep = keepLandPieces,
+  ahead = null,
 }) {
   // FIRST-VISIT `keep`: the fetch of the land's pieces (landPiecesKept.js) - a promise the book waits on, or null
   /** @type {Map<string, WayPlan|null>} */
@@ -142,6 +144,7 @@ export function createWayBook({
       if (raw.roads !== net) {
         if (net !== null) {
           book.clear();
+          ahead?.forget();
           generation++;
         }
         net = raw.roads;
@@ -157,6 +160,12 @@ export function createWayBook({
         q = flip ? a : b;
       const key = `${p.mapId}>${q.mapId}`;
       let way = book.get(key);
+      if (way === undefined && ahead?.on) {
+        // WAYS-THREAD: searched off the page; not yet, until it lands
+        way = ahead.ask(`bay:${key}`, () => ({ from: { x: p.px, y: p.py }, to: { x: q.px, y: q.py }, net: raw, ground: ground() }));
+        if (way === undefined) return undefined;
+        book.set(key, way);
+      }
       if (way === undefined) {
         if (budget <= 0 && !(spent < spendMs && asked < WAYS_MAX_PER_FRAME)) return undefined; // PERF-WAYS1: the floor spent, and the frame's time or its cap
         budget--;

@@ -78,8 +78,8 @@ export function frameTarget() {
  *  run writes every pixel of it. A phone's chip draws in tiles and otherwise reads the whole old image back from memory
  *  first, for nothing; on a desktop card it costs nothing. The picture is the same either way. */
 const OLD_COLOR = Object.freeze([0x8CE0]), OLD_DEPTH = Object.freeze([0x8D00]);
-export function discardColor(gl) { gl.invalidateFramebuffer?.(gl.FRAMEBUFFER, OLD_COLOR); }
-export function discardDepth(gl) { gl.invalidateFramebuffer?.(gl.FRAMEBUFFER, OLD_DEPTH); }
+export function discardColor(gl) { if (!globalThis.__dffKeepOld) gl.invalidateFramebuffer?.(gl.FRAMEBUFFER, OLD_COLOR); }
+export function discardDepth(gl) { if (!globalThis.__dffKeepOld) gl.invalidateFramebuffer?.(gl.FRAMEBUFFER, OLD_DEPTH); }
 
 /** DRAW PATH. Bind the target, set its viewport, run `draw`, then
  *  restore the frame target and the viewport the caller names

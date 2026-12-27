@@ -79,6 +79,11 @@ export function isValidCachedRects(v, expectEther) {
   return v.ether == null;
 }
 
+/** REST-BETWEEN (Daggerfall Ultimate): with the game in play the survey of every coastal town (once a map, then kept) takes a slice and
+ *  rests a good while longer - slice after slice with no rest took all the page had left, and a phone's frames with it. */
+export const SURVEY_REST_MS = 30;
+const restingYield = () => (globalThis.document?.documentElement?.classList?.contains('dff-ingame') ? new Promise((/** @type {(v?: any) => void} */ r) => setTimeout(r, SURVEY_REST_MS)) : defaultYield());
+
 /**
  * Time-sliced equivalent of `deepWatersLocationRects` in `deepWatersClient.js`.
  * @param {any} woods
@@ -95,7 +100,7 @@ export async function buildDeepWatersLocationRectsSliced(
   maps,
   blocks,
   meets = () => false,
-  { sliceMs = 5, isDisposed = () => false, yieldSlice = defaultYield } = {},
+  { sliceMs = 5, isDisposed = () => false, yieldSlice = restingYield } = {},
 ) {
   const rows = [];
   const rectOf = locationRectReader(maps, blocks);
