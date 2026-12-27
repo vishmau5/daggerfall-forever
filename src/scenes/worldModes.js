@@ -58,6 +58,8 @@ import { startRestGroundedCheck, TELEPORT_FREEZE_S, motionBagOf, afloatMessageSt
 import { signalAutomapReset } from '../ui/automap/automapWindow.js';   // ROAD-C c2/S9: the M window inside a building
 import { createAutomapWindow, preloadAutomapArt, automapDoorReady } from '../ui/automap/automapDoor.js';   // EM3: the skin fork
 import { automapKeyOf, getDungeonAutomap } from '../systems/automap/automap.js';   // ROAD-C c2/S9: Automap.cs:2362-2379's read of the dungeon dictionary
+import { dayRollOf } from '../world/dungeon/dungeonDayRoll.js';
+import { richnessKeyOf } from '../world/dungeon/dungeonRichness.js';
 import { INTERIOR_MARKER } from '../world/interior/interiorLayout.js';
 import { frameMark } from '../systems/frameClock.js';   // AUDIT-WH P1: the frame in flight, so one answer serves every reader in it
 import { pickActivatable, pickActivatableHit, worldAabb, activationTargets, liveFoeTargets, liveFoeFor, peacefulFoePass, doorDistanceOf, pickQuestFoe, pickFoe, rayAabb, presentNpcInfoText, tooFarAwayText, DOOR_ACTIVATION_DISTANCE, TREASURE_ACTIVATION_DISTANCE } from '../player/activate.js';   // QG1: the foe-click door; AUDIT 58: PresentNPCInfo's one line; AUDIT 62 F16/F28: TI1's lock pick
@@ -70,6 +72,7 @@ import { searchReachFor } from '../systems/searchables.js';   // SEARCH1: a head
 import { LOCK_PICK_DISTANCE } from '../player/lockOn.js';   // AUDIT 62 F16/F28: the tap-to-lock reach, the same the exterior and standalone-dungeon arms use
 import { addItem, isEnchanted, carriedWeight, letterOfCredit, LETTER_OF_CREDIT_TEMPLATE, spendAmmoFor, takeOneInto, isSummoned } from '../systems/inventory.js';   // U40: the sell filter, the encumbrance gate and the letter
 import { isEquipped, unequipSlot } from '../systems/equip.js';   // AUDIT 17e F4: worn gear is not merchandise
+import { drainFoeFatigue, restoreFoeFatigue } from '../characters/enemy/foeFatigue.js';   // an empty foe staggers
 import { targetAimPoint, missileAimDirection } from '../characters/enemy/enemyTargets.js';   // AUDIT WORLD6b-iii(a) C3: the ONE aim law for an enemy missile (the peer's transform, mine otherwise)
 import { playerEntity, surfacePlayer, staffFrozen, playerHeld } from '../characters/playerEntity.js';   // AUDIT WORLD-EVENTS L1-4: and a body lying down for a raise
 import { drawnFlat } from '../characters/nudeFlats.js';   // NUDE-FLATS: Show Nudity off draws a nude figure's clothed stand-in
@@ -2541,8 +2544,8 @@ export function createWorldModes(host) {
     heal: (n) => { if (n > 0) foe.entity.health = Math.min(foe.entity.maxHealth ?? Infinity, foe.entity.health + n); },
     drainMagicka: (n) => { if (n > 0) foe.entity.magicka = Math.max(0, (foe.entity.magicka ?? 0) - n); },
     restoreMagicka: (n) => { if (n > 0) foe.entity.magicka = Math.min(foe.entity.maxMagicka ?? Infinity, (foe.entity.magicka ?? 0) + n); },
-    drainFatigue: (n) => { if (n > 0) foe.entity.fatigue = Math.max(0, (foe.entity.fatigue ?? 0) - n); },
-    restoreFatigue: (n) => { if (n > 0) foe.entity.fatigue = Math.min(maxFatigue(foe.entity), (foe.entity.fatigue ?? 0) + n); },
+    drainFatigue: (n) => drainFoeFatigue(foe, n),
+    restoreFatigue: (n) => restoreFoeFatigue(foe, n),
   });
   /** AUDIT 24 (wave 32)'s law, for the host that never took it:
    *  EntityEffectBroker.OnNewMagicRound is GLOBAL and every peered
@@ -6580,7 +6583,9 @@ export function createWorldModes(host) {
       const sellsSoulGems = canAccessService(guild, membership, 'BuySoulgems');
       const gemTier = !ownTemple && !isSoulGemPurchaseAllowed(playerEntity, 0).allowed ? 0 : (ownTemple || isSoulGemPurchaseAllowed(playerEntity, 250).allowed) ? 2 : 1;
       const playerLevel = playerEntity.level ?? 1, gender = playerEntity.gender ?? 0;
-      const shelf = guildShelf(`BuyMagicItems|${sellsSoulGems ? 1 : 0}|${gemTier}|${playerLevel}|${gender}`, () => stockGuildMagicItems({   // GUILD-SHELF: the day's, as the soul gems'
+      const magesGuildRank = route?.guildGroup === GUILD_GROUPS.MagesGuild ? (kept?.rank ?? -1) : -1;
+      const mgTag = magesGuildRank >= 4 ? `|mg${magesGuildRank}` : '';
+      const shelf = guildShelf(`BuyMagicItems|${sellsSoulGems ? 1 : 0}|${gemTier}|${playerLevel}|${gender}${mgTag}`, () => stockGuildMagicItems({   // GUILD-SHELF: the day's, as the soul gems'
         quality: shelfQuality(),   // CHAP3c: the chapter's band on the shelf
         gameMinutes: Math.floor(worldMinutes()),
         sellsSoulGems,
@@ -6589,6 +6594,7 @@ export function createWorldModes(host) {
         playerLevel,
         gender,
         soulPointsOf: (t) => ENEMY_BASICS[t]?.soulPts ?? 0,
+        magesGuildRank,
       }));
       flow = openTradeWindow(shelf, b ?? {}, 'Buy', { guildFactionId: guild?.factionId ?? null, freeTrade: ownTemple });
       return flow ?? DOOR_REFUSED;   // DISC10-E L3
@@ -10080,6 +10086,7 @@ export function createWorldModes(host) {
       // was built from wherever the world had moved to; a second press now waits its turn instead of racing the first)
       if (host.wildDungeonGate && !(await host.wildDungeonGate(hit, fromLoad))) return false;
       if (!live()) return false;   // the world moved during the hub's word: no build at all
+      host.onDungeonDayEnter?.(hit);
       return dungeonTransition(hit, entries, preferEnterMarker, live, fromLoad, place);
     });
   }
@@ -10611,6 +10618,11 @@ export function createWorldModes(host) {
       npcSession?.onEnterDungeonInterior();   // TK-v: OnTransitionToDungeonInterior (:3611-3614)
       _hccLanded = true; host.horseCart?.()?.handleSuccessfulInteriorTransition({ type: 'ToDungeonInterior', dungeonId: dfLocation?.mapTableData?.mapId ?? null });   // HCC: OnTransitionDungeonInterior [IL_99ac] - the access id is this dungeon's
       host.onTransitionDungeonInterior?.(ctx);   // OH-D: the same event (:958, :1016), raised after the quest resources are added - the mods' handlers after TalkManager's
+      if (!fromLoad) {
+        const richKey = richnessKeyOf(dfLocation);
+        if (richKey === 'rich') say(t('dungeon.richness.rich', 'Glints of forgotten coin and untouched coffers linger in the dust ahead.'));
+        else if (richKey === 'poor') say(t('dungeon.richness.poor', 'Scuffed flagstones and ransacked alcoves suggest scavengers have already picked these halls clean.'));
+      }
       console.log(`dungeon: ${ctx.drawList.length} draws, ${ctx.exitDoors.length} exit doors, ` +
         `${ctx.lights.length} lights, ${ctx.waterQuads.length} water, ${ctx.colliderTris} tris, ${ctx.enemies.length} enemies`);
     } finally {
@@ -10867,6 +10879,7 @@ export function createWorldModes(host) {
     const carried = dungeonCtx.camps?.packOwnFires?.({ quiet: true }) ?? 0;   // AUDIT REST-PARTY B3: before the room's memory goes - AUDIT REST II H4: said outside, below
     const pose = dungeonPose();
     host.onDungeonLeave?.();   // WORLD1: the room's memory goes out while the dungeon still stands
+    host.onDungeonDayLeave?.();
     teardownDungeonQuestFlats();   // B2: OnDestroy for the quest stands, before the batch teardown
     dungeonCtx.destroy();
     resetTacticalConsume(); resetTacticalCast();
@@ -14906,7 +14919,8 @@ export function createWorldModes(host) {
         };
       }
       if (mode === 'dungeon') {
-        return { worldContext: WORLD_CONTEXT.Dungeon, local: [...player.pos], buildingKey: 0, interior: null, dungeon: { ...(placeInstance ? { ins: instanceWord(placeInstance) } : {}), whole: dungeonRoomSize(dungeonLoc) === 'full' } };   // INSTANCES (the audit): the room and the layout the position stands in
+        const dayRoll = dayRollOf(dungeonLoc);
+        return { worldContext: WORLD_CONTEXT.Dungeon, local: [...player.pos], buildingKey: 0, interior: null, dungeon: { ...(placeInstance ? { ins: instanceWord(placeInstance) } : {}), whole: dungeonRoomSize(dungeonLoc) === 'full', ...(dayRoll ? { dayRoll } : {}) } };   // INSTANCES (the audit): the room and the layout the position stands in
       }
       return { worldContext: WORLD_CONTEXT.Exterior, local: null, buildingKey: 0, interior: null };
     },
@@ -14928,6 +14942,7 @@ export function createWorldModes(host) {
         insideDungeon: mode === 'dungeon',
         buildingKey: mode === 'interior' ? (interiorBuilding?.buildingKey ?? 0) : 0,
         dungeonType: mode === 'dungeon' ? (host.currentLocation?.()?.mapTableData?.dungeonType ?? 255) : 255,
+        dungeonDayRoll: mode === 'dungeon' ? dayRollOf(dungeonLoc) : null,
       };
     },
     /** IS1 - the load re-entry (the Respawner's building arm,

@@ -140,7 +140,7 @@ export function createDiplomacy(c) {
     if (!from) { o.say(t('dff.town.noForce', 'You have no soldiers near enough and no bandits.')); return; }
     const n = Math.min(room, Math.floor(men(from) * 0.5));
     list([t('dff.town.lendAsk', '{town} is {r} soldiers short.', { town: p.name, r: room })], [[t('dff.town.lendRow', 'Send {n} soldiers of {from} to stay', { n, from: nameOf(from) }), () => {
-      take([{ k: from, n }]); c.home(k, n); tell(k); addRep(k, Math.min(15, 5 + n));
+      take([{ k: from, n }]); c.home(k, n); tell(k); addRep(k, Math.min(15, 5 + n)); c.sent?.(k, n);
       o.say(t('dff.town.lent', '{n} soldiers join the garrison of {town}. It will not forget.', { n, town: p.name }));
     }]]);
   }

@@ -11,6 +11,7 @@ import { createTownShare, joinParts } from './townShare.js';
 import { createTownBattle } from './townBattle.js';
 import { createDiplomacy } from './townDiplomacy.js';
 import { cleanCourt, cleanHouse, createHouse, freshCourt } from './townHouse.js';
+import { cleanQuests, createConquestQuests, freshQuests } from './conquestQuests.js';
 import * as C from './courtLaw.js';
 import * as L from './townLaw.js';
 import * as R from './realmLaw.js';
@@ -28,7 +29,7 @@ const CURFEW_FROM = 23 * 60, CURFEW_TO = 5 * 60, CURFEW_GRACE_S = 60, ARMS_GRACE
 const fresh = () => ({ day: -1, rec: /** @type {Record<string, any>} */ ({}), rep: /** @type {Record<string, number>} */ ({}), did: /** @type {Record<string, number>} */ ({}),
   wars: /** @type {any[]} */ ([]), over: /** @type {string[]} */ ([]), news: /** @type {any[]} */ ([]), hit: -99,
   ties: /** @type {Record<string, any>} */ ({}), coal: /** @type {string[]} */ ([]), band: { n: 0 },
-  house: /** @type {any} */ (null), court: freshCourt(), army: /** @type {any} */ ({ ...C.ARMY }), form: 'line', order: 'follow', born: 0 });
+  house: /** @type {any} */ (null), court: freshCourt(), army: /** @type {any} */ ({ ...C.ARMY }), form: 'line', order: 'follow', born: 0, cq: freshQuests() });
 const KEY = /^\d+,\d+$/;
 const cleanParts = (/** @type {any} */ v) => (Array.isArray(v) ? v.filter((x) => isObj(x) && typeof x.k === 'string' && (KEY.test(x.k) || x.k.startsWith('bandit@')) && Number.isInteger(x.n) && x.n > 0).slice(0, 24).map((x) => ({ k: x.k, n: Math.min(x.n, 500) })) : []);
 /** A war as it may be kept: who marches, on whom, and who goes with either side. */
@@ -57,6 +58,7 @@ function clean(/** @type {any} */ v) {
   if (C.FORMATIONS.includes(v.form)) s.form = v.form;
   if (C.ORDERS.includes(v.order)) s.order = v.order;
   if (v.born) s.born = 1;
+  s.cq = cleanQuests(v.cq);
   if (Array.isArray(v.news)) s.news = v.news.filter(isObj).slice(-NEWS);
   for (const [k, n] of Object.entries(v.did ?? {})) if (Number.isInteger(n)) s.did[k] = Number(n);
   if (Array.isArray(v.over)) s.over = v.over.filter((/** @type {any} */ x) => typeof x === 'string').slice(-40);
@@ -159,7 +161,8 @@ export function createTownPolitics(o) {
       if (was === me()) {
         if (tie && S().house?.k === k) { S().house = null; S().born = 1; }   // two families were given one village in the same breath: the other's it is, and another is found
         else news(t('dff.town.lostTo', 'You are lord of {town} no more. {name} rules it now.', { town: p.name, name: lordName(lord(k), p.region) }), true);
-      } else if (now && now !== me()) news(t('dff.town.friendLord', '{name} is now lord of {town}.', { name: l?.name ?? '?', town: p.name }), true);
+      } else if (now === me()) quests.did(p.wild ? 'land' : 'take', k);   // my march, settled in a friend's game
+      else if (now) news(t('dff.town.friendLord', '{name} is now lord of {town}.', { name: l?.name ?? '?', town: p.name }), true);
     },
     onWar(/** @type {any} */ w) {
       const have = S().wars.find((x) => warId(x) === warId(w));
@@ -194,8 +197,8 @@ export function createTownPolitics(o) {
   /** What a war's end is to this player alone, whoever told it. `fought` on the field, by another. */
   function ended(/** @type {any} */ w, /** @type {boolean} */ win, fought = false) {
     if (!fought && dip.ally(w.b) && w.gm !== me() && w.by !== me()) addRep(w.b, -5);   // an ally left to it
-    if (w.gm === me()) addRep(w.b, win ? 5 : 20);
-    if (w.hm === me() && !w.by) addRep(w.a, win ? 25 : 8);
+    if (w.gm === me()) { addRep(w.b, win ? 5 : 20); if (!win) quests.did('helped', w.b); }
+    if (w.hm === me() && !w.by) { addRep(w.a, win ? 25 : 8); if (win) quests.did('helped', w.b); }
     if (w.by === me() && win) addRep(w.b, S().court.claim[w.b] ? -8 : -25);
   }
   /** A friend's battle is over, and the player stood in it. */
@@ -204,6 +207,7 @@ export function createTownPolitics(o) {
     const us = !!e.d === !e.win && !sideThem(e);
     if (!us || !place(e.k)) return;
     if (e.d) addRep(e.k, 10);
+    quests.did(e.d ? 'held' : 'won', e.k);
     o.say(t('dff.town.wonWith', 'You and {name} have won the day at {town}.', { name: share?.friends().find((f) => f.id === from)?.name ?? '?', town: nameOf(e.k) }));
   }
   /** Whether the player stands against the host of a friend's battle: their own march on a defended town, or their own town attacked. */
@@ -291,6 +295,7 @@ export function createTownPolitics(o) {
   /** A town taken: `by` a player ({me, name}) or null, `a` the settlement whose soldiers did it (null: a player alone), `n` left to hold it. */
   function fall(/** @type {string} */ k, /** @type {any} */ by, /** @type {string|null} */ a, /** @type {number} */ n) {
     if (a && !by && isWild(a)) { sack(k, a); return; }
+    if (by?.me === me()) quests.did(place(k)?.wild ? 'land' : 'take', k);
     if (isWild(k)) { settleLand(k, by, a, n); return; }
     const r = open_(k), was = lordName(lord(k), place(k)?.region ?? 0), wasMine = mine(k);
     r.l = by ?? { p: mix(L.seedOf(/** @type {any} */ (place(a ?? k))), L.seedOf(/** @type {any} */ (place(k)))) };
@@ -551,7 +556,7 @@ export function createTownPolitics(o) {
       if (out.how === 'won') {
         open_(k).s = homeward(b.us, out.friends, k)[0];
         homeward(b.them, out.foes);
-        addRep(k, 20);
+        addRep(k, 20); quests.did('held', k);
         news(t('dff.town.saved', 'You have saved {town}. Its people will remember it.', { town: nameOf(k) }), true);
       } else {   // the player fell or fled: the soldiers fight on without them
         const r = L.reckon(out.foes, out.friends, mix(today(), L.seedOf(/** @type {any} */ (place(k)))));
@@ -571,11 +576,11 @@ export function createTownPolitics(o) {
       news(t('dff.town.repelled', 'The attack on {town} has failed.', { town: nameOf(k) }), true);
       return;
     }
-    open_(k).s = 0;
+    open_(k).s = 0; quests.did('won', k);
     const p = /** @type {L.Place} */ (place(k)), prize = Math.round(L.incomeOf(p, null, today()) * 8 + L.kindOf(p).gift), stay = Math.ceil(out.friends / 2);
     if (b.forTown) {
       homeward(b.us, out.friends - stay);
-      fall(k, null, b.forTown, stay); tell(k); addRep(b.forTown, 30);
+      quests.did('helped', k); fall(k, null, b.forTown, stay); tell(k); addRep(b.forTown, 30);
       return;
     }
     if (isWild(k)) {
@@ -679,9 +684,12 @@ export function createTownPolitics(o) {
   };
   const doing = (/** @type {string} */ k, /** @type {string} */ what) => { S().did[`${what} ${k}`] = today(); };
 
-  const dip = createDiplomacy({ o, S, place, nameOf, today, rep, setRep, addRep, mine, myTowns, men, rec, laws, spend, home, tell, news, list, lord, poor, once, doing, isWild, addWar, tellWar, callOff, inRegion, me, roll, at: () => at, edge: (/** @type {string} */ foe, /** @type {boolean} */ attacking, /** @type {string|null} */ own = null) => edge(foe, attacking, own ? worth(own, attacking) : 0), house: () => house });
+  const dip = createDiplomacy({ sent: (/** @type {string} */ k, /** @type {number} */ n) => quests.did('sent', k, n), o, S, place, nameOf, today, rep, setRep, addRep, mine, myTowns, men, rec, laws, spend, home, tell, news, list, lord, poor, once, doing, isWild, addWar, tellWar, callOff, inRegion, me, roll, at: () => at, edge: (/** @type {string} */ foe, /** @type {boolean} */ attacking, /** @type {string|null} */ own = null) => edge(foe, attacking, own ? worth(own, attacking) : 0), house: () => house });
   const acts = (/** @type {[string, () => void][]} */ rows) => rows.map(([label, act]) => ({ label, act }));
   const house = createHouse({ o, S, place, nameOf, today, rep, setRep, addRep, mine, myTowns, men, rec, open_, laws, spend, home, tell, news, list, lord, lordName, poor, once, doing, callOff, inRegion, me, roll, acts, dip: () => dip, culture, addWar, sworn: (/** @type {string} */ k) => share?.sworn(k), watch: () => Math.max(0, ...myTowns().map((k) => taughtAt(k).guard)) });
+
+  const quests = createConquestQuests({ o, S, place, nameOf, today, men, mine, myTowns, rec, addRep, news, lord, lordName, isWild, inRegion, wildsIn, wildWord, rank: () => house.rank(), ally: (/** @type {string} */ k) => dip.ally(k),
+    bestIn: (/** @type {string} */ k) => horsemen(k) + Math.round(eliteShare(k) * men(k)), room: (/** @type {string} */ k) => L.menMost(/** @type {L.Place} */ (place(k)), laws(k), rec(k)) - men(k) });
 
   function head(/** @type {string} */ k) {
     const p = /** @type {L.Place} */ (place(k)), r = rec(k), day = today(), kind = [t('dff.town.city', 'city'), t('dff.town.town', 'town'), t('dff.town.village', 'village')][p.type] ?? '';
@@ -1098,7 +1106,7 @@ export function createTownPolitics(o) {
     tabs: () => [{ id: 'town', label: at ? t('dff.town.tabTown', 'Town') : t('dff.town.tabLands', 'My lands'), dot: !!at && S().wars.some((w) => w.b === at) },
       ...(at && !rec(at)?.own && laws(at).vote ? [{ id: 'vote', label: t('dff.town.tabVote', 'Election') }] : []),
       { id: 'map', label: t('dff.town.tabMap', 'Realm map') }, ...(at && mine(at) ? [{ id: 'work', label: t('dff.town.tabWork', 'Work and tax') }, { id: 'build', label: t('dff.town.tabBuild', 'Buildings') }, { id: 'people', label: t('dff.town.tabPeople', 'People') }] : []),
-      { id: 'near', label: t('dff.town.tabNear', 'Diplomacy') }, { id: 'house', label: t('dff.town.tabHouse', 'House') }, { id: 'plots', label: t('dff.town.tabPlots', 'Intrigue') }, { id: 'army', label: t('dff.town.tabArmy', 'Army and news'), dot: S().wars.some((w) => mine(w.b)) }],
+      { id: 'quests', label: t('dff.town.tabQuests', 'Quests') }, { id: 'near', label: t('dff.town.tabNear', 'Diplomacy') }, { id: 'house', label: t('dff.town.tabHouse', 'House') }, { id: 'plots', label: t('dff.town.tabPlots', 'Intrigue') }, { id: 'army', label: t('dff.town.tabArmy', 'Army and news'), dot: S().wars.some((w) => mine(w.b)) }],
     view(/** @type {string} */ tab, /** @type {string|null} */ picked) {
       const k = at, p = k ? /** @type {L.Place} */ (place(k)) : null, day = today();
       const title = p ? p.name : t('dff.town.tabLands', 'My lands');
@@ -1151,7 +1159,8 @@ export function createTownPolitics(o) {
         blocks.push({ type: 'rows', h: looking === 'men' ? t('dff.town.hBestMen', 'The best of your soldiers') : t('dff.town.hBestFolk', 'The best of your villagers'), items: best.length ? best.map((q) => ({ name: o.person(q.seed, p.region), meta: `${ART(q.art)}${role(q)} ${stars(q.skill)}`, act: () => personPage(k, looking, q) })) : [{ name: t('dff.town.nobody', 'nobody') }] });
         blocks.push({ type: 'group', items: [...(looking === 'men' ? [{ type: 'text', h: t('dff.town.hCaptain', 'Captain'), lines: [cp ? `${o.person(cp.s, p.region)}, ${ART(cp.a)} ${stars(cp.k)}` : t('dff.town.noCaptain', 'None. Press a soldier to name one.')] }] : [{ type: 'text', h: t('dff.town.hForemen', 'Who leads the work'), lines: V.GOODS.map((g) => `${GOOD_NAME(g)}: ${r?.fm?.[g] ? o.person(r.fm[g].s, p.region) : t('dff.town.noneWord', 'None')}`) }]),
           { type: 'rows', h: t('dff.town.hArts', 'What they can do'), items: arts.filter((a) => tl.count(a)).map((a) => ({ name: ART(a), meta: String(tl.count(a)) })) }] });
-      } else if (tab === 'house') blocks.push(...house.houseView());
+      } else if (tab === 'quests') blocks.push(...quests.view(k));
+      else if (tab === 'house') blocks.push(...house.houseView());
       else if (tab === 'plots') blocks.push(...house.plotView());
       else if (tab === 'army') {
         const lands_ = landRows(), wars = warRows(), band = read(dip.bandPage), coal = read(dip.coalitionPage);
@@ -1229,6 +1238,7 @@ export function createTownPolitics(o) {
       lastCrime = crime;
       enforce(step);
       if (at && street()) arrived();
+      if (!S().born && !battle && !o.busy()) quests.look();
       const d = today(), did = S().did;   // yesterday's errands are nobody's
       if (Object.keys(did).length > 60) for (const x of Object.keys(did)) if (did[x] !== d) delete did[x];
     },
@@ -1271,6 +1281,8 @@ export function createTownPolitics(o) {
     side(/** @type {string} */ from, /** @type {number} */ seq) { const f = share?.fieldOf(from), x = f?.m.get(seq); return x == null ? null : { ally: !(x & 2) !== sideThem(f), mount: !!(x & 1) }; },
     works: () => Object.entries(S().rec).flatMap(([k, r]) => (r.bs ? B.WORKS_IDS.filter((id) => r.bs[id]?.n && (B.levelOf(r, id) || r.bq?.id === id)).map((id) => ({ key: `${k}:${id}`, id, level: B.levelOf(r, id), building: r.bq?.id === id, men: men(k), n: r.bs[id].n, yaw: Number(r.bs[id].yaw) || 0, look: id === 'training' ? 1 + U.CULTURES.indexOf(culture(k)) : 0 })) : [])),
     get battling() { return battle != null; },
+    /** The conquest quests, for the journal, the tracker and the map (conquestQuests.js). */
+    questEntries: () => (o.on() && !S().born ? quests.entries() : []),
     get town() { return at; },
     /** The console's hand (`town status|lord|name <n>|war|attack|vote`). */
     force(/** @type {string} */ what, /** @type {any} */ arg) {
@@ -1289,8 +1301,9 @@ export function createTownPolitics(o) {
       else if (what === 'build') { const r = open_(at); const level = L.clamp(Number(arg) || 3, 1, 3); let n = 0; for (const id of B.WORKS_IDS) { r.b = { ...(r.b ?? {}), [id]: level }; const land = r.bs?.[id] ?? o.worksLand?.(id); if (land) { r.bs = { ...(r.bs ?? {}), [id]: land }; n++; } } return n ? `Built ${n}.` : 'No land near for them.'; }
       else if (what === 'house') { S().house = null; return house.found() ? 'Your family holds a village now.' : 'No village near.'; }
       else if (what === 'hook' || what === 'secret') { const p = house.person(at); if (p != null) { if (what === 'hook') S().court.hooks[p] = { s: 1 }; else S().court.known[p] = 1; } }
+      else if (what === 'quest') { const [j] = quests.offers(at); if (!j) return 'Nothing is asked here now.'; quests.accept(j); return `${j.type} ${nameOf(j.k)}`; }
       else if (what === 'bandits') S().band.n = L.clamp(Number(arg) || 5, 0, 30);
-      else if (what !== 'status') return 'town open | status | lord | name <n> | war | attack <soldiers> | defend <bandits> | horse <of 100> | elite <of 100> | ally | enemy | bandits <n> | house | hook | secret | build';
+      else if (what !== 'status') return 'town open | status | lord | name <n> | war | attack <soldiers> | defend <bandits> | horse <of 100> | elite <of 100> | ally | enemy | bandits <n> | house | hook | secret | quest | build';
       return head(at).join(' | ');
     },
   };

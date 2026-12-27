@@ -9588,8 +9588,8 @@ prof.page.how.herbalism,"Press the use key at a patch of herbs in the wilderness
 prof.page.how.hunting,"With a Skinning Knife in your pack, you can skin a creature you killed. Hold the use key at the start of the line and drag the knife along it. Used from your hotbar or a quick slot, the knife is held for you: follow the line with your eyes. The carcass's list also lets you search it."
 prof.page.how.logging,"Press the use key at a tree in the wilderness. You need a Wood-Axe in your pack. Only some trees in each place can be felled each day. The axe can also be used from your hotbar or quick slots. Used from your pack, a tool only tells you where it can be used."
 prof.page.how.mining,"Press the use key at a vein of ore or a boulder in the wilderness, or at a vein in a dungeon. You need a Pick-Axe in your pack. The pick can also be used from your hotbar or quick slots. Used from your pack, a tool only tells you where it can be used."
-prof.page.how.miningGround,"Ådror har högst Silver tills tre olika spelare, var och en med ett konto som är minst en vecka gammalt, har samlat på den marken. Sedan kan Guld, Platina och Mithril i bergen dyka upp, liksom regionens egen malm. Djupa ådror i grottor kan ha vilken som helst av sina malmer, bland dem Dvärgskrot och Adamantium, i vilken grotta som helst; bara Månstenen i en skogsgrotta väntar på att tre spelare samlar i den. Peka på öppen mark på världskartan för att se vad dess ådror har och om den redan är bevittnad."
-prof.page.how.miningSurveyor,"As a {name}, you need no witnesses: your veins can give any ore the land holds. A region's own ore still needs the other players."
+prof.page.how.miningGround,Ådror har sitt klimats metaller överallt. Sällsynta malmer finns bara i de länder som är kända för dem. Djupa ådror i grottor kan ha vilken som helst av sina malmer. Peka på mark på världskartan för att se dess malmer.
+prof.page.how.miningSurveyor,Som {name} hittar du sällsynta malmer dubbelt så ofta i dina ådror.
 prof.page.how.outfitting,"Skrädderi kräver en vävstol: klädbutiker och ditt hem har en. Den garvar skinn till läder, väver Rotrankor till Linne och spinner pälsar till Ull. Den gör läderrustningar, kläder, mattor och gobelänger. Vävarna säljer också Linne och Ull."
 prof.page.how.smithing,"Smith at a forge: Weaponsmiths, Armorers and your home have one. It smelts ore into ingots; its anvil makes weapons, armor and tools, even from raw ore. Jewelry needs a jeweler's bench, in Pawn Shops, Gem Stores and your home."
 prof.page.jewel,"The Jeweler's Bench"
@@ -9754,7 +9754,7 @@ prof.page.unlocks.carpentry6,"Ironwood, Ghostwood: staves and bows"
 prof.page.unlocks.cooking1,"Hunter's Stew, Fisherman's Supper"
 prof.page.unlocks.cooking2,"Orchard Tart"
 prof.page.unlocks.cooking6,"Feast of the Hearth"
-prof.page.unlocks.fishing1,"Raw Fish in any water; extra fish from a school; a Pearl or a Slaughterfish at sea on witnessed ground; a trophy"
+prof.page.unlocks.fishing1,Rå fisk i alla vatten; extra fisk från ett stim; en Svart Pärla eller Slaughterfish till havs; en trofé
 prof.page.unlocks.herbalism1,"Common herbs, and the Basket's food"
 prof.page.unlocks.herbalism2,"Uncommon herbs"
 prof.page.unlocks.herbalism3,"Rare herbs"
@@ -13132,3 +13132,368 @@ dff.redMoon.red,"Det finns ingen sol i dag. En röd måne står ensam på himlen
 dff.redMoon.lord,{name} har kommit för att ta dig. Dräp nekromantikern så får de döda vila.
 dff.redMoon.slain,Nekromantikern är död. Gravarna nära dig är tysta resten av dagen.
 dff.redMoon.over,"Den röda månen går ner, och dess döda faller med den. Solen kommer att gå upp igen."
+travelView.bandAvoided,Du undvek en kringströvande fiendegrupp.
+travelView.ok,OK
+ketch.arrivedWest,"Himmelsketchen har anlänt över {city}. Ankarhissen är nere på fälten väster om staden."
+ketch.sightedWest,"Himmelsketchen har siktats väster om {city}."
+ketch.sky.sightedWest,"Siktad i väster"
+world.landCarry.nearest,"Landet bortom Iliac Bay har förändrats sedan du senast var där. Du vaknar i närmaste stad."
+world.landCarry.questsEnded,"Landet bortom Iliac Bay har förändrats. Dina uppdrag vars platser där har försvunnit har avslutats utan att din ställning har påverkats."
+world.landCarry.town,"Landet bortom Iliac Bay har förändrats sedan du senast var där. Du vaknar i {town}."
+combat.fistsForbidden,"Din klass förbjuder Närkamp. Du kan inte slåss med bara nävarna."
+stats.critWeak,"Kritisk svaghet: det som träffar dig gör dubbel skada."
+eliteFoes.deathWard,"Elitfiender, mästare, bossar och Storjättar är immuna mot omedelbar död."
+quickLoot.lootAll,"Ta allt"
+stats.breakdown.draw,"Dragkraft"
+stats.breakdown.drawTip,"Den här bågens tunga dragkraft mångdubblar skadan från varje skott."
+stats.shot.pace,"Full skada"
+stats.shot.paceTip,"Ett skott tidigare än så efter ditt förra förlorar 20 %, och 20 % till för varje snabbt skott i rad, upp till 80 %. Ringen vid siktet fylls tills ditt nästa skott gör full skada."
+stats.shot.paceValue,"ett skott per {seconds} s"
+features.dffRiskHotspots.title,Riskzoner
+features.dffRiskHotspots.note,"Lägger till farliga områden, krishärdar, biomkolosser och elithallar i hela Tamriel. Inlevelseläget avslöjar dem via utforskning, värdshus, anslagstavlor och vägnyheter."
+features.dffRiskHotspots.effect,Träder i kraft omedelbart.
+features.dffRiskHotspots.off,Av
+features.dffRiskHotspots.immersive,Inlevelse
+features.dffRiskHotspots.always,Alltid synliga
+features.dffHotspotStrength.title,Zonstyrka
+features.dffHotspotStrength.note,"Styr fienders hälsa, skada och hotbonus i aktiva riskzoner och deras elithallar."
+features.dffHotspotStrength.mild,Mild (+0.5 / +1)
+features.dffHotspotStrength.standard,Standard (+1 / +2)
+features.dffHotspotStrength.brutal,Brutal (+2 / +3)
+features.dffHotspotDensity.title,Zontäthet
+features.dffHotspotDensity.note,Hur många dynamiska riskzoner som skapas per lokal 40x40 kartpixelsektor i din nuvarande region.
+features.dffHotspotDensity.sparse,Gles (1-2 / sektor)
+features.dffHotspotDensity.balanced,Balanserad (2-4 / sektor)
+features.dffHotspotDensity.dense,Tät (4-6 / sektor)
+features.dffHotspotRotation.title,Zonrotation
+features.dffHotspotRotation.note,Hur många speldagar fredliga dynamiska zoner stannar innan de flyttar sig i din nuvarande region.
+features.dffHotspotRotation.d3,3 dagar
+features.dffHotspotRotation.d7,7 dagar
+features.dffHotspotRotation.d14,14 dagar
+features.dffHotspotRotation.d30,30 dagar
+features.dffHotspotRotation.d90,90 dagar
+hotspots.hud.foot,Nivå {roman}
+hotspots.hud.crisisFoot,Kris · Nivå {roman}
+hotspots.hud.aria,"Riskzon: {name}, nivå {roman}"
+hotspots.map.toggle,Zoner (R)
+hotspots.map.tip,Visa eller dölj upptäckta riskzoner på kartan
+hotspots.map.keyTitle,Fara
+hotspots.talk.topicLabel,Farliga marker
+hotspots.talk.reply,Resenärer varnar för {name} åt {dir} — nivå {roman}. Jag har markerat det på kartan.
+hotspots.board.title,Spejarvarning: {name}
+hotspots.board.body,"Spejare rapporterar ökad fara vid {name} ({dir}, nivå {roman}). Färdas beväpnad."
+hotspots.board.from,Lokal vakt
+hotspots.discover.log,Upptäckt riskzon: {name} (nivå {roman})
+hotspots.hall.name,Elithall: {name}
+hotspots.hall.cleared,Elithall rensad: {name}!
+hotspots.colossus.spawned,En biomkoloss rör sig i närheten: {name}!
+hotspots.colossus.defeated,Biomkoloss besegrad: {name}!
+hotspots.threat.1,ryktet säger att vägarna där är värre än vanligt här i trakten
+hotspots.threat.2,till och med beväpnade karavaner tvekar innan de korsar den marken
+hotspots.threat.3,få resenärer återvänder från de trakterna utan ärr
+hotspots.threat.4,det är den dödligaste mark jag någonsin hört talas om
+hotspots.threat.crisis,hela bygden vilar under en mörk skugga där
+hotspots.enter.1,Luften tätnar nära {name}. Håll handen nära stålet.
+hotspots.enter.2,Du stiger in i {name}. Sägner varnar att värre än stråtrövare vandrar här.
+hotspots.enter.3,En kyla sänker sig över {name}. Bara de modiga eller desperata stannar länge.
+hotspots.enter.4,Du trampar på förbannad mark vid {name}. Döden lurar i varje skugga.
+hotspots.enter.crisis,En tung oro vilar över {name}. Olycka har drabbat detta land.
+hotspots.hud.t1,Oroliga marker
+hotspots.hud.t2,Farlig mark
+hotspots.hud.t3,Fruktat område
+hotspots.hud.t4,Förbannad mark
+hotspots.hud.crisis,Hemsökt land
+hotspots.hud.immersiveAria,{name} — {label}
+hotspots.npc.refuse.rude,Ser jag ut som en spejare? Håll koll på vägarna själv.
+hotspots.npc.refuse.neutral,Jag har inte hört något anmärkningsvärt utanför murarna på sistone.
+hotspots.npc.refuse.polite,"Tyvärr har jag inga säkra rykten om fara i vildmarken, vän. Fråga en värdshusvärd."
+hotspots.npc.mark,Folk viskar om {name} åt {dir} — {threat}. Låt mig märka ut det på din karta.
+hotspots.npc.rumor,"Om du rider åt {dir}, akta dig nära {name} — {threat}. Jag kan inte peka ut det på pergament."
+hotspots.board.immersiveBody,Resenärer och spejare varnar för {name} åt {dir} — {threat}. Håll klingan redo.
+hotspots.discover.immersiveLog,Din karta har fått ett nytt märke: {name}.
+hotspots.hall.immersiveName,Djupa helgedomen i {name}
+hotspots.hall.immersiveCleared,Mörkret i {name} har brutits!
+hotspots.colossus.immersiveSpawned,Marken skälver — {colossus} stryker kring {name}!
+hotspots.colossus.immersiveDefeated,Väktaren av {name} har fällts!
+hotspots.npc.allKnown,"Det låter som att du redan känner till varenda mörk vrå i dessa marker, resenär."
+race.orc.name,Orch
+race.orc.home,Orsinium
+chargen.race.orc.home,Orcher härstammar från Orsinium i Wrothgarianbergen i High Rock.
+chargen.race.orc.people,"Du tillhör ett starkt, grönhudat folk, känt som orädda krigare och Tamriels främsta smeder."
+chargen.race.orc.gifts,"Orcher slår hårt med yxor och klubbor, står emot gift och sjukdom och tål bergskylan."
+chargen.race.orc.ask,Ska din karaktär vara en orch?
+race.overhaul.desc.Orc,"Favoritvapen: Yxa & Trubbigt vapen (träff och skada efter nivå). +10 Styrka & Uthållighet, -10 Personlighet, -5 Viljestyrka. +30% gift- & sjukdomsmotstånd, +10° köldtålighet, +8 rustning på alla delar, -50% varaktighet på vacklande (Järnhållning), +5 smideskvalitet, -5 allmoge / -10 köpmän & adel."
+menu.rail.replacements,"Ersättningar"
+menu.repl.allMetals,"Alla metaller"
+menu.repl.background,"Bakgrund"
+menu.repl.body,"Kropp"
+menu.repl.bodyFemaleBare,"Kvinna, utan kläder"
+menu.repl.bodyFemaleClothed,"Kvinna, påklädd"
+menu.repl.bodyMaleBare,"Man, utan kläder"
+menu.repl.bodyMaleClothed,"Man, påklädd"
+menu.repl.byMod,"{name} ({mod})"
+menu.repl.cart,"Vagn"
+menu.repl.casting,"Besvärjande händer: {element}"
+menu.repl.childFaces,"Barnansikten"
+menu.repl.choose,"Välj…"
+menu.repl.cifFile,"CIF-fil: {name}"
+menu.repl.cifShape,"Avvisad: posterna och bildrutorna i den här CIF-filen stämmer inte med spelets {name}."
+menu.repl.cifSize,"Avvisad: post {record} är {width} x {height}. Den måste vara {sizes} eller större i samma proportioner."
+menu.repl.cifTooBig,"Avvisad: post {record} är {width} x {height}. Den är för stor för att spelet ska kunna läsa den."
+menu.repl.claws,"Klor i djurskepnad (förstaperson)"
+menu.repl.clear,"Rensa"
+menu.repl.clearAll,"Rensa alla"
+menu.repl.clearAllAsk,"Detta rensar alla ersättningar du har gjort i spelet. Är du säker?"
+menu.repl.clearCif,"Rensa CIF"
+menu.repl.clearSelected,"Rensa markerad"
+menu.repl.climbGrip,"Knytnäve mot väggen"
+menu.repl.climbHands,"Klätterhänder"
+menu.repl.climbNote,"Måla en vänsterhand. Spelet spegelvänder den för den högra."
+menu.repl.climbReach,"Utsträckt arm"
+menu.repl.cold,"Köld"
+menu.repl.curses,"Docka: förbannelser"
+menu.repl.cut,"{name} (snitt {number})"
+menu.repl.desert,"öken"
+menu.repl.empty,"Här går inget att ersätta än."
+menu.repl.export,"Exportera"
+menu.repl.exportFailed,"Exporten kunde inte sparas. Inget skrevs."
+menu.repl.exported,"Exporterade {count, plural, one {# ersättning} other {# ersättningar}} till {name}."
+menu.repl.exporting,"Exporterar dina ersättningar…"
+menu.repl.fileTooLarge,"Avvisad: filen är större än 64 MB."
+menu.repl.filter,"Filtrera"
+menu.repl.filterLabel,"Filtrera listan"
+menu.repl.fire,"Eld"
+menu.repl.firstPerson,"Förstaperson"
+menu.repl.firstPersonEnchanted,"Förstaperson, förtrollad"
+menu.repl.fpShared,"Alla vapen av det här slaget delar på de här bilderna."
+menu.repl.fromCif,"Från din {name}"
+menu.repl.guard,"Stadsvakt"
+menu.repl.gunFrames,"Förstapersonsbilder sida vid sida"
+menu.repl.hands,"Händer (förstaperson)"
+menu.repl.head,"Huvud"
+menu.repl.headsFemale,"Kvinnohuvuden"
+menu.repl.headsMale,"Manshuvuden"
+menu.repl.heldMap,"Karta i händerna"
+menu.repl.heldMapNote,"Låt papperet vara där det är. Kartan ritas ovanpå."
+menu.repl.horse,"Häst"
+menu.repl.import,"Importera"
+menu.repl.importedCount,"Importerade {count, plural, one {# bild} other {# bilder}}."
+menu.repl.importedFiles,"Importerade {count, plural, one {# CIF-fil} other {# CIF-filer}}."
+menu.repl.later,"En ändring syns när spelet laddar bilden nästa gång, till exempel i ett nytt område eller efter en omladdning."
+menu.repl.layered,"Layered Gearing ritar dig till fots. Stäng av det på Skin-kortet för att se det här utseendet."
+menu.repl.legendOverhaul,"Blå: ändrad av en omarbetning."
+menu.repl.legendOwn,"Grön: din ersättning."
+menu.repl.loadCif,"Läs in CIF…"
+menu.repl.magic,"Magi"
+menu.repl.mens,"{name} (herr)"
+menu.repl.mensCut,"{name} (herr, snitt {number})"
+menu.repl.metal,"Metall"
+menu.repl.missile,"Besvärjelseprojektil: {element}"
+menu.repl.morrowind,"En Morrowind-modell ritar detta så länge Morrowind-data är bifogad."
+menu.repl.morrowindNear,"Morrowind-modeller ritar de närmaste. Resten använder din bild."
+menu.repl.mountain,"berg"
+menu.repl.needs,"Kräver en PNG på {sizes} eller större i samma proportioner."
+menu.repl.next,"Nästa bild"
+menu.repl.noClassic,"Den här bilden finns inte i dina spelfiler."
+menu.repl.none,"Ingen"
+menu.repl.noneReplaced,"Du har inte ersatt något på den här fliken."
+menu.repl.notCif,"Avvisad: filen är inte en CIF."
+menu.repl.notPng,"Avvisad: filen är inte en PNG."
+menu.repl.notZip,"Avvisad: filen är inte en zip."
+menu.repl.onFoot,"Till fots: {look}"
+menu.repl.onHorse,"Till häst: {look}"
+menu.repl.onlyReplaced,"Visa bara ersatta"
+menu.repl.or," eller "
+menu.repl.original,"Original"
+menu.repl.overhaul,"Omarbetning"
+menu.repl.painted.abyss,"Avgrunden: salar, trappor och sprickor"
+menu.repl.painted.blood,"Blod"
+menu.repl.painted.cairn,"Eliträmnan: Själarösen"
+menu.repl.painted.court,"Dagons rämna: den Brinnande gården"
+menu.repl.painted.figureheads,"Galjonsfigurer"
+menu.repl.painted.fissures,"Mässingsklyftorna"
+menu.repl.painted.galleries,"Eliträmnan: De Raserade Gallerierna"
+menu.repl.painted.gate,"Dagons rämna: porten"
+menu.repl.painted.ghostfence,"Spökstaketet"
+menu.repl.painted.guild,"Gillesalar: deras material"
+menu.repl.painted.ketch,"Himmelsketchen"
+menu.repl.painted.remnants,"Avgrunden: dess lämningar"
+menu.repl.painted.shade,"Eliträmnan: Den Farliga Skuggan"
+menu.repl.painted.starfall,"Stjärnfall: de fallna stjärnorna"
+menu.repl.painted.wellhead,"Eliträmnan: Kaoskällan"
+menu.repl.paperDoll,"Docka: {race}"
+menu.repl.part,"{part}, bildruta {number} av {count}"
+menu.repl.partDown,"Hugg nedåt"
+menu.repl.partDownLeft,"Hugg nedåt vänster"
+menu.repl.partDownRight,"Hugg nedåt höger"
+menu.repl.partIdle,"Redo"
+menu.repl.partLeft,"Hugg åt vänster"
+menu.repl.partRight,"Hugg åt höger"
+menu.repl.partUp,"Hugg uppåt"
+menu.repl.pause,"Pausa"
+menu.repl.person,"{caption} ({archive}-{record})"
+menu.repl.personNumber,"Person {archive}-{record}"
+menu.repl.picture,"Bild {number} av {count}"
+menu.repl.pictureNumber,"Bildnummer"
+menu.repl.play,"Spela upp"
+menu.repl.poison,"Gift"
+menu.repl.previewAlt,"Din ersättning för {name}"
+menu.repl.previous,"Föregående bild"
+menu.repl.raceMan,"{race}, man"
+menu.repl.raceWoman,"{race}, kvinna"
+menu.repl.rain,"regn"
+menu.repl.reading,"Läser bilderna…"
+menu.repl.readingZip,"Läser {name}…"
+menu.repl.replacement,"Ersättning"
+menu.repl.riding,"Ridning (förstaperson)"
+menu.repl.shock,"Blixt"
+menu.repl.skippedCif,"{count, plural, one {# CIF-fil stämmer} other {# CIF-filer stämmer}} inte med spelets."
+menu.repl.skippedShape,"{count, plural, one {# bild har fel form} other {# bilder har fel form}}."
+menu.repl.skippedTooBig,"{count, plural, one {# bild är för stor} other {# bilder är för stora}} för att spelet ska kunna läsa dem."
+menu.repl.skippedUnknown,"{count, plural, one {# fil matchar} other {# filer matchar}} ingen bild i spelet."
+menu.repl.skippedUnreadable,"{count, plural, one {# fil} other {# filer}} kunde inte läsas som PNG."
+menu.repl.specialFaces,"Särskilda ansikten"
+menu.repl.spellIcons,"Besvärjelseikoner"
+menu.repl.studio.carrack,"Karacken"
+menu.repl.studio.galleon,"Galeonen"
+menu.repl.studio.hangings,"Städernas gobelänger, baner och mattor"
+menu.repl.studio.largeboat,"Den stora båten"
+menu.repl.studio.lefay,"LeFay-monumentet"
+menu.repl.studio.port,"Varvet och fyren"
+menu.repl.studio.wagons,"Vagnar, kärror och karavanen"
+menu.repl.studio.yards,"Stallet, vagnsgården och snickeriet"
+menu.repl.swamp,"träsk"
+menu.repl.tab.enemies,"Fiender"
+menu.repl.tab.gear,"Utrustning"
+menu.repl.tab.items,"Föremål"
+menu.repl.tab.magic,"Magi"
+menu.repl.tab.npcs,"NPC:er"
+menu.repl.tab.player,"Spelare"
+menu.repl.tab.world,"Världen"
+menu.repl.talkFaces,"Samtalsansikten"
+menu.repl.temperate,"tempererad"
+menu.repl.texture,"Textur {number}"
+menu.repl.tooBig,"Avvisad: bilden är {width} x {height}. Den är för stor för att spelet ska kunna läsa den."
+menu.repl.townsman,"Stadsbo (man), {race}: {look}"
+menu.repl.townswoman,"Stadsbo (kvinna), {race}: {look}"
+menu.repl.unreadable,"Avvisad: bilden kunde inte läsas."
+menu.repl.vampireBackdrop,"Vampyrbakgrund"
+menu.repl.vampireHeads,"Vampyrhuvuden"
+menu.repl.wereboar,"Varvildsvinsform"
+menu.repl.wereboarDoll,"Varvildsvin"
+menu.repl.werewolf,"Varulvsform"
+menu.repl.werewolfDoll,"Varulv"
+menu.repl.winter,"vinter"
+menu.repl.womens,"{name} (dam)"
+menu.repl.womensCut,"{name} (dam, snitt {number})"
+menu.repl.worldSet,"{words} ({number})"
+menu.repl.wrongSize,"Avvisad: bilden är {width} x {height}. Den måste vara {sizes} eller större i samma proportioner."
+menu.repl.zipKind,"Zip-fil"
+menu.repl.zipTooBig,"Avvisad: en bild i denna zip är för stor."
+menu.repl.zipTooMuch,"Avvisad: denna zip är för stor. Importera högst 1 GB och 20 000 filer åt gången."
+features.dffOuterDungeonRerolls.title,Omlottning av yttre fängelsehålor
+features.dffOuterDungeonRerolls.note,"Lottar regelbundet om typ, planlösning, namn, storlek (inklusive sällsynta Enorma) och skattrikedom för hålor utanför Iliacviken. Aktiva uppdrag, sparfiler, Återkallelseankare och arvingars kvarlevor låser planen. Klassiska mindre fängelsehålor har fortfarande förtur."
+features.dffOuterDungeonRerolls.effect,Gäller direkt för oladdade hålor och vid nästa rotation.
+features.dffOuterDungeonRerolls.off,Av
+features.dffOuterDungeonRerolls.d1,Varje dag
+features.dffOuterDungeonRerolls.d7,Var 7:e dag
+features.dffOuterDungeonRerolls.d14,Var 14:e dag
+features.dffOuterDungeonRerolls.d30,Var 30:e dag
+dungeon.richness.rich,Glimtar av glömda mynt och orörda kistor vilar i dammet framför dig.
+dungeon.richness.poor,Repade stenplattor och länsade nischer tyder på att plundrare redan tömt dessa salar.
+dungeon.lair.recallShifted,Gångarna här har förskjutits sedan du satte ditt märke; du anländer vid ingången.
+ore.tip.mainSource,Huvudkälla för {ores}
+ore.tip.rare,Sällsynta ådror: {ores}
+ore.tip.rich,{land}: {n}× fler ådror
+race.imperial.name,Kejserlig
+race.imperial.home,Cyrodiil
+chargen.race.imperial.home,"Kejserliga kommer från Cyrodiil, det kosmopolitiska hjärtat i det tamrielska kejsardömet."
+chargen.race.imperial.people,"Du tillhör ett disciplinerat och vältaligt folk, känt för skarpsinniga diplomater, välbärgade köpmän och ståndaktiga soldater i den kejserliga legionen."
+chargen.race.imperial.gifts,"Kejserliga strider med inövad svärd-och-sköld-disciplin, utmärker sig i handel och övertalning och åtnjuter bred välvilja i civiliserade länder."
+chargen.race.imperial.ask,Ska din figur vara en Kejserlig?
+race.overhaul.desc.Imperial,"Favoritvapen: Långsvärd och trubbigt vapen (nivåskalad träff och skada). +10 Personlighet, +5 Tur. +10 Handel och Etikett, +5 Gatuvana, +10 anseende hos Köpmän och Adel / +5 Vanligt folk. Legionens disciplin (med sköld): +6 Rustning på alla delar, -25% block- och knuff-utmattning, -25% varaktighet på vacklande."
+item.appa.mortar.journeyman,Mortel och stöt (Gesäll)
+item.appa.mortar.master,Mortel och stöt (Mästare)
+item.appa.mortar.grandmaster,Mortel och stöt (Stormästare)
+item.appa.mortar.secretMaster,Mortel och stöt (Hemlig Mästare)
+item.appa.alembic.apprentice,Alembik (Lärling)
+item.appa.alembic.journeyman,Alembik (Gesäll)
+item.appa.alembic.master,Alembik (Mästare)
+item.appa.alembic.grandmaster,Alembik (Stormästare)
+item.appa.alembic.secretMaster,Alembik (Hemlig Mästare)
+item.appa.retort.apprentice,Retort (Lärling)
+item.appa.retort.journeyman,Retort (Gesäll)
+item.appa.retort.master,Retort (Mästare)
+item.appa.retort.grandmaster,Retort (Stormästare)
+item.appa.retort.secretMaster,Retort (Hemlig Mästare)
+item.appa.calcinator.apprentice,Kalcinator (Lärling)
+item.appa.calcinator.journeyman,Kalcinator (Gesäll)
+item.appa.calcinator.master,Kalcinator (Mästare)
+item.appa.calcinator.grandmaster,Kalcinator (Stormästare)
+item.appa.calcinator.secretMaster,Kalcinator (Hemlig Mästare)
+alch.appa.tier.apprentice,Lärling
+alch.appa.tier.journeyman,Gesäll
+alch.appa.tier.master,Mästare
+alch.appa.tier.grandmaster,Stormästare
+alch.appa.tier.secretMaster,Hemlig Mästare
+alch.appa.kind.mortar,Mortel
+alch.appa.kind.alembic,Alembik
+alch.appa.kind.retort,Retort
+alch.appa.kind.calcinator,Kalcinator
+alch.appa.quality,Kvalitet {q}
+alch.appa.station,Station
+alch.appa.none,Ingen
+alch.appa.stat.mortar,Alla brygder +{p}% · Kraftfull +{c}%
+alch.appa.stat.mortarUse,Öppnar bärbar bryggare
+alch.appa.stat.alembicCut,Biverkningar -{p}%
+alch.appa.stat.alembicPoison,Giftlängd +{p}%
+alch.appa.stat.alembicSave,Renhet: spara ingrediens +{p}%
+alch.appa.stat.retort,Positiva effekter +{p}%
+alch.appa.stat.calcinator,Alla effekter +{p}%
+alch.appa.short.potency,Styrka
+alch.appa.short.sideEffects,Biverkningar
+alch.appa.short.poisonDur,Giftlängd
+broker.coven.secretAppa,Hemliga Mästarens Utrustning
+broker.coven.secretAppaSub,10 Glöd + 2 Stjärnglas → Ofunnet verktyg
+broker.coven.secretAppaDone,Alla {n}/{n} funna — bytet ger en slumpvis dubblett
+broker.coven.gotSecretAppa,Sällskapet smugglar till dig: {name}.
+features.alchemyApparatus.title,Alkemisk utrustning
+features.alchemyApparatus.note,"Lägger till 5 grader av mortel, alembik, retort och kalcinator (upp till legendariska verktyg). Använder det bästa av varje sort i packning eller vagn."
+features.dffOfflineMarket.title,Offline anslagstavlemarknad
+features.dffOfflineMarket.note,"Simulerar byte från regionala äventyrare, resenärers fynd och lokala hantverkares varor för guld med kurirleverans i speltid."
+features.dffOfflineMarket.off,Av
+features.dffOfflineMarket.standard,Standard
+features.dffOfflineMarket.abundant,Riklig
+features.dffOfflineMarketReach.title,Marknadens kurirräckvidd
+features.dffOfflineMarketReach.note,Om offline anslagstavlor bara visar varor från nuvarande region eller även från grannregioner via kurir.
+features.dffOfflineMarketReach.region,Endast nuvarande region
+features.dffOfflineMarketReach.neighbors,Region och grannar
+notice.tab.market,Marknad
+market.offline.wayfarerOrigin,Förbipasserande resenär
+market.offline.courierArrived,En kurir har levererat {name}.
+market.offline.gone,Detta anslag finns inte längre kvar.
+market.offline.noGold,Du har inte tillräckligt med guld för köpet och kuriravgiften.
+market.offline.here,här
+market.offline.etaHours,"{hours, number} t"
+market.offline.etaDays,"{days, number} d"
+market.offline.endingSoon,slutar snart
+market.offline.daysLeft,"{days, number} d kvar"
+market.offline.boughtHere,Köpte {name} för {total}.
+market.offline.boughtCourier,Köpte {name} för {total}. Kuriren anländer om {eta}.
+market.offline.reachHere,Nuvarande region
+market.offline.reachNeighbors,"Region och {count, number} grannar"
+market.offline.wallet,Ditt guld (pung och bank): {gold}
+market.offline.viewGoods,Varor
+market.offline.viewCrafted,Hantverk
+market.offline.viewMaterials,Material
+market.offline.viewHistory,Historik
+market.offline.onTheRoad,På väg
+market.offline.arriving,anländer nu
+market.offline.inTransitEta,{eta} kvar
+market.offline.search,Sök
+market.offline.buy,Köp
+market.offline.regional,lokal specialitet
+market.offline.mastersWork,Mästerverk
+market.offline.noHistory,Inga marknadspriser registrerade ännu.
+market.offline.recentTrades,Senaste köp
+market.offline.empty,Inga varor matchar dina filter på denna tavla.

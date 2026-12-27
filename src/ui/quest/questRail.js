@@ -271,7 +271,7 @@ function railRow(q, i, readLines, tag) {
     id: q.id ?? null,
     name: q.name || `Quest ${i + 1}`,
     questName: q.questName ?? '',
-    main: isMainQuest(q.questName),
+    main: isMainQuest(q.questName) || q.questName === 'TOWN_ROAD',   // TOWN-POLITICS: the conquest road stands where the main story stood
     clockSeconds: Number.isFinite(q.clockSeconds) ? q.clockSeconds : null,
     entries: written.map((e) => e.lines),
     written,
@@ -288,7 +288,7 @@ export function unloggedRail(log) {
     id: q.id ?? null,
     name: q.name || `Quest ${i + 1}`,
     questName: q.questName ?? '',
-    main: isMainQuest(q.questName),
+    main: isMainQuest(q.questName) || q.questName === 'TOWN_ROAD',
     clockSeconds: null,
     entries: [],
     written: [],

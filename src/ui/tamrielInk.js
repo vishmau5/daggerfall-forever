@@ -33,6 +33,7 @@ import {
 import { pictureToBay, bayToPicture, inBay, BAY_W, BAY_H, tamrielFit, tamrielFrameInBay } from '../world/tamriel/tamrielFrame.js';
 // TAMRIEL3: the picture's own land where the world host traced it (world/tamriel/tamrielLand.js) - the coast, the borders and
 // the provinces' places come off the trace, the authored shape stands where there is none
+import { byTheTwoLands, keepsProvince, onSheet, tamrielSheetFrame, twoLands } from '../world/tamriel/twoLands.js';   // TWO-LANDS
 import { tamrielTrace, tamrielLandVersion, provinceKeyAt, PROVINCE_OF_ID, onTamrielTrace } from '../world/tamriel/tamrielLand.js';
 // TESA1: the places past the Bay where the trace stands them (world/arenaPlaces.js; TESA12: the port's own)
 import { arenaPlaces, arenaPlacesVersion, arenaPixels, arenaStanding } from '../world/arenaPlaces.js';
@@ -61,6 +62,7 @@ import { bridgesOf, inkBridgeLaw } from '../world/road/roadBridges.js';   // ROA
 import { lawLines, linkSteps, segKey, drain } from '../world/tamriel/tamrielLines.js';   // SMOOTH-LAND: the land's own lines
 import { discoveryGeneration } from '../systems/discovery.js';   // AUDIT TAMRIEL-WIDE D2: a find moves the tiles' stamp
 import { t } from '../systems/textManager.js';   // AUDIT TAMRIEL-WIDE D3: the hover in the player's language
+import { landmarkNames, paintLandmarkNames, landmarkNameAt } from './tamrielLandmarkInk.js';   // the landmarks', lakes' and rivers' names
 
 /** @typedef {{ x: number, y: number }} Pt */
 /** TESA13: the host's atlas's answer (world/tamrielAtlas.js placesIn) - the places on a rectangle's pixels. */
@@ -891,12 +893,12 @@ export function buildTamrielInk({ bayCoast = [] } = {}) {
   if (!traced) for (const rv of RIVERS) for (const c of clipOutsideRect(chainToBay(rv.pts.map(([x, y]) => ({ x, y }))), rect)) rivers.push(roundCorners(c, 12));
   const carets = [];
   // the ranges are authored; on the trace a caret stands only where the picture has land
-  for (const rg of MOUNTAIN_RANGES) for (const c of rangeCarets(rg, noise)) { if (traced && !provinceKeyAt(c.x, c.y)) continue; const q = toBay(c); if (!inBay(q.x, q.y)) carets.push({ ...c, x: q.x, y: q.y }); }
+  for (const rg of MOUNTAIN_RANGES) for (const c of rangeCarets(rg, noise)) { if ((traced || twoLands()) && !keepsProvince(provinceKeyAt(c.x, c.y)) || (traced && !provinceKeyAt(c.x, c.y))) continue; const q = toBay(c); if (!inBay(q.x, q.y)) carets.push({ ...c, x: q.x, y: q.y }); }
   const provinces = traced
     ? traced.labels.map((l) => { const p = provinceByKey(l.key); const [x, y] = pictureToBay(l.px, l.py); return { key: l.key, name: p?.name ?? l.key, x, y }; })
-    : PROVINCES.map((p) => { const [x, y] = pictureToBay(p.label[0], p.label[1]); return { key: p.key, name: p.name, x, y }; });
+    : PROVINCES.filter((p) => keepsProvince(p.key)).map((p) => { const [x, y] = pictureToBay(p.label[0], p.label[1]); return { key: p.key, name: p.name, x, y }; });
   const seas = SEAS.map((s) => { const [x, y] = pictureToBay(s.at[0], s.at[1]); return { name: s.name, x, y }; })
-    .filter((s) => !traced || !provinceKeyAt(...bayToPicture(s.x, s.y)));   // a sea's name on the picture's land is left off
+    .filter((s) => (!traced || !provinceKeyAt(...bayToPicture(s.x, s.y))) && onSheet(s.x, s.y));   // a sea's name on the picture's land is left off
   // TESA1: the places past the Bay where the trace stands them (TESA12: the port's own); TAMRIEL1's authored cities else
   const arena = traced ? arenaPlaces() : null;
   const cities = arena ? arenaInkCities(arena) : CITIES.map((c) => {
@@ -904,10 +906,12 @@ export function buildTamrielInk({ bayCoast = [] } = {}) {
     if (pixel) return { name: c.name, province: c.province, capital: !!c.capital, kind: null, x: pixel.x + 0.5, y: pixel.y + 0.5, pixel };
     const at = placeCity(c); if (!at) return null; const [x, y] = pictureToBay(at[0], at[1]); return { name: c.name, province: c.province, capital: !!c.capital, kind: null, x, y };
   })
-    .filter((c) => c && !inBay(c.x, c.y));
-  const frame = tamrielFrameInBay();
+    .filter((c) => c && !inBay(c.x, c.y) && keepsProvince(c.province));
+  const frame = tamrielSheetFrame();
+  // the landmarks' and the waters' names stand where the lore land puts them, so only on its trace
+  const landmarks = traced ? landmarkNames().filter((l) => byTheTwoLands(...bayToPicture(l.x, l.y))) : [];
   // TESA15: the roads past the Bay are no part of it - they are inked a tile at a time as they land (arenaRoadInkAt)
-  return { coast, borders, rivers, carets, provinces, seas, cities, frame, joined: stitched.joined, bayEnds: ends.length, traced: !!traced, arena: !!arena, version: tamrielLandVersion(), arenaVersion: arenaPlacesVersion(), capitalsVersion: capitalsVersion() };
+  return { coast, borders, rivers, carets, provinces, seas, cities, landmarks, frame, joined: stitched.joined, bayEnds: ends.length, traced: !!traced, arena: !!arena, version: tamrielLandVersion(), arenaVersion: arenaPlacesVersion(), capitalsVersion: capitalsVersion() };
 }
 
 /** ONE model a data set and a trace: keyed by the Bay model's own coast array (the window mints one per WOODS
@@ -1362,6 +1366,8 @@ export function paintTamrielInk(ctx, view, ink, opts) {
     const [x, y] = toPaper(view, sea.x, sea.y);
     ctx.fillText(spacedName(sea.name), x, y);
   }
+  // in to the Bay's own scale, the landmarks', the lakes' and the rivers' names
+  if (!continent && ink.landmarks?.length) paintLandmarkNames(ctx, view, ink.landmarks, visible);
   ctx.restore();
   return true;
 }
@@ -1397,7 +1403,12 @@ export function tamrielHoverAt(mx, my, view, ink = null, marks = null) {
   if (inBay(mx, my)) return null;
   const [px, py] = bayToPicture(mx, my);
   const key = provinceKeyAt(px, py);
-  if (key) return { on: 'land', label: TAMRIEL_TEXT.land(provinceByKey(key)?.name ?? key) };
+  if (key) {
+    // in to the Bay's own scale, the land names the lake, the river or the landmark under the pointer
+    const named = !marks?.continent && ink?.landmarks?.length ? landmarkNameAt(mx, my, view.scale) : null;
+    const province = provinceByKey(key)?.name ?? key;
+    return { on: 'land', label: named ? TAMRIEL_TEXT.city(province, named) : TAMRIEL_TEXT.land(province) };
+  }
   const sea = seaAt(px, py);
   return sea ? { on: 'sea', label: TAMRIEL_TEXT.sea(sea.name) } : null;
 }

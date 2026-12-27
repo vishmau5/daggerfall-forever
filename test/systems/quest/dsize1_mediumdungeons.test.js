@@ -184,7 +184,7 @@ test('DSIZE1 E5: the machine\'s Start takes a linked dungeon\'s size where the m
   assert.equal(elsewhere.smallerDungeonsState, M, 'a link on another dungeon is not this one\'s');
   // wired at the machine's Start, after the stamp
   const m = src('src/systems/quest/machine.js');
-  assert.match(m, /startQuestImmediate\(quest\) \{\n    quest\.start\(\);\n    adoptLinkedDungeonSize\(quest, this\);/);
+  assert.match(m, /startQuestImmediate\(quest\) \{\n    if \(storyOff\(\)[^\n]+\n    quest\.start\(\);\n    adoptLinkedDungeonSize\(quest, this\);/);
 });
 
 test('DSIZE1 E1 (SD-ONLINE, INSTANCES - PIN MOVED): a quest stamped at another size, loaded online, has its dungeon markers enumerated again on the dungeon whole (its quest\'s world asks for it whole - the layout its instance builds), its placements put back there, and its stamp set to DFU\'s Disabled', () => {

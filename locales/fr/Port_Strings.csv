@@ -9588,8 +9588,8 @@ prof.page.how.herbalism,"Appuyez sur la touche d’utilisation devant une touffe
 prof.page.how.hunting,"Avec un Couteau à dépecer dans votre sac, vous pouvez dépecer une créature que vous avez tuée. Maintenez la touche d’utilisation au début de la ligne et faites glisser le couteau le long de celle-ci. Utilisé depuis votre barre de raccourcis ou un emplacement rapide, le couteau est tenu pour vous : suivez la ligne du regard. La liste de la carcasse permet aussi de la fouiller."
 prof.page.how.logging,"Appuyez sur la touche d’utilisation devant un arbre en pleine nature. Nécessite une Hache de bûcheron dans votre sac. Seuls certains arbres de chaque zone peuvent être abattus chaque jour. Fonctionne aussi depuis votre barre de raccourcis ou un emplacement rapide. Utilisé depuis votre sac, un outil indique simplement où il fonctionne."
 prof.page.how.mining,"Appuyez sur la touche d’utilisation devant un filon ou un rocher en pleine nature, ou un filon dans un donjon. Nécessite une Pioche dans votre sac. Fonctionne aussi depuis votre barre de raccourcis ou un emplacement rapide. Utilisé depuis votre sac, un outil indique simplement où il fonctionne."
-prof.page.how.miningGround,"Les filons ne contiennent au mieux que de l’Argent tant que trois joueurs différents, chacun avec un compte d’au moins une semaine, n’ont pas récolté sur ce terrain. Ensuite, l’Or, le Platine et le Mithril dans les montagnes, ainsi que le minerai propre à la région, peuvent apparaître. Les filons profonds des donjons peuvent contenir n’importe lequel de leurs minerais, dont les Débris dwemer et l’Adamantium, dans n’importe quel donjon ; seule la Pierre de lune d’un donjon forestier attend que trois joueurs y récoltent. Pointez un terrain nu sur la carte du monde pour voir ce que contiennent ses filons et s’il a déjà été attesté."
-prof.page.how.miningSurveyor,"En tant que {name}, vous n’avez pas besoin de témoins : vos filons peuvent donner n’importe quel minerai que recèle la terre. Le minerai propre à une région a toujours besoin des autres joueurs."
+prof.page.how.miningGround,Les filons contiennent partout les métaux de leur climat. Les minerais rares n’apparaissent que dans les terres connues pour eux. Les filons profonds des donjons contiennent n’importe lequel de leurs minerais. Pointez un terrain sur la carte du monde pour voir ses minerais.
+prof.page.how.miningSurveyor,"En tant que {name}, vous trouvez deux fois plus souvent des minerais rares dans vos filons."
 prof.page.how.outfitting,"L’habillement demande un métier à tisser : les Boutiques de vêtements et votre demeure en ont un. Il tanne les peaux en cuir, tisse les Vrilles de racine en Lin et file les fourrures en Laine. Il fabrique armures de cuir, vêtements, tapis et tapisseries. Les Tisserands vendent aussi du Lin et de la Laine."
 prof.page.how.smithing,"Forgez à une forge : les Fabricants d’armes, les Armuriers et votre demeure en ont une. Elle fond le minerai en lingots ; son enclume fabrique armes, armures et outils, même à partir de minerai brut. Les bijoux demandent un établi de joaillier, chez les Prêteurs sur gages, dans les Bijouteries et dans votre demeure."
 prof.page.jewel,"L’établi du joaillier"
@@ -9754,7 +9754,7 @@ prof.page.unlocks.carpentry6,"Bois de fer, Bois spectral : bâtons et arcs"
 prof.page.unlocks.cooking1,"Ragoût du chasseur, Souper du pêcheur"
 prof.page.unlocks.cooking2,"Tarte du verger"
 prof.page.unlocks.cooking6,"Festin du foyer"
-prof.page.unlocks.fishing1,"Poisson cru dans toute eau ; du poisson en plus d’un banc ; une Perle ou un Poisson-tueur en mer sur un terrain confirmé ; un trophée"
+prof.page.unlocks.fishing1,Poisson cru dans toute eau ; du poisson en plus d’un banc ; une Perle Noire ou un Poisson-tueur en mer ; un trophée
 prof.page.unlocks.herbalism1,"Herbes communes, et la nourriture du Panier"
 prof.page.unlocks.herbalism2,"Herbes peu communes"
 prof.page.unlocks.herbalism3,"Herbes rares"
@@ -13132,3 +13132,368 @@ dff.redMoon.red,"Il n’y a pas de soleil aujourd’hui. Une lune rouge est seul
 dff.redMoon.lord,{name} est venu pour vous. Tuez le nécromancien et les morts reposeront.
 dff.redMoon.slain,Le nécromancien est mort. Les tombes proches de vous se tairont pour le reste du jour.
 dff.redMoon.over,"La lune rouge se couche, et ses morts tombent avec elle. Le soleil se lèvera de nouveau."
+travelView.bandAvoided,Vous avez évité une bande d'ennemis itinérante.
+travelView.ok,OK
+ketch.arrivedWest,"Le Ketch céleste est arrivé au-dessus de {city}. Sa nacelle d’ancre est descendue dans les champs à l’ouest de la ville."
+ketch.sightedWest,"Le Ketch céleste a été aperçu à l’ouest de {city}."
+ketch.sky.sightedWest,"En vue à l’ouest"
+world.landCarry.nearest,"Les terres au-delà de la baie d’Iliac ont changé depuis votre dernier passage. Vous vous réveillez dans la ville la plus proche."
+world.landCarry.questsEnded,"Les terres au-delà de la baie d’Iliac ont changé. Vos quêtes dont les lieux y ont disparu ont pris fin, sans perte de réputation."
+world.landCarry.town,"Les terres au-delà de la baie d’Iliac ont changé depuis votre dernier passage. Vous vous réveillez à {town}."
+combat.fistsForbidden,"Votre classe interdit le Corps à corps. Vous ne pouvez pas combattre à mains nues."
+stats.critWeak,"Faiblesse critique : ce qui vous atteint inflige le double de dégâts."
+eliteFoes.deathWard,"Les adversaires d’élite, les champions, les boss et les Géants supérieurs sont immunisés contre la mort instantanée."
+quickLoot.lootAll,"Tout prendre"
+stats.breakdown.draw,"Tirage"
+stats.breakdown.drawTip,"Le tirage lourd de cet arc multiplie les dégâts de chaque tir."
+stats.shot.pace,"Dégâts complets"
+stats.shot.paceTip,"Un tir plus tôt que cela après le précédent perd 20 %, et 20 % de plus pour chaque tir rapide d’affilée, jusqu’à 80 %. L’anneau du réticule se remplit jusqu’à ce que votre prochain tir fasse des dégâts complets."
+stats.shot.paceValue,"un tir toutes les {seconds} s"
+features.dffRiskHotspots.title,Foyers de danger
+features.dffRiskHotspots.note,"Ajoute des zones périlleuses, épicentres de crise, Colosses de biome et Salles d’élite en Tamriel. Le mode Immersif les révèle par l’exploration, les tavernes, les tableaux et les rumeurs de route."
+features.dffRiskHotspots.effect,Prend effet immédiatement.
+features.dffRiskHotspots.off,Désactivé
+features.dffRiskHotspots.immersive,Immersif
+features.dffRiskHotspots.always,Toujours visibles
+features.dffHotspotStrength.title,Force des foyers
+features.dffHotspotStrength.note,"Ajuste la santé, les dégâts et le bonus de menace des ennemis dans les foyers actifs et leurs Salles d’élite."
+features.dffHotspotStrength.mild,Douce (+0.5 / +1)
+features.dffHotspotStrength.standard,Standard (+1 / +2)
+features.dffHotspotStrength.brutal,Brutale (+2 / +3)
+features.dffHotspotDensity.title,Densité des foyers
+features.dffHotspotDensity.note,Nombre de foyers dynamiques générés par secteur local de 40x40 pixels dans votre région actuelle.
+features.dffHotspotDensity.sparse,Faible (1-2 / secteur)
+features.dffHotspotDensity.balanced,Équilibrée (2-4 / secteur)
+features.dffHotspotDensity.dense,Dense (4-6 / secteur)
+features.dffHotspotRotation.title,Rotation des foyers
+features.dffHotspotRotation.note,Nombre de jours en jeu durant lesquels les foyers dynamiques en temps de paix restent avant de se déplacer.
+features.dffHotspotRotation.d3,3 jours
+features.dffHotspotRotation.d7,7 jours
+features.dffHotspotRotation.d14,14 jours
+features.dffHotspotRotation.d30,30 jours
+features.dffHotspotRotation.d90,90 jours
+hotspots.hud.foot,Palier {roman}
+hotspots.hud.crisisFoot,Crise · Palier {roman}
+hotspots.hud.aria,"Foyer de danger : {name}, palier {roman}"
+hotspots.map.toggle,Foyers (R)
+hotspots.map.tip,Afficher ou masquer les foyers de danger découverts sur la carte
+hotspots.map.keyTitle,Danger
+hotspots.talk.topicLabel,Terres dangereuses
+hotspots.talk.reply,Les voyageurs mettent en garde contre {name} au {dir} — palier {roman}. Je l’ai marqué sur votre carte.
+hotspots.board.title,Alerte d’éclaireur : {name}
+hotspots.board.body,"Les éclaireurs signalent un danger accru près de {name} ({dir}, palier {roman}). Voyagez armé."
+hotspots.board.from,Garde locale
+hotspots.discover.log,Zone dangereuse découverte : {name} (palier {roman})
+hotspots.hall.name,Salle d’élite : {name}
+hotspots.hall.cleared,Salle d’élite nettoyée : {name} !
+hotspots.colossus.spawned,Un Colosse de biome s’éveille tout près : {name} !
+hotspots.colossus.defeated,Colosse de biome vaincu : {name} !
+hotspots.threat.1,on dit que les routes y sont plus rudes qu’ailleurs dans le coin
+hotspots.threat.2,même les caravanes armées hésitent à traverser ces terres
+hotspots.threat.3,rares sont les voyageurs qui en reviennent sans cicatrices
+hotspots.threat.4,c’est l’endroit le plus meurtrier dont j’aie jamais entendu parler
+hotspots.threat.crisis,toute la région y ploie sous une sombre menace
+hotspots.enter.1,L’air se tend près de {name}. Gardez la main proche de votre acier.
+hotspots.enter.2,Vous pénétrez dans {name}. On raconte que pire que des bandits y rôde.
+hotspots.enter.3,Un frisson couvre {name}. Seuls les braves ou les désespérés s’y attardent.
+hotspots.enter.4,Vous foulez la terre maudite de {name}. La mort guette dans chaque ombre.
+hotspots.enter.crisis,Une lourde angoisse pèse sur {name}. Le malheur frappe ces terres.
+hotspots.hud.t1,Terres agitées
+hotspots.hud.t2,Sol périlleux
+hotspots.hud.t3,Contrée redoutable
+hotspots.hud.t4,Terre maudite
+hotspots.hud.crisis,Terre éprouvée
+hotspots.hud.immersiveAria,{name} — {label}
+hotspots.npc.refuse.rude,Est-ce que j’ai l’air d’un éclaireur ? Surveillez les routes vous-même.
+hotspots.npc.refuse.neutral,Je n’ai rien entendu de notable au-delà des remparts ces derniers temps.
+hotspots.npc.refuse.polite,"Je crains de n’avoir aucune nouvelle fiable de danger dehors, l’ami. Demandez donc à un aubergiste."
+hotspots.npc.mark,Les gens parlent à voix basse de {name} au {dir} — {threat}. Laissez-moi le marquer sur votre carte.
+hotspots.npc.rumor,"Si vous chevauchez vers {dir}, prenez garde près de {name} — {threat}. Je ne saurais le tracer sur parchemin."
+hotspots.board.immersiveBody,Voyageurs et guetteurs avertissent au sujet de {name} au {dir} — {threat}. Gardez votre lame à portée.
+hotspots.discover.immersiveLog,Votre carte porte une nouvelle marque : {name}.
+hotspots.hall.immersiveName,Sanctuaire profond de {name}
+hotspots.hall.immersiveCleared,Les ténèbres de {name} ont été brisées !
+hotspots.colossus.immersiveSpawned,La terre tremble — {colossus} hante {name} !
+hotspots.colossus.immersiveDefeated,Le gardien de {name} a été terrassé !
+hotspots.npc.allKnown,"On dirait que vous connaissez déjà chaque recoin sombre de ces terres, voyageur."
+race.orc.name,Orque
+race.orc.home,Orsinium
+chargen.race.orc.home,"Les Orques sont originaires d’Orsinium, dans les montagnes de Wrothgar en Hauteroche."
+chargen.race.orc.people,"Vous appartenez à un peuple robuste à la peau verte, réputé pour ses guerriers intrépides et les meilleurs forgerons de Tamriel."
+chargen.race.orc.gifts,"Les Orques frappent fort à la hache et à la masse, résistent aux poisons et aux maladies et supportent le froid des montagnes."
+chargen.race.orc.ask,Votre personnage sera-t-il un Orque ?
+race.overhaul.desc.Orc,"Armes de prédilection : Hache & Contondant (toucher et dégâts selon le niveau). +10 Force & Endurance, -10 Personnalité, -5 Volonté. +30 % résistance au poison et aux maladies, +10° tolérance au froid, +8 armure partout, -50 % durée de déséquilibre (Posture de fer), +5 marge de qualité en forge, -5 auprès du peuple / -10 auprès des marchands et nobles."
+menu.rail.replacements,"Remplacements"
+menu.repl.allMetals,"Tous les métaux"
+menu.repl.background,"Arrière-plan"
+menu.repl.body,"Corps"
+menu.repl.bodyFemaleBare,"Femme, dévêtue"
+menu.repl.bodyFemaleClothed,"Femme, vêtue"
+menu.repl.bodyMaleBare,"Homme, dévêtu"
+menu.repl.bodyMaleClothed,"Homme, vêtu"
+menu.repl.byMod,"{name} ({mod})"
+menu.repl.cart,"Charrette"
+menu.repl.casting,"Mains du lanceur : {element}"
+menu.repl.childFaces,"Visages d’enfants"
+menu.repl.choose,"Choisir…"
+menu.repl.cifFile,"Fichier CIF : {name}"
+menu.repl.cifShape,"Refusé : les entrées et images de ce CIF ne correspondent pas au {name} du jeu."
+menu.repl.cifSize,"Refusé : l’entrée {record} fait {width} x {height}. Elle doit faire {sizes}, ou être plus grande dans les mêmes proportions."
+menu.repl.cifTooBig,"Refusé : l’entrée {record} fait {width} x {height}. Elle est trop grande pour que le jeu la lise."
+menu.repl.claws,"Griffes de bête (première personne)"
+menu.repl.clear,"Effacer"
+menu.repl.clearAll,"Tout effacer"
+menu.repl.clearAllAsk,"Cela effacera tous les remplacements que vous avez faits dans le jeu. Êtes-vous sûr ?"
+menu.repl.clearCif,"Effacer le CIF"
+menu.repl.clearSelected,"Effacer la sélection"
+menu.repl.climbGrip,"Poing sur le mur"
+menu.repl.climbHands,"Mains d’escalade"
+menu.repl.climbNote,"Peignez une main gauche. Le jeu la retourne pour la main droite."
+menu.repl.climbReach,"Bras tendu"
+menu.repl.cold,"Froid"
+menu.repl.curses,"Silhouette : malédictions"
+menu.repl.cut,"{name} (coupe {number})"
+menu.repl.desert,"désert"
+menu.repl.empty,"Rien ici ne peut encore être remplacé."
+menu.repl.export,"Exporter"
+menu.repl.exportFailed,"L’export n’a pas pu être enregistré. Rien n’a été écrit."
+menu.repl.exported,"{count, plural, one {# remplacement exporté} other {# remplacements exportés}} vers {name}."
+menu.repl.exporting,"Export de vos remplacements…"
+menu.repl.fileTooLarge,"Refusé : ce fichier dépasse 64 Mo."
+menu.repl.filter,"Filtrer"
+menu.repl.filterLabel,"Filtrer la liste"
+menu.repl.fire,"Feu"
+menu.repl.firstPerson,"Première personne"
+menu.repl.firstPersonEnchanted,"Première personne, enchantée"
+menu.repl.fpShared,"Toutes les armes de ce type partagent ces images."
+menu.repl.fromCif,"De votre {name}"
+menu.repl.guard,"Garde de la ville"
+menu.repl.gunFrames,"Images à la première personne, côte à côte"
+menu.repl.hands,"Mains (première personne)"
+menu.repl.head,"Tête"
+menu.repl.headsFemale,"Têtes de femmes"
+menu.repl.headsMale,"Têtes d’hommes"
+menu.repl.heldMap,"Carte en main"
+menu.repl.heldMapNote,"Laissez le papier à sa place. La carte est dessinée dessus."
+menu.repl.horse,"Cheval"
+menu.repl.import,"Importer"
+menu.repl.importedCount,"{count, plural, one {# image importée} other {# images importées}}."
+menu.repl.importedFiles,"{count, plural, one {# fichier CIF importé} other {# fichiers CIF importés}}."
+menu.repl.later,"Un changement s’affiche la prochaine fois que le jeu charge l’image, par exemple dans une nouvelle zone ou après un rechargement."
+menu.repl.layered,"Layered Gearing vous dessine à pied. Désactivez-le sur la carte Skin pour voir cette apparence."
+menu.repl.legendOverhaul,"Bleu : modifié par une refonte."
+menu.repl.legendOwn,"Vert : votre remplacement."
+menu.repl.loadCif,"Charger un CIF…"
+menu.repl.magic,"Magie"
+menu.repl.mens,"{name} (homme)"
+menu.repl.mensCut,"{name} (homme, coupe {number})"
+menu.repl.metal,"Métal"
+menu.repl.missile,"Projectile de sort : {element}"
+menu.repl.morrowind,"Un modèle de Morrowind dessine ceci tant que des données de Morrowind sont jointes."
+menu.repl.morrowindNear,"Des modèles de Morrowind dessinent les plus proches. Les autres utilisent votre image."
+menu.repl.mountain,"montagne"
+menu.repl.needs,"Il faut un PNG de {sizes}, ou plus grand dans les mêmes proportions."
+menu.repl.next,"Image suivante"
+menu.repl.noClassic,"Cette image n’est pas dans vos fichiers de jeu."
+menu.repl.none,"Aucun"
+menu.repl.noneReplaced,"Vous n’avez rien remplacé dans cet onglet."
+menu.repl.notCif,"Refusé : ce fichier n’est pas un CIF."
+menu.repl.notPng,"Refusé : ce fichier n’est pas un PNG."
+menu.repl.notZip,"Refusé : ce fichier n’est pas un zip."
+menu.repl.onFoot,"À pied : {look}"
+menu.repl.onHorse,"À cheval : {look}"
+menu.repl.onlyReplaced,"Afficher seulement les remplacés"
+menu.repl.or," ou "
+menu.repl.original,"D’origine"
+menu.repl.overhaul,"Refonte"
+menu.repl.painted.abyss,"L’Abîme : salles, marches et failles"
+menu.repl.painted.blood,"Sang"
+menu.repl.painted.cairn,"Brèche d’élite : le Cairn"
+menu.repl.painted.court,"Brèche de Dagon : la Cour ardente"
+menu.repl.painted.figureheads,"Figures de proue"
+menu.repl.painted.fissures,"Les Fissures de laiton"
+menu.repl.painted.galleries,"Brèche d’élite : les Galeries"
+menu.repl.painted.gate,"Brèche de Dagon : la porte"
+menu.repl.painted.ghostfence,"La Palissade spectrale"
+menu.repl.painted.guild,"Salles de guilde : leurs matériaux"
+menu.repl.painted.ketch,"Le Ketch céleste"
+menu.repl.painted.remnants,"L’Abîme : ses vestiges"
+menu.repl.painted.shade,"Brèche d’élite : l’Ombre"
+menu.repl.painted.starfall,"Chute des étoiles : les étoiles tombées"
+menu.repl.painted.wellhead,"Brèche d’élite : la Source"
+menu.repl.paperDoll,"Silhouette : {race}"
+menu.repl.part,"{part}, image {number} sur {count}"
+menu.repl.partDown,"Frappe vers le bas"
+menu.repl.partDownLeft,"Frappe en bas à gauche"
+menu.repl.partDownRight,"Frappe en bas à droite"
+menu.repl.partIdle,"Prêt"
+menu.repl.partLeft,"Frappe à gauche"
+menu.repl.partRight,"Frappe à droite"
+menu.repl.partUp,"Frappe vers le haut"
+menu.repl.pause,"Pause"
+menu.repl.person,"{caption} ({archive}-{record})"
+menu.repl.personNumber,"Personnage {archive}-{record}"
+menu.repl.picture,"Image {number} sur {count}"
+menu.repl.pictureNumber,"Numéro de l’image"
+menu.repl.play,"Lire"
+menu.repl.poison,"Poison"
+menu.repl.previewAlt,"Votre remplacement pour {name}"
+menu.repl.previous,"Image précédente"
+menu.repl.raceMan,"{race}, homme"
+menu.repl.raceWoman,"{race}, femme"
+menu.repl.rain,"pluie"
+menu.repl.reading,"Lecture des images…"
+menu.repl.readingZip,"Lecture de {name}…"
+menu.repl.replacement,"Remplacement"
+menu.repl.riding,"Monture (première personne)"
+menu.repl.shock,"Foudre"
+menu.repl.skippedCif,"{count, plural, one {# fichier CIF ne correspond} other {# fichiers CIF ne correspondent}} pas à ceux du jeu."
+menu.repl.skippedShape,"{count, plural, one {# image n’a pas la bonne forme} other {# images n’ont pas la bonne forme}}."
+menu.repl.skippedTooBig,"{count, plural, one {# image est trop grande} other {# images sont trop grandes}} pour que le jeu les lise."
+menu.repl.skippedUnknown,"{count, plural, one {# fichier ne correspond} other {# fichiers ne correspondent}} à aucune image du jeu."
+menu.repl.skippedUnreadable,"{count, plural, one {# fichier n’a pas pu être lu comme PNG} other {# fichiers n’ont pas pu être lus comme PNG}}."
+menu.repl.specialFaces,"Visages spéciaux"
+menu.repl.spellIcons,"Icônes de sorts"
+menu.repl.studio.carrack,"La caraque"
+menu.repl.studio.galleon,"Le galion"
+menu.repl.studio.hangings,"Tapisseries, bannières et tapis des villes"
+menu.repl.studio.largeboat,"Le grand bateau"
+menu.repl.studio.lefay,"Le monument de LeFay"
+menu.repl.studio.port,"Le chantier naval et le phare"
+menu.repl.studio.wagons,"Chariots, charrettes et la caravane"
+menu.repl.studio.yards,"L’écurie, la cour des chariots et la menuiserie"
+menu.repl.swamp,"marais"
+menu.repl.tab.enemies,"Ennemis"
+menu.repl.tab.gear,"Équipement"
+menu.repl.tab.items,"Objets"
+menu.repl.tab.magic,"Magie"
+menu.repl.tab.npcs,"PNJ"
+menu.repl.tab.player,"Joueur"
+menu.repl.tab.world,"Monde"
+menu.repl.talkFaces,"Visages de conversation"
+menu.repl.temperate,"tempéré"
+menu.repl.texture,"Texture {number}"
+menu.repl.tooBig,"Refusé : cette image fait {width} x {height}. Elle est trop grande pour que le jeu la lise."
+menu.repl.townsman,"Citadin, {race} : {look}"
+menu.repl.townswoman,"Citadine, {race} : {look}"
+menu.repl.unreadable,"Refusé : cette image n’a pas pu être lue."
+menu.repl.vampireBackdrop,"Fond de vampire"
+menu.repl.vampireHeads,"Têtes de vampire"
+menu.repl.wereboar,"Forme de sanglier-garou"
+menu.repl.wereboarDoll,"Sanglier-garou"
+menu.repl.werewolf,"Forme de loup-garou"
+menu.repl.werewolfDoll,"Loup-garou"
+menu.repl.winter,"hiver"
+menu.repl.womens,"{name} (femme)"
+menu.repl.womensCut,"{name} (femme, coupe {number})"
+menu.repl.worldSet,"{words} ({number})"
+menu.repl.wrongSize,"Refusé : cette image fait {width} x {height}. Elle doit faire {sizes}, ou être plus grande dans les mêmes proportions."
+menu.repl.zipKind,"Fichier zip"
+menu.repl.zipTooBig,"Refusé : une image de ce zip est trop grande."
+menu.repl.zipTooMuch,"Refusé : ce zip est trop gros. Importez au plus 1 Go et 20 000 fichiers à la fois."
+features.dffOuterDungeonRerolls.title,Renouvellement des donjons extérieurs
+features.dffOuterDungeonRerolls.note,"Tire périodiquement au sort le type, le plan, le nom, la taille (dont les rares Énormes) et la richesse des trésors des repaires au-delà de la baie d’Iliac. Quêtes actives, sauvegardes, ancres de Rappel et restes d’héritiers verrouillent le plan. Les petits donjons classiques restent prioritaires."
+features.dffOuterDungeonRerolls.effect,S’applique aussitôt aux repaires non chargés et à la prochaine rotation.
+features.dffOuterDungeonRerolls.off,Désactivé
+features.dffOuterDungeonRerolls.d1,Chaque jour
+features.dffOuterDungeonRerolls.d7,Tous les 7 jours
+features.dffOuterDungeonRerolls.d14,Tous les 14 jours
+features.dffOuterDungeonRerolls.d30,Tous les 30 jours
+dungeon.richness.rich,Des éclats de pièces oubliées et des coffres intacts reposent dans la poussière devant vous.
+dungeon.richness.poor,Les dalles rayées et les alcôves pillées laissent penser que des pilleurs ont déjà vidé ces salles.
+dungeon.lair.recallShifted,Les passages ici ont changé depuis que vous avez posé votre marque ; vous arrivez à l'entrée.
+ore.tip.mainSource,Source principale de {ores}
+ore.tip.rare,Filons rares : {ores}
+ore.tip.rich,{land} : {n} fois plus de filons
+race.imperial.name,Impérial
+race.imperial.home,Cyrodiil
+chargen.race.imperial.home,"Les Impériaux sont originaires de Cyrodiil, le cœur cosmopolite de l’Empire de Tamriel."
+chargen.race.imperial.people,"Vous appartenez à un peuple discipliné et à la langue affûtée, réputé pour ses diplomates avisés, ses riches marchands et ses soldats inébranlables de la Légion impériale."
+chargen.race.imperial.gifts,"Les Impériaux combattent avec une discipline éprouvée à l’épée et au bouclier, excellent dans le négoce et la persuasion et jouissent d’une large faveur en terres civilisées."
+chargen.race.imperial.ask,Votre personnage sera-t-il un Impérial ?
+race.overhaul.desc.Imperial,"Armes de prédilection : Lame longue et Arme contondante (précision et dégâts selon le niveau). +10 Personnalité, +5 Chance. +10 Marchandage et Étiquette, +5 Connaissance de la rue, +10 estime Marchands et Noblesse / +5 Roturiers. Discipline de la Légion (avec un bouclier) : +6 Armure partout, -25% Fatigue de parade et de poussée, -25% durée d’étourdissement."
+item.appa.mortar.journeyman,Mortier et pilon (Compagnon)
+item.appa.mortar.master,Mortier et pilon (Maître)
+item.appa.mortar.grandmaster,Mortier et pilon (Grand maître)
+item.appa.mortar.secretMaster,Mortier et pilon (Maître secret)
+item.appa.alembic.apprentice,Alambic (Apprenti)
+item.appa.alembic.journeyman,Alambic (Compagnon)
+item.appa.alembic.master,Alambic (Maître)
+item.appa.alembic.grandmaster,Alambic (Grand maître)
+item.appa.alembic.secretMaster,Alambic (Maître secret)
+item.appa.retort.apprentice,Cornue (Apprenti)
+item.appa.retort.journeyman,Cornue (Compagnon)
+item.appa.retort.master,Cornue (Maître)
+item.appa.retort.grandmaster,Cornue (Grand maître)
+item.appa.retort.secretMaster,Cornue (Maître secret)
+item.appa.calcinator.apprentice,Calcinateur (Apprenti)
+item.appa.calcinator.journeyman,Calcinateur (Compagnon)
+item.appa.calcinator.master,Calcinateur (Maître)
+item.appa.calcinator.grandmaster,Calcinateur (Grand maître)
+item.appa.calcinator.secretMaster,Calcinateur (Maître secret)
+alch.appa.tier.apprentice,Apprenti
+alch.appa.tier.journeyman,Compagnon
+alch.appa.tier.master,Maître
+alch.appa.tier.grandmaster,Grand maître
+alch.appa.tier.secretMaster,Maître secret
+alch.appa.kind.mortar,Mortier
+alch.appa.kind.alembic,Alambic
+alch.appa.kind.retort,Cornue
+alch.appa.kind.calcinator,Calcinateur
+alch.appa.quality,Qualité {q}
+alch.appa.station,Station
+alch.appa.none,Aucun
+alch.appa.stat.mortar,Toutes potions +{p}% · Puissant +{c}%
+alch.appa.stat.mortarUse,Ouvre le laboratoire portable
+alch.appa.stat.alembicCut,Effets secondaires -{p}%
+alch.appa.stat.alembicPoison,Durée du poison +{p}%
+alch.appa.stat.alembicSave,Pureté : réactif économisé +{p}%
+alch.appa.stat.retort,Effets positifs +{p}%
+alch.appa.stat.calcinator,Tous effets +{p}%
+alch.appa.short.potency,Puissance
+alch.appa.short.sideEffects,Effets sec.
+alch.appa.short.poisonDur,Durée poison
+broker.coven.secretAppa,Appareils du Maître secret
+broker.coven.secretAppaSub,10 Braises + 2 Verre stellaire → Outil du Maître secret inconnu
+broker.coven.secretAppaDone,Tous {n}/{n} trouvés — donne un doublon aléatoire
+broker.coven.gotSecretAppa,Le coven vous fournit secrètement : {name}.
+features.alchemyApparatus.title,Appareils d'alchimie
+features.alchemyApparatus.note,"Ajoute 5 rangs de mortier, alambic, cornue et calcinateur (jusqu’aux outils légendaires du Maître secret). Utilise le meilleur de chaque type dans votre sac ou chariot."
+features.dffOfflineMarket.title,Marché du panneau hors ligne
+features.dffOfflineMarket.note,"Simule le butin d’aventuriers régionaux, les trouvailles de voyageurs et les œuvres d’artisans locaux contre de l’or, avec livraison par courrier en temps de jeu."
+features.dffOfflineMarket.off,Désactivé
+features.dffOfflineMarket.standard,Standard
+features.dffOfflineMarket.abundant,Abondant
+features.dffOfflineMarketReach.title,Portée des courriers
+features.dffOfflineMarketReach.note,Indique si les panneaux hors ligne affichent uniquement les marchandises de la région actuelle ou aussi des régions voisines livrées par courrier.
+features.dffOfflineMarketReach.region,Région actuelle seulement
+features.dffOfflineMarketReach.neighbors,Région et voisines
+notice.tab.market,Marché
+market.offline.wayfarerOrigin,Voyageur de passage
+market.offline.courierArrived,Un courrier a livré {name}.
+market.offline.gone,Cette annonce n’est plus affichée.
+market.offline.noGold,Vous n’avez pas assez d’or pour cet achat et les frais de courrier.
+market.offline.here,ici
+market.offline.etaHours,"{hours, number} h"
+market.offline.etaDays,"{days, number} j"
+market.offline.endingSoon,expire bientôt
+market.offline.daysLeft,"{days, number} j rest."
+market.offline.boughtHere,{name} acheté pour {total}.
+market.offline.boughtCourier,{name} acheté pour {total}. Le courrier arrive dans {eta}.
+market.offline.reachHere,Région actuelle
+market.offline.reachNeighbors,"Région et {count, number} voisines"
+market.offline.wallet,Votre or (bourse et banque) : {gold}
+market.offline.viewGoods,Biens
+market.offline.viewCrafted,Artisanat
+market.offline.viewMaterials,Matériaux
+market.offline.viewHistory,Historique
+market.offline.onTheRoad,En route
+market.offline.arriving,arrivée imminente
+market.offline.inTransitEta,{eta} rest.
+market.offline.search,Rechercher
+market.offline.buy,Acheter
+market.offline.regional,spécialité locale
+market.offline.mastersWork,Œuvre de maître
+market.offline.noHistory,Aucun prix enregistré pour le moment.
+market.offline.recentTrades,Achats récents
+market.offline.empty,Aucune marchandise ne correspond à vos filtres.

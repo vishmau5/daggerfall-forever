@@ -10,6 +10,7 @@ import {
   racialMpBonus,
   racialFatigueMult,
   racialNightVisionBoost,
+  isImperialShieldStance,
 } from './racialOverhaulData.js';
 import { RACES } from './races.js';
 import { SKILLS } from './skills.js';
@@ -104,6 +105,23 @@ function racialFold(entity) {
         resist: { disease: 20 },
         skills: { [SKILLS.Swimming]: 15 },
         armorParts: [5, 5, 5, 5, 5, 5, 5],
+      };
+    case RACES.Orc: {
+      const perPen = -Math.min(10, Math.max(0, (entity.stats?.personality ?? 50) - 5));
+      const wilPen = -Math.min(5, Math.max(0, (entity.stats?.willpower ?? 50) - 5));
+      return {
+        coldDegrees: 10,
+        stats: { strength: 10, endurance: 10, personality: perPen, willpower: wilPen },
+        statMax: { strength: 10, endurance: 10 },
+        armorParts: [8, 8, 8, 8, 8, 8, 8],
+      };
+    }
+    case RACES.Imperial:
+      return {
+        stats: { personality: 10, luck: 5 },
+        statMax: { personality: 10, luck: 5 },
+        skills: { [SKILLS.Mercantile]: 10, [SKILLS.Etiquette]: 10, [SKILLS.Streetwise]: 5 },
+        ...(isImperialShieldStance(entity) ? { armorParts: [6, 6, 6, 6, 6, 6, 6] } : {}),
       };
     default:
       return null;

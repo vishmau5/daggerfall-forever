@@ -328,6 +328,26 @@ export function pcaaoRacialModifiers(attacker, weapon, player) {
           mods.toHitMod = int(S('strength') / 25) + int(S('agility') / 33) + int(S('luck') / 33);
         }
         break;
+      case RACES.Orc:
+        // Orcs swing on strength and endurance, never on agility: the Nord's axe and blunt rows with Endurance in
+        // Agility's place.
+        if (ws === SKILLS.Axe) {
+          mods.damageMod = int(S('strength') / 16) + int(S('endurance') / 33);
+          mods.toHitMod = int(S('strength') / 33) + int(S('endurance') / 33) + int(S('luck') / 33);
+        } else if (ws === SKILLS.BluntWeapon) {
+          mods.damageMod = int(S('strength') / 25) + int(S('endurance') / 25);
+          mods.toHitMod = int(S('strength') / 25) + int(S('endurance') / 33) + int(S('luck') / 33);
+        }
+        break;
+      case RACES.Imperial:
+        if (ws === SKILLS.LongBlade) {
+          mods.damageMod = int(S('agility') / 33) + int(S('strength') / 50);
+          mods.toHitMod = int(S('agility') / 33) + int(S('strength') / 50) + int(S('luck') / 33);
+        } else if (ws === SKILLS.BluntWeapon) {
+          mods.damageMod = int(S('strength') / 25) + int(S('endurance') / 33);
+          mods.toHitMod = int(S('strength') / 33) + int(S('endurance') / 33) + int(S('luck') / 33);
+        }
+        break;
       case RACES.Redguard:
         if (ws === SKILLS.LongBlade) {
           mods.damageMod = int(S('agility') / 33) + int(S('strength') / 50);
@@ -377,16 +397,14 @@ export const pcaaoWeaponToHit = (weapon) => materialModifier(weapon) * 2 + 2;
 /** CalculateArmorToHit: the struck part's ArmorValues entry, then the
  *  PLAYER reads `100 - Increased - Decreased` whatever the part, and a
  *  CLASS enemy reads a flat 60. A monster keeps its part's value.
- *  AUDIT SET P-M1: the port's points on the struck part (an armour affix, a set's armour - RF1) are PROTECTION here as in
- *  the stock core: the term read `100 - entityArmorMod`, and that channel is `Increased + Decreased - points`, so every
- *  point came back as a point EASIER to hit under this core, the default one - Orc-Hide's armour and every armour affix
- *  exposed the player they were meant to cover. The mod's own two channels keep the mod's own sign. */
+ *  The player's port armour points (affixes, sets, heirlooms, Firmament, Racial Overhaul, Apotheosis, ES Relics, Armor
+ *  Skills, Stoneskin) are applied in pcaaoArmorPointsReduction instead of here; enemies keep `result -= entityArmorPoints`
+ *  so debuffs like Marked for Death continue to make them easier to hit under PCAAO. */
 export function pcaaoArmorToHit(target, struckBodyPart) {
   let result = 0;
   const values = target.armorValues ?? [];
   if (struckBodyPart <= values.length) result = values[struckBodyPart] ?? 0;
-  if (isPlayer(target))
-    result = 100 - entityEnchantArmorMod(target) - entityArmorPoints(target, struckBodyPart); // RF1 + AUDIT SET P-M1
+  if (isPlayer(target)) result = 100 - entityEnchantArmorMod(target);
   else {
     if (isClassEnemy(target)) result = 60;
     result -= entityArmorPoints(target, struckBodyPart);
@@ -464,11 +482,12 @@ export function pcaaoSuccessfulHit(attacker, target, chanceToHitMod, struckBodyP
   if (!attacker || !target) return false;
   const armorMod = pcaaoArmorToHit(target, struckBodyPart);
   const adrenMod = pcaaoAdrenalineRushToHit(attacker, target);
+  const bonusMod = pcaaoBonusToHit(attacker, target);
   const enchMod = enchantChanceToHitMod(attacker);
   const statMod = pcaaoStatDiffsToHit(attacker, target);
   const skillMod = pcaaoSkillsToHit(attacker, target, rolls, modules, notes);
   const adjMod = pcaaoAdjustmentsToHit(target);
-  const rawChance = chanceToHitMod + armorMod + adrenMod + enchMod + statMod + skillMod + adjMod;
+  const rawChance = chanceToHitMod + armorMod + adrenMod + bonusMod + enchMod + statMod + skillMod + adjMod;
   const finalChance = Math.max(PCAAO_HIT_CHANCE_MIN, Math.min(PCAAO_HIT_CHANCE_MAX, rawChance));
   const hitRoll01 = rolls();
   const hit = !!notes?.sure || dice100(finalChance, hitRoll01); // SURE-HITS (sureHits.js): the chance is the blow's share instead
@@ -483,7 +502,7 @@ export function pcaaoSuccessfulHit(attacker, target, chanceToHitMod, struckBodyP
       hitRoll: Math.floor(hitRoll01 * 100),
       sure: !!notes.sure,
       isHit: hit,
-      modifiers: { armorMod, adrenMod, enchMod, statMod, skillMod, adjMod },
+      modifiers: { armorMod, adrenMod, bonusMod, enchMod, statMod, skillMod, adjMod },
     };
   }
   return hit;
@@ -516,36 +535,50 @@ export function pcaaoCriticalStrike(attacker, rolls) {
 }
 
 // ── damage ────────────────────────────────────────────────────────
-/** The mod's GetBonusOrPenaltyByEnemyType: a WILLPOWER-driven random
- *  bonus (Range(0, n), n-exclusive) and a level-driven penalty, on the
- *  career's Bonus/Phobia bits per enemy group - the Humanoid arm keys
- *  on GetEnemyGroup (DFU's keys on affinity), and a player TARGET is
- *  humanoid. The integer divisions truncate toward zero. */
-export function pcaaoBonusOrPenaltyByEnemyType(attacker, target, rolls) {
-  if (!attacker || !target) return 0;
+/** The enemy group a blow on `target` reads its striker's Bonus to Hit and Phobia against: a player uses
+ *  liveUndeadCurse (Vampire/Lich -> Undead, else Humanoid); a class foe (a Knight, a Nightblade) is humanoid;
+ *  any other foe takes its career's group. */
+export function pcaaoEnemyGroup(target) {
+  if (isPlayer(target)) return liveUndeadCurse(target) ? ENEMY_GROUPS.Undead : ENEMY_GROUPS.Humanoid;
+  if (target.affinity === 'Human') return ENEMY_GROUPS.Humanoid;
+  return enemyEntityGroup(target.careerIndex);
+}
+
+/** What a player's Bonus to Hit adds against its group: a share of the blow's damage, and points to hit. */
+export const BONUS_TO_HIT_DAMAGE_SHARE = 0.1;
+export const BONUS_TO_HIT_CHANCE = 5;
+
+/** How `attacker`'s career reads `target`'s group: 1 Bonus to Hit, -1 Phobia, else 0. */
+function enemyTypeModifier(attacker, target) {
   const flags = attacker.attackModifierFlags ?? attacker.career?.attackModifierFlags ?? null;
-  let bonus = 0,
-    penalty = 0;
+  const group = pcaaoEnemyGroup(target);
+  if (flags == null || group === ENEMY_GROUPS.None) return 0;
+  return careerAttackModifier(flags, group); // DFU decodes exclusively
+}
+
+/** The points a player's Bonus to Hit adds to its chance to hit a foe of its group, at every level. A departure: DFU's
+ *  and the mod's Bonus to Hit never add to the chance. */
+export function pcaaoBonusToHit(attacker, target) {
+  if (!attacker || !target || !isPlayer(attacker)) return 0;
+  return enemyTypeModifier(attacker, target) === 1 ? BONUS_TO_HIT_CHANCE : 0;
+}
+
+/** The mod's GetBonusOrPenaltyByEnemyType, on the career's Bonus/Phobia bits per enemy group (pcaaoEnemyGroup). A
+ *  player's Bonus to Hit adds a tenth of the blow's `damage`, at least 1, at every level: the mod's WILLPOWER roll faded
+ *  to nothing against a level-20 foe. Its Phobia and a foe's two arms are the mod's: a level-driven penalty, and a foe's
+ *  WILLPOWER-driven random bonus (Range(0, n), n-exclusive). The integer divisions truncate toward zero. */
+export function pcaaoBonusOrPenaltyByEnemyType(attacker, target, rolls, damage = 0) {
+  if (!attacker || !target) return 0;
   const will = int((stat(attacker, 'willpower') - 50) / 5); // Mathf.Round of an int
   const aLevel = attacker.level ?? 1,
     tLevel = target.level ?? 1;
-  if (isPlayer(attacker)) {
-    bonus = Math.max(10 + will - int(tLevel / 2), 0);
-    penalty = Math.max(int(tLevel / 2) - will, 0);
-  } else {
-    bonus = Math.max(5 + will + int(aLevel / 4), 0);
-    penalty = Math.max(tLevel - (aLevel + will), 0);
-  }
-  bonus = rangeExclusive(bonus, rolls);
-  let group = ENEMY_GROUPS.None;
-  if (isPlayer(target)) group = liveUndeadCurse(target) ? ENEMY_GROUPS.Undead : ENEMY_GROUPS.Humanoid;
-  else group = enemyEntityGroup(target.careerIndex);
-  if (flags == null || group === ENEMY_GROUPS.None) return 0;
-  const decoded = careerAttackModifier(flags, group); // 1 bonus, -1 phobia (DFU decodes exclusively)
-  let result = 0;
-  if (decoded === 1) result += bonus;
-  if (decoded === -1) result -= penalty;
-  return result;
+  const player = isPlayer(attacker);
+  // the mod's roll is taken as it always was, so the blow's later rolls fall where they did
+  const roll = rangeExclusive(Math.max(player ? 10 + will - int(tLevel / 2) : 5 + will + int(aLevel / 4), 0), rolls);
+  const decoded = enemyTypeModifier(attacker, target);
+  if (decoded === 1) return player ? Math.max(1, Math.round(damage * BONUS_TO_HIT_DAMAGE_SHARE)) : roll;
+  if (decoded === -1) return -(player ? Math.max(int(tLevel / 2) - will, 0) : Math.max(tLevel - (aLevel + will), 0));
+  return 0;
 }
 
 /** CalculateHandToHandAttackDamage: the player rolls DFU's own
@@ -569,7 +602,7 @@ export function pcaaoHandToHandAttackDamage(attacker, target, damageModifier, pl
     damage += damageModifier;
   }
   if (damage < 1) damage = 0;
-  if (damage >= 1) damage += pcaaoBonusOrPenaltyByEnemyType(attacker, target, rolls);
+  if (damage >= 1) damage += pcaaoBonusOrPenaltyByEnemyType(attacker, target, rolls, damage);
   if (player && !attacker.isInBeastForm) damage = weaponBlowMods(null, damage, attacker, target, info); // BAL10: the fists' blow modifiers
   return damage;
 }
@@ -626,7 +659,7 @@ export function pcaaoWeaponAttackDamage(
   damage += materialModifier(weapon);
   damage += getQualityDamageModifier(weapon?.quality);
   if (damage < 1) damage = 0;
-  if (damage >= 1) damage += pcaaoBonusOrPenaltyByEnemyType(attacker, target, rolls);
+  if (damage >= 1) damage += pcaaoBonusOrPenaltyByEnemyType(attacker, target, rolls, damage);
   damage = Math.round(damage * getMaterialDamageMultiplier(weapon?.material, target));
   damage = weaponBlowMods(weapon, damage, attacker, target, info); // SET2: the stock's place for them (formulas.js weaponAttackDamage) - before the mod hook
   if (modules.rolePlayRealismArchery) damage = rrAdjustWeaponAttackDamage(damage, weaponAnimTime, weapon);
@@ -1631,6 +1664,29 @@ export function pcaaoNaturalDamageResistance(target) {
   return n;
 }
 
+/** The armour points that would halve a blow: `points` take points / (points + this) off it, so each more takes a
+ *  little less and none ever takes a blow whole. */
+export const ARMOR_POINTS_TO_HALVE = 100;
+/**
+ * A blow after the port's armour points on the part it struck (affixes, sets, heirlooms, Firmament, Racial Overhaul,
+ * Apotheosis, ES Relics, Armor Skills, Stoneskin). Positive points cut damage by `points / (points + 100)` with
+ * probabilistic rounding and a floor of 1. Negative points (e.g. Moon Reiver's plate penalty) symmetrically raise
+ * incoming damage up to +100%.
+ * @param {any} target @param {number} struckBodyPart @param {number} damage @param {() => number} rolls
+ * @returns {number}
+ */
+export function pcaaoArmorPointsReduction(target, struckBodyPart, damage, rolls = Math.random) {
+  const points = isPlayer(target) ? entityArmorPoints(target, struckBodyPart) : 0;
+  if (!points || !(damage > 0)) return damage;
+  if (points > 0) {
+    const kept = (damage * ARMOR_POINTS_TO_HALVE) / (ARMOR_POINTS_TO_HALVE + points);
+    return Math.max(1, Math.floor(kept + rolls()));
+  }
+  const penalty = Math.min(ARMOR_POINTS_TO_HALVE, -points);
+  const raised = (damage * (ARMOR_POINTS_TO_HALVE + penalty)) / ARMOR_POINTS_TO_HALVE;
+  return Math.max(1, Math.floor(raised + rolls()));
+}
+
 // ── CalculateAttackDamage, the overhaul ───────────────────────────
 /**
  * The mod's CalculateAttackDamage(attacker, target, enemyAnimStateRecord,
@@ -1931,6 +1987,7 @@ export function pcaaoAttackDamage(
       modules,
     );
   }
+  damage = pcaaoArmorPointsReduction(target, struckBodyPart, damage, rolls);
   if (weaponAttack && damage < preArmor) {   // BF-COMBAT2: maces and flails take part of what the armour kept back
     const p = bfArmorPierceShare(attacker, target, weapon);
     if (p > 0) damage = Math.round(damage + (preArmor - damage) * p);

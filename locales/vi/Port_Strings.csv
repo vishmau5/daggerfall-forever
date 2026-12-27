@@ -9588,8 +9588,8 @@ prof.page.how.herbalism,"Press the use key at a patch of herbs in the wilderness
 prof.page.how.hunting,"With a Skinning Knife in your pack, you can skin a creature you killed. Hold the use key at the start of the line and drag the knife along it. Used from your hotbar or a quick slot, the knife is held for you: follow the line with your eyes. The carcass's list also lets you search it."
 prof.page.how.logging,"Press the use key at a tree in the wilderness. You need a Wood-Axe in your pack. Only some trees in each place can be felled each day. The axe can also be used from your hotbar or quick slots. Used from your pack, a tool only tells you where it can be used."
 prof.page.how.mining,"Press the use key at a vein of ore or a boulder in the wilderness, or at a vein in a dungeon. You need a Pick-Axe in your pack. The pick can also be used from your hotbar or quick slots. Used from your pack, a tool only tells you where it can be used."
-prof.page.how.miningGround,"Mạch quặng chỉ cho nhiều nhất là Bạc cho đến khi ba người chơi khác nhau, mỗi người có tài khoản ít nhất một tuần, đã thu thập trên vùng đất đó. Sau đó Vàng, Bạch kim và Mithril có thể xuất hiện trên núi, cùng với quặng riêng của vùng. Mạch sâu trong hầm ngục có thể cho bất kỳ loại quặng nào của chúng, trong đó có Phế liệu Người lùn và Adamantium, ở bất kỳ hầm ngục nào; chỉ Đá mặt trăng của hầm ngục trong rừng phải chờ ba người chơi thu thập trong đó. Hãy chỉ vào đất trống trên bản đồ thế giới để xem mạch quặng ở đó cho gì và nơi đó đã được chứng thực chưa."
-prof.page.how.miningSurveyor,"As a {name}, you need no witnesses: your veins can give any ore the land holds. A region's own ore still needs the other players."
+prof.page.how.miningGround,Mạch quặng ở đâu cũng cho kim loại của khí hậu nơi đó. Quặng hiếm chỉ xuất hiện ở những vùng đất nổi tiếng về chúng. Mạch sâu trong hầm ngục có thể cho bất kỳ loại quặng nào của chúng. Hãy chỉ vào đất trên bản đồ thế giới để xem quặng ở đó.
+prof.page.how.miningSurveyor,"Với tư cách là {name}, bạn tìm thấy quặng hiếm trong mạch khoáng thường xuyên gấp đôi."
 prof.page.how.outfitting,"Nghề may cần một khung cửi: các Tiệm Quần Áo và nhà bạn đều có. Nó thuộc da sống thành da thuộc, dệt Rễ Tua thành Vải Lanh và kéo lông thú thành Len. Nó làm giáp da, quần áo, thảm và thảm treo tường. Phường Thợ Dệt cũng bán Vải Lanh và Len."
 prof.page.how.smithing,"Smith at a forge: Weaponsmiths, Armorers and your home have one. It smelts ore into ingots; its anvil makes weapons, armor and tools, even from raw ore. Jewelry needs a jeweler's bench, in Pawn Shops, Gem Stores and your home."
 prof.page.jewel,"The Jeweler's Bench"
@@ -9754,7 +9754,7 @@ prof.page.unlocks.carpentry6,"Ironwood, Ghostwood: staves and bows"
 prof.page.unlocks.cooking1,"Hunter's Stew, Fisherman's Supper"
 prof.page.unlocks.cooking2,"Orchard Tart"
 prof.page.unlocks.cooking6,"Feast of the Hearth"
-prof.page.unlocks.fishing1,"Raw Fish in any water; extra fish from a school; a Pearl or a Slaughterfish at sea on witnessed ground; a trophy"
+prof.page.unlocks.fishing1,Cá sống ở mọi vùng nước; thêm cá từ đàn cá; Ngọc Trai Đen hoặc Slaughterfish ngoài biển; chiến lợi phẩm
 prof.page.unlocks.herbalism1,"Common herbs, and the Basket's food"
 prof.page.unlocks.herbalism2,"Uncommon herbs"
 prof.page.unlocks.herbalism3,"Rare herbs"
@@ -13132,3 +13132,368 @@ dff.redMoon.red,"Hôm nay không có mặt trời. Một vầng trăng đỏ đ�
 dff.redMoon.lord,{name} đã đến tìm bạn. Hãy giết tử linh sư và người chết sẽ yên nghỉ.
 dff.redMoon.slain,Tử linh sư đã chết. Những nấm mồ gần bạn sẽ im lặng cho đến hết ngày.
 dff.redMoon.over,"Trăng đỏ lặn, và những người chết của nó ngã xuống theo. Mặt trời sẽ lại mọc."
+travelView.bandAvoided,Bạn đã tránh được một toán kẻ thù lang thang.
+travelView.ok,OK
+ketch.arrivedWest,"Thuyền Trời đã tới trên bầu trời {city}. Thang neo đã hạ xuống cánh đồng phía tây thành phố."
+ketch.sightedWest,"Đã trông thấy Thuyền Trời ở phía tây {city}."
+ketch.sky.sightedWest,"Xuất hiện ở phía tây"
+world.landCarry.nearest,"Vùng đất bên kia Vịnh Iliac đã thay đổi kể từ lần cuối bạn đứng ở đó. Bạn tỉnh dậy ở thị trấn gần nhất."
+world.landCarry.questsEnded,"Vùng đất bên kia Vịnh Iliac đã thay đổi. Các nhiệm vụ có địa điểm ở đó không còn nữa đã kết thúc, không làm giảm danh tiếng của bạn."
+world.landCarry.town,"Vùng đất bên kia Vịnh Iliac đã thay đổi kể từ lần cuối bạn đứng ở đó. Bạn tỉnh dậy ở {town}."
+combat.fistsForbidden,"Lớp nhân vật của bạn cấm Đánh tay không. Bạn không thể chiến đấu bằng nắm đấm trần."
+stats.critWeak,"Điểm yếu chí mạng: đòn trúng bạn gây sát thương gấp đôi."
+eliteFoes.deathWard,"Kẻ địch tinh nhuệ, quán quân, trùm và Người Khổng Lồ Thượng Đẳng miễn nhiễm với cái chết tức thì."
+quickLoot.lootAll,"Lấy tất cả"
+stats.breakdown.draw,"Lực kéo"
+stats.breakdown.drawTip,"Lực kéo nặng của cây cung này nhân sát thương mỗi phát bắn."
+stats.shot.pace,"Sát thương đầy đủ"
+stats.shot.paceTip,"Phát bắn sớm hơn mức này sau phát trước mất 20%, và thêm 20% cho mỗi phát bắn nhanh liên tiếp, tối đa 80%. Vòng ở tâm ngắm đầy dần cho đến khi phát bắn kế tiếp của bạn gây sát thương đầy đủ."
+stats.shot.paceValue,"một phát mỗi {seconds} giây"
+features.dffRiskHotspots.title,Điểm nóng nguy hiểm
+features.dffRiskHotspots.note,"Thêm vùng nguy hiểm, tâm điểm khủng hoảng, Khổng lồ sinh cảnh và Đại sảnh Tinh nhuệ khắp Tamriel. Chế độ Nhập vai hé lộ chúng qua khám phá, quán rượu, bảng thông báo và tin đường."
+features.dffRiskHotspots.effect,Có hiệu lực ngay.
+features.dffRiskHotspots.off,Tắt
+features.dffRiskHotspots.immersive,Nhập vai
+features.dffRiskHotspots.always,Luôn hiển thị
+features.dffHotspotStrength.title,Sức mạnh điểm nóng
+features.dffHotspotStrength.note,"Điều chỉnh máu, sát thương và mức đe dọa của kẻ địch trong các điểm nóng hoạt động và Đại sảnh Tinh nhuệ."
+features.dffHotspotStrength.mild,Nhẹ (+0.5 / +1)
+features.dffHotspotStrength.standard,Chuẩn (+1 / +2)
+features.dffHotspotStrength.brutal,Khắc nghiệt (+2 / +3)
+features.dffHotspotDensity.title,Mật độ điểm nóng
+features.dffHotspotDensity.note,Số điểm nóng động xuất hiện trong mỗi khu vực 40x40 pixel bản đồ cục bộ ở vùng hiện tại.
+features.dffHotspotDensity.sparse,Thưa (1-2 / khu)
+features.dffHotspotDensity.balanced,Cân bằng (2-4 / khu)
+features.dffHotspotDensity.dense,Dày (4-6 / khu)
+features.dffHotspotRotation.title,Chu kỳ xoay vòng
+features.dffHotspotRotation.note,Số ngày trong game mà điểm nóng động thời bình tồn tại trước khi đổi vị trí trong vùng hiện tại.
+features.dffHotspotRotation.d3,3 ngày
+features.dffHotspotRotation.d7,7 ngày
+features.dffHotspotRotation.d14,14 ngày
+features.dffHotspotRotation.d30,30 ngày
+features.dffHotspotRotation.d90,90 ngày
+hotspots.hud.foot,Bậc {roman}
+hotspots.hud.crisisFoot,Khủng hoảng · Bậc {roman}
+hotspots.hud.aria,"Điểm nóng nguy hiểm: {name}, bậc {roman}"
+hotspots.map.toggle,Điểm nóng (R)
+hotspots.map.tip,Hiện hoặc ẩn các điểm nóng nguy hiểm đã khám phá trên bản đồ
+hotspots.map.keyTitle,Nguy hiểm
+hotspots.talk.topicLabel,Vùng đất nguy hiểm
+hotspots.talk.reply,Lữ khách cảnh báo về {name} ở hướng {dir} — bậc {roman}. Tôi đã đánh dấu trên bản đồ của bạn.
+hotspots.board.title,Cảnh báo trinh sát: {name}
+hotspots.board.body,"Trinh sát báo nguy hiểm gia tăng tại {name} ({dir}, bậc {roman}). Hãy mang theo vũ khí."
+hotspots.board.from,Lính gác địa phương
+hotspots.discover.log,Đã phát hiện điểm nóng nguy hiểm: {name} (bậc {roman})
+hotspots.hall.name,Đại sảnh Tinh nhuệ: {name}
+hotspots.hall.cleared,Đã dọn sạch Đại sảnh Tinh nhuệ: {name}!
+hotspots.colossus.spawned,Một Khổng lồ sinh cảnh đang thức giấc gần đây: {name}!
+hotspots.colossus.defeated,Đã hạ gục Khổng lồ sinh cảnh: {name}!
+hotspots.threat.1,nghe nói đường sá ngoài đó gian nan hơn thường lệ quanh đây nhiều
+hotspots.threat.2,ngay cả đoàn buôn có vũ trang cũng phải dè chừng khi băng qua
+hotspots.threat.3,hiếm lữ khách nào trở về từ chốn đó mà không mang vết sẹo
+hotspots.threat.4,đó là vùng đất chết chóc nhất mà ta từng nghe kể
+hotspots.threat.crisis,cả vùng đất nơi ấy đang chìm trong bóng tối nặng nề
+hotspots.enter.1,Không khí quanh {name} trở nên căng thẳng. Hãy giữ tay gần chuôi kiếm.
+hotspots.enter.2,Bạn bước vào {name}. Lời đồn cảnh báo còn thứ đáng sợ hơn thảo khấu lảng vảng nơi đây.
+hotspots.enter.3,Cái lạnh bao trùm lấy {name}. Chỉ kẻ gan dạ hoặc tuyệt vọng mới nán lại lâu.
+hotspots.enter.4,Bạn đặt chân lên vùng đất bị nguyền rủa của {name}. Thần chết rình rập từ mọi bóng râm.
+hotspots.enter.crisis,Nỗi kinh hoàng đè nặng lên {name}. Tai ương đang bủa vây mảnh đất này.
+hotspots.hud.t1,Miền hoang bất ổn
+hotspots.hud.t2,Vùng đất hiểm nguy
+hotspots.hud.t3,Miền kinh hoàng
+hotspots.hud.t4,Đất bị nguyền rủa
+hotspots.hud.crisis,Vùng đất tang thương
+hotspots.hud.immersiveAria,{name} — {label}
+hotspots.npc.refuse.rude,Trông ta giống trinh sát lắm à? Tự mà canh đường đi.
+hotspots.npc.refuse.neutral,Dạo này ta chẳng nghe tin gì đáng chú ý bên ngoài tường thành cả.
+hotspots.npc.refuse.polite,"E là ta không có tin chắc chắn nào về hiểm nguy ngoài hoang dã đâu, bạn hiền. Thử hỏi chủ quán trọ xem."
+hotspots.npc.mark,Người ta thì thầm về {name} ở hướng {dir} — {threat}. Để ta đánh dấu lên bản đồ cho ngươi.
+hotspots.npc.rumor,"Nếu cưỡi ngựa về hướng {dir}, hãy cẩn thận gần {name} — {threat}. Ta không chỉ được trên giấy da đâu."
+hotspots.board.immersiveBody,Lữ khách và trinh sát cảnh báo về {name} ở hướng {dir} — {threat}. Hãy sẵn sàng lưỡi kiếm.
+hotspots.discover.immersiveLog,Bản đồ của bạn có thêm một dấu mới: {name}.
+hotspots.hall.immersiveName,Thánh điện sâu của {name}
+hotspots.hall.immersiveCleared,Bóng tối bên trong {name} đã bị phá tan!
+hotspots.colossus.immersiveSpawned,Mặt đất rung chuyển — {colossus} đang rình rập {name}!
+hotspots.colossus.immersiveDefeated,Kẻ canh giữ {name} đã bị hạ gục!
+hotspots.npc.allKnown,"Nghe có vẻ ngươi đã biết rõ mọi góc tối của vùng đất này rồi, lữ khách."
+race.orc.name,Orc
+race.orc.home,Orsinium
+chargen.race.orc.home,"Tộc Orc xuất thân từ Orsinium, trên dãy núi Wrothgarian của High Rock."
+chargen.race.orc.people,"Ngươi thuộc về một dân tộc da xanh hùng mạnh, nổi tiếng là những chiến binh không biết sợ và những thợ rèn giỏi nhất Tamriel."
+chargen.race.orc.gifts,"Orc giáng đòn mạnh bằng rìu và chùy, kháng độc và bệnh tật, đồng thời chịu được cái lạnh vùng núi."
+chargen.race.orc.ask,Nhân vật của ngươi sẽ là một Orc chứ?
+race.overhaul.desc.Orc,"Vũ khí sở trường: Rìu & Vũ khí cùn (chính xác & sát thương theo cấp). +10 Sức mạnh & Sức bền, -10 Cá tính, -5 Ý chí. +30% kháng độc & bệnh, +10° chịu lạnh, +8 giáp mọi bộ phận, -50% thời gian choáng (Thế Sắt), +5 biên chất lượng rèn, -5 dân thường / -10 thương nhân & quý tộc."
+menu.rail.replacements,"Thay thế"
+menu.repl.allMetals,"Mọi kim loại"
+menu.repl.background,"Nền"
+menu.repl.body,"Thân hình"
+menu.repl.bodyFemaleBare,"Nữ, không mặc đồ"
+menu.repl.bodyFemaleClothed,"Nữ, có mặc đồ"
+menu.repl.bodyMaleBare,"Nam, không mặc đồ"
+menu.repl.bodyMaleClothed,"Nam, có mặc đồ"
+menu.repl.byMod,"{name} ({mod})"
+menu.repl.cart,"Xe ngựa"
+menu.repl.casting,"Tay niệm phép: {element}"
+menu.repl.childFaces,"Khuôn mặt trẻ em"
+menu.repl.choose,"Chọn…"
+menu.repl.cifFile,"Tệp CIF: {name}"
+menu.repl.cifShape,"Bị từ chối: các bản ghi và khung hình của CIF này không khớp với {name} của trò chơi."
+menu.repl.cifSize,"Bị từ chối: bản ghi {record} có kích thước {width} x {height}. Nó phải là {sizes}, hoặc lớn hơn với cùng tỉ lệ."
+menu.repl.cifTooBig,"Bị từ chối: bản ghi {record} có kích thước {width} x {height}. Nó quá lớn để trò chơi đọc được."
+menu.repl.claws,"Móng vuốt dạng thú (góc nhìn thứ nhất)"
+menu.repl.clear,"Xóa"
+menu.repl.clearAll,"Xóa tất cả"
+menu.repl.clearAllAsk,"Thao tác này sẽ xóa mọi thay thế bạn đã thực hiện trong trò chơi. Bạn có chắc không?"
+menu.repl.clearCif,"Xóa CIF"
+menu.repl.clearSelected,"Xóa mục đã chọn"
+menu.repl.climbGrip,"Nắm tay trên tường"
+menu.repl.climbHands,"Tay leo trèo"
+menu.repl.climbNote,"Hãy vẽ tay trái. Trò chơi sẽ lật đối xứng cho tay phải."
+menu.repl.climbReach,"Cánh tay vươn ra"
+menu.repl.cold,"Băng giá"
+menu.repl.curses,"Hình nhân: lời nguyền"
+menu.repl.cut,"{name} (kiểu {number})"
+menu.repl.desert,"sa mạc"
+menu.repl.empty,"Ở đây chưa có gì để thay thế."
+menu.repl.export,"Xuất"
+menu.repl.exportFailed,"Không thể lưu bản xuất. Không có gì được ghi."
+menu.repl.exported,"Đã xuất {count, plural, other {# thay thế}} vào {name}."
+menu.repl.exporting,"Đang xuất các thay thế của bạn…"
+menu.repl.fileTooLarge,"Bị từ chối: tệp này lớn hơn 64 MB."
+menu.repl.filter,"Lọc"
+menu.repl.filterLabel,"Lọc danh sách"
+menu.repl.fire,"Lửa"
+menu.repl.firstPerson,"Góc nhìn thứ nhất"
+menu.repl.firstPersonEnchanted,"Góc nhìn thứ nhất, được yểm phép"
+menu.repl.fpShared,"Mọi vũ khí loại này dùng chung các hình này."
+menu.repl.fromCif,"Từ {name} của bạn"
+menu.repl.guard,"Lính gác thị trấn"
+menu.repl.gunFrames,"Các khung hình góc nhìn thứ nhất xếp cạnh nhau"
+menu.repl.hands,"Tay (góc nhìn thứ nhất)"
+menu.repl.head,"Đầu"
+menu.repl.headsFemale,"Đầu nữ"
+menu.repl.headsMale,"Đầu nam"
+menu.repl.heldMap,"Bản đồ trên tay"
+menu.repl.heldMapNote,"Giữ nguyên tờ giấy. Bản đồ được vẽ lên trên nó."
+menu.repl.horse,"Ngựa"
+menu.repl.import,"Nhập"
+menu.repl.importedCount,"Đã nhập {count, plural, other {# hình}}."
+menu.repl.importedFiles,"Đã nhập {count, plural, other {# tệp CIF}}."
+menu.repl.later,"Thay đổi sẽ hiện khi game tải hình đó lần tới, chẳng hạn ở khu vực mới hoặc sau khi tải lại."
+menu.repl.layered,"Layered Gearing vẽ bạn khi đi bộ. Hãy tắt nó trên thẻ Skin để thấy ngoại hình này."
+menu.repl.legendOverhaul,"Xanh dương: do một bản đại tu thay đổi."
+menu.repl.legendOwn,"Xanh lá: hình thay thế của bạn."
+menu.repl.loadCif,"Tải CIF…"
+menu.repl.magic,"Phép thuật"
+menu.repl.mens,"{name} (nam)"
+menu.repl.mensCut,"{name} (nam, kiểu {number})"
+menu.repl.metal,"Kim loại"
+menu.repl.missile,"Đạn phép: {element}"
+menu.repl.morrowind,"Khi có dữ liệu Morrowind, một mô hình Morrowind sẽ vẽ mục này."
+menu.repl.morrowindNear,"Mô hình Morrowind vẽ những cái gần nhất. Số còn lại dùng hình của bạn."
+menu.repl.mountain,"núi"
+menu.repl.needs,"Cần một tệp PNG {sizes}, hoặc lớn hơn với cùng tỉ lệ."
+menu.repl.next,"Hình tiếp theo"
+menu.repl.noClassic,"Hình này không có trong tệp game của bạn."
+menu.repl.none,"Không có"
+menu.repl.noneReplaced,"Bạn chưa thay thế gì trong thẻ này."
+menu.repl.notCif,"Bị từ chối: tệp này không phải CIF."
+menu.repl.notPng,"Bị từ chối: tệp này không phải PNG."
+menu.repl.notZip,"Bị từ chối: tệp này không phải zip."
+menu.repl.onFoot,"Đi bộ: {look}"
+menu.repl.onHorse,"Cưỡi ngựa: {look}"
+menu.repl.onlyReplaced,"Chỉ hiện những gì đã thay"
+menu.repl.or," hoặc "
+menu.repl.original,"Gốc"
+menu.repl.overhaul,"Đại tu"
+menu.repl.painted.abyss,"Vực thẳm: sảnh, bậc thang và khe nứt"
+menu.repl.painted.blood,"Máu"
+menu.repl.painted.cairn,"Vết nứt Tinh nhuệ: Gò Linh hồn"
+menu.repl.painted.court,"Vết nứt Dagon: Sân Rực lửa"
+menu.repl.painted.figureheads,"Tượng mũi tàu"
+menu.repl.painted.fissures,"Các Khe nứt Đồng thau"
+menu.repl.painted.galleries,"Vết nứt Tinh nhuệ: Hành lang Đổ nát"
+menu.repl.painted.gate,"Vết nứt Dagon: cổng"
+menu.repl.painted.ghostfence,"Hàng rào Ma"
+menu.repl.painted.guild,"Sảnh hội: vật liệu của chúng"
+menu.repl.painted.ketch,"Thuyền Trời"
+menu.repl.painted.remnants,"Vực thẳm: tàn tích"
+menu.repl.painted.shade,"Vết nứt Tinh nhuệ: Bóng tối Hiểm nguy"
+menu.repl.painted.starfall,"Mưa sao: những ngôi sao rơi"
+menu.repl.painted.wellhead,"Vết nứt Tinh nhuệ: Suối Hỗn loạn"
+menu.repl.paperDoll,"Hình nhân: {race}"
+menu.repl.part,"{part}, khung {number}/{count}"
+menu.repl.partDown,"Đánh xuống"
+menu.repl.partDownLeft,"Đánh xuống bên trái"
+menu.repl.partDownRight,"Đánh xuống bên phải"
+menu.repl.partIdle,"Sẵn sàng"
+menu.repl.partLeft,"Đánh sang trái"
+menu.repl.partRight,"Đánh sang phải"
+menu.repl.partUp,"Đánh lên"
+menu.repl.pause,"Tạm dừng"
+menu.repl.person,"{caption} ({archive}-{record})"
+menu.repl.personNumber,"Người {archive}-{record}"
+menu.repl.picture,"Hình {number}/{count}"
+menu.repl.pictureNumber,"Số thứ tự hình"
+menu.repl.play,"Phát"
+menu.repl.poison,"Độc"
+menu.repl.previewAlt,"Hình thay thế của bạn cho {name}"
+menu.repl.previous,"Hình trước"
+menu.repl.raceMan,"{race}, nam"
+menu.repl.raceWoman,"{race}, nữ"
+menu.repl.rain,"mưa"
+menu.repl.reading,"Đang đọc các hình…"
+menu.repl.readingZip,"Đang đọc {name}…"
+menu.repl.replacement,"Thay thế"
+menu.repl.riding,"Cưỡi ngựa (góc nhìn thứ nhất)"
+menu.repl.shock,"Sét"
+menu.repl.skippedCif,"{count, plural, other {# tệp CIF}} không khớp với của trò chơi."
+menu.repl.skippedShape,"{count, plural, other {# hình}} sai tỉ lệ."
+menu.repl.skippedTooBig,"{count, plural, other {# hình}} quá lớn để trò chơi đọc được."
+menu.repl.skippedUnknown,"{count, plural, other {# tệp}} không khớp với hình nào trong trò chơi."
+menu.repl.skippedUnreadable,"{count, plural, other {# tệp}} không đọc được dưới dạng PNG."
+menu.repl.specialFaces,"Khuôn mặt đặc biệt"
+menu.repl.spellIcons,"Biểu tượng phép"
+menu.repl.studio.carrack,"Thuyền carrack"
+menu.repl.studio.galleon,"Thuyền galleon"
+menu.repl.studio.hangings,"Thảm treo, cờ hiệu và thảm của các thị trấn"
+menu.repl.studio.largeboat,"Thuyền lớn"
+menu.repl.studio.lefay,"Tượng đài LeFay"
+menu.repl.studio.port,"Xưởng đóng tàu và ngọn hải đăng"
+menu.repl.studio.wagons,"Xe ngựa, xe kéo và đoàn lữ hành"
+menu.repl.studio.yards,"Chuồng ngựa, bãi xe và xưởng mộc"
+menu.repl.swamp,"đầm lầy"
+menu.repl.tab.enemies,"Kẻ địch"
+menu.repl.tab.gear,"Trang bị"
+menu.repl.tab.items,"Vật phẩm"
+menu.repl.tab.magic,"Phép thuật"
+menu.repl.tab.npcs,"NPC"
+menu.repl.tab.player,"Người chơi"
+menu.repl.tab.world,"Thế giới"
+menu.repl.talkFaces,"Khuôn mặt hội thoại"
+menu.repl.temperate,"ôn đới"
+menu.repl.texture,"Họa tiết {number}"
+menu.repl.tooBig,"Bị từ chối: hình này có kích thước {width} x {height}. Nó quá lớn để trò chơi đọc được."
+menu.repl.townsman,"Thị dân nam, {race}: {look}"
+menu.repl.townswoman,"Thị dân nữ, {race}: {look}"
+menu.repl.unreadable,"Bị từ chối: không đọc được hình này."
+menu.repl.vampireBackdrop,"Nền ma cà rồng"
+menu.repl.vampireHeads,"Đầu ma cà rồng"
+menu.repl.wereboar,"Dạng người lợn rừng"
+menu.repl.wereboarDoll,"Người lợn rừng"
+menu.repl.werewolf,"Dạng người sói"
+menu.repl.werewolfDoll,"Người sói"
+menu.repl.winter,"mùa đông"
+menu.repl.womens,"{name} (nữ)"
+menu.repl.womensCut,"{name} (nữ, kiểu {number})"
+menu.repl.worldSet,"{words} ({number})"
+menu.repl.wrongSize,"Bị từ chối: hình này có kích thước {width} x {height}. Nó phải là {sizes}, hoặc lớn hơn với cùng tỉ lệ."
+menu.repl.zipKind,"Tệp zip"
+menu.repl.zipTooBig,"Bị từ chối: một hình trong tệp zip này quá lớn."
+menu.repl.zipTooMuch,"Bị từ chối: tệp zip này quá lớn. Mỗi lần chỉ nhập tối đa 1 GB và 20.000 tệp."
+features.dffOuterDungeonRerolls.title,Xáo trộn hầm ngục ngoài Vịnh
+features.dffOuterDungeonRerolls.note,"Định kỳ quay lại loại, bố cục, tên, kích thước (gồm cả cỡ Khổng lồ hiếm) và độ giàu có của kho báu tại các hang ổ ngoài Vịnh Iliac. Nhiệm vụ đang làm, bản lưu, điểm neo Hồi quy và di hài sẽ khóa bố cục. Chế độ hầm ngục nhỏ cổ điển vẫn được ưu tiên."
+features.dffOuterDungeonRerolls.effect,Có hiệu lực ngay với hang ổ chưa tải và ở lần xoay vòng kế tiếp.
+features.dffOuterDungeonRerolls.off,Tắt
+features.dffOuterDungeonRerolls.d1,Mỗi ngày
+features.dffOuterDungeonRerolls.d7,Mỗi 7 ngày
+features.dffOuterDungeonRerolls.d14,Mỗi 14 ngày
+features.dffOuterDungeonRerolls.d30,Mỗi 30 ngày
+dungeon.richness.rich,Ánh đồng xu bị lãng quên và những rương còn nguyên vẹn lấp lánh trong bụi phía trước.
+dungeon.richness.poor,Những phiến đá trầy xước và hốc tường bị lục lọi cho thấy kẻ cướp đã vơ vét sạch nơi này.
+dungeon.lair.recallShifted,Các lối đi ở đây đã thay đổi kể từ khi bạn đặt dấu ấn; bạn xuất hiện ở lối vào.
+ore.tip.mainSource,Nguồn chính của {ores}
+ore.tip.rare,Mạch hiếm: {ores}
+ore.tip.rich,{land}: nhiều gấp {n}× mạch khoáng
+race.imperial.name,Đế Quốc
+race.imperial.home,Cyrodiil
+chargen.race.imperial.home,"Người Đế Quốc đến từ Cyrodiil, trái tim đa văn hóa của Đế chế Tamriel."
+chargen.race.imperial.people,"Bạn thuộc về một dân tộc kỷ luật và khéo ăn nói, nổi tiếng với những nhà ngoại giao sắc sảo, thương nhân giàu có và binh lính kiên cường của Quân đoàn Đế Quốc."
+chargen.race.imperial.gifts,"Người Đế Quốc chiến đấu với kỷ luật kiếm khiên nhuần nhuyễn, xuất sắc trong thương mại và thuyết phục, và được trọng vọng khắp các vùng đất văn minh."
+chargen.race.imperial.ask,Nhân vật của bạn sẽ là người Đế Quốc chứ?
+race.overhaul.desc.Imperial,"Vũ khí sở trường: Trường kiếm & Vũ khí cùn (Chính xác & Sát thương theo cấp). +10 Cá tính, +5 May mắn. +10 Thương mại & Nghi thức, +5 Khôn lỏi đường phố, +10 uy tín Thương nhân & Quý tộc / +5 Dân thường. Kỷ luật Quân đoàn (khi cầm khiên): +6 Giáp mọi bộ phận, -25% mệt mỏi khi đỡ & đẩy, -25% thời gian choáng."
+item.appa.mortar.journeyman,Cối và chày (Thợ lành nghề)
+item.appa.mortar.master,Cối và chày (Bậc thầy)
+item.appa.mortar.grandmaster,Cối và chày (Đại bậc thầy)
+item.appa.mortar.secretMaster,Cối và chày (Bí sư)
+item.appa.alembic.apprentice,Bình chưng cất (Học việc)
+item.appa.alembic.journeyman,Bình chưng cất (Thợ lành nghề)
+item.appa.alembic.master,Bình chưng cất (Bậc thầy)
+item.appa.alembic.grandmaster,Bình chưng cất (Đại bậc thầy)
+item.appa.alembic.secretMaster,Bình chưng cất (Bí sư)
+item.appa.retort.apprentice,Bình cổ cong (Học việc)
+item.appa.retort.journeyman,Bình cổ cong (Thợ lành nghề)
+item.appa.retort.master,Bình cổ cong (Bậc thầy)
+item.appa.retort.grandmaster,Bình cổ cong (Đại bậc thầy)
+item.appa.retort.secretMaster,Bình cổ cong (Bí sư)
+item.appa.calcinator.apprentice,Lò nung (Học việc)
+item.appa.calcinator.journeyman,Lò nung (Thợ lành nghề)
+item.appa.calcinator.master,Lò nung (Bậc thầy)
+item.appa.calcinator.grandmaster,Lò nung (Đại bậc thầy)
+item.appa.calcinator.secretMaster,Lò nung (Bí sư)
+alch.appa.tier.apprentice,Học việc
+alch.appa.tier.journeyman,Thợ lành nghề
+alch.appa.tier.master,Bậc thầy
+alch.appa.tier.grandmaster,Đại bậc thầy
+alch.appa.tier.secretMaster,Bí sư
+alch.appa.kind.mortar,Cối
+alch.appa.kind.alembic,Bình chưng cất
+alch.appa.kind.retort,Bình cổ cong
+alch.appa.kind.calcinator,Lò nung
+alch.appa.quality,Chất lượng {q}
+alch.appa.station,Trạm
+alch.appa.none,Không
+alch.appa.stat.mortar,Mọi thuốc +{p}% · Mạnh +{c}%
+alch.appa.stat.mortarUse,Mở bàn chế thuốc di động
+alch.appa.stat.alembicCut,Tác dụng phụ -{p}%
+alch.appa.stat.alembicPoison,Thời lượng độc +{p}%
+alch.appa.stat.alembicSave,Tinh khiết: giữ nguyên liệu +{p}%
+alch.appa.stat.retort,Hiệu ứng có lợi +{p}%
+alch.appa.stat.calcinator,Mọi hiệu ứng +{p}%
+alch.appa.short.potency,Hiệu lực
+alch.appa.short.sideEffects,Tác dụng phụ
+alch.appa.short.poisonDur,Thời lượng độc
+broker.coven.secretAppa,Dụng cụ Bí sư
+broker.coven.secretAppaSub,10 Than hồng + 2 Kính Sao → Dụng cụ chưa tìm thấy
+broker.coven.secretAppaDone,Đã có đủ {n}/{n} — đổi lấy bản sao ngẫu nhiên
+broker.coven.gotSecretAppa,Hội phù thủy bí mật trao cho bạn: {name}.
+features.alchemyApparatus.title,Dụng cụ giả kim
+features.alchemyApparatus.note,"Thêm 5 cấp cối chày, bình chưng cất, bình cổ cong và lò nung (đến dụng cụ huyền thoại Bí sư). Dùng món tốt nhất trong túi hoặc xe kéo."
+features.dffOfflineMarket.title,Chợ bảng tin ngoại tuyến
+features.dffOfflineMarket.note,"Mô phỏng chiến lợi phẩm của mạo hiểm giả vùng, đồ khách lữ hành tìm được và hàng thủ công địa phương bằng vàng, kèm giao hàng bằng người đưa thư theo thời gian trong game."
+features.dffOfflineMarket.off,Tắt
+features.dffOfflineMarket.standard,Tiêu chuẩn
+features.dffOfflineMarket.abundant,Dồi dào
+features.dffOfflineMarketReach.title,Phạm vi giao hàng chợ
+features.dffOfflineMarketReach.note,Chọn xem bảng tin ngoại tuyến chỉ hiển thị hàng trong vùng hiện tại hay cả các vùng lân cận qua người đưa thư.
+features.dffOfflineMarketReach.region,Chỉ vùng hiện tại
+features.dffOfflineMarketReach.neighbors,Vùng & vùng lân cận
+notice.tab.market,Chợ
+market.offline.wayfarerOrigin,Khách lữ hành đi qua
+market.offline.courierArrived,Người đưa thư đã giao {name}.
+market.offline.gone,Tin đăng đó không còn trên bảng nữa.
+market.offline.noGold,Bạn không đủ vàng cho giao dịch này và phí đưa thư.
+market.offline.here,tại đây
+market.offline.etaHours,"{hours, number}g"
+market.offline.etaDays,"{days, number}n"
+market.offline.endingSoon,sắp hết hạn
+market.offline.daysLeft,"còn {days, number}n"
+market.offline.boughtHere,Đã mua {name} với giá {total}.
+market.offline.boughtCourier,Đã mua {name} với giá {total}. Người đưa thư tới sau {eta}.
+market.offline.reachHere,Vùng hiện tại
+market.offline.reachNeighbors,"Vùng & {count, number} vùng kế bên"
+market.offline.wallet,Vàng của bạn (túi & ngân hàng): {gold}
+market.offline.viewGoods,Hàng hóa
+market.offline.viewCrafted,Chế tác
+market.offline.viewMaterials,Nguyên liệu
+market.offline.viewHistory,Lịch sử
+market.offline.onTheRoad,Đang giao
+market.offline.arriving,sắp tới nơi
+market.offline.inTransitEta,còn {eta}
+market.offline.search,Tìm kiếm
+market.offline.buy,Mua
+market.offline.regional,đặc sản địa phương
+market.offline.mastersWork,Tác phẩm bậc thầy
+market.offline.noHistory,Chưa ghi nhận giá thị trường nào.
+market.offline.recentTrades,Mua sắm gần đây
+market.offline.empty,Không có món hàng nào khớp bộ lọc của bạn.

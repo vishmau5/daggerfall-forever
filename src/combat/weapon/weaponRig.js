@@ -52,7 +52,7 @@ import { eotbBody } from '../../player/eyeOfTheBeholder/eotbBody.js';   // EOTB5
 import { eotbCamera } from '../../player/eyeOfTheBeholder/eotbCamera.js';
 import { racialFpsWeapon } from '../../systems/lycanthropy.js';
 import { registerMovementRig } from '../weaponMovement.js';   // BF-DODGE   // V4: the transformed rig's claws
-import { EQUIP_SLOTS, equipTableOf, fillEquipTable } from '../../systems/equip.js';   // AUDIT 17e F17; MW-D32 the worn read; MW-EARLY: a save's worn set
+import { EQUIP_SLOTS, equipTableOf, fillEquipTable, fistsForbidden } from '../../systems/equip.js';   // AUDIT 17e F17; MW-D32 the worn read; MW-EARLY: a save's worn set
 import { drawnEquipTable } from '../../systems/capeShown.js';   // CAPE-TOGGLE: the worn read as the body is drawn
 import { swapPace } from './swapPace.js';   // SWAP-PACE: the swap pause's drain, halved outside the open PvP zone
 import { setItemFields } from '../../systems/item/itemTemplates.js';   // MW-EARLY: a save's items as the restore reads them
@@ -79,6 +79,8 @@ import { installThunderlockSounds, SFX as TL_SFX } from '../../systems/thunderlo
 // same rig because this is the one surface every FPS-weapon host
 // already mounts - so wiring it here wires all four at once.
 import { fpsSpellCasting, loadSpellCastArt, drawSpellCastHands, magicAnimFilename, readiedHandsFrame, castReleaseS, castEndS, RELEASE_FRAME } from '../fpsSpellCasting.js';   // RSH1: the readied hands; RPT1026-MISC CAST-PACE: the spell's moment; MW-SHOT-PACE: the hands' end
+import { playerPicturesGeneration } from '../../systems/replacements/playerPictures.js';   // a picture chosen on the Replacements pane loads the art again
+import { dfmodGeneration } from '../../systems/dfmodTextures.js';   // and the casting hands follow the attached mods
 import { createClimbHands, climbLens } from '../climbHands.js';   // CLIMB-HANDS: the classic lane's hands on the wall; II: the lens they are pinned through
 import { fieldOfView } from '../../ui/viewSettings.js';   // CLIMB-HANDS II: the world's own field of view, the hands' lens
 // MW-D8: the classic sprite is still the DEFAULT and still the fallback,
@@ -500,6 +502,8 @@ export function climbDrop(lower, height) {
 export function climbLowerRect(rect, lower) {
   return { ...rect, y: rect.y + climbDrop(lower, rect.h) };
 }
+/** How long a refused punch waits before its line is said again, in milliseconds. */
+const FISTS_SAY_MS = 3000;
 /** TECH-FX: the arms' rect dipped by a technique's `dip` (screen heights of a `screenH`-tall screen - drawInner). */
 export function techniqueDipRect(rect, dip, screenH) {
   return { ...rect, y: rect.y + dip * screenH };
@@ -508,6 +512,14 @@ export function techniqueDipRect(rect, dip, screenH) {
 export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, entity, camera = null, say = () => {}, spellArmed = () => false, readiedSpell = () => null, abortSpell = () => {}, bindWorn = true, activateHeld = () => false, envHit = null, missEffect = null, collider = null, actionDown = null, blockHeld = null, torches = () => null, sheetWindowUp = () => false, dropRefusal = () => null, actTool = () => null, technique = null }) {   // TECH1: `technique` the host's door for a weapon's technique (combat/techniques.js: motor, fireArrow, drainFatigue, face)   // HT1 (KB1): whether a registry action is held, and the hosts' dropped-torch pool   // MAP-WEAPON: whether the travel map window holds the screen   // AUDIT 28 W12: HasAction(ActivateCenterObject) - the drawn bow's un-draw; WW1: the widget's recoil doors
   const playerWeapon = new PlayerWeapon({ liveSpeed: () => (entity ? liveStat(entity, 'speed') : 50) });   // DISC28-D: the swing clock reads the live Speed (FPSWeapon.cs:431/549-556), as the body and the widget already did
   registerMovementRig(entity, playerWeapon);   // BF-DODGE: the motor's dodge reads the drawn weapon's grip
+  // a class that forbids Hand-to-Hand throws no punch: said once a press, not every frame the button is held
+  let fistsSaidAt = -Infinity;
+  playerWeapon.fistsRefused = () => {
+    if (!fistsForbidden(entity?.career)) return false;
+    if (performance.now() - fistsSaidAt > FISTS_SAY_MS) say(t('combat.fistsForbidden', 'Your class forbids Hand-to-Hand. You cannot fight with bare fists.'));
+    fistsSaidAt = performance.now();
+    return true;
+  };
   playerWeapon.gunReady = () => !pelletsOwed();   // MIXED-PAIR: a blade-and-gun pair's gun fires only with a Pellet for it - else its pull is the blade's
   playerWeapon.shotHeld = () => _heldHit;   // MIXED-PAIR: and its shot is in flight until the arm lets its held hit go (MW-D42) - the blade's turn waits for it
   playerWeapon.animCtx = () => playerWeapon.swingCtx(entity);   // TWO-HANDS: the hand in use (the striking one). AUDIT-RR F1: GetMeleeWeaponAnimTime(player, weaponType, weaponHands) - the swing clock's own ask, so RR's weaponSpeed and RRI's weaponBalance time the blow that lands, not only the widget's clone
@@ -1066,7 +1078,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     // is what the mod is for, and its author's tables are honoured over
     // DFU's cache slot.
     const gilded = thunderlock && item?.rarity === 'gilded';   // GILDED1: the Hourlock's frames in gold leaf (thunderlockArt.js gildFrame)
-    const key = `${type}:${item?.material ?? 0}:${thunderlock ? (gilded ? 'gilded' : '') : atlasFileName(item, WEAPON_FILE[type] ?? '', undefined, plain ? false : undefined)}`;
+    const key = `${type}:${item?.material ?? 0}:${thunderlock ? (gilded ? 'gilded' : '') : atlasFileName(item, WEAPON_FILE[type] ?? '', undefined, plain ? false : undefined)}:${playerPicturesGeneration()}`;
     if (!cache.has(key)) {
       cache.set(key, null);
       (isPistoletType(type)
@@ -1093,13 +1105,14 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
 
   function spellArtFor(element) {
     if (!palette || !magicAnimFilename(element)) return null;
-    if (!spellCache.has(element)) {
-      spellCache.set(element, null);
+    const key = `${element}:${playerPicturesGeneration()}:${dfmodGeneration()}`;
+    if (!spellCache.has(key)) {
+      spellCache.set(key, null);
       loadSpellCastArt(fetchBytes, palette, renderer, element)
-        .then((art) => spellCache.set(element, art))
+        .then((art) => spellCache.set(key, art))
         .catch((e) => console.warn('[weaponRig] spell anim load failed', element, e));
     }
-    return spellCache.get(element);
+    return spellCache.get(key);
   }
 
   /** WeaponManager.Update's ShowWeapons legs, verbatim order.

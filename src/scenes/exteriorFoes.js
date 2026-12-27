@@ -14,6 +14,8 @@
 // 13 fixed-list casters do not cast up here yet.
 
 import { ENEMY_BASICS, enemyEntityType, isClassEnemyId } from '../characters/enemy/enemyBasics.js';
+import { drainFoeFatigue, restoreFoeFatigue } from '../characters/enemy/foeFatigue.js';   // an empty foe staggers
+import { noteOwnerMark } from '../systems/foeStrength.js';
 import { t } from '../systems/textManager.js';
 import { registerNecroCorpse } from './corpseMarker.js';
 import { setupFoeLook } from '../characters/enemy/foeLook.js';   // DEX2: SetupDemoEnemy.cs:129-151, the mobile's renderer
@@ -41,7 +43,7 @@ import { SOUND, hitSoundFor, ENEMY_HIT_VOLUME } from '../systems/soundClips.js';
 import { EnemyCaster, castEnemySpell, hasMagickaToCast, MIN_RANGED_DISTANCE, MAX_RANGED_DISTANCE } from '../characters/enemy/enemyCasting.js';   // X3: the shared decision + the ONE cast executor
 import { assignEnemySpells, SPELL_CAST_SOUND } from '../systems/enemySpells.js';   // X3
 import { revenantArtFrame } from '../systems/revenant/revenantArts.js';   // RVN-ARTS: a revenant's art
-import { applySpell, isSoulTrapEffect, maxFatigue, entityIsParalyzed, chronoTimeScale, applyEnemyMotorEffectFlags, concealmentFlags, concealFlagsOfBits } from '../systems/effects.js';   // X3: self-casts land through the effect spine   // A5: the enemy Levitate arm, the foe-target concealment closure + EntityConcealmentBehaviour's visual
+import { applySpell, isSoulTrapEffect, entityIsParalyzed, chronoTimeScale, applyEnemyMotorEffectFlags, concealmentFlags, concealFlagsOfBits } from '../systems/effects.js';   // X3: self-casts land through the effect spine   // A5: the enemy Levitate arm, the foe-target concealment closure + EntityConcealmentBehaviour's visual
 import { calculateCastCost } from '../systems/spellcost.js';   // X3: costs priced off the player (magic-15 note)
 import { silenceBlocksCast, attemptSoulTrap, SOUL_TRAP_TEXT, fillEmptyTrap, peerSoulTrapOf } from '../systems/mysticism.js';   // X3: the enemy silence gate; X5: the soul trap's kill intercept; STRIKE-SHARED: a peer's trap is its caster's
 import { isAzurasStarEquipped, registerFoeDoor } from '../systems/artifactEffects.js';   // V3: the Star's kill capture; AUDIT PSCALE1 DOORS-2: Namira's reflection through this pool's door
@@ -52,6 +54,7 @@ import { combatStanding, foeShare, progressionScaling, wildernessShare, placeVet
 import { heroThreatOf } from '../systems/heroThreat.js';   // BAL11: the hero's threat
 import { applyCombatLethality } from '../systems/combatLethality.js';
 import { regionRiskProfile, applyRegionRiskToFoe } from '../systems/regionRisk.js';
+import { applyHotspotRiskToFoe, getActiveHotspotHud } from '../systems/riskHotspots.js';
 import { isNight } from '../world/worldClock.js';   // SOFTCAP5: the wilds' night share   // AUDIT WATCH1 A1: the watch's own puppet allowance
 import { MobileUnit, MOBILE_DAEDRA_SEDUCER, SeducerTransformBehaviour } from '../characters/mobile/mobileUnit.js';   // A5: the Seducer transform pair + its trigger
 import { spawnEnemyLoot, hasBowAttack, backstabChanceOf, zeroDamageHitSound, enemyMissSound, enemyAttackVoice, enemyPainVoice, playEnemyVoiceClip, playerAttackGrunt, tickEnemySound, playEnemyClip, tryLanguagePacification, applyDamageToNonPlayer, windupDoor, tellCues, takeAimedShot, aimedDirection, aimedArrowMeta, landBlowEffect } from './hostCombat.js';   // C2-slice (combat-9/17); MT-ii: the foe-vs-foe payload; TELL1: the poise door
@@ -156,7 +159,8 @@ import { createHostFoeBodies, foeBodiesOn } from '../characters/npcBodies.js';  
 import { isBodyFoe, foeActor, foeFx, foeWireLook, applyWireLook, kitWire } from '../characters/foeBodies.js';   // WATCH-PROTECTS: a townsperson's one blow
 import { raidLeaderNameOf } from '../systems/raidKinds.js';   // RAID5: a raid's leader, by its party's word
 import { huntMarkSeen } from '../systems/hunt/namedMark.js';   // HUNTERS-MARK-II: a hunter's named mark, read off its record
-import { elitesAllowed, promoteEliteFoe, promoteRaidLeader, rollOverworldElite, grantEliteLoot, eliteLoot, eliteGlow, setBatchEliteGlow, eliteSize, isEliteCorpse, markEliteCorpseBatch, isStaffBoss, promoteStaffBoss, STAFF_BOSS_SPELL_TAKEN, staffBossHit, STAFF_BOSS_FIGHTERS_MAX } from '../systems/eliteFoes.js';   // ELITE FOES: 5% of the wilds' foes   // HITFLASH1
+import { drawSpecialFoe } from './specialFoeLook.js';   // an Unquiet foe's or a champion's name, once, and every glow's pulse
+import { elitesAllowed, promoteEliteFoe, promoteRaidLeader, rollOverworldElite, grantEliteLoot, eliteLoot, refusesInstantDeath, setBatchEliteGlow, eliteSize, glowsAfterDeath, glowsYellow, markEliteCorpseBatch, promoteStaffBoss, STAFF_BOSS_SPELL_TAKEN, staffBossHit, STAFF_BOSS_FIGHTERS_MAX } from '../systems/eliteFoes.js';   // ELITE FOES: 5% of the wilds' foes   // HITFLASH1
 import { startDeathFall as bfStartDeathFall, holdCorpse as bfHoldCorpse, deathFallBatches as bfDeathFallBatches } from '../combat/bunnyfall/deathFall.js';   // BF-COMBAT1
 import { grantKindOf, grantElite } from '../net/grantLaw.js';   // GRANT3-GRANT4: a stand's grant - its kind, its member's elite (bible/11-Multiplayer/Spawn-Grants.md)
 
@@ -477,7 +481,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
   // it (null: nothing within 3); the drop needs the capsule the sprite
   // sizes, so it lands once the sprite has.
   const invasion = createInvasionBossHost();   // CITY-EVENTS: its cell's foes, driven and struck by the cell's word
-  async function spawnFoe(mobileType, pos, { gender: forcedGender = null, yaw = null, questBehaviour = null, allied = false, feetGiven = false, replacing = false, puppet = null, seq = null, level = null, placed = false, groundAlign = null, site = null, loose = false, transformY = null, team = null, transient = false, managed = false, questMarker = false, champion = undefined, revenant = null, eliteFoe = undefined, turned = false, band = true, zoneGiant = null, grantKind = null, eventFoe = false, traits = null, allowThreatScaling = false, allowEliteRoll = false, allowChampionRoll = false, eliteChance = null, forcedBossTraits = null, hpMult = 1, damageMult = 1 } = {}) {   // LOOT7: `champion` - a puppet's owner's word or a save's trait (null none); unsaid, an encounter's own roll
+  async function spawnFoe(mobileType, pos, { gender: forcedGender = null, yaw = null, questBehaviour = null, allied = false, feetGiven = false, replacing = false, puppet = null, seq = null, level = null, placed = false, groundAlign = null, site = null, loose = false, transformY = null, team = null, transient = false, managed = false, questMarker = false, champion = undefined, revenant = null, eliteFoe = undefined, turned = false, band = true, zoneGiant = null, grantKind = null, eventFoe = false, traits = null, allowThreatScaling = false, allowEliteRoll = false, allowChampionRoll = false, eliteChance = null, forcedBossTraits = null, hpMult = 1, damageMult = 1, hotspot = null, hotspotColossus = null } = {}) {   // LOOT7: `champion` - a puppet's owner's word or a save's trait (null none); unsaid, an encounter's own roll
     // WORLD6b: a puppet is not this cap's. AUDIT 68 review (R-scenes-loose-foe-squad-capped): nor is a `loose` stand -
     // CreateFoeSpawner's (a summoning punishment, RR's expulsion squad, a Rose's Daedroth) stands however many it is
     // told in one loop, and DFU caps none of them; the cap is the encounter rolls'
@@ -574,6 +578,16 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
         }
         applyCombatLethality(entity, { online: _online });
         applyRegionRiskToFoe(entity, _regIdx, { online: _online });
+        const _activeHs = hotspot ?? (!inLocation() ? getActiveHotspotHud() : null);
+        if (_activeHs && !questBehaviour) applyHotspotRiskToFoe(entity, _activeHs, { online: _online });
+        if (hotspotColossus) {
+          entity.hotspotColossus = true;
+          entity.hotspotId = hotspotColossus.id;
+          entity.sizeScale = Number.isFinite(hotspotColossus.sizeScale) ? hotspotColossus.sizeScale : 1.85;
+          if (hotspotColossus.title) entity.displayNameOverride = hotspotColossus.title;
+          promoteEliteFoe(entity, { eliteDungeon: true, checkLevel: false });
+          if (!bossTraitsOf(entity).length) eliteTraits(entity);
+        }
       }
       recordEntityPlacement(entity, { pos, team: entity.team, allied, questBehaviour, site, placed, loose, eliteFoe: entity.eliteFoe, champion: entity.championTrait, revenant, zoneGiant, grantKind, eventFoe, puppet });
       if (revenant && !puppet) applyRevenant(entity, revenant, { turned });   // REVENANT: its name and its rank - over its trait or its glow, before its loot; RVN11c: a betrayer's turning is no return
@@ -604,6 +618,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
         // grantEliteLoot calls, and that door gives an ELITE its drop, once - a Greater Giant is no elite, so both returned at
         // once and the giant fell with an ordinary giant's purse. Its two drops are laid on it here, the elite's own table.
         if (entity.wildGiant) { entity.items = entity.items ?? []; entity.items.push(...eliteLoot(builtLevel), ...eliteLoot(builtLevel)); }
+        if (entity.hotspotColossus) { entity.items = entity.items ?? []; entity.items.push(...eliteLoot(builtLevel), ...eliteLoot(builtLevel)); }
         if (entity.revenant) grantRevenantLoot(entity, builtLevel);   // REVENANT: its own drop, by its rank
       }
       // NT2 (F210): GetTextureArchive's gender arm - a DFRandom draw off
@@ -805,7 +820,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     sizeScale: eliteSize(f.entity) * wildGiantSize(f.entity),   // ELITE FOES: the body as large as the elite was (WILD3: and a giant of the open zone its four)
   }).then((c) => {
     if (!c) return;
-    if (isEliteCorpse(f.entity)) { c.elite = true; c.elitePhase = Math.random(); c.boss = isStaffBoss(f.entity); markEliteCorpseBatch(c.batch, c.elitePhase, c.boss); }   // ELITE FOES: the blue outline stays and pulses, the embers stop
+    if (glowsAfterDeath(f.entity)) { c.elite = true; c.elitePhase = Math.random(); c.yellow = glowsYellow(f.entity); markEliteCorpseBatch(c.batch, c.elitePhase, c.yellow); }   // ELITE FOES: the outline stays and pulses, blue or yellow, the embers stop
     // AUDIT-39r: the sweep took this pool's world while the marker
     // was still loading its art. Its pixelKey would be the
     // departure pixel, which the teleport has already torn down -
@@ -854,8 +869,8 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     heal: (n) => healFoe(f, n),   // AUDIT PSCALE1 DOORS-5: a heal on a shared foe is a heal of the bigger pool
     drainMagicka: (n) => { if (n > 0) f.entity.magicka = Math.max(0, (f.entity.magicka ?? 0) - n); },
     restoreMagicka: (n) => { if (n > 0) f.entity.magicka = Math.min(f.entity.maxMagicka ?? Infinity, (f.entity.magicka ?? 0) + n); },
-    drainFatigue: (n) => { if (n > 0) f.entity.fatigue = Math.max(0, (f.entity.fatigue ?? 0) - n); },
-    restoreFatigue: (n) => { if (n > 0) f.entity.fatigue = Math.min(maxFatigue(f.entity), (f.entity.fatigue ?? 0) + n); },
+    drainFatigue: (n) => drainFoeFatigue(f, n),
+    restoreFatigue: (n) => restoreFoeFatigue(f, n),
   });
 
   /** X3-slice: this pool's binding of the ONE shared cast executor
@@ -1055,7 +1070,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
         }
       }
     }
-    if (f.yielded || f.executing || f.sparing || f.leaving || f.roaring) return;   // REVENANT-FATE: a beaten revenant takes no blow - its fate is the player's choice (RVN3: nor one tearing away; RVN4: nor one roaring)
+    if (f.yielded || f.executing || f.sparing || f.leaving || f.roaring || refusesInstantDeath(f.entity, { kind, whole })) return;   // REVENANT-FATE: a beaten revenant takes no blow - its fate is the player's choice (RVN3: nor one tearing away; RVN4: nor one roaring); a hard foe takes no instant death
     if (invasion.takes(f, damage, kind, fromPlayer && !peer)) return;   // CITY-EVENTS: an invasion's foe is its cell's - my blow goes there to be judged; its rising boss takes none
     // AUDIT PSCALE1 DOORS-1: a KILL is not a blow - a Disintegrate, a stat drained to zero (the sinks' `whole`), the
     // Razor's whole-health strike (its mark on the foe) - and no fighters' toughness divides it, here or at the owner
@@ -2653,8 +2668,10 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
 
   /** Live sprite + corpse batches for the draw - the guard shape:
    *  record/size/origin mutate per frame, frames upload lazily. */
+  const _batchesOut = [];
   function batches() {
-    const out = [];
+    _batchesOut.length = 0;
+    const out = _batchesOut;
     const ecvOn = combatVisualsOn();   // ECV1: once per frame
     // MWNPC5c: the lane, this frame - none while it is not wanted (and the one standing let go)
     const npcLane = wantNpcBodies() ? (_npcLane ??= (makeNpcBodies ? makeNpcBodies() : createHostFoeBodies({ renderer, collider: () => collider }))) : null;
@@ -2686,7 +2703,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       if (ecv.kind === 'hidden') continue;
       f.batch.conceal = ecv.kind === 'conceal' ? ecv.visual : null;
       setBatchHitFlash(f.batch, foeHitFlash(f, performance.now() / 1000));   // HITFLASH1: a foe struck flashes red - any blow, mine, a peer's, or its owner's stream
-      setBatchEliteGlow(f.batch, eliteGlow(f.entity, performance.now() / 1000, (f.seq * 1.7) % 6.28), performance.now() / 1000);   // ELITE FOES: the pulse
+      drawSpecialFoe(f, performance.now() / 1000, (f.seq * 1.7) % 6.28, playerEntity);   // an Unquiet foe or a champion named where it stands, then its glow's pulse
       const _dv = f.executing || f.sparing || f.portalFx ? fateDissolve(f, Date.now()) : f._pupExec ? fateDissolve({ executing: { at: f._pupExec } }, Date.now()) : f._pupSpare ? fateDissolve({ sparing: { at: f._pupSpare } }, Date.now()) : null;   // REVENANT-FATE / COMPANION-PORTAL: burning away (its owner's too), or through a portal
       if (!_dv && f.portalFx && f.portalFx.dir === 'in') f.portalFx = null;   // through: whole
       setBatchDissolve(f.batch, _dv ? _dv[0] : 0, _dv ? _dv.slice(1) : undefined);
@@ -2702,7 +2719,8 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       // WAGONS2: a companion seated in my wagon's back is DRAWN where the wagon is drawn - grown with it under the
       // Overworld (scenes/crewAshore.js ai.seatDraw, the pool's seatDrawn); its body stays on the seat itself
       const _sd = f.ai?.seatDraw?.() ?? (f.puppet && _puppetSeatDraw ? _puppetSeatDraw(f) : null), _sg = _sd?.g > 1 ? _sd.g : 1;   // and a peer's, on their wagon as drawn here
-      f.batch.size = { w: (o.flip ? -sz.w : sz.w) * _sg, h: sz.h * _sg };
+      const _bw = (o.flip ? -sz.w : sz.w) * _sg, _bhSz = sz.h * _sg;
+      if (f.batch.size) { f.batch.size.w = _bw; f.batch.size.h = _bhSz; } else f.batch.size = { w: _bw, h: _bhSz };
       // WAGONS2 (AUDIT): grown, it casts no shadow - OW-BIG's law for every grown figure (a 16 m companion's shadow lay
       // over the view); the flag the grow set let go when it ends, unless the dissolve holds it (systems/dissolve.js [4])
       if (_sg > 1) { f.batch.noShadow = true; f._seatShadow = true; } else if (f._seatShadow) { f._seatShadow = false; if (!f.batch.dissolve?.[4]) f.batch.noShadow = undefined; }
@@ -2727,9 +2745,12 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       out.push(f.batch);
     }
     // MWNPC5c: the dead from the kill until the corpse is collected, the corpse flat casting alone under the body
-    for (const c of corpseBatches) c.batch.castOnly = false;
+    for (const c of corpseBatches) { c.batch.castOnly = false; out.push(c.batch); }
     if (npcLane) for (const f of foes) if (f.dead && f.corpse && !f.corpseDestroyed && isBodyFoe(f) && f.ai) { npcLane.stand('foe', foeActor(f, idOf(f), { scale: eliteSize(f.entity) * wildGiantSize(f.entity) }), null, 0, foeFx(f, f.corpseMarker?.batch)); _npcStood.push(f); }   // as large as its corpse (the marker's sizeScale)
-    return [...out, ...corpseBatches.map((c) => c.batch), ...portals.batches(), ...bfDeathFallBatches(renderer)];   // BF-COMBAT1: the falling bodies   // COMPANION-PORTAL: and the portals
+    const pb = portals.batches();
+    for (let i = 0; i < pb.length; i++) out.push(pb[i]);
+    out.push(...bfDeathFallBatches(renderer));   // BF-COMBAT1: the falling bodies
+    return out;   // COMPANION-PORTAL: and the portals
   }
 
   /** CollectLooseObjects (StreamingWorld.cs:1040-1052), the corpse
@@ -2854,7 +2875,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       renderer.destroyBatch(c.batch);
       c.batch = renderer.createBillboardBatch(c.archive, c.record, c.size, [c.pos]);
       c.batch.frame = c.anim?.frame ?? 0;   // FA1 slice 3: a REBUILT batch is a new object - it needs the frame too (AUDIT DEX B3: its clock's)
-      if (c.elite) markEliteCorpseBatch(c.batch, c.elitePhase, c.boss);   // ELITE FOES: ...and its outline, in step with itself
+      if (c.elite) markEliteCorpseBatch(c.batch, c.elitePhase, c.yellow);   // ELITE FOES: ...and its outline, in step with itself
     }
     for (const f of foes) {
       if (f.feignMarker) {
@@ -2894,7 +2915,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       renderer.destroyBatch(c.batch);
       c.batch = renderer.createBillboardBatch(c.archive, c.record, c.size, [c.pos]);
       c.batch.frame = c.anim?.frame ?? 0;   // FA1 slice 3: a REBUILT batch is a new object - it needs the frame too (AUDIT DEX B3: its clock's)
-      if (c.elite) markEliteCorpseBatch(c.batch, c.elitePhase, c.boss);   // ELITE FOES: ...and its outline, in step with itself
+      if (c.elite) markEliteCorpseBatch(c.batch, c.elitePhase, c.yellow);   // ELITE FOES: ...and its outline, in step with itself
     }
   }
 
@@ -3530,7 +3551,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       // are judged here, on my copy (ai/puppetBlows.js - each client its own feet), and my copy is a puppet, which never
       // took PVPGIANT's four times (that arm is its owner's stand alone) - so to everyone but the one who stood it, the
       // Greater Giant struck as an ordinary giant of the zone. Its blows are its owner's: four times over, once.
-      if (!f.entity._ggBlows) { f.entity._ggBlows = true; f.entity.damageScale = (Number.isFinite(f.entity.damageScale) && f.entity.damageScale > 0 ? f.entity.damageScale : 1) * WILD_GIANT_DAMAGE_MULT; }
+      if (!f.entity._ggBlows) { f.entity._ggBlows = true; f.entity.damageScale = (Number.isFinite(f.entity.damageScale) && f.entity.damageScale > 0 ? f.entity.damageScale : 1) * WILD_GIANT_DAMAGE_MULT; noteOwnerMark(f.entity, { health: WILD_GIANT_HEALTH_MULT }); }
     }   // GREATER-GIANT: its owner's word - its size and its name, the same for everyone   // AUDIT WORLD6b-iii(a) B6: a drop against the last STREAMED health - a self-heal cast here made every record after it a hurt
     // AUDIT WORLD6b-iii(a) A3: the blow's and the cast's RECIPIENT ride with their counts (b, u); an older record without
     // them falls back on the live hunt (g), the slice's law

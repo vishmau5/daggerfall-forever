@@ -9588,8 +9588,8 @@ prof.page.how.herbalism,"Press the use key at a patch of herbs in the wilderness
 prof.page.how.hunting,"With a Skinning Knife in your pack, you can skin a creature you killed. Hold the use key at the start of the line and drag the knife along it. Used from your hotbar or a quick slot, the knife is held for you: follow the line with your eyes. The carcass's list also lets you search it."
 prof.page.how.logging,"Press the use key at a tree in the wilderness. You need a Wood-Axe in your pack. Only some trees in each place can be felled each day. The axe can also be used from your hotbar or quick slots. Used from your pack, a tool only tells you where it can be used."
 prof.page.how.mining,"Press the use key at a vein of ore or a boulder in the wilderness, or at a vein in a dungeon. You need a Pick-Axe in your pack. The pick can also be used from your hotbar or quick slots. Used from your pack, a tool only tells you where it can be used."
-prof.page.how.miningGround,"Veins hold Silver at most until three different players, each with an account at least a week old, have gathered on that ground. Then Gold, Platinum and Mithril in the mountains, and the region's own ore, can appear. Deep veins in dungeons can hold any of their ores, Dwarven Scrap and Adamantium among them, in any dungeon; only a woodland dungeon's Moonstone waits for three players to gather in it. Point at open ground on the world map to see what its veins hold and whether it has been witnessed yet."
-prof.page.how.miningSurveyor,"As a {name}, you need no witnesses: your veins can give any ore the land holds. A region's own ore still needs the other players."
+prof.page.how.miningGround,Veins hold their climate's metals everywhere. Rare ores appear only in the lands known for them. Deep veins in dungeons hold any of their ores. Point at ground on the world map to see its ores.
+prof.page.how.miningSurveyor,"As a {name}, you find rare ores twice as often in your veins."
 prof.page.how.outfitting,"Outfitting needs a loom: Clothing Stores and your home have one. It cures hides into leather, weaves Root Tendrils into Linen and spins furs into Wool. It makes leather armor, clothing, rugs and tapestries. Weavers sell Linen and Wool too."
 prof.page.how.smithing,"Smith at a forge: Weaponsmiths, Armorers and your home have one. It smelts ore into ingots; its anvil makes weapons, armor and tools, even from raw ore. Jewelry needs a jeweler's bench, in Pawn Shops, Gem Stores and your home."
 prof.page.jewel,"The Jeweler's Bench"
@@ -9754,7 +9754,7 @@ prof.page.unlocks.carpentry6,"Ironwood, Ghostwood: staves and bows"
 prof.page.unlocks.cooking1,"Hunter's Stew, Fisherman's Supper"
 prof.page.unlocks.cooking2,"Orchard Tart"
 prof.page.unlocks.cooking6,"Feast of the Hearth"
-prof.page.unlocks.fishing1,"Raw Fish in any water; extra fish from a school; a Pearl or a Slaughterfish at sea on witnessed ground; a trophy"
+prof.page.unlocks.fishing1,Raw Fish in any water; extra fish from a school; a Black Pearl or a Slaughterfish at sea; a trophy
 prof.page.unlocks.herbalism1,"Common herbs, and the Basket's food"
 prof.page.unlocks.herbalism2,"Uncommon herbs"
 prof.page.unlocks.herbalism3,"Rare herbs"
@@ -13132,3 +13132,368 @@ dff.redMoon.red,"There is no sun today. A red moon stands alone in the sky, and 
 dff.redMoon.lord,{name} has come for you. Slay the necromancer and the dead will rest.
 dff.redMoon.slain,The necromancer is dead. The graves near you are quiet for the rest of this day.
 dff.redMoon.over,"The red moon sets, and its dead fall with it. The sun will rise again."
+travelView.bandAvoided,You have avoided a travelling band of enemies.
+travelView.ok,OK
+ketch.arrivedWest,"The Sky-Ketch has arrived over {city}. Its anchor-lift is down in the fields west of the city."
+ketch.sightedWest,"The Sky-Ketch has been sighted west of {city}."
+ketch.sky.sightedWest,"Sighted in the west"
+world.landCarry.nearest,"The land beyond the Iliac Bay has changed since you last stood there. You wake in the nearest town."
+world.landCarry.questsEnded,"The land beyond the Iliac Bay has changed. Your quests whose places there are gone have ended, with no loss of standing."
+world.landCarry.town,"The land beyond the Iliac Bay has changed since you last stood there. You wake in {town}."
+combat.fistsForbidden,"Your class forbids Hand-to-Hand. You cannot fight with bare fists."
+stats.critWeak,"Critical Weakness: what lands does double damage."
+eliteFoes.deathWard,"Elites, champions, bosses and Greater Giants are immune to instant death."
+quickLoot.lootAll,"Loot All"
+stats.breakdown.draw,"Draw"
+stats.breakdown.drawTip,"This bow’s heavy draw multiplies the damage of each shot."
+stats.shot.pace,"Full damage"
+stats.shot.paceTip,"A shot sooner than this after your last loses 20%, and 20% more for each quick shot in a row, up to 80%. The ring at the crosshair fills until your next shot does full damage."
+stats.shot.paceValue,"a shot every {seconds} s"
+features.dffRiskHotspots.title,Risk Hotspots
+features.dffRiskHotspots.note,"Adds dangerous lore pockets, crisis epicenters, Biome Colossi, and Elite Halls across Tamriel. Immersive mode reveals them via exploration, taverns, Notice Boards, and Road Intel."
+features.dffRiskHotspots.effect,Takes effect immediately.
+features.dffRiskHotspots.off,Off
+features.dffRiskHotspots.immersive,Immersive
+features.dffRiskHotspots.always,Always Shown
+features.dffHotspotStrength.title,Hotspot Strength
+features.dffHotspotStrength.note,"Controls enemy health, damage, and threat bonus inside active Risk Hotspots and their Elite Halls."
+features.dffHotspotStrength.mild,Mild (+0.5 / +1)
+features.dffHotspotStrength.standard,Standard (+1 / +2)
+features.dffHotspotStrength.brutal,Brutal (+2 / +3)
+features.dffHotspotDensity.title,Hotspot Density
+features.dffHotspotDensity.note,Controls how many dynamic hotspots spawn per local 40x40 map-pixel travel sector in your current region.
+features.dffHotspotDensity.sparse,Sparse (1-2 / sector)
+features.dffHotspotDensity.balanced,Balanced (2-4 / sector)
+features.dffHotspotDensity.dense,Dense (4-6 / sector)
+features.dffHotspotRotation.title,Hotspot Rotation
+features.dffHotspotRotation.note,How many in-game days peacetime dynamic hotspots remain before shifting to new locations in your current region.
+features.dffHotspotRotation.d3,3 days
+features.dffHotspotRotation.d7,7 days
+features.dffHotspotRotation.d14,14 days
+features.dffHotspotRotation.d30,30 days
+features.dffHotspotRotation.d90,90 days
+hotspots.hud.foot,Tier {roman}
+hotspots.hud.crisisFoot,Crisis · Tier {roman}
+hotspots.hud.aria,"Risk Hotspot: {name}, Tier {roman}"
+hotspots.map.toggle,Hotspots (R)
+hotspots.map.tip,Show or hide discovered Risk Hotspots on the map
+hotspots.map.keyTitle,Danger
+hotspots.talk.topicLabel,Dangerous Lands
+hotspots.talk.reply,Travelers warn of {name} to the {dir} — Tier {roman}. I have marked it on your map.
+hotspots.board.title,Scout Warning: {name}
+hotspots.board.body,"Scouts report heightened danger at {name} ({dir}, Tier {roman}). Travel armed or stay clear."
+hotspots.board.from,Local Watch
+hotspots.discover.log,Discovered danger zone: {name} (Tier {roman})
+hotspots.hall.name,Elite Hall: {name}
+hotspots.hall.cleared,Elite Hall cleared: {name}!
+hotspots.colossus.spawned,A Biome Colossus stirs nearby: {name}!
+hotspots.colossus.defeated,Biome Colossus slain: {name}!
+hotspots.threat.1,word is the roads there are rougher than most hereabouts
+hotspots.threat.2,even armed caravans think twice before crossing that ground
+hotspots.threat.3,few travelers return from those parts without scars to tell of
+hotspots.threat.4,it is the deadliest stretch of ground I have ever heard tell of
+hotspots.threat.crisis,the whole countryside lies under a dark shadow there
+hotspots.enter.1,The air grows tense near {name}. Keep a hand near your steel.
+hotspots.enter.2,You enter {name}. Tales warn that worse things than bandits walk here.
+hotspots.enter.3,A chill settles over {name}. Only the bold or the desperate linger long.
+hotspots.enter.4,You tread the cursed ground of {name}. Death watches from every shadow.
+hotspots.enter.crisis,A heavy dread hangs over {name}. Trouble grips these lands.
+hotspots.hud.t1,Unsettled Wilds
+hotspots.hud.t2,Perilous Ground
+hotspots.hud.t3,Dread Territory
+hotspots.hud.t4,Forsaken Ground
+hotspots.hud.crisis,Stricken Ground
+hotspots.hud.immersiveAria,{name} — {label}
+hotspots.npc.refuse.rude,Do I look like a scout to you? Watch the roads yourself.
+hotspots.npc.refuse.neutral,I've heard nothing of note beyond the walls lately.
+hotspots.npc.refuse.polite,"I'm afraid I've heard no reliable word of danger in the wilds, friend. Perhaps try an innkeeper."
+hotspots.npc.mark,"Folk speak in hushed tones of {name} to the {dir} — {threat}. Here, let me mark it on your map."
+hotspots.npc.rumor,"If you ride {dir}, mind yourself near {name} — {threat}. I cannot point to it on parchment, only tell you the road."
+hotspots.board.immersiveBody,Travelers and scouts warn of {name} to the {dir} — {threat}. Keep your blade close if you ride that way.
+hotspots.discover.immersiveLog,Your map bears a new mark: {name}.
+hotspots.hall.immersiveName,Deep Sanctum of {name}
+hotspots.hall.immersiveCleared,The darkness within {name} has been broken!
+hotspots.colossus.immersiveSpawned,The earth trembles — {colossus} stalks {name}!
+hotspots.colossus.immersiveDefeated,The guardian of {name} has been laid low!
+hotspots.npc.allKnown,"Sounds like you already know every dark corner of these lands, traveler."
+race.orc.name,Orc
+race.orc.home,Orsinium
+chargen.race.orc.home,"Orcs hail from Orsinium, in the Wrothgarian Mountains of High Rock."
+chargen.race.orc.people,"You are part of a strong, green-skinned people, famed as fearless warriors and the finest smiths in Tamriel."
+chargen.race.orc.gifts,"Orcs strike hard with axes and maces, shrug off poison and disease, and bear the mountain cold."
+chargen.race.orc.ask,Is your character to be an Orc?
+race.overhaul.desc.Orc,"Favored weapons: Axe & Blunt Weapon (level-scaled Hit & Damage). +10 Strength & Endurance, -10 Personality, -5 Willpower. +30% Poison & Disease Resistance, +10° cold tolerance, +8 Armor on all parts, -50% stagger duration (Iron Poise), +5 Smithing quality margin, -5 Commoners / -10 Merchants & Nobility standing."
+menu.rail.replacements,"Replacements"
+menu.repl.allMetals,"All metals"
+menu.repl.background,"Background"
+menu.repl.body,"Body"
+menu.repl.bodyFemaleBare,"Woman, unclothed"
+menu.repl.bodyFemaleClothed,"Woman, clothed"
+menu.repl.bodyMaleBare,"Man, unclothed"
+menu.repl.bodyMaleClothed,"Man, clothed"
+menu.repl.byMod,"{name} ({mod})"
+menu.repl.cart,"Cart"
+menu.repl.casting,"Casting hands: {element}"
+menu.repl.childFaces,"Children's faces"
+menu.repl.choose,"Choose…"
+menu.repl.cifFile,"CIF file: {name}"
+menu.repl.cifShape,"Rejected: this CIF's records and frames do not match the game's {name}."
+menu.repl.cifSize,"Rejected: record {record} is {width} x {height}. It must be {sizes}, or bigger in the same proportions."
+menu.repl.cifTooBig,"Rejected: record {record} is {width} x {height}. It is too big for the game to read."
+menu.repl.claws,"Werebeast claws (first person)"
+menu.repl.clear,"Clear"
+menu.repl.clearAll,"Clear All"
+menu.repl.clearAllAsk,"This will clear all replacements you have made in the game, are you sure?"
+menu.repl.clearCif,"Clear CIF"
+menu.repl.clearSelected,"Clear Selected"
+menu.repl.climbGrip,"Fist on the wall"
+menu.repl.climbHands,"Climbing hands"
+menu.repl.climbNote,"Paint a left hand. The game mirrors it for the right hand."
+menu.repl.climbReach,"Arm reaching out"
+menu.repl.cold,"Cold"
+menu.repl.curses,"Paper doll: curses"
+menu.repl.cut,"{name} (cut {number})"
+menu.repl.desert,"desert"
+menu.repl.empty,"Nothing here can be replaced yet."
+menu.repl.export,"Export"
+menu.repl.exportFailed,"The export could not be saved. Nothing was written."
+menu.repl.exported,"Exported {count, plural, one {# replacement} other {# replacements}} to {name}."
+menu.repl.exporting,"Exporting your replacements…"
+menu.repl.fileTooLarge,"Rejected: this file is bigger than 64 MB."
+menu.repl.filter,"Filter"
+menu.repl.filterLabel,"Filter the list"
+menu.repl.fire,"Fire"
+menu.repl.firstPerson,"First person"
+menu.repl.firstPersonEnchanted,"First person, enchanted"
+menu.repl.fpShared,"Every weapon of this kind shares these pictures."
+menu.repl.fromCif,"From your {name}"
+menu.repl.guard,"Town guard"
+menu.repl.gunFrames,"First-person frames, side by side"
+menu.repl.hands,"Hands (first person)"
+menu.repl.head,"Head"
+menu.repl.headsFemale,"Women's heads"
+menu.repl.headsMale,"Men's heads"
+menu.repl.heldMap,"Held map"
+menu.repl.heldMapNote,"Keep the paper where it is. The map is drawn over it."
+menu.repl.horse,"Horse"
+menu.repl.import,"Import"
+menu.repl.importedCount,"Imported {count, plural, one {# picture} other {# pictures}}."
+menu.repl.importedFiles,"Imported {count, plural, one {# CIF file} other {# CIF files}}."
+menu.repl.later,"A change shows when the game next loads the picture, such as in a new area or after a reload."
+menu.repl.layered,"Layered Gearing draws you on foot. Turn it off on the Skin card to see this look."
+menu.repl.legendOverhaul,"Blue: changed by an overhaul."
+menu.repl.legendOwn,"Green: your replacement."
+menu.repl.loadCif,"Load CIF…"
+menu.repl.magic,"Magic"
+menu.repl.mens,"{name} (men's)"
+menu.repl.mensCut,"{name} (men's, cut {number})"
+menu.repl.metal,"Metal"
+menu.repl.missile,"Spell missile: {element}"
+menu.repl.morrowind,"A Morrowind model draws this while Morrowind data is attached."
+menu.repl.morrowindNear,"Morrowind models draw the nearest ones. The rest use your picture."
+menu.repl.mountain,"mountain"
+menu.repl.needs,"Needs a PNG of {sizes}, or bigger in the same proportions."
+menu.repl.next,"Next picture"
+menu.repl.noClassic,"This picture is not in your game files."
+menu.repl.none,"None"
+menu.repl.noneReplaced,"You have not replaced anything on this tab."
+menu.repl.notCif,"Rejected: this file is not a CIF."
+menu.repl.notPng,"Rejected: this file is not a PNG."
+menu.repl.notZip,"Rejected: this file is not a zip."
+menu.repl.onFoot,"On foot: {look}"
+menu.repl.onHorse,"On horseback: {look}"
+menu.repl.onlyReplaced,"Only show replaced"
+menu.repl.or," or "
+menu.repl.original,"Original"
+menu.repl.overhaul,"Overhaul"
+menu.repl.painted.abyss,"The Abyss: its halls, steps and rifts"
+menu.repl.painted.blood,"Blood"
+menu.repl.painted.cairn,"The Elite Breach: the Soul Cairn"
+menu.repl.painted.court,"Dagon's Breach: the Burning Court"
+menu.repl.painted.figureheads,"Ship figureheads"
+menu.repl.painted.fissures,"The Brass Fissures"
+menu.repl.painted.galleries,"The Elite Breach: the Broken Galleries"
+menu.repl.painted.gate,"Dagon's Breach: the gate"
+menu.repl.painted.ghostfence,"The Ghostfence"
+menu.repl.painted.guild,"Guild halls: their materials"
+menu.repl.painted.ketch,"The Sky-Ketch"
+menu.repl.painted.remnants,"The Abyss: its remnants"
+menu.repl.painted.shade,"The Elite Breach: the Shade Perilous"
+menu.repl.painted.starfall,"Starfall: the fallen stars"
+menu.repl.painted.wellhead,"The Elite Breach: the Havoc Wellhead"
+menu.repl.paperDoll,"Paper doll: {race}"
+menu.repl.part,"{part}, frame {number} of {count}"
+menu.repl.partDown,"Strike down"
+menu.repl.partDownLeft,"Strike down and left"
+menu.repl.partDownRight,"Strike down and right"
+menu.repl.partIdle,"Ready"
+menu.repl.partLeft,"Strike left"
+menu.repl.partRight,"Strike right"
+menu.repl.partUp,"Strike up"
+menu.repl.pause,"Pause"
+menu.repl.person,"{caption} ({archive}-{record})"
+menu.repl.personNumber,"Person {archive}-{record}"
+menu.repl.picture,"Picture {number} of {count}"
+menu.repl.pictureNumber,"Picture number"
+menu.repl.play,"Play"
+menu.repl.poison,"Poison"
+menu.repl.previewAlt,"Your replacement for {name}"
+menu.repl.previous,"Previous picture"
+menu.repl.raceMan,"{race}, man"
+menu.repl.raceWoman,"{race}, woman"
+menu.repl.rain,"rain"
+menu.repl.reading,"Reading the pictures…"
+menu.repl.readingZip,"Reading {name}…"
+menu.repl.replacement,"Replacement"
+menu.repl.riding,"Riding (first person)"
+menu.repl.shock,"Shock"
+menu.repl.skippedCif,"{count, plural, one {# CIF file does} other {# CIF files do}} not match the game's."
+menu.repl.skippedShape,"{count, plural, one {# picture is} other {# pictures are}} out of shape."
+menu.repl.skippedTooBig,"{count, plural, one {# picture is} other {# pictures are}} too big for the game to read."
+menu.repl.skippedUnknown,"{count, plural, one {# file matches} other {# files match}} no picture in the game."
+menu.repl.skippedUnreadable,"{count, plural, one {# file} other {# files}} could not be read as PNG."
+menu.repl.specialFaces,"Special faces"
+menu.repl.spellIcons,"Spell icons"
+menu.repl.studio.carrack,"The carrack"
+menu.repl.studio.galleon,"The galleon"
+menu.repl.studio.hangings,"Towns' tapestries, banners and rugs"
+menu.repl.studio.largeboat,"The large boat"
+menu.repl.studio.lefay,"The LeFay monument"
+menu.repl.studio.port,"The shipyard and the lighthouse"
+menu.repl.studio.wagons,"Wagons, carts and the caravan"
+menu.repl.studio.yards,"The stable, wagon yard and joinery"
+menu.repl.swamp,"swamp"
+menu.repl.tab.enemies,"Enemies"
+menu.repl.tab.gear,"Gear"
+menu.repl.tab.items,"Items"
+menu.repl.tab.magic,"Magic"
+menu.repl.tab.npcs,"NPCs"
+menu.repl.tab.player,"Player"
+menu.repl.tab.world,"World"
+menu.repl.talkFaces,"Conversation faces"
+menu.repl.temperate,"temperate"
+menu.repl.texture,"Texture {number}"
+menu.repl.tooBig,"Rejected: this picture is {width} x {height}. It is too big for the game to read."
+menu.repl.townsman,"Townsman, {race}: {look}"
+menu.repl.townswoman,"Townswoman, {race}: {look}"
+menu.repl.unreadable,"Rejected: this picture could not be read."
+menu.repl.vampireBackdrop,"Vampire backdrop"
+menu.repl.vampireHeads,"Vampire heads"
+menu.repl.wereboar,"Wereboar form"
+menu.repl.wereboarDoll,"Wereboar"
+menu.repl.werewolf,"Werewolf form"
+menu.repl.werewolfDoll,"Werewolf"
+menu.repl.winter,"winter"
+menu.repl.womens,"{name} (women's)"
+menu.repl.womensCut,"{name} (women's, cut {number})"
+menu.repl.worldSet,"{words} ({number})"
+menu.repl.wrongSize,"Rejected: this picture is {width} x {height}. It must be {sizes}, or bigger in the same proportions."
+menu.repl.zipKind,"Zip file"
+menu.repl.zipTooBig,"Rejected: a picture in this zip is too big."
+menu.repl.zipTooMuch,"Rejected: this zip is too big. Import at most 1 GB and 20,000 files at a time."
+features.dffOuterDungeonRerolls.title,Outer-Tamriel Dungeon Rerolls
+features.dffOuterDungeonRerolls.note,"Periodically rerolls dungeon type, layout, name, size (including rare Huge layouts), and treasure richness for lairs beyond the Iliac Bay. Active quests, saves, Recall anchors, and fallen heir remains lock their layout. Classic Smaller Dungeons still takes priority when enabled."
+features.dffOuterDungeonRerolls.effect,Takes effect immediately for unloaded lairs and on the next rotation.
+features.dffOuterDungeonRerolls.off,Off
+features.dffOuterDungeonRerolls.d1,Every day
+features.dffOuterDungeonRerolls.d7,Every 7 days
+features.dffOuterDungeonRerolls.d14,Every 14 days
+features.dffOuterDungeonRerolls.d30,Every 30 days
+dungeon.richness.rich,Glints of forgotten coin and untouched coffers linger in the dust ahead.
+dungeon.richness.poor,Scuffed flagstones and ransacked alcoves suggest scavengers have already picked these halls clean.
+dungeon.lair.recallShifted,The passages here have shifted since you set your mark; you arrive at the entrance.
+ore.tip.mainSource,Main source of {ores}
+ore.tip.rare,Rare veins: {ores}
+ore.tip.rich,{land}: {n}x the veins
+race.imperial.name,Imperial
+race.imperial.home,Cyrodiil
+chargen.race.imperial.home,"Imperials hail from Cyrodiil, the cosmopolitan heartland of the Tamrielic Empire."
+chargen.race.imperial.people,"You are part of a disciplined, silver-tongued people, renowned as shrewd diplomats, wealthy merchants, and stalwart soldiers of the Imperial Legion."
+chargen.race.imperial.gifts,"Imperials fight with practiced sword-and-shield discipline, excel in trade and persuasion, and enjoy broad favor across civilized lands."
+chargen.race.imperial.ask,Is your character to be an Imperial?
+race.overhaul.desc.Imperial,"Favored weapons: Long Blade & Blunt Weapon (level-scaled Hit & Damage). +10 Personality, +5 Luck. +10 Mercantile & Etiquette, +5 Streetwise, +10 Merchants & Nobility / +5 Commoners standing. Legion Discipline (with a shield): +6 Armor on all parts, -25% block & shove Fatigue cost, -25% stagger duration."
+item.appa.mortar.journeyman,Journeyman Mortar and Pestle
+item.appa.mortar.master,Master Mortar and Pestle
+item.appa.mortar.grandmaster,Grandmaster Mortar and Pestle
+item.appa.mortar.secretMaster,Secret Master's Mortar and Pestle
+item.appa.alembic.apprentice,Apprentice Alembic
+item.appa.alembic.journeyman,Journeyman Alembic
+item.appa.alembic.master,Master Alembic
+item.appa.alembic.grandmaster,Grandmaster Alembic
+item.appa.alembic.secretMaster,Secret Master's Alembic
+item.appa.retort.apprentice,Apprentice Retort
+item.appa.retort.journeyman,Journeyman Retort
+item.appa.retort.master,Master Retort
+item.appa.retort.grandmaster,Grandmaster Retort
+item.appa.retort.secretMaster,Secret Master's Retort
+item.appa.calcinator.apprentice,Apprentice Calcinator
+item.appa.calcinator.journeyman,Journeyman Calcinator
+item.appa.calcinator.master,Master Calcinator
+item.appa.calcinator.grandmaster,Grandmaster Calcinator
+item.appa.calcinator.secretMaster,Secret Master's Calcinator
+alch.appa.tier.apprentice,Apprentice
+alch.appa.tier.journeyman,Journeyman
+alch.appa.tier.master,Master
+alch.appa.tier.grandmaster,Grandmaster
+alch.appa.tier.secretMaster,Secret Master
+alch.appa.kind.mortar,Mortar
+alch.appa.kind.alembic,Alembic
+alch.appa.kind.retort,Retort
+alch.appa.kind.calcinator,Calcinator
+alch.appa.quality,Quality {q}
+alch.appa.station,Station
+alch.appa.none,None
+alch.appa.stat.mortar,All brews +{p}% · Potent +{c}%
+alch.appa.stat.mortarUse,Opens portable Potion Maker
+alch.appa.stat.alembicCut,Side-effects -{p}%
+alch.appa.stat.alembicPoison,Poison duration +{p}%
+alch.appa.stat.alembicSave,Purity: Save reagent +{p}%
+alch.appa.stat.retort,Positive effects +{p}%
+alch.appa.stat.calcinator,All effects +{p}%
+alch.appa.short.potency,Potency
+alch.appa.short.sideEffects,Side-effects
+alch.appa.short.poisonDur,Poison dur
+broker.coven.secretAppa,Secret Master's Apparatus
+broker.coven.secretAppaSub,10 Embers + 2 Starfall Glass → Unfound Secret Master's tool
+broker.coven.secretAppaDone,All {n}/{n} found — trades yield a random duplicate
+broker.coven.gotSecretAppa,The coven smuggles you {name}.
+features.alchemyApparatus.title,Alchemy Apparatus
+features.alchemyApparatus.note,"Adds 5 tiers of Mortar and Pestle, Alembic, Retort, and Calcinator (up to legendary Secret Master tools). The Potion Maker uses the best of each kind in your pack or wagon."
+features.dffOfflineMarket.title,Offline Notice Board Market
+features.dffOfflineMarket.note,"Simulates regional adventurer loot, wayfarer finds, and local artisan wares on offline notice boards for gold, with in-game courier delivery."
+features.dffOfflineMarket.off,Off
+features.dffOfflineMarket.standard,Standard
+features.dffOfflineMarket.abundant,Abundant
+features.dffOfflineMarketReach.title,Market Courier Reach
+features.dffOfflineMarketReach.note,Whether offline notice boards list wares from the current region only or also from neighboring regions delivered by courier.
+features.dffOfflineMarketReach.region,Current region only
+features.dffOfflineMarketReach.neighbors,Region & neighbors
+notice.tab.market,Market
+market.offline.wayfarerOrigin,Passing traveler
+market.offline.courierArrived,A courier has delivered {name}.
+market.offline.gone,That listing is no longer on the board.
+market.offline.noGold,You do not have enough gold for this purchase and courier fee.
+market.offline.here,here
+market.offline.etaHours,"{hours, number}h"
+market.offline.etaDays,"{days, number}d"
+market.offline.endingSoon,ending soon
+market.offline.daysLeft,"{days, number}d left"
+market.offline.boughtHere,Purchased {name} for {total}.
+market.offline.boughtCourier,Purchased {name} for {total}. Courier arrives in {eta}.
+market.offline.reachHere,Current region
+market.offline.reachNeighbors,"Region & {count, number} neighbors"
+market.offline.wallet,Your gold (purse & bank): {gold}
+market.offline.viewGoods,Goods
+market.offline.viewCrafted,Crafted
+market.offline.viewMaterials,Materials
+market.offline.viewHistory,History
+market.offline.onTheRoad,On the road
+market.offline.arriving,arriving now
+market.offline.inTransitEta,{eta} left
+market.offline.search,Search
+market.offline.buy,Buy
+market.offline.regional,local specialty
+market.offline.mastersWork,Master's Work
+market.offline.noHistory,No market prices recorded yet.
+market.offline.recentTrades,Your recent purchases
+market.offline.empty,No wares match your filters on this board.

@@ -9588,8 +9588,8 @@ prof.page.how.herbalism,"Press the use key at a patch of herbs in the wilderness
 prof.page.how.hunting,"With a Skinning Knife in your pack, you can skin a creature you killed. Hold the use key at the start of the line and drag the knife along it. Used from your hotbar or a quick slot, the knife is held for you: follow the line with your eyes. The carcass's list also lets you search it."
 prof.page.how.logging,"Press the use key at a tree in the wilderness. You need a Wood-Axe in your pack. Only some trees in each place can be felled each day. The axe can also be used from your hotbar or quick slots. Used from your pack, a tool only tells you where it can be used."
 prof.page.how.mining,"Press the use key at a vein of ore or a boulder in the wilderness, or at a vein in a dungeon. You need a Pick-Axe in your pack. The pick can also be used from your hotbar or quick slots. Used from your pack, a tool only tells you where it can be used."
-prof.page.how.miningGround,"在三名不同的玩家（各自帳號至少一週）於該土地採集之前，礦脈最多只出銀。之後山區會出現金、鉑和祕銀，以及該地區特有的礦石。地下城的深層礦脈在任何地下城都可能出它們的任何一種礦石，其中包括矮人廢料和精金；只有森林地下城的月長石要等三名玩家在其中採集。在世界地圖上指向空地，即可查看其礦脈有什麼、是否已獲確認。"
-prof.page.how.miningSurveyor,"As a {name}, you need no witnesses: your veins can give any ore the land holds. A region's own ore still needs the other players."
+prof.page.how.miningGround,礦脈在各處都出其氣候的金屬。稀有礦石只出現在以其聞名的土地上。地下城的深層礦脈可能出它們的任何一種礦石。在世界地圖上指向土地，即可查看其礦石。
+prof.page.how.miningSurveyor,作為{name}，你在礦脈中發現稀有礦石的機率翻倍。
 prof.page.how.outfitting,"製衣需要織布機：服裝店和你的家裡都有。它把生皮鞣成皮革，把根鬚織成亞麻，把毛皮紡成羊毛。它能製作皮甲、衣物、地毯和掛毯。織工也出售亞麻和羊毛。"
 prof.page.how.smithing,"Smith at a forge: Weaponsmiths, Armorers and your home have one. It smelts ore into ingots; its anvil makes weapons, armor and tools, even from raw ore. Jewelry needs a jeweler's bench, in Pawn Shops, Gem Stores and your home."
 prof.page.jewel,"The Jeweler's Bench"
@@ -9754,7 +9754,7 @@ prof.page.unlocks.carpentry6,"Ironwood, Ghostwood: staves and bows"
 prof.page.unlocks.cooking1,"Hunter's Stew, Fisherman's Supper"
 prof.page.unlocks.cooking2,"Orchard Tart"
 prof.page.unlocks.cooking6,"Feast of the Hearth"
-prof.page.unlocks.fishing1,"Raw Fish in any water; extra fish from a school; a Pearl or a Slaughterfish at sea on witnessed ground; a trophy"
+prof.page.unlocks.fishing1,任何水域中的生魚；魚群中的額外魚類；海中的黑珍珠或食人魚；戰利品
 prof.page.unlocks.herbalism1,"Common herbs, and the Basket's food"
 prof.page.unlocks.herbalism2,"Uncommon herbs"
 prof.page.unlocks.herbalism3,"Rare herbs"
@@ -13132,3 +13132,368 @@ dff.redMoon.red,今天沒有太陽。一輪紅月獨懸天際，墳墓正在開�
 dff.redMoon.lord,{name}來找你了。殺死這名死靈法師，死者便會安息。
 dff.redMoon.slain,死靈法師已死。你附近的墳墓在今天剩餘的時間裡將歸於沉寂。
 dff.redMoon.over,紅月落下，它的死者也隨之倒下。太陽將再次升起。
+travelView.bandAvoided,你避開了一夥遊蕩的敵人。
+travelView.ok,確定
+ketch.arrivedWest,"天空帆船已抵達 {city} 上空。錨升降台已降到城西的田野上。"
+ketch.sightedWest,"{city} 以西出現了天空帆船。"
+ketch.sky.sightedWest,"出現在西方"
+world.landCarry.nearest,"自你上次到過那裡以來，Iliac 灣以外的土地已經改變。你在最近的城鎮醒來。"
+world.landCarry.questsEnded,"Iliac 灣以外的土地已經改變。你那些地點已不復存在的任務已經結束，聲望不受影響。"
+world.landCarry.town,"自你上次到過那裡以來，Iliac 灣以外的土地已經改變。你在{town}醒來。"
+combat.fistsForbidden,"你的職業禁止徒手格鬥。你不能赤手空拳作戰。"
+stats.critWeak,"致命弱點：命中你的傷害加倍。"
+eliteFoes.deathWard,"菁英敵人、冠軍、首領和上位巨人免疫即死。"
+quickLoot.lootAll,"全部拾取"
+stats.breakdown.draw,"拉力"
+stats.breakdown.drawTip,"這把弓的強大拉力會倍增每一箭的傷害。"
+stats.shot.pace,"全額傷害"
+stats.shot.paceTip,"距上一箭不足此時間就射出，傷害減少20%，連續每多一次快射再減20%，最多80%。準星處的圓環填滿後，你的下一箭造成全額傷害。"
+stats.shot.paceValue,"每{seconds}秒一箭"
+features.dffRiskHotspots.title,風險熱點
+features.dffRiskHotspots.note,在泰姆瑞爾各地加入危險傳聞區域、危機震央、群系巨像與菁英大廳。沉浸模式下需透過探索、酒館、公告欄與道路情報逐步揭露。
+features.dffRiskHotspots.effect,立即生效。
+features.dffRiskHotspots.off,關閉
+features.dffRiskHotspots.immersive,沉浸
+features.dffRiskHotspots.always,始終顯示
+features.dffHotspotStrength.title,熱點強度
+features.dffHotspotStrength.note,調整活躍風險熱點及其菁英大廳內敵人的生命、傷害與威脅加成。
+features.dffHotspotStrength.mild,溫和 (+0.5 / +1)
+features.dffHotspotStrength.standard,標準 (+1 / +2)
+features.dffHotspotStrength.brutal,殘酷 (+2 / +3)
+features.dffHotspotDensity.title,熱點密度
+features.dffHotspotDensity.note,決定目前區域內每個 40x40 地圖像素扇區產生的動態熱點數量。
+features.dffHotspotDensity.sparse,稀疏 (1-2 / 扇區)
+features.dffHotspotDensity.balanced,均衡 (2-4 / 扇區)
+features.dffHotspotDensity.dense,密集 (4-6 / 扇區)
+features.dffHotspotRotation.title,熱點輪換
+features.dffHotspotRotation.note,和平時期動態熱點在目前區域更換位置前維持的遊戲天數。
+features.dffHotspotRotation.d3,3天
+features.dffHotspotRotation.d7,7天
+features.dffHotspotRotation.d14,14天
+features.dffHotspotRotation.d30,30天
+features.dffHotspotRotation.d90,90天
+hotspots.hud.foot,層級 {roman}
+hotspots.hud.crisisFoot,危機 · 層級 {roman}
+hotspots.hud.aria,風險熱點：{name}，層級 {roman}
+hotspots.map.toggle,熱點 (R)
+hotspots.map.tip,在地圖上顯示或隱藏已發現的風險熱點
+hotspots.map.keyTitle,危險
+hotspots.talk.topicLabel,危險之地
+hotspots.talk.reply,旅人警告稱 {dir} 方向的 {name} 頗為危險——層級 {roman}。我已為你標記在地圖上。
+hotspots.board.title,斥候警告：{name}
+hotspots.board.body,斥候報告 {name}（{dir}，層級 {roman}）危險加劇。請武裝前往或繞行。
+hotspots.board.from,當地守衛
+hotspots.discover.log,發現危險區域：{name}（層級 {roman}）
+hotspots.hall.name,菁英大廳：{name}
+hotspots.hall.cleared,菁英大廳已肅清：{name}！
+hotspots.colossus.spawned,附近有群系巨像甦醒：{name}！
+hotspots.colossus.defeated,已擊敗群系巨像：{name}！
+hotspots.threat.1,聽說那邊的路比這附近平日裡難走多了
+hotspots.threat.2,就連武裝商隊經過那片地方也要三思
+hotspots.threat.3,很少有旅人能不帶傷痕地從那裡回來
+hotspots.threat.4,那是我聽過最要命的地方
+hotspots.threat.crisis,那一帶整個都籠罩在黑暗的陰影之下
+hotspots.enter.1,{name}附近的空氣變得緊張。手別離劍柄太遠。
+hotspots.enter.2,你踏入了{name}。傳說這裡遊蕩著比強盜更可怕的東西。
+hotspots.enter.3,寒意籠罩了{name}。只有勇者或絕望之人才會久留。
+hotspots.enter.4,你正踏在{name}受詛咒的土地上。死亡在每道陰影裡窺視。
+hotspots.enter.crisis,沉重的不祥籠罩著{name}。災禍正吞噬這片土地。
+hotspots.hud.t1,動盪荒野
+hotspots.hud.t2,險惡之地
+hotspots.hud.t3,可怖領域
+hotspots.hud.t4,詛咒之地
+hotspots.hud.crisis,受難之土
+hotspots.hud.immersiveAria,{name} — {label}
+hotspots.npc.refuse.rude,我看上去像斥候嗎？路自己看著走。
+hotspots.npc.refuse.neutral,近來我沒聽說城牆外有什麼特別的事。
+hotspots.npc.refuse.polite,恐怕我沒有關於荒野危險的確切消息，朋友。不妨問問旅店老闆。
+hotspots.npc.mark,人們壓低聲音談起{dir}方向的{name}——{threat}。來，我幫你標在地圖上。
+hotspots.npc.rumor,若往{dir}去，在{name}附近多加小心——{threat}。我沒法在羊皮紙上指給你看。
+hotspots.board.immersiveBody,旅人與斥候警告稱{dir}方向的{name}頗為凶險——{threat}。騎行時把刀握緊。
+hotspots.discover.immersiveLog,你的地圖上多了一處新標記：{name}。
+hotspots.hall.immersiveName,{name}深處聖所
+hotspots.hall.immersiveCleared,{name}中的黑暗已被打破！
+hotspots.colossus.immersiveSpawned,大地顫動——{colossus}正盤踞在{name}！
+hotspots.colossus.immersiveDefeated,{name}的守護者已被擊倒！
+hotspots.npc.allKnown,聽起來你早已熟知這片土地的每個陰暗角落了，旅人。
+race.orc.name,獸人
+race.orc.home,奧辛紐姆
+chargen.race.orc.home,獸人來自高岩省沃斯加山脈的奧辛紐姆。
+chargen.race.orc.people,你屬於一個強壯的綠皮民族，以無畏的戰士和泰姆瑞爾最精湛的鐵匠而聞名。
+chargen.race.orc.gifts,獸人揮舞戰斧和重錘威力驚人，能抵禦毒素與疾病，並忍耐山中嚴寒。
+chargen.race.orc.ask,你的角色要成為一名獸人嗎？
+race.overhaul.desc.Orc,擅長武器：斧與鈍器（命中與傷害隨等級提升）。力量與耐力+10，魅力-10，意志力-5。毒素與疾病抗性+30%，耐寒+10°，全身體位護甲+8，硬直時長-50%（鐵壁姿態），鍛造品質餘量+5，平民聲望-5／商人與貴族聲望-10。
+menu.rail.replacements,"替換"
+menu.repl.allMetals,"所有金屬"
+menu.repl.background,"背景"
+menu.repl.body,"身體"
+menu.repl.bodyFemaleBare,"女性，無衣著"
+menu.repl.bodyFemaleClothed,"女性，著裝"
+menu.repl.bodyMaleBare,"男性，無衣著"
+menu.repl.bodyMaleClothed,"男性，著裝"
+menu.repl.byMod,"{name}（{mod}）"
+menu.repl.cart,"馬車"
+menu.repl.casting,"施法之手：{element}"
+menu.repl.childFaces,"兒童的臉"
+menu.repl.choose,"選擇…"
+menu.repl.cifFile,"CIF 檔案：{name}"
+menu.repl.cifShape,"已拒絕：此 CIF 的記錄和影格與遊戲的 {name} 不一致。"
+menu.repl.cifSize,"已拒絕：記錄 {record} 為 {width} x {height}。必須為 {sizes}，或同比例更大。"
+menu.repl.cifTooBig,"已拒絕：記錄 {record} 為 {width} x {height}，太大，遊戲無法讀取。"
+menu.repl.claws,"獸形之爪（第一人稱）"
+menu.repl.clear,"清除"
+menu.repl.clearAll,"全部清除"
+menu.repl.clearAllAsk,"這將清除你在遊戲中做出的所有替換。確定嗎？"
+menu.repl.clearCif,"清除 CIF"
+menu.repl.clearSelected,"清除所選"
+menu.repl.climbGrip,"抓牆的拳頭"
+menu.repl.climbHands,"攀爬的手"
+menu.repl.climbNote,"請畫左手。遊戲會為右手做鏡像翻轉。"
+menu.repl.climbReach,"伸出的手臂"
+menu.repl.cold,"寒冷"
+menu.repl.curses,"人物：詛咒"
+menu.repl.cut,"{name}（款式 {number}）"
+menu.repl.desert,"沙漠"
+menu.repl.empty,"這裡暫時沒有可以替換的內容。"
+menu.repl.export,"匯出"
+menu.repl.exportFailed,"無法儲存匯出檔案，未寫入任何內容。"
+menu.repl.exported,"已將 {count, plural, other {# 項替換}}匯出到 {name}。"
+menu.repl.exporting,"正在匯出你的替換…"
+menu.repl.fileTooLarge,"已拒絕：此檔案大於 64 MB。"
+menu.repl.filter,"篩選"
+menu.repl.filterLabel,"篩選清單"
+menu.repl.fire,"火焰"
+menu.repl.firstPerson,"第一人稱"
+menu.repl.firstPersonEnchanted,"第一人稱，附魔"
+menu.repl.fpShared,"這類武器都共用這些圖片。"
+menu.repl.fromCif,"來自你的 {name}"
+menu.repl.guard,"城鎮衛兵"
+menu.repl.gunFrames,"第一人稱影格（並排）"
+menu.repl.hands,"手（第一人稱）"
+menu.repl.head,"頭"
+menu.repl.headsFemale,"女性頭部"
+menu.repl.headsMale,"男性頭部"
+menu.repl.heldMap,"手持地圖"
+menu.repl.heldMapNote,"請保持紙張位置不變。地圖會畫在紙上。"
+menu.repl.horse,"馬"
+menu.repl.import,"匯入"
+menu.repl.importedCount,"已匯入 {count, plural, other {# 張圖片}}。"
+menu.repl.importedFiles,"已匯入 {count, plural, other {# 個 CIF 檔案}}。"
+menu.repl.later,"遊戲下次載入該圖片時（例如進入新區域或重新載入後），變更才會顯示。"
+menu.repl.layered,"步行時由 Layered Gearing 繪製你的形象。要顯示這個造型，請在外觀卡片上將其關閉。"
+menu.repl.legendOverhaul,"藍色：被全面改造變更。"
+menu.repl.legendOwn,"綠色：你的替換。"
+menu.repl.loadCif,"載入 CIF…"
+menu.repl.magic,"魔法"
+menu.repl.mens,"{name}（男款）"
+menu.repl.mensCut,"{name}（男款，款式 {number}）"
+menu.repl.metal,"金屬"
+menu.repl.missile,"法術飛彈：{element}"
+menu.repl.morrowind,"連接 Morrowind 資料時，此項由 Morrowind 模型繪製。"
+menu.repl.morrowindNear,"距離最近的由 Morrowind 模型繪製。其餘使用你的圖片。"
+menu.repl.mountain,"山地"
+menu.repl.needs,"需要 {sizes} 的 PNG，或同比例更大的 PNG。"
+menu.repl.next,"下一張圖片"
+menu.repl.noClassic,"你的遊戲檔案中沒有此圖片。"
+menu.repl.none,"無"
+menu.repl.noneReplaced,"你還沒有替換此分頁中的任何內容。"
+menu.repl.notCif,"已拒絕：此檔案不是 CIF。"
+menu.repl.notPng,"已拒絕：此檔案不是 PNG。"
+menu.repl.notZip,"已拒絕：此檔案不是 zip。"
+menu.repl.onFoot,"步行：{look}"
+menu.repl.onHorse,"騎馬：{look}"
+menu.repl.onlyReplaced,"只顯示已替換的"
+menu.repl.or," 或 "
+menu.repl.original,"原版"
+menu.repl.overhaul,"全面改造"
+menu.repl.painted.abyss,"深淵：廳堂、台階與裂隙"
+menu.repl.painted.blood,"血"
+menu.repl.painted.cairn,"菁英裂隙：靈魂石塚"
+menu.repl.painted.court,"達貢裂隙：燃燒庭院"
+menu.repl.painted.figureheads,"船首像"
+menu.repl.painted.fissures,"黃銅裂隙"
+menu.repl.painted.galleries,"菁英裂隙：破碎迴廊"
+menu.repl.painted.gate,"達貢裂隙：門"
+menu.repl.painted.ghostfence,"幽靈圍欄"
+menu.repl.painted.guild,"公會大廳：其材料"
+menu.repl.painted.ketch,"天空帆船"
+menu.repl.painted.remnants,"深淵：其殘骸"
+menu.repl.painted.shade,"菁英裂隙：危險之影"
+menu.repl.painted.starfall,"星墜：墜落之星"
+menu.repl.painted.wellhead,"菁英裂隙：浩劫之泉"
+menu.repl.paperDoll,"人物：{race}"
+menu.repl.part,"{part}，第 {number}/{count} 影格"
+menu.repl.partDown,"向下攻擊"
+menu.repl.partDownLeft,"向左下攻擊"
+menu.repl.partDownRight,"向右下攻擊"
+menu.repl.partIdle,"就緒"
+menu.repl.partLeft,"向左攻擊"
+menu.repl.partRight,"向右攻擊"
+menu.repl.partUp,"向上攻擊"
+menu.repl.pause,"暫停"
+menu.repl.person,"{caption}（{archive}-{record}）"
+menu.repl.personNumber,"人物 {archive}-{record}"
+menu.repl.picture,"圖片 {number}/{count}"
+menu.repl.pictureNumber,"圖片編號"
+menu.repl.play,"播放"
+menu.repl.poison,"毒"
+menu.repl.previewAlt,"{name} 的替換圖片"
+menu.repl.previous,"上一張圖片"
+menu.repl.raceMan,"{race}，男"
+menu.repl.raceWoman,"{race}，女"
+menu.repl.rain,"雨天"
+menu.repl.reading,"正在讀取圖片…"
+menu.repl.readingZip,"正在讀取 {name}…"
+menu.repl.replacement,"替換"
+menu.repl.riding,"騎乘（第一人稱）"
+menu.repl.shock,"閃電"
+menu.repl.skippedCif,"{count, plural, other {# 個 CIF 檔案}}與遊戲的不一致。"
+menu.repl.skippedShape,"{count, plural, other {# 張圖片}}比例不對。"
+menu.repl.skippedTooBig,"{count, plural, other {# 張圖片}}太大，遊戲無法讀取。"
+menu.repl.skippedUnknown,"{count, plural, other {# 個檔案}}與遊戲中的圖片都不相符。"
+menu.repl.skippedUnreadable,"{count, plural, other {# 個檔案}}無法作為 PNG 讀取。"
+menu.repl.specialFaces,"特殊面孔"
+menu.repl.spellIcons,"法術圖示"
+menu.repl.studio.carrack,"卡拉克帆船"
+menu.repl.studio.galleon,"蓋倫帆船"
+menu.repl.studio.hangings,"城鎮的掛毯、旗幟與地毯"
+menu.repl.studio.largeboat,"大船"
+menu.repl.studio.lefay,"勒菲紀念碑"
+menu.repl.studio.port,"造船廠與燈塔"
+menu.repl.studio.wagons,"馬車、貨車與商隊"
+menu.repl.studio.yards,"馬廄、車場與木工坊"
+menu.repl.swamp,"沼澤"
+menu.repl.tab.enemies,"敵人"
+menu.repl.tab.gear,"裝備"
+menu.repl.tab.items,"物品"
+menu.repl.tab.magic,"魔法"
+menu.repl.tab.npcs,"NPC"
+menu.repl.tab.player,"玩家"
+menu.repl.tab.world,"世界"
+menu.repl.talkFaces,"對話面孔"
+menu.repl.temperate,"溫帶"
+menu.repl.texture,"材質 {number}"
+menu.repl.tooBig,"已拒絕：此圖片為 {width} x {height}，太大，遊戲無法讀取。"
+menu.repl.townsman,"鎮民（男），{race}：{look}"
+menu.repl.townswoman,"鎮民（女），{race}：{look}"
+menu.repl.unreadable,"已拒絕：無法讀取此圖片。"
+menu.repl.vampireBackdrop,"吸血鬼背景"
+menu.repl.vampireHeads,"吸血鬼頭像"
+menu.repl.wereboar,"野豬人形態"
+menu.repl.wereboarDoll,"野豬人"
+menu.repl.werewolf,"狼人形態"
+menu.repl.werewolfDoll,"狼人"
+menu.repl.winter,"冬季"
+menu.repl.womens,"{name}（女款）"
+menu.repl.womensCut,"{name}（女款，款式 {number}）"
+menu.repl.worldSet,"{words}（{number}）"
+menu.repl.wrongSize,"已拒絕：此圖片為 {width} x {height}。必須為 {sizes}，或同比例更大。"
+menu.repl.zipKind,"Zip 檔案"
+menu.repl.zipTooBig,"已拒絕：此 zip 中有圖片太大。"
+menu.repl.zipTooMuch,"已拒絕：此 zip 太大。每次最多匯入 1 GB 和 20,000 個檔案。"
+features.dffOuterDungeonRerolls.title,外域泰姆瑞爾地城重骰
+features.dffOuterDungeonRerolls.note,定期重新隨機生成伊利亞克灣之外巢穴的地城類型、布局、名稱、規模（含罕見的巨型布局）與寶藏豐度。進行中的任務、存檔、召回錨點與後裔遺骸會鎖定布局。經典小型地城選項開啟時仍優先。
+features.dffOuterDungeonRerolls.effect,對未載入的巢穴立即生效，並在下次輪換時更新。
+features.dffOuterDungeonRerolls.off,關閉
+features.dffOuterDungeonRerolls.d1,每天
+features.dffOuterDungeonRerolls.d7,每7天
+features.dffOuterDungeonRerolls.d14,每14天
+features.dffOuterDungeonRerolls.d30,每30天
+dungeon.richness.rich,前方的塵土中隱約閃爍著遺落的金幣與未曾開啟的寶箱。
+dungeon.richness.poor,磨損的石板與被翻空的壁龕表明，這裡早已被掠奪者洗劫一空。
+dungeon.lair.recallShifted,自你設下印記以來，這裡的通道已然移位；你來到了入口處。
+ore.tip.mainSource,{ores}的主要產地
+ore.tip.rare,稀有礦脈：{ores}
+ore.tip.rich,{land}：礦脈數量為{n}倍
+race.imperial.name,帝國人
+race.imperial.home,賽瑞迪爾
+chargen.race.imperial.home,帝國人來自賽瑞迪爾——泰姆瑞爾帝國四海匯聚的心臟地帶。
+chargen.race.imperial.people,你屬於一個嚴明而善辯的民族，以精明的外交官、富有的商人和帝國軍團堅毅的士兵聞名。
+chargen.race.imperial.gifts,帝國人擅長嫻熟的劍盾紀律作戰，精於貿易與遊說，在文明之地廣受青睞。
+chargen.race.imperial.ask,你的角色要成為帝國人嗎？
+race.overhaul.desc.Imperial,擅長武器：長刃與鈍器（命中與傷害隨等級提升）。魅力+10、幸運+5。經商與禮儀+10、街頭常識+5、商人及貴族聲望+10／平民+5。軍團紀律（持盾時）：全部位護甲+6、格擋與推擊耐力消耗-25%、硬直時間-25%。
+item.appa.mortar.journeyman,熟練研缽和杵
+item.appa.mortar.master,大師研缽和杵
+item.appa.mortar.grandmaster,宗師研缽和杵
+item.appa.mortar.secretMaster,秘傳大師研缽和杵
+item.appa.alembic.apprentice,學徒蒸餾器
+item.appa.alembic.journeyman,熟練蒸餾器
+item.appa.alembic.master,大師蒸餾器
+item.appa.alembic.grandmaster,宗師蒸餾器
+item.appa.alembic.secretMaster,秘傳大師蒸餾器
+item.appa.retort.apprentice,學徒曲頸瓶
+item.appa.retort.journeyman,熟練曲頸瓶
+item.appa.retort.master,大師曲頸瓶
+item.appa.retort.grandmaster,宗師曲頸瓶
+item.appa.retort.secretMaster,秘傳大師曲頸瓶
+item.appa.calcinator.apprentice,學徒煆燒爐
+item.appa.calcinator.journeyman,熟練煆燒爐
+item.appa.calcinator.master,大師煆燒爐
+item.appa.calcinator.grandmaster,宗師煆燒爐
+item.appa.calcinator.secretMaster,秘傳大師煆燒爐
+alch.appa.tier.apprentice,學徒
+alch.appa.tier.journeyman,熟練
+alch.appa.tier.master,大師
+alch.appa.tier.grandmaster,宗師
+alch.appa.tier.secretMaster,秘傳大師
+alch.appa.kind.mortar,研缽
+alch.appa.kind.alembic,蒸餾器
+alch.appa.kind.retort,曲頸瓶
+alch.appa.kind.calcinator,煆燒爐
+alch.appa.quality,品質 {q}
+alch.appa.station,工作台
+alch.appa.none,無
+alch.appa.stat.mortar,所有煉製 +{p}% · 強效 +{c}%
+alch.appa.stat.mortarUse,開啟可攜煉金
+alch.appa.stat.alembicCut,副作用 -{p}%
+alch.appa.stat.alembicPoison,毒藥時長 +{p}%
+alch.appa.stat.alembicSave,提純：節省材料 +{p}%
+alch.appa.stat.retort,正面效果 +{p}%
+alch.appa.stat.calcinator,所有效果 +{p}%
+alch.appa.short.potency,效用
+alch.appa.short.sideEffects,副作用
+alch.appa.short.poisonDur,毒藥時長
+broker.coven.secretAppa,秘傳大師器具
+broker.coven.secretAppaSub,10 餘燼 + 2 星隕玻璃 → 未獲得的秘傳器具
+broker.coven.secretAppaDone,已收集全部 {n}/{n} — 兌換隨機重複器具
+broker.coven.gotSecretAppa,集會暗中交給你：{name}。
+features.alchemyApparatus.title,煉金器具
+features.alchemyApparatus.note,增加5個等級的研缽和杵、蒸餾器、曲頸瓶與煆燒爐（最高至傳說秘傳大師）。自動使用背包或馬車中最好的同類器具。
+features.dffOfflineMarket.title,離線佈告欄市集
+features.dffOfflineMarket.note,以金幣模擬區域冒險者戰利品、旅人收穫與本地工匠貨物，並提供依遊戲時間計算的信差送達。
+features.dffOfflineMarket.off,關閉
+features.dffOfflineMarket.standard,標準
+features.dffOfflineMarket.abundant,充裕
+features.dffOfflineMarketReach.title,市集信差範圍
+features.dffOfflineMarketReach.note,決定離線佈告欄僅顯示目前區域的貨物，或同時包含由信差送達的鄰近區域貨物。
+features.dffOfflineMarketReach.region,僅目前區域
+features.dffOfflineMarketReach.neighbors,區域及鄰近區域
+notice.tab.market,市集
+market.offline.wayfarerOrigin,過路旅人
+market.offline.courierArrived,信差已送達 {name}。
+market.offline.gone,該掛單已從佈告欄撤下。
+market.offline.noGold,你的金幣不足以支付此次購買與信差費用。
+market.offline.here,本地
+market.offline.etaHours,"{hours, number}小時"
+market.offline.etaDays,"{days, number}天"
+market.offline.endingSoon,即將下架
+market.offline.daysLeft,"剩餘{days, number}天"
+market.offline.boughtHere,已花費 {total} 購入 {name}。
+market.offline.boughtCourier,已花費 {total} 購入 {name}。信差將在 {eta} 後送達。
+market.offline.reachHere,目前區域
+market.offline.reachNeighbors,"區域及 {count, number} 個鄰區"
+market.offline.wallet,你的金幣（隨身與銀行）：{gold}
+market.offline.viewGoods,戰利品
+market.offline.viewCrafted,打造
+market.offline.viewMaterials,材料
+market.offline.viewHistory,歷史
+market.offline.onTheRoad,運送中
+market.offline.arriving,即將送達
+market.offline.inTransitEta,剩餘 {eta}
+market.offline.search,搜尋
+market.offline.buy,購買
+market.offline.regional,本地特產
+market.offline.mastersWork,大師傑作
+market.offline.noHistory,尚無記錄的市集價格。
+market.offline.recentTrades,最近購買
+market.offline.empty,佈告欄上沒有符合篩選條件的貨物。

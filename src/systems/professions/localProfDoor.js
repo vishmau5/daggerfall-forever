@@ -461,7 +461,7 @@ export function createLocalProfDoor(playerEntity, deps) {
           qty = foodYield({ roll: rollRange(lo, hi), step: basketStep(finds) }, Math.random());
         }
       } else if (n.kind === 'vein') {
-        const found = vein({ x: n.x, y: n.y, day: n.day, slot: n.slot, climate, region, confirmed: true });
+        const found = vein({ x: n.x, y: n.y, day: n.day, slot: n.slot, climate, region, confirmed: true, surveyed: specs[100] === SURVEYOR });
         material = found ? found.material : 'metal:iron';
         tier = found ? found.tier : 1;
         clean = body.act?.clean === true;
@@ -697,7 +697,8 @@ export function createLocalProfDoor(playerEntity, deps) {
       const updatedTrack = addXp(rec, prof, gainedXp);
       const pid = mintProvenance();
       const qSteps = qualitySteps(r, { clean: clean === true, heartwood: heartwood === true });
-      const finalQuality = Math.min(5, Math.max(1, 2 + qSteps));
+      const orcAnvilBonus = playerEntity?.race === 'Orc' && prof === 'smithing' && Math.random() < 0.25 ? 1 : 0;
+      const finalQuality = Math.min(5, Math.max(1, 2 + qSteps + orcAnvilBonus));
       saveRecord(rec);
       saveSoon?.changed?.();
       const spentStores = inputs.map((inp) => rec.stores[inp.key] ?? { material: inp.key, own: 0, bought: 0 });

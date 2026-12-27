@@ -9588,8 +9588,8 @@ prof.page.how.herbalism,"荒野の薬草の群生地で使用キーを押しま�
 prof.page.how.hunting,"所持品に皮剥ぎナイフがあれば、倒した生き物の皮を剥げます。線の始点で使用キーを押し続け、ナイフを線に沿ってドラッグします。ホットバーやクイックスロットから使うと、ナイフは自動で持たれるので、視線で線をなぞってください。死体のリストから中を探ることもできます。"
 prof.page.how.logging,"荒野の木で使用キーを押します。所持品に手斧が必要です。各エリアで1日に伐れる木は一部だけです。ホットバーやクイックスロットからも使えます。所持品から使った場合、道具はどこで使えるかを教えるだけです。"
 prof.page.how.mining,"荒野の鉱脈や岩、またはダンジョンの鉱脈で使用キーを押します。所持品につるはしが必要です。ホットバーやクイックスロットからも使えます。所持品から使った場合、道具はどこで使えるかを教えるだけです。"
-prof.page.how.miningGround,"それぞれ作成から1週間以上たったアカウントを持つ3人の異なるプレイヤーがその土地で採集するまで、鉱脈から採れるのは最高でも銀までです。その後は、山岳で金、プラチナ、ミスリルが、そしてその地域固有の鉱石が現れることがあります。ダンジョンの深い鉱脈では、どのダンジョンでも、ドワーフの屑鉄やアダマンチウムを含むその鉱石のどれでも採れます。ただし森のダンジョンのムーンストーンだけは、そこで3人のプレイヤーが採集するまで待つ必要があります。ワールドマップで何もない土地を指すと、その鉱脈に何があるか、確認済みかどうかがわかります。"
-prof.page.how.miningSurveyor,"As a {name}, you need no witnesses: your veins can give any ore the land holds. A region's own ore still needs the other players."
+prof.page.how.miningGround,鉱脈からはどこでもその気候の金属が採れます。希少な鉱石は、それで知られる土地にしか現れません。ダンジョンの深い鉱脈では、その鉱石のどれでも採れます。ワールドマップで土地を指すと、その鉱石がわかります。
+prof.page.how.miningSurveyor,{name}として、鉱脈で希少な鉱石を2倍の頻度で見つけられます。
 prof.page.how.outfitting,"服飾には機織り機が必要です。衣料品店と自宅にあります。皮を革になめし、根の蔓を織ってリネンに、毛皮を紡いでウールにします。革の鎧、衣服、敷物、タペストリーを作ります。織工もリネンとウールを売っています。"
 prof.page.how.smithing,"Smith at a forge: Weaponsmiths, Armorers and your home have one. It smelts ore into ingots; its anvil makes weapons, armor and tools, even from raw ore. Jewelry needs a jeweler's bench, in Pawn Shops, Gem Stores and your home."
 prof.page.jewel,"宝石細工台"
@@ -9754,7 +9754,7 @@ prof.page.unlocks.carpentry6,"鉄木、幽霊木：杖と弓"
 prof.page.unlocks.cooking1,"狩人のシチュー、漁師の夕食"
 prof.page.unlocks.cooking2,"果樹園のタルト"
 prof.page.unlocks.cooking6,"炉辺の宴"
-prof.page.unlocks.fishing1,"どの水でも生魚。魚群から追加の魚。確認済みの海域では真珠またはスローターフィッシュ。トロフィー"
+prof.page.unlocks.fishing1,どの水でも生魚。魚群から追加の魚。海では黒真珠またはスローターフィッシュ。トロフィー
 prof.page.unlocks.herbalism1,"一般的な薬草と、籠での食料"
 prof.page.unlocks.herbalism2,"やや珍しい薬草"
 prof.page.unlocks.herbalism3,"希少な薬草"
@@ -13132,3 +13132,368 @@ dff.redMoon.red,今日は太陽がない。空には赤い月だけが浮かび�
 dff.redMoon.lord,{name}があなたを狙って現れた。死霊術師を倒せば、死者は眠りにつく。
 dff.redMoon.slain,死霊術師は死んだ。近くの墓は今日の終わりまで静まりかえる。
 dff.redMoon.over,赤い月が沈み、その死者たちも共に倒れる。太陽は再び昇るだろう。
+travelView.bandAvoided,放浪する敵の一団を回避した。
+travelView.ok,OK
+ketch.arrivedWest,"スカイケッチが{city}の上空に到着した。錨リフトが街の西の野に降りている。"
+ketch.sightedWest,"スカイケッチが{city}の西に現れた。"
+ketch.sky.sightedWest,"西の空に出現"
+world.landCarry.nearest,"イリアック湾の向こうの土地は、前回訪れたときから変わっています。最寄りの町で目を覚まします。"
+world.landCarry.questsEnded,"イリアック湾の向こうの土地は変わりました。そこにあった場所が失われたクエストは、立場を損なうことなく終了しました。"
+world.landCarry.town,"イリアック湾の向こうの土地は、前回訪れたときから変わっています。{town}で目を覚まします。"
+combat.fistsForbidden,"あなたのクラスは格闘を禁じています。素手では戦えません。"
+stats.critWeak,"致命的な弱点：命中したものは2倍のダメージを与えます。"
+eliteFoes.deathWard,"精鋭の敵、チャンピオン、ボス、上位巨人には即死が効かない。"
+quickLoot.lootAll,"すべて取る"
+stats.breakdown.draw,"張力"
+stats.breakdown.drawTip,"この弓の強い張力が、一射ごとのダメージを倍加させます。"
+stats.shot.pace,"全ダメージ"
+stats.shot.paceTip,"前の射撃からこれより早く撃つと20%減り、連続した速射ごとにさらに20%、最大80%減ります。照準のリングが満ちると、次の射撃は全ダメージを与えます。"
+stats.shot.paceValue,"{seconds}秒ごとに1射"
+features.dffRiskHotspots.title,危険地帯
+features.dffRiskHotspots.note,タムリエル各地に危険な領域、危機の中心地、バイオームの巨神、精鋭の広間を追加します。没入モードでは探索・酒場・掲示板・旅の噂で判明します。
+features.dffRiskHotspots.effect,即座に反映されます。
+features.dffRiskHotspots.off,オフ
+features.dffRiskHotspots.immersive,没入
+features.dffRiskHotspots.always,常に表示
+features.dffHotspotStrength.title,危険地帯の強さ
+features.dffHotspotStrength.note,活動中の危険地帯および精鋭の広間内の敵の体力・攻撃力・脅威ボーナスを調整します。
+features.dffHotspotStrength.mild,穏やか (+0.5 / +1)
+features.dffHotspotStrength.standard,標準 (+1 / +2)
+features.dffHotspotStrength.brutal,苛烈 (+2 / +3)
+features.dffHotspotDensity.title,危険地帯の密度
+features.dffHotspotDensity.note,現在地域の40x40マップピクセル区画ごとに出現する動的危険地帯の数を調整します。
+features.dffHotspotDensity.sparse,少なめ (1-2 / 区画)
+features.dffHotspotDensity.balanced,標準 (2-4 / 区画)
+features.dffHotspotDensity.dense,多め (4-6 / 区画)
+features.dffHotspotRotation.title,危険地帯のローテーション
+features.dffHotspotRotation.note,平時の動的危険地帯が現在地域で位置を変えるまでのゲーム内日数を設定します。
+features.dffHotspotRotation.d3,3日
+features.dffHotspotRotation.d7,7日
+features.dffHotspotRotation.d14,14日
+features.dffHotspotRotation.d30,30日
+features.dffHotspotRotation.d90,90日
+hotspots.hud.foot,段階 {roman}
+hotspots.hud.crisisFoot,危機 · 段階 {roman}
+hotspots.hud.aria,危険地帯：{name}（段階 {roman}）
+hotspots.map.toggle,危険地帯 (R)
+hotspots.map.tip,発見済みの危険地帯を地図に表示または非表示にする
+hotspots.map.keyTitle,危険
+hotspots.talk.topicLabel,危険な土地
+hotspots.talk.reply,旅人たちが{dir}の方角にある{name}（段階 {roman}）を警戒しています。地図に印を付けておきました。
+hotspots.board.title,斥候の警告：{name}
+hotspots.board.body,斥候より報告。{name}（{dir}、段階 {roman}）で危険が高まっています。武装して向かうか避けてください。
+hotspots.board.from,地元の衛兵
+hotspots.discover.log,危険地帯を発見：{name}（段階 {roman}）
+hotspots.hall.name,精鋭の広間：{name}
+hotspots.hall.cleared,精鋭の広間を制圧：{name}！
+hotspots.colossus.spawned,近くでバイオームの巨神が目を覚ます：{name}！
+hotspots.colossus.defeated,バイオームの巨神を討伐：{name}！
+hotspots.threat.1,あちらの街道はこの辺りよりずっと荒れているという噂だ
+hotspots.threat.2,武装した隊商でさえ渡るのをためらう土地だ
+hotspots.threat.3,傷を負わずに戻れる旅人はほとんどいない
+hotspots.threat.4,これまで聞いた中で最も死に近い土地だ
+hotspots.threat.crisis,あの辺り一帯が暗い影に覆われている
+hotspots.enter.1,{name}の近くで空気が張り詰める。剣に手を近づけておけ。
+hotspots.enter.2,{name}に足を踏み入れた。山賊より恐ろしいものが彷徨っているという話だ。
+hotspots.enter.3,冷気が{name}を包む。大胆な者か絶望した者しか長くは留まらない。
+hotspots.enter.4,呪われた地、{name}を歩いている。あらゆる影から死が見ている。
+hotspots.enter.crisis,重い不吉さが{name}を覆っている。災厄がこの地を蝕んでいる。
+hotspots.hud.t1,不穏な荒野
+hotspots.hud.t2,険しき地
+hotspots.hud.t3,恐れられる地
+hotspots.hud.t4,呪われし地
+hotspots.hud.crisis,災厄の地
+hotspots.hud.immersiveAria,{name} — {label}
+hotspots.npc.refuse.rude,斥候に見えるか？道中は自分で見張れ。
+hotspots.npc.refuse.neutral,近頃は城壁の外の目立った噂など聞いていないな。
+hotspots.npc.refuse.polite,すまないが、荒野の危険について確かな話は聞いていない。宿の主人に聞いてみてくれ。
+hotspots.npc.mark,人々は{dir}の方角にある{name}のことを小声で語っている——{threat}。地図に印を付けてやろう。
+hotspots.npc.rumor,{dir}へ進むなら{name}の近くに気をつけろ——{threat}。羊皮紙の上では指し示せないが。
+hotspots.board.immersiveBody,旅人と斥候が{dir}の{name}について警告している——{threat}。刃を手放すな。
+hotspots.discover.immersiveLog,地図に新たな印が記された：{name}。
+hotspots.hall.immersiveName,{name}の深き聖所
+hotspots.hall.immersiveCleared,{name}の闇は打ち砕かれた！
+hotspots.colossus.immersiveSpawned,大地が震える——{colossus}が{name}に迫る！
+hotspots.colossus.immersiveDefeated,{name}の守護者は討ち倒された！
+hotspots.npc.allKnown,旅人よ、この地の暗い隅々まで既によくご存じのようだな。
+race.orc.name,オーク
+race.orc.home,オルシニウム
+chargen.race.orc.home,オークはハイロックのロスガー山脈にあるオルシニウムの出身です。
+chargen.race.orc.people,あなたは強靭な緑の肌を持つ民の一員であり、恐れ知らずの戦士とタムリエル最高の鍛冶師として知られています。
+chargen.race.orc.gifts,オークは斧とメイスで強烈な一撃を放ち、毒や病気に強く、山の寒さにも耐えます。
+chargen.race.orc.ask,キャラクターをオークにしますか？
+race.overhaul.desc.Orc,得意武器：斧＆鈍器（レベルに応じて命中・ダメージ上昇）。腕力・持久力+10、魅力-10、気力-5。毒・疾病耐性+30%、耐寒+10°、全部位防具+8、よろめき時間-50%（鉄の構え）、鍛冶品質+5、庶民評価-5／商人・貴族評価-10。
+menu.rail.replacements,"差し替え"
+menu.repl.allMetals,"すべての金属"
+menu.repl.background,"背景"
+menu.repl.body,"体"
+menu.repl.bodyFemaleBare,"女性、服なし"
+menu.repl.bodyFemaleClothed,"女性、服あり"
+menu.repl.bodyMaleBare,"男性、服なし"
+menu.repl.bodyMaleClothed,"男性、服あり"
+menu.repl.byMod,"{name}（{mod}）"
+menu.repl.cart,"荷馬車"
+menu.repl.casting,"詠唱する手：{element}"
+menu.repl.childFaces,"子どもの顔"
+menu.repl.choose,"選択…"
+menu.repl.cifFile,"CIF ファイル：{name}"
+menu.repl.cifShape,"使用不可：この CIF のレコードとフレームが、ゲームの {name} と一致しません。"
+menu.repl.cifSize,"使用不可：レコード {record} は {width} x {height} です。{sizes}、または同じ縦横比でそれより大きくしてください。"
+menu.repl.cifTooBig,"使用不可：レコード {record} は {width} x {height} です。大きすぎてゲームが読み込めません。"
+menu.repl.claws,"獣化した姿の爪（一人称視点）"
+menu.repl.clear,"クリア"
+menu.repl.clearAll,"すべてクリア"
+menu.repl.clearAllAsk,"ゲーム内で行ったすべての差し替えをクリアします。よろしいですか？"
+menu.repl.clearCif,"CIF をクリア"
+menu.repl.clearSelected,"選択中をクリア"
+menu.repl.climbGrip,"壁をつかむこぶし"
+menu.repl.climbHands,"よじ登る手"
+menu.repl.climbNote,"左手を描いてください。右手はゲームが左右反転します。"
+menu.repl.climbReach,"伸ばした腕"
+menu.repl.cold,"冷気"
+menu.repl.curses,"装備：呪い"
+menu.repl.cut,"{name}（型 {number}）"
+menu.repl.desert,"砂漠"
+menu.repl.empty,"ここにはまだ差し替えられるものがありません。"
+menu.repl.export,"エクスポート"
+menu.repl.exportFailed,"エクスポートを保存できませんでした。何も書き込まれていません。"
+menu.repl.exported,"{count, plural, other {# 件}}の差し替えを {name} にエクスポートしました。"
+menu.repl.exporting,"差し替えをエクスポートしています…"
+menu.repl.fileTooLarge,"使用不可：このファイルは 64 MB を超えています。"
+menu.repl.filter,"絞り込み"
+menu.repl.filterLabel,"リストを絞り込む"
+menu.repl.fire,"炎"
+menu.repl.firstPerson,"一人称視点"
+menu.repl.firstPersonEnchanted,"一人称視点、魔法付与"
+menu.repl.fpShared,"この種類の武器はすべてこれらの画像を共有します。"
+menu.repl.fromCif,"あなたの {name} から"
+menu.repl.guard,"町の衛兵"
+menu.repl.gunFrames,"一人称視点のフレーム（横並び）"
+menu.repl.hands,"手（一人称視点）"
+menu.repl.head,"頭"
+menu.repl.headsFemale,"女性の頭"
+menu.repl.headsMale,"男性の頭"
+menu.repl.heldMap,"手に持つ地図"
+menu.repl.heldMapNote,"紙の位置は変えないでください。地図はその上に描かれます。"
+menu.repl.horse,"馬"
+menu.repl.import,"インポート"
+menu.repl.importedCount,"{count, plural, other {# 枚}}の画像をインポートしました。"
+menu.repl.importedFiles,"{count, plural, other {# 個}}の CIF ファイルをインポートしました。"
+menu.repl.later,"変更は、新しいエリアに入ったときや再読み込みの後など、ゲームが次にその画像を読み込んだときに反映されます。"
+menu.repl.layered,"徒歩では Layered Gearing があなたを描きます。この外観を見るには、スキンカードでオフにしてください。"
+menu.repl.legendOverhaul,"青：オーバーホールによる変更。"
+menu.repl.legendOwn,"緑：あなたの差し替え。"
+menu.repl.loadCif,"CIF を読み込む…"
+menu.repl.magic,"魔法"
+menu.repl.mens,"{name}（男性用）"
+menu.repl.mensCut,"{name}（男性用、型 {number}）"
+menu.repl.metal,"金属"
+menu.repl.missile,"呪文の飛び道具：{element}"
+menu.repl.morrowind,"Morrowind のデータが接続されている間は、Morrowind のモデルがこれを描きます。"
+menu.repl.morrowindNear,"近くのものは Morrowind のモデルが描きます。残りはあなたの画像を使います。"
+menu.repl.mountain,"山岳"
+menu.repl.needs,"{sizes} の PNG、または同じ縦横比でそれより大きい PNG が必要です。"
+menu.repl.next,"次の画像"
+menu.repl.noClassic,"この画像はゲームファイルにありません。"
+menu.repl.none,"なし"
+menu.repl.noneReplaced,"このタブではまだ何も差し替えていません。"
+menu.repl.notCif,"使用不可：このファイルは CIF ではありません。"
+menu.repl.notPng,"使用不可：このファイルは PNG ではありません。"
+menu.repl.notZip,"使用不可：このファイルは zip ではありません。"
+menu.repl.onFoot,"徒歩：{look}"
+menu.repl.onHorse,"騎乗：{look}"
+menu.repl.onlyReplaced,"差し替えたものだけ表示"
+menu.repl.or," または "
+menu.repl.original,"オリジナル"
+menu.repl.overhaul,"オーバーホール"
+menu.repl.painted.abyss,"深淵：広間、階段、裂け目"
+menu.repl.painted.blood,"血"
+menu.repl.painted.cairn,"精鋭の裂け目：魂の塚"
+menu.repl.painted.court,"デイゴンの裂け目：燃える中庭"
+menu.repl.painted.figureheads,"船首像"
+menu.repl.painted.fissures,"真鍮の裂け目"
+menu.repl.painted.galleries,"精鋭の裂け目：崩れた回廊"
+menu.repl.painted.gate,"デイゴンの裂け目：門"
+menu.repl.painted.ghostfence,"幽霊の柵"
+menu.repl.painted.guild,"ギルドホール：その素材"
+menu.repl.painted.ketch,"スカイケッチ"
+menu.repl.painted.remnants,"深淵：その残骸"
+menu.repl.painted.shade,"精鋭の裂け目：危うき影"
+menu.repl.painted.starfall,"星降り：落ちた星"
+menu.repl.painted.wellhead,"精鋭の裂け目：混沌の泉"
+menu.repl.paperDoll,"装備：{race}"
+menu.repl.part,"{part}、フレーム {number}/{count}"
+menu.repl.partDown,"下へ攻撃"
+menu.repl.partDownLeft,"左下へ攻撃"
+menu.repl.partDownRight,"右下へ攻撃"
+menu.repl.partIdle,"構え"
+menu.repl.partLeft,"左へ攻撃"
+menu.repl.partRight,"右へ攻撃"
+menu.repl.partUp,"上へ攻撃"
+menu.repl.pause,"一時停止"
+menu.repl.person,"{caption}（{archive}-{record}）"
+menu.repl.personNumber,"人物 {archive}-{record}"
+menu.repl.picture,"画像 {number}/{count}"
+menu.repl.pictureNumber,"画像の番号"
+menu.repl.play,"再生"
+menu.repl.poison,"毒"
+menu.repl.previewAlt,"{name} の差し替え画像"
+menu.repl.previous,"前の画像"
+menu.repl.raceMan,"{race}、男性"
+menu.repl.raceWoman,"{race}、女性"
+menu.repl.rain,"雨"
+menu.repl.reading,"画像を読み込み中…"
+menu.repl.readingZip,"{name} を読み込み中…"
+menu.repl.replacement,"差し替え"
+menu.repl.riding,"乗馬（一人称視点）"
+menu.repl.shock,"電撃"
+menu.repl.skippedCif,"{count, plural, other {# 個}}の CIF ファイルがゲームのものと一致しません。"
+menu.repl.skippedShape,"{count, plural, other {# 枚}}の画像は形が違います。"
+menu.repl.skippedTooBig,"{count, plural, other {# 枚}}の画像は大きすぎてゲームが読み込めません。"
+menu.repl.skippedUnknown,"{count, plural, other {# 個}}のファイルはゲーム内の画像と一致しません。"
+menu.repl.skippedUnreadable,"{count, plural, other {# 個}}のファイルは PNG として読み込めませんでした。"
+menu.repl.specialFaces,"特別な顔"
+menu.repl.spellIcons,"呪文のアイコン"
+menu.repl.studio.carrack,"キャラック船"
+menu.repl.studio.galleon,"ガレオン船"
+menu.repl.studio.hangings,"町のタペストリー、旗、敷物"
+menu.repl.studio.largeboat,"大型ボート"
+menu.repl.studio.lefay,"ルフェイの記念碑"
+menu.repl.studio.port,"造船所と灯台"
+menu.repl.studio.wagons,"荷馬車、荷車、隊商"
+menu.repl.studio.yards,"厩舎、荷馬車置き場、木工所"
+menu.repl.swamp,"沼地"
+menu.repl.tab.enemies,"敵"
+menu.repl.tab.gear,"装備"
+menu.repl.tab.items,"アイテム"
+menu.repl.tab.magic,"魔法"
+menu.repl.tab.npcs,"NPC"
+menu.repl.tab.player,"プレイヤー"
+menu.repl.tab.world,"ワールド"
+menu.repl.talkFaces,"会話の顔"
+menu.repl.temperate,"温帯"
+menu.repl.texture,"テクスチャ {number}"
+menu.repl.tooBig,"使用不可：この画像は {width} x {height} です。大きすぎてゲームが読み込めません。"
+menu.repl.townsman,"町の男性、{race}：{look}"
+menu.repl.townswoman,"町の女性、{race}：{look}"
+menu.repl.unreadable,"使用不可：この画像を読み込めませんでした。"
+menu.repl.vampireBackdrop,"吸血鬼の背景"
+menu.repl.vampireHeads,"吸血鬼の頭"
+menu.repl.wereboar,"猪人の姿"
+menu.repl.wereboarDoll,"猪人"
+menu.repl.werewolf,"人狼の姿"
+menu.repl.werewolfDoll,"人狼"
+menu.repl.winter,"冬"
+menu.repl.womens,"{name}（女性用）"
+menu.repl.womensCut,"{name}（女性用、型 {number}）"
+menu.repl.worldSet,"{words}（{number}）"
+menu.repl.wrongSize,"使用不可：この画像は {width} x {height} です。{sizes}、または同じ縦横比でそれより大きくしてください。"
+menu.repl.zipKind,"Zip ファイル"
+menu.repl.zipTooBig,"使用不可：この zip の画像が大きすぎます。"
+menu.repl.zipTooMuch,"使用不可：この zip は大きすぎます。一度にインポートできるのは 1 GB、20,000 ファイルまでです。"
+features.dffOuterDungeonRerolls.title,外部タムリエルのダンジョン再抽選
+features.dffOuterDungeonRerolls.note,イリアック湾外の巣窟の種類・構造・名称・規模（希少な巨大サイズ含む）・財宝の豊かさを周期的に再抽選します。進行中のクエスト、セーブ、リコール地点、遺骸はその構造を固定します。クラシックの小規模ダンジョン設定が有効な場合はそちらを優先します。
+features.dffOuterDungeonRerolls.effect,未読み込みの巣窟と次回の周期から即時反映されます。
+features.dffOuterDungeonRerolls.off,オフ
+features.dffOuterDungeonRerolls.d1,毎日
+features.dffOuterDungeonRerolls.d7,7日ごと
+features.dffOuterDungeonRerolls.d14,14日ごと
+features.dffOuterDungeonRerolls.d30,30日ごと
+dungeon.richness.rich,前方の埃の中に、忘れられた硬貨と手つかずの宝箱の輝きが残っている。
+dungeon.richness.poor,擦り減った石畳と荒らされた窪みは、すでに盗掘者が漁った跡のように見える。
+dungeon.lair.recallShifted,印を刻んだときから通路が変わっている。あなたは入口にたどり着いた。
+ore.tip.mainSource,{ores}の主な産地
+ore.tip.rare,希少な鉱脈：{ores}
+ore.tip.rich,{land}：鉱脈が{n}倍
+race.imperial.name,インペリアル
+race.imperial.home,シロディール
+chargen.race.imperial.home,インペリアルはタムリエル帝国の国際都市が集う中心地、シロディールの出身です。
+chargen.race.imperial.people,あなたは規律正しく弁の立つ民族の一員であり、抜け目のない外交官、裕福な商人、そして帝国軍団の頼もしい兵士として知られています。
+chargen.race.imperial.gifts,インペリアルは鍛えられた剣と盾の戦術に長け、商才と話術に優れ、文明圏で幅広い好意を得ています。
+chargen.race.imperial.ask,キャラクターをインペリアルにしますか？
+race.overhaul.desc.Imperial,得意武器：長剣と鈍器（レベルに応じた命中・ダメージ）。魅力+10、運+5。商才・礼儀作法+10、裏社会知識+5、商人・貴族の評判+10／平民+5。軍団の規律（盾装備時）：全部位防御+6、防御・押し返しの疲労消費-25%、よろめき時間-25%。
+item.appa.mortar.journeyman,熟練のすり鉢とすりこぎ
+item.appa.mortar.master,達人のすり鉢とすりこぎ
+item.appa.mortar.grandmaster,名人のすり鉢とすりこぎ
+item.appa.mortar.secretMaster,秘伝の達人のすり鉢とすりこぎ
+item.appa.alembic.apprentice,見習いの蒸留器
+item.appa.alembic.journeyman,熟練の蒸留器
+item.appa.alembic.master,達人の蒸留器
+item.appa.alembic.grandmaster,名人の蒸留器
+item.appa.alembic.secretMaster,秘伝の達人の蒸留器
+item.appa.retort.apprentice,見習いのレトルト
+item.appa.retort.journeyman,熟練のレトルト
+item.appa.retort.master,達人のレトルト
+item.appa.retort.grandmaster,名人のレトルト
+item.appa.retort.secretMaster,秘伝の達人のレトルト
+item.appa.calcinator.apprentice,見習いの焼成器
+item.appa.calcinator.journeyman,熟練の焼成器
+item.appa.calcinator.master,達人の焼成器
+item.appa.calcinator.grandmaster,名人の焼成器
+item.appa.calcinator.secretMaster,秘伝の達人の焼成器
+alch.appa.tier.apprentice,見習い
+alch.appa.tier.journeyman,熟練
+alch.appa.tier.master,達人
+alch.appa.tier.grandmaster,名人
+alch.appa.tier.secretMaster,秘伝の達人
+alch.appa.kind.mortar,すり鉢
+alch.appa.kind.alembic,蒸留器
+alch.appa.kind.retort,レトルト
+alch.appa.kind.calcinator,焼成器
+alch.appa.quality,品質 {q}
+alch.appa.station,調合台
+alch.appa.none,なし
+alch.appa.stat.mortar,全調合 +{p}% · 強力 +{c}%
+alch.appa.stat.mortarUse,携帯調合画面を開く
+alch.appa.stat.alembicCut,副作用 -{p}%
+alch.appa.stat.alembicPoison,毒持続 +{p}%
+alch.appa.stat.alembicSave,純化: 材料節約 +{p}%
+alch.appa.stat.retort,良い効果 +{p}%
+alch.appa.stat.calcinator,全効果 +{p}%
+alch.appa.short.potency,効力
+alch.appa.short.sideEffects,副作用
+alch.appa.short.poisonDur,毒時間
+broker.coven.secretAppa,秘伝の達人の器具
+broker.coven.secretAppaSub,熾火10 + 星硝子2 → 未発見の秘伝器具
+broker.coven.secretAppaDone,{n}/{n}すべて発見済み — ランダムな複製を獲得
+broker.coven.gotSecretAppa,結社が密かに {name} を譲り渡した。
+features.alchemyApparatus.title,錬金術の器具
+features.alchemyApparatus.note,すり鉢・蒸留器・レトルト・焼成器を5段階（伝説の秘伝器具まで）追加します。荷物や荷馬車にある最上の器具を自動で使用します。
+features.dffOfflineMarket.title,オフライン掲示板市場
+features.dffOfflineMarket.note,地域の冒険者の戦利品、旅人の掘り出し物、地元職人の品をゲーム内時間の配達便付きでゴールド取引します。
+features.dffOfflineMarket.off,オフ
+features.dffOfflineMarket.standard,標準
+features.dffOfflineMarket.abundant,豊富
+features.dffOfflineMarketReach.title,市場配達便の範囲
+features.dffOfflineMarketReach.note,オフライン掲示板に現在の地域のみの品を表示するか、近隣地域からの配達便を含めるかを選びます。
+features.dffOfflineMarketReach.region,現在の地域のみ
+features.dffOfflineMarketReach.neighbors,地域と近隣地域
+notice.tab.market,市場
+market.offline.wayfarerOrigin,通りすがりの旅人
+market.offline.courierArrived,配達便が {name} を届けました。
+market.offline.gone,その出品はすでに掲示板から消えています。
+market.offline.noGold,購入代金と配達料を支払うゴールドが足りません。
+market.offline.here,ここ
+market.offline.etaHours,"{hours, number}時間"
+market.offline.etaDays,"{days, number}日"
+market.offline.endingSoon,まもなく終了
+market.offline.daysLeft,"残り{days, number}日"
+market.offline.boughtHere,{name} を {total} で購入しました。
+market.offline.boughtCourier,{name} を {total} で購入しました。配達便は {eta} 後に到着します。
+market.offline.reachHere,現在の地域
+market.offline.reachNeighbors,"地域と近隣 {count, number} 地域"
+market.offline.wallet,所持ゴールド（財布と銀行）: {gold}
+market.offline.viewGoods,戦利品
+market.offline.viewCrafted,製作物
+market.offline.viewMaterials,素材
+market.offline.viewHistory,履歴
+market.offline.onTheRoad,輸送中
+market.offline.arriving,まもなく到着
+market.offline.inTransitEta,残り {eta}
+market.offline.search,検索
+market.offline.buy,購入
+market.offline.regional,地域特産
+market.offline.mastersWork,名匠の逸品
+market.offline.noHistory,市場価格はまだ記録されていません。
+market.offline.recentTrades,最近の購入
+market.offline.empty,条件に一致する出品がありません。

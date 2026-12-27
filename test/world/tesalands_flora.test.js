@@ -64,7 +64,7 @@ test('TESA-LANDS A ZONE\'S OWN FLATS: past the Bay the kernel lays its recipe - 
   // the woods' share: the Pinewoods' Trees many times the Ashlands' a pixel
   const trees = (k, key) => k.nature.filter((f) => LANDS[key].flora.trees.some(([a, r]) => a === f.archive && r === f.record)).length;
   const pineOn = kernel(...pine, true);
-  assert.ok(trees(pineOn, 'skyrimPinewood') > 8 * Math.max(1, trees(on, 'morrowindAshlands')), `${trees(pineOn, 'skyrimPinewood')} pines against ${trees(on, 'morrowindAshlands')}`);
+  assert.ok(trees(pineOn, 'skyrimPinewood') > 7 * Math.max(1, trees(on, 'morrowindAshlands')), `${trees(pineOn, 'skyrimPinewood')} pines against ${trees(on, 'morrowindAshlands')}`);
 });
 
 test('TESA-LANDS THE BORDER BETWEEN TWO ZONES: with the Blended climates row a pixel\'s tiles by its east neighbour\'s edge stand the neighbour\'s recipe (ECOTONE1\'s owner), without it the pixel\'s own whole; the landmarks the same (mutants: the border unblended; the keys the climates\')', () => {

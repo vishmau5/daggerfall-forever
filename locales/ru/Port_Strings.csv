@@ -9588,8 +9588,8 @@ prof.page.how.herbalism,"Нажмите клавишу использовани�
 prof.page.how.hunting,"Со Свежевальным ножом в инвентаре можно освежевать убитое вами существо. Удерживайте клавишу использования в начале линии и ведите нож вдоль неё. Если использовать нож с панели быстрого доступа или быстрой ячейки, он держится сам: просто следите взглядом за линией. В списке туши её также можно обыскать."
 prof.page.how.logging,"Нажмите клавишу использования у дерева в глуши. Нужен Топор дровосека в инвентаре. Каждый день в каждой области можно срубить лишь некоторые деревья. Работает и с панели быстрого доступа или быстрой ячейки. Использованный из инвентаря инструмент лишь подскажет, где он работает."
 prof.page.how.mining,"Нажмите клавишу использования у рудной жилы или валуна в глуши или у жилы в подземелье. Нужна Кирка в инвентаре. Работает и с панели быстрого доступа или быстрой ячейки. Использованный из инвентаря инструмент лишь подскажет, где он работает."
-prof.page.how.miningGround,"Жилы дают самое большее Серебро, пока на этой земле не добудут трое разных игроков, у каждого из которых учётной записи не меньше недели. Тогда могут появиться Золото, Платина и Мифрил в горах, а также собственная руда региона. Глубокие жилы в подземельях могут дать в любом подземелье любую из своих руд, в том числе Двемерский лом и Адамантий; только Лунный камень лесного подземелья ждёт, пока в нём добудут трое игроков. Наведите на пустую землю на карте мира, чтобы увидеть, что дают её жилы и засвидетельствована ли она уже."
-prof.page.how.miningSurveyor,"Как {name}, вы не нуждаетесь в свидетелях: ваши жилы могут дать любую руду этого края. Собственной руде региона по-прежнему нужны другие игроки."
+prof.page.how.miningGround,"Жилы везде дают металлы своего климата. Редкие руды появляются только в землях, которыми славятся. Глубокие жилы в подземельях дают любую из своих руд. Наведите на землю на карте мира, чтобы увидеть её руды."
+prof.page.how.miningSurveyor,"Как {name}, вы находите редкие руды в своих жилах вдвое чаще."
 prof.page.how.outfitting,"Для портняжного дела нужен ткацкий станок: он есть в магазинах одежды и у вас дома. Он выделывает шкуры в кожу, ткёт из Корневых усиков Лён и прядёт из меха Шерсть. Он делает кожаные доспехи, одежду, ковры и гобелены. Ткачи тоже продают Лён и Шерсть."
 prof.page.how.smithing,"Кузнечным делом занимаются у горна: он есть у оружейников, бронников и у вас дома. Он выплавляет из руды слитки; его наковальня делает оружие, доспехи и инструменты, даже из сырой руды. Для украшений нужен верстак ювелира: в ломбардах, ювелирных лавках и у вас дома."
 prof.page.jewel,"Верстак ювелира"
@@ -9754,7 +9754,7 @@ prof.page.unlocks.carpentry6,"Железное дерево, Призрачно�
 prof.page.unlocks.cooking1,"Рагу охотника, Ужин рыбака"
 prof.page.unlocks.cooking2,"Садовый пирог"
 prof.page.unlocks.cooking6,"Пир у очага"
-prof.page.unlocks.fishing1,"Сырая рыба в любой воде; лишняя рыба из косяка; Жемчужина или рыба-убийца в море на засвидетельствованной земле; трофей"
+prof.page.unlocks.fishing1,Сырая рыба в любой воде; лишняя рыба из косяка; Чёрная жемчужина или рыба-убийца в море; трофей
 prof.page.unlocks.herbalism1,"Обычные травы и еда из Корзины"
 prof.page.unlocks.herbalism2,"Необычные травы"
 prof.page.unlocks.herbalism3,"Редкие травы"
@@ -13132,3 +13132,368 @@ dff.redMoon.red,"Сегодня солнца нет. В небе стоит од
 dff.redMoon.lord,"{name} приходит за вами. Убейте некроманта, и мёртвые упокоятся."
 dff.redMoon.slain,Некромант мёртв. Могилы рядом с вами будут тихи до конца этого дня.
 dff.redMoon.over,"Красная луна заходит, и её мертвецы падают вместе с ней. Солнце взойдёт снова."
+travelView.bandAvoided,Вы избежали встречи с бродячим отрядом врагов.
+travelView.ok,ОК
+ketch.arrivedWest,"Небесная шхуна прибыла к городу {city}. Якорный подъёмник опущен в полях к западу от города."
+ketch.sightedWest,"Небесную шхуну заметили к западу от города {city}."
+ketch.sky.sightedWest,"Замечена на западе"
+world.landCarry.nearest,"Земли за Илиакским заливом изменились с тех пор, как вы были там в последний раз. Вы просыпаетесь в ближайшем городе."
+world.landCarry.questsEnded,"Земли за Илиакским заливом изменились. Ваши задания, места которых там исчезли, завершены без потери положения."
+world.landCarry.town,"Земли за Илиакским заливом изменились с тех пор, как вы были там в последний раз. Вы просыпаетесь в городе {town}."
+combat.fistsForbidden,"Ваш класс запрещает Рукопашный бой. Вы не можете сражаться голыми кулаками."
+stats.critWeak,"Критическая слабость: то, что попадает в вас, наносит двойной урон."
+eliteFoes.deathWard,"Элитные противники, чемпионы, боссы и Высшие великаны невосприимчивы к мгновенной смерти."
+quickLoot.lootAll,"Взять всё"
+stats.breakdown.draw,"Натяжение"
+stats.breakdown.drawTip,"Тугое натяжение этого лука умножает урон каждого выстрела."
+stats.shot.pace,"Полный урон"
+stats.shot.paceTip,"Выстрел раньше этого срока после предыдущего теряет 20%, и ещё 20% за каждый быстрый выстрел подряд, до 80%. Кольцо у прицела заполняется, пока ваш следующий выстрел не нанесёт полный урон."
+stats.shot.paceValue,"выстрел раз в {seconds} с"
+features.dffRiskHotspots.title,Очаги опасности
+features.dffRiskHotspots.note,"Добавляет опасные лорные зоны, эпицентры кризисов, биомных Колоссов и элитные Залы по всему Тамриэлю. Режим «Погружение» открывает их через разведку, таверны, Доски объявлений и вести с дорог."
+features.dffRiskHotspots.effect,Вступает в силу сразу.
+features.dffRiskHotspots.off,Выкл
+features.dffRiskHotspots.immersive,Погружение
+features.dffRiskHotspots.always,Всегда видны
+features.dffHotspotStrength.title,Сила очагов
+features.dffHotspotStrength.note,"Задаёт здоровье, урон и бонус угрозы врагов внутри активных очагов опасности и их элитных Залов."
+features.dffHotspotStrength.mild,Слабая (+0.5 / +1)
+features.dffHotspotStrength.standard,Обычная (+1 / +2)
+features.dffHotspotStrength.brutal,Жестокая (+2 / +3)
+features.dffHotspotDensity.title,Плотность очагов
+features.dffHotspotDensity.note,Сколько динамических очагов появляется в каждом локальном секторе 40x40 пикселей карты текущего региона.
+features.dffHotspotDensity.sparse,Редко (1-2 / сектор)
+features.dffHotspotDensity.balanced,Сбалансированно (2-4 / сектор)
+features.dffHotspotDensity.dense,Густо (4-6 / сектор)
+features.dffHotspotRotation.title,Ротация очагов
+features.dffHotspotRotation.note,Сколько игровых дней мирные динамические очаги держатся на месте перед сменой позиций в текущем регионе.
+features.dffHotspotRotation.d3,3 дня
+features.dffHotspotRotation.d7,7 дней
+features.dffHotspotRotation.d14,14 дней
+features.dffHotspotRotation.d30,30 дней
+features.dffHotspotRotation.d90,90 дней
+hotspots.hud.foot,Тир {roman}
+hotspots.hud.crisisFoot,Кризис · Тир {roman}
+hotspots.hud.aria,"Очаг опасности: {name}, тир {roman}"
+hotspots.map.toggle,Очаги (R)
+hotspots.map.tip,Показать или скрыть открытые очаги опасности на карте
+hotspots.map.keyTitle,Опасность
+hotspots.talk.topicLabel,Опасные земли
+hotspots.talk.reply,Путники предупреждают о месте {name} на направлении {dir} — тир {roman}. Я отметил его на вашей карте.
+hotspots.board.title,Предупреждение разведки: {name}
+hotspots.board.body,"Разведчики сообщают о повышенной опасности в районе {name} ({dir}, тир {roman}). Идите туда лишь во всеоружии."
+hotspots.board.from,Местная стража
+hotspots.discover.log,Обнаружен очаг опасности: {name} (тир {roman})
+hotspots.hall.name,Элитный зал: {name}
+hotspots.hall.cleared,Элитный зал зачищен: {name}!
+hotspots.colossus.spawned,Поблизости пробуждается биомный Колосс: {name}!
+hotspots.colossus.defeated,Биомный Колосс повержен: {name}!
+hotspots.threat.1,"говорят, дороги там куда неспокойнее, чем обычно в округе"
+hotspots.threat.2,"даже вооружённые караваны трижды подумают, прежде чем ступить туда"
+hotspots.threat.3,редкий путник возвращается из тех мест без шрамов
+hotspots.threat.4,"это самое гиблое место, о котором мне доводилось слышать"
+hotspots.threat.crisis,вся округа там погрузилась в тяжёлую тень
+hotspots.enter.1,Воздух у {name} становится тревожным. Держите руку ближе к клинку.
+hotspots.enter.2,"Вы вступаете в {name}. Говорят, здесь бродит кое-что похуже разбойников."
+hotspots.enter.3,Холод спускается на {name}. Лишь смельчаки да отчаянные задерживаются здесь надолго.
+hotspots.enter.4,Вы ступаете на проклятую землю {name}. Смерть следит из каждой тени.
+hotspots.enter.crisis,Над {name} висит мрачное предчувствие. Беда охватила эти края.
+hotspots.hud.t1,Неспокойные земли
+hotspots.hud.t2,Опасный край
+hotspots.hud.t3,Грозные пределы
+hotspots.hud.t4,Проклятая земля
+hotspots.hud.crisis,Мрачная беда
+hotspots.hud.immersiveAria,{name} — {label}
+hotspots.npc.refuse.rude,"Я тебе что, разведчик? Сам за дорогами гляди."
+hotspots.npc.refuse.neutral,Ничего стоящего из-за стен я в последнее время не слышал.
+hotspots.npc.refuse.polite,"Боюсь, у меня нет верных вестей об опасности в округе, друг. Попробуй спросить трактирщика."
+hotspots.npc.mark,Люди вполголоса говорят о {name} на направлении {dir} — {threat}. Дай-ка отмечу это на твоей карте.
+hotspots.npc.rumor,"Поедешь на {dir} — поберегись у {name}: {threat}. На пергаменте не покажу, знаю лишь дорогу."
+hotspots.board.immersiveBody,Путники и дозорные предупреждают о {name} на направлении {dir} — {threat}. Держи клинок наготове.
+hotspots.discover.immersiveLog,На вашей карте появилась новая отметка: {name}.
+hotspots.hall.immersiveName,Глубокое святилище: {name}
+hotspots.hall.immersiveCleared,Тьма в недрах {name} повержена!
+hotspots.colossus.immersiveSpawned,Земля содрогается — {colossus} рыщет у {name}!
+hotspots.colossus.immersiveDefeated,Страж {name} повержен!
+hotspots.npc.allKnown,"Похоже, ты уже знаешь каждый тёмный уголок этих земель, путник."
+race.orc.name,Орк
+race.orc.home,Орсиниум
+chargen.race.orc.home,"Орки происходят из Орсиниума, что в Ротгарианских горах Хай-Рока."
+chargen.race.orc.people,"Вы принадлежите к могучему зеленокожему народу, прославленному как бесстрашные воины и лучшие кузнецы Тамриэля."
+chargen.race.orc.gifts,"Орки сокрушительно бьют топорами и булавами, стойки к ядам и болезням и легко переносят горный холод."
+chargen.race.orc.ask,Ваш персонаж будет орком?
+race.overhaul.desc.Orc,"Любимое оружие: Топор и Дробящее (меткость и урон от уровня). +10 к Силе и Выносливости, -10 к Привлекательности, -5 к Силе воли. +30% к сопротивлению ядам и болезням, +10° к устойчивости к холоду, +8 к броне на всех частях тела, -50% к длительности оглушения (Железная стойкость), +5 к запасу качества в кузнечном деле, -5 к репутации у простолюдинов / -10 у торговцев и знати."
+menu.rail.replacements,"Замены"
+menu.repl.allMetals,"Все металлы"
+menu.repl.background,"Фон"
+menu.repl.body,"Тело"
+menu.repl.bodyFemaleBare,"Женщина, без одежды"
+menu.repl.bodyFemaleClothed,"Женщина, в одежде"
+menu.repl.bodyMaleBare,"Мужчина, без одежды"
+menu.repl.bodyMaleClothed,"Мужчина, в одежде"
+menu.repl.byMod,"{name} ({mod})"
+menu.repl.cart,"Повозка"
+menu.repl.casting,"Руки при заклинании: {element}"
+menu.repl.childFaces,"Детские лица"
+menu.repl.choose,"Выбрать…"
+menu.repl.cifFile,"Файл CIF: {name}"
+menu.repl.cifShape,"Отклонено: записи и кадры этого CIF не совпадают с файлом игры {name}."
+menu.repl.cifSize,"Отклонено: размер записи {record} — {width} x {height}. Нужен {sizes} или больше в тех же пропорциях."
+menu.repl.cifTooBig,"Отклонено: размер записи {record} — {width} x {height}. Она слишком велика, чтобы игра её прочла."
+menu.repl.claws,"Когти звериного облика (от первого лица)"
+menu.repl.clear,"Очистить"
+menu.repl.clearAll,"Очистить всё"
+menu.repl.clearAllAsk,"Это удалит все замены, которые вы сделали в игре. Вы уверены?"
+menu.repl.clearCif,"Очистить CIF"
+menu.repl.clearSelected,"Очистить выбранное"
+menu.repl.climbGrip,"Кулак на стене"
+menu.repl.climbHands,"Руки при лазании"
+menu.repl.climbNote,"Нарисуйте левую руку. Игра отразит её для правой."
+menu.repl.climbReach,"Протянутая рука"
+menu.repl.cold,"Холод"
+menu.repl.curses,"Персонаж: проклятия"
+menu.repl.cut,"{name} (крой {number})"
+menu.repl.desert,"пустыня"
+menu.repl.empty,"Здесь пока нечего заменить."
+menu.repl.export,"Экспорт"
+menu.repl.exportFailed,"Не удалось сохранить экспорт. Ничего не записано."
+menu.repl.exported,"Экспортировано в {name}: {count, plural, one {# замена} few {# замены} many {# замен} other {# замены}}."
+menu.repl.exporting,"Экспорт ваших замен…"
+menu.repl.fileTooLarge,"Отклонено: этот файл больше 64 МБ."
+menu.repl.filter,"Фильтр"
+menu.repl.filterLabel,"Фильтр списка"
+menu.repl.fire,"Огонь"
+menu.repl.firstPerson,"От первого лица"
+menu.repl.firstPersonEnchanted,"От первого лица, зачарованное"
+menu.repl.fpShared,"Все оружия этого вида используют эти изображения."
+menu.repl.fromCif,"Из вашего {name}"
+menu.repl.guard,"Городской стражник"
+menu.repl.gunFrames,"Кадры от первого лица в ряд"
+menu.repl.hands,"Руки (от первого лица)"
+menu.repl.head,"Голова"
+menu.repl.headsFemale,"Женские головы"
+menu.repl.headsMale,"Мужские головы"
+menu.repl.heldMap,"Карта в руках"
+menu.repl.heldMapNote,"Не сдвигайте бумагу. Карта рисуется поверх неё."
+menu.repl.horse,"Лошадь"
+menu.repl.import,"Импорт"
+menu.repl.importedCount,"Импортировано: {count, plural, one {# изображение} few {# изображения} many {# изображений} other {# изображения}}."
+menu.repl.importedFiles,"Импортировано: {count, plural, one {# файл CIF} few {# файла CIF} many {# файлов CIF} other {# файла CIF}}."
+menu.repl.later,"Изменение видно, когда игра снова загрузит изображение, например в новой области или после перезагрузки."
+menu.repl.layered,"Пешком вас рисует Layered Gearing. Отключите его на карточке облика, чтобы увидеть этот вид."
+menu.repl.legendOverhaul,"Синий: изменено переработкой."
+menu.repl.legendOwn,"Зелёный: ваша замена."
+menu.repl.loadCif,"Загрузить CIF…"
+menu.repl.magic,"Магия"
+menu.repl.mens,"{name} (мужское)"
+menu.repl.mensCut,"{name} (мужское, крой {number})"
+menu.repl.metal,"Металл"
+menu.repl.missile,"Снаряд заклинания: {element}"
+menu.repl.morrowind,"Пока подключены данные Morrowind, это рисует модель Morrowind."
+menu.repl.morrowindNear,"Ближайших рисуют модели Morrowind. Остальные используют ваше изображение."
+menu.repl.mountain,"горы"
+menu.repl.needs,"Нужен PNG размером {sizes} или больше в тех же пропорциях."
+menu.repl.next,"Следующее изображение"
+menu.repl.noClassic,"Этого изображения нет в ваших файлах игры."
+menu.repl.none,"Нет"
+menu.repl.noneReplaced,"Вы ещё ничего не заменили на этой вкладке."
+menu.repl.notCif,"Отклонено: этот файл не CIF."
+menu.repl.notPng,"Отклонено: этот файл не PNG."
+menu.repl.notZip,"Отклонено: этот файл не zip."
+menu.repl.onFoot,"Пешком: {look}"
+menu.repl.onHorse,"Верхом: {look}"
+menu.repl.onlyReplaced,"Только заменённые"
+menu.repl.or," или "
+menu.repl.original,"Оригинал"
+menu.repl.overhaul,"Переработка"
+menu.repl.painted.abyss,"Бездна: залы, ступени и разломы"
+menu.repl.painted.blood,"Кровь"
+menu.repl.painted.cairn,"Элитный прорыв: Курган душ"
+menu.repl.painted.court,"Прорыв Дагона: Пылающий двор"
+menu.repl.painted.figureheads,"Носовые фигуры"
+menu.repl.painted.fissures,"Латунные разломы"
+menu.repl.painted.galleries,"Элитный прорыв: Разрушенные галереи"
+menu.repl.painted.gate,"Прорыв Дагона: врата"
+menu.repl.painted.ghostfence,"Призрачная ограда"
+menu.repl.painted.guild,"Залы гильдий: их материалы"
+menu.repl.painted.ketch,"Небесная шхуна"
+menu.repl.painted.remnants,"Бездна: её останки"
+menu.repl.painted.shade,"Элитный прорыв: Опасная тень"
+menu.repl.painted.starfall,"Звездопад: упавшие звёзды"
+menu.repl.painted.wellhead,"Элитный прорыв: Источник хаоса"
+menu.repl.paperDoll,"Персонаж: {race}"
+menu.repl.part,"{part}, кадр {number} из {count}"
+menu.repl.partDown,"Удар вниз"
+menu.repl.partDownLeft,"Удар вниз и влево"
+menu.repl.partDownRight,"Удар вниз и вправо"
+menu.repl.partIdle,"Наготове"
+menu.repl.partLeft,"Удар влево"
+menu.repl.partRight,"Удар вправо"
+menu.repl.partUp,"Удар вверх"
+menu.repl.pause,"Пауза"
+menu.repl.person,"{caption} ({archive}-{record})"
+menu.repl.personNumber,"Человек {archive}-{record}"
+menu.repl.picture,"Изображение {number} из {count}"
+menu.repl.pictureNumber,"Номер изображения"
+menu.repl.play,"Воспроизвести"
+menu.repl.poison,"Яд"
+menu.repl.previewAlt,"Ваша замена для {name}"
+menu.repl.previous,"Предыдущее изображение"
+menu.repl.raceMan,"{race}, мужчина"
+menu.repl.raceWoman,"{race}, женщина"
+menu.repl.rain,"дождь"
+menu.repl.reading,"Чтение изображений…"
+menu.repl.readingZip,"Чтение {name}…"
+menu.repl.replacement,"Замена"
+menu.repl.riding,"Езда верхом (от первого лица)"
+menu.repl.shock,"Молния"
+menu.repl.skippedCif,"Не совпадают с игрой: {count, plural, one {# файл CIF} few {# файла CIF} many {# файлов CIF} other {# файла CIF}}."
+menu.repl.skippedShape,"Другая форма: {count, plural, one {# изображение} few {# изображения} many {# изображений} other {# изображения}}."
+menu.repl.skippedTooBig,"Слишком велики для игры: {count, plural, one {# изображение} few {# изображения} many {# изображений} other {# изображения}}."
+menu.repl.skippedUnknown,"Нет такого изображения в игре: {count, plural, one {# файл} few {# файла} many {# файлов} other {# файла}}."
+menu.repl.skippedUnreadable,"Не читаются как PNG: {count, plural, one {# файл} few {# файла} many {# файлов} other {# файла}}."
+menu.repl.specialFaces,"Особые лица"
+menu.repl.spellIcons,"Значки заклинаний"
+menu.repl.studio.carrack,"Каракка"
+menu.repl.studio.galleon,"Галеон"
+menu.repl.studio.hangings,"Гобелены, знамёна и ковры городов"
+menu.repl.studio.largeboat,"Большая лодка"
+menu.repl.studio.lefay,"Памятник ЛеФей"
+menu.repl.studio.port,"Верфь и маяк"
+menu.repl.studio.wagons,"Повозки, телеги и караван"
+menu.repl.studio.yards,"Конюшня, двор для повозок и столярная мастерская"
+menu.repl.swamp,"болото"
+menu.repl.tab.enemies,"Враги"
+menu.repl.tab.gear,"Снаряжение"
+menu.repl.tab.items,"Предметы"
+menu.repl.tab.magic,"Магия"
+menu.repl.tab.npcs,"Люди"
+menu.repl.tab.player,"Игрок"
+menu.repl.tab.world,"Мир"
+menu.repl.talkFaces,"Лица в разговоре"
+menu.repl.temperate,"умеренный климат"
+menu.repl.texture,"Текстура {number}"
+menu.repl.tooBig,"Отклонено: размер изображения {width} x {height}. Оно слишком велико, чтобы игра его прочла."
+menu.repl.townsman,"Горожанин, {race}: {look}"
+menu.repl.townswoman,"Горожанка, {race}: {look}"
+menu.repl.unreadable,"Отклонено: не удалось прочитать это изображение."
+menu.repl.vampireBackdrop,"Фон вампира"
+menu.repl.vampireHeads,"Головы вампиров"
+menu.repl.wereboar,"Облик кабана-оборотня"
+menu.repl.wereboarDoll,"Кабан-оборотень"
+menu.repl.werewolf,"Облик оборотня"
+menu.repl.werewolfDoll,"Оборотень"
+menu.repl.winter,"зима"
+menu.repl.womens,"{name} (женское)"
+menu.repl.womensCut,"{name} (женское, крой {number})"
+menu.repl.worldSet,"{words} ({number})"
+menu.repl.wrongSize,"Отклонено: размер изображения {width} x {height}. Нужен {sizes} или больше в тех же пропорциях."
+menu.repl.zipKind,"Файл zip"
+menu.repl.zipTooBig,"Отклонено: изображение в этом zip слишком большое."
+menu.repl.zipTooMuch,"Отклонено: этот zip слишком велик. Импортируйте за раз не больше 1 ГБ и 20 000 файлов."
+features.dffOuterDungeonRerolls.title,Переролл подземелий внешнего Тамриэля
+features.dffOuterDungeonRerolls.note,"Периодически меняет тип, планировку, название, размер (включая редкие Огромные) и богатство сокровищ логов за пределами Илиакского залива. Активные квесты, сейвы, метки Возврата и останки наследников фиксируют планировку. Классический режим Smaller Dungeons по-прежнему имеет приоритет."
+features.dffOuterDungeonRerolls.effect,Действует сразу для незагруженных логов и при следующей ротации.
+features.dffOuterDungeonRerolls.off,Выкл
+features.dffOuterDungeonRerolls.d1,Каждый день
+features.dffOuterDungeonRerolls.d7,Каждые 7 дней
+features.dffOuterDungeonRerolls.d14,Каждые 14 дней
+features.dffOuterDungeonRerolls.d30,Каждые 30 дней
+dungeon.richness.rich,В пыли впереди поблёскивают забытые монеты и нетронутые сундуки.
+dungeon.richness.poor,"Истёртые плиты и разграбленные ниши выдают, что мародёры уже прошлись по этим залам."
+dungeon.lair.recallShifted,"Здешние проходы изменились с тех пор, как вы оставили метку; вы оказываетесь у входа."
+ore.tip.mainSource,Главный источник: {ores}
+ore.tip.rare,Редкие жилы: {ores}
+ore.tip.rich,{land}: жилы ×{n}
+race.imperial.name,Имперец
+race.imperial.home,Сиродил
+chargen.race.imperial.home,Имперцы происходят из Сиродила — космополитичного сердца Тамриэльской империи.
+chargen.race.imperial.people,"Вы принадлежите к дисциплинированному, красноречивому народу, прославленному проницательными дипломатами, богатыми купцами и стойкими воинами Имперского легиона."
+chargen.race.imperial.gifts,"Имперцы сражаются с отточенной выучкой меча и щита, преуспевают в торговле и убеждении и пользуются широким расположением в цивилизованных землях."
+chargen.race.imperial.ask,Будет ли ваш персонаж имперцем?
+race.overhaul.desc.Imperial,"Любимое оружие: Длинные клинки и Дробящее (меткость и урон от уровня). +10 Обаяние, +5 Удача. +10 Торговля и Этикет, +5 Знание улиц, +10 отношение Торговцев и Знати / +5 Простолюдинов. Строй Легиона (со щитом): +6 к броне на все части тела, -25% расхода выносливости на блок и толчок, -25% длительности ошеломления."
+item.appa.mortar.journeyman,Ступка и пестик (Подмастерье)
+item.appa.mortar.master,Ступка и пестик (Мастер)
+item.appa.mortar.grandmaster,Ступка и пестик (Грандмастер)
+item.appa.mortar.secretMaster,Ступка и пестик (Тайный мастер)
+item.appa.alembic.apprentice,Аламбик (Ученик)
+item.appa.alembic.journeyman,Аламбик (Подмастерье)
+item.appa.alembic.master,Аламбик (Мастер)
+item.appa.alembic.grandmaster,Аламбик (Грандмастер)
+item.appa.alembic.secretMaster,Аламбик (Тайный мастер)
+item.appa.retort.apprentice,Реторта (Ученик)
+item.appa.retort.journeyman,Реторта (Подмастерье)
+item.appa.retort.master,Реторта (Мастер)
+item.appa.retort.grandmaster,Реторта (Грандмастер)
+item.appa.retort.secretMaster,Реторта (Тайный мастер)
+item.appa.calcinator.apprentice,Кальцинатор (Ученик)
+item.appa.calcinator.journeyman,Кальцинатор (Подмастерье)
+item.appa.calcinator.master,Кальцинатор (Мастер)
+item.appa.calcinator.grandmaster,Кальцинатор (Грандмастер)
+item.appa.calcinator.secretMaster,Кальцинатор (Тайный мастер)
+alch.appa.tier.apprentice,Ученик
+alch.appa.tier.journeyman,Подмастерье
+alch.appa.tier.master,Мастер
+alch.appa.tier.grandmaster,Грандмастер
+alch.appa.tier.secretMaster,Тайный мастер
+alch.appa.kind.mortar,Ступка
+alch.appa.kind.alembic,Аламбик
+alch.appa.kind.retort,Реторта
+alch.appa.kind.calcinator,Кальцинатор
+alch.appa.quality,Качество {q}
+alch.appa.station,Станция
+alch.appa.none,Нет
+alch.appa.stat.mortar,Все варки +{p}% · Сильное +{c}%
+alch.appa.stat.mortarUse,Открывает переносную алхимию
+alch.appa.stat.alembicCut,Побочные эффекты -{p}%
+alch.appa.stat.alembicPoison,Длительность яда +{p}%
+alch.appa.stat.alembicSave,Чистота: экономия реагента +{p}%
+alch.appa.stat.retort,Полезные эффекты +{p}%
+alch.appa.stat.calcinator,Все эффекты +{p}%
+alch.appa.short.potency,Сила
+alch.appa.short.sideEffects,Побочки
+alch.appa.short.poisonDur,Длит. яда
+broker.coven.secretAppa,Аппаратура Тайного мастера
+broker.coven.secretAppaSub,10 углей + 2 звёздных стекла → Ненайденный прибор Тайного мастера
+broker.coven.secretAppaDone,Найдены все {n}/{n} — обмен даёт случайный дубликат
+broker.coven.gotSecretAppa,Ковен тайно передаёт вам: {name}.
+features.alchemyApparatus.title,Алхимическая аппаратура
+features.alchemyApparatus.note,"Добавляет 5 уровней ступки и пестика, аламбика, реторты и кальцинатора (до легендарных приборов Тайного мастера). Алхимик использует лучшие из вашего рюкзака или телеги."
+features.dffOfflineMarket.title,Офлайн-рынок на доске объявлений
+features.dffOfflineMarket.note,"Симулирует добычу региональных искателей приключений, находки путников и товары местных ремесленников за золото с доставкой курьером по игровому времени."
+features.dffOfflineMarket.off,Выкл.
+features.dffOfflineMarket.standard,Обычный
+features.dffOfflineMarket.abundant,Обильный
+features.dffOfflineMarketReach.title,Дальность курьеров рынка
+features.dffOfflineMarketReach.note,Показывать на офлайн-досках товары только текущего региона или также соседних регионов с доставкой курьером.
+features.dffOfflineMarketReach.region,Только текущий регион
+features.dffOfflineMarketReach.neighbors,Регион и соседи
+notice.tab.market,Рынок
+market.offline.wayfarerOrigin,Проезжий путник
+market.offline.courierArrived,Курьер доставил: {name}.
+market.offline.gone,Этого объявления больше нет на доске.
+market.offline.noGold,Недостаточно золота для покупки и оплаты курьера.
+market.offline.here,здесь
+market.offline.etaHours,"{hours, number} ч"
+market.offline.etaDays,"{days, number} дн."
+market.offline.endingSoon,скоро снимется
+market.offline.daysLeft,"ост. {days, number} дн."
+market.offline.boughtHere,Куплено: {name} за {total}.
+market.offline.boughtCourier,Куплено: {name} за {total}. Курьер прибудет через {eta}.
+market.offline.reachHere,Текущий регион
+market.offline.reachNeighbors,"Регион и {count, number} сос."
+market.offline.wallet,Ваше золото (кошелёк и банк): {gold}
+market.offline.viewGoods,Трофеи
+market.offline.viewCrafted,Ремесло
+market.offline.viewMaterials,Ресурсы
+market.offline.viewHistory,История
+market.offline.onTheRoad,В пути
+market.offline.arriving,прибывает
+market.offline.inTransitEta,ост. {eta}
+market.offline.search,Поиск
+market.offline.buy,Купить
+market.offline.regional,местный товар
+market.offline.mastersWork,Работа мастера
+market.offline.noHistory,Цены рынка пока не записаны.
+market.offline.recentTrades,Недавние покупки
+market.offline.empty,На этой доске нет товаров по вашим фильтрам.

@@ -13,6 +13,8 @@ import { walkModeOn, bindWalkMode } from '../player/walkMode.js';   // PADWALK: 
 import { YesNoBoxWindow } from '../ui/yesNoBox.js';   // SOFTCAP3: the Master Skills offer
 import { effectiveLevel } from '../systems/mentorMode.js';   // SOFTCAP2: mentor mode - the level the world is built around
 import { dfmodGroundLayers } from '../systems/dfmodTextures.js';   // GROUND1: an attached mod's terrain tile set
+import { textureSourceId } from '../systems/textureReplacement.js';
+import { onReplacementsChange } from '../systems/replacements/replacementStore.js';
 import { getFloat } from '../systems/settings/settings.js';   // AUDIT 28 W1: NightAmbientLightScale
 import { markPuddleWater, carryPuddleMask } from '../world/puddleMask.js';   // WATER-PUDDLE: the puddle is the art's
 import { dilateCoastalClimate } from '../world/terrain/terrainHelper.js';   // AUDIT C&C (lens T): ReadyCheck's coastal repair, as the streaming host runs it
@@ -64,6 +66,7 @@ import { bowDamageArrow } from '../combat/enemyEquipment.js';   // MAC-N1: the r
 import { flashPlayerDamage, shakePlayerDamage } from '../ui/damageFlash.js';   // ROAD-G G2: an arrow owes the flash too (AUDIT 24 wave 46)
 import { knockedDown, playerStaggerLocked } from '../systems/blowEffects.js';   // TELL6e: knocked down, no swing
 import { weaponTypeForItem, WEAPON_TYPES } from '../combat/fpsWeapon.js';
+import { drainFoeFatigue, restoreFoeFatigue } from '../characters/enemy/foeFatigue.js';   // an empty foe staggers
 import { targetAimPoint, missileAimDirection } from '../characters/enemy/enemyTargets.js';   // AUDIT WORLD6b-iii(a) C3: the ONE aim law for an enemy missile (the peer's transform, mine otherwise)
 import { playerEntity, surfacePlayer, hurtPlayer, setDeathPresenter, setAvoidDeathHook, playerBlowCameToNothing, staffFrozen } from '../characters/playerEntity.js';
 import { heldPlayerBlow, remarkPlayerBlow } from '../systems/sigil/sigilSetPowers.js';   // AUDIT SETS L3: a guard's blow the arrest flow holds back
@@ -1027,6 +1030,26 @@ export async function bootExterior(canvas, renderer, params, status) {
     renderer.uploadTileArray(groundArchive, modLayers ? layers : markPuddleWater(layers));   // WATER-PUDDLE: a puddle record's water in its layer's alpha
   }
   renderer.applyGroundSharpness();   // GRAIN AUDIT 1: the tier lands on this load, cached archive or not
+  const exteriorGroundSig = () => {
+    let s = `${groundArchive}:`;
+    for (let r = 0; r < 56; r++) s += `${textureSourceId(groundArchive, r, 0, 'Albedo', null) ?? ''}|`;
+    return s;
+  };
+  let _lastGroundSig = exteriorGroundSig();
+  onReplacementsChange(() => {
+    const nextSig = exteriorGroundSig();
+    if (nextSig === _lastGroundSig) return;
+    _lastGroundSig = nextSig;
+    void (async () => {
+      const groundTex = textureFiles.get(groundArchive) ?? await getTexture(groundArchive);
+      const modLayers = await dfmodGroundLayers(groundArchive, groundTex);
+      const classic = [];
+      for (let r = 0; r < groundTex.recordCount; r++) classic.push(groundTex.getColor32(groundTex.getDFBitmap(r, 0), 0));
+      const layers = modLayers ? carryPuddleMask(modLayers, markPuddleWater(classic)) : classic;
+      renderer.uploadTileArray(groundArchive, modLayers ? layers : markPuddleWater(layers), { replace: true });
+      renderer.applyGroundSharpness();
+    })().catch((e) => console.warn('[ground] exterior live refresh failed:', e?.message ?? e));
+  });
   const tilemapBytes = convertTilemap(locationTilemap);
   const tilemapTex = renderer.uploadTilemapTexture(tilemapBytes, tilemapDim);
   // WATER1: the water surface - enhanced skin, its own switch, `?water=off`
@@ -1137,7 +1160,7 @@ export async function bootExterior(canvas, renderer, params, status) {
    *  water, whatever tile is painted under the building. */
   const _SURFACE_DOWN = [0, -1, 0];
   const exteriorSurfaceNow = () => {
-    const cy = player.pos[1] + player.height / 2;   // transform.position on a CharacterController
+    const cy = player.pos[1] + Math.max(CAPSULE_RADIUS, player.height / 2);   // transform.position on a CharacterController (clamped sphere centre when sunk)
     const rayDistance = rayDistanceFor(isOnFoot(player.transportMode));
     const _ground = playerGroundSampleRaw();
     return exteriorSurfaces({
@@ -2786,8 +2809,8 @@ export async function bootExterior(canvas, renderer, params, status) {
     heal: (n) => { if (n > 0) g.entity.health = Math.min(g.entity.maxHealth ?? Infinity, g.entity.health + n); },
     drainMagicka: (n) => { if (n > 0) g.entity.magicka = Math.max(0, (g.entity.magicka ?? 0) - n); },
     restoreMagicka: (n) => { if (n > 0) g.entity.magicka = Math.min(g.entity.maxMagicka ?? Infinity, (g.entity.magicka ?? 0) + n); },
-    drainFatigue: (n) => { if (n > 0) g.entity.fatigue = Math.max(0, (g.entity.fatigue ?? 0) - n); },
-    restoreFatigue: (n) => { if (n > 0) g.entity.fatigue = Math.min(maxFatigue(g.entity), (g.entity.fatigue ?? 0) + n); },
+    drainFatigue: (n) => drainFoeFatigue(g, n),
+    restoreFatigue: (n) => restoreFoeFatigue(g, n),
   });
   // ---- TP2 - THE RECALL ANCHOR, IN THE FIXED-CITY HOST ----
   //
@@ -6409,7 +6432,8 @@ export async function bootExterior(canvas, renderer, params, status) {
     bloodMarks.draw(camRight, UP_Y);   // BLOOD1a: the marks go down BEFORE the billboards, so a body standing in its own blood is over it and not under it. ABOVE setFlatWind for the reason its own neighbour gives: WIND3 pins the wind and the draw as ADJACENT.
     if (lowPolyTrees && lptSets.length) { if (cullOn) spherePlanes(_pv, _lptPlanes); lowPolyTrees.frame(lptSets, cam.pos[0], cam.pos[1], cam.pos[2], lptOpts); }   // LPT1: the near 3D trees, for the flats' call below - culled to the frame's view (AUDIT LPT B4)
     renderer.setFlatWind(floraSwayOn() && wd.on ? [wd.windV[0], wd.windV[1], now / 1000, wd.gust] : null, floraSwayOn() && wd.on ? windfallLaw : null);   // WIND3: the flats lean with the one wind; the flora batches carry their share (sway); WINDFALL1: by the mod's law while it is on
-    mwProps.draw(cam.pos);
+    if (cullOn && !(lowPolyTrees && lptSets.length)) spherePlanes(_pv, _lptPlanes);
+    mwProps.draw(cam.pos, cullOn ? _lptPlanes : null);
     renderer.drawBillboards(_visBatches, camRight, UP_Y);
     if (_castBatches.length) renderer.recordShadowBillboards(_castBatches, camRight, UP_Y);   // SHADOW-REACH: for the maps alone, on the same wind
     if (magic.batches().length) renderer.drawBillboards(magic.batches(), camRight, UP_Y);   // M2: spell missiles in flight

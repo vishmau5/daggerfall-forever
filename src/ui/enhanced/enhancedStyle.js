@@ -1692,6 +1692,9 @@ ${badgeCss()}
 .prov.inert { fill: #141922; stroke: #252c35; cursor: default; }
 .provlabel.inert { fill: #4a4740; }
 .prov.on { fill: rgba(192, 138, 62, 0.22); stroke: var(--brass); stroke-width: 0.9; }
+.prov[data-prov="Orc"] { fill: #1f2b20; stroke: #4b6b4d; stroke-width: 0.8; }
+.prov[data-prov="Orc"]:hover, .prov[data-prov="Orc"].hot { fill: #2c402e; stroke: #8fb88f; }
+.prov[data-prov="Orc"].on { fill: rgba(105, 168, 92, 0.30); stroke: var(--brass); stroke-width: 1.0; }
 .provlabel {
   fill: var(--dim); font-family: var(--data); font-size: 6px;
   letter-spacing: 0.06em; pointer-events: none; user-select: none;
@@ -3625,7 +3628,7 @@ ${paceControlsCss('tview')}
   .travelpanel-junction { width: 108px; height: 108px; right: 12px; }
 }
 
-.hud-compass { position: relative; width: min(520px, 60vw); height: 26px;
+.hud-compass { position: relative; width: min(520px, 60vw); height: 26px; contain: layout style;
   border-bottom: 2px solid rgba(125,116,96,0.55); }
 .hud-strip { position: absolute; inset: 0; overflow: hidden; }
 .hud-point { position: absolute; top: 2px; transform: translateX(-50%);
@@ -5822,6 +5825,8 @@ ${paceControlsCss('tview')}
 .wplaque-mine { color: var(--brass); font-size: 11px; font-style: italic; opacity: 0.85; }
 .wplaque-row.mine .wplaque-mine { margin-left: 6px; }
 .wplaque-row.mine:not(:has(.wplaque-count)) .wplaque-mine { margin-left: auto; }
+/* the Loot All row over a list's pieces: brass, so it reads as an act and not a piece */
+.wplaque-row.wplaque-all > span:first-child { color: var(--brass); font-weight: 600; }
 /* QUICK-LOOT B3: THE HIGHLIGHT. Negative margins with matching padding
    so the band reaches the plaque's inner edges without the row's own
    box moving - a highlight that reflowed the list would shift every

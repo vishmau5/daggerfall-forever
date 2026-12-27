@@ -27,6 +27,8 @@ import {
   startByKey,
   startSiteId,
 } from '../systems/starts/starts.js';
+import { keepsProvince } from '../world/tamriel/twoLands.js';
+import { putStoryAway, storyOff } from '../systems/quest/storyOff.js';
 import { gameStartQuests } from './quest/questBridge.js'; // AUDIT STARTS W5: a story never begun, begun at its load
 import { SPINE, SPINE_CURSE } from '../systems/quest/mainSpine.js';
 import { Symbol as QuestSymbol } from '../systems/quest/symbol.js'; // AUDIT STARTS Q1: a task by the name the machine files it under
@@ -99,7 +101,7 @@ export function createStartsHost(host) {
     params.has('online') && !!start?.province && start.province === PROVINCE_OF_ID[CYRODIIL_THEATRE];
   /** Can the world stand `start`? The Bay's always; a province's where the land past the Bay stands its lairs, and online
    *  never inside the open zone. */
-  const open = (start) => start === BAY_START || (!!pastBay && !!start?.province && !zoneShut(start));
+  const open = (start) => start === BAY_START || ((!start?.province || keepsProvince(start.province)) && !!pastBay && !!start?.province && !zoneShut(start));
   /** Why a start the host cannot stand is shut - the page's tag for it (null: the page's own word). */
   const why = (start) => (zoneShut(start) ? STARTS_TEXT.openZone : null);
   /** The page's answer, else the boot's `?start=` (a dev door for a headless character), else the Bay's. */
@@ -236,6 +238,7 @@ export function createStartsHost(host) {
    *  it (storyLegacy) and is left alone. Answers true: the game's start is the save's now (world.js _questStarted). */
   function restored() {
     const questMachine = machine?.();
+    if (storyOff()) { putStoryAway(questMachine); return true; }   // STORY-OFF: an older save's story goes, and none is handed
     const storyQuests = [MAIN_QUEST_OPENER, SPINE, SPINE_CURSE];
     const begun =
       !questMachine ||

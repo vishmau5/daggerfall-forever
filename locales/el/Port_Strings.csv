@@ -9588,8 +9588,8 @@ prof.page.how.herbalism,"Press the use key at a patch of herbs in the wilderness
 prof.page.how.hunting,"With a Skinning Knife in your pack, you can skin a creature you killed. Hold the use key at the start of the line and drag the knife along it. Used from your hotbar or a quick slot, the knife is held for you: follow the line with your eyes. The carcass's list also lets you search it."
 prof.page.how.logging,"Press the use key at a tree in the wilderness. You need a Wood-Axe in your pack. Only some trees in each place can be felled each day. The axe can also be used from your hotbar or quick slots. Used from your pack, a tool only tells you where it can be used."
 prof.page.how.mining,"Press the use key at a vein of ore or a boulder in the wilderness, or at a vein in a dungeon. You need a Pick-Axe in your pack. The pick can also be used from your hotbar or quick slots. Used from your pack, a tool only tells you where it can be used."
-prof.page.how.miningGround,"Οι φλέβες δίνουν το πολύ Ασήμι μέχρι να μαζέψουν σε αυτό το έδαφος τρεις διαφορετικοί παίκτες, ο καθένας με λογαριασμό τουλάχιστον μίας εβδομάδας. Τότε μπορούν να εμφανιστούν Χρυσός, Πλατίνα και Μίθριλ στα βουνά, καθώς και το δικό μετάλλευμα της περιοχής. Οι βαθιές φλέβες στα μπουντρούμια μπορούν να δώσουν οποιοδήποτε από τα μεταλλεύματά τους, ανάμεσά τους Νάνικα Θραύσματα και Αδαμάντιο, σε κάθε μπουντρούμι· μόνο η Σεληνόπετρα ενός δασικού μπουντρουμιού περιμένει να μαζέψουν μέσα του τρεις παίκτες. Δείξτε ελεύθερο έδαφος στον παγκόσμιο χάρτη για να δείτε τι δίνουν οι φλέβες του και αν έχει ήδη επιβεβαιωθεί."
-prof.page.how.miningSurveyor,"As a {name}, you need no witnesses: your veins can give any ore the land holds. A region's own ore still needs the other players."
+prof.page.how.miningGround,Οι φλέβες δίνουν παντού τα μέταλλα του κλίματός τους. Τα σπάνια μεταλλεύματα εμφανίζονται μόνο στις περιοχές που φημίζονται γι' αυτά. Οι βαθιές φλέβες στα μπουντρούμια δίνουν οποιοδήποτε από τα μεταλλεύματά τους. Δείξτε έδαφος στον παγκόσμιο χάρτη για να δείτε τα μεταλλεύματά του.
+prof.page.how.miningSurveyor,"Ως {name}, βρίσκεις σπάνια μεταλλεύματα δύο φορές πιο συχνά στις φλέβες σου."
 prof.page.how.outfitting,"Η Ενδυμασία χρειάζεται αργαλειό: τα Καταστήματα Ρούχων και το σπίτι σου έχουν έναν. Κατεργάζεται τα τομάρια σε δέρμα, υφαίνει Ριζικούς έλικες σε Λινό και γνέθει γούνες σε Μαλλί. Φτιάχνει δερμάτινες πανοπλίες, ρούχα, χαλιά και ταπισερί. Οι Υφαντές πουλούν επίσης Λινό και Μαλλί."
 prof.page.how.smithing,"Smith at a forge: Weaponsmiths, Armorers and your home have one. It smelts ore into ingots; its anvil makes weapons, armor and tools, even from raw ore. Jewelry needs a jeweler's bench, in Pawn Shops, Gem Stores and your home."
 prof.page.jewel,"The Jeweler's Bench"
@@ -9754,7 +9754,7 @@ prof.page.unlocks.carpentry6,"Ironwood, Ghostwood: staves and bows"
 prof.page.unlocks.cooking1,"Hunter's Stew, Fisherman's Supper"
 prof.page.unlocks.cooking2,"Orchard Tart"
 prof.page.unlocks.cooking6,"Feast of the Hearth"
-prof.page.unlocks.fishing1,"Raw Fish in any water; extra fish from a school; a Pearl or a Slaughterfish at sea on witnessed ground; a trophy"
+prof.page.unlocks.fishing1,Ωμό ψάρι σε οποιοδήποτε νερό· επιπλέον ψάρι από κοπάδι· Μαύρο Μαργαριτάρι ή Slaughterfish στη θάλασσα· τρόπαιο
 prof.page.unlocks.herbalism1,"Common herbs, and the Basket's food"
 prof.page.unlocks.herbalism2,"Uncommon herbs"
 prof.page.unlocks.herbalism3,"Rare herbs"
@@ -13132,3 +13132,368 @@ dff.redMoon.red,Σήμερα δεν υπάρχει ήλιος. Ένα κόκκι
 dff.redMoon.lord,Ο εχθρός {name} ήρθε για εσάς. Σκοτώστε τον νεκρομάντη και οι νεκροί θα αναπαυθούν.
 dff.redMoon.slain,Ο νεκρομάντης είναι νεκρός. Οι τάφοι κοντά σας θα μείνουν ήσυχοι για το υπόλοιπο της μέρας.
 dff.redMoon.over,Το κόκκινο φεγγάρι δύει και οι νεκροί του πέφτουν μαζί του. Ο ήλιος θα ανατείλει ξανά.
+travelView.bandAvoided,Αποφύγατε μια περιπλανώμενη ομάδα εχθρών.
+travelView.ok,ΟΚ
+ketch.arrivedWest,"Το Αερόπλοιο έφτασε πάνω από την πόλη {city}. Ο ανελκυστήρας της άγκυρας έχει κατέβει στους αγρούς δυτικά της πόλης."
+ketch.sightedWest,"Το Αερόπλοιο φάνηκε δυτικά της πόλης {city}."
+ketch.sky.sightedWest,"Φάνηκε στη δύση"
+world.landCarry.nearest,"Η γη πέρα από τον Κόλπο Iliac έχει αλλάξει από την τελευταία φορά που βρέθηκες εκεί. Ξυπνάς στην πλησιέστερη πόλη."
+world.landCarry.questsEnded,"Η γη πέρα από τον Κόλπο Iliac έχει αλλάξει. Οι αποστολές σου, των οποίων τα μέρη εκεί δεν υπάρχουν πια, έληξαν χωρίς απώλεια φήμης."
+world.landCarry.town,"Η γη πέρα από τον Κόλπο Iliac έχει αλλάξει από την τελευταία φορά που βρέθηκες εκεί. Ξυπνάς στην πόλη {town}."
+combat.fistsForbidden,"Η κλάση σας απαγορεύει το Σώμα με σώμα. Δεν μπορείτε να πολεμήσετε με γυμνές γροθιές."
+stats.critWeak,"Κρίσιμη αδυναμία: ό,τι σας βρίσκει κάνει διπλή ζημιά."
+eliteFoes.deathWard,"Οι επίλεκτοι αντίπαλοι, οι πρωταθλητές, οι αρχηγοί και οι Μείζονες Γίγαντες είναι άτρωτοι στον ακαριαίο θάνατο."
+quickLoot.lootAll,"Λήψη όλων"
+stats.breakdown.draw,"Τέντωμα"
+stats.breakdown.drawTip,"Το βαρύ τέντωμα αυτού του τόξου πολλαπλασιάζει τη ζημιά κάθε βολής."
+stats.shot.pace,"Πλήρης ζημιά"
+stats.shot.paceTip,"Μια βολή νωρίτερα από αυτό μετά την προηγούμενη χάνει 20%, και 20% ακόμη για κάθε γρήγορη βολή στη σειρά, έως 80%. Ο δακτύλιος στο σταυρόνημα γεμίζει μέχρι η επόμενη βολή σας να κάνει πλήρη ζημιά."
+stats.shot.paceValue,"μία βολή κάθε {seconds} δευτ."
+features.dffRiskHotspots.title,Εστίες κινδύνου
+features.dffRiskHotspots.note,"Προσθέτει επικίνδυνες περιοχές, επίκεντρα κρίσεων, Κολοσσούς βιώματος και Ελίτ Αίθουσες σε όλη την Tamriel. Η καθηλωτική λειτουργία τις αποκαλύπτει μέσω εξερεύνησης, ταβερνών, πινάκων και φημών δρόμου."
+features.dffRiskHotspots.effect,Εφαρμόζεται άμεσα.
+features.dffRiskHotspots.off,Απενεργ.
+features.dffRiskHotspots.immersive,Καθηλωτικό
+features.dffRiskHotspots.always,Πάντα ορατές
+features.dffHotspotStrength.title,Ισχύς εστιών
+features.dffHotspotStrength.note,"Ρυθμίζει υγεία, ζημιά και μπόνους απειλής εχθρών μέσα στις ενεργές εστίες και τις Ελίτ Αίθουσες."
+features.dffHotspotStrength.mild,Ήπια (+0.5 / +1)
+features.dffHotspotStrength.standard,Κανονική (+1 / +2)
+features.dffHotspotStrength.brutal,Βάναυση (+2 / +3)
+features.dffHotspotDensity.title,Πυκνότητα εστιών
+features.dffHotspotDensity.note,Πόσες δυναμικές εστίες εμφανίζονται ανά τοπικό τομέα 40x40 εικονοστοιχείων χάρτη στην τρέχουσα περιοχή.
+features.dffHotspotDensity.sparse,Αραιή (1-2 / τομέας)
+features.dffHotspotDensity.balanced,Ισορροπημένη (2-4 / τομέας)
+features.dffHotspotDensity.dense,Πυκνή (4-6 / τομέας)
+features.dffHotspotRotation.title,Εναλλαγή εστιών
+features.dffHotspotRotation.note,Πόσες ημέρες παιχνιδιού παραμένουν οι ειρηνικές δυναμικές εστίες πριν μετακινηθούν στην περιοχή.
+features.dffHotspotRotation.d3,3 ημέρες
+features.dffHotspotRotation.d7,7 ημέρες
+features.dffHotspotRotation.d14,14 ημέρες
+features.dffHotspotRotation.d30,30 ημέρες
+features.dffHotspotRotation.d90,90 ημέρες
+hotspots.hud.foot,Βαθμίδα {roman}
+hotspots.hud.crisisFoot,Κρίση · Βαθμίδα {roman}
+hotspots.hud.aria,"Εστία κινδύνου: {name}, βαθμίδα {roman}"
+hotspots.map.toggle,Εστίες (R)
+hotspots.map.tip,Εμφάνιση ή απόκρυψη ανακαλυμμένων εστιών κινδύνου στον χάρτη
+hotspots.map.keyTitle,Κίνδυνος
+hotspots.talk.topicLabel,Επικίνδυνα εδάφη
+hotspots.talk.reply,Ταξιδιώτες προειδοποιούν για το {name} προς {dir} — βαθμίδα {roman}. Το σημείωσα στον χάρτη.
+hotspots.board.title,Προειδοποίηση ανιχνευτή: {name}
+hotspots.board.body,"Ανιχνευτές αναφέρουν κίνδυνο στο {name} ({dir}, βαθμίδα {roman}). Ταξιδέψτε οπλισμένοι."
+hotspots.board.from,Τοπική φρουρά
+hotspots.discover.log,Ανακαλύφθηκε εστία κινδύνου: {name} (βαθμίδα {roman})
+hotspots.hall.name,Ελίτ Αίθουσα: {name}
+hotspots.hall.cleared,Η Ελίτ Αίθουσα εκκαθαρίστηκε: {name}!
+hotspots.colossus.spawned,Ένας Κολοσσός βιώματος ξυπνά κοντά: {name}!
+hotspots.colossus.defeated,Ο Κολοσσός βιώματος ηττήθηκε: {name}!
+hotspots.threat.1,"λένε πως οι δρόμοι εκεί είναι πιο άγριοι από ό,τι συνήθως στην περιοχή"
+hotspots.threat.2,ακόμη και τα ένοπλα καραβάνια το σκέφτονται διπλά πριν περάσουν
+hotspots.threat.3,λίγοι ταξιδιώτες επιστρέφουν από εκείνα τα μέρη χωρίς ουλές
+hotspots.threat.4,είναι η πιο θανατηφόρα περιοχή που έχω ακούσει ποτέ
+hotspots.threat.crisis,ολόκληρη η ύπαιθρος εκεί κείτεται κάτω από σκοτεινή σκιά
+hotspots.enter.1,Ο αέρας βαραίνει κοντά στο {name}. Κράτα το χέρι κοντά στο ατσάλι.
+hotspots.enter.2,Μπαίνεις στο {name}. Οι θρύλοι προειδοποιούν πως εδώ τριγυρνούν χειρότερα από ληστές.
+hotspots.enter.3,Ένα ρίγος σκεπάζει το {name}. Μόνο οι γενναίοι ή απελπισμένοι μένουν πολύ.
+hotspots.enter.4,Πατάς το καταραμένο χώμα του {name}. Ο θάνατος παραφυλά σε κάθε σκιά.
+hotspots.enter.crisis,Βαρύς φόβος πλανάται πάνω από το {name}. Συμφορά πλήττει αυτά τα εδάφη.
+hotspots.hud.t1,Ανήσυχη ερημιά
+hotspots.hud.t2,Επικίνδυνο έδαφος
+hotspots.hud.t3,Φοβερή περιοχή
+hotspots.hud.t4,Καταραμένο έδαφος
+hotspots.hud.crisis,Πληγωμένη γη
+hotspots.hud.immersiveAria,{name} — {label}
+hotspots.npc.refuse.rude,Σου μοιάζω για ανιχνευτής; Πρόσεχε μόνος σου τους δρόμους.
+hotspots.npc.refuse.neutral,Δεν άκουσα τίποτα αξιοσημείωτο πέρα από τα τείχη τελευταία.
+hotspots.npc.refuse.polite,"Φοβάμαι πως δεν έχω έγκυρα νέα για κινδύνους στην ερημιά, φίλε. Ρώτα έναν πανδοχέα."
+hotspots.npc.mark,Ο κόσμος ψιθυρίζει για το {name} προς {dir} — {threat}. Άσε με να το σημειώσω στον χάρτη σου.
+hotspots.npc.rumor,"Αν πας προς {dir}, πρόσεχε κοντά στο {name} — {threat}. Δεν μπορώ να το δείξω σε περγαμηνή."
+hotspots.board.immersiveBody,Ταξιδιώτες και ανιχνευτές προειδοποιούν για το {name} προς {dir} — {threat}. Κράτα το ξίφος έτοιμο.
+hotspots.discover.immersiveLog,Ο χάρτης σου φέρει ένα νέο σημάδι: {name}.
+hotspots.hall.immersiveName,Βαθύ ιερό του {name}
+hotspots.hall.immersiveCleared,Το σκοτάδι μέσα στο {name} έσπασε!
+hotspots.colossus.immersiveSpawned,Η γη τρέμει — {colossus} παραμονεύει στο {name}!
+hotspots.colossus.immersiveDefeated,Ο φρουρός του {name} έπεσε!
+hotspots.npc.allKnown,"Φαίνεται πως γνωρίζεις ήδη κάθε σκοτεινή γωνιά αυτών των τόπων, ταξιδιώτη."
+race.orc.name,Ορκ
+race.orc.home,Ορσίνιουμ
+chargen.race.orc.home,"Τα Ορκ κατάγονται από το Ορσίνιουμ, στα όρη Ροθγκάριαν του Χάι Ροκ."
+chargen.race.orc.people,"Ανήκετε σε έναν δυνατό, πρασινοδέρμη λαό, φημισμένο για τους ατρόμητους πολεμιστές και τους καλύτερους σιδηρουργούς του Ταμριέλ."
+chargen.race.orc.gifts,"Τα Ορκ χτυπούν δυνατά με τσεκούρια και ρόπαλα, αντέχουν δηλητήρια και ασθένειες και υπομένουν το κρύο του βουνού."
+chargen.race.orc.ask,Θα είναι ο χαρακτήρας σας Ορκ;
+race.overhaul.desc.Orc,"Αγαπημένα όπλα: Τσεκούρι & Αμβλύ (ευστοχία και ζημιά ανά επίπεδο). +10 Δύναμη & Αντοχή, -10 Προσωπικότητα, -5 Θέληση. +30% αντίσταση σε δηλητήριο & ασθένεια, +10° αντοχή στο κρύο, +8 πανοπλία παντού, -50% διάρκεια ζάλης (Σιδερένια Στάση), +5 ποιότητα σιδηρουργίας, -5 φήμη στους απλούς / -10 σε εμπόρους & ευγενείς."
+menu.rail.replacements,"Αντικαταστάσεις"
+menu.repl.allMetals,"Όλα τα μέταλλα"
+menu.repl.background,"Φόντο"
+menu.repl.body,"Σώμα"
+menu.repl.bodyFemaleBare,"Γυναίκα, χωρίς ρούχα"
+menu.repl.bodyFemaleClothed,"Γυναίκα, ντυμένη"
+menu.repl.bodyMaleBare,"Άντρας, χωρίς ρούχα"
+menu.repl.bodyMaleClothed,"Άντρας, ντυμένος"
+menu.repl.byMod,"{name} ({mod})"
+menu.repl.cart,"Άμαξα"
+menu.repl.casting,"Χέρια ξορκιού: {element}"
+menu.repl.childFaces,"Παιδικά πρόσωπα"
+menu.repl.choose,"Επιλογή…"
+menu.repl.cifFile,"Αρχείο CIF: {name}"
+menu.repl.cifShape,"Απορρίφθηκε: οι εγγραφές και τα καρέ αυτού του CIF δεν ταιριάζουν με το {name} του παιχνιδιού."
+menu.repl.cifSize,"Απορρίφθηκε: η εγγραφή {record} είναι {width} x {height}. Πρέπει να είναι {sizes} ή μεγαλύτερη με τις ίδιες αναλογίες."
+menu.repl.cifTooBig,"Απορρίφθηκε: η εγγραφή {record} είναι {width} x {height}. Είναι πολύ μεγάλη για να τη διαβάσει το παιχνίδι."
+menu.repl.claws,"Νύχια θηρίου (πρώτο πρόσωπο)"
+menu.repl.clear,"Καθαρισμός"
+menu.repl.clearAll,"Καθαρισμός όλων"
+menu.repl.clearAllAsk,"Αυτό θα καθαρίσει όλες τις αντικαταστάσεις που έχεις κάνει στο παιχνίδι. Είσαι σίγουρος;"
+menu.repl.clearCif,"Καθαρισμός CIF"
+menu.repl.clearSelected,"Καθαρισμός επιλεγμένου"
+menu.repl.climbGrip,"Γροθιά στον τοίχο"
+menu.repl.climbHands,"Χέρια αναρρίχησης"
+menu.repl.climbNote,"Ζωγράφισε αριστερό χέρι. Το παιχνίδι το καθρεφτίζει για το δεξί."
+menu.repl.climbReach,"Τεντωμένο χέρι"
+menu.repl.cold,"Ψύχος"
+menu.repl.curses,"Φιγούρα: κατάρες"
+menu.repl.cut,"{name} (κόψιμο {number})"
+menu.repl.desert,"έρημος"
+menu.repl.empty,"Τίποτα εδώ δεν μπορεί ακόμη να αντικατασταθεί."
+menu.repl.export,"Εξαγωγή"
+menu.repl.exportFailed,"Η εξαγωγή δεν αποθηκεύτηκε. Δεν γράφτηκε τίποτα."
+menu.repl.exported,"Εξήχθησαν {count, plural, one {# αντικατάσταση} other {# αντικαταστάσεις}} στο {name}."
+menu.repl.exporting,"Εξαγωγή των αντικαταστάσεών σου…"
+menu.repl.fileTooLarge,"Απορρίφθηκε: αυτό το αρχείο είναι μεγαλύτερο από 64 MB."
+menu.repl.filter,"Φίλτρο"
+menu.repl.filterLabel,"Φιλτράρισμα της λίστας"
+menu.repl.fire,"Φωτιά"
+menu.repl.firstPerson,"Πρώτο πρόσωπο"
+menu.repl.firstPersonEnchanted,"Πρώτο πρόσωπο, μαγεμένο"
+menu.repl.fpShared,"Όλα τα όπλα αυτού του είδους μοιράζονται αυτές τις εικόνες."
+menu.repl.fromCif,"Από το δικό σου {name}"
+menu.repl.guard,"Φρουρός πόλης"
+menu.repl.gunFrames,"Καρέ πρώτου προσώπου δίπλα-δίπλα"
+menu.repl.hands,"Χέρια (πρώτο πρόσωπο)"
+menu.repl.head,"Κεφάλι"
+menu.repl.headsFemale,"Γυναικεία κεφάλια"
+menu.repl.headsMale,"Αντρικά κεφάλια"
+menu.repl.heldMap,"Χάρτης στα χέρια"
+menu.repl.heldMapNote,"Άφησε το χαρτί εκεί που είναι. Ο χάρτης σχεδιάζεται πάνω του."
+menu.repl.horse,"Άλογο"
+menu.repl.import,"Εισαγωγή"
+menu.repl.importedCount,"Εισήχθησαν: {count, plural, one {# εικόνα} other {# εικόνες}}."
+menu.repl.importedFiles,"Εισήχθησαν: {count, plural, one {# αρχείο CIF} other {# αρχεία CIF}}."
+menu.repl.later,"Μια αλλαγή φαίνεται όταν το παιχνίδι φορτώσει ξανά την εικόνα, π.χ. σε νέα περιοχή ή μετά από επαναφόρτωση."
+menu.repl.layered,"Το Layered Gearing σας σχεδιάζει όταν είστε πεζοί. Απενεργοποιήστε το στην κάρτα εμφάνισης για να δείτε αυτή την όψη."
+menu.repl.legendOverhaul,"Μπλε: αλλαγμένο από αναβάθμιση."
+menu.repl.legendOwn,"Πράσινο: η δική σας αντικατάσταση."
+menu.repl.loadCif,"Φόρτωση CIF…"
+menu.repl.magic,"Μαγεία"
+menu.repl.mens,"{name} (ανδρικό)"
+menu.repl.mensCut,"{name} (ανδρικό, κόψιμο {number})"
+menu.repl.metal,"Μέταλλο"
+menu.repl.missile,"Βλήμα ξορκιού: {element}"
+menu.repl.morrowind,"Όσο είναι επισυνημμένα τα δεδομένα του Morrowind, αυτό το σχεδιάζει ένα μοντέλο Morrowind."
+menu.repl.morrowindNear,"Τα πιο κοντινά τα σχεδιάζουν μοντέλα Morrowind. Τα υπόλοιπα χρησιμοποιούν την εικόνα σας."
+menu.repl.mountain,"βουνό"
+menu.repl.needs,"Χρειάζεται PNG {sizes} ή μεγαλύτερο με τις ίδιες αναλογίες."
+menu.repl.next,"Επόμενη εικόνα"
+menu.repl.noClassic,"Αυτή η εικόνα δεν υπάρχει στα αρχεία του παιχνιδιού σας."
+menu.repl.none,"Καμία"
+menu.repl.noneReplaced,"Δεν έχεις αντικαταστήσει τίποτα σε αυτή την καρτέλα."
+menu.repl.notCif,"Απορρίφθηκε: αυτό το αρχείο δεν είναι CIF."
+menu.repl.notPng,"Απορρίφθηκε: αυτό το αρχείο δεν είναι PNG."
+menu.repl.notZip,"Απορρίφθηκε: αυτό το αρχείο δεν είναι zip."
+menu.repl.onFoot,"Πεζή: {look}"
+menu.repl.onHorse,"Έφιππα: {look}"
+menu.repl.onlyReplaced,"Μόνο όσα αντικατέστησες"
+menu.repl.or," ή "
+menu.repl.original,"Πρωτότυπο"
+menu.repl.overhaul,"Αναβάθμιση"
+menu.repl.painted.abyss,"Η Άβυσσος: αίθουσες, σκαλιά και ρήγματα"
+menu.repl.painted.blood,"Αίμα"
+menu.repl.painted.cairn,"Επίλεκτη Ρωγμή: το Κοιμητήριο των Ψυχών"
+menu.repl.painted.court,"Ρωγμή του Dagon: η Φλεγόμενη Αυλή"
+menu.repl.painted.figureheads,"Γοργόνες πλώρης"
+menu.repl.painted.fissures,"Οι Ορειχάλκινες Σχισμές"
+menu.repl.painted.galleries,"Επίλεκτη Ρωγμή: οι Γκρεμισμένες Στοές"
+menu.repl.painted.gate,"Ρωγμή του Dagon: η πύλη"
+menu.repl.painted.ghostfence,"Ο Φράχτης των Φαντασμάτων"
+menu.repl.painted.guild,"Αίθουσες συντεχνιών: τα υλικά τους"
+menu.repl.painted.ketch,"Το Αερόπλοιο"
+menu.repl.painted.remnants,"Η Άβυσσος: τα απομεινάρια"
+menu.repl.painted.shade,"Επίλεκτη Ρωγμή: η Επικίνδυνη Σκιά"
+menu.repl.painted.starfall,"Πτώση Αστεριών: τα πεσμένα αστέρια"
+menu.repl.painted.wellhead,"Επίλεκτη Ρωγμή: η Πηγή του Χάους"
+menu.repl.paperDoll,"Φιγούρα: {race}"
+menu.repl.part,"{part}, καρέ {number} από {count}"
+menu.repl.partDown,"Χτύπημα κάτω"
+menu.repl.partDownLeft,"Χτύπημα κάτω αριστερά"
+menu.repl.partDownRight,"Χτύπημα κάτω δεξιά"
+menu.repl.partIdle,"Έτοιμο"
+menu.repl.partLeft,"Χτύπημα αριστερά"
+menu.repl.partRight,"Χτύπημα δεξιά"
+menu.repl.partUp,"Χτύπημα πάνω"
+menu.repl.pause,"Παύση"
+menu.repl.person,"{caption} ({archive}-{record})"
+menu.repl.personNumber,"Πρόσωπο {archive}-{record}"
+menu.repl.picture,"Εικόνα {number} από {count}"
+menu.repl.pictureNumber,"Αριθμός εικόνας"
+menu.repl.play,"Αναπαραγωγή"
+menu.repl.poison,"Δηλητήριο"
+menu.repl.previewAlt,"Η αντικατάστασή σας: {name}"
+menu.repl.previous,"Προηγούμενη εικόνα"
+menu.repl.raceMan,"{race}, άντρας"
+menu.repl.raceWoman,"{race}, γυναίκα"
+menu.repl.rain,"βροχή"
+menu.repl.reading,"Ανάγνωση των εικόνων…"
+menu.repl.readingZip,"Ανάγνωση {name}…"
+menu.repl.replacement,"Αντικατάσταση"
+menu.repl.riding,"Ιππασία (πρώτο πρόσωπο)"
+menu.repl.shock,"Κεραυνός"
+menu.repl.skippedCif,"{count, plural, one {# αρχείο CIF δεν ταιριάζει} other {# αρχεία CIF δεν ταιριάζουν}} με του παιχνιδιού."
+menu.repl.skippedShape,"{count, plural, one {# εικόνα έχει άλλες αναλογίες} other {# εικόνες έχουν άλλες αναλογίες}}."
+menu.repl.skippedTooBig,"{count, plural, one {# εικόνα είναι πολύ μεγάλη} other {# εικόνες είναι πολύ μεγάλες}} για να τις διαβάσει το παιχνίδι."
+menu.repl.skippedUnknown,"{count, plural, one {# αρχείο δεν αντιστοιχεί} other {# αρχεία δεν αντιστοιχούν}} σε εικόνα του παιχνιδιού."
+menu.repl.skippedUnreadable,"{count, plural, one {# αρχείο δεν διαβάστηκε} other {# αρχεία δεν διαβάστηκαν}} ως PNG."
+menu.repl.specialFaces,"Ειδικά πρόσωπα"
+menu.repl.spellIcons,"Εικονίδια ξορκιών"
+menu.repl.studio.carrack,"Η καράκα"
+menu.repl.studio.galleon,"Η γαλέρα"
+menu.repl.studio.hangings,"Ταπισερί, λάβαρα και χαλιά των πόλεων"
+menu.repl.studio.largeboat,"Η μεγάλη βάρκα"
+menu.repl.studio.lefay,"Το μνημείο της ΛεΦέι"
+menu.repl.studio.port,"Το ναυπηγείο και ο φάρος"
+menu.repl.studio.wagons,"Άμαξες, κάρα και το καραβάνι"
+menu.repl.studio.yards,"Ο στάβλος, η αυλή των αμαξών και το ξυλουργείο"
+menu.repl.swamp,"βάλτος"
+menu.repl.tab.enemies,"Εχθροί"
+menu.repl.tab.gear,"Εξοπλισμός"
+menu.repl.tab.items,"Αντικείμενα"
+menu.repl.tab.magic,"Μαγεία"
+menu.repl.tab.npcs,"Πρόσωπα"
+menu.repl.tab.player,"Παίκτης"
+menu.repl.tab.world,"Κόσμος"
+menu.repl.talkFaces,"Πρόσωπα συζήτησης"
+menu.repl.temperate,"εύκρατο κλίμα"
+menu.repl.texture,"Υφή {number}"
+menu.repl.tooBig,"Απορρίφθηκε: αυτή η εικόνα είναι {width} x {height}. Είναι πολύ μεγάλη για να τη διαβάσει το παιχνίδι."
+menu.repl.townsman,"Αστός, {race}: {look}"
+menu.repl.townswoman,"Αστή, {race}: {look}"
+menu.repl.unreadable,"Απορρίφθηκε: δεν ήταν δυνατή η ανάγνωση αυτής της εικόνας."
+menu.repl.vampireBackdrop,"Φόντο βρικόλακα"
+menu.repl.vampireHeads,"Κεφάλια βρικόλακα"
+menu.repl.wereboar,"Μορφή αγριόχοιρου"
+menu.repl.wereboarDoll,"Αγριόχοιρος"
+menu.repl.werewolf,"Μορφή λυκανθρώπου"
+menu.repl.werewolfDoll,"Λυκάνθρωπος"
+menu.repl.winter,"χειμώνας"
+menu.repl.womens,"{name} (γυναικείο)"
+menu.repl.womensCut,"{name} (γυναικείο, κόψιμο {number})"
+menu.repl.worldSet,"{words} ({number})"
+menu.repl.wrongSize,"Απορρίφθηκε: αυτή η εικόνα είναι {width} x {height}. Πρέπει να είναι {sizes} ή μεγαλύτερη με τις ίδιες αναλογίες."
+menu.repl.zipKind,"Αρχείο zip"
+menu.repl.zipTooBig,"Απορρίφθηκε: μια εικόνα σε αυτό το zip είναι πολύ μεγάλη."
+menu.repl.zipTooMuch,"Απορρίφθηκε: αυτό το zip είναι πολύ μεγάλο. Κάνε εισαγωγή έως 1 GB και 20.000 αρχεία κάθε φορά."
+features.dffOuterDungeonRerolls.title,Επαναδημιουργία μπουντρουμιών εκτός Κόλπου
+features.dffOuterDungeonRerolls.note,"Ανανεώνει περιοδικά τον τύπο, τη διάταξη, το όνομα, το μέγεθος (μαζί με σπάνια Τεράστια) και τον πλούτο θησαυρών για τα άντρα πέρα από τον Κόλπο του Ίλιακ. Ενεργές αποστολές, αποθηκεύσεις, άγκυρες Επιστροφής και λείψανα κληρονόμων κλειδώνουν τη διάταξη. Τα κλασικά μικρότερα μπουντρούμια υπερισχύουν."
+features.dffOuterDungeonRerolls.effect,Ισχύει αμέσως για μη φορτωμένα άντρα και στην επόμενη εναλλαγή.
+features.dffOuterDungeonRerolls.off,Ανενεργό
+features.dffOuterDungeonRerolls.d1,Κάθε μέρα
+features.dffOuterDungeonRerolls.d7,Κάθε 7 ημέρες
+features.dffOuterDungeonRerolls.d14,Κάθε 14 ημέρες
+features.dffOuterDungeonRerolls.d30,Κάθε 30 ημέρες
+dungeon.richness.rich,Λαμπυρίσματα ξεχασμένων νομισμάτων και ανέγγιχτα σεντούκια κρύβονται στη σκόνη μπροστά.
+dungeon.richness.poor,Φθαρμένες πλάκες και λεηλατημένες εσοχές δείχνουν πως τυμβωρύχοι έχουν ήδη αδειάσει αυτές τις αίθουσες.
+dungeon.lair.recallShifted,Τα περάσματα εδώ έχουν μετατοπιστεί από τότε που έθεσες το σημάδι σου· φτάνεις στην είσοδο.
+ore.tip.mainSource,Κύρια πηγή για {ores}
+ore.tip.rare,Σπάνιες φλέβες: {ores}
+ore.tip.rich,{land}: {n}× περισσότερες φλέβες
+race.imperial.name,Αυτοκρατορικός
+race.imperial.home,Σίροντιλ
+chargen.race.imperial.home,"Οι Αυτοκρατορικοί κατάγονται από το Σίροντιλ, την κοσμοπολίτικη καρδιά της Αυτοκρατορίας της Τάμριελ."
+chargen.race.imperial.people,"Ανήκετε σε έναν πειθαρχημένο, εύγλωττο λαό, φημισμένο για τους οξυδερκείς διπλωμάτες, τους πλούσιους εμπόρους και τους ακλόνητους στρατιώτες της Αυτοκρατορικής Λεγεώνας."
+chargen.race.imperial.gifts,"Οι Αυτοκρατορικοί πολεμούν με ασκημένη πειθαρχία ξίφους και ασπίδας, διαπρέπουν στο εμπόριο και την πειθώ και χαίρουν ευρείας εύνοιας στις πολιτισμένες χώρες."
+chargen.race.imperial.ask,Θέλετε ο χαρακτήρας σας να είναι Αυτοκρατορικός;
+race.overhaul.desc.Imperial,"Αγαπημένα όπλα: Μακριές λεπίδες & αμβλέα όπλα (ευστοχία & ζημιά ανά επίπεδο). +10 Προσωπικότητα, +5 Τύχη. +10 Εμπορία & Εθιμοτυπία, +5 Εξυπνάδα του δρόμου, +10 φήμη σε Εμπόρους & Ευγενείς / +5 στον Κοινό λαό. Πειθαρχία Λεγεώνας (με ασπίδα): +6 Πανοπλία παντού, -25% κόπωση αποκρούσεων & ώθησης, -25% διάρκεια ζάλης."
+item.appa.mortar.journeyman,Γουδί και γουδοχέρι (Τεχνίτης)
+item.appa.mortar.master,Γουδί και γουδοχέρι (Δάσκαλος)
+item.appa.mortar.grandmaster,Γουδί και γουδοχέρι (Μέγας Δάσκαλος)
+item.appa.mortar.secretMaster,Γουδί και γουδοχέρι (Μυστικός Δάσκαλος)
+item.appa.alembic.apprentice,Άμβυκας (Μαθητευόμενος)
+item.appa.alembic.journeyman,Άμβυκας (Τεχνίτης)
+item.appa.alembic.master,Άμβυκας (Δάσκαλος)
+item.appa.alembic.grandmaster,Άμβυκας (Μέγας Δάσκαλος)
+item.appa.alembic.secretMaster,Άμβυκας (Μυστικός Δάσκαλος)
+item.appa.retort.apprentice,Κέρατο (Μαθητευόμενος)
+item.appa.retort.journeyman,Κέρατο (Τεχνίτης)
+item.appa.retort.master,Κέρατο (Δάσκαλος)
+item.appa.retort.grandmaster,Κέρατο (Μέγας Δάσκαλος)
+item.appa.retort.secretMaster,Κέρατο (Μυστικός Δάσκαλος)
+item.appa.calcinator.apprentice,Ασβεστοκάμινος (Μαθητευόμενος)
+item.appa.calcinator.journeyman,Ασβεστοκάμινος (Τεχνίτης)
+item.appa.calcinator.master,Ασβεστοκάμινος (Δάσκαλος)
+item.appa.calcinator.grandmaster,Ασβεστοκάμινος (Μέγας Δάσκαλος)
+item.appa.calcinator.secretMaster,Ασβεστοκάμινος (Μυστικός Δάσκαλος)
+alch.appa.tier.apprentice,Μαθητευόμενος
+alch.appa.tier.journeyman,Τεχνίτης
+alch.appa.tier.master,Δάσκαλος
+alch.appa.tier.grandmaster,Μέγας Δάσκαλος
+alch.appa.tier.secretMaster,Μυστικός Δάσκαλος
+alch.appa.kind.mortar,Γουδί
+alch.appa.kind.alembic,Άμβυκας
+alch.appa.kind.retort,Κέρατο
+alch.appa.kind.calcinator,Ασβεστοκάμινος
+alch.appa.quality,Ποιότητα {q}
+alch.appa.station,Σταθμός
+alch.appa.none,Κανένα
+alch.appa.stat.mortar,Όλα τα φίλτρα +{p}% · Ισχυρό +{c}%
+alch.appa.stat.mortarUse,Ανοίγει φορητό παρασκευαστή
+alch.appa.stat.alembicCut,Παρενέργειες -{p}%
+alch.appa.stat.alembicPoison,Διάρκεια δηλητηρίου +{p}%
+alch.appa.stat.alembicSave,Καθαρότητα: εξοικονόμηση +{p}%
+alch.appa.stat.retort,Θετικές επιδράσεις +{p}%
+alch.appa.stat.calcinator,Όλες οι επιδράσεις +{p}%
+alch.appa.short.potency,Ισχύς
+alch.appa.short.sideEffects,Παρενέργειες
+alch.appa.short.poisonDur,Διάρκεια δηλ.
+broker.coven.secretAppa,Εξοπλισμός Μυστικού Δασκάλου
+broker.coven.secretAppaSub,10 Κάρβουνα + 2 Αστρόγυαλο → Εργαλείο που λείπει
+broker.coven.secretAppaDone,Βρέθηκαν και τα {n}/{n} — δίνει τυχαίο αντίγραφο
+broker.coven.gotSecretAppa,Η σύναξη σου δίνει κρυφά: {name}.
+features.alchemyApparatus.title,Αλχημικός εξοπλισμός
+features.alchemyApparatus.note,"Προσθέτει 5 βαθμίδες γουδιού, άμβυκα, κέρατου και ασβεστοκαμίνου (έως θρυλικά εργαλεία). Χρησιμοποιεί τα καλύτερα από το σάκο ή το κάρο."
+features.dffOfflineMarket.title,Αγορά πίνακα εκτός σύνδεσης
+features.dffOfflineMarket.note,"Προσομοιώνει λάφυρα περιφερειακών τυχοδιωκτών, ευρήματα ταξιδιωτών και αγαθά ντόπιων τεχνιτών για χρυσό με παράδοση αγγελιαφόρου σε χρόνο παιχνιδιού."
+features.dffOfflineMarket.off,Ανενεργό
+features.dffOfflineMarket.standard,Κανονικό
+features.dffOfflineMarket.abundant,Άφθονο
+features.dffOfflineMarketReach.title,Εμβέλεια αγγελιαφόρων αγοράς
+features.dffOfflineMarketReach.note,Αν οι πίνακες εκτός σύνδεσης εμφανίζουν αγαθά μόνο από την τρέχουσα περιοχή ή και από γειτονικές περιοχές με αγγελιαφόρο.
+features.dffOfflineMarketReach.region,Μόνο τρέχουσα περιοχή
+features.dffOfflineMarketReach.neighbors,Περιοχή και γείτονες
+notice.tab.market,Αγορά
+market.offline.wayfarerOrigin,Περαστικός ταξιδιώτης
+market.offline.courierArrived,Ένας αγγελιαφόρος παρέδωσε: {name}.
+market.offline.gone,Αυτή η αγγελία δεν υπάρχει πια στον πίνακα.
+market.offline.noGold,Δεν έχετε αρκετό χρυσό για την αγορά και τα έξοδα αγγελιαφόρου.
+market.offline.here,εδώ
+market.offline.etaHours,"{hours, number} ω"
+market.offline.etaDays,"{days, number} ημ"
+market.offline.endingSoon,λήγει σύντομα
+market.offline.daysLeft,"{days, number} ημ ακόμη"
+market.offline.boughtHere,Αγοράσατε {name} για {total}.
+market.offline.boughtCourier,Αγοράσατε {name} για {total}. Ο αγγελιαφόρος φτάνει σε {eta}.
+market.offline.reachHere,Τρέχουσα περιοχή
+market.offline.reachNeighbors,"Περιοχή και {count, number} γειτονικές"
+market.offline.wallet,Ο χρυσός σας (πουγκί και τράπεζα): {gold}
+market.offline.viewGoods,Αγαθά
+market.offline.viewCrafted,Χειροτεχνίες
+market.offline.viewMaterials,Υλικά
+market.offline.viewHistory,Ιστορικό
+market.offline.onTheRoad,Καθ’ οδόν
+market.offline.arriving,φτάνει τώρα
+market.offline.inTransitEta,μένουν {eta}
+market.offline.search,Αναζήτηση
+market.offline.buy,Αγορά
+market.offline.regional,τοπική σπεσιαλιτέ
+market.offline.mastersWork,Έργο δασκάλου
+market.offline.noHistory,Δεν έχουν καταγραφεί ακόμη τιμές αγοράς.
+market.offline.recentTrades,Πρόσφατες αγορές
+market.offline.empty,Κανένα αγαθό δεν ταιριάζει στα φίλτρα σας.

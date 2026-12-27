@@ -25,11 +25,12 @@ import { QUESTION_COUNT, NO_CLASS_INDEX, displayQuestion, pickQuestionIndices, a
 // instant advance rather than a dead screen.
 const QANIM_STUCK_MIN_MS = 2000;
 const QANIM_STUCK_PAD_MS = 1000;
-import { ADVANTAGE_KEYS, DISADVANTAGE_KEYS, ONLY_ONE_KEYS, MAX_ITEMS, secondaryListFor, advDisAdjustment, cannotAdd, totalAdjust, parseCareerData } from '../systems/specialAdvantages.js';   // U20b
+import { ADVANTAGE_KEYS, DISADVANTAGE_KEYS, ONLY_ONE_KEYS, MAX_ITEMS, secondaryListFor, advDisAdjustment, cannotAdd, totalAdjust, parseCareerData, mageryUnbacked, MAGERY_NEEDS_INCREASED } from '../systems/specialAdvantages.js';   // U20b
 import { HP_MIN, HP_MAX, HP_DEFAULT, DIFFICULTY_MIN, DIFFICULTY_MAX, FREE_EDIT_MIN, FREE_EDIT_MAX, STAT_DEFAULT, difficultyPoints, availableSkills, buildCustomCareer, classAffinityIndex, repClick, repStep, repPointsToDistribute, HELP_TOPICS, parseCustomClassDoc } from '../systems/customClass.js';   // U20a; UXB1-H: the class document
 import { damageModifier, maxEncumbrance, magicResist, toHitModifier, hitPointsModifier, healingRateModifier } from '../combat/formulas.js';   // U10: the derived block
 import { tagEffect, biographySkillBonuses, digestRepChanges } from '../systems/biography.js';   // S3e
-import { fullName, getNameBank, GENDERS } from '../characters/nameHelper.js';   // U15
+import { GENDERS } from '../characters/nameHelper.js';
+import { raceFullName } from '../characters/personNames.js';   // U15
 import { srand } from '../formats/dfRandom.js';   // AUDIT 17j F1: the name screen's reseed
 import { buildBackstory, repBoxRows, bonusPointsRows } from './chargenArt.js';   // U13 / U16
 import { RACE_TEMPLATES, FACES_PER_RACE } from '../systems/races.js';   // S3c/U9
@@ -946,6 +947,11 @@ export class ChargenFlow {
         c.pickList = null;
         return;
       }
+      // and a magery disadvantage with no Increased Magery taken closes it the same way
+      if (mageryUnbacked([{ primary: key }, ...this._advList(), ...this._advOther()])) {
+        c.pickList = null;
+        return;
+      }
       const secondary = secondaryListFor(key);
       if (!secondary) {
         const item = { primary: key, secondary: '', difficulty: advDisAdjustment(key, '') };
@@ -984,12 +990,18 @@ export class ChargenFlow {
 
   /** AdvantageLabel_OnMouseClick (:436-460): a click on a row REMOVES
    *  that item, and removing an Increased Magery restores the spell
-   *  point multiplier to its default. */
+   *  point multiplier to its default. The magery disadvantages go with
+   *  it, since a class takes them only beside it (MAGERY_NEEDS_INCREASED). */
   advRemove(index) {
     const c = this.custom;
     const list = this._advList();
     if (index < 0 || index >= list.length) return;
     list.splice(index, 1);
+    if (mageryUnbacked([...c.advantages, ...c.disadvantages])) {
+      for (let i = c.disadvantages.length - 1; i >= 0; i--)
+        if (MAGERY_NEEDS_INCREASED.includes(c.disadvantages[i].primary)) c.disadvantages.splice(i, 1);
+      c.disadvantageAdjust = totalAdjust(c.disadvantages);
+    }
     this._advUpdateAdjust();
   }
 
@@ -2091,7 +2103,9 @@ export class ChargenFlow {
    *  (DaggerfallAudioSource.PlayOneShot(uint), :232-238) rather than a
    *  private getRecordIndex here - ONE DFU MEMBER, ONE EXPORT. */
   _playRaceClip() {
-    audio.playOneShotId(RACE_TEMPLATES[this.raceIndex]?.clipId, 1);
+    if (RACE_TEMPLATES[this.raceIndex]?.clipId != null) {
+      audio.playOneShotId(RACE_TEMPLATES[this.raceIndex]?.clipId, 1);
+    }
   }
 
   applyHit(hit) {
@@ -2256,7 +2270,7 @@ export class ChargenFlow {
       // U15: NameHelper.FullName over the race's bank
       // (CreateCharNameSelect.cs:166-171). The classic wizard order
       // means the race and gender are both already chosen.
-      this.name = fullName(getNameBank(this.race.key), this.gender === 'female' ? GENDERS.Female : GENDERS.Male);
+      this.name = raceFullName(this.race.key, this.gender === 'female' ? GENDERS.Female : GENDERS.Male);
       return true;
     }
     return false;

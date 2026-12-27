@@ -290,6 +290,7 @@
 // The 64 global variables (classic SAVEVARS.DAT state) live here and
 // reach tasks through quest.hooks.globalVars.
 
+import { isStoryName, storyOff } from './storyOff.js';
 import { Parser } from './parser.js';
 import { globalVarsTable } from './tables.js'; // STORY-AGAIN (AUDIT QA3): a step's globals, by name
 import { spineOwed, spineRecord, SPINE, SPINE_OPENER, SPINE_CURSE, SPINE_CHECK_TICKS } from './mainSpine.js'; // MAIN-SPINE: the main quest's backbone kept
@@ -844,6 +845,7 @@ export class QuestMachine {
    *  parse answers null and nothing starts, which is ParseQuest's own
    *  swallow-all contract. AUDIT 24 (the seven-slice sweep). */
   startQuestByName(questName, factionId = 0, opts = {}) {
+    if (storyOff() && isStoryName(questName)) return null;   // STORY-OFF
     const single = this.standingSingle(questName);
     if (single) return single;
     const lines = this.deps.getQuestSourceLines?.(questName);
@@ -859,6 +861,7 @@ export class QuestMachine {
 
   /** Schedule by quest name through the data seam. */
   scheduleQuestByName(questName, factionId = 0, opts = {}) {
+    if (storyOff() && isStoryName(questName)) return null;   // STORY-OFF
     const lines = this.deps.getQuestSourceLines?.(questName);
     if (!lines) {
       console.warn(`[quest] no source for quest ${questName}`);
@@ -1033,6 +1036,7 @@ export class QuestMachine {
    *  reaches a Person through one - hide npc first among them, which
    *  the corpus fires at startup all over - operated on nothing. */
   startQuestImmediate(quest) {
+    if (storyOff() && isStoryName(quest?.questName)) return null;   // STORY-OFF: the one door every quest starts through
     quest.start();
     adoptLinkedDungeonSize(quest, this); // AUDIT DELVE E5: where the medium size is either side, the size its markers know
     this.deps.addQuestTopics?.(quest);
@@ -2286,7 +2290,7 @@ export class QuestMachine {
   /** MAIN-SPINE (systems/quest/mainSpine.js): a game owed its backbone has it started - a parse that fails again (the
    *  world's faction records still away) is asked again at the next check. Answers whether one was scheduled. */
   keepSpine() {
-    if (!spineOwed(this)) return false;
+    if (storyOff() || !spineOwed(this)) return false;   // STORY-OFF
     // AUDIT FB1026d A6: said once a page that it is owed and failed, and once that it started - never every check
     const lines = this.deps.getQuestSourceLines?.(SPINE);
     let quest = null,
@@ -2493,6 +2497,26 @@ export class QuestMachine {
       }
     }
     return refuse ? (refuse(quest) ?? null) : null;
+  }
+
+  /**
+   * Each unfinished quest with a Place on a site `moved` answers (ground the land under it no longer holds) ends the way
+   * an error ends one (removeQuest): its quest items leave the pack and its links go, with no reputation and no journal
+   * entry. A quest set aside ends too. The world's own quests and a quest already ending are left. A shared copy leaves
+   * the party's step first, so it is not filed as a finished share. Answers the quests ended.
+   * @param {(site: any) => boolean} moved
+   */
+  endQuestsOnMovedGround(moved) {
+    const ended = [];
+    for (const quest of [...this.quests.values()]) {
+      if (quest.questComplete || quest.questTombstoned || quest.ticksToEnd > 0 || isProtectedQuest(quest)) continue;
+      if (![...quest.resources.values()].some((r) => r?.isPlace && r.siteDetails && moved(r.siteDetails))) continue;
+      if (this.sharedCandidateNamed(quest.questName) === quest) this.sharedQuestNames.delete(quest.questName);
+      this.removeQuest(quest);
+      ended.push(quest);
+    }
+    if (ended.length) this.deps.forceTopicListsUpdate?.();
+    return ended;
   }
 
   /**
