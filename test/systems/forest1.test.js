@@ -3,6 +3,7 @@
 // (world/terrain/terrainNature.js layoutForests), behind the Features row
 // `realForests`. Off - and on a desert - DFU's scatter is untouched.
 
+import '../fullTrees.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

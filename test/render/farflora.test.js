@@ -4,6 +4,7 @@
 // ring), drawn as a canopy in the trees' own art over the near ground's own tiles (render/farFlora.js), raised to their
 // height and grained into crowns and groves by the far ring's program (render/horizonHaze.js FLORA_GLSL). Pinned with no
 // game data, on the landforms' synthetic world (test/landformWorld.mjs).
+import '../fullTrees.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

@@ -541,7 +541,7 @@ test('GRAHT1: the wiring - the jungle host builds it on the canopy\'s zones (?gr
   assert.ok(pb.indexOf('if (grahtStood) coverItems.push(...grahtStood.bodies);') < pb.indexOf('collider.cover.add(key, coverItems.slice(i, i + COVER_SLICE), coverT);'), 'filed with the pixel\'s cover');
   assert.match(pb, /\n\s+grahtOaks: grahtStood\?\.set \?\? null,   \/\/ GRAHT1: its graht-oaks/, 'the built entry carries them');   // PIN MOVED (TESA-LANDS' merge): the seat's call carries the same words now, so the entry's own line
   const tg = read('src/world/terrain/terrainGen.js');
-  assert.match(tg, /const \{ flats: nature, pairs: roadside, graht \} = jungleLayout\(/);
+  assert.match(tg, /const \{ flats: laid, pairs: roadside, graht \} = jungleLayout\(/);
   assert.match(tg, /net: roads, canopy: jungle\.canopy \?\? null \} : null \}\);/);
   assert.match(tg, /\n\s+graht,   \/\/ GRAHT1/);
   const jh = read('src/scenes/jungleHost.js');

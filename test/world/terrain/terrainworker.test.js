@@ -7,6 +7,7 @@
 // the reader's own buffer - the RA1 law) and answers a FIFO in order,
 // and the worker shell imports only pure modules.
 
+import '../../fullTrees.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

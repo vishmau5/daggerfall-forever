@@ -3,6 +3,7 @@
 // same law (world/terrain/floraCover.js landsFloraSpec, bandTreesPixel; render/farFlora.js the zone's art and ground;
 // render/farTrees.js a band tree's own archive). The continent past the Bay is the authored one (its ground no file's), so
 // the landforms' synthetic world stands for the map: no ARENA2 is read here.
+import '../fullTrees.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
