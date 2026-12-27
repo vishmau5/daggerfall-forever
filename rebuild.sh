@@ -2,6 +2,7 @@
 # Rebuild everything after a source change: patches, web build, APK.
 # Run from the repo root:  bash rebuild.sh   (or, since update 100, just:  bash build-apk.sh)
 set -euo pipefail
+export NODE_OPTIONS=--max-old-space-size=4096
 
 # Update 100: teach build-apk.sh to build everything when it is run on its own (once; it is left alone after that).
 if [ -f build-apk.sh ] && ! grep -q 'BUILD-ALL (update 100)' build-apk.sh; then

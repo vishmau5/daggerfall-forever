@@ -202,3 +202,4 @@ yarn-error.log*
 *.jks
 /merge-0.9.1.mjs
 /kings.mjs
+/cool-memory.mjs
