@@ -63,7 +63,7 @@ export function joinParts(/** @type {any[]|undefined} */ a, /** @type {any[]|und
 
 /**
  * `S()`, `me()`, `name()`, `place(k)`, `today()`, `at()`, `region()`, `alive()` the player's; `cleanWar(w)` a war read or null, `warId(w)`;
- * told of: `onLord(k, was, now, tie)`, `onWar(w)`, `onOver(m, from)`, `onField(m, from)`, `onBand(k, n)`, `onVassal(k, name)`.
+ * told of: `onLord(k, was, now, tie)`, `onWar(w)`, `onOver(m, from)`, `onField(m, from)`, `onBand(k, n)`, `onVassal(k, name)`, `onKing(w)` a kings' war; `kings()` says those known here.
  * @param {any} c
  */
 export function createTownShare(c) {
@@ -132,6 +132,7 @@ export function createTownShare(c) {
     const ok = isObj(w) ? c.cleanWar(w) : null;
     if (ok) c.onWar(ok);
   });
+  coopOnWord('townking', (/** @type {string} */ _f, /** @type {any} */ w) => { if (isObj(w)) c.onKing(w); });
   coopOnWord('townband', (/** @type {string} */ _f, /** @type {any} */ m) => { if (typeof m?.k === 'string' && BAND.test(m.k) && Number.isInteger(m.n) && m.n > 0) c.onBand(m.k, Math.min(m.n, 60)); });
   coopOnWord('townsworn', (/** @type {string} */ _f, /** @type {any} */ m) => { if (typeof m?.k === 'string' && KEY.test(m.k)) c.onVassal(m.k, String(m.n ?? '?').slice(0, 40)); });
   coopOnWord('townfield', (/** @type {string} */ from, /** @type {any} */ m) => {
@@ -146,6 +147,7 @@ export function createTownShare(c) {
     const t = Object.entries(S().rec).filter(([, r]) => r.r > 0 || r.l?.me);
     if (t.length) coopSend('towns', { o: me(), t });
     for (const w of S().wars) coopSend('townwar', w);
+    c.kings?.();
   });
   const live = (/** @type {any} */ f) => f && coopHas(f.from) && now() - f.t < FIELD_GONE_MS;
   return {
@@ -178,6 +180,7 @@ export function createTownShare(c) {
       if (t.length) coopSend('towns', { o: me(), t });
     },
     war: (/** @type {any} */ w) => coopSend('townwar', w),
+    king: (/** @type {any} */ w) => coopSend('townking', w),
     over: (/** @type {string} */ id, /** @type {any} */ end = null) => coopSend('townwar', { over: id, ...(end ? { end } : {}) }),
     band: (/** @type {string} */ k, /** @type {number} */ n) => coopSend('townband', { k, n }),
     sworn: (/** @type {string} */ k) => coopSend('townsworn', { k, n: c.name() }),

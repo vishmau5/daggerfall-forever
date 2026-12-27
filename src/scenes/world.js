@@ -577,6 +577,7 @@ import { createSerpentLink } from '../net/serpent/serpentLink.js'; import { read
 import { createSerpentHost } from './serpentHost.js';   // SERPENT1: the client's half of the fight - the `in`, the volleys, the blows on my ship, the coil and the whirl
 import { createInvasionField, invasionFightHere } from './invasionField.js';   // CITY-EVENTS: an invasion on this screen
 import { createCityEvents } from '../systems/cityEvents/cityEvents.js';   // CITY-EVENTS: an invasion or a dragon attack near the player, by itself
+import { crownRulerFactionId } from '../systems/crownHall.js';   // TOWN-POLITICS: the thrones' own rulers
 import { createTownPolitics, TOWN_LAW_CRIME } from '../systems/politics/townPolitics.js';   // TOWN-POLITICS: every settlement's lord, soldiers, laws, votes and wars
 import { createTownHallWindow } from '../ui/enhanced/enhancedTownHall.js';
 import { createTownHud } from '../ui/townHud.js';
@@ -26706,7 +26707,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     solo: citySolo, on: () => getPref('townPolitics') !== false, day: () => Math.floor(skyMinutes() / 1440), minute: () => skyMinutes() % 1440, places: _townPlaces,
     here: () => ((modes?.mode ?? 'exterior') !== 'dungeon' && playerSpawned && _musicInLocationRect() ? (({ x, y }) => ({ px: x, py: y }))(playerTravelPixel()) : null),
     outdoors: () => cityStreet() && walkMode && !wildTravelling() && !travelOptions?.isTravelActive, busy: () => townTalk.overlayActive,
-    region: () => _questRegionIndex() ?? -1, regionName: (r) => REGION_NAMES[r] ?? 'the Iliac Bay', rulesRegion: (r) => lordOf() != null && lordOf() === r,
+    region: () => _questRegionIndex() ?? -1, regionName: (r) => REGION_NAMES[r] ?? 'the Iliac Bay', rulesRegion: (r) => lordOf() != null && lordOf() === r, ruler: (r) => { if (!townTalk.factionDict) Promise.resolve(townTalk.ensureFactions?.()).catch(() => {}); const id = crownRulerFactionId(townTalk.factionDict, r); return id == null ? null : townTalk.factionDict.get(id)?.name ?? null; },
     who: () => soloSub(characterIdOf(playerEntity)), name: () => playerEntity.name || t('dff.town.nameless', 'Adventurer'), level: () => effectiveLevel(playerEntity), personality: () => liveStat(playerEntity, 'personality'),
     speech: () => Math.max(skillValue(playerEntity, SKILLS.Etiquette), skillValue(playerEntity, SKILLS.Streetwise)),
     pay: (n) => { if (totalGoldAmount(playerEntity) < n) return false; deductGold(playerEntity, n); return true; }, give: (n) => addGoldPieces(playerEntity, n),

@@ -9,6 +9,8 @@ import { mix } from '../cityEvents/cityEventLaw.js';
 import * as L from './townLaw.js';
 import * as C from './courtLaw.js';
 import * as U from './cultureLaw.js';
+import { SCORE, subjectOf } from './crownLaw.js';
+import { RECRUIT_DAYS } from './growthLaw.js';
 
 export const freshCourt = () => ({ tr: /** @type {number[]} */ ([]), op: /** @type {Record<string, any>} */ ({}), known: /** @type {Record<string, number>} */ ({}), hooks: /** @type {Record<string, any>} */ ({}),
   claim: /** @type {Record<string, number>} */ ({}), wed: /** @type {Record<string, number>} */ ({}), plots: /** @type {any[]} */ ([]) });
@@ -51,7 +53,7 @@ export function createHouse(c) {
     t('dff.town.seTraitor', 'sells secrets to a rival court'), t('dff.town.seCoward', 'fled a battle and hid it'), t('dff.town.seImposter', 'is not of the blood at all')];
   const RANK = () => [t('dff.town.rk0', 'Commoner'), t('dff.town.rk1', 'Lord'), t('dff.town.rk2', 'Baron'), t('dff.town.rk3', 'Count'), t('dff.town.rk4', 'Duke'), t('dff.town.rk5', 'King')];
   const PLOT = () => ({ sway: t('dff.town.plSway', 'Win their friendship'), spy: t('dff.town.plSpy', 'Search for a secret'), hook: t('dff.town.plHook', 'Bring them into your debt'), claim: t('dff.town.plClaim', 'Forge a claim to the seat'), murder: t('dff.town.plMurder', 'Have them killed'),
-    informant: t('dff.town.plInformant', 'Place an informant among their knights'), scandal: t('dff.town.plScandal', 'Stage a scandal at court, for blackmail'), sabotage: t('dff.town.plSabotage', 'Burn their stores by night'), falseflag: t('dff.town.plFalse', 'Attack under a false flag'), merchants: t('dff.town.plMerchants', 'Hide spies among their merchants'), ring: t('dff.town.plRing', 'Set up a smuggler ring') });
+    informant: t('dff.town.plInformant', 'Place an informant among their knights'), scandal: t('dff.town.plScandal', 'Stage a scandal at court, for blackmail'), sabotage: t('dff.town.plSabotage', 'Burn their stores by night'), recruit: t('dff.town.plRecruit', 'Sabotage their recruiting'), falseflag: t('dff.town.plFalse', 'Attack under a false flag'), merchants: t('dff.town.plMerchants', 'Hide spies among their merchants'), ring: t('dff.town.plRing', 'Set up a smuggler ring') });
   const SIDES = () => ({ crown: t('dff.town.crowns', 'Crowns'), forebear: t('dff.town.forebears', 'Forebears') });
   const JOB = () => ({ none: t('dff.town.jbNone', 'no office'), marshal: t('dff.town.jbMarshal', 'marshal'), steward: t('dff.town.jbSteward', 'steward'), spymaster: t('dff.town.jbSpy', 'spymaster') });
   const HEIR = () => ({ choice: t('dff.town.hlChoice', "the head's choice"), eldest: t('dff.town.hlEldest', 'the eldest'), vote: t('dff.town.hlVote', 'a family vote') });
@@ -108,6 +110,7 @@ export function createHouse(c) {
     if (S().ties[k]?.tr) put(t('dff.town.whyTrade', 'Your trade'), 8);
     put(t('dff.town.whySide', 'The side you took'), U.sideThinks(K().side, c.culture(k)));
     if (S().ties[k]?.v) put(t('dff.town.whyVassal', 'Bound to serve you'), -10);
+    put(t('dff.town.whyFear', 'Your aggressive expansion'), -c.crown().fear(place(k).region) * 0.4);
     if (dip().enemy(k)) put(t('dff.town.whyWar', 'You are enemies'), -40);
     if (rec(k)?.l?.kin) put(t('dff.town.whyKin', 'Your own blood'), 40);
     return out;
@@ -207,6 +210,7 @@ export function createHouse(c) {
     else if (x.kind === 'sabotage') {
       const n = Math.ceil(men(k) * 0.25), war = S().wars.find((/** @type {any} */ w) => w.a === k && mine(w.b));
       if (n) c.spend(k, n);
+      c.crown().blow(k, SCORE.burn);
       if (war) c.callOff(k);
       tell(k);
       news(t('dff.town.plotSabotage', 'The stores of {town} burn all night. {n} of its soldiers are gone.', { town, n }) + (war ? ` ${t('dff.town.plotSabWar', 'Its march on you is called off.')}` : ''), true);
@@ -216,6 +220,7 @@ export function createHouse(c) {
       else news(t('dff.town.plotFalseNone', '{town} was struck, but found nobody to blame.', { town }), true);
     } else if (x.kind === 'merchants') { K().spies = Math.max(K().spies ?? 0, today()) + U.SPIES_DAYS; news(t('dff.town.plotMerchants', 'Your merchants know what {town} pays and to whom. Your towns earn a tenth more for {d} days.', { town, d: U.SPIES_DAYS }), true); }
     else if (x.kind === 'ring') { K().rings = { ...(K().rings ?? {}), [k]: today() }; news(t('dff.town.plotRing', 'Smugglers work for you in {town}. Their gold waits for you under Intrigue.', { town }), true); }
+    else if (x.kind === 'recruit') { c.open_(k).nr = today() + RECRUIT_DAYS; c.crown().blow(k, SCORE.burn); tell(k); news(t('dff.town.plotRecruit', 'Your spies tell every young man of {town} what happened to the last ones. Nobody joins its soldiers for {d} days.', { town, d: RECRUIT_DAYS }), true); }
     else if (x.kind === 'murder') {
       unseat(k, p);
       delete K().hooks[p]; delete K().op[p];
@@ -252,7 +257,7 @@ export function createHouse(c) {
       if (mine(k)) { delete S().ties[k].v; continue; }
       if (!seat || (opinion(k) <= -30 && mix(L.seedOf(place(k)), d) % 100 < 8)) { delete S().ties[k].v; news(t('dff.town.vassalOut', '{town} serves you no more.', { town: nameOf(k) }), true); continue; }
       const p = place(k), r = rec(seat);
-      r.g = (r.g ?? 0) + Math.round(L.incomeOf(p, { ...(rec(k) ?? {}), l: undefined }, d) * C.VASSAL_GIVES);
+      r.g = (r.g ?? 0) + Math.round(L.incomeOf(p, { ...(rec(k) ?? {}), l: undefined }, d) * subjectOf(S().ties[k].v).gold);
     }
     for (const k of myTowns()) { const n = C.does(mineTraits(), 'rep') - (over() ? 0.15 : 0); if (n) addRep(k, n); }
     // the family
@@ -272,11 +277,16 @@ export function createHouse(c) {
     }
   }
   function plotAgainst(/** @type {string} */ k, /** @type {string} */ foe) {
-    const p = /** @type {number} */ (person(foe)), who = c.lordName(lord(foe), place(foe).region), town = nameOf(foe);
+    const p = /** @type {number} */ (person(foe)), who = c.lordName(lord(foe), place(foe).region), town = nameOf(foe), d_ = mix(today(), p);
     const stopped = eyes(foe) || roll() * 100 < guard();
     if (stopped) {
       K().hooks[p] = { s: 1 };
       news(t('dff.town.foePlotStopped', 'Your people have caught a plot of {who} of {town} against you. You hold the proof: a strong hook.', { who, town }), true);
+      return;
+    }
+    if (d_ % 4 === 1 && !((rec(k)?.nr ?? 0) > today())) {   // spies among the recruits
+      c.open_(k).nr = today() + 15; tell(k);
+      news(t('dff.town.foeRecruit', 'Nobody in {town} will take up arms. Somebody\'s spies are at work there. Hunt them down under Army and news.', { town: nameOf(k) }), true);
       return;
     }
     if (U.redguard(c.culture(foe)) && roll() < 0.5) {   // Hammerfell's way
@@ -306,7 +316,7 @@ export function createHouse(c) {
   function plotPage(/** @type {string} */ k) {
     const p = person(k);
     if (p == null) return;
-    const kinds = /** @type {(keyof typeof C.PLOTS)[]} */ (Object.keys(C.PLOTS)).filter((x) => (x !== 'spy' || !K().known[p]) && (x !== 'hook' || !K().hooks[p]) && (x !== 'claim' || !K().claim[k]) && U.plotFits(x, c.culture(k)) && (x !== 'informant' || !eyes(k)) && (x !== 'scandal' || !K().hooks[p]?.s) && (x !== 'falseflag' || rival(k)) && (x !== 'ring' || (!K().rings?.[k] && rings().length < U.RINGS_MOST)) && !(x === 'murder' && rec(k)?.l?.kin));
+    const kinds = /** @type {(keyof typeof C.PLOTS)[]} */ (Object.keys(C.PLOTS)).filter((x) => (x !== 'spy' || !K().known[p]) && (x !== 'hook' || !K().hooks[p]) && (x !== 'claim' || !K().claim[k]) && U.plotFits(x, c.culture(k)) && (x !== 'informant' || !eyes(k)) && (x !== 'scandal' || !K().hooks[p]?.s) && (x !== 'falseflag' || rival(k)) && (x !== 'recruit' || !((rec(k)?.nr ?? 0) > today())) && (x !== 'ring' || (!K().rings?.[k] && rings().length < U.RINGS_MOST)) && !(x === 'murder' && rec(k)?.l?.kin));
     list([t('dff.town.plotHead', 'What do you plan for {who} of {town}?', { who: c.lordName(lord(k), place(k).region), town: nameOf(k) }), t('dff.town.plotHow', 'Speech, stealth, a deceitful nature and a good spymaster help. All but the first anger them if found out.')],
       kinds.map((x) => [t('dff.town.plotRow', '{plot} ({g} gold, about {d} days, {o} in 100)', { plot: /** @type {any} */ (PLOT())[x], g: Math.round(L.kindOf(place(k)).fee * C.PLOTS[x].cost), d: Math.ceil(100 / C.plotStep(x, power())), o: oddsAt(x, k, p) }), () => startPlot(k, x)]));
   }
@@ -324,7 +334,7 @@ export function createHouse(c) {
     if (hook.s && !S().ties[k]?.v && rank() > C.seatRank(place(k))) rows.push([t('dff.town.hkFealty', 'Demand that they serve you'), () => { spent(); bind(k); }]);
     list([hook.s ? t('dff.town.hkStrong', 'You hold a strong hook on them. It can be used again after {d} days.', { d: C.HOOK_REST }) : t('dff.town.hkWeak', 'They owe you one favour.')], rows);
   }
-  const bind = (/** @type {string} */ k) => { const x = (S().ties[k] ??= {}); x.v = 1; x.a = 1; delete x.e; c.sworn?.(k); if (rep(k) < 10) setRep(k, 10); news(t('dff.town.vassalIn', '{town} swears to serve you: a share of its taxes, and its soldiers when you call.', { town: nameOf(k) }), true); };
+  const bind = (/** @type {string} */ k) => { const x = (S().ties[k] ??= {}); x.v = x.v || 1; x.a = 1; delete x.e; c.sworn?.(k); if (rep(k) < 10) setRep(k, 10); news(t('dff.town.vassalIn', '{town} swears to serve you: a share of its taxes, and its soldiers when you call.', { town: nameOf(k) }), true); };
   /** Rows for the page of another lord. */
   function rowsFor(/** @type {string} */ k) {
     const p = person(k), rows = /** @type {[string, () => void][]} */ ([]), pl = place(k);
@@ -352,13 +362,14 @@ export function createHouse(c) {
       }]));
     }]);
     if (!S().ties[k]?.v && myTowns().length && !dip().enemy(k)) {
-      const up = rank() - C.seatRank(pl), odds = C.fealtyChance(opinion(k), myTowns().reduce((/** @type {number} */ s2, /** @type {string} */ x) => s2 + men(x), 0), men(k), up);
+      const up = rank() - C.seatRank(pl), odds = C.fealtyChance(opinion(k) + (c.crown().trust(p) - 40) / 2, myTowns().reduce((/** @type {number} */ s2, /** @type {string} */ x) => s2 + men(x), 0), men(k), up);
       if (up >= 1) rows.push([t('dff.town.rwFealty', 'Ask them to serve you ({o} in 100)', { o: odds }), () => {
         if (!c.once(k, 'bind')) return;
         c.doing(k, 'bind');
         if (roll() * 100 < odds) bind(k); else { opinionAdd(p, -6); o.say(t('dff.town.fealtyNo', '"I kneel to nobody of your rank." Be greater, or better liked.')); }
       }]);
     } else if (S().ties[k]?.v) rows.push([t('dff.town.rwFree', 'Release them from your service'), () => { delete S().ties[k].v; opinionAdd(p, 20); news(t('dff.town.vassalOut', '{town} serves you no more.', { town: nameOf(k) }), true); }]);
+    rows.push(...c.crown().rowsFor(k));
     return rows;
   }
   function grant() {

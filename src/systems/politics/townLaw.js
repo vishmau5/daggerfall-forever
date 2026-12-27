@@ -9,6 +9,7 @@
 //   g      its treasury                    c    this term's campaign: { term, me: { [who]: { n, pts } }, back: [0,0,0] }
 //   d      the last day counted            r    the record's turn (co-op: the later one stands)
 import { mix } from '../cityEvents/cityEventLaw.js';
+import { techDoes, techsOf } from './growthLaw.js';
 import { wildMen } from './realmLaw.js';
 import { diluted, housed, skillOf } from './townWorks.js';
 import * as V from './villageLaw.js';
@@ -143,8 +144,8 @@ export function warOfDay(/** @type {number} */ region, /** @type {Place[]} */ pl
 
 /** One day over a record: the fallen replaced, the treasury filled. Changes it in place. */
 export function dayOver(/** @type {Place} */ p, /** @type {any} */ rec, /** @type {number} */ day, trade = 0) {
-  if (rec.v != null) { rec.v += Math.ceil(folkOf(p) * 0.01); if (rec.v >= folkOf(p)) delete rec.v; }
-  if (rec.s != null) {
+  if (rec.v != null) { rec.v += Math.ceil(folkOf(p) * 0.01 * (1 + techDoes(techsOf(p, rec, day), 'grow'))); if (rec.v >= folkOf(p)) delete rec.v; }
+  if (rec.s != null && !(rec.nr > day)) {   // no new men where spies spoil the recruiting
     const most = menMost(p, lawsOf(p, rec, day), rec), new_ = Math.min(Math.max(0, most - rec.s), Math.ceil(menOf(p) * 0.04 * housed(rec)));
     rec.q = diluted(skillOf(rec), rec.s, new_) || undefined;
     if (rec.q === undefined) delete rec.q;
@@ -176,7 +177,7 @@ export function holdElection(/** @type {Place} */ p, /** @type {any} */ rec, /**
   return { won, was, same, list };
 }
 /** Whether a record says nothing any more. */
-export const isPlain = (/** @type {any} */ rec) => !['s', 'v', 'l', 'w', 'own', 'g', 'c', 'b', 'bq', 'bs', 'q', 'j', 'st', 'hr', 'cp', 'fm', 'up', 'sf', 'vf', 'ls', 'el'].some((k) => rec[k] != null);
+export const isPlain = (/** @type {any} */ rec) => !['s', 'v', 'l', 'w', 'own', 'g', 'c', 'b', 'bq', 'bs', 'q', 'j', 'st', 'hr', 'cp', 'fm', 'up', 'sf', 'vf', 'ls', 'el', 'tc', 'tq', 'fa', 'nr'].some((k) => rec[k] != null);
 
 // ---- diplomacy
 export const MOVES_REACH = 24;      // map pixels a trade route or an ally's soldiers cross
