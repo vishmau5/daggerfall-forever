@@ -368,7 +368,7 @@ test('SKYRIM-AURORA THE SKY CONTROLLER: built on the enhanced lane alone at the 
   assert.match(shared, /const aurora = enhancedLane \? createAuroraHost\(gl, params, \{ quality: cloudQuality \}\) : null;/);
   assert.match(shared, /weatherRowNow = easeWeather\(weatherRowNow, want, easeDt\);\s*weatherRowNow\.wind = windModel\.vector\(\);(\s*\/\/[^\n]*)*\s*aurora\?\.use\(minuteOfDay, skyNow, weatherRowNow\.cover, \(dynamic \? showNightSky : true\) && !sunbabyOn && !\(sunbabyW > 0\) && !\(redMoonW > 0\), !cloudsShown, nowMin\);/, 'the sun baby\'s flower sky puts it out');
   assert.match(shared, /weatherJump\(\) \{[^}]*clouds\?\.jump\(\);[^\n]*\n\s*aurora\?\.jump\(\);/);
-  assert.match(shared, /\(enhancedSky \?\? dynamicSky \?\? sky\)\.draw\(yaw, pitch, fovY, aspect\);\s*aurora\?\.draw\(yaw, pitch, fovY, aspect, viewport, 1 - brassW\);[^\n]*\n(\s*\/\/[^\n]*\n)*\s*skyViewport = viewport;\s*clouds\?\.update\(viewport\);\s*cloudsShown\?\.draw/);
+  assert.match(shared, /\(enhancedSky \?\? dynamicSky \?\? sky\)\.draw\(yaw, pitch, fovY, aspect\);\s*aurora\?\.draw\(yaw, pitch, fovY, aspect, viewport, 1 - brassW\);[^\n]*\n(\s*\/\/[^\n]*\n)*\s*skyViewport = viewport;\s*if \(marched\) marched = false; else clouds\?\.update\(viewport\);[^\n]*\s*cloudsShown\?\.draw/);
   for (const host of ['src/scenes/world.js', 'src/scenes/exterior.js']) {
     assert.ok(!/aurora/i.test(rd(host)), `${host} carries none of it`);
     assert.match(rd(host), /lightStreetAt\(r, light, sky\.moonlight\(clockMinute\), SUN_RIG_COLOR\);/, `${host}: the view out's light at its clock minute`);

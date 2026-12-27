@@ -206,7 +206,8 @@ test('PROP-BODIES the index: a body is filed beside the cover, never in it - no 
   assert.equal(cover.hit([1, 1, 0], [0, 0, 1], 20), Infinity, 'a ray straight through the body meets nothing');
   const found = [];
   cover.near([1.5, 0, 5], 0.35, (it, x, y, z) => found.push([it, x, y, z]));
-  assert.deepEqual(found, [[b, 1, 0, 5]], 'once, its foot in the world\'s frame');
+  assert.equal(found[0][0].c, b.c, 'its foot by reference (a felled tree\'s sinks it)');
+  assert.deepEqual(found, [[{ ...b, nature: !!b.nature }, 1, 0, 5]], 'once, its foot in the world\'s frame');
   found.length = 0;
   cover.near([1.8, 0, 5], 0.35, (it) => found.push(it));
   assert.equal(found.length, 0, 'past its reach');

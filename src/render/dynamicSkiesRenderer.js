@@ -777,6 +777,13 @@ void main() {
  *  (render/bootPrograms.js). */
 export const DYNAMIC_SKIES_PROGRAMS = /** @type {ReadonlyArray<readonly [string, string]>} */ (Object.freeze([[VS, FS]]));
 
+/** STARS-ASKED (Daggerfall Ultimate): the star fields and their masks, the big pictures of the sky (21 MB each on the graphics
+ *  chip, and a sky shows one pair of three). They come at the first dusk (or night) whose sky names them, and one no
+ *  sky has shown for STARS_KEEP_MS is let go. */
+export const isStarField = (/** @type {string} */ name) => /stars/i.test(name) && !/noise|highlight/i.test(name);
+export const STARS_KEEP_MS = 300000, STARS_AHEAD = 0.2;
+const STAR_SLOTS = Object.freeze(['_StarTex', '_StarTwinkleTex', '_TwinkleTex']);
+
 /** The pass. Textures arrive through `setTexture(name, image)` as the
  *  vendored files load; until one lands its slot shows the shader's own
  *  default ("black", "bump", "white"). */
@@ -820,6 +827,9 @@ export class DynamicSkiesRenderer {
     this.clearColor = new Float32Array([0.4667, 0.5137, 0.7176]);   // FogSunny's day colour until the first state
     this.fillColor = new Float32Array([0.4667, 0.5137, 0.7176]);
     this.state = null;
+    /** STARS-ASKED: the host's loader of one named picture, or null (every picture is handed over by the host) */
+    this.wants = null;
+    this._asked = new Map();   // a star picture -> when a sky last named it
     this._c3 = new Float32Array(3);
     this._c4 = new Float32Array(4);
   }
@@ -858,9 +868,25 @@ export class DynamicSkiesRenderer {
    *  clearColor } from dynamicSkiesState. Cheap: a reference. */
   setState(state) {
     this.state = state;
+    // PERF-SKY1's rule is that no star is read before its sky's NightStartHeight: asked for a good while ahead of it
+    if (this.wants && state?.mat) this._stars(state.mat, Date.now(), state.sunDir[1] < (state.mat._NightStartHeight ?? MATERIAL_DEFAULTS._NightStartHeight ?? 0) + STARS_AHEAD);
     if (state.clearColor) {
       this.clearColor[0] = state.clearColor[0]; this.clearColor[1] = state.clearColor[1]; this.clearColor[2] = state.clearColor[2];
       this.fillColor.set(this.clearColor);
+    }
+  }
+
+  /** STARS-ASKED: ask for the star pictures this sky names, and let go of one long unnamed. */
+  _stars(mat, now, dusk) {
+    if (dusk) for (const slot of STAR_SLOTS) {
+      const name = mat[slot] ?? MATERIAL_DEFAULTS[slot];
+      if (!name || !isStarField(name)) continue;
+      if (!this._asked.has(name)) this.wants(name);
+      this._asked.set(name, now);
+    }
+    for (const [name, at] of this._asked) if (now - at > STARS_KEEP_MS && this.textures.has(name)) {
+      this.gl.deleteTexture(this.textures.get(name));
+      this.textures.delete(name); this._asked.delete(name);
     }
   }
 

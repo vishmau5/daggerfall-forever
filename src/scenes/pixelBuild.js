@@ -1481,6 +1481,10 @@ export function createPixelBuild(host) {
       if (i) await breather.breathe();
       collider.cover.add(key, coverItems.slice(i, i + COVER_SLICE), coverT);
     }
+    // BODY-COLUMNS (Daggerfall Ultimate): the index has its own copy. This build's scope lives as long as the pixel (coverT, above, is
+    // made in it), and its list with it - three objects a tree - so what a re-skin reads is kept and the rest let go
+    const skinCover = coverItems.slice(groupCover);
+    coverItems.length = 0;
 
     // AUDIT 26 (F019): the pixel's street StaticNPCs - identity inputs
     // + the billboard extent the activation ray needs, resolved the
@@ -1624,7 +1628,7 @@ export function createPixelBuild(host) {
       // lists, the merge's models (none where its table asked nothing a season turns), the batches, forest groups and cover
       // its groups stood and the cover it keeps (the jungle's, the scaled flats'), its trees, its roads and its middle's
       // ground; `_skinGen` counts its re-skins (a yard stands its pieces again in the new season - scenes/homeYards.js)
-      _skin: snowSeen ? { log: flatLog, blocks: skinBlocks, statics: remapAsked(texRemap) ? statics : null, batches: groupBatches, forest: groupForest, cover: coverItems.slice(groupCover), trees: pixelTrees, vergeNet, groundMid, usesSeason: models.length > 0 || dfLocation != null, climate, coverT } : null,
+      _skin: snowSeen ? { log: flatLog, blocks: skinBlocks, statics: remapAsked(texRemap) ? statics : null, batches: groupBatches, forest: groupForest, cover: skinCover, trees: pixelTrees, vergeNet, groundMid, usesSeason: models.length > 0 || dfLocation != null, climate, coverT } : null,
       _skinGen: 0,
       townClimate: townClimateBase,   // DECOR-OUTDOOR: the climate its town's buildings wear - a yard's pieces wear it too (scenes/homeYards.js)
       paths,   // GRASS-PATH1: which tiles the road painter wrote; null on a pixel built before the network arrived

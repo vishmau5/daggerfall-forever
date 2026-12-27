@@ -396,9 +396,9 @@ export class RetroPass {
   /** The image for a W x H world, (re)allocated when the size changes.
    *  A DRAW path (it binds a framebuffer), reached from beginFrameTarget
    *  and resolveTarget alone. */
-  _ensureTarget(W, H) {
+  _ensureTarget(W, H, withDepth = false) {
     const gl = this.gl;
-    if (this.target && this.target.w === W && this.target.h === H) return this.target;
+    if (this.target && this.target.w === W && this.target.h === H && (this.target.depth || !withDepth)) return this.target;
     if (this.target) this.dropTarget();
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -407,18 +407,20 @@ export class RetroPass {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);   // m_WrapU 1: Clamp
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    const depth = gl.createTexture();
+    const depth = withDepth ? gl.createTexture() : null;   // TILE-SAVE: under the lane the world's depth is the lane's own frame's - an image that is only resolved into has none to hold or carry
+    if (depth) {
     gl.bindTexture(gl.TEXTURE_2D, depth);
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, W, H);   // m_DepthFormat 2 (24-bit); a texture, for EXCLUDE_SKY
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    }
     gl.bindTexture(gl.TEXTURE_2D, null);
     const fbo = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
+    if (depth) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
     this.target = { fbo, tex, depth, w: W, h: H };
     return this.target;
   }
@@ -430,7 +432,7 @@ export class RetroPass {
   dropTarget() {
     const gl = this.gl, t = this.target;
     if (!t) return;
-    gl.deleteTexture(t.tex); gl.deleteTexture(t.depth); gl.deleteFramebuffer(t.fbo);
+    gl.deleteTexture(t.tex); if (t.depth) gl.deleteTexture(t.depth); gl.deleteFramebuffer(t.fbo);
     this.target = null;
   }
 
@@ -438,7 +440,7 @@ export class RetroPass {
    *  it the frame target every pass restores to. Returns its fbo. */
   beginFrameTarget(W, H) {
     if (!(W > 0 && H > 0)) return null;
-    const t = this._ensureTarget(W, H);
+    const t = this._ensureTarget(W, H, true);
     this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, t.fbo);
     setFrameTarget(t.fbo);
     this.pending = true;

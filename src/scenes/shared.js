@@ -41,7 +41,7 @@ import { isOnlinePage, onlineForcedPref } from '../systems/online/onlineLane.js'
 import { madeRuleHere } from '../systems/madeLevel.js';   // EG-PERFECT: the made level's law refuses the running leap on its proven ways
 import { carriedWeight } from '../systems/inventory.js';   // CLIMB2: a heavy pack cuts the enhanced climb's reach
 import { entityMaxEncumbrance } from '../combat/formulas.js';   // CLIMB2: ...over what the body can carry
-import { DynamicSkiesRenderer } from '../render/dynamicSkiesRenderer.js';   // DS1: Dynamic Skies' skybox, the mod's own pass
+import { isStarField, DynamicSkiesRenderer } from '../render/dynamicSkiesRenderer.js';   // DS1: Dynamic Skies' skybox, the mod's own pass
 import { DynamicSkies } from '../systems/dynamicSkies/dynamicSkiesRuntime.js';   // DS1: BLBSkybox's instance
 import { MAX_DELTA_SECONDS } from '../systems/dynamicSkies/dynamicSkies.js';   // Time.maximumDeltaTime, the mod's frame clamp
 import { dynamicSkiesAssets, loadDynamicSkiesTexture, dynamicSkiesTextureUrl, DYNAMIC_SKIES_TEXTURES } from '../systems/dynamicSkies/dynamicSkiesAssets.js';   // DS1: the vendored files
@@ -297,6 +297,7 @@ export function createSkyController(gl, params) {
   let clouds = /** @type {import('../render/volumetricClouds.js').VolumetricClouds|null} */ (null);
   // The clouds the sky draws and the ground reads, the sky's own decks down for them (cloudsArrival.js shown): decided
   // once a frame in `use`, so no frame draws both.
+  let marched = false;   // TILE-SAVE: this frame's clouds are marched already
   let cloudsShown = /** @type {import('../render/volumetricClouds.js').VolumetricClouds|null} */ (null);
   // The rect the sky last drew in, handed to the clouds' build to restore (the noise draws in its own targets).
   let skyViewport = /** @type {number[]|null} */ (null);
@@ -361,11 +362,14 @@ export function createSkyController(gl, params) {
   if (dynamicSky) {
     // the presets' textures land as they decode; a slot shows the
     // shader's own default ("black", "bump", "white") until its file does
+    const load = (name) => loadDynamicSkiesTexture(name).then((img) => dynamicSky.setTexture(name, img))
+      .catch((e) => console.warn(`Dynamic Skies: ${name} did not load -`, e?.message ?? e));
     for (const name of DYNAMIC_SKIES_TEXTURES) {
       if (name === 'PixelSnow') continue;   // the snow's, not the sky's
-      loadDynamicSkiesTexture(name).then((img) => dynamicSky.setTexture(name, img))
-        .catch((e) => console.warn(`Dynamic Skies: ${name} did not load -`, e?.message ?? e));
+      if (isStarField(name)) continue;   // STARS-ASKED: with the first sky that shows them (dynamicSky.wants)
+      load(name);
     }
+    dynamicSky.wants = load;
   }
   // DS1: the ground's deck under the mod: the eased row's wind and cover
   // for the readers that take the lane from it (the rain, the front, the
@@ -862,6 +866,15 @@ export function createSkyController(gl, params) {
       if (extra) { extra.classicMinutes = classicMinutes; extra.skyMinutes = skyMinutes; extra.pos = null; }   // AUDIT SHIP A7: the street's feet are the player's live array - in a made level its coordinates, the clouds' field moved to them; it stays where the street left it
       this.use(lastUse.index, minuteOfDay, lastUse.night, extra);
     },
+    /** TILE-SAVE (Daggerfall Ultimate): the clouds' own maps, marched BEFORE the host opens its frame - this frame's `use` has
+     *  run, so they are what `draw` would have marched. In the middle of the frame they broke it in three: a phone's chip
+     *  wrote the whole picture and its depth out to memory and read them back, twice, every frame. */
+    march(viewport = [0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight]) {
+      if (!clouds) return false;
+      skyViewport = viewport;
+      clouds.update(viewport);
+      return (marched = true);
+    },
     /** VC3: `viewport` is the host's world rect [x, y, w, h] in pixels,
      *  restored after the clouds' map is marched (a render target). KETCH-LOOK KL1: a made level's door hands the clocks
      *  too (`minuteOfDay`, `classicMinutes`, `skyMinutes`) - the sky retimed to them first; the street's frame, whose
@@ -878,7 +891,7 @@ export function createSkyController(gl, params) {
       // CLOUD-COMPILE: marched from their build; the composite draws nothing until their first whole sweep. The
       // per-frame setters (dread, brass, haze, bolt) reach them from the frame after their build, before that sweep.
       skyViewport = viewport;
-      clouds?.update(viewport);
+      if (marched) marched = false; else clouds?.update(viewport);   // TILE-SAVE: marched before the frame was opened, where the host could
       cloudsShown?.draw(yaw, pitch, fovY, aspect);   // VC3: over the dome, under the host's marker
       if (sunbabyW > 0) sunbabySky?.draw(yaw, pitch, fovY, aspect);   // SUNBABY1: the flower sky over all of it, by the event's weight
       meter?.mark('world');
