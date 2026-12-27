@@ -1,2 +1,2 @@
-export const BUILD_TAG = '569741784802';
-export const UPDATE = '0.2.93';
+export const BUILD_TAG = '85f3d914c6e7';
+export const UPDATE = null;
