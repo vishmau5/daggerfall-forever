@@ -13,7 +13,7 @@
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
     "dev": "vite",
-    "build": "vite build && node scripts/latinChunks.mjs && node scripts/privateRelay.mjs",
+    "build": "vite build && node scripts/privateRelay.mjs",
     "preview": "vite preview",
     "test": "node tools/testShards.mjs 1/1",
     "test:offline": "node tools/testOffline.mjs",

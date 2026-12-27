@@ -93,7 +93,7 @@
 // pass takes them.
 
 import { multiply } from '../world/mat4.js';
-import { setFrameTarget, discardColor } from './renderTarget.js';
+import { setFrameTarget } from './renderTarget.js';
 import { CLOUD_SHADOW_GLSL } from './cloudShadow.js'; // VC6c: a covered sun throws no shafts - the same field the ground's shadow reads
 import { BAYER_GLSL, BAYER_MEAN } from './orderedDither.js'; // EL6: the port's one Bayer - the dither at the byte, the AO's rotation
 import { spherePlanes, recordVisible, subMeshVisible, batchVisible, ZERO_ORIGIN } from './bounds.js'; // EL5: the emission replay culls by the records' spheres too (a leaf's import: bounds.js touches no GL)
@@ -2178,9 +2178,8 @@ export class AirPass {
     this.stats.vol = false;
     this.measured = !!(sp && sp.count > 0); // AUDIT-EL F10: a frame with no world in it (a video, a menu) is not one the eye adapts to
     const vp = this._vp; // prepare's product - LA-POST6: rebased by a recentre since, as the records it replays were
-    const quad = (prog, target, whole = false) => {
+    const quad = (prog, target) => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo);
-      if (whole) discardColor(gl); // TILE-SAVE: every pixel is written by the quad that follows
       gl.viewport(0, 0, target.w, target.h);
       gl.useProgram(prog.p);
       gl.bindVertexArray(this.quadVao);
@@ -2197,11 +2196,11 @@ export class AirPass {
     // 1. the ambient occlusion, then its box blur (exactly one tile of the ordered rotation)
     const aoDepth = F.aoTaken && F.aoDepth ? F.aoDepth : F.depth; // GRASS-LIT: the depth before the grass, where it was taken
     F.aoTaken = false;
-    quad(this.programs.ao, T.ao, true);
+    quad(this.programs.ao, T.ao);
     depthOn(this.programs.ao, aoDepth);
     gl.uniform4fv(this.programs.ao.uAOParams, this.aoParams);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    quad(this.programs.box, T.aoBlur, true);
+    quad(this.programs.box, T.aoBlur);
     depthOn(this.programs.box, aoDepth); // EL7: the blur reads the depth too - on unit 0; the AO on unit 1 (GRASS-LIT: the AO's own)
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, T.ao.tex);
@@ -2232,7 +2231,7 @@ export class AirPass {
     const haze = this.hazeOn && up && deck?.rect && deck.rect[3] > 0 && f.lightDir[1] > 0.05 && f.haze > 0;
     if (sun || haze) {
       const S = this.programs.shaft;
-      quad(S, haze ? T.shaftRaw : T.shaft, true); // VC7b: the march's jitter wants the tile's average; the beams alone do not
+      quad(S, haze ? T.shaftRaw : T.shaft); // VC7b: the march's jitter wants the tile's average; the beams alone do not
       depthOn(S);
       gl.uniform1f(S.uSunOn, sun ? 1 : 0);
       if (sun) gl.uniform2f(S.uSun, sun[0], sun[1]);
@@ -2273,7 +2272,7 @@ export class AirPass {
       if (haze) {
         // VC7b: one 4x4 tile of the march's jitter, by depth (VOL1's blur) - the shafts' image the resolve adds
         const B = this.programs.volBlur;
-        quad(B, T.shaft, true);
+        quad(B, T.shaft);
         depthOn(B);
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, T.shaftRaw.tex);
@@ -2359,7 +2358,7 @@ export class AirPass {
       gl.clearColor(f.clearColor[0], f.clearColor[1], f.clearColor[2], f.clearColor[3]);
       return;
     } // shut: the image the resolve reads, black
-    quad(P.vol, T.vol, true);
+    quad(P.vol, T.vol);
     depthOn(P.vol);
     gl.uniform3fv(P.vol.uCamPos, f.eye);
     const v = f.view,
@@ -2388,7 +2387,7 @@ export class AirPass {
     if (P.vol.shadow?.casterOf) gl.uniform1iv(P.vol.shadow.casterOf, this._volCasterOf);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     // the blur: the jitter spread the steps over the ordered tile; the tile's average, by depth, gathers it (into volB)
-    quad(P.volBlur, T.volB, true);
+    quad(P.volBlur, T.volB);
     depthOn(P.volBlur); // the depth on unit 0; the glow on unit 1
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, T.vol.tex);
@@ -2398,7 +2397,7 @@ export class AirPass {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     if (!P.volTone) return; // no float target: volB is the tonemapped image the readers take
     // the tone pass: the blurred linear light through the lane's curve, once
-    quad(P.volTone, T.volOut, true);
+    quad(P.volTone, T.volOut);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, T.volB.tex);
     gl.uniform1i(P.volTone.uSrc, 0);
@@ -2586,9 +2585,8 @@ export class AirPass {
     gl.disable(gl.CULL_FACE);
     gl.disable(gl.BLEND);
     gl.bindVertexArray(this.quadVao);
-    const quad = (prog, target, whole = false) => {
+    const quad = (prog, target) => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo);
-      if (whole) discardColor(gl); // TILE-SAVE: every pixel is written by the quad that follows
       gl.viewport(0, 0, target.w, target.h);
       gl.useProgram(prog.p);
     };
@@ -2686,14 +2684,14 @@ export class AirPass {
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.disable(gl.BLEND);
       if (this.dualKawaseBloom && T.bloomK2) {
-        quad(P.gauss, T.bloomK1, true);
+        quad(P.gauss, T.bloomK1);
         gl.bindTexture(gl.TEXTURE_2D, T.bloom.tex);
         gl.uniform1i(P.gauss.uSrc, 0);
         if (P.gauss.uMode) gl.uniform1i(P.gauss.uMode, 1);
         gl.uniform2f(P.gauss.uDir, 1 / T.bloom.w, 1 / T.bloom.h);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-        quad(P.gauss, T.bloomK2, true);
+        quad(P.gauss, T.bloomK2);
         gl.bindTexture(gl.TEXTURE_2D, T.bloomK1.tex);
         gl.uniform2f(P.gauss.uDir, 1 / T.bloomK1.w, 1 / T.bloomK1.h);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -2701,7 +2699,7 @@ export class AirPass {
         if (P.gauss.uMode) gl.uniform1i(P.gauss.uMode, 2);
         if (P.gauss.uAdd) gl.uniform1i(P.gauss.uAdd, 1);
 
-        quad(P.gauss, T.bloomK1Up, true);
+        quad(P.gauss, T.bloomK1Up);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, T.bloomK2.tex);
         gl.activeTexture(gl.TEXTURE1);
@@ -2710,7 +2708,7 @@ export class AirPass {
         if (P.gauss.uMix) gl.uniform2f(P.gauss.uMix, 0.70, 0.55);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-        quad(P.gauss, T.bloomB, true);
+        quad(P.gauss, T.bloomB);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, T.bloomK1Up.tex);
         gl.activeTexture(gl.TEXTURE1);
@@ -2722,13 +2720,13 @@ export class AirPass {
         bloomTex = T.bloomB.tex;
       } else {
         for (let pass = 0; pass < 2; pass++) {
-          quad(P.gauss, T.bloomB, true);
+          quad(P.gauss, T.bloomB);
           gl.bindTexture(gl.TEXTURE_2D, T.bloom.tex);
           gl.uniform1i(P.gauss.uSrc, 0);
           if (P.gauss.uMode) gl.uniform1i(P.gauss.uMode, 0);
           gl.uniform2f(P.gauss.uDir, 1 / T.bloom.w, 0);
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-          quad(P.gauss, T.bloom, true);
+          quad(P.gauss, T.bloom);
           gl.bindTexture(gl.TEXTURE_2D, T.bloomB.tex);
           gl.uniform2f(P.gauss.uDir, 0, 1 / T.bloom.h);
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -2737,7 +2735,6 @@ export class AirPass {
     }
     // 4. the frame to the canvas - RETRO1: or into the retro image, the frame's own size, which the renderer presents next
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.resolveTo?.fbo ?? null);
-    if (this.resolveTo) discardColor(gl); // TILE-SAVE: the resolve writes the image whole
     setFrameTarget(null);
     gl.viewport(0, 0, F.w, F.h);
     gl.useProgram(PR.p);

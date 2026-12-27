@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Renderer, WORLD_FRAME } from '../../src/render/renderer.js';
 import { EL_LANE, elTonemapRGB, elTonemap, EL_WHITE } from '../../src/render/enhancedLighting.js';
-import { SHADOW_POINT_CASTERS, SHADOW_POINT_STEP, SHADOW_INSTANCE_MAX, SHADOW_INSTANCE_REACH, SHADOW_STILL_EPS, SHADOW_LIGHT_FLATS } from '../../src/render/shadowPass.js';
+import { SHADOW_POINT_CASTERS, SHADOW_INSTANCE_MAX, SHADOW_INSTANCE_REACH, SHADOW_STILL_EPS, SHADOW_LIGHT_FLATS } from '../../src/render/shadowPass.js';
 
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const I = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
@@ -174,7 +174,7 @@ test('AUDIT SC1: the static cache is made on the first frame that wants it - not
   const wrap = gl.texStorage3D;
   frame(draw);
   assert.notEqual(sp.cacheTex, null, 'made on the first replay with a caster');
-  assert.equal(sp.cacheFbos.length, 6 * SHADOW_POINT_STEP);   // LAMPS-ASKED: room for the lamps there are, four at a time
+  assert.equal(sp.cacheFbos.length, 6 * SHADOW_POINT_CASTERS);
   void all; void wrap;
   // the door shut before any frame: never made
   const other = stand();

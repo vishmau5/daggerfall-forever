@@ -461,10 +461,6 @@ export function createSnowfallHost({
     frame(f) {
       if (!enhanced || !world || disposed || broken) return;
       gameSecondsNow = Math.floor(f.seconds ?? 0);
-      // SNOW-ASKED (Daggerfall Ultimate): some 50 MB of masks, rings and tracks, and a worker - built with the first winter (or
-      // snowfall) the player stands in, not for a summer in the desert. A save's tracks wait for it (`pending`), as they
-      // wait for the masks to load.
-      if (!asked && (!f.winter || getWorldClimateSettings(f.climate ?? 0)?.climateType === 0) && !weatherFlags(f.weather).snowing && readSettings().activationOverride !== 1) return;
       start();
       if (!runtime) return;
       if (snowReady?.()) makeSurface(); // SHADER-STALL: the surface the frame its program is compiled

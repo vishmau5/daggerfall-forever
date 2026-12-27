@@ -61,7 +61,6 @@ import { spherePlanes, transformSphere, matrixScale, transformSphereScaled, reco
 import { billboardKey } from './billboardKey.js';   // AUDIT 68 S16-bbkey-stale-shadow-reach: re-keyed here, however the batch reached the records
 import { aabbOutside } from './frustum.js';   // SHADOW-REACH: a host's box against the cascades
 import { getPref } from '../systems/uiPrefs.js';
-import { discardDepth } from './renderTarget.js';   // TILE-SAVE
 import { AIR_TUNING } from './airPass.js';   // FLICKER-FIX: the calmer eye
 import { pageParam } from '../systems/pageQuery.js';   // PERF-URL: the page's query, parsed once a search
 import { BAYER_GLSL, DISSOLVE_GLSL } from './orderedDither.js';   // AUDIT BAY A12: a fading ship's shadow dissolves with her
@@ -74,8 +73,6 @@ export const SHADOW_SUN_SIZE = 2048;
 /** A caster's face size (six layers of the point depth array per caster). */
 export const SHADOW_POINT_SIZE = 512;
 /** EL5: how many lanterns cast at once - the nearest to the eye. */
-export const SHADOW_POINT_STEP = 4;   // LAMPS-ASKED: room for the lamps' maps is made four at a time
-export const SHADOW_POINT_IDLE = 1800;   // ...and given back after this many frames without one (a minute at 30 a second)
 export const SHADOW_POINT_CASTERS = 12;   // FLICKER-FIX (2026-10-02): twelve, not eight - a lamp past the eight read the lo map (static casters only), so the player's and the townsfolk's shadows vanished for it and came back when it swapped in (+48 MB of depth layers). EL6: six; HQ1: eight - SC1's cache made a still caster nearly free.
 /** EL8: the caster-slot table's size - one int per light slot the lane can
  *  hold (enhancedLighting.js EL_MAX_LIGHTS, pinned equal): a light's slot in
@@ -1137,13 +1134,8 @@ export class ShadowPass {
     this.sunTex = this._depthArray(SHADOW_SUN_SIZE, SHADOW_CASCADES.length, gl.LINEAR);
     this.sunFbos = this._layerFbos(this.sunTex, SHADOW_CASCADES.length);
     // EL5: the point maps - six layers per caster in ONE depth array, one framebuffer per face
-    // LAMPS-ASKED (Daggerfall Ultimate): with room for as many lamps as have cast at once (_ensurePoint) - none until the
-    // first, and none again once no lamp has cast for SHADOW_POINT_IDLE frames: the maps of twelve lamps and their cache
-    // are 144 MB, held all day on an open road
-    this.pointTex = this._depthArray(1, 6, gl.LINEAR);
-    this.pointFbos = [];
-    this._pointCap = 0;
-    this._pointIdle = 0;
+    this.pointTex = this._depthArray(SHADOW_POINT_SIZE, 6 * SHADOW_POINT_CASTERS, gl.LINEAR);
+    this.pointFbos = this._layerFbos(this.pointTex, 6 * SHADOW_POINT_CASTERS);
     // SC1: THE STATIC CACHE - the same shape again, one set of six layers per slot, blitted into the live array;
     // AUDIT SC1: made on the first frame that wants it (_ensureCache), not here - fifty megabytes of depth that
     // `?shadowcache=off` never reads were allocated all the same
@@ -1513,38 +1505,17 @@ export class ShadowPass {
       }
     }
   }
-  /** LAMPS-ASKED: room for `n` lamps' maps, by SHADOW_POINT_STEP. A new array (texStorage is immutable): what the old one held is
-   *  forgotten slot by slot, so this same frame draws every lamp afresh; the cache is remade to the same size. */
-  _ensurePoint(n) {
-    const want = Math.min(SHADOW_POINT_CASTERS, Math.ceil(n / SHADOW_POINT_STEP) * SHADOW_POINT_STEP);
-    if (want <= this._pointCap) return;
-    this._dropPoint(this._depthArray(SHADOW_POINT_SIZE, 6 * want, this.gl.LINEAR));
-    this.pointFbos = this._layerFbos(this.pointTex, 6 * want);
-    this._pointCap = want;
-    this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, null);
-  }
-  /** LAMPS-ASKED: let the lamps' maps and their cache go; `next` stands on the shader's unit instead. */
-  _dropPoint(next) {
-    const gl = this.gl;
-    gl.deleteTexture(this.pointTex);
-    for (const fb of this.pointFbos) gl.deleteFramebuffer(fb);
-    if (this.cacheTex) gl.deleteTexture(this.cacheTex);
-    for (const fb of this.cacheFbos) gl.deleteFramebuffer(fb);
-    this.pointTex = next; this.pointFbos = []; this.cacheTex = null; this.cacheFbos = []; this._pointCap = 0;
-    this._slotLight.fill(NaN); this._slotId.fill(NO_LIGHT_ID); this._slotCached.fill(0); this._slotLiveDyn.fill(0); this._slotDynMask.fill(0); this._slotSelf.fill(0); this._faceDyn.fill(1);
-    for (let k = 0; k < SHADOW_POINT_CASTERS; k++) this._slotBodySig[k * 2 + 1] = -1;
-  }
   /** AUDIT SC1: the static cache's array and framebuffers, once, on the first frame the door is open. */
   _ensureCache() {
     if (this.cacheTex) return;
     const gl = this.gl;
     const cache = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, cache);
-    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.DEPTH_COMPONENT24, SHADOW_POINT_SIZE, SHADOW_POINT_SIZE, 6 * this._pointCap);
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.DEPTH_COMPONENT24, SHADOW_POINT_SIZE, SHADOW_POINT_SIZE, 6 * SHADOW_POINT_CASTERS);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     this.cacheTex = cache;
-    this.cacheFbos = this._layerFbos(cache, 6 * this._pointCap);
+    this.cacheFbos = this._layerFbos(cache, 6 * SHADOW_POINT_CASTERS);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, null);
   }
@@ -2061,8 +2032,6 @@ export class ShadowPass {
     const casters = reserveSelfCasters(pickShadowCasters(f.pointLights, f.eye, SHADOW_POINT_CASTERS, pickCarried, this._heldCasters, this._heldCasterN),   // MAC-T1; LIGHT-NEAR1; DISC6: last frame's casters keep their maps on a tie
       f.pointLights, selfAt, selfLamps, SHADOW_POINT_CASTERS, pickCarried, this._heldCasters, this._heldCasterN);   // AUDIT PRE-MERGE 0929 E3
     this._heldCasterN = holdCasters(this._heldCasters, f.pointLights, casters);
-    if (casters.length) { this._pointIdle = 0; this._ensurePoint(casters.length); }   // LAMPS-ASKED
-    else if (this._pointCap && ++this._pointIdle > SHADOW_POINT_IDLE) this._dropPoint(this._depthArray(1, 6, gl.LINEAR));
     if (this.cacheOn && casters.length) this._ensureCache();   // AUDIT SC1
     // MAC-T1: the hand's light is -2 in the caster table - no slot, and no contact march either (enhancedLighting reads
     // the same table): F3's "never for the light in the hand", said by name rather than by distance from the camera
@@ -2208,8 +2177,7 @@ export class ShadowPass {
           const newMask = this._dynFaceMask & FACES_ALL;
           const prevMask = (staticStale || !this._slotLiveDyn[k] || selfMoved) ? FACES_ALL : this._slotDynMask[k];
           const dirtyMask = prevMask | newMask;
-          const copyMask = staticStale ? FACES_ALL : dirtyMask;
-          this._blitSlot(k, f.bindVao, copyMask & ~newMask);   // CACHE-COPY: only faces that hold or held dynamics - TILE-SAVE: those that get none now; the rest right before their movers, below
+          this._blitSlot(k, f.bindVao, staticStale ? FACES_ALL : dirtyMask);   // CACHE-COPY: only faces that hold or held dynamics
           if (!matrices) pointFaceMatrices(pos, far, this.faceVP);
           let dynFaceCount = 0;
           for (let face = 0; face < 6; face++) {
@@ -2218,7 +2186,6 @@ export class ShadowPass {
               if (dirtyMask & bit) this._faceDyn[k * 6 + face] = 0;
               continue;
             }
-            this._blitSlot(k, f.bindVao, bit);   // TILE-SAVE: the copy and the movers over it in one pass - the face was written out and read back between them
             gl.bindFramebuffer(gl.FRAMEBUFFER, this.pointFbos[k * 6 + face]);
             gl.viewport(0, 0, SHADOW_POINT_SIZE, SHADOW_POINT_SIZE);
             const drew = this.replay(f, this.faceVP[face], pos, false, 0, 0, REPLAY_DYNAMIC, selfCast, cand);
@@ -2625,7 +2592,6 @@ export class ShadowPass {
       if (!(faces & (1 << face))) continue;   // PERF-FACE
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.pointFbos[k * 6 + face]);
       gl.viewport(0, 0, S, S);
-      discardDepth(gl);   // TILE-SAVE: the copy writes the face whole
       gl.uniform1i(C.layer, k * 6 + face);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       this.stats.blits++;

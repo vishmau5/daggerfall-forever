@@ -66,7 +66,7 @@ function ray(rnd, bases) {
 
 const nearList = (idx, p, reach) => {
   const out = [];
-  idx.near(p, reach, (it, x, y, z) => out.push([{ c: it.c, r: it.r, h: it.h, lift: it.lift ?? 0, body: it.body, nature: !!it.nature }, x, y, z]));   // BODY-COLUMNS: what a body says, not the old index's own mark on it
+  idx.near(p, reach, (it, x, y, z) => out.push([it, x, y, z]));
   return out;
 };
 

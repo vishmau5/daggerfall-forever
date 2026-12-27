@@ -171,7 +171,6 @@ test('EL5: the replays cull - a record outside a face\'s frustum is not drawn, a
   const r = new Renderer(canvas);
   r.setLightingLane(EL_LANE);
   const sp = r.shadows;
-  sp._ensurePoint(SHADOW_POINT_CASTERS);   // LAMPS-ASKED: made with the lamps
   assert.ok(calls.some((c) => c[0] === 'texStorage3D' && c[6] === 6 * SHADOW_POINT_CASTERS), 'six layers per caster');
   assert.equal(calls.filter((c) => c[0] === 'framebufferTextureLayer').length, 3 + 6 * SHADOW_POINT_CASTERS);   // EL7: three cascades; SC1: the live layers (AUDIT SC1: the cache's come with the first frame that wants them)
   r.textures.set('1_1', { id: 't' }); r.textures.set('201_1', { id: 'b' }); r.textures.set('210_1', { id: 'flame' });

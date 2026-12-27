@@ -325,7 +325,6 @@
     var a30 = parseInt(getItem('dff.android.fps'), 10) || 0; if (a30 > 0 && a30 < 30) setItem('dff.android.fps', '30');
     setItem('dff.android.steady30', '1');
   }
-  globalThis.__dffKeepOld = getItem('dff.android.tilesave') === '0';   // TILE-SAVE's own switch (render/renderTarget.js)
   // Bunnyfall #33 on Android: default MeleeAttackDetection to Quality (1, 5-point capsule body check)
   // once if the player has not already chosen a value, so touch-screen melee swings register reliably.
   if (getItem('dff.android.bf33Melee') !== '1') {
@@ -2777,9 +2776,6 @@
       toggleButton('Small textures', 'on: a quarter of the memory', 'off: restart to apply',
         function () { return getItem('dff.android.squeeze') !== '0'; },
         function () { remember('dff.android.squeeze', getItem('dff.android.squeeze') === '0' ? '1' : '0'); });
-      toggleButton('Light on the chip', 'on: old pictures are not read back', 'off: try this if the game crawls',
-        function () { return !globalThis.__dffKeepOld; },
-        function () { globalThis.__dffKeepOld = !globalThis.__dffKeepOld; remember('dff.android.tilesave', globalThis.__dffKeepOld ? '0' : '1'); });
       toggleButton('Auto cool-down', 'on: smaller picture from ' + WARM_C + ' C', 'off',
         function () { return autoCool; },
         function () { autoCool = !autoCool; remember('dff.android.autocool', autoCool ? '1' : '0'); });
