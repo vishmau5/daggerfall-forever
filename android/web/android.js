@@ -423,6 +423,7 @@
   function isMenuIdle(now) { return inGameNow && menuUpNow && !globalThis.__dffCoopLive && !playingNow && ((now || performance.now()) - lastInputAt) > MENU_IDLE_MS; }
 
   function effectiveCap(now) {
+    if (lagRun) return 0;   // LAG FINDER: the chip's own pace
     var c = cap;
     if (androidCap > 0) c = c > 0 ? Math.min(c, androidCap) : androidCap;
     if (autoCool && hot) c = c > 0 ? Math.min(c, HOT_FPS) : HOT_FPS;
@@ -902,6 +903,97 @@
       line('Done. Send me a screenshot of this.');
     })();
   }
+
+  // ---- LAG FINDER: which part of a frame the graphics chip is slow at -------
+  // The game goes on running. First its frames are counted with parts of the drawing left out, then two frames are drawn with the
+  // page waiting for the chip after every single command, so each one's own time can be read. Nothing is kept or changed after it.
+  var lagRun = false;
+  function lagFinder(say) {
+    if (lagRun) return; lagRun = true;
+    var P = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype, kept = {}, out = [], skip = '', timing = false, gl = null;
+    var vp = [0, 0, 0, 0], prog = null, rows = new Map(), names = new WeakMap(), tiny = null, floor = 0, errs = new Map(), px = new Uint8Array(4), inFrames = 0, inside = false;
+    function line(t) { out.push(t); say(out.join('\n')); }
+    function rest(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+    function kindOf() {
+      if (vp[2] === vp[3] && (vp[2] === 2048 || vp[2] === 512 || vp[2] === 128)) return 'shadow';
+      var c = gl && gl.canvas; return c && vp[2] * vp[3] < c.width * c.height * 0.45 ? 'small' : 'main';
+    }
+    function nameOf() {
+      if (!prog) return '?';
+      var n = names.get(prog); if (n) return n;
+      try {
+        (gl.getAttachedShaders(prog) || []).forEach(function (sh) {
+          if (gl.getShaderParameter(sh, gl.SHADER_TYPE) !== gl.FRAGMENT_SHADER) return;
+          var t = gl.getShaderSource(sh) || '', u = [], m, re = /uniform\s+(?:highp\s+|mediump\s+|lowp\s+)?\w+\s+(\w+)/g;
+          while (u.length < 5 && (m = re.exec(t))) u.push(m[1]);
+          n = Math.round(t.length / 100) / 10 + 'k ' + u.join(',');
+        });
+      } catch (e) { }
+      n = n || '?'; names.set(prog, n); return n;
+    }
+    function wait() {   // the only wait a phone's browser really does: one dot read back
+      var was = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING), pack = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING);
+      if (!tiny) {
+        var tex = gl.createTexture(), old = gl.getParameter(gl.TEXTURE_BINDING_2D); kept.bindTexture.call(gl, gl.TEXTURE_2D, tex);
+        kept.texImage2D.call(gl, gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); kept.bindTexture.call(gl, gl.TEXTURE_2D, old);
+        tiny = gl.createFramebuffer(); kept.bindFramebuffer.call(gl, gl.READ_FRAMEBUFFER, tiny); gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      }
+      if (pack) kept.bindBuffer.call(gl, gl.PIXEL_PACK_BUFFER, null);
+      kept.bindFramebuffer.call(gl, gl.READ_FRAMEBUFFER, tiny); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); kept.bindFramebuffer.call(gl, gl.READ_FRAMEBUFFER, was);
+      if (pack) kept.bindBuffer.call(gl, gl.PIXEL_PACK_BUFFER, pack);
+    }
+    function wrap(k, before) { if (!P[k]) return; var f = P[k]; kept[k] = f; P[k] = function () { if (before) before.apply(this, arguments); return f.apply(this, arguments); }; }
+    var DRAW = ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements'];
+    var MOVE = ['clear', 'blitFramebuffer', 'bufferData', 'bufferSubData', 'texImage2D', 'texSubImage2D', 'texImage3D', 'texSubImage3D', 'texStorage2D', 'texStorage3D', 'generateMipmap', 'invalidateFramebuffer', 'copyTexSubImage2D', 'linkProgram'];
+    function timed(k) {
+      if (!P[k]) return; var f = P[k], draw = DRAW.indexOf(k) >= 0; kept[k] = f;
+      P[k] = function () {
+        if (inside) return f.apply(this, arguments);
+        gl = this;
+        if (skip && draw) { var kd = kindOf(); if (skip === 'all' || skip === kd) return undefined; }
+        if (!timing) return f.apply(this, arguments);
+        inside = true;
+        try {
+          wait(); gl.getError(); var t = performance.now(), v = f.apply(this, arguments), e = gl.getError(); wait();
+          var d = performance.now() - t, key = draw ? kindOf() + ' ' + vp[2] + 'x' + vp[3] + '  ' + nameOf() : k, row = rows.get(key);
+          if (!row) rows.set(key, row = { n: 0, ms: 0, max: 0 });
+          row.n++; row.ms += d; if (d > row.max) row.max = d;
+          if (e) errs.set(key + ' error ' + e, (errs.get(key + ' error ' + e) || 0) + 1);
+          return v;
+        } finally { inside = false; }
+      };
+    }
+    async function count(ms) { var n = totalFrames, t = performance.now(); await rest(ms); return ((totalFrames - n) * 1000 / (performance.now() - t)).toFixed(1); }
+    (async function () {
+      try {
+        line('Lag finder - about a minute, please wait and do not touch');
+        ['bindTexture', 'bindBuffer', 'texImage2D'].forEach(function (k) { kept[k] = P[k]; });
+        wrap('viewport', function (x, y, w, h) { vp = [x, y, w, h]; }); wrap('useProgram', function (p) { prog = p; }); kept.bindFramebuffer = P.bindFramebuffer;
+        DRAW.concat(MOVE).forEach(timed);
+        line('as it is: ' + await count(6000) + ' fps');
+        var parts = [['all', 'nothing drawn'], ['shadow', 'no shadows'], ['main', 'no main picture'], ['small', 'no glow and small passes']];
+        for (var i = 0; i < parts.length; i++) { skip = parts[i][0]; await rest(2500); line(parts[i][1] + ': ' + await count(6000) + ' fps'); }
+        skip = ''; await rest(1500);
+        if (!gl) { line('The game drew nothing: load a save first, then try again.'); return; }
+        var dbg = gl.getExtension('WEBGL_debug_renderer_info'), at = gl.getContextAttributes() || {}, v = /Chrome\/([\d.]+)/.exec(navigator.userAgent);
+        line('Chip: ' + (dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) + '  WebView ' + (v ? v[1] : '?') + '  aa ' + !!at.antialias + ' lost ' + gl.isContextLost());
+        inside = true; wait(); var fl = []; for (var q = 0; q < 15; q++) { var t0 = performance.now(); wait(); fl.push(performance.now() - t0); } inside = false; floor = fl.sort(function (a, b) { return a - b; })[7];
+        var f0 = totalFrames, began = performance.now(); timing = true;
+        while (totalFrames - f0 < 3 && performance.now() - began < 45000) await rest(100);
+        timing = false; var F = Math.max(1, totalFrames - f0), all = 0, list = [];
+        rows.forEach(function (r, k) { r.ms = Math.max(0, r.ms - r.n * floor); all += r.ms; list.push([k, r]); });
+        list.sort(function (a, b) { return b[1].ms - a[1].ms; });
+        line('one frame, command by command: ' + Math.round(all / F) + ' ms (each wait ' + floor.toFixed(2) + ' ms, ' + F + ' frames)');
+        list.slice(0, 16).forEach(function (x) { line('  ' + (x[1].ms / F).toFixed(1) + ' ms  ' + Math.round(x[1].n / F) + 'x  max ' + x[1].max.toFixed(1) + '  ' + x[0]); });
+        if (errs.size) { line('Errors:'); Array.from(errs.entries()).slice(0, 8).forEach(function (x) { line('  ' + x[1] + 'x ' + x[0]); }); } else line('No drawing errors.');
+      } catch (e) { line('The finder stopped: ' + (e && e.message)); }
+      finally {
+        skip = ''; timing = false; inside = false; Object.keys(kept).forEach(function (k) { P[k] = kept[k]; }); lagRun = false;
+        line('Done. It is copied - paste it to me.'); try { navigator.clipboard && navigator.clipboard.writeText(out.join('\n')).catch(function () { }); } catch (e) { }
+      }
+    })();
+  }
+  globalThis.__dffLagFinder = lagFinder;
 
   // ---- 3. Fn panel: every key binding + heat presets ---------------------
   // Actions and their default keys come from the game's input table
@@ -2718,6 +2810,11 @@
         try { navigator.clipboard && navigator.clipboard.writeText(box.value); } catch (e) { }
       });
       grid.appendChild(pr);
+      var lf = document.createElement('button');
+      lf.type = 'button';
+      lf.innerHTML = 'Find the lag<small>in a loaded game, 1 minute</small>';
+      lf.addEventListener('click', function () { box.style.display = 'block'; lagFinder(function (t) { box.value = t; box.scrollTop = box.scrollHeight; }); });
+      grid.appendChild(lf);
       var gt = document.createElement('button');
       gt.type = 'button';
       gt.innerHTML = 'GPU test<small>can this phone use WebGPU?</small>';
