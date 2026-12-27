@@ -21,7 +21,8 @@ export const HIT_FLASH_S = 0.3;
 export const HIT_FLASH_HOLD_S = 0.08;
 export const HIT_CRIT_FLASH_S = 0.075;
 /** The strength at the peak (1 = the sprite drawn solid red). Short of 1 so the sprite keeps its shape. */
-export const HIT_FLASH_PEAK = 0.85;
+// SMOOTH-CHARACTERS (Daggerfall Ultimate): 0.85 drew a foe in a fight solid red blow after blow; a tint now, the character still seen.
+export const HIT_FLASH_PEAK = 0.35;
 /** A foe unseen this long is resynced without a flash. */
 const RESYNC_S = 0.5;
 

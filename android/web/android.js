@@ -397,6 +397,7 @@
   var warm = false;
   var veryHot = false;
   if (getItem('dff.android.autocoolV93') !== '1') { setItem('dff.android.autocool', '1'); setItem('dff.android.autocoolV93', '1'); }   // update 93: switched back on once
+  if (getItem('dff.android.cool97') !== '1') { setItem('dff.android.autocool', '1'); setItem('dff.android.cool97', '1'); }   // asked for again ("reduce heat"): on once more; the Heat tab's switch stands after
   var autoCool = getItem('dff.android.autocool') !== '0';
   var hot = false, tempC = -1, charging = false;
   function bridge() { return window.DffAndroid || null; }
@@ -567,7 +568,7 @@
       longN: perf.longN, longMs: Math.round(perf.longMs), longMax: Math.round(perf.longMax),
       heapMb: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : -1,
       canvas: c ? c.width + 'x' + c.height : '-', temp: tempC > 0 ? tempC.toFixed(1) : '-', cap: effectiveCap(),
-      pic: Math.round((globalThis.__dffAutoScale || 1) * 100), busy: !!globalThis.__dffBusy
+      pic: Math.round((globalThis.__dffAutoScale || 1) * 100), busy: !!globalThis.__dffBusy, room: globalThis.__dffRoom < 1, bake: !!globalThis.__dffSeaBake
     };
     try {   // TOWN-SIGHT, TEXTURE-SQUEEZE: what was left out of the last frame, and what the pictures no longer take
       var si = globalThis.__dffSight && globalThis.__dffSight.read();
@@ -581,12 +582,12 @@
   function perfLine(w) {
     var glPart = w.draws >= 0 ? '  draws ' + w.draws + '  tris ' + w.ktris + 'k' : '';
     return w.at + '  ' + w.fps + 'fps  cpu ' + w.cpu + 'ms (max ' + w.cpuMax + ')' + glPart + '  long ' +
-      w.longN + 'x/' + w.longMs + 'ms (max ' + w.longMax + ')  heap ' + w.heapMb + 'MB  ' + w.canvas + '  ' + w.temp + 'C  cap ' + w.cap + (w.pic != null ? '  pic ' + w.pic + '%' + (w.busy ? ' busy' : '') : '') + (w.more || '');
+      w.longN + 'x/' + w.longMs + 'ms (max ' + w.longMax + ')  heap ' + w.heapMb + 'MB  ' + w.canvas + '  ' + w.temp + 'C  cap ' + w.cap + (w.pic != null ? '  pic ' + w.pic + '%' + (w.busy ? ' busy' : '') : '') + (w.room ? ' trimmed' : '') + (w.bake ? ' sea floor' : '') + (w.more || '');
   }
   function perfReport() {
     var p = {}; try { p = load(PREFS) || {}; } catch (e) { }
     var head = 'Daggerfall Ultimate perf report  preset ' + (currentPreset() || '-') + '  dpr ' + usedDpr + '  renderScale ' + (p.renderScale != null ? p.renderScale : 'default') +
-      '  view ' + (p.landViewDistance != null ? p.landViewDistance : 'default') + '  charging ' + charging;
+      '  view ' + (p.landViewDistance != null ? p.landViewDistance : 'default') + '  charging ' + charging + '  auto smooth ' + (autoSmooth ? 'on' : 'off') + '  cool-down ' + (autoCool ? 'on' : 'off');
     if (!glProbeOn && !progStats.size) {
       return [head].concat(perfHist.map(perfLine), ['(GL draw/shader counters are off - enable GL draw probe in Heat to measure them.)']).join('\n');
     }
@@ -659,8 +660,18 @@
   var autoSmooth = getItem('dff.android.autosmooth') !== '0';
   var governor = makeGovernor();
   var gov = { t: 0, frames: 0, worst: 0, cpu: 0 };
+  // FRAME-ROOM: the page's own work of a frame, smoothed: over 60% of the slot the living world's background work is cut to 40% of its
+  // share a frame (src/systems/frameRoom.js), whole again under 42%. A hot phone's (43 C) is cut whatever its frames take.
+  var workAvg = 0, tight = false;
+  function roomFrame(now, work) {
+    if (!inGameNow) { workAvg = 0; tight = false; globalThis.__dffRoom = 1; return; }   // a load takes all it can get
+    workAvg = workAvg ? workAvg * 0.9 + Math.min(work, 100) * 0.1 : work;
+    var slot = 1000 / (effectiveCap(now) || 60);
+    tight = tight ? workAvg > slot * 0.42 : workAvg > slot * 0.6;
+    globalThis.__dffRoom = tight || veryHot ? 0.4 : 1;
+  }
   function governTell() {
-    globalThis.__dffAutoScale = autoSmooth ? governor.scale() : 1;
+    globalThis.__dffAutoScale = autoSmooth ? governor.scale() : autoCool && hot ? PICTURE_STEPS[1] : 1;
     globalThis.__dffBusy = autoSmooth && governor.busy();
   }
   function governFrame(now, gap, work) {
@@ -669,7 +680,7 @@
     gov.frames++; gov.cpu += work; if (gap > gov.worst) gov.worst = gap;
     if (now - gov.t < 1500) return;
     var secs = (now - gov.t) / 1000, target = effectiveCap(now) || 60;
-    governor.floor(autoCool ? (veryHot ? 2 : warm ? 1 : 0) : 0);
+    governor.floor(autoCool && hot ? 1 : 0);   // one small step, and only from 40 C: the picture at 88%
     if (gov.worst < 400) governor.window(gov.frames / secs, target, gov.cpu / gov.frames);   // a load's one long frame says nothing of the rest
     gov.t = now; gov.frames = 0; gov.worst = 0; gov.cpu = 0;
     governTell();
@@ -682,7 +693,7 @@
   var nextId = 1;
   var pending = null;
   var pendingTimer = null;
-  var last = 0;
+  var last = 0, cameAt = 0;   // the slot the last frame is counted from, and when it came
   var framesThisSecond = 0, secondStart = 0, measuredFps = 0;
 
   function armRaf() {
@@ -719,7 +730,7 @@
     if (document.hidden) {
       if (pendingTimer !== null) { clearTimeout(pendingTimer); pendingTimer = null; }
     } else if (queue.size > 0) {
-      last = 0;
+      last = cameAt = 0;
       scheduleNext(performance.now());
     }
   });
@@ -734,8 +745,12 @@
       scheduleNext(now);
       return;
     }
-    var sinceLast = last ? now - last : 0;
-    last = now;
+    var sinceLast = cameAt ? now - cameAt : 0;
+    cameAt = now;
+    // STEADY-30: a frame that came late (over 5 ms past its slot) leaves the next one its own slot, not one counted from the late
+    // one: a spike of 50 ms cost a slot for good, and a phone with 25 ms of work a frame played at 20-24 of its 30.
+    var late = c > 0 && last ? now - last - 1000 / c : 0;
+    last = late > 5 && late < 2200 / c ? now - Math.min(late, 600 / c) : now;
     framesThisSecond++;
     if (now - secondStart >= 1000) {
       measuredFps = Math.round(framesThisSecond * 1000 / (now - secondStart));
@@ -753,6 +768,7 @@
     var pdt = performance.now() - pt0;
     perf.frames++; perf.cpu += pdt; if (pdt > perf.cpuMax) perf.cpuMax = pdt;
     totalFrames++;
+    roomFrame(now, pdt);
     governFrame(now, sinceLast, pdt);
     if (glProbeOn) glProbeFrames++;
   }
@@ -2776,7 +2792,7 @@
       toggleButton('Small textures', 'on: a quarter of the memory', 'off: restart to apply',
         function () { return getItem('dff.android.squeeze') !== '0'; },
         function () { remember('dff.android.squeeze', getItem('dff.android.squeeze') === '0' ? '1' : '0'); });
-      toggleButton('Auto cool-down', 'on: smaller picture from ' + WARM_C + ' C', 'off',
+      toggleButton('Auto cool-down', 'on: picture at 88% from ' + HOT_C + ' C', 'off',
         function () { return autoCool; },
         function () { autoCool = !autoCool; remember('dff.android.autocool', autoCool ? '1' : '0'); });
       toggleButton('Show fps & temp', 'on screen', 'hidden',

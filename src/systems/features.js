@@ -837,6 +837,15 @@ export const FEATURES = Object.freeze([
     control: Object.freeze({ store: 'prefs', key: 'sunContactShadows', initial: false, online: 'player' }),
   }),
   Object.freeze({
+    id: 'smooth-characters',
+    group: 'sight',
+    get title() { return t('features.smoothCharacters.title', 'Smooth characters'); },
+    get note() { return t('features.smoothCharacters.note', 'Smooth outlines, not blocks.'); },
+    get effect() { return t('features.effect.gameLoads', 'Takes effect when the game next loads.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'smoothCharacters', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
     id: 'fxaa',
     group: 'sight',
     get title() { return t('features.fxaa.title', 'FXAA edge smoothing'); },

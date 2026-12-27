@@ -5,7 +5,7 @@
 // cliff. A town's meet is read off its own pixel's samples before any meet, so every pixel that asks it gets the same; each
 // pixel takes the cones of the towns in its 3 x 3 before its own blend. A town under its edge moves nothing: a cut into the
 // land past it has no end the next pixel can promise. Pure and worker-safe.
-import { townStanding, shapeGrade } from './terrainTiles.js';
+import { townStands, shapeGrade } from './terrainTiles.js';
 import { HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE, generateSamples } from './terrainSampler.js';
 
 /** How far a meet's cone reaches at the most, in samples, falling at SHAPE_GRADE to the ground's floor (0) - short of a
@@ -27,12 +27,21 @@ const edgeAt = (side, k, span) =>
  * @returns {?{ target: number, edges: Record<string, ?{ R: Float32Array, E: Float32Array }> }}
  */
 export function townMeetOf(S, shape, ground, hDim = HEIGHTMAP_DIMENSION) {
-  const st = townStanding(S, shape, ground, hDim);
+  const st = townStands(S, shape, ground, hDim);
   if (!st) return null;
   const span = hDim - 1,
     g = shapeGrade(hDim),
     top = g * MEET_REACH,
     least = MEET_MIN_M / (MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE);
+  // COOL-BAKE: a town no higher over its whole edge than the least moves nothing whatever its distances: they are not read
+  let low = Infinity;
+  for (const side of MEET_SIDES)
+    for (let k = 0; k <= span; k++) {
+      const [x, y] = edgeAt(side, k, span);
+      if (S[x * hDim + y] < low) low = S[x * hDim + y];
+    }
+  if (st.target - low <= least) return null;
+  const stood = st.stood();
   /** @type {Record<string, ?{ R: Float32Array, E: Float32Array }>} */
   const edges = {};
   let any = false;
@@ -44,7 +53,7 @@ export function townMeetOf(S, shape, ground, hDim = HEIGHTMAP_DIMENSION) {
     for (let k = 0; k <= span; k++) {
       const [x, y] = edgeAt(side, k, span),
         e = S[x * hDim + y],
-        want = st.target - g * st.stood[y * hDim + x];
+        want = st.target - g * stood[y * hDim + x];
       E[k] = e;
       R[k] = want - e > least ? Math.fround(want) : e;
       if (R[k] !== e) {

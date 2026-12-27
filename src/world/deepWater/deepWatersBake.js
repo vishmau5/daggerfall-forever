@@ -457,7 +457,8 @@ export function coarseCandidateBits(sampler) {
       let wet = 0,
         dry = 0,
         n = 0;
-      for (let fy = 0; fy < 8; fy++) {
+      // COOL-BAKE: a cell with over half its samples settled wet, or half of them dry, has its answer
+      for (let fy = 0; fy < 8 && wet <= 32 && dry < 32; fy++) {
         for (let fx = 0; fx < 8; fx++) {
           const x = 2 * (cx * 8 + fx) + 1,
             y = SPAN - 1 - 2 * (cy * 8 + fy);
@@ -533,8 +534,7 @@ export const meetClass = (c, met) => (c === PIXEL_SEA && met ? PIXEL_MIXED : c);
  * @param {object} woods @param {(px: number, py: number) => ?object} locationRectAt
  * @returns {(px: number, py: number) => ?Array<{ px: number, py: number, meet: any }>}
  */
-export function bakeMeetsAt(woods, locationRectAt) {
-  const kept = new Map();
+export function bakeMeetsAt(woods, locationRectAt, kept = new Map()) {
   const meetOf = (x, y) => {
     // BAY-OWN: a meet is a Bay town's (MAPS.BSA), on the bake's own grid of the Bay
     const k = y * MAP_W + x;
@@ -591,9 +591,10 @@ export function* buildGlobalSteps(
     classify = (px, py) => meetClass(classifyPixel(woods, px, py), meetsAt(px, py)),
     candidates = (px, py) =>
       coarseCandidateBits(pixelWaterSampler(woods, px, py, locationRectAt(px, py), meetsAt(px, py))),
+    part = null,
   } = {},
 ) {
-  return yield* floodSteps(MAP_W, MAP_H, classify, candidates);
+  return yield* floodSteps(MAP_W, MAP_H, classify, candidates, null, part);
 }
 
 /**
@@ -602,25 +603,39 @@ export function* buildGlobalSteps(
  * candidates from the frame's border, as buildGlobal's record. TAMRIEL-DEEP: `seedAt` (frame-local) seeds it instead of
  * the border - every candidate cell of a pixel it names reached at the start (tamrielWatersBake.js: the continent's open
  * sea, read off the trace).
- * @param {?(px: number, py: number) => boolean} [seedAt]
+ * COOL-BAKE (Daggerfall Ultimate): `part` holds what is done so far ({ classes, rows, bits, pixels }: the classes of the first `rows`
+ * rows, the candidates of the first `pixels` mixed pixels) - filled as the work goes, and gone on from when it comes filled.
+ * @param {?(px: number, py: number) => boolean} [seedAt] @param {?{ classes?: any, rows?: number, bits?: any, pixels?: number }} [part]
  */
-export function* floodSteps(FW, FH, classify, candidates, seedAt = null) {
+export function* floodSteps(FW, FH, classify, candidates, seedAt = null, part = null) {
   const n = FW * FH;
-  const classes = new Uint8Array(n);
-  for (let py = 0; py < FH; py++) {
+  const classes = part?.classes?.length === n ? part.classes : new Uint8Array(n);
+  const rows = classes === part?.classes ? part.rows : 0;
+  if (part) {
+    part.classes = classes;
+    part.rows = rows;
+  }
+  for (let py = rows; py < FH; py++) {
     for (let px = 0; px < FW; px++) classes[py * FW + px] = classify(px, py);
+    if (part) part.rows = py + 1;
     yield;
   }
   // Candidates of the mixed pixels.
   const candIndex = new Int32Array(n).fill(-1);
   let mixed = 0;
   for (let i = 0; i < n; i++) if (classes[i] === PIXEL_MIXED) candIndex[i] = mixed++;
-  const candBits = new Uint8Array(mixed * 8);
+  const had = part?.bits?.length === mixed * 8 ? part.pixels : 0;
+  const candBits = had ? part.bits : new Uint8Array(mixed * 8);
+  if (part) {
+    part.bits = candBits;
+    part.pixels = had;
+  }
   for (let i = 0; i < n; i++) {
-    if (classes[i] !== PIXEL_MIXED) continue;
+    if (classes[i] !== PIXEL_MIXED || candIndex[i] < had) continue;
     const px = i % FW,
       py = (i - px) / FW;
     candBits.set(candidates(px, py), candIndex[i] * 8);
+    if (part) part.pixels = candIndex[i] + 1;
     yield;
   }
   const cand = (i) =>

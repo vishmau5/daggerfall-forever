@@ -126,6 +126,7 @@ export const CATEGORIES = Object.freeze([
     ]),
     sec('effects', 'Post effects', [
       'feat:fxaa',
+      'feat:smooth-characters',
       'feat:cas-sharpening',
       'Effects/AntialiasingMethod',
       'Effects/AntialiasingFXAAFastMode',

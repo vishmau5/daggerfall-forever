@@ -42,6 +42,7 @@
 //    (`WITNESS_M`, a clear line - `o.sees`) counts it a crime; so does every one who saw a hand caught in a purse, and
 //    one of the watch STRUCK (`struck`) remembers the blow. A word's tone (`toned`) moves a regard once a day. The town
 //    talks of it for NEWS_DAYS (`deedNews`): one of its own struck down - and, seen, by whom.
+import { roomMs } from '../frameRoom.js';   // FRAME-ROOM
 import { POP_RECYCLE_DISTANCE, POP_VISIBLE_RANGE, maxPopulationFor, popAllowChange } from '../town/townPopulation.js';
 import { PERSON_MOVE_SPEED } from '../../characters/mobile/mobilePerson.js';
 import { townPlaces, townPlacesSteps, exitToward, harbourDock, streetGeometry } from './places.js';
@@ -1205,7 +1206,7 @@ export class LivingTown {
   _tick(playerPos, viewYaw) {
     this._ticking = true; this._roadsMiss = null;   // ROADS-MISS
     try {
-      if (this.o.sliceMs > 0 && !this._planned(this._standing() ? Math.max(this.o.sliceMs, ARRIVAL_SLICE_MS) : this.o.sliceMs)) {   // TOWN-SLICE
+      if (this.o.sliceMs > 0 && !this._planned(roomMs(this._standing() ? Math.max(this.o.sliceMs, ARRIVAL_SLICE_MS) : this.o.sliceMs))) {   // TOWN-SLICE
         this._timer = LIVING_TICK_S;   // the rest the next frame
         if (this._standing()) this._arrivalUntil = this._realNow + ARRIVAL_SHOW_S;   // an arrival's street is still shown whole, once it is known
         return;

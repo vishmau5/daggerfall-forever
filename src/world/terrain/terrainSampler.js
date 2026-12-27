@@ -21,7 +21,7 @@
 // scene's - STREAMING_TERRAIN_SCALE below; TERRAIN-SCALE1); pixel
 // (X, Y) sits at (xdif * 819.2, 0, -ydif * 819.2) - map Y runs south.
 
-import { perlinNoise } from '../perlin.js';
+import { perlinNoise, noiseAt, noiseLine } from '../perlin.js';
 import { GLOBAL_SCALE } from '../meshReader.js';
 
 export const HEIGHTMAP_DIMENSION = 129; // TerrainSampler.defaultHeightmapDimension
@@ -228,11 +228,57 @@ export function kernelTerms(woods, mapPixelX, mapPixelY, hDim = HEIGHTMAP_DIMENS
  * @returns {Float32Array} normalized samples; sample(x, y) = out[x * hDim + y].
  */
 export function generateSamples(woods, mapPixelX, mapPixelY, hDim = HEIGHTMAP_DIMENSION, landform = null, classic = null) {
+  if (!landform) return plainSamples(woods, mapPixelX, mapPixelY, hDim);
   const kernel = sampleKernel(woods, mapPixelX, mapPixelY, hDim, true, landform, classic);
   const data = new Float32Array(hDim * hDim);
   for (let x = 0; x < hDim; x++) {
     for (let y = 0; y < hDim; y++) {
       data[x * hDim + y] = kernel(x, y);
+    }
+  }
+  return data;
+}
+
+/** COOL-BAKE: plainSamples' lines, kept: base and noise cubics' x halves, and each noise's squares, places and fades on x and y. */
+let _lines = /** @type {any} */ (null);
+const linesOf = (/** @type {number} */ n) => (_lines?.n === n ? _lines : (_lines = {
+  n, base: new Float64Array(4 * n), noise: new Float64Array(7 * n),
+  xs: [new Int32Array(n), new Int32Array(n)], xt: [new Float64Array(n), new Float64Array(n)], xf: [new Float64Array(n), new Float64Array(n)],
+  ys: [new Int32Array(n), new Int32Array(n)], yt: [new Float64Array(n), new Float64Array(n)], yf: [new Float64Array(n), new Float64Array(n)],
+}));
+/**
+ * COOL-BAKE (Daggerfall Ultimate): sampleKernel's whole grid on DFU's own ground - the same calls with the same numbers in the same order,
+ * so the same doubles - with what a column or a row shares read once: the cubics' x halves, the noises' squares and fades. The sea
+ * floor's bake samples thousands of towns whole; this is where a phone's minutes of it went (test/world/terrain/coolbake.test.js).
+ */
+function plainSamples(woods, mapPixelX, mapPixelY, hDim) {
+  const { shmAt, lhmAt } = kernelWindows(woods, mapPixelX, mapPixelY);
+  const span = hDim - 1, div = span / 3, L = linesOf(hDim), { base, noise } = L;
+  for (let x = 0; x < hDim; x++) {
+    const sfracx = x / span;
+    for (let k = 0; k < 4; k++) base[k * hDim + x] = cubicInterpolator(shmAt(0, 3 - k), shmAt(1, 3 - k), shmAt(2, 3 - k), shmAt(3, 3 - k), sfracx);
+    const ix = Math.floor(x / div), fracx = (x - ix * div) / div;
+    for (let r = 0; r < 7; r++) noise[r * hDim + x] = cubicInterpolator(lhmAt(ix, r), lhmAt(ix + 1, r), lhmAt(ix + 2, r), lhmAt(ix + 3, r), fracx);
+  }
+  for (let i = 0; i < 2; i++) {
+    const f = i ? 0.9 : 0.3;
+    noiseLine(mapPixelX * span, hDim, f, L.xs[i], L.xt[i], L.xf[i]);
+    noiseLine((MAX_MAP_PIXEL_Y - mapPixelY) * span, hDim, f, L.ys[i], L.yt[i], L.yf[i]);
+  }
+  const [xs0, xs1] = L.xs, [xt0, xt1] = L.xt, [xf0, xf1] = L.xf, [ys0, ys1] = L.ys, [yt0, yt1] = L.yt, [yf0, yf1] = L.yf;
+  const data = new Float32Array(hDim * hDim);
+  for (let y = 0; y < hDim; y++) {
+    const sfracy = y / span, iy = Math.floor(y / div), fracy = (y - iy * div) / div, r = iy * hDim;
+    const s0 = ys0[y], t0 = yt0[y], f0 = yf0[y], s1 = ys1[y], t1 = yt1[y], f1 = yf1[y];
+    for (let x = 0; x < hDim; x++) {
+      let h = 0;
+      h += cubicInterpolator(base[x], base[hDim + x], base[2 * hDim + x], base[3 * hDim + x], sfracy) * BASE_HEIGHT_SCALE;
+      h += cubicInterpolator(noise[r + x], noise[r + hDim + x], noise[r + 2 * hDim + x], noise[r + 3 * hDim + x], fracy) * NOISE_MAP_SCALE;
+      const lowFreq = Math.min(1, Math.max(0, noiseAt(xs0[x], xt0[x], xf0[x], s0, t0, f0) * 0.5));
+      const highFreq = Math.min(1, Math.max(0, noiseAt(xs1[x], xt1[x], xf1[x], s1, t1, f1) * 0.5));
+      h += (lowFreq * highFreq) * EXTRA_NOISE_SCALE;
+      if (h < SCALED_OCEAN_ELEVATION) h = SCALED_OCEAN_ELEVATION;
+      data[x * hDim + y] = Math.min(1, Math.max(0, h / MAX_TERRAIN_HEIGHT));
     }
   }
   return data;

@@ -56,7 +56,7 @@ const quiet = (fn) => { const warn = console.warn, said = []; console.warn = (..
 
 test('AUDIT RETRO1 F2: a texture pack\'s art for an animated flat\'s frame is TryImportTexture\'s too - flagged, as the record\'s own swap is', () => {
   const dp = src('scenes/dataPipeline.js');
-  assert.match(dp, /const replacement = !!swapFrame;[^\n]*\n\s+renderer\.uploadTexture\(archive, key, color32, \{ replacement \}\);/);
+  assert.match(dp, /const replacement = !!swapFrame;[^\n]*\n[^\n]*characterPicture[^\n]*\n\s+renderer\.uploadTexture\(archive, key, drawn\.pic, drawn\.smooth \? \{ replacement, soft: true \} : \{ replacement \}\);/);
   assert.match(dp, /renderer\.uploadEmissionTexture\(archive, key, color32, \{ white: true, replacement \}\);/);
 });
 

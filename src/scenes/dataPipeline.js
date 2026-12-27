@@ -7,6 +7,7 @@
 // kept place holds it (scenes/placeHolds.js); what is asked for outside
 // any place is kept for good, as everything once was.
 
+import { characterPicture } from '../render/smoothSprite.js';   // SMOOTH-CHARACTERS
 import { TextureFile, LAST_CLASSIC_TEXTURE_ARCHIVE } from '../formats/textureFile.js'; import { changeMask } from '../formats/baseImageFile.js';   // HM1: the item icons' removeMask (one line: the cites below stand)
 import { FlatsFile } from '../formats/flatsFile.js';   // NPC1: captions + portrait indices
 import { isExteriorWindow } from '../world/climateSwaps.js';
@@ -268,7 +269,8 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
     // AUDIT RETRO1 A4: a replacement is flagged - TextureReader's retro arm (no mip chain) never reaches TryImportTexture's.
     // AUDIT GN2-PF5: a stand-in the port paints as a hull's classic art (markClassicArt) is no replacement
     const replacement = !!swap && !classicArt.has(Number(archive));
-    renderer.uploadTexture(archive, record, color32, variant !== undefined ? { opaque, mips, variant, replacement, cutout } : { opaque, mips, replacement, cutout });
+    const drawn = variant === undefined && !opaque ? characterPicture(archive, color32) : null;   // SMOOTH-CHARACTERS: a person who stands (an inn's, a shop's)
+    renderer.uploadTexture(archive, record, drawn?.smooth ? drawn.pic : color32, variant !== undefined ? { opaque, mips, variant, replacement, cutout } : drawn?.smooth ? { opaque, mips, replacement, cutout, soft: true } : { opaque, mips, replacement, cutout });
     // Exterior windows also get their emission mask (R2, MaterialReader
     // semantics: glass texels glow with the active window style).
     // DS1: a stand-in (a mod-only archive) has no classic bitmap to cut a
@@ -333,7 +335,8 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
     const swapFrame = decodedTexture(archive, record, frame);
     const color32 = swapFrame ?? t.getColor32(bitmap, 0);
     const replacement = !!swapFrame;   // AUDIT RETRO1 A4 (second pass F2): a pack's frame is TryImportTexture's too
-    renderer.uploadTexture(archive, key, color32, { replacement });
+    const drawn = characterPicture(archive, color32);   // SMOOTH-CHARACTERS
+    renderer.uploadTexture(archive, key, drawn.pic, drawn.smooth ? { replacement, soft: true } : { replacement });
     // DEX2: A FRAME'S OWN EMISSION MAP - TextureReplacement.GetMobileBillboardMaterial imports a frame's `_Emission`
     // beside its albedo and lights it white (a mod's glowing enemy: Daggerfall Enemy Expansion's Will-o'-wisp, 1610, and
     // Hell Hound, 1614). Only beside an imported frame, as there: a classic frame has no map to import.

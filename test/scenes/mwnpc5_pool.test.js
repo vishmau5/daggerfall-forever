@@ -60,7 +60,7 @@ test('MWNPC5c the pool offers its class foes dressed, the dead from the kill, sy
   // shares with its owner's foes
   assert.ok(knight.uid != null && fallen.uid != null && knight.uid !== fallen.uid);
   assert.deepEqual(lane.offered.map((o) => o.actor.id), [knight.uid, fallen.uid], 'the class foe and the dead class foe - never the unmatched creature');
-  assert.ok(lane.offered[0].flash > 0.5 && lane.offered[0].flash === knight.batch.hitFlash, `dressed as its billboard is (${lane.offered[0].flash})`);
+  assert.ok(lane.offered[0].flash > 0.3 && lane.offered[0].flash === knight.batch.hitFlash, `dressed as its billboard is (${lane.offered[0].flash})`);
   assert.equal(lane.offered[0].actor.hits, 1, 'and the hit is a recoil');
   assert.equal(lane.offered[1].actor.dead > 0, true, 'the dead offered dead');
   assert.equal(knight.batch.castOnly, false, 'drawn until the lane says otherwise');

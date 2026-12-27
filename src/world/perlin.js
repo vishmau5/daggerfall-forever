@@ -31,16 +31,18 @@ function fade(t) {
   return t * t * t * (t * (t * 6 - 15) + 10);
 }
 
-function lerp(t, a, b) {
-  return a + t * (b - a);
-}
-
-function grad(hash, x, y) {
-  // 3D gradients at z = 0.
-  const h = hash & 15;
-  const u = h < 8 ? x : y;
-  const v = h < 4 ? y : h === 12 || h === 14 ? x : 0;
-  return ((h & 1) === 0 ? u : -u) + ((h & 2) === 0 ? v : -v);
+// COOL-BAKE (Daggerfall Ultimate): the 3D gradients at z = 0 by the permutation's own index: `GX x + GY y` is Perlin's grad(hash, x, y),
+// whose u and v are each x, y or nothing with a sign - so the noise is the same to the bit for half the work.
+const GX = new Float64Array(512),
+  GY = new Float64Array(512);
+for (let i = 0; i < 512; i++) {
+  const h = P[i] & 15,
+    u = (h & 1) === 0 ? 1 : -1,
+    v = (h & 2) === 0 ? 1 : -1;
+  if (h < 8) GX[i] = u;
+  else GY[i] = u;
+  if (h < 4) GY[i] = v;
+  else if (h === 12 || h === 14) GX[i] = v;
 }
 
 /**
@@ -50,18 +52,35 @@ function grad(hash, x, y) {
  * @returns {number}
  */
 export function perlinNoise(x, y) {
-  const X = Math.floor(x) & 255;
-  const Y = Math.floor(y) & 255;
-  x -= Math.floor(x);
-  y -= Math.floor(y);
-  const u = fade(x);
-  const v = fade(y);
-  const a = P[X] + Y;
-  const b = P[X + 1] + Y;
-  const n = lerp(
-    v,
-    lerp(u, grad(P[a], x, y), grad(P[b], x - 1, y)),
-    lerp(u, grad(P[a + 1], x, y - 1), grad(P[b + 1], x - 1, y - 1)),
-  );
-  return (n + 1) / 2;
+  const fx = Math.floor(x),
+    fy = Math.floor(y);
+  return noiseAt(fx & 255, x - fx, fade(x - fx), fy & 255, y - fy, fade(y - fy));
 }
+
+/** COOL-BAKE: perlinNoise with a coordinate's square, place in it and fade already read - a grid of samples reads each once a line. */
+function noiseAt(X, x, u, Y, y, v) {
+  const a = P[X] + Y,
+    b = P[X + 1] + Y,
+    x1 = x - 1,
+    y1 = y - 1;
+  const p = GX[a] * x + GY[a] * y,
+    q = GX[a + 1] * x + GY[a + 1] * y1;
+  const lo = p + u * (GX[b] * x1 + GY[b] * y - p),
+    hi = q + u * (GX[b + 1] * x1 + GY[b + 1] * y1 - q);
+  return (lo + v * (hi - lo) + 1) / 2;
+}
+
+/**
+ * COOL-BAKE: a line of `n` coordinates `(from + i) * frequency` as noiseAt reads them: squares, places, fades.
+ * @param {number} from @param {number} n @param {number} frequency @param {Int32Array} S @param {Float64Array} T @param {Float64Array} F
+ */
+export function noiseLine(from, n, frequency, S, T, F) {
+  for (let i = 0; i < n; i++) {
+    const v = (from + i) * frequency,
+      f = Math.floor(v);
+    S[i] = f & 255;
+    T[i] = v - f;
+    F[i] = fade(v - f);
+  }
+}
+export { noiseAt };

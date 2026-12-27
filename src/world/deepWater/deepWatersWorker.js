@@ -35,8 +35,8 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { WoodsFile } from '../../formats/woodsFile.js';
-import { buildGlobal, DeepWatersBake, PLANE_KEEP_RADIUS, bakeMeetsAt } from './deepWatersBake.js'; // AUDIT ETHER-OW C1-2: the planes' keep, one home; ACROSS-EDGE: the towns' meets
-import { cachedBake, bakeCacheKey, fnv1a, rectsFingerprint, rectsLookup } from './deepWatersBakeCache.js';
+import { buildGlobalSteps, DeepWatersBake, PLANE_KEEP_RADIUS, bakeMeetsAt, classifyPixel, PIXEL_LAND } from './deepWatersBake.js'; // AUDIT ETHER-OW C1-2: the planes' keep, one home; ACROSS-EDGE: the towns' meets
+import { restingBake, REST_SHARE, REST_SHORE, bakeCacheKey, fnv1a, rectsFingerprint, rectsLookup } from './deepWatersBakeCache.js';
 import { buildDeepWatersPixel, deepWatersPixelTransfers } from './deepWatersPixel.js';
 import { worldBakes } from '../etherWatersBake.js'; // ETHER-DEEP
 import { etherWoods } from '../ethericSea.js';
@@ -47,6 +47,7 @@ import { setTamrielFit } from '../tamriel/tamrielFrame.js';
 
 let bake = null; // this thread's DeepWatersBake, once built
 let reader = null; // TAMRIEL-DEEP: the WOODS reader it was built over, the continent's ground composed on it
+let gentle = false; // COOL-BAKE: the game is in play: the bake rests between its slices - half as long by the sea, whose floor waits on it
 let failed = null; // the build's error message, when it failed
 const waiting = []; // pixel messages that arrived before the bake
 
@@ -55,6 +56,7 @@ globalThis.onmessage = (ev) => {
 };
 
 async function handle(m) {
+  if (m.t === 'gentle') return void (gentle = !!m.on);
   if (m.t === 'build') return build(m);
   if (m.t === 'tamriel') {
     if (!bake) {
@@ -80,8 +82,22 @@ async function build(m) {
     const rows = m.rects ?? [];
     const key = bakeCacheKey({ woodsHash: fnv1a(m.woodsBytes), rectsHash: rectsFingerprint(rows) });
     const locationRectAt = rectsLookup(rows),
-      meetsAt = bakeMeetsAt(woods, locationRectAt); // ACROSS-EDGE: one read of each town's meet
-    const g = await cachedBake({ key, build: () => buildGlobal(woods, { locationRectAt, meetsAt }) });
+      meets = new Map(),
+      meetsAt = bakeMeetsAt(woods, locationRectAt, meets); // ACROSS-EDGE: one read of each town's meet
+    // COOL-BAKE: in slices, what is done kept, and with rests between while the game is in play (`gentle`)
+    const ashore = () => {
+      const c = waiting.at(-1)?.centre;
+      return !!c && c[0] >= 0 && c[1] >= 0 && c[0] < 1000 && c[1] < 500 && classifyPixel(woods, c[0], c[1]) !== PIXEL_LAND;
+    };
+    const g = await restingBake({
+      key,
+      steps: (part) => {
+        for (const k of part.none ?? []) meets.set(k, null); // the towns read already that move nothing
+        part.none = () => Int32Array.from(rows.filter((r) => r[6] && meets.get(r[0]) === null).map((r) => r[0]));
+        return buildGlobalSteps(woods, { locationRectAt, meetsAt, part });
+      },
+      gentle: () => (!gentle ? 0 : ashore() ? REST_SHORE : REST_SHARE),
+    });
     if (!g) throw new Error('deep waters bake produced nothing');
     reader = woods;
     bake = worldBakes(new DeepWatersBake({ woods, global: g, locationRectAt, meetsAt }), {
