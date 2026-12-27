@@ -521,8 +521,7 @@ test('PERF-SCALE S7 (the review): the world frame that goes back to no image fre
       scale = 1;
       r.beginFrame(I, I, L, WORLD_FRAME);
       assert.equal(r.retro.target, null, `${lane ? 'the lane' : 'the classic set'}: the image is let go at 100%`);
-      assert.equal(!!img.depth, !lane, 'TILE-SAVE: under the lane the image is only resolved into, and has no depth of its own');
-      assert.deepEqual([img.tex.deleted, img.depth?.deleted ?? true, img.fbo.deleted], [true, true, true], 'its texture, its depth and its framebuffer');
+      assert.deepEqual([img.tex.deleted, img.depth.deleted, img.fbo.deleted], [true, true, true], 'its texture, its depth and its framebuffer');
       if (lane) {
         assert.equal(r.air._frames.retro, null, 'the lane\'s image-sized frame too');
         assert.ok(slot.tex.deleted && slot.depths.every((d) => d.deleted) && slot.fbos.every((f) => f.deleted) && slot.fbo.deleted);   // LA-POST8: a framebuffer per depth

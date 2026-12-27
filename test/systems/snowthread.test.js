@@ -359,12 +359,3 @@ test('SNOW-THREAD VERIFY ?snowthread=verify: off by default and absent (no verif
     assert.ok(m.before.length >= 1 && warned.some((a) => /verify/.test(a[0])), 'logged with what came before it');
   } finally { console.warn = quiet; }
 });
-
-test('SNOW-ASKED (Daggerfall Ultimate): the snow layer is built with the first winter the player stands in - not for a summer, nor a desert\'s winter - and snowfall asks for it whatever the calendar says', async () => {
-  const { ground } = streamedWorld();
-  let asked = 0; const frame = (host, o) => host.frame({ now: 1, inside: true, player: null, weather: 'clear', seconds: 3_000_000, winter: false, climate: 231, ...o });
-  const mk = () => createSnowfallHost({ enhanced: true, ground, loadMasks: async () => { asked++; return MASKS; } }), settle = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1)); };
-  const a = mk(); for (let i = 0; i < 5; i++) frame(a, {}); frame(a, { winter: true, climate: 224 }); await settle(); assert.equal(asked, 0); assert.equal(a.runtime ?? null, null);
-  frame(a, { winter: true }); await settle(); assert.equal(asked, 1); assert.ok(a.runtime); frame(a, {}); a.dispose();
-  const b = mk(); frame(b, { weather: 'snow' }); await settle(); assert.equal(asked, 2); b.dispose();
-});

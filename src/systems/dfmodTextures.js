@@ -44,7 +44,6 @@
 //
 // Nothing here touches the DOM: the store and the opener are handed in.
 
-import { isTouchDevice } from '../ui/touch/touchDevice.js';   // GROUND-ONCE
 import { openUnityBundle } from '../formats/unity/unityBundleClient.js';
 import { createBundlePool } from '../formats/unity/unityBundlePool.js'; // DFMOD3: a few shared workers, not one per mod
 import { resampleRgba } from '../formats/resample.js';
@@ -825,7 +824,6 @@ let _groundCache = new Map(); // `${archive}:${depth}:${loose generation}` -> Pr
  *  archive the session ever drew, 14.7 MB a set at Vanilla Enhanced's 256 pixels (eleven sets, 162 MB). Three cover a
  *  junction of climates; an older set is decoded again if it is ever asked for (off the main thread, AUDIT VE P1). */
 export const GROUND_CACHE_SETS = 3;
-export const GROUND_KEEP_MS = 60000;
 
 /** VE2: what dresses a ground archive - `{ kind: 'array', key, name, depth }` (a mod's array decided first),
  *  `{ kind: 'records' }` (a loose record 0, or a mod whose first name is the record), or null: no loose record 0 and no
@@ -943,9 +941,6 @@ export function dfmodGroundLayers(archive, tex, { decode = decodePng } = {}) {
     .then((set) => (modRecs.length ? modGround(Number(archive), tex, set, modRecs, decode) : set))
     .then((set) => (studio.length ? studioGround(Number(archive), tex, set, studio, decode) : set))
     .then(({ layers, whole }) => {
-      // GROUND-ONCE (Daggerfall Ultimate): on a phone a set is kept a minute, for whoever else asks as an area loads - it stands
-      // on the graphics chip by then, and 14.7 MB a set is a lot to hold for a decode that may never be asked again
-      if (isTouchDevice(globalThis.window)) setTimeout(() => { if (_groundCache.get(id) === answer) _groundCache.delete(id); }, GROUND_KEEP_MS);
       if (!whole && _groundCache.get(id) === answer) _groundCache.delete(id);
       return layers;
     });
