@@ -35,7 +35,7 @@ export const PLOTS = Object.freeze({
   claim: { base: 65, days: 10, cost: 0.3 }, murder: { base: 30, days: 14, cost: 0.5 },
   informant: { base: 60, days: 8, cost: 0.15 }, scandal: { base: 50, days: 9, cost: 0.25 },   // the courts of High Rock (cultureLaw.js PLOT_OF)
   sabotage: { base: 60, days: 6, cost: 0.15 }, falseflag: { base: 45, days: 10, cost: 0.3 }, merchants: { base: 60, days: 7, cost: 0.15 },   // Hammerfell's
-  ring: { base: 65, days: 5, cost: 0.2 },
+  ring: { base: 65, days: 5, cost: 0.2 }, recruit: { base: 65, days: 5, cost: 0.15 },
 });
 export const PLOTS_MOST = 2;
 /** `power` the plotter's (0..100), `opinion` the target's of them, `guard` the target's. */

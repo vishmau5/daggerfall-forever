@@ -7,6 +7,7 @@
 import { t } from '../textManager.js';
 import { mix } from '../cityEvents/cityEventLaw.js';
 import * as L from './townLaw.js';
+import { subjectOf } from './crownLaw.js';
 
 const ASK_REST = 10, SHUT_DAYS = 4;
 
@@ -21,15 +22,16 @@ export function createDiplomacy(c) {
   const isBand = (/** @type {string} */ k) => k.startsWith('bandit@');
   const friendLord = (/** @type {string} */ k) => { const l = lord(k); return !!l.me && l.me !== me(); };
   const ally = (/** @type {string} */ k) => !!tie(k)?.a;
-  const enemy = (/** @type {string} */ k) => (tie(k)?.e != null && today() - tie(k).e < L.HATE_DAYS) || S().wars.some((/** @type {any} */ w) => (w.a === k && mine(w.b)) || (w.b === k && (w.by === me() || w.hm === me())));
+  const enemy = (/** @type {string} */ k) => (tie(k)?.e != null && today() - tie(k).e < L.HATE_DAYS) || c.crown().atWar(k) || S().wars.some((/** @type {any} */ w) => (w.a === k && mine(w.b)) || (w.b === k && (w.by === me() || w.hm === me())));
   const stance = (/** @type {string} */ k) => L.stanceOf({ mine: mine(k), ally: ally(k) || friendLord(k), enemy: enemy(k), rep: rep(k) });
   const WORDS = () => ({ mine: t('dff.town.sMine', 'yours'), ally: t('dff.town.sAlly', 'ally'), enemy: t('dff.town.sEnemy', 'enemy'), hostile: t('dff.town.sHostile', 'hostile'), neutral: t('dff.town.sNeutral', 'neutral') });
   const word = (/** @type {string} */ k) => /** @type {any} */ (WORDS())[stance(k)] + (tie(k)?.tr ? `, ${t('dff.town.trading', 'trading')}` : '') + (tie(k)?.v ? `, ${t('dff.town.vassalWord', 'serves you')}` : '') + (S().coal.includes(k) ? `, ${t('dff.town.sworn', 'in your coalition')}` : '');
   /** Those bound to march: the coalition's, and the player's vassals. */
-  const sworn = () => [...new Set([...S().coal, ...Object.keys(S().ties).filter((k) => S().ties[k].v)])];
+  const sworn = () => [...new Set([...S().coal, ...Object.keys(S().ties).filter((k) => S().ties[k].v && subjectOf(S().ties[k].v).men > 0)])];
+  const more = (/** @type {string} */ k) => (tie(k)?.v ? subjectOf(tie(k).v).men : 1);
   const edge = (/** @type {string} */ k, /** @type {string|null} */ own = null) => c.edge(k, true, own);
   /** Of 100, whether a lord takes the player's hand. */
-  const allyOdds = (/** @type {string} */ k) => L.clamp(L.allyChance(rep(k), o.speech(), !!tie(k)?.tr) + Math.round(c.house().opinion(k) / 4) + c.house().allyEdge(), 0, 95);
+  const allyOdds = (/** @type {string} */ k) => L.clamp(L.allyChance(rep(k), o.speech(), !!tie(k)?.tr) + Math.round(c.house().opinion(k) / 4) + c.house().allyEdge() + Math.round((c.crown().trust(c.house().person(k)) - 40) / 3), 0, 95);
   const near = (/** @type {string} */ a, /** @type {string} */ b, reach = L.MOVES_REACH) => { const x = place(a), y = place(b); return !!x && !!y && x.region === y.region && L.apart(x, y) <= reach; };
   /** The player's towns that can reach a settlement, the nearest first. */
   const mineNear = (/** @type {string} */ k, reach = L.MOVES_REACH) => myTowns().filter((/** @type {string} */ x) => x !== k && near(x, k, reach)).sort((/** @type {string} */ a, /** @type {string} */ b) => L.apart(place(a), place(k)) - L.apart(place(b), place(k)));
@@ -48,6 +50,7 @@ export function createDiplomacy(c) {
     tie_(k).e = today();
     if (!was) return;
     for (const x of Object.keys(S().ties)) if (ally(x)) addRep(x, -10);
+    c.crown().earn(c.house().person(k), 0, -40);
     news(t('dff.town.betrayed', 'You have broken faith with {town}, and your allies have heard.', { town: nameOf(k) }), true);
   }
 
@@ -87,7 +90,7 @@ export function createDiplomacy(c) {
   /** Those sworn to the player who send soldiers to a war's defence, unasked. */
   function rally(/** @type {any} */ w) {
     if (!mine(w.b) && !sworn().includes(w.b)) return;
-    const parts = sworn().filter((/** @type {string} */ k) => k !== w.a && k !== w.b && !mine(k) && near(k, w.b) && !S().wars.some((/** @type {any} */ x) => x.b === k)).map((/** @type {string} */ k) => part(k, 0.3)).filter((/** @type {any} */ p) => p.n > 0);
+    const parts = sworn().filter((/** @type {string} */ k) => k !== w.a && k !== w.b && !mine(k) && near(k, w.b) && !S().wars.some((/** @type {any} */ x) => x.b === k)).map((/** @type {string} */ k) => part(k, 0.3 * more(k))).filter((/** @type {any} */ p) => p.n > 0);
     if (!parts.length) return;
     take(parts);
     w.g = [...(w.g ?? []), ...parts];
@@ -109,16 +112,16 @@ export function createDiplomacy(c) {
   const soldiersFor = (/** @type {string} */ k, reach = L.MOVES_REACH) => ({ name: t('dff.town.gSoldiers', 'Your soldiers'), parts: mineNear(k, reach).map((/** @type {string} */ x) => part(x, 0.7)).filter((/** @type {any} */ p) => p.n > 0) });
   const bandits = () => ({ name: t('dff.town.gBandits', 'Bandits'), parts: band() });
   const coalition = (/** @type {string} */ target, /** @type {string[]} */ not = []) => ({ name: t('dff.town.gCoalition', 'Coalition'),
-    parts: sworn().filter((/** @type {string} */ k) => k !== target && !not.includes(k) && !mine(k) && near(k, target)).map((/** @type {string} */ k) => part(k, 0.5)).filter((/** @type {any} */ p) => p.n > 0) });
+    parts: sworn().filter((/** @type {string} */ k) => k !== target && !not.includes(k) && !mine(k) && near(k, target)).map((/** @type {string} */ k) => part(k, 0.5 * more(k))).filter((/** @type {any} */ p) => p.n > 0) });
 
   /** The player's town marches: alone, or with bandits and the coalition. */
   function march(/** @type {string} */ k, /** @type {string} */ b) {
     const own = part(k, 0.7), q = place(b);
     if (own.n < 1) { o.say(t('dff.town.noMarch', '{town} has nobody to send, or nowhere to send them.', { town: nameOf(k) })); return; }
-    forces([t('dff.town.withWhom', '{n} soldiers of {a} march on {b}, which has {d}. Who goes with them?', { n: own.n, a: nameOf(k), b: nameOf(b), d: men(b) })], [bandits(), coalition(b)], own.n, men(b), (parts) => {
+    forces([t('dff.town.withWhom', '{n} soldiers of {a} march on {b}, which has {d}. Who goes with them?', { n: own.n, a: nameOf(k), b: nameOf(b), d: men(b) }), ...c.crown().warLines(b)], [bandits(), coalition(b)], own.n, men(b), (parts) => {
       if (!addWar({ a: k, b, day: today() + L.MARCH_DAYS, n: own.n, by: me(), name: o.name(), h: parts, m: edge(b, k) })) return;
-      const claim = c.isWild(b) || !!S().court.claim[b];
-      take([own, ...parts]); offend(b); if (!claim) o.disgrace(q.region, -4); addRep(b, claim ? -5 : -15);
+      const claim = c.crown().just(b);
+      c.crown().declare(b); take([own, ...parts]); offend(b); if (!claim) o.disgrace(q.region, -4); addRep(b, claim ? -5 : -15);
       for (const p of parts) if (!isBand(p.k)) addRep(p.k, -2);
       o.say(t('dff.town.marched', '{n} soldiers leave {a} for {b}.', { n: own.n + L.total(parts), a: nameOf(k), b: nameOf(b) }));
     }, t('dff.town.nobodyElse', 'Nobody else'), edge(b, k));
@@ -129,7 +132,7 @@ export function createDiplomacy(c) {
     if (war) {
       forces([t('dff.town.helpWar', '{n} soldiers of {a} march on {b}. Whom do you send?', { n: war.n + L.total(war.h), a: nameOf(war.a), b: nameOf(k) })], [soldiersFor(k), bandits()], 0, null, (parts) => {
         if (!S().wars.includes(war)) return;
-        take(parts); war.g = [...(war.g ?? []), ...parts]; war.gm = me(); c.tellWar(war); addRep(k, 10);
+        take(parts); war.g = [...(war.g ?? []), ...parts]; war.gm = me(); c.tellWar(war); addRep(k, 10); c.crown().earn(c.house().person(k), 10, 5);
         o.say(t('dff.town.helpSent', '{n} go to the help of {town}. Be there to lead them.', { n: L.total(parts), town: nameOf(k) }));
       });
       return;
@@ -140,7 +143,7 @@ export function createDiplomacy(c) {
     if (!from) { o.say(t('dff.town.noForce', 'You have no soldiers near enough and no bandits.')); return; }
     const n = Math.min(room, Math.floor(men(from) * 0.5));
     list([t('dff.town.lendAsk', '{town} is {r} soldiers short.', { town: p.name, r: room })], [[t('dff.town.lendRow', 'Send {n} soldiers of {from} to stay', { n, from: nameOf(from) }), () => {
-      take([{ k: from, n }]); c.home(k, n); tell(k); addRep(k, Math.min(15, 5 + n)); c.sent?.(k, n);
+      take([{ k: from, n }]); c.home(k, n); tell(k); addRep(k, Math.min(15, 5 + n)); c.crown().earn(c.house().person(k), Math.min(15, 4 + n), 4); c.sent?.(k, n);
       o.say(t('dff.town.lent', '{n} soldiers join the garrison of {town}. It will not forget.', { n, town: p.name }));
     }]]);
   }
@@ -166,7 +169,7 @@ export function createDiplomacy(c) {
       forces([t('dff.town.conquerAsk', '{a} sends {n} soldiers against {b}, which has {d}. What do you add?', { a: p.name, n: base, b: nameOf(b), d: men(b) })], [soldiersFor(b), bandits()], base, men(b) + L.total(war?.g), (parts) => {
         if (war) { if (!S().wars.includes(war)) return; war.h = [...(war.h ?? []), ...parts]; war.hm = me(); c.tellWar(war); }
         else { if (!addWar({ a: k, b, day: today() + L.MARCH_DAYS, n: base, hm: me(), h: parts })) return; spend(k, base); tell(k); }
-        take(parts); offend(b); addRep(b, -15); addRep(k, 8); o.disgrace(p.region, -3);
+        take(parts); offend(b); addRep(b, -15); addRep(k, 8); c.crown().earn(c.house().person(k), 12, 5); o.disgrace(p.region, -3);
         o.say(t('dff.town.conquerDone', '{a} marches on {b}. Be there to lead the attack.', { a: p.name, b: nameOf(b) }));
       }, t('dff.town.onlyMe', 'Nothing but myself'));
     };
@@ -181,7 +184,7 @@ export function createDiplomacy(c) {
     if (enemy(k)) rows.push([t('dff.town.peace', 'Buy peace ({g} gold)', { g: Math.round(kind.fee / 2) }), () => {
       if (S().wars.some((/** @type {any} */ w) => w.b === k && (w.by === me() || w.hm === me()))) { o.say(t('dff.town.peaceMarch', 'Your soldiers are already on the march there.')); return; }
       if (!o.pay(Math.round(kind.fee / 2))) { poor(); return; }
-      c.callOff(k); const y = tie_(k); delete y.e; tidy(k);
+      c.callOff(k); c.crown().makePeace(c.crown().root(k)); const y = tie_(k); delete y.e; tidy(k);
       if (rep(k) < -10) c.setRep(k, Math.min(-10, rep(k) + 40));
       news(t('dff.town.peaceMade', 'There is peace between you and {town}.', { town: p.name }), true);
     }]);
@@ -211,10 +214,10 @@ export function createDiplomacy(c) {
       }]);
       rows.push([t('dff.town.send', 'Send soldiers to help it'), () => sendHelp(k)]);
       if (friendly && !friendLord(k)) rows.push([t('dff.town.conquer', 'Help it conquer another town'), () => helpConquer(k)]);
-      if (x?.a) rows.push([t('dff.town.endAlly', 'End the alliance'), () => { const y = tie_(k); delete y.a; tidy(k); S().coal = S().coal.filter((/** @type {string} */ z) => z !== k); addRep(k, -15); news(t('dff.town.allyLeft', '{town} is your ally no more.', { town: p.name }), true); }]);
+      if (x?.a) rows.push([t('dff.town.endAlly', 'End the alliance'), () => { const y = tie_(k); delete y.a; tidy(k); S().coal = S().coal.filter((/** @type {string} */ z) => z !== k); addRep(k, -15); c.crown().earn(c.house().person(k), 0, -20); news(t('dff.town.allyLeft', '{town} is your ally no more.', { town: p.name }), true); }]);
     }
     rows.push(...c.house().rowsFor(k));
-    list([t('dff.town.talkHead', '{town}: {s}', { town: p.name, s: word(k) }), t('dff.town.talkRep', 'Your name there: {n}. Soldiers: {m}.', { n: Math.round(rep(k)), m: men(k) }),
+    list([t('dff.town.talkHead', '{town}: {s}', { town: p.name, s: word(k) }), t('dff.town.talkRep', 'Your name there: {n}. Soldiers: {m}.', { n: Math.round(rep(k)), m: men(k) }), ...c.crown().linesFor(k),
       ...S().wars.filter((/** @type {any} */ w) => w.b === k || w.a === k).slice(0, 2).map((/** @type {any} */ w) => t('dff.town.talkWar', '{a} marches on {b}: {n} soldiers.', { a: nameOf(w.a), b: nameOf(w.b), n: w.n + L.total(w.h) }))], rows);
   }
   function swear(/** @type {string} */ k) {

@@ -3,6 +3,7 @@
 // the people themselves - every villager and every soldier somebody, with a name and one thing they are good at. Pure: a person is a
 // seed, worked out of the town and their number, so a thousand of them cost nothing to keep.
 import { mix } from '../cityEvents/cityEventLaw.js';
+import { cleanGrowth } from './growthLaw.js';
 
 const clamp = (/** @type {number} */ n, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, n));
 
@@ -91,5 +92,5 @@ export function cleanTown(/** @type {any} */ r) {
   if (r.cp != null) { r.cp = who(r.cp); if (!r.cp) delete r.cp; }
   if (r.fm != null) { const fm = Object.fromEntries(GOODS.map((g) => [g, who(r.fm?.[g])]).filter((x) => x[1])); if (Object.keys(fm).length) r.fm = fm; else delete r.fm; }
   if (r.up != null) { const up = obj(r.up) ? Object.fromEntries(Object.entries(r.up).filter(([k, n]) => /^\d+$/.test(k) && Number(n) > 0).slice(0, LEARNT_MOST).map(([k, n]) => [k, Math.round(num(n, 1, 4))])) : {}; if (Object.keys(up).length) r.up = up; else delete r.up; }
-  return r;
+  return cleanGrowth(r);
 }
