@@ -26156,9 +26156,10 @@ export async function bootWorld(canvas, renderer, params, status) {
     pixel: () => { const p = playerTravelPixel(); return { px: p.x, py: p.y }; }, stealth: () => skillValue(playerEntity, SKILLS.Stealth), regionAt: (px, py) => (maps.getPoliticIndex(px, py) === 64 ? -1 : maps.getRegionIndexAt(px, py)), sea: (px, py) => maps.getClimateIndex(px, py) === CLIMATES.Ocean, people: (r) => REGION_RACES[r] ?? null, worksLand: (id) => seekWorksLand(id),
     goods: { count: (g) => TOWN_GOODS[g].reduce((n, m) => n + offlineStoreCount(m.key), 0), take: (g, n) => { let left = n; for (const m of TOWN_GOODS[g]) { if (left <= 0) break; left -= spendOfflineStore(m.key, left); } return n - left; } },
     reveal: (k) => { const [x, y] = k.split(',').map(Number), l = locationIndex.get(k), s = travelLocationSummaryAt(mapDict, x, y), id = s?.mapID ?? s?.mapId ?? l?.mapTableData?.mapId; if (id == null) return false; discoverLocation(id, { regionName: REGION_NAMES[maps.getRegionIndexAt(x, y)] ?? '', locationName: l?.name ?? '' }); return true; },
-    feet: () => player.feetAt(), ahead: () => [Math.sin(cam.yaw), Math.cos(cam.yaw)],
+    feet: () => player.feetAt(), ahead: () => [Math.sin(cam.yaw), Math.cos(cam.yaw)], mounts: () => exteriorFoes.mountedPeers(),
     stand: (hit) => _standEncounterFoe(hit, player.feetAt()), inPool: (f) => exteriorFoes.foes.includes(f), remove: (f) => exteriorFoes.removeFoe(f), dead: () => !(playerEntity.health > 0),
   }) : null;
+  if (townPolitics && !citySolo) exteriorFoes.setTownSide((from, seq) => townPolitics?.side(from, seq) ?? null);   // TOWN-POLITICS: a friend's soldiers are friends
   setTownWorks(townPolitics ? townPolitics.works : null); setTownRiders(townPolitics ? townPolitics.riders : null);
   setTownPrices(townPolitics ? townPolitics.prices : null);
   const townHud = townPolitics ? createTownHud({ open: () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'TownHall' })), order: () => townPolitics?.nextOrder(), form: () => townPolitics?.nextForm() }) : null;

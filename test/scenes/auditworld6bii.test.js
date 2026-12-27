@@ -122,7 +122,7 @@ test('AUDIT WORLD6b-ii A5/A8: the player\'s slot is named in the target walk (fo
   const t = rd('src/characters/enemy/enemyTargets.js');
   assert.match(t, /const walk = \(candidates \?\? \[\]\)\.includes\(PLAYER_TARGET\) \? \[\.\.\.candidates\] : \[\.\.\.\(candidates \?\? \[\]\), PLAYER_TARGET\];/, 'A5: the caller names my slot');
   // PIN MOVED (AUDIT CC-E1): the other clients' bodies a companion's fight crosses ride last, after the peers
-  assert.match(rd('src/scenes/exteriorFoes.js'), /runTargetMachine\(f, \[\.\.\.senses\.candidates\(\), PLAYER_TARGET, \.\.\.\(f\.placed && !f\.site \? \[\] : _questLike\(f\) \? questPeerCandidates\(f\) : peerCandidates\(\)\), \.\.\.coopCandidates\(f\)\], pf, cdt, \{/, 'and the pool puts the peers after me (QUEST-PARTY re-aim: a quest foe\'s are the party it rides to)');
+  assert.match(rd('src/scenes/exteriorFoes.js'), /runTargetMachine\(f, \[\.\.\.senses\.candidates\(\), PLAYER_TARGET, \.\.\.\(f\.placed && !f\.site \? \[\] : _questLike\(f\) \? questPeerCandidates\(f\) : f\.townFoeSide \? peerCandidates\(\)\.filter\(\(c\) => !f\.townFoeSide\(c\.id\)\) : peerCandidates\(\)\), \.\.\.coopCandidates\(f\)\], pf, cdt, \{/, 'and the pool puts the peers after me (QUEST-PARTY re-aim: a quest foe\'s are the party it rides to; TOWN-POLITICS: a town battle\'s soldier passes its own side by)');
   void rat;
 });
 

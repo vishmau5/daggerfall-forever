@@ -104,6 +104,7 @@ export function createTownBattle(o) {
           s.asked--;
           if (!f?.ai || !f.entity) return;
           f.townSoldier = true;
+          f.townFoeSide = o.foeSide ?? null;   // co-op: the friend who leads the other side
           if (s === them) f.ai.isHostile = true; else {
             f._suppressLoot = true;
             f.townPost = { rank: next.rank, base: f.entity.damageScale > 0 ? f.entity.damageScale : 1, follow: { feet: () => placeOf(f), stop: 0.9, leash: 13 }, hit: 1, mend: 0, all: 0, who: null };
@@ -137,6 +138,10 @@ export function createTownBattle(o) {
     ranks: () => { const n = /** @type {any} */ ({ rogue: 0, horse: 0, elite: 0 }); for (const r of ARMS) n[r] = 0; for (const f of us.up) if (!f.dead) n[f.townPost?.rank ?? 'foot']++; return n; },
     /** Those beside the player now who have names. */
     named: () => us.up.filter((f) => !f.dead && f.townPost?.who).map((f) => f.townPost.who),
+    /** All who stand now, and on which side. */
+    fighters: () => [...us.up.map((f) => ({ f, them: false })), ...them.up.map((f) => ({ f, them: true }))].filter((x) => !x.f.dead),
+    /** Off the field with no end to it: another game fights this one. */
+    clear() { over = true; epoch++; for (const f of [...them.up, ...us.up]) if (!f.dead && o.inPool(f)) { f._suppressLoot = true; o.remove(f); } them.up = []; us.up = []; },
     /** The horsemen, for the world to stand their horses under. */
     riders: () => us.up.filter((f) => !f.dead && f.townMount),
     standing: () => ({ foes: them.up.length, friends: us.up.length }),

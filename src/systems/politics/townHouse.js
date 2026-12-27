@@ -239,7 +239,7 @@ export function createHouse(c) {
     }
     // smugglers: their gold, and the night the watch finds them
     for (const k of rings()) {
-      if (!place(k) || mine(k)) { delete court.rings[k]; continue; }
+      if (!place(k) || mine(k) || rec(k)?.l?.me) { delete court.rings[k]; continue; }
       court.loot = (court.loot ?? 0) + Math.max(2, Math.round(L.incomeOf(place(k), { ...(rec(k) ?? {}), l: undefined }, d) * U.RING_SHARE));
       if (roll() < U.RING_BUST * (eyes(k) ? 0.5 : 1)) { delete court.rings[k]; addRep(k, -12); o.disgrace(place(k).region, -4); news(t('dff.town.ringBust', 'The watch of {town} has broken your smuggler ring, and somebody talked.', { town: nameOf(k) }), true); }
     }
@@ -324,7 +324,7 @@ export function createHouse(c) {
     if (hook.s && !S().ties[k]?.v && rank() > C.seatRank(place(k))) rows.push([t('dff.town.hkFealty', 'Demand that they serve you'), () => { spent(); bind(k); }]);
     list([hook.s ? t('dff.town.hkStrong', 'You hold a strong hook on them. It can be used again after {d} days.', { d: C.HOOK_REST }) : t('dff.town.hkWeak', 'They owe you one favour.')], rows);
   }
-  const bind = (/** @type {string} */ k) => { const x = (S().ties[k] ??= {}); x.v = 1; x.a = 1; delete x.e; if (rep(k) < 10) setRep(k, 10); news(t('dff.town.vassalIn', '{town} swears to serve you: a share of its taxes, and its soldiers when you call.', { town: nameOf(k) }), true); };
+  const bind = (/** @type {string} */ k) => { const x = (S().ties[k] ??= {}); x.v = 1; x.a = 1; delete x.e; c.sworn?.(k); if (rep(k) < 10) setRep(k, 10); news(t('dff.town.vassalIn', '{town} swears to serve you: a share of its taxes, and its soldiers when you call.', { town: nameOf(k) }), true); };
   /** Rows for the page of another lord. */
   function rowsFor(/** @type {string} */ k) {
     const p = person(k), rows = /** @type {[string, () => void][]} */ ([]), pl = place(k);

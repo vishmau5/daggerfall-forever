@@ -41,6 +41,7 @@ export function createTownHud({ open, order, form, doc = globalThis.document }) 
     i.style.width = `${of > 0 ? Math.round((n / of) * 100) : 0}%`; i.style.background = ink; s.append(i);
     return [p, s];
   };
+  const leader = (/** @type {string} */ name) => { const p = doc.createElement('p'); p.textContent = t('dff.town.hudWith', '{name} leads', { name }); return p; };   // co-op: a friend's battle
   /** The two that are pressed in the fight itself: what to do, and how to stand. */
   function orders(/** @type {any} */ b) {
     const row = doc.createElement('div');
@@ -72,7 +73,7 @@ export function createTownHud({ open, order, form, doc = globalThis.document }) 
       if (v.battle) {
         const b = v.battle;
         head.textContent = t('dff.town.hudBattle', 'Battle for {town}', { town: b.town });
-        panel.replaceChildren(head, ...bar(t('dff.town.hudFoes', 'Enemy soldiers'), b.foes, b.foesOf, TOWN_INK.enemy), ...(b.friendsOf ? [...bar(t('dff.town.hudFriends', 'Your soldiers'), b.friends, b.friendsOf, TOWN_INK.ally), orders(b)] : []));
+        panel.replaceChildren(head, ...bar(t('dff.town.hudFoes', 'Enemy soldiers'), b.foes, b.foesOf, TOWN_INK.enemy), ...(b.friendsOf ? [...bar(t('dff.town.hudFriends', 'Your soldiers'), b.friends, b.friendsOf, TOWN_INK.ally), ...(b.with ? [leader(b.with)] : [orders(b)])] : []));
       } else { const p = doc.createElement('p'); p.textContent = v.coming; head.textContent = t('dff.town.hudWar', 'War'); panel.replaceChildren(head, p); }
     },
     remove() { btn?.remove(); panel?.remove(); btn = panel = null; last = ''; },
