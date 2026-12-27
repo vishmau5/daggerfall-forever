@@ -14,6 +14,7 @@
 // cities as it always did.
 // ═══════════════════════════════════════════════════════════════════
 import { tamrielTrace, tamrielLandVersion, landLaw, landLabelAt, PROVINCE_OF_ID, pictureLakes, harbourWaterAt } from './tamriel/tamrielLand.js';   // SMOOTH-LAND: the land's one law
+import { keepsProvince } from './tamriel/twoLands.js';
 import { pictureToBay, bayToPicture, inBay, tamrielFit } from './tamriel/tamrielFrame.js';
 import { makeTamrielPlaces } from './tamrielPlaces.js';   // TESA12: the port's own places
 import { capitalPin, capitalOnPixel } from './tamrielCapitals.js';   // TESA10: a capital's place stands on the capital; TESA11: and no other on any of its pixels
@@ -168,6 +169,7 @@ export function standArenaPixels(model, trace, pinned = null, reserved = null, d
   for (const p of model.places) {
     if (!p.name) continue;
     if (pins.has(p)) { stood.push(pins.get(p)); continue; }
+    if (!keepsProvince(p.province)) { unstood.push(p); continue; }   // TWO-LANDS (Daggerfall Ultimate): its province is sea here - searched ring by ring for land there is none of
     const [x, y] = pictureToBay(p.px, p.py);
     if (inBay(x, y)) continue;
     let own = lands.get(p.province);

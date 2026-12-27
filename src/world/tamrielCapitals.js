@@ -57,6 +57,7 @@ import { provinceKeyBeyondBay, tamrielLandVersion, canalAt, tamrielTrace, harbou
 import { CITIES } from './tamriel/tamrielGeography.js';   // AUDIT TESA II C15: a capital's point TAMRIEL1's city's, one home
 import { tamrielHeightByte } from './tamriel/tamrielGround.js';   // AUDIT TESA II (lane R's R2): a gate the roads can reach
 import { WATER_BYTE } from './roadsProducer.js';
+import { keepsProvince } from './tamriel/twoLands.js';
 import { worldPixelKey } from './worldWide/worldGrid.js';
 import { IMPERIAL, IMPERIAL_MODELS, IMPERIAL_CARRY, IMPERIAL_SPAN, IMPERIAL_CELLS, IMPERIAL_PARTS, IMPERIAL_OUTSKIRTS, IMPERIAL_ARENA_CODE, imperialSlicePlan, imperialSliceName, imperialDistrictOfCell, imperialCodeCell, imperialCell, bridgeLine } from './imperialCity.js';   // TESA11: the Imperial City over nine pixels; TS5 over forty-nine; IC-GRAND over 625, its plan a slice at a time
 import { imperialSliceMarkers, imperialOwnName, imperialAnchorCarrier, imperialSliceCarrier, imperialViewName, imperialBlockOf, NEAR_RING, NEAR_SLACK } from './imperialBlocks.js';   // IC-GRAND: its blocks a family, near and far
@@ -369,6 +370,7 @@ export function spanSideBytes(x0, y0, w, h, side) {
  * "one of its eight the sea" stood it with its harbour on land (a diagonal) on the authored shape.
  */
 export function capitalPixel(cap) {
+  if (!keepsProvince(cap.province)) return null;   // TWO-LANDS (Daggerfall Ultimate): its land is sea here - no ring out to CAPITAL_REACH finds one (four hundred thousand squares a capital, on the page)
   const [x, y] = pictureToBay(cap.at[0] + 0.5, cap.at[1] + 0.5);
   const D = capitalDims(cap);
   const groundAt = pixelGroundReader();
