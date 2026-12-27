@@ -206,3 +206,4 @@ yarn-error.log*
 /steady-30.mjs
 /lag-finder.mjs
 /undo-memory.mjs
+/smooth-cool.mjs

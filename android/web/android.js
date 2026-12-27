@@ -1,6 +1,6 @@
 /* Daggerfall Ultimate (from Daggerfall Forever) - Android additions.
  * Loaded by play/index.html before the game starts (injected by build-apk.sh).
- *  1. Heat presets (Cool / Balanced / Full) for the game's graphics options.
+ *  1. Heat presets (Cool / Balanced / Balanced Cool / Full) for the game's graphics options.
  *  2. A frame limiter so the whole game loop, not just drawing, runs at the cap.
  *  3. A "Tool" button that opens the key panel, Saves, Cmd, Co-op, Layout and Heat.
  *  6. Console helper: keyboard + extra keys for the game's console.
@@ -226,8 +226,8 @@
     steadyShadows: false, characterShading: false, realForests: null, banthaJungle: null, windWisps: false,
     bfWodPhoneRocks: true
   };
-  // Keys the newer presets set, put back to the game's own default by Balanced and Full.
-  var NEW_KEYS = ['steadyShadows', 'characterShading', 'realForests', 'banthaJungle', 'windWisps', 'enhancedLighting'];
+  // Keys the newer presets set, put back to the game's own default by presets that omit them.
+  var NEW_KEYS = ['steadyShadows', 'characterShading', 'realForests', 'banthaJungle', 'windWisps', 'enhancedLighting', 'windowLight'];
   function withPrefs(base, over) {
     var o = {};
     for (var k in base) o[k] = base[k];
@@ -262,6 +262,24 @@
         bfWodPhoneRocks: true
       }
     },
+    balancedCool: {
+      label: 'Balanced Cool', note: 'Sharp 30 fps, Balanced look, low heat & no stutter', fps: '30', afps: 0, dpr: 1.25,
+      // Real 0.75 renderScale + CAS upscale + no near-camera 5-tap micro-bump + daytime-only window gobos:
+      // same Balanced visuals with ~44% fewer 3D fragments and zero premature 37 C FBO resize hitches.
+      coolAtHot: true,
+      prefs: {
+        renderScale: 0.75, landViewDistance: 3, grassDensity: null, grassStyle: null,
+        waterQuality: 'simple', wetWorld: 'wet', waterCaustics: false,
+        coloredAo: false, playerLightShadows: 'off', sunContactShadows: false,
+        dualKawaseBloom: false, filmicGrading: true, fxaa: false,
+        casSharpening: true, atmosphericFog: 'sun', foliageBacklight: true,
+        moddedLighting: 'on', cloudQuality: 'lo', realWindows: 'rooms', windowLight: 'day',
+        surfaceDetail: false, floraSway: true, enhancedLighting: true,
+        steadyShadows: false, characterShading: true,
+        realForests: null, banthaJungle: null, windWisps: false,
+        bfWodPhoneRocks: true
+      }
+    },
     full: {
       label: 'High', note: '30 fps, rich visuals, full realistic grass & 3D forests', fps: '30', afps: 0, dpr: 1.5,
       prefs: {
@@ -278,11 +296,11 @@
       }
     }
   };
-  var PRESET_ORDER = ['saver', 'cool', 'balanced', 'full'];
+  var PRESET_ORDER = ['saver', 'cool', 'balanced', 'balancedCool', 'full'];
   // Update 99: update 98 removed. Its Living Tamriel and wildlife settings go back to the game's own, in every preset.
   ['livingAdventurers', 'livingRoadAdventurers', 'livingWilderness', 'livingCamps', 'livingNaval', 'livingUrban', 'livingTravel', 'ambientLife']
     .forEach(function (k) { PRESET_ORDER.forEach(function (n) { PRESETS[n].prefs[k] = null; }); });
-  ['balanced', 'full'].forEach(function (n) { NEW_KEYS.forEach(function (k) { if (!(k in PRESETS[n].prefs)) PRESETS[n].prefs[k] = null; }); });
+  PRESET_ORDER.forEach(function (n) { NEW_KEYS.forEach(function (k) { if (!(k in PRESETS[n].prefs)) PRESETS[n].prefs[k] = null; }); });
 
   function setItem(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { } }
   function getItem(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -298,6 +316,10 @@
     var s = load(SETTINGS);
     s.Video = s.Video || {};
     s.Video.TargetFrameRate = p.fps;
+    if (typeof p.prefs.landViewDistance === 'number') {
+      s.Experimental = s.Experimental || {};
+      s.Experimental.TerrainDistance = String(Math.min(4, Math.max(1, p.prefs.landViewDistance)));
+    }
     save(SETTINGS, s);
     setItem('dff.android.fps', p.afps);
     setItem('dff.android.dpr', p.dpr);
@@ -669,7 +691,8 @@
     gov.frames++; gov.cpu += work; if (gap > gov.worst) gov.worst = gap;
     if (now - gov.t < 1500) return;
     var secs = (now - gov.t) / 1000, target = effectiveCap(now) || 60;
-    governor.floor(autoCool ? (veryHot ? 2 : warm ? 1 : 0) : 0);
+    var curP = PRESETS[currentPreset()];
+    governor.floor(autoCool ? (veryHot ? 2 : (curP && curP.coolAtHot ? (hot ? 1 : 0) : (warm ? 1 : 0))) : 0);
     if (gov.worst < 400) governor.window(gov.frames / secs, target, gov.cpu / gov.frames);   // a load's one long frame says nothing of the rest
     gov.t = now; gov.frames = 0; gov.worst = 0; gov.cpu = 0;
     governTell();
@@ -683,7 +706,11 @@
   var pending = null;
   var pendingTimer = null;
   var last = 0;
+  var dueTs = 0;
+  var lastCap = 0;
   var framesThisSecond = 0, secondStart = 0, measuredFps = 0;
+  // Tell src/systems/frameCap.js that rAF is already paced here so it never double-skips frames.
+  globalThis.__dffRafPaced = true;
 
   function armRaf() {
     pendingTimer = null;
@@ -694,9 +721,10 @@
     var c = effectiveCap(now);
     if (c > 0 && last) {
       var rem = (1000 / c - 4) - (now - last);
-      // Sleep off Choreographer/VSync until just before the next real frame so RenderThread can idle.
-      if (rem > 14 && rem < 1000) {
-        pendingTimer = setTimeout(armRaf, Math.max(1, Math.floor(rem - 8)));
+      // Sleep off Choreographer/VSync only for low caps (<=20 fps, menu idle 6 fps) where rem > 32 ms.
+      // At 30 fps+, stay on nativeRaf so Android setTimeout jitter never misses a VSync.
+      if (rem > 32 && rem < 1000) {
+        pendingTimer = setTimeout(armRaf, Math.max(1, Math.floor(rem - 14)));
         return;
       }
     }
@@ -705,10 +733,13 @@
   function wakeInput(force) {
     var wasIdle = isMenuIdle();
     lastInputAt = performance.now();
-    if ((force || wasIdle) && pendingTimer !== null && queue.size > 0 && !document.hidden) {
-      clearTimeout(pendingTimer);
-      pendingTimer = null;
-      if (pending === null) pending = nativeRaf(tick);
+    if (force || wasIdle) {
+      dueTs = 0;
+      if (pendingTimer !== null && queue.size > 0 && !document.hidden) {
+        clearTimeout(pendingTimer);
+        pendingTimer = null;
+        if (pending === null) pending = nativeRaf(tick);
+      }
     }
   }
   function onUserInput() { wakeInput(false); }
@@ -720,6 +751,7 @@
       if (pendingTimer !== null) { clearTimeout(pendingTimer); pendingTimer = null; }
     } else if (queue.size > 0) {
       last = 0;
+      dueTs = 0;
       scheduleNext(performance.now());
     }
   });
@@ -729,10 +761,20 @@
     if (document.hidden) return;
     var now = performance.now();
     var c = effectiveCap(now);
-    // 4 ms of slack so 30 fps lands on every 2nd frame at 60 Hz, 20 on every 3rd.
-    if (c > 0 && last && now - last < 1000 / c - 4) {
-      scheduleNext(now);
-      return;
+    if (c !== lastCap) {
+      lastCap = c;
+      dueTs = 0;
+    }
+    if (c > 0) {
+      var interval = 1000 / c;
+      // Pace on rAF VSync timestamp (ts) with 2.5 ms slack so callback latency never drops a 30 fps slot.
+      if (dueTs && ts < dueTs - 2.5) {
+        scheduleNext(now);
+        return;
+      }
+      dueTs = dueTs && ts - dueTs < interval ? dueTs + interval : ts + interval;
+    } else {
+      dueTs = 0;
     }
     var sinceLast = last ? now - last : 0;
     last = now;
@@ -2776,7 +2818,8 @@
       toggleButton('Small textures', 'on: a quarter of the memory', 'off: restart to apply',
         function () { return getItem('dff.android.squeeze') !== '0'; },
         function () { remember('dff.android.squeeze', getItem('dff.android.squeeze') === '0' ? '1' : '0'); });
-      toggleButton('Auto cool-down', 'on: smaller picture from ' + WARM_C + ' C', 'off',
+      var coolC = (PRESETS[currentPreset()] && PRESETS[currentPreset()].coolAtHot) ? HOT_C : WARM_C;
+      toggleButton('Auto cool-down', 'on: smaller picture from ' + coolC + ' C', 'off',
         function () { return autoCool; },
         function () { autoCool = !autoCool; remember('dff.android.autocool', autoCool ? '1' : '0'); });
       toggleButton('Show fps & temp', 'on screen', 'hidden',
@@ -5517,9 +5560,11 @@
 
     // The open chat box and the Social panel are menus too: the controls under them stand aside, so taps reach them.
     // PHONE-FIT: the chat's last lines stand under what stands over them in the middle column's left
-    var chatTop = '';
+    var chatTop = '', stackDirty = true, hasChat = false;
+    window.addEventListener('resize', function () { stackDirty = true; });
     function fitStack() {
-      if (!layout.fit || !padOn() || !document.querySelector('.dfchat')) return;
+      if (!stackDirty || !layout.fit || !padOn() || !hasChat) return;
+      stackDirty = false;
       var y = 46 * fitUnit();
       ['.dfparty', '.evhud'].forEach(function (q) {
         var e = document.querySelector(q);
@@ -5531,6 +5576,7 @@
       if (t !== chatTop) { chatTop = t; document.documentElement.style.setProperty('--dff-chat-top', t); }
     }
     function chatUp() {
+      if (!hasChat && !globalThis.__dffPrivateServer) return false;
       return !!document.querySelector('.dfchat[data-state="open"]:not([data-hidden="1"]) .dfchat-box, .dfsocial[data-open="1"]');
     }
     // ANDROID-UI: a card table's panel or the lock-picking window is up: the screen is the game's, its frame rate kept.
@@ -5544,11 +5590,13 @@
     var inGame = false, bodyDirty = true;
     function gameUp() { return !!document.getElementById('touch-ui') && !!document.querySelector('.dfcards,.dfiliac,.dfgambit,#lockpick-host'); }
     // each of them stands on the body: hidden as it opens, not at the next 300 ms look
-    new MutationObserver(function () { bodyDirty = true; refreshTable(gameUp()); }).observe(document.body, { childList: true });
+    new MutationObserver(function () { bodyDirty = true; stackDirty = true; refreshTable(gameUp()); }).observe(document.body, { childList: true });
     function refreshInGame() {
       if (document.hidden) return;
-      var touchUi = bodyDirty || !watchedTouchUi || !watchedTouchUi.isConnected ? document.getElementById('touch-ui') : watchedTouchUi;
+      var wasBodyDirty = bodyDirty;
+      var touchUi = wasBodyDirty || !watchedTouchUi || !watchedTouchUi.isConnected ? document.getElementById('touch-ui') : watchedTouchUi;
       bodyDirty = false;
+      if (wasBodyDirty) hasChat = !!document.querySelector('.dfchat');
       if (touchUi !== watchedTouchUi) {
         if (touchUiObs) { touchUiObs.disconnect(); touchUiObs = null; }
         watchedTouchUi = touchUi;
@@ -5559,7 +5607,10 @@
           touchUiObs.observe(touchUi, { childList: true });
         }
       }
-      if (touchUi) { tuneNetButtons(); fitStack(); }
+      if (touchUi) {
+        if (wasBodyDirty || touchUiDirty || hasChat || globalThis.__dffPrivateServer) tuneNetButtons();
+        if (stackDirty && hasChat) fitStack();
+      }
       if (touchUi && touchUiDirty) {
         touchUiDirty = false;
         tuneGameTouch(touchUi);
@@ -5618,10 +5669,9 @@
     setInterval(refreshInGame, 300);
 
     // Magicka regeneration. The game only restores magicka by resting; this
-    // adds a steady trickle. Every 2 s it reads magicka with the console's
-    // read-only "raceaudit" command (it prints mp=current/max) and tops it up
-    // with "setmp". Half speed in combat. Paused while a menu or the Tool
-    // panel is open. Rate is a share of max magicka per second.
+    // adds a steady trickle. Every 2 s it reads/updates magicka directly via
+    // globalThis.__dffPlayerMp (zero allocation, no console audit overhead).
+    // Half speed in combat. Paused while a menu or the Tool panel is open.
     var REGEN_RATES = { off: 0, slow: 0.005, normal: 0.01, fast: 0.025 };
     var REGEN_NAMES = { off: 'Off', slow: 'Slow', normal: 'Normal', fast: 'Fast' };
     var regenMode = recall('dff.android.regen') || 'normal';
@@ -5635,12 +5685,11 @@
       regenLast = now;
       if (!rate || !dt || !inGame || editing || panel.classList.contains('open') ||
           document.documentElement.classList.contains('dff-menu') ||
-          typeof globalThis.__console !== 'function') { regenCarry = 0; return; }
-      var out;
-      try { out = String(globalThis.__console('raceaudit') || ''); } catch (e) { return; }
-      var m = /mp=(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)/.exec(out);
-      if (!m) return;
-      var cur = parseFloat(m[1]), max = parseFloat(m[2]);
+          typeof globalThis.__dffPlayerMp !== 'function') { regenCarry = 0; return; }
+      var mp;
+      try { mp = globalThis.__dffPlayerMp(0); } catch (e) { return; }
+      if (!mp) return;
+      var cur = mp[0], max = mp[1];
       if (!(max > 0) || cur >= max) { regenCarry = 0; return; }
       var fighting = false;
       try { fighting = typeof globalThis.__dffIsInCombat === 'function' && !!globalThis.__dffIsInCombat(); } catch (e) { }
@@ -5648,7 +5697,7 @@
       var add = Math.floor(regenCarry);
       if (add < 1) return;
       regenCarry -= add;
-      try { globalThis.__console('setmp ' + Math.min(max, Math.round(cur) + add)); } catch (e) { }
+      try { globalThis.__dffPlayerMp(add); } catch (e) { }
     }
     setInterval(regenTick, 2000);
 
@@ -5743,7 +5792,8 @@
       PAD_BTNS.forEach(function (d) { if (padTarget(d[0]) === target && padEls[d[0]]) out.push(padEls[d[0]].b); });
       return out;
     }
-    setInterval(function () {
+    function bf33Poll() {
+      var nextMs = 400;
       if (document.hidden || !inGame || menuUpNow) {
         if (bf33WasShown) { bf33WasShown = false; chargeEl.style.display = 'none'; }
         if (bf33PrevReady || bf33PrevFull) {
@@ -5754,11 +5804,12 @@
           bf33WasIframe = false;
           bf33ButtonsFor('dodge').forEach(function (el) { el.classList.remove('dff-iframe'); });
         }
+        setTimeout(bf33Poll, nextMs);
         return;
       }
       var st = null;
       try { st = typeof globalThis.__dffBf33 === 'function' ? globalThis.__dffBf33() : null; } catch (e) { st = null; }
-      if (!st) return;
+      if (!st) { setTimeout(bf33Poll, nextMs); return; }
       var showCharge = st.charge > 0.02;
       if (showCharge) {
         if (!bf33WasShown) { bf33WasShown = true; chargeEl.style.display = 'block'; }
@@ -5789,7 +5840,10 @@
         try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) { }
       }
       bf33PrevEvaded = st.evaded;
-    }, 60);
+      nextMs = (showCharge || iframeNow || bf33PrevReady || bf33PrevFull) ? 50 : 120;
+      setTimeout(bf33Poll, nextMs);
+    }
+    setTimeout(bf33Poll, 120);
   }
 
   if (document.readyState === 'loading') {
