@@ -31,7 +31,7 @@ const CSS = `
 .th-dot { position: absolute; right: 8px; top: 50%; margin-top: -4px; width: 8px; height: 8px; background: #e24040; }
 #enhanced-townhall .th-x { width: 48px; min-width: 48px; padding: 0; flex: none; text-align: center; justify-content: center; }
 .th-body { flex: 1; min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; align-content: start; }
-.th-b { min-width: 0; } .th-b > .th-b + .th-b { margin-top: 8px; } .th-stick { position: sticky; top: 0; align-self: start; } .th-wide { grid-column: 1 / -1; }
+.th-b { min-width: 0; } .th-b > .th-b + .th-b { margin-top: 8px; } .th-stick { position: sticky; top: 0; align-self: start; max-height: calc(100dvh - 104px); overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; } .th-wide { grid-column: 1 / -1; }
 .th-h { margin: 0 0 6px; font-size: 14px; letter-spacing: .04em; color: rgb(219,130,40); text-shadow: 2px 2px 0 rgba(0,0,0,.85); }
 .th-p { margin: 0 0 4px; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; text-shadow: 1px 1px 0 rgba(0,0,0,.85); }
 .th-stat { margin: 0 0 8px; } .th-stat > div { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; margin-bottom: 3px; }
@@ -58,7 +58,7 @@ div.th-row { min-height: 34px; padding: 4px 10px; box-sizing: border-box; backgr
 .th-legend { display: flex; flex-wrap: wrap; gap: 2px 10px; flex: none; font-size: 12.5px; } .th-legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 4px; background: var(--ink); border: 1px solid rgba(0,0,0,.6); }
 @media (orientation: landscape) and (max-height: 560px) { #enhanced-townhall .th-tabs { gap: 3px; padding: 5px 7px; } #enhanced-townhall .th-tabs button { min-height: 38px; padding: 2px 10px; font-size: 14px; } }
 @media (orientation: portrait) { .th-map { grid-template-columns: minmax(0, 1fr); grid-template-rows: 3fr 2fr; } }
-@media (max-width: 640px) { .th-laws { grid-template-columns: minmax(0, 1fr); } .th-body { grid-template-columns: minmax(0, 1fr); } .th-tabs { width: 104px; } #enhanced-townhall .th-tabs button { padding: 4px 8px; font-size: 14px; } }
+@media (max-width: 640px) { .th-laws { grid-template-columns: minmax(0, 1fr); } .th-body { grid-template-columns: minmax(0, 1fr); } .th-stick { order: -1; position: static; max-height: none; } .th-tabs { width: 104px; } #enhanced-townhall .th-tabs button { padding: 4px 8px; font-size: 14px; } }
 @media (orientation: portrait) { .th-main { flex-direction: column; } .th-tabs { width: auto; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 2px solid rgba(125,116,96,.55); } }
 `;
 
@@ -77,7 +77,7 @@ const el = (/** @type {Document} */ d, /** @type {string} */ tag, /** @type {str
  */
 export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed } = {}) {
   let root = /** @type {HTMLElement|null} */ (null), body = /** @type {any} */ (null), done = false, tab = ctrl.tab ?? ctrl.tabs()[0]?.id ?? '';
-  let picked = /** @type {string|null} */ (ctrl.picked ?? null), sheet = /** @type {any} */ (null), said = '', saidAt = 0, busy = false;
+  let picked = /** @type {string|null} */ (ctrl.picked ?? null), sheet = /** @type {any} */ (null), said = '', saidAt = 0, busy = false, stuck = '';
   const button = (/** @type {string} */ cls, /** @type {string} */ text, /** @type {() => void} */ act) => {
     const b = /** @type {HTMLButtonElement} */ (el(doc, 'button', cls, text));
     b.type = 'button';
@@ -170,7 +170,8 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
   }
   function paint(top = true) {
     if (!root || done) return;
-    const view = ctrl.view(tab, picked), keep = top ? 0 : body?.scrollTop ?? 0;
+    const view = ctrl.view(tab, picked), keep = top ? 0 : body?.scrollTop ?? 0, stick = top || stuck !== `${tab} ${view.picked}` ? 0 : body?.querySelector?.('.th-stick')?.scrollTop ?? 0;
+    stuck = `${tab} ${view.picked}`;
     picked = view.picked ?? picked;
     const head = el(doc, 'header', 'th-head'), main = el(doc, 'div', 'th-main'), tabs = el(doc, 'nav', 'th-tabs');
     head.append(el(doc, 'h2', 'th-title', view.title), el(doc, 'span', 'th-sub', view.sub ?? ''));
@@ -194,6 +195,7 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
     const win = /** @type {HTMLElement} */ (root.querySelector('.th-win'));
     win.replaceChildren(head, main, ...(said ? [Object.assign(el(doc, 'div', 'th-say', said), { role: 'status' })] : []));
     body.scrollTop = keep;
+    if (stick) { const s = body.querySelector?.('.th-stick'); if (s) s.scrollTop = stick; }   // a long page on somebody stays where it was read
   }
   function mount() {
     injectEnhancedStyle(doc);
@@ -242,7 +244,7 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
     /** The page as it is now; another row of it; another tab. */
     refresh() { if (!busy && !sheet) paint(false); },
     pick(/** @type {string|null} */ k) { picked = k; },
-    go(/** @type {string} */ id, /** @type {string|null} */ k = null) { tab = id; picked = k; sheet = null; },
+    go(/** @type {string} */ id, /** @type {string|null} */ k = null) { tab = id; picked = k; sheet = null; if (root && !busy) paint(); },
     ask(/** @type {string[]} */ lines, /** @type {[string, () => void][]} */ rows) { sheet = { lines, rows }; if (!busy) paint(); },
     close, dispose: close, destroy: close,
   };

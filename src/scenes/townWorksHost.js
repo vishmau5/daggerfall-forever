@@ -92,7 +92,7 @@ export function createTownWorksHost({ host, camera, renderer, getTexture, upload
       const feet = camera?.()?.feet, L = /** @type {any} */ (WORKS_LAND)[w.id];
       if (feet) { const [x, z] = unturned(w.yaw, feet[0] - at[0], feet[2] - at[2]); if (x > L[0] && x < L[1] && z > L[2] && z < L[3] && feet[1] < at[1] - 0.05 && feet[1] > at[1] - 6) host.liftPlayer?.([feet[0], at[1] + 0.05, feet[2]]); }
     }
-    const n = w.building && !w.level ? 0 : Math.min(/** @type {any} */ (WORKS_POSTS)[w.id].length, Math.ceil(w.men / 4)), flat = FLAT[w.id], key = `${n}|${at.join()}`;
+    const n = w.building && !w.level ? 0 : Math.min(/** @type {any} */ (WORKS_POSTS)[w.id].length, w.hands ?? Math.ceil(w.men / 4)), flat = FLAT[w.id], key = `${n}|${at.join()}`;
     if (s.menKey === key) return;
     const p = n ? picture(flat) : null;
     if (n && !p) return;

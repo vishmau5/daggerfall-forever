@@ -499,12 +499,12 @@ test('TAX AND WORK: the sliders set them, the days fill the store, the store pay
   const { g, h } = await HALL({ places: () => ALONE, ...site, goods: { count: () => 9, take: (_g, n) => Math.min(n, 9) } }); g.pol.force('lord'); g.pol.open(); const r = () => g.rec(PLACES[0]);
   const view = () => h.ctrl.view('work').blocks, sl = (re) => view().filter((b) => b.type === 'sliders').flatMap((b) => b.items).find((x) => re.test(x.label));
   sl(/^Tax/).set(45); assert.equal(V.taxRate(r().w), 45); assert.equal(sl(/^Tax/).text, '45%'); sl(/^Tax/).set(20);
-  for (const re of [/^Cut/, /^Pick/, /^Mine/]) sl(re).set(12); assert.deepEqual(r().j, { wood: 12, fruit: 12, ore: 12 });
+  for (const re of [/^Cut/, /^Farm/, /^Mine/]) sl(re).set(12); assert.deepEqual(r().j, { wood: 12, fruit: 12, ore: 12 });
   sl(/^Cut/).set(9999); const j = V.jobsNow(r().j, L.folkNow(PLACES[0], r())); assert.ok(j.wood + j.fruit + j.ore <= V.jobsMost(L.folkNow(PLACES[0], r()))); assert.equal(j.ore, 12, 'nobody is taken off the other work'); sl(/^Cut/).set(12);
   for (let i = 0; i < 10; i++) { g.day++; await g.run(2); } assert.ok(r().st.wood > 8 && r().st.ore > 3 && r().st.fruit > 0, JSON.stringify(r().st)); assert.ok(r().st.wood <= V.storeMost(0));
   assert.ok(!/undefined|NaN|\{\w+\}/.test(JSON.stringify(view())));
   const act = (tab, re) => { h.sheet = null; const a = h.ctrl.view(tab).blocks.flatMap((b) => [b, ...(b.items ?? [])]).flatMap((b) => [b, ...(b.items ?? [])]).find((x) => re.test(x.label ?? '')); assert.ok(a, String(re)); a.act(); };
-  const wood = Math.floor(r().st.wood); act('work', /^Bring/); assert.ok(r().st.wood >= wood + 9); const gold = g.gold; act('work', /^Sell the fruit/); assert.ok(g.gold > gold && r().st.fruit < 1);
+  const wood = Math.floor(r().st.wood); act('work', /^Bring/); assert.ok(r().st.wood >= wood + 9); const gold = g.gold; act('work', /^Sell the food/); assert.ok(g.gold > gold && r().st.fruit < 1);
   r().st = { wood: 100, fruit: 0, ore: 20 }; const had = g.gold; act('build', /^Build it \(\d+ gold, \d+ wood, \d+ ore/); assert.ok(r().st.wood < 100 && r().st.ore < 20); assert.ok(had - g.gold < B.worksGold('barracks', 0, PLACES[0]));
 });
 test('WORK: a worker more is never less, richer land and a leader give more', () => {
@@ -524,7 +524,7 @@ test('THE PEOPLE: everyone is somebody, the same each time; the dead are gone an
   const { g, h } = await HALL({ places: () => ALONE, ...site }); g.pol.force('lord'); g.pol.open(); const r = () => g.rec(PLACES[0]);
   const pick = () => h.ctrl.view('people').blocks.find((b) => b.type === 'rows'); const go = (re) => { const row = h.sheet.rows.find((x) => re.test(x.label ?? x[0])); assert.ok(row, String(re)); (row.act ?? row[1])(); };
   assert.ok(!/undefined|NaN|\{\w+\}/.test(JSON.stringify(h.ctrl.view('people')))); pick().items[2].act(); go(/captain/); assert.ok(r().cp.s); pick().items.at(-1).act(); go(/taught/); assert.equal(Object.keys(r().up).length, 1);
-  h.ctrl.view('people').blocks[0].items[1].act(); pick().items[0].act(); go(/fruit/); assert.ok(r().fm.fruit.k >= 1); assert.ok(!/undefined|NaN|\{\w+\}/.test(JSON.stringify(h.ctrl.view('people'))));
+  h.ctrl.view('people').blocks[0].items[1].act(); pick().items[0].act(); go(/farmers/); assert.ok(r().fm.fruit.k >= 1); assert.ok(!/undefined|NaN|\{\w+\}/.test(JSON.stringify(h.ctrl.view('people'))));
   h.ctrl.view('people').blocks[0].items[0].act();
 });
 test('SAVE: people, work and horses come back, and a broken save is mended', async () => {

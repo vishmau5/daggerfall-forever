@@ -902,6 +902,17 @@ export function dayPlan(
       if (duty.shift === 0) evening(h(17.5));
       break;
     }
+    case 'town-soldier': {
+      // TOWN-POLITICS: a villager their lord made a soldier - a gate in the morning, the square and another gate after noon
+      const gates = [...places.exits].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)), at = lwSeed(res.town, res.slot, day);
+      const spots = [...places.social, ...places.market];
+      I(gates.length ? 'post' : 'social', gates.length ? gates[at % gates.length] : (places.square ?? null), h(7), 240, h(11.5));
+      I('tavern', fav.tavern, h(12), 40);
+      I('watch', spots.length ? spots[at % spots.length] : (places.square ?? null), h(13), 90);
+      I(gates.length ? 'post' : 'social', gates.length ? gates[(at + 1) % gates.length] : (places.square ?? null), h(15), 150, h(17.75));
+      evening(h(18.5));
+      break;
+    }
     case 'merchant': {
       I('stall', places.square ?? fav.market, h(8), 300, h(13));
       I('tavern', fav.tavern, h(13), 45);

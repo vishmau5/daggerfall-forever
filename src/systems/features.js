@@ -3548,8 +3548,8 @@ export const FEATURES = Object.freeze([
   Object.freeze({
     id: 'bf-heavy-swings',
     group: 'combat',
-    get title() { return t('features.bfHeavySwings.title', 'Directional & Heavy Swings'); },
-    get note() { return t('features.bfHeavySwings.note', 'In click-attack mode, holding a movement direction picks your swing (forward thrusts, strafing slashes, standing still alternates). Hold attack to charge a heavy blow that deals up to 1.8x damage and staggers non-boss foes.'); },
+    get title() { return t('features.bfHeavySwings.title', 'Heavy Swings'); },
+    get note() { return t('features.bfHeavySwings.note', 'Hold attack to charge a heavy blow that deals up to 1.8x damage and staggers non-boss foes.'); },
     get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
     kinds: Object.freeze(['enhanced']),
     control: Object.freeze({

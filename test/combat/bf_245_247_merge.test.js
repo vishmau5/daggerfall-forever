@@ -44,26 +44,12 @@ describe('Bunnyfall 0.2.245-0.2.247 merge', () => {
     resetDodgeWindow();
   });
 
-  it('intentStrike & heavyStrike map WASD movement keys to deterministic swings', () => {
-    assert.deepEqual(intentStrike({ forwards: true, left: true }), { strike: 'StrikeDownLeft', chosen: true });
-    assert.deepEqual(intentStrike({ forwards: true, right: true }), { strike: 'StrikeDownRight', chosen: true });
-    assert.deepEqual(intentStrike({ left: true }), { strike: 'StrikeLeft', chosen: true });
-    assert.deepEqual(intentStrike({ right: true }), { strike: 'StrikeRight', chosen: true });
-    assert.deepEqual(intentStrike({ forwards: true }), { strike: 'StrikeDown', chosen: true });
-    assert.deepEqual(intentStrike({ backwards: true }), { strike: 'StrikeUp', chosen: true });
-
-    // Neutral plain clicks alternate horizontal swings and mark chosen: false
-    const first = intentStrike({}, null);
-    assert.equal(first.chosen, false);
-    assert.equal(first.strike, 'StrikeRight');
-    const second = intentStrike({}, first.strike);
-    assert.equal(second.chosen, false);
-    assert.equal(second.strike, 'StrikeLeft');
-
-    // Heavy strike defaults to overhead chop when neutral, respects direction when held
-    assert.equal(heavyStrike({}), 'StrikeDown');
-    assert.equal(heavyStrike({ backwards: true }), 'StrikeUp');
-    assert.equal(heavyStrike({ left: true }), 'StrikeLeft');
+  it('NO-DIRECTIONS: the movement keys choose nothing; swings go right and left in turn, and a heavy blow is a chop', () => {
+    for (const keys of [{}, { forwards: true }, { backwards: true }, { left: true }, { forwards: true, right: true }, null]) {
+      assert.deepEqual(intentStrike(keys, null), { strike: 'StrikeRight', chosen: false });
+      assert.deepEqual(intentStrike(keys, 'StrikeRight'), { strike: 'StrikeLeft', chosen: false });
+      assert.equal(heavyStrike(keys), 'StrikeDown');
+    }
   });
 
   it('heavySwing charge math scales smoothly from minS to fullS and respects bfHeavySwings pref', () => {
@@ -83,7 +69,7 @@ describe('Bunnyfall 0.2.245-0.2.247 merge', () => {
     assert.equal(heavyHoldS(1), HEAVY.holdFullS);
   });
 
-  it('PlayerWeapon click mode supports directional swings, heavy charge/release, and neutral plain-click mods', () => {
+  it('PlayerWeapon click mode supports plain swings, heavy charge/release, and neutral plain-click mods', () => {
     const pw = new PlayerWeapon();
     // Neutral plain click in Hold/Click mode (swingMode = 1)
     const dir1 = pw.gesture(0, 0, true, 0.016, 1000, { swingMode: 1, pressed: true, moveKeys: {} });
@@ -97,10 +83,10 @@ describe('Bunnyfall 0.2.245-0.2.247 merge', () => {
     assert.equal(pw.machine.state, 'Idle');
     pw.gesture(0, 0, false, 0.016, 1000, { swingMode: 1, pressed: false, moveKeys: {} });
 
-    // Directional click: holding W selects StrikeDown with chosen: true
+    // NO-DIRECTIONS: holding W changes nothing - the other side's plain swing
     const dir2 = pw.gesture(0, 0, true, 0.016, 1000, { swingMode: 1, pressed: true, moveKeys: { forwards: true } });
-    assert.equal(dir2, 'StrikeDown');
-    assert.equal(pw.swingChosen, true);
+    assert.equal(dir2, 'StrikeLeft');
+    assert.equal(pw.swingChosen, false);
 
     // Finish swing while keeping button held -> begins heavy charge
     for (let i = 0; i < 60; i++) pw.update(0.05);
@@ -108,9 +94,9 @@ describe('Bunnyfall 0.2.245-0.2.247 merge', () => {
     pw.gesture(0, 0, true, 0.4, 1000, { swingMode: 1, pressed: false, moveKeys: { left: true } });
     assert.ok(pw.charge && pw.charge.held >= 0.4);
     pw.gesture(0, 0, true, 0.7, 1000, { swingMode: 1, pressed: false, moveKeys: { left: true } });
-    // Release past HEAVY.minS -> launches heavy swing in held direction
+    // Release past HEAVY.minS -> launches the heavy chop
     const heavyDir = pw.gesture(0, 0, false, 0.016, 1000, { swingMode: 1, pressed: false, moveKeys: { left: true } });
-    assert.equal(heavyDir, 'StrikeLeft');
+    assert.equal(heavyDir, 'StrikeDown');
     assert.ok(pw.heavy != null && pw.heavy >= 0.99);
     assert.equal(pw.swingTempo, HEAVY.tempo);
   });
