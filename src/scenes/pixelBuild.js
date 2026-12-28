@@ -1013,6 +1013,7 @@ export function createPixelBuild(host) {
           patronsOf: () => _livingPatrons.get(livingTown.mapId >>> 0) ?? null,   // LW15: its patrons' errands, its traders' doors
           carriedOf: (day) => livingCarriedOf(livingTown, day),   // LW16: the word carried in from the towns about
           tripsOf: (day) => livingTripsOf(livingTown, day), armOf: livingArmOf, flatOf: livingFlatOf,   // LW3: its travellers away and armed, its visitors - LW-LOOKS: its still pictures
+          workOf: (res) => host.townWorkOf?.(`${px},${py}`, res.id) ?? null,   // TOWN-POLITICS: the work a lord gave them
           familyNews: (t) => host.legacyHost?.newsFor(livingTown.mapId, t) ?? null,   // LEGACY6: what the town says of the line
           // CHAP5b (Chapters-Arc 9): a guild's chapter here off the sheet the tab holds - its band, its guild named - for
           // its hall's evenings and the town's talk of it; none offline (no sheet: the living world is today's)

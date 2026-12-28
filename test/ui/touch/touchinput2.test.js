@@ -312,7 +312,7 @@ test('TI2 pins: the prefs shelf carries the touch knobs with their shipped answe
   const ahead = rows.slice(0, rows.indexOf('  if (!isTouchDevice()) return out;'));
   assert.ok(ahead.length > 0 && ahead.includes("prefRow('padCursorAssist'"), 'the touch rows are gated');
   assert.doesNotMatch(ahead, /'touch[A-Z]/, 'and none of them stands ahead of the gate');
-  assert.match(ahead, /\n  if \(isTouchDevice\(\)\) out\.push\(prefRow\('bfSwipeAttack',/);
+  assert.match(ahead, /\n  if \(isTouchDevice\(\) && !\/\*\* @type \{any\} \*\/ \(globalThis\)\.DffAndroid\) out\.push\(prefRow\('bfSwipeAttack',/);
   for (const key of ['touchLookSensitivity', 'touchAnalogStick', 'touchStickAnchor', 'touchGyroLook', 'touchGyroSensitivity', 'touchHaptics', 'touchFullscreen']) {
     assert.ok(menu.includes(`'${key}'`), `${key} has a control`);
   }

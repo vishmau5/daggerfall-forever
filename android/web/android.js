@@ -3150,12 +3150,6 @@
         ['Landing & sprint FOV', 'bfMoveFeel', 'eye dip & sprint widen', st33 ? st33.moveFeelOn : prefs33.bfMoveFeel !== false],
         ['Quality melee hit', 'MeleeAttackDetection', '5-point touch melee reach', st33 ? st33.meleeQuality : String((set33.MeleeAttacks || {}).MeleeAttackDetection || '0') !== '0'],
       ];
-      var slideBtn = document.createElement('button');
-      slideBtn.type = 'button';
-      slideBtn.className = swipeOn() ? 'on' : '';
-      slideBtn.innerHTML = 'Slide to swing<small>' + (swipeOn() ? 'on - slide on Attack to choose the cut' : 'off - Attack swings on the press') + '</small>';
-      slideBtn.addEventListener('click', function () { setItem(SWIPE_KEY, swipeOn() ? '0' : '1'); show('abil'); });
-      grid.appendChild(slideBtn);
       rows33.forEach(function (r) {
         var b33 = document.createElement('button');
         b33.type = 'button';
@@ -3812,33 +3806,6 @@
     document.body.appendChild(fn);
     document.body.appendChild(panel);
 
-    // SWIPE-ATTACK: slide on an Attack button and the cut goes that way (src/combat/bunnyfall/swingIntent.js reads it).
-    // A tap attacks as before, on release; a still finger (170 ms) presses and holds, to charge. Slide and keep holding
-    // for a heavy blow that way. A bow or a gun has no cut to choose, so it fires on the press.
-    var SWIPE_KEY = 'dff.android.swipeAttack', SWIPE_PX = 18, SWIPE_WAIT = 170;
-    function swipeOn() { return getItem(SWIPE_KEY) !== '0'; }
-    function swipeStrike(dx, dy) {
-      var a = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));   // eight ways, screen-down positive
-      return { '0': 'StrikeRight', '1': 'StrikeDownRight', '2': 'StrikeDown', '3': 'StrikeDownLeft',
-        '4': 'StrikeLeft', '-4': 'StrikeLeft' }[a] || 'StrikeUp';
-    }
-    var swipeEl = null, swipeHide = 0;
-    function showSwipe(strike) {
-      if (!swipeEl) {
-        swipeEl = document.createElement('div');
-        swipeEl.id = 'dff-swing';
-        swipeEl.style.cssText = 'position:fixed;left:50%;top:50%;width:26px;height:34px;margin:-17px 0 0 -13px;z-index:2147482000;' +
-          'pointer-events:none;transition:opacity .12s;background:linear-gradient(90deg,#fbf27a 50%,#d59a2c 50%);' +
-          'clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%)';
-        document.body.appendChild(swipeEl);
-      }
-      var turn = { StrikeUp: 0, StrikeRight: 90, StrikeDownRight: 135, StrikeDown: 180, StrikeDownLeft: 225, StrikeLeft: 270 }[strike];
-      swipeEl.style.transform = 'rotate(' + turn + 'deg) translateY(-52px)';
-      swipeEl.style.opacity = '.9';
-      clearTimeout(swipeHide);
-      swipeHide = setTimeout(function () { swipeEl.style.opacity = '0'; }, 260);
-      try { if (navigator.vibrate) navigator.vibrate(8); } catch (err) { }
-    }
     // DRAW-FIRST: Attack with the weapon put away did nothing at all and said nothing. That press now draws it, through the game's own key.
     function drawFirst(b, wanted) {
       b.addEventListener('pointerdown', function (e) {
@@ -3852,63 +3819,6 @@
         down(code); up(code);
       }, true);
     }
-    function swipeAttack(b, wanted, looks) {
-      var g = null;   // the finger on this button
-      function press(strike) {
-        clearTimeout(g.timer);
-        g.fired = true;
-        g.still = strike ? Date.now() + 200 : 0;   // the rest of the slide is the slide's, not a turn of the camera
-        globalThis.__dffSwingDir = strike ? { strike: strike, until: Infinity } : null;
-        down(g.code);
-        if (strike) showSwipe(strike);
-      }
-      function finish(attack) {
-        var was = g;
-        clearTimeout(was.timer);
-        if (!was.fired && attack) press(null);
-        g = null;
-        b.classList.remove('hit');
-        if (!was.fired) return;
-        up(was.code);
-        var dir = globalThis.__dffSwingDir;
-        if (dir) dir.until = Date.now() + 400;   // the release is read a frame or more later, and a heavy blow goes then
-      }
-      b.addEventListener('pointerdown', function (e) {
-        if (g) { e.preventDefault(); e.stopImmediatePropagation(); return; }
-        if (editing || !swipeOn() || !wanted()) return;
-        var code = keyFor('SwingWeapon');
-        if (!code) return;
-        e.preventDefault(); e.stopImmediatePropagation();
-        try { b.setPointerCapture(e.pointerId); } catch (err) { }
-        b.classList.add('hit');
-        g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, code: code, fired: false, timer: 0 };
-        var st = null;
-        try { st = typeof globalThis.__dffBf33 === 'function' ? globalThis.__dffBf33() : null; } catch (err) { }
-        if (st && st.ranged) press(null);
-        else g.timer = setTimeout(function () { if (g && !g.fired) press(null); }, SWIPE_WAIT);
-      }, true);
-      b.addEventListener('pointermove', function (e) {
-        if (!g || e.pointerId !== g.id) return;
-        e.stopImmediatePropagation();
-        var dx = e.clientX - g.x, dy = e.clientY - g.y;
-        g.x = e.clientX; g.y = e.clientY;
-        if (!g.fired) {
-          var sx = e.clientX - g.x0, sy = e.clientY - g.y0;
-          if (Math.sqrt(sx * sx + sy * sy) >= SWIPE_PX) press(swipeStrike(sx, sy));
-          return;
-        }
-        if (!looks || (!dx && !dy) || Date.now() < g.still) return;
-        try { if (typeof globalThis.__dffTouchLook === 'function') globalThis.__dffTouchLook(dx, dy); } catch (err) { }
-      }, true);
-      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (type) {
-        b.addEventListener(type, function (e) {
-          if (!g || e.pointerId !== g.id) return;
-          e.stopImmediatePropagation();
-          finish(type === 'pointerup');
-        }, true);
-      });
-    }
-
     // Technique / Attack / Block, shown only while the weapon is drawn.
     // Visibility follows the game's own weapon check (see weaponOut below).
     var fight = document.createElement('div');
@@ -3921,7 +3831,6 @@
       b.innerHTML = '<b>' + f[1] + '</b>' + f[0];
       var code = null;
       makeMovable(f[4], b);
-      if (f[4] === 'atk') swipeAttack(b, function () { return true; }, true);
       var lookAt = null; // update 60: the X Attack button turns the camera with the finger holding it
       b.addEventListener('pointerdown', function (e) {
         if (editing) return;
@@ -4718,7 +4627,6 @@
       b.appendChild(cap);
       makeMovable(key, b);
       drawFirst(b, function () { return padTarget(id) === 'SwingWeapon' && !(isTrig && padRtLtMode()); });
-      swipeAttack(b, function () { return padTarget(id) === 'SwingWeapon' && !(isTrig && padRtLtMode()); }, false);
       // Prevent WebView multi-touch gestures / compat mouse events from cancelling pad buttons while moving the stick.
       ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(function (ev) {
         b.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); }, { passive: false });
@@ -4983,7 +4891,6 @@
       b.innerHTML = c.label + '<small>' + nice(code0) + '</small>';
       makeMovable(key, b);
       if (c.target === 'SwingWeapon' && !c.toggle) drawFirst(b, function () { return true; });
-      if (c.target === 'SwingWeapon' && !c.toggle) swipeAttack(b, function () { return true; }, false);
       var code = null;
       if (c.target === 'dodge') {
         b.innerHTML = c.label + '<small>dodge</small>';

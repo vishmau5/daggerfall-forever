@@ -496,6 +496,7 @@ export function getInt(section, key, min = null, max = null) {
     warnOnce('GetInt', section, key, raw, fallback);
     return fallback;
   }
+  if (n === 0 && key === 'WeaponSwingMode' && /** @type {any} */ (globalThis).DffAndroid) return 2;   // NO-DIRECTIONS: a phone has no drag to swing by
   return min === null ? n : clamp(n, min, max);
 }
 

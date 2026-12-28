@@ -7093,6 +7093,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     _livingPatrons, _locationToBuild, spawnGroundPlace, _lptSway, _lptWindfall, _reskin, adoptWodCarry, archAabb, blocks,
     breather, buildingDoors, built, chapterSheet, climates3x3, collider, cpuModels, deepWaters, destroyPixel,
     dfMeshSize, dwDecor, ecotones, ensurePersonTex, forests, gateClearSweep, getTexture, getWindmillMeshes,
+    townWorkOf: (k, id) => townPolitics?.workOf(k, id) ?? null,   // TOWN-POLITICS: the work a lord gave a resident
     halfWidthsOf, heightAt, heightCell, holdPixel, hostBed, labGrass, landform, livingArmOf, livingAshore,
     livingBaseRate, livingCarriedOf, livingChapterOf, livingCrews, livingCycleOf, livingDeadAt, livingFlatOf,
     livingKilled, livingPlaceOf, livingRate, livingSlay, livingTownAt, livingTripsOf, loadGroundSet, lookOfHome,
@@ -8138,7 +8139,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       regard: (person) => regardBadge(person?.living?.town?.regardCard?.(person) ?? null),   // PLAIN-UI: the talk panel's regard badge
       friendsMade: () => friendCards(livingRelations.friendsMade(), livingTownOfId, legacyTopicRows),   // REGARD-OWN, AUDIT FB1021d RO-1/RO-4: the friends made, said once the HUD is clear
       kin: (person, talk) => legacyMeetKin(person, talk),   // LEGACY-HOME: one of the player's line, met
-      offers: (person, talk) => (livingWorldOn() ? caravanHostOf().offers(person, talk) || (_mode() === 'dungeon' && !!livingDivers?.offers(person, talk)) : false) },   // LW11: a caravan's merchant, a pedlar, a carter asks first; LW14: a company below - AUDIT LW-II-2 D4: below alone (one met there and left holding never answers the street's talk)
+      offers: (person, talk) => (livingWorldOn() ? caravanHostOf().offers(person, talk) || !!townPolitics?.meet(person, talk) || (_mode() === 'dungeon' && !!livingDivers?.offers(person, talk)) : false) },   // LW11: a caravan's merchant, a pedlar, a carter asks first; LW14: a company below - AUDIT LW-II-2 D4: below alone (one met there and left holding never answers the street's talk)
     legacyTopics: (person) => legacyTopicRows(person),   // LEGACY5: courting, the proposal, the wedding, the family
     livingTone: (person, taste) => person?.living?.town?.toned?.(person, taste),   // LW7: a question's tone, in a resident's regard - TONE-TASTE: as they took it
     // RP1: a GETTER, not startLoc's number - see the note above. It is
@@ -26842,6 +26843,14 @@ export async function bootWorld(canvas, renderer, params, status) {
     pay: (n) => { if (totalGoldAmount(playerEntity) < n) return false; deductGold(playerEntity, n); return true; }, give: (n) => addGoldPieces(playerEntity, n),
     say: (text) => { townTalk.say(text, 7); }, choose: (lines, options) => townTalk.showOverlay(new ChoiceWindow({ lines, options })),
     person: (seed, region) => residentName(seed, getNameBankOfRegion(region), seed & 1),
+    residents: () => {   // the living town's own people where the player stands: who they are, what they do now, their day
+      const at = playerTravelPixel(), pop = at ? built.get(`${at.x},${at.y}`)?.population : null;
+      if (!(pop instanceof LivingTown)) return null;
+      const m = skyMinutes(), day = pop.dayOf(m), all = pop.peopleOf(day), id = pop.o.town.mapId >>> 0;
+      const list = all.filter((r) => r.roll !== 't' && !r.guard && r.home != null && r.household == null && (r.town >>> 0) === id), of = (/** @type {string} */ x) => list.find((r) => r.id === x);
+      return { list, sig: `${id}|${day}|${list.length}`, now: (/** @type {string} */ x) => { const r = of(x); return r ? pop.entryOf(r, m)?.e.kind ?? null : null; },
+        day: (/** @type {string} */ x) => { const r = of(x); if (!r) return null; const out = /** @type {[number, string][]} */ ([]); for (const e of pop.planOf(r, day)) if (e.kind !== 'walk' && out[out.length - 1]?.[1] !== e.kind) out.push([(e.t0 % 1440) / 60, e.kind]); return out; } };
+    },
     drawn: () => !weaponRig.playerWeapon.sheathed, danger: () => livingTravelEnemies() || raidDefendingHere() || exteriorFoes.foes.some((f) => !f.dead && f.ai?.isHostile && Math.hypot(f.ai.feet[0] - player.pos[0], f.ai.feet[2] - player.pos[2]) < 40),
     crime: () => playerEntity.crimeCommitted, offence: () => { if (!playerEntity.crimeCommitted) setCrimeCommitted(playerEntity, CRIMES[TOWN_LAW_CRIME]); _spawnGuards(true); },
     disgrace: (region, n) => changeLegalRep(playerEntity, region, n),

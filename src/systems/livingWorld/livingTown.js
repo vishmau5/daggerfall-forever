@@ -61,10 +61,12 @@ import { LIVING_GREETINGS, LIVING_KEEPSAKE, WATCH_GREETINGS, HEARD_GREETINGS, wa
 import { keepsakeFor } from './keepsake.js';
 import { lwSeed, textSeed } from './seed.js';
 import { placeKeyOf } from './lives.js';
+import { MOBILE_TYPES } from '../../characters/mobile/mobileTypes.js';
 import { NEWS_DAYS } from './trips.js';
 import { patronVisits, patronOf, PATRON_DELAY_DAYS } from './patrons.js';   // LW15: a patron's errand to a player's trader
 import { carriedNews, reputeOf, reputeKind, regardWithRepute, heardOf } from './carried.js';   // LW16: the word carried, the character's repute
 
+const SOLDIER_CLASS = MOBILE_TYPES.Warrior;   // TOWN-POLITICS
 /** AUDIT LEGACY II B2: whose household a resident is of - their own `household` when they live here beyond the census
  *  (Project Legacy's line), else their census house; null for none. */
 export const householdKeyOf = (res) => res?.household ?? (res?.home == null ? null : `H${res.home}`);
@@ -560,14 +562,14 @@ export class LivingTown {
   planOf(res, day) {
     let e = this._plans.get(res.id);
     if (e && e.day !== day) { const o = swapDay(e, day); if (o) this._plans.set(res.id, e = o); }   // LW-DAWN: the other day, kept
-    const crew = this._crewOf.get(res.id) ?? null;
+    const crew = this._crewOf.get(res.id) ?? null, wk = crew ? null : this.o.workOf?.(res) ?? null;   // TOWN-POLITICS: the work their lord gave them (politics/townWorkers.js planOf)
     // AUDIT LEGACY II B3: a resident whose HOME changed (Project Legacy's line moved into a house bought, or to the home
     // the player marked) is planned again at once - kept by the day alone, they slept the rest of it in the old house
     const sheet = this._chapterStamp();   // CHAP5b: the halls' chapters' bands - a day's plans made again when they move
     // AUDIT LW-II-2 W1/W5: the patrons' word asked of a plan that read it alone (`pb` - a crew's and a visitor's never do:
     // a crew's plan, never signed, was made again at every read of a town with any word, and the stir and the walks with
     // it), and made again only when what it read of it moved (`_patronsKept`)
-    if (!e || e.day !== day || e.home !== res.home || (e.sheet ?? '') !== sheet || (crew && !(Math.abs((e.inT ?? -Infinity) - crew.inT) <= CREW_REPLAN_MIN)) || (e.pb !== undefined && e.pv !== this._patronV() && !this._patronsKept(e, res, day))) {   // LW5: a crew's arrival read off two clocks: replanned only when it moved; LW15: the patrons' word changed
+    if (!e || e.day !== day || e.home !== res.home || (e.sheet ?? '') !== sheet || (e.wk ?? null) !== wk || (crew && !(Math.abs((e.inT ?? -Infinity) - crew.inT) <= CREW_REPLAN_MIN)) || (e.pb !== undefined && e.pv !== this._patronV() && !this._patronsKept(e, res, day))) {   // LW5: a crew's arrival read off two clocks: replanned only when it moved; LW15: the patrons' word changed
       const other = besideDay(e, day);   // LW-DAWN
       const roads = this._roadsOf(day);
       const visit = roads?.visitorOf.get(res.id) ?? null;
@@ -579,7 +581,7 @@ export class LivingTown {
         const D0 = day * DAY_MIN + DAY_START_MIN;
         const away = [{ t0: D0 - DAY_MIN, t1: crew.inT, exit: dock, armed: false }, { t0: crew.outT, t1: D0 + 2 * DAY_MIN, exit: dock, armed: false }];
         plan = dayPlan(res, this._placesFor(this._lodging(res)), day, { mpm: this.o.mpm, visitor: true, home: this._lodging(res), away, bandOf: this._bandOf });
-        e = { day, plan, roads: true, inT: crew.inT, home: res.home, other, sheet };
+        e = { day, plan, roads: true, inT: crew.inT, home: res.home, other, sheet, wk };
         this._planGen++;
         this._plans.set(res.id, e);
         return e.plan;
@@ -593,14 +595,21 @@ export class LivingTown {
       } else {
         const P = this._placesFor(res.home != null ? this.places.doors.get(res.home) : null);   // IC-GRAND: its home's quarter's
         const away = (roads?.away.get(res.id) ?? []).map((w) => ({ t0: w.t0, t1: w.t1, exit: w.dock ? (this.dockSpot() ?? exitToward(P, w.yaw)) : exitToward(P, w.yaw), armed: w.armed }));   // LW5b: a passage leaves by the dock
-        plan = dayPlan(res, P, day, { mpm: this.o.mpm, away, watch: this._watchSize, bandOf: this._bandOf, ...this._patronsFor(res, day, P) });   // LW15: a patron's errand, a browser's
+        plan = dayPlan(wk ? this._atWork(res, wk) : res, P, day, { mpm: this.o.mpm, away, watch: this._watchSize, bandOf: this._bandOf, ...this._patronsFor(res, day, P) });   // LW15: a patron's errand, a browser's
         signed = this._patronSign(res, day);   // AUDIT LW-II-2 W5: what it read of the patrons' word
       }
-      e = { day, plan, roads: !!roads, home: res.home, other, sheet, ...signed };
+      e = { day, plan, roads: !!roads, home: res.home, other, sheet, wk, ...signed };
       this._planGen++;
       this._plans.set(res.id, e);
     }
     return e.plan;
+  }
+
+  /** TOWN-POLITICS: a resident as the work given them has them: its trade, and its house where the town has one. @param {any} res @param {any} wk */
+  _atWork(res, wk) {
+    const types = wk.as === 'smith' ? [BUILDING_TYPES.WeaponSmith, BUILDING_TYPES.Armorer] : wk.as === 'healer' ? [BUILDING_TYPES.Temple] : null;
+    const work = types ? [...this.places.doors.keys()].find((k) => types.includes(this.places.types.get(k) ?? -1)) ?? null : null;
+    return { ...res, job: wk.job, work: work ?? (types ? null : res.work) };
   }
 
   /** LW15: the patrons' word's version (the host's - a new sale read, the town's traders changed): a plan made before it
@@ -1623,7 +1632,7 @@ export class LivingTown {
       // LW3: walking to or from the road, in their gear - LW-LOOKS: and in town too, in the class their calling keeps (looks.js
       // townClassOf: one with a class of their own - the road's armed - a guild hall's own, a priest's robes); put on as the
       // uniform is, where nobody sees it, and as they were till its art is in
-      const cls = townClassOf(res);
+      const cls = this.o.workOf?.(res)?.as === 'soldier' ? SOLDIER_CLASS : townClassOf(res);   // TOWN-POLITICS: a soldier of the lord's in arms
       if ((cls ?? null) !== (p.cls ?? null) && typeof p.arm === 'function' && (!row.visible || allowChange)) { if (cls == null) p.arm(null); else { const look = this.o.armOf?.(cls === res.cls ? res : { ...res, cls }) ?? null; if (look) p.arm(look); } }
       // LW-LOOKS: one keeping their place alone - a beggar at their pitch, a stall-keeper at their stall, a priest at the
       // temple's door - stands as Daggerfall's still picture of their kind (looks.js), stood where nobody sees it, as the
