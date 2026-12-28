@@ -15,12 +15,12 @@ test('ANDROID-UI at a card table the controls step aside, and come back', () => 
   const classes = new Set();
   let closed = 0, letGo = 0;
   const document = { documentElement: { classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) } } };
-  const refresh = new Function('document', 'closeDrawer', 'closeMysticPop', 'latchers', `let atTable = false, playingNow = false; ${src} return refreshTable;`)(
-    document, () => { closed++; }, () => { closed++; }, [() => { letGo++; }]);
+  const refresh = new Function('document', 'closeMysticPop', 'latchers', `let atTable = false, playingNow = false; ${src} return refreshTable;`)(
+    document, () => { closed++; }, [() => { letGo++; }]);
   refresh(false);
   assert.equal(classes.size, 0);
   refresh(true); refresh(true);
-  assert.deepEqual([[...classes], closed, letGo], [['dff-table'], 2, 1], 'once a seat: the open lists closed, the latched buttons let go');
+  assert.deepEqual([[...classes], closed, letGo], [['dff-table'], 1, 1], 'once a seat: the open lists closed, the latched buttons let go');
   refresh(false);
   assert.equal(classes.size, 0, 'standing, they are back');
 

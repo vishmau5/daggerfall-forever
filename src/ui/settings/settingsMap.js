@@ -158,6 +158,18 @@ export const CATEGORIES = Object.freeze([
       'Effects/ColorBoostDungeonFalloff',
     ]),
   ]),
+  // the town, the ways to travel and the sea, each a tab of its own - in play a page of the System list (ui/settings/settingsActs.js puts what may be done now over the switches)
+  tab('town', 'Town', [
+    sec('rule', 'Towns & lords', ['feat:dff-town-politics', 'feat:dff-essential', 'feat:dff-creator', 'feat:town-watch']),
+    sec('homes', 'Homes', ['feat:dff-homesteads', 'feat:dff-castles']),
+  ]),
+  tab('transport', 'Transport', [
+    sec('travel', 'Travel', ['feat:mod-travel-options', 'feat:mod-immersive-travel']),
+    sec('mounts', 'Horse & wagon', ['feat:mod-horse-cart-and-cargo', 'feat:horse-care', 'feat:wagon-upkeep']),
+  ]),
+  tab('sail', 'Sail', [
+    sec('ships', 'Boats & ships', ['feat:mod-come-sail-away', 'feat:mod-warm-ashes-ships', 'feat:naval-combat']),
+  ]),
   tab('gameplay', 'Gameplay', [
     sec('general', 'General', [
       'Enhancements/LoiterLimitInHours',
@@ -332,7 +344,6 @@ export const CATEGORIES = Object.freeze([
       'port:bfDeathFall',
       'port:bfFullDrawCue',
     ]),
-    sec('sea', 'At sea', ['feat:naval-combat']),
   ]),
   tab('world', 'World', [
     sec('land', 'Land', [
@@ -348,8 +359,6 @@ export const CATEGORIES = Object.freeze([
     sec('weather', 'Weather & ambience', ['feat:weather-events', 'feat:mod-better-ambience']),
     sec('towns', 'Towns & people', [
       'port:offlineHousing',
-      'feat:dff-homesteads',
-      'feat:dff-castles',
       'port:unifiedBank',
       'port:city247',
       'feat:living-world',
@@ -357,7 +366,6 @@ export const CATEGORIES = Object.freeze([
       'feat:mod-beautiful-cities',
       'feat:mod-windmills-kamer',
       'feat:mod-kings-gambit',
-      'feat:town-watch',
     ]),
     sec('encounters', 'Wilderness & encounters', [
       'feat:mod-world-of-daggerfall',
@@ -366,9 +374,6 @@ export const CATEGORIES = Object.freeze([
       'feat:wilderness-camps',
       'port:dffCityEvents',
       'feat:dff-red-moon',
-      'feat:dff-creator',
-      'feat:dff-essential',
-      'feat:dff-town-politics',
       'feat:dff-two-lands',
       'feat:dff-main-story',
       'feat:road-encounters',
@@ -376,16 +381,7 @@ export const CATEGORIES = Object.freeze([
       'port:bfSoloGates',
       'port:dffSoloSerpent',
     ]),
-    sec('travel', 'Travel', [
-      'feat:mod-travel-options',
-      'feat:mod-immersive-travel',
-      'feat:mod-horse-cart-and-cargo',
-      'feat:horse-care',
-      'feat:wagon-upkeep',
-    ]),
-    sec('sea', 'The sea & ships', [
-      'feat:mod-come-sail-away',
-      'feat:mod-warm-ashes-ships',
+    sec('sea', 'The sea', [
       'feat:mod-iliac-puddle-no-more',
       'feat:mod-ocean-holes',
     ]),

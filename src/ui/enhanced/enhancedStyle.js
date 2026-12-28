@@ -6260,6 +6260,7 @@ ${tierMarkCss({ wash: (k) => TIER_MARKS[k], washAlpha: 0.2, edge: '#0b0805', sel
 .row.changed .row-name::after, .ft-tile.changed .ft-tile-name::after { content: 'Changed'; margin-left: 8px; padding: 1px 5px;
   font-family: var(--data); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brass);
   border: 1px solid rgba(201,162,39,0.6); vertical-align: 2px; }
+.opt-acts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; padding: 8px 10px 4px; } .opt-acts .act { min-height: 44px; margin: 0; width: auto; padding: 4px 8px; font-size: 13px; letter-spacing: 0.04em; }
 .opt-preset .ft-segb { min-width: 64px; }
 .opt-preset .ft-segb.custom { color: var(--brass); background: rgba(0,0,0,0.35); cursor: default; display: inline-flex; align-items: center; justify-content: center; }
 

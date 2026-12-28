@@ -1,6 +1,6 @@
 // @ts-check
 // TOWN POLITICS ON THE SCREEN (Daggerfall Ultimate): the Town button, there while the player stands in a settlement or a war
-// is on, its rim the colour of what the place is to them; and the panel over a battle or an army on its way.
+// is on, its rim the colour of what the place is to them (on a phone it is a tab of the settings instead); and the panel over a battle or an army on its way.
 import { t } from '../systems/textManager.js';
 import { TOWN_INK } from './enhanced/enhancedTownHall.js';
 import { PIXEL_STACK } from './pixelifyFive.js';
@@ -33,7 +33,8 @@ export function createTownHud({ open, order, form, doc = globalThis.document }) 
     btn.addEventListener('click', (/** @type {Event} */ e) => { e.stopPropagation(); btn.blur(); open(); });
     panel = doc.createElement('div');
     panel.className = 'town-hud'; panel.hidden = true;
-    doc.body.append(style, btn, panel);
+    doc.body.append(style, panel);
+    if (!(/** @type {any} */ (globalThis).DffAndroid)) doc.body.append(btn);   // the phone's is in the settings, on the Town tab
   }
   const bar = (/** @type {string} */ label, /** @type {number} */ n, /** @type {number} */ of, /** @type {string} */ ink) => {
     const p = doc.createElement('p'), a = doc.createElement('span'), b = doc.createElement('span'), s = doc.createElement('s'), i = doc.createElement('i');

@@ -26893,6 +26893,9 @@ export async function bootWorld(canvas, renderer, params, status) {
     catalogue: createCatalogue({ blocks, radius: creatorScanDeps({ blocks, arch, getTexture }).modelRadius, caption: (a, r) => { const c = pipeline.flatsFile?.()?.caption(a, r) ?? null; return c ? c.charAt(0).toUpperCase() + c.slice(1) : null; } }),
   }) : null;
   window.addEventListener('keydown', (e) => { if (e.code === 'Creator' && !e.repeat && playerSpawned && !townTalk.overlayActive && !modes?.overlayHeld) creator?.open(); });
+  // the settings' Town, Transport and Sail tabs (ui/settings/settingsActs.js): the menu closes, then the action's key is pressed
+  window.addEventListener('dff-do', (e) => { const act = /** @type {any} */ (e).detail; if (!playerSpawned || typeof act !== 'string') return; e.preventDefault(); if ((modes?.mode ?? 'exterior') === 'exterior') townTalk.closeOverlay(); else modes?.closeWindow?.(modes?.topWindow?.());
+    setTimeout(() => /** @type {any} */ (globalThis).__dffPress?.(act), 120); });
   window.addEventListener('dff-creator', (e) => { if (!creator || !playerSpawned) return; e.preventDefault(); if ((modes?.mode ?? 'exterior') === 'exterior') townTalk.closeOverlay(); else modes?.closeWindow?.(modes?.topWindow?.()); setTimeout(() => creator?.open(), 60); });   // the settings page's own button
   // PERK TREES (systems/perks/): the character's perks, anywhere a window may stand
   const perkDesk = createPerkDesk({ me: () => playerEntity, on: perksOn, changed: perksChanged, tell: (text) => townTalk.say(text, 6), say: (text) => perkDesk.say(text),
