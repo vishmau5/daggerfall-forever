@@ -11896,6 +11896,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     orders: () => { const b = csaRuntime?.state?.CurrentBoat; if (b) navalOrders(b); },   // SHIP-CREW: her captain's orders, from the wheel
     cargo: () => { const b = csaRuntime?.state?.CurrentBoat; if (b) holdDoor.openBoat(b); },   // CARGO-ANYWHERE: her hold, from the wheel
     shot: () => { naval?.cycleShot?.(1); },   // SHOT-KINDS: her guns' load stepped on, from the wheel
+    glass: () => { glassDoorPress = true; },   // the phone's Spyglass: the glass's own door
   };
   /** SHIP-CREW: a boat of mine's orders as a list (shipCrew.js orderRows) - the one picked given (navalHost giveOrder). */
   function navalOrders(boat) {
@@ -13455,14 +13456,14 @@ export async function bootWorld(canvas, renderer, params, status) {
     let helm = null;
     csaCall(() => { helm = csaRuntime.helmPanelState(); });
     const card = passengerCard(csaRuntime.state?.CurrentBoat, csaJourneyHelm, helm);   // PASSAGE-HANDS: a passenger's card at her helm under way, its dial read off the helm (AUDIT FB1021d PS-2: halted, the helm is theirs)
-    if (helm) helm = card ? null : { ...helm, orders: navalOn(), cargo: holdsCargo(helm.hull), shot: navalOn() ? naval?.shotLabel?.() ?? null : null };   // SHIP-CREW: the Orders button while the naval arc is on; CARGO-ANYWHERE: her Hold; SHOT-KINDS: her guns' load
+    if (helm) helm = card ? null : { ...helm, orders: navalOn(), cargo: holdsCargo(helm.hull), shot: navalOn() ? naval?.shotLabel?.() ?? null : null, glass: navalOn() };   // SHIP-CREW: the Orders button while the naval arc is on; CARGO-ANYWHERE: her Hold; SHOT-KINDS: her guns' load
     if (!helm) csaHelmInput.held.clear();
     const ab = helm ? null : card ?? csaAboard.aboard;
     if (!helm && !ab) { drawEnhancedHelm({ helm: null, aboard: null }, csaHelmHooks); return; }   // SEA-TOWN (FIELD BUGS 2026-10-11c): no helm, aboard nothing - the panel goes (ui/enhanced/enhancedHelm.js), and the key's name and the cover's reads it never shows are not made every frame ashore
     drawEnhancedHelm({
       helm, aboard: ab?.passage ? ab : ab ? { hull: ab.boat.hull, owner: peerName(ab.owner) } : null,
       covered: townTalk.hudCovered || (modes?.hudCovered ?? false) || gamePaused() || !hudRenderEnabled() || !!travelView?.active || !!_travelUIHolder.ui?.isShowing,   // A first-person journey also owns the helm. AUDIT NAV2 F17: under the travel view a journey holds the helm - its hand sets her sails, the arrows turn the view
-      touch: !!touch, mouseFree: cursorActive() || pointerSurfaces.size > 0 || !document.pointerLockElement,
+      touch: !!touch, phone: !!touch && !!(/** @type {any} */ (globalThis).DffAndroid), mouseFree: cursorActive() || pointerSurfaces.size > 0 || !document.pointerLockElement,
       freeKey: csaKeyLabel('FreeMouse'), keyOf: csaKeyLabel,
     }, csaHelmHooks);
   }
@@ -26893,7 +26894,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     catalogue: createCatalogue({ blocks, radius: creatorScanDeps({ blocks, arch, getTexture }).modelRadius, caption: (a, r) => { const c = pipeline.flatsFile?.()?.caption(a, r) ?? null; return c ? c.charAt(0).toUpperCase() + c.slice(1) : null; } }),
   }) : null;
   window.addEventListener('keydown', (e) => { if (e.code === 'Creator' && !e.repeat && playerSpawned && !townTalk.overlayActive && !modes?.overlayHeld) creator?.open(); });
-  // the settings' Town, Transport and Sail tabs (ui/settings/settingsActs.js): the menu closes, then the action's key is pressed
+  // the settings' Town and Transport tabs (ui/settings/settingsActs.js): the menu closes, then the action's key is pressed
   window.addEventListener('dff-do', (e) => { const act = /** @type {any} */ (e).detail; if (!playerSpawned || typeof act !== 'string') return; e.preventDefault(); if ((modes?.mode ?? 'exterior') === 'exterior') townTalk.closeOverlay(); else modes?.closeWindow?.(modes?.topWindow?.());
     setTimeout(() => /** @type {any} */ (globalThis).__dffPress?.(act), 120); });
   window.addEventListener('dff-creator', (e) => { if (!creator || !playerSpawned) return; e.preventDefault(); if ((modes?.mode ?? 'exterior') === 'exterior') townTalk.closeOverlay(); else modes?.closeWindow?.(modes?.topWindow?.()); setTimeout(() => creator?.open(), 60); });   // the settings page's own button

@@ -193,6 +193,27 @@ export function helmButtons(h) {
   out.push(leaveButton());
   return out;
 }
+/** Android: the ones behind the bar's own ••• press - her guns' and her crew's, the time dial, the place. */
+const PHONE_LATER = new Set(['square', 'squareLeft', 'squareRight', 'orders', 'shot', 'position', 'slower', 'normal', 'faster']);
+/** THE PHONE'S HELM (Android): the sails in small tiles - up or down, more, less, the trim where it is the player's -
+ *  then the lanterns, the glass, the hold and leaving; the rest stand while `open`. Pure, as helmButtons is. */
+export function phoneHelmButtons(h, open = false) {
+  if (!h) return [];
+  const all = helmButtons(h), of = (act) => all.filter((b) => b.act === act), says = (act, label) => of(act).map((b) => ({ ...b, label }));
+  return [
+    ...says('sails', h.sailsUp ? 'Sail down' : 'Sail up'),
+    { act: 'more', label: h.hasSails ? 'More sail' : 'Row on', kind: 'tap', action: A.more },
+    { act: 'less', label: h.hasSails ? 'Less sail' : 'Row back', kind: 'tap', action: A.less },
+    ...of('trimLeft'),
+    ...of('trimRight'),
+    ...says('light', h.light ? 'Light off' : 'Light on'),
+    ...(h.glass ? [{ act: 'glass', label: 'Glass', kind: 'hook' }] : []),
+    ...of('cargo'),
+    ...says('leave', 'Leave helm'),
+    { act: 'others', label: open ? 'Close' : '\u2022\u2022\u2022', kind: 'hook' },
+    ...(open ? all.filter((b) => PHONE_LATER.has(b.act)).map((b) => (b.act === 'shot' ? { ...b, label: String(b.label).split(': ').pop() } : b)) : []),
+  ];
+}
 /** The helm left - the mod's disembark (its key, the d-pad's down held). */
 const leaveButton = () => ({ act: 'leave', label: 'Leave the helm', kind: 'tap', action: A.disembark });
 /** The time dial's three. HELM-TIME-ONLINE (2026-10-04, Mac: "Remove the time dial from ships online"): only where it
@@ -262,6 +283,12 @@ body:has(.hud-foe.on) .helmpanel { --hp-top: calc(18px + 28px * var(--hud-scale,
 .helmpanel.touch .helmpanel-btn { min-height: 44px; min-width: 44px; }
 .helmpanel.touch .helmpanel-key { display: none; }
 @media (max-width: 560px) { .helmpanel-btn { padding: 4px 7px; font-size: 12px; } }
+/* the phone's: two rows of tiles under the compass, clear of the middle of the screen */
+.helmpanel.touch.phone .helmpanel-bar { width: min(340px, calc(100vw - 24px)); gap: 3px; padding: 3px 5px 5px; }
+.helmpanel.phone .helmpanel-title { gap: 0 10px; flex-wrap: nowrap; } .helmpanel.phone .helmpanel-name, .helmpanel.phone .helmpanel-speed { font-size: 11px; white-space: nowrap; }
+.helmpanel.phone .helmpanel-btns { display: grid; grid-template-columns: repeat(var(--hp-cols, 4), minmax(0, 1fr)); gap: 4px; width: 100%; }
+.helmpanel.phone .helmpanel-btns:empty { display: none; }
+.helmpanel.touch.phone .helmpanel-btn { min-width: 0; min-height: 40px; padding: 2px 1px; justify-content: center; text-align: center; font-size: 11px; line-height: 1.1; letter-spacing: 0; }
 `;
 
 let host = null;
@@ -425,13 +452,13 @@ function paintHelm(doc, parts, last, state, hooks, holds) {
     last.scale = scale;
     parts.root.style.setProperty?.('--hud-scale', scale);
   }
-  const rootClass = `helmpanel${state.touch ? ' touch' : ''}${aboard ? ' aboard' : ''}`;
+  const rootClass = `helmpanel${state.touch ? ' touch' : ''}${state.phone ? ' phone' : ''}${aboard ? ' aboard' : ''}`;
   if (last.rootClass !== rootClass) {
     last.rootClass = rootClass;
     parts.root.className = rootClass;
   }
   const title = h
-    ? `At the helm - ${HULL_NAMES[h.hull] ?? 'Boat'}`
+    ? `${state.phone ? '' : 'At the helm - '}${HULL_NAMES[h.hull] ?? 'Boat'}`
     : aboard.passage
       ? passengerTitle(aboard.passage)
       : `Aboard ${aboard.owner ? `${aboard.owner}'s` : "another player's"} ${HULL_NAMES[aboard.hull] ?? 'boat'}`;
@@ -449,12 +476,18 @@ function paintHelm(doc, parts, last, state, hooks, holds) {
     last.hint = hint;
     parts.hint.textContent = hint;
   }
-  const list = h ? helmButtons(h) : aboard?.passage ? passengerButtons(aboard) : [];
+  const list = h ? (state.phone ? phoneHelmButtons(h, last.open === true) : helmButtons(h)) : aboard?.passage ? passengerButtons(aboard) : [];
   const sig = list.map((b) => b.act).join(',');
   if (last.sig !== sig) {
     last.sig = sig;
     last.labels = {};
-    makeButtons(doc, parts, list, hooks, holds);
+    if (state.phone) {
+      const cols = list.length > 8 ? 5 : 4;
+      parts.btns.style?.setProperty?.('--hp-cols', String(cols));
+      doc.documentElement?.style?.setProperty?.('--dff-helm-h', `${28 + 44 * Math.ceil(list.length / cols)}px`);
+      doc.documentElement?.classList?.add?.('dff-helm'); // the phone's messages stand under the bar (android/web/android.js)
+    }
+    makeButtons(doc, parts, list, state.phone ? { ...hooks, others: () => { last.open = last.open !== true; } } : hooks, holds);
   }
   for (const b of list) {
     const p = parts.buttons.get(b.act);
@@ -564,6 +597,7 @@ export const helmSpeedText = (way) =>
 export function hideEnhancedHelm() {
   if (!host) return;
   releaseAll();
+  host.ownerDocument?.documentElement?.classList?.remove?.('dff-helm');
   try {
     host.remove();
   } catch {
