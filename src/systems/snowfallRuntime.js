@@ -652,6 +652,21 @@ export class SnowfallRuntime {
     const px = f.player.x,
       pz = f.player.z;
     this.outerCenter = [px, pz]; // ApplyVisibleHandoff: the window's outer clip rides the player
+    // SNOW-JOURNEY (Daggerfall Ultimate; the player on a snowy road at x60, 6 frames a second): on a journey run many times over
+    // the window and the middle ring were built anew every few steps and sent up whole - 110 MB a second for a phone's chip, for
+    // tracks nobody leaves. The blanket alone lies there, without its hole, until the near snow stands again round a walker.
+    this.fast = !!f.fast;
+    if (this.fast) {
+      if (L.recentering) this._cancelForRetarget(f);
+      L.visible = false;
+      L.hasLastStamp = false;
+      L.hasCenter = L.meshReady = L.staticReady = false;
+      this._resetNpcAnchors();
+      this._midTick(false, null, f, false);
+      this._blanketTick(true, [px, pz], f, true, 0);
+      this.nearDown = true;
+      return this.visibleTiers();
+    }
     if (!L.hasCenter) {
       L.center = snapToGrid(px, pz, this.meshCell, L.lattice[0], L.lattice[1]);
       L.dynCenter = snapToGrid(px, pz, this.maskTexel, L.lattice[0], L.lattice[1]);
@@ -692,7 +707,8 @@ export class SnowfallRuntime {
     const allowBuild = !L.recentering && !L.heightRebuild && !L.staticRebuild;
     const midShown = this._midTick(true, [px, pz], f, allowBuild);
     L.visible = L.meshReady && L.staticReady && !midShown;
-    this._blanketTick(true, [px, pz], f, allowBuild && !this.mid.building, midShown ? MID.visible : s.snowRadius);
+    this._blanketTick(true, [px, pz], f, allowBuild && !this.mid.building, midShown ? MID.visible : this.nearDown && !L.visible ? 0 : s.snowRadius);
+    if (midShown || L.visible) this.nearDown = false; // SNOW-JOURNEY
     return this.visibleTiers();
   }
 
@@ -702,7 +718,7 @@ export class SnowfallRuntime {
       local: this.local.visible,
       mid: this.mid.visible,
       blanket: this.blanket.active,
-      far: this.far.ready && this.settings.streamedBlanketPrototype && this.settings.distantTracksEnabled,
+      far: this.far.ready && !this.fast && this.settings.streamedBlanketPrototype && this.settings.distantTracksEnabled,
     };
   }
 

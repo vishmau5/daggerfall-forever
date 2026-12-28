@@ -497,3 +497,18 @@ test('SNOWFALL1 the ground the snow reads: a pixel\'s normal from its samples al
   assert.equal(gridValueAt(bump, 2, 2, 1, 0.75, 0.25), 0.25, 'below the diagonal: the (1,0) half');
   assert.equal(gridValueAt(bump, 2, 2, 1, 0.25, 0.75), 0.25, 'above it: the (0,1) half');
 });
+
+test('SNOW-JOURNEY: at a journey\'s pace the near snow stands down and nothing of it is built or sent; the blanket lies whole; a walker gets it back, never over a hole', () => {
+  const rt = new SnowfallRuntime({ world: syntheticWorld(), coverage: coverage(), frameBudgetMs: Infinity }), st = { now: 0, sec: 1_000_000, x: 10, z: 10 };
+  walk(rt, st, 400); assert.ok(rt.mid.visible);
+  const built = rt.mid.completed; rt.dirty.mid = rt.dirty.localMesh = rt.dirty.localStatic = false;
+  for (let i = 0; i < 600; i++) {
+    st.now += 1 / 30; st.sec += 120; st.x += 10;
+    const vis = rt.frame({ now: st.now, inside: false, enabled: true, fast: true, player: { x: st.x, y: 0, z: st.z, grounded: true, swimming: false, levitating: false }, winter: true, desert: false, snowing: false, gameSeconds: st.sec, npcs: [], corpses: [] });
+    assert.deepEqual(vis, { local: false, mid: false, blanket: true, far: false }); assert.equal(rt.blanket.innerRadius, 0);
+  }
+  assert.equal(rt.mid.completed, built); assert.ok(!rt.dirty.mid && !rt.dirty.localMesh && !rt.dirty.localStatic);
+  let near = false;
+  for (let i = 0; i < 900; i++) { const v = walk(rt, st, 1); if (!v.local && !v.mid) assert.equal(rt.blanket.innerRadius, 0, 'no hole while nothing fills it'); else near = true; }
+  assert.ok(near && rt.mid.visible && rt.mid.completed > built, 'the ring stands again');
+});

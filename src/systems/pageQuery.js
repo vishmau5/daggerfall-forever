@@ -29,6 +29,20 @@ let _search = null;
 /** @type {URLSearchParams|null} */
 let _params = null;
 
+/** SEARCH-KEPT (Daggerfall Ultimate): the page's search on the phone, where asking the browser for it is most of what a door costs and
+ *  a frame asks some thousands of times. It is kept until the page's address is written (history's own two writers, and going back). */
+let _kept = /** @type {string|null} */ (null);
+if (/** @type {any} */ (globalThis).DffAndroid && globalThis.history && globalThis.addEventListener) {
+  const forget = () => { _kept = null; };
+  for (const k of /** @type {const} */ (['pushState', 'replaceState'])) {
+    const own = globalThis.history[k];
+    globalThis.history[k] = function (...a) { forget(); try { return own.apply(this, a); } finally { forget(); } };
+  }
+  for (const k of ['popstate', 'hashchange', 'pageshow']) globalThis.addEventListener(k, forget);
+  _kept = globalThis.location?.search ?? '';
+}
+export const pageSearch = () => (_kept !== null ? _kept : /** @type {any} */ (globalThis).DffAndroid ? (_kept = globalThis.location?.search ?? '') : globalThis.location?.search ?? '');
+
 /** @param {string} search */
 function parsed(search) {
   if (_params === null || search !== _search) {
@@ -44,7 +58,7 @@ function parsed(search) {
  * @param {string} [search]
  * @returns {string|null}
  */
-export function pageParam(name, search = globalThis.location?.search ?? '') {
+export function pageParam(name, search = pageSearch()) {
   return parsed(search).get(name);
 }
 
@@ -54,6 +68,6 @@ export function pageParam(name, search = globalThis.location?.search ?? '') {
  * @param {string} [search]
  * @returns {boolean}
  */
-export function pageHas(name, search = globalThis.location?.search ?? '') {
+export function pageHas(name, search = pageSearch()) {
   return parsed(search).has(name);
 }

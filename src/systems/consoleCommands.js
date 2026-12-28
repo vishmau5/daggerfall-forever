@@ -1378,6 +1378,8 @@ function handleSetMpCommand(args = []) {
   surfacePlayer?.();
   return `Player MP set to ${playerEntity.magicka}/${maxMp}.`;
 }
+/** The phone's own trickle of magicka asks this, not the whole audit of a race, every two seconds. */
+/** @type {any} */ (globalThis).__dffMana = () => (playerEntity ? [Number(playerEntity.magicka) || 0, Number(playerEntity.maxMagicka) || 0] : null);
 registerCommand('setmp', 'Set player magicka for testing: setmp <value | N%>', 'setmp <value | N%>', handleSetMpCommand);
 registerCommand('player_mp', 'Alias for setmp <value | N%>', 'player_mp <value | N%>', handleSetMpCommand);
 

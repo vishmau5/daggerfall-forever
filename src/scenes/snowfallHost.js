@@ -410,6 +410,7 @@ export function createSnowfallHost({
       player: enabled && !overworld ? (f.player ?? null) : null, // the switch off: the surfaces hidden, the snowpack still kept
       rawPlayer: f.player ?? null, // the motor's, for snow_status
       winter: !!f.winter,
+      fast: !!f.fast, // SNOW-JOURNEY: the clock runs many times over
       desert: desertNow,
       snowing: weatherFlags(f.weather).snowing,
       gameSeconds: gameSecondsNow,

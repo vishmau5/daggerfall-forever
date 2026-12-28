@@ -31,7 +31,17 @@ export function touchDoor(search = '') {
 
 /** Whether a finger is the way this page is pointed at. `win` is the
  *  window-like the hosts run under (node stubs one). */
+let _touchAt = -Infinity, _touch = false;
 export function isTouchDevice(win = globalThis.window) {
+  // the phone: asked every frame by the HUD, and three media queries each time; a mouse plugged in is seen within the second
+  if (win && /** @type {any} */ (win).DffAndroid && win === globalThis.window) {
+    const now = performance.now();
+    if (now - _touchAt > 1000) { _touchAt = now; _touch = touchNow(win); }
+    return _touch;
+  }
+  return touchNow(win);
+}
+function touchNow(win) {
   if (!win) return false;
   const door = touchDoor(win.location?.search);
   if (door !== null) return door;
