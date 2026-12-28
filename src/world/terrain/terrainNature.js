@@ -26,6 +26,7 @@
 // exact corner sample because DFU's sample point x * heightmapScale *
 // (hDim - 1) / tDim lands on integer sample coordinates.
 
+import { responseByte } from '../../systems/windfall.js';
 import { UMRandom } from '../../formats/umRandom.js';
 import { perlinNoise } from '../perlin.js';   // FOREST1: the forests' field rides the terrain's own noise
 import {
@@ -599,19 +600,23 @@ export function tileDraw(tx, tz, k) {
 /**
  * HALF-TREES (Daggerfall Ultimate; the player: "Reduce no of tree by 2"): THE SHARE OF THE WILD'S TREES THAT STAND. Every layout
  * (FOREST1's woods, a zone's, a border's, DFU's scatter, the jungle) lays its flats as it did, and each Tree is then kept or not on its
- * own world tile's dice: those that stay stand where they stood, the bushes, rocks and flowers all stay, and the far trees
+ * own world tile's dice (a rock too, ROCKS_KEPT): those that stay stand where they stood, the bushes and flowers all stay, and the far trees
  * (floraCover.js) are thinned by the same dice, so none comes or goes as the ground near by is built. 1 is the port's own.
  */
-export const TREES_KEPT = Number(/** @type {any} */ (globalThis).__dffTreesKept) || 0.5;   // (test/fullTrees.js: the port's own laws are tested at the port's own woods)
+export const TREES_KEPT = Number(/** @type {any} */ (globalThis).__dffTreesKept) || 0.25;   // a half, then half again ("Reduce tree and rock by x2 also")   // (test/fullTrees.js: the port's own laws are tested at the port's own woods)
+/** And the share of its rocks: the nature records that never sway and are no tree (a rock, a stump, a fallen log). */
+export const ROCKS_KEPT = Number(/** @type {any} */ (globalThis).__dffTreesKept) || 0.5;
 const TREES_KEPT_DRAW = 77;   // a draw no layout rolls
 /** @template {{ record: number, x: number, z: number, archive?: number }} F
  *  @param {F[]} flats a pixel's @param {?number|undefined} archive its climate's summer nature archive (none: the scatter's, read as the woodlands')
  *  @param {number} px @param {number} py @param {number} [kept] @returns {F[]} */
-export function thinTrees(flats, archive, px, py, kept = TREES_KEPT) {
-  if (kept >= 1) return flats;
+export function thinTrees(flats, archive, px, py, kept = TREES_KEPT, rocks = ROCKS_KEPT) {
+  if (kept >= 1 && rocks >= 1) return flats;
   const tile = TERRAIN_SIZE / WORLD_MAP_TILE_DIM, ox = px * WORLD_MAP_TILE_DIM, oz = -py * WORLD_MAP_TILE_DIM;
-  return flats.filter((f) => !isTreeRecord(f.archive ?? archive ?? 504, f.record)
-    || tileDraw(ox + Math.floor(f.x / tile + 1e-3), oz + Math.floor(f.z / tile + 1e-3), TREES_KEPT_DRAW) < kept);
+  return flats.filter((f) => {
+    const a = f.archive ?? archive ?? 504, share = isTreeRecord(a, f.record) ? kept : a >= 500 && a <= 511 && responseByte(a, f.record) === 0 ? rocks : 1;   // Daggerfall's own nature archives alone
+    return share >= 1 || tileDraw(ox + Math.floor(f.x / tile + 1e-3), oz + Math.floor(f.z / tile + 1e-3), TREES_KEPT_DRAW) < share;
+  });
 }
 
 /** The places' pull on a pixel tile (+ the woods close in, - they draw back), faded toward the pixel's edges. A

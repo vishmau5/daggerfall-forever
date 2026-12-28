@@ -218,12 +218,12 @@
   var COOL_PREFS = {
     renderScale: 0.75, landViewDistance: 2, grassDensity: null, grassStyle: null,
     waterQuality: 'simple', wetWorld: 'off', waterCaustics: false,
-    coloredAo: false, playerLightShadows: 'off', sunContactShadows: false,
+    coloredAo: false, playerLightShadows: 'off', sunContactShadows: true,
     dualKawaseBloom: false, filmicGrading: true, fxaa: false,
     casSharpening: true, atmosphericFog: 'sun', foliageBacklight: true,
     moddedLighting: 'off', cloudQuality: 'lo', realWindows: 'rooms',
     surfaceDetail: false, floraSway: true,
-    steadyShadows: false, characterShading: false, realForests: null, banthaJungle: null, windWisps: false,
+    steadyShadows: false, characterShading: true, realForests: null, banthaJungle: null, windWisps: false,
     bfWodPhoneRocks: true
   };
   // Keys the newer presets set, put back to the game's own default by Balanced and Full.
@@ -239,7 +239,7 @@
       label: 'Battery saver', note: '20 fps, low pixels, effects off', fps: '30', afps: 20, dpr: 1,
       prefs: withPrefs(COOL_PREFS, {
         renderScale: 0.6, landViewDistance: 2, grassDensity: 0, enhancedLighting: false,
-        filmicGrading: false, casSharpening: false, foliageBacklight: false, floraSway: false,
+        sunContactShadows: false, characterShading: false, filmicGrading: false, casSharpening: false, foliageBacklight: false, floraSway: false,
         realForests: false, banthaJungle: false
       })
     },
@@ -248,11 +248,12 @@
       prefs: COOL_PREFS
     },
     balanced: {
-      label: 'Balanced', note: '30 fps, default grass & forests, crisp & cool', fps: '30', afps: 0, dpr: 1.25,
+      label: 'Balanced', note: '30 fps, default grass & forests, pixels x1, people as on Ultra', fps: '30', afps: 0, dpr: 1,
       prefs: {
-        renderScale: 0.8, landViewDistance: 3, grassDensity: null, grassStyle: null,
+        renderScale: 1,   // pixels x1, all of them the game's: the 3D picture is as fine as 0.8 of x1.25 was, with no second stretch
+        landViewDistance: 3, grassDensity: null, grassStyle: null,
         waterQuality: 'simple', wetWorld: 'wet', waterCaustics: false,
-        coloredAo: false, playerLightShadows: 'off', sunContactShadows: false,
+        coloredAo: false, playerLightShadows: 'off', sunContactShadows: true,
         dualKawaseBloom: false, filmicGrading: true, fxaa: false,
         casSharpening: true, atmosphericFog: 'sun', foliageBacklight: true,
         moddedLighting: 'on', cloudQuality: 'lo', realWindows: 'rooms',
@@ -319,6 +320,16 @@
   if (!currentPreset()) applyPreset('cool');
   else if (getItem('dff.android.presetVer') !== PRESET_VER) applyPreset(currentPreset());
   setItem('dff.android.presetVer', PRESET_VER);
+  // PIXELS-X1: Cool and Balanced draw at one pixel each, and light the people as Ultra does. Laid once over a preset picked before.
+  if (getItem('dff.android.px101') !== '1') {
+    var on = currentPreset();
+    if (on === 'cool' || on === 'balanced') {
+      var p1 = load(PREFS); p1.characterShading = true; p1.sunContactShadows = true;
+      if (on === 'balanced' && parseFloat(getItem('dff.android.dpr')) === 1.25) p1.renderScale = 1;
+      save(PREFS, p1); setItem('dff.android.dpr', '1');
+    }
+    setItem('dff.android.px101', '1');
+  }
   // STEADY-30: a fixed 30 frames a second, set once over whatever stood before (the settings and the Heat panel still change it).
   if (getItem('dff.android.steady30') !== '1') {
     var s30 = load(SETTINGS); s30.Video = s30.Video || {}; s30.Video.TargetFrameRate = '30'; save(SETTINGS, s30);
