@@ -1,4 +1,4 @@
-// THE SYSTEM LIST'S TOWN, TRANSPORT AND SAIL (Daggerfall Ultimate): a page each, in place of the phone's Town and Action buttons.
+// THE SYSTEM LIST'S TOWN AND TRANSPORT (Daggerfall Ultimate): a page each, in place of the phone's Town and Action buttons.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,10 +9,10 @@ const read = (/** @type {string} */ p) => readFileSync(new URL(`../../../${p}`, 
 const phone = read('android/web/android.js');
 const doc = /** @type {any} */ ({ createElement: () => ({ kids: [], append(/** @type {any} */ x) { this.kids.push(x); } }) });
 
-test('SYSTEM PAGES: the three are in the System list, each with switches and buttons of its own', () => {
+test('SYSTEM PAGES: the two are in the System list, each with switches and buttons of its own', () => {
   const ids = SYSTEM_PANES.map(([id]) => id);
-  assert.deepEqual(ids.slice(3, 7), ['town', 'transport', 'sail', 'settings']);
-  for (const id of ['town', 'transport', 'sail']) {
+  assert.deepEqual(ids.slice(3, 6), ['town', 'transport', 'settings']);
+  for (const id of ['town', 'transport']) {
     assert.ok(CATEGORIES.find((c) => c.id === id)?.sections.some((s) => s.items.length), id);
     assert.ok(/** @type {any} */ (TAB_ACTS)[id]().length, id);
   }

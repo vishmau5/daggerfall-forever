@@ -1429,6 +1429,7 @@
     // the middle, over the crosshair; a place the player gave them (the game's own HUD layout) stays.
     'html.dff-ingame:not([data-tview-block]) .notice-stack:not([data-hm-moved]){left:50%;right:auto;top:29vh;transform:translateX(-50%);align-items:center;gap:3px;max-width:min(420px,38vw);max-height:62vh}',
     'html.dff-ingame:not([data-tview-block]) .notice-stack:not([data-hm-moved]) .notice.notice-toast{padding:3px 12px;transform:none}',
+    'html.dff-helm.dff-ingame:not([data-tview-block]) .notice-stack:not([data-hm-moved]):not(:has(> .notice:not(.notice-toast))){top:calc(32 * var(--dff-u,1px) + var(--dff-helm-h,116px));max-height:40vh}',
     // MENU-FIT: a box to be read (a tutorial's page, a quest's word) is no toast - the toasts' cap cut its last lines and its
     // "click or press any key" off. It stands whole in the middle, wide enough that its own lines stay lines.
     'html.dff-ingame:not([data-tview-block]) .notice-stack:not([data-hm-moved]):has(> .notice:not(.notice-toast)){top:50%;transform:translate(-50%,-50%);max-width:min(620px,72vw);max-height:98vh}',
@@ -1637,7 +1638,26 @@
     'html.dff-fit.dff-ingame .lootbanner-stack:not([data-hm-moved]){left:50%;right:auto;top:calc(34 * var(--dff-u)) !important;transform:translateX(-50%) scale(.75);transform-origin:center top;align-items:center}',
     'html.dff-fit.dff-ingame .rvncard-stack:not([data-hm-moved]){left:50%;right:auto;top:calc(34 * var(--dff-u));transform:translateX(-50%) scale(.75);transform-origin:center top}',
     'html.dff-fit.dff-ingame .wb-boss-bar:not([data-hm-len]):not([data-hm-moved]){width:min(460px,var(--dff-mid))}',
-    'html.dff-fit.dff-ingame .helmpanel.touch .helmpanel-bar:not([data-hm-moved]){left:50%;top:calc(32 * var(--dff-u));max-width:calc(var(--dff-mid) / .8);transform:translateX(-50%) scale(.8);transform-origin:center top}',
+    'html.dff-fit.dff-ingame .helmpanel.touch .helmpanel-bar:not([data-hm-moved]){left:50%;top:calc(30 * var(--dff-u));width:min(340px,var(--dff-mid));max-width:var(--dff-mid);transform:translateX(-50%)}',
+    '@media (orientation:portrait){html.dff-fit.dff-ingame .helmpanel.touch .helmpanel-bar:not([data-hm-moved]){width:min(340px,94vw);max-width:94vw}}',
+    // HELM-PHONE: at the helm the ship's card stands small in the bottom left corner, the Brace over the hotbar's end; the
+    // helm bar has the Spyglass
+    'html.dff-fit.dff-ingame .dfnaval-hud.touch .dfnaval-glassbtn{display:none !important}',
+    'html.dff-fit.dff-ingame .dfnaval-hud.touch .dfnaval-plate{left:calc(8px + env(safe-area-inset-left,0px));right:auto;bottom:4px;width:172px;padding:2px 5px 4px;box-sizing:border-box;transform:none;opacity:.92}',
+    'html.dff-fit.dff-ingame .dfnaval-hud.touch .dfnaval-head{display:none}',
+    'html.dff-fit.dff-ingame .dfnaval-hud.touch .dfnaval-plate :is(.dfnaval-ship,.dfnaval-hint,.dfnaval-gun-count,.dfnaval-gun-load){display:none}',
+    'html.dff-fit.dff-ingame .dfnaval-hud.touch .dfnaval-plate .dfnaval-bar{grid-template-columns:30px 1fr;gap:7px;margin:0 5px 2px 0}',
+    'html.dff-fit.dff-ingame .dfnaval-hud.touch .dfnaval-plate .dfnaval-bar-label{font-size:11px;letter-spacing:0;line-height:1}',
+    'html.dff-fit.dff-ingame .dfnaval-hud.touch .dfnaval-plate .dfnaval-track{height:9px}',
+    'html.dff-fit.dff-ingame .dfnaval-hud.touch .dfnaval-rose{display:flex;gap:4px;margin:3px 0 0}',
+    'html.dff-fit.dff-ingame .dfnaval-hud.touch .dfnaval-gun{flex:1 1 0;min-width:0;min-height:0;padding:1px 0 2px}',
+    'html.dff-fit.dff-ingame .dfnaval-hud.touch .dfnaval-gun-side{font-size:0}',
+    'html.dff-fit.dff-ingame .dfnaval-hud.touch .dfnaval-gun-side::after{font-size:11px;letter-spacing:0;text-transform:none;content:"Bow"}',
+    'html.dff-fit.dff-ingame .dfnaval-hud.touch .port .dfnaval-gun-side::after{content:"Left"}',
+    'html.dff-fit.dff-ingame .dfnaval-hud.touch .starboard .dfnaval-gun-side::after{content:"Right"}',
+    'html.dff-fit.dff-ingame .dfnaval-hud.touch .stern .dfnaval-gun-side::after{content:"Stern"}',
+    'html.dff-fit.dff-ingame .dfnaval-hud.touch .dfnaval-brace{right:var(--dff-side);bottom:104px;width:72px;height:42px;line-height:38px;font-size:12px;letter-spacing:.06em}',
+    'html.dff-fit.dff-ingame .dfnaval-hud.touch.aside .dfnaval-card{right:var(--dff-side);bottom:152px}',
     'html.dff-fit.dff-ingame .saddlepanel .saddlepanel-bar:not([data-hm-moved]){left:50%;right:auto;transform:translateX(-50%) scale(.85);transform-origin:center bottom}',
     // ...and the events' own: every tracker of theirs hung on the right edge, under the buttons (the Invasion's stood on
     // Abilities and Attack). They hang in the middle column's right side, under the quest card; the wide bars and the
@@ -2131,7 +2151,7 @@
   // TIP-NAMES: the game's tips say which key does a thing ("[E]", "[F5]") - a phone has none. They say the button: the one
   // on the screen, as the layout names it, else the quick dial's arm, else where it stands in the Tools panel.
   var TIP_ROAD = { Inventory: 'Quick dial > Items', CharacterSheet: 'Quick dial > Skills', TravelMap: 'Quick dial > Map', CastSpell: 'Quick dial > Magic', Rest: 'Quick dial > Rest',
-    Transport: 'Menu > System > Transport', HorseMount: 'Menu > System > Transport', HorseSummon: 'Menu > System > Transport', LogBook: 'Menu > Quests', BoatToggleSail: 'Menu > System > Sail', Escape: 'Menu', Tutorial: 'Menu > Tutorials',
+    Transport: 'Menu > System > Transport', HorseMount: 'Menu > System > Transport', HorseSummon: 'Menu > System > Transport', LogBook: 'Menu > Quests', BoatToggleSail: 'Sail up', BoatSailUp: 'More sail', BoatSailDown: 'Less sail', BoatToggleLight: 'Light on', BoatDisembark: 'Leave helm', Escape: 'Menu', Tutorial: 'Menu > Tutorials',
     ModeWheel: 'Mode', ActivateCursor: 'Chat', SocialInteract: '\u263a', Run: 'stick all the way' };
   globalThis.__dffButtonName = function (action) {
     if (padOn()) {
@@ -3863,7 +3883,7 @@
     shield(fight);
     document.body.appendChild(fight);
 
-    // SETTINGS-ACTS: the Action button is gone (Menu > System > Town, Transport, Sail; Minions: Tools). What those tabs press.
+    // SETTINGS-ACTS: the Action button is gone (Menu > System > Town, Transport; the helm bar at a wheel; Minions: Tools). What those tabs press.
     globalThis.__dffPress = function (target) {
       var code = target.indexOf('key:') === 0 ? target.slice(4) : keyFor(target);
       if (!code) return false;

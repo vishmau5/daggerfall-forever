@@ -366,10 +366,9 @@ const RAIL_TEXT = Object.freeze({
   exit: () => t('menu.rail.exit', 'Exit'),
   town: () => t('menu.rail.town', 'Town'),
   transport: () => t('menu.rail.transport', 'Transport'),
-  sail: () => t('menu.rail.sail', 'Sail'),
 });
 /** The settings tabs that are pages of their own in the pause menu's System list, and so are not in its Settings strip. */
-const SYSTEM_TABS = Object.freeze(['town', 'transport', 'sail']);
+const SYSTEM_TABS = Object.freeze(['town', 'transport']);
 const railLabel = (label) => RAIL_TEXT[idOf(label)]?.() ?? label;
 
 /** Rail entries that ACT rather than navigate. Resume has no pane to
@@ -2358,7 +2357,7 @@ function paneSettings(pane, { pause = false, page = false } = {}) {
   const list = el('div', 'list');
   const body = el('div', 'opt-body');
   const tools = page ? el('div') : optionsToolbar(body, { pause });
-  const doNow = optQuery.trim() ? null : tabActs(category);   // the Town, Transport and Sail tabs' own buttons
+  const doNow = optQuery.trim() ? null : tabActs(category);   // the Town and Transport tabs' own buttons
   list.append(...(doNow ? [tools, doNow, body] : [tools, body]));
   if (!page) stickUnderToolbar(list, tools);   // UNSAVED-MARK: the bindings' sticky head stands under this sticky bar, never behind it
   paintOptionsBody(body, { pause });
@@ -5653,7 +5652,7 @@ function pauseFamily(body) {
 // the row whose absence was the bug.
 export const SYSTEM_PANES = Object.freeze([
   ['resume', 'Resume'], ['save', 'Save Game'], ['load', 'Load Game'],
-  ['town', 'Town'], ['transport', 'Transport'], ['sail', 'Sail'],   // a page each: its buttons (ui/settings/settingsActs.js), then its switches
+  ['town', 'Town'], ['transport', 'Transport'],   // a page each: its buttons (ui/settings/settingsActs.js), then its switches
   ['settings', 'Settings'],   // FT16: Controls is a category INSIDE it
   ['mods', 'Mods'],
   ['overhauls', 'Overhauls'],   // OVH1
