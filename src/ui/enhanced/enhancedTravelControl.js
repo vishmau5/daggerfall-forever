@@ -54,6 +54,9 @@ function injectPaceStyle(doc) {
   st.textContent = `${paceControlsCss('travelpanel')}
 .travelpanel-bar > .travelpanel-pace { flex: 0 0 auto; min-width: 176px; padding: 6px 12px; border-left: 1px solid rgba(192,138,62,0.2); }
 .travelpanel-pace .travelpanel-pace-title { display: none; }
+#enhanced-travel .travelpanel-dest { flex: 1 1 150px; min-width: 130px; } #enhanced-travel .travelpanel-label { white-space: nowrap; }
+#enhanced-travel .travelpanel-pace-step { display: inline-flex; align-items: center; justify-content: center; padding: 0; text-align: center; }
+@media (orientation: landscape) and (max-height: 560px) { #enhanced-travel .travelpanel-bar { min-width: min(720px, 96vw); } }
 #travel-view .tview-dock .travelpanel-pace { display: none; }
 @media (max-width: 560px) { .travelpanel-bar > .travelpanel-pace { flex: 1 1 100%; border-left: 0; } }`;
   (doc.head ?? doc.body)?.append(st);

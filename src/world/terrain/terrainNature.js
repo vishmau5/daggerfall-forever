@@ -603,7 +603,7 @@ export function tileDraw(tx, tz, k) {
  * own world tile's dice (a rock too, ROCKS_KEPT): those that stay stand where they stood, the bushes and flowers all stay, and the far trees
  * (floraCover.js) are thinned by the same dice, so none comes or goes as the ground near by is built. 1 is the port's own.
  */
-export const TREES_KEPT = Number(/** @type {any} */ (globalThis).__dffTreesKept) || 0.25;   // a half, then half again ("Reduce tree and rock by x2 also")   // (test/fullTrees.js: the port's own laws are tested at the port's own woods)
+export const TREES_KEPT = Number(/** @type {any} */ (globalThis).__dffTreesKept) || 0.5;   // a half (it was a quarter for a day: "increase tree and bush x 2")   // (test/fullTrees.js: the port's own laws are tested at the port's own woods)
 /** And the share of its rocks: the nature records that never sway and are no tree (a rock, a stump, a fallen log). */
 export const ROCKS_KEPT = Number(/** @type {any} */ (globalThis).__dffTreesKept) || 0.5;
 const TREES_KEPT_DRAW = 77;   // a draw no layout rolls
@@ -617,6 +617,24 @@ export function thinTrees(flats, archive, px, py, kept = TREES_KEPT, rocks = ROC
     const a = f.archive ?? archive ?? 504, share = isTreeRecord(a, f.record) ? kept : a >= 500 && a <= 511 && responseByte(a, f.record) === 0 ? rocks : 1;   // Daggerfall's own nature archives alone
     return share >= 1 || tileDraw(ox + Math.floor(f.x / tile + 1e-3), oz + Math.floor(f.z / tile + 1e-3), TREES_KEPT_DRAW) < share;
   });
+}
+
+/** Two for each bush, fern and flower Daggerfall lays ("increase tree and bush x 2"): the second in the same square of ground, by its
+ *  own dice, on the ground there. */
+export const BUSHES_EACH = Number(/** @type {any} */ (globalThis).__dffTreesKept) ? 1 : 2;
+/** @template {{ record: number, x: number, y: number, z: number, archive?: number }} F
+ *  @param {F[]} flats @param {?number|undefined} archive @param {number} px @param {number} py @param {any} samples the pixel's ground @param {number} [each] @returns {F[]} */
+export function moreBushes(flats, archive, px, py, samples, each = BUSHES_EACH) {
+  if (each < 2) return flats;
+  const tile = TERRAIN_SIZE / WORLD_MAP_TILE_DIM, ox = px * WORLD_MAP_TILE_DIM, oz = -py * WORLD_MAP_TILE_DIM, out = /** @type {F[]} */ ([]);
+  for (const f of flats) {
+    const a = f.archive ?? archive ?? 504;
+    if (a < 500 || a > 511 || isTreeRecord(a, f.record) || responseByte(a, f.record) === 0) continue;
+    const tx = Math.floor(f.x / tile + 1e-3), tz = Math.floor(f.z / tile + 1e-3), x = (tx + 0.25 + 0.5 * tileDraw(ox + tx, oz + tz, 78)) * tile, z = (tz + 0.25 + 0.5 * tileDraw(ox + tx, oz + tz, 79)) * tile;
+    if (x >= TERRAIN_SIZE || z >= TERRAIN_SIZE) continue;
+    out.push({ ...f, x, z, y: walkGroundAt(samples, x, z) + Math.min(0, f.y - walkGroundAt(samples, f.x, f.z)) });
+  }
+  return flats.concat(out);
 }
 
 /** The places' pull on a pixel tile (+ the woods close in, - they draw back), faded toward the pixel's edges. A
