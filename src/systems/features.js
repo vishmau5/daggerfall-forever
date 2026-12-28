@@ -1215,6 +1215,27 @@ export const FEATURES = Object.freeze([
       ]),
     }),
   }),
+  Object.freeze({
+    id: 'fatigue-mode',
+    group: 'combat',
+    get title() { return t('features.fatigueMode.title', 'Fatigue & stamina model'); },
+    get note() { return t('features.fatigueMode.note', 'Choose how Fatigue behaves in combat and movement. Combat Stamina adds flat weapon/block costs, real-time regeneration, survival reserve caps, and a brief Winded lockout at 0 Fatigue with no dry-land collapse. Combat Stamina (Light) uses gentler costs, faster regeneration, and free out-of-combat sprint. Classic+ keeps the prior gentler exertion model. Classic DFU restores the original game drain rules.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({
+      store: 'prefs',
+      key: 'fatigueMode',
+      initial: 'combat',
+      classic: 'classic',
+      online: 'player',
+      tiers: Object.freeze([
+        tier('classic', () => t('features.fatigueMode.classic', 'Classic DFU')),
+        tier('classicPlus', () => t('features.fatigueMode.classicPlus', 'Classic+')),
+        tier('light', () => t('features.fatigueMode.light', 'Combat Stamina (Light)')),
+        tier('combat', () => t('features.fatigueMode.combat', 'Combat Stamina')),
+      ]),
+    }),
+  }),
   // WEAPON-GLOW1 (2026-10-16, Mac: "designed our own sort of animated outline for each element ... the same, more
   // detailed design for the morrowind weapons"): WHAT A WEAPON'S ELEMENT LOOKS LIKE IN THE HAND - systems/weaponGlow.js
   // the law, render/weaponGlowGlsl.js the drawing, bible/05-Combat/Weapon-Glow.md the page. A look, read every frame
@@ -2925,7 +2946,7 @@ export const FEATURES = Object.freeze([
     get note() { return t('features.regionalRiskZones.note', 'Scales enemy power and elite odds by region tier from safe heartlands to wild frontiers and perilous provinces.'); },
     get effect() { return t('features.combatLethality.effect', 'Takes effect for newly spawned enemies.'); },
     kinds: Object.freeze(['enhanced']),
-    control: Object.freeze({ store: 'prefs', key: 'regionalRiskZones', initial: 'standard', online: 'player', tiers: REGION_RISK_TIERS_UI }),
+    control: Object.freeze({ store: 'prefs', key: 'regionalRiskZones', initial: 'standard', classic: 'off', online: 'player', tiers: REGION_RISK_TIERS_UI }),
   }),
   Object.freeze({
     id: 'dff-risk-hotspots',
@@ -2991,7 +3012,7 @@ export const FEATURES = Object.freeze([
     get note() { return t('features.heroThreatScaling.note', 'Scales enemies against high-level heroes from level 5 (Early), level 10 (Classic), or disables hero scaling.'); },
     get effect() { return t('features.combatLethality.effect', 'Takes effect for newly spawned enemies.'); },
     kinds: Object.freeze(['enhanced']),
-    control: Object.freeze({ store: 'prefs', key: 'heroThreatMode', initial: 'early', online: 'player', tiers: HERO_THREAT_TIERS_UI }),
+    control: Object.freeze({ store: 'prefs', key: 'heroThreatMode', initial: 'early', classic: 'off', online: 'player', tiers: HERO_THREAT_TIERS_UI }),
   }),
   Object.freeze({
     id: 'tactical-stagger',

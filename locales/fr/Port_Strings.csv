@@ -7425,7 +7425,7 @@ menu.settings.preset.high,"Élevé"
 menu.settings.preset.low,"Bas"
 menu.settings.preset.medium,"Moyen"
 menu.settings.preset.name,"Préréglage de qualité"
-menu.settings.preset.note,"View distance, grass, clouds, ground sharpness, water, wet ground, windows and steady shadows."
+menu.settings.preset.note,"Distance d’affichage, herbe, nuages, eau, sol humide, éclairage, ombres, fenêtres et post-traitement."
 menu.settings.preset.ultra,"Ultra"
 menu.settings.reset,"Tout réinitialiser par défaut"
 menu.settings.resetBody,"Chaque paramètre et chaque mod reviennent à leur valeur par défaut. Votre interface, la taille du texte et les assignations de touches sont conservées."
@@ -13303,3 +13303,59 @@ market.offline.mastersWork,Œuvre de maître
 market.offline.noHistory,Aucun prix enregistré pour le moment.
 market.offline.recentTrades,Achats récents
 market.offline.empty,Aucune marchandise ne correspond à vos filtres.
+necro.law.lichHammerfell,"Profanateur des ancêtres ! Par Tu'whacca, abattez cette créature impie !"
+necro.law.lichStreet,"Une ignoble Liche arpente nos rues ! Gardes, sonnez l'alarme !"
+necro.law.minionsHammerfell,Sacrilège ! Un nécromancien et ses cadavres ambulants souillent notre cité !
+necro.law.minionsStreet,Gardes ! Nécromancie sur la place de la ville ! Tuez ces abominations !
+necro.law.mildLich,Les citoyens reculent d'effroi devant votre allure contre nature et murmurent en appelant la garde.
+necro.law.mildMinions,Les habitants barricadent leurs portes devant vos morts-vivants et vous enjoignent de passer votre chemin.
+lichdom.disabledNotice,La Nécromancie est actuellement désactivée dans les Paramètres. Le statut de Liche existant et la protection du phylactère restent actifs.
+spell.chronomancyDisabled,La Chronomancie est désactivée dans les Paramètres.
+spell.conjurationDisabled,La Conjuration est désactivée dans les Paramètres.
+spell.necromancyDisabled,La Nécromancie est désactivée dans les Paramètres.
+banking.unified.repayLoansFirst,Remboursez vos prêts bancaires actifs avant de désactiver la Banque unifiée.
+menu.dep.needMorrowind,Nécessite les fichiers Morrowind Data Files
+menu.dep.needLighting,Nécessite l'éclairage amélioré
+menu.dep.needAi,Nécessite l'IA améliorée
+menu.dep.needEnhancedUi,Nécessite l'interface améliorée
+menu.settings.searchStored,Paramètres inactifs / enregistrés uniquement ({n})
+prof.page.stores.uncountedOffline,Les matériaux pillés ou achetés en boutique vont dans vos Réserves en vrac et peuvent être utilisés aux ateliers d'artisanat.
+grimoire.overhaul.name,DFF Grimoire
+grimoire.overhaul.blurb,"Interface améliorée parée de parchemin, de bois sombre, de sceaux rouges et de fioles en verre."
+grimoire.opt.pages,Pages
+grimoire.opt.pages.cream,Page crème
+grimoire.opt.pages.scroll,Parchemin hâlé
+grimoire.opt.backdrop,Arrière-plan
+grimoire.opt.backdrop.desk,Le bureau
+grimoire.opt.backdrop.map,La carte
+grimoire.opt.vitals,Jauges vitales
+grimoire.opt.vitals.upright,Fioles droites
+grimoire.opt.vitals.row,Fioles alignées
+grimoire.opt.spellbook,Grimoire de sorts
+grimoire.opt.spellbook.book,Livre grimoire
+grimoire.opt.spellbook.pack,Propre à GrimoireUI
+grimoire.opt.dial,Cadran d’onglets
+grimoire.opt.dial.classic,Icônes classiques
+grimoire.opt.dial.pack,Peintures du grimoire
+grimoire.levelup.attributes,Attributs
+grimoire.levelup.skills,Compétences
+grimoire.spellbook.scrollUp,Faire défiler les sorts vers le haut
+grimoire.spellbook.scrollDown,Faire défiler les sorts vers le bas
+grimoire.dial.skills,Compétences
+grimoire.dial.items,Objets
+grimoire.dial.map,Carte
+grimoire.dial.magic,Magie
+features.fatigueMode.title,Modèle de fatigue et d’endurance
+features.fatigueMode.note,"Choisissez le comportement de la Fatigue en combat et en déplacement. Endurance de combat ajoute des coûts fixes d’arme et de parade, une régénération en temps réel, un plafond de réserve de survie et un bref blocage « Essoufflé » à 0 sans effondrement sur terre. Endurance de combat (Légère) réduit les coûts, accélère la régénération et rend le sprint gratuit hors combat. Classique+ conserve l’ancien modèle plus doux. Classique DFU restaure les règles d’origine."
+features.fatigueMode.classic,Classique DFU
+features.fatigueMode.classicPlus,Classique+
+features.fatigueMode.light,Endurance de combat (Légère)
+features.fatigueMode.combat,Endurance de combat
+combat.stamina.winded,Essoufflé
+combat.stamina.drained,Drainé
+menu.settings.diffPreset.note,"Règle ensemble la létalité, le risque régional, l’échelonnement de menace, le chancellement tactique, les groupes ennemis, les traits et le modèle d’endurance."
+housing.offline.leaveFirst,Quittez votre maison avant de désactiver « Logement du joueur (Hors ligne) ».
+housing.offline.chestsRescuedWagon,{count} objet(s) de vos coffres de maison ont été transférés en sécurité dans votre chariot.
+housing.offline.chestsRescuedPack,{count} objet(s) de vos coffres de maison ont été transférés en sécurité dans votre sac.
+starfall.offline.pausedWarning,Les étoiles filantes se taisent — la quête de Morwen est en pause tant que « Chute d’étoile (Hors ligne) » est désactivé.
+combat.stamina.overEncumberedSprint,Trop lourdement chargé pour sprinter.

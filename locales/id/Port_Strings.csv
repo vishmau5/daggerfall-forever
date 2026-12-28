@@ -7425,7 +7425,7 @@ menu.settings.preset.high,"Tinggi"
 menu.settings.preset.low,"Rendah"
 menu.settings.preset.medium,"Sedang"
 menu.settings.preset.name,"Prasetel kualitas"
-menu.settings.preset.note,"View distance, grass, clouds, ground sharpness, water, wet ground, windows and steady shadows."
+menu.settings.preset.note,"Jarak pandang, rumput, awan, air, tanah basah, pencahayaan, bayangan, jendela, dan pasca-pemrosesan."
 menu.settings.preset.ultra,"Ultra"
 menu.settings.reset,"Atur ulang semuanya ke bawaan"
 menu.settings.resetBody,"Setiap pengaturan dan mod kembali ke bawaannya. Antarmuka, ukuran teks, dan pemetaan tombolmu tetap disimpan."
@@ -13303,3 +13303,59 @@ market.offline.mastersWork,Karya Master
 market.offline.noHistory,Belum ada harga pasar yang tercatat.
 market.offline.recentTrades,Pembelian terakhirmu
 market.offline.empty,Tidak ada barang yang cocok dengan filtermu.
+necro.law.lichHammerfell,"Penoda para leluhur! Demi Tu'whacca, tebas makhluk najis itu!"
+necro.law.lichStreet,"Lich keji berjalan di jalanan kita! Penjaga, bunyikan tanda bahaya!"
+necro.law.minionsHammerfell,Penistaan! Seorang nekromanser dan mayat berjalannya menodai kota kita!
+necro.law.minionsStreet,Penjaga! Nekromansi di alun-alun kota! Bantai kekejian itu!
+necro.law.mildLich,Warga mundur ketakutan melihat rupa tak wajarmu dan berbisik memanggil penjaga.
+necro.law.mildMinions,Penduduk mengunci pintu mereka di depan mayat hidupmu dan memperingatkanmu untuk segera pergi.
+lichdom.disabledNotice,Nekromansi saat ini dinonaktifkan di Pengaturan. Status Lich yang ada dan perlindungan filakteri tetap aktif.
+spell.chronomancyDisabled,Kronomansi dinonaktifkan di Pengaturan.
+spell.conjurationDisabled,Konjurasi dinonaktifkan di Pengaturan.
+spell.necromancyDisabled,Nekromansi dinonaktifkan di Pengaturan.
+banking.unified.repayLoansFirst,Lunasi pinjaman bank aktif Anda sebelum menonaktifkan Bank Terpadu.
+menu.dep.needMorrowind,Memerlukan Morrowind Data Files
+menu.dep.needLighting,Memerlukan pencahayaan yang ditingkatkan
+menu.dep.needAi,Memerlukan AI yang ditingkatkan
+menu.dep.needEnhancedUi,Memerlukan UI yang ditingkatkan
+menu.settings.searchStored,Pengaturan tidak aktif / hanya tersimpan ({n})
+prof.page.stores.uncountedOffline,Bahan yang Anda jarah atau beli di toko masuk ke Gudang sebagai barang lepas dan dapat digunakan di stasiun kerajinan.
+grimoire.overhaul.name,DFF Grimoire
+grimoire.overhaul.blurb,"Antarmuka yang disempurnakan dengan perkamen, kayu gelap, segel merah, dan botol kaca."
+grimoire.opt.pages,Halaman
+grimoire.opt.pages.cream,Halaman krem
+grimoire.opt.pages.scroll,Gulungan cokelat muda
+grimoire.opt.backdrop,Latar belakang
+grimoire.opt.backdrop.desk,Meja tulis
+grimoire.opt.backdrop.map,Peta
+grimoire.opt.vitals,Vital
+grimoire.opt.vitals.upright,Botol tegak
+grimoire.opt.vitals.row,Botol berjajar
+grimoire.opt.spellbook,Buku mantra
+grimoire.opt.spellbook.book,Buku grimoire
+grimoire.opt.spellbook.pack,Bawaan GrimoireUI
+grimoire.opt.dial,Tombol putar tab
+grimoire.opt.dial.classic,Ikon klasik
+grimoire.opt.dial.pack,Lukisan grimoire
+grimoire.levelup.attributes,Atribut
+grimoire.levelup.skills,Keahlian
+grimoire.spellbook.scrollUp,Gulir mantra ke atas
+grimoire.spellbook.scrollDown,Gulir mantra ke bawah
+grimoire.dial.skills,Keahlian
+grimoire.dial.items,Barang
+grimoire.dial.map,Peta
+grimoire.dial.magic,Sihir
+features.fatigueMode.title,Model kelelahan & stamina
+features.fatigueMode.note,"Pilih perilaku Kelelahan saat bertarung dan bergerak. Stamina Tempur menambahkan biaya tetap untuk serangan dan tangkisan, regenerasi waktu nyata, batas cadangan bertahan hidup, dan kunci singkat «Tengah Napas» pada 0 tanpa pingsan di darat. Stamina Tempur (Ringan) memakai biaya lebih ringan, regenerasi lebih cepat, dan lari gratis di luar pertarungan. Klasik+ mempertahankan model sebelumnya yang lebih ringan. Klasik DFU mengembalikan aturan asli."
+features.fatigueMode.classic,Klasik DFU
+features.fatigueMode.classicPlus,Klasik+
+features.fatigueMode.light,Stamina Tempur (Ringan)
+features.fatigueMode.combat,Stamina Tempur
+combat.stamina.winded,Terengah
+combat.stamina.drained,Terkuras
+menu.settings.diffPreset.note,"Mengatur tingkat mematikan, risiko wilayah, penskalaan ancaman, goyahan taktis, kelompok musuh, sifat musuh, serta model kelelahan dan stamina secara bersamaan."
+housing.offline.leaveFirst,Keluar dari rumah Anda sebelum menonaktifkan Hunian Pemain (Luring).
+housing.offline.chestsRescuedWagon,{count} barang dari peti rumah Anda telah dipindahkan dengan aman ke gerobak.
+housing.offline.chestsRescuedPack,{count} barang dari peti rumah Anda telah dipindahkan dengan aman ke tas Anda.
+starfall.offline.pausedWarning,Bintang jatuh terdiam — kisah Morwen dijeda selama Hujan Bintang (Luring) dimatikan.
+combat.stamina.overEncumberedSprint,Terlalu berat untuk berlari kencang.

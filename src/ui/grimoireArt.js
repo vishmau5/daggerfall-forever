@@ -208,6 +208,11 @@ export function layGrimoireGrid(doc = globalThis.document) {
   if (!_gridOn) { _gridOn = lay; win.addEventListener?.('resize', lay); }
   return lay();
 }
+/** Remove the resize listener registered by layGrimoireGrid and forget it. */
+export function unlayGrimoireGrid(doc = globalThis.document) {
+  const win = doc?.defaultView;
+  if (_gridOn) { win?.removeEventListener?.('resize', _gridOn); _gridOn = null; }
+}
 
 // ---- the canvas half (browser only) ---------------------------------------------------------------------------------
 const canvas = (doc, w, h) => { const c = doc.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -636,20 +641,197 @@ function litPlate(doc, src) {
 }
 const urlOf = (c) => `url("${c.toDataURL('image/png')}")`;
 
+/** Crops skipped from root data URL output (unused or only intermediate inputs). */
+const SKIP_BUILD_CROPS = new Set(['desk', 'pick', 'rule', 'compBox', 'compass', 'spbk']);
+const SKIP_ROOT_VARS = new Set(['tear', 'book', 'scrollMid']);
+
 let _built = null;
+const _packBuilt = { spbk: null, dial: null };
+
+function canCanvas(doc) {
+  return !!(doc?.documentElement?.style && typeof doc.createElement === 'function' && doc.createElement('canvas').getContext?.('2d'));
+}
+
+/** Lazy-load optional pack art (`'spbk'` for GrimoireUI's own spellbook, `'dial'` for Grimoire dial paintings, or `'all'`). */
+export function ensureGrimoirePackArt(doc = globalThis.document, kind = 'all') {
+  const root = doc?.documentElement;
+  if (!canCanvas(doc)) return Promise.resolve([]);
+  const wantSpbk = kind === 'spbk' || kind === 'all';
+  const wantDial = kind === 'dial' || kind === 'all';
+  const jobs = [];
+  if (wantSpbk) {
+    _packBuilt.spbk ??= (async () => {
+      const c = GRIMOIRE_CROPS.spbk;
+      const img = await load(doc, grimoireImg(c.img));
+      const piece = wipeWith(doc, cut(doc, img, c.box), SPBK_WIPES);
+      root.style.setProperty(artVar('spbk'), urlOf(piece));
+      return ['spbk'];
+    })().catch((e) => { console.warn('[grimoire] spellbook pack art unavailable -', e?.message ?? e); _packBuilt.spbk = null; return []; });
+    jobs.push(_packBuilt.spbk);
+  }
+  if (wantDial) {
+    _packBuilt.dial ??= (async () => {
+      const dialImgs = [...new Set(Object.values(DIAL_ICONS).map((c) => c.img).filter(Boolean))];
+      const imgs = Object.fromEntries(await Promise.all(dialImgs.map(async (n) => [n, await load(doc, grimoireImg(n))])));
+      const dpr = Math.min(3, Math.max(1, doc.defaultView?.devicePixelRatio || 1));
+      const laid = [];
+      for (const name of Object.keys(DIAL_ICONS)) {
+        const [, , , bh] = dialIconBox(name), [, h] = dialIconSize(name);
+        const c = DIAL_ICONS[name];
+        const pic = c.file ? await load(doc, dialFileUrl(c.file, doc)).catch(() => null) : imgs[c.img];
+        if (!pic) continue;
+        const canvasOut = c.file ? resample(doc, cut(doc, pic, [0, 0, ...c.size]), Math.round((h * dpr * c.size[0]) / c.size[1]), Math.round(h * dpr))
+          : dialIcon(doc, pic, name, (h * dpr) / bh);
+        const varKey = dialArtName(name);
+        root.style.setProperty(artVar(varKey), urlOf(canvasOut));
+        laid.push(varKey);
+      }
+      return laid;
+    })().catch((e) => { console.warn('[grimoire] dial pack art unavailable -', e?.message ?? e); _packBuilt.dial = null; return []; });
+    jobs.push(_packBuilt.dial);
+  }
+  return Promise.all(jobs).then((parts) => parts.flat());
+}
+
+export const WIDE_COMPBOX_SIZE = Object.freeze([624, 51]);
+export const WIDE_COMPASS_LOOP_SIZE = Object.freeze([1152, 42]);
+export const WIDE_COMPASS_N_FRAC = 36 / 1152;
+
+function tilePingPong(g, img, sx, sw, sh, dstStart, dstEnd) {
+  let x = dstStart;
+  let flip = false;
+  while (x < dstEnd) {
+    const w = Math.min(sw, dstEnd - x);
+    if (!flip) {
+      g.drawImage(img, sx, 0, w, sh, x, 0, w, sh);
+    } else {
+      g.save();
+      g.translate(x + w, 0);
+      g.scale(-1, 1);
+      g.drawImage(img, sx + (sw - w), 0, w, sh, 0, 0, w, sh);
+      g.restore();
+    }
+    x += w;
+    flip = !flip;
+  }
+}
+
+/** Assemble a seamless 624x51 wide compass frame from COMPBOX.IMG (207x51) with 1:1 arches, ping-pong rails, and centered needle. */
+export function buildWideCompBox(doc, img) {
+  const [W, H] = WIDE_COMPBOX_SIZE;
+  const c = canvas(doc, W, H), g = ctx(c);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(img, 0, 0, 60, H, 0, 0, 60, H);
+  tilePingPong(g, img, 60, 32, H, 60, 302);
+  g.drawImage(img, 93, 0, 20, H, 302, 0, 20, H);
+  tilePingPong(g, img, 115, 34, H, 322, 567);
+  g.drawImage(img, 150, 0, 57, H, 567, 0, 57, H);
+  return c;
+}
+
+function stampFeathered(doc, dstCtx, srcCanvas, sx, sw, dstX) {
+  const h = srcCanvas.height;
+  const sc = canvas(doc, sw, h), sg = ctx(sc);
+  sg.drawImage(srcCanvas, sx, 0, sw, h, 0, 0, sw, h);
+  const d = sg.getImageData(0, 0, sw, h), p = d.data;
+  for (let x = 0; x < sw; x++) {
+    const a = Math.min(1, (x + 1) / 4, (sw - x) / 4);
+    if (a >= 1) continue;
+    for (let y = 0; y < h; y++) {
+      const o = (y * sw + x) * 4 + 3;
+      p[o] = Math.round(p[o] * a);
+    }
+  }
+  sg.putImageData(d, 0, 0);
+  dstCtx.drawImage(sc, dstX, 0);
+}
+
+/** Assemble a seamless 1152x42 360-degree compass loop from COMPASS.IMG (966x42) with unstretched 1:1 glyphs. */
+export function buildWideCompassLoop(doc, img) {
+  const [W, H] = WIDE_COMPASS_LOOP_SIZE;
+  const srcW = GRIMOIRE_SIZES.COMPASS[0];
+  const src = canvas(doc, srcW, H), srcCtx = ctx(src);
+  srcCtx.drawImage(img, 0, 0, srcW, H, 0, 0, srcW, H);
+  const srcData = srcCtx.getImageData(0, 0, srcW, H).data;
+
+  // Build seamless 144x42 parchment base from 4 tick-free 42px bands with 6px horizontal cross-fades (including wrap seam).
+  const bandXs = [148, 197, 341, 536];
+  const step = 36, fade = 6, tileW = 144;
+  const tile = canvas(doc, tileW, H), tg = ctx(tile);
+  const out = tg.createImageData(tileW, H), op = out.data;
+  for (let bi = 0; bi < bandXs.length; bi++) {
+    const bx = bandXs[bi];
+    for (let lx = 0; lx < step; lx++) {
+      const tx = bi * step + lx;
+      for (let y = 0; y < H; y++) {
+        const si = (y * srcW + (bx + lx)) * 4;
+        const di = (y * tileW + tx) * 4;
+        op[di] = srcData[si]; op[di + 1] = srcData[si + 1]; op[di + 2] = srcData[si + 2]; op[di + 3] = srcData[si + 3];
+      }
+    }
+  }
+  for (let bi = 0; bi < bandXs.length; bi++) {
+    const prevTailX = bandXs[bi] + step;
+    const nextDstStart = ((bi + 1) % bandXs.length) * step;
+    for (let fx = 0; fx < fade; fx++) {
+      const wPrev = 1 - (fx + 1) / (fade + 1);
+      const wNext = 1 - wPrev;
+      const tx = nextDstStart + fx;
+      for (let y = 0; y < H; y++) {
+        const pi = (y * srcW + (prevTailX + fx)) * 4;
+        const di = (y * tileW + tx) * 4;
+        op[di] = Math.round(srcData[pi] * wPrev + op[di] * wNext);
+        op[di + 1] = Math.round(srcData[pi + 1] * wPrev + op[di + 1] * wNext);
+        op[di + 2] = Math.round(srcData[pi + 2] * wPrev + op[di + 2] * wNext);
+        op[di + 3] = Math.round(srcData[pi + 3] * wPrev + op[di + 3] * wNext);
+      }
+    }
+  }
+  tg.putImageData(out, 0, 0);
+
+  const c = canvas(doc, W, H), g = ctx(c);
+  g.imageSmoothingEnabled = false;
+  for (let x = 0; x < W; x += tileW) g.drawImage(tile, x, 0);
+
+  for (let k = 0; k < 16; k++) {
+    const cx = 36 + k * 72;
+    if (k === 0) stampFeathered(doc, g, src, 83, 32, 20);
+    else if (k === 4) stampFeathered(doc, g, src, 275, 29, 310);
+    else if (k === 8) stampFeathered(doc, g, src, 471, 27, 599);
+    else if (k === 12) stampFeathered(doc, g, src, 660, 34, 883);
+    else if (k % 2 === 0) stampFeathered(doc, g, src, 189, 9, cx - 4);
+    else stampFeathered(doc, g, src, 141, 9, cx - 4);
+  }
+  return c;
+}
+
 /** Cut every crop once and lay them on the root as `--grim-*` (a second call answers the first's promise), with the
  *  grid they are drawn on. Resolves to the names laid, or [] where the page has no canvas or a picture would not load
  *  - the flat tones stand then. */
 export function buildGrimoireArt(doc = globalThis.document) {
-  if (_built) return _built;
   const root = doc?.documentElement;
-  if (!root?.style || typeof doc.createElement !== 'function' || !doc.createElement('canvas').getContext?.('2d')) return (_built = Promise.resolve([]));
+  if (_built) {
+    if (canCanvas(doc)) layGrimoireGrid(doc);
+    return _built.then((laid) => {
+      if (laid.length && root?.dataset?.plusDress === 'grimoire') root.dataset.grimArt = 'ready';
+      return laid;
+    });
+  }
+  if (!canCanvas(doc)) return (_built = Promise.resolve([]));
   layGrimoireGrid(doc);
   _built = (async () => {
-    const names = [...new Set([...Object.values(GRIMOIRE_CROPS), ...Object.values(DIAL_ICONS)].map((c) => c.img).filter(Boolean))];
-    const imgs = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await load(doc, grimoireImg(n))])));
+    const activeEntries = Object.entries(GRIMOIRE_CROPS).filter(([name]) => !SKIP_BUILD_CROPS.has(name));
+    const names = [...new Set(activeEntries.map(([, c]) => c.img).filter(Boolean))];
+    const [imgPairs, woodPic, compBoxPic, compassPic] = await Promise.all([
+      Promise.all(names.map(async (n) => [n, await load(doc, grimoireImg(n))])),
+      load(doc, dialFileUrl(GRIMOIRE_WOOD_FILE, doc)).catch(() => null),
+      load(doc, grimoireImg('COMPBOX')).catch(() => null),
+      load(doc, grimoireImg('COMPASS')).catch(() => null),
+    ]);
+    const imgs = Object.fromEntries(imgPairs);
     const out = {};
-    for (const [name, c] of Object.entries(GRIMOIRE_CROPS)) {
+    for (const [name, c] of activeEntries) {
+      if (name === 'wood' && woodPic) continue;
       let piece = c.make === 'plate' || c.make === 'spbk' || c.make === 'pack' ? cut(doc, imgs[c.img], c.box) : toGameGrid(doc, cut(doc, imgs[c.img], c.box));
       if (name === 'desk') piece = wipeWith(doc, piece, DESK_WIPES);
       if (c.clarity) piece = clarify(doc, piece, c.clarity, c.contrast ?? 1);
@@ -673,13 +855,14 @@ export function buildGrimoireArt(doc = globalThis.document) {
     // WOOD-HD: the soft desk wood for every board - drawn at the screen's own device pixels (the grid's --gp: whole
     // device pixels to one of the game's), so the kit's pixelated drawing lays it one to one and it stays smooth; the
     // window frame's thin rim takes it at the game's own size, as the frame is built
-    const woodPic = await load(doc, dialFileUrl(GRIMOIRE_WOOD_FILE, doc)).catch(() => null);
     let frameWood = out.wood;
     if (woodPic) {
       const gpx = Math.max(2, Math.round(3 * (doc.defaultView?.devicePixelRatio || 1)));   // grimoireGrid's own gp
       out.wood = resample(doc, cut(doc, woodPic, [0, 0, woodPic.width, woodPic.height]), WOOD_TILE[0] * gpx, WOOD_TILE[1] * gpx);
       frameWood = resample(doc, cut(doc, woodPic, [0, 0, woodPic.width, woodPic.height]), WOOD_TILE[0], WOOD_TILE[1]);
     }
+    if (compBoxPic) out.compBoxWide = buildWideCompBox(doc, compBoxPic);
+    if (compassPic) out.compassLoop = buildWideCompassLoop(doc, compassPic);
     out.frame = frame(doc, frameWood, out.tear);
     out.sideScroll = wipe(doc, out.sideScroll, out.scrollMid);
     const rod = Math.round(out.sideScroll.width * 0.115);
@@ -687,27 +870,17 @@ export function buildGrimoireArt(doc = globalThis.document) {
     out.rodR = strip(doc, out.sideScroll, out.sideScroll.width - rod, rod);
     out.bookL = strip(doc, out.book, 0, BOOK_SPINE_AT);
     out.bookR = strip(doc, out.book, BOOK_SPINE_AT, out.book.width - BOOK_SPINE_AT);
-    // GRIM4: the dial's symbols, at the screen's density (a phone or a 4K screen draws each at its own device pixels)
-    const dpr = Math.min(3, Math.max(1, doc.defaultView?.devicePixelRatio || 1));
-    for (const name of Object.keys(DIAL_ICONS)) {
-      const [, , , bh] = dialIconBox(name), [, h] = dialIconSize(name);
-      const c = DIAL_ICONS[name];
-      const pic = c.file ? await load(doc, dialFileUrl(c.file, doc)).catch(() => null) : imgs[c.img];
-      if (!pic) continue;   // its file not served: the door keeps its word
-      out[dialArtName(name)] = c.file ? resample(doc, cut(doc, pic, [0, 0, ...c.size]), Math.round((h * dpr * c.size[0]) / c.size[1]), Math.round(h * dpr))
-        : dialIcon(doc, pic, name, (h * dpr) / bh);   // (a `cells` symbol is its own size)
-    }
     const laid = [];
     for (const [name, c] of Object.entries(out)) {
-      if (name === 'tear') continue;
+      if (SKIP_ROOT_VARS.has(name)) continue;
       root.style.setProperty(artVar(name), urlOf(c));
       laid.push(name);
     }
     root.style.setProperty(artVar('compbox'), `url("${grimoireImg('COMPBOX')}")`);
     root.dataset.grimArt = 'ready';
     return laid;
-  })().catch((e) => { console.warn('[grimoire] the dress keeps its flat tones -', e?.message ?? e); return []; });
+  })().catch((e) => { _built = null; console.warn('[grimoire] the dress keeps its flat tones -', e?.message ?? e); return []; });
   return _built;
 }
 /** Tests: forget the cut, so a fresh document cuts again. */
-export function _resetGrimoireArtForTests() { _built = null; _gridOn = null; }
+export function _resetGrimoireArtForTests() { _built = null; _gridOn = null; _packBuilt.spbk = null; _packBuilt.dial = null; }

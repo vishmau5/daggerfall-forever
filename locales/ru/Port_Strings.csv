@@ -7425,7 +7425,7 @@ menu.settings.preset.high,"Высокое"
 menu.settings.preset.low,"Низкое"
 menu.settings.preset.medium,"Среднее"
 menu.settings.preset.name,"Предустановка качества"
-menu.settings.preset.note,"View distance, grass, clouds, ground sharpness, water, wet ground, windows and steady shadows."
+menu.settings.preset.note,"Дальность прорисовки, трава, облака, вода, мокрая земля, освещение, тени, окна и постобработка."
 menu.settings.preset.ultra,"Ультра"
 menu.settings.reset,"Сбросить всё по умолчанию"
 menu.settings.resetBody,"Все настройки и моды вернутся к значениям по умолчанию. Интерфейс, размер текста и назначения клавиш сохранятся."
@@ -13303,3 +13303,59 @@ market.offline.mastersWork,Работа мастера
 market.offline.noHistory,Цены рынка пока не записаны.
 market.offline.recentTrades,Недавние покупки
 market.offline.empty,На этой доске нет товаров по вашим фильтрам.
+necro.law.lichHammerfell,"Осквернитель предков! Во имя Ту'вакки, сразите нечестивое исчадие!"
+necro.law.lichStreet,"Мерзкий Лич ступает по нашим улицам! Стража, бейте тревогу!"
+necro.law.minionsHammerfell,Святотатство! Некромант и его ходячие трупы оскверняют наш город!
+necro.law.minionsStreet,Стража! Некромантия на городской площади! Уничтожьте этих тварей!
+necro.law.mildLich,Горожане в страхе отшатываются от вашего нечестивого облика и шёпотом зовут стражу.
+necro.law.mildMinions,"Жители запирают двери перед вашими мертвецами и предупреждают, чтобы вы уходили."
+lichdom.disabledNotice,Некромантия сейчас выключена в настройках. Текущий статус Лича и защита филактерии сохраняются.
+spell.chronomancyDisabled,Хрономантия выключена в настройках.
+spell.conjurationDisabled,Колдовство выключено в настройках.
+spell.necromancyDisabled,Некромантия выключена в настройках.
+banking.unified.repayLoansFirst,"Погасите действующие банковские займы, прежде чем отключать Единый банк."
+menu.dep.needMorrowind,Требуются файлы Morrowind Data Files
+menu.dep.needLighting,Требуется улучшенное освещение
+menu.dep.needAi,Требуется улучшенный ИИ
+menu.dep.needEnhancedUi,Требуется улучшенный интерфейс
+menu.settings.searchStored,Неактивные / только сохранённые настройки ({n})
+prof.page.stores.uncountedOffline,Материалы из трофеев или лавок попадают в Хранилище как свободные запасы и подходят для ремесленных станций.
+grimoire.overhaul.name,DFF Гримуар
+grimoire.overhaul.blurb,"Улучшенный интерфейс в стиле пергамента, тёмного дерева, красных печатей и стеклянных флаконов."
+grimoire.opt.pages,Страницы
+grimoire.opt.pages.cream,Кремовая страница
+grimoire.opt.pages.scroll,Бежевый свиток
+grimoire.opt.backdrop,Фон
+grimoire.opt.backdrop.desk,Письменный стол
+grimoire.opt.backdrop.map,Карта
+grimoire.opt.vitals,Показатели
+grimoire.opt.vitals.upright,Флаконы вертикально
+grimoire.opt.vitals.row,Флаконы в ряд
+grimoire.opt.spellbook,Книга заклинаний
+grimoire.opt.spellbook.book,Книга-гримуар
+grimoire.opt.spellbook.pack,Оригинал GrimoireUI
+grimoire.opt.dial,Диск вкладок
+grimoire.opt.dial.classic,Классические значки
+grimoire.opt.dial.pack,Картины гримуара
+grimoire.levelup.attributes,Атрибуты
+grimoire.levelup.skills,Навыки
+grimoire.spellbook.scrollUp,Прокрутить заклинания вверх
+grimoire.spellbook.scrollDown,Прокрутить заклинания вниз
+grimoire.dial.skills,Навыки
+grimoire.dial.items,Предметы
+grimoire.dial.map,Карта
+grimoire.dial.magic,Магия
+features.fatigueMode.title,Модель усталости и выносливости
+features.fatigueMode.note,"Выберите поведение Усталости в бою и движении. «Боевая выносливость» вводит фиксированную цену ударов и блока, восстановление в реальном времени, лимит запаса от выживания и короткую «Одышку» при нуле без обморока на суше. «Боевая выносливость (Лёгкая)» снижает затраты, ускоряет восстановление и делает спринт вне боя бесплатным. «Классика+» сохраняет прежнюю более мягкую модель. «Классика DFU» возвращает исходные правила."
+features.fatigueMode.classic,Классика DFU
+features.fatigueMode.classicPlus,Классика+
+features.fatigueMode.light,Боевая выносливость (Лёгкая)
+features.fatigueMode.combat,Боевая выносливость
+combat.stamina.winded,Одышка
+combat.stamina.drained,Истощён
+menu.settings.diffPreset.note,"Одновременно задаёт смертоносность боя, региональный риск, рост угрозы, тактическое оглушение, отряды врагов, черты монстров и модель усталости и выносливости."
+housing.offline.leaveFirst,"Покиньте дом, прежде чем отключать «Дома игрока (офлайн)»."
+housing.offline.chestsRescuedWagon,Из домашних сундуков в повозку безопасно перенесено предметов: {count}.
+housing.offline.chestsRescuedPack,Из домашних сундуков в рюкзак безопасно перенесено предметов: {count}.
+starfall.offline.pausedWarning,"Падшие звёзды умолкают — сюжетная линия Морвен приостанавливается, пока «Звездопад (офлайн)» выключен."
+combat.stamina.overEncumberedSprint,Слишком тяжелая ноша для бега.

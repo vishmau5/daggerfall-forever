@@ -7425,7 +7425,7 @@ menu.settings.preset.high,"High"
 menu.settings.preset.low,"Low"
 menu.settings.preset.medium,"Medium"
 menu.settings.preset.name,"Quality preset"
-menu.settings.preset.note,"View distance, grass, clouds, ground sharpness, water, wet ground, windows and steady shadows."
+menu.settings.preset.note,"Дальність видимості, трава, хмари, вода, мокра земля, освітлення, тіні, вікна та постобробка."
 menu.settings.preset.ultra,"Ultra"
 menu.settings.reset,"Reset everything to defaults"
 menu.settings.resetBody,"Every setting and mod goes back to its default. Your interface, text size and key bindings are kept."
@@ -13303,3 +13303,59 @@ market.offline.mastersWork,Робота майстра
 market.offline.noHistory,Ринкові ціни ще не записано.
 market.offline.recentTrades,Останні покупки
 market.offline.empty,На цій дошці немає товарів за вибраними фільтрами.
+necro.law.lichHammerfell,"Осквернитель предків! В ім'я Ту'вакки, вразите нечестиве поріддя!"
+necro.law.lichStreet,"Мерзенний Ліч ходить нашими вулицями! Варто, бийте на сполох!"
+necro.law.minionsHammerfell,Святотатство! Некромант і його ходячі трупи оскверняють наше місто!
+necro.law.minionsStreet,Варто! Некромантія на міській площі! Знищте цих потвор!
+necro.law.mildLich,Городяни з жахом відсахуються від вашого неприродного вигляду й пошепки кличуть варту.
+necro.law.mildMinions,Мешканці зачиняють двері перед вашими мерцями й радять іти геть.
+lichdom.disabledNotice,Некромантію зараз вимкнено в налаштуваннях. Наявний статус Ліча та захист філактерії залишаються активними.
+spell.chronomancyDisabled,Хрономантію вимкнено в налаштуваннях.
+spell.conjurationDisabled,Чаклунство вимкнено в налаштуваннях.
+spell.necromancyDisabled,Некромантію вимкнено в налаштуваннях.
+banking.unified.repayLoansFirst,"Погасіть чинні банківські позики, перш ніж вимикати Єдиний банк."
+menu.dep.needMorrowind,Потрібні файли Morrowind Data Files
+menu.dep.needLighting,Потрібне покращене освітлення
+menu.dep.needAi,Потрібен покращений ШІ
+menu.dep.needEnhancedUi,Потрібен покращений інтерфейс
+menu.settings.searchStored,Неактивні / лише збережені налаштування ({n})
+prof.page.stores.uncountedOffline,Матеріали зі здобичі чи крамниць потрапляють до Сховища як вільні запаси й підходять для ремісничих станцій.
+grimoire.overhaul.name,DFF Гримуар
+grimoire.overhaul.blurb,"Покращений інтерфейс, оформлений пергаментом, темним деревом, червоними печатками та скляними флаконами."
+grimoire.opt.pages,Сторінки
+grimoire.opt.pages.cream,Кремова сторінка
+grimoire.opt.pages.scroll,Бежевий сувій
+grimoire.opt.backdrop,Тло
+grimoire.opt.backdrop.desk,Письмовий стіл
+grimoire.opt.backdrop.map,Мапа
+grimoire.opt.vitals,Показники
+grimoire.opt.vitals.upright,Вертикальні флакони
+grimoire.opt.vitals.row,Флакони в ряд
+grimoire.opt.spellbook,Книга заклять
+grimoire.opt.spellbook.book,Книга-гримуар
+grimoire.opt.spellbook.pack,Власна з GrimoireUI
+grimoire.opt.dial,Диск вкладок
+grimoire.opt.dial.classic,Класичні значки
+grimoire.opt.dial.pack,Картини гримуара
+grimoire.levelup.attributes,Атрибути
+grimoire.levelup.skills,Навички
+grimoire.spellbook.scrollUp,Прокрутити закляття вгору
+grimoire.spellbook.scrollDown,Прокрутити закляття вниз
+grimoire.dial.skills,Навички
+grimoire.dial.items,Предмети
+grimoire.dial.map,Мапа
+grimoire.dial.magic,Магія
+features.fatigueMode.title,Модель утоми та витривалості
+features.fatigueMode.note,"Оберіть поведінку Утоми в бою та русі. «Бойова витривалість» додає фіксовану ціну ударів і блоку, відновлення в реальному часі, ліміт запасу від виживання та коротку «Задишку» при нулі без зомління на суші. «Бойова витривалість (Легка)» зменшує витрати, прискорює відновлення і робить спринт поза боєм безкоштовним. «Класика+» зберігає попередню м’якшу модель. «Класика DFU» повертає початкові правила."
+features.fatigueMode.classic,Класика DFU
+features.fatigueMode.classicPlus,Класика+
+features.fatigueMode.light,Бойова витривалість (Легка)
+features.fatigueMode.combat,Бойова витривалість
+combat.stamina.winded,Задишка
+combat.stamina.drained,Виснажений
+menu.settings.diffPreset.note,"Одночасно задає смертоносність бою, регіональний ризик, зростання загрози, тактичне приголомшення, загони ворогів, риси монстрів і модель утоми та витривалості."
+housing.offline.leaveFirst,"Покиньте дім, перш ніж вимикати «Житло гравця (офлайн)»."
+housing.offline.chestsRescuedWagon,Із домашніх скринь у віз безпечно перенесено предметів: {count}.
+housing.offline.chestsRescuedPack,Із домашніх скринь у наплічник безпечно перенесено предметів: {count}.
+starfall.offline.pausedWarning,"Падучі зорі замовкають — сюжетна лінія Морвен призупиняється, доки «Зорепад (офлайн)» вимкнено."
+combat.stamina.overEncumberedSprint,Надто важка ноша для бігу.

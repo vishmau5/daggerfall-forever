@@ -7425,7 +7425,7 @@ menu.settings.preset.high,"高"
 menu.settings.preset.low,"低"
 menu.settings.preset.medium,"中"
 menu.settings.preset.name,"画質プリセット"
-menu.settings.preset.note,"描画距離、草、雲、地面の鮮明さ、水、窓、安定した影。"
+menu.settings.preset.note,描画距離、草、雲、水、濡れた地面、照明、影、窓、ポストプロセス。
 menu.settings.preset.ultra,"最高"
 menu.settings.reset,"すべてを初期設定に戻す"
 menu.settings.resetBody,"すべての設定とMODが初期状態に戻ります。インターフェース、文字サイズ、キー割り当ては保持されます。"
@@ -13303,3 +13303,59 @@ market.offline.mastersWork,名匠の逸品
 market.offline.noHistory,市場価格はまだ記録されていません。
 market.offline.recentTrades,最近の購入
 market.offline.empty,条件に一致する出品がありません。
+necro.law.lichHammerfell,先祖を冒涜する者め！トゥワッカの名の下に、その不浄な悪鬼を討て！
+necro.law.lichStreet,忌まわしきリッチが我らの通りを歩いている！衛兵よ、警報を鳴らせ！
+necro.law.minionsHammerfell,冒涜だ！死霊術師と歩く屍が我らの街を汚している！
+necro.law.minionsStreet,衛兵！広場で死霊術が使われている！あの忌むべき者たちを討て！
+necro.law.mildLich,市民はあなたの不自然な姿に恐怖して後ずさりし、ひそかに衛兵を呼び合っている。
+necro.law.mildMinions,町の人々はあなたの歩く死者を前に戸を閉ざし、立ち去るよう警告している。
+lichdom.disabledNotice,死霊術は現在、設定で無効になっています。既存のリッチ状態と魂匣の保護は有効のままです。
+spell.chronomancyDisabled,時間魔法は設定で無効になっています。
+spell.conjurationDisabled,召喚魔法は設定で無効になっています。
+spell.necromancyDisabled,死霊術は設定で無効になっています。
+banking.unified.repayLoansFirst,統合銀行を無効にする前に、未返済の銀行ローンを完済してください。
+menu.dep.needMorrowind,Morrowind Data Filesが必要です
+menu.dep.needLighting,拡張ライティングが必要です
+menu.dep.needAi,拡張AIが必要です
+menu.dep.needEnhancedUi,拡張UIが必要です
+menu.settings.searchStored,無効／保存のみの設定 ({n})
+prof.page.stores.uncountedOffline,戦利品や店で購入した素材は保管庫にバラ資材として入り、クラフト台で使用できます。
+grimoire.overhaul.name,DFF グリモワール
+grimoire.overhaul.blurb,羊皮紙、濃い木材、赤い封蝋、ガラス瓶で装った強化インターフェース。
+grimoire.opt.pages,ページ
+grimoire.opt.pages.cream,クリーム色のページ
+grimoire.opt.pages.scroll,黄褐色の巻物
+grimoire.opt.backdrop,背景
+grimoire.opt.backdrop.desk,机
+grimoire.opt.backdrop.map,地図
+grimoire.opt.vitals,バイタル
+grimoire.opt.vitals.upright,縦置きの小瓶
+grimoire.opt.vitals.row,一列に並んだ小瓶
+grimoire.opt.spellbook,呪文書
+grimoire.opt.spellbook.book,グリモワールの本
+grimoire.opt.spellbook.pack,GrimoireUI独自
+grimoire.opt.dial,タブダイヤル
+grimoire.opt.dial.classic,クラシックアイコン
+grimoire.opt.dial.pack,グリモワールの絵画
+grimoire.levelup.attributes,能力値
+grimoire.levelup.skills,スキル
+grimoire.spellbook.scrollUp,呪文を上にスクロール
+grimoire.spellbook.scrollDown,呪文を下にスクロール
+grimoire.dial.skills,スキル
+grimoire.dial.items,アイテム
+grimoire.dial.map,地図
+grimoire.dial.magic,魔法
+features.fatigueMode.title,疲労・スタミナモデル
+features.fatigueMode.note,戦闘と移動における疲労の挙動を選択します。「戦闘スタミナ」は固定の武器・防御コスト、リアルタイム回復、サバイバルによる上限制限、0疲労時の短い「息切れ」ロック（陸上での気絶なし）を導入します。「戦闘スタミナ（ライト）」は消費軽減・回復高速化・非戦闘時ダッシュ無料です。「クラシック+」は以前の緩やかな方式を維持します。「クラシック DFU」は元のルールを復元します。
+features.fatigueMode.classic,クラシック DFU
+features.fatigueMode.classicPlus,クラシック+
+features.fatigueMode.light,戦闘スタミナ（ライト）
+features.fatigueMode.combat,戦闘スタミナ
+combat.stamina.winded,息切れ
+combat.stamina.drained,消耗
+menu.settings.diffPreset.note,戦闘の致死性、地域リスク、脅威スケーリング、戦術的なよろめき、敵編成、敵特性、および疲労・スタミナモデルをまとめて設定します。
+housing.offline.leaveFirst,「プレイヤーの住居（オフライン）」を無効にする前に家から出てください。
+housing.offline.chestsRescuedWagon,自宅の宝箱から {count} 個のアイテムを荷馬車へ安全に移動しました。
+housing.offline.chestsRescuedPack,自宅の宝箱から {count} 個のアイテムを荷物袋へ安全に移動しました。
+starfall.offline.pausedWarning,流れ星が静まり返ります — 「星降り（オフライン）」がオフの間、モーウェンのクエストは一時停止します。
+combat.stamina.overEncumberedSprint,荷が重すぎて走れない。

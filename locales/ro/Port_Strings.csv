@@ -7425,7 +7425,7 @@ menu.settings.preset.high,"Ridicată"
 menu.settings.preset.low,"Scăzută"
 menu.settings.preset.medium,"Medie"
 menu.settings.preset.name,"Presetare de calitate"
-menu.settings.preset.note,"View distance, grass, clouds, ground sharpness, water, wet ground, windows and steady shadows."
+menu.settings.preset.note,"Distanță de vizualizare, iarbă, nori, apă, sol umed, iluminare, umbre, ferestre și post-procesare."
 menu.settings.preset.ultra,"Ultra"
 menu.settings.reset,"Resetează totul la valorile implicite"
 menu.settings.resetBody,"Fiecare setare și mod revine la valoarea implicită. Interfața, mărimea textului și tastele tale se păstrează."
@@ -13303,3 +13303,59 @@ market.offline.mastersWork,Opera maestrului
 market.offline.noHistory,Nu există încă prețuri înregistrate.
 market.offline.recentTrades,Achiziții recente
 market.offline.empty,Nicio marfă nu corespunde filtrelor tale.
+necro.law.lichHammerfell,"Pângâritor al străbunilor! Pe Tu'whacca, doborâți această arătare necurată!"
+necro.law.lichStreet,"Un Lich spurcat pășește pe străzile noastre! Gărzi, dați alarma!"
+necro.law.minionsHammerfell,Profanare! Un necromant și cadavrele lui umblătoare pângăresc orașul nostru!
+necro.law.minionsStreet,Gărzi! Necromanție în piața orașului! Ucideți urâciunile!
+necro.law.mildLich,Cetățenii se dau înapoi cu teamă din fața înfățișării tale nefirești și șoptesc chemând garda.
+necro.law.mildMinions,Localnicii își zăvorăsc ușile în fața morților tăi umblători și te avertizează să pleci.
+lichdom.disabledNotice,Necromanția este dezactivată momentan în Setări. Statutul actual de Lich și protecția filacteriei rămân active.
+spell.chronomancyDisabled,Cronomanția este dezactivată în Setări.
+spell.conjurationDisabled,Invocarea este dezactivată în Setări.
+spell.necromancyDisabled,Necromanția este dezactivată în Setări.
+banking.unified.repayLoansFirst,Achită împrumuturile bancare active înainte de a dezactiva Banca unificată.
+menu.dep.needMorrowind,Necesită fișierele Morrowind Data Files
+menu.dep.needLighting,Necesită iluminare îmbunătățită
+menu.dep.needAi,Necesită AI îmbunătățit
+menu.dep.needEnhancedUi,Necesită interfață îmbunătățită
+menu.settings.searchStored,Setări inactive / doar salvate ({n})
+prof.page.stores.uncountedOffline,Materialele prădate sau cumpărate din magazine intră în Depozit ca stocuri libere și pot fi folosite la stațiile de meșteșug.
+grimoire.overhaul.name,DFF Grimoire
+grimoire.overhaul.blurb,"Interfață îmbunătățită îmbrăcată în pergament, lemn închis, sigilii roșii și fiole de sticlă."
+grimoire.opt.pages,Pagini
+grimoire.opt.pages.cream,Pagină crem
+grimoire.opt.pages.scroll,Pergament cafeniu
+grimoire.opt.backdrop,Fundal
+grimoire.opt.backdrop.desk,Biroul
+grimoire.opt.backdrop.map,Harta
+grimoire.opt.vitals,Semne vitale
+grimoire.opt.vitals.upright,Fiole verticale
+grimoire.opt.vitals.row,Fiole în rând
+grimoire.opt.spellbook,Carte de vrăji
+grimoire.opt.spellbook.book,Carte grimoar
+grimoire.opt.spellbook.pack,Propria GrimoireUI
+grimoire.opt.dial,Cadran de file
+grimoire.opt.dial.classic,Pictograme clasice
+grimoire.opt.dial.pack,Picturi grimoar
+grimoire.levelup.attributes,Atribute
+grimoire.levelup.skills,Abilități
+grimoire.spellbook.scrollUp,Derulează vrăjile în sus
+grimoire.spellbook.scrollDown,Derulează vrăjile în jos
+grimoire.dial.skills,Abilități
+grimoire.dial.items,Obiecte
+grimoire.dial.map,Hartă
+grimoire.dial.magic,Magie
+features.fatigueMode.title,Model de oboseală și rezistență
+features.fatigueMode.note,"Alegeți cum se comportă Oboseala în luptă și mișcare. Rezistența de luptă adaugă costuri fixe pentru arme și blocare, regenerare în timp real, plafon de rezervă de supraviețuire și un scurt blocaj „Întretăiat” la 0 fără leșin pe uscat. Rezistența de luptă (Ușoară) are costuri mai mici, regenerare mai rapidă și alergare gratuită în afara luptei. Clasic+ păstrează modelul anterior mai blând. Clasic DFU readuce regulile originale."
+features.fatigueMode.classic,Clasic DFU
+features.fatigueMode.classicPlus,Clasic+
+features.fatigueMode.light,Rezistență de luptă (Ușoară)
+features.fatigueMode.combat,Rezistență de luptă
+combat.stamina.winded,Răsuflare tăiată
+combat.stamina.drained,Secătuit
+menu.settings.diffPreset.note,"Setează împreună letalitatea, riscul regional, scalarea amenințării, dezechilibrul tactic, grupurile inamice, trăsăturile și modelul de oboseală și rezistență."
+housing.offline.leaveFirst,Părăsiți locuința înainte de a dezactiva „Locuințe ale jucătorului (Offline)”.
+housing.offline.chestsRescuedWagon,{count} obiect(e) din cuferele casei au fost mutate în siguranță în căruța dvs.
+housing.offline.chestsRescuedPack,{count} obiect(e) din cuferele casei au fost mutate în siguranță în rucsacul dvs.
+starfall.offline.pausedWarning,Stelele căzute amuțesc — povestea lui Morwen se oprește cât timp „Cădere de stele (Offline)” este dezactivat.
+combat.stamina.overEncumberedSprint,Prea împovărat pentru a alerga.

@@ -7425,7 +7425,7 @@ menu.settings.preset.high,"Hoch"
 menu.settings.preset.low,"Niedrig"
 menu.settings.preset.medium,"Mittel"
 menu.settings.preset.name,"Qualitätsvoreinstellung"
-menu.settings.preset.note,"View distance, grass, clouds, ground sharpness, water, wet ground, windows and steady shadows."
+menu.settings.preset.note,"Sichtweite, Gras, Wolken, Wasser, nasser Boden, Beleuchtung, Schatten, Fenster und Nachbearbeitung."
 menu.settings.preset.ultra,"Ultra"
 menu.settings.reset,"Alles auf Standard zurücksetzen"
 menu.settings.resetBody,"Jede Einstellung und jeder Mod wird auf den Standard zurückgesetzt. Deine Oberfläche, Textgröße und Tastenbelegung bleiben erhalten."
@@ -13303,3 +13303,59 @@ market.offline.mastersWork,Meisterarbeit
 market.offline.noHistory,Noch keine Marktpreise verzeichnet.
 market.offline.recentTrades,Letzte Käufe
 market.offline.empty,Keine Waren entsprechen Euren Filtern an diesem Brett.
+necro.law.lichHammerfell,"Schänder der Ahnen! Bei Tu'whacca, streckt den unheiligen Unhold nieder!"
+necro.law.lichStreet,"Ein widerwärtiger Lich wandelt durch unsere Straßen! Wachen, schlagt Alarm!"
+necro.law.minionsHammerfell,Entweihung! Ein Totenbeschwörer und seine wandelnden Leichen besudeln unsere Stadt!
+necro.law.minionsStreet,Wachen! Totenbeschwörung auf dem Stadtplatz! Erschlagt die Abscheulichkeiten!
+necro.law.mildLich,Die Bürger weichen entsetzt vor Eurem unnatürlichen Anblick zurück und flüstern nach der Wache.
+necro.law.mildMinions,Die Stadtbewohner verriegeln ihre Türen vor Euren wandelnden Toten und heißen Euch weiterzugehen.
+lichdom.disabledNotice,Totenbeschwörung ist derzeit in den Einstellungen deaktiviert. Bestehender Lich-Status und Phylakterion-Schutz bleiben aktiv.
+spell.chronomancyDisabled,Chronomantie ist in den Einstellungen deaktiviert.
+spell.conjurationDisabled,Beschwörung ist in den Einstellungen deaktiviert.
+spell.necromancyDisabled,Totenbeschwörung ist in den Einstellungen deaktiviert.
+banking.unified.repayLoansFirst,"Zahle deine aktiven Bankkredite zurück, bevor du die Einheitliche Bank deaktivierst."
+menu.dep.needMorrowind,Erfordert Morrowind Data Files
+menu.dep.needLighting,Erfordert verbesserte Beleuchtung
+menu.dep.needAi,Erfordert verbesserte KI
+menu.dep.needEnhancedUi,Erfordert verbesserte Oberfläche
+menu.settings.searchStored,Inaktive / nur gespeicherte Einstellungen ({n})
+prof.page.stores.uncountedOffline,Materialien aus Beute oder Läden landen als lose Waren im Lager und können an Handwerksstationen genutzt werden.
+grimoire.overhaul.name,DFF Grimoire
+grimoire.overhaul.blurb,"Verbesserte Oberfläche in Pergament, dunklem Holz, roten Siegeln und Glasphiolen."
+grimoire.opt.pages,Seiten
+grimoire.opt.pages.cream,Cremefarbene Seite
+grimoire.opt.pages.scroll,Hellbraune Schriftrolle
+grimoire.opt.backdrop,Hintergrund
+grimoire.opt.backdrop.desk,Der Schreibtisch
+grimoire.opt.backdrop.map,Die Karte
+grimoire.opt.vitals,Vitalwerte
+grimoire.opt.vitals.upright,Aufrechte Phiolen
+grimoire.opt.vitals.row,Phiolen in einer Reihe
+grimoire.opt.spellbook,Zauberbuch
+grimoire.opt.spellbook.book,Grimoire-Buch
+grimoire.opt.spellbook.pack,Eigenes aus GrimoireUI
+grimoire.opt.dial,Registerrad
+grimoire.opt.dial.classic,Klassische Symbole
+grimoire.opt.dial.pack,Grimoire-Gemälde
+grimoire.levelup.attributes,Attribute
+grimoire.levelup.skills,Fertigkeiten
+grimoire.spellbook.scrollUp,Zauber nach oben scrollen
+grimoire.spellbook.scrollDown,Zauber nach unten scrollen
+grimoire.dial.skills,Fertigkeiten
+grimoire.dial.items,Gegenstände
+grimoire.dial.map,Karte
+grimoire.dial.magic,Magie
+features.fatigueMode.title,Erschöpfungs- & Ausdauermodell
+features.fatigueMode.note,"Wählt das Verhalten der Ausdauer in Kampf und Bewegung. „Kampfausdauer“ fügt feste Angriffs- und Blockkosten, Echtzeitregeneration, Überlebens-Reserveschwellen und eine kurze Sperre „Außer Atem“ bei 0 ohne Zusammenbruch an Land hinzu. „Kampfausdauer (Leicht)“ senkt Kosten, beschleunigt die Regeneration und erlaubt freies Sprinten außerhalb des Kampfes. „Klassik+“ bewahrt das frühere mildere Modell. „Klassik DFU“ stellt die ursprünglichen Regeln wieder her."
+features.fatigueMode.classic,Klassisch DFU
+features.fatigueMode.classicPlus,Klassisch+
+features.fatigueMode.light,Kampfausdauer (Leicht)
+features.fatigueMode.combat,Kampfausdauer
+combat.stamina.winded,Außer Atem
+combat.stamina.drained,Entzogen
+menu.settings.diffPreset.note,"Legt Kampftödlichkeit, regionales Risiko, Bedrohungsskalierung, taktisches Taumeln, Gegnergruppen, Kreatureneigenschaften sowie das Ausdauer- und Erschöpfungsmodell gemeinsam fest."
+housing.offline.leaveFirst,"Verlasst Euer Haus, bevor Ihr „Spielerbehausung (Offline)“ deaktiviert."
+housing.offline.chestsRescuedWagon,{count} Gegenstand/Gegenstände aus Euren Haustruhen wurden sicher in Euren Wagen gebracht.
+housing.offline.chestsRescuedPack,{count} Gegenstand/Gegenstände aus Euren Haustruhen wurden sicher in Euren Rucksack gebracht.
+starfall.offline.pausedWarning,"Die gefallenen Sterne verstummen — Morwens Questreihe pausiert, solange „Sternenfall (Offline)“ ausgeschaltet ist."
+combat.stamina.overEncumberedSprint,"Zu schwer beladen, um zu sprinten."

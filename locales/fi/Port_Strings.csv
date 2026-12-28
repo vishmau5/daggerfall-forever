@@ -7425,7 +7425,7 @@ menu.settings.preset.high,"Korkea"
 menu.settings.preset.low,"Matala"
 menu.settings.preset.medium,"Keskitaso"
 menu.settings.preset.name,"Laatuesiasetus"
-menu.settings.preset.note,"Näkyvyysetäisyys, ruoho, pilvet, maan terävyys, vesi, ikkunat ja vakaat varjot."
+menu.settings.preset.note,"Näköetäisyys, ruoho, pilvet, vesi, märkä maa, valaistus, varjot, ikkunat ja jälkikäsittely."
 menu.settings.preset.ultra,"Ultra"
 menu.settings.reset,"Palauta kaikki oletuksiin"
 menu.settings.resetBody,"Jokainen asetus ja modi palaa oletukseensa. Käyttöliittymäsi, tekstikokosi ja näppäinasettelusi säilyvät."
@@ -13303,3 +13303,59 @@ market.offline.mastersWork,Mestarin työ
 market.offline.noHistory,Markkinahintoja ei ole vielä kirjattu.
 market.offline.recentTrades,Viimeisimmät ostokset
 market.offline.empty,Mikään tavara ei vastaa suodattimiasi.
+necro.law.lichHammerfell,"Esi-isien häpäisijä! Tu'whaccan nimeen, lyökää epäpyhä hirviö maahan!"
+necro.law.lichStreet,"Iljettävä lich kulkee kaduillamme! Vartijat, hälyttäkää!"
+necro.law.minionsHammerfell,Häpäisy! Nekromantikko ja hänen kävelevät ruumiinsa saastuttavat kaupunkimme!
+necro.law.minionsStreet,Vartijat! Nekromantiaa torilla! Surmatkaa nuo kauhistukset!
+necro.law.mildLich,Kaupunkilaiset kavahtavat kauhuissaan luonnotonta olemustasi ja kuiskaavat vartijoista.
+necro.law.mildMinions,Asukkaat salpaavat ovensa kävelevien kuolleidesi edestä ja kehottavat sinua jatkamaan matkaasi.
+lichdom.disabledNotice,Nekromantia on tällä hetkellä pois päältä asetuksissa. Nykyinen lich-tila ja fylakteerin suoja pysyvät aktiivisina.
+spell.chronomancyDisabled,Kronomantia on pois päältä asetuksissa.
+spell.conjurationDisabled,Kutsu- ja liittolaistaikuus on pois päältä asetuksissa.
+spell.necromancyDisabled,Nekromantia on pois päältä asetuksissa.
+banking.unified.repayLoansFirst,Maksa aktiiviset pankkilainasi takaisin ennen Yhtenäisen pankin poistamista käytöstä.
+menu.dep.needMorrowind,Vaatii Morrowind Data Files -tiedostot
+menu.dep.needLighting,Vaatii parannetun valaistuksen
+menu.dep.needAi,Vaatii parannetun tekoälyn
+menu.dep.needEnhancedUi,Vaatii parannetun käyttöliittymän
+menu.settings.searchStored,Passiiviset / vain tallennetut asetukset ({n})
+prof.page.stores.uncountedOffline,Saaliista tai kaupoista saadut materiaalit menevät Varastoosi irtotavarana ja niitä voi käyttää käsityöpisteillä.
+grimoire.overhaul.name,DFF Grimoire
+grimoire.overhaul.blurb,"Paranneltu käyttöliittymä, jossa on pergamenttia, tummaa puuta, punaisia sinettejä ja lasipulloja."
+grimoire.opt.pages,Sivut
+grimoire.opt.pages.cream,Kermanvärinen sivu
+grimoire.opt.pages.scroll,Kellertävänruskea käärö
+grimoire.opt.backdrop,Tausta
+grimoire.opt.backdrop.desk,Kirjoituspöytä
+grimoire.opt.backdrop.map,Kartta
+grimoire.opt.vitals,Elinarvot
+grimoire.opt.vitals.upright,Pystysuorat pullot
+grimoire.opt.vitals.row,Pullot rivissä
+grimoire.opt.spellbook,Loitsukirja
+grimoire.opt.spellbook.book,Grimoire-kirja
+grimoire.opt.spellbook.pack,GrimoireUI:n oma
+grimoire.opt.dial,Välilehtivalitsin
+grimoire.opt.dial.classic,Klassiset kuvakkeet
+grimoire.opt.dial.pack,Grimoire-maalaukset
+grimoire.levelup.attributes,Ominaisuudet
+grimoire.levelup.skills,Taidot
+grimoire.spellbook.scrollUp,Vieritä loitsuja ylös
+grimoire.spellbook.scrollDown,Vieritä loitsuja alas
+grimoire.dial.skills,Taidot
+grimoire.dial.items,Esineet
+grimoire.dial.map,Kartta
+grimoire.dial.magic,Taikuus
+features.fatigueMode.title,Väsymys- ja kestävyysmalli
+features.fatigueMode.note,"Valitse uupumuksen toiminta taistelussa ja liikkeessä. Taistelukestävyys tuo kiinteät isku- ja torjuntakulut, reaaliaikaisen palautumisen, selviytymisen varantokaton ja lyhyen ”Hengästynyt”-tauon nollassa ilman maalla luhistumista. Taistelukestävyys (Kevyt) alentaa kuluja, nopeuttaa palautumista ja tekee juoksusta ilmaista taistelun ulkopuolella. Klassinen+ säilyttää aiemman kevyemmän mallin. Klassinen DFU palauttaa alkuperäiset säännöt."
+features.fatigueMode.classic,Klassinen DFU
+features.fatigueMode.classicPlus,Klassinen+
+features.fatigueMode.light,Taistelukestävyys (Kevyt)
+features.fatigueMode.combat,Taistelukestävyys
+combat.stamina.winded,Hengästynyt
+combat.stamina.drained,Imetty
+menu.settings.diffPreset.note,"Asettaa yhdessä taistelun tappavuuden, alueellisen riskin, uhan skaalauksen, taktisen horjutuksen, vihollisryhmät, ominaisuudet sekä uupumus- ja kestävyysmallin."
+housing.offline.leaveFirst,Poistu kodistasi ennen kuin poistat käytöstä asetuksen ”Pelaajan asunto (Offline)”.
+housing.offline.chestsRescuedWagon,{count} esine(ttä) kotisi arkuista siirrettiin turvallisesti vaunuihisi.
+housing.offline.chestsRescuedPack,{count} esine(ttä) kotisi arkuista siirrettiin turvallisesti reppuusi.
+starfall.offline.pausedWarning,"Pudonneet tähdet hiljenevät — Morwenin tehtäväsarja keskeytyy, kun ”Tähdenlento (Offline)” on poissa päältä."
+combat.stamina.overEncumberedSprint,Liian raskaasti kuormattu juoksemaan.

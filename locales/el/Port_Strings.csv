@@ -7425,7 +7425,7 @@ menu.settings.preset.high,"Υψηλή"
 menu.settings.preset.low,"Χαμηλή"
 menu.settings.preset.medium,"Μεσαία"
 menu.settings.preset.name,"Προεπιλογή ποιότητας"
-menu.settings.preset.note,"Απόσταση θέασης, γρασίδι, σύννεφα, καθαρότητα εδάφους, νερό, παράθυρα και σταθερές σκιές."
+menu.settings.preset.note,"Απόσταση όρασης, γρασίδι, σύννεφα, νερό, υγρό έδαφος, φωτισμός, σκιές, παράθυρα και μετεπεξεργασία."
 menu.settings.preset.ultra,"Ultra"
 menu.settings.reset,"Επαναφορά όλων στις προεπιλογές"
 menu.settings.resetBody,"Κάθε ρύθμιση και mod επιστρέφει στην προεπιλογή του. Η διεπαφή σας, το μέγεθος κειμένου και οι αντιστοιχίσεις πλήκτρων διατηρούνται."
@@ -13303,3 +13303,59 @@ market.offline.mastersWork,Έργο δασκάλου
 market.offline.noHistory,Δεν έχουν καταγραφεί ακόμη τιμές αγοράς.
 market.offline.recentTrades,Πρόσφατες αγορές
 market.offline.empty,Κανένα αγαθό δεν ταιριάζει στα φίλτρα σας.
+necro.law.lichHammerfell,"Βέβηλε των προγόνων! Μα τον Του'ουάκα, χτυπήστε το ανίερο τέρας!"
+necro.law.lichStreet,"Ένας μιαρός Λιτς περπατά στους δρόμους μας! Φρουροί, σημάνετε συναγερμό!"
+necro.law.minionsHammerfell,Βεβήλωση! Ένας νεκρομάντης και τα περιπατητικά του πτώματα μολύνουν την πόλη μας!
+necro.law.minionsStreet,Φρουροί! Νεκρομαντεία στην πλατεία της πόλης! Σκοτώστε τα βδελύγματα!
+necro.law.mildLich,Οι πολίτες τραβιούνται έντρομοι από την αφύσικη όψη σου και ψιθυρίζουν για τη φρουρά.
+necro.law.mildMinions,Οι κάτοικοι αμπαρώνουν τις πόρτες τους μπροστά στους νεκρούς σου και σε προειδοποιούν να φύγεις.
+lichdom.disabledNotice,Η Νεκρομαντεία είναι απενεργοποιημένη στις Ρυθμίσεις. Η υπάρχουσα κατάσταση Λιτς και η προστασία φυλακτού παραμένουν ενεργές.
+spell.chronomancyDisabled,Η Χρονομαντεία είναι απενεργοποιημένη στις Ρυθμίσεις.
+spell.conjurationDisabled,Η Επίκληση είναι απενεργοποιημένη στις Ρυθμίσεις.
+spell.necromancyDisabled,Η Νεκρομαντεία είναι απενεργοποιημένη στις Ρυθμίσεις.
+banking.unified.repayLoansFirst,Εξοφλήστε τα ενεργά τραπεζικά σας δάνεια πριν απενεργοποιήσετε την Ενιαία Τράπεζα.
+menu.dep.needMorrowind,Απαιτεί τα αρχεία Morrowind Data Files
+menu.dep.needLighting,Απαιτεί βελτιωμένο φωτισμό
+menu.dep.needAi,Απαιτεί βελτιωμένη ΤΝ
+menu.dep.needEnhancedUi,Απαιτεί βελτιωμένη διεπαφή
+menu.settings.searchStored,Ανενεργές / μόνο αποθηκευμένες ρυθμίσεις ({n})
+prof.page.stores.uncountedOffline,Τα υλικά από λάφυρα ή καταστήματα αποθηκεύονται ως ελεύθερα αποθέματα και μπορούν να χρησιμοποιηθούν σε σταθμούς χειροτεχνίας.
+grimoire.overhaul.name,DFF Γκριμουάρ
+grimoire.overhaul.blurb,"Βελτιωμένη διεπαφή ντυμένη με περγαμηνή, σκούρο ξύλο, κόκκινες σφραγίδες και γυάλινα φιαλίδια."
+grimoire.opt.pages,Σελίδες
+grimoire.opt.pages.cream,Κρεμ σελίδα
+grimoire.opt.pages.scroll,Μπεζ πάπυρος
+grimoire.opt.backdrop,Φόντο
+grimoire.opt.backdrop.desk,Το γραφείο
+grimoire.opt.backdrop.map,Ο χάρτης
+grimoire.opt.vitals,Ζωτικά στοιχεία
+grimoire.opt.vitals.upright,Όρθια φιαλίδια
+grimoire.opt.vitals.row,Φιαλίδια στη σειρά
+grimoire.opt.spellbook,Βιβλίο ξορκιών
+grimoire.opt.spellbook.book,Βιβλίο γκριμουάρ
+grimoire.opt.spellbook.pack,Του ίδιου του GrimoireUI
+grimoire.opt.dial,Επιλογέας καρτελών
+grimoire.opt.dial.classic,Κλασικά εικονίδια
+grimoire.opt.dial.pack,Ζωγραφιές γκριμουάρ
+grimoire.levelup.attributes,Χαρακτηριστικά
+grimoire.levelup.skills,Δεξιότητες
+grimoire.spellbook.scrollUp,Κύλιση των ξορκιών προς τα πάνω
+grimoire.spellbook.scrollDown,Κύλιση των ξορκιών προς τα κάτω
+grimoire.dial.skills,Δεξιότητες
+grimoire.dial.items,Αντικείμενα
+grimoire.dial.map,Χάρτης
+grimoire.dial.magic,Μαγεία
+features.fatigueMode.title,Μοντέλο κόπωσης και αντοχής
+features.fatigueMode.note,"Επιλέξτε τη συμπεριφορά της Κόπωσης σε μάχη και κίνηση. Η «Αντοχή Μάχης» προσθέτει σταθερό κόστος χτυπημάτων και άμυνας, αναπλήρωση σε πραγματικό χρόνο, όριο αποθέματος επιβίωσης και σύντομο κλείδωμα «Λαχανιασμένος» στο 0 χωρίς κατάρρευση στη στεριά. Η «Αντοχή Μάχης (Ελαφριά)» έχει χαμηλότερο κόστος, ταχύτερη αναπλήρωση και δωρεάν τρέξιμο εκτός μάχης. Το «Κλασικό+» κρατά το παλαιότερο ηπιότερο μοντέλο. Το «Κλασικό DFU» επαναφέρει τους αρχικούς κανόνες."
+features.fatigueMode.classic,Κλασικό DFU
+features.fatigueMode.classicPlus,Κλασικό+
+features.fatigueMode.light,Αντοχή Μάχης (Ελαφριά)
+features.fatigueMode.combat,Αντοχή Μάχης
+combat.stamina.winded,Λαχανιασμένος
+combat.stamina.drained,Αποστραγγισμένος
+menu.settings.diffPreset.note,"Ορίζει μαζί τη θνησιμότητα μάχης, τον περιφερειακό κίνδυνο, την κλιμάκωση απειλής, το τακτικό ζάλισμα, τις ομάδες εχθρών, τα χαρακτηριστικά και το μοντέλο κόπωσης και αντοχής."
+housing.offline.leaveFirst,Βγείτε από το σπίτι σας πριν απενεργοποιήσετε την «Κατοικία Παίκτη (Εκτός σύνδεσης)».
+housing.offline.chestsRescuedWagon,{count} αντικείμενο(α) από τα σεντούκια του σπιτιού σας μεταφέρθηκαν με ασφάλεια στην άμαξά σας.
+housing.offline.chestsRescuedPack,{count} αντικείμενο(α) από τα σεντούκια του σπιτιού σας μεταφέρθηκαν με ασφάλεια στον σάκο σας.
+starfall.offline.pausedWarning,Τα πεσμένα άστρα σιωπούν — η αποστολή της Μόρβεν σταματά όσο η «Πτώση Άστρων (Εκτός σύνδεσης)» είναι ανενεργή.
+combat.stamina.overEncumberedSprint,Υπερβολικά βαρύ φορτίο για τρέξιμο.

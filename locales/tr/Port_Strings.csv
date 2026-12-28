@@ -7425,7 +7425,7 @@ menu.settings.preset.high,"High"
 menu.settings.preset.low,"Low"
 menu.settings.preset.medium,"Medium"
 menu.settings.preset.name,"Quality preset"
-menu.settings.preset.note,"View distance, grass, clouds, ground sharpness, water, wet ground, windows and steady shadows."
+menu.settings.preset.note,"Görüş mesafesi, çimen, bulutlar, su, ıslak zemin, aydınlatma, gölgeler, pencereler ve son işleme."
 menu.settings.preset.ultra,"Ultra"
 menu.settings.reset,"Reset everything to defaults"
 menu.settings.resetBody,"Every setting and mod goes back to its default. Your interface, text size and key bindings are kept."
@@ -13299,7 +13299,63 @@ market.offline.inTransitEta,{eta} kaldı
 market.offline.search,Ara
 market.offline.buy,Satın Al
 market.offline.regional,yerel özel ürün
-market.offline.mastersWork,Usta İşi
+market.offline.mastersWork,Ustanın eseri
 market.offline.noHistory,Henüz kayıtlı pazar fiyatı yok.
 market.offline.recentTrades,Son satın alımlar
 market.offline.empty,Filtrelerine uyan mal bulunamadı.
+necro.law.lichHammerfell,"Ataların kirleticisi! Tu'whacca aşkına, bu murdar iblisi yere serin!"
+necro.law.lichStreet,"Pis bir Lich sokaklarımızda dolaşıyor! Muhafızlar, alarm verin!"
+necro.law.minionsHammerfell,Saygısızlık! Bir nekromanser ve yürüyen cesetleri şehrimizi kirletiyor!
+necro.law.minionsStreet,Muhafızlar! Şehir meydanında nekromansi var! Bu ucubeleri öldürün!
+necro.law.mildLich,Halk doğal olmayan görünüşünüzden korkuyla geri çekilip fısıltıyla muhafızları çağırıyor.
+necro.law.mildMinions,Kasabalılar yürüyen ölülerinizin önünde kapılarını sürgüleyip yolunuza gitmenizi söylüyor.
+lichdom.disabledNotice,Nekromansi şu anda Ayarlar'da devre dışı. Mevcut Lich durumu ve filakteri koruması etkin kalır.
+spell.chronomancyDisabled,Kronomansi Ayarlar'da devre dışı.
+spell.conjurationDisabled,Çağırma büyüsü Ayarlar'da devre dışı.
+spell.necromancyDisabled,Nekromansi Ayarlar'da devre dışı.
+banking.unified.repayLoansFirst,Birleşik Bankayı devre dışı bırakmadan önce aktif banka kredilerinizi ödeyin.
+menu.dep.needMorrowind,Morrowind Data Files gerektirir
+menu.dep.needLighting,Gelişmiş aydınlatma gerektirir
+menu.dep.needAi,Gelişmiş yapay zeka gerektirir
+menu.dep.needEnhancedUi,Gelişmiş arayüz gerektirir
+menu.settings.searchStored,Etkin olmayan / yalnızca kayıtlı ayarlar ({n})
+prof.page.stores.uncountedOffline,Ganimetten veya dükkânlardan alınan malzemeler Depoya serbest stok olarak girer ve zanaat istasyonlarında kullanılabilir.
+grimoire.overhaul.name,DFF Grimoire
+grimoire.overhaul.blurb,"Parşömen, koyu ahşap, kırmızı mühürler ve cam şişelerle bezeli geliştirilmiş arayüz."
+grimoire.opt.pages,Sayfalar
+grimoire.opt.pages.cream,Krem sayfa
+grimoire.opt.pages.scroll,Açık kahve parşömen
+grimoire.opt.backdrop,Arka plan
+grimoire.opt.backdrop.desk,Masa
+grimoire.opt.backdrop.map,Harita
+grimoire.opt.vitals,Yaşam göstergeleri
+grimoire.opt.vitals.upright,Dikey şişeler
+grimoire.opt.vitals.row,Sıralı şişeler
+grimoire.opt.spellbook,Büyü kitabı
+grimoire.opt.spellbook.book,Grimoire kitabı
+grimoire.opt.spellbook.pack,GrimoireUI’nin kendisi
+grimoire.opt.dial,Sekme kadranı
+grimoire.opt.dial.classic,Klasik simgeler
+grimoire.opt.dial.pack,Grimoire resimleri
+grimoire.levelup.attributes,Özellikler
+grimoire.levelup.skills,Beceriler
+grimoire.spellbook.scrollUp,Büyüleri yukarı kaydır
+grimoire.spellbook.scrollDown,Büyüleri aşağı kaydır
+grimoire.dial.skills,Beceriler
+grimoire.dial.items,Eşyalar
+grimoire.dial.map,Harita
+grimoire.dial.magic,Büyü
+features.fatigueMode.title,Yorgunluk ve dayanıklılık modeli
+features.fatigueMode.note,"Yorgunluğun savaş ve harekette nasıl davranacağını seçin. Savaş Dayanıklılığı sabit silah ve blok bedelleri, gerçek zamanlı yenilenme, hayatta kalma rezerv sınırı ve 0 yorgunlukta karada bayılma olmadan kısa «Nefessiz» kilidi ekler. Savaş Dayanıklılığı (Hafif) daha düşük bedel, daha hızlı yenilenme ve savaş dışı ücretsiz koşu sunar. Klasik+ önceki daha yumuşak modeli korur. Klasik DFU özgün kuralları geri yükler."
+features.fatigueMode.classic,Klasik DFU
+features.fatigueMode.classicPlus,Klasik+
+features.fatigueMode.light,Savaş Dayanıklılığı (Hafif)
+features.fatigueMode.combat,Savaş Dayanıklılığı
+combat.stamina.winded,Nefes nefese
+combat.stamina.drained,Tüketildi
+menu.settings.diffPreset.note,"Savaş ölümcüllüğünü, bölgesel riski, tehdit ölçeklendirmesini, taktiksel sersemletmeyi, düşman gruplarını, özellikleri ve yorgunluk/dayanıklılık modelini birlikte ayarlar."
+housing.offline.leaveFirst,“Oyuncu Konutu (Çevrimdışı)” özelliğini kapatmadan önce evinizden çıkın.
+housing.offline.chestsRescuedWagon,Ev sandıklarınızdaki {count} eşya güvenle arabanıza taşındı.
+housing.offline.chestsRescuedPack,Ev sandıklarınızdaki {count} eşya güvenle çantanıza taşındı.
+starfall.offline.pausedWarning,Düşen yıldızlar sessizleşiyor — “Yıldız Yağmuru (Çevrimdışı)” kapalıyken Morwen’in görev dizisi duraklatılır.
+combat.stamina.overEncumberedSprint,Koşmak için fazla yüklüsün.

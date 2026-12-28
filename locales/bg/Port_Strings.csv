@@ -7425,7 +7425,7 @@ menu.settings.preset.high,"Високо"
 menu.settings.preset.low,"Ниско"
 menu.settings.preset.medium,"Средно"
 menu.settings.preset.name,"Предварителна настройка на качеството"
-menu.settings.preset.note,"View distance, grass, clouds, ground sharpness, water, wet ground, windows and steady shadows."
+menu.settings.preset.note,"Дистанция на видимост, трева, облаци, вода, мокра земя, осветление, сенки, прозорци и постобработка."
 menu.settings.preset.ultra,"Ултра"
 menu.settings.reset,"Нулирай всичко до стойностите по подразбиране"
 menu.settings.resetBody,"Всяка настройка и мод се връщат към стойността си по подразбиране. Интерфейсът, размерът на текста и клавишите ви се запазват."
@@ -13303,3 +13303,59 @@ market.offline.mastersWork,Майсторска работа
 market.offline.noHistory,Все още няма записани цени.
 market.offline.recentTrades,Последни покупки
 market.offline.empty,Няма стоки по избраните филтри.
+necro.law.lichHammerfell,"Осквернител на предците! В името на Ту'вака, поразете нечестивото изчадие!"
+necro.law.lichStreet,"Мръсен Лич върви по улиците ни! Стражи, бийте тревога!"
+necro.law.minionsHammerfell,Осквернение! Некромант и ходещите му трупове петнят града ни!
+necro.law.minionsStreet,Стражи! Некромантия на градския площад! Избийте мерзостите!
+necro.law.mildLich,Гражданите се отдръпват от страх пред неестествения ви вид и шепнешком викат стражата.
+necro.law.mildMinions,Жителите залостват вратите си пред ходещите ви мъртъвци и ви предупреждават да си вървите.
+lichdom.disabledNotice,Некромантията е изключена в Настройки. Текущият статус на Лич и защитата на филактерията остават активни.
+spell.chronomancyDisabled,Хрономантията е изключена в Настройки.
+spell.conjurationDisabled,Призоваването е изключено в Настройки.
+spell.necromancyDisabled,Некромантията е изключена в Настройки.
+banking.unified.repayLoansFirst,"Погасете активните си банкови заеми, преди да изключите Единната банка."
+menu.dep.needMorrowind,Изисква файловете Morrowind Data Files
+menu.dep.needLighting,Изисква подобрено осветление
+menu.dep.needAi,Изисква подобрен ИИ
+menu.dep.needEnhancedUi,Изисква подобрен интерфейс
+menu.settings.searchStored,Неактивни / само запазени настройки ({n})
+prof.page.stores.uncountedOffline,Материалите от плячка или магазини влизат в Склада като свободни запаси и могат да се ползват на занаятчийските станции.
+grimoire.overhaul.name,DFF Гримоар
+grimoire.overhaul.blurb,"Подобрен интерфейс с пергамент, тъмно дърво, червени печати и стъклени флакони."
+grimoire.opt.pages,Страници
+grimoire.opt.pages.cream,Кремава страница
+grimoire.opt.pages.scroll,Бежов свитък
+grimoire.opt.backdrop,Фон
+grimoire.opt.backdrop.desk,Бюрото
+grimoire.opt.backdrop.map,Картата
+grimoire.opt.vitals,Показатели
+grimoire.opt.vitals.upright,Изправени флакони
+grimoire.opt.vitals.row,Флакони в редица
+grimoire.opt.spellbook,Книга със заклинания
+grimoire.opt.spellbook.book,Гримоарна книга
+grimoire.opt.spellbook.pack,Собствената на GrimoireUI
+grimoire.opt.dial,Диск на разделите
+grimoire.opt.dial.classic,Класически икони
+grimoire.opt.dial.pack,Гримоарни рисунки
+grimoire.levelup.attributes,Атрибути
+grimoire.levelup.skills,Умения
+grimoire.spellbook.scrollUp,Превърти заклинанията нагоре
+grimoire.spellbook.scrollDown,Превърти заклинанията надолу
+grimoire.dial.skills,Умения
+grimoire.dial.items,Предмети
+grimoire.dial.map,Карта
+grimoire.dial.magic,Магия
+features.fatigueMode.title,Модел на умора и издръжливост
+features.fatigueMode.note,"Изберете поведението на Умората в бой и движение. „Бойна издръжливост“ добавя фиксирани цени на удари и блок, възстановяване в реално време, резервен лимит от оцеляването и кратка блокировка „Задъхан“ при 0 умора без припадане на суша. „Бойна издръжливост (Лека)“ предлага по-ниски цени, по-бързо възстановяване и безплатен спринт извън бой. „Класика+“ запазва предишния по-мек модел. „Класика DFU“ връща оригиналните правила."
+features.fatigueMode.classic,Класически DFU
+features.fatigueMode.classicPlus,Класически+
+features.fatigueMode.light,Бойна издръжливост (Лека)
+features.fatigueMode.combat,Бойна издръжливост
+combat.stamina.winded,Задъхан
+combat.stamina.drained,Изтощен
+menu.settings.diffPreset.note,"Задава едновременно смъртоносност, регионален риск, мащабиране на заплахата, тактическо зашеметяване, групи врагове, черти и модел на умората и издръжливостта."
+housing.offline.leaveFirst,"Напуснете дома си, преди да изключите „Дом на играча (Офлайн)“."
+housing.offline.chestsRescuedWagon,{count} предмет(а) от домашните ви сандъци бяха преместени безопасно в каруцата ви.
+housing.offline.chestsRescuedPack,{count} предмет(а) от домашните ви сандъци бяха преместени безопасно в раницата ви.
+starfall.offline.pausedWarning,"Падналите звезди утихват — историята на Морвен е на пауза, докато „Звездопад (Офлайн)“ е изключен."
+combat.stamina.overEncumberedSprint,Твърде тежък товар за бягане.
