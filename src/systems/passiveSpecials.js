@@ -35,6 +35,7 @@
 // enchantMods.maxMagicka + its own delta into the one field the
 // maxMagicka accessor reads.
 
+import { ownWorld } from './online/ownWorld.js';   // MAGICKA-ZERO
 import { isDayFromMinutes } from './gameDate.js';
 import { SPECIAL_ABILITY_BITS, REGENERATION_FLAGS } from './specialAdvantages.js';
 import { onlineMpOf } from './renownLayer.js'; // AUDIT RENOWN1 GAME-5: the magery's third is of Daggerfall's own maximum, never the online layer (EG15: nor the folds' magicka)
@@ -243,15 +244,18 @@ export function passiveSpecialsMagicRound(
   const raw = Math.max(0, (entity.maxMagicka ?? 0) - onlineMpOf(entity)); // EG15: Renown's and the folds' (the Battlemage's Bearing) - both above the floor
   entity.maxMagickaModifier = _mod;
   const dark = !isDay || (_host?.isInside?.() ?? false);
+  // MAGICKA-ZERO (Daggerfall Ultimate; the player: "when start new save magicka stay 0"): a class that took "unable to use magic
+  // in daylight" (or in darkness) had none at all there. In a world of the player's own on the phone it keeps a third.
+  const unable = /** @type {any} */ (globalThis).DffAndroid && ownWorld() ? -Math.ceil((raw * 2) / 3) : MAGERY_UNABLE;
   if (dark) {
     const light = careerLightMagery(career);
     if (light === 2) magery += Math.trunc(raw * MAGERY_REDUCED_FRACTION);
-    else if (light === 1) magery += MAGERY_UNABLE;
+    else if (light === 1) magery += unable;
   }
   if (playerInSunlight(clockMinutes)) {
     const darkness = careerDarknessMagery(career);
     if (darkness === 2) magery += Math.trunc(raw * MAGERY_REDUCED_FRACTION);
-    else if (darkness === 1) magery += MAGERY_UNABLE;
+    else if (darkness === 1) magery += unable;
   }
   entity.maxMagickaModifier = (entity._enchantMods?.maxMagicka ?? 0) + magery;
   if ((entity.magicka ?? 0) > (entity.maxMagicka ?? 0)) entity.magicka = entity.maxMagicka;

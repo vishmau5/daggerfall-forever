@@ -77,7 +77,7 @@ export const fatigueRecoveryRate = (maxFat) => Math.max(Math.floor(maxFat / 8), 
  *  around Spell Absorption, and a party's caster stuck empty while everyone else wakes up full online. Online a rest
  *  brings such a career's magicka up to NO_REGEN_REST_SHARE of its maximum and no further (restMagickaCeiling), so
  *  the pick still costs it; offline it is Daggerfall's, unchanged. */
-export const restIgnoresNoRegen = () => isOnlinePage();
+export const restIgnoresNoRegen = () => isOnlinePage() || !!(/** @type {any} */ (globalThis).DffAndroid);   // MAGICKA-ZERO: and on the phone, where the class was left at 0 for good
 /** The share of its maximum magicka a rest brings a career that cannot regenerate spell points up to, online. */
 export const NO_REGEN_REST_SHARE = 0.5;
 

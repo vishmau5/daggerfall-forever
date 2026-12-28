@@ -681,6 +681,7 @@
     tight = tight ? workAvg > slot * 0.42 : workAvg > slot * 0.6;
     globalThis.__dffRoom = tight || veryHot ? 0.4 : 1;
   }
+  var easeTill = 0;
   function governTell() {
     globalThis.__dffAutoScale = autoSmooth ? governor.scale() : autoCool && hot ? PICTURE_STEPS[1] : 1;
     globalThis.__dffBusy = autoSmooth && governor.busy();
@@ -692,6 +693,8 @@
     if (now - gov.t < 1500) return;
     var secs = (now - gov.t) / 1000, target = effectiveCap(now) || 60;
     governor.floor(autoCool && hot ? 1 : 0);   // one small step, and only from 40 C: the picture at 88%
+    if (gov.worst < 400 && gov.frames / secs < target * 0.75) easeTill = now + 60000;   // EASE: the contact shadows rest a minute when frames run long
+    globalThis.__dffEase = now < easeTill;
     if (gov.worst < 400) governor.window(gov.frames / secs, target, gov.cpu / gov.frames);   // a load's one long frame says nothing of the rest
     gov.t = now; gov.frames = 0; gov.worst = 0; gov.cpu = 0;
     governTell();
@@ -1342,6 +1345,9 @@
     'html.dff-table:not(.dff-editing) #dff-pad,html.dff-table:not(.dff-editing) #dff-fight,html.dff-table:not(.dff-editing) #dff-custom,html.dff-table:not(.dff-editing) #dff-fn,html.dff-table:not(.dff-editing) #dff-actbtn,html.dff-table:not(.dff-editing) #dff-mysticbtn,html.dff-table:not(.dff-editing) #dff-mystic-hud,html.dff-table:not(.dff-editing) #dff-mystic-pop,html.dff-table:not(.dff-editing) #dff-mystic-wheel,html.dff-table:not(.dff-editing) #dff-drawer,html.dff-table:not(.dff-editing) #dff-pop,html.dff-table:not(.dff-editing) #dff-slots,html.dff-table:not(.dff-editing) #dff-wheel,html.dff-table:not(.dff-editing) #dff-throw-bar,html.dff-table:not(.dff-editing) #dff-build-bar,html.dff-table:not(.dff-editing) #dff-place-bar,html.dff-table:not(.dff-editing) #dff-charge,html.dff-table:not(.dff-editing) #dff-hud,html.dff-table:not(.dff-editing) #touch-ui > .dftouch-btn,html.dff-table:not(.dff-editing) #touch-ui > .dff-stick,html.dff-table:not(.dff-editing) .dfchat button.dfchat-open,html.dff-table:not(.dff-editing) .dfchat button.dfchat-show,html.dff-table:not(.dff-editing) .dfchat button.dfchat-social-out,html.dff-table:not(.dff-editing) .dfchat button.dfchat-here{display:none !important}',
     // CREATOR: a thing in hand, its bar is the controls; the stick still walks and the screen still looks
     'html.dff-creating:not(.dff-editing) #dff-pad,html.dff-creating:not(.dff-editing) #dff-fight,html.dff-creating:not(.dff-editing) #dff-custom,html.dff-creating:not(.dff-editing) #dff-fn,html.dff-creating:not(.dff-editing) #dff-actbtn,html.dff-creating:not(.dff-editing) #dff-mysticbtn,html.dff-creating:not(.dff-editing) #dff-mystic-hud,html.dff-creating:not(.dff-editing) #dff-mystic-pop,html.dff-creating:not(.dff-editing) #dff-mystic-wheel,html.dff-creating:not(.dff-editing) #dff-drawer,html.dff-creating:not(.dff-editing) #dff-pop,html.dff-creating:not(.dff-editing) #dff-slots,html.dff-creating:not(.dff-editing) #dff-wheel,html.dff-creating:not(.dff-editing) #dff-throw-bar,html.dff-creating:not(.dff-editing) #dff-build-bar,html.dff-creating:not(.dff-editing) #dff-place-bar,html.dff-creating:not(.dff-editing) #dff-charge,html.dff-creating:not(.dff-editing) #dff-hud,html.dff-creating:not(.dff-editing) #touch-ui > .dftouch-btn,html.dff-creating:not(.dff-editing) .dfchat button.dfchat-open,html.dff-creating:not(.dff-editing) .dfchat button.dfchat-show,html.dff-creating:not(.dff-editing) .dfchat button.dfchat-social-out,html.dff-creating:not(.dff-editing) .dfchat button.dfchat-here{display:none !important}',
+    // TRAVEL-CLEAN: on a journey its own bar is the controls (Map, Camp, Exit): the fight's buttons and the stick are put away and take no touch
+    'html.dff-travel:not(.dff-editing) #dff-pad,html.dff-travel:not(.dff-editing) #dff-fight,html.dff-travel:not(.dff-editing) #dff-custom,html.dff-travel:not(.dff-editing) #dff-fn,html.dff-travel:not(.dff-editing) #dff-actbtn,html.dff-travel:not(.dff-editing) #dff-mysticbtn,html.dff-travel:not(.dff-editing) #dff-mystic-hud,html.dff-travel:not(.dff-editing) #dff-mystic-pop,html.dff-travel:not(.dff-editing) #dff-mystic-wheel,html.dff-travel:not(.dff-editing) #dff-drawer,html.dff-travel:not(.dff-editing) #dff-pop,html.dff-travel:not(.dff-editing) #dff-slots,html.dff-travel:not(.dff-editing) #dff-wheel,html.dff-travel:not(.dff-editing) #dff-throw-bar,html.dff-travel:not(.dff-editing) #dff-build-bar,html.dff-travel:not(.dff-editing) #dff-place-bar,html.dff-travel:not(.dff-editing) #dff-charge,html.dff-travel:not(.dff-editing) #dff-hud,html.dff-travel:not(.dff-editing) #touch-ui > .dftouch-btn,html.dff-travel:not(.dff-editing) .dfchat button.dfchat-open,html.dff-travel:not(.dff-editing) .dfchat button.dfchat-show,html.dff-travel:not(.dff-editing) .dfchat button.dfchat-social-out,html.dff-travel:not(.dff-editing) .dfchat button.dfchat-here{display:none !important}',
+    'html.dff-travel:not(.dff-editing) #touch-ui > .dff-stick,html.dff-travel:not(.dff-editing) button.town-open{display:none !important}',
     '#dff-fn,#dff-panel{position:fixed;z-index:2147483000;font:600 13px/1.15 system-ui,sans-serif;',
     'color:#e9e4d9;-webkit-user-select:none;user-select:none}',
     '#dff-fn{left:50%;top:22px;transform:translate(-50%,-50%);',
@@ -5564,6 +5570,15 @@
     }
     // ANDROID-UI: a card table's panel or the lock-picking window is up: the screen is the game's, its frame rate kept.
     var atTable = false;
+    var travelling = false;
+    function refreshTravel() {
+      var bar = document.querySelector('#enhanced-travel > .travelpanel-bar'), on = !!bar && !/ hidden/.test(bar.className) && bar.style.display !== 'none';
+      if (on === travelling) return;
+      travelling = on;
+      globalThis.__dffTravel = on;
+      document.documentElement.classList.toggle('dff-travel', on);
+      if (on) { closeDrawer(); closeMysticPop(); if (mysticAimingTouch) setMysticTouchAim(false); latchers.forEach(function (f) { f(); }); }
+    }
     function refreshTable(on) {
       if (on === atTable) return;
       atTable = playingNow = on;
@@ -5630,6 +5645,7 @@
         if (menu) { closeDrawer(); closeMysticPop(); latchers.forEach(function (f) { f(); }); }
       }
       refreshTable(gameUp());
+      refreshTravel();
       var prevMenuUp = menuUpNow;
       menuUpNow = menu || panel.classList.contains('open');
       if (menuUpNow) { closeDrawer(); closeMysticPop(); }
