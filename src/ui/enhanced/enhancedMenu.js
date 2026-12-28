@@ -213,6 +213,7 @@ import { wayBackQuestLine } from '../../systems/guild/guildServiceFlow.js';   //
 import { activeMemberships, guildOfFaction } from '../../systems/guild/guilds.js';   // WAY-BACK: the book the join reads, and GetGuild(factionId)
 import { resolveVariantGuild } from '../../systems/guild/guildVariants.js';   // WAY-BACK: ...a temple's or an order's
 import { playerEntity } from '../../characters/playerEntity.js';
+import { hasActiveBankLoan } from '../../systems/banking.js';
 // PX6: the Stats page's skill labels - the one home (systems/skills.js).
 import { SKILLS, SKILL_NAMES, skillName, displaySkillName, isSkillActive } from '../../systems/skills.js';
 import { getAllPerks, getUnlockedPerks } from '../../systems/perks/perkRegistry.js';
@@ -1373,13 +1374,13 @@ function accountWindow() {
     head.style.justifyContent = 'space-between';
     head.style.alignItems = 'center';
     head.style.margin = '0 0 12px';
-    const title = el('span', 'fieldlabel', t('skin.look', 'Look'));
+    const title = el('span', 'fieldlabel look-offline-title', t('skin.look', 'Look'));
     title.style.fontSize = '14px';
     title.style.letterSpacing = '0.08em';
     title.style.textTransform = 'uppercase';
-    title.style.color = '#f3cf86';
     const closeBtn = el('button', 'act', t('account.card.act.close', 'Close'));
     closeBtn.type = 'button';
+    closeBtn.dataset.grimRole = 'exit';
     closeBtn.onclick = closeAccount;
     head.append(title, closeBtn);
     body.prepend(head);
@@ -2048,11 +2049,16 @@ function itemText(item, pool) {
   return '';
 }
 const normWords = (s) => String(s).toLowerCase().replace(/[\u2018\u2019]/g, "'");
+function isHiddenOption(item) {
+  if (!FORK_FLAGS.ENABLE_ARMORY && item === 'feat:armory-others') return true;
+  if (!FORK_FLAGS.ENABLE_SHOP && item === 'port:shopHidden') return true;
+  if (!FORK_FLAGS.ENABLE_ONLINE_PLAY && (item === 'card:peerSprites' || item === 'feat:killfx-others' || item === 'port:peerSpellShake')) return true;
+  if (!(FORK_FLAGS.ENABLE_DFO_RAIDING_PARTIES || ownWorld()) && item === 'feat:mod-world-events-raiding-parties') return true;
+  return false;
+}
 /** ORG2: every word of the query in the item's text. */
 function itemMatches(item, pool, q) {
-  if (!FORK_FLAGS.ENABLE_ARMORY && item === 'feat:armory-others') return false;
-  if (!FORK_FLAGS.ENABLE_ONLINE_PLAY && item === 'card:peerSprites') return false;
-  if (!(FORK_FLAGS.ENABLE_DFO_RAIDING_PARTIES || ownWorld()) && item === 'feat:mod-world-events-raiding-parties') return false;
+  if (isHiddenOption(item)) return false;
   const text = normWords(itemText(item, pool));
   return normWords(q).split(/\s+/).filter(Boolean).every((w) => text.includes(w));
 }
@@ -2063,9 +2069,7 @@ const drawsHere = (key, pause) => (pause ? tierOf(key) === 'live' : drawsFlat(ke
 /** ORG2: AN ITEM AS THE NODES IT DRAWS - none for a key a Features row owns (FT13), a key that folds (`fold`
  *  collects it), a port row this device does not have, or a row the filter leaves out. */
 function itemNodes(item, ctx) {
-  if (!FORK_FLAGS.ENABLE_ARMORY && item === 'feat:armory-others') return [];
-  if (!FORK_FLAGS.ENABLE_ONLINE_PLAY && item === 'card:peerSprites') return [];
-  if (!(FORK_FLAGS.ENABLE_DFO_RAIDING_PARTIES || ownWorld()) && item === 'feat:mod-world-events-raiding-parties') return [];
+  if (isHiddenOption(item)) return [];
   const { pool, pause, fold = null, any = false } = ctx;
   if (optFilter !== 'all') {
     if (optFilter === 'changed' ? !itemChanged(item, pool) : !itemKinds(item).includes(optFilter)) return [];
@@ -2132,9 +2136,9 @@ function tabCount(tab, ctx) {
   for (const s of tab.sections) {
     for (const item of s.items) {
       if (isSettingItem(item)) { if (!featureForControl('settings', item) && drawsHere(item, ctx.pause)) n++; }
-      else if (item.startsWith('feat:')) { if (FORK_FLAGS.ENABLE_ARMORY || item !== 'feat:armory-others') n++; }
-      else if (item.startsWith('port:')) { const r = ctx.pool.get(item.slice(5)); if (r && r.dataset.live !== '0') n++; }   // QREPAIR: a row greyed here is not one that works here
-      else if (item === 'mods-index') n += FEATURES.filter((f) => f.kinds.includes('mod')).length;   // every mod has a row in the list
+      else if (item.startsWith('feat:')) { if (!isHiddenOption(item)) n++; }
+      else if (item.startsWith('port:')) { if (!isHiddenOption(item)) { const r = ctx.pool.get(item.slice(5)); if (r && r.dataset.live !== '0') n++; } }   // QREPAIR: a row greyed here is not one that works here
+      else if (item === 'mods-index') n += FEATURES.filter((f) => f.kinds.includes('mod') && !isHiddenOption(`feat:${f.id}`)).length;   // every mod has a row in the list
       else if (item === 'preset:graphics' || item === 'preset:difficulty' || item === 'preset:combat-feel') n++;   // the preset is a choice of its own; the Overhauls door is not
     }
   }
@@ -2149,15 +2153,31 @@ function paintOptionsBody(body, { pause = false } = {}) {
   const ctx = { pool, pause };
   body.replaceChildren();
   const q = optQuery.trim();
+  const foldedSearch = [];
   if (q) {
     let found = 0;
     for (const tab of CATEGORIES) {
       for (const s of tab.sections) {
-        const nodes = s.items.filter((item) => item !== 'mods-index' && itemMatches(item, pool, q)).flatMap((item) => itemNodes(item, { ...ctx, any: true }));
+        const matched = s.items.filter((item) => item !== 'mods-index' && itemMatches(item, pool, q));
+        const activeItems = [];
+        for (const item of matched) {
+          if (isSettingItem(item) && !featureForControl('settings', item) && (tierOf(item) === 'stored' || tierOf(item) === 'unavailable')) {
+            foldedSearch.push(...itemNodes(item, { ...ctx, pause: false, any: true }));
+          } else {
+            activeItems.push(item);
+          }
+        }
+        const nodes = activeItems.flatMap((item) => itemNodes(item, { ...ctx, any: true }));
         if (!nodes.length) continue;
         body.append(sectionHead(tab, s, nodes.filter(isOptionNode).length, { path: true }), ...nodes);
         found += nodes.length;
       }
+    }
+    if (foldedSearch.length) {
+      const det = el('details', 'opt-search-stored');
+      det.append(el('summary', 'opt-search-stored-head', t('menu.settings.searchStored', 'Inactive / saved-only settings ({n})', { n: foldedSearch.length })), ...foldedSearch);
+      body.append(det);
+      found += foldedSearch.length;
     }
     if (!found) body.append(empty('No matches'));
     return;
@@ -2224,7 +2244,7 @@ function optionsToolbar(body, { pause = false } = {}) {
   bar.append(search);
   const chips = el('div', 'opt-filters');
   const pool = portPool({ pause });
-  const changed = CATEGORIES.reduce((n, t) => n + t.sections.reduce((m, s) => m + s.items.filter((i) => (FORK_FLAGS.ENABLE_ARMORY || i !== 'feat:armory-others') && !(isSettingItem(i) && featureForControl('settings', i)) && itemChanged(i, pool)).length, 0), 0);
+  const changed = CATEGORIES.reduce((n, t) => n + t.sections.reduce((m, s) => m + s.items.filter((i) => !isHiddenOption(i) && !(isSettingItem(i) && featureForControl('settings', i)) && itemChanged(i, pool)).length, 0), 0);
   for (const [id, label] of OPT_FILTERS) {
     const b = el('button', `chip${optFilter === id ? ' on' : ''}${id === 'all' || id === 'changed' ? '' : ` ${id}`}`, label);
     b.type = 'button';
@@ -2254,6 +2274,19 @@ const resetAllAsk = () => t('menu.settings.resetBody', RESET_ALL_ASK);
 function resetEverything() {
   resetToDefaults(); _eff = null;
   featuresDefaults();
+  const pool = portPool();
+  const keptPrefs = new Set(['uiSkin', 'fontSize', 'textSize', 'hudScale', 'mapScale', 'language', 'translationPack']);
+  for (const tab of CATEGORIES) {
+    for (const s of tab.sections) {
+      for (const item of s.items) {
+        if (!item.startsWith('port:')) continue;
+        const pref = pool.get(item.slice(5))?.dataset?.pref;
+        if (!pref || keptPrefs.has(pref)) continue;
+        if (pref === MIDI_OUT_PREF) setMidiOut(PREF_DEFAULTS[pref]);
+        else if (Object.hasOwn(PREF_DEFAULTS, pref) && onlineForcedPref(pref) === undefined) setPref(pref, PREF_DEFAULTS[pref]);
+      }
+    }
+  }
 }
 
 /** ORG2: one tab back to how the game ships it - its DFU keys, its Features rows (with their parts and a mod's modules
@@ -2328,6 +2361,7 @@ function paneSettings(pane, { pause = false } = {}) {
 
   const detail = el('div', 'detail');
   const close = el('button', 'sheet-close', t('menu.sheet.close', 'Close'));
+  close.dataset.grimRole = 'exit';
   close.onclick = () => { sheetOpen = false; confirming = null; render(); };
   detail.append(close);
   const f = pickedFeature ? FEATURES.find((x) => x.id === pickedFeature) : null;
@@ -2370,7 +2404,7 @@ function categoryCard({ pool = portPool(), pause = false } = {}) {
  *  of English words did not know its own note, and the row was the one on the tab no language reached. */
 const PRESET_WORDS = {
   name: () => t('menu.settings.preset.name', 'Quality preset'),
-  note: () => t('menu.settings.preset.note', 'View distance, grass, clouds, ground sharpness, water, wet ground, windows and steady shadows.'),
+  note: () => t('menu.settings.preset.note', 'View distance, grass, clouds, water, wet ground, lighting, shadows, windows, and post-processing.'),
   effect: () => t('menu.settings.preset.effect', 'Steady shadows and the windows change at once; the rest when the world next loads.'),
   custom: () => t('menu.settings.preset.custom', 'Custom'),
 };
@@ -2417,9 +2451,15 @@ export function applyGraphicsPreset(p) {
     const f = FEATURES.find((x) => x.id === id);
     const c = resolveControl(f);
     const st = f && tileStates(f);
-    if (!st || st.locked || !c?.tiers) continue;
-    const i = c.tiers.findIndex(([v]) => String(v) === String(p.values[id]));
-    if (i >= 0 && (i !== st.at || c.write)) st.set(i);   // AUDIT MEM-AUDIT G2: a lane's row written whole - its bar reads one store (land view off the enhanced outdoors: DFU's 1..4), and Low left the other at 5
+    if (!st || st.locked || !c) continue;
+    const targetVal = p.values[id];
+    if (c.tiers) {
+      const i = c.tiers.findIndex(([v]) => String(v) === String(targetVal));
+      if (i >= 0 && (i !== st.at || c.write)) st.set(i);   // AUDIT MEM-AUDIT G2: a lane's row written whole - its bar reads one store (land view off the enhanced outdoors: DFU's 1..4), and Low left the other at 5
+    } else {
+      const i = targetVal ? 1 : 0;
+      if (i !== st.at) st.set(i);
+    }
   }
   // MEM-AUDIT: and its parts, each written straight as its drawer writes it - one the room decides is left as it is
   for (const k of PRESET_PARTS) if (onlineForcedPref(k) === undefined && String(getPref(k)) !== String(p.parts[k])) setPref(k, p.parts[k]);
@@ -2427,7 +2467,7 @@ export function applyGraphicsPreset(p) {
 
 const DIFF_PRESET_WORDS = {
   name: () => t('menu.settings.diffPreset.name', 'Difficulty preset'),
-  note: () => t('menu.settings.diffPreset.note', 'Sets combat lethality, regional risk, hero threat scaling, tactical stagger, enemy packs and mob traits together.'),
+  note: () => t('menu.settings.diffPreset.note', 'Sets combat lethality, regional risk, hero threat scaling, tactical stagger, enemy packs, mob traits and fatigue & stamina model together.'),
   effect: () => t('menu.settings.diffPreset.effect', 'Applies immediately to newly spawned enemies and encounters.'),
   custom: () => t('menu.settings.preset.custom', 'Custom'),
 };
@@ -2563,7 +2603,7 @@ function overhaulsLinkRow() {
 /** ORG2: EVERY MOD, ONE LIST - each mod the game carries, where its options live, and its switch. A press on its name
  *  takes you to its row on its own tab. */
 function modsIndexRows() {
-  return FEATURES.filter((f) => f.kinds.includes('mod')).sort((a, b) => a.title.localeCompare(b.title)).map((f) => {
+  return FEATURES.filter((f) => f.kinds.includes('mod') && !isHiddenOption(`feat:${f.id}`)).sort((a, b) => a.title.localeCompare(b.title)).map((f) => {
     const st = tileStates(f);
     const row = el('div', 'row opt-modrow');
     const main = el('button', 'row-main');
@@ -3389,11 +3429,11 @@ function portRowsControls() {
   out.push(prefRow('bfBlockSlow', 'Block: slower while blocking', 'Move 50% slower with the guard up; Running skill takes it back.'));   // BF-AB1
   out.push(prefRow('bfBlockDeflect', 'Block: Deflected!', 'A frontal blow that misses your raised guard says Deflected!'));   // BF-AB1
   out.push(prefRow('bfArrowfall', 'Arrowfall: ricochet and shatter', 'Your missed arrows skip off walls they graze and tumble to the floor, and now and then break on a straight hit.'));   // KIT78
-  out.push(prefRow('bfStaminaRefill', 'Stamina refill', 'Stamina climbs back on its own, 3 seconds after you last spent it: empty to full in 180 seconds.'));   // KIT81
+  out.push(prefRow('bfStaminaRefill', 'Stamina refill', 'With the stamina model on Classic+. Stamina climbs back on its own, 3 seconds after you last spent it: empty to full in 180 seconds.'));   // KIT81
   out.push(prefRow('bfStrikeAnyone', 'Strike anyone', 'Your blows, arrows and spells hit the city watch and townsfolk even during a fight or a raid (crimes still count). Off: they pass them by.'));   // KIT84
-  out.push(prefRow('bfSwingStamina', 'Swings cost stamina', 'Each swing costs stamina: short weapons (dagger, tanto, shortsword, wakazashi) and fists half a point, axes 0.76, other weapons 1; a bow 5 a shot and 1 a second while drawn. Never your last point.'));   // KIT85
+  out.push(prefRow('bfSwingStamina', 'Swings cost stamina', 'With the stamina model on Classic+. Each swing costs stamina: short weapons (dagger, tanto, shortsword, wakazashi) and fists half a point, axes 0.76, other weapons 1; a bow 5 a shot and 1 a second while drawn. Never your last point.'));   // KIT85
   if (isTouchDevice()) out.push(prefRow('bfSwipeAttack', 'Swipe to attack (touch)', 'Hold and drag on the screen to swing, draw a bow or aim a spell. Off: touching the screen only looks around and taps activate; attack with the buttons.'));   // KIT86
-  out.push(prefRow('bfRunStamina', 'Running costs stamina', 'Sprinting (the stick pushed all the way) drains half a stamina point a second, a jump 1 point; walking and running drain nothing and let stamina refill.'));   // KIT92
+  out.push(prefRow('bfRunStamina', 'Running costs stamina', 'With the stamina model on Classic+. Sprinting (the stick pushed all the way) drains half a stamina point a second, a jump 1 point; walking and running drain nothing and let stamina refill.'));   // KIT92
   out.push(prefRow('bfWodPhoneRocks', 'Fewer rocks', 'World of Daggerfall rock fields and foothills: every eighth on a phone (and half the farms), every fifth on a computer - far less heat. Off: all of them.'));   // KIT93
   out.push(prefRow('bfSolidProps', 'Solid trees and rocks', 'Trees, rocks, stumps, crates and statues are real obstacles: you can stand on them, foes cannot walk through them, and arrows and spells stop on them.'));   // KIT111
   out.push(prefRow('bfClimbProps', 'Climb trees and rocks', 'Push into a tree or a boulder taller than a metre to climb it (Climbing skill), then stand on top. Needs Solid trees and rocks.'));   // KIT111
@@ -3614,7 +3654,19 @@ function portRowsGame({ pause = false } = {}) {
   rows.push(prefRow('offlineHousing', t('features.offlineHousing.title', 'Player Housing (Offline)'),
     t('features.offlineHousing.note', 'Buy and sell homes at the front door across all towns and hamlets, as in Daggerfall Ultimate. Off restores classic bank housing.')));
   rows.push(prefRow('unifiedBank', t('features.unifiedBank.title', 'Unified Bank'),
-    t('features.unifiedBank.note', 'Access your deposited gold and bank accounts across all regional bank branches in Tamriel.')));
+    t('features.unifiedBank.note', 'Access your deposited gold and bank accounts across all regional bank branches in Tamriel.'), {
+      onChange: (on) => {
+        if (!on && hasActiveBankLoan(playerEntity)) {
+          setPref('unifiedBank', true);
+          ask(
+            t('features.unifiedBank.title', 'Unified Bank'),
+            t('banking.unified.repayLoansFirst', 'Repay your active bank loans before disabling Unified Bank.'),
+            t('menu.sheet.close', 'Close'),
+            () => {},
+          );
+        }
+      },
+    }));
   rows.push(prefRow('city247', t('features.city247.title', '24/7 City Infrastructure'),
     t('features.city247.note', 'Keeps city gates, shops, guild halls, banks, and libraries open at all hours.')));
 
@@ -4202,10 +4254,12 @@ export function tileStates(f) {   // FT18: exported for the All off pins, which 
       const fallback = Math.max(0, c.tiers.findIndex(([v]) => String(v) === String(c.default ?? c.initial)));
       const found = c.tiers.findIndex(([v]) => String(v) === cur);
       const at = found >= 0 ? found : fallback;
-      return { labels: c.tiers.map(([, l]) => l), at, locked,
+      return { labels: c.tiers.map(([, l]) => l), values: c.tiers.map(([v]) => String(v)), shown: c.tiers.map(([, l]) => l),
+        off: c.tiers.findIndex(([v, l]) => v === false || String(v).toLowerCase() === 'off' || (v === 0 && (l === OFF_LABEL || l === localizedText('off', 'Off'))) || l === OFF_LABEL),
+        at, locked,
         set: (i) => { (c.write ?? ((v) => setPref(c.key, v)))(c.tiers[i][0]); TILE_AFTER[c.key]?.(); } };   // MW-STEEL1: a choice's after-step too (the Steel Helm)
     }
-    return { labels: ['Off', 'On'], shown: toggleWords(), at: getPref(c.key) ? 1 : 0, locked,
+    return { labels: ['Off', 'On'], values: ['Off', 'On'], shown: toggleWords(), at: getPref(c.key) ? 1 : 0, locked,
       set: (i) => { setPref(c.key, i === 1); TILE_AFTER[c.key]?.(); } };
   }
   if (c.store === 'settings') {
@@ -4213,7 +4267,7 @@ export function tileStates(f) {   // FT18: exported for the All off pins, which 
     const raw = effective()[sec]?.[k];
     const w = widgetFor(c.key);
     if (w === 'switch') {
-      return { labels: ['Off', 'On'], shown: toggleWords(), at: raw === 'True' ? 1 : 0, locked: false,
+      return { labels: ['Off', 'On'], values: ['Off', 'On'], shown: toggleWords(), at: raw === 'True' ? 1 : 0, locked: false,
         set: (i) => write(c.key, i === 1 ? 'True' : 'False') };
     }
     if (w === 'enum' && ENUM_LAW[c.key]?.encode === 'index') {
@@ -4221,14 +4275,14 @@ export function tileStates(f) {   // FT18: exported for the All off pins, which 
       const i = parseInt(raw, 10);
       // L10N3d: `labels` stay the law's words (All off and the switch reading find Off by them); the bar SHOWS DFU's
       // words for them in the player's language (enumWords, DaggerfallAdvancedSettingsWindow.cs:248)
-      return { labels: vals, shown: enumWords(c.key), at: Number.isInteger(i) && i >= 0 && i < vals.length ? i : 0, locked: false,
+      return { labels: vals, values: vals, shown: enumWords(c.key), at: Number.isInteger(i) && i >= 0 && i < vals.length ? i : 0, locked: false,
         set: (n) => write(c.key, String(n)) };
     }
     return null;
   }
   // a vendored mod's Enabled - the player's online too (MODS-ONLINE-2), but for the road switches the room's ground depends on
   const on = modSetting(c.vendor, c.key) === true || modSetting(c.vendor, c.key) === 'True';
-  return { labels: ['Off', 'On'], shown: toggleWords(), at: on ? 1 : 0,
+  return { labels: ['Off', 'On'], values: ['Off', 'On'], shown: toggleWords(), at: on ? 1 : 0,
     locked: onlineForcedModSetting(c.vendor, c.key) !== undefined,
     set: (i) => setModSetting(c.vendor, c.key, i === 1) };
 }
@@ -4248,6 +4302,7 @@ export function classicSegment(f, st) {
     const i = c.store === 'settings' ? c.classic : (c.tiers ?? []).findIndex(([v]) => String(v) === String(c.classic));
     return i >= 0 && i < st.labels.length ? i : -1;
   }
+  if (typeof st.off === 'number' && st.off >= 0 && st.off < st.labels.length) return st.off;
   return st.labels.indexOf(OFF_LABEL);
 }
 
@@ -4286,7 +4341,7 @@ const TILE_AFTER = Object.freeze({
  * @returns {{off: number, switch: boolean, on: boolean}}
  */
 export function barReading(st) {
-  const off = st.labels.indexOf(OFF_LABEL);
+  const off = typeof st.off === 'number' ? st.off : st.labels.indexOf(OFF_LABEL);
   return { off, switch: off >= 0, on: off < 0 || st.at !== off };
 }
 
@@ -4319,6 +4374,29 @@ let featureOpen = null;
 /** FT14: one feature. ORG2: AS A ROW of the one Settings screen - its name and labels on the left (a press picks it for
  *  the help pane, which carries its words), its bar on the right, and its drawer beneath. (Exported for
  *  DISC23-C's pins, which press its bar against a fake document.) */
+const MW_DEP_FEATURE_IDS = new Set(['mod-weapon-sheathing', 'steel-helm', 'beast-helmets', 'dff-mw-bestiary']);
+const LIGHTING_DEP_FEATURE_IDS = new Set([
+  'colored-ao', 'player-light-shadows', 'surface-detail',
+  'dual-kawase-bloom', 'sun-contact-shadows', 'modded-lighting', 'first-person-lighting',
+]);
+const AI_DEP_FEATURE_IDS = new Set(['enemy-infighting']);
+export function featureDependencyHint(f) {
+  if (!f) return null;
+  if ((f.id.startsWith('mw-') || MW_DEP_FEATURE_IDS.has(f.id)) && morrowindDataCounted() && morrowindDataCount() === 0) {
+    return t('menu.dep.needMorrowind', 'Requires Morrowind Data Files');
+  }
+  if (LIGHTING_DEP_FEATURE_IDS.has(f.id) && !getPref('enhancedLighting')) {
+    return t('menu.dep.needLighting', 'Requires Enhanced lighting');
+  }
+  if (AI_DEP_FEATURE_IDS.has(f.id) && !getPref('enhancedAI')) {
+    return t('menu.dep.needAi', 'Requires Enhanced AI');
+  }
+  if (uiSkin() === 'classic' && Array.isArray(f.kinds) && f.kinds.includes('enhanced') && !f.kinds.includes('classic')) {
+    return t('menu.dep.needEnhancedUi', 'Requires Enhanced UI');
+  }
+  return null;
+}
+
 export function featureTile(f) {
   const c = resolveControl(f);
   const st = tileStates(f);
@@ -4327,6 +4405,11 @@ export function featureTile(f) {
   tile.dataset.fid = f.id;   // FT18: the search hides tiles by it
   tile.dataset.on = st && barReading(st).on ? '1' : '0';
   if (st?.locked) tile.dataset.locked = '1';
+  const depHint = featureDependencyHint(f);
+  if (depHint) {
+    tile.classList.add('ft-tile-dep-off');
+    tile.dataset.depOff = '1';
+  }
 
   const main = el('button', 'ft-tile-main');
   main.type = 'button';
@@ -4334,6 +4417,7 @@ export function featureTile(f) {
   const meta = el('div', 'ft-tile-meta');
   for (const k of KIND_ORDER) if (f.kinds.includes(k)) meta.append(el('span', `kind ${k}`, KINDS[k].label));
   if (st?.locked) meta.append(el('span', 'ft-tile-lock', t('menu.features.onlineLock', 'online')));
+  if (depHint) meta.append(el('span', 'ft-tile-dep', depHint));
   main.append(meta);
   main.onclick = () => { pickedFeature = f.id; pickedKey = null; sheetOpen = true; render(); };
   tile.append(main);
@@ -4454,7 +4538,7 @@ export function featuresAllOff(list = FEATURES) {
   const plan = allOffPlan(list);
   const saved = getPref(FEATURES_RESTORE_PREF);
   const keep = saved && typeof saved === 'object' ? { ...saved } : {};
-  for (const { f, st } of plan) if (!Object.hasOwn(keep, f.id)) keep[f.id] = st.labels[st.at];
+  for (const { f, st } of plan) if (!Object.hasOwn(keep, f.id)) keep[f.id] = st.values ? st.values[st.at] : st.labels[st.at];
   for (const { st, to } of plan) st.set(to);
   if (Object.keys(keep).length) setPref(FEATURES_RESTORE_PREF, keep);
   return plan.length;
@@ -4468,7 +4552,10 @@ export function featuresRestore(list = FEATURES) {
       if (!Object.hasOwn(keep, f.id)) continue;
       const st = tileStates(f);
       if (!st || st.locked) continue;
-      const i = st.labels.indexOf(keep[f.id]);
+      const savedVal = keep[f.id];
+      let i = st.values ? st.values.indexOf(String(savedVal)) : -1;
+      if (i < 0) i = st.labels.indexOf(savedVal);
+      if (i < 0 && st.shown) i = st.shown.indexOf(savedVal);
       if (i >= 0 && i !== st.at) { st.set(i); n++; }
     }
   }
@@ -4585,12 +4672,13 @@ function overhaulPicture(p, o, inUse) {
   const pack = p.id === 'ui' ? UI_PACKS[o.pack] ?? (grim ? UI_PACKS.grimoire : null) : null;
   if (pack) {
     const img = el('img');
-    img.alt = grim ? t('menu.ovh.packAltDesk', '{look}: the desk', { look: o.name }) : t('menu.ovh.packAlt', '{look}: the inventory', { look: o.name });
+  const altName = o.id === 'dfo-grimoire' ? t('grimoire.overhaul.name', o.name) : o.name;
+  img.alt = grim ? t('menu.ovh.packAltDesk', '{look}: the desk', { look: altName }) : t('menu.ovh.packAlt', '{look}: the inventory', { look: altName });
     img.loading = 'lazy';
     img.src = packUrl(pack, grim ? 'Img/BIOG00I0.IMG.png' : 'Img/INVE00I0.IMG.png');
     pic.append(img);
   } else {
-    const em = el('div', 'look-emblem', o.name);
+    const em = el('div', 'look-emblem', o.id === 'dfo-grimoire' ? t('grimoire.overhaul.name', o.name) : o.name);
     em.append(el('small', null, p.title.replace(/ Overhaul$/, '')));
     pic.append(em);
   }
@@ -4733,25 +4821,27 @@ function overhaulPanel(p) {
   };
   const mid = el('div');
   mid.setAttribute('aria-live', 'polite');
-  mid.append(el('div', 'look-name', o.name), el('div', 'look-by', o.by));
+  const dispName = o.id === 'dfo-grimoire' ? t('grimoire.overhaul.name', o.name) : o.name;
+  const dispBlurb = o.id === 'dfo-grimoire' ? t('grimoire.overhaul.blurb', o.blurb) : o.blurb;
+  mid.append(el('div', 'look-name', dispName), el('div', 'look-by', o.by));
   const dots = el('div', 'look-dots');
   p.options.forEach((x, i) => dots.append(el('span', `look-dot${i === at ? ' at' : ''}${x === cur ? ' on' : ''}`)));
   mid.append(dots);
   nav.append(arrow(-1, '‹', (panel) => t('menu.ovh.previous', 'Previous {panel} look', { panel })), mid, arrow(1, '›', (panel) => t('menu.ovh.next', 'Next {panel} look', { panel })));
-  card.append(nav, el('p', 'look-blurb', o.blurb));
+  card.append(nav, el('p', 'look-blurb', dispBlurb));
   // PLUS2: ENHANCED PLUS'S COLOURS - offered on its own card while it is the look in use (they are its surfaces, and
   // they change at once, no reload). One swatch per stone; the chosen one is pressed.
   // GRIM1: DFO Grimoire is the same enhanced skin, so it offers the same rows (the cursor, the hover card, the
   // controller) - and in place of the stones, its own two: the page the windows are written on and what the front door
   // stands on. Both are worn at once.
   if (p.id === 'ui' && (o.id === 'enhanced-plus' || o.id === 'dfo-grimoire') && o === cur) {
-    const choiceRow = (label, options, now, wear) => {
+    const choiceRow = (label, prefix, options, now, wear) => {
       const row = el('div', 'look-colours');
       row.setAttribute('role', 'group');
       row.setAttribute('aria-label', label);
       row.append(el('span', 'look-colours-label', label));
       for (const [id, name] of Object.entries(options)) {
-        const b = el('button', 'look-colour', name);
+        const b = el('button', 'look-colour', t(`grimoire.opt.${prefix}.${id}`, name));
         b.type = 'button';
         b.setAttribute('aria-pressed', String(id === now));
         b.onclick = (e) => { e.stopPropagation(); wear(id); render(); };
@@ -4760,11 +4850,11 @@ function overhaulPanel(p) {
       return row;
     };
     if (o.id === 'dfo-grimoire') {
-      card.append(choiceRow('Pages', GRIMOIRE_PAGES, grimoirePages(), (id) => setGrimoirePages(id)));
-      card.append(choiceRow('Backdrop', GRIMOIRE_BACKDROPS, grimoireBackdrop(), (id) => setGrimoireBackdrop(id)));
-      card.append(choiceRow('Vitals', GRIMOIRE_VITALS, grimoireVitals(), (id) => setGrimoireVitals(id)));
-      card.append(choiceRow('Spellbook', GRIMOIRE_SPELLBOOKS, grimoireSpellbook(), (id) => setGrimoireSpellbook(id)));   // GRIM3: a player: "(optionally) retain the look of the original GrimoireUI spellbook"
-      card.append(choiceRow('Tab dial', GRIMOIRE_DIALS, grimoireDial(), (id) => setGrimoireDial(id)));   // DIAL-PACK: Daggerfall's own icons, or the pack's paintings
+      card.append(choiceRow(t('grimoire.opt.pages', 'Pages'), 'pages', GRIMOIRE_PAGES, grimoirePages(), (id) => setGrimoirePages(id)));
+      card.append(choiceRow(t('grimoire.opt.backdrop', 'Backdrop'), 'backdrop', GRIMOIRE_BACKDROPS, grimoireBackdrop(), (id) => setGrimoireBackdrop(id)));
+      card.append(choiceRow(t('grimoire.opt.vitals', 'Vitals'), 'vitals', GRIMOIRE_VITALS, grimoireVitals(), (id) => setGrimoireVitals(id)));
+      card.append(choiceRow(t('grimoire.opt.spellbook', 'Spellbook'), 'spellbook', GRIMOIRE_SPELLBOOKS, grimoireSpellbook(), (id) => setGrimoireSpellbook(id)));   // GRIM3: a player: "(optionally) retain the look of the original GrimoireUI spellbook"
+      card.append(choiceRow(t('grimoire.opt.dial', 'Tab dial'), 'dial', GRIMOIRE_DIALS, grimoireDial(), (id) => setGrimoireDial(id)));   // DIAL-PACK: Daggerfall's own icons, or the pack's paintings
     } else {
     const row = el('div', 'look-colours');
     row.setAttribute('role', 'group');
@@ -4841,7 +4931,7 @@ function overhaulPanel(p) {
   // miss the attached mods; AUDIT VE R10: what stands in a look's way (a loose texture pack, Classic's)
   const reading = p.id === 'texture' && !textureStoreSettled();
   const blocked = o.blocked?.() ?? null;
-  const use = el('button', 'act primary look-use', o === cur ? t('menu.ovh.inUse', 'In use') : t('menu.ovh.use', 'Use {look}', { look: o.name }));
+  const use = el('button', 'act primary look-use', o === cur ? t('menu.ovh.inUse', 'In use') : t('menu.ovh.use', 'Use {look}', { look: dispName }));
   use.type = 'button';
   use.disabled = o === cur || reading || !!blocked;
   use.onclick = () => {
@@ -5364,6 +5454,7 @@ function appendPxFoot(home) {
     // UI-CALM: the two-question door's Settings and Overhauls, first in the box (HOME_LINKS)
     if (twoQuestionDoor()) {
       for (const label of HOME_LINKS) {
+        if (idOf(label) === 'mods' && !FORK_FLAGS.ENABLE_MODS) continue;
         const b = el('button', `px-about px-homelink door-${idOf(label)}`, railLabel(label));
         b.onclick = () => go(idOf(label));
         right.append(b);
@@ -5647,8 +5738,9 @@ function skillMeter(v, mastered = false) {
   return box;
 }
 
-function meterRow(label, now, max, tone) {
+function meterRow(label, now, max, tone, grimMeter = '') {
   const r = el('div', 'px-mrow');
+  if (grimMeter) r.dataset.grimMeter = grimMeter;
   const top = el('div', 'px-mtop');
   top.append(el('span', 'k', label), el('span', 'v', `${now} / ${max}`));
   r.append(top, pxMeter(now, max, tone));
@@ -5767,9 +5859,9 @@ function statsCharacter(detail, m) {
   meta.append(el('span', 'px-qkind', m.career ? t('pause.stats.kindCareer', '{race} {career} \u00b7 Level {level}', { race: m.race, career: m.career, level: m.level })
     : t('pause.stats.kind', '{race} \u00b7 Level {level}', { race: m.race, level: m.level })));
   detail.append(meta);
-  detail.append(meterRow(localizedText('health', 'Health'), m.health.now, m.health.max, 'blood'));
-  detail.append(meterRow(localizedText('fatigue', 'Fatigue'), m.fatigue.now, m.fatigue.max, ''));
-  detail.append(meterRow(localizedText('magicka', 'Magicka'), m.magicka.now, m.magicka.max, 'verdigris'));
+  detail.append(meterRow(localizedText('health', 'Health'), m.health.now, m.health.max, 'blood', 'vital'));
+  detail.append(meterRow(localizedText('fatigue', 'Fatigue'), m.fatigue.now, m.fatigue.max, '', 'vital'));
+  detail.append(meterRow(localizedText('magicka', 'Magicka'), m.magicka.now, m.magicka.max, 'verdigris', 'vital'));
   detail.append(pxDivider(t('pause.stats.burden', 'Burden')));
   const g = el('div', 'px-statgrid');
   for (const [label, v] of [[t('menu.save.gold', 'Gold'), String(m.gold)], [t('pause.stats.encumbrance', 'Encumbrance'), `${m.encumbrance.now} / ${m.encumbrance.max}`]]) {
@@ -5831,10 +5923,7 @@ function statsPerks(detail) {
       el('span', 'k', `${isUnlocked ? '★ ' : '☆ '}${nameStr}`),
       el('span', `v px-src${isUnlocked ? ' won' : ''}`, statusStr),
     );
-    const descEl = el('p', 'meta', descStr);
-    descEl.style.margin = '2px 0 8px 18px';
-    descEl.style.fontSize = '12px';
-    descEl.style.color = isUnlocked ? 'var(--cp-text, #e0e0e0)' : 'var(--cp-dim, #777)';
+    const descEl = el('p', `meta perk-desc-text${isUnlocked ? ' is-unlocked' : ''}`, descStr);
     listWrap.append(row, descEl);
   }
   detail.append(listWrap);
@@ -5884,7 +5973,7 @@ function statsAttributes(detail, m) {
   const mult = playerEntity?.career?.spellPointMultiplier ?? 0.5;
   for (const a of m.attributes) {
     const cap = Math.max(100, a.value);
-    const row = meterRow(localizedText(a.key, a.key[0].toUpperCase() + a.key.slice(1)), a.value, cap, '');   // L10N4: DFU's own attribute keys (strength..luck)
+    const row = meterRow(localizedText(a.key, a.key[0].toUpperCase() + a.key.slice(1)), a.value, cap, '', 'attr');   // L10N4: DFU's own attribute keys (strength..luck)
     row.title = statTooltip(a.key, a.value, { spellMultiplier: mult });
     detail.append(row);
   }
@@ -6568,8 +6657,7 @@ function pauseQuests(body) {
   if (fShelved.length) section(t('pause.journal.abandoned', 'Abandoned'), fShelved, ' done');
   section(t('pause.journal.archived', 'Archived'), fFinished, ' done');
   const railAct = (label, onclick) => {
-    const b = el('button', 'px-qrow done', label);
-    b.style.cssText = 'font-size:12px;margin-top:6px';
+    const b = el('button', 'px-qrow done qrail-util-btn', label);
     b.onclick = onclick;
     rail.append(b);
   };
@@ -6928,6 +7016,7 @@ function renderInto() {
   rail.append(homeRow);
   for (const label of sections) {
     if (label === 'Online' && !FORK_FLAGS.ENABLE_ONLINE_PLAY) continue;
+    if (label === 'Mods' && !FORK_FLAGS.ENABLE_MODS) continue;
     const id = idOf(label);
     // UI-CALM: on the enhanced front door's rail Offline's doors stand under their word, as they do on the door
     if (FORK_FLAGS.ENABLE_ONLINE_PLAY && sections === SECTIONS_BOOT && label === HOME_OFFLINE[0]) rail.append(el('span', 'railgroup', t('menu.home.offline', 'Offline')));
@@ -7182,6 +7271,12 @@ export function mountEnhancedMenu(host, {
   owner = null,
 } = {}) {
   injectEnhancedStyle();
+  if (typeof document !== 'undefined' && !document.getElementById('dff-menu-parity-css')) {
+    const st = document.createElement('style');
+    st.id = 'dff-menu-parity-css';
+    st.textContent = '.perk-desc-text{margin:2px 0 8px 18px;font-size:12px;color:var(--cp-dim,#777)}.perk-desc-text.is-unlocked{color:var(--cp-text,#e0e0e0)}.look-offline-title{color:#f3cf86}.qrail-util-btn{font-size:12px;margin-top:6px}';
+    document.head.append(st);
+  }
   injectEnhancedFonts();
   app = host;
   onAction = handler;

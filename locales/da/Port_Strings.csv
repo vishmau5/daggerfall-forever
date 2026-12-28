@@ -7425,7 +7425,7 @@ menu.settings.preset.high,"Høj"
 menu.settings.preset.low,"Lav"
 menu.settings.preset.medium,"Mellem"
 menu.settings.preset.name,"Kvalitetsforvalg"
-menu.settings.preset.note,"View distance, grass, clouds, ground sharpness, water, wet ground, windows and steady shadows."
+menu.settings.preset.note,"Synsvidde, græs, skyer, vand, våd jord, belysning, skygger, vinduer og efterbehandling."
 menu.settings.preset.ultra,"Ultra"
 menu.settings.reset,"Nulstil alt til standard"
 menu.settings.resetBody,"Alle indstillinger og mods går tilbage til standard. Din brugerflade, tekststørrelse og tastetildelinger bevares."
@@ -13493,7 +13493,63 @@ market.offline.inTransitEta,{eta} tilbage
 market.offline.search,Søg
 market.offline.buy,Køb
 market.offline.regional,lokal specialitet
-market.offline.mastersWork,Mesterværk
+market.offline.mastersWork,Mesters arbejde
 market.offline.noHistory,Ingen markedspriser registreret endnu.
 market.offline.recentTrades,Seneste køb
 market.offline.empty,Ingen varer matcher dine filtre på denne tavle.
+necro.law.lichHammerfell,"Forfædrenes skænder! Ved Tu'whacca, hug det vanhellige uhyre ned!"
+necro.law.lichStreet,"En afskyelig Lich går i vores gader! Vagter, slå alarm!"
+necro.law.minionsHammerfell,Vanhelligelse! En nekromantiker og deres vandrende lig besudler vores by!
+necro.law.minionsStreet,Vagter! Nekromanti på torvet! Dræb vederstyggelighederne!
+necro.law.mildLich,Borgerne viger tilbage i frygt for dit unaturlige udseende og hvisker efter vagten.
+necro.law.mildMinions,Byboerne slår bom for dørene mod dine vandrende døde og advarer dig om at gå videre.
+lichdom.disabledNotice,Nekromanti er i øjeblikket slået fra i Indstillinger. Eksisterende Lich-status og fylakteriebeskyttelse forbliver aktive.
+spell.chronomancyDisabled,Kronomanti er slået fra i Indstillinger.
+spell.conjurationDisabled,Besværgelse er slået fra i Indstillinger.
+spell.necromancyDisabled,Nekromanti er slået fra i Indstillinger.
+banking.unified.repayLoansFirst,"Tilbagebetal dine aktive banklån, før du deaktiverer Samlet bank."
+menu.dep.needMorrowind,Kræver Morrowind Data Files
+menu.dep.needLighting,Kræver forbedret belysning
+menu.dep.needAi,Kræver forbedret AI
+menu.dep.needEnhancedUi,Kræver forbedret brugerflade
+menu.settings.searchStored,Inaktive / kun gemte indstillinger ({n})
+prof.page.stores.uncountedOffline,Materialer fra bytte eller butikker lægges i dit Lager som løse varer og kan bruges ved håndværksstationer.
+grimoire.overhaul.name,DFF Grimoire
+grimoire.overhaul.blurb,"Forbedret brugerflade klædt i pergament, mørkt træ, røde segl og glasampuller."
+grimoire.opt.pages,Sider
+grimoire.opt.pages.cream,Cremefarvet side
+grimoire.opt.pages.scroll,Solbrun skriftrulle
+grimoire.opt.backdrop,Baggrund
+grimoire.opt.backdrop.desk,Skrivebordet
+grimoire.opt.backdrop.map,Kortet
+grimoire.opt.vitals,Vitaler
+grimoire.opt.vitals.upright,Opretstående ampuller
+grimoire.opt.vitals.row,Ampuller på række
+grimoire.opt.spellbook,Tryllebog
+grimoire.opt.spellbook.book,Grimoire-bog
+grimoire.opt.spellbook.pack,GrimoireUI’s egen
+grimoire.opt.dial,Fanedrejeskive
+grimoire.opt.dial.classic,Klassiske ikoner
+grimoire.opt.dial.pack,Grimoire-malerier
+grimoire.levelup.attributes,Egenskaber
+grimoire.levelup.skills,Færdigheder
+grimoire.spellbook.scrollUp,Rul besværgelserne op
+grimoire.spellbook.scrollDown,Rul besværgelserne ned
+grimoire.dial.skills,Færdigheder
+grimoire.dial.items,Genstande
+grimoire.dial.map,Kort
+grimoire.dial.magic,Magi
+features.fatigueMode.title,Trætheds- og udholdenhedsmodel
+features.fatigueMode.note,"Vælg hvordan Træthed opfører sig i kamp og bevægelse. „Kampudholdenhed“ giver faste slag- og blokeringsomkostninger, realtidsgendannelse, overlevelsesloft og en kort „Forpustet“-lås ved 0 uden kollaps på land. „Kampudholdenhed (Let)“ giver lavere omkostninger, hurtigere gendannelse og gratis sprint uden for kamp. „Klassisk+“ beholder den tidligere mildere model. „Klassisk DFU“ gendanner de oprindelige regler."
+features.fatigueMode.classic,Klassisk DFU
+features.fatigueMode.classicPlus,Klassisk+
+features.fatigueMode.light,Kampudholdenhed (Let)
+features.fatigueMode.combat,Kampudholdenhed
+combat.stamina.winded,Forpustet
+combat.stamina.drained,Drænet
+menu.settings.diffPreset.note,"Indstiller kampdødelighed, regional risiko, trusselsskalering, taktisk bedøvelse, fjendegrupper, egenskaber samt trætheds- og udholdenhedsmodel samlet."
+housing.offline.leaveFirst,"Forlad dit hjem, før du deaktiverer „Spillerbolig (Offline)“."
+housing.offline.chestsRescuedWagon,{count} genstand(e) fra dine hjemmekister blev sikkert flyttet til din vogn.
+housing.offline.chestsRescuedPack,{count} genstand(e) fra dine hjemmekister blev sikkert flyttet til din oppakning.
+starfall.offline.pausedWarning,"De faldne stjerner bliver tavse — Morwens fortælling er sat på pause, mens „Stjernefald (Offline)“ er slået fra."
+combat.stamina.overEncumberedSprint,For tungt lastet til at løbe.

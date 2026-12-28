@@ -7425,7 +7425,7 @@ menu.settings.preset.high,"Alta"
 menu.settings.preset.low,"Bassa"
 menu.settings.preset.medium,"Media"
 menu.settings.preset.name,"Preimpostazione qualità"
-menu.settings.preset.note,"View distance, grass, clouds, ground sharpness, water, wet ground, windows and steady shadows."
+menu.settings.preset.note,"Distanza visiva, erba, nuvole, acqua, terreno bagnato, illuminazione, ombre, finestre e post-elaborazione."
 menu.settings.preset.ultra,"Ultra"
 menu.settings.reset,"Ripristina tutto ai valori predefiniti"
 menu.settings.resetBody,"Ogni impostazione e mod torna al suo valore predefinito. Interfaccia, dimensione del testo e assegnazioni dei tasti restano."
@@ -13497,3 +13497,59 @@ market.offline.mastersWork,Opera del maestro
 market.offline.noHistory,Nessun prezzo registrato finora.
 market.offline.recentTrades,Acquisti recenti
 market.offline.empty,Nessuna merce corrisponde ai filtri.
+necro.law.lichHammerfell,"Profanatore degli antenati! Per Tu'whacca, abbattete quel demonio empio!"
+necro.law.lichStreet,"Un empio Lich cammina per le nostre strade! Guardie, date l'allarme!"
+necro.law.minionsHammerfell,Sacrilegio! Un negromante e i suoi cadaveri ambulanti profanano la nostra città!
+necro.law.minionsStreet,Guardie! Negromanzia in piazza! Uccidete gli abomini!
+necro.law.mildLich,I cittadini indietreggiano terrorizzati dal tuo aspetto innaturale e sussurrano per chiamare la guardia.
+necro.law.mildMinions,Gli abitanti sbarrano le porte davanti ai tuoi morti viventi e ti avvertono di andartene.
+lichdom.disabledNotice,La Negromanzia è attualmente disattivata nelle Impostazioni. Lo stato di Lich esistente e la protezione del filatterio restano attivi.
+spell.chronomancyDisabled,La Cronomanzia è disattivata nelle Impostazioni.
+spell.conjurationDisabled,L'Evocazione è disattivata nelle Impostazioni.
+spell.necromancyDisabled,La Negromanzia è disattivata nelle Impostazioni.
+banking.unified.repayLoansFirst,Estingui i tuoi prestiti bancari attivi prima di disattivare la Banca unificata.
+menu.dep.needMorrowind,Richiede i file Morrowind Data Files
+menu.dep.needLighting,Richiede illuminazione migliorata
+menu.dep.needAi,Richiede IA migliorata
+menu.dep.needEnhancedUi,Richiede interfaccia migliorata
+menu.settings.searchStored,Impostazioni inattive / solo salvate ({n})
+prof.page.stores.uncountedOffline,I materiali raccolti o acquistati nei negozi vanno nei tuoi Depositi come scorte sfuse e possono essere usati alle stazioni di creazione.
+grimoire.overhaul.name,DFF Grimoire
+grimoire.overhaul.blurb,"Interfaccia migliorata vestita di pergamena, legno scuro, sigilli rossi e fiale di vetro."
+grimoire.opt.pages,Pagine
+grimoire.opt.pages.cream,Pagina crema
+grimoire.opt.pages.scroll,Pergamena ambrata
+grimoire.opt.backdrop,Sfondo
+grimoire.opt.backdrop.desk,La scrivania
+grimoire.opt.backdrop.map,La mappa
+grimoire.opt.vitals,Parametri vitali
+grimoire.opt.vitals.upright,Fiale verticali
+grimoire.opt.vitals.row,Fiale in fila
+grimoire.opt.spellbook,Libro degli incantesimi
+grimoire.opt.spellbook.book,Libro grimorio
+grimoire.opt.spellbook.pack,Proprio di GrimoireUI
+grimoire.opt.dial,Quadrante schede
+grimoire.opt.dial.classic,Icone classiche
+grimoire.opt.dial.pack,Dipinti del grimorio
+grimoire.levelup.attributes,Attributi
+grimoire.levelup.skills,Abilità
+grimoire.spellbook.scrollUp,Scorri gli incantesimi verso l’alto
+grimoire.spellbook.scrollDown,Scorri gli incantesimi verso il basso
+grimoire.dial.skills,Abilità
+grimoire.dial.items,Oggetti
+grimoire.dial.map,Mappa
+grimoire.dial.magic,Magia
+features.fatigueMode.title,Modello di fatica e vigore
+features.fatigueMode.note,"Scegli come funziona la Fatica in combattimento e movimento. Vigore di combattimento aggiunge costi fissi per armi e parate, rigenerazione in tempo reale, tetto riserva di sopravvivenza e un breve blocco «Senza fiato» a 0 senza collasso a terra. Vigore di combattimento (Leggero) riduce i costi, accelera la rigenerazione e rende gratuito lo scatto fuori dal combattimento. Classico+ mantiene il modello più morbido precedente. Classico DFU ripristina le regole originali."
+features.fatigueMode.classic,Classico DFU
+features.fatigueMode.classicPlus,Classico+
+features.fatigueMode.light,Vigore di combattimento (Leggero)
+features.fatigueMode.combat,Vigore di combattimento
+combat.stamina.winded,Senza fiato
+combat.stamina.drained,Prosciugato
+menu.settings.diffPreset.note,"Imposta insieme letalità, rischio regionale, scalatura della minaccia, barcollamento tattico, gruppi nemici, tratti e modello di fatica e vigore."
+housing.offline.leaveFirst,Esci dalla tua casa prima di disattivare «Abitazioni giocatore (Offline)».
+housing.offline.chestsRescuedWagon,{count} oggetto/i dai forzieri di casa sono stati spostati al sicuro sul tuo carro.
+housing.offline.chestsRescuedPack,{count} oggetto/i dai forzieri di casa sono stati spostati al sicuro nel tuo zaino.
+starfall.offline.pausedWarning,Le stelle cadute tacciono — la missione di Morwen resta in pausa finché «Pioggia di stelle (Offline)» è disattivata.
+combat.stamina.overEncumberedSprint,Troppo carico per correre.

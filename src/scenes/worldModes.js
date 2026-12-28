@@ -36,6 +36,9 @@ import { builtinChainSpells } from '../systems/spell/chainSpell.js';
 import { isTacticalPaused, isTacticalSimPaused, exitTacticalPause } from '../player/tacticalPause.js';
 import { closeUnitInspect } from '../ui/bestiary/inspectModal.js';
 import { clearAllCorpses } from '../systems/necromancy/corpseRegistry.js';
+import { hasOpenNecroViolation, checkSettlementInfraction } from '../systems/necromancy/cityLaw.js';
+import { racialSuppressCrime } from '../systems/lycanthropy.js';
+import { isInvisible } from '../systems/effects.js';
 import { chronomancyEnabled, builtinChronomancySpells } from '../systems/skills/builtinChronomancy.js';
 import { conjurationEnabled, builtinConjurationSpells } from '../systems/skills/builtinConjuration.js';
 import { expandedSpellsEnabled, builtinExpandedSpells } from '../systems/spell/builtinExpandedSpells.js';
@@ -177,13 +180,15 @@ import { createExteriorFoes } from './exteriorFoes.js'; import { INTERIOR_CLEAR 
 import { combatSimScale, stepCombatTime } from '../combat/combatFeel.js';
 import { isTacticalConsuming, stepTacticalConsume, resetTacticalConsume, TACTICAL_CONSUME_HARM_TAIL_MS } from '../combat/tacticalConsume.js';
 import { isTacticalCasting, resetTacticalCast } from '../combat/tacticalCast.js';
+import { isPlayerBlocking } from '../combat/activeBlock.js';
+import { stepCombatStamina, noteStaminaSpend, isCombatStaminaActive, isEntityTransformedWerecreature } from '../combat/combatStamina.js';
 import { createCityGuards } from './cityGuards.js';   // ROAD-B: SpawnCityGuards' INDOOR arm needs a watch pool in the building
 import { createDroppedLoot, droppedLootHooks, containerDropPos } from './droppedLoot.js';
 import { createDroppedTorches } from './droppedTorches.js';   // HT1: the interior's dropped torches   // ID1: the interior's own ground pile; G5: its DaggerfallLoot identity
 import { sparedByPlayer } from '../combat/friendlyFire.js';   // AUDIT CC-B6: the thrown torch's pass
 import { createHitEffects } from './hitEffects.js';   // HE1: EnemyBlood.ShowBloodSplash, the fourth host
 import { hitSoundFor, ENEMY_HIT_VOLUME, PLAYER_HIT_VOLUME } from '../systems/soundClips.js';   // IF: the blow that lands on the player indoors   // AUDIT 58: DFU's two hit volumes
-import { entityIsParalyzed } from '../systems/effects.js';   // AUDIT 39r: the S19 gate is host-agnostic in DFU - the interior arm owes it too
+import { entityIsParalyzed, isEntityWaterWalking } from '../systems/effects.js';   // AUDIT 39r: the S19 gate is host-agnostic in DFU - the interior arm owes it too
 import { knockedDown, playerStaggerLocked } from '../systems/blowEffects.js';   // TELL6e: knocked down, no swing
 import { flashPlayerDamage } from '../ui/damageFlash.js';   // AUDIT 39r: ShowPlayerDamage - an arrow indoors comes through the same door as a blow
 import { sensesContext, subscribeFoePools } from './shared.js';   // IF: the one senses builder every pool is handed; AUDIT 58: and the magic-round fan-out both of them owe
@@ -419,7 +424,7 @@ import { hallPlaquePlan, PLAQUE_MODEL, PLAQUE_BARE_MODEL } from '../world/arena/
 import { bannerKeyOf } from './hallBanners.js';   // CROWN-HALL: the throne room's cloth, keyed as the street's
 import { HOME_ENTRIES, homePriceOk, homeOnlinePrice, rentCost, rentDaysLeft, HOME_PRICE_STEP, HOME_PRICE_MIN, HOME_PRICE_MAX } from '../net/homeLaw.js';   // HOME-PRICE: what a home costs online
 import { isOfflineHousingActive } from '../systems/uiPrefs.js';
-import { isOfflineHouseOwned } from '../systems/offlineHomes.js';
+import { isOfflineHouseOwned, offlineHomeStands } from '../systems/offlineHomes.js';
 import { getTempleCultDoorSubtitle, createSanctuaryInteriorEntry, spawnCultInteriorGuardians, reattachCultInteriorGuardians, isPlayerCultSiteOwned, interiorCultAltarTargets, interiorCultAltarHoverName, activateInteriorCultAltar } from './apotheosisCultHost.js';
 import { createMiniDungeonInteriorEntry, spawnMiniDungeonInteriorFoes, watchMiniDungeonInteriorFoes, mapMiniDungeonContainers } from './miniDungeons/miniDungeonInterior.js';
 import { getMiniLocationBlueprint } from '../systems/miniDungeons/miniDungeonCatalog.js';
@@ -1599,10 +1604,11 @@ export function createWorldModes(host) {
       }
     } finally { _inExhaustion = false; }
   }
-  const drainInteriorFatigue = (n) => {
+  const drainInteriorFatigue = (n, meta = null) => {
     if (n <= 0) return;
     playerEntity.fatigue = clampFatigue(playerEntity, (playerEntity.fatigue ?? 0) - n);   // AUDIT C&C N5: SetFatigue's clamp, the ceiling too
-    if (playerEntity.fatigue <= 0 && playerEntity.health > 0) onExhaustedInterior();
+    noteStaminaSpend(playerEntity, n, meta);
+    if (playerEntity.fatigue <= 0 && playerEntity.health > 0 && !isCombatStaminaActive()) onExhaustedInterior();
   };
   const presentInteriorDeath = () => {
     host.csaOnPlayerDeath?.();   // CSA-J (the audit): PlayerEntity.OnDeath -> ComeSailAway.OnPlayerDeath, indoors too
@@ -1965,6 +1971,7 @@ export function createWorldModes(host) {
     return null;
   }
   const decorTool = createDecorTool({
+    offline: !isOnlinePage(),
     doc: typeof document !== 'undefined' ? document : null, win: typeof window !== 'undefined' ? window : null,
     canvas, touch: isTouchDevice(), renderer, pool: interiorDecor, names: decorNames,
     room: () => decorRoomHere(), scanDeps: () => decorScanDepsHere(),
@@ -2375,7 +2382,7 @@ export function createWorldModes(host) {
   function makeInteriorFoes(ctx) {
     return createExteriorFoes({
       renderer, collider: ctx.collider, nav: interiorNav, fetchBytes, getTexture, uploadRecordFrame,   // INDOOR-WATCH: the room's mesh
-      playerEntity, audio,
+      playerEntity, playerMotor: player, audio,
       // AUDIT 63 F42 (review round): ObstacleCheck's
       // GetComponent<DaggerfallActionDoor>() arm (EnemyMotor.cs:1158-1171),
       // which F36 wired in the dungeon and DEFERRED here on the open
@@ -2582,7 +2589,7 @@ export function createWorldModes(host) {
   function makeInteriorGuards(ctx) {
     return createCityGuards({
       renderer, collider: ctx.collider, nav: interiorNav, fetchBytes, getTexture, uploadRecordFrame,   // INDOOR-WATCH: the room's mesh
-      playerEntity, audio, shake: (k) => host.shakeCamera?.(k),   // AUDIT TELL H6: a watchman indoors staggered by my blow
+      playerEntity, playerMotor: player, audio, shake: (k) => host.shakeCamera?.(k),   // AUDIT TELL H6: a watchman indoors staggered by my blow
       // AUDIT 63 F42: makeInteriorFoes' dep, on the pool standing
       // beside it and over the same collider - ObstacleCheck is
       // EnemyMotor's, so it runs for a watchman in a shop exactly as
@@ -2678,6 +2685,8 @@ export function createWorldModes(host) {
   let interiorCabin = null;   // SAILING-CABINS: this boat's private room, never the bank's scene - WAGONS1: or the caravan's (systems/caravanRoom.js; isCaravanRoom tells them apart)
   let interiorCultSanctuary = null;
   let interiorMiniDungeon = null;
+let _nextInteriorNecroLawMs = 0;
+let _lastInteriorNecroAlertMs = 0;
   /** WAGONS1: the private room's scene-cache name - a ship cabin's by its boat, the caravan's one a character. */
   const privateRoomSceneName = (room) => (isCaravanRoom(room) ? CARAVAN_SCENE_NAME : cabinSceneName(room.uid));
   /** GetNameBankOfCurrentRegion (PlayerGPS.cs:421-427) - F016. An
@@ -9645,6 +9654,8 @@ export function createWorldModes(host) {
     interiorCabin = null;
     interiorCultSanctuary = null;
     interiorMiniDungeon = null;
+    _nextInteriorNecroLawMs = 0;
+    _lastInteriorNecroAlertMs = 0;
     interiorHome = null;   // HOME1: and the visit's home with it
     interiorSeatHall = null;   // SEAT-HALL
     _seatHallVisit = false;   // AUDIT SEATS-3 C2: and the visit's latch
@@ -11354,6 +11365,22 @@ export function createWorldModes(host) {
     if (gambitLeanNow) cam.pos = gambitLeanNow.eye;
     const lookFwd = gambitLeanNow?.fwd ?? fwd;
     stepCombatTime(dt, { paused: overlayHeld });
+    stepCombatStamina(dt, {
+      entity: playerEntity,
+      paused: overlayHeld || !!playerEntity.isResting || !!playerEntity.isLoitering,
+      inCombat: (mode === 'dungeon' ? !!dungeonCtx?.enemiesNearby?.() : interiorEnemiesNearby()) || playerHarmedWithin(TACTICAL_CONSUME_HARM_TAIL_MS),
+      blocking: isPlayerBlocking(),
+      sprinting: !!player.isRunning && !player.riding && !player.standing,
+      standing: !!player.standing,
+      climbing: !!player.climb?.isClimbing,
+      swimming: !!(player?.swimming || player?.isPlayerSwimming),
+      waterWalking: !!isEntityWaterWalking(playerEntity),
+      riding: !!player.riding,
+      isWerewolf: isEntityTransformedWerecreature(playerEntity),
+      timeScale: 1,
+      nowMin: worldMinutes(),
+      onSwimExhausted: () => (mode === 'dungeon' ? dungeonCtx?.onSwimExhausted?.() : onExhaustedInterior()),
+    });
     stepTacticalConsume(dt, {
       paused: overlayHeld,
       entity: playerEntity,
@@ -11906,6 +11933,56 @@ export function createWorldModes(host) {
     if (interiorGuards && interiorCtx) {
       const _guardBatches = interiorGuards.update(foeDt, player.pos, cam.pos,   // WINFOE1: the watch keeps its clock under a window too (QUEST-POPUP-PAUSE: not under a quest box offline)
         _interiorSenses(), { canvas, proj, view, eye: mwv.eye });
+      if (!overlayHeld && mode === 'interior' && interiorBuilding) {
+        const nowMs = performance.now();
+        if (nowMs >= _nextInteriorNecroLawMs) {
+          _nextInteriorNecroLawMs = nowMs + 1000;
+          const privateSpace =
+            !!interiorHome ||
+            !!interiorCabin ||
+            !!interiorMiniDungeon ||
+            !!interiorCultSanctuary ||
+            houseOwnedAt(interiorBuilding, interiorBuilding.buildingKey);
+          const hasWitness =
+            Array.isArray(interiorCtx.people) &&
+            interiorCtx.people.some((pn) => pn && !pn.dead && !pn.hostile);
+          if (
+            !privateSpace &&
+            hasWitness &&
+            !playerEntity.arrested &&
+            !host.arrestFlow?.inCourt?.() &&
+            (playerEntity.health ?? 0) > 0 &&
+            !racialSuppressCrime(playerEntity) &&
+            !isInvisible(playerEntity) &&
+            hasOpenNecroViolation(playerEntity, { isInsideSettlement: true })
+          ) {
+            const prevCrime = playerEntity.crimeCommitted || 0;
+            let alertMsg = null;
+            const regName = REGION_NAMES[interiorBuilding.regionIndex] ?? 'Daggerfall';
+            const necroInf = checkSettlementInfraction(playerEntity, {
+              isInsideSettlement: true,
+              regionName: regName,
+              crimeAlertSink: (msg) => { alertMsg = msg; },
+            });
+            if (necroInf.infraction) {
+              if (alertMsg && (!prevCrime || prevCrime !== necroInf.crime || nowMs - _lastInteriorNecroAlertMs >= 15000)) {
+                _lastInteriorNecroAlertMs = nowMs;
+                say(alertMsg);
+              }
+              if (necroInf.isHostile && !interiorGuards.anyWatchStanding?.()) {
+                const b = interiorBuilding;
+                const eligible = !!b && (!!b.insideOpenShop || b.buildingType === BUILDING_TYPES.Tavern || isResidence(b.buildingType));
+                interiorGuards.spawnCityGuards(true, {
+                  playerFeet: [...player.pos],
+                  playerFwd: [Math.sin(cam.yaw), 0, Math.cos(cam.yaw)],
+                  pool: [],
+                  interior: { doors: interiorCtx.doors, origin: interiorCtx.parentPt(0, 0, 0), eligible },
+                }).catch((e) => console.error('[guards]', e));
+              }
+            }
+          }
+        }
+      }
       // AUDIT 63 F42: the foe pool's arm, beside the drive that owns
       // it - Knight_CityWatch is a CanOpenDoors mobile
       // (EnemyBasics.cs), so a watchman chasing the player through a
@@ -11982,14 +12059,14 @@ export function createWorldModes(host) {
       if (isBowWeapon(interiorWeapon.playerWeapon.weapon)) {
         const shot = { summoned: false };   // STUCK-ARROWS: DFU's isArrowSummoned, carried by the shaft
         if (spendAmmoFor(playerEntity.items, interiorWeapon.playerWeapon.weapon, shot)) {
-          drainInteriorFatigue(swingFatigueCost(interiorWeapon.playerWeapon.weapon, playerEntity));
+          if (!interiorWeapon.playerWeapon.techniqueBlow) drainInteriorFatigue(swingFatigueCost(interiorWeapon.playerWeapon.weapon, playerEntity, { offHand: !!interiorWeapon.playerWeapon.offStrike }), { combatAction: true });
           tallySwingSkills(playerEntity, interiorWeapon.playerWeapon.weapon, interiorWeapon.playerWeapon.blowWeight);
           interiorArrows.fire(player.eye, eyeDir(), { fromPlayer: true, weapon: interiorWeapon.playerWeapon.weapon, muzzle: interiorWeapon.thunderlockMuzzle(fieldOfView()), summoned: shot.summoned }); interiorWeapon.noteShot?.(interiorWeapon.playerWeapon.weapon);   // SPELLFX1: the peers draw it   // FIELD-GUN17: the barrel's own offset when the hand holds the gun, null for every bow - the rig answers, the lane forks   // #64: LastBowUsed rides the shaft - the impact prices off it   // ROAD-H H1c: ArrowFlight.fire applies GetAimPosition's player arm (the bow hand), as DFU's missile does its own
         }
         continue;
       }
-      // "// Fatigue loss" - unconditional, whatever the swing meets.
-      drainInteriorFatigue(swingFatigueCost(interiorWeapon.playerWeapon.weapon, playerEntity));
+      // "// Fatigue loss" - unconditional, whatever the swing meets (skipped if a Weapon Technique already paid its cost).
+      if (!interiorWeapon.playerWeapon.techniqueBlow) drainInteriorFatigue(swingFatigueCost(interiorWeapon.playerWeapon.weapon, playerEntity, { offHand: !!interiorWeapon.playerWeapon.offStrike }), { combatAction: true });
       // IF: ...and an interior swing CAN meet an enemy now. This was
       // `envAttack` alone, on the strength of a true premise that has
       // stopped being true: with no interior pool there was never a
@@ -14529,9 +14606,9 @@ export function createWorldModes(host) {
     // question is asked (see its note at the stack's construction).
     get overlayHeld() { return (mode === 'interior' && interiorPaused()) || (mode === 'dungeon' && !!dungeonCtx?.uiOverlayActive); },
     /** CSA-J (the audit): PlayerEntity.DecreaseFatigue indoors - the mode's own door and its collapse (true: handled). */
-    drainPlayerFatigue: (n) => {
-      if (mode === 'dungeon' && dungeonCtx?.drainPlayerFatigue) { dungeonCtx.drainPlayerFatigue(n); return true; }
-      if (mode === 'interior') { drainInteriorFatigue(n); return true; }
+    drainPlayerFatigue: (n, meta = null) => {
+      if (mode === 'dungeon' && dungeonCtx?.drainPlayerFatigue) { dungeonCtx.drainPlayerFatigue(n, meta); return true; }
+      if (mode === 'interior') { drainInteriorFatigue(n, meta); return true; }
       return false;
     },
     /** AUDIT 64 F35 (review round): the same union, asked of the
@@ -14936,6 +15013,7 @@ export function createWorldModes(host) {
      *  a dungeon is loaded. THE FOUR HOSTS: this is the interior host's
      *  one seam, and both exterior hosts read it through here rather
      *  than reaching into the location themselves. */
+    inOfflineHome: () => mode === 'interior' && !isOnlinePage() && Boolean(interiorBuilding && offlineHomeStands(homeTownOf(interiorBuilding), interiorBuilding.buildingKey)),
     insideContext() {
       return {
         insideBuilding: mode === 'interior',

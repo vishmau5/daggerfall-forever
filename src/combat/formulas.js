@@ -44,6 +44,15 @@ import { equipTableOf, lowerCondition, dfuBlowWear, slotForBodyPart, EQUIP_SLOTS
 import { SHIELD_PARTS } from '../systems/armorMaterials.js';
 import { isHandWraps } from '../characters/handWrapsIds.js';   // HAND-WRAPS: the fists' weapon (a leaf)
 import { clawMetalDamage } from './clawMetal.js';   // BAL6-GAUNTLETS: the beast's claws take its gauntlets' metal
+let _exhaustedDamageMult = null;
+/**
+ * Leaf/cycle-free registration for Combat Stamina's exhausted damage multiplier (0.65 / 0.80 / 1.0).
+ * @param {((entity: any) => number) | null} fn
+ */
+export function registerExhaustedDamageMult(fn) {
+  _exhaustedDamageMult = typeof fn === 'function' ? fn : null;
+}
+
 import { totalWeight } from '../systems/inventory.js';   // EW1: ItemCollection.GetWeight, the one home for a stack's kg
 import { bestiaryMasteryDamageMult } from '../systems/bestiary/bestiaryStore.js';
 import { liveVampirism, liveUndeadCurse } from '../systems/racialLive.js';   // VU1: an import-free LEAF - vampirism.js cycles back here through loot.js
@@ -79,6 +88,13 @@ export const dice100 = (chance, roll01 = Math.random()) => Math.floor(roll01 * 1
 // stock formula stands; anything else is its answer. One registry, one
 // name per member, the mod's own install as the only writer.
 const _overrides = new Map();
+let _activeBlockDoor = null;
+export function registerActiveBlockDoor(door) {
+  _activeBlockDoor = door && typeof door === 'object' ? door : null;
+}
+export function isActiveBlockRaised() {
+  return Boolean(_activeBlockDoor?.isBlocking?.());
+}
 export function registerFormulaOverride(name, fn) { if (fn) _overrides.set(name, fn); else _overrides.delete(name); }
 /** The test seam: every override, group, language and skeletal word let go. */
 export function _resetFormulaDoors() { _overrides.clear(); _resetEnemyGroups(); _languages.length = 0; _skeletal.length = 0; }
@@ -549,7 +565,7 @@ export function weaponAttackDamage(attacker, target, damageMod, weapon, rolls = 
   }
   damage += damageModifier(liveStat(attacker, 'strength'));
   damage += getEffectiveWeaponMaterialModifier(weapon.material);   // half of the in-game display, per the source comment
-  damage += getQualityDamageModifier(weapon.quality);
+  damage += getQualityDamageModifier(weapon.itemQuality);
   if (damage < 1) damage = 0;
   damage += bonusOrPenaltyByEnemyType(attacker, target);
   damage = Math.round(damage * getMaterialDamageMultiplier(weapon?.material, target));
@@ -650,7 +666,7 @@ export function damageEquipment(attacker, target, damage, weapon, struckBodyPart
     let amount = Math.trunc((10 * damage + 50) / 100);
     if (amount === 0 && dice100(20, rolls())) amount = 1;
     let lossMult = item?.group === 'Weapons' && item.material !== undefined ? getMaterialConditionLossMultiplier(item.material) : 1.0;
-    if (item?.quality != null) lossMult *= getQualityConditionLossMultiplier(item.quality);
+    if (item?.itemQuality != null) lossMult *= getQualityConditionLossMultiplier(item.itemQuality);
     lowerCondition(item, dfuBlowWear(Math.round(amount * lossMult), rolls), owner, say);   // BALANCE1: DFU's amount, on the port's wear scale; WEAR-TWICE: twice it, WEAR-ONE: once again
   };
   hit(weapon, attacker);
@@ -665,7 +681,7 @@ export function damageEquipment(attacker, target, damage, weapon, struckBodyPart
   }
 }
 
-export function calculateAttackDamage(attacker, target, { weapon = null, wraps: wrapsIn = null, damageMod = 0, toHitMod = 0, backstabChance = 0, weaponAnimTime = 0, rolls = Math.random, dfRand = rand, onMonsterHit = null, onInflictPoison = null, say = null, enchantCtx = null, playerReflexes = null, unaware = false, blowInfo = null, blowShare = null, blowWeight = 1 } = {}) {
+export function calculateAttackDamage(attacker, target, { weapon = null, wraps: wrapsIn = null, damageMod = 0, toHitMod = 0, backstabChance = 0, weaponAnimTime = 0, rolls = Math.random, dfRand = rand, onMonsterHit = null, onInflictPoison = null, say = null, enchantCtx = null, playerReflexes = null, unaware = false, blowInfo = null, blowShare = null, blowWeight = 1, parried = false } = {}) {
   if (!attacker || !target) return 0;
   // HAND-WRAPS (bible/05-Combat/Hand-Wraps.md): the Hand Wraps' blow is the fists' - either core, the report and the
   // listeners see no weapon. What the wraps carry rides beside it: their lines (`wraps`, to the blow modifiers and the
@@ -688,6 +704,9 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   const notes = {
     critical: false,
     backstab: false,
+    riposte: false,
+    parried: Boolean(parried),
+    struckPart: -1,
     hit: false,
     ineffective: false,
     sure: sureHits(),   // SURE-HITS (sureHits.js): this blow lands without a roll
@@ -736,6 +755,8 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
     blowShare = (d) => sureDamage(own ? own(d) : d, notes.share);
   }
   const report = (damage) => {
+    notes.struckPart = struckPart;
+    notes.parried = Boolean(parried);
     if (damage > 0) {
       const bm = bestiaryMasteryDamageMult(attacker, target);
       if (bm !== 1) damage = Math.max(1, Math.round(damage * bm));
@@ -777,7 +798,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // WIDGET-RECOIL (FIELD BUGS 2026-10-03, SlipperyPeasant: "I think the recoil module isnt working either"): a core
   // that rolls its own part hands it back (`onStruck`) - PCAAO's, on by default, rolled one the tail never saw, so the
   // struck hook said -1 on every blow and the Shield Widget's "Attack On Shield" Recoil (its default) never fired
-  const overridden = core ? core(attacker, target, { weapon, wraps, damageMod, toHitMod, backstabChance, weaponAnimTime, rolls, dfRand, onMonsterHit, onInflictPoison, say, playerReflexes, notes, onStruck: (part) => (struckPart = part), unaware, blowShare }) : undefined;
+  const overridden = core ? core(attacker, target, { weapon, wraps, damageMod, toHitMod, backstabChance, weaponAnimTime, rolls, dfRand, onMonsterHit: parried ? null : onMonsterHit, onInflictPoison: parried ? null : onInflictPoison, say, playerReflexes, notes, onStruck: (part) => (struckPart = part), unaware, blowShare, parried, bypassMaterialImmunity: Boolean(weapon?.apotheosisGodWeapon || conjMod?.bypassMaterialImmunity) }) : undefined;
   let damage = 0;
   // TWO-HANDS (AUDIT, bible/05-Combat/Two-Hands.md): THE BLOW'S SHARE - the off hand's (handsLaw.js offHandDamage), a
   // function of the rolled damage - laid where the blow is rolled, before anything reads it: in the stock core ahead of
@@ -922,7 +943,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // poison ONCE and clears it from the weapon (the source's
   // weapon.poisonType = Poisons.None, inside the weapon branch after
   // backstab). onInflictPoison = the scene's InflictPoison seam.
-  if (weapon && damage > 0 && (weapon.poisonType ?? -1) !== -1) {
+  if (weapon && damage > 0 && !parried && (weapon.poisonType ?? -1) !== -1) {
     if (onInflictPoison) onInflictPoison(attacker, target, weapon.poisonType);
     weapon.poisonType = -1;
   }
@@ -931,7 +952,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
     if (attacker.isPlayer) notes.diag.damage.strMod = damageModifier(liveStat(attacker, 'strength'));
     if (weapon) {
       notes.diag.damage.matDamageMod = getEffectiveWeaponMaterialModifier(weapon.material);
-      notes.diag.damage.qualityDamageMod = getQualityDamageModifier(weapon.quality);
+      notes.diag.damage.qualityDamageMod = getQualityDamageModifier(weapon.itemQuality);
     }
     notes.diag.damage.enemyTypeMod = bonusOrPenaltyByEnemyType(attacker, target);
     notes.diag.damage.backstabApplied = Boolean(notes.backstab);
@@ -939,7 +960,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   }
   // FormulaHelper.cs:699-701: the equipment damages at the TAIL with
   // the clamped value, whatever the hit rolled.
-  damageEquipment(attacker, target, damage, weapon, struck, { rolls, say });
+  if (!parried) damageEquipment(attacker, target, damage, weapon, struck, { rolls, say });
   }   // PCO1: the stock core ends here; the tail is the callers' law
   // Necromancy MINION_PROFILES: target vulnerabilities/resistances & attacker on-hit effects (runs after both stock and PCAAO cores)
   const tgtProfile = target?.profile ?? target?.entity?.profile;
@@ -962,7 +983,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
     }
   }
   const atkProfile = attacker?.profile ?? attacker?.entity?.profile;
-  if (atkProfile && damage > 0 && target && (!notes.sure || rolls() < notes.share)) {
+  if (atkProfile && damage > 0 && target && !parried && (!notes.sure || rolls() < notes.share)) {
     if (atkProfile.diseaseOnHit && rolls() < 0.25) {
       target.diseased = true;
       target.activeEffects = target.activeEffects || [];
@@ -1010,10 +1031,38 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   if (damage > 0 && attacker.isPlayer && !attacker.peer) {
     const k = mentorGearScale(attacker);
     if (k < 1) damage = Math.max(1, Math.round(damage * k));
+    if (_exhaustedDamageMult) {
+      const ex = _exhaustedDamageMult(attacker);
+      if (Number.isFinite(ex) && ex > 0 && ex < 1) {
+        damage = Math.max(1, Math.round(damage * ex));
+        if (notes.diag?.damage) notes.diag.damage.exhaustedMult = ex;
+      }
+    }
   }
   if (damage > 0 && target?.isPlayer && !target.peer && !attacker.isPlayer) {
     const m = mentorDamageTakenMult(target);
     if (m > 1) damage = Math.max(1, Math.round(damage * m));
+  }
+  // W2b: Timed Riposte — single multiplier lift (1.5x max, never double-stacks with PCAAO crit), melee non-peer non-Archery only
+  if (
+    attacker.isPlayer
+    && !attacker.peer
+    && !target?.isPlayer
+    && damage > 0
+    && (!weapon || weaponSkillUsed(weapon.templateIndex) !== SKILLS.Archery)
+    && _activeBlockDoor?.isRiposteReady?.()
+  ) {
+    const curCrit = Number(notes.diag?.damage?.critDamMulti) || 1;
+    if (curCrit < 1.5) {
+      damage = Math.max(1, Math.round(damage * (1.5 / curCrit)));
+    }
+    notes.critical = true;
+    notes.riposte = true;
+    if (notes.diag?.damage) {
+      notes.diag.damage.critDamMulti = Math.max(curCrit, 1.5);
+      notes.diag.damage.riposte = true;
+    }
+    _activeBlockDoor.consumeRiposte?.();
   }
   // TELL1 (bible/12-Enhanced-AI/Feud-Arc.md 3.2): what the TARGET takes - a staggered foe a quarter more - after either
   // core and every scale of the striker's, before the reports below, so they say what landed (systems/blowTaken.js)
@@ -1043,7 +1092,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // and clear a dungeon without ever being seen, or be beaten to death
   // by a Nightblade you can never see. The TRUE powers are untouched,
   // which is what the normal/true split exists for.
-  if (damage > 0) {
+  if (damage > 0 && !parried) {
     breakNormalPowerConcealment(attacker);
     if (target?.shadowBoss) {
       const atkSkill = weapon ? (weaponSkillUsed(weapon.templateIndex) ?? SKILLS.HandToHand) : SKILLS.HandToHand;
@@ -1071,7 +1120,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   if (notes.sure) blowWeight *= notes.share;   // SURE-HITS: as often as the blows used to land
   const whole = !(blowWeight < 1) || rolls() < blowWeight;
   const charged = weapon ?? wraps;   // HAND-WRAPS: the wraps' enchantment strikes with the fist
-  if (charged && isEnchantedItem(charged) && (attacker.isPlayer || damage > 0) && whole) {
+  if (charged && !parried && isEnchantedItem(charged) && (attacker.isPlayer || damage > 0) && whole) {
     damage = doItemEnchantmentPayloads(PAYLOAD.Strikes, charged, {
       entity: attacker, target, damage,
       // AUDIT 39: null, not 0 - no caller passes an enchantCtx here, and
@@ -1096,7 +1145,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // (FormulaHelper.cs:702-719). The same registered-hook shape as
   // above: artifactEffects imports this file's savingThrow chain, so
   // a direct import here would close a cycle; worldTick registers.
-  if (target?.isPlayer && !attacker.isPlayer && damage > 0) {
+  if (target?.isPlayer && !attacker.isPlayer && damage > 0 && !parried) {
     _playerStruckHook?.(attacker, target, damage);
     // SET2: and every named struck listener (Malacath's Spite of the Spurned) - the same moment, the same three words;
     // the Ring's one slot above stays its own
@@ -1108,8 +1157,8 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // conditions, and a blow that rang off the shield without hurting is
   // exactly the moment the mod wants. The struck part rides along
   // because three of the six ask whether the shield covers it.
-  if (target?.isPlayer && !attacker.isPlayer && damage > 0) damage = bfGlanceBlow(attacker, target, damage, rolls, say);   // BF-COMBAT1: a foe's landed blow may glance
-  if (target?.isPlayer && !attacker.isPlayer) {
+  if (target?.isPlayer && !attacker.isPlayer && !parried && damage > 0) damage = bfGlanceBlow(attacker, target, damage, rolls, say);   // BF-COMBAT1: a foe's landed blow may glance
+  if (target?.isPlayer && !attacker.isPlayer && !parried) {
     _attackOnPlayerHook?.(attacker, target, damage, struckPart);
   }
   // AUDIT SET M2: MY BLOW, LANDED - every named strike listener told the blow's FINAL damage at a foe (after either

@@ -1,10 +1,13 @@
 // @ts-check
 // Stage 3: Vermintide-inspired Active Block, Timed Parry, Shove, and Stamina Shield Pips.
+import { portStamina } from './bunnyfall/dodgeCost.js';   // the port's own stamina prices: the Classic+ mode's
 import { getPref } from '../systems/uiPrefs.js';
 import { registerModernMouseReader } from '../ui/input.js';
 import { WEAPON_TYPES, isGunType, weaponTypeForItem } from './fpsWeapon.js';
-import { getItemHands } from '../systems/equip.js';
+import { getItemHands, EQUIP_SLOTS } from '../systems/equip.js';
 import { ITEM_HANDS } from '../characters/equipTable.js';
+import { isShieldTemplate } from '../systems/armorMaterials.js';
+import { registerActiveBlockDoor } from './formulas.js';
 import { kickFx } from './technique/techniqueFx.js';
 import { forceStaggerFoe } from '../ai/tactics.js';
 import { applyPlayerStagger, playerStaggerLocked } from '../systems/blowEffects.js';
@@ -14,6 +17,18 @@ import { t } from '../systems/textManager.js';
 import { triggerHitstop, triggerSlowMo } from './combatFeel.js';
 import { maxFatigue } from '../systems/statMods.js';
 import { racialBlockFatigueMult } from '../systems/racialOverhaulData.js';
+import {
+  isCombatStaminaActive,
+  isStaminaWinded,
+  noteLockedActionAttempt,
+  noteStaminaSpend,
+  clearStaminaDelay,
+  resetCombatStamina,
+  effectiveMaxFatigue,
+  combatBlockHitCost,
+  combatShoveCost,
+  combatParryRestore,
+} from './combatStamina.js';
 import { isTacticalConsuming } from './tacticalConsume.js';
 import { crosshairCentreY } from '../ui/hud/hudCrosshair.js';
 import { multiply } from '../world/mat4.js';
@@ -116,9 +131,14 @@ export const BLOCK_PROFILES = Object.freeze({
   }),
 });
 
+function isShieldItem(shield) {
+  if (!shield) return false;
+  return Boolean(shield.isShield || isShieldTemplate(shield.templateIndex));
+}
+
 function isTwoHandedMelee(weapon) {
   if (!weapon) return false;
-  if ((weapon.hands ?? 0) === 2 || weapon.twoHanded) return true;
+  if ((weapon.hands ?? 0) === ITEM_HANDS.Both || weapon.twoHanded) return true;
   try {
     if (getItemHands(weapon) === ITEM_HANDS.Both) return true;
   } catch { /* minimal mock item */ }
@@ -142,6 +162,7 @@ export function blockProfileFor(entity = null, weapon = null, shield = null, {
   staggerLocked = false,
 } = {}) {
   if (sheathed || casting || climbing || paralyzed || staggerLocked || playerStaggerLocked() || isTacticalConsuming()) return null;
+  if (entity?.isInBeastForm) return null;
   if (weapon) {
     const wt = weaponTypeForItem(weapon);
     if (wt === WEAPON_TYPES.Bow || isGunType(wt)) return null;
@@ -151,12 +172,15 @@ export function blockProfileFor(entity = null, weapon = null, shield = null, {
     const kind = bfAB.abGuardKind(entity, weapon, shield, !!weapon && isTwoHandedMelee(weapon));
     return kind ? bfAB.abProfile(kind, shield, BLOCK_PROFILES) : null;
   }
-  if (shield?.isShield) {
+  if (isShieldItem(shield)) {
     const idx = Number(shield.templateIndex) | 0;
     if (idx === 109) return BLOCK_PROFILES.buckler;
     if (idx === 110) return BLOCK_PROFILES.round;
     return BLOCK_PROFILES.heavyShield;
   }
+  if (!weapon) return null;
+  const wt = weaponTypeForItem(weapon);
+  if (wt === WEAPON_TYPES.Bow || isGunType(wt)) return null;
   if (isTwoHandedMelee(weapon)) return BLOCK_PROFILES.twoHanded;
   return BLOCK_PROFILES.oneHanded;
 }
@@ -174,6 +198,7 @@ const _state = {
   flashTimer: 0, // >0: golden parry flash, <0: red guardbreak flash
   prevInputHeld: false,
   prevAttackHeld: false,
+  windedBlockFlash: 0,
   shieldEquipped: false,
   parryRearmCooldown: 0,
   parriedThisBlock: false,
@@ -199,13 +224,21 @@ const _visOut = {
 
 function entityMaxFatigue(entity) {
   if (!entity) return 6400;
-  const mf = Number(entity.maxFatigue);
-  if (Number.isFinite(mf) && mf > 0) return mf;
   try {
     const computed = maxFatigue(entity);
     if (Number.isFinite(computed) && computed > 0) return computed;
   } catch { /* fallback below */ }
+  const mf = Number(entity.maxFatigue);
+  if (Number.isFinite(mf) && mf > 0) return mf;
   return 6400;
+}
+
+function isDualWielding(entity) {
+  const slots = entity?.equip?.slots;
+  if (!slots) return false;
+  const r = slots[EQUIP_SLOTS.RightHand];
+  const l = slots[EQUIP_SLOTS.LeftHand];
+  return Boolean(r && l && r.group === 'Weapons' && l.group === 'Weapons');
 }
 
 /** Per-frame update called from weaponRig.frame(). Zero heap allocations. */
@@ -224,13 +257,16 @@ export function stepActiveBlock(dt, {
 } = {}) {
   const stepDt = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.1) : 0;
 
-  if (_state.recoil > 0) _state.recoil = Math.max(0, _state.recoil - stepDt * 4.8);
-  if (_state.shovePulse > 0) _state.shovePulse = Math.max(0, _state.shovePulse - stepDt * 4.5);
-  if (_state.shoveCooldown > 0) _state.shoveCooldown = Math.max(0, _state.shoveCooldown - stepDt);
-  if (_state.riposteRemaining > 0) _state.riposteRemaining = Math.max(0, _state.riposteRemaining - stepDt);
-  if (_state.parryRearmCooldown > 0) _state.parryRearmCooldown = Math.max(0, _state.parryRearmCooldown - stepDt);
-  if (_state.flashTimer > 0) _state.flashTimer = Math.max(0, _state.flashTimer - stepDt);
-  else if (_state.flashTimer < 0) _state.flashTimer = Math.min(0, _state.flashTimer + stepDt);
+  if (!paused) {
+    if (_state.recoil > 0) _state.recoil = Math.max(0, _state.recoil - stepDt * 4.8);
+    if (_state.shovePulse > 0) _state.shovePulse = Math.max(0, _state.shovePulse - stepDt * 4.5);
+    if (_state.shoveCooldown > 0) _state.shoveCooldown = Math.max(0, _state.shoveCooldown - stepDt);
+    if (_state.riposteRemaining > 0) _state.riposteRemaining = Math.max(0, _state.riposteRemaining - stepDt);
+    if (_state.parryRearmCooldown > 0) _state.parryRearmCooldown = Math.max(0, _state.parryRearmCooldown - stepDt);
+    if (_state.flashTimer > 0) _state.flashTimer = Math.max(0, _state.flashTimer - stepDt);
+    else if (_state.flashTimer < 0) _state.flashTimer = Math.min(0, _state.flashTimer + stepDt);
+    if ((_state.windedBlockFlash ?? 0) > 0) _state.windedBlockFlash = Math.max(0, _state.windedBlockFlash - stepDt);
+  }
 
   const enabled = activeBlockOn();
   const profile = enabled
@@ -238,7 +274,7 @@ export function stepActiveBlock(dt, {
     : null;
 
   _state.profile = profile;
-  _state.shieldEquipped = !!(shield?.isShield);
+  _state.shieldEquipped = isShieldItem(shield);
 
   const freshPress = !!inputHeld && !_state.prevInputHeld;
   const freshAttack = !!attackHeld && !_state.prevAttackHeld;
@@ -253,22 +289,29 @@ export function stepActiveBlock(dt, {
     _state.parryRemaining = 0;
     _state.parriedThisBlock = false;
   } else {
+    const cs = isCombatStaminaActive();
+    const winded = cs && isStaminaWinded();
     const fat = Number(entity?.fatigue ?? 1);
-    const canRaise = !(attacking && !_state.active) && fat > 0;
+    const canRaise = !(attacking && !_state.active) && fat > 0 && !winded;
+    if (inputHeld && !canRaise && winded) {
+      if (freshPress) noteLockedActionAttempt();
+      _state.windedBlockFlash = 0.45;
+      _state.hudFade = HUD_FADE_S;
+    }
     if (inputHeld && canRaise) {
       if (!_state.active && (freshPress || !attacking)) {
         _state.active = true;
         _state.blockElapsed = 0;
         _state.parriedThisBlock = false;
         _state.parryRemaining = _state.parryRearmCooldown <= 0 ? profile.parryWindow : 0;
-        if (entity && typeof entity.fatigue === 'number') {
-          const raiseCost = Math.max(1, Math.round(entityMaxFatigue(entity) * 0.005));   // KIT105: raising the guard costs half
+        if (!cs && entity && typeof entity.fatigue === 'number') {
+          const raiseCost = portStamina() ? Math.max(1, Math.round(entityMaxFatigue(entity) * 0.005)) : Math.max(1, Math.round(entityMaxFatigue(entity) * 0.02));   // KIT105: raising the guard costs half
           entity.fatigue = Math.max(0, entity.fatigue - raiseCost);
         }
       }
       if (_state.active) {
         _state.blockElapsed += stepDt;
-        if (entity && typeof entity.fatigue === 'number' && stepDt > 0) {   // KIT109: held, 0.5 points a second
+        if (portStamina() && entity && typeof entity.fatigue === 'number' && stepDt > 0) {   // KIT109: held, 0.5 points a second
           _state.holdOwed = (_state.holdOwed || 0) + 0.5 * 64 * stepDt;
           const take = Math.floor(_state.holdOwed);
           if (take > 0) { _state.holdOwed -= take; entity.fatigue = Math.max(0, entity.fatigue - take); }
@@ -277,15 +320,20 @@ export function stepActiveBlock(dt, {
         _state.hudFade = HUD_FADE_S;
 
         if (freshAttack && _state.shoveCooldown <= 0 && entity) {
-          const maxF = entityMaxFatigue(entity);
-          const cost = Math.max(1, Math.round(maxF * racialBlockFatigueMult(entity) * profile.shoveShare * 0.25));   // KIT105: a shove costs half
+          const cost = cs
+            ? combatShoveCost(profile, entity)
+            : portStamina() ? Math.max(1, Math.round(entityMaxFatigue(entity) * racialBlockFatigueMult(entity) * profile.shoveShare * 0.25))
+            : Math.max(1, Math.round(entityMaxFatigue(entity) * profile.shoveShare * racialBlockFatigueMult(entity)));   // KIT105: a shove costs half
           if ((Number(entity.fatigue) || 0) >= cost * 0.5) {
             entity.fatigue = Math.max(0, (Number(entity.fatigue) || 0) - cost);
+            if (cs) noteStaminaSpend(entity, cost, { inCombat: true, triggerWinded: true });
             _state.shoveCooldown = SHOVE_COOLDOWN_S;
             _state.shovePulse = 1;
             _state.parryRemaining = 0;
             shoveTriggered = true;
             kickFx({ pitch: -0.45, roll: 0.35 }, { y: -0.01 }, 1);
+          } else if (cs) {
+            noteLockedActionAttempt();
           }
         }
       }
@@ -322,6 +370,12 @@ export function consumeRiposteWindow() {
   _state.riposteRemaining = 0;
   return true;
 }
+
+registerActiveBlockDoor({
+  isBlocking: isPlayerBlocking,
+  isRiposteReady,
+  consumeRiposte: consumeRiposteWindow,
+});
 
 const _classicGlint = [1.0, 0.80, 0.34, 0];
 
@@ -551,7 +605,7 @@ export function resolveIncomingBlock({
     _state.flashTimer = 0.35;
     _state.hudFade = HUD_FADE_S;
 
-    forceStaggerFoe(foeAi, foeEntity, 1.35);
+    forceStaggerFoe(foeAi, foeEntity, 1.35, { source: 'parry' });
     if (foeAi && attackerPos && playerPos) {
       const dx = attackerPos[0] - playerPos[0];
       const dz = attackerPos[2] - playerPos[2];
@@ -562,8 +616,11 @@ export function resolveIncomingBlock({
       }
     }
 
-    const maxF = entityMaxFatigue(playerEntity);
-    playerEntity.fatigue = Math.min(maxF, (Number(playerEntity.fatigue) || 0) + Math.round(maxF * 0.06));
+    const cs = isCombatStaminaActive();
+    const maxF = cs ? effectiveMaxFatigue(playerEntity) : entityMaxFatigue(playerEntity);
+    const restore = cs ? combatParryRestore(playerEntity) : Math.round(maxF * 0.06);
+    playerEntity.fatigue = Math.min(maxF, (Number(playerEntity.fatigue) || 0) + restore);
+    if (cs) clearStaminaDelay();
 
     if (fxAt) spawnMeleeFx?.('parryBurst', fxAt);
     audio?.playOneShot?.(SOUND.Parry6, 1.0, 1.22);
@@ -589,16 +646,20 @@ export function resolveIncomingBlock({
   const mitigated = Math.max(0, Math.round(damage * effReduction));
   const remainingDamage = Math.max(0, damage - mitigated);
 
+  const cs = isCombatStaminaActive();
   const maxF = entityMaxFatigue(playerEntity);
   const maxHp = Math.max(15, Number(playerEntity.maxHealth) || 60);
   const dmgRatio = Math.min(1.5, Math.max(0.12, damage / maxHp));
-  const fatigueCost = Math.max(bfAB.abRulesOn() ? 0 : 1, Math.round(0.5 * maxF * profile.fatigueScale * 0.5 * (0.65 + dmgRatio) * (rear ? 2 : 1) * racialBlockFatigueMult(playerEntity)
+  const fatigueCost = cs
+    ? combatBlockHitCost(profile, damage, playerEntity, { rear, dual: isDualWielding(playerEntity) })
+    : Math.max(bfAB.abRulesOn() ? 0 : 1, Math.round(0.5 * maxF * profile.fatigueScale * 0.5 * (0.65 + dmgRatio) * (portStamina() ? 1 : 4) * (rear ? 2 : 1) * racialBlockFatigueMult(playerEntity)
     * (bfAB.abRulesOn() ? bfAB.abFatigueMult(playerEntity) : 1)));   // BF-AB1: Endurance cuts it, 1% a point
   const currentFat = Number(playerEntity.fatigue) || 0;
 
   if (currentFat <= fatigueCost) {
     // Guard Break!
     playerEntity.fatigue = 0;
+    if (cs) noteStaminaSpend(playerEntity, fatigueCost, { inCombat: true, triggerWinded: true });
     _state.active = false;
     _state.guardBlend = 0;
     _state.parryRemaining = 0;
@@ -620,6 +681,7 @@ export function resolveIncomingBlock({
 
   // Solid Block
   playerEntity.fatigue = Math.max(0, currentFat - fatigueCost);
+  if (cs) noteStaminaSpend(playerEntity, fatigueCost, { inCombat: true, triggerWinded: true });
   _state.recoil = 0.65;
   _state.hudFade = HUD_FADE_S;
 
@@ -668,7 +730,7 @@ export function performShove({
     hitCount++;
     f.ai.knockbackSpeed = Math.max(Number(f.ai.knockbackSpeed) || 0, p.shoveSpeed);
     f.ai.knockbackDir = [nx, 0, nz];
-    forceStaggerFoe(f.ai, f.entity, p.shoveStagger);
+    forceStaggerFoe(f.ai, f.entity, p.shoveStagger, { source: 'shove' });
     spawnMeleeFx?.('armorClang', [f.ai.feet[0], (f.ai.feet[1] ?? 0) + 1.0, f.ai.feet[2]]);
   }
 
@@ -702,7 +764,7 @@ export function drawBlockHud(renderer, canvas, {
   let bfPips = null;
   try { bfPips = _bfPipSource ? _bfPipSource(entity) : null; } catch { bfPips = null; }   // BF-REN3: the shield guard's pips
   if ((!activeBlockOn() && !bfPips) || cursorActive) return;
-  if (!bfPips && !_state.active && _state.hudFade <= 0 && !isRiposteReady()) return;
+  if (!bfPips && !_state.active && _state.hudFade <= 0 && !isRiposteReady() && (_state.windedBlockFlash ?? 0) <= 0) return;
   if (!renderer?.drawScreenQuad || !canvas) return;
 
   const w = Number(canvas.width) || 320;
@@ -712,7 +774,7 @@ export function drawBlockHud(renderer, canvas, {
   const maxF = entityMaxFatigue(entity);
   const fatRatio = bfPips ? bfPips.fill : entity ? Math.max(0, Math.min(1, (Number(entity.fatigue) || 0) / maxF)) : 1;
 
-  const alpha = bfPips ? bfPips.alpha : _state.active ? 1 : Math.max(0, Math.min(1, _state.hudFade / HUD_FADE_S));
+  const alpha = bfPips ? bfPips.alpha : _state.active ? 1 : Math.max(0, Math.min(1, Math.max(_state.hudFade / HUD_FADE_S, (_state.windedBlockFlash ?? 0) / 0.45)));
   const pipW = Math.round(13 * s);
   const pipH = Math.round(14 * s);
   const gap = Math.round(5 * s);
@@ -722,7 +784,7 @@ export function drawBlockHud(renderer, canvas, {
   const startX = Math.round(cx - totalW * 0.5);
 
   const parryHot = bfPips ? !!bfPips.parry : (_state.active && _state.parryRemaining > 0) || _state.flashTimer > 0 || isRiposteReady();
-  const brokenHot = bfPips ? !!bfPips.broken : _state.flashTimer < 0;
+  const brokenHot = bfPips ? !!bfPips.broken : _state.flashTimer < 0 || (_state.windedBlockFlash ?? 0) > 0;
   const borderCol = brokenHot ? _cBroken : parryHot ? _cParry : _cBorder;
   const fillCol = fatRatio < 0.28 ? _cFillLow : _cFillFull;
 
@@ -839,6 +901,9 @@ export function resetActiveBlock() {
   _state.flashTimer = 0;
   _state.prevInputHeld = false;
   _state.prevAttackHeld = false;
+  _state.parryRearmCooldown = 0;
+  _state.parriedThisBlock = false;
+  _state.windedBlockFlash = 0;
   _state.shieldEquipped = false;
   _state.profile = BLOCK_PROFILES.oneHanded;
   _parryIconCount = 0;

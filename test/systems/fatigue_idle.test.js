@@ -42,6 +42,7 @@ function minute(activity, { roll = 0.5, e = entity() } = {}) {
 // own as it goes (combat/bunnyfall/dodgeCost.js) and stamina climbs back by itself; a climb and a swim keep the band's on
 // exertion's scale, 0.4 now; a jump is one stamina point, 64 units, and never the last one.
 test('FATIGUE-IDLE: standing still, walking and running cost nothing a minute - climbing, swimming and a jump have their amounts', () => {
+  setPref('fatigueMode', 'classicPlus');   // PIN MOVED (v0.9.2): the port's own stamina is the Classic+ mode's
   assert.equal(minute({ standing: true }), 0, 'standing still: nothing');
   assert.equal(minute({}), 0, 'walking: nothing');
   assert.equal(minute({ standing: false }), 0, 'moving, said out loud: nothing');

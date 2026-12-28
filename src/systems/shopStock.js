@@ -99,6 +99,7 @@ import { BOAT_PARTS_TEMPLATE, BOAT_DEED_TEMPLATE } from './comeSailAway/comeSail
 import { FORK_FLAGS } from '../config/forkFlags.js';
 import { playerEntity } from '../characters/playerEntity.js';
 import { getEffectiveTradeTaint, applyTaintDisposition } from './necromancy/necroTaint.js';
+import { isNecroActive } from './necromancy/necroConfig.js';
 import { getReputationPriceModifier, isSoulGemPurchaseAllowed } from './living/reputationConsequences.js';
 import { getModShopIngredients } from './mods/modDataSync.js';
 
@@ -648,7 +649,7 @@ export function stockShopShelf(
           const chance = prov === 'bay' ? 0.15 : 0.30;
           if (rolls() < chance) {
             const wStyle = pickRegionalWeaponStyle({ regionIndex: playerEntity?.regionIndex, level, templateIndex, rolls });
-            const styled = wStyle ? createMwStyledWeapon(wStyle, templateIndex, { quality: itemQuality }) : null;
+            const styled = wStyle ? createMwStyledWeapon(wStyle, templateIndex, { itemQuality }) : null;
             if (styled) {
               addItem(items, styled);
               continue;
@@ -667,7 +668,7 @@ export function stockShopShelf(
           const chance = prov === 'bay' ? 0.15 : 0.30;
           if (rolls() < chance) {
             const aStyle = pickRegionalArmorStyle({ regionIndex: playerEntity?.regionIndex, level, templateIndex, rolls });
-            const styled = aStyle ? createMwStyledArmor(aStyle, templateIndex, { quality: itemQuality, rolls }) : null;
+            const styled = aStyle ? createMwStyledArmor(aStyle, templateIndex, { itemQuality, rolls }) : null;
             if (styled) {
               addItem(items, styled);
               continue;
@@ -679,7 +680,7 @@ export function stockShopShelf(
           templateIndex,
           material,
           variant: randomizeArmorVariant(templateIndex, material, rolls),
-          quality: itemQuality,
+          itemQuality,
         });
       } else if (group === 'MensClothing' || group === 'WomensClothing') {
         // CreateMensClothing/CreateWomensClothing roll the VARIANT
@@ -724,8 +725,8 @@ export function stockShopShelf(
         const stockChance = Math.trunc((customChanceMod * 5 * (21 - t.rarity)) / 100);
         if (!dice100(stockChance, rolls())) continue;
         const itemQuality = rollShopItemQuality(quality, rolls);
-        if (group === 'Weapons') add({ group, templateIndex, material: randomMaterial(level, rolls), flags: 0, quality: itemQuality });
-        else if (group === 'Armor') add({ group, templateIndex, material: randomArmorMaterial(level, rolls), quality: itemQuality });
+        if (group === 'Weapons') add({ group, templateIndex, material: randomMaterial(level, rolls), flags: 0, itemQuality });
+        else if (group === 'Armor') add({ group, templateIndex, material: randomArmorMaterial(level, rolls), itemQuality });
         else add({ group, templateIndex });
       }
     }
@@ -1296,7 +1297,7 @@ export function calculateTradePrice(
 ) {
   const tradeEntity = entity ?? playerEntity;
   if (
-    FORK_FLAGS.ENABLE_NECROMANCY &&
+    isNecroActive() &&
     !(mercantile === ONLINE_HAGGLE_MAX && personality === ONLINE_HAGGLE_MAX) &&
     getEffectiveTradeTaint(tradeEntity) > 0
   ) {

@@ -129,17 +129,14 @@ export const ENTRY_WORDS = Object.freeze({
   lockArmed: () => null,
 });
 
-// Hoisted, and made on first use: the spell and mod registries reach this module round an import circle and register
-// before its body has run, where a `const` was still in its dead zone and the whole boot threw.
-var _customEntryWords;
-function customEntryWords() {
-  return (_customEntryWords ??= new Map());
+function customEntryWordsMap() {
+  return (registerStatusTip._map ??= new Map());
 }
 export function registerStatusTip(kind, fn) {
-  if (typeof kind === 'string' && kind && typeof fn === 'function') customEntryWords().set(kind, fn);
+  if (typeof kind === 'string' && kind && typeof fn === 'function') customEntryWordsMap().set(kind, fn);
 }
 export function unregisterStatusTip(kind) {
-  customEntryWords().delete(kind);
+  customEntryWordsMap().delete(kind);
 }
 /** An entry kind with no sentence of its own, said from its name ("waterWalkingSilent" - "Water walking silent"). */
 export const kindSaid = (kind) => {
@@ -234,9 +231,9 @@ export function spellTipLines(entity, bundleId, { perspective = 'player' } = {})
       }
     }
     let say = null;
-    if (customEntryWords().has(a.kind)) {
+    if (customEntryWordsMap().has(a.kind)) {
       try {
-        say = customEntryWords().get(a.kind)(a);
+        say = customEntryWordsMap().get(a.kind)(a);
       } catch {
         say = null;
       }
@@ -590,8 +587,8 @@ export function hotbarSlotTip(viewEntry, entity = null) {
     let costMeta = null;
     if (viewEntry.spell && entity) {
       const spRes = calculateCastCost(viewEntry.spell, entity);
-      const spCost = spRes?.freeCast ? 0 : (Number.isFinite(spRes?.sp) ? spRes.sp : 0);
-      const pay = resolveCastPayment(entity, viewEntry.spell, spCost, { free: !!spRes?.freeCast, isFreeCast: !!spRes?.freeCast });
+      const spCost = Number.isFinite(spRes?.sp) ? spRes.sp : 0;
+      const pay = resolveCastPayment(entity, viewEntry.spell, spCost, { free: false, isFreeCast: !!spRes?.freeCast });
       costMeta = pay.health > 0 && pay.magicka === 0
         ? t('hud.hotbar.costHp', '{n} HP', { n: pay.health })
         : t('hud.hotbar.costSp', '{n} SP', { n: pay.magicka });

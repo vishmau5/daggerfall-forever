@@ -527,7 +527,7 @@ export function mountNoticeBoard(host, deps) {
   const linesOf = () => (lineOffers === undefined ? (lineOffers = deps.questlines?.() ?? null) : lineOffers);
   let chapterGuideOpen = null; // PLAIN-UI: How chapters work unfolded - null until the reader folds or unfolds it
   const work = deps.work ?? null;
-  const workShown = () => !!work && work.book?.state?.open === true;
+  const workShown = () => !!work && (work.book?.state?.open === true || Boolean(work.setFocus || work.commissions || work.openRecords));
   // BOARD-SIFT: the Work tab's filter and order - the professions book's for the session, so a reopened board keeps them
   const sift = work?.book?.state ? (work.book.state.workSift ??= freshSift()) : freshSift();
   // PROF5: the Market tab - its own state and views, the window's one-at-a-time door and its status line
@@ -2435,10 +2435,11 @@ export function mountNoticeBoard(host, deps) {
     controls.setAttribute('style', 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;');
 
     const makeSelect = (/** @type {string} */ labelText, /** @type {Array<{value:string,label:string}>} */ opts, /** @type {string} */ val, /** @type {(v: string) => void} */ onChange) => {
-      const wrap = el('label', '');
+      const wrap = el('label', 'notice-heraldry-label');
       wrap.setAttribute('style', 'display:inline-flex;gap:4px;align-items:center;font-size:12px;');
       wrap.append(el('span', '', labelText));
       const sel = /** @type {HTMLSelectElement} */ (document.createElement('select'));
+      sel.className = 'notice-select';
       sel.setAttribute('aria-label', labelText);
       for (const o of opts) {
         const opt = document.createElement('option');
