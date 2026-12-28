@@ -131,31 +131,52 @@ export function pictureLakes(trace) {
   let open;
   if (trace.labels && trace.cellsPerUnit) {
     const C = trace.cellsPerUnit, W = w * C, labels = trace.labels;
-    const cells = openFromBorder(W, h * C, (i) => !labels[i]);
+    const cells = openFromBorder(W, h * C, wetOf(labels, W * h * C));
     open = new Uint8Array(w * h);
-    for (let i = 0; i < cells.length; i++) if (cells[i]) { const x = i % W, y = (i - x) / W; open[Math.floor(y / C) * w + Math.floor(x / C)] = 1; }
-  } else open = openFromBorder(w, h, (i) => !land[i]);
+    for (let y = 0, i = 0; y < h * C; y++) for (let x = 0, o = Math.floor(y / C) * w; x < W; x++, i++) if (cells[i]) open[o + Math.floor(x / C)] = 1;
+  } else open = openFromBorder(w, h, wetOf(land, w * h));
   lakes = new Uint8Array(w * h);
   for (let i = 0; i < lakes.length; i++) if (!land[i] && !open[i]) lakes[i] = 1;
   _lakes.set(trace, lakes);
   return lakes;
 }
 /**
- * The cells of a w x h grid its border reaches through wet cells, eight ways round, or four with `fourWays`.
- * @param {number} w @param {number} h @param {(i: number) => boolean} wet @param {boolean} [fourWays]
+ * The cells of a w x h grid its border reaches through wet cells (`wet` 1), eight ways round, or four with `fourWays`.
+ * COOL-BAKE (Daggerfall Ultimate): a row's run at a time - a cell at a time, two calls each, stopped the game two thirds of a
+ * second after every load (three times that on a warm phone). The cells reached are the same.
+ * @param {number} w @param {number} h @param {Uint8Array} wet @param {boolean} [fourWays]
  * @returns {Uint8Array}
  */
-function openFromBorder(w, h, wet, fourWays = false) {
-  const open = new Uint8Array(w * h), stack = [];
-  const reach = (x, y) => { const i = y * w + x; if (!open[i] && wet(i)) { open[i] = 1; stack.push(i); } };
-  for (let x = 0; x < w; x++) { reach(x, 0); reach(x, h - 1); }
-  for (let y = 0; y < h; y++) { reach(0, y); reach(w - 1, y); }
-  while (stack.length) {
-    const i = /** @type {number} */ (stack.pop()), x = i % w, y = (i - x) / w;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = x + dx, ny = y + dy; if ((dx || dy) && !(fourWays && dx && dy) && nx >= 0 && ny >= 0 && nx < w && ny < h) reach(nx, ny); }
-  }
+export function openFromBorder(w, h, wet, fourWays = false) {
+  const open = new Uint8Array(w * h), /** @type {number[]} */ stack = [], wide = fourWays ? 0 : 1;
+  const run = () => {
+    while (stack.length) {
+      const i = /** @type {number} */ (stack.pop());
+      if (open[i]) continue;
+      const y = (i / w) | 0, row = y * w;
+      let a = i, b = i;
+      while (a > row && wet[a - 1] && !open[a - 1]) a--;
+      while (b < row + w - 1 && wet[b + 1] && !open[b + 1]) b++;
+      open.fill(1, a, b + 1);
+      const from = Math.max(row, a - wide), to = Math.min(row + w - 1, b + wide);
+      for (let side = -w; side <= w; side += 2 * w) {
+        if (side < 0 ? y === 0 : y === h - 1) continue;
+        let on = false;
+        for (let k = from + side; k <= to + side; k++) {
+          const go = wet[k] === 1 && !open[k];
+          if (go && !on) stack.push(k);
+          on = go;
+        }
+      }
+    }
+  };
+  const seed = (/** @type {number} */ i) => { if (wet[i] && !open[i]) { stack.push(i); run(); } };
+  for (let x = 0; x < w; x++) { seed(x); seed((h - 1) * w + x); }
+  for (let y = 0; y < h; y++) { seed(y * w); seed(y * w + w - 1); }
   return open;
 }
+/** The cells of a grid that are no land, as openFromBorder reads them. @param {ArrayLike<number>} land @param {number} n */
+const wetOf = (land, n) => { const m = new Uint8Array(n); for (let i = 0; i < n; i++) if (!land[i]) m[i] = 1; return m; };
 /** @type {WeakMap<object, Uint8Array>} */
 const _lakes = new WeakMap();
 
@@ -183,22 +204,27 @@ export function pictureHarbours(trace) {
     for (let i = 0; i < mask.length; i++) if (!trace.land[i] && !lakes[i]) mask[i] = 1;
   } else {
     const labels = /** @type {Uint8Array} */ (trace.labels);
-    const wet = (x, y) => x < 0 || y < 0 || x >= W || y >= H || !labels[y * W + x];   // off the grid is the sea's
+    // COOL-BAKE: read on a grid with the sea's one cell round it (off the grid is the sea's), by index
+    const P = W + 2, Q = H + 2, wet = new Uint8Array(P * Q).fill(1);
+    for (let y = 0; y < H; y++) for (let x = 0, i = y * W, o = (y + 1) * P + 1; x < W; x++, i++, o++) if (labels[i]) wet[o] = 0;
     const roomy = new Uint8Array(W * H);
-    for (let y = -1; y < H; y++)
-      for (let x = -1; x < W; x++) {
-        if (!wet(x, y) || !wet(x + 1, y) || !wet(x, y + 1) || !wet(x + 1, y + 1)) continue;
-        for (let cy = Math.max(0, y); cy <= Math.min(H - 1, y + 1); cy++)
-          for (let cx = Math.max(0, x); cx <= Math.min(W - 1, x + 1); cx++) roomy[cy * W + cx] = 1;
+    for (let y = 0; y < Q - 1; y++)
+      for (let x = 0, o = y * P; x < P - 1; x++, o++) {
+        if (!wet[o] || !wet[o + 1] || !wet[o + P] || !wet[o + P + 1]) continue;
+        const i = (y - 1) * W + x - 1;   // the block's four cells, those of them on the grid
+        if (y > 0) { if (x > 0) roomy[i] = 1; if (x < W) roomy[i + 1] = 1; }
+        if (y < H) { if (x > 0) roomy[i + W] = 1; if (x < W) roomy[i + W + 1] = 1; }
       }
-    const reached = openFromBorder(W, H, (i) => roomy[i] === 1, true);
+    const reached = openFromBorder(W, H, roomy, true);
     mask = new Uint8Array(W * H);
-    for (let i = 0; i < reached.length; i++) {
-      if (!reached[i]) continue;
-      const x = i % W, y = (i - x) / W;
-      for (let cy = Math.max(0, y - 1); cy <= Math.min(H - 1, y + 1); cy++)
-        for (let cx = Math.max(0, x - 1); cx <= Math.min(W - 1, x + 1); cx++) if (wet(cx, cy)) mask[cy * W + cx] = 1;
-    }
+    for (let y = 0, i = 0; y < H; y++)
+      for (let x = 0; x < W; x++, i++) {
+        if (labels[i]) continue;
+        const l = x > 0 ? 1 : 0, r = x < W - 1 ? 1 : 0;
+        if (reached[i] || (l && reached[i - 1]) || (r && reached[i + 1])) { mask[i] = 1; continue; }
+        if (y > 0) { const u = i - W; if (reached[u] || (l && reached[u - 1]) || (r && reached[u + 1])) { mask[i] = 1; continue; } }
+        if (y < H - 1) { const d = i + W; if (reached[d] || (l && reached[d - 1]) || (r && reached[d + 1])) mask[i] = 1; }
+      }
   }
   _harbours.set(trace, mask);
   return mask;

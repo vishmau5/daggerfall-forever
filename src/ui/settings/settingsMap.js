@@ -126,6 +126,7 @@ export const CATEGORIES = Object.freeze([
     ]),
     sec('effects', 'Post effects', [
       'feat:fxaa',
+      'feat:smooth-characters',
       'feat:cas-sharpening',
       'Effects/AntialiasingMethod',
       'Effects/AntialiasingFXAAFastMode',
@@ -258,6 +259,7 @@ export const CATEGORIES = Object.freeze([
       'feat:modern-mouse-combat',
       'feat:tactical-consumables',
       'feat:tactical-spellcasting',
+      'feat:fatigue-mode',
       'feat:dff-throw-items',
       'feat:dff-mystic-arts',
       'feat:bf-heavy-swings',
@@ -363,6 +365,7 @@ export const CATEGORIES = Object.freeze([
       'feat:wilderness-camps',
       'port:dffCityEvents',
       'feat:dff-red-moon',
+      'feat:dff-creator',
       'feat:dff-town-politics',
       'feat:dff-two-lands',
       'feat:dff-main-story',

@@ -212,54 +212,53 @@ export const RING = Object.freeze({ road: 1, NW: 2, NE: 3, SE: 4, SW: 5 });
  * @param {Uint8Array} occ @param {number} W @param {number} H @returns {Float64Array}
  */
 export function tileDistance(occ, W, H) {
+  // COOL-BAKE (Daggerfall Ultimate): the same envelopes, their lines read in place (a call a tile each way was most of it)
   const INF = 1e20,
-    f = new Float64Array(Math.max(W, H)),
-    d = new Float64Array(W * H);
-  const line = (n, get, set) => {
-    const v = new Int32Array(n),
-      z = new Float64Array(n + 1),
-      g = new Float64Array(n);
-    for (let i = 0; i < n; i++) g[i] = get(i);
-    let k = 0;
-    v[0] = 0;
-    z[0] = -INF;
-    z[1] = INF;
-    for (let q = 1; q < n; q++) {
-      let s = (g[q] + q * q - (g[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
-      while (s <= z[k]) {
-        k--;
-        s = (g[q] + q * q - (g[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+    N = Math.max(W, H),
+    d = new Float64Array(W * H),
+    v = new Int32Array(N),
+    z = new Float64Array(N + 1),
+    g = new Float64Array(N);
+  let any = false;
+  for (let i = 0; i < W * H; i++) {
+    if (occ[i]) any = true;
+    else d[i] = INF;
+  }
+  if (!any) return d.fill(Infinity);
+  for (let pass = 0; pass < 2; pass++) {
+    const lines = pass ? H : W,
+      n = pass ? W : H,
+      step = pass ? 1 : W,
+      next = pass ? W : 1;
+    for (let l = 0; l < lines; l++) {
+      const o = l * next;
+      for (let i = 0; i < n; i++) g[i] = d[o + i * step];
+      let k = 0;
+      v[0] = 0;
+      z[0] = -INF;
+      z[1] = INF;
+      for (let q = 1; q < n; q++) {
+        const e = g[q] + q * q;
+        let p = v[k],
+          s = (e - (g[p] + p * p)) / (2 * q - 2 * p);
+        while (s <= z[k]) {
+          k--;
+          p = v[k];
+          s = (e - (g[p] + p * p)) / (2 * q - 2 * p);
+        }
+        k++;
+        v[k] = q;
+        z[k] = s;
+        z[k + 1] = INF;
       }
-      k++;
-      v[k] = q;
-      z[k] = s;
-      z[k + 1] = INF;
+      k = 0;
+      for (let q = 0; q < n; q++) {
+        while (z[k + 1] < q) k++;
+        const p = v[k];
+        d[o + q * step] = (q - p) * (q - p) + g[p];
+      }
     }
-    k = 0;
-    for (let q = 0; q < n; q++) {
-      while (z[k + 1] < q) k++;
-      set(q, (q - v[k]) ** 2 + g[v[k]]);
-    }
-  };
-  for (let i = 0; i < W * H; i++) d[i] = occ[i] ? 0 : INF;
-  for (let x = 0; x < W; x++)
-    line(
-      H,
-      (y) => d[y * W + x],
-      (y, val) => {
-        f[y] = val;
-        if (y === H - 1) for (let yy = 0; yy < H; yy++) d[yy * W + x] = f[yy];
-      },
-    );
-  for (let y = 0; y < H; y++)
-    line(
-      W,
-      (x) => d[y * W + x],
-      (x, val) => {
-        f[x] = val;
-        if (x === W - 1) for (let xx = 0; xx < W; xx++) d[y * W + xx] = f[xx];
-      },
-    );
+  }
   for (let i = 0; i < W * H; i++) d[i] = d[i] >= INF / 2 ? Infinity : Math.sqrt(d[i]);
   return d;
 }

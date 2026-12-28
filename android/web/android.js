@@ -218,12 +218,12 @@
   var COOL_PREFS = {
     renderScale: 0.75, landViewDistance: 2, grassDensity: null, grassStyle: null,
     waterQuality: 'simple', wetWorld: 'off', waterCaustics: false,
-    coloredAo: false, playerLightShadows: 'off', sunContactShadows: false,
+    coloredAo: false, playerLightShadows: 'off', sunContactShadows: true,
     dualKawaseBloom: false, filmicGrading: true, fxaa: false,
     casSharpening: true, atmosphericFog: 'sun', foliageBacklight: true,
     moddedLighting: 'off', cloudQuality: 'lo', realWindows: 'rooms',
     surfaceDetail: false, floraSway: true,
-    steadyShadows: false, characterShading: false, realForests: null, banthaJungle: null, windWisps: false,
+    steadyShadows: false, characterShading: true, realForests: null, banthaJungle: null, windWisps: false,
     bfWodPhoneRocks: true
   };
   // Keys the newer presets set, put back to the game's own default by presets that omit them.
@@ -239,7 +239,7 @@
       label: 'Battery saver', note: '20 fps, low pixels, effects off', fps: '30', afps: 20, dpr: 1,
       prefs: withPrefs(COOL_PREFS, {
         renderScale: 0.6, landViewDistance: 2, grassDensity: 0, enhancedLighting: false,
-        filmicGrading: false, casSharpening: false, foliageBacklight: false, floraSway: false,
+        sunContactShadows: false, characterShading: false, filmicGrading: false, casSharpening: false, foliageBacklight: false, floraSway: false,
         realForests: false, banthaJungle: false
       })
     },
@@ -248,11 +248,12 @@
       prefs: COOL_PREFS
     },
     balanced: {
-      label: 'Balanced', note: '30 fps, default grass & forests, crisp & cool', fps: '30', afps: 0, dpr: 1.25,
+      label: 'Balanced', note: '30 fps, default grass & forests, pixels x1, people as on Ultra', fps: '30', afps: 0, dpr: 1,
       prefs: {
-        renderScale: 0.8, landViewDistance: 3, grassDensity: null, grassStyle: null,
+        renderScale: 1,   // pixels x1, all of them the game's: the 3D picture is as fine as 0.8 of x1.25 was, with no second stretch
+        landViewDistance: 3, grassDensity: null, grassStyle: null,
         waterQuality: 'simple', wetWorld: 'wet', waterCaustics: false,
-        coloredAo: false, playerLightShadows: 'off', sunContactShadows: false,
+        coloredAo: false, playerLightShadows: 'off', sunContactShadows: true,
         dualKawaseBloom: false, filmicGrading: true, fxaa: false,
         casSharpening: true, atmosphericFog: 'sun', foliageBacklight: true,
         moddedLighting: 'on', cloudQuality: 'lo', realWindows: 'rooms',
@@ -341,6 +342,16 @@
   if (!currentPreset()) applyPreset('cool');
   else if (getItem('dff.android.presetVer') !== PRESET_VER) applyPreset(currentPreset());
   setItem('dff.android.presetVer', PRESET_VER);
+  // PIXELS-X1: Cool and Balanced draw at one pixel each, and light the people as Ultra does. Laid once over a preset picked before.
+  if (getItem('dff.android.px101') !== '1') {
+    var on = currentPreset();
+    if (on === 'cool' || on === 'balanced') {
+      var p1 = load(PREFS); p1.characterShading = true; p1.sunContactShadows = true;
+      if (on === 'balanced' && parseFloat(getItem('dff.android.dpr')) === 1.25) p1.renderScale = 1;
+      save(PREFS, p1); setItem('dff.android.dpr', '1');
+    }
+    setItem('dff.android.px101', '1');
+  }
   // STEADY-30: a fixed 30 frames a second, set once over whatever stood before (the settings and the Heat panel still change it).
   if (getItem('dff.android.steady30') !== '1') {
     var s30 = load(SETTINGS); s30.Video = s30.Video || {}; s30.Video.TargetFrameRate = '30'; save(SETTINGS, s30);
@@ -419,6 +430,7 @@
   var warm = false;
   var veryHot = false;
   if (getItem('dff.android.autocoolV93') !== '1') { setItem('dff.android.autocool', '1'); setItem('dff.android.autocoolV93', '1'); }   // update 93: switched back on once
+  if (getItem('dff.android.cool97') !== '1') { setItem('dff.android.autocool', '1'); setItem('dff.android.cool97', '1'); }   // asked for again ("reduce heat"): on once more; the Heat tab's switch stands after
   var autoCool = getItem('dff.android.autocool') !== '0';
   var hot = false, tempC = -1, charging = false;
   function bridge() { return window.DffAndroid || null; }
@@ -589,7 +601,7 @@
       longN: perf.longN, longMs: Math.round(perf.longMs), longMax: Math.round(perf.longMax),
       heapMb: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : -1,
       canvas: c ? c.width + 'x' + c.height : '-', temp: tempC > 0 ? tempC.toFixed(1) : '-', cap: effectiveCap(),
-      pic: Math.round((globalThis.__dffAutoScale || 1) * 100), busy: !!globalThis.__dffBusy
+      pic: Math.round((globalThis.__dffAutoScale || 1) * 100), busy: !!globalThis.__dffBusy, room: globalThis.__dffRoom < 1, bake: !!globalThis.__dffSeaBake
     };
     try {   // TOWN-SIGHT, TEXTURE-SQUEEZE: what was left out of the last frame, and what the pictures no longer take
       var si = globalThis.__dffSight && globalThis.__dffSight.read();
@@ -603,12 +615,12 @@
   function perfLine(w) {
     var glPart = w.draws >= 0 ? '  draws ' + w.draws + '  tris ' + w.ktris + 'k' : '';
     return w.at + '  ' + w.fps + 'fps  cpu ' + w.cpu + 'ms (max ' + w.cpuMax + ')' + glPart + '  long ' +
-      w.longN + 'x/' + w.longMs + 'ms (max ' + w.longMax + ')  heap ' + w.heapMb + 'MB  ' + w.canvas + '  ' + w.temp + 'C  cap ' + w.cap + (w.pic != null ? '  pic ' + w.pic + '%' + (w.busy ? ' busy' : '') : '') + (w.more || '');
+      w.longN + 'x/' + w.longMs + 'ms (max ' + w.longMax + ')  heap ' + w.heapMb + 'MB  ' + w.canvas + '  ' + w.temp + 'C  cap ' + w.cap + (w.pic != null ? '  pic ' + w.pic + '%' + (w.busy ? ' busy' : '') : '') + (w.room ? ' trimmed' : '') + (w.bake ? ' sea floor' : '') + (w.more || '');
   }
   function perfReport() {
     var p = {}; try { p = load(PREFS) || {}; } catch (e) { }
     var head = 'Daggerfall Ultimate perf report  preset ' + (currentPreset() || '-') + '  dpr ' + usedDpr + '  renderScale ' + (p.renderScale != null ? p.renderScale : 'default') +
-      '  view ' + (p.landViewDistance != null ? p.landViewDistance : 'default') + '  charging ' + charging;
+      '  view ' + (p.landViewDistance != null ? p.landViewDistance : 'default') + '  charging ' + charging + '  auto smooth ' + (autoSmooth ? 'on' : 'off') + '  cool-down ' + (autoCool ? 'on' : 'off');
     if (!glProbeOn && !progStats.size) {
       return [head].concat(perfHist.map(perfLine), ['(GL draw/shader counters are off - enable GL draw probe in Heat to measure them.)']).join('\n');
     }
@@ -681,8 +693,18 @@
   var autoSmooth = getItem('dff.android.autosmooth') !== '0';
   var governor = makeGovernor();
   var gov = { t: 0, frames: 0, worst: 0, cpu: 0 };
+  // FRAME-ROOM: the page's own work of a frame, smoothed: over 60% of the slot the living world's background work is cut to 40% of its
+  // share a frame (src/systems/frameRoom.js), whole again under 42%. A hot phone's (43 C) is cut whatever its frames take.
+  var workAvg = 0, tight = false;
+  function roomFrame(now, work) {
+    if (!inGameNow) { workAvg = 0; tight = false; globalThis.__dffRoom = 1; return; }   // a load takes all it can get
+    workAvg = workAvg ? workAvg * 0.9 + Math.min(work, 100) * 0.1 : work;
+    var slot = 1000 / (effectiveCap(now) || 60);
+    tight = tight ? workAvg > slot * 0.42 : workAvg > slot * 0.6;
+    globalThis.__dffRoom = tight || veryHot ? 0.4 : 1;
+  }
   function governTell() {
-    globalThis.__dffAutoScale = autoSmooth ? governor.scale() : 1;
+    globalThis.__dffAutoScale = autoSmooth ? governor.scale() : autoCool && hot ? PICTURE_STEPS[1] : 1;
     globalThis.__dffBusy = autoSmooth && governor.busy();
   }
   function governFrame(now, gap, work) {
@@ -691,8 +713,7 @@
     gov.frames++; gov.cpu += work; if (gap > gov.worst) gov.worst = gap;
     if (now - gov.t < 1500) return;
     var secs = (now - gov.t) / 1000, target = effectiveCap(now) || 60;
-    var curP = PRESETS[currentPreset()];
-    governor.floor(autoCool ? (veryHot ? 2 : (curP && curP.coolAtHot ? (hot ? 1 : 0) : (warm ? 1 : 0))) : 0);
+    governor.floor(autoCool && hot ? 1 : 0);   // one small step, and only from 40 C: the picture at 88%
     if (gov.worst < 400) governor.window(gov.frames / secs, target, gov.cpu / gov.frames);   // a load's one long frame says nothing of the rest
     gov.t = now; gov.frames = 0; gov.worst = 0; gov.cpu = 0;
     governTell();
@@ -705,9 +726,7 @@
   var nextId = 1;
   var pending = null;
   var pendingTimer = null;
-  var last = 0;
-  var dueTs = 0;
-  var lastCap = 0;
+  var last = 0, cameAt = 0;   // the slot the last frame is counted from, and when it came
   var framesThisSecond = 0, secondStart = 0, measuredFps = 0;
   // Tell src/systems/frameCap.js that rAF is already paced here so it never double-skips frames.
   globalThis.__dffRafPaced = true;
@@ -750,8 +769,7 @@
     if (document.hidden) {
       if (pendingTimer !== null) { clearTimeout(pendingTimer); pendingTimer = null; }
     } else if (queue.size > 0) {
-      last = 0;
-      dueTs = 0;
+      last = cameAt = 0;
       scheduleNext(performance.now());
     }
   });
@@ -776,8 +794,12 @@
     } else {
       dueTs = 0;
     }
-    var sinceLast = last ? now - last : 0;
-    last = now;
+    var sinceLast = cameAt ? now - cameAt : 0;
+    cameAt = now;
+    // STEADY-30: a frame that came late (over 5 ms past its slot) leaves the next one its own slot, not one counted from the late
+    // one: a spike of 50 ms cost a slot for good, and a phone with 25 ms of work a frame played at 20-24 of its 30.
+    var late = c > 0 && last ? now - last - 1000 / c : 0;
+    last = late > 5 && late < 2200 / c ? now - Math.min(late, 600 / c) : now;
     framesThisSecond++;
     if (now - secondStart >= 1000) {
       measuredFps = Math.round(framesThisSecond * 1000 / (now - secondStart));
@@ -795,6 +817,7 @@
     var pdt = performance.now() - pt0;
     perf.frames++; perf.cpu += pdt; if (pdt > perf.cpuMax) perf.cpuMax = pdt;
     totalFrames++;
+    roomFrame(now, pdt);
     governFrame(now, sinceLast, pdt);
     if (glProbeOn) glProbeFrames++;
   }
@@ -1087,7 +1110,7 @@
     ['menu', 'Menus', [
       ['Character', '', 'CharacterSheet'], ['Inventory', '', 'Inventory'],
       ['Status', '', 'Status'], ['Logbook', '', 'LogBook'], ['Notebook', '', 'NoteBook'],
-      ['Town hall', 'lord, laws, wars', 'key:TownHall'], ['Map', '', 'AutoMap'], ['Travel map', '', 'TravelMap'], ['Travel view', '', 'TravelView'],
+      ['Town hall', 'lord, laws, wars', 'key:TownHall'], ['Creator', 'build, people, followers', 'key:Creator'], ['Map', '', 'AutoMap'], ['Travel map', '', 'TravelMap'], ['Travel view', '', 'TravelView'],
       ['Quick save', '', 'QuickSave'], ['Quick load', '', 'QuickLoad'],
       ['Professions', '', 'Professions'], ['Screenshot', '', 'PrintScreen'], ['Menu', '', 'key:Escape'],
       ['HUD layout', 'move HUD pieces', 'key:AltLeft+KeyU'],
@@ -1355,6 +1378,8 @@
     // ANDROID-UI: seated at a card table the panel is the controls. A step, a jump, a swing or Action stands the player up,
     // which folds the hand and gives up the stake, and those buttons lay over the panel's own.
     'html.dff-table:not(.dff-editing) #dff-pad,html.dff-table:not(.dff-editing) #dff-fight,html.dff-table:not(.dff-editing) #dff-custom,html.dff-table:not(.dff-editing) #dff-fn,html.dff-table:not(.dff-editing) #dff-actbtn,html.dff-table:not(.dff-editing) #dff-mysticbtn,html.dff-table:not(.dff-editing) #dff-mystic-hud,html.dff-table:not(.dff-editing) #dff-mystic-pop,html.dff-table:not(.dff-editing) #dff-mystic-wheel,html.dff-table:not(.dff-editing) #dff-drawer,html.dff-table:not(.dff-editing) #dff-pop,html.dff-table:not(.dff-editing) #dff-slots,html.dff-table:not(.dff-editing) #dff-wheel,html.dff-table:not(.dff-editing) #dff-throw-bar,html.dff-table:not(.dff-editing) #dff-build-bar,html.dff-table:not(.dff-editing) #dff-place-bar,html.dff-table:not(.dff-editing) #dff-charge,html.dff-table:not(.dff-editing) #dff-hud,html.dff-table:not(.dff-editing) #touch-ui > .dftouch-btn,html.dff-table:not(.dff-editing) #touch-ui > .dff-stick,html.dff-table:not(.dff-editing) .dfchat button.dfchat-open,html.dff-table:not(.dff-editing) .dfchat button.dfchat-show,html.dff-table:not(.dff-editing) .dfchat button.dfchat-social-out,html.dff-table:not(.dff-editing) .dfchat button.dfchat-here{display:none !important}',
+    // CREATOR: a thing in hand, its bar is the controls; the stick still walks and the screen still looks
+    'html.dff-creating:not(.dff-editing) #dff-pad,html.dff-creating:not(.dff-editing) #dff-fight,html.dff-creating:not(.dff-editing) #dff-custom,html.dff-creating:not(.dff-editing) #dff-fn,html.dff-creating:not(.dff-editing) #dff-actbtn,html.dff-creating:not(.dff-editing) #dff-mysticbtn,html.dff-creating:not(.dff-editing) #dff-mystic-hud,html.dff-creating:not(.dff-editing) #dff-mystic-pop,html.dff-creating:not(.dff-editing) #dff-mystic-wheel,html.dff-creating:not(.dff-editing) #dff-drawer,html.dff-creating:not(.dff-editing) #dff-pop,html.dff-creating:not(.dff-editing) #dff-slots,html.dff-creating:not(.dff-editing) #dff-wheel,html.dff-creating:not(.dff-editing) #dff-throw-bar,html.dff-creating:not(.dff-editing) #dff-build-bar,html.dff-creating:not(.dff-editing) #dff-place-bar,html.dff-creating:not(.dff-editing) #dff-charge,html.dff-creating:not(.dff-editing) #dff-hud,html.dff-creating:not(.dff-editing) #touch-ui > .dftouch-btn,html.dff-creating:not(.dff-editing) .dfchat button.dfchat-open,html.dff-creating:not(.dff-editing) .dfchat button.dfchat-show,html.dff-creating:not(.dff-editing) .dfchat button.dfchat-social-out,html.dff-creating:not(.dff-editing) .dfchat button.dfchat-here{display:none !important}',
     '#dff-fn,#dff-panel{position:fixed;z-index:2147483000;font:600 13px/1.15 system-ui,sans-serif;',
     'color:#e9e4d9;-webkit-user-select:none;user-select:none}',
     '#dff-fn{left:50%;top:22px;transform:translate(-50%,-50%);',
@@ -2120,7 +2145,7 @@
   // every action the panel knows, by target: [name, target]
   function allActions() {
     var seen = {}, out = [['Dodge', 'dodge'], ['Racial ability', 'Ability7'], ['Abilities wheel', 'wheel:abil'], ['Quick dial (slide)', 'rose:dial'], ['Actions', 'pop:act'], ['Horse & boat', 'pop:ride'], ['Tools', 'pop:sys'], ['Quick dial wheel', 'wheel:dial'], ['Interaction mode', 'game:mode'],
-      ['Player menu', 'game:social'], ['Town hall', 'key:TownHall'], ['Console', 'key:Backquote']];
+      ['Player menu', 'game:social'], ['Town hall', 'key:TownHall'], ['Creator', 'key:Creator'], ['Console', 'key:Backquote']];
     out.forEach(function (o) { seen[o[1]] = 1; });
     TABS.forEach(function (tab) {
       if (!tab[2] || !tab[2].forEach) return;
@@ -2818,8 +2843,7 @@
       toggleButton('Small textures', 'on: a quarter of the memory', 'off: restart to apply',
         function () { return getItem('dff.android.squeeze') !== '0'; },
         function () { remember('dff.android.squeeze', getItem('dff.android.squeeze') === '0' ? '1' : '0'); });
-      var coolC = (PRESETS[currentPreset()] && PRESETS[currentPreset()].coolAtHot) ? HOT_C : WARM_C;
-      toggleButton('Auto cool-down', 'on: smaller picture from ' + coolC + ' C', 'off',
+      toggleButton('Auto cool-down', 'on: picture at 88% from ' + HOT_C + ' C', 'off',
         function () { return autoCool; },
         function () { autoCool = !autoCool; remember('dff.android.autocool', autoCool ? '1' : '0'); });
       toggleButton('Show fps & temp', 'on screen', 'hidden',
@@ -4484,7 +4508,7 @@
     }
     function popSections(kind) {
       if (kind === 'sys') {   // update 133: the Console button's box - the tools the Tool button used to open
-        return [['Tools', [['Town hall', '', 'key:TownHall'], ['Console', 'the game\'s', 'key:Backquote'], ['Commands', 'Cmd', 'tab:cmd'], ['Co-op', '', 'tab:coop'],
+        return [['Tools', [['Creator', 'build', 'key:Creator'], ['Town hall', '', 'key:TownHall'], ['Console', 'the game\'s', 'key:Backquote'], ['Commands', 'Cmd', 'tab:cmd'], ['Co-op', '', 'tab:coop'],
           ['Layout', '', 'tab:layout'], ['Heat', 'settings', 'tab:heat'], ['Controller', 'keys', 'tab:pad'], ['Saves', '', 'tab:saves'],
           ['All tools', 'every tab', 'tab:menu']]]];
       }

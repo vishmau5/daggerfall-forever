@@ -221,6 +221,7 @@ test('BF-ABIL1 ABILITIES: a weapon\'s four are learned at 25, 50, 75 and 100 of 
 // ─── what it costs ───────────────────────────────────────────────────────────────────────────────
 
 test('KIT85, KIT112 STAMINA: a swing costs half a point to five by its weapon, a sprint half a point a second, and neither the last one; three seconds after the last of it, it climbs back in three minutes; off, a swing is the original\'s eleven', () => {
+  setPref('fatigueMode', 'classicPlus');   // PIN MOVED (v0.9.2): the port's own stamina is the Classic+ mode's
   assert.deepEqual([W.dagger, W.longsword, W.battleAxe, W.longBow].map((t) => swingPoints(weapon(t))), [0.5, 1, 0.76, 5]);
   const me = man();
   const [dagger, sword, bow] = [W.dagger, W.longsword, W.longBow].map((t) => swingStaminaCost(weapon(t), me));

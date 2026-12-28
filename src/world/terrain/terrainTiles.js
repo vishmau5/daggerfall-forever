@@ -512,6 +512,11 @@ function blendShapedTerrain(heightmapData, shape, ground, hDim, diff, levelOf = 
  * @param {ArrayLike<number>} S @param {Uint8Array} shape @param {ArrayLike<number>} ground @param {number} [hDim] @param {boolean} [diff]
  */
 export function townStanding(S, shape, ground, hDim = HEIGHTMAP_DIMENSION, diff = false) {
+  const st = townStands(S, shape, ground, hDim, diff);
+  return st && { mask: st.mask, inside: st.inside, target: st.target, level: st.level, dist: tileDistance(st.inside, hDim, hDim), stood: st.stood() };
+}
+/** COOL-BAKE: townStanding without its two distances: `stood` a call, for the few towns whose edge needs it (townMeet.js). */
+export function townStands(S, shape, ground, hDim = HEIGHTMAP_DIMENSION, diff = false) {
   const D = WORLD_MAP_TILE_DIM, mask = townGroundMask(shape, ground, hDim);
   const inside = new Uint8Array(hDim * hDim);
   for (let y = 0; y < hDim; y++) for (let x = 0; x < hDim; x++) {
@@ -529,11 +534,10 @@ export function townStanding(S, shape, ground, hDim = HEIGHTMAP_DIMENSION, diff 
   }
   if (!n) return null;
   const target = diff ? Math.fround(sum / n) : Math.max(Math.fround(sum / n), SHAPE_FLOOR);
-  const dist = tileDistance(inside, hDim, hDim);
   // FB1028: the level the ease reads its reach off - `ground`'s own over the same land
   let gsum = 0;
   for (let y = 0; y < hDim; y++) for (let x = 0; x < hDim; x++) if (inside[y * hDim + x] && !isWaterHeight(sampleHeight(ground[y + x * hDim]))) gsum += ground[y + x * hDim];
-  return { mask, inside, target, level: gsum / n, dist, stood: tileDistance(stoodSamples(shape, mask, hDim), hDim, hDim) };
+  return { mask, inside, target, level: gsum / n, stood: () => tileDistance(stoodSamples(shape, mask, hDim), hDim, hDim) };
 }
 /** AUDIT FB1028 A2: the samples a building, a model, a flat or a crop stands on - the corners of the town's tiles within
  *  a tile of one (a model's foot overhangs its own: Aldwall Rock's 323 by a tile) - kept at the level. Index y * hDim + x. */

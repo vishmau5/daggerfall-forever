@@ -22,6 +22,7 @@
 //  - LW4b: THE FIGHT STOOD (scenes/roadFights.js `fights`): a beset party near the player on the ground is fought for
 //    real - its foes and its armed the encounter pool's bodies, which the roads then draw not; a fight a peer stands
 //    (online) shows no foes of the roads' own - the peer's come through the stream.
+import { roomMs } from '../../systems/frameRoom.js';   // FRAME-ROOM
 import { partiesOfTown, townTripsSteps, partyAt, wayAt, laneAt, membersAt, remainsOfTown, NATIVE_PER_M, NATIVE_PIXEL, TRIP_REACH_PX } from '../../systems/livingWorld/trips.js';
 import { ENEMY_BASICS } from '../../characters/enemy/enemyBasics.js';
 import { circleLine, lineMinutes, ROUND_S } from '../../systems/livingWorld/meetups.js';
@@ -379,7 +380,7 @@ export function createLivingRoads(deps) {
     // twelve of them a frame were a freeze at every new stretch of country - so its trips are read a traveller at a time
     // first (townTripsSteps: the same trips, left in the same book), for ROADS_SLICE_MS of a frame, and taken up there
     // the next. The read whole on the way in (`n` Infinity) stands: a road met empty would fill under the player's eyes.
-    const until = SLICED && n !== Infinity ? performance.now() + ROADS_SLICE_MS : Infinity;
+    const until = SLICED && n !== Infinity ? performance.now() + roomMs(ROADS_SLICE_MS) : Infinity;
     for (let k = 0; k < n && s.i < s.towns.length; k++, s.i++) {
       const town = s.towns[s.i];
       if (until !== Infinity) {

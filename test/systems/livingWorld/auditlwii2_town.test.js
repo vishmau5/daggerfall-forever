@@ -275,8 +275,8 @@ test('AUDIT LW-II-2 H7: the carried word is worked in the modal frame too, besid
   const back = W.indexOf('      requestAnimationFrame(frame);\n      return;\n    }', modal);
   assert.ok(modal > 0 && back > modal, 'the modal frame found');
   const frame = W.slice(modal, back);
-  assert.match(frame, /caravanStep\(dt\);[^\n]*\n\s+if \(livingWorldOn\(\)\) livingCarriedStep\(LIVING_CARRIED_SLICE_MS\);/, 'beside the caravans\' step, before the modal frame returns');
-  assert.match(W.slice(back), /if \(livingWorldOn\(\)\) livingCarriedStep\(LIVING_CARRIED_SLICE_MS\);   \/\/ LW16/, 'and the open world\'s');
+  assert.match(frame, /caravanStep\(dt\);[^\n]*\n\s+if \(livingWorldOn\(\)\) livingCarriedStep\(roomMs\(LIVING_CARRIED_SLICE_MS\)\);/, 'beside the caravans\' step, before the modal frame returns');
+  assert.match(W.slice(back), /if \(livingWorldOn\(\)\) livingCarriedStep\(roomMs\(LIVING_CARRIED_SLICE_MS\)\);   \/\/ LW16/, 'and the open world\'s');
 });
 
 test('AUDIT LW-II-2 W8 / C11: a token that opens a sentence opens it with a capital - at the line\'s start, or after a stop and a space - and a band\'s minted "the" with it ("The Hanged Company are finished"); mid-sentence it keeps its case; no line of the band\'s pools opens a sentence in lower case (mutants: W8-start, W8-stop, W8-mid)', () => {

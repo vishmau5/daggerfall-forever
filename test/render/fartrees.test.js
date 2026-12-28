@@ -4,6 +4,7 @@
 // the terrain worker (world/terrain/floraCover.js bandTreesPixel), drawn in the far ring's pass as points of the trees'
 // own art, dithered out onto the canopy over the band ring as the canopy comes in under it (render/farTrees.js,
 // render/farRing.js). Pinned with no game data, on the landforms' synthetic world (test/landformWorld.mjs).
+import '../fullTrees.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 

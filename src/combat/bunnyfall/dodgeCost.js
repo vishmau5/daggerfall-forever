@@ -5,6 +5,11 @@
 // a swing - anything that spends it), it climbs back, empty to full in 180 s. Ticked by the motor's update, so it
 // stops whenever the game holds the motor (menus, the pause, the death screen).
 import { maxFatigue } from '../../systems/statMods.js';
+import { getPref } from '../../systems/uiPrefs.js';
+
+/** v0.9.2's four stamina modes (combat/combatStamina.js): this port's own prices and its slow refill are the Classic+ mode's. Combat
+ *  Stamina brings its own of both, and Classic DFU is the original's. */
+export const portStamina = () => getPref('fatigueMode') === 'classicPlus';
 
 export const DODGE_COOLDOWN_MS = 1000;   // KIT107: a second
 export const DODGE_STAMINA_POINTS = 0.5;   // KIT106: a tenth of kit 83's 5
@@ -39,7 +44,7 @@ let _running = false, _runCarry = 0;
 export function staminaRun(entity, running, dt) {
   const tier = running === true ? 3 : Math.max(0, Math.min(3, Number(running) || 0));
   _running = tier >= 3;   // KIT108: no refill only while sprinting; walking and running let it come back
-  if (!entity || !tier || !(dt > 0)) { _runCarry = 0; return; }
+  if (!entity || !tier || !(dt > 0) || !portStamina()) { _runCarry = 0; return; }
   _runCarry += RUN_POINTS_PER_S * MOVE_TIER_SHARE[tier] * FATIGUE_MULTIPLIER * dt;
   const take = Math.floor(_runCarry);
   if (take <= 0) return;
@@ -52,6 +57,7 @@ export function staminaRun(entity, running, dt) {
 let _seen = null, _calm = 0, _carry = 0;
 export function staminaTick(entity, dt) {
   if (!entity || !(dt > 0)) return;
+  if (!portStamina()) { _seen = null; _calm = _carry = 0; return; }
   const f = Number(entity.fatigue) || 0;
   if (_running || (_seen != null && f < _seen - 0.5)) _calm = 0; else _calm += dt;   // KIT92: and none while running
   const max = maxFatigue(entity) || 3200;
@@ -74,7 +80,7 @@ export function bowHoldDrain(holding) {
   const now = nowMs();
   const dt = _bowAt ? Math.min(0.25, (now - _bowAt) / 1000) : 0;
   _bowAt = now;
-  if (!holding || !_entity || !(dt > 0)) { _bowCarry = 0; return; }
+  if (!holding || !_entity || !(dt > 0) || !portStamina()) { _bowCarry = 0; return; }
   _bowCarry += BOW_HOLD_POINTS_PER_S * FATIGUE_MULTIPLIER * dt;
   const take = Math.floor(_bowCarry);
   if (take <= 0) return;

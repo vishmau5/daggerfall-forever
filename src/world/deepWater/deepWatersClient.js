@@ -174,8 +174,11 @@ export function openDeepWaters({
     }
   };
 
+  /** COOL-BAKE: whether the sea's floor is being worked out, for the phone's Perf report. */
+  const baking = (/** @type {boolean} */ on) => { /** @type {any} */ (globalThis).__dffSeaBake = on; };
   const ready = (async () => {
     let record = null;
+    baking(true);
     if (factory) {
       record = await new Promise((resolve) => {
         try {
@@ -197,6 +200,15 @@ export function openDeepWaters({
               p.resolve(adopt(m.error || !m.result ? here(p.job) : m.result));
             }
           };
+          // COOL-BAKE: with the game in play the bake rests between its slices (deepWatersWorker.js)
+          let was = false;
+          const tell = () => {
+            if (!worker || disposed || bake) return clearInterval(told);
+            const on = !!globalThis.document?.documentElement?.classList?.contains('dff-ingame');
+            if (on !== was) worker.postMessage({ t: 'gentle', on: (was = on) });
+          };
+          const told = setInterval(tell, 1000);
+          /** @type {any} */ (told)?.unref?.();
           const bytes = woodsBytes.slice();
           worker.postMessage({ t: 'build', woodsBytes: bytes, rects, ether, continent }, [bytes.buffer]);
         } catch (e) {
@@ -208,6 +220,7 @@ export function openDeepWaters({
     }
     if (!record && !disposed)
       record = await buildHere(woods, rects, { woodsBytes, ...(store !== undefined ? { store } : {}) });
+    baking(false);
     if (!record || disposed) return null;
     bake = worldBakes(new DeepWatersBake({ woods, global: record, locationRectAt: rectsLookup(rects) }), {
       woods: ether ? etherGround(woods) : woods,

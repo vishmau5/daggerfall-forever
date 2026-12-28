@@ -96,3 +96,50 @@ export async function cachedBake({ key, build, store = bakeStore() }) {
     });
   return g ? { ...g, cached: false } : null;
 }
+
+// ---- COOL-BAKE (Daggerfall Ultimate) ---------------------------------------------------------------------------------------------------
+// The bake is minutes of a phone's core and was kept only when whole: a game closed before that began it again from nothing every
+// time, a core at full heat through every short session. Now what is done is kept every PART_KEEP_MS and gone on from, and with the game in
+// play the thread rests `gentle()` times as long as it worked (REST_SHARE, REST_SHORE by the sea) - its answer is the same bytes whenever it lands.
+export const PART_KEEP_MS = 15000;
+export const PART_SLICE_MS = 12;
+export const REST_SHARE = 2;
+export const REST_SHORE = 1;
+const partKey = (/** @type {string} */ key) => `${key}:part`;
+const goodPart = (/** @type {any} */ p) => !!p && p.classes instanceof Uint8Array && p.rows >= 0 && (!p.bits || (p.bits instanceof Uint8Array && p.pixels >= 0));
+
+/**
+ * The bake through the cache, in slices: a whole one kept is answered; else the part kept is gone on from.
+ * @param {{ key: string, steps: (part: any) => Generator<any, any, any>, store?: any, gentle?: () => number, now?: () => number,
+ *   rest?: (ms: number) => Promise<void>, stopped?: () => boolean }} o
+ */
+export async function restingBake({ key, steps, store = bakeStore(), gentle = () => 0, now = () => performance.now(), rest = (ms) => new Promise((r) => setTimeout(r, ms)), stopped = () => false }) {
+  /** @type {any} */ let part = null;
+  if (store) {
+    const hit = await store.get(key);
+    if (hit && hit.state && hit.classes && hit.partialIndex && hit.partialBits) return { ...hit, cached: true };
+    const had = await store.get(partKey(key));
+    if (goodPart(had)) part = had;
+  }
+  part ??= {};
+  const run = steps(part);
+  let kept = now(), r;
+  do {
+    const t0 = now(), share = gentle();
+    do r = run.next();
+    while (!r.done && now() - t0 < (share > 0 ? PART_SLICE_MS : PART_SLICE_MS * 4));
+    if (r.done) break;
+    if (store && now() - kept >= PART_KEEP_MS) {
+      kept = now();
+      await store.set(partKey(key), { classes: part.classes, rows: part.rows, ...(part.bits ? { bits: part.bits, pixels: part.pixels } : {}), ...(part.none ? { none: part.none() } : {}) });
+    }
+    if (stopped()) return null;
+    await rest(share > 0 ? Math.min(120, Math.ceil((now() - t0) * share)) : 0);
+  } while (!r.done);
+  const g = r.value;
+  if (g && store) {
+    await store.set(key, { state: g.state, classes: g.classes, partialIndex: g.partialIndex, partialBits: g.partialBits, stats: g.stats });
+    await store.set(partKey(key), 0);   // what it was built from: let go
+  }
+  return g ? { ...g, cached: false } : null;
+}

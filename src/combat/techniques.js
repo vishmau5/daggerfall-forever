@@ -52,6 +52,7 @@ import { sigilDueling } from '../systems/sigil/sigil.js';
 import { FATIGUE_MULTIPLIER } from '../systems/statMods.js';
 import { spendAmmoFor, ammoCountFor } from '../systems/inventory.js';
 import { tallySwingSkills, SWING_FATIGUE_COST, backstabChanceOf } from '../scenes/hostCombat.js';
+import { isCombatStaminaActive, isStaminaWinded, combatTechniqueCost, noteStaminaSpend } from './combatStamina.js';
 import { isBackFacing } from '../characters/enemy/enemyMotor.js'; // TECH-BACKSTAB: the hosts' own back test
 import { playerDoor } from '../systems/playerDoor.js';
 import { GRAVITY } from '../player/motor.js';
@@ -224,7 +225,10 @@ bindBfAbilityWait(techniqueWait);   // BF-ABIL4: the ability list reads each abi
 setKitWaitCutter((ids, s) => { for (const id of ids) { const i = TECH_INDEX[id]; if (i != null && _s.wait[i] > 0) _s.wait[i] = Math.max(0, _s.wait[i] - s); } });   // BF-KIT1: Bloodrush
 /** The fatigue a technique costs, in the entity's own units (the sheet's points x FATIGUE_MULTIPLIER). A technique is a
  *  burst bought on purpose, so BALANCE1's drain scale is not on it (statMods.js FATIGUE_DRAIN_SCALE's own exception). */
-export const techniqueFatigue = (tech) => Math.max(0, Math.round((tech?.fatigue ?? 0) * FATIGUE_MULTIPLIER));
+export const techniqueFatigue = (tech, entity = null) =>
+  isCombatStaminaActive()
+    ? combatTechniqueCost(tech, entity)
+    : Math.max(0, Math.round((tech?.fatigue ?? 0) * FATIGUE_MULTIPLIER));
 
 // ── the vector arithmetic ───────────────────────────────────────────
 const lookOf = (cam) => {
@@ -721,7 +725,12 @@ export function refusal(hand, ctx, key = 1) {
   if (left > 0) return notReadyText(hand.tech?.en ?? techniqueName(hand), Math.ceil(left)); // AUDIT MARTIAL L4 N1: an English line names a signature in English
   // AUDIT TECH1: the price AND the blow's own drain after it - a technique never spends the last of a body (exhaustion
   // with a foe near is death: systems/rest/rest.js)
-  if ((ctx.entity.fatigue ?? 0) <= techniqueFatigue(hand.tech) + SWING_FATIGUE_COST) return TIRED_TEXT;
+  const techCost = techniqueFatigue(hand.tech, ctx.entity);
+  if (isCombatStaminaActive()) {
+    if (isStaminaWinded() || (ctx.entity.fatigue ?? 0) < techCost) return TIRED_TEXT;
+  } else if ((ctx.entity.fatigue ?? 0) <= techCost + SWING_FATIGUE_COST) {
+    return TIRED_TEXT;
+  }
   const t = hand.tech;
   if (t.mech === 'rain' || t.mech === 'pierce') {
     if (!ctx.door?.fireArrow) return NOT_HERE_TEXT;
@@ -760,9 +769,10 @@ export function refusal(hand, ctx, key = 1) {
  *  press told (AUDIT MARTIAL L1 L3: a path's window opens as the press goes, `use` its token). */
 function pay(hand, ctx, use) {
   if (hand.bfFree) return;   // BF-ABIL3: a combo's later stage - its price was paid with the first
-  const n = techniqueFatigue(hand.tech);
+  const n = techniqueFatigue(hand.tech, ctx.entity);
   if (ctx.door?.drainFatigue) ctx.door.drainFatigue(n);
   else ctx.entity.fatigue = Math.max(0, (ctx.entity.fatigue ?? 0) - n);
+  if (isCombatStaminaActive()) noteStaminaSpend(ctx.entity, n, { inCombat: true, triggerWinded: true });
   _s.wait[TECH_INDEX[hand.id]] = hand.tech.cooldown;
   tellTechniqueUsed(hand.id, use, ctx.entity);
 }

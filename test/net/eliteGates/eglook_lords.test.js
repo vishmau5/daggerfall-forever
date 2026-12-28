@@ -221,7 +221,7 @@ test('EG-LOOK THE PIXEL LAW AT EVERY SIZE (section 9; SD-LOOK\'s NEAREST): a lor
   assert.ok(S.fight.batches().every((q) => keys.has(`${q.archive}_${q.record}`)), 'each batch on that key');
   const pipe = readFileSync(new URL('../../../src/scenes/dataPipeline.js', import.meta.url), 'utf8');
   const door = pipe.slice(pipe.indexOf('const uploadRecordFrame = (archive, record, frame) => {'), pipe.indexOf('const uploadRecordFrame = (archive, record, frame) => {') + 3000);
-  assert.match(door, /renderer\.uploadTexture\(archive, key, color32, \{ replacement \}\);/, 'the frame uploaded with no sampling of its own');
+  assert.match(door, /renderer\.uploadTexture\(archive, key, drawn\.pic, drawn\.smooth \? \{ replacement, soft: true \} : \{ replacement \}\);/, 'the frame uploaded with no sampling of its own');
   const { textureParams } = await import('../../../src/render/renderer.js');
   const gl = { REPEAT: 'REPEAT', CLAMP_TO_EDGE: 'CLAMP', NEAREST: 'NEAREST', LINEAR: 'LINEAR' };
   assert.deepEqual(textureParams(gl, { replacement: true }), { wrap: 'REPEAT', filter: 'NEAREST' });

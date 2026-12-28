@@ -7425,7 +7425,7 @@ menu.settings.preset.high,"Wysoka"
 menu.settings.preset.low,"Niska"
 menu.settings.preset.medium,"Średnia"
 menu.settings.preset.name,"Ustawienie jakości"
-menu.settings.preset.note,"Zasięg widoku, trawa, chmury, ostrość terenu, woda, okna i stabilne cienie."
+menu.settings.preset.note,"Zasięg widzenia, trawa, chmury, woda, mokra ziemia, oświetlenie, cienie, okna i efekty końcowe."
 menu.settings.preset.ultra,"Ultra"
 menu.settings.reset,"Przywróć wszystko do domyślnych"
 menu.settings.resetBody,"Każde ustawienie i mod wraca do wartości domyślnej. Interfejs, rozmiar tekstu i przypisania klawiszy zostają."
@@ -13497,3 +13497,59 @@ market.offline.mastersWork,Dzieło mistrza
 market.offline.noHistory,Nie zapisano jeszcze żadnych cen rynkowych.
 market.offline.recentTrades,Ostatnie zakupy
 market.offline.empty,Żadne towary nie pasują do wybranych filtrów.
+necro.law.lichHammerfell,"Plugawco przodków! Na Tu'whaccę, powalcie tę bezbożną bestię!"
+necro.law.lichStreet,"Ohydny Lisz kroczy naszymi ulicami! Straż, bić na alarm!"
+necro.law.minionsHammerfell,Świętokradztwo! Nekromanta i jego chodzące trupy bezczeszczą nasze miasto!
+necro.law.minionsStreet,Straż! Nekromancja na miejskim placu! Zgładźcie te plugastwa!
+necro.law.mildLich,Mieszczanie cofają się ze strachem przed twym nienaturalnym obliczem i szeptem wzywają straż.
+necro.law.mildMinions,"Mieszkańcy ryglują drzwi przed twymi żywymi trupami i ostrzegają, byś poszedł dalej."
+lichdom.disabledNotice,Nekromancja jest obecnie wyłączona w Ustawieniach. Obecny status Lisza i ochrona filakterium pozostają aktywne.
+spell.chronomancyDisabled,Chronomancja jest wyłączona w Ustawieniach.
+spell.conjurationDisabled,Przywoływanie jest wyłączone w Ustawieniach.
+spell.necromancyDisabled,Nekromancja jest wyłączona w Ustawieniach.
+banking.unified.repayLoansFirst,Spłać aktywne pożyczki bankowe przed wyłączeniem Zunifikowanego banku.
+menu.dep.needMorrowind,Wymaga plików Morrowind Data Files
+menu.dep.needLighting,Wymaga ulepszonego oświetlenia
+menu.dep.needAi,Wymaga ulepszonej SI
+menu.dep.needEnhancedUi,Wymaga ulepszonego interfejsu
+menu.settings.searchStored,Nieaktywne / tylko zapisane ustawienia ({n})
+prof.page.stores.uncountedOffline,Materiały zdobyte jako łup lub kupione w sklepie trafiają do Magazynu jako luźne zapasy i można ich używać przy stanowiskach rzemieślniczych.
+grimoire.overhaul.name,DFF Grimoire
+grimoire.overhaul.blurb,"Ulepszony interfejs utrzymany w pergaminie, ciemnym drewnie, czerwonych pieczęciach i szklanych fiolkach."
+grimoire.opt.pages,Strony
+grimoire.opt.pages.cream,Kremowa strona
+grimoire.opt.pages.scroll,Jasnobrązowy zwój
+grimoire.opt.backdrop,Tło
+grimoire.opt.backdrop.desk,Biurko
+grimoire.opt.backdrop.map,Mapa
+grimoire.opt.vitals,Parametry życiowe
+grimoire.opt.vitals.upright,Pionowe fiolki
+grimoire.opt.vitals.row,Fiolki w rzędzie
+grimoire.opt.spellbook,Księga zaklęć
+grimoire.opt.spellbook.book,Księga grymuaru
+grimoire.opt.spellbook.pack,Własna z GrimoireUI
+grimoire.opt.dial,Tarcza zakładek
+grimoire.opt.dial.classic,Klasyczne ikony
+grimoire.opt.dial.pack,Malowidła grymuaru
+grimoire.levelup.attributes,Atrybuty
+grimoire.levelup.skills,Umiejętności
+grimoire.spellbook.scrollUp,Przewiń zaklęcia w górę
+grimoire.spellbook.scrollDown,Przewiń zaklęcia w dół
+grimoire.dial.skills,Umiejętności
+grimoire.dial.items,Przedmioty
+grimoire.dial.map,Mapa
+grimoire.dial.magic,Magia
+features.fatigueMode.title,Model zmęczenia i wytrzymałości
+features.fatigueMode.note,"Wybierz działanie Zmęczenia w walce i ruchu. Wytrzymałość bojowa wprowadza stałe koszty ciosów i bloku, regenerację w czasie rzeczywistym, limit rezerwy przetrwania i krótką blokadę „Zadyszka” przy 0 bez omdlenia na lądzie. Wytrzymałość bojowa (Lekka) zmniejsza koszty, przyspiesza regenerację i znosi koszt sprintu poza walką. Klasyczny+ zachowuje wcześniejszy łagodniejszy model. Klasyczny DFU przywraca oryginalne zasady."
+features.fatigueMode.classic,Klasyczny DFU
+features.fatigueMode.classicPlus,Klasyczny+
+features.fatigueMode.light,Wytrzymałość bojowa (Lekka)
+features.fatigueMode.combat,Wytrzymałość bojowa
+combat.stamina.winded,Zadyszany
+combat.stamina.drained,Wyczerpany
+menu.settings.diffPreset.note,"Ustawia razem śmiertelność walki, ryzyko regionu, skalowanie zagrożenia, taktyczne zachwianie, grupy wrogów, cechy oraz model zmęczenia i wytrzymałości."
+housing.offline.leaveFirst,"Opuść dom, zanim wyłączysz „Domostwa gracza (Offline)”."
+housing.offline.chestsRescuedWagon,{count} przedmiot(ów) z domowych skrzyń zostało bezpiecznie przeniesionych do twojego wozu.
+housing.offline.chestsRescuedPack,{count} przedmiot(ów) z domowych skrzyń zostało bezpiecznie przeniesionych do twojego plecaka.
+starfall.offline.pausedWarning,"Spadłe gwiazdy milkną — wątek Morwen jest wstrzymany, dopóki „Upadek gwiazd (Offline)” jest wyłączony."
+combat.stamina.overEncumberedSprint,"Zbyt duże obciążenie, by biec."

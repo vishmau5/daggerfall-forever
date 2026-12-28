@@ -19,7 +19,7 @@
 // WORKER-SAFE: pure, node-tested modules only (the terrain worker runs `midRingFloraPixel` beside the heights).
 // ═══════════════════════════════════════════════════════════════════
 
-import { forestAt, forestCover, FOREST, TREE_RECORDS, MAX_STEEPNESS, BASE_CHANCE_ON_DIRT, BASE_CHANCE_ON_GRASS, BASE_CHANCE_ON_STONE, DESERT_NATURE_SCALE, layoutNature, isTreeRecord, compileRecipe, recipeWood } from './terrainNature.js';
+import { TREES_KEPT, thinTrees, forestAt, forestCover, FOREST, TREE_RECORDS, MAX_STEEPNESS, BASE_CHANCE_ON_DIRT, BASE_CHANCE_ON_GRASS, BASE_CHANCE_ON_STONE, DESERT_NATURE_SCALE, layoutNature, isTreeRecord, compileRecipe, recipeWood } from './terrainNature.js';
 import { forestQuantile, landsNine } from '../tamriel/tamrielLands.js';   // TESA-LANDS: a zone's own woods past the Bay
 import { inBay } from '../tamriel/tamrielFrame.js';
 import { tileDataAt, WORLD_MAP_TILE_DIM, WATER, generateTileData, assignTiles } from './terrainTiles.js';
@@ -107,10 +107,10 @@ export function treesPerTile(wood, dirt, grass, stone, spec, byte = 128) {
   if (spec.lands) return landsTrees(spec.lands, spec.lands.woodOf(wood), dirt, grass, stone);   // TESA-LANDS: a zone's own woods
   if (spec.forests) {
     const g = FOREST.ground;
-    return (FOREST.plainTree + (FOREST.forestTree - FOREST.plainTree) * wood) * (g[1] * dirt + g[2] * grass + g[3] * stone);
+    return (FOREST.plainTree + (FOREST.forestTree - FOREST.plainTree) * wood) * (g[1] * dirt + g[2] * grass + g[3] * stone) * TREES_KEPT;   // HALF-TREES
   }
   const d = FLORA.dfu, elevation = Math.min(1, Math.max(0.4, byte / 128));
-  return (d[1] * dirt + d[2] * grass + d[3] * stone) * elevation * (spec.desert ? FLORA.desert : 1) * spec.treeShare;
+  return (d[1] * dirt + d[2] * grass + d[3] * stone) * elevation * (spec.desert ? FLORA.desert : 1) * spec.treeShare * TREES_KEPT;
 }
 
 /** The climate's flora as the near law reads it: `natureArchive` its summer nature archive, `desert` its base type the
@@ -229,7 +229,7 @@ export function midRingCoverPixel(px, py, sub = 8) {
  *  zone's rate). Pure. */
 function landsTrees(L, wz, dirt, grass, stone) {
   const g = L.ground, rates = (FOREST.plainTree + (FOREST.forestTree - FOREST.plainTree) * wz) * L.treeRate + (FOREST.plainCover + (FOREST.undergrowth - FOREST.plainCover) * wz) * L.coverRate;
-  return rates * ((g[1] ?? 0) * dirt + (g[2] ?? 0) * grass + (g[3] ?? 0) * stone);
+  return TREES_KEPT * rates * ((g[1] ?? 0) * dirt + (g[2] ?? 0) * grass + (g[3] ?? 0) * stone);
 }
 
 
@@ -249,11 +249,11 @@ export function bandTreesPixel({ woods, px, py, archive, climateType, forests, l
   const tilemap = new Uint8Array(WORLD_MAP_TILE_DIM * WORLD_MAP_TILE_DIM);
   assignTiles(generateTileData(samples, px, py), tilemap, true);
   const nine = lands && !inBay(px, py) ? landsNine(px, py) : null;
-  const flats = layoutNature(samples, tilemap, {
+  const flats = thinTrees(layoutNature(samples, tilemap, {
     mapPixelX: px, mapPixelY: py, rawWorldHeight: woods.getHeightMapValue(px, py), climateType, locationRect: null,
     forests: forests ? { archive, pois: [] } : null,
     lands: nine?.[4]?.flora ? { nine, blend: false, archive, pois: [], paths: null } : null,   // TESA-LANDS: its zone's own
-  });
+  }), forests ? archive : null, px, py);   // HALF-TREES: by the near ground's own dice
   const trees = flats.filter((f) => isTreeRecord(f.archive ?? archive, f.record));
   const out = new Float32Array(trees.length * 4);
   trees.forEach((f, k) => out.set([f.x, f.y, f.z, bandTreeCode(archive, f)], k * 4));   // a tree's foot and its art's record - no light (render/lightId.js's seam is the lights')

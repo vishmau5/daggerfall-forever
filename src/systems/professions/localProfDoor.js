@@ -70,6 +70,17 @@ import {
   reforgeEssence,
 } from '../../net/temperLaw.js';
 import {
+  MASTER_CATALYSTS,
+  masterChoiceRefusal,
+  rollMasterLines,
+  masterRecordLines,
+  masterDayOf,
+} from '../../net/masterLaw.js';
+import {
+  mintProductRecord,
+  MINT_V_MASTER,
+} from '../../net/productRecord.js';
+import {
   potionById,
   brewSpends,
   brewCount,
@@ -279,11 +290,12 @@ function spendStores(record, inputs) {
  *   saveRecord: (r: any) => void,
  *   maps?: any,
  *   nowMinutes?: () => number,
- *   saveSoon?: { changed: () => void }
+ *   saveSoon?: { changed: () => void },
+ *   isOpen?: () => boolean
  * }} deps
  */
 export function createLocalProfDoor(playerEntity, deps) {
-  const { getRecord, saveRecord, maps, nowMinutes = () => 0, saveSoon } = deps;
+  const { getRecord, saveRecord, maps, nowMinutes = () => 0, saveSoon, isOpen = () => true } = deps;
 
   const currentDay = () => Math.floor(nowMinutes() / 1440);
   let lastWritRegion = 0;
@@ -311,7 +323,7 @@ export function createLocalProfDoor(playerEntity, deps) {
       return {
         ok: true,
         data: {
-          open: true,
+          open: Boolean(isOpen()),
           day,
           character,
           tracks: Object.values(rec.tracks),
@@ -327,7 +339,10 @@ export function createLocalProfDoor(playerEntity, deps) {
           },
           hunt: rec.hunt ?? { hides: 0, high: 0 },
           hauls: rec.hauls ?? 0,
-          master: { made: false, last: null },
+          master: {
+            made: Boolean(rec.master?.made && rec.master?.day === day),
+            last: rec.master?.last ?? null,
+          },
         },
       };
     },
@@ -698,7 +713,7 @@ export function createLocalProfDoor(playerEntity, deps) {
       const pid = mintProvenance();
       const qSteps = qualitySteps(r, { clean: clean === true, heartwood: heartwood === true });
       const orcAnvilBonus = playerEntity?.race === 'Orc' && prof === 'smithing' && Math.random() < 0.25 ? 1 : 0;
-      const finalQuality = Math.min(5, Math.max(1, 2 + qSteps + orcAnvilBonus));
+      const finalQuality = Math.min(4, Math.max(0, 2 + qSteps + orcAnvilBonus));
       saveRecord(rec);
       saveSoon?.changed?.();
       const spentStores = inputs.map((inp) => rec.stores[inp.key] ?? { material: inp.key, own: 0, bought: 0 });
@@ -838,6 +853,7 @@ export function createLocalProfDoor(playerEntity, deps) {
           essence,
           xp,
           store: s,
+          stores: [s],
           track: t,
         },
       };
@@ -851,6 +867,7 @@ export function createLocalProfDoor(playerEntity, deps) {
       const t = addXp(rec, 'enchanting', 40);
       saveRecord(rec);
       saveSoon?.changed?.();
+      const updatedStore = rec.stores['essence:arcane'] ?? { material: 'essence:arcane', own: 0, bought: 0 };
       return {
         ok: true,
         data: {
@@ -858,7 +875,8 @@ export function createLocalProfDoor(playerEntity, deps) {
           count,
           seed: Math.floor(Math.random() * 1000000),
           track: t,
-          store: rec.stores['essence:arcane'] ?? { material: 'essence:arcane', own: 0, bought: 0 },
+          store: updatedStore,
+          stores: [updatedStore],
         },
       };
     },
@@ -881,11 +899,46 @@ export function createLocalProfDoor(playerEntity, deps) {
 
     async master(character, recipe, lines, name, rid, dye = null) {
       const rec = getRecord();
+      const day = currentDay();
+      if (rec.master?.made && rec.master?.day === day) return { ok: false, error: 'prof-master-day' };
       const r = recipeById(recipe);
-      const inputs = r ? recipeInputs(r) : [];
+      if (!r) return { ok: false, error: 'bad-recipe' };
+      if (masterChoiceRefusal(r, lines)) return { ok: false, error: 'prof-master-lines' };
+      /** @type {Map<string, number>} */
+      const merged = new Map();
+      for (const inp of recipeInputs(r)) merged.set(inp.key, (merged.get(inp.key) ?? 0) + inp.n);
+      for (const cat of MASTER_CATALYSTS) merged.set(cat.key, (merged.get(cat.key) ?? 0) + cat.n);
+      const inputs = Array.from(merged.entries(), ([key, n]) => ({ key, n }));
       if (!spendStores(rec, inputs)) return { ok: false, error: 'prof-materials' };
-      const t = addXp(rec, r?.profession ?? 'smithing', 300);
+      const seed = Math.floor(Math.random() * 0x100000000) >>> 0;
+      const rolled = rollMasterLines(r, lines, seed);
+      if (!rolled) return { ok: false, error: 'prof-master-lines' };
+      const recLines = masterRecordLines(rolled);
+      const nowS = Math.max(0, Math.floor(nowMinutes() * 60));
+      const safeH = typeof character === 'string' && /^[A-Za-z0-9_-]{4,64}$/.test(character)
+        ? character
+        : 'offline_hero';
+      const maker = String(name || character || 'Artisan').trim().slice(0, 48) || 'Artisan';
       const pid = mintProvenance();
+      const record = await mintProductRecord(
+        {
+          p: pid,
+          s: 'offline',
+          h: safeH,
+          r: recipe,
+          q: 4,
+          m: maker,
+          c: seed,
+          a: true,
+          u: Number.isInteger(dye) ? dye : null,
+          v: MINT_V_MASTER,
+          l: recLines,
+        },
+        null,
+        { subtle: globalThis.crypto?.subtle, nowS },
+      );
+      const t = addXp(rec, r.profession ?? 'smithing', 300);
+      rec.master = { made: true, day, last: recipe };
       saveRecord(rec);
       saveSoon?.changed?.();
       return {
@@ -894,14 +947,16 @@ export function createLocalProfDoor(playerEntity, deps) {
           recipe,
           quality: 4,
           count: 1,
-          seed: Math.floor(Math.random() * 1000000),
-          maker: name || character,
+          seed,
+          maker,
           marked: true,
           xp: 300,
           first: true,
           firstPaid: true,
-          dye: dye ?? null,
-          pieces: [{ provenance: pid, record: null }],
+          dye: Number.isInteger(dye) ? dye : null,
+          day,
+          lines: rolled,
+          pieces: [{ provenance: pid, record }],
           track: t,
           stores: inputs.map((inp) => rec.stores[inp.key] ?? { material: inp.key, own: 0, bought: 0 }),
         },

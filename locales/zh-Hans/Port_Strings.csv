@@ -7425,7 +7425,7 @@ menu.settings.preset.high,"High"
 menu.settings.preset.low,"Low"
 menu.settings.preset.medium,"Medium"
 menu.settings.preset.name,"Quality preset"
-menu.settings.preset.note,"View distance, grass, clouds, ground sharpness, water, wet ground, windows and steady shadows."
+menu.settings.preset.note,视距、草丛、云层、水面、湿地、光照、阴影、窗户与后期处理。
 menu.settings.preset.ultra,"Ultra"
 menu.settings.reset,"Reset everything to defaults"
 menu.settings.resetBody,"Every setting and mod goes back to its default. Your interface, text size and key bindings are kept."
@@ -13497,3 +13497,59 @@ market.offline.mastersWork,大师杰作
 market.offline.noHistory,暂无记录的集市价格。
 market.offline.recentTrades,最近购买
 market.offline.empty,布告栏上没有符合筛选条件的货物。
+necro.law.lichHammerfell,亵渎先祖之徒！以图瓦卡之名，斩杀这不洁的妖孽！
+necro.law.lichStreet,一只污秽的巫妖正行走在我们的街道上！卫兵，拉响警报！
+necro.law.minionsHammerfell,亵渎神明！一名死灵法师和他行走的尸骸正玷污我们的城市！
+necro.law.minionsStreet,卫兵！市镇广场上竟有死灵术！斩杀这些怪物！
+necro.law.mildLich,市民们恐惧地躲避你那违背常理的容貌，低声呼唤着卫兵。
+necro.law.mildMinions,镇民们在你的行尸面前紧闭门户，警告你赶快离开。
+lichdom.disabledNotice,死灵术目前已在设置中禁用。现有的巫妖状态与命匣保护依然有效。
+spell.chronomancyDisabled,时间魔法已在设置中禁用。
+spell.conjurationDisabled,召唤魔法已在设置中禁用。
+spell.necromancyDisabled,死灵术目前已在设置中禁用。
+banking.unified.repayLoansFirst,禁用统一银行前，请先还清当前银行贷款。
+menu.dep.needMorrowind,需要 Morrowind Data Files
+menu.dep.needLighting,需要增强光照
+menu.dep.needAi,需要增强 AI
+menu.dep.needEnhancedUi,需要增强界面
+menu.settings.searchStored,未启用／仅保存的设置 ({n})
+prof.page.stores.uncountedOffline,你从战利品或商店获得的材料会作为散装物资存入仓库，并可在制作台使用。
+grimoire.overhaul.name,DFF 魔导书
+grimoire.overhaul.blurb,以羊皮纸、深色木质、红色火漆与玻璃药瓶装点的增强界面。
+grimoire.opt.pages,书页
+grimoire.opt.pages.cream,奶油色书页
+grimoire.opt.pages.scroll,棕褐色卷轴
+grimoire.opt.backdrop,背景
+grimoire.opt.backdrop.desk,书桌
+grimoire.opt.backdrop.map,地图
+grimoire.opt.vitals,状态条
+grimoire.opt.vitals.upright,竖置药瓶
+grimoire.opt.vitals.row,横排药瓶
+grimoire.opt.spellbook,法术书
+grimoire.opt.spellbook.book,魔导书样式
+grimoire.opt.spellbook.pack,GrimoireUI 原版
+grimoire.opt.dial,标签转盘
+grimoire.opt.dial.classic,经典图标
+grimoire.opt.dial.pack,魔导书绘像
+grimoire.levelup.attributes,属性
+grimoire.levelup.skills,技能
+grimoire.spellbook.scrollUp,向上滚动法术
+grimoire.spellbook.scrollDown,向下滚动法术
+grimoire.dial.skills,技能
+grimoire.dial.items,物品
+grimoire.dial.map,地图
+grimoire.dial.magic,魔法
+features.fatigueMode.title,疲劳与耐力模式
+features.fatigueMode.note,选择疲劳在战斗与移动中的表现。“战斗耐力”提供固定挥击/格挡消耗、实时恢复、生存储备上限，以及归零时的短暂“喘息”锁定（陆地不昏迷）。“战斗耐力（轻度）”消耗更低、恢复更快，非战斗冲刺免费。“经典+”保留此前较柔和的模式。“经典 DFU”恢复原版消耗规则。
+features.fatigueMode.classic,经典 DFU
+features.fatigueMode.classicPlus,经典+
+features.fatigueMode.light,战斗耐力（轻量）
+features.fatigueMode.combat,战斗耐力
+combat.stamina.winded,喘息
+combat.stamina.drained,枯竭
+menu.settings.diffPreset.note,同时设置战斗致命度、区域风险、威胁缩放、战术硬直、敌人编队、怪物词条及疲劳与耐力模式。
+housing.offline.leaveFirst,请先离开您的住所，再关闭“玩家住宅（离线）”。
+housing.offline.chestsRescuedWagon,家中箱子里的 {count} 件物品已安全移至您的马车。
+housing.offline.chestsRescuedPack,家中箱子里的 {count} 件物品已安全移至您的背包。
+starfall.offline.pausedWarning,陨星归于沉寂——当“星落（离线）”关闭时，莫温的任务线将暂停。
+combat.stamina.overEncumberedSprint,负重过高，无法冲刺。

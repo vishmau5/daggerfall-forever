@@ -7425,7 +7425,7 @@ menu.settings.preset.high,"Hoog"
 menu.settings.preset.low,"Laag"
 menu.settings.preset.medium,"Gemiddeld"
 menu.settings.preset.name,"Kwaliteitsvoorinstelling"
-menu.settings.preset.note,"Zichtafstand, gras, wolken, scherpte van de grond, water, ramen en stabiele schaduwen."
+menu.settings.preset.note,"Zichtafstand, gras, wolken, water, natte grond, verlichting, schaduwen, ramen en nabewerking."
 menu.settings.preset.ultra,"Ultra"
 menu.settings.reset,"Alles terugzetten naar standaard"
 menu.settings.resetBody,"Elke instelling en mod gaat terug naar de standaardwaarde. Je interface, tekstgrootte en toetsbindingen blijven behouden."
@@ -13493,7 +13493,63 @@ market.offline.inTransitEta,nog {eta}
 market.offline.search,Zoeken
 market.offline.buy,Kopen
 market.offline.regional,streekspecialiteit
-market.offline.mastersWork,Meesterwerk
+market.offline.mastersWork,Werk van de meester
 market.offline.noHistory,Nog geen marktprijzen vastgelegd.
 market.offline.recentTrades,Recente aankopen
 market.offline.empty,Geen waren komen overeen met je filters.
+necro.law.lichHammerfell,"Ontheiliger van de voorouders! Bij Tu'whacca, sla dat onheilige gedrocht neer!"
+necro.law.lichStreet,"Een walgelijke Lich loopt door onze straten! Wachters, sla alarm!"
+necro.law.minionsHammerfell,Heiligschennis! Een necromancer en zijn wandelende lijken bezoedelen onze stad!
+necro.law.minionsStreet,Wachters! Necromantie op het stadsplein! Dood de gruwelen!
+necro.law.mildLich,Burgers deinzen angstig terug voor je onnatuurlijke aanblik en fluisteren om de wacht.
+necro.law.mildMinions,Stedelingen vergrendelen hun deuren voor je wandelende doden en waarschuwen je door te lopen.
+lichdom.disabledNotice,Necromantie staat momenteel uit in Instellingen. Bestaande Lich-status en fylacteriebescherming blijven actief.
+spell.chronomancyDisabled,Chronomantie staat uit in Instellingen.
+spell.conjurationDisabled,Bezwering staat uit in Instellingen.
+spell.necromancyDisabled,Necromantie staat uit in Instellingen.
+banking.unified.repayLoansFirst,Los je actieve bankleningen af voordat je de Verenigde bank uitschakelt.
+menu.dep.needMorrowind,Vereist Morrowind Data Files
+menu.dep.needLighting,Vereist verbeterde verlichting
+menu.dep.needAi,Vereist verbeterde AI
+menu.dep.needEnhancedUi,Vereist verbeterde interface
+menu.settings.searchStored,Inactieve / alleen opgeslagen instellingen ({n})
+prof.page.stores.uncountedOffline,Materialen die je buitmaakt of koopt komen als losse voorraad in je Opslag en kunnen bij werkbanken worden gebruikt.
+grimoire.overhaul.name,DFF Grimoire
+grimoire.overhaul.blurb,"Verbeterde interface gehuld in perkament, donker hout, rode zegels en glazen flesjes."
+grimoire.opt.pages,Pagina’s
+grimoire.opt.pages.cream,Crèmekleurige pagina
+grimoire.opt.pages.scroll,Lichtbruine rol
+grimoire.opt.backdrop,Achtergrond
+grimoire.opt.backdrop.desk,Het bureau
+grimoire.opt.backdrop.map,De kaart
+grimoire.opt.vitals,Levenswaarden
+grimoire.opt.vitals.upright,Staande flesjes
+grimoire.opt.vitals.row,Flesjes op een rij
+grimoire.opt.spellbook,Spreukenboek
+grimoire.opt.spellbook.book,Grimoire-boek
+grimoire.opt.spellbook.pack,Eigen van GrimoireUI
+grimoire.opt.dial,Tabbladwijzer
+grimoire.opt.dial.classic,Klassieke pictogrammen
+grimoire.opt.dial.pack,Grimoire-schilderijen
+grimoire.levelup.attributes,Attributen
+grimoire.levelup.skills,Vaardigheden
+grimoire.spellbook.scrollUp,Spreuken omhoog scrollen
+grimoire.spellbook.scrollDown,Spreuken omlaag scrollen
+grimoire.dial.skills,Vaardigheden
+grimoire.dial.items,Voorwerpen
+grimoire.dial.map,Kaart
+grimoire.dial.magic,Magie
+features.fatigueMode.title,Vermoeidheids- & uithoudingsmodel
+features.fatigueMode.note,"Kies hoe Vermoeidheid zich gedraagt in gevecht en beweging. Gevechtsuithouding voegt vaste wapen- en blokeringskosten, realtime herstel, overlevingsplafonds en een korte ‘Buiten adem’-vergrendeling bij 0 toe zonder flauwvallen op het land. Gevechtsuithouding (Licht) verlaagt kosten, versnelt herstel en maakt sprinten buiten gevecht gratis. Klassiek+ behoudt het eerdere mildere model. Klassiek DFU herstelt de oorspronkelijke regels."
+features.fatigueMode.classic,Klassiek DFU
+features.fatigueMode.classicPlus,Klassiek+
+features.fatigueMode.light,Gevechtsuithouding (Licht)
+features.fatigueMode.combat,Gevechtsuithouding
+combat.stamina.winded,Buiten adem
+combat.stamina.drained,Leeggezogen
+menu.settings.diffPreset.note,"Stelt dodelijkheid, regionaal risico, dreigingsschaling, tactisch wankelen, vijandgroepen, eigenschappen en het vermoeidheids- en uithoudingsmodel samen in."
+housing.offline.leaveFirst,Verlaat je huis voordat je ‘Spelerswoning (Offline)’ uitschakelt.
+housing.offline.chestsRescuedWagon,{count} voorwerp(en) uit je thuiskisten zijn veilig naar je wagen verplaatst.
+housing.offline.chestsRescuedPack,{count} voorwerp(en) uit je thuiskisten zijn veilig naar je rugzak verplaatst.
+starfall.offline.pausedWarning,De gevallen sterren zwijgen — Morwens verhaallijn pauzeert zolang ‘Sterrenregen (Offline)’ uit staat.
+combat.stamina.overEncumberedSprint,Te zwaar beladen om te sprinten.

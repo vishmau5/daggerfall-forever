@@ -234,7 +234,7 @@ test('ACROSS-EDGE the wiring (by source): every pixel\'s job asks the towns of i
   assert.match(src('src/scenes/world.js'), /const \{ groundFrameHeight, groundFrameNative, restandHeight, scaleOf, townMeets \} = createGroundFrame\(\{/);
   assert.match(src('src/scenes/deepWater/deepWatersHost.js'), /deepWatersLocationRects\(woods, locations, maps, blocks, meetsTown\)/);
   assert.match(src('src/world/deepWater/deepWatersClient.js'), /rows\.push\(\[py \* 1000 \+ px, r\.xMin, r\.xMax, r\.yMin, r\.yMax, \.\.\.\(r\.shape \? \[r\.shape, \.\.\.\(met \? \[1\] : \[\]\)\] : \[\]\)\]\);/);
-  assert.match(src('src/world/deepWater/deepWatersWorker.js'), /meetsAt = bakeMeetsAt\(woods, locationRectAt\);[^\n]*\n[^\n]*buildGlobal\(woods, \{ locationRectAt, meetsAt \}\)/);
+  assert.match(src('src/world/deepWater/deepWatersWorker.js'), /meetsAt = bakeMeetsAt\(woods, locationRectAt, meets\);[\s\S]*?buildGlobalSteps\(woods, \{ locationRectAt, meetsAt, part \}\)/);
   const at = rectsLookup([[5, 1, 2, 3, 4, new Uint8Array(1), 1], [6, 1, 2, 3, 4, new Uint8Array(1)]]);
   assert.equal(at(5, 0).meets, true, 'a town the meets read');
   assert.equal(at(6, 0).meets, undefined);

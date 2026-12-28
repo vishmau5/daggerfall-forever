@@ -4,6 +4,7 @@
 // (PCAAO, on by default and online) at ~2.8x DFU's on a weapon per landed hit and ~15x on armour. Two scales, each
 // applied where the cost is charged and nowhere else: exertion costs a quarter less, a blow wears gear 40% less.
 // DFU's own constants and formulas stay verbatim and stay pinned where they always were; this file pins the scales.
+import { setPref } from '../../src/systems/uiPrefs.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -33,6 +34,7 @@ test('BALANCE1: the two scales, and DFU\'s own numbers untouched beneath them', 
 // PIN MOVED (KIT92, KIT106, KIT108, Daggerfall Ultimate): walking and running are free by the minute - a sprint pays as it goes and
 // stamina climbs back - and a jump is one stamina point
 test('BALANCE1: what a full bar is worth now - STR/END 50, 6400 raw: on foot it is spent by nothing (DFU: walking 48.5 real minutes, running 6.1), and it holds ninety-nine jumps', () => {
+  setPref('fatigueMode', 'classicPlus');   // PIN MOVED (v0.9.2): the port's own stamina is the Classic+ mode's
   const minute = (activity) => {
     let n = 0;
     tickPlayerMinutes({

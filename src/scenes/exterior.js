@@ -321,7 +321,8 @@ import { openPauseFlow, preloadPauseFlowArt, pauseDoorReady, pauseOpts } from '.
 import { isTacticalPaused, isTacticalSimPaused } from '../player/tacticalPause.js';
 import { createBestiaryInspectHost } from './bestiaryInspectHost.js';
 import { setBestiaryFetchBytes } from '../ui/bestiary/bestiaryPane.js';
-import { openPixelDial } from '../ui/pixelDial.js';   // PX15b: the Tab compass rose
+import { openPixelDial, setDialOpenHook } from '../ui/pixelDial.js';   // PX15b: the Tab compass rose
+import { setClassicDialSource, refreshClassicDial } from '../ui/dialClassicArt.js';   // DIAL-CLASSIC: the dial's doors in Daggerfall's own art
 import { stampResidenceQuestNames, registerExteriorAutomapConsoleCommands } from '../ui/exteriorAutomapWindow.js';   // QX1/ROAD-D D5: the quest-residence plate name; E3: ExteriorAutoMapConsoleCommands
 import { createTownMapWindow, townMapDoorReady } from '../ui/town/townMapDoor.js';   // EM4: the skin fork
 import { WORLD_PER_PX } from '../ui/ink/inkTown.js';   // EM4: the town plan's own scale
@@ -388,6 +389,10 @@ export async function bootExterior(canvas, renderer, params, status) {
 
   const palette = new DFPalette();
   palette.load(palBytes, 'ART_PAL.COL');
+  // DIAL-CLASSIC (ui/dialClassicArt.js): mirror world.js so Tab dial wears classic icons in exterior host
+  setClassicDialSource({ fetchBytes, palette, entity: () => playerEntity });
+  setDialOpenHook(() => refreshClassicDial());
+  refreshClassicDial();
   const blocks = new BlocksFile();
   blocks.load(blocksBytes);
   bindWorldDataBlocks(blocks);   // RR3b: WorldDataReplacement's ContentReader.BlockFileReader - the new block indices start past this BSA's count
@@ -2103,7 +2108,7 @@ export async function bootExterior(canvas, renderer, params, status) {
     feet: detectFeet,
   });
   const cityGuards = createCityGuards({
-    renderer, collider, fetchBytes, getTexture, uploadRecordFrame, playerEntity, audio, hitEffects,
+    renderer, collider, fetchBytes, getTexture, uploadRecordFrame, playerEntity, playerMotor: player, audio, hitEffects,
     fx: (r, at, o) => magic.techniqueFx?.(r, at, o),
     viewYaw: () => cam.yaw,
     playerWeaponSheathed: () => !!weaponRig.playerWeapon.sheathed,   // AUDIT 24 (wave 42): pacification's drawn-weapon penalty
@@ -2176,7 +2181,7 @@ export async function bootExterior(canvas, renderer, params, status) {
    *  it (world.js:"runEncounterTick(playerFeet, isResting = false, { spawns = true } = {})") and is its own slice; this pool does not
    *  wait on it. */
   const exteriorFoes = createExteriorFoes({
-    renderer, collider, fetchBytes, getTexture, uploadRecordFrame, playerEntity, audio, hitEffects,
+    renderer, collider, fetchBytes, getTexture, uploadRecordFrame, playerEntity, playerMotor: player, audio, hitEffects,
     fx: (r, at, o) => magic.techniqueFx?.(r, at, o),
     viewYaw: () => cam.yaw,
     shake: (k) => betterAmbience.weaponKick(k),   // AUDIT TELL H6: the stagger's kick, as world.js's street pool has it

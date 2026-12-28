@@ -5869,11 +5869,11 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     const mips = !opts.smooth && (opts.mips ?? (typeof archive === 'number'));
     if (mips) gl.generateMipmap?.(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, own ? own.min : mips ? (gl.NEAREST_MIPMAP_NEAREST ?? filter) : filter);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, own ? own.mag : filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, own ? own.mag : opts.soft ? gl.LINEAR : filter);   // SMOOTH-CHARACTERS: `soft` - read between its texels near by (render/smoothSprite.js)
     if (opts.replacement) { if (tex) this._replacements.add(tex); }   // AUDIT RETRO1 A4: TryImportTexture's - DFU's retro arm never reaches it (J7: a lost context's null is no key)
     else if (mips && !this._retroMips) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 0);   // RETRO1: loaded under retro mode without mip maps (_applyRetroMips)
     this.textures.set(key, tex);
-    if (mips && this.squeezer?.takes(color32.width, color32.height)) this.squeezer.squeeze(tex, [Uint8Array.from(color32Bytes(color32, 'squeeze'))], color32.width, color32.height, { alive: () => this.textures.get(key) === tex });   // TEXTURE-SQUEEZE
+    if (mips && !opts.soft && this.squeezer?.takes(color32.width, color32.height)) this.squeezer.squeeze(tex, [Uint8Array.from(color32Bytes(color32, 'squeeze'))], color32.width, color32.height, { alive: () => this.textures.get(key) === tex });   // TEXTURE-SQUEEZE
     if (opts.placeholder) (this._placeholders ??= new Set()).add(key);
     if (opts.alpha && tex) (this._alphaArt ??= new WeakSet()).add(tex);   // OVH2: the texture's own treatment, read at every screen draw of it (AUDIT RETRO1 J7: a lost context's null is no key)
     if (opts.cutout) this._markCutout(tex);   // RW1: { cutout: true } - the texture's own treatment in every solid pass (a texel under half alpha is a hole)
