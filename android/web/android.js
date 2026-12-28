@@ -1072,7 +1072,7 @@
     ['menu', 'Menus', [
       ['Character', '', 'CharacterSheet'], ['Inventory', '', 'Inventory'],
       ['Status', '', 'Status'], ['Logbook', '', 'LogBook'], ['Notebook', '', 'NoteBook'],
-      ['Town hall', 'lord, laws, wars', 'key:TownHall'], ['Map', '', 'AutoMap'], ['Travel map', '', 'TravelMap'], ['Travel view', '', 'TravelView'],
+      ['Town hall', 'lord, laws, wars', 'key:TownHall'], ['Creator', 'build, people, followers', 'key:Creator'], ['Map', '', 'AutoMap'], ['Travel map', '', 'TravelMap'], ['Travel view', '', 'TravelView'],
       ['Quick save', '', 'QuickSave'], ['Quick load', '', 'QuickLoad'],
       ['Professions', '', 'Professions'], ['Screenshot', '', 'PrintScreen'], ['Menu', '', 'key:Escape'],
       ['HUD layout', 'move HUD pieces', 'key:AltLeft+KeyU'],
@@ -1340,6 +1340,8 @@
     // ANDROID-UI: seated at a card table the panel is the controls. A step, a jump, a swing or Action stands the player up,
     // which folds the hand and gives up the stake, and those buttons lay over the panel's own.
     'html.dff-table:not(.dff-editing) #dff-pad,html.dff-table:not(.dff-editing) #dff-fight,html.dff-table:not(.dff-editing) #dff-custom,html.dff-table:not(.dff-editing) #dff-fn,html.dff-table:not(.dff-editing) #dff-actbtn,html.dff-table:not(.dff-editing) #dff-mysticbtn,html.dff-table:not(.dff-editing) #dff-mystic-hud,html.dff-table:not(.dff-editing) #dff-mystic-pop,html.dff-table:not(.dff-editing) #dff-mystic-wheel,html.dff-table:not(.dff-editing) #dff-drawer,html.dff-table:not(.dff-editing) #dff-pop,html.dff-table:not(.dff-editing) #dff-slots,html.dff-table:not(.dff-editing) #dff-wheel,html.dff-table:not(.dff-editing) #dff-throw-bar,html.dff-table:not(.dff-editing) #dff-build-bar,html.dff-table:not(.dff-editing) #dff-place-bar,html.dff-table:not(.dff-editing) #dff-charge,html.dff-table:not(.dff-editing) #dff-hud,html.dff-table:not(.dff-editing) #touch-ui > .dftouch-btn,html.dff-table:not(.dff-editing) #touch-ui > .dff-stick,html.dff-table:not(.dff-editing) .dfchat button.dfchat-open,html.dff-table:not(.dff-editing) .dfchat button.dfchat-show,html.dff-table:not(.dff-editing) .dfchat button.dfchat-social-out,html.dff-table:not(.dff-editing) .dfchat button.dfchat-here{display:none !important}',
+    // CREATOR: a thing in hand, its bar is the controls; the stick still walks and the screen still looks
+    'html.dff-creating:not(.dff-editing) #dff-pad,html.dff-creating:not(.dff-editing) #dff-fight,html.dff-creating:not(.dff-editing) #dff-custom,html.dff-creating:not(.dff-editing) #dff-fn,html.dff-creating:not(.dff-editing) #dff-actbtn,html.dff-creating:not(.dff-editing) #dff-mysticbtn,html.dff-creating:not(.dff-editing) #dff-mystic-hud,html.dff-creating:not(.dff-editing) #dff-mystic-pop,html.dff-creating:not(.dff-editing) #dff-mystic-wheel,html.dff-creating:not(.dff-editing) #dff-drawer,html.dff-creating:not(.dff-editing) #dff-pop,html.dff-creating:not(.dff-editing) #dff-slots,html.dff-creating:not(.dff-editing) #dff-wheel,html.dff-creating:not(.dff-editing) #dff-throw-bar,html.dff-creating:not(.dff-editing) #dff-build-bar,html.dff-creating:not(.dff-editing) #dff-place-bar,html.dff-creating:not(.dff-editing) #dff-charge,html.dff-creating:not(.dff-editing) #dff-hud,html.dff-creating:not(.dff-editing) #touch-ui > .dftouch-btn,html.dff-creating:not(.dff-editing) .dfchat button.dfchat-open,html.dff-creating:not(.dff-editing) .dfchat button.dfchat-show,html.dff-creating:not(.dff-editing) .dfchat button.dfchat-social-out,html.dff-creating:not(.dff-editing) .dfchat button.dfchat-here{display:none !important}',
     '#dff-fn,#dff-panel{position:fixed;z-index:2147483000;font:600 13px/1.15 system-ui,sans-serif;',
     'color:#e9e4d9;-webkit-user-select:none;user-select:none}',
     '#dff-fn{left:50%;top:22px;transform:translate(-50%,-50%);',
@@ -2105,7 +2107,7 @@
   // every action the panel knows, by target: [name, target]
   function allActions() {
     var seen = {}, out = [['Dodge', 'dodge'], ['Racial ability', 'Ability7'], ['Abilities wheel', 'wheel:abil'], ['Quick dial (slide)', 'rose:dial'], ['Actions', 'pop:act'], ['Horse & boat', 'pop:ride'], ['Tools', 'pop:sys'], ['Quick dial wheel', 'wheel:dial'], ['Interaction mode', 'game:mode'],
-      ['Player menu', 'game:social'], ['Town hall', 'key:TownHall'], ['Console', 'key:Backquote']];
+      ['Player menu', 'game:social'], ['Town hall', 'key:TownHall'], ['Creator', 'key:Creator'], ['Console', 'key:Backquote']];
     out.forEach(function (o) { seen[o[1]] = 1; });
     TABS.forEach(function (tab) {
       if (!tab[2] || !tab[2].forEach) return;
@@ -4468,7 +4470,7 @@
     }
     function popSections(kind) {
       if (kind === 'sys') {   // update 133: the Console button's box - the tools the Tool button used to open
-        return [['Tools', [['Town hall', '', 'key:TownHall'], ['Console', 'the game\'s', 'key:Backquote'], ['Commands', 'Cmd', 'tab:cmd'], ['Co-op', '', 'tab:coop'],
+        return [['Tools', [['Creator', 'build', 'key:Creator'], ['Town hall', '', 'key:TownHall'], ['Console', 'the game\'s', 'key:Backquote'], ['Commands', 'Cmd', 'tab:cmd'], ['Co-op', '', 'tab:coop'],
           ['Layout', '', 'tab:layout'], ['Heat', 'settings', 'tab:heat'], ['Controller', 'keys', 'tab:pad'], ['Saves', '', 'tab:saves'],
           ['All tools', 'every tab', 'tab:menu']]]];
       }

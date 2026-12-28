@@ -3330,6 +3330,15 @@ export const FEATURES = Object.freeze([
     control: Object.freeze({ store: 'prefs', key: 'redMoon', initial: true, online: 'player' }),
   }),
   Object.freeze({
+    id: 'dff-creator',
+    group: 'world',
+    get title() { return t('features.dffCreator.title', 'Creator'); },
+    get note() { return t('features.dffCreator.note', 'Make your own buildings, people and followers. Open it here or from the Tools menu, outdoors.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'creator', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
     id: 'dff-town-politics',
     group: 'world',
     get title() { return t('features.dffTownPolitics.title', 'Town Politics'); },

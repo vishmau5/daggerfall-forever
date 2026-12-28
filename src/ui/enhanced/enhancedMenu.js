@@ -5042,6 +5042,12 @@ function featureRow(f) {
     row = modRow(c.vendor, c.key, MOD_SETTINGS[c.vendor].keys[c.key], { name: f.title, note: f.note, home: true });
   }
   row.classList.add('feature');
+  if (f.id === 'dff-creator') {   // CREATOR: its window from here (scenes/world.js answers while a game stands)
+    const b = el('button', 'act rowact', t('dff.make.open', 'Open'));
+    b.type = 'button';
+    b.onclick = (e) => { e.stopPropagation(); if (window.dispatchEvent(new CustomEvent('dff-creator', { cancelable: true }))) b.textContent = t('dff.make.loadFirst', 'Load a game first'); };
+    row.append(b);
+  }
   const main = row.querySelector('.row-main');
   main.prepend(kindTags(f.kinds));
   if (f.effect) main.append(el('div', 'row-sub', f.effect));

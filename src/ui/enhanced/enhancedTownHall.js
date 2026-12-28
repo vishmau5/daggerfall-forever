@@ -54,6 +54,7 @@ div.th-row { min-height: 34px; padding: 4px 10px; box-sizing: border-box; backgr
 .th-mapbar > i { flex: 1; } .th-side { min-width: 0; min-height: 0; overflow-y: auto; } .th-side > .th-b + .th-b { margin-top: 8px; }
 .th-slide { margin-bottom: 8px; } .th-slide > div:first-child { display: flex; justify-content: space-between; gap: 8px; font-size: 14.5px; margin-bottom: 3px; } .th-slide > div:first-child > span:last-child { color: rgb(243,239,44); }
 .th-pull { display: flex; align-items: center; gap: 8px; } #enhanced-townhall .th-pull button { flex: none; width: 48px; padding: 0; text-align: center; font-size: 19px; } .th-pull input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: #e0b03a; touch-action: pan-y; }
+.th-laws.th-one { grid-template-columns: minmax(0, 1fr); } .th-field { display: block; margin-bottom: 8px; font-size: 14.5px; } .th-field > span { display: block; margin-bottom: 3px; } .th-field input { width: 100%; height: 44px; box-sizing: border-box; padding: 4px 10px; font: inherit; font-size: 16px; color: #f1ead0; background: rgba(0,0,0,.5); border: 2px solid rgba(125,116,96,.55); border-radius: 0; user-select: text; -webkit-user-select: text; } .th-field input:focus { outline: none; border-color: #e0b03a; }
 .th-legend { display: flex; flex-wrap: wrap; gap: 2px 10px; flex: none; font-size: 12.5px; } .th-legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 4px; background: var(--ink); border: 1px solid rgba(0,0,0,.6); }
 @media (orientation: landscape) and (max-height: 560px) { #enhanced-townhall .th-tabs { gap: 3px; padding: 5px 7px; } #enhanced-townhall .th-tabs button { min-height: 38px; padding: 2px 10px; font-size: 14px; } }
 @media (orientation: portrait) { .th-map { grid-template-columns: minmax(0, 1fr); grid-template-rows: 3fr 2fr; } }
@@ -75,8 +76,8 @@ const el = (/** @type {Document} */ d, /** @type {string} */ tag, /** @type {str
  * @param {{ doc?: Document, onClosed?: () => void }} [opts]
  */
 export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed } = {}) {
-  let root = /** @type {HTMLElement|null} */ (null), body = /** @type {any} */ (null), done = false, tab = ctrl.tabs()[0]?.id ?? '';
-  let picked = /** @type {string|null} */ (null), sheet = /** @type {any} */ (null), said = '', saidAt = 0, busy = false;
+  let root = /** @type {HTMLElement|null} */ (null), body = /** @type {any} */ (null), done = false, tab = ctrl.tab ?? ctrl.tabs()[0]?.id ?? '';
+  let picked = /** @type {string|null} */ (ctrl.picked ?? null), sheet = /** @type {any} */ (null), said = '', saidAt = 0, busy = false;
   const button = (/** @type {string} */ cls, /** @type {string} */ text, /** @type {() => void} */ act) => {
     const b = /** @type {HTMLButtonElement} */ (el(doc, 'button', cls, text));
     b.type = 'button';
@@ -136,7 +137,7 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
       }
       box.append(list);
     } else if (b.type === 'laws') {
-      const grid = el(doc, 'div', 'th-laws');
+      const grid = el(doc, 'div', `th-laws${b.one ? ' th-one' : ''}`);
       for (const l of b.items) {
         const row = button('th-law', '', () => press(l.act));
         row.append(el(doc, 'span', '', l.label), el(doc, 'span', '', l.value));
@@ -154,6 +155,12 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
       const row = el(doc, 'div', 'th-pull');
       row.append(by('\u2212', -(s.by ?? s.step)), pull, by('+', s.by ?? s.step));
       box_.append(line, row); box.append(box_);
+    } else if (b.type === 'fields') for (const f of b.items) {   // the Creator's: words of the player's own, kept as they are typed
+      const lab = el(doc, 'label', 'th-field'), box_ = /** @type {HTMLInputElement} */ (el(doc, 'input'));
+      box_.type = 'text'; box_.maxLength = f.max; box_.value = f.value; box_.autocomplete = 'off'; box_.setAttribute('aria-label', f.label);
+      box_.addEventListener('input', () => f.set(box_.value));
+      for (const n of ['keydown', 'keyup']) box_.addEventListener(n, (e) => { if (/** @type {any} */ (e).key === 'Enter') box_.blur(); e.stopPropagation(); });
+      lab.append(el(doc, 'span', '', f.label), box_); box.append(lab);
     } else if (b.type === 'acts') {
       const acts = el(doc, 'div', 'th-acts');
       for (const a of b.items) acts.append(button(a.kind === 'danger' ? 'th-danger' : a.kind === 'main' ? 'th-main-act' : '', a.label, () => press(a.act)));
@@ -195,7 +202,7 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
     root = el(doc, 'div');
     root.id = 'enhanced-townhall';
     const over = el(doc, 'div', 'px-over'), win = el(doc, 'section', 'th-win px-win');
-    win.setAttribute('role', 'dialog'); win.setAttribute('aria-modal', 'true'); win.setAttribute('aria-label', t('dff.town.hall', 'Town hall'));
+    win.setAttribute('role', 'dialog'); win.setAttribute('aria-modal', 'true'); win.setAttribute('aria-label', ctrl.name ?? t('dff.town.hall', 'Town hall'));
     for (const e of ['pointerdown', 'pointerup', 'mousedown', 'wheel', 'touchstart', 'touchmove']) root.addEventListener(e, (x) => x.stopPropagation(), { passive: true });
     over.append(win); root.append(over); doc.body.append(root);
     paint();
@@ -221,7 +228,8 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
     get open() { return root != null; },
     input(/** @type {string} */ code) {
       if (done) return;
-      if (code === 'Escape' || code === 'back' || code === 'TownHall') { if (sheet && code !== 'TownHall') { sheet = null; paint(); } else close(); }
+      if (/** @type {any} */ (doc.activeElement)?.tagName === 'INPUT' && /** @type {any} */ (doc.activeElement).type === 'text' && root?.contains(doc.activeElement) && code !== 'Escape' && code !== 'back') return;   // typing
+      if (code === 'Escape' || code === 'back' || code === 'TownHall' || code === 'Creator') { if (sheet && code !== 'TownHall' && code !== 'Creator') { sheet = null; paint(); } else close(); }
       else if (code === 'ArrowDown' || code === 'ArrowRight') walk(1);
       else if (code === 'ArrowUp' || code === 'ArrowLeft') walk(-1);
       else if ((code === 'Enter' || code === 'confirm') && root?.contains(doc.activeElement)) /** @type {any} */ (doc.activeElement).click?.();
@@ -231,6 +239,10 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
     /** The politics' own voice while the window stands: a word, a question. */
     say(/** @type {string} */ text) { const now = Date.now(); said = said && now - saidAt < 300 ? `${said} ${text}` : text; saidAt = now; if (!busy) paint(false); },
     unask() { sheet = null; },
+    /** The page as it is now; another row of it; another tab. */
+    refresh() { if (!busy && !sheet) paint(false); },
+    pick(/** @type {string|null} */ k) { picked = k; },
+    go(/** @type {string} */ id, /** @type {string|null} */ k = null) { tab = id; picked = k; sheet = null; },
     ask(/** @type {string[]} */ lines, /** @type {[string, () => void][]} */ rows) { sheet = { lines, rows }; if (!busy) paint(); },
     close, dispose: close, destroy: close,
   };

@@ -582,7 +582,7 @@ import { createInvasionField, invasionFightHere } from './invasionField.js';   /
 import { createCityEvents } from '../systems/cityEvents/cityEvents.js';   // CITY-EVENTS: an invasion or a dragon attack near the player, by itself
 import { crownRulerFactionId } from '../systems/crownHall.js';   // TOWN-POLITICS: the thrones' own rulers
 import { createTownPolitics, TOWN_LAW_CRIME } from '../systems/politics/townPolitics.js';   // TOWN-POLITICS: every settlement's lord, soldiers, laws, votes and wars
-import { createTownHallWindow } from '../ui/enhanced/enhancedTownHall.js';
+import { createTownHallWindow } from '../ui/enhanced/enhancedTownHall.js'; import { createCreatorDesk, isMadeKey } from '../systems/creator/creatorDesk.js'; import { createCatalogue } from '../systems/creator/creatorCatalogue.js'; import { decorScanDeps as creatorScanDeps } from '../systems/decor/decorScan.js';   // CREATOR
 import { createTownHud } from '../ui/townHud.js';
 import { setTownWorks, setTownRiders } from '../systems/politics/townWorks.js';
 import { wildKind } from '../systems/politics/realmLaw.js';
@@ -3199,6 +3199,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // and light), and while it is staged the land wears the clear day: the SHOWN weather, never the sim's, which is the
   // world's (rolled, shared on the weather map, saved) and comes back the frame the event ends. Offline nothing sets it.
   const sunbaby = createSunbaby();
+  let creator = /** @type {ReturnType<typeof createCreatorDesk>|null} */ (null);   // CREATOR
   let townPolitics = /** @type {ReturnType<typeof createTownPolitics>|null} */ (null);   // TOWN-POLITICS
   let redMoon = /** @type {ReturnType<typeof createRedMoon>|null} */ (null);   // RED-MOON
   const shownWeather = () => (sunbaby.on ? SUNBABY_WEATHER : redMoon?.on ? RED_MOON_WEATHER : seaStormShown() ?? currentWeather());   // SEA-EVENTS: the Aether Storm's thunder over the player at sea (scenes/seaVenturesHost.js), shown as the Sun Baby's clear day is
@@ -8803,12 +8804,26 @@ export async function bootWorld(canvas, renderer, params, status) {
     _hearthOut.length = n;
     return _hearthOut;
   };
+  /** CREATOR: a placed model wears the climate and season of the ground the player stands on, as the town's own do. */
+  const _creatorWorn = new WeakMap();
+  function creatorRemap(gpu) {
+    const at = playerTravelPixel(), p = built.get(`${at.x},${at.y}`);
+    if (!p?.texRemap || !gpu?.subMeshes) return null;
+    let done = _creatorWorn.get(p.texRemap);
+    if (!done) _creatorWorn.set(p.texRemap, (done = new WeakSet()));
+    if (!done.has(gpu)) {
+      done.add(gpu);
+      const c = getWorldClimateSettings(maps.getClimateIndex(p.px, p.py)).climateType;
+      Promise.resolve(remapSubMeshes(gpu.subMeshes, p.texRemap, (a, r) => applyClimate(a, r, c, p.season), pipeline, c)).catch((e) => console.warn('[creator] climate', e?.message ?? e));
+    }
+    return p.texRemap;
+  }
   const camps = createCamps({
     renderer, getTexture, uploadRecordFrame, meshes: { getGpuMesh, cpuModels }, entity: playerEntity,
     // KIT74: the world host lends its collider and models
-    gearHost: { pool: () => droppedLoot, toNatives: (p) => campToNatives(p), fromNatives: (n) => campFromNatives(n), collider: () => collider, meshes: { getGpuMesh, cpuModels }, landOk: (x, z, r) => homesteadLandOk(x, z, r), landform: () => (terrainGen.roads() ? landform : null), region: () => _questRegionIndex(), regionName: (r) => REGION_NAMES[r] ?? '', clearTrees: (key, at, inside) => clearLandIn(built, state, renderer, key, at, inside, (p) => gatherHost?.restandAt(p.px, p.py)), liftPlayer: (f) => { if (!walkMode || !playerSpawned) return; player.spawn(f[0], f[1], f[2]); cam.pos = [...player.eye]; }, restInBed: () => { _restFromBed = true; try { toggleRest(); } finally { _restFromBed = false; } } },   // HOMESTEAD: its land, its trees, its floor under the player, its beds   // KIT74; KIT73: place anywhere, outdoors
+    gearHost: { pool: () => droppedLoot, toNatives: (p) => campToNatives(p), fromNatives: (n) => campFromNatives(n), collider: () => collider, meshes: { getGpuMesh, cpuModels }, landOk: (x, z, r) => homesteadLandOk(x, z, r), landform: () => (terrainGen.roads() ? landform : null), region: () => _questRegionIndex(), regionName: (r) => REGION_NAMES[r] ?? '', street: () => (creator && getPref('creator') !== false && _mode() === 'exterior' ? companionPlace({ crew: false }) : null), minutes: () => Math.floor(playerTicker.ownMinutes), remap: (gpu) => creatorRemap(gpu), clearTrees: (key, at, inside) => clearLandIn(built, state, renderer, key, at, inside, (p) => gatherHost?.restandAt(p.px, p.py)), liftPlayer: (f) => { if (!walkMode || !playerSpawned) return; player.spawn(f[0], f[1], f[2]); cam.pos = [...player.eye]; }, restInBed: () => { _restFromBed = true; try { toggleRest(); } finally { _restFromBed = false; } } },   // HOMESTEAD: its land, its trees, its floor under the player, its beds   // KIT74; KIT73: place anywhere, outdoors
     hearths: hearthsNear,   // HEARTH1
-    camera: () => ({ feet: walkMode && playerSpawned ? player.pos : cam.pos, yaw: cam.yaw }), collider: () => collider,
+    camera: () => ({ feet: walkMode && playerSpawned ? player.pos : cam.pos, yaw: cam.yaw, eye: cam.pos, pitch: cam.pitch }), collider: () => collider,
     place: () => ({ insideBuilding: _mode() === 'interior', insideDungeon: _mode() === 'dungeon', inTown: _isPlayerInTownStrict(), enemiesNearby: areEnemiesNearby(exteriorFoePool(), { resting: true }), inWater: !!player.isPlayerSwimming }),
     pixelKeyAt: () => `${playerTravelPixel().x},${playerTravelPixel().y}`, say: (l) => townTalk.say(l), showOverlay: (w) => townTalk.showOverlay(w),
     openRest: () => { townTalk.closeOverlay(); toggleRest(); },   // the menu's picker leaves the slot first (toggleRest refuses under a window); SURV4 takes the camp's own rest law from here
@@ -8959,7 +8974,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     visit: { may: (t) => caravanVisitMay(t), enter: (t) => caravanVisitEnter(t) },   // WAGONS2-VISIT: another's caravan, open to me
     horses: () => horseCountOf(playerEntity.items ?? []),   // WAGONS3: my parked pair keeps its second horse while I own two
     playerCapsule: () => (walkMode && playerSpawned ? { feet: player.pos, height: player.height, radius: CAPSULE_RADIUS } : null),   // WAGONS3: my parked wagon's box never stands round me
-    bodyCapsules: () => [...crewAshore.capsules(), ...revenantAshore.capsules(), ...undeadAshore.capsules(), ...championAshore.capsules(), ...conjurationAshore.capsules(), ...parleyAshore.capsules(), ...bodyCapsulesOf(recruitedCompanionBodies())],   // FIELD BUGS 2026-10-18 WAGON-ALIGHT: nor round my companions (both layers stand below; the pool steps only once frames run)
+    bodyCapsules: () => [...crewAshore.capsules(), ...revenantAshore.capsules(), ...undeadAshore.capsules(), ...championAshore.capsules(), ...conjurationAshore.capsules(), ...parleyAshore.capsules(), ...madeAshore.capsules(), ...bodyCapsulesOf(recruitedCompanionBodies())],   // FIELD BUGS 2026-10-18 WAGON-ALIGHT: nor round my companions (both layers stand below; the pool steps only once frames run)
     renderShift: () => { if (!walkMode || !playerSpawned) return null; const f = player.feetAt(); return [f[0] - player.pos[0], 0, f[2] - player.pos[2]]; },   // WAGONS3: my driven wagon drawn where I am drawn
     peerAnchor: (id) => { const sh = _peerMapPoses.get(id); return sh && (sh.rd | 0) === 2 ? onlineToScene(sh) : null; },   // AUDIT HCC O5: the change key in the wire frame (campToWire is the pose's law, declared with the stream below; read only once frames run); WAGON-HITCH: where another player's cart rider stands as drawn this frame (`rd` 2, the cart - the pose peerRiders stands them on, boat-adjusted; the online frame fills the map before the pool steps), so their trailing wagon hangs from the rider seen here rather than easing apart from it
   });
@@ -9995,6 +10010,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     const key = rec?.companion;
     if (isRevenantCompanionKey(key)) return openSwornPack(rec);   // REVENANT-COMPANION: a sworn one's pack - its record's own list
     if (isParleyCompanionKey(key)) return openParleyCompanionMenu(rec);
+    if (isMadeKey(key)) return creator?.pressBody(key) ?? false;   // CREATOR
     if (!naval?.companionPack?.(key) || !inventoryDoorReady()) return false;
     // AUDIT WK-P3: his pack read by his key at every look - a load stands a restored party (one under the window did, before DUPE-LOAD), and a
     // list taken once kept the unloaded pack's items to be taken again (each F9/F11 a duplicate)
@@ -12509,6 +12525,18 @@ export async function bootWorld(canvas, renderer, params, status) {
     },
   });
 
+  /** CREATOR: the player's own followers, stood by the crew's layer in every place. */
+  const madeAshore = createCrewAshore({
+    party: () => (creator && playerSpawned && getPref('creator') !== false ? creator.party : null),
+    place: () => companionPlace({ crew: false }),
+    leader: () => (playerSpawned ? { feet: [player.pos[0], player.pos[1], player.pos[2]], yaw: cam.yaw, grounded: !!player.grounded && !player.levitating && !player.swimming } : null),
+    now: () => Math.floor(playerTicker.ownMinutes),
+    onKnocked: (c) => { townTalk?.say?.(t('dff.make.fell', '{name} falls and is carried home to recover.', { name: c.title })); },
+    onStood: (c, rec) => creator?.onStood(c, rec),
+    allowCatchUp: (c) => creator?.allow(c) !== false,
+    follow: (c, rec, i, go) => (creator ? creator.follow(c, rec, i, go) : go),
+  });
+
   const handleParleyOffRescue = (k) => {
     if (k !== 'dffParley' && k !== 'dffParleyRecruiting') return;
     if (parleyEnabled() && parleyRecruitingEnabled()) return;
@@ -13205,7 +13233,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   });
   /** AUDIT (2026-10-02): the sworn's layer lifted for a load - its bodies, the words still to say, and every member (so
    *  no spell the last game's body wore stands with the loaded one). */
-  const clearSworn = () => { revenantAshore.clear(); parleyAshore.clear(); _parleyWaitingNotified.clear(); _revenantArrivals.clear(); _revenantDepartures.length = 0; _revenantBetrayals.length = 0; forgetSwornMember(); };   // AUDIT FEUD: and a turning queued under a window - the loaded game's is its own
+  const clearSworn = () => { revenantAshore.clear(); parleyAshore.clear(); madeAshore.clear(); _parleyWaitingNotified.clear(); _revenantArrivals.clear(); _revenantDepartures.length = 0; _revenantBetrayals.length = 0; forgetSwornMember(); };   // AUDIT FEUD: and a turning queued under a window - the loaded game's is its own
   setRetinueBodies((id) => revenantAshore.bodies().find((b) => b.revenantCompanion === id && !b.dead && !b._knockedOut)?.entity ?? null);   // AUDIT FEUD: a knocked-out one stands for nothing - no turning, no warning, no witness
   registerCompanionRoster('crew', () => (navalOn() ? (naval?.companions?.party ?? []).map((c) => ({ name: c.name, role: c.role })) : []));
   /** REVENANT-COMPANION: A SWORN ONE'S WORD IN A FIGHT, now and then and never a chatter - as it goes in (BARK_BATTLE), over
@@ -13241,7 +13269,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     const party = navalOn() && !csaRuntime?.isSailing?.() ? naval?.companions?.party ?? [] : [];
     const sworn = swornCards?.() ?? [];   // REVENANT-COMPANION: the sworn's cards after the crew's
     const champs = championCards?.() ?? [];
-    const parley = parleyCards?.() ?? [];
+    const parley = [...(parleyCards?.() ?? []), ...(csaRuntime?.isSailing?.() ? [] : creator?.cards(madeAshore.bodies()) ?? [])];   // CREATOR: and the ones the player made
     if (!party.length) return [...sworn, ...champs, ...parley];
     const bodies = new Map(crewAshore.bodies().map((r) => [r.companion, r]));
     return [...party.map((c) => {
@@ -13334,6 +13362,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     try { championAshore.frame(); } catch (e) { console.warn('[champions] divine', e?.message ?? e); }
     try { conjurationAshore.frame(); } catch (e) { console.warn('[conjuration] summons', e?.message ?? e); }
     try { parleyAshore.frame(); } catch (e) { console.warn('[parley] companions', e?.message ?? e); }
+    try { madeAshore.frame(); } catch (e) { console.warn('[creator] followers', e?.message ?? e); }
     if (playerSpawned && !worldMoveBusy() && !modes?.transitioning && parleyEnabled() && parleyRecruitingEnabled()) {
       const comps = getParleyCompanions();
       const liveIds = new Set();
@@ -14567,7 +14596,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     lairHere: createLairDoor({ maps, blocks, arch, locations: locationIndex, dungeons: _bountyDungeonPixels, regions: _dungeonRegionPixels, here: playerTravelPixel, pastBay: provinceQuestPlaces }),   // LAIR-WORLD: and the lairs past the Bay
     allyMarks: (sp) => allyMarksNear(sp),   // AID1 onto ALLY-CAST: the party mates' bodies, for a beneficial touch, missile or blast (declared beside allyTargetPick, below) - SPELL-GIFT: the spell rides, for the strangers its list may reach
     peerBodies: () => peersNear(),   // SPELLFX1: every player's body, where a peer's drawn missile stops (declared below this engine's build)
-    companionBodies: () => [...crewAshore.bodies(), ...revenantAshore.bodies(), ...undeadAshore.bodies(), ...championAshore.bodies(), ...conjurationAshore.bodies(), ...parleyAshore.bodies(), ...recruitedCompanionBodies()],   // COMPANION-KIT: my companions here - my healing and buffs reach them (REVENANT-COMPANION: the sworn too)
+    companionBodies: () => [...crewAshore.bodies(), ...revenantAshore.bodies(), ...undeadAshore.bodies(), ...championAshore.bodies(), ...conjurationAshore.bodies(), ...parleyAshore.bodies(), ...madeAshore.bodies(), ...recruitedCompanionBodies()],   // COMPANION-KIT: my companions here - my healing and buffs reach them (REVENANT-COMPANION: the sworn too)
     // DUEL1: my duel opponent's body, for my harmful spells alone, while we fight - and the door the blow leaves by
     duelMark: () => { if (!duelMgr.fighting) return siegeSpellMarks(); const b = duelBody(duelMgr.opponent); return b ? { ...b, name: peerName(b.id) ?? 'your opponent' } : null; },   // AUDIT-SEATS G5: outside a duel, a siege's foes (WILD1: and past them the open zone's fair players)
     castAtDuel: (id, sp) => duelSpellOut(id, sp),
@@ -26828,6 +26857,18 @@ export async function bootWorld(canvas, renderer, params, status) {
   setTownWorks(townPolitics ? townPolitics.works : null); setTownRiders(townPolitics ? townPolitics.riders : null);
   setTownPrices(townPolitics ? townPolitics.prices : null);
   const townHud = townPolitics ? createTownHud({ open: () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'TownHall' })), order: () => townPolitics?.nextOrder(), form: () => townPolitics?.nextForm() }) : null;
+  // CREATOR (systems/creator/): the player's own buildings, people and followers - where the world is theirs, never on a public server
+  const _creatorShow = (win) => ((modes?.mode ?? 'exterior') === 'exterior' ? townTalk.showOverlay(win) : modes?.replaceWindow?.(win));
+  creator = citySolo || privateHost ? createCreatorDesk({
+    on: () => getPref('creator') !== false, outside: () => (modes?.mode ?? 'exterior') === 'exterior' && playerSpawned && walkMode && !csaRuntime?.isSailing?.(), busy: () => gamePaused() || !!townTalk.overlayActive,
+    window: (ctrl) => { if (!isEnhanced()) return null; const w = createTownHallWindow(ctrl); return _creatorShow(w) === false ? null : w; },
+    choose: (lines, options) => _creatorShow(new ChoiceWindow({ lines, options: options.map((x, i) => ({ code: i === options.length - 1 ? 'Escape' : `Digit${i + 1}`, label: x.label, action: x.onPick })) })),
+    say: (text) => { townTalk.say(text, 6); }, level: () => effectiveLevel(playerEntity), minutes: () => Math.floor(playerTicker.ownMinutes),
+    randomName: (seed, female) => residentName(seed, getNameBankOfRegion(_questRegionIndex() ?? 0), female ? 1 : 0),
+    catalogue: createCatalogue({ blocks, radius: creatorScanDeps({ blocks, arch, getTexture }).modelRadius, caption: (a, r) => { const c = pipeline.flatsFile?.()?.caption(a, r) ?? null; return c ? c.charAt(0).toUpperCase() + c.slice(1) : null; } }),
+  }) : null;
+  window.addEventListener('keydown', (e) => { if (e.code === 'Creator' && !e.repeat && playerSpawned && !townTalk.overlayActive && !modes?.overlayHeld) creator?.open(); });
+  window.addEventListener('dff-creator', (e) => { if (!creator || !playerSpawned) return; e.preventDefault(); if ((modes?.mode ?? 'exterior') === 'exterior') townTalk.closeOverlay(); else modes?.closeWindow?.(modes?.topWindow?.()); setTimeout(() => creator?.open(), 60); });   // the settings page's own button
   registerPlayerKillListener('town-politics', townPolitics ? (entity) => { if (entity?.mobileType === MOBILE_TYPES.Knight_CityWatch) townPolitics?.guardSlain(); else townPolitics?.foeSlain(); } : null);
   window.addEventListener('keydown', (e) => { if (e.code === 'TownHall' && !e.repeat && playerSpawned && !townTalk.overlayActive && !modes?.overlayHeld) { if ((modes?.mode ?? 'exterior') === 'exterior') townPolitics?.open(); else townTalk.say(t('dff.town.outside', 'Go out into the street first.'), 5); } });
   if (cityEvents) invasionField = createInvasionField({
@@ -32273,7 +32314,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     linkItem: (item) => linkItemInChat(item), canPostItem: () => canPostItemInChat(),   // CHAT-POST: the building's and the dungeon's packs link too
     partyNear: () => partyOnMaps(), professionMarks: (feet) => professionMarks(feet),   // DISC23-A: the party's bodies, for the dungeon's and the building's plans (AUDIT pre-merge I-E: those drawn here); NODE-MARKS: the dungeon's veins (and a body the knife may skin) on its compass, at its own feet
     allyMarks: (sp) => allyMarksNear(sp),   // AID1 onto ALLY-CAST: the dungeon's own cast engine gives to the same mates - SPELL-GIFT: and strangers, by the spell
-    companionBodies: () => [...crewAshore.bodies(), ...revenantAshore.bodies(), ...undeadAshore.bodies(), ...championAshore.bodies(), ...conjurationAshore.bodies(), ...parleyAshore.bodies(), ...recruitedCompanionBodies()],   // COMPANION-KIT: my companions underground, for the dungeon's own cast engine (REVENANT-COMPANION: the sworn too)
+    companionBodies: () => [...crewAshore.bodies(), ...revenantAshore.bodies(), ...undeadAshore.bodies(), ...championAshore.bodies(), ...conjurationAshore.bodies(), ...parleyAshore.bodies(), ...madeAshore.bodies(), ...recruitedCompanionBodies()],   // COMPANION-KIT: my companions underground, for the dungeon's own cast engine (REVENANT-COMPANION: the sworn too)
     openCompanionPack: (rec) => openCompanionPack(rec),   // COMPANION-KIT: a companion activated indoors or underground - his pack
     openRevenantFate: (rec) => openRevenantFate(rec),   // REVENANT-FATE: a beaten revenant indoors or underground - its choice
     openParley: (rec, ctx) => openParleyActor(rec, ctx),   // PARLEY: pacified interactions & active talk-down
@@ -33861,7 +33902,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       pacifyList(cityGuards?.guards, true);
       pacifyList(modes?.dungeonCtx?.foes, false);
       pacifyList(modes?.interiorFoes?.foes, false);
-      for (const body of [...crewAshore.bodies(), ...revenantAshore.bodies(), ...undeadAshore.bodies(), ...championAshore.bodies(), ...conjurationAshore.bodies(), ...parleyAshore.bodies()]) {
+      for (const body of [...crewAshore.bodies(), ...revenantAshore.bodies(), ...undeadAshore.bodies(), ...championAshore.bodies(), ...conjurationAshore.bodies(), ...parleyAshore.bodies(), ...madeAshore.bodies()]) {
         if (body?.ai) {
           body.ai.target = null;
           body.ai.secondaryTarget = null;
@@ -36511,6 +36552,7 @@ const _grassEyeScratch = new Float32Array(3);
     if (csaRuntime && walkMode && playerSpawned && !modes?.transitioning && !travelView?.active && hccActionPressed('ShipHold')) holdDoor.press();
     if (navalOn() && hccActionPressed('ShotCycle')) naval?.cycleShot?.(1);   // SHOT-KINDS: the guns' load, from its key (at a helm with guns - the host's own test)
     shipFlags.frame();   // SHIP-COLOURS: the flags flown this frame, and the pennants they replace
+    if (creator && playerSpawned) { try { creator.frame(dt); } catch (e) { console.warn('[creator] frame', e?.message ?? e); } }   // CREATOR: in every mode
     if (townPolitics && playerSpawned) { try { townPolitics.frame(gamePaused() ? 0 : dt); townHud?.draw((modes?.mode ?? 'exterior') === 'exterior' && !townTalk.overlayActive && !townTalk.hudHidden ? townPolitics.hud() : null); } catch (e) { console.warn('[town politics] frame', e?.message ?? e); } }   // TOWN-POLITICS: in every mode - its prices are asked indoors
     if (redMoon && playerSpawned) redMoon.frame(gamePaused() ? 0 : dt);   // RED-MOON: in every mode - its day turns indoors too
     saddleDrawPanel();   // STEED-UI: the saddle panel, as the helm's below - every mode, so a door takes it down
