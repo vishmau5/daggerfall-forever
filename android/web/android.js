@@ -5681,11 +5681,10 @@
       if (!rate || !dt || !inGame || editing || panel.classList.contains('open') ||
           document.documentElement.classList.contains('dff-menu') ||
           typeof globalThis.__console !== 'function') { regenCarry = 0; return; }
-      var out;
-      try { out = String(globalThis.__console('raceaudit') || ''); } catch (e) { return; }
-      var m = /mp=(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)/.exec(out);
-      if (!m) return;
-      var cur = parseFloat(m[1]), max = parseFloat(m[2]);
+      var m = null;
+      try { m = typeof globalThis.__dffMana === 'function' ? globalThis.__dffMana() : (/mp=(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)/.exec(String(globalThis.__console('raceaudit') || '')) || []).slice(1); } catch (e) { return; }
+      if (!m || m.length < 2) return;
+      var cur = parseFloat(m[0]), max = parseFloat(m[1]);
       if (!(max > 0) || cur >= max) { regenCarry = 0; return; }
       var fighting = false;
       try { fighting = typeof globalThis.__dffIsInCombat === 'function' && !!globalThis.__dffIsInCombat(); } catch (e) { }

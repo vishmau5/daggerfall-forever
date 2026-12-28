@@ -42,7 +42,7 @@ import { isOnlinePage, onlineForcedPref } from '../systems/online/onlineLane.js'
 import { madeRuleHere } from '../systems/madeLevel.js';   // EG-PERFECT: the made level's law refuses the running leap on its proven ways
 import { carriedWeight } from '../systems/inventory.js';   // CLIMB2: a heavy pack cuts the enhanced climb's reach
 import { entityMaxEncumbrance } from '../combat/formulas.js';   // CLIMB2: ...over what the body can carry
-import { DynamicSkiesRenderer } from '../render/dynamicSkiesRenderer.js';   // DS1: Dynamic Skies' skybox, the mod's own pass
+import { isStarField, DynamicSkiesRenderer } from '../render/dynamicSkiesRenderer.js';   // DS1: Dynamic Skies' skybox, the mod's own pass
 import { DynamicSkies } from '../systems/dynamicSkies/dynamicSkiesRuntime.js';   // DS1: BLBSkybox's instance
 import { MAX_DELTA_SECONDS } from '../systems/dynamicSkies/dynamicSkies.js';   // Time.maximumDeltaTime, the mod's frame clamp
 import { dynamicSkiesAssets, loadDynamicSkiesTexture, dynamicSkiesTextureUrl, DYNAMIC_SKIES_TEXTURES } from '../systems/dynamicSkies/dynamicSkiesAssets.js';   // DS1: the vendored files
@@ -362,11 +362,14 @@ export function createSkyController(gl, params) {
   if (dynamicSky) {
     // the presets' textures land as they decode; a slot shows the
     // shader's own default ("black", "bump", "white") until its file does
+    const load = (name) => loadDynamicSkiesTexture(name).then((img) => dynamicSky.setTexture(name, img))
+      .catch((e) => console.warn(`Dynamic Skies: ${name} did not load -`, e?.message ?? e));
     for (const name of DYNAMIC_SKIES_TEXTURES) {
       if (name === 'PixelSnow') continue;   // the snow's, not the sky's
-      loadDynamicSkiesTexture(name).then((img) => dynamicSky.setTexture(name, img))
-        .catch((e) => console.warn(`Dynamic Skies: ${name} did not load -`, e?.message ?? e));
+      if (isStarField(name)) continue;   // STARS-ASKED: with the first sky that shows them (dynamicSky.wants)
+      load(name);
     }
+    dynamicSky.wants = load;
   }
   // DS1: the ground's deck under the mod: the eased row's wind and cover
   // for the readers that take the lane from it (the rain, the front, the

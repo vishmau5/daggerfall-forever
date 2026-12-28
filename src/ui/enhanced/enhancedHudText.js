@@ -169,10 +169,25 @@ const lastMid = {};
  */
 export function midTextTopPx(canvas, y) {
   if (!canvas?.width || !canvas?.height || !Number.isFinite(y)) return null;
+  // LAYOUT-KEPT: the canvas's own width makes the browser lay the whole page out again when anything on it has moved, and a line
+  // on the screen asked every frame. Kept until the window's size changes (its own event: asking for the size lays out too).
+  if (!_midWatched && typeof globalThis.addEventListener === 'function' && globalThis.document?.defaultView === globalThis) {
+    _midWatched = true;
+    for (const k of ['resize', 'orientationchange', 'fullscreenchange']) globalThis.addEventListener(k, () => _midTops.clear());
+  }
+  const key = _midWatched ? `${canvas.width},${canvas.height},${y}` : null;
+  if (key !== null && _midCanvas === canvas && _midTops.has(key)) return _midTops.get(key);
   const m = nativeMetrics(canvas);
   const dpr = canvas.clientWidth > 0 ? canvas.width / canvas.clientWidth : 1;
-  return (m.oy + y * m.s) / dpr;
+  const top = (m.oy + y * m.s) / dpr;
+  if (key !== null && canvas.clientWidth > 0) {
+    if (_midCanvas !== canvas || _midTops.size > 40) { _midTops.clear(); _midCanvas = canvas; }
+    _midTops.set(key, top);
+  }
+  return top;
 }
+const _midTops = new Map();
+let _midCanvas = null, _midWatched = false;
 
 /**
  * The mid-screen label, or nothing. `text` is the label's live text

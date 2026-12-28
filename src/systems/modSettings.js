@@ -8,6 +8,7 @@
 // in-memory where there is not, so the worker and node both read
 // defaults without a DOM.
 
+import { pageSearch } from './pageQuery.js';
 import { appStorage } from './appStorage.js'; // the one storage seam - localStorage lives there alone
 import { onlineForcedModSetting, onlineWholeModKey, rollingAsTheRoom } from './online/onlineLane.js'; // MODS-ONLINE-2: online, the room's ground is forced and every other switch is the player's; REALM P0.2: and the balance mods whole
 import { FOOT_SKIN_COUNT, CLASS_SKINS, classSkinLabel } from '../player/classSkins.js'; // SKIN2: the class skins past the mod's sixteen
@@ -6881,7 +6882,7 @@ export function modSettingsOf(vendor) {
   // the answer of the frame before. Kept while nothing it reads has moved: the store itself, a write to it, the page's
   // query (the online lane's forced keys). A room's base roll reads the shipped defaults (asTheRoom) and is never kept.
   // Each asker still gets an object of its own.
-  const room = rollingAsTheRoom(), search = globalThis.location?.search ?? '', store = load();
+  const room = rollingAsTheRoom(), search = pageSearch(), store = load();
   if (_keptGen !== _generation || _keptStore !== store || _keptSearch !== search) {
     _kept.clear();
     _keptGen = _generation;
