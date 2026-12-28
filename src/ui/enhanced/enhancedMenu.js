@@ -217,6 +217,7 @@ import { hasActiveBankLoan } from '../../systems/banking.js';
 // PX6: the Stats page's skill labels - the one home (systems/skills.js).
 import { SKILLS, SKILL_NAMES, skillName, displaySkillName, isSkillActive } from '../../systems/skills.js';
 import { getAllPerks, getUnlockedPerks } from '../../systems/perks/perkRegistry.js';
+import { TREES, perkName, pointsLeft, ranksOf, says } from '../../systems/perks/perkTrees.js';
 import { getAllRegisteredPerks } from '../../systems/mods/modPluginApi.js';
 import { overlayAction, bindings, eventMeans } from '../input.js';   // U51: Escape, through the shared table; UXB1-F: the live keys a tile names; DISC28-A: the pause action's own key
 import { bindings as liveBindings } from '../input.js';   // PADPLUS1: the store the layout reset writes
@@ -5042,6 +5043,7 @@ function featureRow(f) {
     row = modRow(c.vendor, c.key, MOD_SETTINGS[c.vendor].keys[c.key], { name: f.title, note: f.note, home: true });
   }
   row.classList.add('feature');
+  if (f.id === 'dff-perks') row.append(perksButton());
   if (f.id === 'dff-creator') {   // CREATOR: its window from here (scenes/world.js answers while a game stands)
     const b = el('button', 'act rowact', t('dff.make.open', 'Open'));
     b.type = 'button';
@@ -5904,8 +5906,21 @@ function statsCharacter(detail, m) {
   }
 }
 
+/** PERK TREES: the way to them - scenes/world.js answers while a game stands. */
+function perksButton() {
+  const b = el('button', 'act rowact', t('dff.make.open', 'Open')); b.type = 'button';
+  b.onclick = (e) => { e.stopPropagation(); if (window.dispatchEvent(new CustomEvent('dff-perks', { cancelable: true }))) b.textContent = t('dff.make.loadFirst', 'Load a game first'); };
+  return b;
+}
 function statsPerks(detail) {
   detail.append(pxDivider(t('pause.stats.perks', 'Perks')));
+  if (playerEntity) {
+    detail.append(el('p', 'px-note', t('dff.perk.page', 'Perk trees: {n} points to spend.', { n: pointsLeft(playerEntity) })));
+    const go = perksButton(); go.textContent = t('dff.perk.open', 'Open the perk trees'); detail.append(go);
+    const ranks = ranksOf(playerEntity);
+    for (const x of TREES) for (const p of x.perks) if (ranks[p.id]) detail.append(el('p', 'meta perk-desc-text is-unlocked', `\u2605 ${perkName(p)}: ${says(p, ranks[p.id]).join(' ')}`));
+    if (!getAllPerks().length && !getAllRegisteredPerks().length) return;   // the mods' own feats, below, where there are any
+  }
   detail.append(el('p', 'px-note', t('perks.ui.lead', 'Passive combat, magic, and survival feats unlocked by mastering skills and surviving the Iliac Bay.')));
   const unlockedSet = new Set(playerEntity ? getUnlockedPerks(playerEntity) : []);
   const corePerks = getAllPerks();

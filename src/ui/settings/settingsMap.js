@@ -262,6 +262,7 @@ export const CATEGORIES = Object.freeze([
       'feat:fatigue-mode',
       'feat:dff-throw-items',
       'feat:dff-mystic-arts',
+      'feat:dff-perks',
       'feat:bf-heavy-swings',
       'feat:bf-dodge-iframes',
       'feat:mod-pcaao',

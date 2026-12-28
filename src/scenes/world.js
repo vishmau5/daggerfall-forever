@@ -581,6 +581,8 @@ import { createSerpentHost } from './serpentHost.js';   // SERPENT1: the client'
 import { createInvasionField, invasionFightHere } from './invasionField.js';   // CITY-EVENTS: an invasion on this screen
 import { createCityEvents } from '../systems/cityEvents/cityEvents.js';   // CITY-EVENTS: an invasion or a dragon attack near the player, by itself
 import { crownRulerFactionId } from '../systems/crownHall.js';   // TOWN-POLITICS: the thrones' own rulers
+import { createPerkDesk } from '../systems/perks/perkDesk.js';   // PERK TREES
+import { perksChanged, perksOn } from '../systems/perks/perkPowers.js';
 import { createTownPolitics, TOWN_LAW_CRIME } from '../systems/politics/townPolitics.js';   // TOWN-POLITICS: every settlement's lord, soldiers, laws, votes and wars
 import { createTownHallWindow } from '../ui/enhanced/enhancedTownHall.js'; import { createCreatorDesk, isMadeKey } from '../systems/creator/creatorDesk.js'; import { createCatalogue } from '../systems/creator/creatorCatalogue.js'; import { decorScanDeps as creatorScanDeps } from '../systems/decor/decorScan.js';   // CREATOR
 import { createTownHud } from '../ui/townHud.js';
@@ -26878,6 +26880,13 @@ export async function bootWorld(canvas, renderer, params, status) {
   }) : null;
   window.addEventListener('keydown', (e) => { if (e.code === 'Creator' && !e.repeat && playerSpawned && !townTalk.overlayActive && !modes?.overlayHeld) creator?.open(); });
   window.addEventListener('dff-creator', (e) => { if (!creator || !playerSpawned) return; e.preventDefault(); if ((modes?.mode ?? 'exterior') === 'exterior') townTalk.closeOverlay(); else modes?.closeWindow?.(modes?.topWindow?.()); setTimeout(() => creator?.open(), 60); });   // the settings page's own button
+  // PERK TREES (systems/perks/): the character's perks, anywhere a window may stand
+  const perkDesk = createPerkDesk({ me: () => playerEntity, on: perksOn, changed: perksChanged, tell: (text) => townTalk.say(text, 6), say: (text) => perkDesk.say(text),
+    pay: (n) => { if (totalGoldAmount(playerEntity) < n) return false; deductGold(playerEntity, n); return true; },
+    window: (ctrl) => { if (!isEnhanced()) return null; const w = createTownHallWindow(ctrl); return _creatorShow(w) === false ? null : w; } });
+  const openPerks = () => { if (playerSpawned && !townTalk.overlayActive && !modes?.overlayHeld) perkDesk.open(); };
+  window.addEventListener('keydown', (e) => { if (e.code === 'Perks' && !e.repeat) openPerks(); });
+  window.addEventListener('dff-perks', (e) => { if (!playerSpawned) return; e.preventDefault(); if ((modes?.mode ?? 'exterior') === 'exterior') townTalk.closeOverlay(); else modes?.closeWindow?.(modes?.topWindow?.()); setTimeout(openPerks, 60); });   // the settings' and the character page's own button
   registerPlayerKillListener('town-politics', townPolitics ? (entity) => { if (entity?.mobileType === MOBILE_TYPES.Knight_CityWatch) townPolitics?.guardSlain(); else townPolitics?.foeSlain(); } : null);
   window.addEventListener('keydown', (e) => { if (e.code === 'TownHall' && !e.repeat && playerSpawned && !townTalk.overlayActive && !modes?.overlayHeld) { if ((modes?.mode ?? 'exterior') === 'exterior') townPolitics?.open(); else townTalk.say(t('dff.town.outside', 'Go out into the street first.'), 5); } });
   if (cityEvents) invasionField = createInvasionField({

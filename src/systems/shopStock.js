@@ -100,6 +100,7 @@ import { FORK_FLAGS } from '../config/forkFlags.js';
 import { playerEntity } from '../characters/playerEntity.js';
 import { getEffectiveTradeTaint, applyTaintDisposition } from './necromancy/necroTaint.js';
 import { isNecroActive } from './necromancy/necroConfig.js';
+import { perkTrade } from './perks/perkRegistry.js';
 import { getReputationPriceModifier, isSoulGemPurchaseAllowed } from './living/reputationConsequences.js';
 import { getModShopIngredients } from './mods/modDataSync.js';
 
@@ -1316,6 +1317,8 @@ export function calculateTradePrice(
     dp = ((Math.trunc(((100 - merchantLevel) << 8) / 200) + 128) * (Math.trunc((personality << 8) / 200) + 128)) >> 8;
     let sale = Math.floor(((((179 * dm) >> 8) + ((51 * dp) >> 8)) * cost) / 256); // TRADE-WRAP: never int32's wrap
     if (repMod.sellMult !== 1.0) sale = Math.max(1, Math.floor(sale * repMod.sellMult));
+    const more = perkTrade(tradeEntity, true); // PERK TREES
+    if (more !== 1 && sale > 0) sale = Math.max(1, Math.floor(sale * more));
     if (!online || !FORK_FLAGS.ENABLE_ONLINE_SALE_CAP) return sale;
     const best = { mercantile: ONLINE_HAGGLE_MAX, personality: ONLINE_HAGGLE_MAX }; // MERC-RISE: the best haggler this counter can meet
     const half = Math.floor(calculateTradePrice(cost, shopQuality, best, false) * ONLINE_SALE_SHARE); // REALM P0.4; MERC-RISE: half the least it asks
@@ -1334,6 +1337,8 @@ export function calculateTradePrice(
     (((Math.trunc((merchantLevel << 8) / 200) + 128) * (Math.trunc(((100 - personality) << 8) / 200) + 128)) >> 8) << 6;
   let buy = Math.floor(((((192 * dm) >> 8) + (dp >> 8)) * cost) / 256); // TRADE-WRAP: never int32's wrap
   if (repMod.buyMult !== 1.0) buy = Math.max(1, Math.floor(buy * repMod.buyMult));
+  const less = perkTrade(tradeEntity, false); // PERK TREES
+  if (less !== 1 && buy > 0) buy = Math.max(1, Math.round(buy * less));
   const town = townPriceFactor(); // TOWN-POLITICS: the lord's tax here and the town's opinion of the player; 1 with none
   if (town !== 1 && buy > 0) buy = Math.max(1, Math.round(buy * town));
   return buy;

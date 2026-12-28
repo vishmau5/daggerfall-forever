@@ -28,6 +28,7 @@ import { BF_ABILITY_ACTIONS, bindBfAbilitySay } from '../bunnyfall/abilities/bfA
 import { bindBfAbilityView } from '../bunnyfall/abilities/bfAbilities.js';   // BF-ABIL4
 import { bindBfRaceView } from '../bunnyfall/abilities/bfRacial.js';   // BF-RACE1
 import { stepBfUtility } from '../bunnyfall/abilities/bfUtility.js';   // BF-UTIL1
+import { stepPerks } from '../../systems/perks/perkPowers.js';   // PERK TREES
 import { stepBfKits } from '../bunnyfall/kits/bfKits.js';   // BF-KIT1
 import { stepGuard as bfStepGuard } from '../bunnyfall/renaissance/shieldGuard.js';   // BF-REN1
 import { bfBlockIsGuard } from '../bunnyfall/renaissance/shieldGuard.js';   // BF-REN2
@@ -2130,6 +2131,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       bindBfRaceView(entity, playerWeapon, () => technique?.motor?.() ?? null, () => readiedSpell?.() ?? null);   // BF-RACE1: the racial conditions
       stepBfUtility(entity, !!tc.bfHeld?.[7], say);   // BF-UTIL1: the Utility key, and Trailblazer's end near an enemy
       stepBfKits(entity, playerWeapon, dt, tc.cam?.feet ?? null, tc.cam?.yaw ?? 0, () => technique?.motor?.() ?? null);   // BF-KIT1: kit timers, bleeds, Focus, Momentum
+      stepPerks(entity, playerWeapon, tc.cam?.feet ?? null);   // PERK TREES: where the player stands, the wounds they opened
       stepBodyWeight(tc.cam?.feet ?? null, dt);   // BODY-WEIGHT: how fast the player comes in
       bfStepGuard(entity, { want: !!actionDown?.('Guard') || touchHeld('Guard') || (bfBlockIsGuard(entity) && (blockHeld ? !!blockHeld() : !!actionDown?.('BlockParry'))), able: !paralyzed && !climbing && !playerWeapon.sheathed && playerWeapon.machine.state === 'Idle' && !fpsSpellCasting.isPlayingAnim && (entity?.equipCountdown ?? 0) <= 0, dt });   // BF-REN1: the shield guard
       bfStepFullDraw(playerWeapon, audio);   // BF-REN1: a bow's full draw creaks and flashes the crosshair

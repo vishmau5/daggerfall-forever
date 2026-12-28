@@ -118,10 +118,17 @@ export function getPerkBackstabBonus(entity) {
   return 0.25;
 }
 
-/** Max health bonus from iron_constitution (+15 Max HP) */
+// PERK TREES (Daggerfall Ultimate): what perkPowers.js answers of the trees, where a number is read here and not through a fold.
+const NO_READERS = Object.freeze({ health: (_e) => 0, gold: (_e) => 1, trade: (_e, _selling) => 1 });
+let _readers = NO_READERS;
+/** @param {Partial<typeof NO_READERS> | null} r */
+export function setPerkReaders(r) { _readers = r ? { ...NO_READERS, ...r } : NO_READERS; }
+/** The multiplier on a shop's price: what it asks, or (`selling`) what it pays. */
+export const perkTrade = (entity, selling) => { const k = Number(_readers.trade(entity, selling)); return k > 0 ? k : 1; };
+
+/** Max health bonus from iron_constitution (+15 Max HP), and the trees' */
 export function getPerkHealthBonus(entity) {
-  if (!hasUnlockedPerk(entity, 'iron_constitution')) return 0;
-  return 15;
+  return _readers.health(entity) + (hasUnlockedPerk(entity, 'iron_constitution') ? 15 : 0);
 }
 
 /** Max magicka bonus from arcane_reservoir (+25 Magicka) */
@@ -139,8 +146,7 @@ export function getPerkSavingThrowBonus(entity, savingType) {
 
 /** Gold loot multiplier from treasure_hunter (+20% gold found) */
 export function getPerkGoldModifier(entity) {
-  if (!hasUnlockedPerk(entity, 'treasure_hunter')) return 1.0;
-  return 1.20;
+  return _readers.gold(entity) * (hasUnlockedPerk(entity, 'treasure_hunter') ? 1.20 : 1);
 }
 
 /** Hit chance bonus from duelists_trance (+5% chance to hit) */

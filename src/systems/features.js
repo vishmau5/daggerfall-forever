@@ -3339,6 +3339,15 @@ export const FEATURES = Object.freeze([
     control: Object.freeze({ store: 'prefs', key: 'creator', initial: true, online: 'player' }),
   }),
   Object.freeze({
+    id: 'dff-perks',
+    group: 'combat',
+    get title() { return t('features.dffPerks.title', 'Perk Trees'); },
+    get note() { return t('features.dffPerks.note', 'Nineteen trees of perks, one for each craft. Every level gives 2 points; a perk also needs skill. Open them here or from the Tools menu. Off: perks you have taken sleep.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'perkTrees', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
     id: 'dff-town-politics',
     group: 'world',
     get title() { return t('features.dffTownPolitics.title', 'Town Politics'); },

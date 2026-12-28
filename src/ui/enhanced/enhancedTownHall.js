@@ -55,10 +55,17 @@ div.th-row { min-height: 34px; padding: 4px 10px; box-sizing: border-box; backgr
 .th-slide { margin-bottom: 8px; } .th-slide > div:first-child { display: flex; justify-content: space-between; gap: 8px; font-size: 14.5px; margin-bottom: 3px; } .th-slide > div:first-child > span:last-child { color: rgb(243,239,44); }
 .th-pull { display: flex; align-items: center; gap: 8px; } #enhanced-townhall .th-pull button { flex: none; width: 48px; padding: 0; text-align: center; font-size: 19px; } .th-pull input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: #e0b03a; touch-action: pan-y; }
 .th-laws.th-one { grid-template-columns: minmax(0, 1fr); } .th-field { display: block; margin-bottom: 8px; font-size: 14.5px; } .th-field > span { display: block; margin-bottom: 3px; } .th-field input { width: 100%; height: 44px; box-sizing: border-box; padding: 4px 10px; font: inherit; font-size: 16px; color: #f1ead0; background: rgba(0,0,0,.5); border: 2px solid rgba(125,116,96,.55); border-radius: 0; user-select: text; -webkit-user-select: text; } .th-field input:focus { outline: none; border-color: #e0b03a; }
+.th-tree { position: relative; min-width: 0; } .th-tree svg { position: absolute; inset: 0; width: 100%; height: 100%; } .th-tree line { stroke: rgba(125,116,96,.55); stroke-width: 2; } .th-tree line.way { stroke: #a98f4a; } .th-tree line.on { stroke: #e0b03a; stroke-width: 3; }
+.th-body:has(> .th-tree) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+#enhanced-townhall .th-perk { position: absolute; transform: translateX(-50%); width: 32%; min-height: 66px; padding: 0 1px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; background: none; border: 0; font-size: 12.5px; line-height: 1.1; text-align: center; }
+.th-star { width: 34px; height: 34px; line-height: 31px; font-size: 21px; border-radius: 50%; border: 2px solid rgba(125,116,96,.7); background: #1b1f25; box-sizing: border-box; color: #8d8672; } .th-pr:empty { display: none; } .th-pn { margin-top: 2px; background: rgba(27,31,37,.85); }
+.th-pr { position: absolute; left: calc(50% + 14px); top: -3px; min-width: 14px; padding: 0 3px; font-size: 11.5px; background: #1b1f25; border: 1px solid rgba(125,116,96,.7); }
+.th-pk-open .th-star { color: #fff3c0; border-color: #fff3c0; } .th-pk-on .th-star { color: #ffd23a; border-color: #e0b03a; background: #46391a; } .th-pk-skill, .th-pk-path { opacity: .72; }
+#enhanced-townhall .th-perk[aria-pressed=true] .th-star { box-shadow: 0 0 0 3px rgba(243,239,44,.85); } #enhanced-townhall .th-perk[aria-pressed=true] .th-pn { color: rgb(243,239,44); } #enhanced-townhall .th-perk:focus-visible .th-star { outline: 2px solid #fff; }
 .th-legend { display: flex; flex-wrap: wrap; gap: 2px 10px; flex: none; font-size: 12.5px; } .th-legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 4px; background: var(--ink); border: 1px solid rgba(0,0,0,.6); }
 @media (orientation: landscape) and (max-height: 560px) { #enhanced-townhall .th-tabs { gap: 3px; padding: 5px 7px; } #enhanced-townhall .th-tabs button { min-height: 38px; padding: 2px 10px; font-size: 14px; } }
 @media (orientation: portrait) { .th-map { grid-template-columns: minmax(0, 1fr); grid-template-rows: 3fr 2fr; } }
-@media (max-width: 640px) { .th-laws { grid-template-columns: minmax(0, 1fr); } .th-body { grid-template-columns: minmax(0, 1fr); } .th-stick { order: -1; position: static; max-height: none; } .th-tabs { width: 104px; } #enhanced-townhall .th-tabs button { padding: 4px 8px; font-size: 14px; } }
+@media (max-width: 640px) { .th-laws { grid-template-columns: minmax(0, 1fr); } .th-body { grid-template-columns: minmax(0, 1fr); } .th-stick { order: -1; position: static; max-height: none; overflow: visible; } .th-body:has(> .th-tree) { grid-template-columns: minmax(0, 1fr); } .th-tabs { width: 104px; } #enhanced-townhall .th-tabs button { padding: 4px 8px; font-size: 14px; } }
 @media (orientation: portrait) { .th-main { flex-direction: column; } .th-tabs { width: auto; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 2px solid rgba(125,116,96,.55); } }
 `;
 
@@ -104,8 +111,30 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
     box.append(left, side);
     return box;
   }
+  /** A tree of perks, its root at the foot: a star for each, the ways between them. */
+  function treeBlock(/** @type {any} */ b) {
+    const rows = Math.max(...b.items.map((/** @type {any} */ x) => x.row)) + 1, box = el(doc, 'section', 'th-b th-tree'), NS = 'http://www.w3.org/2000/svg', svg = doc.createElementNS(NS, 'svg');
+    const x = (/** @type {any} */ p) => (p.col + 0.5) / 3 * 100, y = (/** @type {any} */ p) => (rows - 1 - p.row) * 74 + 22;
+    box.style.height = `${rows * 74 + 6}px`; svg.setAttribute('aria-hidden', 'true');
+    for (const p of b.items) for (const k of p.needs) {
+      const q = b.items.find((/** @type {any} */ z) => z.key === k), l = doc.createElementNS(NS, 'line');
+      for (const [n, v] of /** @type {[string, string][]} */ ([['x1', `${x(q)}%`], ['y1', `${y(q)}`], ['x2', `${x(p)}%`], ['y2', `${y(p)}`]])) l.setAttribute(n, v);
+      if (q.have) l.setAttribute('class', p.have ? 'on' : 'way');
+      svg.append(l);
+    }
+    box.append(svg);
+    for (const p of b.items) {
+      const n = button(`th-perk th-pk-${p.have ? 'on' : p.state}`, '', () => { picked = p.key; said = ''; paint(false); });
+      n.style.left = `${x(p)}%`; n.style.top = `${y(p) - 20}px`; n.setAttribute('aria-pressed', String(!!p.on));
+      n.setAttribute('aria-label', `${p.name}, ${p.have}/${p.ranks}`);
+      n.append(el(doc, 'span', 'th-star', p.have ? '\u2605' : '\u2606'), el(doc, 'span', 'th-pn', p.name), el(doc, 'span', 'th-pr', p.state === 'skill' ? String(p.asks) : p.ranks > 1 ? `${p.have}/${p.ranks}` : ''));
+      box.append(n);
+    }
+    return box;
+  }
   function block(/** @type {any} */ b) {
     if (b.type === 'map') return mapBlock(b);
+    if (b.type === 'tree') return treeBlock(b);
     const box = el(doc, 'section', `th-b${b.wide ? ' th-wide' : ''}${b.type === 'stick' ? ' th-stick' : ''}`);
     if (b.type === 'group' || b.type === 'stick') { box.append(...b.items.map(block)); return box; }
     if (b.h) box.append(el(doc, 'h3', 'th-h', b.h));
@@ -195,6 +224,7 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
     const win = /** @type {HTMLElement} */ (root.querySelector('.th-win'));
     win.replaceChildren(head, main, ...(said ? [Object.assign(el(doc, 'div', 'th-say', said), { role: 'status' })] : []));
     body.scrollTop = keep;
+    if (top && !sheet) /** @type {any} */ (body.querySelector?.('.th-perk[aria-pressed=true]'))?.scrollIntoView?.({ block: 'nearest' });   // a tree opens at the perk looked at, by its root
     if (stick) { const s = body.querySelector?.('.th-stick'); if (s) s.scrollTop = stick; }   // a long page on somebody stays where it was read
   }
   function mount() {
@@ -231,7 +261,7 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
     input(/** @type {string} */ code) {
       if (done) return;
       if (/** @type {any} */ (doc.activeElement)?.tagName === 'INPUT' && /** @type {any} */ (doc.activeElement).type === 'text' && root?.contains(doc.activeElement) && code !== 'Escape' && code !== 'back') return;   // typing
-      if (code === 'Escape' || code === 'back' || code === 'TownHall' || code === 'Creator') { if (sheet && code !== 'TownHall' && code !== 'Creator') { sheet = null; paint(); } else close(); }
+      if (code === 'Escape' || code === 'back' || code === 'TownHall' || code === 'Creator' || code === 'Perks') { if (sheet && code !== 'TownHall' && code !== 'Creator' && code !== 'Perks') { sheet = null; paint(); } else close(); }
       else if (code === 'ArrowDown' || code === 'ArrowRight') walk(1);
       else if (code === 'ArrowUp' || code === 'ArrowLeft') walk(-1);
       else if ((code === 'Enter' || code === 'confirm') && root?.contains(doc.activeElement)) /** @type {any} */ (doc.activeElement).click?.();
