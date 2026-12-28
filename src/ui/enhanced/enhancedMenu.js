@@ -123,6 +123,7 @@ import { skillBibliographySummary } from '../../systems/skillBooks.js';
 import { dfWornEquipment } from '../../formats/morrowind/mwItemMap.js';
 import { ARMOR_ENUM } from '../../combat/enemyEquipment.js';
 import { morrowindDataCount, morrowindDataCounted, countMorrowindArchives, morrowindMediaCounts, assetPickerOpen, textureStoreRegistered, textureStoreSettled } from '../../scenes/dataSource.js';   // MAC1: the boot door counts the store itself; AUDIT 65 XL-6: by NAME - it never reads a stored file   // MW-IMPORT: the attach door; MWFIX: and the modal it opens owns the keyboard
+import { tabActs } from '../settings/settingsActs.js';
 import { CATEGORIES, keysOf, isSettingItem, optionPath, whereIs } from '../settings/settingsMap.js';   // ORG2: the one map of every option
 import { GRAPHICS_PRESETS, PRESET_ROWS, PRESET_PARTS, presetNow } from '../../systems/graphicsPresets.js';   // ORG2; MEM-AUDIT: and its parts
 import { DIFFICULTY_PRESETS, DIFFICULTY_PRESET_ROWS, difficultyPresetNow } from '../../systems/difficultyPresets.js';
@@ -363,7 +364,12 @@ const RAIL_TEXT = Object.freeze({
   resume: () => t('menu.rail.resume', 'Resume'),
   save: () => t('menu.rail.save', 'Save Game'),
   exit: () => t('menu.rail.exit', 'Exit'),
+  town: () => t('menu.rail.town', 'Town'),
+  transport: () => t('menu.rail.transport', 'Transport'),
+  sail: () => t('menu.rail.sail', 'Sail'),
 });
+/** The settings tabs that are pages of their own in the pause menu's System list, and so are not in its Settings strip. */
+const SYSTEM_TABS = Object.freeze(['town', 'transport', 'sail']);
 const railLabel = (label) => RAIL_TEXT[idOf(label)]?.() ?? label;
 
 /** Rail entries that ACT rather than navigate. Resume has no pane to
@@ -2312,12 +2318,13 @@ export function restoreTabDefaults(tab) {
   }
 }
 
-function paneSettings(pane, { pause = false } = {}) {
+function paneSettings(pane, { pause = false, page = false } = {}) {
   const panes = el('div', 'panes opt');
   const pool = portPool({ pause });
 
   const rail = el('div', 'subrail');
   for (const cat of CATEGORIES) {
+    if (pause && SYSTEM_TABS.includes(cat.id)) continue;
     const on = cat.id === category && !optQuery.trim();
     const b = el('button', `subbtn${on ? ' on' : ''}`, cat.title);
     b.dataset.tab = cat.id;
@@ -2350,9 +2357,10 @@ function paneSettings(pane, { pause = false } = {}) {
 
   const list = el('div', 'list');
   const body = el('div', 'opt-body');
-  const tools = optionsToolbar(body, { pause });
-  list.append(tools, body);
-  stickUnderToolbar(list, tools);   // UNSAVED-MARK: the bindings' sticky head stands under this sticky bar, never behind it
+  const tools = page ? el('div') : optionsToolbar(body, { pause });
+  const doNow = optQuery.trim() ? null : tabActs(category);   // the Town, Transport and Sail tabs' own buttons
+  list.append(...(doNow ? [tools, doNow, body] : [tools, body]));
+  if (!page) stickUnderToolbar(list, tools);   // UNSAVED-MARK: the bindings' sticky head stands under this sticky bar, never behind it
   paintOptionsBody(body, { pause });
   if (optScrollTo) {
     const id = optScrollTo;
@@ -2369,7 +2377,7 @@ function paneSettings(pane, { pause = false } = {}) {
   detail.append(confirming ? confirmCard() : (pickedKey ? helpCard(pickedKey) : f ? featureCard(f) : categoryCard({ pool, pause })));
   if (sheetOpen) detail.classList.add('open');
 
-  panes.append(rail, list, detail);
+  panes.append(...(page ? [list, detail] : [rail, list, detail]));
   pane.append(panes);
 }
 
@@ -5645,6 +5653,7 @@ function pauseFamily(body) {
 // the row whose absence was the bug.
 export const SYSTEM_PANES = Object.freeze([
   ['resume', 'Resume'], ['save', 'Save Game'], ['load', 'Load Game'],
+  ['town', 'Town'], ['transport', 'Transport'], ['sail', 'Sail'],   // a page each: its buttons (ui/settings/settingsActs.js), then its switches
   ['settings', 'Settings'],   // FT16: Controls is a category INSIDE it
   ['mods', 'Mods'],
   ['overhauls', 'Overhauls'],   // OVH1
@@ -5666,12 +5675,14 @@ function pauseSystem(body) {
         // that is what a staged copy is for. FT16: the bindings sit
         // inside Settings now, so every OTHER system pane is a walk away.
         if (id !== 'settings') discardControlsStaging();
+        if (SYSTEM_TABS.includes(id)) { category = id; pickedFeature = null; optQuery = ''; optFilter = 'all'; }
+        else if (id === 'settings' && SYSTEM_TABS.includes(category)) { category = CATEGORIES[0].id; pickedFeature = null; }
         sysSec = id; confirming = null; sheetOpen = false; pickedKey = null; cloudArm = null; render();   // 0927b B5
       };
     rail.append(b);
   }
   wrap.append(rail);
-  const detail = el('div', `px-qdetail px-sys${sysSec === 'settings' ? ' px-setwrap' : ''}`);
+  const detail = el('div', `px-qdetail px-sys${sysSec === 'settings' || SYSTEM_TABS.includes(sysSec) ? ' px-setwrap' : ''}`);
   if (sysSec === 'settings') {
     // PX10 (Mac): CONDENSED at pause - the keys with LIVE consumers,
     // the ones a hand mid-game actually reaches for; the full catalog
@@ -5679,6 +5690,8 @@ function pauseSystem(body) {
     // own confirm/help placement (the sheet). ORG2: the same screen as the main menu's - its tabs, its search - with
     // the rows that act in play.
     paneSettings(detail, { pause: true });
+  } else if (SYSTEM_TABS.includes(sysSec)) {
+    paneSettings(detail, { pause: true, page: true });
   } else if (confirming) {
     detail.append(confirmCard());
   } else {

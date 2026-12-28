@@ -196,5 +196,5 @@ test('LORDSHIP: the title, the castle and its rule are saved; the castle given u
 
 test('LORDSHIP: its switch is a world setting', () => {
   assert.deepEqual(checkFeature(FEATURES.find((x) => x.id === 'dff-castles')), []);
-  assert.deepEqual([whereIs('feat:dff-castles')?.tab?.id, whereIs('feat:dff-castles')?.section?.id], ['world', 'towns']);
+  assert.deepEqual([whereIs('feat:dff-castles')?.tab?.id, whereIs('feat:dff-castles')?.section?.id], ['town', 'homes']);
 });

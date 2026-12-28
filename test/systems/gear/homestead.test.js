@@ -246,7 +246,7 @@ test('HOMESTEAD: the trees on its land go down and stay down, the ones beside it
 test('HOMESTEAD: its switch is a world setting', () => {
   const f = FEATURES.find((x) => x.id === 'dff-homesteads');
   assert.deepEqual(checkFeature(f), []);
-  assert.deepEqual([whereIs('feat:dff-homesteads')?.tab?.id, whereIs('feat:dff-homesteads')?.section?.id], ['world', 'towns']);
+  assert.deepEqual([whereIs('feat:dff-homesteads')?.tab?.id, whereIs('feat:dff-homesteads')?.section?.id], ['town', 'homes']);
 });
 
 test('HOMESTEAD: a model that cannot be made is asked for again after a wait, never every frame', async () => {

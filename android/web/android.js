@@ -1775,13 +1775,13 @@
   var NAMES_KEY = 'dff.android.names';   // PHONE-FIT: '0' hides the words under the buttons
   var LAYOUT_DEFAULT = {
     opacity: 0.5, size: 1,   // update 123: see-through by default (was 0.8)
-    pos: { fn: [0.072, 0.22], tech: [0.93, 0.14], atk: [0.92, 0.34], block: [0.93, 0.55], actbtn: [0.74, 0.72], mysticbtn: [0.94, 0.26], mystichud: [0.68, 0.14],
+    pos: { fn: [0.072, 0.22], tech: [0.93, 0.14], atk: [0.92, 0.34], block: [0.93, 0.55], mysticbtn: [0.94, 0.26], mystichud: [0.68, 0.14],
       // update 125: the on-screen controller
       p_Y: [0.885, 0.48], p_X: [0.82, 0.62], p_B: [0.95, 0.62], p_A: [0.885, 0.76], p_RT: [0.84, 0.1], p_RB: [0.84, 0.26],
       p_LT: [0.19, 0.1], p_LB: [0.19, 0.26], p_Up: [0.2, 0.47], p_Left: [0.14, 0.59], p_Right: [0.26, 0.59],
       p_Down: [0.2, 0.71], p_Start: [0.56, 0.2], p_Select: [0.44, 0.2], p_Console: [0.33, 0.2], p_Abil: [0.75, 0.4], p_Dial: [0.33, 0.42],
       // NET-BTN: clear of the touch buttons and of the on-screen controller
-      n_chat: [0.26, 0.4], n_social: [0.26, 0.2], n_here: [0.5, 0.34], n_town: [0.72, 0.47] },
+      n_chat: [0.26, 0.4], n_social: [0.26, 0.2], n_here: [0.5, 0.34] },
     op: {},      // per-button opacity: key -> 0.1..1 (missing = use the global one)
     sz: {},      // update 122: per-button size: key -> 0.5..2 (x the global size)
     fit: 1,      // PHONE-FIT: the places are worked out from the screen (0: the ones saved before it, as they were)
@@ -1800,24 +1800,24 @@
     pad: {   // the controller: shoulders in the corners, the d-pad left, A B X Y under the right thumb, the menus on top
       p_LT: ['L', 46, 42], p_LB: ['L', 46, 118], p_Start: ['L', 106, 34], p_Console: ['L', 152, 34], p_Select: ['L', 198, 34],
       p_Dial: ['L', 112, 106], p_Up: ['L', 190, 126], p_Left: ['L', 146, 170], p_Right: ['L', 234, 170], p_Down: ['L', 190, 214],
-      p_RT: ['R', 46, 42], p_RB: ['R', 46, 118], mystichud: ['R', 156, 39], p_Abil: ['R', 112, 106], mysticbtn: ['R', 166, 106], actbtn: ['R', 220, 106],
+      p_RT: ['R', 46, 42], p_RB: ['R', 46, 118], mystichud: ['R', 156, 39], p_Abil: ['R', 112, 106], mysticbtn: ['R', 166, 106],
       p_Y: ['R', 112, 176], p_X: ['R', 160, 222], p_B: ['R', 64, 222], p_A: ['R', 112, 268],
-      n_social: ['R', 152, 322], n_chat: ['R', 198, 322], n_here: ['C', 0, 118], n_town: ['R', 214, 170]
+      n_social: ['R', 152, 322], n_chat: ['R', 198, 322], n_here: ['C', 0, 118]
     },
     thumb: {   // for two thumbs: everything a fight needs round the right thumb, Attack the biggest
       p_RB: ['R', 82, 276, 1.45], p_LT: ['R', 162, 292], p_LB: ['R', 164, 224, 0.9], p_Y: ['R', 44, 196, 0.95], p_A: ['R', 104, 196, 0.95],
       p_X: ['R', 44, 124, 0.9], p_RT: ['R', 104, 124, 0.9], p_B: ['R', 218, 240, 0.9],
-      mystichud: ['R', 110, 39], p_Abil: ['R', 158, 106], mysticbtn: ['R', 212, 106], actbtn: ['R', 218, 173, 0.92],
+      mystichud: ['R', 110, 39], p_Abil: ['R', 158, 106], mysticbtn: ['R', 212, 106],
       p_Start: ['L', 40, 34], p_Console: ['L', 86, 34], p_Select: ['L', 132, 34], p_Dial: ['L', 46, 106],
       p_Up: ['L', 190, 66], p_Left: ['L', 146, 110], p_Right: ['L', 234, 110], p_Down: ['L', 190, 154],
-      n_social: ['L', 178, 322], n_chat: ['L', 224, 322], n_here: ['C', 0, 118], n_town: ['L', 98, 160]
+      n_social: ['L', 178, 322], n_chat: ['L', 224, 322], n_here: ['C', 0, 118]
     }
   };
   var FIT_KEY = /^(p_|n_)|^(actbtn|mysticbtn|mystichud)$/;   // the buttons it places
   var FIT_MID = 262;   // units: where the free middle column begins, on either side
   // how much bigger a button is drawn now than before, so the old places come back at their old size
   var OLD_SIZE = { p_Y: 50 / 48, p_X: 50 / 48, p_B: 50 / 48, p_A: 50 / 48, p_RB: 70 / 64, p_LB: 70 / 64, p_RT: 56 / 52, p_LT: 56 / 52, p_Up: 48 / 44, p_Down: 48 / 44,
-    p_Left: 48 / 44, p_Right: 48 / 44, p_Start: 40 / 38, p_Select: 40 / 38, p_Console: 44 / 40, p_Abil: 56 / 46, p_Dial: 56 / 46, actbtn: 56 / 46, mysticbtn: 56 / 46,
+    p_Left: 48 / 44, p_Right: 48 / 44, p_Start: 40 / 38, p_Select: 40 / 38, p_Console: 44 / 40, p_Abil: 56 / 46, p_Dial: 56 / 46, mysticbtn: 56 / 46,
     n_chat: 48 / 40, n_social: 48 / 40 };
   function fitUnit() {
     var W = window.innerWidth || 780, H = window.innerHeight || 360;
@@ -1985,7 +1985,7 @@
   // what each button means, by the game button's first face, the port button's key, or an added button's action
   var ICON_FACE = { '\u2191\u2191': 'up', 'Z': 'sword', '\u2694': 'sword', 'E': 'hand', 'Crouch': 'down', 'Rest': 'heart',
     'Pack': 'bag', 'Tech': 'star', 'Hook': 'hook', 'G': 'shield', '\u25c6': 'compass', '\u2261': 'home', '\u263a': 'smile' };
-  var ICON_KEY = { fn: 'gear', tech: 'star', atk: 'sword', block: 'shield', actbtn: 'hand', mysticbtn: 'energy', n_chat: 'bubble', n_social: 'people', n_town: 'home' };
+  var ICON_KEY = { fn: 'gear', tech: 'star', atk: 'sword', block: 'shield', mysticbtn: 'energy', n_chat: 'bubble', n_social: 'people' };
   var ICON_TARGET = { Crouch: 'down', Dodge: 'energy', dodge: 'energy', GrapplingHook: 'hook', Jump: 'up', Rest: 'heart', Guard: 'shield',
     BlockParry: 'shield', SwingWeapon: 'sword', ReadyWeapon: 'sword', Inventory: 'bag', ActivateCenterObject: 'hand',
     Interact: 'hand', QuickDial: 'compass', 'key:Escape': 'home', 'key:Backquote': 'console', WeaponTechnique: 'star',
@@ -2131,7 +2131,7 @@
   // TIP-NAMES: the game's tips say which key does a thing ("[E]", "[F5]") - a phone has none. They say the button: the one
   // on the screen, as the layout names it, else the quick dial's arm, else where it stands in the Tools panel.
   var TIP_ROAD = { Inventory: 'Quick dial > Items', CharacterSheet: 'Quick dial > Skills', TravelMap: 'Quick dial > Map', CastSpell: 'Quick dial > Magic', Rest: 'Quick dial > Rest',
-    Transport: 'Action > Transport', HorseMount: 'Action > Transport', HorseSummon: 'Action > Transport', LogBook: 'Menu > Quests', Escape: 'Menu', Tutorial: 'Menu > Tutorials',
+    Transport: 'Menu > System > Transport', HorseMount: 'Menu > System > Transport', HorseSummon: 'Menu > System > Transport', LogBook: 'Menu > Quests', BoatToggleSail: 'Menu > System > Sail', Escape: 'Menu', Tutorial: 'Menu > Tutorials',
     ModeWheel: 'Mode', ActivateCursor: 'Chat', SocialInteract: '\u263a', Run: 'stick all the way' };
   globalThis.__dffButtonName = function (action) {
     if (padOn()) {
@@ -2181,9 +2181,6 @@
         for (var k in l.pos) {
           var p = saved.pos && saved.pos[k];
           if (okPos(p)) l.pos[k] = [p[0], p[1]];
-        }
-        if (saved.pos && !okPos(saved.pos.actbtn) && okPos(saved.pos.throw)) {
-          l.pos.actbtn = [saved.pos.throw[0], saved.pos.throw[1]];
         }
         if (saved.pos && typeof saved.pos === 'object') {   // update 122: the game's own buttons, moved (g_...)
           for (var gk in saved.pos) if (/^g_/.test(gk) && okPos(saved.pos[gk])) l.pos[gk] = [saved.pos[gk][0], saved.pos[gk][1]];
@@ -3866,124 +3863,14 @@
     shield(fight);
     document.body.appendChild(fight);
 
-    // Dedicated on-screen Action button: opens a compact tabbed drawer with Minions and Transport tabs.
-    // Always available in-game (both Controller and Classic modes) and movable / resizable / fadeable in Layout.
-    var actBtn = document.createElement('button');
-    actBtn.id = 'dff-actbtn';
-    actBtn.className = 'dftouch-btn';
-    actBtn.type = 'button';
-    actBtn.setAttribute('aria-label', 'Actions: Minions and Transport');
-    actBtn.innerHTML = '<span>Action</span>';
-    actBtn.style.setProperty('--dff-pad-bg', 'url(' + ICON_ART.hand + '), url(' + PAD_ART.Abil + ')');
-    makeMovable('actbtn', actBtn);
-
-    var drawer = document.createElement('div');
-    drawer.id = 'dff-drawer';
-    shield(drawer);
-    document.body.appendChild(drawer);
-    var drawerOpen = false, drawerTab = 'undead';
-
-    function closeDrawer() {
-      if (!drawerOpen) return;
-      drawerOpen = false;
-      actBtn.classList.remove('open');
-      document.documentElement.classList.remove('dff-drawer-open');
-    }
-    function positionDrawer() {
-      var ar = actBtn.getBoundingClientRect();
-      var dr = drawer.getBoundingClientRect();
-      var W = window.innerWidth, H = window.innerHeight;
-      var x = ar.left - 10 - dr.width;
-      if (x < 8) x = ar.right + 10;
-      if (x + dr.width > W - 8) x = Math.max(8, W - dr.width - 8);
-      var y = Math.max(8, Math.min(H - dr.height - 8, ar.top + ar.height / 2 - dr.height / 2));
-      drawer.style.left = Math.round(x) + 'px';
-      drawer.style.top = Math.round(y) + 'px';
-    }
-    function renderDrawer() {
-      drawer.innerHTML = '';
-      var hd = document.createElement('div');
-      hd.className = 'hd';
-      [['undead', 'Minions'], ['ride', 'Transport']].forEach(function (t) {
-        var tb = document.createElement('button');
-        tb.type = 'button';
-        tb.className = 'tab' + (drawerTab === t[0] ? ' on' : '');
-        tb.textContent = t[1];
-        tb.addEventListener('pointerup', function (e) {
-          e.stopPropagation();
-          if (drawerTab === t[0]) return;
-          drawerTab = t[0];
-          renderDrawer();
-          positionDrawer();
-        });
-        hd.appendChild(tb);
-      });
-      var cx = document.createElement('button');
-      cx.type = 'button';
-      cx.className = 'x';
-      cx.textContent = '\u2715';
-      cx.setAttribute('aria-label', 'Close');
-      cx.addEventListener('pointerup', function (e) { e.stopPropagation(); closeDrawer(); });
-      hd.appendChild(cx);
-      drawer.appendChild(hd);
-
-      var g = document.createElement('div');
-      g.className = 'g';
-      tabItems(drawerTab).forEach(function (it) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = it[0];
-        var code = null;
-        b.addEventListener('pointerdown', function (e) {
-          e.stopPropagation();
-          try { b.setPointerCapture(e.pointerId); } catch (err) { }
-          code = it[2].indexOf('key:') === 0 ? it[2].slice(4) : keyFor(it[2]);
-          if (!code) return;
-          b.classList.add('hit');
-          try { if (navigator.vibrate) navigator.vibrate(8); } catch (err) { }
-          down(code);
-        });
-        var rel = function () {
-          if (!b.classList.contains('hit')) return;
-          b.classList.remove('hit');
-          if (code) { up(code); code = null; }
-        };
-        b.addEventListener('pointerup', rel);
-        b.addEventListener('pointercancel', rel);
-        b.addEventListener('lostpointercapture', rel);
-        g.appendChild(b);
-      });
-      drawer.appendChild(g);
-    }
-    function openDrawer() {
-      closePop();
-      closeMysticPop();
-      drawerOpen = true;
-      renderDrawer();
-      actBtn.classList.add('open');
-      document.documentElement.classList.add('dff-drawer-open');
-      positionDrawer();
-    }
-    actBtn.addEventListener('pointerdown', function (e) {
-      if (editing) return;
-      e.preventDefault();
-      actBtn.classList.add('hit');
-    });
-    actBtn.addEventListener('pointerup', function (e) {
-      if (!actBtn.classList.contains('hit')) return;
-      actBtn.classList.remove('hit');
-      if (editing) return;
-      e.preventDefault();
-      try { if (navigator.vibrate) navigator.vibrate(8); } catch (err) { }
-      if (drawerOpen) closeDrawer(); else openDrawer();
-    });
-    actBtn.addEventListener('pointerleave', function () { actBtn.classList.remove('hit'); });
-    actBtn.addEventListener('pointercancel', function () { actBtn.classList.remove('hit'); });
-    document.addEventListener('pointerdown', function (e) {
-      if (drawerOpen && !drawer.contains(e.target) && !actBtn.contains(e.target)) closeDrawer();
-    }, true);
-    shield(actBtn);
-    document.body.appendChild(actBtn);
+    // SETTINGS-ACTS: the Action button is gone (Menu > System > Town, Transport, Sail; Minions: Tools). What those tabs press.
+    globalThis.__dffPress = function (target) {
+      var code = target.indexOf('key:') === 0 ? target.slice(4) : keyFor(target);
+      if (!code) return false;
+      down(code);
+      setTimeout(function () { up(code); }, 90);
+      return true;
+    };
 
     function syncThrowBar() {
       var tt = globalThis.__dffThrowTouch;
@@ -4159,7 +4046,7 @@
       mysticPop.appendChild(hint);
     }
     function openMysticPop() {
-      closeDrawer();
+     
       closePop();
       mysticPopOpen = true;
       renderMysticPop();
@@ -4174,7 +4061,7 @@
       if (editing) return;
       e.preventDefault();
       try { mysticBtn.setPointerCapture(e.pointerId); } catch (err) { }
-      closeDrawer();
+     
       closePop();
       closeMysticPop();
       mysticBtn.classList.add('hit');
@@ -5182,7 +5069,7 @@
     document.body.appendChild(editbar);
 
     var selected = null;
-    var NAMES = { fn: 'Tool', tech: 'Tech', atk: 'Attack', block: 'Block', actbtn: 'Action', n_chat: 'Chat', n_social: 'Social', n_here: 'Play here', n_town: 'Town', mysticbtn: 'Mystic', mystichud: 'Akaviri Art' };
+    var NAMES = { fn: 'Tool', tech: 'Tech', atk: 'Attack', block: 'Block', n_chat: 'Chat', n_social: 'Social', n_here: 'Play here', mysticbtn: 'Mystic', mystichud: 'Akaviri Art' };
     function select(key) {
       if (selected && movable[selected]) movable[selected].classList.remove('dff-sel');
       selected = key && movable[key] ? key : null;
@@ -5244,7 +5131,7 @@
     function setEditing(on) {
       editing = on;
       document.documentElement.classList.toggle('dff-editing', on);
-      if (on) { resetTrigChord(); bindMysticHud(); toggle(false); closeDrawer(); closeMysticPop(); }
+      if (on) { resetTrigChord(); bindMysticHud(); toggle(false); closeMysticPop(); }
       else { select(null); saveLayout(); probePt = null; }
       refreshFight();
     }
@@ -5297,17 +5184,6 @@
     };
     // NET-BTN: the chat box's buttons join the layout editor as the game's own do. Built anew with each scene.
     function tuneNetButtons() {
-      // TOWN-POLITICS: the Town button of the game's screen (src/ui/townHud.js), there in a settlement
-      var town = document.querySelector('button.town-open');
-      if (town && !town._dffTwins) {
-        town._dffTwins = [town];
-        makeMovable('n_town', town);
-        movable.n_town = town;
-        place('n_town');
-        town.dataset.dffName = 'Town';
-        town.style.setProperty('--dff-pad-bg', 'url(' + ICON_ART.home + '), url(' + PAD_ART.Abil + ')');
-        setIcon(town, 'home');
-      }
       var chat = document.querySelector('.dfchat');
       if (!chat) return;
       var open = chat.querySelector('.dfchat-open'), show = chat.querySelector('.dfchat-show');
@@ -5484,13 +5360,13 @@
       travelling = on;
       globalThis.__dffTravel = on;
       document.documentElement.classList.toggle('dff-travel', on);
-      if (on) { closeDrawer(); closeMysticPop(); if (mysticAimingTouch) setMysticTouchAim(false); latchers.forEach(function (f) { f(); }); }
+      if (on) { closeMysticPop(); if (mysticAimingTouch) setMysticTouchAim(false); latchers.forEach(function (f) { f(); }); }
     }
     function refreshTable(on) {
       if (on === atTable) return;
       atTable = playingNow = on;
       document.documentElement.classList.toggle('dff-table', on);
-      if (on) { closeDrawer(); closeMysticPop(); latchers.forEach(function (f) { f(); }); }
+      if (on) { closeMysticPop(); latchers.forEach(function (f) { f(); }); }
     }
     var inGame = false, bodyDirty = true;
     function gameUp() { return !!document.getElementById('touch-ui') && !!document.querySelector('.dfcards,.dfiliac,.dfgambit,#lockpick-host'); }
@@ -5536,7 +5412,7 @@
       if (document.documentElement.classList.contains('dff-loading') !== loading) {
         document.documentElement.classList.toggle('dff-loading', loading);
         if (loading) {
-          closeDrawer(); closeMysticPop();
+          closeMysticPop();
           if (mysticAimingTouch) setMysticTouchAim(false);
           latchers.forEach(function (f) { f(); });
         }
@@ -5549,13 +5425,13 @@
       }
       if (document.documentElement.classList.contains('dff-menu') !== menu) {
         document.documentElement.classList.toggle('dff-menu', menu);
-        if (menu) { closeDrawer(); closeMysticPop(); latchers.forEach(function (f) { f(); }); }
+        if (menu) { closeMysticPop(); latchers.forEach(function (f) { f(); }); }
       }
       refreshTable(gameUp());
       refreshTravel();
       var prevMenuUp = menuUpNow;
       menuUpNow = menu || panel.classList.contains('open');
-      if (menuUpNow) { closeDrawer(); closeMysticPop(); }
+      if (menuUpNow) { closeMysticPop(); }
       if (prevMenuUp && !menuUpNow) wakeInput(true);
       var now = !!touchUi;
       inGameNow = now;
@@ -5563,7 +5439,7 @@
       inGame = now;
       document.documentElement.classList.toggle('dff-ingame', inGame);
       if (!inGame && !editing) toggle(false);
-      if (!inGame) { closeDrawer(); closeMysticPop(); if (mysticAimingTouch) setMysticTouchAim(false); latchers.forEach(function (f) { f(); }); }
+      if (!inGame) { closeMysticPop(); if (mysticAimingTouch) setMysticTouchAim(false); latchers.forEach(function (f) { f(); }); }
     }
     applyIcons();
     refreshInGame();

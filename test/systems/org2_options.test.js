@@ -112,7 +112,7 @@ test('GPU-BACKEND: the graphics backend row stands after VSync, drawn in the des
 });
 
 test('ORG2: Graphics leads, with the preset at its head, and the tabs a player looks for in the order they look (mutant: the preset or a tab moved)', () => {
-  assert.deepEqual(CATEGORY_IDS, ['graphics', 'gameplay', 'combat', 'world', 'interface', 'audio', 'controls', 'accessibility', 'mods', 'dff']);
+  assert.deepEqual(CATEGORY_IDS, ['graphics', 'town', 'transport', 'sail', 'gameplay', 'combat', 'world', 'interface', 'audio', 'controls', 'accessibility', 'mods', 'dff']);
   const g = CATEGORIES[0];
   assert.deepEqual(g.sections[0].items, ['preset:graphics'], 'Quality first, the preset alone in it');
   for (const id of PRESET_ROWS) assert.equal(whereIs(`feat:${id}`)?.tab.id, 'graphics', `${id}, a row the preset sets, is on the same tab`);
@@ -288,7 +288,7 @@ test('ORG2 by source: one screen - the rail is the tabs and counts what each dra
   assert.match(pane, /for \(const cat of CATEGORIES\) \{/, 'the rail is the map\'s tabs');
   // PIN MOVED (UNSAVED-MARK, FIELD BUGS 2026-10-11): the toolbar is named, so the list can measure it for the bindings'
   // sticky head (stickUnderToolbar) - still over the body, still before it paints
-  assert.match(pane, /const tools = optionsToolbar\(body, \{ pause \}\);\s*\n\s*list\.append\(tools, body\);[^\n]*\n\s*stickUnderToolbar\(list, tools\);[^\n]*\n\s*paintOptionsBody\(body, \{ pause \}\);/, 'the toolbar over the body');
+  assert.match(pane, /const tools = page \? el\('div'\) : optionsToolbar\(body, \{ pause \}\);\s*\n[^\n]*tabActs\(category\);[^\n]*\n\s*list\.append\(\.\.\.\(doNow \? \[tools, doNow, body\] : \[tools, body\]\)\);[^\n]*\n\s*if \(!page\) stickUnderToolbar\(list, tools\);[^\n]*\n\s*paintOptionsBody\(body, \{ pause \}\);/, 'the toolbar over the body');
   const paint = menu.slice(menu.indexOf('function paintOptionsBody('), menu.indexOf('\n}\n', menu.indexOf('function paintOptionsBody(')));
   assert.match(paint, /if \(q\) \{\s*\n\s*let found = 0;\s*\n\s*for \(const tab of CATEGORIES\) \{/, 'a search reads every tab, not the open one');
   assert.match(paint, /body\.append\(sectionHead\(tab, s, nodes\.filter\(isOptionNode\)\.length, \{ path: true \}\), \.\.\.nodes\);/, 'and says where each find lives');
