@@ -843,7 +843,7 @@ export const FEATURES = Object.freeze([
     get note() { return t('features.smoothCharacters.note', 'Smooth outlines, not blocks.'); },
     get effect() { return t('features.effect.gameLoads', 'Takes effect when the game next loads.'); },
     kinds: Object.freeze(['enhanced']),
-    control: Object.freeze({ store: 'prefs', key: 'smoothCharacters', initial: true, online: 'player' }),
+    control: Object.freeze({ store: 'prefs', key: 'smoothCharacters', initial: false, online: 'player' }),
   }),
   Object.freeze({
     id: 'fxaa',

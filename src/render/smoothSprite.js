@@ -3,6 +3,7 @@
 // a creature's classic picture is about a hundred texels tall, and near by each one is a block on a phone's screen. Its picture is made
 // once, as it is uploaded, at twice the texels: a texel's corner that stands across a slanted edge takes the colour over that edge
 // (the edge read off the texels round it), so a staircase becomes the line it was drawn from - and the GPU reads between the texels. The
+// Off by default since "Make npc look like the original dfo": the classic pictures as they are; Smooth characters turns it on. The
 // art is the game's own: no colour is changed but along an edge, its size and place are the archive's, and it costs no draw.
 import { NPC_FLAT_ARCHIVES } from '../world/npcFlatArchives.js';
 import { PERSON_TEXTURES, GUARD_TEXTURE } from '../characters/mobile/mobilePerson.js';
@@ -25,7 +26,7 @@ export function isCharacterArchive(archive) {
   }
   return _people.has(Number(archive));
 }
-export const smoothCharactersOn = () => getPref(SMOOTH_CHARACTERS_PREF) !== false;
+export const smoothCharactersOn = () => getPref(SMOOTH_CHARACTERS_PREF) === true;
 
 /**
  * A character's picture as it is uploaded: twice the texels, or itself where it is none of ours.

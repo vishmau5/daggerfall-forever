@@ -23,6 +23,8 @@ test('a staircase is cut to its line; a straight side is left', () => {
 test('people and creatures only, never a picture seen through or already fine, and off when switched off', () => {
   assert.ok(isCharacterArchive(385) && isCharacterArchive(255) && isCharacterArchive(357) && !isCharacterArchive(210) && !isCharacterArchive('ui'));
   const p = pic(['.##.', '.##.']);
+  assert.equal(characterPicture(385, p).pic, p, 'off until it is asked for: the original\'s own picture');
+  setPref('smoothCharacters', true);
   assert.equal(characterPicture(385, p).pic.width, 8);
   assert.equal(characterPicture(210, p).pic, p);
   const ghost = pic(['.##.', '.##.']); ghost.colors[7] = 180;
@@ -30,5 +32,4 @@ test('people and creatures only, never a picture seen through or already fine, a
   assert.equal(characterPicture(385, pic(['#'.repeat(300), '#'.repeat(300)])).smooth, false);
   setPref('smoothCharacters', false);
   assert.equal(characterPicture(385, p).pic, p);
-  setPref('smoothCharacters', true);
 });
