@@ -189,6 +189,7 @@ const PERSON_HOSTS = Object.freeze([
 ]);
 /** EVERY OTHER HOST, and why it draws no person - a claim, so it says what it draws instead. */
 const NO_PERSON = Object.freeze({
+  'src/scenes/siegeHost.js': 'the flames of a fire trap',
   'src/combat/blood/bloodMarks.js': 'blood marks and gibs',
   'src/net/peer/peerRiders.js': 'a peer\'s horse or cart under them',
   'src/net/remotePlayers.js': 'peers as their class\'s mobile sprites, their dolls and their corpses',

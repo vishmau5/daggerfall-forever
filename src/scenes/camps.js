@@ -516,6 +516,7 @@ export function createCamps({
   function targets() {
     const out = homes ? homes.targets() : [];
     if (made) out.push(...made.targets());
+    if (works) out.push(...works.targets());   // TOWN-POLITICS: the town hall's ledger, the engines
     const wf = worldFires();
     if (wf) for (let i = 0; i < wf.length; i++) {
       // FIX-D: the SPRITE's own box (survival/hearth.js hearthAabb), not
@@ -555,6 +556,7 @@ export function createCamps({
     // ray can win, not only the ones this module mints.
     if (typeof key !== 'string') return null;
     if (key.startsWith('homestead:')) return homes?.hoverName(key) ?? null;
+    if (key.startsWith('townhall:') || key.startsWith('siege:')) return works?.hoverName(key) ?? null;
     if (key.startsWith('creator:')) return made?.hoverName(key) ?? null;
     // REST2: and the plaque's rows - the loot plaque's list of actions (systems/worldHover.js resolveHover), the camp
     // menu's own keys as the ids, so the lit row is what a press does (activate's `lit`)
@@ -575,6 +577,7 @@ export function createCamps({
    *  plaqueActionFor) - a press does that row; with no plaque (the classic skin, touch) the menu opens as ever. */
   function activate(key, mode, lit = null) {
     if (made?.activate(key)) return true;   // CREATOR: a person made, or a piece touched to edit
+    if (works?.activate(key)) return true;
     if (homes?.activate(key, mode)) return true;   // HOMESTEAD: a bed, the drafting table, the steward
     // HEARTH1: a world fire is not a camp. It cannot be rested AT as an
     // act (the rest window reads `byFire` and already sees it), stoked

@@ -44,6 +44,8 @@ import { partyAt, CALENDAR_MPM } from '../../../src/systems/livingWorld/trips.js
 import { changeLegalRep, legalRepOf, lowerRepForCrime, CRIMES } from '../../../src/systems/court.js';
 import { knownCriminal, challengeFine } from '../../../src/systems/standing.js';
 import { livingMap, partiesOver } from '../../lwRoads.mjs';
+import { setPref as _setPref } from '../../../src/systems/uiPrefs.js';
+_setPref('essentialFolk', false);   // ESSENTIAL: the townspeople who cannot die, off - DFU's own law is what is measured here
 import { createRoadStands } from '../../../src/scenes/roadStands.js';
 import { NATIVE_PER_M } from '../../../src/systems/livingWorld/trips.js';
 import { DAY_MIN } from '../../../src/systems/livingWorld/dayPlan.js';

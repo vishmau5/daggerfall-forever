@@ -56,7 +56,7 @@ test('PROTECT-FIGHT the hosts: both street hosts ask the fight near the player (
     // PIN MOVED (AUDIT FB1025i D3): the fight is its own law - the rest's answer, or a hostile foe in the classic band of my
     // feet whatever its target, a peer's too (encounters.js fightNear; test/systems/livingWorld/fb1025i_roadspare.test.js)
     assert.match(make, /\n {4}fightHere: \(\) => fightNear\(\[\.\.\.cityGuards\.guards, \.\.\.exteriorFoes\.foes\], player\.pos\),/, `${f}: the fight near the player`);
-    assert.match(s, /livePersons: \(\) => _livePersons\.filter\(\(seat\) => !cityGuards\.playerSparesPerson\(seat\.person\)\),/, `${f}: the trample passes the spared walkers by`);
+    assert.match(s, /livePersons: \(\) => _livePersons\.filter\(\(seat\) => !cityGuards\.playerSparesPerson\(seat\.person\)(?: && \(seat\.person\?\.guard \|\| !essentialOn\(\)\))?\),/, `${f}: the trample passes the spared walkers by`);
     assert.match(s, /guards: \(\) => cityGuards\.guards\.filter\(\(g\) => !cityGuards\.playerSpares\(g\)\)/, `${f}: and the spared defenders`);
   }
 });

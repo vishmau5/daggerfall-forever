@@ -2,22 +2,26 @@
 // TOWN POLITICS: the barracks and training grounds stood in the world (systems/politics/townWorks.js lists them, world/townWorksModel.js
 // their shape), as the homestead stands its house (systems/gear/homestead.js, whose doors into the world these are): one model each,
 // lent to the collider, the trees off its land, and a few of its soldiers before it. Also finds the land for a new one.
-import { buildWorksModel, WORKS_LAND, WORKS_POSTS } from '../world/townWorksModel.js';
+import { buildWorksModel, HALL_TABLE, WORKS_LAND, WORKS_POSTS } from '../world/townWorksModel.js';
 import { registerCustomModel } from '../world/customModels.js';
 import { localAabb, transformedAabb } from '../render/frustum.js';
 import { drawnFlat } from '../characters/nudeFlats.js';
 import { trs } from '../world/mat4.js';
 import { turned, unturned } from '../systems/gear/homestead.js';
-import { townWorks, townRiders, WORKS_IDS } from '../systems/politics/townWorks.js';
+import { townWorks, townRiders, townGround, WORKS_IDS } from '../systems/politics/townWorks.js';
+import { createSiegeHost, registerEngines } from './siegeHost.js';
+import { RAY_DISTANCE } from '../player/activate.js';
+const IDS = [...WORKS_IDS, 'hall'];   // the town hall stands as they do, and is nobody's to build
 import { GLOBAL_SCALE } from '../player/activate.js';
 
 const MODEL_BASE = 5960000, STAND_M = 260, RETRY_MS = 5000, RISES = [1.2, 2.2, 3.4], OVER = 0.15;
-const idOf = (/** @type {any} */ w) => MODEL_BASE + WORKS_IDS.indexOf(w.id) * 10 + (w.building && !w.level ? 0 : w.level + (w.id === 'training' ? (w.look || 0) * 100 : 0));   // a people's own training ground, by hundreds
+const idOf = (/** @type {any} */ w) => MODEL_BASE + IDS.indexOf(w.id) * 10 + (w.building && !w.level ? 0 : w.level + (w.id === 'training' ? (w.look || 0) * 100 : 0));   // a people's own training ground, by hundreds
 let registered = false;
 function register() {
   if (registered) return;
   registered = true;
-  WORKS_IDS.forEach((id, t) => { for (let level = 0; level <= 3; level++) registerCustomModel(MODEL_BASE + t * 10 + level, () => buildWorksModel({ id, level }), () => true, { climateFree: true }); });
+  registerEngines();
+  IDS.forEach((id, t) => { for (let level = 0; level <= 3; level++) registerCustomModel(MODEL_BASE + t * 10 + level, () => buildWorksModel({ id, level }), () => true, { climateFree: true }); });
   for (let look = 1; look <= 3; look++) for (let level = 1; level <= 3; level++) registerCustomModel(MODEL_BASE + WORKS_IDS.indexOf('training') * 10 + look * 100 + level, () => buildWorksModel({ id: 'training', level, look }), () => true, { climateFree: true });
 }
 let _seek = /** @type {any} */ (null);
@@ -30,7 +34,7 @@ export function createTownWorksHost({ host, camera, renderer, getTexture, upload
   const stood = /** @type {Map<string, any>} */ (new Map());
   /** Who stands at each: the castles' own guard, a horse, a hand. */
   const GUARD = drawnFlat(183, 3), HAND = drawnFlat(182, 20), HORSE = [201, 0];
-  const FLAT = /** @type {Record<string, any>} */ ({ barracks: GUARD, training: GUARD, stable: HORSE, lumber: HAND, orchard: HAND, mine: HAND });
+  const FLAT = /** @type {Record<string, any>} */ ({ barracks: GUARD, training: GUARD, stable: HORSE, lumber: HAND, orchard: HAND, mine: HAND, hall: drawnFlat(182, 16) });
   const pics = /** @type {Map<string, any>} */ (new Map()), steeds = /** @type {Map<any, any>} */ (new Map());
   let list = /** @type {any[]} */ ([]), slowAt = -Infinity;
   const posOf = (/** @type {any} */ w) => { try { const p = host.fromNatives(w.n); return p && Number.isFinite(p[0] + p[2]) ? p : null; } catch { return null; } };
@@ -104,9 +108,10 @@ export function createTownWorksHost({ host, camera, renderer, getTexture, upload
     const feet = camera?.()?.feet;
     if (!feet) return;
     ride();
+    siege.tick(now);
     const slow = now - slowAt >= 700;
     if (slow) {
-      slowAt = now; list = townWorks();
+      slowAt = now; list = townWorks(); const h = siege.hall(); if (h) list = [...list, h];
       const keys = new Set(list.map((w) => w.key));
       for (const k of [...stood.keys()]) if (!keys.has(k)) drop(k);
     }
@@ -139,12 +144,30 @@ export function createTownWorksHost({ host, camera, renderer, getTexture, upload
     }
     return null;
   };
+  const siege = createSiegeHost({ host, camera, renderer, picture, posOf, span, taken: () => townWorks().map(posOf).filter(Boolean) });
   return {
     tick,
+    /** The ledger's table, and the engines within reach. */
+    targets() {
+      const out = siege.targets(), feet = camera?.()?.feet;
+      for (const w of list) {
+        const s = w.id === 'hall' ? stood.get(w.key) : null;
+        if (!s?.mod || !feet || Math.hypot(s.at[0] - feet[0], s.at[2] - feet[2]) > 14) continue;
+        const [dx, dz] = turned(w.yaw, HALL_TABLE.at[0], HALL_TABLE.at[2]), [hw, hd] = w.yaw % 180 ? [HALL_TABLE.half[1], HALL_TABLE.half[0]] : HALL_TABLE.half, x = s.at[0] + dx, z = s.at[2] + dz;
+        out.push({ key: `townhall:${w.town}`, aabb: { min: [x - hw, s.at[1], z - hd], max: [x + hw, s.at[1] + HALL_TABLE.high, z + hd] }, distance: RAY_DISTANCE, reach: 3.4 });
+      }
+      return out;
+    },
+    activate(/** @type {any} */ key) {
+      if (typeof key !== 'string') return false;
+      if (key.startsWith('townhall:')) { townGround()?.open(key.slice(9)); return true; }
+      return siege.activate(key);
+    },
+    hoverName: (/** @type {any} */ key) => (typeof key === 'string' && key.startsWith('townhall:') ? { title: 'Town ledger' } : siege.hoverName(key)),
     resync() { for (const w of list) { const s = stood.get(w.key), at = s && posOf(w); if (at) { s.at = [at[0], at[1] + s.dy, at[2]]; seat(s, w); } } },
-    takeDown() { for (const k of [...stood.keys()]) drop(k); for (const b of steeds.values()) renderer?.destroyBillboardBatch?.(b); steeds.clear(); },
-    draw(/** @type {any} */ r, /** @type {any} */ seen) { for (const w of list) { const s = stood.get(w.key); if (!s?.mod) continue; const m = trs(s.at[0], s.at[1], s.at[2], 0, w.yaw, 0); seen(r, transformedAabb(s.mod.box, m), s.mod.gpu, m); } },
-    batches: () => [...[...stood.values()].flatMap((s) => s.men), ...steeds.values()],
+    takeDown() { siege.takeDown(); for (const k of [...stood.keys()]) drop(k); for (const b of steeds.values()) renderer?.destroyBillboardBatch?.(b); steeds.clear(); },
+    draw(/** @type {any} */ r, /** @type {any} */ seen) { siege.draw(r, seen); for (const w of list) { const s = stood.get(w.key); if (!s?.mod) continue; const m = trs(s.at[0], s.at[1], s.at[2], 0, w.yaw, 0); seen(r, transformedAabb(s.mod.box, m), s.mod.gpu, m); } },
+    batches: () => [...[...stood.values()].flatMap((s) => s.men), ...steeds.values(), ...siege.batches()],
     standing: () => stood.size,
   };
 }

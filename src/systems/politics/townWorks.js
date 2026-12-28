@@ -55,3 +55,9 @@ let _riders = null;
 export const setTownRiders = (/** @type {(() => any[]) | null} */ fn) => { _riders = fn; };
 /** The horsemen in a battle's street now: the foes' pool's own records. */
 export const townRiders = () => _riders?.() ?? [];
+/** @type {any} */
+let _ground = null;
+/** The settlement underfoot, for the world to stand its hall and its defences: { ground() (townPolitics.js), rect() -> { x0, x1, z0, z1 } of the
+ *  town in the scene or null, open(k), touch(k, i, e), hurt(n), say(text) }. */
+export const setTownGround = (/** @type {any} */ d) => { _ground = d; };
+export const townGround = () => _ground;
