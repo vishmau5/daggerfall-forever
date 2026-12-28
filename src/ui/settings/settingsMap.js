@@ -367,6 +367,7 @@ export const CATEGORIES = Object.freeze([
       'port:dffCityEvents',
       'feat:dff-red-moon',
       'feat:dff-creator',
+      'feat:dff-essential',
       'feat:dff-town-politics',
       'feat:dff-two-lands',
       'feat:dff-main-story',

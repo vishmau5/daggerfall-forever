@@ -3,6 +3,7 @@
 // foe, weaker than a trained one), who may be fought, talked down or run from. Their end is followed as the turned watch's
 // is (scenes/livingWorld/livingWatch.js): cut down by the player it is a Murder, let be they go back to their day.
 import { t } from './textManager.js';
+import { essentialOn, lastBreath } from './essentialFolk.js';
 import { equipTableOf } from './equip.js';
 import { mobileOrientation } from '../characters/mobile/mobileUnit.js';
 import { MOVE_RECORDS, MOVE_FLIPS, PERSON_MOVE_FPS } from '../characters/mobile/mobilePerson.js';
@@ -119,6 +120,8 @@ export function createTownFight({ stand, take, remove, foes, killed, say, player
       f.entity.suppressInfighting = true;   // their quarrel is with the player alone
       f.entity.maxHealth = f.entity.health = townFighterHealth(level, rand);
       f.entity.damageScale = (f.entity.damageScale > 0 ? f.entity.damageScale : 1) * 0.6;
+      f.essential = essentialOn();
+      if (f.essential) lastBreath(f.entity);   // ESSENTIAL: beaten, never killed
       f.ai.isHostile = true;
       f.ai.hasEncounteredPlayer = true;   // the sight roll is not theirs: they have met
       take(person);
@@ -137,14 +140,16 @@ export function createTownFight({ stand, take, remove, foes, killed, say, player
     for (let i = standing.length - 1; i >= 0; i--) {
       const { f, living } = standing[i];
       const here = pool.includes(f);
-      if (here && !f.dead) {
+      const beaten = f.essential && !f.dead && f.entity.health <= 1;
+      if (beaten) { say(t('townfight.yield', '{name} yields. You cannot kill them.', { name: f.entity.name })); if (here) remove(f); }
+      if (here && !f.dead && !beaten) {
         const d = Math.hypot(f.ai.feet[0] - playerFeet[0], f.ai.feet[2] - playerFeet[2]);
         if (f.companion != null || d <= (f.ai.isHostile ? FIGHT_LEAVE_M : CALM_LEAVE_M)) continue;
         remove(f);
       }
       standing.splice(i, 1);
       if (f.dead && f.entity) dropArms(f.entity);
-      if (f.dead && f.corpse) killed(f, living, f.killedBy === 'player');
+      if (f.dead && f.corpse && !f.essential) killed(f, living, f.killedBy === 'player');
       else living?.town?.back?.(living.res);
     }
   }

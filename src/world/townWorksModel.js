@@ -9,7 +9,9 @@ import { HOMESTEAD_STYLES, T, box, wall, win, door, gable, lid, rack } from './h
 export const WORKS_FOOT_M = 4;
 /** [x0, x1, z0, z1]: the ground each asks for. */
 export const WORKS_LAND = Object.freeze({ barracks: Object.freeze([-12, 12, -9, 9]), training: Object.freeze([-11, 11, -9, 9]),
-  stable: Object.freeze([-11, 11, -9, 9]), lumber: Object.freeze([-9, 9, -7, 7]), orchard: Object.freeze([-10, 10, -9, 9]), mine: Object.freeze([-8, 8, -8, 8]) });
+  stable: Object.freeze([-11, 11, -9, 9]), lumber: Object.freeze([-9, 9, -7, 7]), orchard: Object.freeze([-10, 10, -9, 9]), mine: Object.freeze([-8, 8, -8, 8]), hall: Object.freeze([-9.5, 9.5, -9, 9]) });
+/** Where the town hall's table stands: its middle, and half its size. */
+export const HALL_TABLE = Object.freeze({ at: Object.freeze([0, 0, -2.6]), half: Object.freeze([1.5, 0.75]), high: 1.15 });
 /** Where its soldiers stand. */
 export const WORKS_POSTS = Object.freeze({
   barracks: Object.freeze([[-2.4, 0, 6.2], [2.4, 0, 6.2], [7.5, 0, 6.6], [-7.5, 0, 6.6]]),
@@ -18,6 +20,7 @@ export const WORKS_POSTS = Object.freeze({
   lumber: Object.freeze([[-1.2, 0, 3.4], [3.6, 0, 3]]),
   orchard: Object.freeze([[0, 0, 5.4], [-4.6, 0, 1.2]]),
   mine: Object.freeze([[-2.6, 0, 3.8], [3, 0, 4.6]]),
+  hall: Object.freeze([[0, 0, -4.4]]),   // the clerk, behind the table
 });
 const LOG = A.bark, STRAW = A.cane;
 
@@ -204,7 +207,48 @@ function navalGarrison(mb, s, level) {
   if (level >= 3) { squareTower(mb, -8.6, -6.2 + 8.2 - 0.2, 2.2, 7.4, { roofH: 0.6, wall: art(A.sandstone), roof: art(A.terracotta), foot: 0 }); box(mb, A.bronze, -8.9, -8.3, 8, 8.5, 1.5, 2.1); for (const x of [-9.7, -7.7]) box(mb, A.timber, x, x + 0.12, 7.4, 8.2, 0.7, 0.82); }   // the harbour light
 }
 const SCHOOLS = [null, tiltYard, virtuesHall, navalGarrison];
-const SHAPES = { barracks, training, stable, lumber, orchard, mine };
+/** Every settlement's hall: one tall room with the ledger on its table, and a bell over it. */
+function hall(mb, s) {
+  ground(mb, [-9, 9, -8, 5.4], A.timber);
+  steps(mb, 5.4, 3);
+  house(mb, s, [-7.6, 7.6, -7, 1.8], 4, 3, [0]);
+  for (const x of [-7.2, -3.4, 3.1, 6.9]) box(mb, LOG, x, x + 0.3, 0, 3.4, 4.6, 4.9);   // the porch
+  box(mb, A.timber, -7.8, 7.8, 3.4, 3.55, 1.9, 5.2);
+  const [tx, , tz] = HALL_TABLE.at, [hw, hd] = HALL_TABLE.half;
+  box(mb, A.timber, tx - hw, tx + hw, 0.8, 0.92, tz - hd, tz + hd); for (const x of [tx - hw + 0.08, tx + hw - 0.2]) for (const z of [tz - hd + 0.08, tz + hd - 0.2]) box(mb, LOG, x, x + 0.12, 0, 0.8, z, z + 0.12);
+  box(mb, A.bark, -0.5, 0.5, 0.92, 0.98, tz - 0.3, tz + 0.35); box(mb, A.cloth, -0.46, -0.02, 0.98, 1.03, tz - 0.26, tz + 0.31); box(mb, A.cloth, 0.02, 0.46, 0.98, 1.03, tz - 0.26, tz + 0.31);   // the ledger, open
+  box(mb, A.bronze, 0.95, 1.07, 0.92, 1.2, tz - 0.1, tz + 0.02);
+  for (const z of [-0.6, 0.5]) for (const x of [-5.6, 2.6]) { box(mb, A.timber, x, x + 3, 0.4, 0.5, z, z + 0.4); box(mb, LOG, x + 0.2, x + 0.35, 0, 0.4, z + 0.1, z + 0.3); box(mb, LOG, x + 2.65, x + 2.8, 0, 0.4, z + 0.1, z + 0.3); }
+  for (const x of [-7.2, 6.7]) { box(mb, A.timber, x, x + 0.5, 0, 2.4, -6.4, -3.2); for (let y = 0.3; y < 2.2; y += 0.6) box(mb, A.bark, x + 0.05, x + 0.45, y, y + 0.34, -6.2, -3.4); }   // shelves of rolls
+  box(mb, A.cloth, -1.6, 1.6, 1.7, 3.3, -6.86, -6.8);
+  banner(mb, -4.6, 6.2, 5.6); banner(mb, 3.6, 6.2, 5.6);
+  for (const x of [-0.9, 0.75]) for (const z of [-3.4, -1.9]) box(mb, LOG, x, x + 0.15, 6.4, 9, z, z + 0.15);   // the bell
+  gable(mb, s, [-1.2, 1.2, -3.7, -1.5], 9, 1, true, [0.2, 0.2]); box(mb, A.bronze, -0.35, 0.35, 7.6, 8.4, -2.95, -2.25);
+}
+/** The engines and traps about a town (siegeLaw.js), facing +z; `up` a trap that is sprung. */
+export function buildEngineModel({ id, up = false }) {
+  const mb = new MeshBuilder(), wheel = (x, z) => { box(mb, LOG, x, x + 0.12, 0, 0.8, z - 0.28, z + 0.28); box(mb, LOG, x + 0.01, x + 0.11, 0.12, 0.68, z - 0.4, z + 0.4); };
+  if (id === 'ballista') {
+    for (const x of [-0.62, 0.5]) { wheel(x, -0.7); wheel(x, 0.6); } box(mb, A.timber, -0.5, 0.5, 0.45, 0.6, -1.1, 1); box(mb, LOG, -0.14, 0.14, 0.6, 1.15, -0.14, 0.14);
+    box(mb, A.timber, -0.13, 0.13, 1.15, 1.3, -1.3, 1.3); box(mb, A.bronze, -0.04, 0.04, 1.3, 1.38, -0.9, 1.6);
+    for (const m of [-1, 1]) for (let i = 0; i < 4; i++) { const x = m * (0.12 + i * 0.32); box(mb, LOG, Math.min(x, x + m * 0.34), Math.max(x, x + m * 0.34), 1.16, 1.3, 0.95 - i * 0.14, 1.12 - i * 0.14); }
+  } else if (id === 'launcher') {
+    for (const x of [-0.72, 0.58]) box(mb, LOG, x, x + 0.14, 0, 1.2, -0.1, 0.1); box(mb, A.timber, -0.9, 0.9, 0, 0.14, -0.7, 0.7);
+    box(mb, A.timber, -0.7, 0.7, 0.8, 1.5, -0.6, 0.6); for (let i = 0; i < 5; i++) for (const y of [0.95, 1.25]) { box(mb, A.dark, -0.58 + i * 0.25, -0.46 + i * 0.25, y, y + 0.12, 0.6, 0.62); box(mb, A.bronze, -0.54 + i * 0.25, -0.5 + i * 0.25, y + 0.04, y + 0.08, 0.6, 0.8); }
+  } else if (id === 'catapult') {
+    for (const x of [-0.95, 0.82]) { wheel(x, -1); wheel(x, 1); box(mb, LOG, x, x + 0.14, 0.4, 0.62, -1.6, 1.6); box(mb, LOG, x, x + 0.14, 0.62, 2, 0.3, 0.5); }
+    for (const z of [-1.5, 1.4]) box(mb, A.timber, -0.9, 0.9, 0.42, 0.58, z, z + 0.16); box(mb, LOG, -0.9, 0.9, 1.9, 2.08, 0.28, 0.5);
+    for (let i = 0; i < 7; i++) box(mb, A.timber, -0.09, 0.09, 0.6 + i * 0.17, 0.78 + i * 0.17, -1.5 + i * 0.27, -1.2 + i * 0.27); box(mb, A.bark, -0.34, 0.34, 0.5, 0.68, -1.9, -1.4); box(mb, A.rock, -0.22, 0.22, 0.68, 1, -1.85, -1.45);
+  } else if (id === 'spikes') {
+    box(mb, A.bark, -0.9, 0.9, -0.1, 0.05, -0.9, 0.9); for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if ((i + j) % 2 === 0) box(mb, A.bronze, i * 0.25 - 0.03, i * 0.25 + 0.03, 0.05, up ? 0.85 : 0.1, j * 0.25 - 0.03, j * 0.25 + 0.03);
+  } else if (id === 'fire') {
+    box(mb, A.rock, -0.8, 0.8, -0.1, 0.06, -0.8, 0.8); box(mb, A.dark, -0.6, 0.6, 0.06, 0.09, -0.6, 0.6); for (const x of [-0.66, 0.5]) box(mb, A.terracotta, x, x + 0.16, 0.06, 0.24, -0.08, 0.08);
+  } else if (id === 'bolt') { box(mb, LOG, -0.045, 0.045, -0.045, 0.045, -0.9, 0.7); box(mb, A.bronze, -0.08, 0.08, -0.08, 0.08, 0.7, 0.95); box(mb, A.cloth, -0.14, 0.14, -0.01, 0.01, -0.9, -0.6);
+  } else if (id === 'shaft') { box(mb, A.cane, -0.018, 0.018, -0.018, 0.018, -0.45, 0.4); box(mb, A.bronze, -0.035, 0.035, -0.035, 0.035, 0.4, 0.5);
+  } else box(mb, A.rock, -0.28, 0.28, -0.28, 0.28, -0.28, 0.28);
+  return vanillaTexels(mb.build());
+}
+const SHAPES = { hall, barracks, training, stable, lumber, orchard, mine };
 /** Not raised yet: the ground laid, the timber stacked, the frame going up. */
 function works(mb, id) {
   const [x0, x1, z0, z1] = WORKS_LAND[id].map((v) => v * 0.72);

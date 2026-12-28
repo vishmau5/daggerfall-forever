@@ -27,6 +27,7 @@ import { WEAPON_REACH } from '../../combat/playerWeapon.js';
 import { LETHAL_HIT } from '../../combat/blood/bloodDecals.js';
 import { tallyCrimeGuildRequirements } from '../../systems/crimeGuilds.js';
 import { playerWeaponHitEntity } from '../../systems/worldTick.js';
+import { essentialOn } from '../../systems/essentialFolk.js';
 
 /** The swing stopped on a traveller the player spares - it met someone (no door behind them is bashed). */
 export const ROAD_SPARED = Object.freeze({ spared: true });
@@ -52,6 +53,7 @@ export function createRoadStrike({ roads, open, collider, cityGuards, hitEffects
     const wall = collider.raycast(eye, dir, near.distance);
     if (Number.isFinite(wall) && wall < near.distance - 1e-3) return false;
     if (cityGuards.playerSparesPerson(near.entry.person)) return ROAD_SPARED; // ROAD-SPARE: the street's law, on the road
+    if (essentialOn()) return ROAD_SPARED; // ESSENTIAL: nor on the road
     if (!layer.slain(near.entry.person)) return false;
     hitEffects.showBloodSplash(
       0,

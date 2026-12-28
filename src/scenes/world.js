@@ -581,12 +581,14 @@ import { createSerpentHost } from './serpentHost.js';   // SERPENT1: the client'
 import { createInvasionField, invasionFightHere } from './invasionField.js';   // CITY-EVENTS: an invasion on this screen
 import { createCityEvents } from '../systems/cityEvents/cityEvents.js';   // CITY-EVENTS: an invasion or a dragon attack near the player, by itself
 import { crownRulerFactionId } from '../systems/crownHall.js';   // TOWN-POLITICS: the thrones' own rulers
+import { essentialOn, REST_MS } from '../systems/essentialFolk.js';   // ESSENTIAL
+import { engineLand, hallWay } from './siegeHost.js';   // TOWN-POLITICS: the defences
 import { createPerkDesk } from '../systems/perks/perkDesk.js';   // PERK TREES
 import { perksChanged, perksOn } from '../systems/perks/perkPowers.js';
 import { createTownPolitics, TOWN_LAW_CRIME } from '../systems/politics/townPolitics.js';   // TOWN-POLITICS: every settlement's lord, soldiers, laws, votes and wars
 import { createTownHallWindow } from '../ui/enhanced/enhancedTownHall.js'; import { createCreatorDesk, isMadeKey } from '../systems/creator/creatorDesk.js'; import { createCatalogue } from '../systems/creator/creatorCatalogue.js'; import { decorScanDeps as creatorScanDeps } from '../systems/decor/decorScan.js';   // CREATOR
 import { createTownHud } from '../ui/townHud.js';
-import { setTownWorks, setTownRiders } from '../systems/politics/townWorks.js';
+import { setTownWorks, setTownGround, setTownRiders } from '../systems/politics/townWorks.js';
 import { wildKind } from '../systems/politics/realmLaw.js';
 import { seekWorksLand } from './townWorksHost.js';
 import { offlineStoreCount, spendOfflineStore } from '../systems/offlineProfessions.js';
@@ -14303,7 +14305,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   const rrRiding = createRrRidingContacts({
     playerEntity,
     feet: () => player.pos, yaw: () => cam.yaw,
-    livePersons: () => _livePersons.filter((seat) => !cityGuards.playerSparesPerson(seat.person)),   // RAID-GUARDS-NPC: the trample passes a raid's walkers by (guards and townspeople)
+    livePersons: () => _livePersons.filter((seat) => !cityGuards.playerSparesPerson(seat.person) && (seat.person?.guard || !essentialOn())),   // RAID-GUARDS-NPC: the trample passes a raid's walkers by (guards and townspeople)
     foes: () => exteriorFoes.foes.filter((f) => !sparedByPlayer(f)), guards: () => cityGuards.guards.filter((g) => !cityGuards.playerSpares(g)),   // RAID-GUARDS: the charge passes a spared defender by - SHIPMATES: and the player's own crew
     isGuardRecord: (f) => f._encounter === undefined && cityGuards.guards.includes(f),
     splashBlood: (pos, fwd) => hitEffects.showBloodSplash(0, pos, fwd, LETHAL_HIT),
@@ -14351,7 +14353,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   const townResist = (swing) => async (best) => {
     const w = checkCrimeWitness(best, player.pos);
     const f = await townFight.provoke({ person: best.person, pos: best.pos, yaw: best.fwdYaw });
-    if (!f) return null;
+    if (!f) return essentialOn() ? { spared: true } : null;   // ESSENTIAL: nobody of the town falls at one blow
     if (f === 'pending') return { spared: true };
     const fwd = [Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), Math.cos(cam.yaw) * Math.cos(cam.pitch)];
     const carriedHit = exteriorFoes.resolvePlayerHit(weaponRig.playerWeapon, cam.pos, fwd, player.pos, () => true,
@@ -15400,7 +15402,8 @@ export async function bootWorld(canvas, renderer, params, status) {
       const p = seat.person, living = p?.living;
       if (!living?.town || p.guard) continue;
       let q = _quarryOf.get(p);
-      if (!q || q.living !== living) { q = makeQuarry(p, (body) => body.living.town.killed(body.person)); _quarryOf.set(p, q); }   // a row dressed anew: another body
+      if (!q || q.living !== living) { q = makeQuarry(p, (body) => { if (essentialOn()) { body.restedAt = performance.now() + REST_MS; return; } body.living.town.killed(body.person); }); _quarryOf.set(p, q); }   // a row dressed anew: another body
+      if (q.entity.health <= 0 && q.restedAt != null && performance.now() >= q.restedAt) { q.restedAt = null; q.entity.health = q.entity.maxHealth; }   // ESSENTIAL: beaten down by a monster, up again
       if (q.entity.health <= 0) continue;
       q.ai.feet[0] = seat.pos[0]; q.ai.feet[1] = seat.pos[1]; q.ai.feet[2] = seat.pos[2]; q.ai.yaw = p.yaw;
       _quarryCache.push(q);
@@ -26861,11 +26864,22 @@ export async function bootWorld(canvas, renderer, params, status) {
     pixel: () => { const p = playerTravelPixel(); return { px: p.x, py: p.y }; }, stealth: () => skillValue(playerEntity, SKILLS.Stealth), regionAt: (px, py) => (maps.getPoliticIndex(px, py) === 64 ? -1 : maps.getRegionIndexAt(px, py)), sea: (px, py) => maps.getClimateIndex(px, py) === CLIMATES.Ocean, people: (r) => REGION_RACES[r] ?? null, worksLand: (id) => seekWorksLand(id),
     goods: { count: (g) => TOWN_GOODS[g].reduce((n, m) => n + offlineStoreCount(m.key), 0), take: (g, n) => { let left = n; for (const m of TOWN_GOODS[g]) { if (left <= 0) break; left -= spendOfflineStore(m.key, left); } return n - left; } },
     reveal: (k) => { const [x, y] = k.split(',').map(Number), l = locationIndex.get(k), s = travelLocationSummaryAt(mapDict, x, y), id = s?.mapID ?? s?.mapId ?? l?.mapTableData?.mapId; if (id == null) return false; discoverLocation(id, { regionName: REGION_NAMES[maps.getRegionIndexAt(x, y)] ?? '', locationName: l?.name ?? '' }); return true; },
-    feet: () => player.feetAt(), ahead: () => [Math.sin(cam.yaw), Math.cos(cam.yaw)], mounts: () => exteriorFoes.mountedPeers(),
+    engineLand, hallWay, feet: () => player.feetAt(), ahead: () => [Math.sin(cam.yaw), Math.cos(cam.yaw)], mounts: () => exteriorFoes.mountedPeers(),
     stand: (hit) => _standEncounterFoe(hit, player.feetAt()), inPool: (f) => exteriorFoes.foes.includes(f), remove: (f) => exteriorFoes.removeFoe(f), dead: () => !(playerEntity.health > 0),
   }) : null;
   if (townPolitics && !citySolo) exteriorFoes.setTownSide((from, seq) => townPolitics?.side(from, seq) ?? null);   // TOWN-POLITICS: a friend's soldiers are friends
-  setTownWorks(townPolitics ? townPolitics.works : null); setTownRiders(townPolitics ? townPolitics.riders : null);
+  setTownWorks(townPolitics ? townPolitics.works : null);
+  // TOWN-POLITICS: the hall by the town the player is at, and its defences (scenes/townWorksHost.js, siegeHost.js)
+  setTownGround(townPolitics ? { ground: (k) => (cityStreet() ? townPolitics?.ground(k) ?? null : null),
+    // by the town's edge, where a homestead may not stand: off every settlement's own blocks (not the wide border round them), the roads, the water and the rock
+    landOk: (x, z, r) => { const y = collider.heightAt?.(x, z); if (!Number.isFinite(y) || _nearRoad([x, y, z], r) || _inExteriorWater(x, z, r) || _inRock(x, y, z)) return false;
+      const wc = state.worldCoords([x, y, z]), q = worldCoordToMapPixel(wc.x, wc.z);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const loc = locationIndex.get(`${q.x + dx},${q.y + dy}`); if (!loc?.exterior?.exteriorData) continue; const b = locationWorldRect(loc, q.x + dx, q.y + dy); if (wc.x > b.minX - 80 && wc.x < b.maxX + 80 && wc.z > b.minZ - 80 && wc.z < b.maxZ + 80) return false; }
+      return true; }, minute: () => skyMinutes() % 1440, paused: () => gamePaused() || townTalk.overlayActive, say: (text) => townTalk.say(text),
+    open: (k) => { if (!townTalk.overlayActive) townPolitics?.townHall.open(k); }, touch: (k, i, e) => townPolitics?.townHall.touch(k, i, e),
+    hurt: (n) => { if (playerEntity.health > 0) { hurtPlayer(playerEntity, n); surfacePlayer(); flashPlayerDamage(n); } },
+    rect: () => { const q = playerTravelPixel(); if (!_musicLoc?.exterior?.exteriorData) return null; const r = locationWorldRect(_musicLoc, q.x, q.y), a = campFromNatives([r.minX, 0, r.minZ]), b = campFromNatives([r.maxX, 0, r.maxZ]);
+      return { x0: Math.min(a[0], b[0]), x1: Math.max(a[0], b[0]), z0: Math.min(a[2], b[2]), z1: Math.max(a[2], b[2]) }; } } : null); setTownRiders(townPolitics ? townPolitics.riders : null);
   setTownPrices(townPolitics ? townPolitics.prices : null);
   const townHud = townPolitics ? createTownHud({ open: () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'TownHall' })), order: () => townPolitics?.nextOrder(), form: () => townPolitics?.nextForm() }) : null;
   // CREATOR (systems/creator/): the player's own buildings, people and followers - where the world is theirs, never on a public server

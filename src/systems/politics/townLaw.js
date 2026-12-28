@@ -177,7 +177,7 @@ export function holdElection(/** @type {Place} */ p, /** @type {any} */ rec, /**
   return { won, was, same, list };
 }
 /** Whether a record says nothing any more. */
-export const isPlain = (/** @type {any} */ rec) => !['s', 'v', 'l', 'w', 'own', 'g', 'c', 'b', 'bq', 'bs', 'q', 'j', 'st', 'hr', 'cp', 'fm', 'up', 'sf', 'vf', 'ls', 'el', 'tc', 'tq', 'fa', 'nr', 'wk'].some((k) => rec[k] != null);
+export const isPlain = (/** @type {any} */ rec) => !['s', 'v', 'l', 'w', 'own', 'g', 'c', 'b', 'bq', 'bs', 'q', 'j', 'st', 'hr', 'cp', 'fm', 'up', 'sf', 'vf', 'ls', 'el', 'tc', 'tq', 'fa', 'nr', 'wk', 'tr'].some((k) => rec[k] != null);
 
 // ---- diplomacy
 export const MOVES_REACH = 24;      // map pixels a trade route or an ally's soldiers cross

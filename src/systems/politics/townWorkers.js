@@ -164,7 +164,16 @@ export function createWorkers(c) {
       ...(x?.t ? [] : [{ type: 'acts', h: t('dff.town.wpSend', 'Send them on an errand'), items: W.ERRAND_IDS.map((id) => ({ label: `${ERRAND(id)} (${word(W.errandGives(id, W.ableAt(w, W.ERRANDS[id].as)))})`, act: () => send(k, w, id) })) }]),
       { type: 'rows', h: t('dff.town.wpDay', 'Their day'), items: hours.map((/** @type {any} */ [h, what]) => ({ name: at_(what, W.workless(w, x), odd), meta: clock(h) })) }];
   }
-  return { view, day, assign, send, soulsOf, known, sum, count, page,
+  /** The ledger's rows, its page without the giving, and the trades by number (townHall.js). */
+  const rows = (/** @type {string} */ k, /** @type {W.Soul[]} */ all) => { const live = living(k); return all.map((w) => ({ key: w.id, name: w.name, stance: W.workless(w, of(k, w.id)) ? 'hostile' : undefined, meta: live ? `${jobWord(w, of(k, w.id))}, ${at_(live.now(w.id), W.workless(w, of(k, w.id)))}` : jobWord(w, of(k, w.id)) })); };
+  const facts = (/** @type {string} */ k, /** @type {W.Soul} */ w) => page(k, w, living(k), today()).filter((x) => x.type !== 'acts');
+  function trades(/** @type {string} */ k) {
+    const n = /** @type {Map<string, number>} */ (new Map()), none = t('dff.town.wjNone', 'Out of work');
+    for (const w of soulsOf(k)) { const x = of(k, w.id), name = W.workless(w, x) ? none : jobWord(w, x); n.set(name, (n.get(name) ?? 0) + 1); }
+    return [...n].map(([name, m]) => ({ name, n: m, none: name === none })).sort((a, b) => b.n - a.n);
+  }
+  const brings = (/** @type {string} */ k, /** @type {string} */ g) => working(k).reduce((n, y) => n + (y.x.j && !y.x.t && /** @type {any} */ (W.WORK)[y.x.j].good === g ? W.bringsOf(y.x.j, able(y, today()), goodLevel(rec(k), g), L.seedOf(place(k))) : 0), 0);
+  return { rows, facts, trades, brings, view, day, assign, send, soulsOf, known, sum, count, page,
     /** Look at somebody first when the page opens. */
     look() { show = 'all'; },
     /** How a resident's day is planned by the work given them, or null (livingTown.js `workOf`). */

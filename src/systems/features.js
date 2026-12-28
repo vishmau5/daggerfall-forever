@@ -3339,6 +3339,15 @@ export const FEATURES = Object.freeze([
     control: Object.freeze({ store: 'prefs', key: 'creator', initial: true, online: 'player' }),
   }),
   Object.freeze({
+    id: 'dff-essential',
+    group: 'world',
+    get title() { return t('features.dffEssential.title', 'Townspeople Cannot Die'); },
+    get note() { return t('features.dffEssential.note', 'Shopkeepers, tavern keepers and all other townspeople yield when beaten, and go back to their day. Soldiers, guards, bandits and monsters can still be killed.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'essentialFolk', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
     id: 'dff-perks',
     group: 'combat',
     get title() { return t('features.dffPerks.title', 'Perk Trees'); },

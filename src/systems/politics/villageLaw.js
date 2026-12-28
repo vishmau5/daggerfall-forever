@@ -5,6 +5,7 @@
 import { mix } from '../cityEvents/cityEventLaw.js';
 import { cleanGrowth } from './growthLaw.js';
 import { cleanWorkers } from './workerLaw.js';
+import { cleanEngines } from './siegeLaw.js';
 
 const clamp = (/** @type {number} */ n, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, n));
 
@@ -94,5 +95,6 @@ export function cleanTown(/** @type {any} */ r) {
   if (r.fm != null) { const fm = Object.fromEntries(GOODS.map((g) => [g, who(r.fm?.[g])]).filter((x) => x[1])); if (Object.keys(fm).length) r.fm = fm; else delete r.fm; }
   if (r.up != null) { const up = obj(r.up) ? Object.fromEntries(Object.entries(r.up).filter(([k, n]) => /^\d+$/.test(k) && Number(n) > 0).slice(0, LEARNT_MOST).map(([k, n]) => [k, Math.round(num(n, 1, 4))])) : {}; if (Object.keys(up).length) r.up = up; else delete r.up; }
   if (r.wk != null) { const wk = cleanWorkers(r.wk); if (wk) r.wk = wk; else delete r.wk; }
+  if (r.tr != null) { const tr = cleanEngines(r.tr); if (tr) r.tr = tr; else delete r.tr; }
   return cleanGrowth(r);
 }
