@@ -220,3 +220,4 @@ yarn-error.log*
 /townhall.mjs
 /systemtabs.mjs
 /helm.mjs
+/command.mjs
