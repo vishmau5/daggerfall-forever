@@ -2,6 +2,7 @@
 // MYSTIC-ARTS unit tests: Meridian Touch & Celestial Seize mechanics, settings contract,
 // keybind registration, loot pull, combat disarm, covert pickpocket, and boss/safety guards.
 
+import { MYSTIC_POWERS } from '../../src/combat/mysticPowers.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -118,7 +119,7 @@ test('Settings & KB1 contract: feat:dff-mystic-arts and MysticArt/MysticWheel ac
     assert.equal(MYSTIC_ARTS.length, 2);
     // PIN MOVED (MYSTIC-FORMS): the three forms - Tai Chi, Serene Breeze and Blinding Mist - beside the four touches
     assert.deepEqual(MERIDIAN_ACUPOINTS.slice(0, 4).map((a) => a.id), ['immobilize', 'vital-break', 'calm-seal', 'grapple']);
-    assert.deepEqual(MERIDIAN_ACUPOINTS.slice(4), [...MYSTIC_FORMS]);
+    assert.deepEqual(MERIDIAN_ACUPOINTS.slice(4), [...MYSTIC_FORMS, ...MYSTIC_POWERS]);   // PIN MOVED (MYSTIC-POWERS): and the eleven powers after them
     assert.equal(MYSTIC_FORMS.length, 3);
     for (const a of MERIDIAN_ACUPOINTS) assert.ok(a.name && a.tag && a.desc, `${a.id} has its words`);
     const grappleProf = computeMeridianProfile(makePlayer(), 'grapple', null);

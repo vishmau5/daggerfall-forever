@@ -35,6 +35,7 @@
 //                               so exteriors answer day/night live
 //                               where the dungeon answers a constant.
 
+import { wardUp, wardTakes } from '../combat/mysticPowers.js';
 import { declareKitSelf } from '../combat/pvpDeclare.js';   // PVP-VITALS
 import { FlatAnimator, armFlatAnim, MISSILE_FPS } from '../render/flatAnimation.js';   // FA1
 import { castingLevel } from '../systems/mentorMode.js';   // SOFTCAP2, MENTOR2: a mentor casts at the level they fight at
@@ -2402,7 +2403,7 @@ export function createPlayerMagic({
           // height - the shared engine's copy of the dungeon's arm.
           if (missileHitsCapsule(m.pos, playerFeet, playerHeight, PLAYER_BODY_RADIUS)) {
             const mCaster = missileCaster(m);
-            if (m.spell.rangeType === 4) explodeAt(m.pos, m.spell, m.casterLevel ?? 1, playerFeet, mCaster, { playerHeight });   // ROAD-H H2
+            if (wardUp() && wardTakes({ foe: m.casterFoe ?? null, door: _door })) { /* MYSTIC-POWERS: Nature's Snare takes it, and sends it back */ } else if (m.spell.rangeType === 4) explodeAt(m.pos, m.spell, m.casterLevel ?? 1, playerFeet, mCaster, { playerHeight });   // ROAD-H H2
             else applySpellToPlayer(m.spell, m.casterLevel ?? 1, mCaster);
             showImpactFlash(m, [m.pos[0], m.pos[1], m.pos[2]]);   // F033
             retireMissile(m);

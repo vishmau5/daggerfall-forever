@@ -2098,7 +2098,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       try {
         stepThrownItemRig({
           dt, entity, renderer, canvas, camera: camNow, collider, actionDown, torches, dropRefusal,
-          drainFatigue: technique?.drainFatigue ?? null, say,
+          drainFatigue: technique?.drainFatigue ?? null, say, motor: () => technique?.motor?.() ?? null,
           paralyzed, blocked: !!technique?.blocked?.() || sheetWindowUp() || isMysticArtsActive(), climbing, cursorActive: cursorActive(),
         });
       } catch (e) { console.warn('[throw-items]', e); }
@@ -2106,7 +2106,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       try {
         stepMysticArtsRig({
           dt, entity, renderer, canvas, camera: camNow, collider, actionDown, torches,
-          drainFatigue: technique?.drainFatigue ?? null, say,
+          drainFatigue: technique?.drainFatigue ?? null, say, motor: () => technique?.motor?.() ?? null,
           paralyzed, blocked: !!technique?.blocked?.() || sheetWindowUp() || isThrowItemAiming(), climbing, cursorActive: cursorActive(),
         });
       } catch (e) { console.warn('[mystic-arts]', e); }

@@ -18,6 +18,7 @@ import { sparedByPlayer } from './friendlyFire.js';
 import { hasCrimeWitness } from '../systems/witnesses.js';
 import { t } from '../systems/textManager.js';
 import { MYSTIC_FORMS, isMysticForm, formProfile, executeForm, staggerFoe } from './mysticForms.js';   // MYSTIC-FORMS
+import { MYSTIC_POWERS, isMysticPower, powerIsSelf, powerProfile, executePower } from './mysticPowers.js';   // MYSTIC-POWERS
 
 export const MYSTIC_ARTS_PREF_KEY = 'dffMysticArts';
 export const MYSTIC_ART_ACTION = 'MysticArt';
@@ -93,6 +94,7 @@ export const MERIDIAN_ACUPOINTS = Object.freeze([
     get desc() { return t('mystic.acu.grapple.desc', 'Throw a grappling hook at any wall, ledge, or ground within 32m to pull yourself there.'); },
   }),
   ...MYSTIC_FORMS,
+  ...MYSTIC_POWERS,
 ]);
 
 export const mysticArtById = (id) => MYSTIC_ARTS.find((a) => a.id === id) ?? MYSTIC_ARTS[0];
@@ -171,6 +173,7 @@ export function computeMeridianProfile(entity, acupointId = 'immobilize', foe = 
   const str = safeStat(entity, 'strength');
   const luck = safeStat(entity, 'luck');
   const boss = isMysticBossOrSpecial(foe);
+  if (acu.power) return powerProfile(entity, acu, foe, boss);
   if (acu.form) return formProfile(entity, acu, foe, boss);
   const magickaCost = Math.max(2, Math.round(MERIDIAN_BASE_MAGICKA * (1 - Math.min(0.45, myst * 0.003 + int * 0.0015))));
   const fatigueCost = Math.max(2, Math.round(MERIDIAN_BASE_FATIGUE * (1 - Math.min(0.35, h2h * 0.0025 + str * 0.001))));
@@ -464,7 +467,20 @@ export function executeMeridianTouch({
   drainFatigue = null,
   roll = Math.random,
   foes = [],
+  motor = null,
+  yaw = 0,
+  pitch = 0,
+  unaware = undefined,
 }) {
+  if (isMysticPower(acupointId)) {   // MYSTIC-POWERS: paid for once it is done - a leap refused costs nothing
+    const foe = target?.foe ?? null;
+    if (!entity || (!powerIsSelf(acupointId, { pitch, motor }) && !isValidMysticFoe(foe, { shared: true }))) return { ok: false, message: t('mystic.msg.noTarget', 'No valid target in sight.') };
+    const profile = computeMeridianProfile(entity, acupointId, foe), afford = canPayMysticCost(entity, profile);
+    if (!afford.ok) return { ok: false, message: afford.reason };
+    const res = executePower({ entity, target, profile, foes: mysticCrowd(foes, foe), everyone: foes, boss: isMysticBossOrSpecial, door, playerFeet, motor, yaw, pitch, unaware });
+    if (res.ok && !res.refundAll) payMysticCost(entity, profile, drainFatigue);
+    return res;
+  }
   if (isMysticForm(acupointId)) {   // MYSTIC-FORMS: Serene Breeze needs no one, Blinding Mist takes whoever stands in it
     const foe = target?.foe ?? null;
     if (!entity || (acupointId !== 'serene-breeze' && !isValidMysticFoe(foe, { shared: true }))) return { ok: false, message: t('mystic.msg.noTarget', 'No valid target in sight.') };

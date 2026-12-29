@@ -36,6 +36,8 @@ import { projectToScreen } from '../player/tapRay.js';
 import { isLocalPlayerTarget } from '../characters/enemy/enemyTargets.js';
 import * as bfAB from './bunnyfall/activeBlockRules.js';   // BF-AB1: gloomWOLF's Active Block rules
 
+import { wardTakes } from './mysticPowers.js';
+import { playerDoor } from '../systems/playerDoor.js';
 import * as PO from './posture.js';   // POSTURE: the guard as a duel of two bars, in a world of the player's own
 
 registerModernMouseReader(() => getPref('modernMouseCombat') === true);
@@ -768,6 +770,7 @@ function postureBlow(/** @type {any} */ b) {
 }
 /** A foe's arrow at the raised guard: what is left of its damage. Deflected or blocked it does none; there is nobody near to wear down. */
 export function guardArrow(/** @type {number} */ damage, /** @type {any} */ { from = null, playerPos = null, playerYaw = 0, playerEntity = null, playerMotor = null, audio = null, say = null } = {}) {
+  if (damage > 0 && wardTakes({ from, damage, door: playerDoor() })) return 0;   // MYSTIC-POWERS: Nature's Snare
   if (!(damage > 0) || !PO.postureOn()) return damage;
   const met = postureBlow({ damage, attackerPos: from, playerPos, playerYaw, foeAi: null, foeEntity: null, playerEntity, playerMotor, audio, spawnMeleeFx: null, fxAt: null, say, shake: null });
   return met ? met.damage : damage;
