@@ -45,6 +45,7 @@ import { WEAPONS } from '../characters/weapons.js';
 import { POSES } from '../characters/poses.js';
 import { calculateAttackDamage } from './formulas.js';
 import { postureStrike } from './activeBlock.js';
+import { fusedReach, fusedStrike } from '../systems/dwemer/dwemerFuse.js';   // DWEMER: what is fused to the weapon
 import { isShieldTemplate } from '../systems/armorMaterials.js'; // a12: UpdateHands' IsShield leg
 import { equipDelayFor } from '../systems/equip.js'; // a12: ToggleHand's EquipDelayTimes[GroupIndex]
 import { getBool, getFloat, getInt } from '../systems/settings/settings.js'; // AUDIT 28 W2b: MeleeAttackFriendlyProtection; W11: WeaponAttackThreshold, WeaponSwingMode
@@ -1356,6 +1357,7 @@ export class PlayerWeapon {
     const tb = this.techniqueBlow;
     const techOn = (foe) => !!tb && !playerBody(foe);
     const singles = [];
+    const longer = tb ? 0 : fusedReach(this.strikingWeapon);   // DWEMER: a beam fused to a weapon reaches farther
     // TWO-HANDS (combat/twoHands/handsLaw.js DUAL): THE OFF HAND'S BLOW - in a pair, the hand that is not the lead strikes less
     // surely (a to-hit term by the live Agility, on the swing's own channel) and less hard (a share of the rolled damage,
     // a miss staying a miss). The lead's blow, every single weapon's and every fist's are DFU's own.
@@ -1394,6 +1396,7 @@ export class PlayerWeapon {
         damage = bodyStruck(foe, damage, { weapon: this.strikingWeapon, state: this.machine.state, heavy: techOn(foe) ? null : this.heavy });
         cutLanded(this, this.machine.state);
         if (!foe.entity.allied && foe.ai?.isHostile !== false) damage = postureStrike(foe, damage, bossLike(foe.entity));   // POSTURE: weight on its bar, or the deathblow
+        damage = fusedStrike(foe, damage, this.strikingWeapon);   // DWEMER: and what is fused to the weapon
       }
       results.push({ foe, damage });
       this.onAttackResult?.({ foe, damage }); // WW1: OnAttackDamageCalculated's one consumer, the weapon widget's recoil
@@ -1402,7 +1405,7 @@ export class PlayerWeapon {
       if (foe.dead || !foe.entity) continue;
       const sight = canSee(foe);
       const { dist, inView, losClear } = sight;
-      if (!(techOn(foe) ? blowReaches(tb, foe, sight) : playerMeleeCanHit(dist, inView, losClear))) continue;
+      if (!(techOn(foe) ? blowReaches(tb, foe, sight) : playerMeleeCanHit(dist - longer, inView, losClear))) continue;
       // AUDIT TECH1: the fallback below stands in for DFU's look ray (the first collider it meets) - a technique's
       // all-round reach never widens it, so an ally or a foe at peace is struck only where a plain swing would strike it
       if (friendlyProtected(foe, protection === undefined ? {} : { protection })) {

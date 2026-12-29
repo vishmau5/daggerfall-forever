@@ -261,6 +261,7 @@ export const CATEGORIES = Object.freeze([
     sec('rules', 'Rules & armour', [
       'feat:active-block',
       'feat:dff-posture',
+      'feat:dff-dwemer',
       'port:bfActiveBlockRules',
       'port:bfBlockArc',
       'port:bfBlockSlow',

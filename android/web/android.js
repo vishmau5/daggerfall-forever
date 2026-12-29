@@ -1075,7 +1075,7 @@
     ['menu', 'Menus', [
       ['Character', '', 'CharacterSheet'], ['Inventory', '', 'Inventory'],
       ['Status', '', 'Status'], ['Logbook', '', 'LogBook'], ['Notebook', '', 'NoteBook'],
-      ['Town hall', 'lord, laws, wars', 'key:TownHall'], ['Creator', 'build, people, followers', 'key:Creator'], ['Perks', 'perk trees', 'key:Perks'], ['Orders', 'horse, soldiers', 'key:Command'], ['Map', '', 'AutoMap'], ['Travel map', '', 'TravelMap'], ['Travel view', '', 'TravelView'],
+      ['Town hall', 'lord, laws, wars', 'key:TownHall'], ['Creator', 'build, people, followers', 'key:Creator'], ['Perks', 'perk trees', 'key:Perks'], ['Orders', 'horse, soldiers', 'key:Command'], ['Dwemer', 'lift, fuse, rise', 'key:Dwemer'], ['Map', '', 'AutoMap'], ['Travel map', '', 'TravelMap'], ['Travel view', '', 'TravelView'],
       ['Quick save', '', 'QuickSave'], ['Quick load', '', 'QuickLoad'],
       ['Professions', '', 'Professions'], ['Screenshot', '', 'PrintScreen'], ['Menu', '', 'key:Escape'],
       ['HUD layout', 'move HUD pieces', 'key:AltLeft+KeyU'],

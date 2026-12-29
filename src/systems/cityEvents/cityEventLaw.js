@@ -24,8 +24,10 @@ export const INVASION_FAMILIES = Object.freeze([
   Object.freeze({ id: 'werewolves', label: 'Werewolves', kinds: Object.freeze([9, 14]), boss: 9 }),
   Object.freeze({ id: 'orcs', label: 'Orcs', kinds: Object.freeze([7, 12, 21]), boss: 24 }),
   Object.freeze({ id: 'humans', label: 'Humans', kinds: Object.freeze([144, 145, 143, 141, 136, 130, 129]), boss: 145 }),
+  Object.freeze({ id: 'dwemer', label: 'Dwemer machines', kinds: Object.freeze([289, 6, 289, 270]), boss: 290 }),   // DWEMER: spheres, brass spiders and golems, a Steam Centurion their master
 ]);
 
+export const DWEMER_FAMILY = INVASION_FAMILIES.length - 1;
 export const CITY_INVASION = 1;
 export const CITY_DRAGON = 2;
 /** From its word to its start (ms at the game's own pace: 10 minutes are two game hours), and how long each stands. */
@@ -61,9 +63,9 @@ export function mix(a, b) {
   h = Math.imul(h ^ (h >>> 12), 0x297a2d39);
   return (h ^ (h >>> 15)) >>> 0;
 }
-/** Which event a slot brings: two of every three an invasion, never two dragons running; its family by the slot. @param {number} slot */
+/** Which event a slot brings: the Dwemer's machines, another army, a dragon, in turn; the army's family by the slot. @param {number} slot */
 export function eventOfSlot(slot) {
-  return slot % 3 === 2 ? { tb: CITY_DRAGON, fm: 0 } : { tb: CITY_INVASION, fm: mix(slot, 7) % INVASION_FAMILIES.length };
+  return slot % 3 === 2 ? { tb: CITY_DRAGON, fm: 0 } : { tb: CITY_INVASION, fm: slot % 3 === 0 ? DWEMER_FAMILY : mix(slot, 7) % DWEMER_FAMILY };
 }
 /** The city nearest a pixel, within reach. @param {{x: number, y: number}} here @param {Iterable<any>} cities */
 export function nearestCity(here, cities) {
@@ -75,9 +77,9 @@ export function nearestCity(here, cities) {
   return best;
 }
 /** THE EVENT for a slot at a city, told at `at`. @param {{ slot: number, city: any, at: number, rand?: () => number }} o @returns {CityEvent|null} */
-export function newCityEvent({ slot, city, at, rand = Math.random }) {
-  const { tb, fm } = eventOfSlot(slot);
+export function newCityEvent({ slot, city, at, rand = Math.random, what = null, wait = CITY_EVENT_WAIT_MS }) {
+  const { tb, fm } = what ?? eventOfSlot(slot);
   const id = `c${Array.from({ length: 9 }, () => Math.floor(rand() * 36).toString(36)).join('')}`;
-  const go = Math.floor(at) + CITY_EVENT_WAIT_MS;
+  const go = Math.floor(at) + wait;
   return validCityEvent({ id, tb, fm, nm: String(city?.name ?? ''), rg: city?.region ?? 0, px: city?.px, py: city?.py, at: Math.floor(at), go, ue: go + (tb === CITY_DRAGON ? DRAGON_RUN_MS : INVASION_RUN_MS), slot });
 }

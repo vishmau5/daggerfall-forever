@@ -37,6 +37,7 @@ import { isLocalPlayerTarget } from '../characters/enemy/enemyTargets.js';
 import * as bfAB from './bunnyfall/activeBlockRules.js';   // BF-AB1: gloomWOLF's Active Block rules
 
 import { wardTakes } from './mysticPowers.js';
+import { fusedGuard } from '../systems/dwemer/dwemerFuse.js';   // DWEMER: what is fused to the shield
 import { playerDoor } from '../systems/playerDoor.js';
 import * as PO from './posture.js';   // POSTURE: the guard as a duel of two bars, in a world of the player's own
 
@@ -729,6 +730,7 @@ function postureBlow(/** @type {any} */ b) {
   const outside = isRearAttack(attackerPos, playerPos, playerYaw) || (bfAB.abArcOn() && bfAB.abOutsideArc(attackerPos, playerPos, playerYaw));
   if (!activeBlockOn() || !_state.active || !_state.profile || outside) { PO.tookBlow(damage, playerEntity); return null; }
   _state.hudFade = HUD_FADE_S;
+  if (!heavy || _state.parryRemaining > 0) fusedGuard(playerEntity, foeEntity);
   if (_state.parryRemaining > 0) {   // the deflect: a blow rolled to nothing is turned as any other
     _state.parryRemaining = Math.min(_state.parryRemaining, 0.1);   // a second blow of the same moment is turned too
     _state.parriedThisBlock = true;

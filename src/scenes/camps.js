@@ -48,7 +48,7 @@ import { isBedroll, isEmberJar, isFirewood, spendCharge, REST_ITEM_TEXT, FIREWOO
 import { REST_KIND } from '../systems/survival/rest.js';   // AUDIT SURV-TIERS (the third pass): a camp's rest tends its tent's fire
 import { hearthNear, hearthAabb } from '../systems/survival/hearth.js';   // HEARTH1: the world's own fires answer the same question this pool does
 import { adoptLight } from '../render/lightId.js';   // LIGHT-ID: a camp's fire named by its camp
-import { hasBag } from '../net/bagLaw.js'; import { createHomesteadHost } from '../systems/gear/homestead.js'; import { createTownWorksHost } from './townWorksHost.js'; import { createCreatorHost } from './creatorHost.js';   // HOMESTEAD: the house on the player's own land, stood beside the placed gear
+import { hasBag } from '../net/bagLaw.js'; import { createHomesteadHost } from '../systems/gear/homestead.js'; import { createTownWorksHost } from './townWorksHost.js'; import { createCreatorHost } from './creatorHost.js'; import { createDwemerHost } from './dwemerHost.js';   // HOMESTEAD: the house on the player's own land, stood beside the placed gear
 import { isGearItem, beginGearPlacement, tickGear, gearLights, drawGear, setGearBuildContext, clearGearBuildContext } from '../systems/gear/placeGear.js';   // KIT73: place anywhere; KIT74: and build   // FB1020c BAG-COOK: the Materials Bag's raw food at the fire
 
 /** The light hangs this far over the flame's base. */
@@ -116,6 +116,7 @@ export function createCamps({
   const homes = gearHost ? createHomesteadHost({ host: gearHost, camera, place, say, entity, advanceMinutes, renderer, getTexture, uploadRecordFrame }) : null;
   const works = gearHost ? createTownWorksHost({ host: gearHost, camera, renderer, getTexture, uploadRecordFrame }) : null;   // TOWN-POLITICS: the barracks and training grounds of the player's towns
   const made = gearHost ? createCreatorHost({ host: gearHost, camera, renderer, getTexture, uploadRecordFrame }) : null;   // CREATOR: what the player made
+  const dwemer = gearHost ? createDwemerHost({ host: gearHost, camera }) : null;   // DWEMER: what Ultrahand holds and builds
   const hearths = homes ? () => { const out = worldHearths?.() ?? [], own = homes.fires(); if (own.length) out.push(...own); return out; } : worldHearths;
 
   function ensureFire() {
@@ -421,6 +422,7 @@ export function createCamps({
     if (_buildCtxDown) { _buildCtxDown = false; try { setGearBuildContext(_gearBuildCtx); } catch (e) { console.warn('[gear] build', e?.message ?? e); } } try { tickGear(gearHost, camera); } catch (e) { console.warn('[gear] tick', e?.message ?? e); }   // KIT73
     try { homes?.tick(dt); } catch (e) { console.warn('[homestead] tick', e?.message ?? e); }
     try { works?.tick(); } catch (e) { console.warn('[town works] tick', e?.message ?? e); }
+    try { dwemer?.tick(dt); } catch (e) { console.warn('[dwemer] tick', e?.message ?? e); }
     try { made?.tick(dt); } catch (e) { console.warn('[creator] tick', e?.message ?? e); }
     for (let i = camps.length - 1; i >= 0; i--) {
       const c = camps[i];
@@ -499,6 +501,7 @@ export function createCamps({
     if (homes && r?.drawMesh) { try { homes.draw(r, (to, box, gpu, m) => drawSeen(to, cull, box, gpu, m)); } catch (e) { console.warn('[homestead] draw', e?.message ?? e); } }
     if (works && r?.drawMesh) { try { works.draw(r, (to, box, gpu, m) => drawSeen(to, cull, box, gpu, m)); } catch (e) { console.warn('[town works] draw', e?.message ?? e); } }
     if (made && r?.drawMesh) { try { made.draw(r, (to, box, gpu, m, map) => drawSeen(to, cull, box, gpu, m, map)); } catch (e) { console.warn('[creator] draw', e?.message ?? e); } }
+    if (dwemer && r?.drawMesh) { try { dwemer.draw(r, (to, box, gpu, m, map) => drawSeen(to, cull, box, gpu, m, map)); } catch (e) { console.warn('[dwemer] draw', e?.message ?? e); } }
     if (!_tent?.gpu || !r?.drawMesh) return 0;
     let n = 0;
     for (const c of seen()) if (c.rec.kind === CAMP_KIND.Tent) {
@@ -761,6 +764,7 @@ export function createCamps({
     homes?.takeDown();
     works?.takeDown();
     made?.takeDown();
+    dwemer?.takeDown();
     if (_gearBuildCtx) { clearGearBuildContext(_gearBuildCtx); _buildCtxDown = true; }
     for (const c of camps) { unmount(c); removeTentCollider(c); }
     camps.length = 0;
@@ -776,6 +780,7 @@ export function createCamps({
     const [dx, dy, dz] = offset;
     works?.resync();
     made?.resync();
+    dwemer?.resync();
     homes?.resync();   // HOMESTEAD: its floor under the player before their next step
     for (const c of camps) {
       c.rec.pos[0] += dx; c.rec.pos[1] += dy; c.rec.pos[2] += dz;

@@ -18,6 +18,9 @@ const CSS = `
 html.dff-menu:not(.dff-editing) .cmdbar { visibility: hidden; }
 `;
 
+/** The bar's look, once a page (ui/dwemerBar.js wears it too). */
+export function styleCommand(/** @type {Document} */ doc) { if (doc.getElementById?.('cmdbar-css')) return; const s = doc.createElement('style'); s.id = 'cmdbar-css'; s.textContent = CSS; (doc.head ?? doc.body).append(s); }
+
 /** What the horse is doing, in words, off horseCart.js stableView(). */
 export function horseSays(/** @type {any} */ h) {
   if (!h) return t('dff.cmd.hOff', 'Horses that stand in the world are off (Settings, Transport).');
@@ -90,11 +93,10 @@ export function createCommandBar({ press, close, padded = () => !!(/** @type {an
     pad = padOf(acts);
     tellPad(slim ? { acts: pad, press: (/** @type {string} */ b) => hit(b) } : null);
     if (!box) {
-      const style = doc.createElement('style');
-      style.textContent = CSS;
+      styleCommand(doc);
       box = doc.createElement('div'); box.className = 'cmdbar';
       for (const e of ['pointerdown', 'mousedown', 'touchstart', 'wheel']) box.addEventListener(e, (/** @type {Event} */ x) => x.stopPropagation(), { passive: true });
-      doc.body.append(style, box);
+      doc.body.append(box);
     }
     const head = doc.createElement('div'), line = doc.createElement('div'), grid = doc.createElement('div');
     head.className = 'cmdbar-head'; line.className = 'cmdbar-say'; grid.className = 'cmdbar-acts';

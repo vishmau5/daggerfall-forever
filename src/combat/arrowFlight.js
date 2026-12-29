@@ -46,6 +46,7 @@ import { coverStep } from '../ai/cover.js';
 import { solidCoverDistance, solidOn } from './bunnyfall/solidProps.js';   // KIT111
 import { blowMult, scaleBlowDamage, playerBody, tellTechniqueLanded } from './technique/techniqueBlow.js';   // TECH1: a technique's shaft - its weight, and never a player's body
 import { takeOwed } from '../systems/playerDoor.js';   // AUDIT MARTIAL L2 F5: the follow-ups a shaft owes a body the relay runs
+import { bendShaft, fusedArrow, fusedShaft } from '../systems/dwemer/dwemerFuse.js';   // DWEMER: what is fused to the player's arrows
 import { monsterVolume } from '../systems/monsterVolume.js';
 import { afImpact, afTumble, afFlat, AF } from '../combat/bunnyfall/arrowfall.js';   // KIT78: Arrowfall   // MONSTER-VOL: a monster's pain cry rides the Audio tab's Monster Volume
 
@@ -254,7 +255,7 @@ export class ArrowFlight {
     // nothing and gets the verbatim arm, unchanged.
     // AUDIT FIELD-GUN-MW F2: the fork is playerShotOrigin's, once, for both spawn seams - a muzzle may now be a
     // WORLD point (the third-person Morrowind body's barrel, behind the camera).
-    if (meta.fromPlayer && !orb && !meta.technique) { dir = bowShotAim(dir, meta.weapon); meta = { ...meta, ...bowShotStamp(meta.weapon) }; }   // BOW-BLOOM, BOW-FAST, BOW-KINDS: a bow's own shot, never a gun's or a technique's
+    if (meta.fromPlayer && !orb && !meta.technique) { dir = bowShotAim(dir, meta.weapon); meta = { ...meta, ...bowShotStamp(meta.weapon) }; meta = fusedShaft(meta); }   // BOW-BLOOM, BOW-FAST, BOW-KINDS: a bow's own shot, never a gun's or a technique's
     const origin = meta.fromPlayer
       ? playerShotOrigin(from, dir, meta.muzzle)
       : [...from];
@@ -293,6 +294,7 @@ export class ArrowFlight {
       m.age += dt;
       if (m.age > MISSILE_LIFESPAN_S) { m.dead = true; continue; }
       bfBendBolt(m, dt);
+      if (m.dwHead) bendShaft(m, dt);   // DWEMER: an arrow with an eye
       afTumble(m, dt);   // KIT78: a skipped shaft falls
       if (m.tumble && m.tumbleAge > AF.tumbleS) { this._stick(m, [m.pos[0], m.pos[1], m.pos[2]], afFlat(m.dir)); m.dead = true; continue; }   // BF-GEAR2: a ballista's bolt falls as it flies
       const step = (m.orb ? MISSILE_SPEED : ARROW_FLIGHT_SPEED) * (m.speedScale ?? 1) * dt;   // TELL6d: an aimed shot flies x1.3 as fast; BAL-ARCHERY: a shaft, not a gun's orb
@@ -526,7 +528,7 @@ export function playerArrowHitFoe(m, foe, {
   // TECH1 (bible/05-Combat/Weapon-Techniques.md): a technique's shaft (a Volley's, a Piercing Shot's) weighs the formula's
   // number by the technique - never on a player's body (its shaft passes them by in flight; a door that hands one here
   // anyway gets the plain number)
-  const dmg = bowFastDamage(m, m.technique && !playerBody(foe) ? scaleBlowDamage(rolled, blowMult(m.technique, foe)) : rolled);   // BOW-FAST
+  const dmg = fusedArrow(m, foe, bowFastDamage(m, m.technique && !playerBody(foe) ? scaleBlowDamage(rolled, blowMult(m.technique, foe)) : rolled));   // BOW-FAST; DWEMER: and what is fused to it
   if (m.technique && !playerBody(foe)) tellTechniqueLanded(m.technique, foe, dmg);   // MARTIAL3: a path's rider answers its signature's shaft
   const at = foe.ai?.feet ?? [m.pos[0], m.pos[1], m.pos[2]];
   // AUDIT 62 F20: the splash point is the struck foe's TRANSFORM

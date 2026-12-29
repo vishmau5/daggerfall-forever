@@ -1196,6 +1196,20 @@ export const FEATURES = Object.freeze([
     }),
   }),
   Object.freeze({
+    id: 'dff-dwemer',
+    group: 'combat',
+    get title() { return t('features.dffDwemer.title', 'Dwemer powers'); },
+    get note() { return t('features.dffDwemer.note', 'Ultrahand, Fuse, Ascend, Recall and Autobuild, from devices taken off fallen Dwemer machines. Open them in Menu, System, Dwemer Mode.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({
+      store: 'prefs',
+      key: 'dwemer',
+      initial: true,
+      online: 'player',
+    }),
+  }),
+  Object.freeze({
     id: 'modern-mouse-combat',
     group: 'combat',
     get title() { return t('features.modernMouseCombat.title', 'Modern mouse combat'); },
