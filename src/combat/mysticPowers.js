@@ -273,3 +273,6 @@ export function wardTakes(/** @type {{ foe?: any, from?: any, damage?: number, d
   if (alive(f)) { fx('daze-stars', arr(f.ai.feet), {}); door?.hurtFoe?.(f, Math.max(1, Math.round(damage > 0 ? damage : S.wardHit))); }
   return true;
 }
+
+// put back by repair.mjs: used by src/combat/mysticArts.js, src/combat/mysticArtsRig.js
+export const wingsLive = () => S.wings > 0;
