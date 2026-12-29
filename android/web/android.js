@@ -1633,8 +1633,8 @@
     '#dff-pad button::before,html.dff-pad #dff-actbtn::before,html.dff-pad #dff-mysticbtn::before{content:"";position:absolute;inset:-4px}',
     // ...the Akaviri rings at a thumb's size whatever the HUD's scale, their word close under them
     'html.dff-fit #dff-mystic-hud{transform:none !important;gap:3px;align-items:center}',
-    'html.dff-fit #dff-mystic-hud .ma-shout{position:absolute;left:0;right:0;top:63px;margin:0 9px}',
-    'html.dff-fit #dff-mystic-hud .ma-sub{max-width:176px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}',
+    'html.dff-fit #dff-mystic-hud .ma-shout{position:absolute;left:0;right:0;top:57px;margin:0 9px}',
+    'html.dff-fit #dff-mystic-hud .ma-sub{max-width:216px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}',
     // ...and the HUD's own pieces in the free middle column, none under a button. One the player moved (Alt+U) stays his.
     'html.dff-fit .hud .hud-compass:not([data-hm-len]){width:min(520px,60vw,calc(var(--dff-mid) / var(--hud-scale,1)))}',
     'html.dff-fit .hud .hud-bottom{transform:translateX(-50%) scale(min(var(--hud-scale),var(--dff-hb)))}',
@@ -3006,7 +3006,10 @@
         var b = document.createElement('button');
         b.type = 'button';
         b.className = on ? 'on' : '';
-        b.innerHTML = label + '<small>' + sub + '</small>';
+        b.appendChild(document.createTextNode(String(label || '')));
+      var subEl = document.createElement('small');
+      subEl.textContent = String(sub || '');
+      b.appendChild(subEl);
         b.addEventListener('click', act);
         grid.appendChild(b);
       }
@@ -3985,7 +3988,10 @@
       var b = document.createElement('button');
       b.type = 'button';
       if (wide) b.className = 'wide';
-      b.innerHTML = label + '<small>' + sub + '</small>';
+      b.appendChild(document.createTextNode(String(label || '')));
+      var subEl = document.createElement('small');
+      subEl.textContent = String(sub || '');
+      b.appendChild(subEl);
       var lookAt = null;
       b.addEventListener('pointerdown', function (e) {
         e.preventDefault();

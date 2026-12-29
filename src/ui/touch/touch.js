@@ -475,7 +475,7 @@ export function attachTouch(canvas, hooks = {}) {
   }
   let offModeSync = null;
   if (hooks.cycleMode) {
-    // T3-touch: NextInteractionMode (Steal > Grab > Info > Talk > Build > Tactical wrap) -
+    // T3-touch: NextInteractionMode (Steal > Grab > Info > Talk wrap; Build & Tactical live in Menu > System) -
     // the phone's path to the interaction modes. Stays live-synced when mode changes elsewhere.
     modeBtn = button(getInteractionMode() || 'grab', edge('right', 160), edge('bottom', 16), 64,
       () => { modeBtn.textContent = hooks.cycleMode(); });

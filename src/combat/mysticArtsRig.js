@@ -20,7 +20,7 @@ import {
   isMysticBossOrSpecial,
 } from './mysticArts.js';
 import { stepWhirl, MIST } from './mysticForms.js';   // MYSTIC-FORMS
-import { isMysticPower, powerIsSelf, stepPowers, resetPowers } from './mysticPowers.js';   // MYSTIC-POWERS
+import { isMysticPower, powerIsSelf, stepPowers, resetPowers, wingsLive } from './mysticPowers.js';   // MYSTIC-POWERS
 import { foeUnaware } from './playerWeapon.js';
 import {
   MYSTIC_CATEGORIES,
@@ -443,13 +443,20 @@ export function stepMysticArtsRig(o) {
   /** MYSTIC-POWERS: aimed at nobody - always, or as Force Palm is when it is to lift the player. */
   const powerSelf = (id) => isMysticPower(id) && powerIsSelf(id, { pitch: cam?.pitch ?? 0, motor: o.motor?.() ?? null });
 
+  const artCooldownRemaining = (artId, acuId) => {
+    if (artId === 'meridian-touch' && acuId === 'crow-wings' && wingsLive()) return 0;   // folding active Crow Wings is always immediate
+    if (artId === 'meridian-touch' && acuId === 'grapple') return grappleCooldownLeft();
+    return S.cooldowns[waitKey(artId, acuId)] ?? 0;
+  };
+  const artLabelFor = (artId, acuId) => (
+    artId === 'meridian-touch' ? acupointById(acuId).name : mysticArtById(artId).name
+  );
+
   if (castJustPressed) {
     const activeAcuId = MERIDIAN_ACUPOINTS[S.acupointIndex]?.id ?? 'immobilize';
-    const grappleMode = S.activeArt === 'meridian-touch' && activeAcuId === 'grapple';
-    const cd = grappleMode ? grappleCooldownLeft() : (S.cooldowns[waitKey(S.activeArt, activeAcuId)] ?? 0);
+    const cd = artCooldownRemaining(S.activeArt, activeAcuId);
     if (cd > 0.05) {
-      const label = grappleMode || isMysticPower(activeAcuId) && S.activeArt === 'meridian-touch' ? acupointById(activeAcuId).name : mysticArtById(S.activeArt).name;
-      o.say?.(t('mystic.msg.cooldown', '{art} is not ready ({s}s).', { art: label, s: Math.ceil(cd) }));
+      o.say?.(t('mystic.msg.cooldown', '{art} is not ready ({s}s).', { art: artLabelFor(S.activeArt, activeAcuId), s: Math.ceil(cd) }));
       S.aimCancelled = true;
       return;
     }
@@ -518,6 +525,12 @@ export function stepMysticArtsRig(o) {
     unbindMysticAimListeners();
 
     const acuId = MERIDIAN_ACUPOINTS[S.acupointIndex]?.id ?? 'immobilize';
+    const releaseCd = artCooldownRemaining(S.activeArt, acuId);
+    if (releaseCd > 0.05) {
+      o.say?.(t('mystic.msg.cooldown', '{art} is not ready ({s}s).', { art: artLabelFor(S.activeArt, acuId), s: Math.ceil(releaseCd) }));
+      hideMysticOverlay();
+      return;
+    }
     if (S.activeArt === 'meridian-touch' && acuId === 'grapple') {
       const gTarget = previewGrappleTarget();
       if (triggerMysticGrapple(o.say)) {

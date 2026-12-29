@@ -67,12 +67,11 @@ test('CROUCH-SNEAK + MODE-WHEEL defaults: Crouch has ControlLeft and LB; Sneak a
   assert.ok(TOUCH_BUTTON_ACTIONS.some((a) => a.id === 'Crouch'));
 });
 
-// PIN MOVED (MODE-WHEEL6, Daggerfall Ultimate): six spokes, 60 degrees each - Build under Grab, Tactical under Info
-test('MODE-WHEEL spokes: Talk up, then clockwise Grab, Build, Steal, Tactical, Info; nothing inside the dead zone (mutants: two spokes swapped; the dead zone dropped)', () => {
-  assert.deepEqual(MODE_WHEEL_SPOKES.map(([m]) => m), ['dialogue', 'grab', 'build', 'steal', 'tactical', 'info'], 'clockwise from the top');
+test('MODE-WHEEL spokes: Talk up, then clockwise Grab, Steal, Info; nothing inside the dead zone (mutants: two spokes swapped; the dead zone dropped)', () => {
+  assert.deepEqual(MODE_WHEEL_SPOKES.map(([m]) => m), ['dialogue', 'grab', 'steal', 'info'], 'clockwise from the top');
   const at = (deg) => [Math.sin(deg * Math.PI / 180) * 40, -Math.cos(deg * Math.PI / 180) * 40];
   MODE_WHEEL_SPOKES.forEach(([m], i) => {
-    for (const off of [-29, 0, 29]) assert.equal(spokeOf(...at(i * 60 + off)), m, `${m}: its sixth, centred on its spoke (${off})`);
+    for (const off of [-44, 0, 44]) assert.equal(spokeOf(...at(i * 90 + off)), m, `${m}: its quarter, centred on its spoke (${off})`);
   });
   assert.deepEqual([spokeOf(0, -40), spokeOf(0, 40)], ['dialogue', 'steal'], 'up and down as they were');
   assert.equal(spokeOf(MODE_WHEEL_DEAD_ZONE - 1, 0), null);

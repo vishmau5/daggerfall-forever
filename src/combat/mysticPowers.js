@@ -81,6 +81,7 @@ const fresh = () => ({ pull: /** @type {any} */ (null), leap: /** @type {any} */
 let S = fresh();
 export function resetPowers() { S = fresh(); }
 export const wingsUp = () => S.wings > 0 && S.opened;
+export const wingsLive = () => S.wings > 0;
 export const wardUp = () => S.ward > 0;
 /** What the screen draws of them (ui/mysticArtsUi.js). */
 export const powersShown = () => (S.stone || S.ward > 0 || S.wings > 0 ? { stone: S.stone ? { at: S.stone.at, r: S.stone.r } : null, ward: S.ward, wings: wingsUp() } : null);

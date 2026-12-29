@@ -585,7 +585,7 @@ import { crownRulerFactionId } from '../systems/crownHall.js';   // TOWN-POLITIC
 import { essentialOn, REST_MS } from '../systems/essentialFolk.js';   // ESSENTIAL
 import { engineLand, hallWay } from './siegeHost.js';   // TOWN-POLITICS: the defences
 import { createPerkDesk } from '../systems/perks/perkDesk.js';   // PERK TREES
-import { perksChanged, perksOn } from '../systems/perks/perkPowers.js';
+import { perksChanged, perksOn, resetPerksRuntime } from '../systems/perks/perkPowers.js';
 import { createCommandBar } from '../ui/commandBar.js';   // COMMAND: the horse and the soldiers told what to do
 import { createTownPolitics, TOWN_LAW_CRIME } from '../systems/politics/townPolitics.js';   // TOWN-POLITICS: every settlement's lord, soldiers, laws, votes and wars
 import { createTownHallWindow } from '../ui/enhanced/enhancedTownHall.js'; import { createCreatorDesk, isMadeKey } from '../systems/creator/creatorDesk.js'; import { createCatalogue } from '../systems/creator/creatorCatalogue.js'; import { decorScanDeps as creatorScanDeps } from '../systems/decor/decorScan.js';   // CREATOR

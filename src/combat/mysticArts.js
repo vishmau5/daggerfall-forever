@@ -18,7 +18,7 @@ import { sparedByPlayer } from './friendlyFire.js';
 import { hasCrimeWitness } from '../systems/witnesses.js';
 import { t } from '../systems/textManager.js';
 import { MYSTIC_FORMS, isMysticForm, formProfile, executeForm, staggerFoe } from './mysticForms.js';   // MYSTIC-FORMS
-import { MYSTIC_POWERS, isMysticPower, powerIsSelf, powerProfile, executePower } from './mysticPowers.js';   // MYSTIC-POWERS
+import { MYSTIC_POWERS, isMysticPower, powerIsSelf, powerProfile, executePower, wingsLive } from './mysticPowers.js';   // MYSTIC-POWERS
 
 export const MYSTIC_ARTS_PREF_KEY = 'dffMysticArts';
 export const MYSTIC_ART_ACTION = 'MysticArt';
@@ -472,11 +472,15 @@ export function executeMeridianTouch({
   pitch = 0,
   unaware = undefined,
 }) {
-  if (isMysticPower(acupointId)) {   // MYSTIC-POWERS: paid for once it is done - a leap refused costs nothing
+  if (isMysticPower(acupointId)) {   // MYSTIC-POWERS: paid for once it is done - a leap refused costs nothing; folding Crow Wings is free
     const foe = target?.foe ?? null;
-    if (!entity || (!powerIsSelf(acupointId, { pitch, motor }) && !isValidMysticFoe(foe, { shared: true }))) return { ok: false, message: t('mystic.msg.noTarget', 'No valid target in sight.') };
-    const profile = computeMeridianProfile(entity, acupointId, foe), afford = canPayMysticCost(entity, profile);
-    if (!afford.ok) return { ok: false, message: afford.reason };
+    const foldingWings = acupointId === 'crow-wings' && wingsLive();
+    if (!entity || (!foldingWings && !powerIsSelf(acupointId, { pitch, motor }) && !isValidMysticFoe(foe, { shared: true }))) return { ok: false, message: t('mystic.msg.noTarget', 'No valid target in sight.') };
+    const profile = computeMeridianProfile(entity, acupointId, foe);
+    if (!foldingWings) {
+      const afford = canPayMysticCost(entity, profile);
+      if (!afford.ok) return { ok: false, message: afford.reason };
+    }
     const res = executePower({ entity, target, profile, foes: mysticCrowd(foes, foe), everyone: foes, boss: isMysticBossOrSpecial, door, playerFeet, motor, yaw, pitch, unaware });
     if (res.ok && !res.refundAll) payMysticCost(entity, profile, drainFatigue);
     return res;

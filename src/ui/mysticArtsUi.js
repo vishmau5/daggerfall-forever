@@ -628,6 +628,7 @@ export function updateMysticHud(state, hooks = {}) {
   const fullOf = (cd, total) => 1 - Math.min(1, cd / Math.max(0.1, Number(total) || cd || 1));
   const flash = (el) => { el.classList.remove('ready'); void el.offsetWidth; el.classList.add('ready'); };
 
+  let readyPlayed = false;
   for (const cat of MYSTIC_CATEGORIES) {
     const slot = _hudNodes.slots[cat.id];
     const sd = slotData[cat.id] ?? { itemId: cat.defaultId, cd: 0, total: 1, waitKey: cat.id };
@@ -639,7 +640,10 @@ export function updateMysticHud(state, hooks = {}) {
     if (slot.btn.classList.contains('cooling') && !(cd > 0.05) && same) {
       flash(slot.btn);
       if (isAct) flash(_hudNodes.shout);
-      _hudHooks.onReady?.();
+      if (!readyPlayed) {
+        readyPlayed = true;
+        _hudHooks.onReady?.();
+      }
     }
     slot.lbl.textContent = cat.shortName;
     slot.btn.classList.toggle('active', isAct);
