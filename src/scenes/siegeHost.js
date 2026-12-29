@@ -17,7 +17,7 @@ const BASE = 5960500, KINDS = /** @type {const} */ ([['ballista'], ['launcher'],
 const modelOf = (/** @type {string} */ id, up = false) => BASE + KINDS.findIndex((x) => x[0] === id && !!x[1] === up);
 let registered = false;
 export function registerEngines() { if (registered) return; registered = true; KINDS.forEach(([id, up], i) => registerCustomModel(BASE + i, () => buildEngineModel({ id, up: !!up }), () => true, { climateFree: true })); }
-const SEEN_M = 160, TRIES = 5, FLAME = /** @type {[number, number]} */ ([210, 1]), RISES = [1.2, 2.4, 4], NAMES = /** @type {Record<string, string>} */ ({ ballista: 'Ballista', launcher: 'Arrow launcher', catapult: 'Catapult', spikes: 'Spike trap', fire: 'Fire trap' });
+const SEEN_M = 160, TRIES = 5, LAND_CACHE_MAX = 16, FLAME = /** @type {[number, number]} */ ([210, 1]), RISES = [1.2, 2.4, 4], NAMES = /** @type {Record<string, string>} */ ({ ballista: 'Ballista', launcher: 'Arrow launcher', catapult: 'Catapult', spikes: 'Spike trap', fire: 'Fire trap' });
 /** The yaw a model is turned to look along (dx, dz), to five degrees (world/mat4.js trs; homestead.js `turned` knows quarter turns alone). */
 export const yawTo = (/** @type {number} */ dx, /** @type {number} */ dz) => (Math.round((Math.atan2(dx, dz) * 180) / Math.PI / 5) * 5 + 360) % 360;
 /** Where round a town's edge the `i`th of `n` places is, `out` metres off it: [x, z]. */
@@ -71,6 +71,7 @@ export function createSiegeHost({ host, camera, renderer, picture, posOf, span, 
       }
     }
     book.done = true;
+    book.gen = null;
   }
   _ahead = (/** @type {string} */ e) => {
     const c = camera?.(), col = host.collider?.(); if (!c?.feet || !col?.heightAt || !host.toNatives) return null;
@@ -120,14 +121,31 @@ export function createSiegeHost({ host, camera, renderer, picture, posOf, span, 
     if (here?.k !== g.k) takeDown();
     here = g;
     let book = land.get(g.k);
-    if (!book) { if (now < lookAt) return; const rect = townGround().rect?.(); if (!rect) { lookAt = now + 1; return; } land.set(g.k, (book = { hall: null, spots: [], done: false, gen: null })); book.gen = seek(g, rect); }
-    if (!book.done) for (let i = 0; i < TRIES && !book.gen.next().done; i++);
+    if (book) {
+      if (land.size > 1) { land.delete(g.k); land.set(g.k, book); }
+    } else {
+      if (now < lookAt) return; const rect = townGround().rect?.(); if (!rect) { lookAt = now + 1; return; }
+      land.set(g.k, (book = { hall: null, spots: [], done: false, gen: null })); book.gen = seek(g, rect);
+      while (land.size > LAND_CACHE_MAX) {
+        const oldestKey = land.keys().next().value;
+        if (oldestKey === g.k) break;
+        const oldest = land.get(oldestKey);
+        oldest?.gen?.return?.();
+        if (oldest) oldest.gen = null;
+        land.delete(oldestKey);
+      }
+    }
+    if (!book.done && book.gen) {
+      for (let i = 0; i < TRIES && !book.gen.next().done; i++);
+      if (book.done) book.gen = null;
+    }
     if (!g.war && broken.size) broken.clear();
     const want = (g.set ?? g.theirs.map((/** @type {string} */ e, /** @type {number} */ i) => ({ e, i, ...book.spots[i] }))).filter((/** @type {any} */ y) => y.n), keep = new Set();
     for (const y of want) {
       const key = `siege:${g.k}:${y.i}`, at = posOf(y); if (!at || broken.has(key) || Math.hypot(at[0] - feet[0], at[2] - feet[2]) > SEEN_M) continue;
       keep.add(key);
-      let s = up.get(key); if (!s || s.e !== y.e) up.set(key, (s = { key, e: y.e, i: y.i, ready: now + 1 + rand() * 2, sprung: -Infinity, face: null, col: null, colAt: null }));
+      let s = up.get(key);
+      if (!s || s.e !== y.e) { if (s) unseat(s); up.set(key, (s = { key, e: y.e, i: y.i, ready: now + 1 + rand() * 2, sprung: -Infinity, face: null, col: null, colAt: null })); }
       s.at = at; if (s.yaw !== y.yaw) { s.yaw = y.yaw; s.face = null; s.colAt = null; }
       const m = model(modelOf(s.e)), col = host.collider?.();
       if (m && !isTrap(s.e) && col?.addMesh && !(s.col === col && s.colAt && Math.hypot(s.colAt[0] - at[0], s.colAt[1] - at[1], s.colAt[2] - at[2]) < 1e-3)) { unseat(s); col.addMesh(key, m.cpu.positions, m.cpu.indices, trs(at[0], at[1], at[2], 0, s.yaw, 0)); s.col = col; s.colAt = [...at]; }

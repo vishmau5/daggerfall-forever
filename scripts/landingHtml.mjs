@@ -223,7 +223,13 @@ function skinTags(tokens, fonts) {
     ...(iconTag(tokens) ? [iconTag(tokens)] : []),
     { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' }, injectTo: 'head' },
     { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }, injectTo: 'head' },
-    { tag: 'link', attrs: { rel: 'stylesheet', href: fonts }, injectTo: 'head' },
+    { tag: 'link', attrs: { rel: 'preload', as: 'style', href: fonts }, injectTo: 'head' },
+    {
+      tag: 'link',
+      attrs: { rel: 'stylesheet', href: fonts, media: 'print', onload: "this.media='all'" },
+      injectTo: 'head',
+    },
+    { tag: 'noscript', children: `<link rel="stylesheet" href="${fonts}">`, injectTo: 'head' },
   ];
 }
 
@@ -308,6 +314,45 @@ export function landingHtml() {
           // they are counted, unlike the sha, which is true only of a build.
           stats: { tests: countTests(), lines: countSrcLines() },
         });
+      },
+    },
+  };
+}
+
+/** Post-build LCP preload & fetchpriority injector for the landing page and game boot page.
+ *  Runs at `order: 'post'` after Vite rewrites asset URLs so hashed WebP paths are exact and
+ *  pre-build `landingHtml()` test contracts stay untouched. */
+export function lcpPreloadHtml() {
+  return {
+    name: 'lcp-preload-html',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const logoAsset = ctx.bundle
+          ? Object.keys(ctx.bundle).find((k) => /daggerfall-ultimate[^/]*\.webp$/.test(k))
+          : null;
+        if (ctx.path === LANDING_PATH) {
+          const href = logoAsset
+            ? `./${logoAsset.replace(/^\/+/, '')}`
+            : html.match(/<img\s+src="([^"]*daggerfall-ultimate[^"]*\.webp)"/)?.[1] ?? null;
+          if (!href) return html;
+          const patched = html.replace(
+            /<h1 class="wordmark"><img\s+(?![^>]*fetchpriority=)/,
+            '<h1 class="wordmark"><img fetchpriority="high" ',
+          );
+          return {
+            html: patched,
+            tags: [{ tag: 'link', attrs: { rel: 'preload', as: 'image', type: 'image/webp', fetchpriority: 'high', href }, injectTo: 'head' }],
+          };
+        }
+        if (ctx.path === GAME_PATH && logoAsset) {
+          const href = `../${logoAsset.replace(/^\/+/, '')}`;
+          return {
+            html,
+            tags: [{ tag: 'link', attrs: { rel: 'preload', as: 'image', type: 'image/webp', fetchpriority: 'high', href }, injectTo: 'head' }],
+          };
+        }
+        return html;
       },
     },
   };

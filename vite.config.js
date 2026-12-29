@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import { createReadStream, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { landingHtml, readBuildSha } from './scripts/landingHtml.mjs';
+import { landingHtml, lcpPreloadHtml, readBuildSha } from './scripts/landingHtml.mjs';
 import { studioArtIndex } from './scripts/studioArtIndex.mjs';   // STUDIO1: the studio's listing, served and built from the folder
 import { firstVisitPinsPlugin } from './scripts/firstVisitPins.mjs';   // FIRST-VISIT: the kept answers' pins, computed by the build and the dev server
 import { noImportedTopLevelAwait } from './scripts/noTopLevelAwait.mjs';   // WEBKIT-TLA (AUDIT FB1029g TLA-1): no imported chunk awaits at its top level
@@ -391,5 +391,5 @@ export default defineConfig({
       },
     },
   },
-  plugins: [arena2DevServer(), morrowindDevServer(), buildTagMeta(), landingHtml(), studioArtIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), shippedArtPacksPlugin(), noImportedTopLevelAwait(), dffSessionLoggerPlugin()],
+  plugins: [arena2DevServer(), morrowindDevServer(), buildTagMeta(), landingHtml(), lcpPreloadHtml(), studioArtIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), shippedArtPacksPlugin(), noImportedTopLevelAwait(), dffSessionLoggerPlugin()],
 });

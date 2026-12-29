@@ -221,11 +221,14 @@ setPerkReaders({
 export function stepPerks(/** @type {any} */ e, /** @type {any} */ pw, /** @type {number[]|null} */ feet) {
   _s.weapon = pw?.restingWeapon ?? pw?.weapon ?? null;
   if (feet) { if (_s.feet && Math.hypot(feet[0] - _s.feet[0], feet[2] - _s.feet[2]) > 0.01) _s.movedAt = _now(); _s.feet = [feet[0], feet[1], feet[2]]; }
+  if (_s.lastFoe && _now() - _s.lastAt >= LASTS.same) _s.lastFoe = null;
   stepBleeds();
   if (!localPlayer(e) || !perksOn()) return;
   const level = Number(e.level) || 0;
   if (_s.level && level > _s.level) { const n = pointsLeft(e); if (n) hudText(t('dff.perk.new', 'You have {n} perk points. Open Perks from the Tools menu.', { n })); }
   _s.level = level;
 }
-export function _resetPerks(/** @type {{ now?: () => number, rand?: () => number }} */ o = {}) { _s = fresh(); _now = o.now ?? real; _rand = o.rand ?? Math.random; _kept = { list: null, n: -1, fx: NONE }; }
+/** Clear transient runtime combat references (lastFoe, bleeds, cooldowns) on save load / quick-load. */
+export function resetPerksRuntime() { _s = fresh(); _kept = { list: null, n: -1, fx: NONE }; }
+export function _resetPerks(/** @type {{ now?: () => number, rand?: () => number }} */ o = {}) { resetPerksRuntime(); _now = o.now ?? real; _rand = o.rand ?? Math.random; }
 export const _perkState = () => _s;

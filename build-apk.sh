@@ -97,8 +97,8 @@ WWW="$APP/assets/www"
 if [ -f android/web/android.js ]; then
   cp android/web/android.js "$WWW/android.js"
   if ! grep -q 'src="../android.js"' "$WWW/play/index.html"; then
-    # Classic script in <head>: runs before the game's module script.
-    sed -i 's|<head>|<head>\n  <script src="../android.js"></script>|' "$WWW/play/index.html"
+    # Classic script at end of <head>: keeps charset/modulepreload/preload hints first, still runs before module main.js.
+    sed -i 's|</head>|  <script src="../android.js"></script>\n</head>|' "$WWW/play/index.html"
   fi
   grep -q 'src="../android.js"' "$WWW/play/index.html" \
     && echo "android.js added to play/index.html" \

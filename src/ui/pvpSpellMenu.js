@@ -4,6 +4,7 @@
 // the menu makes toolkit spells (PVP-KIT, systems/wild/pvpKit.js) and fills the set by drag or click. The set is kept in
 // this browser and an old bar (dfo.pvpKitBar.v1) is carried into it. The one host line is in scenes/world.js.
 import { appStorage } from '../systems/appStorage.js';
+import { FORK_FLAGS } from '../config/forkFlags.js';
 import { t } from '../systems/textManager.js';
 import { HOTBAR_SLOT_ACTIONS } from '../systems/inputActions.js';
 import { eventActions, isTextEntryTarget, hostPaused } from './input.js';
@@ -502,9 +503,13 @@ export function createPvpSpellMenu(
     hint: () => t('pvp.set.hint', 'Drag a spell onto a slot. Drag a slot off the bar, or right-click it, to clear it.'),
     bookLine: () => t('pvp.set.book', 'Your PvP hot bar takes only your PvP spells and items.'),
   });
-  if (doc) {
+  const liveHost = FORK_FLAGS.ENABLE_ONLINE_PLAY || !!lets()[0];
+  let timer = /** @type {any} */ (null);
+  let keyBound = false;
+  if (doc && liveHost) {
     globalThis.addEventListener?.('keydown', onKey, true);
-    setInterval(() => {
+    keyBound = true;
+    timer = setInterval(() => {
       sync();
       if (open && panel) {
         const l = lockLeft() > 0;
@@ -514,7 +519,19 @@ export function createPvpSpellMenu(
         }
       }
     }, 250);
+    timer?.unref?.();
   }
+  const dispose = () => {
+    if (timer != null) {
+      clearInterval(timer);
+      timer = null;
+    }
+    if (keyBound) {
+      globalThis.removeEventListener?.('keydown', onKey, true);
+      keyBound = false;
+    }
+    close();
+  };
   return {
     /** The cast engine's word on a spell (scenes/hostMagic.js spellRefusal): under the flag, the set's toolkit alone. */
     refusal: (sp) => kitRefusal(sp, on()),
@@ -522,6 +539,7 @@ export function createPvpSpellMenu(
     open: openMenu,
     close,
     sync,
+    dispose,
     store: () => store,
   };
 }

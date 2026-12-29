@@ -771,14 +771,34 @@ export const unregisteredDfmods = () =>
 
 // ---- IMG and CIF/RCI pictures --------------------------------------------
 
-let _imgCache = new Map(); // name -> Promise<img | null>
+/** Bounded LRU cap for decoded mod IMG/CIF/RCI RGBA bitmaps so long sessions (especially on Android) stay bounded. */
+export const IMG_CACHE_MAX = 96;
+let _imgCache = new Map(); // name -> Promise<img | null>, oldest first
 let _installGen = 0;
 /** Bumps whenever the attached set changes - a cache of pictures built from it (the paperdoll's art) keys on it. */
 export const dfmodGeneration = () => _installGen;
 const cached = (id, hit, opts) => {
   if (!hit) return Promise.resolve(null);
-  if (!_imgCache.has(id)) _imgCache.set(id, bundleImage(hit.key, hit.name, opts));
-  return _imgCache.get(id);
+  const existing = _imgCache.get(id);
+  if (existing) {
+    _imgCache.delete(id);
+    _imgCache.set(id, existing);
+    return existing;
+  }
+  const cacheAtStart = _imgCache;
+  const p = bundleImage(hit.key, hit.name, opts).then(
+    (img) => {
+      if (!img && cacheAtStart.get(id) === p) cacheAtStart.delete(id);
+      return img;
+    },
+    (err) => {
+      if (cacheAtStart.get(id) === p) cacheAtStart.delete(id);
+      throw err;
+    },
+  );
+  _imgCache.set(id, p);
+  while (_imgCache.size > IMG_CACHE_MAX) _imgCache.delete(_imgCache.keys().next().value);
+  return p;
 };
 export const hasDfmodImg = (name) => _img.has(String(name).toUpperCase());
 /** A mod switched on carries a frame of this CIF or RCI: any record, frame or metal (the Replacements pane's blue). */

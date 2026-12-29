@@ -1349,11 +1349,10 @@
     'html.dff-travel:not(.dff-editing) #dff-pad,html.dff-travel:not(.dff-editing) #dff-fight,html.dff-travel:not(.dff-editing) #dff-custom,html.dff-travel:not(.dff-editing) #dff-fn,html.dff-travel:not(.dff-editing) #dff-actbtn,html.dff-travel:not(.dff-editing) #dff-mysticbtn,html.dff-travel:not(.dff-editing) #dff-mystic-hud,html.dff-travel:not(.dff-editing) #dff-mystic-pop,html.dff-travel:not(.dff-editing) #dff-mystic-wheel,html.dff-travel:not(.dff-editing) #dff-drawer,html.dff-travel:not(.dff-editing) #dff-pop,html.dff-travel:not(.dff-editing) #dff-slots,html.dff-travel:not(.dff-editing) #dff-wheel,html.dff-travel:not(.dff-editing) #dff-throw-bar,html.dff-travel:not(.dff-editing) #dff-build-bar,html.dff-travel:not(.dff-editing) #dff-place-bar,html.dff-travel:not(.dff-editing) #dff-charge,html.dff-travel:not(.dff-editing) #dff-hud,html.dff-travel:not(.dff-editing) #touch-ui > .dftouch-btn,html.dff-travel:not(.dff-editing) .dfchat button.dfchat-open,html.dff-travel:not(.dff-editing) .dfchat button.dfchat-show,html.dff-travel:not(.dff-editing) .dfchat button.dfchat-social-out,html.dff-travel:not(.dff-editing) .dfchat button.dfchat-here{display:none !important}',
     'html.dff-travel:not(.dff-editing) #touch-ui > .dff-stick,html.dff-travel:not(.dff-editing) button.town-open{display:none !important}',
     '#dff-fn,#dff-panel{position:fixed;z-index:2147483000;font:600 13px/1.15 system-ui,sans-serif;',
-    'color:#e9e4d9;-webkit-user-select:none;user-select:none}',
+    'color:#e9e4d9;-webkit-user-select:none;user-select:none;contain:layout style}',
     '#dff-fn{left:50%;top:22px;transform:translate(-50%,-50%);',
     'min-width:52px;height:48px;padding:0 8px;border-radius:14px;border:1px solid rgba(255,255,255,.22);',
-    'background:rgba(14,16,19,.55);box-shadow:0 2px 8px rgba(0,0,0,.35);',
-    '-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);',
+    'background:rgba(14,16,19,.72);box-shadow:0 1px 4px rgba(0,0,0,.45);',
     'opacity:var(--dff-op,.8);color:#eee;font:600 13px/1 system-ui,sans-serif;touch-action:none}',
     '#dff-fn[aria-expanded=true]{opacity:1;background:rgba(120,120,120,.6)}',
     '#dff-panel{top:calc(env(safe-area-inset-top,0px) + 42px);left:50%;transform:translateX(-50%);',
@@ -1401,8 +1400,8 @@
     '.dff-editing #dff-fn,.dff-editing #dff-fight button,.dff-editing #dff-actbtn,.dff-editing #dff-mysticbtn,.dff-editing #dff-mystic-hud{outline:2px dashed #c08a3e;outline-offset:3px;opacity:1 !important}',
     // Dedicated on-screen Mystic Arts & Action buttons: styled to match Classic/skinned touch buttons and Controller caps
     '#dff-mysticbtn,#dff-actbtn{position:fixed;z-index:2147482920;min-width:64px;height:48px;padding:0 10px;',
-    'border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.55);color:#eee;',
-    'box-shadow:0 2px 8px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);',
+    'border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.72);color:#eee;',
+    'box-shadow:0 1px 4px rgba(0,0,0,.45);contain:layout style;',
     'opacity:var(--dff-op,.5);font:600 13px/1.1 system-ui,sans-serif;touch-action:none;',
     '-webkit-user-select:none;user-select:none;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px}',
     '#dff-mysticbtn.hit,#dff-mysticbtn.open,#dff-actbtn.hit,#dff-actbtn.open{background:rgba(192,138,62,.75);border-color:#c08a3e;color:#0e1013;opacity:1 !important}',
@@ -1451,10 +1450,10 @@
     'html[data-dff-win] #touch-ui [data-dff-key="g_↑"],html[data-dff-win] #touch-ui [data-dff-key="g_↓"],html[data-dff-win] #touch-ui [data-dff-key="g_+"],html[data-dff-win] #touch-ui [data-dff-key="g_−"],html[data-dff-win] #touch-ui [data-dff-key="g_⏎"],html[data-dff-win] #touch-ui [data-dff-key="g_abc"],html[data-dff-win] #touch-ui [data-dff-key="g_✓"],html[data-dff-win] #touch-ui [data-dff-key="g_✕"]{display:none !important}',
     // ...the pause window's way out: a tap beside it has always closed it - the place says so now
     '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui #enhanced-pause .px-home.px-over:not(.px-title)::after{content:"\\2715";position:absolute;left:50%;top:calc(8px / var(--dff-menu-z,1));transform:translateX(-50%);width:52px;height:44px;line-height:42px;text-align:center;font-size:19px;color:#f1dfb6;background:rgba(24,20,16,.85);border:2px solid #7d7460;box-sizing:border-box;pointer-events:none}}',
-    '#dff-mystic-hud{opacity:var(--dff-op,.5);transform-origin:center !important;z-index:2147482890 !important}',
-    '#dff-mystic-hud .ma-cluster{border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.58);box-shadow:0 2px 8px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}',
-    '#dff-mystic-hud .ma-wheel-btn{border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(14,16,19,.55)}',
-    '#dff-mystic-hud .ma-sub{border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(14,16,19,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}',
+    '#dff-mystic-hud{opacity:var(--dff-op,.5);transform-origin:center !important;z-index:2147482890 !important;contain:layout style}',
+    '#dff-mystic-hud .ma-cluster{border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.74);box-shadow:0 1px 4px rgba(0,0,0,.45)}',
+    '#dff-mystic-hud .ma-wheel-btn{border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(14,16,19,.72)}',
+    '#dff-mystic-hud .ma-sub{border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(14,16,19,.76)}',
     '#dff-mystic-hud:has(.ma-slot:active,.ma-wheel-btn:active){opacity:1 !important}',
     'html.dff-menu:not(.dff-editing) #dff-mystic-hud,html.dff-tactical #dff-mystic-hud,html.dff-dialhold #dff-mystic-hud{display:none !important}',
     '#dff-panel.open~#dff-mystic-hud,body:has(#dff-panel.open) #dff-mystic-hud{display:none !important}',
@@ -1462,9 +1461,9 @@
     '.dff-editing #dff-mystic-hud *{pointer-events:none !important}',
     '#dff-mystic-wheel{z-index:2147483170 !important}',
     '#dff-mystic-pop{display:none;position:fixed;left:50%;top:50%;z-index:2147483160;width:min(270px,74vw);max-height:66vh;',
-    'flex-direction:column;overflow:hidden;border-radius:12px;background:rgba(12,15,20,.9);',
-    'border:1px solid #c08a3e88;box-shadow:0 6px 20px rgba(0,0,0,.65);-webkit-backdrop-filter:blur(6px);',
-    'backdrop-filter:blur(6px);color:#e9e4d9;font:600 12px/1.15 system-ui,sans-serif;',
+    'flex-direction:column;overflow:hidden;border-radius:12px;background:rgba(12,15,20,.94);contain:layout style;',
+    'border:1px solid #c08a3e88;box-shadow:0 4px 12px rgba(0,0,0,.6);',
+    'color:#e9e4d9;font:600 12px/1.15 system-ui,sans-serif;',
     '-webkit-user-select:none;user-select:none;touch-action:none;transition:opacity 100ms ease}',
     'html.dff-mystic-pop-open.dff-ingame:not(.dff-menu):not(.dff-editing):not(.dff-tactical) #dff-mystic-pop{display:flex}',
     'html.dff-mystic-aiming #dff-mystic-pop{opacity:.12;pointer-events:none}',
@@ -1485,20 +1484,20 @@
     'html.dff-menu:not(.dff-editing) #dff-actbtn,html.dff-tactical #dff-actbtn,html.dff-dialhold #dff-actbtn{display:none !important}',
     '#dff-panel.open~#dff-actbtn{display:none !important}',
     '#dff-drawer{display:none;position:fixed;left:50%;top:50%;z-index:2147483160;width:min(290px,76vw);max-height:62vh;',
-    'flex-direction:column;overflow:hidden;border-radius:12px;background:rgba(12,14,19,.88);',
-    'border:1px solid #c08a3e77;box-shadow:0 6px 20px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);',
-    'backdrop-filter:blur(6px);color:#e9e4d9;font:600 12px/1.15 system-ui,sans-serif;',
+    'flex-direction:column;overflow:hidden;border-radius:12px;background:rgba(12,14,19,.94);contain:layout style;',
+    'border:1px solid #c08a3e77;box-shadow:0 4px 12px rgba(0,0,0,.6);',
+    'color:#e9e4d9;font:600 12px/1.15 system-ui,sans-serif;',
     '-webkit-user-select:none;user-select:none;touch-action:none}',
     'html.dff-drawer-open.dff-ingame:not(.dff-menu):not(.dff-editing):not(.dff-tactical) #dff-drawer{display:flex}',
     '#dff-drawer .hd{display:flex;align-items:center;gap:4px;padding:6px;border-bottom:1px solid #2b323b;flex:none}',
-    '#dff-drawer .tab{flex:1;height:30px;padding:0 8px;border-radius:8px;border:1px solid #2b323b;',
+    '#dff-drawer .tab{flex:1;min-height:40px;padding:0 8px;border-radius:8px;border:1px solid #2b323b;',
     'background:#171b21;color:#9a9486;font:600 12px/1 system-ui,sans-serif;touch-action:none}',
     '#dff-drawer .tab.on{background:#c08a3e;border-color:#c08a3e;color:#0e1013}',
-    '#dff-drawer .x{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid #2b323b;',
+    '#dff-drawer .x{flex:none;width:40px;height:40px;border-radius:8px;border:1px solid #2b323b;',
     'background:#171b21;color:#cfc8b8;font:700 13px/1 system-ui,sans-serif;touch-action:none}',
     '#dff-drawer .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:6px;',
     'overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}',
-    '#dff-drawer .g button{min-height:36px;padding:4px 6px;border-radius:8px;border:1px solid #2b323b;',
+    '#dff-drawer .g button{min-height:42px;padding:4px 6px;border-radius:8px;border:1px solid #2b323b;',
     'background:#171b21;color:#e2d9bd;font:500 12px/1.15 system-ui,sans-serif;text-align:center;touch-action:none}',
     '#dff-drawer .g button.hit{background:#c08a3e;border-color:#f3d27a;color:#0e1013}',
     '#dff-throw-bar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 52px);',
@@ -1512,8 +1511,8 @@
     // Bunnyfall #33 Android feedback: heavy swing charge bar under crosshair + button glow + dodge i-frame glow
     '#dff-charge{position:fixed;left:50%;top:54%;transform:translateX(-50%);width:76px;height:6px;border-radius:4px;',
     'background:rgba(14,16,19,.72);border:1px solid rgba(217,165,72,.55);overflow:hidden;pointer-events:none;',
-    'z-index:2147482850;display:none;box-shadow:0 1px 4px rgba(0,0,0,.6)}',
-    '#dff-charge i{display:block;width:100%;height:100%;transform-origin:left center;transform:scaleX(0);',
+    'z-index:2147482850;display:none;contain:layout style paint;box-shadow:0 1px 4px rgba(0,0,0,.6)}',
+    '#dff-charge i{display:block;width:100%;height:100%;transform-origin:left center;transform:scaleX(0);will-change:transform;',
     'background:linear-gradient(90deg,#c08a3e,#f5d77f)}',
     '#dff-charge.ready{border-color:#ffd678}#dff-charge.full{border-color:#fff2a6;box-shadow:0 0 8px rgba(255,214,120,.8)}',
     '#dff-charge.full i{background:linear-gradient(90deg,#ffd678,#fff7c4)}',
@@ -1534,8 +1533,8 @@
     '#dff-grid .slider input{flex:1;accent-color:#c08a3e;touch-action:none;height:32px}',
     '#dff-grid .slider output{flex:none;width:44px;text-align:right;color:#9a9486;font-weight:400}',
     '#dff-custom button{position:fixed;z-index:2147482900;min-width:64px;height:48px;padding:0 10px;',
-    'border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.55);color:#eee;',
-    'box-shadow:0 2px 8px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);',
+    'border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.72);color:#eee;',
+    'box-shadow:0 1px 4px rgba(0,0,0,.45);contain:layout style;',
     'opacity:var(--dff-op,.8);font:600 13px/1.1 system-ui,sans-serif;touch-action:none;',
     '-webkit-user-select:none;user-select:none;display:flex;flex-direction:column;',
     'align-items:center;justify-content:center;gap:2px}',
@@ -1697,7 +1696,7 @@
     'html.dff-slots-open #dff-slots{display:flex}',
     // update 132: the dedicated boxes, in the compass rose's look
     // update 132/134: the boxes, minimal - a dim glass card by the button, plain words, a gold wash when pressed
-    '#dff-pop{display:none;position:fixed;left:50%;top:50%;z-index:2147483150;max-width:min(460px,60vw);max-height:80vh;overflow:auto;padding:6px;background:rgba(10,12,17,.86);border-radius:12px;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);touch-action:none}',
+    '#dff-pop{display:none;position:fixed;left:50%;top:50%;z-index:2147483150;max-width:min(460px,60vw);max-height:80vh;overflow:auto;padding:6px;background:rgba(10,12,17,.92);border-radius:12px;contain:layout style;touch-action:none}',
     'html.dff-pop-open #dff-pop{display:block}',
     '#dff-pop .h{color:#8a826c;font:600 9px/1 system-ui,sans-serif;letter-spacing:.25em;text-transform:uppercase;margin:4px 6px 4px}',
     '#dff-pop .g{display:grid;grid-template-columns:repeat(2,minmax(92px,1fr));gap:2px;margin-bottom:4px}',
@@ -1707,7 +1706,7 @@
     '#dff-pop .x{display:none}',
     // update 133: with the controller on, the Tool button goes (the Console button's box opens the tools); the panel closes itself
     'html.dff-pad:not(.dff-editing) #dff-fn{display:none !important}',
-    '#dff-panel-x{position:absolute;right:6px;top:6px;width:40px;height:36px;border:0;border-radius:10px;background:rgba(14,16,19,.8);color:#eee;font:700 16px/1 system-ui,sans-serif;z-index:2}',
+    '#dff-panel-x{position:absolute;right:6px;top:6px;width:42px;height:40px;border:0;border-radius:10px;background:rgba(14,16,19,.8);color:#eee;font:700 16px/1 system-ui,sans-serif;z-index:2}',
     '#dff-panel #dff-tabs{margin-right:52px}',   // PANEL-TABS: the tabs end before the X, not under it
     '#dff-slots .slot{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:2px solid #3a342c;background:rgba(40,44,52,.9);color:#c5bda2;font:700 16px/1 system-ui,sans-serif;text-shadow:1px 1px 0 #000}',
     '#dff-slots .slot.on{border-color:#f3ef2c;color:#f3ef2c;background:rgba(93,77,12,.6);box-shadow:0 0 0 2px #5d4d0c}',
@@ -5137,7 +5136,8 @@
       removeCustom(key);
     });
 
-    function bindMysticHud() {
+    function bindMysticHud(force) {
+      if (!force && movable.mystichud && movable.mystichud.isConnected) return;
       var mh = document.getElementById('dff-mystic-hud');
       if (!mh) return;
       if (movable.mystichud !== mh) {
@@ -5151,7 +5151,7 @@
     function setEditing(on) {
       editing = on;
       document.documentElement.classList.toggle('dff-editing', on);
-      if (on) { resetTrigChord(); bindMysticHud(); toggle(false); closeMysticPop(); }
+      if (on) { resetTrigChord(); bindMysticHud(true); toggle(false); closeMysticPop(); }
       else { select(null); saveLayout(); probePt = null; }
       refreshFight();
     }
@@ -5171,7 +5171,7 @@
       clearInterval(hudTimer);
       if (on) {
         hud.textContent = statusText();
-        hudTimer = setInterval(function () { hud.textContent = statusText(); }, 1000);
+        hudTimer = setInterval(function () { if (!document.hidden) hud.textContent = statusText(); }, 1000);
       }
     }
     setHud(hudOn);
@@ -5203,8 +5203,16 @@
       '\u263A': { underMenu: true }
     };
     // NET-BTN: the chat box's buttons join the layout editor as the game's own do. Built anew with each scene.
-    function tuneNetButtons() {
-      var chat = document.querySelector('.dfchat');
+    var cachedChat = null, cachedTravel = null, stackDirty = true;
+    window.addEventListener('resize', function () { stackDirty = true; }, { passive: true });
+    function getChatEl(dirty) {
+      if (cachedChat && cachedChat.isConnected) return cachedChat;
+      if (!dirty && cachedChat === null) return null;
+      cachedChat = document.querySelector('.dfchat');
+      return cachedChat;
+    }
+    function tuneNetButtons(dirty) {
+      var chat = getChatEl(dirty);
       if (!chat) return;
       var open = chat.querySelector('.dfchat-open'), show = chat.querySelector('.dfchat-show');
       [['n_chat', open && show ? [open, show] : [open || show]], ['n_social', [chat.querySelector('.dfchat-social-out')]], ['n_here', [chat.querySelector('.dfchat-here')]]].forEach(function (n) {
@@ -5315,8 +5323,8 @@
     }
 
     // MENU-FIT: the window of the game's new skin that is up, by kind ('' none: one of its old screens, or no window)
-    var lastWin = '';
-    function shownNode(n) { return !!n && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden'; }
+    var lastWin = '', prevMenuForWin = false;
+    function shownNode(n) { return !!n && n.isConnected && n.style.display !== 'none' && !n.hidden && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden'; }
     function windowUp() {
       if (shownNode(document.getElementById('enhanced-travelmap'))) return 'map';
       if (shownNode(document.getElementById('enhanced-pause'))) return 'pause';
@@ -5356,8 +5364,10 @@
     // The open chat box and the Social panel are menus too: the controls under them stand aside, so taps reach them.
     // PHONE-FIT: the chat's last lines stand under what stands over them in the middle column's left
     var chatTop = '';
-    function fitStack() {
-      if (!layout.fit || !padOn() || !document.querySelector('.dfchat')) return;
+    function fitStack(dirty) {
+      if (!dirty && !stackDirty) return;
+      if (!layout.fit || !padOn() || !getChatEl(dirty)) { stackDirty = false; return; }
+      stackDirty = false;
       var y = 46 * fitUnit();
       ['.dfparty', '.evhud'].forEach(function (q) {
         var e = document.querySelector(q);
@@ -5368,14 +5378,21 @@
       var t = Math.round(y) + 'px';
       if (t !== chatTop) { chatTop = t; document.documentElement.style.setProperty('--dff-chat-top', t); }
     }
-    function chatUp() {
-      return !!document.querySelector('.dfchat[data-state="open"]:not([data-hidden="1"]) .dfchat-box, .dfsocial[data-open="1"]');
+    function chatUp(dirty) {
+      var chat = getChatEl(dirty);
+      if (chat && chat.dataset.state === 'open' && chat.dataset.hidden !== '1' && chat.querySelector('.dfchat-box')) return true;
+      return !!document.querySelector('.dfsocial[data-open="1"]');
     }
     // ANDROID-UI: a card table's panel or the lock-picking window is up: the screen is the game's, its frame rate kept.
     var atTable = false;
     var travelling = false;
-    function refreshTravel() {
-      var bar = document.querySelector('#enhanced-travel > .travelpanel-bar'), on = !!bar && !/ hidden/.test(bar.className) && bar.style.display !== 'none';
+    function refreshTravel(dirty) {
+      if (!cachedTravel || !cachedTravel.isConnected) {
+        if (!dirty) { if (travelling) { travelling = false; globalThis.__dffTravel = false; document.documentElement.classList.remove('dff-travel'); } return; }
+        cachedTravel = document.getElementById('enhanced-travel');
+      }
+      var bar = cachedTravel ? cachedTravel.querySelector(':scope > .travelpanel-bar') : null;
+      var on = !!bar && !/ hidden/.test(bar.className) && bar.style.display !== 'none';
       if (on === travelling) return;
       travelling = on;
       globalThis.__dffTravel = on;
@@ -5391,10 +5408,11 @@
     var inGame = false, bodyDirty = true;
     function gameUp() { return !!document.getElementById('touch-ui') && !!document.querySelector('.dfcards,.dfiliac,.dfgambit,#lockpick-host'); }
     // each of them stands on the body: hidden as it opens, not at the next 300 ms look
-    new MutationObserver(function () { bodyDirty = true; refreshTable(gameUp()); }).observe(document.body, { childList: true });
+    new MutationObserver(function () { bodyDirty = true; stackDirty = true; refreshTable(gameUp()); }).observe(document.body, { childList: true });
     function refreshInGame() {
       if (document.hidden) return;
-      var touchUi = bodyDirty || !watchedTouchUi || !watchedTouchUi.isConnected ? document.getElementById('touch-ui') : watchedTouchUi;
+      var dirty = bodyDirty;
+      var touchUi = dirty || !watchedTouchUi || !watchedTouchUi.isConnected ? document.getElementById('touch-ui') : watchedTouchUi;
       bodyDirty = false;
       if (touchUi !== watchedTouchUi) {
         if (touchUiObs) { touchUiObs.disconnect(); touchUiObs = null; }
@@ -5406,7 +5424,7 @@
           touchUiObs.observe(touchUi, { childList: true });
         }
       }
-      if (touchUi) { tuneNetButtons(); fitStack(); }
+      if (touchUi) { tuneNetButtons(dirty); fitStack(dirty); }
       if (touchUi && touchUiDirty) {
         touchUiDirty = false;
         tuneGameTouch(touchUi);
@@ -5425,10 +5443,10 @@
         var mt = modeBtnEl.textContent || '';
         if (mt !== lastModeTxt) { lastModeTxt = mt; setIcon(modeBtnEl, iconOf('g_mode', modeBtnEl)); }
       }
-      bindMysticHud();
+      if (dirty || editing) bindMysticHud(false);
       refreshTactical();
       if (padForCoop !== !!globalThis.__dffPrivateServer) { padForCoop = !padForCoop; paintPad(); }
-      var loading = document.body.classList.contains('ld-up') || !!document.getElementById('enhanced-loading');
+      var loading = document.body.classList.contains('ld-up') || (dirty && !!document.getElementById('enhanced-loading'));
       if (document.documentElement.classList.contains('dff-loading') !== loading) {
         document.documentElement.classList.toggle('dff-loading', loading);
         if (loading) {
@@ -5437,8 +5455,9 @@
           latchers.forEach(function (f) { f(); });
         }
       }
-      var menu = !!touchUi && !editing && !panel.classList.contains('open') && (gameMenuOpen(touchUi) || chatUp());
-      var win = menu ? windowUp() : '';
+      var menu = !!touchUi && !editing && !panel.classList.contains('open') && (gameMenuOpen(touchUi) || chatUp(dirty));
+      var win = menu ? (dirty || !prevMenuForWin || !lastWin ? windowUp() : lastWin) : '';
+      prevMenuForWin = menu;
       if (win !== lastWin) {
         lastWin = win;
         if (win) document.documentElement.setAttribute('data-dff-win', win); else document.documentElement.removeAttribute('data-dff-win');
@@ -5447,8 +5466,8 @@
         document.documentElement.classList.toggle('dff-menu', menu);
         if (menu) { closeMysticPop(); latchers.forEach(function (f) { f(); }); }
       }
-      refreshTable(gameUp());
-      refreshTravel();
+      if (dirty) refreshTable(gameUp());
+      refreshTravel(dirty);
       var prevMenuUp = menuUpNow;
       menuUpNow = menu || panel.classList.contains('open');
       if (menuUpNow) { closeMysticPop(); }
@@ -5559,7 +5578,7 @@
     // Update 57: the weapon kit meter (Edge, Fury, Daze, Focus, Momentum, Seals) under the crosshair. Read 3 times a
     // second and written only when it changes, so it costs nothing while it shows nothing.
     var kitStrip = document.createElement('div');
-    kitStrip.style.cssText = 'position:fixed;left:50%;top:58%;transform:translateX(-50%);z-index:5;pointer-events:none;' +
+    kitStrip.style.cssText = 'position:fixed;left:50%;top:58%;transform:translateX(-50%);z-index:5;pointer-events:none;contain:layout style paint;' +
       'font:bold 12px sans-serif;color:#f0d890;text-shadow:0 0 3px #000,0 0 2px #000;white-space:nowrap;display:none';
     document.body.appendChild(kitStrip);
     var kitLast = '';
@@ -5580,7 +5599,7 @@
     var chargeFill = document.createElement('i');
     chargeEl.appendChild(chargeFill);
     document.body.appendChild(chargeEl);
-    var bf33PrevReady = false, bf33PrevFull = false, bf33PrevEvaded = -1, bf33WasShown = false, bf33WasIframe = false;
+    var bf33PrevReady = false, bf33PrevFull = false, bf33PrevEvaded = -1, bf33WasShown = false, bf33WasIframe = false, bf33LastCharge = '';
     function bf33ButtonsFor(target) {
       var out = [];
       if (target === 'SwingWeapon' && movable.atk) out.push(movable.atk);
@@ -5592,7 +5611,7 @@
     }
     setInterval(function () {
       if (document.hidden || !inGame || menuUpNow) {
-        if (bf33WasShown) { bf33WasShown = false; chargeEl.style.display = 'none'; }
+        if (bf33WasShown) { bf33WasShown = false; bf33LastCharge = ''; chargeEl.style.display = 'none'; }
         if (bf33PrevReady || bf33PrevFull) {
           bf33PrevReady = bf33PrevFull = false;
           bf33ButtonsFor('SwingWeapon').forEach(function (el) { el.classList.remove('dff-heavy-ready', 'dff-heavy-full'); });
@@ -5609,11 +5628,16 @@
       var showCharge = st.charge > 0.02;
       if (showCharge) {
         if (!bf33WasShown) { bf33WasShown = true; chargeEl.style.display = 'block'; }
-        chargeFill.style.transform = 'scaleX(' + Math.max(0.02, Math.min(1, st.charge)).toFixed(3) + ')';
+        var scaleVal = Math.max(0.02, Math.min(1, st.charge)).toFixed(3);
+        if (scaleVal !== bf33LastCharge) {
+          bf33LastCharge = scaleVal;
+          chargeFill.style.transform = 'scaleX(' + scaleVal + ')';
+        }
         chargeEl.classList.toggle('ready', !!st.heavyReady);
         chargeEl.classList.toggle('full', !!st.heavyFull);
       } else if (bf33WasShown) {
         bf33WasShown = false;
+        bf33LastCharge = '';
         chargeEl.style.display = 'none';
         chargeEl.classList.remove('ready', 'full');
       }

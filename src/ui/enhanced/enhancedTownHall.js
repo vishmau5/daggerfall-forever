@@ -99,9 +99,11 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
     if (!done) paint(sheet != null);
   }
   const eye = /** @type {any} */ ({});   // where the map looks, kept while the window stands
+  let mapDispose = /** @type {(() => void)|null} */ (null);
   function mapBlock(/** @type {any} */ b) {
     const box = el(doc, 'div', 'th-map'), left = el(doc, 'div', 'th-mapl'), side = el(doc, 'div', 'th-side'), bar = el(doc, 'div', 'th-mapbar'), legend = el(doc, 'div', 'th-legend');
     const map = createRealmMap(b.data, eye, picked, (k) => { picked = k; said = ''; paint(false); }, doc);
+    mapDispose = map.dispose ?? null;
     for (const m of b.modes) { const x = button('', m.label, () => press(m.act)); x.setAttribute('aria-pressed', String(!!m.on)); bar.append(x); }
     bar.append(el(doc, 'i'));
     for (const [label, name, act] of /** @type {[string, string, () => void][]} */ ([['+', t('dff.town.mapIn', 'Closer'), () => map.zoomBy(1.4)], ['\u2212', t('dff.town.mapOut', 'Farther'), () => map.zoomBy(1 / 1.4)], [t('dff.town.mapMe', 'Me'), t('dff.town.mapMeLong', 'Go to where I am'), map.home]])) { const x = button('', label, act); x.setAttribute('aria-label', name); bar.append(x); }
@@ -199,6 +201,7 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
   }
   function paint(top = true) {
     if (!root || done) return;
+    mapDispose?.(); mapDispose = null;
     const view = ctrl.view(tab, picked), keep = top ? 0 : body?.scrollTop ?? 0, stick = top || stuck !== `${tab} ${view.picked}` ? 0 : body?.querySelector?.('.th-stick')?.scrollTop ?? 0;
     stuck = `${tab} ${view.picked}`;
     picked = view.picked ?? picked;
@@ -242,6 +245,7 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
   function close() {
     if (done) return;
     done = true;
+    mapDispose?.(); mapDispose = null;
     root?.remove(); root = null;
     ctrl.closed?.();
     onClosed?.();

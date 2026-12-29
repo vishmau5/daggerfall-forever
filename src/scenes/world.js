@@ -584,7 +584,7 @@ import { crownRulerFactionId } from '../systems/crownHall.js';   // TOWN-POLITIC
 import { essentialOn, REST_MS } from '../systems/essentialFolk.js';   // ESSENTIAL
 import { engineLand, hallWay } from './siegeHost.js';   // TOWN-POLITICS: the defences
 import { createPerkDesk } from '../systems/perks/perkDesk.js';   // PERK TREES
-import { perksChanged, perksOn } from '../systems/perks/perkPowers.js';
+import { perksChanged, perksOn, resetPerksRuntime } from '../systems/perks/perkPowers.js';
 import { createTownPolitics, TOWN_LAW_CRIME } from '../systems/politics/townPolitics.js';   // TOWN-POLITICS: every settlement's lord, soldiers, laws, votes and wars
 import { createTownHallWindow } from '../ui/enhanced/enhancedTownHall.js'; import { createCreatorDesk, isMadeKey } from '../systems/creator/creatorDesk.js'; import { createCatalogue } from '../systems/creator/creatorCatalogue.js'; import { decorScanDeps as creatorScanDeps } from '../systems/decor/decorScan.js';   // CREATOR
 import { createTownHud } from '../ui/townHud.js';
@@ -7857,7 +7857,7 @@ export async function bootWorld(canvas, renderer, params, status) {
 
   setForceDeathHook(forcePlayerDeath);
   setCorpseClockReader(() => Math.floor(worldMinutes()));
-  registerPlayerRestoreHook(() => { bindCombatStaminaEntity(playerEntity); resetTacticalConsume(); resetTacticalCast(); resetActiveBlock(); resetCombatStamina(); _resetWeaponPoisonForTests(); });
+  registerPlayerRestoreHook(() => { bindCombatStaminaEntity(playerEntity); resetTacticalConsume(); resetTacticalCast(); resetActiveBlock(); resetCombatStamina(); _resetWeaponPoisonForTests(); resetPerksRuntime(); });
   bindCombatStaminaEntity(playerEntity);
 
   let _lichRespawning = false;
