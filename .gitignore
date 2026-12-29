@@ -222,3 +222,4 @@ yarn-error.log*
 /helm.mjs
 /command.mjs
 /posture.mjs
+/akaviri.mjs
