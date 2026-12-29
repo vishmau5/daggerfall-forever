@@ -184,6 +184,8 @@ export function focusTime(seconds, scale) {
   return true;
 }
 
+/** How slow FOCUS holds the world now: 1 when it does not. */
+export const focusNow = () => (_focusLeft > 0 ? (_focusLeft < 0.5 ? _focusScale + (1 - _focusScale) * (1 - _focusLeft / 0.5) : _focusScale) : 1);
 /** Current simulation time multiplier (never touches Travel Options timeScale.js). */
 export function combatSimScale() {
   if (_online || combatHitstopTier() === 'off' || timeScale() !== 1) return 1;

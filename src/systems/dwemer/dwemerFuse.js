@@ -11,6 +11,7 @@ import { vanishAround } from '../../combat/bunnyfall/kits/vanish.js';
 import { forceStaggerFoe } from '../../ai/tactics.js';
 import { bladeFusion, dwemer, gearKey, shieldFusion, useFusion } from './dwemerLaw.js';
 import { t } from '../textManager.js';
+import { airborne } from '../../combat/airCombat.js';
 
 const PUSH = 25, MUDDLE_S = 12;
 export const dwemerOn = () => getPref('dwemer') !== false && ownWorld();
@@ -63,6 +64,8 @@ export function fusedGuard(/** @type {any} */ player, /** @type {any} */ foeEnti
   stagger(foe, 0.6);
   tell(e);
 }
+/** Whether a shield has a leap or a launch of its own fused to it. */
+export const shieldLeaps = (/** @type {any} */ sh) => { const id = sh && dwemerOn() ? shieldFusion(sh)?.id : null; return id === 'core'; };
 let raised = false, wasDown = true, slide = 0;
 /** Once a frame while the game runs: the shield raised, and what is fused to it. `motor` the player's body. @param {any} o */
 export function stepFusedShield({ player, blocking, motor, yaw = 0, pitch = 0 }) {
@@ -87,10 +90,32 @@ export function fusedShaft(/** @type {any} */ meta) {
   if (!dwemer().arrows || !dwemerOn()) return meta;
   const e = useFusion('arrows');
   tell(e);
+  if ((e.home || e.far) && airborne()) e.orbit = 1.5;   // AIR COMBAT: loosed in the air it circles its mark first
   return { ...meta, dwHead: e, ...(e.far ? { speedScale: (meta.speedScale ?? 1) * e.far } : {}) };
 }
+/** ORBITING: round the foe nearest its line, wherever it was loosed, then in: half as hard again. A feather's asks that the foe be before it. */
+function orbitShaft(/** @type {any} */ m, /** @type {number} */ dt) {
+  const h = m.dwHead;
+  if (!h.mark || h.mark.dead) {
+    let most = h.home ? -1.1 : 0.7; h.mark = null;
+    for (const f of foesNear(m.pos, 45)) { if (!mayHit(f) || f.entity?.allied || f.ai.isHostile === false) continue; const d = [f.ai.feet[0] - m.pos[0], f.ai.feet[1] + 1 - m.pos[1], f.ai.feet[2] - m.pos[2]], l = Math.hypot(...d) || 1, c = (d[0] * m.dir[0] + d[1] * m.dir[1] + d[2] * m.dir[2]) / l - l * 0.01; if (c > most) { most = c; h.mark = f; } }
+    if (!h.mark) { h.orbit = 0; h.orbiting = false; return; }
+  }
+  const p = h.mark.ai.feet, to = [p[0] - m.pos[0], p[1] + (h.mark.ai.height ?? 1.8) * 0.6 - m.pos[1], p[2] - m.pos[2]], flat = Math.hypot(to[0], to[2]) || 1e-3, r = ORBIT_M + (h.mark.ai.radius ?? 0.4);
+  let want = to;
+  if (!h.orbiting && flat < r + 1.5) { h.orbiting = true; h.way = m.dir[0] * to[2] - m.dir[2] * to[0] > 0 ? 1 : -1; h.pace = m.speedScale ?? 1; m.speedScale = ORBIT_PACE; }
+  if (h.orbiting && h.orbit > 0) {
+    h.orbit -= dt;
+    const n = [to[0] / flat, to[2] / flat], k = Math.max(-1, Math.min(1, (flat - r) * 1.2));   // round it, held to the ring
+    want = [n[0] * k + n[1] * h.way, Math.max(-0.6, Math.min(0.6, (to[1] + 0.4) * 0.8)), n[1] * k - n[0] * h.way];
+  } else if (h.orbiting) { h.orbiting = false; h.orbit = 0; h.home = true; h.mul = (h.mul ?? 1) * 1.5; m.speedScale = h.pace; }
+  const l = Math.hypot(...want) || 1, s = h.orbit > 0 ? Math.min(1, dt * 14) : 1, d = m.dir.map((/** @type {number} */ v, /** @type {number} */ i) => v + (want[i] / l - v) * s), q = Math.hypot(...d) || 1;
+  m.dir = d.map((/** @type {number} */ v) => v / q);
+}
+const ORBIT_M = 2.8, ORBIT_PACE = 0.45;
 /** A seeking shaft bent toward the foe nearest its line. */
 export function bendShaft(/** @type {any} */ m, /** @type {number} */ dt) {
+  if (m.dwHead?.orbit > 0 || m.dwHead?.orbiting) { orbitShaft(m, dt); return; }
   if (!m.dwHead?.home || m.age < 0.05) return;
   let best = null, most = 0.8;
   for (const f of foesNear(m.pos, 45)) { if (!mayHit(f) || f.entity?.allied || f.ai.isHostile === false) continue; const d = [f.ai.feet[0] - m.pos[0], f.ai.feet[1] + (f.ai.height ?? 1.8) * 0.55 - m.pos[1], f.ai.feet[2] - m.pos[2]], l = Math.hypot(...d) || 1, c = (d[0] * m.dir[0] + d[1] * m.dir[1] + d[2] * m.dir[2]) / l; if (c > most) { most = c; best = d.map((v) => v / l); } }

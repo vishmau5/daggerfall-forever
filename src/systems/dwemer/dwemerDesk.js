@@ -173,6 +173,10 @@ export function createDwemerDesk(o) {
   return {
     get open() { return open; }, set open(v) { open = !!v; if (!open) { world()?.release(false); go('main'); } },
     press,
+    /** For the tool belt: s until Ascend or Recall is ready, how many things may be fused, whether something is held. */
+    wait: (/** @type {string} */ id) => Math.max(0, id === 'ascend' ? ascendAt + ASCEND.wait - now : recallAt + RECALL_WAIT - now),
+    fusable: () => new Set(L.SLOTS.flatMap((s) => materials(/** @type {any} */ (s)).map((m) => m.id))).size,
+    holding: () => !!world()?.held,
     /** What the bar shows, or null. */
     view() {
       if (!open) return null;

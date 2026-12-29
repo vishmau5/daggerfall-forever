@@ -97,7 +97,8 @@ import { mwRaceId } from '../../formats/morrowind/mwNpc.js';   // TR2: the one r
 import { TEMPLATES } from '../../systems/useItem.js';   // MW-D51: the Torch template - the lit light the Morrowind hand holds
 import { morrowindDataGeneration } from '../../scenes/dataSource.js';
 import { stepActiveBlock, blockVisualState, isPlayerBlocking } from '../activeBlock.js';
-import { stepFusedShield } from '../../systems/dwemer/dwemerFuse.js';
+import { shieldOf, shieldLeaps, stepFusedShield } from '../../systems/dwemer/dwemerFuse.js';
+import { handsRate, stepAir } from '../airCombat.js';
 import { objectAabb, rayAabb, hasMeshCollider, RAY_DISTANCE } from '../../player/activate.js';   // AUDIT 63 F37: one live box for both rays
 import { SOUND } from '../../systems/soundClips.js';
 import { equipSoundFor } from '../../characters/weapons.js';   // F023: GetEquipSound
@@ -2104,6 +2105,13 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
         });
       } catch (e) { console.warn('[throw-items]', e); }
       try { const cn = typeof camNow === 'function' ? camNow() : camNow; stepFusedShield({ player: entity, blocking: isPlayerBlocking(), motor: technique?.motor?.() ?? null, yaw: cn?.yaw ?? 0, pitch: cn?.pitch ?? 0 }); } catch (e) { console.warn('[fuse]', e); }   // DWEMER
+      try {   // AIR COMBAT
+        const cn = typeof camNow === 'function' ? camNow() : camNow, body = technique?.motor?.() ?? null, m = playerWeapon.machine, sh = body ? shieldOf(entity) : null, p = body?.feetAt?.() ?? body?.pos;
+        let high = 0;
+        if (body && p && body.grounded === false) { const col = collider?.() ?? null, g = col?.heightAt?.(p[0], p[2]), h = col?.raycastHit?.([p[0], p[1] + 0.3, p[2]], [0, -1, 0], 6); high = Math.min(Number.isFinite(g) ? p[1] - g : Infinity, Number.isFinite(h?.dist) ? h.dist - 0.3 : Infinity); }
+        stepAir({ dt, motor: paralyzed ? null : body, yaw: cn?.yaw ?? 0, bow: !!m?.isBow && !playerWeapon.sheathed && (!!playerWeapon._bowHeld || m.state === 'StrikeUp'), striking: !m?.isBow && m?.state !== 'Idle' && !playerWeapon.sheathed,
+          blocking: isPlayerBlocking(), shield: !!sh, coreShield: shieldLeaps(sh), high, tire: technique?.drainFatigue ?? null, tired: (entity?.fatigue ?? 1) <= 0 });
+      } catch (e) { console.warn('[air]', e); }
       // MYSTIC-ARTS: WWM-inspired Meridian Touch & Celestial Seize targeting, wheel, and HUD cluster
       try {
         stepMysticArtsRig({
@@ -2293,7 +2301,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
         fpArm.update(dt);
       }
       if (paralyzed) return [];
-      const simDt = dt * combatSimScale();
+      const simDt = Math.min(dt * combatSimScale() * handsRate(), dt * 2);   // AIR COMBAT: the hands keep their pace, or better it, in a slowed world
       _lastDt = simDt;
       // MW-D42 (Mac: the bow "damages on click instead of following the
       // bow animation"): THE LOOSE WAITS FOR THE ARM. The machine's
