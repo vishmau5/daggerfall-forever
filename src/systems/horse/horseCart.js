@@ -2211,6 +2211,30 @@ export function createHorseCartRuntime(deps) {
     hitch.clear();
     say(`${horseAndWagonSubject(true)} follow you.`);
   }
+  /** COMMAND MODE (ui/commandBar.js): one word to the horse from where the player stands - 'come', 'follow', 'stay', 'away'.
+   *  The same acts the horse's own activation and the summon key make. Answers true while it is still on its way out of
+   *  the stable, to be asked again. */
+  function commandHorse(word) {
+    if (word === 'come' || word === 'away') { say((word === 'come' ? summonTransport() : sendTransportAway()).text); return false; }
+    if (!tm().hasHorse()) { say(HCC_TEXT.doNotOwnHorseOrWagon); return false; }
+    if (pee().isPlayerInside() || aboard()) { say(HCC_TEXT.summonOutdoorsOnly); return false; }
+    if (tm().get() !== TRANSPORT.Foot) { say(`Get down from ${horseObject()} first.`); return false; }
+    const following = isHorseFollowing() || isTeamFollowing();
+    if (word === 'stay') {
+      if (following) stopFollowingHorse();
+      else say(`${horseSubject(true)} is not following you.`);
+      return false;
+    }
+    if (following) { say(`${horseSubject(true)} follows you.`); return false; }
+    if (!physicalPersistenceEnabled) { say(HCC_TEXT.alreadyWithYou); return false; }
+    if (!stationaryHorseVisual?.tryGetGroundedPose()) {
+      if (wagonState.HorseMode === HORSE_MODE.WithPlayer) summonTransport();
+      return true;
+    }
+    if (wagonState.HorseMode === HORSE_MODE.HitchedToWagon) startFollowingHitchedTeam();
+    else startFollowingHorse();
+    return false;
+  }
   function stopFollowingHitchedTeam() {
     const live = tryGetLiveFollowingWagonPose();
     if (!live) {
@@ -2891,6 +2915,7 @@ export function createHorseCartRuntime(deps) {
     handleSummonTransport,
     summonTransport,
     sendTransportAway,
+    commandHorse,
     renameHorse,
     stableView, // HOLDINGS: the Stable page's four
     adoptYeet, // WARDEN1: the town watch threw my parked wagon

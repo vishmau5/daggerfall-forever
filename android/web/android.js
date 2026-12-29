@@ -1075,7 +1075,7 @@
     ['menu', 'Menus', [
       ['Character', '', 'CharacterSheet'], ['Inventory', '', 'Inventory'],
       ['Status', '', 'Status'], ['Logbook', '', 'LogBook'], ['Notebook', '', 'NoteBook'],
-      ['Town hall', 'lord, laws, wars', 'key:TownHall'], ['Creator', 'build, people, followers', 'key:Creator'], ['Perks', 'perk trees', 'key:Perks'], ['Map', '', 'AutoMap'], ['Travel map', '', 'TravelMap'], ['Travel view', '', 'TravelView'],
+      ['Town hall', 'lord, laws, wars', 'key:TownHall'], ['Creator', 'build, people, followers', 'key:Creator'], ['Perks', 'perk trees', 'key:Perks'], ['Orders', 'horse, soldiers', 'key:Command'], ['Map', '', 'AutoMap'], ['Travel map', '', 'TravelMap'], ['Travel view', '', 'TravelView'],
       ['Quick save', '', 'QuickSave'], ['Quick load', '', 'QuickLoad'],
       ['Professions', '', 'Professions'], ['Screenshot', '', 'PrintScreen'], ['Menu', '', 'key:Escape'],
       ['HUD layout', 'move HUD pieces', 'key:AltLeft+KeyU'],
@@ -1428,7 +1428,16 @@
     // the middle, over the crosshair; a place the player gave them (the game's own HUD layout) stays.
     'html.dff-ingame:not([data-tview-block]) .notice-stack:not([data-hm-moved]){left:50%;right:auto;top:29vh;transform:translateX(-50%);align-items:center;gap:3px;max-width:min(420px,38vw);max-height:62vh}',
     'html.dff-ingame:not([data-tview-block]) .notice-stack:not([data-hm-moved]) .notice.notice-toast{padding:3px 12px;transform:none}',
-    'html.dff-helm.dff-ingame:not([data-tview-block]) .notice-stack:not([data-hm-moved]):not(:has(> .notice:not(.notice-toast))){top:calc(32 * var(--dff-u,1px) + var(--dff-helm-h,116px));max-height:40vh}',
+    'html.dff-fit.dff-ingame .cmdbar{top:calc(30 * var(--dff-u));width:min(340px,var(--dff-mid))}',
+    '@media (orientation:portrait){html.dff-fit.dff-ingame .cmdbar{width:min(340px,94vw)}}',
+    'html.dff-tactical .cmdbar,html.dff-dialhold .cmdbar{display:none}',
+    '#dff-pad button.dff-cmdkey>span{color:rgb(243,239,44) !important;font-size:11px;font-weight:700}',
+    '#dff-pad button.dff-cmdkey{opacity:.95}',
+    'html.dff-nonames #dff-pad button.dff-cmdkey>span{display:inline !important}',
+    '#dff-pad button.dff-cmdon{filter:brightness(1.35) drop-shadow(0 0 4px rgb(243,239,44))}',
+    // one thing at a time under the compass: an event's plate waits while the helm bar or the command bar stands there
+    'html:is(.dff-helm,.dff-cmd).dff-fit.dff-ingame :is(.inv-hud,.star-hud,.kt-hud,.eg-hud){visibility:hidden}',
+    'html:is(.dff-helm,.dff-cmd).dff-ingame:not([data-tview-block]) .notice-stack:not([data-hm-moved]):not(:has(> .notice:not(.notice-toast))){top:calc(32 * var(--dff-u,1px) + var(--dff-helm-h,116px));max-height:40vh}',
     // MENU-FIT: a box to be read (a tutorial's page, a quest's word) is no toast - the toasts' cap cut its last lines and its
     // "click or press any key" off. It stands whole in the middle, wide enough that its own lines stay lines.
     'html.dff-ingame:not([data-tview-block]) .notice-stack:not([data-hm-moved]):has(> .notice:not(.notice-toast)){top:50%;transform:translate(-50%,-50%);max-width:min(620px,72vw);max-height:98vh}',
@@ -4514,6 +4523,17 @@
       if (trigChord.active) e.stopImmediatePropagation();
     }, true);
 
+    // COMMAND MODE: the arrows and A X B Y are the horse's or the soldiers' commands while its bar is up (ui/commandBar.js)
+    function cmdActs() { var c = globalThis.__dffCmd; return (c && c.acts) || {}; }
+    globalThis.__dffPadOn = function () { return padOn(); };
+    function capPad(id) {
+      var e = padEls[id], a = cmdActs()[id], t = padTarget(id);
+      e.cap.textContent = a ? a.label : capWord(t);
+      e.b.classList.toggle('dff-cmdkey', !!a);
+      e.b.classList.toggle('dff-cmdon', !!(a && a.on));
+      e.b.setAttribute('aria-label', id + (a ? ': ' + a.label : t ? ': ' + actionName(t) : ''));
+    }
+    window.addEventListener('dff-cmd-pad', function () { for (var k in padEls) capPad(k); });
     PAD_BTNS.forEach(function (d) {
       var id = d[0], key = 'p_' + id;
       var isTrig = (id === 'RT' || id === 'LT');
@@ -4605,6 +4625,7 @@
         activePid = e.pointerId;
         var t = padTarget(id);
         b.classList.add('hit');
+        if (cmdActs()[id]) { try { if (navigator.vibrate) navigator.vibrate(10); } catch (err) { } globalThis.__dffCmd.press(id); return; }
         if (isTrig && padRtLtMode()) {
           try { b.setPointerCapture(e.pointerId); } catch (err) { }
           var st = trigChord[id];
@@ -4688,10 +4709,7 @@
     var padForCoop = !!globalThis.__dffPrivateServer;
     function paintPad() {
       PAD_BTNS.forEach(function (d) {
-        var e = padEls[d[0]];
-        var t = padTarget(d[0]);
-        e.cap.textContent = capWord(t);
-        e.b.setAttribute('aria-label', d[0] + (t ? ': ' + actionName(t) : ''));
+        capPad(d[0]);
       });
       document.documentElement.classList.toggle('dff-pad', padOn());
       applyLayout();   // PHONE-FIT: the shared buttons have a place of their own beside the controller
