@@ -14,6 +14,8 @@ const RANKS = Object.freeze({ foot: MOBILE_TYPES.Warrior, archer: MOBILE_TYPES.A
 export const RIDE_SPEED = 1.6, RIDE_LIFT = 0.95;   // a horseman's pace beside a man on foot, and how high they sit
 /** How far one leaves its place for a foe, by the order it stands under; null: no place to keep. */
 const LEASH = Object.freeze({ follow: 13, hold: 9, back: 4, charge: null });
+/** The same of an escort told to charge: they come back when there is nobody left to fight. */
+const ESCORT_CHARGE = 40;
 const ROGUES = Object.freeze([MOBILE_TYPES.Rogue, MOBILE_TYPES.Thief, MOBILE_TYPES.Burglar]);   // hired bandits, at the player's side
 
 const side = (/** @type {number} */ n) => { const each = Math.max(1, Math.ceil(n / FIGHTERS)); return { men: Math.max(0, Math.floor(n)), each, up: /** @type {any[]} */ ([]), asked: 0, sent: 0 }; };
@@ -24,7 +26,8 @@ const side = (/** @type {number} */ n) => { const each = Math.max(1, Math.ceil(n
  * Orders: `army` the ranks of each side of 100 ({ us, them }), `form()` and `order()` what the player has called, `edge` how well they are led (of 100);
  * `horse` the share of the player's who ride; `who()` the next of them by name ({ art, skill, captain }), `fell(who)` one of those dead;
  * `taught` what the player's soldiers were taught, `elite` the share of knights, sword-singers or marines among them, `eliteType(i)` their kind, `eliteDoes`; `foeElite` { share, type };
- * `feet()` and `ahead()` (a unit [x, z]) the player's.
+ * `feet()` and `ahead()` (a unit [x, z]) the player's; `goal()` ({ at, n }) where they were sent to hold, or null;
+ * `escort`: no battle but the soldiers who walk with the player - no other side, no end but their own; `friendsUp()` the most of the player's to stand at once.
  * @param {any} o
  */
 export function createTownBattle(o) {
@@ -54,13 +57,14 @@ export function createTownBattle(o) {
       if (Math.hypot(jx, jz) > 60) { if (anchor) { anchor[0] += jx; anchor[2] += jz; } if (last) { last[0] += jx; last[2] += jz; } }
     }
     seen = [...at];
-    if (said !== order()) { said = order(); face = o.ahead?.() ?? face; anchor = said === 'hold' ? [at[0], at[1], at[2]] : null; last = [...at]; }
+    const goal = order() === 'hold' ? o.goal?.() ?? null : null, now = goal ? `go ${goal.n}` : order();
+    if (said !== now) { said = now; face = o.ahead?.() ?? face; anchor = goal ? [...goal.at] : now === 'hold' ? [at[0], at[1], at[2]] : null; last = [...at]; }
     if (anchor) return;
     if (last) { const dx = at[0] - last[0], dz = at[2] - last[2], d = Math.hypot(dx, dz); if (d > 2.5) { face = [dx / d, dz / d]; last = [...at]; } } else last = [...at];   // they turn when the player walks, not with every look
   }
   /** One of the player's own put in its place in the formation. */
   function post(/** @type {any} */ f) {
-    const leash = /** @type {any} */ (LEASH)[order()], b = f.townPost;
+    const leash = /** @type {any} */ (LEASH)[order()] ?? (o.escort ? ESCORT_CHARGE : null), b = f.townPost;
     const does = /** @type {any} */ (FORM_DOES)[form()] ?? FORM_DOES.line;
     f.entity.damageScale = b.base * (1 + (does.hit + (o.edge ?? 0) + (b.rank === 'horse' ? (order() === 'charge' ? 50 : 15) : 0)) / 100) * (1 + (b.rank === 'rogue' ? 0 : taught.hit + (b.rank === 'horse' ? taught.horse : b.rank === 'archer' ? taught.bow : b.rank === 'elite' ? taught.elite : 0))) * b.hit * (1 + drums);
     if (does.hold > 0 && f.entity.health > 0 && f.entity.maxHealth > 0) f.entity.health = Math.min(f.entity.maxHealth, f.entity.health + f.entity.maxHealth * does.hold * 0.0002);   // shields together: a tight rank wears its wounds longer
@@ -83,7 +87,7 @@ export function createTownBattle(o) {
     if (order() === 'back') ahead -= 7;
     return [at[0] + face[0] * ahead - face[1] * right, at[1], at[2] + face[1] * ahead + face[0] * right];
   };
-  let wait = FIRST_WAVE_S, look = 0, gone = 0, over = false, epoch = 0;
+  let wait = o.escort ? 0.4 : FIRST_WAVE_S, look = 0, gone = 0, over = false, epoch = 0;
 
   function muster(/** @type {ReturnType<typeof side>} */ s) {
     s.up = s.up.filter((f) => {
@@ -152,19 +156,19 @@ export function createTownBattle(o) {
       if (o.dead()) return end('lost');
       if (!(dt > 0)) return;
       gone = o.there() ? 0 : gone + dt;
-      if (gone > FLED_S) return end('fled');
+      if (gone > FLED_S && !o.escort) return end('fled');
       if ((look -= dt) <= 0) {
         look = 0.4;
         muster(them); muster(us);
         lead();
         mates(0.4);
         for (const f of us.up) if (f.townPost) post(f);
-        if (them.men <= 0) return end('won');
+        if (o.escort ? us.men <= 0 : them.men <= 0) return end(o.escort ? 'lost' : 'won');
       }
       if (gone > 0 || (wait -= dt) > 0) return;
-      wait = WAVE_S;
+      wait = o.escort ? 1.5 : WAVE_S;
       send(them, FOES_UP, { team: 'TownSoldiers' });
-      send(us, FRIENDS_UP, { allied: true });
+      send(us, o.friendsUp?.() ?? FRIENDS_UP, { allied: true });
     },
   };
 }

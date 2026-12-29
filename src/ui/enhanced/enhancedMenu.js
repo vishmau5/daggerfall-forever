@@ -366,9 +366,14 @@ const RAIL_TEXT = Object.freeze({
   exit: () => t('menu.rail.exit', 'Exit'),
   town: () => t('menu.rail.town', 'Town'),
   transport: () => t('menu.rail.transport', 'Transport'),
+  build: () => t('menu.rail.build', 'Build Mode'),
+  tactical: () => t('menu.rail.tactical', 'Tactical Mode'),
+  command: () => t('menu.rail.command', 'Command Mode'),
 });
 /** The settings tabs that are pages of their own in the pause menu's System list, and so are not in its Settings strip. */
 const SYSTEM_TABS = Object.freeze(['town', 'transport']);
+/** The System list's modes: a press closes the menu and starts it (scenes/world.js `dff-do`). */
+export const SYSTEM_MODES = Object.freeze({ build: 'mode:build', tactical: 'mode:tactical', command: 'command' });
 const railLabel = (label) => RAIL_TEXT[idOf(label)]?.() ?? label;
 
 /** Rail entries that ACT rather than navigate. Resume has no pane to
@@ -5653,6 +5658,7 @@ function pauseFamily(body) {
 export const SYSTEM_PANES = Object.freeze([
   ['resume', 'Resume'], ['save', 'Save Game'], ['load', 'Load Game'],
   ['town', 'Town'], ['transport', 'Transport'],   // a page each: its buttons (ui/settings/settingsActs.js), then its switches
+  ['build', 'Build Mode'], ['tactical', 'Tactical Mode'], ['command', 'Command Mode'],   // each closes the menu and starts
   ['settings', 'Settings'],   // FT16: Controls is a category INSIDE it
   ['mods', 'Mods'],
   ['overhauls', 'Overhauls'],   // OVH1
@@ -5669,6 +5675,7 @@ function pauseSystem(body) {
     const b = el('button', `px-qrow${id === sysSec && !RAIL_ACTS[id] ? ' on' : ''}`);
     b.append(el('span', 'px-c', '\u25c6'), document.createTextNode(railLabel(label)));   // L10N4: the rail's own words
     b.onclick = RAIL_ACTS[id] ? () => onAction(RAIL_ACTS[id])
+      : SYSTEM_MODES[id] ? () => { discardControlsStaging(); window.dispatchEvent(new CustomEvent('dff-do', { cancelable: true, detail: SYSTEM_MODES[id] })); }
       : () => {
         // FIX-F: leaving the Controls pane without CONTINUE DISCARDS -
         // that is what a staged copy is for. FT16: the bindings sit

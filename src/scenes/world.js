@@ -585,6 +585,7 @@ import { essentialOn, REST_MS } from '../systems/essentialFolk.js';   // ESSENTI
 import { engineLand, hallWay } from './siegeHost.js';   // TOWN-POLITICS: the defences
 import { createPerkDesk } from '../systems/perks/perkDesk.js';   // PERK TREES
 import { perksChanged, perksOn } from '../systems/perks/perkPowers.js';
+import { createCommandBar } from '../ui/commandBar.js';   // COMMAND: the horse and the soldiers told what to do
 import { createTownPolitics, TOWN_LAW_CRIME } from '../systems/politics/townPolitics.js';   // TOWN-POLITICS: every settlement's lord, soldiers, laws, votes and wars
 import { createTownHallWindow } from '../ui/enhanced/enhancedTownHall.js'; import { createCreatorDesk, isMadeKey } from '../systems/creator/creatorDesk.js'; import { createCatalogue } from '../systems/creator/creatorCatalogue.js'; import { decorScanDeps as creatorScanDeps } from '../systems/decor/decorScan.js';   // CREATOR
 import { createTownHud } from '../ui/townHud.js';
@@ -795,7 +796,7 @@ import { loadHud, drawHud, hudScale, classicCompassAnchor } from '../ui/hud/hud.
 import { initEscortFaces, addEscortFace, dropEscortFace, escortQuestEnded } from '../ui/hud/hudEscortFaces.js';   // FE1: the quest escorts' portrait column
 import { largeHudOptions, routeLargeHudClick, hudLargeNextMode, hudLargePrevMode, activeMouseOverLargeHUD, trackLargeHudPointer } from '../ui/hud/hudLarge.js';   // U45: the classic bottom bar and its eleven panels; ROAD-Ar: and the guard that stops them being world clicks too
 import { trackHudPointer } from '../ui/hud/hudActiveSpells.js';   // U46: the spell-icon rows' pointer
-import { getInteractionMode, MODE_ACTIONS } from '../player/interactionMode.js';   // U45: the mode panel's cycle reads it; MODE-WHEEL: the pad's unbound mode actions
+import { getInteractionMode, setInteractionMode, MODE_ACTIONS } from '../player/interactionMode.js';   // U45: the mode panel's cycle reads it; MODE-WHEEL: the pad's unbound mode actions
 import { modeWheel } from '../ui/modeWheel.js';   // MODE-WHEEL: the mouse steers it while it is open
 import { randomEpitaph } from '../systems/gravestoneLore.js';   // GRAVE1: Info mode's graveyard flavour line
 import { ImgFile } from '../formats/imgFile.js';   // AUDIT 21 hosts F7: loadHud's reader
@@ -26895,8 +26896,41 @@ export async function bootWorld(canvas, renderer, params, status) {
   }) : null;
   window.addEventListener('keydown', (e) => { if (e.code === 'Creator' && !e.repeat && playerSpawned && !townTalk.overlayActive && !modes?.overlayHeld) creator?.open(); });
   // the settings' Town and Transport tabs (ui/settings/settingsActs.js): the menu closes, then the action's key is pressed
+  // COMMAND MODE (ui/commandBar.js): the horse and the soldiers told what to do while the game runs
+  const _cmdOutside = () => cityStreet() && walkMode && !csaRuntime?.isSailing?.();
+  let _cmdOpen = false, _cmdIn = 0, _cmdAsk = 0, _cmdHome = -1e9;
+  const _cmdSpot = () => {   // the ground the player looks at, no farther than 60 m
+    const dir = [Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), Math.cos(cam.yaw) * Math.cos(cam.pitch)], eye = [...cam.pos];
+    let most = 60;
+    const hit = collider.raycastHit?.(eye, dir, most);
+    if (Number.isFinite(hit?.dist)) most = Math.max(1, hit.dist - 0.6);
+    let d = most;
+    for (let k = 1; k < most; k += 0.7) { const y = collider.heightAt?.(eye[0] + dir[0] * k, eye[2] + dir[2] * k); if (Number.isFinite(y) && eye[1] + dir[1] * k <= y) { d = k; break; } }
+    const x = eye[0] + dir[0] * d, z = eye[2] + dir[2] * d, y = collider.heightAt?.(x, z);
+    return [x, Number.isFinite(y) ? y : player.feetAt()[1], z];
+  };
+  const _cmdHorse = (word, tries = 14) => { const ask = ++_cmdAsk, go = (n) => { if (ask !== _cmdAsk || !_cmdOutside()) return; if (hccRuntimeOn()?.commandHorse(word) && n > 0) setTimeout(() => go(n - 1), 250); }; go(tries); };
+  const commandBar = createCommandBar({ close: () => { _cmdOpen = false; _cmdIn = 0; },
+    press: (id) => {
+      _cmdIn = 0;
+      const [who, what] = id.split(':'), men = townPolitics?.command;
+      if (who === 'horse') { if (what === 'mount') hccRuntimeOn()?.handleQuickMountOrDismount(); else _cmdHorse(what); } else if (!men) return;
+      else if (what === 'bring') men.bring(); else if (what === 'home') { const now = performance.now(); if (now - _cmdHome < 4000) { _cmdHome = 0; men.dismiss(); } else { _cmdHome = now; townTalk.say(t('dff.cmd.sure', 'Press again to send your soldiers home.'), 4); } } else if (what === 'form') men.form(); else if (what === 'go') men.go(_cmdSpot()); else men.order(what);
+    } });
+  // COMMAND: a controller's d-pad and A B X Y are the commands while the bar is up (ui/commandBar.js COMMAND_PAD)
+  { const helm = inputHooks.helm, DIR = { up: 'Up', down: 'Down', left: 'Left', right: 'Right' }; inputHooks.helm = { ...helm, up: () => commandBar.up || helm.up(), gesture: (dir, kind) => { if (!commandBar.up) return helm.gesture(dir, kind); if (kind === 'tap') commandBar.hit(DIR[dir]); return false; }, prompts: () => (commandBar.up ? null : helm.prompts()) }; }
+  { const FACE = { JoystickButton0: 'A', JoystickButton1: 'B', JoystickButton2: 'X', JoystickButton3: 'Y' }; window.addEventListener('keydown', (e) => { if (FACE[e.code] && commandBar.up && commandBar.hit(FACE[e.code])) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); }
+  const _cmdFrame = (dt) => {
+    const show = _cmdOpen && _cmdOutside() && !townTalk.overlayActive && !townTalk.hudHidden;
+    if (!show) { commandBar.draw(null); _cmdIn = 0; return; }
+    if ((_cmdIn -= dt) > 0) return;
+    _cmdIn = 0.25;
+    commandBar.draw({ horse: hccRuntimeOn()?.stableView() ?? null, men: townPolitics?.command.view() ?? null });
+  };
+  const openCommand = () => { if (!playerSpawned) return; if (!_cmdOutside()) { townTalk.say(t('dff.cmd.outside', 'You command your horse and soldiers under the open sky, on your own feet or in the saddle.'), 6); return; } _cmdOpen = !_cmdOpen; _cmdIn = 0; };
+  window.addEventListener('keydown', (e) => { if (e.code === 'Command' && !e.repeat && !townTalk.overlayActive && !modes?.overlayHeld) openCommand(); });
   window.addEventListener('dff-do', (e) => { const act = /** @type {any} */ (e).detail; if (!playerSpawned || typeof act !== 'string') return; e.preventDefault(); if ((modes?.mode ?? 'exterior') === 'exterior') townTalk.closeOverlay(); else modes?.closeWindow?.(modes?.topWindow?.());
-    setTimeout(() => /** @type {any} */ (globalThis).__dffPress?.(act), 120); });
+    setTimeout(() => { if (act === 'command') { _cmdOpen = false; openCommand(); } else if (act.startsWith('mode:')) setInteractionMode(act.slice(5)); else /** @type {any} */ (globalThis).__dffPress?.(act); }, 120); });
   window.addEventListener('dff-creator', (e) => { if (!creator || !playerSpawned) return; e.preventDefault(); if ((modes?.mode ?? 'exterior') === 'exterior') townTalk.closeOverlay(); else modes?.closeWindow?.(modes?.topWindow?.()); setTimeout(() => creator?.open(), 60); });   // the settings page's own button
   // PERK TREES (systems/perks/): the character's perks, anywhere a window may stand
   const perkDesk = createPerkDesk({ me: () => playerEntity, on: perksOn, changed: perksChanged, tell: (text) => townTalk.say(text, 6), say: (text) => perkDesk.say(text),
@@ -36589,7 +36623,7 @@ const _grassEyeScratch = new Float32Array(3);
     if (navalOn() && hccActionPressed('ShotCycle')) naval?.cycleShot?.(1);   // SHOT-KINDS: the guns' load, from its key (at a helm with guns - the host's own test)
     shipFlags.frame();   // SHIP-COLOURS: the flags flown this frame, and the pennants they replace
     if (creator && playerSpawned) { try { creator.frame(dt); } catch (e) { console.warn('[creator] frame', e?.message ?? e); } }   // CREATOR: in every mode
-    if (townPolitics && playerSpawned) { try { townPolitics.frame(gamePaused() ? 0 : dt); townHud?.draw((modes?.mode ?? 'exterior') === 'exterior' && !townTalk.overlayActive && !townTalk.hudHidden ? townPolitics.hud() : null); } catch (e) { console.warn('[town politics] frame', e?.message ?? e); } }   // TOWN-POLITICS: in every mode - its prices are asked indoors
+    if (townPolitics && playerSpawned) { try { townPolitics.frame(gamePaused() ? 0 : dt); _cmdFrame(dt); townHud?.draw((modes?.mode ?? 'exterior') === 'exterior' && !commandBar.up && !townTalk.overlayActive && !townTalk.hudHidden ? townPolitics.hud() : null); } catch (e) { console.warn('[town politics] frame', e?.message ?? e); } }   // TOWN-POLITICS: in every mode - its prices are asked indoors
     if (redMoon && playerSpawned) redMoon.frame(gamePaused() ? 0 : dt);   // RED-MOON: in every mode - its day turns indoors too
     saddleDrawPanel();   // STEED-UI: the saddle panel, as the helm's below - every mode, so a door takes it down
     csaDrawHelmPanel();   // CSA-L: the helm panel, once a frame in every mode
