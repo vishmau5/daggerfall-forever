@@ -4052,10 +4052,6 @@
           { id: 'self', name: 'Self', shortName: 'Self', items: [
             { id: 'serene-breeze', artId: 'meridian-touch', acuId: 'serene-breeze', name: 'Serene Breeze', tag: 'CLEANSE', cd: 0 },
           ] },
-          { id: 'world', name: 'World & Traversal', shortName: 'World', items: [
-            { id: 'grapple', artId: 'meridian-touch', acuId: 'grapple', name: 'Grappling Hook', tag: 'GRAPPLE', cd: 0 },
-            { id: 'celestial-seize', artId: 'celestial-seize', acuId: null, name: 'Celestial Seize', tag: 'PULL · DISARM · SEIZE', cd: 0 },
-          ] },
         ];
       }
       var curCat = cats.find(function (c) { return c.id === mysticPopTab; }) || cats[0];

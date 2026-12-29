@@ -81,6 +81,8 @@ const fresh = () => ({ pull: /** @type {any} */ (null), leap: /** @type {any} */
 let S = fresh();
 export function resetPowers() { S = fresh(); }
 export const wingsUp = () => S.wings > 0 && S.opened;
+/** Crow Wings called up, open or about to: using them again folds them, whatever their recharge. The glider is not them. */
+export const wingsLive = () => S.wings > 0 && !S.glider;
 /** THE GLIDER (systems/tools/toolBelt.js): Crow Wings' own glide, on brass and cloth and for as long as the fall lasts. Opened in the air alone. */
 export function glide(/** @type {any} */ motor) {
   if (S.glider) { foldGlider(); return false; }
@@ -273,6 +275,3 @@ export function wardTakes(/** @type {{ foe?: any, from?: any, damage?: number, d
   if (alive(f)) { fx('daze-stars', arr(f.ai.feet), {}); door?.hurtFoe?.(f, Math.max(1, Math.round(damage > 0 ? damage : S.wardHit))); }
   return true;
 }
-
-// put back by repair.mjs: used by src/combat/mysticArts.js, src/combat/mysticArtsRig.js
-export const wingsLive = () => S.wings > 0;

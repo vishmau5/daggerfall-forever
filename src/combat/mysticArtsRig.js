@@ -24,6 +24,7 @@ import { isMysticPower, powerIsSelf, stepPowers, resetPowers, wingsLive } from '
 import { foeUnaware } from './playerWeapon.js';
 import {
   MYSTIC_CATEGORIES,
+  TOOL_ARTS,
   mysticItemId,
   categoryOfItem,
   categoryById,
@@ -86,6 +87,9 @@ const S = {
   /** @type {'foe' | 'self' | 'world' | null} */
   pendingClickCat: null,
   pendingClickWheel: false,
+  /** @type {string | null} the tool row's art asked for */
+  tool: null,
+  quick: false,
 };
 
 function selectEntry(entry) {
@@ -178,6 +182,7 @@ export function resetMysticArtsRig() {
   S.pendingCancel = false;
   S.pendingClickCat = null;
   S.pendingClickWheel = false;
+  S.tool = null;
   resetMysticArtsUi();
 }
 
@@ -239,6 +244,28 @@ function openWheelNow(say) {
  * }} o
  */
 export function stepMysticArtsRig(o) {
+  const tool = S.tool;
+  if (!tool) { stepArts(o); return; }
+  S.tool = null;
+  if (S.aiming || isMysticWheelOpen()) { stepArts(o); return; }
+  // THE TOOL ROW: the art let go at once where the player looks, as a cast aimed and released; the art in hand stays in hand
+  const art = S.activeArt, at = S.acupointIndex, last = { ...S.lastByCat }, held = S.touchCastDown;
+  selectEntry(mysticEntryById(tool));
+  S.quick = true; S.aiming = true; S.aimCancelled = false; S.castWasDown = true; S.touchCastDown = false;
+  try { stepArts({ ...o, actionDown: null }); } finally {
+    S.quick = false; S.activeArt = art; S.acupointIndex = at; S.lastByCat = last; S.touchCastDown = held; S.castWasDown = false;
+  }
+}
+/** One of the tool row's arts (ui/mysticArtsUi.js TOOL_ARTS) used on the next frame; false for any other, or with the arts off. */
+export function useToolArt(id) {
+  if (!mysticArtsEnabled() || !TOOL_ARTS.some((x) => x.id === id)) return false;
+  S.tool = id;
+  return true;
+}
+/** Seconds until it may be used again. */
+export const toolArtWait = (id) => (id === 'crow-wings' && wingsLive() ? 0 : entryCooldown(id).cd);
+
+function stepArts(o) {
   // Pitfall 13: Reset cooldowns & transient UI cleanly across Save Load / QuickLoad
   const gen = restoresSoFar();
   if (gen !== S.lastRestoreGen) {
@@ -294,8 +321,8 @@ export function stepMysticArtsRig(o) {
     world: { itemId: S.lastByCat.world, ...entryCooldown(S.lastByCat.world) },
   };
 
-  // Sync bottom-right 3-part Mystic Skill HUD cluster (dirty-checked)
-  updateMysticHud(
+  // Sync bottom-right Mystic Skill HUD cluster (dirty-checked); it never shows the tool row's art
+  if (!S.quick) updateMysticHud(
     {
       enabled: true,
       hidden: paused,

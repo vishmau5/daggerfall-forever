@@ -85,9 +85,11 @@ test('THE GLIDER opens in the air alone, holds until the ground, and folds', () 
 
 test('THE TOOL BELT: what is owned, its badges, and what each tool does', () => {
   L._resetDwemerForTests();
+  let arts = false;
   const did = [], desk = { open: false, press: (x) => did.push(x), wait: (id) => (id === 'recall' ? 4.2 : 0), fusable: () => 7, holding: () => false };
-  const belt = createToolBelt({ desk: () => desk, grapple: () => did.push('hook'), grappleWait: () => 0, glide: () => 'jump', gliding: () => false });
+  const belt = createToolBelt({ desk: () => desk, grapple: () => did.push('hook'), grappleWait: () => 0, glide: () => 'jump', gliding: () => false, art: (id) => did.push(`art:${id}`), artWait: (id) => (id === 'crow-wings' ? 3.1 : 0), arts: () => arts, wings: () => false });
   belt.pick(0); assert.deepEqual(belt.view().tools.filter((x) => x.own).map((x) => x.id), ['grapple', 'glider']);
+  belt.pick(TOOLS.indexOf('crow-wings')); assert.match(belt.use(), /switched off/); arts = true; assert.equal(belt.view().tools.find((x) => x.id === 'crow-wings').text, '4s'); belt.use(); assert.equal(did.pop(), 'art:crow-wings'); belt.pick(0);
   belt.use(); assert.deepEqual(did, ['hook']); belt.step(1); assert.equal(belt.use(), 'jump');
   belt.pick(TOOLS.indexOf('fuse')); assert.match(belt.use(), /Not yours/); assert.equal(did.length, 1);
   L.giveAll();

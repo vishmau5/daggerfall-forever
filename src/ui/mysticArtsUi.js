@@ -25,7 +25,7 @@ const OVERLAY_ID = 'dff-mystic-overlay';
 const NEAR_W = 0.05;
 const STALE_MS = 180;
 
-/** Canonical 3-part grouping for all 19 Mystic Arts: Foe (11), Self (4), World & Traversal (4). */
+/** The menu's two parts: Foe (11) and Self (4). The four of World & Traversal are on the tool row (TOOL_ARTS). */
 export const MYSTIC_CATEGORIES = Object.freeze([
   Object.freeze({
     id: /** @type {'foe'} */ ('foe'),
@@ -58,22 +58,18 @@ export const MYSTIC_CATEGORIES = Object.freeze([
       Object.freeze({ id: 'focus', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'focus', cat: /** @type {'self'} */ ('self') }),
     ]),
   }),
-  Object.freeze({
-    id: /** @type {'world'} */ ('world'),
-    get name() { return t('mystic.cat.world', 'World & Traversal'); },
-    get shortName() { return t('mystic.cat.worldShort', 'World'); },
-    defaultId: 'grapple',
-    items: Object.freeze([
-      Object.freeze({ id: 'grapple', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'grapple', cat: /** @type {'world'} */ ('world') }),
-      Object.freeze({ id: 'explosive-leap', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'explosive-leap', cat: /** @type {'world'} */ ('world') }),
-      Object.freeze({ id: 'crow-wings', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'crow-wings', cat: /** @type {'world'} */ ('world') }),
-      Object.freeze({ id: 'celestial-seize', artId: /** @type {'celestial-seize'} */ ('celestial-seize'), acuId: null, cat: /** @type {'world'} */ ('world') }),
-    ]),
-  }),
+]);
+
+/** THE TOOL ROW'S ARTS (systems/tools/toolBelt.js): what moves the player or fetches from the world, off the held arrows and not in this menu. */
+export const TOOL_ARTS = Object.freeze([
+  Object.freeze({ id: 'grapple', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'grapple', cat: /** @type {'world'} */ ('world') }),
+  Object.freeze({ id: 'explosive-leap', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'explosive-leap', cat: /** @type {'world'} */ ('world') }),
+  Object.freeze({ id: 'crow-wings', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'crow-wings', cat: /** @type {'world'} */ ('world') }),
+  Object.freeze({ id: 'celestial-seize', artId: /** @type {'celestial-seize'} */ ('celestial-seize'), acuId: null, cat: /** @type {'world'} */ ('world') }),
 ]);
 
 const ALL_ENTRIES = Object.freeze(MYSTIC_CATEGORIES.flatMap((c) => c.items));
-const ENTRY_BY_ID = Object.freeze(Object.fromEntries(ALL_ENTRIES.map((x) => [x.id, x])));
+const ENTRY_BY_ID = Object.freeze(Object.fromEntries([...ALL_ENTRIES, ...TOOL_ARTS].map((x) => [x.id, x])));
 
 export const mysticItemId = (artId, acupointId = 'immobilize') => (
   artId === 'celestial-seize' ? 'celestial-seize' : (acupointId || 'immobilize')
@@ -352,7 +348,7 @@ const MYSTIC_CSS = `
 #${WHEEL_ID} .mw-close:hover { border-color: #e9bc68; color: #fff6e2; }
 #${WHEEL_ID} .mw-sections {
   display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr);
   gap: 10px;
   align-items: start;
 }
@@ -391,8 +387,9 @@ const MYSTIC_CSS = `
   gap: 5px;
 }
 #${WHEEL_ID} .mw-sec.foe .mw-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+@media (max-width: 640px) { #${WHEEL_ID} .mw-sec.foe .mw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 #${WHEEL_ID} .mw-node {
   position: relative;
   min-width: 0;

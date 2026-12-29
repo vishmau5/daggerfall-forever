@@ -16,7 +16,7 @@ import {
   executeCelestialSeize,
 } from '../../src/combat/mysticArts.js';
 import { MYSTIC_FORMS } from '../../src/combat/mysticForms.js';
-import { MYSTIC_CATEGORIES, categoryOfItem, mysticEntryById } from '../../src/ui/mysticArtsUi.js';
+import { MYSTIC_CATEGORIES, TOOL_ARTS, categoryOfItem, mysticEntryById } from '../../src/ui/mysticArtsUi.js';
 import { FEATURES, checkFeature } from '../../src/systems/features.js';
 import { whereIs } from '../../src/ui/settings/settingsMap.js';
 import { setPref, _resetForTests as resetPrefs } from '../../src/systems/uiPrefs.js';
@@ -128,9 +128,10 @@ test('Settings & KB1 contract: feat:dff-mystic-arts and MysticArt/MysticWheel ac
     assert.equal(grappleProf.damage, 0);
     assert.equal(grappleProf.magickaCost, 0);
 
-    // 3-part UI division: Foe, Self, World & Traversal cover every Mystic Art with zero gaps or duplicates
-    assert.deepEqual(MYSTIC_CATEGORIES.map((c) => c.id), ['foe', 'self', 'world']);
-    const uiIds = MYSTIC_CATEGORIES.flatMap((c) => c.items.map((x) => x.id));
+    // Foe and Self in the menu, World & Traversal on the tool row: together they cover every Mystic Art with zero gaps or duplicates
+    assert.deepEqual(MYSTIC_CATEGORIES.map((c) => c.id), ['foe', 'self']);
+    assert.deepEqual(TOOL_ARTS.map((x) => x.id), ['grapple', 'explosive-leap', 'crow-wings', 'celestial-seize']);
+    const uiIds = [...MYSTIC_CATEGORIES.flatMap((c) => c.items), ...TOOL_ARTS].map((x) => x.id);
     const expectedIds = [...MERIDIAN_ACUPOINTS.map((a) => a.id), 'celestial-seize'];
     assert.equal(new Set(uiIds).size, uiIds.length, 'no duplicate art in 3-part UI');
     assert.deepEqual([...uiIds].sort(), [...expectedIds].sort(), 'every art mapped into Foe / Self / World & Traversal');
