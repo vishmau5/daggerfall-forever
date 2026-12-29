@@ -339,6 +339,7 @@ import { bloodHit } from '../combat/blood/bloodDecals.js';   // BLOOD1b: the blo
 import { bloodAtlas } from '../combat/blood/bloodArt.js';
 import { onPlayerMeleeSwing, onPlayerDamagedFrom, onFoeBackstabSwing, takePlayerHitMeta, combatSimScale } from '../combat/combatFeel.js';
 import { poseBody, isDown } from '../combat/bodyWeight.js';   // BODY-WEIGHT
+import { bendShaft, fusedShaft } from '../systems/dwemer/dwemerFuse.js';   // DWEMER
 import { wingsUp, wardUp, wardTakes } from '../combat/mysticPowers.js';
 import { resolveIncomingBlock, willParryIncoming, performShove, resolveFoeTelegraphGlint, guardArrow } from '../combat/activeBlock.js';
 import { emitModEvent } from '../systems/mods/modEventBus.js';
@@ -4284,6 +4285,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     const pos = fromPlayer
       ? playerShotOrigin(from, dir, muzzle)   // AUDIT FIELD-GUN-MW F2: the one fork, so a world muzzle lands here too
       : [...from];
+    if (fromPlayer && !extra?.technique && !orbArchiveFor(weapon)) extra = fusedShaft({ ...(extra ?? {}) });   // DWEMER: what is fused to the player's arrows
     missiles.push({ arrow: true, flatArchive: orbArchiveFor(weapon), weapon, fromPlayer, shooterFoe, aimFoe, pos, dir: [...dir], age: 0, batch: null, draw: null, ...(extra ?? {}), ...(fromPlayer && !extra?.technique?.linearRadius ? bfDungeonBoltMeta(weapon, dir) : null) });   // BF-GEAR2: a ballista's bolt arcs   // ROAD-H H1c: a PLAYER shaft leaves the BOW HAND - GetAimPosition (DaggerfallMissile.cs:540-550) offsets the camera position 0.11 DOWN the camera's own up and 0.15 to the hand (the other way under FPSWeapon.FlipHorizontal), and it runs INSIDE the missile in DFU (:471), so it runs here rather than at each host's loose; an ENEMY shaft arrives with its own origin already applied (enemyTargets.enemyArrowOrigin)
   }
   // S16: the enemy cast - "enemies always cast ready spell instantly
@@ -5238,6 +5240,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         m.dir = [d[0] / l, d[1] / l, d[2] / l];
       }
       m.age += dt;
+      if (m.dwHead && m.dir) bendShaft(m, dt);
       if (m.age > MISSILE_LIFESPAN_S) { retireMissile(m); continue; }
       bfDungeonBendBolt(m, dt);   // BF-GEAR2: a ballista's bolt falls as it flies
       const step = (m.arrow && !m.flatArchive ? ARROW_FLIGHT_SPEED : MISSILE_SPEED) * (m.speedScale ?? 1) * dt;   // TELL6d: an aimed shot flies x1.3 as fast; BAL-ARCHERY: a shaft, not a spell or an orb

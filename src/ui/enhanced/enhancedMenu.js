@@ -369,11 +369,12 @@ const RAIL_TEXT = Object.freeze({
   build: () => t('menu.rail.build', 'Build Mode'),
   tactical: () => t('menu.rail.tactical', 'Tactical Mode'),
   command: () => t('menu.rail.command', 'Command Mode'),
+  dwemer: () => t('menu.rail.dwemer', 'Dwemer Mode'),
 });
 /** The settings tabs that are pages of their own in the pause menu's System list, and so are not in its Settings strip. */
 const SYSTEM_TABS = Object.freeze(['town', 'transport']);
 /** The System list's modes: a press closes the menu and starts it (scenes/world.js `dff-do`). */
-export const SYSTEM_MODES = Object.freeze({ build: 'mode:build', tactical: 'mode:tactical', command: 'command' });
+export const SYSTEM_MODES = Object.freeze({ build: 'mode:build', tactical: 'mode:tactical', command: 'command', dwemer: 'dwemer' });
 const railLabel = (label) => RAIL_TEXT[idOf(label)]?.() ?? label;
 
 /** Rail entries that ACT rather than navigate. Resume has no pane to
@@ -5658,7 +5659,7 @@ function pauseFamily(body) {
 export const SYSTEM_PANES = Object.freeze([
   ['resume', 'Resume'], ['save', 'Save Game'], ['load', 'Load Game'],
   ['town', 'Town'], ['transport', 'Transport'],   // a page each: its buttons (ui/settings/settingsActs.js), then its switches
-  ['build', 'Build Mode'], ['tactical', 'Tactical Mode'], ['command', 'Command Mode'],   // each closes the menu and starts
+  ['build', 'Build Mode'], ['tactical', 'Tactical Mode'], ['command', 'Command Mode'], ['dwemer', 'Dwemer Mode'],   // each closes the menu and starts
   ['settings', 'Settings'],   // FT16: Controls is a category INSIDE it
   ['mods', 'Mods'],
   ['overhauls', 'Overhauls'],   // OVH1

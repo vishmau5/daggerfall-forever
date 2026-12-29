@@ -14,7 +14,7 @@ import { drawGateBossBar } from '../ui/gate/gateBossBar.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { INVASION_LV_MAX } from '../net/invasion/invasionWire.js';
 import { invasionFoeAt, INVASION_NATIVE_PER_M, INVASION_RISE_MS } from '../net/invasion/invasionBrain.js';
-import { INVASION_BOSS_SIZE, CITY_INVASION, cityEventBegun, cityEventOver } from '../systems/cityEvents/cityEventLaw.js';
+import { INVASION_BOSS_SIZE, CITY_INVASION, DWEMER_FAMILY, cityEventBegun, cityEventOver } from '../systems/cityEvents/cityEventLaw.js';
 import { promoteInvasionBoss } from '../systems/eliteFoes.js';
 import { hurtPlayer } from '../characters/playerEntity.js';
 import { flashPlayerDamage } from '../ui/damageFlash.js';
@@ -27,6 +27,9 @@ const FACE_M = 12;
 /** The panel shows within this many map pixels of the city's; a phase's line stays up this long (s). */
 export const INVASION_HUD_NEAR_PX = 1;
 const PHASE_LINE_S = 4;
+/** A fallen Dwemer machine is salvaged by who stands this near (m); its spiders are brass. */
+const SALVAGE_M = 70;
+const BRASS = Object.freeze([1.0, 0.76, 0.42]);
 /** The blow kinds the cell reads (net/gate/gateBrain.js HIT_KINDS). */
 const KIND_OF = Object.freeze({ melee: 0, arrow: 1, spell: 2 });
 
@@ -96,6 +99,7 @@ export function createInvasionField(deps) {
   function kill(/** @type {any} */ foe) {
     if (!foe || foe === 'pending' || foe.dead) return;
     foe._inv.dying = true;
+    if (foe._inv.dwemer) { const me = deps.feet?.(); if (me && Math.hypot(me[0] - foe.ai.feet[0], me[2] - foe.ai.feet[2]) < SALVAGE_M) deps.salvage?.(foe._inv.i === 0); }   // DWEMER: its parts, to who fights here
     foe.entity.health = Math.max(1, foe.entity.health);
     deps.pool?.()?.damageFoe?.(foe, foe.entity.health, null, null, { fromPlayer: false, bypassShield: true });
   }
@@ -147,7 +151,8 @@ export function createInvasionField(deps) {
         }
         made.entity.maxHealth = most;
         made.entity.health = Math.max(1, health);
-        made._inv = { ev: state.id, i: num, goal, t: null, strike: false, hurt: false, face: null, dying: false };
+        made._inv = { ev: state.id, i: num, goal, t: null, strike: false, hurt: false, face: null, dying: false, dwemer: events().some((/** @type {any} */ one) => one?.id === state.id && one.fm === DWEMER_FAMILY) };
+        if (made._inv.dwemer && kind === 6 && made.batch) made.batch.tint = BRASS;
         fight.foes.set(num, made);
       })
       .catch(() => fight.foes.delete(num));

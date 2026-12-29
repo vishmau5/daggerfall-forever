@@ -96,7 +96,8 @@ import { morrowindDataCount, morrowindDataFingerprint, registerMorrowindData, mo
 import { mwRaceId } from '../../formats/morrowind/mwNpc.js';   // TR2: the one race-id spelling
 import { TEMPLATES } from '../../systems/useItem.js';   // MW-D51: the Torch template - the lit light the Morrowind hand holds
 import { morrowindDataGeneration } from '../../scenes/dataSource.js';
-import { stepActiveBlock, blockVisualState } from '../activeBlock.js';
+import { stepActiveBlock, blockVisualState, isPlayerBlocking } from '../activeBlock.js';
+import { stepFusedShield } from '../../systems/dwemer/dwemerFuse.js';
 import { objectAabb, rayAabb, hasMeshCollider, RAY_DISTANCE } from '../../player/activate.js';   // AUDIT 63 F37: one live box for both rays
 import { SOUND } from '../../systems/soundClips.js';
 import { equipSoundFor } from '../../characters/weapons.js';   // F023: GetEquipSound
@@ -2102,6 +2103,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
           paralyzed, blocked: !!technique?.blocked?.() || sheetWindowUp() || isMysticArtsActive(), climbing, cursorActive: cursorActive(),
         });
       } catch (e) { console.warn('[throw-items]', e); }
+      try { const cn = typeof camNow === 'function' ? camNow() : camNow; stepFusedShield({ player: entity, blocking: isPlayerBlocking(), motor: technique?.motor?.() ?? null, yaw: cn?.yaw ?? 0, pitch: cn?.pitch ?? 0 }); } catch (e) { console.warn('[fuse]', e); }   // DWEMER
       // MYSTIC-ARTS: WWM-inspired Meridian Touch & Celestial Seize targeting, wheel, and HUD cluster
       try {
         stepMysticArtsRig({

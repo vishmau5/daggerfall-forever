@@ -57,6 +57,7 @@ const BOSS_NAMES = Object.freeze({
   werewolves: () => t('toybox.invasion.bossName.werewolves', 'The Grand Hunt'),
   orcs: () => t('toybox.invasion.bossName.orcs', 'Warlord Dagnub'),
   humans: () => t('toybox.invasion.bossName.humans', 'Fallen Knight of Akatosh'),
+  dwemer: () => t('toybox.invasion.bossName.dwemer', 'Centurion Overseer'),
 });
 /** The boss's name, by its kind: its family's own, else its creature's. @param {number} kind */
 export const invasionBossName = (kind) => {

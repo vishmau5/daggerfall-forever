@@ -353,3 +353,27 @@ export function clearLandIn(built, state, renderer, key, at, inside, restand = n
     restand?.(p);
   }
 }
+
+/** ULTRAHAND (scenes/dwemerHost.js): the tree, or the rock (`rock(archive, record)`), the look `dir` from `eye` meets within `reach` metres, taken off the
+ *  land: { kind: 'log'|'boulder', at }, or null. `peek`: only told of, still standing. */
+export function pullFromLand(built, state, renderer, eye, dir, reach, rock, restand = null, peek = false) {
+  const flat = Math.hypot(dir[0], dir[2]) || 1e-3, ux = dir[0] / flat, uz = dir[2] / flat;
+  let best = null, d = reach;
+  for (const p of built.values()) {
+    if (!p.forest?.groups?.size) continue;
+    const tr = state.pixelTranslation(p.px, p.py);
+    if (eye[0] < tr[0] - reach || eye[0] > tr[0] + TERRAIN_SIZE + reach || eye[2] < tr[2] - reach || eye[2] > tr[2] + TERRAIN_SIZE + reach) continue;
+    for (const [k, g] of p.forest.groups) {
+      const rec = Number(String(k).split('_')[1] ?? NaN), kind = isTreeRecord(p.forest.base, rec) ? 'log' : rock(p.forest.archive, rec) ? 'boulder' : null;
+      if (!kind) continue;
+      for (const c of g.centers) {
+        if (CLEARED.has(c) || FELLED.has(c)) continue;
+        const x = c[0] + tr[0] - eye[0], z = c[2] + tr[2] - eye[2], along = x * ux + z * uz;
+        if (along < 0.5 || along >= d || Math.abs(x * uz - z * ux) > (kind === 'log' ? 0.8 : 1)) continue;
+        d = along; best = { kind, c, at: [c[0] + tr[0], c[1] + (tr[1] ?? 0), c[2] + tr[2]] };
+      }
+    }
+  }
+  if (best && !peek) clearLandIn(built, state, renderer, `pulled:${best.at.map((v) => v.toFixed(2)).join()}`, best.at, (x, z) => Math.abs(x - best.at[0]) < 0.02 && Math.abs(z - best.at[2]) < 0.02, restand);
+  return best ? { kind: best.kind, at: best.at } : null;
+}

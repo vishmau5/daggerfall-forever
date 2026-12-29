@@ -11,7 +11,7 @@ import { createInvasionCell } from './invasionCell.js';
 import { createDragonCell } from './dragonCell.js';
 import { validInvasionOut } from '../../net/invasion/invasionWire.js';
 import { validDragonOut } from '../../net/wire.js';
-import { CITY_EVENT_EVERY_DAYS, CITY_INVASION, CITY_DRAGON, cityEventBegun, cityEventOver, nearestCity, newCityEvent, validCityEvent } from './cityEventLaw.js';
+import { CITY_EVENT_EVERY_DAYS, CITY_INVASION, CITY_DRAGON, DWEMER_FAMILY, cityEventBegun, cityEventOver, nearestCity, newCityEvent, validCityEvent } from './cityEventLaw.js';
 import { cityEventNews, cityEventMark, cityEventRow } from './cityEventWords.js';
 
 const KEEP = 'dff.cityEvent';
@@ -19,6 +19,7 @@ const LISTEN_MS = 8000;      // a game just come listens this long before it tel
 const SEND_MS = 200;         // co-op: words go out together this often
 const POSE_GONE_MS = 6000;   // a player unheard this long stands nowhere
 const STAGE_MS = 1000;
+const CALL_MS = 3 * 60 * 1000;   // a called attack comes sooner
 const WORD_MAX = 6000;
 const seed32 = (/** @type {() => number} */ rand) => Math.floor(rand() * 0x100000000) >>> 0;
 
@@ -191,6 +192,19 @@ export function createCityEvents(o) {
       if (mine()) { (lane === 'i' ? invasion : dragon).hear(me(), word); return true; }
       if (out.length < 24) out.push([lane, word]);
       return true;
+    },
+    /** The Dwemer's machines called to the city nearest the player (systems/dwemer/dwemerDesk.js): `{ city, already }`, or null where none may come.
+     *  It comes in place of an event told of and not begun. */
+    call() {
+      if (ev?.tb === CITY_INVASION && ev.fm === DWEMER_FAMILY) return { city: ev.nm, already: true };
+      if ((ev && (cityEventBegun(ev, now()) || (!solo && !mine()))) || !o.on() || !o.ready?.() || (!solo && !coopOn())) return null;
+      const here = o.pixel?.(), city = here ? nearestCity(here, o.cities?.() ?? []) : null;
+      const made = city ? newCityEvent({ slot: Math.max(0, slotDone), city, at: now(), rand, what: { tb: CITY_INVASION, fm: DWEMER_FAMILY }, wait: CALL_MS }) : null;
+      if (!made) return null;
+      if (ev) { invasion.drop(); dragon.drop(); }
+      ev = made; by = me(); term++; state = null;
+      keep(); tell();
+      return { city: made.nm, already: false };
     },
     /** The invasion to draw; the dragon called. */
     invasions: () => { const e = shown(); return e?.tb === CITY_INVASION ? [e] : []; },

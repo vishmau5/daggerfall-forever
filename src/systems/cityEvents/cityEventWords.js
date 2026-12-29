@@ -11,6 +11,7 @@ const FAMILY = Object.freeze({
   werewolves: () => t('toybox.family.werewolves', 'Werewolves'),
   orcs: () => t('toybox.family.orcs', 'Orcs'),
   humans: () => t('toybox.family.humans', 'Humans'),
+  dwemer: () => t('toybox.family.dwemer', 'Dwemer machines'),
 });
 const familyName = (/** @type {any} */ e) => { const f = familyOf(e); return f ? (/** @type {any} */ (FAMILY)[f.id]?.() ?? f.label) : ''; };
 const isInvasion = (/** @type {any} */ e) => e.tb === CITY_INVASION;

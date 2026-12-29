@@ -578,6 +578,7 @@ import { createSerpentOmen, insideSerpentRing, SERPENT_OMEN_SETTLE_MS } from '..
 import { worldSerpentSite } from '../systems/serpent/serpentSite.js';   // SERPENT1: where it rises - on a packet lane, in open sea; WW7-12: the world's lanes', or the hub's word of it
 import { createSerpentLink } from '../net/serpent/serpentLink.js'; import { readSerpentReceipt } from '../net/serpent/serpentReceipt.js';   // SERPENT1: the cell's words of its fight, folded; a receipt's day, seed and earning
 import { createSerpentHost } from './serpentHost.js';   // SERPENT1: the client's half of the fight - the `in`, the volleys, the blows on my ship, the coil and the whirl
+import { createDwemerDesk } from '../systems/dwemer/dwemerDesk.js'; import { dwemerOn } from '../systems/dwemer/dwemerFuse.js'; import { DWEMER_MOBILES } from '../systems/dwemer/dwemerLaw.js'; import { createDwemerBar } from '../ui/dwemerBar.js'; import { playerDoor } from '../systems/playerDoor.js';
 import { createInvasionField, invasionFightHere } from './invasionField.js';   // CITY-EVENTS: an invasion on this screen
 import { createCityEvents } from '../systems/cityEvents/cityEvents.js';   // CITY-EVENTS: an invasion or a dragon attack near the player, by itself
 import { crownRulerFactionId } from '../systems/crownHall.js';   // TOWN-POLITICS: the thrones' own rulers
@@ -984,7 +985,7 @@ import { createWorldPartyPing } from './partyPingHost.js';   // PARTY-PING: a lo
 import { pingSubject, pingCrowd } from '../systems/party/partyPingCaption.js';   // PARTY-PING: the name under a look, a person and another player among them
 import { PING_TRAVEL_M } from '../systems/party/partyPing.js';   // PARTY-PING: how far the travel view's look reaches
 import { createBountyFarms, farmSpotLocal, pickFarm } from './bountyFarms.js';   // BOUNTY-FARM: a farm on a farm bounty's pixel, while it is held
-import { createBountyForts } from './bountyForts.js'; import { clearLandIn } from './treeHost.js';   // HOMESTEAD: the trees off its land
+import { createBountyForts } from './bountyForts.js'; import { clearLandIn, pullFromLand } from './treeHost.js';   // HOMESTEAD: the trees off its land
 import { bountyLandWild } from '../systems/bounty/bountyQuarry.js';   // QUARRY-WORLD: the land's own wild about a board's town
 import { createLairDoor } from './lairHost.js';   // RVN7, LAIR-DOOR: a revenant's lair, an enterable dungeon in the boards' ring
 import { createBountyOverlay, closeBountyDoor, bountyDoorOpen } from '../ui/bounty/bountyDoor.js';   // BOUNTY1: the board's window and the payday notice
@@ -8827,7 +8828,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   const camps = createCamps({
     renderer, getTexture, uploadRecordFrame, meshes: { getGpuMesh, cpuModels }, entity: playerEntity,
     // KIT74: the world host lends its collider and models
-    gearHost: { pool: () => droppedLoot, toNatives: (p) => campToNatives(p), fromNatives: (n) => campFromNatives(n), collider: () => collider, meshes: { getGpuMesh, cpuModels }, landOk: (x, z, r) => homesteadLandOk(x, z, r), landform: () => (terrainGen.roads() ? landform : null), region: () => _questRegionIndex(), regionName: (r) => REGION_NAMES[r] ?? '', street: () => (creator && getPref('creator') !== false && _mode() === 'exterior' ? companionPlace({ crew: false }) : null), minutes: () => Math.floor(playerTicker.ownMinutes), remap: (gpu) => creatorRemap(gpu), clearTrees: (key, at, inside) => clearLandIn(built, state, renderer, key, at, inside, (p) => gatherHost?.restandAt(p.px, p.py)), liftPlayer: (f) => { if (!walkMode || !playerSpawned) return; player.spawn(f[0], f[1], f[2]); cam.pos = [...player.eye]; }, restInBed: () => { _restFromBed = true; try { toggleRest(); } finally { _restFromBed = false; } } },   // HOMESTEAD: its land, its trees, its floor under the player, its beds   // KIT74; KIT73: place anywhere, outdoors
+    gearHost: { pool: () => droppedLoot, toNatives: (p) => campToNatives(p), fromNatives: (n) => campFromNatives(n), collider: () => collider, meshes: { getGpuMesh, cpuModels }, landOk: (x, z, r) => homesteadLandOk(x, z, r), landform: () => (terrainGen.roads() ? landform : null), region: () => _questRegionIndex(), regionName: (r) => REGION_NAMES[r] ?? '', street: () => (creator && getPref('creator') !== false && _mode() === 'exterior' ? companionPlace({ crew: false }) : null), minutes: () => Math.floor(playerTicker.ownMinutes), remap: (gpu) => creatorRemap(gpu), clearTrees: (key, at, inside) => clearLandIn(built, state, renderer, key, at, inside, (p) => gatherHost?.restandAt(p.px, p.py)), motor: () => (walkMode && playerSpawned && (modes?.mode ?? 'exterior') === 'exterior' ? player : null), pull: (eye, dir, reach, peek) => pullFromLand(built, state, renderer, eye, dir, reach, (a, r) => /rock|stone|boulder/i.test(pipeline.flatsFile?.()?.caption(a, r) ?? ''), (p) => gatherHost?.restandAt(p.px, p.py), peek), liftPlayer: (f) => { if (!walkMode || !playerSpawned) return; player.spawn(f[0], f[1], f[2]); cam.pos = [...player.eye]; }, restInBed: () => { _restFromBed = true; try { toggleRest(); } finally { _restFromBed = false; } } },   // HOMESTEAD: its land, its trees, its floor under the player, its beds   // KIT74; KIT73: place anywhere, outdoors
     hearths: hearthsNear,   // HEARTH1
     camera: () => ({ feet: walkMode && playerSpawned ? player.pos : cam.pos, yaw: cam.yaw, eye: cam.pos, pitch: cam.pitch }), collider: () => collider,
     place: () => ({ insideBuilding: _mode() === 'interior', insideDungeon: _mode() === 'dungeon', inTown: _isPlayerInTownStrict(), enemiesNearby: areEnemiesNearby(exteriorFoePool(), { resting: true }), inWater: !!player.isPlayerSwimming }),
@@ -9113,7 +9114,7 @@ export async function bootWorld(canvas, renderer, params, status) {
    *  swing and the enemies-near test read it at a frame. */
   let dragonSky = null;
   /** CITY-EVENTS: the events that come by themselves, and the invasion's fight on the street - made with the dragon's sky below. */
-  let cityEvents = null, invasionField = null;
+  let cityEvents = null, invasionField = null, dwemerDesk = null;
   /** SERPENT4 (2026-10-11, the players: "also let players on the ship be able to hurt it"): THE SEA SERPENT'S STAND-IN - the
    *  entity a hand's shaft and spell are computed against on this machine by the port's own formulas (the gate's
    *  bossStandIn, on the Dreugh's own mobile - the Bay's sea-thing, whose voice it has): a hide no armour turns and nothing
@@ -26930,7 +26931,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   const openCommand = () => { if (!playerSpawned) return; if (!_cmdOutside()) { townTalk.say(t('dff.cmd.outside', 'You command your horse and soldiers under the open sky, on your own feet or in the saddle.'), 6); return; } _cmdOpen = !_cmdOpen; _cmdIn = 0; };
   window.addEventListener('keydown', (e) => { if (e.code === 'Command' && !e.repeat && !townTalk.overlayActive && !modes?.overlayHeld) openCommand(); });
   window.addEventListener('dff-do', (e) => { const act = /** @type {any} */ (e).detail; if (!playerSpawned || typeof act !== 'string') return; e.preventDefault(); if ((modes?.mode ?? 'exterior') === 'exterior') townTalk.closeOverlay(); else modes?.closeWindow?.(modes?.topWindow?.());
-    setTimeout(() => { if (act === 'command') { _cmdOpen = false; openCommand(); } else if (act.startsWith('mode:')) setInteractionMode(act.slice(5)); else /** @type {any} */ (globalThis).__dffPress?.(act); }, 120); });
+    setTimeout(() => { if (act === 'command') { _cmdOpen = false; if (dwemerDesk) dwemerDesk.open = false; openCommand(); } else if (act === 'dwemer') { if (dwemerDesk) dwemerDesk.open = false; openDwemer(); } else if (act.startsWith('mode:')) setInteractionMode(act.slice(5)); else /** @type {any} */ (globalThis).__dffPress?.(act); }, 120); });
   window.addEventListener('dff-creator', (e) => { if (!creator || !playerSpawned) return; e.preventDefault(); if ((modes?.mode ?? 'exterior') === 'exterior') townTalk.closeOverlay(); else modes?.closeWindow?.(modes?.topWindow?.()); setTimeout(() => creator?.open(), 60); });   // the settings page's own button
   // PERK TREES (systems/perks/): the character's perks, anywhere a window may stand
   const perkDesk = createPerkDesk({ me: () => playerEntity, on: perksOn, changed: perksChanged, tell: (text) => townTalk.say(text, 6), say: (text) => perkDesk.say(text),
@@ -26941,7 +26942,31 @@ export async function bootWorld(canvas, renderer, params, status) {
   window.addEventListener('dff-perks', (e) => { if (!playerSpawned) return; e.preventDefault(); if ((modes?.mode ?? 'exterior') === 'exterior') townTalk.closeOverlay(); else modes?.closeWindow?.(modes?.topWindow?.()); setTimeout(openPerks, 60); });   // the settings' and the character page's own button
   registerPlayerKillListener('town-politics', townPolitics ? (entity) => { if (entity?.mobileType === MOBILE_TYPES.Knight_CityWatch) townPolitics?.guardSlain(); else townPolitics?.foeSlain(); } : null);
   window.addEventListener('keydown', (e) => { if (e.code === 'TownHall' && !e.repeat && playerSpawned && !townTalk.overlayActive && !modes?.overlayHeld) { if ((modes?.mode ?? 'exterior') === 'exterior') townPolitics?.open(); else townTalk.say(t('dff.town.outside', 'Go out into the street first.'), 5); } });
+  // DWEMER MODE (systems/dwemer/): the devices off fallen Dwemer machines, on Command Mode's bar - never on a public server
+  dwemerDesk = citySolo || privateHost ? createDwemerDesk({
+    me: () => playerEntity, say: (text) => townTalk.say(text, 6), motor: () => player, collider: () => player.collider ?? collider,
+    place: () => ((modes?.mode ?? 'exterior') === 'exterior' ? 'street' : 'inside'), lift: (p) => { player.spawn(p[0], p[1], p[2]); cam.pos = [...player.eye]; }, hurt: (f, n) => playerDoor()?.hurtFoe?.(f, Math.max(1, Math.round(n))),
+    horn: () => { const c = cityEvents?.call() ?? null; return !c ? null : c.already ? t('dff.dw.hornOn', 'Dwemer machines already march on {city}: see your map.', { city: c.city }) : t('dff.dw.hornOk', 'The Dwemer horn sounds. Machines march on {city}: the city is marked on your map.', { city: c.city }); },
+  }) : null;
+  const dwemerBar = createDwemerBar({ press: (id) => { dwemerDesk?.press(id); _dwmIn = 0; }, close: () => { if (dwemerDesk) dwemerDesk.open = false; _dwmIn = 0; } });
+  let _dwmIn = 0;
+  const _dwemerFrame = (dt) => {
+    if (!dwemerDesk) return;
+    if (!gamePaused()) dwemerDesk.frame(dt);
+    const show = dwemerDesk.open && playerSpawned && walkMode && !townTalk.overlayActive && !modes?.overlayHeld && !townTalk.hudHidden;
+    if (!show) { dwemerBar.draw(null); _dwmIn = 0; return; }
+    if ((_dwmIn -= dt) > 0) return;
+    _dwmIn = 0.2;
+    dwemerBar.draw(dwemerDesk.view());
+  };
+  const openDwemer = () => { if (!playerSpawned || !dwemerDesk) return; if (!dwemerOn()) { townTalk.say(t('dff.dw.isOff', 'Dwemer powers are switched off, or this is a public server.'), 5); return; } _cmdOpen = false; dwemerDesk.open = !dwemerDesk.open; _dwmIn = 0; };
+  window.addEventListener('keydown', (e) => { if (e.code === 'Dwemer' && !e.repeat && !townTalk.overlayActive && !modes?.overlayHeld) openDwemer(); });
+  { const helm = inputHooks.helm, DIR = { up: 'Up', down: 'Down', left: 'Left', right: 'Right' }, FACE = { JoystickButton0: 'A', JoystickButton1: 'B', JoystickButton2: 'X', JoystickButton3: 'Y' };   // a controller's arrows and buttons
+    inputHooks.helm = { ...helm, up: () => dwemerBar.up || helm.up(), gesture: (dir, kind) => { if (!dwemerBar.up) return helm.gesture(dir, kind); if (kind === 'tap') dwemerBar.hit(DIR[dir]); return false; }, prompts: () => (dwemerBar.up ? null : helm.prompts()) };
+    window.addEventListener('keydown', (e) => { if (FACE[e.code] && dwemerBar.up && dwemerBar.hit(FACE[e.code])) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); }
+  registerPlayerKillListener('dwemer', dwemerDesk ? (entity) => { if (DWEMER_MOBILES.includes(entity?.mobileType)) dwemerDesk.fell(false); } : null);
   if (cityEvents) invasionField = createInvasionField({
+    salvage: (boss) => dwemerDesk?.fell(boss),
     now: cityNowMs, events: () => cityEvents.invasions(), send: (w) => cityEvents.send('i', w), cue: cityLaugh, renderer,
     pixel: () => (cityStreet() ? playerTravelPixel() : null), pool: () => (cityStreet() ? exteriorFoes : null), player: playerEntity,
     local: (nx, nz) => state.localFromWorld(nx, nz), native: (x, z) => { const w = state.worldCoords([x, 0, z]); return [w.x, w.z]; },
@@ -36623,6 +36648,7 @@ const _grassEyeScratch = new Float32Array(3);
     if (navalOn() && hccActionPressed('ShotCycle')) naval?.cycleShot?.(1);   // SHOT-KINDS: the guns' load, from its key (at a helm with guns - the host's own test)
     shipFlags.frame();   // SHIP-COLOURS: the flags flown this frame, and the pennants they replace
     if (creator && playerSpawned) { try { creator.frame(dt); } catch (e) { console.warn('[creator] frame', e?.message ?? e); } }   // CREATOR: in every mode
+    if (dwemerDesk && playerSpawned) { try { _dwemerFrame(dt); } catch (e) { console.warn('[dwemer] frame', e?.message ?? e); } }   // DWEMER: in every mode
     if (townPolitics && playerSpawned) { try { townPolitics.frame(gamePaused() ? 0 : dt); _cmdFrame(dt); townHud?.draw((modes?.mode ?? 'exterior') === 'exterior' && !commandBar.up && !townTalk.overlayActive && !townTalk.hudHidden ? townPolitics.hud() : null); } catch (e) { console.warn('[town politics] frame', e?.message ?? e); } }   // TOWN-POLITICS: in every mode - its prices are asked indoors
     if (redMoon && playerSpawned) redMoon.frame(gamePaused() ? 0 : dt);   // RED-MOON: in every mode - its day turns indoors too
     saddleDrawPanel();   // STEED-UI: the saddle panel, as the helm's below - every mode, so a door takes it down

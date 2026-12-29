@@ -252,6 +252,9 @@ export function stepPowers(/** @type {number} */ dt, { me = null, motor = null, 
   }
 }
 
+/** RECALL (systems/dwemer/dwemerDesk.js): shots turn back on who sent them for `s` seconds, `hit` the least each does. */
+export function turnShots(/** @type {number} */ s, hit = 1) { S.ward = Math.max(S.ward, s); S.wardHit = Math.max(1, hit); }
+
 /** A shot at the player while the ward turns: taken, and thrown back at who sent it (`foe`, or whoever stands at `from`). Whether it was. */
 export function wardTakes(/** @type {{ foe?: any, from?: any, damage?: number, door?: any }} */ { foe = null, from = null, damage = 0, door = null }) {
   if (!(S.ward > 0)) return false;
