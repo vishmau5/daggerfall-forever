@@ -25,6 +25,7 @@ import { crosshairCentreY } from '../ui/hud/hudCrosshair.js';
 import { wrapAngle } from '../world/mat4.js';
 import { showWord } from '../ui/hitNumbers.js';
 import { consumeRiposteWindow, triggerActiveBlockDemo } from './activeBlock.js';
+import { coopGame } from '../systems/online/coopBus.js';
 
 const DEG = Math.PI / 180;
 
@@ -163,6 +164,7 @@ export function resetCombatFeel() {
   _slowScale = 1;
   _slowCooldown = 0;
   _slowFovDeg = 0;
+  _focusLeft = 0;
   _whooshCooldown = 0;
   _killStreak = 0;
   _killStreakLeft = 0;
@@ -173,10 +175,20 @@ export function resetCombatFeel() {
   for (let i = 0; i < _arcs.length; i++) _arcs[i].active = false;
 }
 
+/** FOCUS (combat/mysticPowers.js): the world slowed for `seconds`. Not with friends in the room, whose time it is too. */
+let _focusLeft = 0, _focusScale = 1;
+export function focusTime(seconds, scale) {
+  if (_online || coopGame() || combatHitstopTier() === 'off' || timeScale() !== 1 || !(seconds > 0)) return false;
+  _focusLeft = Math.min(8, seconds);
+  _focusScale = Math.max(0.2, Math.min(0.85, scale));
+  return true;
+}
+
 /** Current simulation time multiplier (never touches Travel Options timeScale.js). */
 export function combatSimScale() {
   if (_online || combatHitstopTier() === 'off' || timeScale() !== 1) return 1;
   if (_hitstopLeft > 0) return HITSTOP_SCALE;
+  if (_focusLeft > 0) return _focusLeft < 0.5 ? _focusScale + (1 - _focusScale) * (1 - _focusLeft / 0.5) : _focusScale;
   if (_slowLeft > 0 && _slowDur > 0) {
     const elapsed = _slowDur - _slowLeft;
     const progress = Math.max(0, Math.min(1, elapsed / _slowDur));
@@ -210,8 +222,10 @@ export function stepCombatTime(rawDt, { paused = false } = {}) {
   if (paused || _online || combatHitstopTier() === 'off' || timeScale() !== 1) {
     _hitstopLeft = 0;
     _slowLeft = 0;
+    _focusLeft = paused ? _focusLeft : 0;
     _slowFovDeg = 0;
   } else {
+    if (_focusLeft > 0) _focusLeft = Math.max(0, _focusLeft - dt);
     if (_hitstopLeft > 0) _hitstopLeft = Math.max(0, _hitstopLeft - dt);
     else if (_slowLeft > 0) _slowLeft = Math.max(0, _slowLeft - dt);
     if (_slowCooldown > 0) _slowCooldown = Math.max(0, _slowCooldown - dt);

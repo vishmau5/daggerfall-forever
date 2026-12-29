@@ -5,6 +5,7 @@
 // feature can never land in one host and miss its three siblings -
 // the shape that has recurred at every audit since 17h.
 
+import { wingsUp } from '../combat/mysticPowers.js';
 import { stepAsideLoading, syncLoading } from '../ui/loadingScreen.js';   // LOAD1: a full-screen film's hold takes the loading screen aside; a claimed loop lets its hold go
 import { DFPalette } from '../formats/dfPalette.js';
 import '../systems/item/itemLaw.js';   // INT1 (bible/06-Systems/Integrity-Arc.md): the item law, installed on the wire's door (systems/loot/loot.js setItemLaw) in every host
@@ -1376,7 +1377,7 @@ export function applyMotorEffectFlags(player, entity, { waterSurfaceY = null, sw
   player.swimming = !!swimming;
   player.levitating = hasActiveEffect(entity, 'levitate') && !levitateWarded() || staffFly() || staffNoclip() || freeFlight() || dragonAloft();   // DRAGON5: a tamed dragon aloft   // STAFF1: /fly, /noclip   // AUDIT-SEATS G5: a siege's ward holds the effect (`&&` first: the staff's /fly is never warded)   // AUDIT-SEATS G4: a battle's spectator flies
   player.waterWalking = isEntityWaterWalking(entity);   // CSA-I: either effect that raises IsWaterWalking
-  player.slowFalling = hasActiveEffect(entity, 'slowfall');
+  player.slowFalling = hasActiveEffect(entity, 'slowfall') || wingsUp();   // MYSTIC-POWERS: Crow Wings
 }
 
 /** AcrobatMotor.AdjustFallStart (:231-237), called by

@@ -6,6 +6,7 @@
 //   2. Centered Radial Mystic Skill Wheel (flick / click / ArrowLeft-Right-Up-Down selection)
 //   3. Zero-DOM-churn 3D-projected 2D canvas overlay for Akaviri Art acupoints & Celestial Seize tethers
 
+import { MYSTIC_POWERS, powersShown } from '../combat/mysticPowers.js';
 import { MERIDIAN_ACUPOINTS, MYSTIC_ART_ACTION, MYSTIC_WHEEL_ACTION, mysticArtById, acupointById } from '../combat/mysticArts.js';
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhanced/enhancedStyle.js';
 import { overlayOpen } from './enhanced/enhancedOverlays.js';
@@ -232,47 +233,40 @@ const MYSTIC_CSS = `
 }
 #${WHEEL_ID}.open { display: flex; }
 #${WHEEL_ID} .mw-ring {
-  position: relative;
-  width: 340px;
-  height: 340px;
-  border-radius: 50%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  width: min(720px, calc(100vw - 20px));
+  max-height: calc(100vh - 12px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 6px;
   border: 2px solid rgba(192, 138, 62, 0.72);
-  background: radial-gradient(circle at center, rgba(17, 21, 27, 0.96) 0%, rgba(12, 15, 20, 0.92) 68%, rgba(25, 31, 39, 0.94) 100%);
-  box-shadow: 0 0 42px rgba(0, 0, 0, 0.78), inset 0 0 24px rgba(192, 138, 62, 0.16);
+  background: rgba(12, 15, 20, 0.94);
+  box-shadow: 0 0 42px rgba(0, 0, 0, 0.78);
   pointer-events: auto;
-  touch-action: none;
 }
-#${WHEEL_ID} .mw-ring::before {
-  content: '';
-  position: absolute;
-  inset: 10px;
-  border-radius: 50%;
-  border: 1px dashed rgba(192, 138, 62, 0.32);
-  pointer-events: none;
-}
+@media (max-width: 560px) { #${WHEEL_ID} .mw-ring { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 #${WHEEL_ID} .mw-node {
-  position: absolute;
-  width: 112px;
-  padding: 8px 8px;
+  min-width: 0;
+  min-height: 50px;
+  padding: 3px 4px;
   background: rgba(20, 24, 31, 0.94);
   border: 1px solid rgba(138, 126, 102, 0.65);
   color: #dcd3bf;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  justify-content: center;
+  gap: 2px;
   cursor: pointer;
-  touch-action: none;
-  transform: translate(-50%, -50%);
-  transition: border-color 110ms ease, background 110ms ease, transform 110ms ease;
+  touch-action: manipulation;
 }
 #${WHEEL_ID} .mw-node:hover,
 #${WHEEL_ID} .mw-node.sel {
   border-color: #e9bc68;
   background: linear-gradient(180deg, rgba(44, 38, 25, 0.96), rgba(20, 25, 31, 0.96));
   color: #fff6e2;
-  box-shadow: 0 0 14px rgba(192, 138, 62, 0.45);
-  transform: translate(-50%, -50%) scale(1.05);
 }
 #${WHEEL_ID} .mw-node .mw-title {
   font-family: var(--display, 'Cormorant', Georgia, serif);
@@ -282,67 +276,39 @@ const MYSTIC_CSS = `
   text-align: center;
 }
 #${WHEEL_ID} .mw-node .mw-tag {
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
+  text-align: center;
   color: #84cbb6;
 }
 #${WHEEL_ID} .mw-node.seize .mw-tag { color: #e5bc70; }
 #${WHEEL_ID} .mw-node.grapple .mw-tag { color: #9ad8f5; }
-#${WHEEL_ID} .mw-n-n { left: 50%; top: 9%; }
-#${WHEEL_ID} .mw-n-ne { left: 87%; top: 21%; }
-#${WHEEL_ID} .mw-n-e { left: 97%; top: 50%; }
-#${WHEEL_ID} .mw-n-se { left: 87%; top: 79%; }
-#${WHEEL_ID} .mw-n-s { left: 50%; top: 91%; }
-#${WHEEL_ID} .mw-n-sw { left: 13%; top: 79%; }
-#${WHEEL_ID} .mw-n-w { left: 3%; top: 50%; }
-#${WHEEL_ID} .mw-n-nw { left: 13%; top: 21%; }
+#${WHEEL_ID} .mw-node.power .mw-tag { color: #e79a86; }
 #${WHEEL_ID} .mw-core {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 136px;
-  height: 136px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  border: 1.5px solid rgba(192, 138, 62, 0.72);
-  background: radial-gradient(circle at center, #1b212a 0%, #0e1116 88%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 10px;
+  grid-column: 1 / -1;
+  min-height: 34px;
+  padding: 2px 8px;
   text-align: center;
-  box-sizing: border-box;
-  pointer-events: auto;
   cursor: pointer;
-  touch-action: none;
+  touch-action: manipulation;
 }
 #${WHEEL_ID} .mw-core-name {
+  display: inline;
   font-family: var(--display, 'Cormorant', Georgia, serif);
   font-size: 16px;
   font-weight: 600;
   color: #f2e8d2;
-  margin-bottom: 3px;
+  margin-right: 8px;
 }
 #${WHEEL_ID} .mw-core-desc {
-  font-size: 11px;
-  line-height: 1.25;
-  color: #a9a18e;
+  display: inline;
+  font-size: 12px;
+  line-height: 1.2;
+  color: #c4bba6;
 }
-#${WHEEL_ID} .mw-hint {
-  position: absolute;
-  left: 50%;
-  bottom: -36px;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: #cfc6b2;
-  background: rgba(12, 15, 20, 0.88);
-  border: 1px solid rgba(192, 138, 62, 0.42);
-  padding: 4px 12px;
-}
+#${WHEEL_ID} .mw-hint { grid-column: 1 / -1; font-size: 11px; text-align: center; color: #a9a18e; }
 `;
 
 // ── Module UI State ────────────────────────────────────────────────
@@ -414,7 +380,7 @@ function keyLabelFor(action, fallback = '') {
 }
 
 const wheelHint = () => (onPhone()
-  ? t('mystic.wheel.hintTouch', 'Slide to an art and let go')
+  ? t('mystic.wheel.hintTouch', 'Tap an art to take it in hand')
   : t('mystic.wheel.hint', 'Arrows / Mouse: Select · Release or Click: Confirm · Esc: Cancel'));
 
 // ── 1. Bottom-Right WWM Mystic Skill Cluster ──────────────────────
@@ -521,8 +487,8 @@ export function updateMysticHud(state, hooks = {}) {
   const flash = (el) => { el.classList.remove('ready'); void el.offsetWidth; el.classList.add('ready'); };
   const syncSlot = (slot, id, cd, maxCd) => {
     const isAct = activeArt === id;
-    const same = slot.for === undefined || slot.for === (id === 'meridian-touch' ? acu.id === 'grapple' : false);   // the hook's wait is its own: turning to it is no wait ended
-    slot.for = id === 'meridian-touch' ? acu.id === 'grapple' : false;
+    const same = slot.for === undefined || slot.for === (id === 'meridian-touch' ? state.waitKey : id);   // the hook's wait is its own, and each power's: turning to it is no wait ended
+    slot.for = id === 'meridian-touch' ? state.waitKey : id;
     if (slot.btn.classList.contains('cooling') && !(cd > 0.05) && same) {
       flash(slot.btn);
       if (isAct) flash(_hudNodes.shout);
@@ -563,15 +529,16 @@ export function hideMysticHud() {
 
 // ── 2. WWM Radial Mystic Skill Wheel ──────────────────────────────
 const WHEEL_ITEMS = Object.freeze([
-  // round the wheel from the top, clockwise: the touches, the forms, the hook and the seize
-  { id: 'immobilize', artId: 'meridian-touch', acuId: 'immobilize', pos: 'mw-n-n', cls: 'meridian' },
-  { id: 'vital-break', artId: 'meridian-touch', acuId: 'vital-break', pos: 'mw-n-ne', cls: 'meridian' },
-  { id: 'calm-seal', artId: 'meridian-touch', acuId: 'calm-seal', pos: 'mw-n-e', cls: 'meridian' },
-  { id: 'tai-chi', artId: 'meridian-touch', acuId: 'tai-chi', pos: 'mw-n-se', cls: 'grapple' },
-  { id: 'serene-breeze', artId: 'meridian-touch', acuId: 'serene-breeze', pos: 'mw-n-s', cls: 'grapple' },
-  { id: 'blinding-mist', artId: 'meridian-touch', acuId: 'blinding-mist', pos: 'mw-n-sw', cls: 'grapple' },
-  { id: 'grapple', artId: 'meridian-touch', acuId: 'grapple', pos: 'mw-n-w', cls: 'seize' },
-  { id: 'celestial-seize', artId: 'celestial-seize', acuId: null, pos: 'mw-n-nw', cls: 'seize' },
+  // in the order they are read: the touches, the forms, the hook and the seize, then the powers
+  { id: 'immobilize', artId: 'meridian-touch', acuId: 'immobilize', cls: 'meridian' },
+  { id: 'vital-break', artId: 'meridian-touch', acuId: 'vital-break', cls: 'meridian' },
+  { id: 'calm-seal', artId: 'meridian-touch', acuId: 'calm-seal', cls: 'meridian' },
+  { id: 'tai-chi', artId: 'meridian-touch', acuId: 'tai-chi', cls: 'grapple' },
+  { id: 'serene-breeze', artId: 'meridian-touch', acuId: 'serene-breeze', cls: 'grapple' },
+  { id: 'blinding-mist', artId: 'meridian-touch', acuId: 'blinding-mist', cls: 'grapple' },
+  { id: 'grapple', artId: 'meridian-touch', acuId: 'grapple', cls: 'seize' },
+  { id: 'celestial-seize', artId: 'celestial-seize', acuId: null, cls: 'seize' },
+  ...MYSTIC_POWERS.map((p) => ({ id: p.id, artId: 'meridian-touch', acuId: p.id, cls: 'power' })),
 ]);
 
 function wheelItemCopy(item) {
@@ -610,7 +577,7 @@ function ensureWheel(doc = globalThis.document) {
     const copy = wheelItemCopy(item);
     const btn = neverTheFocus(doc.createElement('button'));
     btn.type = 'button';
-    btn.className = `mw-node ${item.pos} ${item.cls}`;
+    btn.className = `mw-node ${item.cls}`;
     const title = doc.createElement('span');
     title.className = 'mw-title';
     title.textContent = copy.title;
@@ -643,7 +610,8 @@ function ensureWheel(doc = globalThis.document) {
   hint.className = 'mw-hint';
   hint.textContent = wheelHint();
 
-  ring.append(core, hint);
+  ring.prepend(core);
+  ring.append(hint);
   root.append(ring);
   root.onclick = (e) => {
     if (e.target === root) closeMysticWheel(false);
@@ -912,6 +880,37 @@ function drawMist(g, renderer, W, H, now) {
   g.restore();
 }
 
+/** MYSTIC-POWERS: a boulder in the air, the ward's turning energy at the screen's edge, the wings' dark feathers above. */
+function drawPowers(g, renderer, W, H, tSec, dpr, p, reduced) {
+  g.save();
+  if (p.stone) {
+    const at = projectPoint(renderer, W, H, p.stone.at);
+    if (at) {
+      const r = Math.min(H * 0.4, (p.stone.r * (renderer?._proj?.[5] ?? 1.5) * H * 0.5) / at[2]), turn = tSec * 5;
+      g.beginPath();
+      for (let i = 0; i < 9; i++) { const a = turn + (i * Math.PI * 2) / 9, k = r * (0.82 + 0.2 * Math.sin(i * 2.7)); g[i ? 'lineTo' : 'moveTo'](at[0] + Math.cos(a) * k, at[1] + Math.sin(a) * k); }
+      g.closePath();
+      const c = g.createRadialGradient(at[0] - r * 0.35, at[1] - r * 0.4, r * 0.1, at[0], at[1], r);
+      c.addColorStop(0, '#a39a88'); c.addColorStop(0.6, '#6b6457'); c.addColorStop(1, '#38342d');
+      g.fillStyle = c; g.fill();
+    }
+  }
+  if (p.ward > 0) {
+    const a = Math.min(1, p.ward / 0.8) * 0.75, turn = reduced ? 0 : tSec * 1.8;
+    g.strokeStyle = `rgba(140, 226, 150, ${a})`; g.lineWidth = 3 * dpr; g.lineCap = 'round';
+    for (let i = 0; i < 6; i++) { g.beginPath(); g.ellipse(W / 2, H / 2, W * 0.4, H * 0.42, 0, turn + i * (Math.PI / 3), turn + i * (Math.PI / 3) + 0.55); g.stroke(); }
+  }
+  if (p.wings) {
+    const beat = reduced ? 0 : Math.sin(tSec * 3) * 0.05;
+    g.fillStyle = 'rgba(12, 12, 18, 0.72)';
+    for (const side of [-1, 1]) for (let i = 0; i < 6; i++) {
+      const x0 = W / 2 + side * W * 0.5, tip = W / 2 + side * W * (0.18 + i * 0.045), y = H * (0.02 + i * 0.05 + beat);
+      g.beginPath(); g.moveTo(x0, y - H * 0.04); g.quadraticCurveTo((x0 + tip) / 2, y - H * 0.03, tip, y + H * 0.05); g.quadraticCurveTo((x0 + tip) / 2, y + H * 0.05, x0, y + H * 0.05); g.fill();
+    }
+  }
+  g.restore();
+}
+
 /**
  * Draw the WWM-style 3D-projected Acupoint / Celestial Seize targeting reticle & callout card.
  */
@@ -921,7 +920,8 @@ export function drawMysticOverlay({ canvas, renderer, aiming, artId, acupointId,
   if (!fxActive) _castFx = null;
 
   if (_mist && now - _mist.startedMs >= _mist.durationMs) _mist = null;
-  if (!canvas || (!aiming && !fxActive && !_mist)) {
+  const lasting = powersShown();
+  if (!canvas || (!aiming && !fxActive && !_mist && !lasting)) {
     hideMysticOverlay();
     return;
   }
@@ -958,6 +958,7 @@ export function drawMysticOverlay({ canvas, renderer, aiming, artId, acupointId,
   const tSec = now * 0.001;
 
   if (_mist) drawMist(g, renderer, W, H, now);
+  if (lasting) drawPowers(g, renderer, W, H, tSec, dpr, lasting, reduced);
 
   // 1. Cast-release Qi burst / tether flash
   if (fxActive && _castFx) {

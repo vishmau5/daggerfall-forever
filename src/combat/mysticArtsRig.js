@@ -20,6 +20,8 @@ import {
   isMysticBossOrSpecial,
 } from './mysticArts.js';
 import { stepWhirl, MIST } from './mysticForms.js';   // MYSTIC-FORMS
+import { isMysticPower, powerIsSelf, stepPowers, resetPowers } from './mysticPowers.js';   // MYSTIC-POWERS
+import { foeUnaware } from './playerWeapon.js';
 import {
   updateMysticHud,
   hideMysticHud,
@@ -105,7 +107,9 @@ if (typeof globalThis !== 'undefined') {
 /** True while aiming a Mystic Art or choosing from the Mystic Wheel (suppresses weapon swings). */
 export const isMysticArtsActive = () => S.aiming || isMysticWheelOpen();
 
-const clearWaits = () => { for (const k of Object.keys(S.cooldowns)) S.cooldowns[k] = 0; S.whirl = null; };
+const clearWaits = () => { for (const k of Object.keys(S.cooldowns)) S.cooldowns[k] = 0; S.whirl = null; resetPowers(); };
+/** Whose recharge an art waits on: the touches and the forms share one, the seize has its own, and so has each of the powers. */
+const waitKey = (art, acu) => (art === 'meridian-touch' && isMysticPower(acu) ? acu : art);
 
 /** Reset all Mystic Arts runtime state cleanly (on dispose, scene unload, or save/QuickLoad). */
 export function resetMysticArtsRig() {
@@ -226,6 +230,9 @@ export function stepMysticArtsRig(o) {
         struck: (f, n) => showFollowUp(n, acupointById('tai-chi').name, f.entity) });
       if (!on) S.whirl = null;
     }
+    const door = playerDoor(), cam = typeof o.camera === 'function' ? o.camera() : o.camera, pool = collectFoes(o.torches);
+    stepPowers(dt, { me: door?.feet?.() ?? cam?.feet ?? null, motor: o.motor?.() ?? null, yaw: cam?.yaw ?? 0, foes: mysticCrowd(pool, null), boss: isMysticBossOrSpecial,
+      hurt: (f, n) => { if (door?.hurtFoe) door.hurtFoe(f, n); }, struck: (f, n, id) => showFollowUp(n, acupointById(id).name, f.entity) });
   }
 
   const curAcuId = MERIDIAN_ACUPOINTS[S.acupointIndex]?.id ?? 'immobilize';
@@ -242,11 +249,12 @@ export function stepMysticArtsRig(o) {
       activeArt: S.activeArt,
       acupointId: curAcuId,
       cooldowns: {
-        'meridian-touch': isGrappleSelected ? grappleCooldownLeft() : S.cooldowns['meridian-touch'],
+        'meridian-touch': isGrappleSelected ? grappleCooldownLeft() : S.cooldowns[waitKey('meridian-touch', curAcuId)] ?? 0,
         'celestial-seize': S.cooldowns['celestial-seize'],
       },
-      totals: { 'meridian-touch': isGrappleSelected ? grappleCooldownTotal() : S.totals['meridian-touch'], 'celestial-seize': S.totals['celestial-seize'] },
+      totals: { 'meridian-touch': isGrappleSelected ? grappleCooldownTotal() : S.totals[waitKey('meridian-touch', curAcuId)] ?? 1, 'celestial-seize': S.totals['celestial-seize'] },
       aiming: S.aiming,
+      waitKey: isGrappleSelected ? 'grapple' : waitKey('meridian-touch', curAcuId),
     },
     {
       onSlotClick: (artId) => { S.pendingClickArt = artId; },
@@ -376,12 +384,15 @@ export function stepMysticArtsRig(o) {
       pos: [cam.pos[0] + Math.sin(yaw) * Math.cos(p) * 3, cam.pos[1] + Math.sin(p) * 3, cam.pos[2] + Math.cos(yaw) * Math.cos(p) * 3] };
   };
 
+  /** MYSTIC-POWERS: aimed at nobody - always, or as Force Palm is when it is to lift the player. */
+  const powerSelf = (id) => isMysticPower(id) && powerIsSelf(id, { pitch: cam?.pitch ?? 0, motor: o.motor?.() ?? null });
+
   if (castJustPressed) {
     const activeAcuId = MERIDIAN_ACUPOINTS[S.acupointIndex]?.id ?? 'immobilize';
     const grappleMode = S.activeArt === 'meridian-touch' && activeAcuId === 'grapple';
-    const cd = grappleMode ? grappleCooldownLeft() : (S.cooldowns[S.activeArt] ?? 0);
+    const cd = grappleMode ? grappleCooldownLeft() : (S.cooldowns[waitKey(S.activeArt, activeAcuId)] ?? 0);
     if (cd > 0.05) {
-      const label = grappleMode ? acupointById(activeAcuId).name : mysticArtById(S.activeArt).name;
+      const label = grappleMode || isMysticPower(activeAcuId) && S.activeArt === 'meridian-touch' ? acupointById(activeAcuId).name : mysticArtById(S.activeArt).name;
       o.say?.(t('mystic.msg.cooldown', '{art} is not ready ({s}s).', { art: label, s: Math.ceil(cd) }));
       S.aimCancelled = true;
       return;
@@ -421,7 +432,7 @@ export function stepMysticArtsRig(o) {
     const piles = grappleMode ? [] : (lootPool?.activePiles?.() ?? []);
     const target = grappleMode
       ? previewGrappleTarget()
-      : S.activeArt === 'meridian-touch' && acuId === 'serene-breeze'
+      : S.activeArt === 'meridian-touch' && (acuId === 'serene-breeze' || powerSelf(acuId))
       ? selfTarget()
       : pickMysticTarget({ artId: S.activeArt, camera: cam, foes, lootPiles: piles, collider: col });
     const profile = target
@@ -470,7 +481,7 @@ export function stepMysticArtsRig(o) {
 
     const foes = collectFoes(o.torches);
     const piles = lootPool?.activePiles?.() ?? [];
-    const target = S.activeArt === 'meridian-touch' && acuId === 'serene-breeze' ? selfTarget()
+    const target = S.activeArt === 'meridian-touch' && (acuId === 'serene-breeze' || powerSelf(acuId)) ? selfTarget()
       : pickMysticTarget({ artId: S.activeArt, camera: cam, foes, lootPiles: piles, collider: col });
     const door = playerDoor();
     const playerFeet = cam?.feet ?? door?.feet?.() ?? null;
@@ -490,6 +501,7 @@ export function stepMysticArtsRig(o) {
         playerFeet,
         drainFatigue: o.drainFatigue ?? null,
         foes,
+        motor: o.motor?.() ?? null, yaw: cam?.yaw ?? 0, pitch: cam?.pitch ?? 0, unaware: (f) => foeUnaware(f),
       })
       : executeCelestialSeize({
         entity: o.entity,
@@ -505,8 +517,9 @@ export function stepMysticArtsRig(o) {
 
     if (res.ok) {
       if (Number.isFinite(res.cooldown) && res.cooldown > 0) {
-        S.cooldowns[S.activeArt] = res.cooldown;
-        S.totals[S.activeArt] = res.cooldown;
+        const k = waitKey(S.activeArt, acuId);
+        S.cooldowns[k] = res.cooldown;
+        S.totals[k] = res.cooldown;
       }
       if (res.whirl) S.whirl = res.whirl;
       if (res.outcome === 'mist') triggerMysticMist(target.feet, MIST.radius, MIST.seconds);
