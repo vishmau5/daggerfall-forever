@@ -7,6 +7,7 @@
 import { registerEnemyDeathHandler } from '../../scenes/corpseMarker.js';
 import { MOBILE_TYPES } from '../../characters/mobile/mobileTypes.js';
 import { TEMPLATE } from './food.js';
+import { animalOf } from '../wildAnimals/animalLaw.js';   // WILD ANIMALS (Daggerfall Ultimate)
 import { createSurvivalItem, spoilFood } from './items.js';
 import { isClassEnemyId } from '../../characters/enemy/enemyBasics.js'; // DEX1: DFU's class test (DaggerfallEntity.IsClassEnemyId) - a mod's monster past 255 is no class
 
@@ -85,7 +86,7 @@ export function corpseFood(entity, { luck = 50, rolls = Math.random } = {}) {
   if (isAnimal(entity)) {
     const id = entity.mobileType;
     const fish = FISH_BY_TYPE[id];
-    const [min, max] = fish ?? MEAT_BY_TYPE[id] ?? DEFAULT_ANIMAL_MEAT;
+    const [min, max] = fish ?? MEAT_BY_TYPE[id] ?? animalOf(id)?.meat ?? DEFAULT_ANIMAL_MEAT;
     const n = scaledCount(range(min, max + Math.max(0, lm - 5), rolls), ANIMAL_LOOT_SCALE, rolls);
     for (let i = 0; i < n; i++) {
       const item = createSurvivalItem(fish ? TEMPLATE.RawFish : TEMPLATE.RawMeat);

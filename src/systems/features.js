@@ -1196,6 +1196,15 @@ export const FEATURES = Object.freeze([
     }),
   }),
   Object.freeze({
+    id: 'dff-wild-animals',
+    group: 'sight',
+    get title() { return t('features.dffWildAnimals.title', 'Wild animals'); },
+    get note() { return t('features.dffWildAnimals.note', 'Deer, sheep, goats, chickens and rabbits roam the wild to hunt for meat, and wild horses can be tamed. Never on a public server.'); },
+    get effect() { return t('features.dffWildAnimals.effect', 'Takes effect at the next herd.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'wildAnimals', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
     id: 'dff-air-combat',
     group: 'combat',
     get title() { return t('features.dffAirCombat.title', 'Flurry Rush and air combat'); },
@@ -3406,6 +3415,15 @@ export const FEATURES = Object.freeze([
     get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
     kinds: Object.freeze(['enhanced', 'classic']),
     control: Object.freeze({ store: 'prefs', key: 'townPolitics', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
+    id: 'dff-npc-autonomy',
+    group: 'world',
+    get title() { return t('features.dffNpcAutonomy.title', 'Autonomous NPC Society'); },
+    get note() { return t('features.dffNpcAutonomy.note', 'Townspeople pursue needs and migration, marry and raise heirs who inherit trades, run town buy-orders and supply caravans, and can settle as working families on your homesteads and castles.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'npcAutonomy', initial: true, online: 'player' }),
   }),
   Object.freeze({
     id: 'dff-two-lands',

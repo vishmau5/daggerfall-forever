@@ -92,6 +92,7 @@ export const CATEGORIES = Object.freeze([
       'feat:wind',
       'feat:mod-windfall',
       'feat:wildlife',
+      'feat:dff-wild-animals',
       'feat:mod-low-poly-trees',
       'feat:mod-seasons-iliac-bay',
     ]),
@@ -160,7 +161,7 @@ export const CATEGORIES = Object.freeze([
   ]),
   // the town and the ways to travel, each a tab of its own - in play a page of the System list (ui/settings/settingsActs.js puts what may be done now over the switches)
   tab('town', 'Town', [
-    sec('rule', 'Towns & lords', ['feat:dff-town-politics', 'feat:dff-essential', 'feat:dff-creator', 'feat:town-watch']),
+    sec('rule', 'Towns & lords', ['feat:dff-town-politics', 'feat:dff-npc-autonomy', 'feat:dff-essential', 'feat:dff-creator', 'feat:town-watch']),
     sec('homes', 'Homes', ['feat:dff-homesteads', 'feat:dff-castles']),
   ]),
   tab('transport', 'Transport', [

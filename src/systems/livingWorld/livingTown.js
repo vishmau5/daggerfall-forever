@@ -563,42 +563,49 @@ export class LivingTown {
     let e = this._plans.get(res.id);
     if (e && e.day !== day) { const o = swapDay(e, day); if (o) this._plans.set(res.id, e = o); }   // LW-DAWN: the other day, kept
     const crew = this._crewOf.get(res.id) ?? null, wk = crew ? null : this.o.workOf?.(res) ?? null;   // TOWN-POLITICS: the work their lord gave them (politics/townWorkers.js planOf)
+    const auto = crew ? null : this.o.autonomyOf?.(res, day) ?? null;   // NPC-AUTONOMY: reactive needs, goals, marriages & migration
+    const autoSig = auto ? `${auto.goal}|${auto.planOverride ?? ''}|${auto.homeOverride ?? ''}|${auto.migratedAway ? 1 : 0}|${auto.deceased ? 1 : 0}` : '';
+    const effHome = auto?.homeOverride ?? res.home;
     // AUDIT LEGACY II B3: a resident whose HOME changed (Project Legacy's line moved into a house bought, or to the home
     // the player marked) is planned again at once - kept by the day alone, they slept the rest of it in the old house
     const sheet = this._chapterStamp();   // CHAP5b: the halls' chapters' bands - a day's plans made again when they move
     // AUDIT LW-II-2 W1/W5: the patrons' word asked of a plan that read it alone (`pb` - a crew's and a visitor's never do:
     // a crew's plan, never signed, was made again at every read of a town with any word, and the stir and the walks with
     // it), and made again only when what it read of it moved (`_patronsKept`)
-    if (!e || e.day !== day || e.home !== res.home || (e.sheet ?? '') !== sheet || (e.wk ?? null) !== wk || (crew && !(Math.abs((e.inT ?? -Infinity) - crew.inT) <= CREW_REPLAN_MIN)) || (e.pb !== undefined && e.pv !== this._patronV() && !this._patronsKept(e, res, day))) {   // LW5: a crew's arrival read off two clocks: replanned only when it moved; LW15: the patrons' word changed
+    if (!e || e.day !== day || e.home !== effHome || (e.sheet ?? '') !== sheet || (e.wk ?? null) !== wk || (e.autoSig ?? '') !== autoSig || (crew && !(Math.abs((e.inT ?? -Infinity) - crew.inT) <= CREW_REPLAN_MIN)) || (e.pb !== undefined && e.pv !== this._patronV() && !this._patronsKept(e, res, day))) {   // LW5: a crew's arrival read off two clocks: replanned only when it moved; LW15: the patrons' word changed
       const other = besideDay(e, day);   // LW-DAWN
       const roads = this._roadsOf(day);
       const visit = roads?.visitorOf.get(res.id) ?? null;
       let plan, signed = null;
-      if (crew) {
+      if (auto?.migratedAway || auto?.deceased) {
+        const D0 = day * DAY_MIN + DAY_START_MIN;
+        plan = [{ kind: 'home', at: /** @type {any} */ (null), t0: D0, t1: D0 + DAY_MIN }];
+      } else if (crew) {
         // LW5: a hand of a packet lying here - in off the dock when she made fast, lodged at a tavern, back aboard by her
         // sailing (the square, a town with no dock)
         const dock = this.dockSpot() ?? this.places.square ?? null;
         const D0 = day * DAY_MIN + DAY_START_MIN;
         const away = [{ t0: D0 - DAY_MIN, t1: crew.inT, exit: dock, armed: false }, { t0: crew.outT, t1: D0 + 2 * DAY_MIN, exit: dock, armed: false }];
         plan = dayPlan(res, this._placesFor(this._lodging(res)), day, { mpm: this.o.mpm, visitor: true, home: this._lodging(res), away, bandOf: this._bandOf });
-        e = { day, plan, roads: true, inT: crew.inT, home: res.home, other, sheet, wk };
+        e = { day, plan, roads: true, inT: crew.inT, home: effHome, other, sheet, wk, autoSig };
         this._planGen++;
         this._plans.set(res.id, e);
         return e.plan;
-      }
-      if (visit) {
+      } else if (visit) {
         const exit = visit.dock ? (this.dockSpot() ?? exitToward(this._placesFor(this._lodging(res)), visit.yaw)) : exitToward(this._placesFor(this._lodging(res)), visit.yaw);   // LW5b: off a ship, by the dock; IC-GRAND: its lodging's quarter's
         const D0 = day * DAY_MIN + DAY_START_MIN;
         const halt = visit.dock ? 0 : this._gateHalt(exit, visit.inT, day);   // LW-STIR: halted at a gate the watch keeps
         const away = [{ t0: D0 - DAY_MIN, t1: visit.inT, exit, armed: false, halt }, { t0: visit.outT, t1: D0 + 2 * DAY_MIN, exit, armed: false }];
         plan = dayPlan(res, this._placesFor(this._lodging(res)), day, { mpm: this.o.mpm, visitor: true, home: this._lodging(res), away, bandOf: this._bandOf });
       } else {
-        const P = this._placesFor(res.home != null ? this.places.doors.get(res.home) : null);   // IC-GRAND: its home's quarter's
+        const homeDoor = effHome != null ? this.places.doors.get(effHome) ?? null : null;
+        const P = this._placesFor(homeDoor);   // IC-GRAND: its home's quarter's
         const away = (roads?.away.get(res.id) ?? []).map((w) => ({ t0: w.t0, t1: w.t1, exit: w.dock ? (this.dockSpot() ?? exitToward(P, w.yaw)) : exitToward(P, w.yaw), armed: w.armed }));   // LW5b: a passage leaves by the dock
-        plan = dayPlan(wk ? this._atWork(res, wk) : res, P, day, { mpm: this.o.mpm, away, watch: this._watchSize, bandOf: this._bandOf, ...this._patronsFor(res, day, P) });   // LW15: a patron's errand, a browser's
+        const resPlanned = wk ? this._atWork(res, wk) : (auto?.selfJob ? { ...res, job: auto.selfJob } : res);
+        plan = dayPlan(resPlanned, P, day, { mpm: this.o.mpm, away, home: homeDoor, watch: this._watchSize, bandOf: this._bandOf, autonomy: auto, ...this._patronsFor(res, day, P) });   // LW15: a patron's errand, a browser's
         signed = this._patronSign(res, day);   // AUDIT LW-II-2 W5: what it read of the patrons' word
       }
-      e = { day, plan, roads: !!roads, home: res.home, other, sheet, wk, ...signed };
+      e = { day, plan, roads: !!roads, home: effHome, other, sheet, wk, autoSig, ...signed };
       this._planGen++;
       this._plans.set(res.id, e);
     }

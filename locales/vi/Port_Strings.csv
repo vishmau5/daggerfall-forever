@@ -13557,3 +13557,48 @@ mystic.cat.foe,Kẻ địch
 mystic.cat.self,Bản thân
 mystic.cat.world,Thế giới & Di chuyển
 mystic.cat.worldShort,Thế giới
+features.dffNpcAutonomy.title,Xã hội NPC tự chủ
+features.dffNpcAutonomy.note,"Cư dân hành động theo nhu cầu và di cư, kết hôn sinh con kế thừa nghề nghiệp, vận hành đơn thu mua và đoàn buôn tiếp tế, đồng thời có thể định cư làm việc tại điền trang và lâu đài của bạn."
+dff.autonomy.evSelfJob,{name} ở {town} đã bắt đầu làm nghề {job}.
+dff.autonomy.evMigrated,{name} rời {town} để tìm cuộc sống tốt hơn tại {dest}.
+dff.autonomy.evMarriage,"{a} và {b} kết hôn tại {town}, lập nên Gia tộc {house}."
+dff.autonomy.evBirth,Một đứa trẻ tên {child} chào đời với {a} và {b} tại {town}.
+dff.autonomy.evGrown,{child} đã trưởng thành tại {town} và gia nhập lực lượng lao động.
+dff.autonomy.evSuccession,{heir} đã kế thừa nghề {job} của {from} tại {town}.
+dff.autonomy.evCaravanLost,Đoàn tiếp tế chở {qty} {good} từ {from} đến {to} đã bị cướp trên đường.
+dff.autonomy.evCaravanArrived,Đoàn buôn từ {from} đã giao {qty} {good} tới {to} với giá {gold} vàng.
+dff.autonomy.evEstateSettled,Gia tộc {house} đã định cư tại điền trang của bạn.
+dff.autonomy.gWork,Đang làm nghề
+dff.autonomy.gFood,Đang tìm thức ăn
+dff.autonomy.gShop,Đang nâng cấp trang bị
+dff.autonomy.gSeek,Đang tìm việc làm
+dff.autonomy.gShelter,Đang trú ẩn khỏi nguy hiểm
+dff.autonomy.gSocial,Đang thăm hàng xóm
+dff.autonomy.gMigrate,Đang cân nhắc chuyển đi
+dff.autonomy.wpAge,Tuổi: {age}.
+dff.autonomy.wpHouse,Gia tộc {house}.
+dff.autonomy.wpSpouse,Phối ngẫu: {name}.
+dff.autonomy.wpKids,Con cái: {list}.
+dff.autonomy.wpHeir,Kế thừa nghề từ {name}.
+dff.autonomy.wpGoal,Mục tiêu: {goal}.
+dff.autonomy.selfTag,tự doanh
+dff.autonomy.stFood,Lương thực
+dff.autonomy.stSafe,An toàn
+dff.autonomy.shopSupply,Giá cửa hàng theo nguồn cung: {p}%.
+dff.autonomy.boFill,"Giao {what} (cần {n}, trả {g} vàng/đv)"
+dff.autonomy.cvLine,{from} -> {to}: {n} {what} (đến ngày {d})
+dff.autonomy.cvNone,Hiện không có đoàn tiếp tế nào đang trên đường tới khu định cư này.
+dff.autonomy.hSupply,Đơn thu mua & đoàn buôn
+dff.autonomy.boNone,Kho địa phương ổn định — không có đơn gấp.
+dff.autonomy.orderNoGoods,Hãy mang gỗ hoặc quặng trong túi hay kho chế tác để hoàn thành đơn này.
+dff.autonomy.orderFilled,Đã giao {n} {what} tới {town} nhận {g} vàng.
+dff.autonomy.estateInfo,{name} thuộc Gia tộc {house} ({job}).
+dff.autonomy.estateReassign,{name} hiện làm nghề {job}.
+dff.autonomy.estateNeedRoom,Hãy xây nhà ở trước khi mời các gia đình.
+dff.autonomy.estateFull,Điền trang của bạn chưa thể chứa thêm gia đình nào nữa.
+dff.autonomy.estateJoined,Gia tộc {house} đã chuyển tới điền trang của bạn và bắt đầu làm việc.
+dff.autonomy.estateGoldGot,Đã thu {g} vàng do các gia đình tại điền trang kiếm được.
+dff.autonomy.estateCount,Gia đình cư trú: {n} / {m}
+dff.autonomy.estateInvite,Mời gia đình định cư ({g} vàng)
+dff.autonomy.estateCollect,Thu vàng thủ công của các gia đình ({g} vàng)
+dff.autonomy.estateRow,Gia tộc {house} — {jobs}

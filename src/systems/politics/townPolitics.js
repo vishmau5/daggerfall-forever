@@ -25,6 +25,17 @@ import * as B from './townWorks.js';
 import * as V from './villageLaw.js';
 import * as U from './cultureLaw.js';
 import { MOBILE_TYPES } from '../../characters/mobile/mobileTypes.js';
+import { getRegionState } from '../living/regionState.js';
+import { regionRiskTierOf } from '../regionRisk.js';
+import { isNpcAutonomyOn } from '../npcAutonomy/npcAutonomyConfig.js';
+import {
+  tickAutonomyDay,
+  getResidentAutonomyPlan,
+  getTownSupplyPriceFactor,
+  noteResidentDeathForAutonomy,
+  evaluateTownSupply,
+  getActiveCaravans,
+} from '../npcAutonomy/npcAutonomyStore.js';
 
 /** What the watch writes down for a town's own law broken: the least Daggerfall has. */
 export const TOWN_LAW_CRIME = 'Vagrancy';
@@ -444,6 +455,83 @@ export function createTownPolitics(o) {
       if (w && !lorded(w.b) && !(o.solo && dip.ally(w.a) && dip.ally(w.b)) && addWar(w)) { spend(w.a, w.n); if (share) tell(w.a); }
     }
     for (const r of regions) covertNight(r, d);
+    if (isNpcAutonomyOn({ online: !o.solo && !!share })) {
+      const regionList = [...regions];
+      const activeKeys = new Set([...Object.keys(s.rec), ...myTowns()]);
+      if (at && place(at)) activeKeys.add(at);
+      for (const reg of regionList) {
+        for (const p of inRegion(reg).slice(0, 6)) activeKeys.add(L.keyOf(p));
+      }
+      const townBatch = [];
+      for (const k of activeKeys) {
+        const p = place(k);
+        if (!p || isWild(k)) continue;
+        const r = rec(k);
+        const folk = L.folkNow(p, r);
+        const caps = {
+          wood: V.storeMost(goodLevel(r, 'wood'), folk),
+          fruit: V.storeMost(goodLevel(r, 'fruit'), folk),
+          ore: V.storeMost(goodLevel(r, 'ore'), folk),
+        };
+        const stock = {
+          wood: Number(r?.st?.wood ?? Math.round(caps.wood * (0.25 + (mix(mix(L.seedOf(p), d), 1) % 60) / 100))),
+          fruit: Number(r?.st?.fruit ?? Math.round(caps.fruit * (0.25 + (mix(mix(L.seedOf(p), d), 2) % 60) / 100))),
+          ore: Number(r?.st?.ore ?? Math.round(caps.ore * (0.25 + (mix(mix(L.seedOf(p), d), 3) % 60) / 100))),
+        };
+        const regState = getRegionState?.(p.region);
+        townBatch.push({
+          key: k,
+          name: p.name,
+          region: p.region,
+          souls: workers.soulsOf(k).slice(0, 24),
+          workerMap: r?.wk ?? {},
+          stock,
+          caps,
+          crisisType: regState?.crisisType ?? 'PEACE',
+          underSiege: s.wars.some((w) => w.b === k),
+          taxRate: V.taxRate(laws(k)),
+          riskTier: regionRiskTierOf(p.region) ?? 1,
+          distanceTo: (/** @type {string} */ otherKey) => {
+            const q = place(otherKey);
+            return q ? L.apart(p, q) : 12;
+          },
+        });
+      }
+      tickAutonomyDay({
+        day: d,
+        online: !o.solo && !!share,
+        towns: townBatch,
+        onMigrate: (fromKey, toKey) => {
+          const pf = place(fromKey), pt = place(toKey);
+          if (pf) { const rf = open_(fromKey); rf.v = Math.max(0, L.folkNow(pf, rf) - 1); }
+          if (pt) { const rt = open_(toKey); rt.v = Math.min(L.folkOf(pt), L.folkNow(pt, rt) + 1); }
+        },
+        onComeOfAge: (townKey) => {
+          const pt = place(townKey);
+          if (pt) { const rt = open_(townKey); rt.v = Math.min(L.folkOf(pt), L.folkNow(pt, rt) + 1); }
+        },
+        onElderDeath: (townKey) => {
+          const pt = place(townKey);
+          if (pt) { const rt = open_(townKey); rt.v = Math.max(0, L.folkNow(pt, rt) - 1); }
+        },
+        onCaravanDispatch: (c) => {
+          const rs = rec(c.from);
+          if (rs?.st && Number.isFinite(rs.st[c.good])) rs.st[c.good] = Math.max(0, rs.st[c.good] - c.qty);
+        },
+        onCaravanDeliver: (c) => {
+          const pt = place(c.to);
+          if (pt) {
+            const rt = open_(c.to);
+            rt.st = { wood: Number(rt.st?.wood) || 0, fruit: Number(rt.st?.fruit) || 0, ore: Number(rt.st?.ore) || 0 };
+            const cap = V.storeMost(goodLevel(rt, c.good), L.folkNow(pt, rt));
+            rt.st[c.good] = Math.min(cap, rt.st[c.good] + c.qty);
+          }
+          const rf = rec(c.from);
+          if (rf?.l?.me) rf.g = (rf.g ?? 0) + c.payout;
+        },
+        onNews: (key, fallback, params) => news(t(key, fallback, params), false, d),
+      });
+    }
     // the wild lands' own raids, on the player's towns near them
     if (d - s.hit >= HIT_REST && !s.wars.some((w) => mine(w.b))) for (const k of myTowns()) {
       const p = /** @type {L.Place} */ (place(k));
@@ -786,6 +874,28 @@ export function createTownPolitics(o) {
   const spot = () => { if (at) return at; const q = o.pixel?.(), k = q ? `${q.px},${q.py}` : null; return k && place(k) ? k : beside; };
   const townHall = createTownHall({ o, place, rec, open_, mine, men, today, tell, poor: () => poor(), workers, isWild, spot, window: (/** @type {any} */ w) => { hall = w; }, goodLevel: (/** @type {any} */ r, /** @type {string} */ g) => goodLevel(r, g), goodName: (/** @type {string} */ g) => GOOD_NAME(g),
     worksName: (/** @type {string} */ id, /** @type {string} */ k) => WORKS_NAME(id, k), lordWord: (/** @type {string} */ k) => (mine(k) ? o.name() : lordName(lord(k), /** @type {any} */ (place(k)).region)),
+    supplyOf: (/** @type {string} */ k) => {
+      if (!isNpcAutonomyOn() || !place(k)) return null;
+      const p = /** @type {L.Place} */ (place(k)), r = rec(k), folk = L.folkNow(p, r);
+      const caps = { wood: V.storeMost(goodLevel(r, 'wood'), folk), fruit: V.storeMost(goodLevel(r, 'fruit'), folk), ore: V.storeMost(goodLevel(r, 'ore'), folk) };
+      const stock = { wood: Math.floor(r?.st?.wood ?? caps.wood * 0.45), fruit: Math.floor(r?.st?.fruit ?? caps.fruit * 0.45), ore: Math.floor(r?.st?.ore ?? caps.ore * 0.45) };
+      const regState = getRegionState?.(p.region);
+      return { ...evaluateTownSupply(stock, caps, { crisisType: regState?.crisisType, underSiege: S().wars.some((w) => w.b === k) }), caravans: getActiveCaravans(k) };
+    },
+    fulfillOrder: (/** @type {string} */ k, /** @type {'wood'|'fruit'|'ore'} */ good, /** @type {number} */ want, /** @type {number} */ unitGold) => {
+      if (!o.goods || good === 'fruit') { o.say(t('dff.autonomy.orderNoGoods', 'Bring timber or ore in your pack or crafting stores to fulfill this order.')); return false; }
+      const taken = o.goods.take(good, Math.min(want, 20));
+      if (!taken) { o.say(t('dff.town.broughtNone', 'You have no logs or ore of your own in store, or there is no room here.')); return false; }
+      const r = open_(k), p = /** @type {L.Place} */ (place(k));
+      r.st = { wood: Number(r.st?.wood) || 0, fruit: Number(r.st?.fruit) || 0, ore: Number(r.st?.ore) || 0 };
+      r.st[good] = Math.min(V.storeMost(goodLevel(r, good), L.folkNow(p, r)), r.st[good] + taken);
+      const pay = taken * unitGold;
+      o.give(pay);
+      addRep(k, Math.min(6, Math.max(1, Math.round(taken / 5))));
+      tell(k);
+      o.say(t('dff.autonomy.orderFilled', 'Delivered {n} {what} to {town} for {g} gold.', { n: taken, what: GOOD_NAME(good).toLowerCase(), town: p.name, g: pay }));
+      return true;
+    },
     makes: (/** @type {string} */ k) => { const p = /** @type {L.Place} */ (place(k)), r = rec(k), tl = crowd(k, 'folk').tally; return Object.fromEntries(V.GOODS.map((g) => [g, V.dayOf(g, r?.l?.me ? r.j?.[g] ?? 0 : Math.round(L.folkNow(p, r) * 0.08), goodLevel(r, g), L.seedOf(p), tl.by[/** @type {any} */ (V.GOOD)[g].skill] ?? []) + workers.brings(k, g)])); } });
   const crown = createCrown({ o, S, place, nameOf, today, rep, setRep, addRep, mine, myTowns, men, rec, spend, home, tell, news, list, lord, lordName, poor, once, doing, isWild, addWar, tellWar, callOff, inRegion, me, roll, acts, days_: (/** @type {number} */ d) => days_(d), dip: () => dip, house: () => house, share: () => share,
     /** A settlement given to the player, by a treaty or a king. `gift` no conquest. */
@@ -1388,7 +1498,7 @@ export function createTownPolitics(o) {
       addRep(at, 1);
     },
     /** What the counters here ask, against Daggerfall's price. */
-    prices: () => (o.on() && at && place(at) ? L.priceFactor(laws(at), rep(at)) : 1),
+    prices: () => (o.on() && at && place(at) ? L.priceFactor(laws(at), rep(at)) * getTownSupplyPriceFactor(at) : 1),
     /** What a settlement is to the player, for the maps: 'mine', 'ally', 'enemy', 'hostile', 'neutral'; null for no settlement. */
     stance: (/** @type {number} */ px, /** @type {number} */ py) => { const k = `${px},${py}`; return o.on() && place(k) ? (isWild(k) ? 'wild' : dip.stance(k)) : null; },
     words: () => ({ ...dip.words(), wild: t('dff.town.lgWild', 'lawless') }),
@@ -1429,6 +1539,36 @@ export function createTownPolitics(o) {
     },
     /** livingTown.js `workOf`: the day of a resident given work by their lord. */
     workOf: (/** @type {string} */ k, /** @type {string} */ id) => (rec(k)?.wk ? workers.planOf(k, id) : null),
+    /** livingTown.js `autonomyOf`: reactive needs, family home-sharing & migration for a resident. */
+    autonomyOf(/** @type {string} */ k, /** @type {any} */ res, /** @type {number} */ day) {
+      if (!o.on() || !isNpcAutonomyOn({ online: !o.solo && !!share })) return null;
+      const p = place(k);
+      if (!p || isWild(k)) return null;
+      const r = rec(k), folk = L.folkNow(p, r);
+      const capFood = V.storeMost(goodLevel(r, 'fruit'), folk);
+      const foodRatio = capFood > 0 ? Math.max(0, Math.min(1, (r?.st?.fruit ?? capFood * 0.55) / capFood)) : 0.55;
+      const regState = getRegionState?.(p.region);
+      return getResidentAutonomyPlan(k, res, day, {
+        foodRatio,
+        crisisType: regState?.crisisType ?? 'PEACE',
+        underSiege: S().wars.some((w) => w.b === k),
+        taxRate: V.taxRate(laws(k)),
+        workerRec: r?.wk?.[res.id] ?? null,
+      });
+    },
+    /** Note a slain town resident for autonomous family succession. */
+    noteAutonomyDeath(/** @type {string} */ k, /** @type {any} */ res) {
+      const p = place(k);
+      if (!p || !res) return null;
+      return noteResidentDeathForAutonomy(k, {
+        residentId: res.id,
+        residentName: res.name,
+        job: res.job,
+        townName: p.name,
+        day: today(),
+        cause: 'slain',
+      });
+    },
     get workers() { return workers; },
     get crown() { return crown; }, get growth() { return growth; },
     /** The conquest quests, for the journal, the tracker and the map (conquestQuests.js). */

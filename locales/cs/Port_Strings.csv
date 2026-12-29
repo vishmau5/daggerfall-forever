@@ -13557,3 +13557,48 @@ mystic.cat.foe,Nepřítel
 mystic.cat.self,Vlastní
 mystic.cat.world,Svět a pohyb
 mystic.cat.worldShort,Svět
+features.dffNpcAutonomy.title,Autonomní společnost NPC
+features.dffNpcAutonomy.note,"Obyvatelé sledují své potřeby a stěhují se, uzavírají sňatky a vychovávají dědice řemesel, vedou poptávky a zásobovací karavany a mohou se usadit jako pracující rodiny na vašich usedlostech a hradech."
+dff.autonomy.evSelfJob,{name} z {town} začal pracovat jako {job}.
+dff.autonomy.evMigrated,"{name} opustil {town}, aby hledal lepší život v {dest}."
+dff.autonomy.evMarriage,{a} a {b} se vzali v {town} a založili rod {house}.
+dff.autonomy.evBirth,{a} a {b} se v {town} narodilo dítě jménem {child}.
+dff.autonomy.evGrown,{child} dospěl v {town} a přidal se k pracujícím.
+dff.autonomy.evSuccession,{heir} zdědil řemeslo ({job}) po {from} v {town}.
+dff.autonomy.evCaravanLost,Zásobovací karavana s {qty} {good} z {from} do {to} byla cestou přepadena.
+dff.autonomy.evCaravanArrived,Karavana z {from} doručila {qty} {good} do {to} za {gold} zlata.
+dff.autonomy.evEstateSettled,Rod {house} se usadil na vašem panství.
+dff.autonomy.gWork,Věnuje se řemeslu
+dff.autonomy.gFood,Shání jídlo
+dff.autonomy.gShop,Vylepšuje výbavu
+dff.autonomy.gSeek,Hledá práci
+dff.autonomy.gShelter,Ukrývá se před nebezpečím
+dff.autonomy.gSocial,Navštěvuje sousedy
+dff.autonomy.gMigrate,Zvažuje stěhování
+dff.autonomy.wpAge,Věk: {age}.
+dff.autonomy.wpHouse,Rod {house}.
+dff.autonomy.wpSpouse,Choť: {name}.
+dff.autonomy.wpKids,Děti: {list}.
+dff.autonomy.wpHeir,Zdědil řemeslo po {name}.
+dff.autonomy.wpGoal,Cíl: {goal}.
+dff.autonomy.selfTag,samostatný
+dff.autonomy.stFood,Obživa
+dff.autonomy.stSafe,Bezpečí
+dff.autonomy.shopSupply,Ceny v obchodech dle zásob: {p}%.
+dff.autonomy.boFill,"Dodat {what} (poptává {n}, platí {g} zl./ks)"
+dff.autonomy.cvLine,{from} -> {to}: {n} {what} (dorazí den {d})
+dff.autonomy.cvNone,Pro tuto osadu momentálně není na cestě žádná karavana.
+dff.autonomy.hSupply,Poptávky a karavany
+dff.autonomy.boNone,Místní zásoby jsou stabilní — žádné naléhavé poptávky.
+dff.autonomy.orderNoGoods,Přineste dřevo nebo rudu v batohu či skladech pro splnění zakázky.
+dff.autonomy.orderFilled,Dodáno {n} {what} do {town} za {g} zlata.
+dff.autonomy.estateInfo,{name} z rodu {house} ({job}).
+dff.autonomy.estateReassign,{name} nyní pracuje jako {job}.
+dff.autonomy.estateNeedRoom,"Nejdříve postavte obytné prostory, než pozvete rodiny."
+dff.autonomy.estateFull,Vaše panství zatím nepojme více rodin.
+dff.autonomy.estateJoined,Rod {house} se přistěhoval na vaše panství a začal pracovat.
+dff.autonomy.estateGoldGot,Vybráno {g} zlata vydělaného rodinami na panství.
+dff.autonomy.estateCount,Usazené rodiny: {n} z {m}
+dff.autonomy.estateInvite,Pozvat rodinu osadníků ({g} zlata)
+dff.autonomy.estateCollect,Vybrat řemeslné zlato rodin ({g} zlata)
+dff.autonomy.estateRow,Rod {house} — {jobs}

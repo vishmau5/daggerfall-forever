@@ -13557,3 +13557,48 @@ mystic.cat.foe,Ворог
 mystic.cat.self,На себе
 mystic.cat.world,Світ і переміщення
 mystic.cat.worldShort,Світ
+features.dffNpcAutonomy.title,Автономне суспільство НІП
+features.dffNpcAutonomy.note,"Містяни дбають про потреби й переселяються, одружуються та ростять спадкоємців ремесел, ведуть замовлення й каравани постачання, а також селяться робочими родинами у ваших маєтках і замках."
+dff.autonomy.evSelfJob,{name} із {town} узявся за ремесло ({job}).
+dff.autonomy.evMigrated,{name} залишив {town} у пошуках кращої долі в {dest}.
+dff.autonomy.evMarriage,"{a} і {b} побралися в {town}, заснувавши рід {house}."
+dff.autonomy.evBirth,У {a} і {b} у {town} народилася дитина — {child}.
+dff.autonomy.evGrown,{child} досяг повноліття в {town} і приєднався до працівників.
+dff.autonomy.evSuccession,{heir} успадкував справу ({job}) від {from} у {town}.
+dff.autonomy.evCaravanLost,Караван із {qty} {good} із {from} до {to} пограбували в дорозі.
+dff.autonomy.evCaravanArrived,Караван із {from} доправив {qty} {good} до {to} за {gold} золота.
+dff.autonomy.evEstateSettled,Родина {house} оселилася у вашому маєтку.
+dff.autonomy.gWork,Працює за ремеслом
+dff.autonomy.gFood,Шукає харчі
+dff.autonomy.gShop,Оновлює спорядження
+dff.autonomy.gSeek,Шукає роботу
+dff.autonomy.gShelter,Ховається від небезпеки
+dff.autonomy.gSocial,Відвідує сусідів
+dff.autonomy.gMigrate,Думає про переїзд
+dff.autonomy.wpAge,Вік: {age}.
+dff.autonomy.wpHouse,Рід {house}.
+dff.autonomy.wpSpouse,Подружжя: {name}.
+dff.autonomy.wpKids,Діти: {list}.
+dff.autonomy.wpHeir,Успадкував ремесло від {name}.
+dff.autonomy.wpGoal,Мета: {goal}.
+dff.autonomy.selfTag,вільний майстер
+dff.autonomy.stFood,Харчування
+dff.autonomy.stSafe,Безпека
+dff.autonomy.shopSupply,Ціни крамниць з урахуванням постачання: {p}%.
+dff.autonomy.boFill,"Поставити {what} (потрібно {n}, по {g} з.)"
+dff.autonomy.cvLine,{from} -> {to}: {n} {what} (прибуде дня {d})
+dff.autonomy.cvNone,Наразі немає караванів постачання в дорозі до цього поселення.
+dff.autonomy.hSupply,Замовлення та каравани
+dff.autonomy.boNone,Місцеві запаси стабільні — термінових замовлень немає.
+dff.autonomy.orderNoGoods,Принесіть деревину або руду в торбі чи складах для виконання замовлення.
+dff.autonomy.orderFilled,Доставлено {n} {what} до {town} за {g} золота.
+dff.autonomy.estateInfo,{name} із роду {house} ({job}).
+dff.autonomy.estateReassign,{name} тепер працює як {job}.
+dff.autonomy.estateNeedRoom,"Спочатку збудуйте житло, перш ніж запрошувати родини."
+dff.autonomy.estateFull,Ваш маєток поки не може прийняти більше родин.
+dff.autonomy.estateJoined,Родина {house} оселилася у вашому маєтку й почала працювати.
+dff.autonomy.estateGoldGot,"Зібрано {g} золота, заробленого родинами маєтку."
+dff.autonomy.estateCount,Родини в маєтку: {n} із {m}
+dff.autonomy.estateInvite,Запросити родину поселенців ({g} золота)
+dff.autonomy.estateCollect,Забрати ремісниче золото родин ({g} золота)
+dff.autonomy.estateRow,Рід {house} — {jobs}

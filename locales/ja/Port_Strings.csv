@@ -13557,3 +13557,48 @@ mystic.cat.foe,敵
 mystic.cat.self,自身
 mystic.cat.world,世界・移動
 mystic.cat.worldShort,世界
+features.dffNpcAutonomy.title,自律NPC社会
+features.dffNpcAutonomy.note,住民が欲求に応じて行動・移住し、結婚して家業を継ぐ後継者を育て、町の買い付け注文や補給キャラバンを動かし、あなたの領地や城に働く家族として定住できます。
+dff.autonomy.evSelfJob,{town}の{name}は{job}として働き始めた。
+dff.autonomy.evMigrated,{name}はより良い暮らしを求め、{town}から{dest}へ移住した。
+dff.autonomy.evMarriage,{town}で{a}と{b}が結婚し、{house}家を興した。
+dff.autonomy.evBirth,{town}の{a}と{b}の間に子{child}が生まれた。
+dff.autonomy.evGrown,{town}の{child}が成人し、町の働き手となった。
+dff.autonomy.evSuccession,{town}で{heir}が{from}の{job}の家業を継いだ。
+dff.autonomy.evCaravanLost,{from}から{to}へ{good}を{qty}運ぶ補給キャラバンが襲撃された。
+dff.autonomy.evCaravanArrived,{from}からのキャラバンが{to}へ{good}を{qty}届け、{gold}ゴールドを得た。
+dff.autonomy.evEstateSettled,{house}家があなたの領地に移り住んだ。
+dff.autonomy.gWork,生業に励んでいる
+dff.autonomy.gFood,食料を探している
+dff.autonomy.gShop,装備を整えている
+dff.autonomy.gSeek,仕事を探している
+dff.autonomy.gShelter,危険から避難中
+dff.autonomy.gSocial,近所を訪ねている
+dff.autonomy.gMigrate,移住を検討中
+dff.autonomy.wpAge,年齢: {age}。
+dff.autonomy.wpHouse,{house}家。
+dff.autonomy.wpSpouse,配偶者: {name}。
+dff.autonomy.wpKids,子: {list}。
+dff.autonomy.wpHeir,{name}から家業を継承。
+dff.autonomy.wpGoal,目標: {goal}。
+dff.autonomy.selfTag,自営
+dff.autonomy.stFood,食糧
+dff.autonomy.stSafe,安全
+dff.autonomy.shopSupply,需給による店価格: {p}%。
+dff.autonomy.boFill,{what}を納品（必要{n}、単価{g}G）
+dff.autonomy.cvLine,{from} -> {to}: {what} {n}（{d}日目に到着）
+dff.autonomy.cvNone,現在この拠点へ向かう補給キャラバンはありません。
+dff.autonomy.hSupply,買い付け注文とキャラバン
+dff.autonomy.boNone,地域の備蓄は安定しており、急ぎの注文はありません。
+dff.autonomy.orderNoGoods,注文を満たすには荷物か保管庫に木材または鉱石が必要です。
+dff.autonomy.orderFilled,{town}へ{what}を{n}納品し、{g}ゴールドを受け取った。
+dff.autonomy.estateInfo,{house}家の{name}（{job}）。
+dff.autonomy.estateReassign,{name}の役割を{job}に変更した。
+dff.autonomy.estateNeedRoom,家族を招く前に住居を建ててください。
+dff.autonomy.estateFull,これ以上家族を受け入れる余裕がありません。
+dff.autonomy.estateJoined,{house}家が領地に越してきて働き始めた。
+dff.autonomy.estateGoldGot,領地の家族が稼いだ{g}ゴールドを受け取った。
+dff.autonomy.estateCount,定住家族: {n} / {m}
+dff.autonomy.estateInvite,入植家族を招く（{g}ゴールド）
+dff.autonomy.estateCollect,家族の工芸収入を回収（{g}ゴールド）
+dff.autonomy.estateRow,{house}家 — {jobs}

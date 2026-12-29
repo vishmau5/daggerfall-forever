@@ -1,0 +1,443 @@
+// @ts-check
+// ═══════════════════════════════════════════════════════════════════════════════
+// NPC AUTONOMY — SAVE-SAFE DELTA STORE & DAILY COORDINATOR
+//
+// Persists compact autonomy deltas under `registerModSaveData('dff-npc-autonomy')`
+// with strict sanitization, hard size caps, and QuickLoad reset safety.
+// Never duplicates canonical `regionConditions`, `townPolitics`, or `homestead`
+// stores — only holds delta state layered on top of them.
+// ═══════════════════════════════════════════════════════════════════════════════
+
+import { registerModSaveData } from '../modSaveData.js';
+import {
+  NPC_AUTONOMY_VENDOR,
+  NPC_AUTONOMY_VERSION,
+  AUTONOMY_LIMITS,
+  isNpcAutonomyOn,
+} from './npcAutonomyConfig.js';
+import { evaluateNpcNeeds, selectNpcGoal, tickTownNeedsDay } from './npcNeeds.js';
+import { familySummaryOf, resolveResidentSuccession, tickTownFamiliesDay } from './npcFamilies.js';
+import { evaluateTownSupply, tickSupplyCaravansDay } from './npcSupplyChain.js';
+import {
+  createSettlerFamily,
+  maxFamiliesForHome,
+  setEstateMemberJob,
+  tickHomesteadFamilies,
+} from './homesteadFolk.js';
+
+const TOWN_KEY_RE = /^\d+,\d+$/;
+
+function freshState() {
+  return {
+    v: NPC_AUTONOMY_VERSION,
+    baseDay: -1,
+    lastDay: -1,
+    /** @type {Record<string, any>} */
+    towns: {},
+    /** @type {any[]} */
+    caravans: [],
+    /** @type {any[]} */
+    caravanHistory: [],
+    nextCaravanId: 0,
+    /** @type {Record<string, { families: any[], lastDay: number, craftGold: number }>} */
+    estates: {},
+    /** @type {Array<{ day: number, townKey: string, key: string, fallback: string, params: Record<string, any> }>} */
+    chronicle: [],
+  };
+}
+
+let _state = freshState();
+
+/**
+ * Sanitizes incoming save data cleanly so malformed or legacy payloads never throw.
+ * @param {any} raw
+ */
+export function cleanAutonomyState(raw) {
+  const s = freshState();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return s;
+  if (Number.isInteger(raw.baseDay)) s.baseDay = raw.baseDay;
+  if (Number.isInteger(raw.lastDay)) s.lastDay = raw.lastDay;
+  if (Number.isInteger(raw.nextCaravanId) && raw.nextCaravanId >= 0) s.nextCaravanId = raw.nextCaravanId;
+
+  if (raw.towns && typeof raw.towns === 'object' && !Array.isArray(raw.towns)) {
+    const keys = Object.keys(raw.towns).filter((k) => TOWN_KEY_RE.test(k)).slice(0, AUTONOMY_LIMITS.MAX_TRACKED_TOWNS);
+    for (const k of keys) {
+      const t = raw.towns[k];
+      if (!t || typeof t !== 'object') continue;
+      s.towns[k] = {
+        lastDay: Number.isInteger(t.lastDay) ? t.lastDay : -1,
+        priceFactor: Number.isFinite(t.priceFactor) ? t.priceFactor : 1,
+        selfJobs: t.selfJobs && typeof t.selfJobs === 'object' && !Array.isArray(t.selfJobs) ? { ...t.selfJobs } : {},
+        gearTiers: t.gearTiers && typeof t.gearTiers === 'object' && !Array.isArray(t.gearTiers) ? { ...t.gearTiers } : {},
+        migrated: t.migrated && typeof t.migrated === 'object' && !Array.isArray(t.migrated) ? { ...t.migrated } : {},
+        marriages: Array.isArray(t.marriages) ? t.marriages.slice(0, AUTONOMY_LIMITS.MAX_MARRIAGES_PER_TOWN) : [],
+        children: Array.isArray(t.children) ? t.children.slice(0, AUTONOMY_LIMITS.MAX_CHILDREN_PER_TOWN) : [],
+        successions: Array.isArray(t.successions) ? t.successions.slice(0, AUTONOMY_LIMITS.MAX_SUCCESSIONS_PER_TOWN) : [],
+        elderDead: t.elderDead && typeof t.elderDead === 'object' && !Array.isArray(t.elderDead) ? { ...t.elderDead } : {},
+      };
+    }
+  }
+
+  if (Array.isArray(raw.caravans)) {
+    s.caravans = raw.caravans
+      .filter((/** @type {any} */ c) => c && typeof c === 'object' && TOWN_KEY_RE.test(String(c.from)) && TOWN_KEY_RE.test(String(c.to)) && Number(c.qty) > 0)
+      .slice(0, AUTONOMY_LIMITS.MAX_ACTIVE_CARAVANS)
+      .map((/** @type {any} */ c) => ({ ...c }));
+  }
+  if (Array.isArray(raw.caravanHistory)) {
+    s.caravanHistory = raw.caravanHistory.slice(0, AUTONOMY_LIMITS.MAX_CARAVAN_HISTORY).map((/** @type {any} */ c) => ({ ...c }));
+  }
+
+  if (raw.estates && typeof raw.estates === 'object' && !Array.isArray(raw.estates)) {
+    for (const [hid, es] of Object.entries(raw.estates).slice(0, 8)) {
+      if (!/^\d+$/.test(hid) || !es || typeof es !== 'object') continue;
+      s.estates[hid] = {
+        families: Array.isArray(es.families) ? es.families.slice(0, AUTONOMY_LIMITS.MAX_CASTLE_FAMILIES) : [],
+        lastDay: Number.isInteger(es.lastDay) ? es.lastDay : -1,
+        craftGold: Math.max(0, Math.min(25000, Math.floor(Number(es.craftGold) || 0))),
+      };
+    }
+  }
+
+  if (Array.isArray(raw.chronicle)) {
+    s.chronicle = raw.chronicle.slice(0, AUTONOMY_LIMITS.MAX_CHRONICLE_EVENTS);
+  }
+  return s;
+}
+
+registerModSaveData(NPC_AUTONOMY_VENDOR, {
+  newSaveData: () => freshState(),
+  getSaveData: () => _state,
+  restoreSaveData: (data) => {
+    _state = cleanAutonomyState(data);
+  },
+});
+
+export function getAutonomyState() {
+  return _state;
+}
+
+export function resetAutonomyState() {
+  _state = freshState();
+}
+
+/**
+ * Ensures a town delta entry exists and stays within `MAX_TRACKED_TOWNS`.
+ * @param {string} townKey
+ */
+export function ensureTownAutonomy(townKey) {
+  if (!_state.towns[townKey]) {
+    const keys = Object.keys(_state.towns);
+    if (keys.length >= AUTONOMY_LIMITS.MAX_TRACKED_TOWNS) {
+      // Evict oldest inactive town entry
+      keys.sort((a, b) => (_state.towns[a]?.lastDay ?? -1) - (_state.towns[b]?.lastDay ?? -1));
+      delete _state.towns[keys[0]];
+    }
+    _state.towns[townKey] = {
+      lastDay: -1,
+      priceFactor: 1,
+      selfJobs: {},
+      gearTiers: {},
+      migrated: {},
+      marriages: [],
+      children: [],
+      successions: [],
+      elderDead: {},
+    };
+  }
+  return _state.towns[townKey];
+}
+
+function pushChronicle(/** @type {number} */ day, /** @type {string} */ townKey, /** @type {string} */ key, /** @type {string} */ fallback, /** @type {Record<string, any>} */ params) {
+  _state.chronicle.unshift({ day, townKey, key, fallback, params });
+  if (_state.chronicle.length > AUTONOMY_LIMITS.MAX_CHRONICLE_EVENTS) {
+    _state.chronicle.length = AUTONOMY_LIMITS.MAX_CHRONICLE_EVENTS;
+  }
+}
+
+/**
+ * Returns the cached autonomous daily goal & family home override for a resident
+ * in `LivingTown.planOf(res, day)`. Returns `null` when NPC Autonomy is OFF.
+ *
+ * @param {string} townKey
+ * @param {{ id: string, seed?: number, name: string, job?: string, home?: number|null, temper?: number, social?: number, pious?: number, drink?: number }} res
+ * @param {number} day
+ * @param {{ foodRatio?: number, crisisType?: string, underSiege?: boolean, taxRate?: number, workerRec?: any }} [env]
+ */
+export function getResidentAutonomyPlan(townKey, res, day, env = {}) {
+  if (!isNpcAutonomyOn()) return null;
+  const ts = _state.towns[townKey];
+  const seed = Number.isFinite(res.seed) ? /** @type {number} */ (res.seed) : hashId(res.id);
+  const soul = {
+    id: res.id,
+    seed,
+    name: res.name,
+    job: res.job,
+    temper: res.temper,
+    social: res.social,
+    pious: res.pious,
+    drink: res.drink,
+  };
+  const selfJob = ts?.selfJobs?.[res.id] ?? null;
+  const gearTier = ts?.gearTiers?.[res.id] ?? 0;
+  const decision = selectNpcGoal(soul, env.workerRec ?? null, day, { ...env, selfJob, gearTier });
+  const baseDay = _state.baseDay >= 0 ? _state.baseDay : day;
+  const family = familySummaryOf(ts, res.id, seed, day, baseDay);
+  const migratedAway = !!ts?.migrated?.[res.id];
+  return {
+    goal: decision.goal,
+    needs: decision.needs,
+    planOverride: decision.planOverride,
+    shelterIndoors: decision.shelterIndoors,
+    selfJob,
+    gearTier,
+    family,
+    migratedAway,
+    deceased: family.deceased,
+    homeOverride: family.homeOverride,
+  };
+}
+
+/**
+ * Returns the supply-driven shop price multiplier (`0.80..1.35`) for `townKey`,
+ * or `1` when NPC Autonomy is OFF or the town has no recorded supply pressure.
+ * @param {string | null | undefined} townKey
+ */
+export function getTownSupplyPriceFactor(townKey) {
+  if (!isNpcAutonomyOn() || !townKey) return 1;
+  const f = _state.towns[townKey]?.priceFactor;
+  return Number.isFinite(f) && f > 0 ? f : 1;
+}
+
+/**
+ * Runs one daily autonomy turn across active towns:
+ *  - Pillar 1: Needs, job-seeking, gear upgrades, migration
+ *  - Pillar 2: Marriages, births, coming-of-age, old-age succession
+ *  - Pillar 3: Supply/demand pricing, Buy Orders, autonomous inter-town caravans
+ *
+ * @param {{
+ *   day: number,
+ *   online?: boolean,
+ *   towns: Array<{
+ *     key: string,
+ *     name: string,
+ *     region: number,
+ *     souls: any[],
+ *     workerMap?: Record<string, any>,
+ *     stock: { wood: number, fruit: number, ore: number },
+ *     caps: { wood: number, fruit: number, ore: number },
+ *     crisisType?: string,
+ *     underSiege?: boolean,
+ *     taxRate?: number,
+ *     riskTier?: number,
+ *     distanceTo?: (otherKey: string) => number,
+ *   }>,
+ *   onMigrate?: (fromKey: string, toKey: string, residentName: string) => void,
+ *   onComeOfAge?: (townKey: string, child: { id: string, name: string, seed: number }) => void,
+ *   onElderDeath?: (townKey: string, residentId: string) => void,
+ *   onCaravanDispatch?: (caravan: any) => void,
+ *   onCaravanDeliver?: (caravan: any) => void,
+ *   onCaravanIntercepted?: (caravan: any) => void,
+ *   onNews?: (key: string, fallback: string, params: Record<string, any>) => void,
+ * }} ctx
+ */
+export function tickAutonomyDay(ctx) {
+  if (!isNpcAutonomyOn({ online: ctx.online })) return null;
+  const { day, towns } = ctx;
+  if (!Number.isInteger(day)) return null;
+  if (_state.baseDay < 0) _state.baseDay = day;
+  if (_state.lastDay === day) return null;
+  _state.lastDay = day;
+
+  const summaries = { switched: 0, upgraded: 0, migrated: 0, married: 0, born: 0, grown: 0, succeeded: 0, delivered: 0, intercepted: 0, dispatched: 0 };
+
+  // Pre-compute town safety/food scores for migration targeting
+  const neighborMeta = towns.map((town) => {
+    const supply = evaluateTownSupply(town.stock, town.caps, town);
+    const ts = ensureTownAutonomy(town.key);
+    ts.priceFactor = supply.priceFactor;
+    ts.lastDay = day;
+    const crisis = String(town.crisisType ?? 'PEACE').toUpperCase();
+    const safety = Math.max(0, 85 - (town.underSiege ? 55 : 0) - (crisis === 'WAR' ? 35 : crisis === 'PLAGUE' ? 40 : crisis === 'CIVIL_STRIFE' ? 25 : 0));
+    return { key: town.key, name: town.name, region: town.region, safety, foodRatio: supply.ratios.fruit };
+  });
+
+  for (const town of towns) {
+    const ts = ensureTownAutonomy(town.key);
+    const supply = evaluateTownSupply(town.stock, town.caps, town);
+    const onChronicle = (/** @type {string} */ key, /** @type {string} */ fallback, /** @type {Record<string, any>} */ params) => {
+      pushChronicle(day, town.key, key, fallback, params);
+      ctx.onNews?.(key, fallback, params);
+    };
+
+    const nRes = tickTownNeedsDay(ts, {
+      townKey: town.key,
+      townName: town.name,
+      day,
+      souls: town.souls,
+      workerMap: town.workerMap,
+      env: {
+        foodRatio: supply.ratios.fruit,
+        crisisType: town.crisisType,
+        underSiege: town.underSiege,
+        taxRate: town.taxRate,
+      },
+      neighbors: neighborMeta.filter((m) => m.region === town.region),
+      onMigrate: ctx.onMigrate,
+      onChronicle,
+    });
+    summaries.switched += nRes.switched;
+    summaries.upgraded += nRes.upgraded;
+    summaries.migrated += nRes.migrated;
+
+    const fRes = tickTownFamiliesDay(ts, {
+      townKey: town.key,
+      townName: town.name,
+      day,
+      baseDay: _state.baseDay,
+      souls: town.souls,
+      prosperous: supply.ratios.fruit >= 0.35 && !town.underSiege,
+      onComeOfAge: ctx.onComeOfAge,
+      onElderDeath: ctx.onElderDeath,
+      onChronicle,
+    });
+    summaries.married += fRes.married;
+    summaries.born += fRes.born;
+    summaries.grown += fRes.grown;
+    summaries.succeeded += fRes.succeeded;
+  }
+
+  const cRes = tickSupplyCaravansDay(_state, {
+    day,
+    towns,
+    onDispatch: ctx.onCaravanDispatch,
+    onDeliver: ctx.onCaravanDeliver,
+    onIntercepted: ctx.onCaravanIntercepted,
+    onChronicle: (key, fallback, params) => {
+      pushChronicle(day, '', key, fallback, params);
+      ctx.onNews?.(key, fallback, params);
+    },
+  });
+  summaries.delivered = cRes.delivered;
+  summaries.intercepted = cRes.intercepted;
+  summaries.dispatched = cRes.dispatched;
+
+  return summaries;
+}
+
+/**
+ * Records a resident death caused by combat/slaying and runs succession.
+ * @param {string} townKey
+ * @param {{ residentId: string, residentName: string, job?: string, townName: string, day: number, cause?: 'slain'|'road'|'age' }} info
+ */
+export function noteResidentDeathForAutonomy(townKey, info) {
+  if (!isNpcAutonomyOn()) return null;
+  const ts = ensureTownAutonomy(townKey);
+  return resolveResidentSuccession(ts, {
+    ...info,
+    onChronicle: (key, fallback, params) => pushChronicle(info.day, townKey, key, fallback, params),
+  });
+}
+
+// ── HOMESTEAD / CASTLE ESTATE FAMILIES API ────────────────────────────────────
+
+/** @param {number} homeId */
+export function ensureEstateState(homeId) {
+  const k = String(homeId);
+  if (!_state.estates[k]) {
+    _state.estates[k] = { families: [], lastDay: -1, craftGold: 0 };
+  }
+  return _state.estates[k];
+}
+
+/** @param {number} homeId */
+export function getEstateState(homeId) {
+  return _state.estates[String(homeId)] ?? null;
+}
+
+/** @param {number} homeId */
+export function removeEstateState(homeId) {
+  delete _state.estates[String(homeId)];
+}
+
+/**
+ * Recruits a new autonomous settler family onto a player Homestead or Castle.
+ * @param {any} home
+ * @param {number} day
+ */
+export function recruitEstateFamily(home, day) {
+  if (!isNpcAutonomyOn() || !home) return { ok: false, reason: 'off' };
+  const cap = maxFamiliesForHome(home);
+  if (cap <= 0) return { ok: false, reason: 'no_room_built' };
+  const es = ensureEstateState(home.id);
+  if (es.families.length >= cap) return { ok: false, reason: 'full', cap };
+  const fam = createSettlerFamily(home.id, es.families.length, day);
+  es.families.push(fam);
+  if (es.lastDay < 0) es.lastDay = day;
+  pushChronicle(day, '', 'dff.autonomy.evEstateSettled', 'House {house} settled at your estate.', { house: fam.surname });
+  return { ok: true, family: fam };
+}
+
+/**
+ * Cycles an estate resident's job and returns the updated job id.
+ * @param {number} homeId
+ * @param {string} memberId
+ * @param {string} [nextJob]
+ */
+export function cycleEstateMemberJob(homeId, memberId, nextJob) {
+  const es = getEstateState(homeId);
+  if (!es) return null;
+  for (const fam of es.families) {
+    const m = fam.members.find((/** @type {any} */ x) => x.id === memberId);
+    if (m) return setEstateMemberJob(m, nextJob);
+  }
+  return null;
+}
+
+/**
+ * Collects accumulated craft gold generated by estate families.
+ * @param {number} homeId
+ */
+export function collectEstateCraftGold(homeId) {
+  const es = getEstateState(homeId);
+  if (!es || es.craftGold < 1) return 0;
+  const gold = Math.floor(es.craftGold);
+  es.craftGold = 0;
+  return gold;
+}
+
+/**
+ * Ticks daily production & aging for a homestead/castle's resident families.
+ * @param {any} home
+ * @param {number} day
+ * @param {number} pileMax
+ */
+export function tickEstateAutonomy(home, day, pileMax = 200) {
+  if (!isNpcAutonomyOn() || !home) return null;
+  const es = getEstateState(home.id);
+  if (!es || !es.families.length) return null;
+  return tickHomesteadFamilies(es, home, day, pileMax);
+}
+
+/** Returns active supply caravans involving `townKey` (or all if omitted). @param {string} [townKey] */
+export function getActiveCaravans(townKey) {
+  if (!isNpcAutonomyOn()) return [];
+  if (!townKey) return _state.caravans;
+  return _state.caravans.filter((c) => c.from === townKey || c.to === townKey);
+}
+
+/** Returns recent chronicle events for `townKey` (or global if omitted). @param {string} [townKey] */
+export function getAutonomyChronicle(townKey) {
+  if (!townKey) return _state.chronicle;
+  return _state.chronicle.filter((e) => !e.townKey || e.townKey === townKey);
+}
+
+export { evaluateNpcNeeds, evaluateTownSupply, familySummaryOf, maxFamiliesForHome };
+
+/** @param {string} id */
+function hashId(id) {
+  let h = 2166136261;
+  const s = String(id ?? '');
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}

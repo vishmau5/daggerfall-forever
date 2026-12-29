@@ -13557,3 +13557,48 @@ mystic.cat.foe,Feind
 mystic.cat.self,Selbst
 mystic.cat.world,Welt & Fortbewegung
 mystic.cat.worldShort,Welt
+features.dffNpcAutonomy.title,Autonome NSC-Gesellschaft
+features.dffNpcAutonomy.note,"Stadtbewohner verfolgen Bedürfnisse und wandern aus, heiraten und ziehen Erben für Handwerke groß, betreiben Kaufaufträge und Versorgungskarawanen und siedeln als arbeitende Familien auf deinen Gehöften und Burgen."
+dff.autonomy.evSelfJob,{name} aus {town} nahm eine Arbeit als {job} auf.
+dff.autonomy.evMigrated,"{name} verließ {town}, um in {dest} ein besseres Leben zu suchen."
+dff.autonomy.evMarriage,{a} und {b} heirateten in {town} und gründeten Haus {house}.
+dff.autonomy.evBirth,"Ein Kind, {child}, wurde {a} und {b} in {town} geboren."
+dff.autonomy.evGrown,{child} wurde in {town} volljährig und schloss sich der Arbeiterschaft an.
+dff.autonomy.evSuccession,{heir} erbte das Handwerk ({job}) von {from} in {town}.
+dff.autonomy.evCaravanLost,Eine Versorgungskarawane mit {qty} {good} von {from} nach {to} wurde unterwegs überfallen.
+dff.autonomy.evCaravanArrived,Eine Karawane aus {from} lieferte {qty} {good} nach {to} für {gold} Gold.
+dff.autonomy.evEstateSettled,Haus {house} hat sich auf deinem Anwesen niedergelassen.
+dff.autonomy.gWork,Geht dem Handwerk nach
+dff.autonomy.gFood,Sucht nach Nahrung
+dff.autonomy.gShop,Verbessert persönliche Ausrüstung
+dff.autonomy.gSeek,Sucht Arbeit
+dff.autonomy.gShelter,Sucht Schutz vor Gefahr
+dff.autonomy.gSocial,Besucht Nachbarn
+dff.autonomy.gMigrate,Erwägt wegzuziehen
+dff.autonomy.wpAge,Alter: {age}.
+dff.autonomy.wpHouse,Haus {house}.
+dff.autonomy.wpSpouse,Ehepartner: {name}.
+dff.autonomy.wpKids,Kinder: {list}.
+dff.autonomy.wpHeir,Erbte Handwerk von {name}.
+dff.autonomy.wpGoal,Ziel: {goal}.
+dff.autonomy.selfTag,selbstständig
+dff.autonomy.stFood,Versorgung
+dff.autonomy.stSafe,Sicherheit
+dff.autonomy.shopSupply,Versorgungsangepasste Ladenpreise: {p}%.
+dff.autonomy.boFill,"{what} liefern (sucht {n}, zahlt {g} G je)"
+dff.autonomy.cvLine,{from} -> {to}: {n} {what} (Ankunft Tag {d})
+dff.autonomy.cvNone,Derzeit sind keine Versorgungskarawanen für diese Siedlung unterwegs.
+dff.autonomy.hSupply,Kaufaufträge & Karawanen
+dff.autonomy.boNone,Lokale Vorräte sind stabil — keine dringenden Kaufaufträge.
+dff.autonomy.orderNoGoods,"Bringe Holz oder Erz im Gepäck oder Handwerkslager mit, um diesen Auftrag zu erfüllen."
+dff.autonomy.orderFilled,{n} {what} nach {town} für {g} Gold geliefert.
+dff.autonomy.estateInfo,{name} aus Haus {house} ({job}).
+dff.autonomy.estateReassign,{name} arbeitet jetzt als {job}.
+dff.autonomy.estateNeedRoom,"Baue zuerst Wohnräume, bevor du Familien einlädst."
+dff.autonomy.estateFull,Dein Anwesen kann derzeit keine weiteren Familien aufnehmen.
+dff.autonomy.estateJoined,Haus {house} ist auf dein Anwesen gezogen und hat die Arbeit aufgenommen.
+dff.autonomy.estateGoldGot,"{g} Gold eingesammelt, das deine Anwesensfamilien verdient haben."
+dff.autonomy.estateCount,Ansässige Familien: {n} von {m}
+dff.autonomy.estateInvite,Siedlerfamilie einladen ({g} Gold)
+dff.autonomy.estateCollect,Handwerksgold der Familien einsammeln ({g} Gold)
+dff.autonomy.estateRow,Haus {house} — {jobs}

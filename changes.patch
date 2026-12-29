@@ -1,0 +1,2359 @@
+diff --git a/android/web/android.js b/android/web/android.js
+index 87b095f7a..41d264833 100644
+--- a/android/web/android.js
++++ b/android/web/android.js
+@@ -1349,11 +1349,10 @@
+     'html.dff-travel:not(.dff-editing) #dff-pad,html.dff-travel:not(.dff-editing) #dff-fight,html.dff-travel:not(.dff-editing) #dff-custom,html.dff-travel:not(.dff-editing) #dff-fn,html.dff-travel:not(.dff-editing) #dff-actbtn,html.dff-travel:not(.dff-editing) #dff-mysticbtn,html.dff-travel:not(.dff-editing) #dff-mystic-hud,html.dff-travel:not(.dff-editing) #dff-mystic-pop,html.dff-travel:not(.dff-editing) #dff-mystic-wheel,html.dff-travel:not(.dff-editing) #dff-drawer,html.dff-travel:not(.dff-editing) #dff-pop,html.dff-travel:not(.dff-editing) #dff-slots,html.dff-travel:not(.dff-editing) #dff-wheel,html.dff-travel:not(.dff-editing) #dff-throw-bar,html.dff-travel:not(.dff-editing) #dff-build-bar,html.dff-travel:not(.dff-editing) #dff-place-bar,html.dff-travel:not(.dff-editing) #dff-charge,html.dff-travel:not(.dff-editing) #dff-hud,html.dff-travel:not(.dff-editing) #touch-ui > .dftouch-btn,html.dff-travel:not(.dff-editing) .dfchat button.dfchat-open,html.dff-travel:not(.dff-editing) .dfchat button.dfchat-show,html.dff-travel:not(.dff-editing) .dfchat button.dfchat-social-out,html.dff-travel:not(.dff-editing) .dfchat button.dfchat-here{display:none !important}',
+     'html.dff-travel:not(.dff-editing) #touch-ui > .dff-stick,html.dff-travel:not(.dff-editing) button.town-open{display:none !important}',
+     '#dff-fn,#dff-panel{position:fixed;z-index:2147483000;font:600 13px/1.15 system-ui,sans-serif;',
+-    'color:#e9e4d9;-webkit-user-select:none;user-select:none}',
++    'color:#e9e4d9;-webkit-user-select:none;user-select:none;contain:layout style}',
+     '#dff-fn{left:50%;top:22px;transform:translate(-50%,-50%);',
+     'min-width:52px;height:48px;padding:0 8px;border-radius:14px;border:1px solid rgba(255,255,255,.22);',
+-    'background:rgba(14,16,19,.55);box-shadow:0 2px 8px rgba(0,0,0,.35);',
+-    '-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);',
++    'background:rgba(14,16,19,.72);box-shadow:0 1px 4px rgba(0,0,0,.45);',
+     'opacity:var(--dff-op,.8);color:#eee;font:600 13px/1 system-ui,sans-serif;touch-action:none}',
+     '#dff-fn[aria-expanded=true]{opacity:1;background:rgba(120,120,120,.6)}',
+     '#dff-panel{top:calc(env(safe-area-inset-top,0px) + 42px);left:50%;transform:translateX(-50%);',
+@@ -1401,8 +1400,8 @@
+     '.dff-editing #dff-fn,.dff-editing #dff-fight button,.dff-editing #dff-actbtn,.dff-editing #dff-mysticbtn,.dff-editing #dff-mystic-hud{outline:2px dashed #c08a3e;outline-offset:3px;opacity:1 !important}',
+     // Dedicated on-screen Mystic Arts & Action buttons: styled to match Classic/skinned touch buttons and Controller caps
+     '#dff-mysticbtn,#dff-actbtn{position:fixed;z-index:2147482920;min-width:64px;height:48px;padding:0 10px;',
+-    'border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.55);color:#eee;',
+-    'box-shadow:0 2px 8px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);',
++    'border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.72);color:#eee;',
++    'box-shadow:0 1px 4px rgba(0,0,0,.45);contain:layout style;',
+     'opacity:var(--dff-op,.5);font:600 13px/1.1 system-ui,sans-serif;touch-action:none;',
+     '-webkit-user-select:none;user-select:none;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px}',
+     '#dff-mysticbtn.hit,#dff-mysticbtn.open,#dff-actbtn.hit,#dff-actbtn.open{background:rgba(192,138,62,.75);border-color:#c08a3e;color:#0e1013;opacity:1 !important}',
+@@ -1460,54 +1459,58 @@
+     'html[data-dff-win] #touch-ui [data-dff-key="g_↑"],html[data-dff-win] #touch-ui [data-dff-key="g_↓"],html[data-dff-win] #touch-ui [data-dff-key="g_+"],html[data-dff-win] #touch-ui [data-dff-key="g_−"],html[data-dff-win] #touch-ui [data-dff-key="g_⏎"],html[data-dff-win] #touch-ui [data-dff-key="g_abc"],html[data-dff-win] #touch-ui [data-dff-key="g_✓"],html[data-dff-win] #touch-ui [data-dff-key="g_✕"]{display:none !important}',
+     // ...the pause window's way out: a tap beside it has always closed it - the place says so now
+     '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui #enhanced-pause .px-home.px-over:not(.px-title)::after{content:"\\2715";position:absolute;left:50%;top:calc(8px / var(--dff-menu-z,1));transform:translateX(-50%);width:52px;height:44px;line-height:42px;text-align:center;font-size:19px;color:#f1dfb6;background:rgba(24,20,16,.85);border:2px solid #7d7460;box-sizing:border-box;pointer-events:none}}',
+-    '#dff-mystic-hud{opacity:var(--dff-op,.5);transform-origin:center !important;z-index:2147482890 !important}',
+-    '#dff-mystic-hud .ma-cluster{border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.58);box-shadow:0 2px 8px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}',
+-    '#dff-mystic-hud .ma-wheel-btn{border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(14,16,19,.55)}',
+-    '#dff-mystic-hud .ma-sub{border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(14,16,19,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}',
++    '#dff-mystic-hud{opacity:var(--dff-op,.5);transform-origin:center !important;z-index:2147482890 !important;contain:layout style}',
++    '#dff-mystic-hud .ma-cluster{border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.74);box-shadow:0 1px 4px rgba(0,0,0,.45)}',
++    '#dff-mystic-hud .ma-wheel-btn{border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(14,16,19,.72)}',
++    '#dff-mystic-hud .ma-sub{border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(14,16,19,.76)}',
+     '#dff-mystic-hud:has(.ma-slot:active,.ma-wheel-btn:active){opacity:1 !important}',
+     'html.dff-menu:not(.dff-editing) #dff-mystic-hud,html.dff-tactical #dff-mystic-hud,html.dff-dialhold #dff-mystic-hud{display:none !important}',
+     '#dff-panel.open~#dff-mystic-hud,body:has(#dff-panel.open) #dff-mystic-hud{display:none !important}',
+     '.dff-editing #dff-mystic-hud{display:flex !important;pointer-events:auto !important;touch-action:none !important}',
+     '.dff-editing #dff-mystic-hud *{pointer-events:none !important}',
+     '#dff-mystic-wheel{z-index:2147483170 !important}',
+-    '#dff-mystic-pop{display:none;position:fixed;left:50%;top:50%;z-index:2147483160;width:min(270px,74vw);max-height:66vh;',
+-    'flex-direction:column;overflow:hidden;border-radius:12px;background:rgba(12,15,20,.9);',
+-    'border:1px solid #c08a3e88;box-shadow:0 6px 20px rgba(0,0,0,.65);-webkit-backdrop-filter:blur(6px);',
+-    'backdrop-filter:blur(6px);color:#e9e4d9;font:600 12px/1.15 system-ui,sans-serif;',
++    '#dff-mystic-pop{display:none;position:fixed;left:50%;top:50%;z-index:2147483160;width:min(310px,82vw);max-height:70vh;',
++    'flex-direction:column;overflow:hidden;border-radius:12px;background:rgba(12,15,20,.95);contain:layout style;',
++    'border:1px solid #c08a3e88;box-shadow:0 4px 12px rgba(0,0,0,.6);',
++    'color:#e9e4d9;font:600 12px/1.15 system-ui,sans-serif;',
+     '-webkit-user-select:none;user-select:none;touch-action:none;transition:opacity 100ms ease}',
+     'html.dff-mystic-pop-open.dff-ingame:not(.dff-menu):not(.dff-editing):not(.dff-tactical) #dff-mystic-pop{display:flex}',
+     'html.dff-mystic-aiming #dff-mystic-pop{opacity:.12;pointer-events:none}',
+-    '#dff-mystic-pop .hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-bottom:1px solid #2b323b}',
++    '#dff-mystic-pop .hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-bottom:1px solid #2b323b;flex:none}',
+     '#dff-mystic-pop .hd span{color:#e6c07b;font:700 11px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}',
+     '#dff-mystic-pop .hd .x{width:40px;height:40px;border-radius:8px;border:1px solid #2b323b;background:#171b21;color:#cfc8b8;font:700 13px/1 system-ui,sans-serif;touch-action:none}',
+-    '#dff-mystic-pop .sec{padding:6px 6px 2px;color:#8ccbb9;font:700 10px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}',
+-    '#dff-mystic-pop .sec.seize{color:#e0b86b}',
+-    '#dff-mystic-pop .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:4px 6px 6px}',
++    '#dff-mystic-pop .tabs{display:flex;gap:4px;padding:6px 6px 2px;flex:none}',
++    '#dff-mystic-pop .tabs button{flex:1;min-height:38px;padding:4px 6px;border-radius:8px;border:1px solid #2b323b;background:#171b21;color:#b8b0a0;font:700 11px/1.1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;touch-action:none}',
++    '#dff-mystic-pop .tabs button.on.foe{background:#662d25;border-color:#e47a66;color:#ffeae4}',
++    '#dff-mystic-pop .tabs button.on.self{background:#1f4e3c;border-color:#69d8a8;color:#e6fff4}',
++    '#dff-mystic-pop .tabs button.on.world{background:#1f435a;border-color:#82cef4;color:#e8f7ff}',
++    '#dff-mystic-pop .body{overflow:auto;flex:1;min-height:0}',
++    '#dff-mystic-pop .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:5px 6px 6px}',
+     '#dff-mystic-pop .g button{min-height:42px;padding:5px 6px;border-radius:8px;border:1px solid #2b323b;background:#171b21;',
+     'color:#e9e4d9;font:600 12px/1.15 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none}',
+     '#dff-mystic-pop .g button.wide{grid-column:1/-1}',
+     '#dff-mystic-pop .g button small{font:400 10px/1.1 system-ui,sans-serif;color:#9a9486}',
+     '#dff-mystic-pop .g button.hit{background:#c08a3e;border-color:#f3d27a;color:#0e1013}',
+     '#dff-mystic-pop .g button.hit small{color:#261b0b}',
+-    '#dff-mystic-pop .hint{padding:0 8px 6px;color:#9a9486;font:400 10px/1.25 system-ui,sans-serif;text-align:center}',
++    '#dff-mystic-pop .hint{padding:2px 8px 6px;color:#9a9486;font:400 10px/1.25 system-ui,sans-serif;text-align:center;flex:none}',
+     // Dedicated on-screen Action button visibility rules + compact Minions / Transport tabbed drawer
+     'html.dff-menu:not(.dff-editing) #dff-actbtn,html.dff-tactical #dff-actbtn,html.dff-dialhold #dff-actbtn{display:none !important}',
+     '#dff-panel.open~#dff-actbtn{display:none !important}',
+     '#dff-drawer{display:none;position:fixed;left:50%;top:50%;z-index:2147483160;width:min(290px,76vw);max-height:62vh;',
+-    'flex-direction:column;overflow:hidden;border-radius:12px;background:rgba(12,14,19,.88);',
+-    'border:1px solid #c08a3e77;box-shadow:0 6px 20px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);',
+-    'backdrop-filter:blur(6px);color:#e9e4d9;font:600 12px/1.15 system-ui,sans-serif;',
++    'flex-direction:column;overflow:hidden;border-radius:12px;background:rgba(12,14,19,.94);contain:layout style;',
++    'border:1px solid #c08a3e77;box-shadow:0 4px 12px rgba(0,0,0,.6);',
++    'color:#e9e4d9;font:600 12px/1.15 system-ui,sans-serif;',
+     '-webkit-user-select:none;user-select:none;touch-action:none}',
+     'html.dff-drawer-open.dff-ingame:not(.dff-menu):not(.dff-editing):not(.dff-tactical) #dff-drawer{display:flex}',
+     '#dff-drawer .hd{display:flex;align-items:center;gap:4px;padding:6px;border-bottom:1px solid #2b323b;flex:none}',
+-    '#dff-drawer .tab{flex:1;height:30px;padding:0 8px;border-radius:8px;border:1px solid #2b323b;',
++    '#dff-drawer .tab{flex:1;min-height:40px;padding:0 8px;border-radius:8px;border:1px solid #2b323b;',
+     'background:#171b21;color:#9a9486;font:600 12px/1 system-ui,sans-serif;touch-action:none}',
+     '#dff-drawer .tab.on{background:#c08a3e;border-color:#c08a3e;color:#0e1013}',
+-    '#dff-drawer .x{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid #2b323b;',
++    '#dff-drawer .x{flex:none;width:40px;height:40px;border-radius:8px;border:1px solid #2b323b;',
+     'background:#171b21;color:#cfc8b8;font:700 13px/1 system-ui,sans-serif;touch-action:none}',
+     '#dff-drawer .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:6px;',
+     'overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}',
+-    '#dff-drawer .g button{min-height:36px;padding:4px 6px;border-radius:8px;border:1px solid #2b323b;',
++    '#dff-drawer .g button{min-height:42px;padding:4px 6px;border-radius:8px;border:1px solid #2b323b;',
+     'background:#171b21;color:#e2d9bd;font:500 12px/1.15 system-ui,sans-serif;text-align:center;touch-action:none}',
+     '#dff-drawer .g button.hit{background:#c08a3e;border-color:#f3d27a;color:#0e1013}',
+     '#dff-throw-bar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 52px);',
+@@ -1521,8 +1524,8 @@
+     // Bunnyfall #33 Android feedback: heavy swing charge bar under crosshair + button glow + dodge i-frame glow
+     '#dff-charge{position:fixed;left:50%;top:54%;transform:translateX(-50%);width:76px;height:6px;border-radius:4px;',
+     'background:rgba(14,16,19,.72);border:1px solid rgba(217,165,72,.55);overflow:hidden;pointer-events:none;',
+-    'z-index:2147482850;display:none;box-shadow:0 1px 4px rgba(0,0,0,.6)}',
+-    '#dff-charge i{display:block;width:100%;height:100%;transform-origin:left center;transform:scaleX(0);',
++    'z-index:2147482850;display:none;contain:layout style paint;box-shadow:0 1px 4px rgba(0,0,0,.6)}',
++    '#dff-charge i{display:block;width:100%;height:100%;transform-origin:left center;transform:scaleX(0);will-change:transform;',
+     'background:linear-gradient(90deg,#c08a3e,#f5d77f)}',
+     '#dff-charge.ready{border-color:#ffd678}#dff-charge.full{border-color:#fff2a6;box-shadow:0 0 8px rgba(255,214,120,.8)}',
+     '#dff-charge.full i{background:linear-gradient(90deg,#ffd678,#fff7c4)}',
+@@ -1543,8 +1546,8 @@
+     '#dff-grid .slider input{flex:1;accent-color:#c08a3e;touch-action:none;height:32px}',
+     '#dff-grid .slider output{flex:none;width:44px;text-align:right;color:#9a9486;font-weight:400}',
+     '#dff-custom button{position:fixed;z-index:2147482900;min-width:64px;height:48px;padding:0 10px;',
+-    'border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.55);color:#eee;',
+-    'box-shadow:0 2px 8px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);',
++    'border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.72);color:#eee;',
++    'box-shadow:0 1px 4px rgba(0,0,0,.45);contain:layout style;',
+     'opacity:var(--dff-op,.8);font:600 13px/1.1 system-ui,sans-serif;touch-action:none;',
+     '-webkit-user-select:none;user-select:none;display:flex;flex-direction:column;',
+     'align-items:center;justify-content:center;gap:2px}',
+@@ -1630,8 +1633,8 @@
+     '#dff-pad button::before,html.dff-pad #dff-actbtn::before,html.dff-pad #dff-mysticbtn::before{content:"";position:absolute;inset:-4px}',
+     // ...the Akaviri rings at a thumb's size whatever the HUD's scale, their word close under them
+     'html.dff-fit #dff-mystic-hud{transform:none !important;gap:3px;align-items:center}',
+-    'html.dff-fit #dff-mystic-hud .ma-shout{position:absolute;left:0;right:0;top:63px;margin:0 9px}',
+-    'html.dff-fit #dff-mystic-hud .ma-sub{max-width:176px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}',
++    'html.dff-fit #dff-mystic-hud .ma-shout{position:absolute;left:0;right:0;top:57px;margin:0 9px}',
++    'html.dff-fit #dff-mystic-hud .ma-sub{max-width:216px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}',
+     // ...and the HUD's own pieces in the free middle column, none under a button. One the player moved (Alt+U) stays his.
+     'html.dff-fit .hud .hud-compass:not([data-hm-len]){width:min(520px,60vw,calc(var(--dff-mid) / var(--hud-scale,1)))}',
+     'html.dff-fit .hud .hud-bottom{transform:translateX(-50%) scale(min(var(--hud-scale),var(--dff-hb)))}',
+@@ -1706,7 +1709,7 @@
+     'html.dff-slots-open #dff-slots{display:flex}',
+     // update 132: the dedicated boxes, in the compass rose's look
+     // update 132/134: the boxes, minimal - a dim glass card by the button, plain words, a gold wash when pressed
+-    '#dff-pop{display:none;position:fixed;left:50%;top:50%;z-index:2147483150;max-width:min(460px,60vw);max-height:80vh;overflow:auto;padding:6px;background:rgba(10,12,17,.86);border-radius:12px;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);touch-action:none}',
++    '#dff-pop{display:none;position:fixed;left:50%;top:50%;z-index:2147483150;max-width:min(460px,60vw);max-height:80vh;overflow:auto;padding:6px;background:rgba(10,12,17,.92);border-radius:12px;contain:layout style;touch-action:none}',
+     'html.dff-pop-open #dff-pop{display:block}',
+     '#dff-pop .h{color:#8a826c;font:600 9px/1 system-ui,sans-serif;letter-spacing:.25em;text-transform:uppercase;margin:4px 6px 4px}',
+     '#dff-pop .g{display:grid;grid-template-columns:repeat(2,minmax(92px,1fr));gap:2px;margin-bottom:4px}',
+@@ -1716,7 +1719,7 @@
+     '#dff-pop .x{display:none}',
+     // update 133: with the controller on, the Tool button goes (the Console button's box opens the tools); the panel closes itself
+     'html.dff-pad:not(.dff-editing) #dff-fn{display:none !important}',
+-    '#dff-panel-x{position:absolute;right:6px;top:6px;width:40px;height:36px;border:0;border-radius:10px;background:rgba(14,16,19,.8);color:#eee;font:700 16px/1 system-ui,sans-serif;z-index:2}',
++    '#dff-panel-x{position:absolute;right:6px;top:6px;width:42px;height:40px;border:0;border-radius:10px;background:rgba(14,16,19,.8);color:#eee;font:700 16px/1 system-ui,sans-serif;z-index:2}',
+     '#dff-panel #dff-tabs{margin-right:52px}',   // PANEL-TABS: the tabs end before the X, not under it
+     '#dff-slots .slot{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:2px solid #3a342c;background:rgba(40,44,52,.9);color:#c5bda2;font:700 16px/1 system-ui,sans-serif;text-shadow:1px 1px 0 #000}',
+     '#dff-slots .slot.on{border-color:#f3ef2c;color:#f3ef2c;background:rgba(93,77,12,.6);box-shadow:0 0 0 2px #5d4d0c}',
+@@ -3003,7 +3006,10 @@
+         var b = document.createElement('button');
+         b.type = 'button';
+         b.className = on ? 'on' : '';
+-        b.innerHTML = label + '<small>' + sub + '</small>';
++        b.appendChild(document.createTextNode(String(label || '')));
++      var subEl = document.createElement('small');
++      subEl.textContent = String(sub || '');
++      b.appendChild(subEl);
+         b.addEventListener('click', act);
+         grid.appendChild(b);
+       }
+@@ -3982,7 +3988,10 @@
+       var b = document.createElement('button');
+       b.type = 'button';
+       if (wide) b.className = 'wide';
+-      b.innerHTML = label + '<small>' + sub + '</small>';
++      b.appendChild(document.createTextNode(String(label || '')));
++      var subEl = document.createElement('small');
++      subEl.textContent = String(sub || '');
++      b.appendChild(subEl);
+       var lookAt = null;
+       b.addEventListener('pointerdown', function (e) {
+         e.preventDefault();
+@@ -4016,6 +4025,7 @@
+       b.addEventListener('lostpointercapture', rel);
+       return b;
+     }
++    var mysticPopTab = 'foe';
+     function renderMysticPop() {
+       mysticPop.innerHTML = '';
+       var hd = document.createElement('div');
+@@ -4029,36 +4039,59 @@
+       hd.appendChild(sp); hd.appendChild(cx);
+       mysticPop.appendChild(hd);
+ 
+-      var cds = { 'meridian-touch': 0, 'celestial-seize': 0 };
+-      try { if (globalThis.__dffMysticArts && typeof globalThis.__dffMysticArts.cooldowns === 'function') cds = globalThis.__dffMysticArts.cooldowns() || cds; } catch (e) { }
+-      var mCd = cds['meridian-touch'] > 0.05 ? ' (' + cds['meridian-touch'].toFixed(1) + 's)' : '';
+-      var sCd = cds['celestial-seize'] > 0.05 ? ' (' + cds['celestial-seize'].toFixed(1) + 's)' : '';
+-
+-      var s1 = document.createElement('div');
+-      s1.className = 'sec';
+-      s1.textContent = 'Akaviri Art' + mCd;
+-      mysticPop.appendChild(s1);
+-      var g1 = document.createElement('div');
+-      g1.className = 'g';
+-      g1.appendChild(makeMysticHoldBtn('Stillpoint', 'Freeze / Stagger', 'meridian-touch', 'immobilize', false));
+-      g1.appendChild(makeMysticHoldBtn('Vital Break', 'Heavy Burst', 'meridian-touch', 'vital-break', false));
+-      g1.appendChild(makeMysticHoldBtn('Qi Seal', 'Silence & Calm', 'meridian-touch', 'calm-seal', true));
+-      mysticPop.appendChild(g1);
+-
+-      var s2 = document.createElement('div');
+-      s2.className = 'sec seize';
+-      s2.textContent = 'Celestial Seize' + sCd;
+-      mysticPop.appendChild(s2);
+-      var g2 = document.createElement('div');
+-      g2.className = 'g';
+-      g2.appendChild(makeMysticHoldBtn('Celestial Seize', 'Pull Loot / Disarm / Pickpocket', 'celestial-seize', null, true));
++      var ma = globalThis.__dffMysticArts;
++      var cats = null;
++      try { if (ma && typeof ma.categories === 'function') cats = ma.categories(); } catch (e) { }
++      if (!Array.isArray(cats) || !cats.length) {
++        cats = [
++          { id: 'foe', name: 'Foe', shortName: 'Foe', items: [
++            { id: 'immobilize', artId: 'meridian-touch', acuId: 'immobilize', name: 'Stillpoint', tag: 'IMMOBILIZE', cd: 0 },
++            { id: 'vital-break', artId: 'meridian-touch', acuId: 'vital-break', name: 'Vital Break', tag: 'STAGGER BREAK', cd: 0 },
++            { id: 'calm-seal', artId: 'meridian-touch', acuId: 'calm-seal', name: 'Qi Seal', tag: 'SILENCE / CALM', cd: 0 },
++          ] },
++          { id: 'self', name: 'Self', shortName: 'Self', items: [
++            { id: 'serene-breeze', artId: 'meridian-touch', acuId: 'serene-breeze', name: 'Serene Breeze', tag: 'CLEANSE', cd: 0 },
++          ] },
++          { id: 'world', name: 'World & Traversal', shortName: 'World', items: [
++            { id: 'grapple', artId: 'meridian-touch', acuId: 'grapple', name: 'Grappling Hook', tag: 'GRAPPLE', cd: 0 },
++            { id: 'celestial-seize', artId: 'celestial-seize', acuId: null, name: 'Celestial Seize', tag: 'PULL · DISARM · SEIZE', cd: 0 },
++          ] },
++        ];
++      }
++      var curCat = cats.find(function (c) { return c.id === mysticPopTab; }) || cats[0];
++      mysticPopTab = curCat.id;
++
++      var tabs = document.createElement('div');
++      tabs.className = 'tabs';
++      cats.forEach(function (c) {
++        var tb = document.createElement('button');
++        tb.type = 'button';
++        tb.className = c.id + (c.id === curCat.id ? ' on' : '');
++        tb.textContent = c.shortName || c.name;
++        tb.addEventListener('pointerup', function (e) {
++          e.stopPropagation();
++          mysticPopTab = c.id;
++          renderMysticPop();
++        });
++        tabs.appendChild(tb);
++      });
++      mysticPop.appendChild(tabs);
++
++      var body = document.createElement('div');
++      body.className = 'body';
++      var grid = document.createElement('div');
++      grid.className = 'g';
++      curCat.items.forEach(function (it, idx) {
++        var sub = it.cd > 0.05 ? (it.tag + ' · ' + Math.ceil(it.cd) + 's') : it.tag;
++        var wide = curCat.items.length % 2 === 1 && idx === curCat.items.length - 1;
++        grid.appendChild(makeMysticHoldBtn(it.name, sub, it.artId, it.acuId, wide));
++      });
+       var wb = document.createElement('button');
+       wb.type = 'button'; wb.className = 'wide';
+-      wb.innerHTML = 'Mystic Radial Wheel<small>open WWM 4-way wheel</small>';
++      wb.innerHTML = 'Full 3-Part Panel<small>Foe · Self · World & Traversal</small>';
+       wb.addEventListener('pointerup', function (e) {
+         e.stopPropagation();
+         closeMysticPop();
+-        var ma = globalThis.__dffMysticArts;
+         if (ma && typeof ma.openWheel === 'function') {
+           try { ma.openWheel(); } catch (err) { }
+         } else {
+@@ -4066,8 +4099,9 @@
+           down(wk); setTimeout(function () { up(wk); }, 280);
+         }
+       });
+-      g2.appendChild(wb);
+-      mysticPop.appendChild(g2);
++      grid.appendChild(wb);
++      body.appendChild(grid);
++      mysticPop.appendChild(body);
+ 
+       var hint = document.createElement('div');
+       hint.className = 'hint';
+@@ -5188,7 +5222,8 @@
+       removeCustom(key);
+     });
+ 
+-    function bindMysticHud() {
++    function bindMysticHud(force) {
++      if (!force && movable.mystichud && movable.mystichud.isConnected) return;
+       var mh = document.getElementById('dff-mystic-hud');
+       if (!mh) return;
+       if (movable.mystichud !== mh) {
+@@ -5202,7 +5237,7 @@
+     function setEditing(on) {
+       editing = on;
+       document.documentElement.classList.toggle('dff-editing', on);
+-      if (on) { resetTrigChord(); bindMysticHud(); toggle(false); closeMysticPop(); }
++      if (on) { resetTrigChord(); bindMysticHud(true); toggle(false); closeMysticPop(); }
+       else { select(null); saveLayout(); probePt = null; }
+       refreshFight();
+     }
+@@ -5222,7 +5257,7 @@
+       clearInterval(hudTimer);
+       if (on) {
+         hud.textContent = statusText();
+-        hudTimer = setInterval(function () { hud.textContent = statusText(); }, 1000);
++        hudTimer = setInterval(function () { if (!document.hidden) hud.textContent = statusText(); }, 1000);
+       }
+     }
+     setHud(hudOn);
+@@ -5254,8 +5289,16 @@
+       '\u263A': { underMenu: true }
+     };
+     // NET-BTN: the chat box's buttons join the layout editor as the game's own do. Built anew with each scene.
+-    function tuneNetButtons() {
+-      var chat = document.querySelector('.dfchat');
++    var cachedChat = null, cachedTravel = null, stackDirty = true;
++    window.addEventListener('resize', function () { stackDirty = true; }, { passive: true });
++    function getChatEl(dirty) {
++      if (cachedChat && cachedChat.isConnected) return cachedChat;
++      if (!dirty && cachedChat === null) return null;
++      cachedChat = document.querySelector('.dfchat');
++      return cachedChat;
++    }
++    function tuneNetButtons(dirty) {
++      var chat = getChatEl(dirty);
+       if (!chat) return;
+       var open = chat.querySelector('.dfchat-open'), show = chat.querySelector('.dfchat-show');
+       [['n_chat', open && show ? [open, show] : [open || show]], ['n_social', [chat.querySelector('.dfchat-social-out')]], ['n_here', [chat.querySelector('.dfchat-here')]]].forEach(function (n) {
+@@ -5366,8 +5409,8 @@
+     }
+ 
+     // MENU-FIT: the window of the game's new skin that is up, by kind ('' none: one of its old screens, or no window)
+-    var lastWin = '';
+-    function shownNode(n) { return !!n && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden'; }
++    var lastWin = '', prevMenuForWin = false;
++    function shownNode(n) { return !!n && n.isConnected && n.style.display !== 'none' && !n.hidden && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden'; }
+     function windowUp() {
+       if (shownNode(document.getElementById('enhanced-travelmap'))) return 'map';
+       if (shownNode(document.getElementById('enhanced-pause'))) return 'pause';
+@@ -5407,8 +5450,10 @@
+     // The open chat box and the Social panel are menus too: the controls under them stand aside, so taps reach them.
+     // PHONE-FIT: the chat's last lines stand under what stands over them in the middle column's left
+     var chatTop = '';
+-    function fitStack() {
+-      if (!layout.fit || !padOn() || !document.querySelector('.dfchat')) return;
++    function fitStack(dirty) {
++      if (!dirty && !stackDirty) return;
++      if (!layout.fit || !padOn() || !getChatEl(dirty)) { stackDirty = false; return; }
++      stackDirty = false;
+       var y = 46 * fitUnit();
+       ['.dfparty', '.evhud'].forEach(function (q) {
+         var e = document.querySelector(q);
+@@ -5419,14 +5464,21 @@
+       var t = Math.round(y) + 'px';
+       if (t !== chatTop) { chatTop = t; document.documentElement.style.setProperty('--dff-chat-top', t); }
+     }
+-    function chatUp() {
+-      return !!document.querySelector('.dfchat[data-state="open"]:not([data-hidden="1"]) .dfchat-box, .dfsocial[data-open="1"]');
++    function chatUp(dirty) {
++      var chat = getChatEl(dirty);
++      if (chat && chat.dataset.state === 'open' && chat.dataset.hidden !== '1' && chat.querySelector('.dfchat-box')) return true;
++      return !!document.querySelector('.dfsocial[data-open="1"]');
+     }
+     // ANDROID-UI: a card table's panel or the lock-picking window is up: the screen is the game's, its frame rate kept.
+     var atTable = false;
+     var travelling = false;
+-    function refreshTravel() {
+-      var bar = document.querySelector('#enhanced-travel > .travelpanel-bar'), on = !!bar && !/ hidden/.test(bar.className) && bar.style.display !== 'none';
++    function refreshTravel(dirty) {
++      if (!cachedTravel || !cachedTravel.isConnected) {
++        if (!dirty) { if (travelling) { travelling = false; globalThis.__dffTravel = false; document.documentElement.classList.remove('dff-travel'); } return; }
++        cachedTravel = document.getElementById('enhanced-travel');
++      }
++      var bar = cachedTravel ? cachedTravel.querySelector(':scope > .travelpanel-bar') : null;
++      var on = !!bar && !/ hidden/.test(bar.className) && bar.style.display !== 'none';
+       if (on === travelling) return;
+       travelling = on;
+       globalThis.__dffTravel = on;
+@@ -5442,10 +5494,11 @@
+     var inGame = false, bodyDirty = true;
+     function gameUp() { return !!document.getElementById('touch-ui') && !!document.querySelector('.dfcards,.dfiliac,.dfgambit,#lockpick-host'); }
+     // each of them stands on the body: hidden as it opens, not at the next 300 ms look
+-    new MutationObserver(function () { bodyDirty = true; refreshTable(gameUp()); }).observe(document.body, { childList: true });
++    new MutationObserver(function () { bodyDirty = true; stackDirty = true; refreshTable(gameUp()); }).observe(document.body, { childList: true });
+     function refreshInGame() {
+       if (document.hidden) return;
+-      var touchUi = bodyDirty || !watchedTouchUi || !watchedTouchUi.isConnected ? document.getElementById('touch-ui') : watchedTouchUi;
++      var dirty = bodyDirty;
++      var touchUi = dirty || !watchedTouchUi || !watchedTouchUi.isConnected ? document.getElementById('touch-ui') : watchedTouchUi;
+       bodyDirty = false;
+       if (touchUi !== watchedTouchUi) {
+         if (touchUiObs) { touchUiObs.disconnect(); touchUiObs = null; }
+@@ -5457,7 +5510,7 @@
+           touchUiObs.observe(touchUi, { childList: true });
+         }
+       }
+-      if (touchUi) { tuneNetButtons(); fitStack(); }
++      if (touchUi) { tuneNetButtons(dirty); fitStack(dirty); }
+       if (touchUi && touchUiDirty) {
+         touchUiDirty = false;
+         tuneGameTouch(touchUi);
+@@ -5476,10 +5529,10 @@
+         var mt = modeBtnEl.textContent || '';
+         if (mt !== lastModeTxt) { lastModeTxt = mt; setIcon(modeBtnEl, iconOf('g_mode', modeBtnEl)); }
+       }
+-      bindMysticHud();
++      if (dirty || editing) bindMysticHud(false);
+       refreshTactical();
+       if (padForCoop !== !!globalThis.__dffPrivateServer) { padForCoop = !padForCoop; paintPad(); }
+-      var loading = document.body.classList.contains('ld-up') || !!document.getElementById('enhanced-loading');
++      var loading = document.body.classList.contains('ld-up') || (dirty && !!document.getElementById('enhanced-loading'));
+       if (document.documentElement.classList.contains('dff-loading') !== loading) {
+         document.documentElement.classList.toggle('dff-loading', loading);
+         if (loading) {
+@@ -5488,8 +5541,9 @@
+           latchers.forEach(function (f) { f(); });
+         }
+       }
+-      var menu = !!touchUi && !editing && !panel.classList.contains('open') && (gameMenuOpen(touchUi) || chatUp());
+-      var win = menu ? windowUp() : '';
++      var menu = !!touchUi && !editing && !panel.classList.contains('open') && (gameMenuOpen(touchUi) || chatUp(dirty));
++      var win = menu ? (dirty || !prevMenuForWin || !lastWin ? windowUp() : lastWin) : '';
++      prevMenuForWin = menu;
+       if (win !== lastWin) {
+         lastWin = win;
+         if (win) document.documentElement.setAttribute('data-dff-win', win); else document.documentElement.removeAttribute('data-dff-win');
+@@ -5498,8 +5552,8 @@
+         document.documentElement.classList.toggle('dff-menu', menu);
+         if (menu) { closeMysticPop(); latchers.forEach(function (f) { f(); }); }
+       }
+-      refreshTable(gameUp());
+-      refreshTravel();
++      if (dirty) refreshTable(gameUp());
++      refreshTravel(dirty);
+       var prevMenuUp = menuUpNow;
+       menuUpNow = menu || panel.classList.contains('open');
+       if (menuUpNow) { closeMysticPop(); }
+@@ -5610,7 +5664,7 @@
+     // Update 57: the weapon kit meter (Edge, Fury, Daze, Focus, Momentum, Seals) under the crosshair. Read 3 times a
+     // second and written only when it changes, so it costs nothing while it shows nothing.
+     var kitStrip = document.createElement('div');
+-    kitStrip.style.cssText = 'position:fixed;left:50%;top:58%;transform:translateX(-50%);z-index:5;pointer-events:none;' +
++    kitStrip.style.cssText = 'position:fixed;left:50%;top:58%;transform:translateX(-50%);z-index:5;pointer-events:none;contain:layout style paint;' +
+       'font:bold 12px sans-serif;color:#f0d890;text-shadow:0 0 3px #000,0 0 2px #000;white-space:nowrap;display:none';
+     document.body.appendChild(kitStrip);
+     var kitLast = '';
+@@ -5631,7 +5685,7 @@
+     var chargeFill = document.createElement('i');
+     chargeEl.appendChild(chargeFill);
+     document.body.appendChild(chargeEl);
+-    var bf33PrevReady = false, bf33PrevFull = false, bf33PrevEvaded = -1, bf33WasShown = false, bf33WasIframe = false;
++    var bf33PrevReady = false, bf33PrevFull = false, bf33PrevEvaded = -1, bf33WasShown = false, bf33WasIframe = false, bf33LastCharge = '';
+     function bf33ButtonsFor(target) {
+       var out = [];
+       if (target === 'SwingWeapon' && movable.atk) out.push(movable.atk);
+@@ -5643,7 +5697,7 @@
+     }
+     setInterval(function () {
+       if (document.hidden || !inGame || menuUpNow) {
+-        if (bf33WasShown) { bf33WasShown = false; chargeEl.style.display = 'none'; }
++        if (bf33WasShown) { bf33WasShown = false; bf33LastCharge = ''; chargeEl.style.display = 'none'; }
+         if (bf33PrevReady || bf33PrevFull) {
+           bf33PrevReady = bf33PrevFull = false;
+           bf33ButtonsFor('SwingWeapon').forEach(function (el) { el.classList.remove('dff-heavy-ready', 'dff-heavy-full'); });
+@@ -5660,11 +5714,16 @@
+       var showCharge = st.charge > 0.02;
+       if (showCharge) {
+         if (!bf33WasShown) { bf33WasShown = true; chargeEl.style.display = 'block'; }
+-        chargeFill.style.transform = 'scaleX(' + Math.max(0.02, Math.min(1, st.charge)).toFixed(3) + ')';
++        var scaleVal = Math.max(0.02, Math.min(1, st.charge)).toFixed(3);
++        if (scaleVal !== bf33LastCharge) {
++          bf33LastCharge = scaleVal;
++          chargeFill.style.transform = 'scaleX(' + scaleVal + ')';
++        }
+         chargeEl.classList.toggle('ready', !!st.heavyReady);
+         chargeEl.classList.toggle('full', !!st.heavyFull);
+       } else if (bf33WasShown) {
+         bf33WasShown = false;
++        bf33LastCharge = '';
+         chargeEl.style.display = 'none';
+         chargeEl.classList.remove('ready', 'full');
+       }
+diff --git a/src/assets/branding/daggerfall-ultimate.webp b/src/assets/branding/daggerfall-ultimate.webp
+index 32c11daec..4f1351adf 100644
+Binary files a/src/assets/branding/daggerfall-ultimate.webp and b/src/assets/branding/daggerfall-ultimate.webp differ
+diff --git a/src/buildTag.js b/src/buildTag.js
+index 4edf75516..f2424e25e 100644
+--- a/src/buildTag.js
++++ b/src/buildTag.js
+@@ -1,2 +1,2 @@
+-export const BUILD_TAG = '569741784802';
+-export const UPDATE = '0.2.93';
++export const BUILD_TAG = 'e54fe50f35ac';
++export const UPDATE = null;
+diff --git a/src/combat/mysticArts.js b/src/combat/mysticArts.js
+index 9532fa5b8..15bf2ee5d 100644
+--- a/src/combat/mysticArts.js
++++ b/src/combat/mysticArts.js
+@@ -18,7 +18,7 @@ import { sparedByPlayer } from './friendlyFire.js';
+ import { hasCrimeWitness } from '../systems/witnesses.js';
+ import { t } from '../systems/textManager.js';
+ import { MYSTIC_FORMS, isMysticForm, formProfile, executeForm, staggerFoe } from './mysticForms.js';   // MYSTIC-FORMS
+-import { MYSTIC_POWERS, isMysticPower, powerIsSelf, powerProfile, executePower } from './mysticPowers.js';   // MYSTIC-POWERS
++import { MYSTIC_POWERS, isMysticPower, powerIsSelf, powerProfile, executePower, wingsLive } from './mysticPowers.js';   // MYSTIC-POWERS
+ 
+ export const MYSTIC_ARTS_PREF_KEY = 'dffMysticArts';
+ export const MYSTIC_ART_ACTION = 'MysticArt';
+@@ -472,11 +472,15 @@ export function executeMeridianTouch({
+   pitch = 0,
+   unaware = undefined,
+ }) {
+-  if (isMysticPower(acupointId)) {   // MYSTIC-POWERS: paid for once it is done - a leap refused costs nothing
++  if (isMysticPower(acupointId)) {   // MYSTIC-POWERS: paid for once it is done - a leap refused costs nothing; folding Crow Wings is free
+     const foe = target?.foe ?? null;
+-    if (!entity || (!powerIsSelf(acupointId, { pitch, motor }) && !isValidMysticFoe(foe, { shared: true }))) return { ok: false, message: t('mystic.msg.noTarget', 'No valid target in sight.') };
+-    const profile = computeMeridianProfile(entity, acupointId, foe), afford = canPayMysticCost(entity, profile);
+-    if (!afford.ok) return { ok: false, message: afford.reason };
++    const foldingWings = acupointId === 'crow-wings' && wingsLive();
++    if (!entity || (!foldingWings && !powerIsSelf(acupointId, { pitch, motor }) && !isValidMysticFoe(foe, { shared: true }))) return { ok: false, message: t('mystic.msg.noTarget', 'No valid target in sight.') };
++    const profile = computeMeridianProfile(entity, acupointId, foe);
++    if (!foldingWings) {
++      const afford = canPayMysticCost(entity, profile);
++      if (!afford.ok) return { ok: false, message: afford.reason };
++    }
+     const res = executePower({ entity, target, profile, foes: mysticCrowd(foes, foe), everyone: foes, boss: isMysticBossOrSpecial, door, playerFeet, motor, yaw, pitch, unaware });
+     if (res.ok && !res.refundAll) payMysticCost(entity, profile, drainFatigue);
+     return res;
+diff --git a/src/combat/mysticArtsRig.js b/src/combat/mysticArtsRig.js
+index f8347a4ca..7ba32b922 100644
+--- a/src/combat/mysticArtsRig.js
++++ b/src/combat/mysticArtsRig.js
+@@ -20,9 +20,14 @@ import {
+   isMysticBossOrSpecial,
+ } from './mysticArts.js';
+ import { stepWhirl, MIST } from './mysticForms.js';   // MYSTIC-FORMS
+-import { isMysticPower, powerIsSelf, stepPowers, resetPowers } from './mysticPowers.js';   // MYSTIC-POWERS
++import { isMysticPower, powerIsSelf, stepPowers, resetPowers, wingsLive } from './mysticPowers.js';   // MYSTIC-POWERS
+ import { foeUnaware } from './playerWeapon.js';
+ import {
++  MYSTIC_CATEGORIES,
++  mysticItemId,
++  categoryOfItem,
++  categoryById,
++  mysticEntryById,
+   updateMysticHud,
+   hideMysticHud,
+   openMysticWheel,
+@@ -55,6 +60,8 @@ const S = {
+   /** @type {'meridian-touch' | 'celestial-seize'} */
+   activeArt: 'meridian-touch',
+   acupointIndex: 0,
++  /** Last selected art per 3-part category (`foe` | `self` | `world`). */
++  lastByCat: { foe: 'immobilize', self: 'serene-breeze', world: 'grapple' },
+   /** SHOUT-RECHARGE: as a shout's - every Akaviri Art waits on one recharge, as long as the art last used asks; the seize has its own. */
+   cooldowns: { 'meridian-touch': 0, 'celestial-seize': 0 },
+   /** @type {any} Tai Chi's foe, on its way in or out */
+@@ -76,11 +83,33 @@ const S = {
+   pendingCycle: 0,
+   pendingSwitchArt: false,
+   pendingCancel: false,
+-  /** @type {'meridian-touch' | 'celestial-seize' | null} */
+-  pendingClickArt: null,
++  /** @type {'foe' | 'self' | 'world' | null} */
++  pendingClickCat: null,
+   pendingClickWheel: false,
+ };
+ 
++function selectEntry(entry) {
++  if (!entry) return;
++  S.activeArt = entry.artId;
++  if (entry.acuId) {
++    const idx = MERIDIAN_ACUPOINTS.findIndex((a) => a.id === entry.acuId);
++    if (idx >= 0) S.acupointIndex = idx;
++  }
++  const cat = categoryOfItem(entry.id);
++  S.lastByCat[cat] = entry.id;
++}
++
++const currentEntryId = () => mysticItemId(S.activeArt, MERIDIAN_ACUPOINTS[S.acupointIndex]?.id ?? 'immobilize');
++
++function entryCooldown(entryId) {
++  const entry = mysticEntryById(entryId);
++  if (entry.id === 'grapple') {
++    return { cd: grappleCooldownLeft(), total: grappleCooldownTotal() || 6, waitKey: 'grapple' };
++  }
++  const wk = waitKey(entry.artId, entry.acuId);
++  return { cd: S.cooldowns[wk] ?? 0, total: S.totals[wk] ?? 1, waitKey: wk };
++}
++
+ if (typeof globalThis !== 'undefined') {
+   globalThis.__dffMysticArts = {
+     enabled: () => mysticArtsEnabled(),
+@@ -88,16 +117,36 @@ if (typeof globalThis !== 'undefined') {
+     isWheelOpen: () => isMysticWheelOpen(),
+     activeArt: () => S.activeArt,
+     acupoint: () => MERIDIAN_ACUPOINTS[S.acupointIndex]?.id ?? 'immobilize',
++    activeCategory: () => categoryOfItem(currentEntryId()),
+     cooldowns: () => ({ ...S.cooldowns }),
++    cooldownFor: (id) => entryCooldown(id).cd,
++    categories: () => MYSTIC_CATEGORIES.map((c) => ({
++      id: c.id,
++      name: c.name,
++      shortName: c.shortName,
++      items: c.items.map((it) => {
++        const isSeize = it.artId === 'celestial-seize';
++        const art = isSeize ? mysticArtById('celestial-seize') : acupointById(it.acuId);
++        return {
++          id: it.id,
++          artId: it.artId,
++          acuId: it.acuId,
++          name: art.name,
++          tag: isSeize ? t('mystic.wheel.seizeTag', 'PULL · DISARM · SEIZE') : art.tag,
++          desc: isSeize ? art.summary : art.desc,
++          cd: entryCooldown(it.id).cd,
++        };
++      }),
++    })),
+     setCastHeld: (down) => { S.touchCastDown = !!down; },
+     setWheelHeld: (down) => { S.touchWheelDown = !!down; },
+     openWheel: () => { S.pendingClickWheel = true; },
+     selectArt: (artId, acuId = null) => {
+-      if (artId === 'meridian-touch' || artId === 'celestial-seize') S.activeArt = artId;
+-      if (acuId) {
+-        const idx = MERIDIAN_ACUPOINTS.findIndex((a) => a.id === acuId);
+-        if (idx >= 0) S.acupointIndex = idx;
+-      }
++      const id = mysticItemId(artId, acuId);
++      selectEntry(mysticEntryById(id));
++    },
++    selectCategory: (catId) => {
++      if (catId === 'foe' || catId === 'self' || catId === 'world') S.pendingClickCat = catId;
+     },
+     cycleAcupoint: (delta = 1) => { S.pendingCycle += delta > 0 ? 1 : -1; },
+     cancel: () => { S.pendingCancel = true; },
+@@ -127,7 +176,7 @@ export function resetMysticArtsRig() {
+   S.pendingCycle = 0;
+   S.pendingSwitchArt = false;
+   S.pendingCancel = false;
+-  S.pendingClickArt = null;
++  S.pendingClickCat = null;
+   S.pendingClickWheel = false;
+   resetMysticArtsUi();
+ }
+@@ -148,12 +197,9 @@ function openWheelNow(say) {
+   openMysticWheel({
+     activeArt: S.activeArt,
+     acupointId: MERIDIAN_ACUPOINTS[S.acupointIndex]?.id ?? 'immobilize',
++    cooldownOf: (id) => entryCooldown(id).cd,
+     onSelect: ({ artId, acupointId }) => {
+-      S.activeArt = artId;
+-      if (acupointId) {
+-        const idx = MERIDIAN_ACUPOINTS.findIndex((a) => a.id === acupointId);
+-        if (idx >= 0) S.acupointIndex = idx;
+-      }
++      selectEntry(mysticEntryById(mysticItemId(artId, acupointId)));
+       audio.playOneShot(SOUND.ButtonClick, 0.7);
+       const art = mysticArtById(S.activeArt);
+       const acu = acupointById(MERIDIAN_ACUPOINTS[S.acupointIndex]?.id);
+@@ -239,38 +285,43 @@ export function stepMysticArtsRig(o) {
+   const breezeHeld = S.activeArt === 'meridian-touch' && curAcuId === 'serene-breeze';   // MYSTIC-FORMS: the one art a held body can still do
+   const hardBlocked = !!(o.blocked || (o.paralyzed && !breezeHeld) || o.climbing);
+ 
+-  const isGrappleSelected = S.activeArt === 'meridian-touch' && curAcuId === 'grapple';
++  const curId = currentEntryId();
++  const activeCat = categoryOfItem(curId);
++  S.lastByCat[activeCat] = curId;
++  const slots = {
++    foe: { itemId: S.lastByCat.foe, ...entryCooldown(S.lastByCat.foe) },
++    self: { itemId: S.lastByCat.self, ...entryCooldown(S.lastByCat.self) },
++    world: { itemId: S.lastByCat.world, ...entryCooldown(S.lastByCat.world) },
++  };
+ 
+-  // Sync bottom-right WWM Mystic Skill HUD cluster (dirty-checked)
++  // Sync bottom-right 3-part Mystic Skill HUD cluster (dirty-checked)
+   updateMysticHud(
+     {
+       enabled: true,
+       hidden: paused,
++      activeCat,
+       activeArt: S.activeArt,
+       acupointId: curAcuId,
+-      cooldowns: {
+-        'meridian-touch': isGrappleSelected ? grappleCooldownLeft() : S.cooldowns[waitKey('meridian-touch', curAcuId)] ?? 0,
+-        'celestial-seize': S.cooldowns['celestial-seize'],
+-      },
+-      totals: { 'meridian-touch': isGrappleSelected ? grappleCooldownTotal() : S.totals[waitKey('meridian-touch', curAcuId)] ?? 1, 'celestial-seize': S.totals['celestial-seize'] },
++      slots,
+       aiming: S.aiming,
+-      waitKey: isGrappleSelected ? 'grapple' : waitKey('meridian-touch', curAcuId),
+     },
+     {
+-      onSlotClick: (artId) => { S.pendingClickArt = artId; },
++      onCatClick: (catId) => { S.pendingClickCat = catId; },
+       onWheelClick: () => { S.pendingClickWheel = true; },
+       onReady: () => audio.playOneShot(SOUND.MakeItem, 0.3),
+     },
+   );
+ 
+-  // Handle clicks from bottom-right HUD medallions (free mouse / Tactical Pause / touch)
+-  if (S.pendingClickArt) {
+-    const clicked = S.pendingClickArt;
+-    S.pendingClickArt = null;
+-    if (S.activeArt === clicked && clicked === 'meridian-touch') {
+-      S.acupointIndex = (S.acupointIndex + 1) % MERIDIAN_ACUPOINTS.length;
++  // Handle clicks from bottom-right 3-part HUD medallions (free mouse / Tactical Pause / touch)
++  if (S.pendingClickCat) {
++    const clicked = S.pendingClickCat;
++    S.pendingClickCat = null;
++    const cat = categoryById(clicked);
++    if (activeCat === clicked) {
++      const idx = Math.max(0, cat.items.findIndex((x) => x.id === curId));
++      selectEntry(cat.items[(idx + 1) % cat.items.length]);
+     } else {
+-      S.activeArt = clicked;
++      selectEntry(mysticEntryById(S.lastByCat[clicked] || cat.defaultId));
+     }
+     audio.playOneShot(SOUND.ButtonClick, 0.65);
+   }
+@@ -309,11 +360,16 @@ export function stepMysticArtsRig(o) {
+     if (S.wheelOpenedByHold && isMysticWheelOpen()) {
+       commitMysticWheel();
+     } else if (!isMysticWheelOpen() && S.wheelHoldTime > 0 && S.wheelHoldTime < WHEEL_HOLD_S) {
+-      // Quick tap toggles Meridian Touch <-> Celestial Seize
+-      S.activeArt = S.activeArt === 'meridian-touch' ? 'celestial-seize' : 'meridian-touch';
++      // Quick tap cycles through the 3 parts: Foe -> Self -> World & Traversal
++      const ci = MYSTIC_CATEGORIES.findIndex((c) => c.id === activeCat);
++      const nextCat = MYSTIC_CATEGORIES[(Math.max(0, ci) + 1) % MYSTIC_CATEGORIES.length];
++      selectEntry(mysticEntryById(S.lastByCat[nextCat.id] || nextCat.defaultId));
+       audio.playOneShot(SOUND.ButtonClick, 0.65);
+-      const art = mysticArtById(S.activeArt);
+-      o.say?.(t('mystic.msg.selectedSeize', 'Mystic Art: {art}', { art: art.name }));
++      const nextEntry = mysticEntryById(currentEntryId());
++      const label = nextEntry.artId === 'celestial-seize'
++        ? mysticArtById('celestial-seize').name
++        : acupointById(nextEntry.acuId).name;
++      o.say?.(`${nextCat.shortName}: ${label}`);
+     }
+     S.wheelHoldTime = 0;
+   }
+@@ -387,13 +443,20 @@ export function stepMysticArtsRig(o) {
+   /** MYSTIC-POWERS: aimed at nobody - always, or as Force Palm is when it is to lift the player. */
+   const powerSelf = (id) => isMysticPower(id) && powerIsSelf(id, { pitch: cam?.pitch ?? 0, motor: o.motor?.() ?? null });
+ 
++  const artCooldownRemaining = (artId, acuId) => {
++    if (artId === 'meridian-touch' && acuId === 'crow-wings' && wingsLive()) return 0;   // folding active Crow Wings is always immediate
++    if (artId === 'meridian-touch' && acuId === 'grapple') return grappleCooldownLeft();
++    return S.cooldowns[waitKey(artId, acuId)] ?? 0;
++  };
++  const artLabelFor = (artId, acuId) => (
++    artId === 'meridian-touch' ? acupointById(acuId).name : mysticArtById(artId).name
++  );
++
+   if (castJustPressed) {
+     const activeAcuId = MERIDIAN_ACUPOINTS[S.acupointIndex]?.id ?? 'immobilize';
+-    const grappleMode = S.activeArt === 'meridian-touch' && activeAcuId === 'grapple';
+-    const cd = grappleMode ? grappleCooldownLeft() : (S.cooldowns[waitKey(S.activeArt, activeAcuId)] ?? 0);
++    const cd = artCooldownRemaining(S.activeArt, activeAcuId);
+     if (cd > 0.05) {
+-      const label = grappleMode || isMysticPower(activeAcuId) && S.activeArt === 'meridian-touch' ? acupointById(activeAcuId).name : mysticArtById(S.activeArt).name;
+-      o.say?.(t('mystic.msg.cooldown', '{art} is not ready ({s}s).', { art: label, s: Math.ceil(cd) }));
++      o.say?.(t('mystic.msg.cooldown', '{art} is not ready ({s}s).', { art: artLabelFor(S.activeArt, activeAcuId), s: Math.ceil(cd) }));
+       S.aimCancelled = true;
+       return;
+     }
+@@ -412,17 +475,18 @@ export function stepMysticArtsRig(o) {
+ 
+   if (S.aiming && castDown) {
+     if (S.pendingSwitchArt) {
+-      S.activeArt = S.activeArt === 'meridian-touch' ? 'celestial-seize' : 'meridian-touch';
++      const ci = MYSTIC_CATEGORIES.findIndex((c) => c.id === categoryOfItem(currentEntryId()));
++      const nextCat = MYSTIC_CATEGORIES[(Math.max(0, ci) + 1) % MYSTIC_CATEGORIES.length];
++      selectEntry(mysticEntryById(S.lastByCat[nextCat.id] || nextCat.defaultId));
+       S.pendingSwitchArt = false;
+       audio.playOneShot(SOUND.ButtonClick, 0.55);
+     }
+     if (S.pendingCycle !== 0) {
+-      if (S.activeArt === 'meridian-touch') {
+-        const len = MERIDIAN_ACUPOINTS.length;
+-        S.acupointIndex = ((S.acupointIndex + S.pendingCycle) % len + len) % len;
+-      } else {
+-        S.activeArt = 'meridian-touch';
+-      }
++      const cur = currentEntryId();
++      const cat = categoryById(categoryOfItem(cur));
++      const len = cat.items.length;
++      const idx = Math.max(0, cat.items.findIndex((x) => x.id === cur));
++      selectEntry(cat.items[((idx + S.pendingCycle) % len + len) % len]);
+       S.pendingCycle = 0;
+     }
+ 
+@@ -461,6 +525,12 @@ export function stepMysticArtsRig(o) {
+     unbindMysticAimListeners();
+ 
+     const acuId = MERIDIAN_ACUPOINTS[S.acupointIndex]?.id ?? 'immobilize';
++    const releaseCd = artCooldownRemaining(S.activeArt, acuId);
++    if (releaseCd > 0.05) {
++      o.say?.(t('mystic.msg.cooldown', '{art} is not ready ({s}s).', { art: artLabelFor(S.activeArt, acuId), s: Math.ceil(releaseCd) }));
++      hideMysticOverlay();
++      return;
++    }
+     if (S.activeArt === 'meridian-touch' && acuId === 'grapple') {
+       const gTarget = previewGrappleTarget();
+       if (triggerMysticGrapple(o.say)) {
+diff --git a/src/combat/mysticPowers.js b/src/combat/mysticPowers.js
+index 90ee1ffd0..b53da9d79 100644
+--- a/src/combat/mysticPowers.js
++++ b/src/combat/mysticPowers.js
+@@ -273,3 +273,6 @@ export function wardTakes(/** @type {{ foe?: any, from?: any, damage?: number, d
+   if (alive(f)) { fx('daze-stars', arr(f.ai.feet), {}); door?.hurtFoe?.(f, Math.max(1, Math.round(damage > 0 ? damage : S.wardHit))); }
+   return true;
+ }
++
++// put back by repair.mjs: used by src/combat/mysticArts.js, src/combat/mysticArtsRig.js
++export const wingsLive = () => S.wings > 0;
+diff --git a/src/main.js b/src/main.js
+index 2601d6a81..09abeaa05 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -77,6 +77,21 @@ async function boot() {
+   renderer.setRetroSource(retroFrameConfig);   // RETRO1: DFU's retro mode - asked once per world frame, so the settings screen's change lands on the next
+   renderer.setRenderScaleSource(renderScaleSetting);   // PERF-SCALE: the world's share of the window's pixels - asked once per world frame, and retro wins
+   const params = new URLSearchParams(location.search);
++  // LCP-BOOT: on the bare front-door route, start fetching the menu, intro and pad modules in parallel with localeData
++  // instead of waiting across 4 sequential dynamic-import round-trips. No static imports added (BOOT2 unchanged).
++  const isFrontDoor =
++    !params.has('music') && !params.has('textures') && !params.has('interior') && !params.has('dungeon') &&
++    !params.has('world') && !params.has('exterior') && !params.has('region') && !params.has('loc') &&
++    !params.has('shot') && !params.has('nomenu') && !params.has('begin');
++  const doorModules = isFrontDoor
++    ? Promise.all([
++        import('./ui/enhanced/enhancedMenu.js'),
++        import('./ui/intro/introScreen.js'),
++        import('./ui/menu/menuPad.js'),
++        import('./systems/padCursor.js'),
++        import('./ui/plus/plusCursor.js'),
++      ])
++    : null;
+   // L10N1b: THE LANGUAGE FIRST. Every door below - the cinematic, the front door, the classic start, a probe's scene -
+   // draws text, so the chosen language's tables are patched in before any of them runs (?lang= for one visit, else
+   // the player's choice). A failure leaves English standing; nothing here can stop the game. Loaded behind a door
+@@ -179,18 +194,25 @@ async function boot() {
+   if (params.has('begin')) choice = 'begin';
+   else {
+     // BOOT1: THE WARM-UP. Every door out of this menu ends in bootWorld,
+-    // so the world host's chunks start downloading NOW - behind the
+-    // cinematic and the menu, where a player is looking at something
+-    // else - and Play finds them in the cache instead of paying for them
+-    // at the click. It sits ABOVE the MAC-N3 trio below (delete, publish, import the menu) because that trio is pinned adjacent - the URL must be published before the menu reads it - and the warm-up has no part in that law. Not awaited: nothing here needs the host yet. The
+-    // catch is not optional: a deploy between page load and Play renames
+-    // every chunk (systems/staleChunk.js), and a warm-up that rejected
+-    // unhandled would be a console error for a failure the real import
+-    // at Play reports properly through the same law.
+-    import('./scenes/world.js').catch(() => {});
+-    // The world's first files are read while the intro plays, from where the boot will read them, so Play finds them
+-    // in memory. It asks for no folder and wipes no set, and a failure leaves the boot's own read (dataSource.js).
+-    import('./scenes/worldFilesHost.js').then((files) => files.warmWorldFiles()).catch(() => {});
++    // so the world host's chunks start downloading behind the cinematic and
++    // the menu, where a player is looking at something else - and Play finds
++    // them in the cache instead of paying for them at the click. Scheduled
++    // onto idle / after initial paint so the 4.2 MB world bundle does not
++    // starve the menu/intro LCP chunks for bandwidth or main-thread parse.
++    // It sits ABOVE the MAC-N3 trio below (delete, publish, import the menu)
++    // because that trio is pinned adjacent - the URL must be published before
++    // the menu reads it - and the warm-up has no part in that law.
++    const warmWorld = () => {
++      import('./scenes/world.js').catch(() => {});
++      // The world's first files are read while the intro plays, from where the boot will read them, so Play finds them
++      // in memory. It asks for no folder and wipes no set, and a failure leaves the boot's own read (dataSource.js).
++      import('./scenes/worldFilesHost.js').then((files) => files.warmWorldFiles()).catch(() => {});
++    };
++    if (typeof globalThis.requestIdleCallback === 'function') {
++      globalThis.requestIdleCallback(warmWorld, { timeout: 600 });
++    } else {
++      setTimeout(warmWorld, 250);
++    }
+     // MAC-N3: the menu DECIDES these keys, so it must not read a stale
+     // set off the URL a previous session published - the Mods pane
+     // would show the online lock, and uiSkin the online skin, for a
+@@ -199,15 +221,21 @@ async function boot() {
+     for (const k of BOOT_DOOR_KEYS) params.delete(k);
+     publishBootParams(params);
+     const { runEnhancedMenu } = await import('./ui/enhanced/enhancedMenu.js');
+-    const { runCinematicFrontDoor } = await import('./ui/intro/introScreen.js');
+     // PAD-DOOR (2026-09-27, Discord - an AYN Thor: "unable to select online, load game anything"): the intro, the menu
+     // and its windows answer a controller - the d-pad moves, A presses, B backs out (ui/menu/menuPad.js) - until a game is
+     // chosen, when the scene's own pad layer takes over.
+     // PAD-CURSOR: and the stick is the game's own cursor here - its law and the gauntlet handed in, because the
+     // door's loop is a leaf the desktop launcher serves alone (DA12)
+-    const [{ attachMenuPad }, { padDoorCursorLaw }, { GAUNTLET_POINT }] = await Promise.all([
+-      import('./ui/menu/menuPad.js'), import('./systems/padCursor.js'), import('./ui/plus/plusCursor.js'),
+-    ]);
++    const [, { runCinematicFrontDoor }, { attachMenuPad }, { padDoorCursorLaw }, { GAUNTLET_POINT }] = await (
++      doorModules ??
++      Promise.all([
++        Promise.resolve(null),
++        import('./ui/intro/introScreen.js'),
++        import('./ui/menu/menuPad.js'),
++        import('./systems/padCursor.js'),
++        import('./ui/plus/plusCursor.js'),
++      ])
++    );
+     const detachMenuPad = attachMenuPad({ cursor: { law: padDoorCursorLaw, art: GAUNTLET_POINT } });
+     // SND2: the door's presses sound as the game's do - the click's sound bank read through this file's data gate, the
+     // reader handed in (ui/uiClickSound.js names no data module: the HUD imports it). Not awaited, and a missing bank
+diff --git a/src/player/interactionMode.js b/src/player/interactionMode.js
+index 31b8c298b..ca9552c12 100644
+--- a/src/player/interactionMode.js
++++ b/src/player/interactionMode.js
+@@ -96,7 +96,11 @@ export function askInteractionMode(m) {
+ }
+ export const interactionModeAsks = (m) => _asks[m] ?? 0;
+ 
++/** Classic 4 interaction modes cycled by the Mode button / NextInteractionMode (Build & Tactical live in Menu > System). */
++export const CYCLE_MODES = Object.freeze(['steal', 'grab', 'info', 'dialogue']);
++
+ /** NextInteractionMode, verbatim: Steal > Grab > Info > Talk > wrap. */
+ export function nextInteractionMode(mode = _mode) {
+-  return MODES[(MODES.indexOf(mode) + 1) % MODES.length];
++  const i = CYCLE_MODES.indexOf(mode);
++  return CYCLE_MODES[i >= 0 ? (i + 1) % CYCLE_MODES.length : 0];
+ }
+diff --git a/src/scenes/pvpFlagHost.js b/src/scenes/pvpFlagHost.js
+index 6e4be927a..2ae32af5a 100644
+--- a/src/scenes/pvpFlagHost.js
++++ b/src/scenes/pvpFlagHost.js
+@@ -208,8 +208,11 @@ export function createPvpFlagHost(
+    *  control in focus. A letter bound to the flag was typed into the game's text boxes as a flag. */
+   const inGame = (el) => !windowUp() && !isDomControlTarget(el) && !el?.closest?.('[data-dom-focus]');
+   const liveHost = FORK_FLAGS.ENABLE_ONLINE_PLAY || !!online();
++  let onKeyDown = /** @type {((e: any) => void) | null} */ (null);
++  let onMouseDown = /** @type {((e: any) => void) | null} */ (null);
++  let timer = /** @type {any} */ (null);
+   if (doc && liveHost) {
+-    doc.addEventListener('keydown', (e) => {
++    onKeyDown = (e) => {
+       const el = /** @type {any} */ (e.target);
+       if (e.repeat || el?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName ?? '')) return;
+       const acts = inGame(el) ? keyActions(e) : []; // AUDIT PVP-KEY B2: eventActions - a combo's own, never its bare key's
+@@ -218,10 +221,11 @@ export function createPvpFlagHost(
+         noteCaps(acts.length ? 'game' : null);
+       }
+       if (here() && acts.includes(PVP_FLAG_ACTION)) toggle();
+-    });
++    };
++    doc.addEventListener('keydown', onKeyDown);
+     // PVP-KEY: a mouse button bound to the flag, on the world alone (AUDIT PVP-KEY B3: a window's button, the chat and this
+     // button were pressed through)
+-    doc.addEventListener('mousedown', (e) => {
++    onMouseDown = (e) => {
+       const code = mouseCode(e.button),
+         el = /** @type {any} */ (e.target);
+       if (
+@@ -232,7 +236,8 @@ export function createPvpFlagHost(
+         keyActions({ code, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, altKey: e.altKey }).includes(PVP_FLAG_ACTION)
+       )
+         toggle();
+-    });
++    };
++    doc.addEventListener('mousedown', onMouseDown);
+     // PVP-FLAG-SPOT: the screen's right edge, just over its middle -
+     // clear of the Decorate button centred there (ui/decorPanel.js .dfdecor-open).
+     button = doc.createElement('button');
+@@ -263,7 +268,7 @@ export function createPvpFlagHost(
+         paint();
+       }); // PVP-HUD: the ring, the banner, the last hits
+     paint();
+-    setInterval(() => {
++    timer = setInterval(() => {
+       beat();
+       leave();
+       if (button) {
+@@ -271,7 +276,26 @@ export function createPvpFlagHost(
+         paint();
+       }
+     }, 1000); // where the zone's law reaches; the aggro's end
++    timer?.unref?.();
+   }
++  const dispose = () => {
++    if (timer != null) {
++      clearInterval(timer);
++      timer = null;
++    }
++    if (doc && onKeyDown) {
++      doc.removeEventListener?.('keydown', onKeyDown);
++      onKeyDown = null;
++    }
++    if (doc && onMouseDown) {
++      doc.removeEventListener?.('mousedown', onMouseDown);
++      onMouseDown = null;
++    }
++    button?.remove?.();
++    button = null;
++    hud?.dispose?.();
++    hud = null;
++  };
+   const api = {
+     on: () => on,
+     toggle,
+@@ -279,6 +303,7 @@ export function createPvpFlagHost(
+     heard,
+     beat,
+     sayLock,
++    dispose,
+     /** PVP-HUD: the last hits panel's lines, newest first. */
+     hits: () => hitLines,
+     nameOf,
+diff --git a/src/scenes/siegeHost.js b/src/scenes/siegeHost.js
+index 36db8d0e5..848f32a84 100644
+--- a/src/scenes/siegeHost.js
++++ b/src/scenes/siegeHost.js
+@@ -17,7 +17,7 @@ const BASE = 5960500, KINDS = /** @type {const} */ ([['ballista'], ['launcher'],
+ const modelOf = (/** @type {string} */ id, up = false) => BASE + KINDS.findIndex((x) => x[0] === id && !!x[1] === up);
+ let registered = false;
+ export function registerEngines() { if (registered) return; registered = true; KINDS.forEach(([id, up], i) => registerCustomModel(BASE + i, () => buildEngineModel({ id, up: !!up }), () => true, { climateFree: true })); }
+-const SEEN_M = 160, TRIES = 5, FLAME = /** @type {[number, number]} */ ([210, 1]), RISES = [1.2, 2.4, 4], NAMES = /** @type {Record<string, string>} */ ({ ballista: 'Ballista', launcher: 'Arrow launcher', catapult: 'Catapult', spikes: 'Spike trap', fire: 'Fire trap' });
++const SEEN_M = 160, TRIES = 5, LAND_CACHE_MAX = 16, FLAME = /** @type {[number, number]} */ ([210, 1]), RISES = [1.2, 2.4, 4], NAMES = /** @type {Record<string, string>} */ ({ ballista: 'Ballista', launcher: 'Arrow launcher', catapult: 'Catapult', spikes: 'Spike trap', fire: 'Fire trap' });
+ /** The yaw a model is turned to look along (dx, dz), to five degrees (world/mat4.js trs; homestead.js `turned` knows quarter turns alone). */
+ export const yawTo = (/** @type {number} */ dx, /** @type {number} */ dz) => (Math.round((Math.atan2(dx, dz) * 180) / Math.PI / 5) * 5 + 360) % 360;
+ /** Where round a town's edge the `i`th of `n` places is, `out` metres off it: [x, z]. */
+@@ -71,6 +71,7 @@ export function createSiegeHost({ host, camera, renderer, picture, posOf, span,
+       }
+     }
+     book.done = true;
++    book.gen = null;
+   }
+   _ahead = (/** @type {string} */ e) => {
+     const c = camera?.(), col = host.collider?.(); if (!c?.feet || !col?.heightAt || !host.toNatives) return null;
+@@ -120,14 +121,31 @@ export function createSiegeHost({ host, camera, renderer, picture, posOf, span,
+     if (here?.k !== g.k) takeDown();
+     here = g;
+     let book = land.get(g.k);
+-    if (!book) { if (now < lookAt) return; const rect = townGround().rect?.(); if (!rect) { lookAt = now + 1; return; } land.set(g.k, (book = { hall: null, spots: [], done: false, gen: null })); book.gen = seek(g, rect); }
+-    if (!book.done) for (let i = 0; i < TRIES && !book.gen.next().done; i++);
++    if (book) {
++      if (land.size > 1) { land.delete(g.k); land.set(g.k, book); }
++    } else {
++      if (now < lookAt) return; const rect = townGround().rect?.(); if (!rect) { lookAt = now + 1; return; }
++      land.set(g.k, (book = { hall: null, spots: [], done: false, gen: null })); book.gen = seek(g, rect);
++      while (land.size > LAND_CACHE_MAX) {
++        const oldestKey = land.keys().next().value;
++        if (oldestKey === g.k) break;
++        const oldest = land.get(oldestKey);
++        oldest?.gen?.return?.();
++        if (oldest) oldest.gen = null;
++        land.delete(oldestKey);
++      }
++    }
++    if (!book.done && book.gen) {
++      for (let i = 0; i < TRIES && !book.gen.next().done; i++);
++      if (book.done) book.gen = null;
++    }
+     if (!g.war && broken.size) broken.clear();
+     const want = (g.set ?? g.theirs.map((/** @type {string} */ e, /** @type {number} */ i) => ({ e, i, ...book.spots[i] }))).filter((/** @type {any} */ y) => y.n), keep = new Set();
+     for (const y of want) {
+       const key = `siege:${g.k}:${y.i}`, at = posOf(y); if (!at || broken.has(key) || Math.hypot(at[0] - feet[0], at[2] - feet[2]) > SEEN_M) continue;
+       keep.add(key);
+-      let s = up.get(key); if (!s || s.e !== y.e) up.set(key, (s = { key, e: y.e, i: y.i, ready: now + 1 + rand() * 2, sprung: -Infinity, face: null, col: null, colAt: null }));
++      let s = up.get(key);
++      if (!s || s.e !== y.e) { if (s) unseat(s); up.set(key, (s = { key, e: y.e, i: y.i, ready: now + 1 + rand() * 2, sprung: -Infinity, face: null, col: null, colAt: null })); }
+       s.at = at; if (s.yaw !== y.yaw) { s.yaw = y.yaw; s.face = null; s.colAt = null; }
+       const m = model(modelOf(s.e)), col = host.collider?.();
+       if (m && !isTrap(s.e) && col?.addMesh && !(s.col === col && s.colAt && Math.hypot(s.colAt[0] - at[0], s.colAt[1] - at[1], s.colAt[2] - at[2]) < 1e-3)) { unseat(s); col.addMesh(key, m.cpu.positions, m.cpu.indices, trs(at[0], at[1], at[2], 0, s.yaw, 0)); s.col = col; s.colAt = [...at]; }
+diff --git a/src/scenes/world.js b/src/scenes/world.js
+index 56cc41ee0..b502935a9 100644
+--- a/src/scenes/world.js
++++ b/src/scenes/world.js
+@@ -585,7 +585,7 @@ import { crownRulerFactionId } from '../systems/crownHall.js';   // TOWN-POLITIC
+ import { essentialOn, REST_MS } from '../systems/essentialFolk.js';   // ESSENTIAL
+ import { engineLand, hallWay } from './siegeHost.js';   // TOWN-POLITICS: the defences
+ import { createPerkDesk } from '../systems/perks/perkDesk.js';   // PERK TREES
+-import { perksChanged, perksOn } from '../systems/perks/perkPowers.js';
++import { perksChanged, perksOn, resetPerksRuntime } from '../systems/perks/perkPowers.js';
+ import { createCommandBar } from '../ui/commandBar.js';   // COMMAND: the horse and the soldiers told what to do
+ import { createTownPolitics, TOWN_LAW_CRIME } from '../systems/politics/townPolitics.js';   // TOWN-POLITICS: every settlement's lord, soldiers, laws, votes and wars
+ import { createTownHallWindow } from '../ui/enhanced/enhancedTownHall.js'; import { createCreatorDesk, isMadeKey } from '../systems/creator/creatorDesk.js'; import { createCatalogue } from '../systems/creator/creatorCatalogue.js'; import { decorScanDeps as creatorScanDeps } from '../systems/decor/decorScan.js';   // CREATOR
+@@ -7859,7 +7859,7 @@ export async function bootWorld(canvas, renderer, params, status) {
+ 
+   setForceDeathHook(forcePlayerDeath);
+   setCorpseClockReader(() => Math.floor(worldMinutes()));
+-  registerPlayerRestoreHook(() => { bindCombatStaminaEntity(playerEntity); resetTacticalConsume(); resetTacticalCast(); resetActiveBlock(); resetCombatStamina(); _resetWeaponPoisonForTests(); });
++  registerPlayerRestoreHook(() => { bindCombatStaminaEntity(playerEntity); resetTacticalConsume(); resetTacticalCast(); resetActiveBlock(); resetCombatStamina(); _resetWeaponPoisonForTests(); resetPerksRuntime(); });
+   bindCombatStaminaEntity(playerEntity);
+ 
+   let _lichRespawning = false;
+diff --git a/src/systems/consoleCommands.js b/src/systems/consoleCommands.js
+index 8e971d2c5..1b3da6ea5 100644
+--- a/src/systems/consoleCommands.js
++++ b/src/systems/consoleCommands.js
+@@ -1383,6 +1383,24 @@ function handleSetMpCommand(args = []) {
+ registerCommand('setmp', 'Set player magicka for testing: setmp <value | N%>', 'setmp <value | N%>', handleSetMpCommand);
+ registerCommand('player_mp', 'Alias for setmp <value | N%>', 'player_mp <value | N%>', handleSetMpCommand);
+ 
++// Zero-allocation MP reader/adder for Android magicka regen (replaces heavy raceaudit polling).
++const _playerMpOut = [0, 0];
++if (typeof globalThis !== 'undefined') {
++  /** @type {any} */ (globalThis).__dffPlayerMp = (add = 0) => {
++    if (!playerEntity) return null;
++    const maxMp = Math.max(0, Number(playerEntity.maxMagicka) || 0);
++    let curMp = Math.max(0, Number(playerEntity.magicka) || 0);
++    if (add > 0 && maxMp > 0 && curMp < maxMp) {
++      curMp = Math.min(maxMp, Math.round(curMp) + add);
++      playerEntity.magicka = curMp;
++      surfacePlayer?.();
++    }
++    _playerMpOut[0] = curMp;
++    _playerMpOut[1] = maxMp;
++    return _playerMpOut;
++  };
++}
++
+ function handleSetFatigueCommand(args = []) {
+   if (!playerEntity) return 'No player entity found.';
+   if (!args || !args.length) return 'Usage: set_fatigue <amount|percent%>. Examples: set_fatigue 0, set_fatigue 50, set_fatigue 10%';
+diff --git a/src/systems/dfmodTextures.js b/src/systems/dfmodTextures.js
+index 8f7e39d7a..2000ef446 100644
+--- a/src/systems/dfmodTextures.js
++++ b/src/systems/dfmodTextures.js
+@@ -771,14 +771,34 @@ export const unregisteredDfmods = () =>
+ 
+ // ---- IMG and CIF/RCI pictures --------------------------------------------
+ 
+-let _imgCache = new Map(); // name -> Promise<img | null>
++/** Bounded LRU cap for decoded mod IMG/CIF/RCI RGBA bitmaps so long sessions (especially on Android) stay bounded. */
++export const IMG_CACHE_MAX = 96;
++let _imgCache = new Map(); // name -> Promise<img | null>, oldest first
+ let _installGen = 0;
+ /** Bumps whenever the attached set changes - a cache of pictures built from it (the paperdoll's art) keys on it. */
+ export const dfmodGeneration = () => _installGen;
+ const cached = (id, hit, opts) => {
+   if (!hit) return Promise.resolve(null);
+-  if (!_imgCache.has(id)) _imgCache.set(id, bundleImage(hit.key, hit.name, opts));
+-  return _imgCache.get(id);
++  const existing = _imgCache.get(id);
++  if (existing) {
++    _imgCache.delete(id);
++    _imgCache.set(id, existing);
++    return existing;
++  }
++  const cacheAtStart = _imgCache;
++  const p = bundleImage(hit.key, hit.name, opts).then(
++    (img) => {
++      if (!img && cacheAtStart.get(id) === p) cacheAtStart.delete(id);
++      return img;
++    },
++    (err) => {
++      if (cacheAtStart.get(id) === p) cacheAtStart.delete(id);
++      throw err;
++    },
++  );
++  _imgCache.set(id, p);
++  while (_imgCache.size > IMG_CACHE_MAX) _imgCache.delete(_imgCache.keys().next().value);
++  return p;
+ };
+ export const hasDfmodImg = (name) => _img.has(String(name).toUpperCase());
+ /** A mod switched on carries a frame of this CIF or RCI: any record, frame or metal (the Replacements pane's blue). */
+diff --git a/src/systems/frameCap.js b/src/systems/frameCap.js
+index 43b0f763f..b48587eef 100644
+--- a/src/systems/frameCap.js
++++ b/src/systems/frameCap.js
+@@ -96,6 +96,7 @@ const _state = { due: 0, at: -1, held: false };
+ 
+ /** A host's question at the top of its frame: hold this one back? */
+ export function frameCapSkip(now) {
++  if (/** @type {any} */ (globalThis).__dffRafPaced) return false;
+   return capStep(_state, now, frameCapFps());
+ }
+ 
+diff --git a/src/systems/perks/perkPowers.js b/src/systems/perks/perkPowers.js
+index b4eabc535..65b44bbd4 100644
+--- a/src/systems/perks/perkPowers.js
++++ b/src/systems/perks/perkPowers.js
+@@ -221,11 +221,14 @@ setPerkReaders({
+ export function stepPerks(/** @type {any} */ e, /** @type {any} */ pw, /** @type {number[]|null} */ feet) {
+   _s.weapon = pw?.restingWeapon ?? pw?.weapon ?? null;
+   if (feet) { if (_s.feet && Math.hypot(feet[0] - _s.feet[0], feet[2] - _s.feet[2]) > 0.01) _s.movedAt = _now(); _s.feet = [feet[0], feet[1], feet[2]]; }
++  if (_s.lastFoe && _now() - _s.lastAt >= LASTS.same) _s.lastFoe = null;
+   stepBleeds();
+   if (!localPlayer(e) || !perksOn()) return;
+   const level = Number(e.level) || 0;
+   if (_s.level && level > _s.level) { const n = pointsLeft(e); if (n) hudText(t('dff.perk.new', 'You have {n} perk points. Open Perks from the Tools menu.', { n })); }
+   _s.level = level;
+ }
+-export function _resetPerks(/** @type {{ now?: () => number, rand?: () => number }} */ o = {}) { _s = fresh(); _now = o.now ?? real; _rand = o.rand ?? Math.random; _kept = { list: null, n: -1, fx: NONE }; }
++/** Clear transient runtime combat references (lastFoe, bleeds, cooldowns) on save load / quick-load. */
++export function resetPerksRuntime() { _s = fresh(); _kept = { list: null, n: -1, fx: NONE }; }
++export function _resetPerks(/** @type {{ now?: () => number, rand?: () => number }} */ o = {}) { resetPerksRuntime(); _now = o.now ?? real; _rand = o.rand ?? Math.random; }
+ export const _perkState = () => _s;
+diff --git a/src/ui/brandMark.js b/src/ui/brandMark.js
+index 12dc4ea6b..69da27929 100644
+--- a/src/ui/brandMark.js
++++ b/src/ui/brandMark.js
+@@ -47,6 +47,8 @@ function pictureOf(doc) {
+   image.alt = brandLogoAlt();
+   image.width = 1228;
+   image.height = 598;
++  image.fetchPriority = 'high';
++  image.decoding = 'async';
+   image.draggable = false;
+   image.onerror = () => image.replaceWith(brandLogoAlt()); // the name in words, as it stood before
+   return image;
+@@ -71,6 +73,8 @@ export function brandMark(doc = document, { textOnly = FORK_FLAGS.TEXT_BRAND_MAR
+   image.className = 'brand-logo';
+   image.width = 1232;
+   image.height = 1034;
++  image.fetchPriority = 'high';
++  image.decoding = 'async';
+   image.draggable = false;
+   return image;
+ }
+diff --git a/src/ui/enhanced/enhancedTownHall.js b/src/ui/enhanced/enhancedTownHall.js
+index ff021b05e..cde9bae60 100644
+--- a/src/ui/enhanced/enhancedTownHall.js
++++ b/src/ui/enhanced/enhancedTownHall.js
+@@ -99,9 +99,11 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
+     if (!done) paint(sheet != null);
+   }
+   const eye = /** @type {any} */ ({});   // where the map looks, kept while the window stands
++  let mapDispose = /** @type {(() => void)|null} */ (null);
+   function mapBlock(/** @type {any} */ b) {
+     const box = el(doc, 'div', 'th-map'), left = el(doc, 'div', 'th-mapl'), side = el(doc, 'div', 'th-side'), bar = el(doc, 'div', 'th-mapbar'), legend = el(doc, 'div', 'th-legend');
+     const map = createRealmMap(b.data, eye, picked, (k) => { picked = k; said = ''; paint(false); }, doc);
++    mapDispose = map.dispose ?? null;
+     for (const m of b.modes) { const x = button('', m.label, () => press(m.act)); x.setAttribute('aria-pressed', String(!!m.on)); bar.append(x); }
+     bar.append(el(doc, 'i'));
+     for (const [label, name, act] of /** @type {[string, string, () => void][]} */ ([['+', t('dff.town.mapIn', 'Closer'), () => map.zoomBy(1.4)], ['\u2212', t('dff.town.mapOut', 'Farther'), () => map.zoomBy(1 / 1.4)], [t('dff.town.mapMe', 'Me'), t('dff.town.mapMeLong', 'Go to where I am'), map.home]])) { const x = button('', label, act); x.setAttribute('aria-label', name); bar.append(x); }
+@@ -199,6 +201,7 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
+   }
+   function paint(top = true) {
+     if (!root || done) return;
++    mapDispose?.(); mapDispose = null;
+     const view = ctrl.view(tab, picked), keep = top ? 0 : body?.scrollTop ?? 0, stick = top || stuck !== `${tab} ${view.picked}` ? 0 : body?.querySelector?.('.th-stick')?.scrollTop ?? 0;
+     stuck = `${tab} ${view.picked}`;
+     picked = view.picked ?? picked;
+@@ -242,6 +245,7 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
+   function close() {
+     if (done) return;
+     done = true;
++    mapDispose?.(); mapDispose = null;
+     root?.remove(); root = null;
+     ctrl.closed?.();
+     onClosed?.();
+diff --git a/src/ui/modeWheel.js b/src/ui/modeWheel.js
+index f454b999c..483e14760 100644
+--- a/src/ui/modeWheel.js
++++ b/src/ui/modeWheel.js
+@@ -25,13 +25,11 @@
+ 
+ import { getInteractionMode } from '../player/interactionMode.js';
+ 
+-/** The six spokes, clockwise from the top: [mode, label]. */
++/** The four spokes, clockwise from the top: [mode, label]. (Build & Tactical live in Menu > System.) */
+ export const MODE_WHEEL_SPOKES = Object.freeze([
+   Object.freeze(['dialogue', 'Talk']),
+   Object.freeze(['grab', 'Grab']),
+-  Object.freeze(['build', 'Build']),
+   Object.freeze(['steal', 'Steal']),
+-  Object.freeze(['tactical', 'Tactical']),
+   Object.freeze(['info', 'Info']),
+ ]);
+ 
+@@ -43,12 +41,12 @@ export const MODE_WHEEL_MAX_ARM = 60;
+ export const MODE_WHEEL_REVEAL_MS = 130;
+ export const MODE_WHEEL_REVEAL_PX = 6;
+ 
+-/** The spoke a flick of (dx, dy) points at - screen axes, +y down - or null inside the dead zone. Six equal 60-degree
+- *  sectors centred on the spokes: up is Talk, clockwise through Grab, Build, Steal, Tactical, Info. */
++/** The spoke a flick of (dx, dy) points at - screen axes, +y down - or null inside the dead zone. Four equal 90-degree
++ *  sectors centred on the spokes: up is Talk, clockwise through Grab, Steal, Info. */
+ export function spokeOf(dx, dy, deadZone = MODE_WHEEL_DEAD_ZONE) {
+   if (!(Math.hypot(dx, dy) >= deadZone)) return null;
+   const ang = ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360;
+-  const idx = Math.floor(((ang + 30) % 360) / 60) % MODE_WHEEL_SPOKES.length;
++  const idx = Math.floor(((ang + 45) % 360) / 90) % MODE_WHEEL_SPOKES.length;
+   return MODE_WHEEL_SPOKES[idx][0];
+ }
+ 
+@@ -94,7 +92,7 @@ export function createModeWheel(doc = globalThis.document ?? null) {
+       letterSpacing: '0.08em',
+       textTransform: 'uppercase',
+     });
+-    const at = { dialogue: [50, 14], grab: [82, 32], build: [82, 68], steal: [50, 86], tactical: [18, 68], info: [18, 32] };
++    const at = { dialogue: [50, 14], grab: [84, 50], steal: [50, 86], info: [16, 50] };
+     for (const [mode, label] of MODE_WHEEL_SPOKES) {
+       const c = doc.createElement('div');
+       c.textContent = label;
+diff --git a/src/ui/mysticArtsUi.js b/src/ui/mysticArtsUi.js
+index fd94c2de2..b95781a62 100644
+--- a/src/ui/mysticArtsUi.js
++++ b/src/ui/mysticArtsUi.js
+@@ -1,12 +1,12 @@
+ // @ts-check
+-// MYSTIC-ARTS UI: Where Winds Meet–inspired Mystic Skills interface tailored to
+-// Daggerfall Forever's dark-iron, burnished-brass, bone-parchment, and verdigris visual language.
++// MYSTIC-ARTS UI: 3-part Mystic Arts interface (Foe · Self · World & Traversal) tailored to
++// Daggerfall Forever's dark-iron, burnished-brass, and bone-parchment visual language.
+ // Components:
+-//   1. Bottom-right Mystic Skill medallion cluster (dirty-checked, zero per-frame DOM churn)
+-//   2. Centered Radial Mystic Skill Wheel (flick / click / ArrowLeft-Right-Up-Down selection)
+-//   3. Zero-DOM-churn 3D-projected 2D canvas overlay for Akaviri Art acupoints & Celestial Seize tethers
++//   1. Bottom-right 3-part HUD medallion cluster: Foe, Self, World & Traversal (dirty-checked)
++//   2. Centered 3-part Art Selector Panel divided into Foe, Self, and World & Traversal
++//   3. Zero-DOM-churn 3D-projected 2D canvas overlay for aiming reticles, acupoints, tethers & VFX
+ 
+-import { MYSTIC_POWERS, powersShown } from '../combat/mysticPowers.js';
++import { powersShown } from '../combat/mysticPowers.js';
+ import { MERIDIAN_ACUPOINTS, MYSTIC_ART_ACTION, MYSTIC_WHEEL_ACTION, mysticArtById, acupointById } from '../combat/mysticArts.js';
+ import { injectEnhancedStyle, injectEnhancedFonts } from './enhanced/enhancedStyle.js';
+ import { overlayOpen } from './enhanced/enhancedOverlays.js';
+@@ -25,21 +25,84 @@ const OVERLAY_ID = 'dff-mystic-overlay';
+ const NEAR_W = 0.05;
+ const STALE_MS = 180;
+ 
+-const MERIDIAN_SVG = `<svg viewBox="0 0 36 36" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+-  <circle cx="18" cy="18" r="13.5" stroke-dasharray="3 2.5" opacity="0.65"/>
+-  <path d="M18 5.5v25M12 11.5c3.5 2 8.5 2 12 0M11 23.5c4-2 10-2 14 0"/>
+-  <circle cx="18" cy="11" r="2.2" fill="currentColor"/>
+-  <circle cx="18" cy="18" r="2.6" fill="currentColor"/>
+-  <circle cx="18" cy="25" r="2.2" fill="currentColor"/>
++/** Canonical 3-part grouping for all 19 Mystic Arts: Foe (11), Self (4), World & Traversal (4). */
++export const MYSTIC_CATEGORIES = Object.freeze([
++  Object.freeze({
++    id: /** @type {'foe'} */ ('foe'),
++    get name() { return t('mystic.cat.foe', 'Foe'); },
++    get shortName() { return t('mystic.cat.foe', 'Foe'); },
++    defaultId: 'immobilize',
++    items: Object.freeze([
++      Object.freeze({ id: 'immobilize', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'immobilize', cat: /** @type {'foe'} */ ('foe') }),
++      Object.freeze({ id: 'vital-break', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'vital-break', cat: /** @type {'foe'} */ ('foe') }),
++      Object.freeze({ id: 'calm-seal', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'calm-seal', cat: /** @type {'foe'} */ ('foe') }),
++      Object.freeze({ id: 'tai-chi', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'tai-chi', cat: /** @type {'foe'} */ ('foe') }),
++      Object.freeze({ id: 'blinding-mist', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'blinding-mist', cat: /** @type {'foe'} */ ('foe') }),
++      Object.freeze({ id: 'blinding-flash', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'blinding-flash', cat: /** @type {'foe'} */ ('foe') }),
++      Object.freeze({ id: 'force-palm', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'force-palm', cat: /** @type {'foe'} */ ('foe') }),
++      Object.freeze({ id: 'axiom-force', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'axiom-force', cat: /** @type {'foe'} */ ('foe') }),
++      Object.freeze({ id: 'ambush', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'ambush', cat: /** @type {'foe'} */ ('foe') }),
++      Object.freeze({ id: 'natures-grasp', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'natures-grasp', cat: /** @type {'foe'} */ ('foe') }),
++      Object.freeze({ id: 'stab', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'stab', cat: /** @type {'foe'} */ ('foe') }),
++    ]),
++  }),
++  Object.freeze({
++    id: /** @type {'self'} */ ('self'),
++    get name() { return t('mystic.cat.self', 'Self'); },
++    get shortName() { return t('mystic.cat.self', 'Self'); },
++    defaultId: 'serene-breeze',
++    items: Object.freeze([
++      Object.freeze({ id: 'serene-breeze', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'serene-breeze', cat: /** @type {'self'} */ ('self') }),
++      Object.freeze({ id: 'healing-palm', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'healing-palm', cat: /** @type {'self'} */ ('self') }),
++      Object.freeze({ id: 'natures-snare', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'natures-snare', cat: /** @type {'self'} */ ('self') }),
++      Object.freeze({ id: 'focus', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'focus', cat: /** @type {'self'} */ ('self') }),
++    ]),
++  }),
++  Object.freeze({
++    id: /** @type {'world'} */ ('world'),
++    get name() { return t('mystic.cat.world', 'World & Traversal'); },
++    get shortName() { return t('mystic.cat.worldShort', 'World'); },
++    defaultId: 'grapple',
++    items: Object.freeze([
++      Object.freeze({ id: 'grapple', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'grapple', cat: /** @type {'world'} */ ('world') }),
++      Object.freeze({ id: 'explosive-leap', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'explosive-leap', cat: /** @type {'world'} */ ('world') }),
++      Object.freeze({ id: 'crow-wings', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'crow-wings', cat: /** @type {'world'} */ ('world') }),
++      Object.freeze({ id: 'celestial-seize', artId: /** @type {'celestial-seize'} */ ('celestial-seize'), acuId: null, cat: /** @type {'world'} */ ('world') }),
++    ]),
++  }),
++]);
++
++const ALL_ENTRIES = Object.freeze(MYSTIC_CATEGORIES.flatMap((c) => c.items));
++const ENTRY_BY_ID = Object.freeze(Object.fromEntries(ALL_ENTRIES.map((x) => [x.id, x])));
++
++export const mysticItemId = (artId, acupointId = 'immobilize') => (
++  artId === 'celestial-seize' ? 'celestial-seize' : (acupointId || 'immobilize')
++);
++export const mysticEntryById = (id) => ENTRY_BY_ID[id] ?? ALL_ENTRIES[0];
++export const categoryOfItem = (id) => mysticEntryById(id).cat;
++export const categoryById = (catId) => MYSTIC_CATEGORIES.find((c) => c.id === catId) ?? MYSTIC_CATEGORIES[0];
++
++const FOE_SVG = `<svg viewBox="0 0 36 36" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
++  <circle cx="18" cy="18" r="12.5" stroke-dasharray="3 2.5" opacity="0.6"/>
++  <path d="M11 25L25 11M20 11h5v5"/>
++  <path d="M11 11l14 14" opacity="0.8"/>
++  <circle cx="18" cy="18" r="2.3" fill="currentColor"/>
+ </svg>`;
+ 
+-const SEIZE_SVG = `<svg viewBox="0 0 36 36" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+-  <path d="M8.5 24.5C7 17.5 11.5 9.5 18 7.5c6.5 2 11 10 9.5 17"/>
+-  <path d="M13 21.5c0-4 2.2-7.5 5-9 2.8 1.5 5 5 5 9"/>
+-  <circle cx="18" cy="18.5" r="2.4" fill="currentColor"/>
+-  <path d="M11 27.5l7-4.5 7 4.5" opacity="0.85"/>
++const SELF_SVG = `<svg viewBox="0 0 36 36" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
++  <path d="M18 6.5c5 3 9 7.5 9 13.5 0 4.5-3.8 8.5-9 9.5-5.2-1-9-5-9-9.5 0-6 4-10.5 9-13.5z"/>
++  <path d="M18 12v12M13 18h10"/>
++  <circle cx="18" cy="18" r="2.2" fill="currentColor"/>
+ </svg>`;
+ 
++const WORLD_SVG = `<svg viewBox="0 0 36 36" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
++  <circle cx="18" cy="18" r="12.5" opacity="0.7"/>
++  <path d="M18 7.5l3.2 7.3L28.5 18l-7.3 3.2L18 28.5l-3.2-7.3L7.5 18l7.3-3.2z"/>
++  <circle cx="18" cy="18" r="2" fill="currentColor"/>
++</svg>`;
++
++const CAT_SVGS = Object.freeze({ foe: FOE_SVG, self: SELF_SVG, world: WORLD_SVG });
++
+ const MYSTIC_CSS = `
+ #${HUD_ID} {
+   position: fixed;
+@@ -49,7 +112,7 @@ const MYSTIC_CSS = `
+   display: flex;
+   flex-direction: column;
+   align-items: flex-end;
+-  gap: 6px;
++  gap: 5px;
+   pointer-events: none;
+   user-select: none;
+   font-family: var(--data, 'Barlow Semi Condensed', system-ui, sans-serif);
+@@ -59,9 +122,9 @@ const MYSTIC_CSS = `
+ #${HUD_ID} .ma-cluster {
+   display: flex;
+   align-items: center;
+-  gap: 10px;
+-  padding: 6px 10px;
+-  background: linear-gradient(180deg, rgba(16, 20, 26, 0.88), rgba(10, 12, 16, 0.94));
++  gap: 7px;
++  padding: 5px 8px;
++  background: linear-gradient(180deg, rgba(16, 20, 26, 0.9), rgba(10, 12, 16, 0.95));
+   border: 1px solid rgba(192, 138, 62, 0.55);
+   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(233, 228, 217, 0.08);
+   pointer-events: auto;
+@@ -69,72 +132,65 @@ const MYSTIC_CSS = `
+ }
+ #${HUD_ID} .ma-slot {
+   position: relative;
+-  width: 52px;
+-  height: 52px;
++  width: 46px;
++  height: 46px;
+   padding: 0;
+   border-radius: 50%;
+   border: 2px solid rgba(122, 114, 98, 0.72);
+   background: radial-gradient(circle at 35% 30%, #242b34 0%, #11151b 75%);
+   color: #b7ae9c;
+   display: flex;
++  flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   cursor: pointer;
+   touch-action: none;
+   transition: border-color 120ms ease, color 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+ }
+-#${HUD_ID} .ma-slot:hover {
+-  border-color: #d7a554;
+-  color: #f3ecdc;
++#${HUD_ID} .ma-slot .ma-cat {
++  font-size: 8px;
++  font-weight: 700;
++  letter-spacing: 0.06em;
++  text-transform: uppercase;
++  line-height: 1;
++  margin-top: -1px;
++  opacity: 0.85;
++  pointer-events: none;
+ }
+-#${HUD_ID} .ma-slot.active {
+-  border-color: #e6b865;
+-  color: #f6eedc;
+-  box-shadow: 0 0 12px rgba(192, 138, 62, 0.45), inset 0 0 8px rgba(78, 127, 114, 0.35);
++#${HUD_ID} .ma-slot:hover { color: #f3ecdc; }
++#${HUD_ID} .ma-slot.foe:hover, #${HUD_ID} .ma-slot.foe.active {
++  border-color: #e47a66;
++  color: #ffe9e2;
++  box-shadow: 0 0 12px rgba(228, 122, 102, 0.45), inset 0 0 8px rgba(176, 62, 48, 0.35);
+ }
+-#${HUD_ID} .ma-slot.active.seize {
+-  box-shadow: 0 0 12px rgba(212, 166, 82, 0.55), inset 0 0 9px rgba(192, 138, 62, 0.32);
++#${HUD_ID} .ma-slot.self:hover, #${HUD_ID} .ma-slot.self.active {
++  border-color: #69d8a8;
++  color: #e5fff3;
++  box-shadow: 0 0 12px rgba(105, 216, 168, 0.45), inset 0 0 8px rgba(52, 134, 98, 0.35);
++}
++#${HUD_ID} .ma-slot.world:hover, #${HUD_ID} .ma-slot.world.active {
++  border-color: #82cef4;
++  color: #e8f7ff;
++  box-shadow: 0 0 12px rgba(130, 206, 244, 0.45), inset 0 0 8px rgba(62, 126, 168, 0.35);
+ }
+ #${HUD_ID} .ma-slot.aiming {
+   transform: scale(1.08);
+-  border-color: #7ee3c7;
+-  box-shadow: 0 0 16px rgba(110, 216, 184, 0.6);
+-}
+-#${HUD_ID} .ma-slot.cooling {
+-  opacity: 0.72;
++  border-color: #f3d27a !important;
++  box-shadow: 0 0 16px rgba(243, 210, 122, 0.65) !important;
+ }
+ #${HUD_ID} .ma-sweep {
+   position: absolute;
+-  inset: 0;
++  inset: -3px;
+   border-radius: 50%;
+   pointer-events: none;
+-  background: conic-gradient(rgba(10, 12, 16, 0.78) var(--cd-deg, 0deg), transparent 0deg);
+-  display: none;
+-}
+-#${HUD_ID} .ma-slot.cooling .ma-sweep { display: block; }
+-#${HUD_ID} .ma-cd {
+-  position: absolute;
+-  inset: 0;
+-  display: none;
+-  align-items: center;
+-  justify-content: center;
+-  font-size: 14px;
+-  font-weight: 700;
+-  color: #f3e8ce;
+-  text-shadow: 0 1px 3px #000;
+-  pointer-events: none;
+-}
+-#${HUD_ID} .ma-slot.cooling .ma-cd { display: flex; }
+-/* SHOUT-RECHARGE: an art used empties its ring and the bar under the arts; both fill again, and flash when it is ready */
+-#${HUD_ID} .ma-slot.cooling { opacity: 1; border-color: transparent; box-shadow: none; }
+-#${HUD_ID} .ma-slot.cooling > svg { opacity: 0.4; }
+-#${HUD_ID} .ma-slot.cooling .ma-cd { display: none; }
+-#${HUD_ID} .ma-sweep {
+-  inset: -3px;
+   background: conic-gradient(#8fd8ff var(--fill, 0deg), rgba(24, 34, 48, 0.85) 0deg);
+   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+   mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
++  display: none;
+ }
++#${HUD_ID} .ma-slot.cooling { border-color: transparent; box-shadow: none; }
++#${HUD_ID} .ma-slot.cooling > svg, #${HUD_ID} .ma-slot.cooling > .ma-cat { opacity: 0.42; }
++#${HUD_ID} .ma-slot.cooling .ma-sweep { display: block; }
+ #${HUD_ID} .ma-shout {
+   position: relative;
+   align-self: stretch;
+@@ -174,9 +230,9 @@ const MYSTIC_CSS = `
+   position: absolute;
+   right: -5px;
+   bottom: -4px;
+-  min-width: 18px;
++  min-width: 17px;
+   padding: 1px 4px;
+-  font-size: 10px;
++  font-size: 9px;
+   font-weight: 600;
+   letter-spacing: 0.04em;
+   text-align: center;
+@@ -192,8 +248,8 @@ const MYSTIC_CSS = `
+   align-items: center;
+   justify-content: center;
+   gap: 2px;
+-  width: 34px;
+-  height: 46px;
++  width: 32px;
++  height: 44px;
+   padding: 2px;
+   background: rgba(20, 24, 31, 0.9);
+   border: 1px solid rgba(192, 138, 62, 0.45);
+@@ -201,7 +257,7 @@ const MYSTIC_CSS = `
+   cursor: pointer;
+   touch-action: none;
+   font-size: 9px;
+-  letter-spacing: 0.06em;
++  letter-spacing: 0.05em;
+   text-transform: uppercase;
+ }
+ #${HUD_ID} .ma-wheel-btn:hover {
+@@ -210,11 +266,11 @@ const MYSTIC_CSS = `
+ }
+ #${HUD_ID} .ma-sub {
+   font-size: 11px;
+-  letter-spacing: 0.08em;
++  letter-spacing: 0.07em;
+   text-transform: uppercase;
+   color: #d9cfba;
+-  background: rgba(12, 15, 20, 0.84);
+-  border: 1px solid rgba(192, 138, 62, 0.4);
++  background: rgba(12, 15, 20, 0.86);
++  border: 1px solid rgba(192, 138, 62, 0.42);
+   padding: 2px 8px;
+   text-shadow: 0 1px 2px #000;
+ }
+@@ -226,89 +282,169 @@ const MYSTIC_CSS = `
+   display: none;
+   align-items: center;
+   justify-content: center;
+-  background: transparent;
+-  pointer-events: none;
++  background: rgba(6, 8, 12, 0.42);
++  pointer-events: auto;
+   user-select: none;
+   font-family: var(--data, 'Barlow Semi Condensed', system-ui, sans-serif);
+ }
+ #${WHEEL_ID}.open { display: flex; }
+-#${WHEEL_ID} .mw-ring {
+-  display: grid;
+-  grid-template-columns: repeat(5, minmax(0, 1fr));
+-  gap: 4px;
+-  width: min(720px, calc(100vw - 20px));
+-  max-height: calc(100vh - 12px);
++#${WHEEL_ID} .mw-panel {
++  display: flex;
++  flex-direction: column;
++  gap: 8px;
++  width: min(860px, calc(100vw - 20px));
++  max-height: calc(100dvh - 16px);
+   overflow: auto;
+   box-sizing: border-box;
+-  padding: 6px;
+-  border: 2px solid rgba(192, 138, 62, 0.72);
+-  background: rgba(12, 15, 20, 0.94);
+-  box-shadow: 0 0 42px rgba(0, 0, 0, 0.78);
+-  pointer-events: auto;
++  padding: 10px 12px;
++  border: 2px solid rgba(192, 138, 62, 0.78);
++  background: rgba(12, 15, 20, 0.96);
++  box-shadow: 0 8px 42px rgba(0, 0, 0, 0.82);
+ }
+-@media (max-width: 560px) { #${WHEEL_ID} .mw-ring { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+-#${WHEEL_ID} .mw-node {
++#${WHEEL_ID} .mw-head {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  padding-bottom: 6px;
++  border-bottom: 1px solid rgba(192, 138, 62, 0.35);
++}
++#${WHEEL_ID} .mw-core {
++  flex: 1;
+   min-width: 0;
+-  min-height: 50px;
+-  padding: 3px 4px;
+-  background: rgba(20, 24, 31, 0.94);
+-  border: 1px solid rgba(138, 126, 102, 0.65);
++  display: flex;
++  flex-wrap: wrap;
++  align-items: baseline;
++  gap: 6px 10px;
++}
++#${WHEEL_ID} .mw-core-badge {
++  font-size: 10px;
++  font-weight: 700;
++  letter-spacing: 0.1em;
++  text-transform: uppercase;
++  padding: 2px 7px;
++  border: 1px solid currentColor;
++}
++#${WHEEL_ID} .mw-core-badge.foe { color: #e98a77; }
++#${WHEEL_ID} .mw-core-badge.self { color: #6fdcb0; }
++#${WHEEL_ID} .mw-core-badge.world { color: #88d2f6; }
++#${WHEEL_ID} .mw-core-name {
++  font-family: var(--display, 'Cormorant', Georgia, serif);
++  font-size: 18px;
++  font-weight: 700;
++  color: #f4ead4;
++}
++#${WHEEL_ID} .mw-core-desc {
++  font-size: 12.5px;
++  line-height: 1.25;
++  color: #c7bea9;
++}
++#${WHEEL_ID} .mw-close {
++  flex: none;
++  width: 38px;
++  height: 38px;
++  border: 1px solid rgba(138, 126, 102, 0.6);
++  background: rgba(24, 28, 36, 0.94);
+   color: #dcd3bf;
++  font-size: 15px;
++  cursor: pointer;
++  touch-action: manipulation;
++}
++#${WHEEL_ID} .mw-close:hover { border-color: #e9bc68; color: #fff6e2; }
++#${WHEEL_ID} .mw-sections {
++  display: grid;
++  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr) minmax(0, 1fr);
++  gap: 10px;
++  align-items: start;
++}
++@media (max-width: 640px) {
++  #${WHEEL_ID} .mw-sections { grid-template-columns: 1fr; gap: 8px; }
++}
++#${WHEEL_ID} .mw-sec {
+   display: flex;
+   flex-direction: column;
++  gap: 6px;
++  padding: 7px 8px;
++  background: rgba(18, 22, 29, 0.88);
++  border: 1px solid rgba(128, 118, 98, 0.42);
++}
++#${WHEEL_ID} .mw-sec.foe { border-top: 2px solid #df7561; }
++#${WHEEL_ID} .mw-sec.self { border-top: 2px solid #5fd2a2; }
++#${WHEEL_ID} .mw-sec.world { border-top: 2px solid #78c8f0; }
++#${WHEEL_ID} .mw-sec-hd {
++  display: flex;
+   align-items: center;
++  justify-content: space-between;
++  font-size: 11px;
++  font-weight: 700;
++  letter-spacing: 0.12em;
++  text-transform: uppercase;
++  padding-bottom: 4px;
++  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
++}
++#${WHEEL_ID} .mw-sec.foe .mw-sec-hd { color: #f09582; }
++#${WHEEL_ID} .mw-sec.self .mw-sec-hd { color: #7be2b7; }
++#${WHEEL_ID} .mw-sec.world .mw-sec-hd { color: #92d8fa; }
++#${WHEEL_ID} .mw-sec-hd .mw-cnt { opacity: 0.72; font-weight: 600; }
++#${WHEEL_ID} .mw-grid {
++  display: grid;
++  grid-template-columns: 1fr;
++  gap: 5px;
++}
++#${WHEEL_ID} .mw-sec.foe .mw-grid {
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++}
++#${WHEEL_ID} .mw-node {
++  position: relative;
++  min-width: 0;
++  min-height: 44px;
++  padding: 5px 7px;
++  background: rgba(24, 29, 37, 0.94);
++  border: 1px solid rgba(138, 126, 102, 0.52);
++  color: #dcd3bf;
++  display: flex;
++  flex-direction: column;
++  align-items: flex-start;
+   justify-content: center;
+   gap: 2px;
+   cursor: pointer;
+   touch-action: manipulation;
++  text-align: left;
+ }
+ #${WHEEL_ID} .mw-node:hover,
+ #${WHEEL_ID} .mw-node.sel {
+   border-color: #e9bc68;
+-  background: linear-gradient(180deg, rgba(44, 38, 25, 0.96), rgba(20, 25, 31, 0.96));
++  background: linear-gradient(180deg, rgba(48, 40, 26, 0.98), rgba(22, 27, 34, 0.98));
+   color: #fff6e2;
+ }
+ #${WHEEL_ID} .mw-node .mw-title {
+   font-family: var(--display, 'Cormorant', Georgia, serif);
+-  font-size: 15px;
++  font-size: 14.5px;
+   font-weight: 600;
+   line-height: 1.05;
+-  text-align: center;
+ }
+ #${WHEEL_ID} .mw-node .mw-tag {
+-  font-size: 11px;
++  font-size: 10px;
+   line-height: 1.05;
+-  letter-spacing: 0.02em;
++  letter-spacing: 0.04em;
+   text-transform: uppercase;
+-  text-align: center;
+-  color: #84cbb6;
+ }
+-#${WHEEL_ID} .mw-node.seize .mw-tag { color: #e5bc70; }
+-#${WHEEL_ID} .mw-node.grapple .mw-tag { color: #9ad8f5; }
+-#${WHEEL_ID} .mw-node.power .mw-tag { color: #e79a86; }
+-#${WHEEL_ID} .mw-core {
+-  grid-column: 1 / -1;
+-  min-height: 34px;
+-  padding: 2px 8px;
+-  text-align: center;
+-  cursor: pointer;
+-  touch-action: manipulation;
+-}
+-#${WHEEL_ID} .mw-core-name {
+-  display: inline;
+-  font-family: var(--display, 'Cormorant', Georgia, serif);
+-  font-size: 16px;
+-  font-weight: 600;
+-  color: #f2e8d2;
+-  margin-right: 8px;
++#${WHEEL_ID} .mw-node.foe .mw-tag { color: #e89684; }
++#${WHEEL_ID} .mw-node.self .mw-tag { color: #7ae0b6; }
++#${WHEEL_ID} .mw-node.world .mw-tag { color: #8fd4f5; }
++#${WHEEL_ID} .mw-node .mw-cd {
++  position: absolute;
++  right: 6px;
++  top: 5px;
++  font-size: 10px;
++  font-weight: 700;
++  color: #8fd8ff;
+ }
+-#${WHEEL_ID} .mw-core-desc {
+-  display: inline;
+-  font-size: 12px;
+-  line-height: 1.2;
+-  color: #c4bba6;
++#${WHEEL_ID} .mw-hint {
++  font-size: 11px;
++  text-align: center;
++  color: #a9a18e;
++  padding-top: 2px;
+ }
+-#${WHEEL_ID} .mw-hint { grid-column: 1 / -1; font-size: 11px; text-align: center; color: #a9a18e; }
+ `;
+ 
+ // ── Module UI State ────────────────────────────────────────────────
+@@ -383,7 +519,7 @@ const wheelHint = () => (onPhone()
+   ? t('mystic.wheel.hintTouch', 'Tap an art to take it in hand')
+   : t('mystic.wheel.hint', 'Arrows / Mouse: Select · Release or Click: Confirm · Esc: Cancel'));
+ 
+-// ── 1. Bottom-Right WWM Mystic Skill Cluster ──────────────────────
++// ── 1. Bottom-Right 3-Part Mystic Skill Cluster (Foe · Self · World) ─
+ function ensureHud(doc = globalThis.document, hooks = {}) {
+   _hudHooks = hooks;
+   if (!doc?.body) return null;
+@@ -396,24 +532,25 @@ function ensureHud(doc = globalThis.document, hooks = {}) {
+   const cluster = doc.createElement('div');
+   cluster.className = 'ma-cluster';
+ 
+-  const makeSlot = (artId, svg, cls) => {
++  /** @type {Record<string, any>} */
++  const slots = {};
++  for (const cat of MYSTIC_CATEGORIES) {
+     const btn = neverTheFocus(doc.createElement('button'));
+     btn.type = 'button';
+-    btn.className = `ma-slot ${cls}`;
+-    btn.innerHTML = svg;
++    btn.className = `ma-slot ${cat.id}`;
++    btn.innerHTML = CAT_SVGS[cat.id];
++    const lbl = doc.createElement('span');
++    lbl.className = 'ma-cat';
++    lbl.textContent = cat.shortName;
+     const sweep = doc.createElement('span');
+     sweep.className = 'ma-sweep';
+-    const cd = doc.createElement('span');
+-    cd.className = 'ma-cd';
+     const key = doc.createElement('span');
+     key.className = 'ma-key';
+-    btn.append(sweep, cd, key);
+-    bindInstantTap(btn, () => _hudHooks.onSlotClick?.(artId));
+-    return { btn, sweep, cd, key };
+-  };
+-
+-  const meridian = makeSlot('meridian-touch', MERIDIAN_SVG, 'meridian');
+-  const seize = makeSlot('celestial-seize', SEIZE_SVG, 'seize');
++    btn.append(lbl, sweep, key);
++    bindInstantTap(btn, () => _hudHooks.onCatClick?.(cat.id));
++    cluster.append(btn);
++    slots[cat.id] = { btn, lbl, sweep, key };
++  }
+ 
+   const wheelBtn = neverTheFocus(doc.createElement('button'));
+   wheelBtn.type = 'button';
+@@ -424,8 +561,7 @@ function ensureHud(doc = globalThis.document, hooks = {}) {
+   const wheelKey = doc.createElement('span');
+   wheelBtn.append(wheelGlyph, wheelKey);
+   bindInstantTap(wheelBtn, () => _hudHooks.onWheelClick?.());
+-
+-  cluster.append(meridian.btn, wheelBtn, seize.btn);
++  cluster.append(wheelBtn);
+ 
+   const sub = doc.createElement('div');
+   sub.className = 'ma-sub';
+@@ -438,12 +574,12 @@ function ensureHud(doc = globalThis.document, hooks = {}) {
+   doc.body.append(root);
+ 
+   _hudRoot = root;
+-  _hudNodes = { shout, meridian, seize, wheelBtn, wheelKey, sub };
++  _hudNodes = { shout, slots, wheelBtn, wheelKey, sub };
+   _lastHudSig = '';
+   return root;
+ }
+ 
+-/** Update the bottom-right WWM Mystic Skill HUD cluster (dirty-checked; zero DOM work when unchanged). */
++/** Update the bottom-right 3-part Mystic Skill HUD cluster (dirty-checked; zero DOM work when unchanged). */
+ export function updateMysticHud(state, hooks = {}) {
+   const doc = globalThis.document;
+   if (!doc?.body) return;
+@@ -465,16 +601,23 @@ export function updateMysticHud(state, hooks = {}) {
+   const rightPx = (retro ? retro.x : 0) + 22;
+ 
+   const activeArt = state.activeArt ?? 'meridian-touch';
+-  const acu = acupointById(state.acupointId);
+-  const cdM = Math.max(0, Number(state.cooldowns?.['meridian-touch']) || 0);
+-  const cdS = Math.max(0, Number(state.cooldowns?.['celestial-seize']) || 0);
+-  const cdM10 = Math.ceil(cdM * 10);
+-  const cdS10 = Math.ceil(cdS * 10);
++  const curId = mysticItemId(activeArt, state.acupointId);
++  const activeCat = state.activeCat ?? categoryOfItem(curId);
++  const slotData = state.slots ?? {
++    foe: { itemId: 'immobilize', cd: 0, total: 14, waitKey: 'meridian-touch' },
++    self: { itemId: 'serene-breeze', cd: 0, total: 25, waitKey: 'meridian-touch' },
++    world: { itemId: 'grapple', cd: 0, total: 6, waitKey: 'grapple' },
++  };
+   const castKey = keyLabelFor(MYSTIC_ART_ACTION, 'F8');
+   const wheelKeyText = keyLabelFor(MYSTIC_WHEEL_ACTION, 'RCTRL');
+   const aiming = !!state.aiming;
+ 
+-  const sig = `${activeArt}|${acu.id}|${cdM10}|${cdS10}|${castKey}|${wheelKeyText}|${aiming ? 1 : 0}|${scale.toFixed(2)}|${rightPx}`;
++  const sigParts = [activeCat, curId, castKey, wheelKeyText, aiming ? 1 : 0, scale.toFixed(2), rightPx];
++  for (const cat of MYSTIC_CATEGORIES) {
++    const sd = slotData[cat.id] ?? { itemId: cat.defaultId, cd: 0 };
++    sigParts.push(sd.itemId, Math.ceil(Math.max(0, Number(sd.cd) || 0) * 10));
++  }
++  const sig = sigParts.join('|');
+   if (sig === _lastHudSig) return;
+   _lastHudSig = sig;
+ 
+@@ -482,18 +625,27 @@ export function updateMysticHud(state, hooks = {}) {
+   _hudRoot.style.right = `${rightPx}px`;
+   _hudRoot.style.transform = scale === 1 ? '' : `scale(${scale})`;
+ 
+-  /** SHOUT-RECHARGE: how full a wait is, 0 just used .. 1 ready. */
+   const fullOf = (cd, total) => 1 - Math.min(1, cd / Math.max(0.1, Number(total) || cd || 1));
+   const flash = (el) => { el.classList.remove('ready'); void el.offsetWidth; el.classList.add('ready'); };
+-  const syncSlot = (slot, id, cd, maxCd) => {
+-    const isAct = activeArt === id;
+-    const same = slot.for === undefined || slot.for === (id === 'meridian-touch' ? state.waitKey : id);   // the hook's wait is its own, and each power's: turning to it is no wait ended
+-    slot.for = id === 'meridian-touch' ? state.waitKey : id;
++
++  let readyPlayed = false;
++  for (const cat of MYSTIC_CATEGORIES) {
++    const slot = _hudNodes.slots[cat.id];
++    const sd = slotData[cat.id] ?? { itemId: cat.defaultId, cd: 0, total: 1, waitKey: cat.id };
++    const isAct = activeCat === cat.id;
++    const cd = Math.max(0, Number(sd.cd) || 0);
++    const maxCd = Math.max(0.1, Number(sd.total) || cd || 1);
++    const same = slot.for === undefined || slot.for === sd.waitKey;
++    slot.for = sd.waitKey;
+     if (slot.btn.classList.contains('cooling') && !(cd > 0.05) && same) {
+       flash(slot.btn);
+       if (isAct) flash(_hudNodes.shout);
+-      _hudHooks.onReady?.();
++      if (!readyPlayed) {
++        readyPlayed = true;
++        _hudHooks.onReady?.();
++      }
+     }
++    slot.lbl.textContent = cat.shortName;
+     slot.btn.classList.toggle('active', isAct);
+     slot.btn.classList.toggle('aiming', isAct && aiming);
+     slot.btn.classList.toggle('cooling', cd > 0.05);
+@@ -502,24 +654,21 @@ export function updateMysticHud(state, hooks = {}) {
+     }
+     slot.key.textContent = isAct ? castKey : '';
+     slot.key.style.display = isAct && castKey ? '' : 'none';
+-    const art = mysticArtById(id);
+-    slot.btn.title = `${art.name} — ${art.summary}`;
+-  };
++    const copy = entryCopy(mysticEntryById(sd.itemId));
++    slot.btn.title = `${cat.name}: ${copy.title} — ${copy.desc}`;
++  }
+ 
+-  const totM = state.totals?.['meridian-touch'] ?? 14, totS = state.totals?.['celestial-seize'] ?? 6;
+-  syncSlot(_hudNodes.meridian, 'meridian-touch', cdM, totM);
+-  syncSlot(_hudNodes.seize, 'celestial-seize', cdS, totS);
+-  // the bar is the art in hand's
+-  const cdA = activeArt === 'celestial-seize' ? cdS : cdM;
++  const actSd = slotData[activeCat] ?? { cd: 0, total: 1 };
++  const cdA = Math.max(0, Number(actSd.cd) || 0);
+   _hudNodes.shout.classList.toggle('on', cdA > 0.05);
+-  _hudNodes.shout.firstChild.style.setProperty('--k', fullOf(cdA, activeArt === 'celestial-seize' ? totS : totM).toFixed(3));
++  _hudNodes.shout.firstChild.style.setProperty('--k', fullOf(cdA, actSd.total).toFixed(3));
+   _hudRoot.classList.toggle('recharging', cdA > 0.05);
+   _hudNodes.wheelKey.textContent = wheelKeyText || '•••';
+   _hudNodes.wheelBtn.title = t('mystic.hud.wheelTip', 'Mystic Arts Wheel');
+ 
+-  _hudNodes.sub.textContent = activeArt === 'meridian-touch'
+-    ? `${mysticArtById('meridian-touch').shortName} · ${acu.name}`
+-    : `${mysticArtById('celestial-seize').shortName} · ${t('mystic.mode.auto', 'Pull / Disarm / Seize')}`;
++  const actCatObj = categoryById(activeCat);
++  const actCopy = entryCopy(mysticEntryById(curId));
++  _hudNodes.sub.textContent = `${actCatObj.shortName} · ${actCopy.title}`;
+ }
+ 
+ export function hideMysticHud() {
+@@ -527,21 +676,8 @@ export function hideMysticHud() {
+   _lastHudSig = 'hidden';
+ }
+ 
+-// ── 2. WWM Radial Mystic Skill Wheel ──────────────────────────────
+-const WHEEL_ITEMS = Object.freeze([
+-  // in the order they are read: the touches, the forms, the hook and the seize, then the powers
+-  { id: 'immobilize', artId: 'meridian-touch', acuId: 'immobilize', cls: 'meridian' },
+-  { id: 'vital-break', artId: 'meridian-touch', acuId: 'vital-break', cls: 'meridian' },
+-  { id: 'calm-seal', artId: 'meridian-touch', acuId: 'calm-seal', cls: 'meridian' },
+-  { id: 'tai-chi', artId: 'meridian-touch', acuId: 'tai-chi', cls: 'grapple' },
+-  { id: 'serene-breeze', artId: 'meridian-touch', acuId: 'serene-breeze', cls: 'grapple' },
+-  { id: 'blinding-mist', artId: 'meridian-touch', acuId: 'blinding-mist', cls: 'grapple' },
+-  { id: 'grapple', artId: 'meridian-touch', acuId: 'grapple', cls: 'seize' },
+-  { id: 'celestial-seize', artId: 'celestial-seize', acuId: null, cls: 'seize' },
+-  ...MYSTIC_POWERS.map((p) => ({ id: p.id, artId: 'meridian-touch', acuId: p.id, cls: 'power' })),
+-]);
+-
+-function wheelItemCopy(item) {
++// ── 2. Centered 3-Part Mystic Arts Panel (Foe · Self · World & Traversal) ──
++function entryCopy(item) {
+   if (item.artId === 'celestial-seize') {
+     const art = mysticArtById('celestial-seize');
+     return { title: art.name, tag: t('mystic.wheel.seizeTag', 'PULL · DISARM · SEIZE'), desc: art.summary };
+@@ -552,11 +688,14 @@ function wheelItemCopy(item) {
+ 
+ function renderWheelSelection() {
+   if (!_wheelNodes) return;
+-  const active = WHEEL_ITEMS.find((x) => x.id === _wheelSel) ?? WHEEL_ITEMS[0];
+-  for (const item of WHEEL_ITEMS) {
++  const active = mysticEntryById(_wheelSel);
++  for (const item of ALL_ENTRIES) {
+     _wheelNodes.byId[item.id]?.classList.toggle('sel', item.id === active.id);
+   }
+-  const copy = wheelItemCopy(active);
++  const cat = categoryById(active.cat);
++  const copy = entryCopy(active);
++  _wheelNodes.coreBadge.className = `mw-core-badge ${cat.id}`;
++  _wheelNodes.coreBadge.textContent = cat.name;
+   _wheelNodes.coreName.textContent = copy.title;
+   _wheelNodes.coreDesc.textContent = copy.desc;
+ }
+@@ -569,78 +708,127 @@ function ensureWheel(doc = globalThis.document) {
+   const root = doc.createElement('div');
+   root.id = WHEEL_ID;
+ 
+-  const ring = doc.createElement('div');
+-  ring.className = 'mw-ring';
++  const panel = doc.createElement('div');
++  panel.className = 'mw-panel';
+ 
+-  const byId = {};
+-  for (const item of WHEEL_ITEMS) {
+-    const copy = wheelItemCopy(item);
+-    const btn = neverTheFocus(doc.createElement('button'));
+-    btn.type = 'button';
+-    btn.className = `mw-node ${item.cls}`;
+-    const title = doc.createElement('span');
+-    title.className = 'mw-title';
+-    title.textContent = copy.title;
+-    const tag = doc.createElement('span');
+-    tag.className = 'mw-tag';
+-    tag.textContent = copy.tag;
+-    btn.append(title, tag);
+-    btn.onmouseenter = () => {
+-      _wheelSel = item.id;
+-      renderWheelSelection();
+-    };
+-    bindInstantTap(btn, () => {
+-      _wheelSel = item.id;
+-      commitMysticWheel();
+-    });
+-    ring.append(btn);
+-    byId[item.id] = btn;
+-  }
++  const head = doc.createElement('div');
++  head.className = 'mw-head';
+ 
+   const core = doc.createElement('div');
+   core.className = 'mw-core';
+-  const coreName = doc.createElement('div');
++  const coreBadge = doc.createElement('span');
++  coreBadge.className = 'mw-core-badge foe';
++  const coreName = doc.createElement('span');
+   coreName.className = 'mw-core-name';
+-  const coreDesc = doc.createElement('div');
++  const coreDesc = doc.createElement('span');
+   coreDesc.className = 'mw-core-desc';
+-  core.append(coreName, coreDesc);
+-  bindInstantTap(core, () => closeMysticWheel(false));
++  core.append(coreBadge, coreName, coreDesc);
++
++  const closeBtn = neverTheFocus(doc.createElement('button'));
++  closeBtn.type = 'button';
++  closeBtn.className = 'mw-close';
++  closeBtn.textContent = '✕';
++  closeBtn.setAttribute('aria-label', 'Close');
++  bindInstantTap(closeBtn, () => closeMysticWheel(false));
++
++  head.append(core, closeBtn);
++
++  const sections = doc.createElement('div');
++  sections.className = 'mw-sections';
++
++  /** @type {Record<string, HTMLButtonElement>} */
++  const byId = {};
++  /** @type {Record<string, HTMLElement>} */
++  const secHeads = {};
++
++  for (const cat of MYSTIC_CATEGORIES) {
++    const sec = doc.createElement('section');
++    sec.className = `mw-sec ${cat.id}`;
++
++    const hd = doc.createElement('div');
++    hd.className = 'mw-sec-hd';
++    const hdTitle = doc.createElement('span');
++    hdTitle.textContent = cat.name;
++    const hdCnt = doc.createElement('span');
++    hdCnt.className = 'mw-cnt';
++    hdCnt.textContent = String(cat.items.length);
++    hd.append(hdTitle, hdCnt);
++    secHeads[cat.id] = hdTitle;
++
++    const grid = doc.createElement('div');
++    grid.className = 'mw-grid';
++
++    for (const item of cat.items) {
++      const copy = entryCopy(item);
++      const btn = neverTheFocus(doc.createElement('button'));
++      btn.type = 'button';
++      btn.className = `mw-node ${cat.id}`;
++      const title = doc.createElement('span');
++      title.className = 'mw-title';
++      title.textContent = copy.title;
++      const tag = doc.createElement('span');
++      tag.className = 'mw-tag';
++      tag.textContent = copy.tag;
++      const cdEl = doc.createElement('span');
++      cdEl.className = 'mw-cd';
++      btn.append(title, tag, cdEl);
++      btn.onmouseenter = () => {
++        _wheelSel = item.id;
++        renderWheelSelection();
++      };
++      bindInstantTap(btn, () => {
++        _wheelSel = item.id;
++        commitMysticWheel();
++      });
++      grid.append(btn);
++      byId[item.id] = btn;
++    }
++
++    sec.append(hd, grid);
++    sections.append(sec);
++  }
+ 
+   const hint = doc.createElement('div');
+   hint.className = 'mw-hint';
+   hint.textContent = wheelHint();
+ 
+-  ring.prepend(core);
+-  ring.append(hint);
+-  root.append(ring);
++  panel.append(head, sections, hint);
++  root.append(panel);
+   root.onclick = (e) => {
+     if (e.target === root) closeMysticWheel(false);
+   };
+   doc.body.append(root);
+ 
+   _wheelRoot = root;
+-  _wheelNodes = { byId, coreName, coreDesc, hint };
++  _wheelNodes = { byId, secHeads, coreBadge, coreName, coreDesc, hint };
+   return root;
+ }
+ 
+ export const isMysticWheelOpen = () => _wheelOpen;
+ 
+-export function openMysticWheel({ activeArt = 'meridian-touch', acupointId = 'immobilize', onSelect = null, onClose = null } = {}) {
++export function openMysticWheel({ activeArt = 'meridian-touch', acupointId = 'immobilize', cooldownOf = null, onSelect = null, onClose = null } = {}) {
+   const doc = globalThis.document;
+   if (!doc?.body) return;
+   ensureWheel(doc);
+   if (!_wheelRoot) return;
+   _wheelActions = { onSelect, onClose };
+-  _wheelSel = activeArt === 'celestial-seize' ? 'celestial-seize' : (acupointId || 'immobilize');
+-  // Refresh localized labels on open
+-  for (const item of WHEEL_ITEMS) {
+-    const node = _wheelNodes?.byId?.[item.id];
+-    if (!node) continue;
+-    const copy = wheelItemCopy(item);
+-    const tEl = node.querySelector('.mw-title');
+-    const gEl = node.querySelector('.mw-tag');
+-    if (tEl) tEl.textContent = copy.title;
+-    if (gEl) gEl.textContent = copy.tag;
++  _wheelSel = mysticItemId(activeArt, acupointId);
++  for (const cat of MYSTIC_CATEGORIES) {
++    if (_wheelNodes?.secHeads?.[cat.id]) _wheelNodes.secHeads[cat.id].textContent = cat.name;
++    for (const item of cat.items) {
++      const node = _wheelNodes?.byId?.[item.id];
++      if (!node) continue;
++      const copy = entryCopy(item);
++      const tEl = node.querySelector('.mw-title');
++      const gEl = node.querySelector('.mw-tag');
++      const cEl = node.querySelector('.mw-cd');
++      if (tEl) tEl.textContent = copy.title;
++      if (gEl) gEl.textContent = copy.tag;
++      if (cEl) {
++        const cd = typeof cooldownOf === 'function' ? Number(cooldownOf(item.id)) || 0 : 0;
++        cEl.textContent = cd > 0.05 ? `${Math.ceil(cd)}s` : '';
++      }
++    }
+   }
+   if (_wheelNodes?.hint) {
+     _wheelNodes.hint.textContent = wheelHint();
+@@ -656,12 +844,33 @@ export function openMysticWheel({ activeArt = 'meridian-touch', acupointId = 'im
+         e.preventDefault();
+         e.stopPropagation();
+         closeMysticWheel(false);
+-      } else if (/^Arrow(Left|Right|Up|Down)$/.test(e.code)) {   // eight arts: the arrows step round the wheel
++      } else if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') {
++        e.preventDefault();
++        e.stopPropagation();
++        const cat = MYSTIC_CATEGORIES[Number(e.code.slice(-1)) - 1];
++        if (cat?.items[0]) {
++          _wheelSel = cat.items[0].id;
++          renderWheelSelection();
++        }
++      } else if (e.code === 'ArrowUp' || e.code === 'ArrowDown') {
++        e.preventDefault();
++        e.stopPropagation();
++        const cur = mysticEntryById(_wheelSel);
++        const cat = categoryById(cur.cat);
++        const idx = Math.max(0, cat.items.findIndex((x) => x.id === cur.id));
++        const by = e.code === 'ArrowDown' ? 1 : -1;
++        _wheelSel = cat.items[(idx + by + cat.items.length) % cat.items.length].id;
++        renderWheelSelection();
++      } else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+         e.preventDefault();
+         e.stopPropagation();
+-        const by = e.code === 'ArrowRight' || e.code === 'ArrowDown' ? 1 : -1;
+-        const i = WHEEL_ITEMS.findIndex((x) => x.id === _wheelSel);
+-        _wheelSel = WHEEL_ITEMS[(Math.max(0, i) + by + WHEEL_ITEMS.length) % WHEEL_ITEMS.length].id;
++        const cur = mysticEntryById(_wheelSel);
++        const ci = MYSTIC_CATEGORIES.findIndex((c) => c.id === cur.cat);
++        const curCat = MYSTIC_CATEGORIES[Math.max(0, ci)];
++        const row = Math.max(0, curCat.items.findIndex((x) => x.id === cur.id));
++        const by = e.code === 'ArrowRight' ? 1 : -1;
++        const nextCat = MYSTIC_CATEGORIES[(Math.max(0, ci) + by + MYSTIC_CATEGORIES.length) % MYSTIC_CATEGORIES.length];
++        _wheelSel = nextCat.items[Math.min(row, nextCat.items.length - 1)].id;
+         renderWheelSelection();
+       } else if (e.code === 'Enter') {
+         e.preventDefault();
+@@ -675,7 +884,7 @@ export function openMysticWheel({ activeArt = 'meridian-touch', acupointId = 'im
+ 
+ export function commitMysticWheel() {
+   if (!_wheelOpen) return;
+-  const picked = WHEEL_ITEMS.find((x) => x.id === _wheelSel) ?? WHEEL_ITEMS[0];
++  const picked = mysticEntryById(_wheelSel);
+   const cb = _wheelActions.onSelect;
+   closeMysticWheel(true);
+   cb?.({ artId: picked.artId, acupointId: picked.acuId });
+@@ -998,16 +1207,21 @@ export function drawMysticOverlay({ canvas, renderer, aiming, artId, acupointId,
+ 
+   const isSeize = artId === 'celestial-seize';
+   const isGrapple = !isSeize && acupointId === 'grapple';
+-  const accent = isSeize ? '#e5b963' : isGrapple ? '#8fd4f5' : '#7ae0c2';
+-  const accentSoft = isSeize ? 'rgba(229, 185, 99, 0.34)' : isGrapple ? 'rgba(143, 212, 245, 0.34)' : 'rgba(122, 224, 192, 0.32)';
++  const activeCat = categoryOfItem(mysticItemId(artId, acupointId));
++  const accent = activeCat === 'self' ? '#69d8a8' : activeCat === 'world' ? (isSeize ? '#e5b963' : '#8fd4f5') : '#e48572';
++  const accentSoft = activeCat === 'self'
++    ? 'rgba(105, 216, 168, 0.34)'
++    : activeCat === 'world'
++      ? (isSeize ? 'rgba(229, 185, 99, 0.34)' : 'rgba(143, 212, 245, 0.34)')
++      : 'rgba(228, 133, 114, 0.34)';
+   const cx = W * 0.5;
+   const cy = H * 0.5;
+ 
+-  // 2. Subtle focused-vision border vignette & center WWM aiming ring
++  // 2. Subtle focused-vision border vignette & center aiming ring
+   g.save();
+   const vig = g.createRadialGradient(cx, cy, Math.min(W, H) * 0.28, cx, cy, Math.max(W, H) * 0.65);
+   vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+-  vig.addColorStop(1, isSeize ? 'rgba(22, 16, 8, 0.34)' : 'rgba(8, 22, 20, 0.34)');
++  vig.addColorStop(1, activeCat === 'self' ? 'rgba(8, 22, 16, 0.32)' : activeCat === 'world' ? 'rgba(10, 18, 26, 0.34)' : 'rgba(24, 12, 10, 0.34)');
+   g.fillStyle = vig;
+   g.fillRect(0, 0, W, H);
+ 
+diff --git a/src/ui/pvpSpellMenu.js b/src/ui/pvpSpellMenu.js
+index 2828f3439..97a6e7755 100644
+--- a/src/ui/pvpSpellMenu.js
++++ b/src/ui/pvpSpellMenu.js
+@@ -4,6 +4,7 @@
+ // the menu makes toolkit spells (PVP-KIT, systems/wild/pvpKit.js) and fills the set by drag or click. The set is kept in
+ // this browser and an old bar (dfo.pvpKitBar.v1) is carried into it. The one host line is in scenes/world.js.
+ import { appStorage } from '../systems/appStorage.js';
++import { FORK_FLAGS } from '../config/forkFlags.js';
+ import { t } from '../systems/textManager.js';
+ import { HOTBAR_SLOT_ACTIONS } from '../systems/inputActions.js';
+ import { eventActions, isTextEntryTarget, hostPaused } from './input.js';
+@@ -502,9 +503,13 @@ export function createPvpSpellMenu(
+     hint: () => t('pvp.set.hint', 'Drag a spell onto a slot. Drag a slot off the bar, or right-click it, to clear it.'),
+     bookLine: () => t('pvp.set.book', 'Your PvP hot bar takes only your PvP spells and items.'),
+   });
+-  if (doc) {
++  const liveHost = FORK_FLAGS.ENABLE_ONLINE_PLAY || !!lets()[0];
++  let timer = /** @type {any} */ (null);
++  let keyBound = false;
++  if (doc && liveHost) {
+     globalThis.addEventListener?.('keydown', onKey, true);
+-    setInterval(() => {
++    keyBound = true;
++    timer = setInterval(() => {
+       sync();
+       if (open && panel) {
+         const l = lockLeft() > 0;
+@@ -514,7 +519,19 @@ export function createPvpSpellMenu(
+         }
+       }
+     }, 250);
++    timer?.unref?.();
+   }
++  const dispose = () => {
++    if (timer != null) {
++      clearInterval(timer);
++      timer = null;
++    }
++    if (keyBound) {
++      globalThis.removeEventListener?.('keydown', onKey, true);
++      keyBound = false;
++    }
++    close();
++  };
+   return {
+     /** The cast engine's word on a spell (scenes/hostMagic.js spellRefusal): under the flag, the set's toolkit alone. */
+     refusal: (sp) => kitRefusal(sp, on()),
+@@ -522,6 +539,7 @@ export function createPvpSpellMenu(
+     open: openMenu,
+     close,
+     sync,
++    dispose,
+     store: () => store,
+   };
+ }
+diff --git a/src/ui/realmMap.js b/src/ui/realmMap.js
+index 71d7bb62f..3b7a01660 100644
+--- a/src/ui/realmMap.js
++++ b/src/ui/realmMap.js
+@@ -113,8 +113,19 @@ export function createRealmMap(/** @type {any} */ d, /** @type {any} */ view, /*
+   };
+   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+   canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.2 : 1 / 1.2); }, { passive: false });
+-  if (globalThis.ResizeObserver) new ResizeObserver(size).observe(box);
+-  requestAnimationFrame(size);
+-  return { box, zoomBy, home() { if (d.me) { view.cx = d.me[0] + 0.5; view.cy = d.me[1] + 0.5; hold(); draw(); } } };
++  const ro = globalThis.ResizeObserver ? new globalThis.ResizeObserver(() => {
++    if (box.isConnected === false) {
++      ro.disconnect();
++      return;
++    }
++    size();
++  }) : null;
++  ro?.observe(box);
++  const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(size) : 0;
++  const dispose = () => {
++    ro?.disconnect();
++    if (raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf);
++  };
++  return { box, dispose, zoomBy, home() { if (d.me) { view.cx = d.me[0] + 0.5; view.cy = d.me[1] + 0.5; hold(); draw(); } } };
+ }
+ export { rgb };
+diff --git a/src/ui/touch/touch.js b/src/ui/touch/touch.js
+index e3571112c..60646f2d1 100644
+--- a/src/ui/touch/touch.js
++++ b/src/ui/touch/touch.js
+@@ -475,7 +475,7 @@ export function attachTouch(canvas, hooks = {}) {
+   }
+   let offModeSync = null;
+   if (hooks.cycleMode) {
+-    // T3-touch: NextInteractionMode (Steal > Grab > Info > Talk > Build > Tactical wrap) -
++    // T3-touch: NextInteractionMode (Steal > Grab > Info > Talk wrap; Build & Tactical live in Menu > System) -
+     // the phone's path to the interaction modes. Stays live-synced when mode changes elsewhere.
+     modeBtn = button(getInteractionMode() || 'grab', edge('right', 160), edge('bottom', 16), 64,
+       () => { modeBtn.textContent = hooks.cycleMode(); });

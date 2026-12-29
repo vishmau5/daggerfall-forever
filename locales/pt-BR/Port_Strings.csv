@@ -13557,3 +13557,48 @@ mystic.cat.foe,Inimigo
 mystic.cat.self,Si mesmo
 mystic.cat.world,Mundo e travessia
 mystic.cat.worldShort,Mundo
+features.dffNpcAutonomy.title,Sociedade PNJ autônoma
+features.dffNpcAutonomy.note,"Moradores buscam necessidades e migram, casam-se e criam herdeiros de ofícios, mantêm pedidos de compra e caravanas de suprimentos e podem se estabelecer como famílias trabalhadoras em suas propriedades e castelos."
+dff.autonomy.evSelfJob,{name} de {town} passou a trabalhar como {job}.
+dff.autonomy.evMigrated,{name} deixou {town} em busca de vida melhor em {dest}.
+dff.autonomy.evMarriage,"{a} e {b} se casaram em {town}, fundando a Casa {house}."
+dff.autonomy.evBirth,"Nasceu uma criança, {child}, de {a} e {b} em {town}."
+dff.autonomy.evGrown,{child} atingiu a maioridade em {town} e juntou-se aos trabalhadores.
+dff.autonomy.evSuccession,{heir} herdou o ofício de {job} de {from} em {town}.
+dff.autonomy.evCaravanLost,Uma caravana levando {qty} {good} de {from} para {to} foi saqueada na estrada.
+dff.autonomy.evCaravanArrived,Uma caravana de {from} entregou {qty} {good} em {to} por {gold} de ouro.
+dff.autonomy.evEstateSettled,A Casa {house} se estabeleceu em sua propriedade.
+dff.autonomy.gWork,Trabalhando no ofício
+dff.autonomy.gFood,Procurando comida
+dff.autonomy.gShop,Melhorando equipamento
+dff.autonomy.gSeek,Procurando emprego
+dff.autonomy.gShelter,Abrigando-se do perigo
+dff.autonomy.gSocial,Visitando vizinhos
+dff.autonomy.gMigrate,Pensando em se mudar
+dff.autonomy.wpAge,Idade: {age}.
+dff.autonomy.wpHouse,Casa {house}.
+dff.autonomy.wpSpouse,Cônjuge: {name}.
+dff.autonomy.wpKids,Filhos: {list}.
+dff.autonomy.wpHeir,Herdou o ofício de {name}.
+dff.autonomy.wpGoal,Objetivo: {goal}.
+dff.autonomy.selfTag,autônomo
+dff.autonomy.stFood,Sustento
+dff.autonomy.stSafe,Segurança
+dff.autonomy.shopSupply,Preços das lojas ajustados ao estoque: {p}%.
+dff.autonomy.boFill,"Entregar {what} (quer {n}, paga {g} ouro cada)"
+dff.autonomy.cvLine,{from} -> {to}: {n} {what} (chega no dia {d})
+dff.autonomy.cvNone,Nenhuma caravana de suprimentos na estrada para este povoado.
+dff.autonomy.hSupply,Pedidos de compra e caravanas
+dff.autonomy.boNone,Os estoques locais estão estáveis — sem pedidos urgentes.
+dff.autonomy.orderNoGoods,Traga madeira ou minério na mochila ou nos depósitos para atender este pedido.
+dff.autonomy.orderFilled,Entregues {n} {what} em {town} por {g} de ouro.
+dff.autonomy.estateInfo,{name} da Casa {house} ({job}).
+dff.autonomy.estateReassign,{name} agora trabalha como {job}.
+dff.autonomy.estateNeedRoom,Construa alojamentos primeiro antes de convidar famílias.
+dff.autonomy.estateFull,Sua propriedade ainda não comporta mais famílias.
+dff.autonomy.estateJoined,A Casa {house} mudou-se para sua propriedade e começou a trabalhar.
+dff.autonomy.estateGoldGot,Coletado {g} de ouro ganho pelas famílias da propriedade.
+dff.autonomy.estateCount,Famílias residentes: {n} de {m}
+dff.autonomy.estateInvite,Convidar família colona ({g} ouro)
+dff.autonomy.estateCollect,Coletar ouro artesanal das famílias ({g} ouro)
+dff.autonomy.estateRow,Casa {house} — {jobs}

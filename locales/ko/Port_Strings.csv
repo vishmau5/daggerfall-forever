@@ -13557,3 +13557,48 @@ mystic.cat.foe,적
 mystic.cat.self,자신
 mystic.cat.world,세계 및 이동
 mystic.cat.worldShort,세계
+features.dffNpcAutonomy.title,자율 NPC 사회
+features.dffNpcAutonomy.note,"주민들이 욕구에 따라 행동하고 이주하며, 결혼해 가업을 잇는 후계자를 키우고, 마을 구매 주문과 보급 상단을 운영하며, 당신의 영지와 성에 일하는 가족으로 정착할 수 있습니다."
+dff.autonomy.evSelfJob,{town}의 {name}이(가) {job} 일을 시작했습니다.
+dff.autonomy.evMigrated,{name}이(가) 더 나은 삶을 찾아 {town}을(를) 떠나 {dest}(으)로 이주했습니다.
+dff.autonomy.evMarriage,{town}에서 {a}와(과) {b}이(가) 혼인하여 {house} 가문을 세웠습니다.
+dff.autonomy.evBirth,{town}의 {a}와(과) {b} 사이에서 아이 {child}이(가) 태어났습니다.
+dff.autonomy.evGrown,{town}의 {child}이(가) 성인이 되어 마을 일손에 합류했습니다.
+dff.autonomy.evSuccession,{town}에서 {heir}이(가) {from}의 {job} 가업을 물려받았습니다.
+dff.autonomy.evCaravanLost,{from}에서 {to}(으)로 {good} {qty}개를 나르던 보급 상단이 길에서 습격당했습니다.
+dff.autonomy.evCaravanArrived,{from}의 상단이 {to}에 {good} {qty}개를 납품하고 {gold}골드를 받았습니다.
+dff.autonomy.evEstateSettled,{house} 가문이 당신의 영지에 정착했습니다.
+dff.autonomy.gWork,생업에 종사 중
+dff.autonomy.gFood,식량을 구하는 중
+dff.autonomy.gShop,장비를 업그레이드 중
+dff.autonomy.gSeek,일자리를 찾는 중
+dff.autonomy.gShelter,위험을 피해 대피 중
+dff.autonomy.gSocial,이웃을 방문 중
+dff.autonomy.gMigrate,이주를 고민 중
+dff.autonomy.wpAge,나이: {age}.
+dff.autonomy.wpHouse,{house} 가문.
+dff.autonomy.wpSpouse,배우자: {name}.
+dff.autonomy.wpKids,자녀: {list}.
+dff.autonomy.wpHeir,{name}의 가업을 승계함.
+dff.autonomy.wpGoal,목표: {goal}.
+dff.autonomy.selfTag,자영업
+dff.autonomy.stFood,식량
+dff.autonomy.stSafe,안전
+dff.autonomy.shopSupply,수급 반영 상점 시세: {p}%.
+dff.autonomy.boFill,"{what} 납품 (필요 {n}, 개당 {g}골드)"
+dff.autonomy.cvLine,{from} -> {to}: {what} {n} ({d}일차 도착)
+dff.autonomy.cvNone,현재 이 정착지로 향하는 보급 상단이 없습니다.
+dff.autonomy.hSupply,구매 주문 및 상단
+dff.autonomy.boNone,지역 비축량이 안정적이라 급한 주문이 없습니다.
+dff.autonomy.orderNoGoods,주문을 채우려면 소지품이나 제작 창고에 목재나 광석이 필요합니다.
+dff.autonomy.orderFilled,{town}에 {what} {n}개를 납품하고 {g}골드를 받았습니다.
+dff.autonomy.estateInfo,{house} 가문의 {name} ({job}).
+dff.autonomy.estateReassign,{name}의 역할을 {job}(으)로 변경했습니다.
+dff.autonomy.estateNeedRoom,가족을 초대하기 전에 먼저 주거 공간을 지으세요.
+dff.autonomy.estateFull,영지에 더 이상 가족을 수용할 공간이 없습니다.
+dff.autonomy.estateJoined,{house} 가문이 영지로 이주해 일을 시작했습니다.
+dff.autonomy.estateGoldGot,영지 가족들이 번 {g}골드를 수령했습니다.
+dff.autonomy.estateCount,거주 가족: {n} / {m}
+dff.autonomy.estateInvite,정착민 가족 초대 ({g}골드)
+dff.autonomy.estateCollect,가족 제작 수익 수령 ({g}골드)
+dff.autonomy.estateRow,{house} 가문 — {jobs}

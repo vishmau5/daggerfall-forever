@@ -226,3 +226,7 @@ yarn-error.log*
 /dwemer.mjs
 /dwemer2.mjs
 /tools.mjs
+/repair.mjs
+/traversal.mjs
+/akaviri-menu.mjs
+/akaviri-wheel.mjs

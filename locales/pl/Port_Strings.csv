@@ -13557,3 +13557,48 @@ mystic.cat.foe,Wróg
 mystic.cat.self,Własne
 mystic.cat.world,Świat i ruch
 mystic.cat.worldShort,Świat
+features.dffNpcAutonomy.title,Autonomiczne społeczeństwo BN
+features.dffNpcAutonomy.note,"Mieszkańcy zaspokajają potrzeby i migrują, biorą śluby i wychowują spadkobierców rzemiosł, prowadzą zamówienia i karawany zaopatrzenia oraz mogą osiedlać się jako pracujące rodziny w twoich posiadłościach i zamkach."
+dff.autonomy.evSelfJob,{name} z {town} podjął pracę jako {job}.
+dff.autonomy.evMigrated,"{name} opuścił {town}, by szukać lepszego życia w {dest}."
+dff.autonomy.evMarriage,"{a} i {b} pobrali się w {town}, zakładając ród {house}."
+dff.autonomy.evBirth,"Dziecko, {child}, urodziło się {a} i {b} w {town}."
+dff.autonomy.evGrown,{child} osiągnął pełnoletność w {town} i dołączył do pracowników.
+dff.autonomy.evSuccession,{heir} odziedziczył fach ({job}) po {from} w {town}.
+dff.autonomy.evCaravanLost,Karawana wioząca {qty} {good} z {from} do {to} została napadnięta w drodze.
+dff.autonomy.evCaravanArrived,Karawana z {from} dostarczyła {qty} {good} do {to} za {gold} złota.
+dff.autonomy.evEstateSettled,Ród {house} osiedlił się w twojej posiadłości.
+dff.autonomy.gWork,Wykonuje swój fach
+dff.autonomy.gFood,Szuka pożywienia
+dff.autonomy.gShop,Ulepsza swój ekwipunek
+dff.autonomy.gSeek,Szuka pracy
+dff.autonomy.gShelter,Chroni się przed zagrożeniem
+dff.autonomy.gSocial,Odwiedza sąsiadów
+dff.autonomy.gMigrate,Rozważa wyprowadzkę
+dff.autonomy.wpAge,Wiek: {age}.
+dff.autonomy.wpHouse,Ród {house}.
+dff.autonomy.wpSpouse,Małżonek: {name}.
+dff.autonomy.wpKids,Dzieci: {list}.
+dff.autonomy.wpHeir,Odziedziczył fach po {name}.
+dff.autonomy.wpGoal,Cel: {goal}.
+dff.autonomy.selfTag,na własny rachunek
+dff.autonomy.stFood,Wyżywienie
+dff.autonomy.stSafe,Bezpieczeństwo
+dff.autonomy.shopSupply,Ceny w sklepach wg zaopatrzenia: {p}%.
+dff.autonomy.boFill,"Dostarcz {what} (potrzeba {n}, płaci {g} zł/szt.)"
+dff.autonomy.cvLine,{from} -> {to}: {n} {what} (przybywa dnia {d})
+dff.autonomy.cvNone,Brak karawan zaopatrzenia w drodze do tej osady.
+dff.autonomy.hSupply,Zamówienia i karawany
+dff.autonomy.boNone,Lokalne zapasy są stabilne — brak pilnych zamówień.
+dff.autonomy.orderNoGoods,"Przynieś drewno lub rudę w plecaku albo magazynach, aby zrealizować to zamówienie."
+dff.autonomy.orderFilled,Dostarczono {n} {what} do {town} za {g} złota.
+dff.autonomy.estateInfo,{name} z rodu {house} ({job}).
+dff.autonomy.estateReassign,{name} pracuje teraz jako {job}.
+dff.autonomy.estateNeedRoom,"Najpierw zbuduj kwatery mieszkalne, zanim zaprosisz rodziny."
+dff.autonomy.estateFull,Twoja posiadłość nie pomieści jeszcze więcej rodzin.
+dff.autonomy.estateJoined,Ród {house} wprowadził się do twojej posiadłości i rozpoczął pracę.
+dff.autonomy.estateGoldGot,Zebrano {g} złota zarobionego przez rodziny z posiadłości.
+dff.autonomy.estateCount,Rodziny zamieszkałe: {n} z {m}
+dff.autonomy.estateInvite,Zaproś rodzinę osadników ({g} złota)
+dff.autonomy.estateCollect,Odbierz rzemieślnicze złoto rodzin ({g} złota)
+dff.autonomy.estateRow,Ród {house} — {jobs}

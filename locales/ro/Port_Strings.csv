@@ -13557,3 +13557,48 @@ mystic.cat.foe,Inamic
 mystic.cat.self,Sine
 mystic.cat.world,Lume și deplasare
 mystic.cat.worldShort,Lume
+features.dffNpcAutonomy.title,Societate NPC autonomă
+features.dffNpcAutonomy.note,"Locuitorii își urmează nevoile și migrează, se căsătoresc și cresc moștenitori ai meșteșugurilor, administrează comenzi și caravane de aprovizionare și se pot stabili ca familii muncitoare pe moșiile și castelele tale."
+dff.autonomy.evSelfJob,{name} din {town} a început să lucreze ca {job}.
+dff.autonomy.evMigrated,{name} a plecat din {town} pentru a căuta o viață mai bună în {dest}.
+dff.autonomy.evMarriage,"{a} și {b} s-au căsătorit în {town}, întemeind Casa {house}."
+dff.autonomy.evBirth,"Un copil, {child}, s-a născut lui {a} și {b} în {town}."
+dff.autonomy.evGrown,{child} a ajuns la maturitate în {town} și s-a alăturat muncitorilor.
+dff.autonomy.evSuccession,{heir} a moștenit meseria de {job} de la {from} în {town}.
+dff.autonomy.evCaravanLost,O caravană cu {qty} {good} din {from} spre {to} a fost jefuită pe drum.
+dff.autonomy.evCaravanArrived,O caravană din {from} a livrat {qty} {good} în {to} pentru {gold} aur.
+dff.autonomy.evEstateSettled,Casa {house} s-a stabilit pe moșia ta.
+dff.autonomy.gWork,Își practică meseria
+dff.autonomy.gFood,Caută hrană
+dff.autonomy.gShop,Își îmbunătățește echipamentul
+dff.autonomy.gSeek,Caută de lucru
+dff.autonomy.gShelter,Se adăpostește de pericol
+dff.autonomy.gSocial,Vizitează vecinii
+dff.autonomy.gMigrate,Se gândește să se mute
+dff.autonomy.wpAge,Vârstă: {age}.
+dff.autonomy.wpHouse,Casa {house}.
+dff.autonomy.wpSpouse,Soț/Soție: {name}.
+dff.autonomy.wpKids,Copii: {list}.
+dff.autonomy.wpHeir,A moștenit meseria de la {name}.
+dff.autonomy.wpGoal,Scop: {goal}.
+dff.autonomy.selfTag,pe cont propriu
+dff.autonomy.stFood,Hrană
+dff.autonomy.stSafe,Siguranță
+dff.autonomy.shopSupply,Prețuri în magazine după stoc: {p}%.
+dff.autonomy.boFill,"Livrează {what} (cere {n}, plătește {g} aur/buc)"
+dff.autonomy.cvLine,{from} -> {to}: {n} {what} (sosește ziua {d})
+dff.autonomy.cvNone,Nicio caravană de aprovizionare nu este pe drum pentru această așezare.
+dff.autonomy.hSupply,Comenzi de cumpărare și caravane
+dff.autonomy.boNone,Stocurile locale sunt stabile — nicio comandă urgentă.
+dff.autonomy.orderNoGoods,Adu lemn sau minereu în sac sau în depozite pentru a onora comanda.
+dff.autonomy.orderFilled,Livrat {n} {what} către {town} pentru {g} aur.
+dff.autonomy.estateInfo,{name} din Casa {house} ({job}).
+dff.autonomy.estateReassign,{name} lucrează acum ca {job}.
+dff.autonomy.estateNeedRoom,Construiește mai întâi locuințe înainte să inviți familii.
+dff.autonomy.estateFull,Moșia ta nu poate găzdui încă mai multe familii.
+dff.autonomy.estateJoined,Casa {house} s-a mutat pe moșia ta și a început munca.
+dff.autonomy.estateGoldGot,Colectat {g} aur câștigat de familiile de pe moșie.
+dff.autonomy.estateCount,Familii rezidente: {n} din {m}
+dff.autonomy.estateInvite,Invită o familie de coloniști ({g} aur)
+dff.autonomy.estateCollect,Colectează aurul meșteșugăresc al familiilor ({g} aur)
+dff.autonomy.estateRow,Casa {house} — {jobs}

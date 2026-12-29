@@ -13557,3 +13557,48 @@ mystic.cat.foe,Враг
 mystic.cat.self,Себе си
 mystic.cat.world,Свят и движение
 mystic.cat.worldShort,Свят
+features.dffNpcAutonomy.title,Автономно общество на НПИ
+features.dffNpcAutonomy.note,"Гражданите следват нуждите си и мигрират, женят се и отглеждат наследници на занаяти, поддържат поръчки и снабдителни кервани и могат да се заселват като работещи семейства в именията и замъците ви."
+dff.autonomy.evSelfJob,{name} от {town} започна работа като {job}.
+dff.autonomy.evMigrated,"{name} напусна {town}, за да търси по-добър живот в {dest}."
+dff.autonomy.evMarriage,{a} и {b} се ожениха в {town} и основаха род {house}.
+dff.autonomy.evBirth,"Дете, {child}, се роди на {a} и {b} в {town}."
+dff.autonomy.evGrown,{child} порасна в {town} и се присъедини към работниците.
+dff.autonomy.evSuccession,{heir} наследи занаята ({job}) от {from} в {town}.
+dff.autonomy.evCaravanLost,Снабдителен керван с {qty} {good} от {from} за {to} бе нападнат по пътя.
+dff.autonomy.evCaravanArrived,Керван от {from} достави {qty} {good} в {to} за {gold} злато.
+dff.autonomy.evEstateSettled,Род {house} се засели във вашето имение.
+dff.autonomy.gWork,Упражнява занаята си
+dff.autonomy.gFood,Търси храна
+dff.autonomy.gShop,Подобрява екипировката си
+dff.autonomy.gSeek,Търси работа
+dff.autonomy.gShelter,Укрива се от опасност
+dff.autonomy.gSocial,Посещава съседи
+dff.autonomy.gMigrate,Обмисля преместване
+dff.autonomy.wpAge,Възраст: {age}.
+dff.autonomy.wpHouse,Род {house}.
+dff.autonomy.wpSpouse,Съпруг(а): {name}.
+dff.autonomy.wpKids,Деца: {list}.
+dff.autonomy.wpHeir,Наследил занаят от {name}.
+dff.autonomy.wpGoal,Цел: {goal}.
+dff.autonomy.selfTag,самостоятелен
+dff.autonomy.stFood,Прехрана
+dff.autonomy.stSafe,Сигурност
+dff.autonomy.shopSupply,Цени в магазините според запасите: {p}%.
+dff.autonomy.boFill,"Достави {what} (търси {n}, плаща {g} зл. за бр.)"
+dff.autonomy.cvLine,{from} -> {to}: {n} {what} (пристига на ден {d})
+dff.autonomy.cvNone,В момента няма снабдителни кервани на път за това селище.
+dff.autonomy.hSupply,Поръчки и кервани
+dff.autonomy.boNone,Местните запаси са стабилни — няма спешни поръчки.
+dff.autonomy.orderNoGoods,"Донесете дървен материал или руда в раницата или складовете, за да изпълните поръчката."
+dff.autonomy.orderFilled,Доставени {n} {what} в {town} за {g} злато.
+dff.autonomy.estateInfo,{name} от род {house} ({job}).
+dff.autonomy.estateReassign,{name} вече работи като {job}.
+dff.autonomy.estateNeedRoom,"Постройте жилище, преди да каните семейства."
+dff.autonomy.estateFull,Имението ви засега не може да побере повече семейства.
+dff.autonomy.estateJoined,Род {house} се премести във вашето имение и започна работа.
+dff.autonomy.estateGoldGot,"Събрано {g} злато, спечелено от семействата в имението."
+dff.autonomy.estateCount,Заселени семейства: {n} от {m}
+dff.autonomy.estateInvite,Покани семейство заселници ({g} злато)
+dff.autonomy.estateCollect,Събери занаятчийското злато на семействата ({g} злато)
+dff.autonomy.estateRow,Род {house} — {jobs}

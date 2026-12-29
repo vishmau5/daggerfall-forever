@@ -13557,3 +13557,48 @@ mystic.cat.foe,Ellenfél
 mystic.cat.self,Önmaga
 mystic.cat.world,Világ és mozgás
 mystic.cat.worldShort,Világ
+features.dffNpcAutonomy.title,Önálló NJK-társadalom
+features.dffNpcAutonomy.note,"A lakosok szükségleteik alapján cselekednek és vándorolnak, házasodnak és mesterségeket öröklő utódokat nevelnek, felvásárlási megbízásokat és ellátó karavánokat futtatnak, valamint dolgozó családokként beköltözhetnek birtokaidra és váraidba."
+dff.autonomy.evSelfJob,{name} ({town}) munkába állt mint {job}.
+dff.autonomy.evMigrated,{name} elhagyta {town} városát jobb élet reményében {dest} felé.
+dff.autonomy.evMarriage,"{a} és {b} összeházasodott {town} városában, megalapítva a {house} házat."
+dff.autonomy.evBirth,Gyermeke született {a} és {b} párjának {town} városában: {child}.
+dff.autonomy.evGrown,"{child} felnőtt {town} városában, és beállt dolgozni."
+dff.autonomy.evSuccession,{heir} megörökölte {from} mesterségét ({job}) {town} városában.
+dff.autonomy.evCaravanLost,Egy {qty} {good} rakományú karavánt ({from} -> {to}) kiraboltak útközben.
+dff.autonomy.evCaravanArrived,Egy karaván {from} városából {qty} {good} árut szállított {to} városába {gold} aranyért.
+dff.autonomy.evEstateSettled,A {house} ház letelepedett a birtokodon.
+dff.autonomy.gWork,Mesterségét űzi
+dff.autonomy.gFood,Élelmet keres
+dff.autonomy.gShop,Felszerelést fejleszt
+dff.autonomy.gSeek,Munkát keres
+dff.autonomy.gShelter,Veszély elől menekül
+dff.autonomy.gSocial,Szomszédokat látogat
+dff.autonomy.gMigrate,Elköltözésen gondolkodik
+dff.autonomy.wpAge,Kor: {age}.
+dff.autonomy.wpHouse,{house} ház.
+dff.autonomy.wpSpouse,Házastárs: {name}.
+dff.autonomy.wpKids,Gyermekek: {list}.
+dff.autonomy.wpHeir,Mesterségét {name} után örökölte.
+dff.autonomy.wpGoal,Cél: {goal}.
+dff.autonomy.selfTag,önálló
+dff.autonomy.stFood,Ellátás
+dff.autonomy.stSafe,Biztonság
+dff.autonomy.shopSupply,Kínálat szerinti bolti árak: {p}%.
+dff.autonomy.boFill,"{what} szállítása (igény {n}, {g} arany/db)"
+dff.autonomy.cvLine,{from} -> {to}: {n} {what} (érkezés: {d}. nap)
+dff.autonomy.cvNone,Jelenleg nincs ellátó karaván úton ehhez a településhez.
+dff.autonomy.hSupply,Felvásárlások és karavánok
+dff.autonomy.boNone,A helyi készletek stabilak — nincs sürgős rendelés.
+dff.autonomy.orderNoGoods,Hozz fát vagy ércet a zsákodban vagy raktáraidban a megbízás teljesítéséhez.
+dff.autonomy.orderFilled,{n} {what} leszállítva {town} városába {g} aranyért.
+dff.autonomy.estateInfo,"{name}, a {house} házból ({job})."
+dff.autonomy.estateReassign,{name} mostantól mint {job} dolgozik.
+dff.autonomy.estateNeedRoom,"Előbb építs lakóhelyet, mielőtt családokat hívsz."
+dff.autonomy.estateFull,A birtokodon egyelőre nem fér el több család.
+dff.autonomy.estateJoined,A {house} ház beköltözött a birtokodra és munkához látott.
+dff.autonomy.estateGoldGot,"Begyűjtve {g} arany, amelyet a birtok családjai kerestek."
+dff.autonomy.estateCount,Lakó családok: {n} / {m}
+dff.autonomy.estateInvite,Telepes család meghívása ({g} arany)
+dff.autonomy.estateCollect,Családok kézműves aranyának begyűjtése ({g} arany)
+dff.autonomy.estateRow,{house} ház — {jobs}
