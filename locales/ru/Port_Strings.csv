@@ -13557,3 +13557,48 @@ mystic.cat.foe,Враг
 mystic.cat.self,На себя
 mystic.cat.world,Мир и перемещение
 mystic.cat.worldShort,Мир
+features.dffNpcAutonomy.title,Автономное общество НИП
+features.dffNpcAutonomy.note,"Горожане следуют нуждам и переселяются, женятся и растят наследников ремёсел, ведут заказы и караваны снабжения, а также селятся рабочими семьями в ваших поместьях и замках."
+dff.autonomy.evSelfJob,{name} из {town} занялся ремеслом ({job}).
+dff.autonomy.evMigrated,{name} покинул {town} в поисках лучшей доли в {dest}.
+dff.autonomy.evMarriage,"{a} и {b} обвенчались в {town}, основав род {house}."
+dff.autonomy.evBirth,У {a} и {b} в {town} родился ребёнок — {child}.
+dff.autonomy.evGrown,{child} достиг совершеннолетия в {town} и вступил в ряды работников.
+dff.autonomy.evSuccession,{heir} унаследовал ремесло ({job}) от {from} в {town}.
+dff.autonomy.evCaravanLost,Караван с {qty} {good} из {from} в {to} был разграблен в пути.
+dff.autonomy.evCaravanArrived,Караван из {from} доставил {qty} {good} в {to} за {gold} золота.
+dff.autonomy.evEstateSettled,Семья {house} поселилась в вашем поместье.
+dff.autonomy.gWork,Занят своим ремеслом
+dff.autonomy.gFood,Ищет пропитание
+dff.autonomy.gShop,Обновляет снаряжение
+dff.autonomy.gSeek,Ищет работу
+dff.autonomy.gShelter,Укрывается от опасности
+dff.autonomy.gSocial,Навещает соседей
+dff.autonomy.gMigrate,Подумывает о переезде
+dff.autonomy.wpAge,Возраст: {age}.
+dff.autonomy.wpHouse,Род {house}.
+dff.autonomy.wpSpouse,Супруг(а): {name}.
+dff.autonomy.wpKids,Дети: {list}.
+dff.autonomy.wpHeir,Унаследовал дело от {name}.
+dff.autonomy.wpGoal,Цель: {goal}.
+dff.autonomy.selfTag,вольный мастер
+dff.autonomy.stFood,Пропитание
+dff.autonomy.stSafe,Безопасность
+dff.autonomy.shopSupply,Цены лавок с учётом снабжения: {p}%.
+dff.autonomy.boFill,"Поставить {what} (нужно {n}, по {g} з.)"
+dff.autonomy.cvLine,{from} -> {to}: {n} {what} (прибудет на день {d})
+dff.autonomy.cvNone,Сейчас нет караванов снабжения в пути к этому поселению.
+dff.autonomy.hSupply,Заказы на закупку и караваны
+dff.autonomy.boNone,Запасы в норме — срочных заказов нет.
+dff.autonomy.orderNoGoods,Принесите древесину или руду в сумке или ремесленных складах для выполнения заказа.
+dff.autonomy.orderFilled,Доставлено {n} {what} в {town} за {g} золота.
+dff.autonomy.estateInfo,{name} из рода {house} ({job}).
+dff.autonomy.estateReassign,{name} теперь работает как {job}.
+dff.autonomy.estateNeedRoom,"Сначала постройте жильё, прежде чем приглашать семьи."
+dff.autonomy.estateFull,Ваше поместье пока не может вместить больше семей.
+dff.autonomy.estateJoined,Семья {house} переехала в ваше поместье и приступила к работе.
+dff.autonomy.estateGoldGot,"Собрано {g} золота, заработанного семьями поместья."
+dff.autonomy.estateCount,Проживающие семьи: {n} из {m}
+dff.autonomy.estateInvite,Пригласить семью поселенцев ({g} золота)
+dff.autonomy.estateCollect,Забрать ремесленное золото семей ({g} золота)
+dff.autonomy.estateRow,Род {house} — {jobs}

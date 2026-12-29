@@ -8,6 +8,8 @@ import * as L from './townLaw.js';
 import * as V from './villageLaw.js';
 import * as B from './townWorks.js';
 import * as W from './workerLaw.js';
+import { isNpcAutonomyOn } from '../npcAutonomy/npcAutonomyConfig.js';
+import { getResidentAutonomyPlan } from '../npcAutonomy/npcAutonomyStore.js';
 
 const SHOWN = 60;
 const PLANS = /** @type {Record<string, { job: string, as: string }>} */ (Object.fromEntries(W.WORKER_JOBS.map((as) => [as, Object.freeze({ job: /** @type {any} */ (W.WORK)[as].plan, as })])));
@@ -154,11 +156,36 @@ export function createWorkers(c) {
   function page(/** @type {string} */ k, /** @type {W.Soul} */ w, /** @type {any} */ live, /** @type {number} */ d) {
     const x = of(k, w.id), n = W.natureOf(w), money = W.payOf(w, x, d), mood = W.moodOf(w, x, d), odd = (x?.j ? x.j === 'builder' : ['labourer', 'courier'].includes(w.job ?? '')), hours = live?.day(w.id) ?? W.hoursOf(w, x), min = now();
     const at = live ? live.now(w.id) : [...hours].reverse().find((/** @type {any} */ [h]) => h * 60 <= min)?.[1], days = x?.j ? d - x.d : 0;
+    const auto = isNpcAutonomyOn() ? getResidentAutonomyPlan(k, w, d, { workerRec: x, taxRate: V.taxRate(laws(k)) }) : null;
+    const GOAL_WORD = (/** @type {string} */ g) => /** @type {any} */ ({
+      work: t('dff.autonomy.gWork', 'Working their trade'),
+      forage_food: t('dff.autonomy.gFood', 'Searching for food'),
+      shop_upgrade: t('dff.autonomy.gShop', 'Upgrading personal gear'),
+      seek_work: t('dff.autonomy.gSeek', 'Seeking employment'),
+      shelter: t('dff.autonomy.gShelter', 'Sheltering from danger'),
+      socialize: t('dff.autonomy.gSocial', 'Visiting neighbours'),
+      migrate: t('dff.autonomy.gMigrate', 'Considering moving away'),
+    })[g] ?? g;
+    const familyLines = [];
+    if (auto?.family) {
+      const f = auto.family;
+      familyLines.push(t('dff.autonomy.wpAge', 'Age: {age}.', { age: f.age }) + (f.houseName ? ` ${t('dff.autonomy.wpHouse', 'House {house}.', { house: f.houseName })}` : ''));
+      if (f.spouseName) familyLines.push(t('dff.autonomy.wpSpouse', 'Spouse: {name}.', { name: f.spouseName }));
+      if (f.children?.length) familyLines.push(t('dff.autonomy.wpKids', 'Children: {list}.', { list: f.children.map((/** @type {any} */ kid) => `${kid.name} (${kid.age})`).join(', ') }));
+      if (f.inheritedFrom) familyLines.push(t('dff.autonomy.wpHeir', 'Inherited trade from {name}.', { name: f.inheritedFrom }));
+    }
+    if (auto) familyLines.push(t('dff.autonomy.wpGoal', 'Goal: {goal}.', { goal: GOAL_WORD(auto.goal) }));
     return [
-      { type: 'text', h: w.name, lines: [x?.j ? `${JOB(x.j)} ${stars(W.skillAt(w, x.j, days))} (${doesFor(k, w, x.j, days)})` : jobWord(w, x), x?.t ? t('dff.town.wpErrand', 'On an errand: {what}, back {when}.', { what: ERRAND(x.t).toLowerCase(), when: c.days_(x.td - d) }) : t('dff.town.wpNow', 'Now: {what}.', { what: at_(at, W.workless(w, x), odd) }),
+      { type: 'text', h: w.name, lines: [x?.j ? `${JOB(x.j)} ${stars(W.skillAt(w, x.j, days))} (${doesFor(k, w, x.j, days)})` : (auto?.selfJob ? `${JOB(auto.selfJob)} (${t('dff.autonomy.selfTag', 'self-employed')})` : jobWord(w, x)), x?.t ? t('dff.town.wpErrand', 'On an errand: {what}, back {when}.', { what: ERRAND(x.t).toLowerCase(), when: c.days_(x.td - d) }) : t('dff.town.wpNow', 'Now: {what}.', { what: at_(at, W.workless(w, x), odd) }),
         t('dff.town.wpGift', 'Strength: {a}. Weakness: {b}.', { a: GIFT(n.strength), b: GIFT(n.weakness, true) }), t('dff.town.wpTraits', 'Traits: {x}.', { x: n.traits.map(TRAIT).join(', ') }), t('dff.town.wpBorn', 'Born for: {job}.', { job: JOB(n.gift).toLowerCase() }),
-        t('dff.town.wpGold', 'Purse: {g} gold. Earns {a} a day and keeps {b}.', { g: W.purseOf(w, x, d), a: money.pay.toFixed(1), b: money.keeps.toFixed(1) })] },
-      { type: 'stats', items: [{ label: t('dff.town.wpMood', 'Mood'), value: mood, max: 100, ink: mood < W.LEAVES_AT ? '#e24040' : '#46b85c' }] },
+        t('dff.town.wpGold', 'Purse: {g} gold. Earns {a} a day and keeps {b}.', { g: W.purseOf(w, x, d), a: money.pay.toFixed(1), b: money.keeps.toFixed(1) }), ...familyLines] },
+      { type: 'stats', items: [
+        { label: t('dff.town.wpMood', 'Mood'), value: mood, max: 100, ink: mood < W.LEAVES_AT ? '#e24040' : '#46b85c' },
+        ...(auto ? [
+          { label: t('dff.autonomy.stFood', 'Sustenance'), value: auto.needs.sustenance, max: 100, ink: auto.needs.sustenance < 40 ? '#e24040' : '#c9a24a' },
+          { label: t('dff.autonomy.stSafe', 'Safety'), value: auto.needs.safety, max: 100, ink: auto.needs.safety < 40 ? '#e24040' : '#5c86b0' },
+        ] : []),
+      ] },
       { type: 'acts', h: t('dff.town.wpWork', 'Give them work'), items: [...W.WORKER_JOBS.map((j) => ({ label: `${JOB(j)} ${stars(W.skillAt(w, j, x?.j === j ? days : 0))} ${doesFor(k, w, j)}${j === 'soldier' && x?.j !== 'soldier' ? ` (${B.DRAFT_GOLD} ${t('dff.town.goldWord', 'gold')})` : ''}`, kind: x?.j === j ? 'main' : '', act: () => assign(k, w, j) })),
         ...(x?.j ? [{ label: t('dff.town.wpFree', 'Back to their own work'), kind: 'danger', act: () => assign(k, w, null) }] : [])] },
       ...(x?.t ? [] : [{ type: 'acts', h: t('dff.town.wpSend', 'Send them on an errand'), items: W.ERRAND_IDS.map((id) => ({ label: `${ERRAND(id)} (${word(W.errandGives(id, W.ableAt(w, W.ERRANDS[id].as)))})`, act: () => send(k, w, id) })) }]),

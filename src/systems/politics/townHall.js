@@ -73,9 +73,31 @@ export function createTownHall(c) {
   }
   function goods(/** @type {string} */ key) {
     const p = place(key), r = rec(key), built = B.WORKS_IDS.filter((id) => B.levelOf(r, id)), makes = c.makes(key);
-    return [{ type: 'stats', h: t('dff.hall.hStore', 'What the town holds'), items: V.GOODS.map((g) => ({ label: `${c.goodName(g)} (+${makes[g].toFixed(1)} ${t('dff.hall.aDay', 'a day')})`, value: line(key, g), max: Math.round(V.storeMost(c.goodLevel(r, g), L.folkNow(p, r))), ink: '#c9a24a' })) },
-      { type: 'group', items: [{ type: 'text', h: t('dff.hall.hGold', 'Gold'), lines: [t('dff.hall.income', 'Taxes: {n} gold a day.', { n: L.incomeOf(p, r, today()) }), ...(mine(key) ? [t('dff.hall.vault', 'In the treasury: {n} gold.', { n: Math.floor(r?.g ?? 0) })] : [t('dff.hall.vaultNo', 'What the treasury holds is the lord\'s business.')])] },
-        { type: 'text', h: t('dff.hall.hBuilt', 'Buildings'), lines: built.length ? built.map((id) => t('dff.hall.built', '{what}, level {n}', { what: c.worksName(id, key), n: B.levelOf(r, id) })) : [t('dff.hall.noBuilt', 'None beside the houses.')] }] }];
+    const sup = c.supplyOf?.(key) ?? null;
+    const out = [
+      { type: 'stats', h: t('dff.hall.hStore', 'What the town holds'), items: V.GOODS.map((g) => ({ label: `${c.goodName(g)} (+${makes[g].toFixed(1)} ${t('dff.hall.aDay', 'a day')})`, value: line(key, g), max: Math.round(V.storeMost(c.goodLevel(r, g), L.folkNow(p, r))), ink: '#c9a24a' })) },
+      { type: 'group', items: [{ type: 'text', h: t('dff.hall.hGold', 'Gold'), lines: [t('dff.hall.income', 'Taxes: {n} gold a day.', { n: L.incomeOf(p, r, today()) }), ...(mine(key) ? [t('dff.hall.vault', 'In the treasury: {n} gold.', { n: Math.floor(r?.g ?? 0) })] : [t('dff.hall.vaultNo', 'What the treasury holds is the lord\'s business.')]), ...(sup ? [t('dff.autonomy.shopSupply', 'Supply-adjusted shop prices: {p}%.', { p: Math.round(sup.priceFactor * 100) })] : [])] },
+        { type: 'text', h: t('dff.hall.hBuilt', 'Buildings'), lines: built.length ? built.map((id) => t('dff.hall.built', '{what}, level {n}', { what: c.worksName(id, key), n: B.levelOf(r, id) })) : [t('dff.hall.noBuilt', 'None beside the houses.')] }] },
+    ];
+    if (sup) {
+      const orderItems = sup.buyOrders.length
+        ? sup.buyOrders.map((/** @type {any} */ bo) => ({
+            label: t('dff.autonomy.boFill', 'Deliver {what} (wants {n}, pays {g}g each)', { what: c.goodName(bo.good).toLowerCase(), n: bo.want, g: bo.unitGold }),
+            act: () => c.fulfillOrder?.(key, bo.good, bo.want, bo.unitGold),
+          }))
+        : [];
+      const caravanLines = sup.caravans?.length
+        ? sup.caravans.map((/** @type {any} */ cv) => t('dff.autonomy.cvLine', '{from} -> {to}: {n} {what} (arrives day {d})', { from: cv.fromName, to: cv.toName, n: cv.qty, what: c.goodName(cv.good).toLowerCase(), d: cv.arriveDay }))
+        : [t('dff.autonomy.cvNone', 'No supply caravans currently on the road for this settlement.')];
+      out.push({
+        type: 'group',
+        items: [
+          { type: 'text', h: t('dff.autonomy.hSupply', 'Buy Orders & Caravans'), lines: [...(sup.buyOrders.length ? [] : [t('dff.autonomy.boNone', 'Local stockpiles are steady — no urgent buy orders.')]), ...caravanLines] },
+          ...(orderItems.length ? [{ type: 'acts', items: orderItems }] : []),
+        ],
+      });
+    }
+    return out;
   }
   function defence(/** @type {string} */ key) {
     const p = place(key);

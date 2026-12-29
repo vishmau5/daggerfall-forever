@@ -13557,3 +13557,48 @@ mystic.cat.foe,Foe
 mystic.cat.self,Self
 mystic.cat.world,World & Traversal
 mystic.cat.worldShort,World
+features.dffNpcAutonomy.title,Autonomous NPC Society
+features.dffNpcAutonomy.note,"Townspeople pursue needs and migration, marry and raise heirs who inherit trades, run town buy-orders and supply caravans, and can settle as working families on your homesteads and castles."
+dff.autonomy.evSelfJob,{name} of {town} took up work as a {job}.
+dff.autonomy.evMigrated,{name} left {town} to seek a better life in {dest}.
+dff.autonomy.evMarriage,"{a} and {b} wed in {town}, founding House {house}."
+dff.autonomy.evBirth,"A child, {child}, was born to {a} and {b} in {town}."
+dff.autonomy.evGrown,{child} came of age in {town} and joined the town workforce.
+dff.autonomy.evSuccession,{heir} inherited the {job} trade of {from} in {town}.
+dff.autonomy.evCaravanLost,A supply caravan carrying {qty} {good} from {from} to {to} was raided on the road.
+dff.autonomy.evCaravanArrived,A caravan from {from} delivered {qty} {good} to {to} for {gold} gold.
+dff.autonomy.evEstateSettled,House {house} settled at your estate.
+dff.autonomy.gWork,Working their trade
+dff.autonomy.gFood,Searching for food
+dff.autonomy.gShop,Upgrading personal gear
+dff.autonomy.gSeek,Seeking employment
+dff.autonomy.gShelter,Sheltering from danger
+dff.autonomy.gSocial,Visiting neighbours
+dff.autonomy.gMigrate,Considering moving away
+dff.autonomy.wpAge,Age: {age}.
+dff.autonomy.wpHouse,House {house}.
+dff.autonomy.wpSpouse,Spouse: {name}.
+dff.autonomy.wpKids,Children: {list}.
+dff.autonomy.wpHeir,Inherited trade from {name}.
+dff.autonomy.wpGoal,Goal: {goal}.
+dff.autonomy.selfTag,self-employed
+dff.autonomy.stFood,Sustenance
+dff.autonomy.stSafe,Safety
+dff.autonomy.shopSupply,Supply-adjusted shop prices: {p}%.
+dff.autonomy.boFill,"Deliver {what} (wants {n}, pays {g}g each)"
+dff.autonomy.cvLine,{from} -> {to}: {n} {what} (arrives day {d})
+dff.autonomy.cvNone,No supply caravans currently on the road for this settlement.
+dff.autonomy.hSupply,Buy Orders & Caravans
+dff.autonomy.boNone,Local stockpiles are steady — no urgent buy orders.
+dff.autonomy.orderNoGoods,Bring timber or ore in your pack or crafting stores to fulfill this order.
+dff.autonomy.orderFilled,Delivered {n} {what} to {town} for {g} gold.
+dff.autonomy.estateInfo,{name} of House {house} ({job}).
+dff.autonomy.estateReassign,{name} now works as a {job}.
+dff.autonomy.estateNeedRoom,Build living quarters first before inviting families.
+dff.autonomy.estateFull,Your estate cannot house any more families yet.
+dff.autonomy.estateJoined,House {house} has moved onto your estate and begun working.
+dff.autonomy.estateGoldGot,Collected {g} gold earned by your estate families.
+dff.autonomy.estateCount,Resident families: {n} of {m}
+dff.autonomy.estateInvite,Invite settler family ({g} gold)
+dff.autonomy.estateCollect,Collect family craft gold ({g} gold)
+dff.autonomy.estateRow,House {house} — {jobs}

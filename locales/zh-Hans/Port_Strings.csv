@@ -13557,3 +13557,48 @@ mystic.cat.foe,敌方
 mystic.cat.self,自身
 mystic.cat.world,世界与移动
 mystic.cat.worldShort,世界
+features.dffNpcAutonomy.title,自主NPC社会
+features.dffNpcAutonomy.note,城镇居民会根据需求行动与迁徙、婚育并培养继承手艺的后代、运转城镇收购单与补给商队，还可作为劳作家庭定居在你的庄园与城堡中。
+dff.autonomy.evSelfJob,{town}的{name}开始从事{job}工作。
+dff.autonomy.evMigrated,{name}离开{town}，前往{dest}寻找更好的生活。
+dff.autonomy.evMarriage,{a}与{b}在{town}成婚，创立了{house}家族。
+dff.autonomy.evBirth,{town}的{a}与{b}迎来了孩子{child}。
+dff.autonomy.evGrown,{town}的{child}已成年并加入城镇劳作。
+dff.autonomy.evSuccession,{heir}在{town}继承了{from}的{job}手艺。
+dff.autonomy.evCaravanLost,从{from}运往{to}的{qty}份{good}补给商队在途中遭到劫掠。
+dff.autonomy.evCaravanArrived,来自{from}的商队向{to}送达了{qty}份{good}，获得{gold}金币。
+dff.autonomy.evEstateSettled,{house}家族定居在了你的庄园。
+dff.autonomy.gWork,从事本行
+dff.autonomy.gFood,寻找食物
+dff.autonomy.gShop,升级个人装备
+dff.autonomy.gSeek,寻找工作
+dff.autonomy.gShelter,躲避危险
+dff.autonomy.gSocial,拜访邻里
+dff.autonomy.gMigrate,考虑迁居
+dff.autonomy.wpAge,年龄：{age}。
+dff.autonomy.wpHouse,{house}家族。
+dff.autonomy.wpSpouse,配偶：{name}。
+dff.autonomy.wpKids,子女：{list}。
+dff.autonomy.wpHeir,继承自{name}的手艺。
+dff.autonomy.wpGoal,目标：{goal}。
+dff.autonomy.selfTag,个体从业
+dff.autonomy.stFood,温饱
+dff.autonomy.stSafe,安全
+dff.autonomy.shopSupply,供需调节后商店价格：{p}%。
+dff.autonomy.boFill,交付{what}（需求{n}，单价{g}金）
+dff.autonomy.cvLine,{from} -> {to}：{n} {what}（第{d}天抵达）
+dff.autonomy.cvNone,目前没有前往该聚落的补给商队。
+dff.autonomy.hSupply,收购单与商队
+dff.autonomy.boNone,本地储备充足，暂无紧急收购单。
+dff.autonomy.orderNoGoods,请在背包或工坊仓库中准备木材或矿石以完成此订单。
+dff.autonomy.orderFilled,已向{town}交付{n} {what}，获得{g}金币。
+dff.autonomy.estateInfo,{house}家族的{name}（{job}）。
+dff.autonomy.estateReassign,{name}现在改任{job}。
+dff.autonomy.estateNeedRoom,邀请家庭前请先建造居住房间。
+dff.autonomy.estateFull,你的庄园暂时无法容纳更多家庭。
+dff.autonomy.estateJoined,{house}家族已搬入你的庄园并开始劳作。
+dff.autonomy.estateGoldGot,收取了庄园家庭赚取的{g}金币。
+dff.autonomy.estateCount,常驻家庭：{n} / {m}
+dff.autonomy.estateInvite,邀请定居家庭（{g}金币）
+dff.autonomy.estateCollect,收取家庭手艺收入（{g}金币）
+dff.autonomy.estateRow,{house}家族 — {jobs}

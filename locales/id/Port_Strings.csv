@@ -13557,3 +13557,48 @@ mystic.cat.foe,Musuh
 mystic.cat.self,Diri
 mystic.cat.world,Dunia & Jelajah
 mystic.cat.worldShort,Dunia
+features.dffNpcAutonomy.title,Masyarakat NPC Otonom
+features.dffNpcAutonomy.note,"Warga kota mengejar kebutuhan dan bermigrasi, menikah dan membesarkan pewaris keahlian, menjalankan pesanan beli serta karavan pasokan, dan dapat menetap sebagai keluarga pekerja di tanah milik dan kastilmu."
+dff.autonomy.evSelfJob,{name} dari {town} mulai bekerja sebagai {job}.
+dff.autonomy.evMigrated,{name} meninggalkan {town} untuk mencari hidup lebih baik di {dest}.
+dff.autonomy.evMarriage,"{a} dan {b} menikah di {town}, mendirikan Keluarga {house}."
+dff.autonomy.evBirth,"Seorang anak, {child}, lahir dari {a} dan {b} di {town}."
+dff.autonomy.evGrown,{child} beranjak dewasa di {town} dan bergabung dengan pekerja kota.
+dff.autonomy.evSuccession,{heir} mewarisi keahlian {job} dari {from} di {town}.
+dff.autonomy.evCaravanLost,Karavan pasokan membawa {qty} {good} dari {from} ke {to} dirampok di jalan.
+dff.autonomy.evCaravanArrived,Karavan dari {from} mengantar {qty} {good} ke {to} seharga {gold} emas.
+dff.autonomy.evEstateSettled,Keluarga {house} menetap di tanah milikmu.
+dff.autonomy.gWork,Menjalani pekerjaannya
+dff.autonomy.gFood,Mencari makanan
+dff.autonomy.gShop,Meningkatkan perlengkapan
+dff.autonomy.gSeek,Mencari pekerjaan
+dff.autonomy.gShelter,Berlindung dari bahaya
+dff.autonomy.gSocial,Mengunjungi tetangga
+dff.autonomy.gMigrate,Berencana pindah
+dff.autonomy.wpAge,Usia: {age}.
+dff.autonomy.wpHouse,Keluarga {house}.
+dff.autonomy.wpSpouse,Pasangan: {name}.
+dff.autonomy.wpKids,Anak: {list}.
+dff.autonomy.wpHeir,Mewarisi keahlian dari {name}.
+dff.autonomy.wpGoal,Tujuan: {goal}.
+dff.autonomy.selfTag,mandiri
+dff.autonomy.stFood,Pangan
+dff.autonomy.stSafe,Keamanan
+dff.autonomy.shopSupply,Harga toko sesuai pasokan: {p}%.
+dff.autonomy.boFill,"Antar {what} (butuh {n}, bayar {g} emas/unit)"
+dff.autonomy.cvLine,{from} -> {to}: {n} {what} (tiba hari {d})
+dff.autonomy.cvNone,Belum ada karavan pasokan di jalan untuk permukiman ini.
+dff.autonomy.hSupply,Pesanan Beli & Karavan
+dff.autonomy.boNone,Persediaan lokal stabil — belum ada pesanan mendesak.
+dff.autonomy.orderNoGoods,Bawa kayu atau bijih di tas atau gudang kerajinan untuk memenuhi pesanan ini.
+dff.autonomy.orderFilled,Mengantar {n} {what} ke {town} seharga {g} emas.
+dff.autonomy.estateInfo,{name} dari Keluarga {house} ({job}).
+dff.autonomy.estateReassign,{name} kini bekerja sebagai {job}.
+dff.autonomy.estateNeedRoom,Bangun tempat tinggal terlebih dahulu sebelum mengundang keluarga.
+dff.autonomy.estateFull,Tanah milikmu belum dapat menampung lebih banyak keluarga.
+dff.autonomy.estateJoined,Keluarga {house} telah pindah ke tanah milikmu dan mulai bekerja.
+dff.autonomy.estateGoldGot,Mengambil {g} emas hasil kerja keluarga di tanah milikmu.
+dff.autonomy.estateCount,Keluarga penghuni: {n} dari {m}
+dff.autonomy.estateInvite,Undang keluarga pemukim ({g} emas)
+dff.autonomy.estateCollect,Ambil emas kerajinan keluarga ({g} emas)
+dff.autonomy.estateRow,Keluarga {house} — {jobs}

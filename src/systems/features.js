@@ -3408,6 +3408,15 @@ export const FEATURES = Object.freeze([
     control: Object.freeze({ store: 'prefs', key: 'townPolitics', initial: true, online: 'player' }),
   }),
   Object.freeze({
+    id: 'dff-npc-autonomy',
+    group: 'world',
+    get title() { return t('features.dffNpcAutonomy.title', 'Autonomous NPC Society'); },
+    get note() { return t('features.dffNpcAutonomy.note', 'Townspeople pursue needs and migration, marry and raise heirs who inherit trades, run town buy-orders and supply caravans, and can settle as working families on your homesteads and castles.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'npcAutonomy', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
     id: 'dff-two-lands',
     group: 'world',
     get title() { return t('features.dffTwoLands.title', 'Only High Rock and Hammerfell'); },

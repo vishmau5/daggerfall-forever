@@ -13557,3 +13557,48 @@ mystic.cat.foe,Düşman
 mystic.cat.self,Kendine
 mystic.cat.world,Dünya ve Hareket
 mystic.cat.worldShort,Dünya
+features.dffNpcAutonomy.title,Özerk NPC Toplumu
+features.dffNpcAutonomy.note,"Kasaba halkı ihtiyaçlarını karşılar ve göç eder, evlenip meslek devralan varisler yetiştirir, alım emirleri ve ikmal kervanları işletir, çiftlik ve kalelerine çalışan aileler olarak yerleşebilir."
+dff.autonomy.evSelfJob,"{town} kasabasından {name}, {job} olarak çalışmaya başladı."
+dff.autonomy.evMigrated,"{name}, daha iyi bir yaşam aramak için {town} yerinden {dest} bölgesine göç etti."
+dff.autonomy.evMarriage,"{a} ve {b}, {town} kasabasında evlenip {house} Hanesini kurdu."
+dff.autonomy.evBirth,{town} kasabasında {a} ve {b} çiftinin {child} adlı çocuğu doğdu.
+dff.autonomy.evGrown,"{child}, {town} kasabasında yetişkin oldu ve iş gücüne katıldı."
+dff.autonomy.evSuccession,"{heir}, {town} kasabasında {from} kişisinin {job} mesleğini devraldı."
+dff.autonomy.evCaravanLost,{from} ile {to} arasında {qty} {good} taşıyan ikmal kervanı yolda yağmalandı.
+dff.autonomy.evCaravanArrived,{from} kervanı {to} yerleşimine {gold} altın karşılığında {qty} {good} teslim etti.
+dff.autonomy.evEstateSettled,{house} Hanesi mülküne yerleşti.
+dff.autonomy.gWork,Mesleğini icra ediyor
+dff.autonomy.gFood,Yiyecek arıyor
+dff.autonomy.gShop,Ekipmanını yeniliyor
+dff.autonomy.gSeek,İş arıyor
+dff.autonomy.gShelter,Tehlikeden saklanıyor
+dff.autonomy.gSocial,Komşuları ziyaret ediyor
+dff.autonomy.gMigrate,Taşınmayı düşünüyor
+dff.autonomy.wpAge,Yaş: {age}.
+dff.autonomy.wpHouse,{house} Hanesi.
+dff.autonomy.wpSpouse,Eş: {name}.
+dff.autonomy.wpKids,Çocuklar: {list}.
+dff.autonomy.wpHeir,Mesleği {name} kişisinden devraldı.
+dff.autonomy.wpGoal,Amaç: {goal}.
+dff.autonomy.selfTag,serbest çalışan
+dff.autonomy.stFood,Erzak
+dff.autonomy.stSafe,Güvenlik
+dff.autonomy.shopSupply,Arza göre dükkân fiyatları: %{p}.
+dff.autonomy.boFill,"{what} teslim et ({n} istiyor, adedi {g} altın)"
+dff.autonomy.cvLine,{from} -> {to}: {n} {what} (varış gün {d})
+dff.autonomy.cvNone,Bu yerleşim için şu an yolda ikmal kervanı yok.
+dff.autonomy.hSupply,Alım Emirleri ve Kervanlar
+dff.autonomy.boNone,Yerel stoklar dengeli — acil alım emri yok.
+dff.autonomy.orderNoGoods,Bu emri karşılamak için çantanda veya zanaat depolarında kereste ya da cevher getir.
+dff.autonomy.orderFilled,{town} kasabasına {g} altın karşılığında {n} {what} teslim edildi.
+dff.autonomy.estateInfo,{house} Hanesinden {name} ({job}).
+dff.autonomy.estateReassign,{name} artık {job} olarak çalışıyor.
+dff.autonomy.estateNeedRoom,Aile davet etmeden önce yaşam alanı inşa et.
+dff.autonomy.estateFull,Mülkün henüz daha fazla aile barındıramıyor.
+dff.autonomy.estateJoined,{house} Hanesi mülküne taşındı ve çalışmaya başladı.
+dff.autonomy.estateGoldGot,Mülk ailelerinin kazandığı {g} altın toplandı.
+dff.autonomy.estateCount,Yerleşik aileler: {n} / {m}
+dff.autonomy.estateInvite,Yerleşimci aile davet et ({g} altın)
+dff.autonomy.estateCollect,Ailelerin zanaat altınını topla ({g} altın)
+dff.autonomy.estateRow,{house} Hanesi — {jobs}

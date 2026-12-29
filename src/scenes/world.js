@@ -7100,6 +7100,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     breather, buildingDoors, built, chapterSheet, climates3x3, collider, cpuModels, deepWaters, destroyPixel,
     dfMeshSize, dwDecor, ecotones, ensurePersonTex, forests, gateClearSweep, getTexture, getWindmillMeshes,
     townWorkOf: (k, id) => townPolitics?.workOf(k, id) ?? null,   // TOWN-POLITICS: the work a lord gave a resident
+    townAutonomyOf: (k, res, day) => townPolitics?.autonomyOf?.(k, res, day) ?? null,   // NPC-AUTONOMY: reactive needs, families & migration
     halfWidthsOf, heightAt, heightCell, holdPixel, hostBed, labGrass, landform, livingArmOf, livingAshore,
     livingBaseRate, livingCarriedOf, livingChapterOf, livingCrews, livingCycleOf, livingDeadAt, livingFlatOf,
     livingKilled, livingPlaceOf, livingRate, livingSlay, livingTownAt, livingTripsOf, loadGroundSet, lookOfHome,
@@ -14342,6 +14343,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     playerLevel: () => effectiveLevel(playerEntity),
     killed: (f, living, mine) => {
       townPolitics?.folkSlain(mine);   // TOWN-POLITICS: one villager fewer
+      if (living?.res && living.town?.o?.town) townPolitics?.noteAutonomyDeath?.(`${living.town.o.town.px},${living.town.o.town.py}`, living.res);
       const body = living ? { living, pos: livingLocalOf(living.town, f.ai.feet) } : null;
       if (!mine) { if (body) living.town.killed?.(body); return; }
       if (body) living.town.slain?.(body);

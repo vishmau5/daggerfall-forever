@@ -13557,3 +13557,48 @@ mystic.cat.foe,Εχθρός
 mystic.cat.self,Εαυτός
 mystic.cat.world,Κόσμος & Μετακίνηση
 mystic.cat.worldShort,Κόσμος
+features.dffNpcAutonomy.title,Αυτόνομη κοινωνία NPC
+features.dffNpcAutonomy.note,"Οι κάτοικοι ακολουθούν ανάγκες και μεταναστεύουν, παντρεύονται και μεγαλώνουν κληρονόμους επαγγελμάτων, τρέχουν παραγγελίες και καραβάνια ανεφοδιασμού και εγκαθίστανται ως εργαζόμενες οικογένειες στα κτήματα και τα κάστρα σας."
+dff.autonomy.evSelfJob,Ο/Η {name} από {town} ανέλαβε εργασία ως {job}.
+dff.autonomy.evMigrated,Ο/Η {name} έφυγε από {town} αναζητώντας καλύτερη ζωή στο {dest}.
+dff.autonomy.evMarriage,"Οι {a} και {b} παντρεύτηκαν στο {town}, ιδρύοντας τον Οίκο {house}."
+dff.autonomy.evBirth,"Ένα παιδί, ο/η {child}, γεννήθηκε από τους {a} και {b} στο {town}."
+dff.autonomy.evGrown,Ο/Η {child} ενηλικιώθηκε στο {town} και εντάχθηκε στους εργαζομένους.
+dff.autonomy.evSuccession,Ο/Η {heir} κληρονόμησε το επάγγελμα ({job}) από {from} στο {town}.
+dff.autonomy.evCaravanLost,Ένα καραβάνι με {qty} {good} από {from} προς {to} δέχτηκε επίθεση στον δρόμο.
+dff.autonomy.evCaravanArrived,Ένα καραβάνι από {from} παρέδωσε {qty} {good} στο {to} για {gold} χρυσό.
+dff.autonomy.evEstateSettled,Ο Οίκος {house} εγκαταστάθηκε στο κτήμα σας.
+dff.autonomy.gWork,Ασκεί το επάγγελμά του
+dff.autonomy.gFood,Αναζητά τροφή
+dff.autonomy.gShop,Αναβαθμίζει εξοπλισμό
+dff.autonomy.gSeek,Αναζητά εργασία
+dff.autonomy.gShelter,Προστατεύεται από κίνδυνο
+dff.autonomy.gSocial,Επισκέπτεται γείτονες
+dff.autonomy.gMigrate,Σκέφτεται να μετακομίσει
+dff.autonomy.wpAge,Ηλικία: {age}.
+dff.autonomy.wpHouse,Οίκος {house}.
+dff.autonomy.wpSpouse,Σύζυγος: {name}.
+dff.autonomy.wpKids,Παιδιά: {list}.
+dff.autonomy.wpHeir,Κληρονόμησε τέχνη από {name}.
+dff.autonomy.wpGoal,Στόχος: {goal}.
+dff.autonomy.selfTag,αυτοαπασχολούμενος
+dff.autonomy.stFood,Διατροφή
+dff.autonomy.stSafe,Ασφάλεια
+dff.autonomy.shopSupply,Τιμές καταστημάτων βάσει προσφοράς: {p}%.
+dff.autonomy.boFill,"Παράδοση {what} (ζητά {n}, πληρώνει {g} χρ./τμχ)"
+dff.autonomy.cvLine,{from} -> {to}: {n} {what} (άφιξη ημέρα {d})
+dff.autonomy.cvNone,Κανένα καραβάνι ανεφοδιασμού δεν βρίσκεται καθ’ οδόν για αυτόν τον οικισμό.
+dff.autonomy.hSupply,Παραγγελίες & καραβάνια
+dff.autonomy.boNone,Τα τοπικά αποθέματα είναι σταθερά — καμία επείγουσα παραγγελία.
+dff.autonomy.orderNoGoods,Φέρτε ξυλεία ή μετάλλευμα στον σάκο ή τις αποθήκες σας για να εκτελέσετε την παραγγελία.
+dff.autonomy.orderFilled,Παραδόθηκαν {n} {what} στο {town} για {g} χρυσό.
+dff.autonomy.estateInfo,{name} του Οίκου {house} ({job}).
+dff.autonomy.estateReassign,Ο/Η {name} εργάζεται πλέον ως {job}.
+dff.autonomy.estateNeedRoom,Χτίστε πρώτα καταλύματα πριν προσκαλέσετε οικογένειες.
+dff.autonomy.estateFull,Το κτήμα σας δεν μπορεί ακόμη να φιλοξενήσει άλλες οικογένειες.
+dff.autonomy.estateJoined,Ο Οίκος {house} μετακόμισε στο κτήμα σας και άρχισε δουλειά.
+dff.autonomy.estateGoldGot,Συλλέχθηκαν {g} χρυσός που κέρδισαν οι οικογένειες του κτήματος.
+dff.autonomy.estateCount,Οικογένειες κατοίκων: {n} από {m}
+dff.autonomy.estateInvite,Πρόσκληση οικογένειας εποίκων ({g} χρυσός)
+dff.autonomy.estateCollect,Είσπραξη χρυσού τεχνιτών ({g} χρυσός)
+dff.autonomy.estateRow,Οίκος {house} — {jobs}

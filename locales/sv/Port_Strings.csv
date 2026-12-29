@@ -13557,3 +13557,48 @@ mystic.cat.foe,Fiende
 mystic.cat.self,Själv
 mystic.cat.world,Värld och rörelse
 mystic.cat.worldShort,Värld
+features.dffNpcAutonomy.title,Autonomt NPC-samhälle
+features.dffNpcAutonomy.note,"Stadsbor följer behov och migrerar, gifter sig och fostrar arvingar till yrken, driver köpordrar och försörjningskaravaner samt kan bosätta sig som arbetande familjer på dina gårdar och borgar."
+dff.autonomy.evSelfJob,{name} från {town} tog arbete som {job}.
+dff.autonomy.evMigrated,{name} lämnade {town} för att söka ett bättre liv i {dest}.
+dff.autonomy.evMarriage,{a} och {b} gifte sig i {town} och grundade Ätten {house}.
+dff.autonomy.evBirth,"Ett barn, {child}, föddes åt {a} och {b} i {town}."
+dff.autonomy.evGrown,{child} blev vuxen i {town} och anslöt sig till arbetarna.
+dff.autonomy.evSuccession,{heir} ärvde {job}-yrket från {from} i {town}.
+dff.autonomy.evCaravanLost,En karavan med {qty} {good} från {from} till {to} blev överfallen på vägen.
+dff.autonomy.evCaravanArrived,En karavan från {from} levererade {qty} {good} till {to} för {gold} guld.
+dff.autonomy.evEstateSettled,Ätten {house} bosatte sig på din egendom.
+dff.autonomy.gWork,Utövar sitt yrke
+dff.autonomy.gFood,Söker efter mat
+dff.autonomy.gShop,Uppgraderar sin utrustning
+dff.autonomy.gSeek,Söker arbete
+dff.autonomy.gShelter,Söker skydd från fara
+dff.autonomy.gSocial,Besöker grannar
+dff.autonomy.gMigrate,Funderar på att flytta
+dff.autonomy.wpAge,Ålder: {age}.
+dff.autonomy.wpHouse,Ätten {house}.
+dff.autonomy.wpSpouse,Make/Maka: {name}.
+dff.autonomy.wpKids,Barn: {list}.
+dff.autonomy.wpHeir,Ärvde yrke från {name}.
+dff.autonomy.wpGoal,Mål: {goal}.
+dff.autonomy.selfTag,självständig
+dff.autonomy.stFood,Matförsörjning
+dff.autonomy.stSafe,Trygghet
+dff.autonomy.shopSupply,Tillgångsjusterade butikspriser: {p}%.
+dff.autonomy.boFill,"Leverera {what} (behöver {n}, betalar {g}g st.)"
+dff.autonomy.cvLine,{from} -> {to}: {n} {what} (anländer dag {d})
+dff.autonomy.cvNone,Inga försörjningskaravaner är på väg för denna bosättning.
+dff.autonomy.hSupply,Köpordrar och karavaner
+dff.autonomy.boNone,Lokala förråd är stabila — inga brådskande ordrar.
+dff.autonomy.orderNoGoods,Ta med virke eller malm i packningen eller förråden för att fylla ordern.
+dff.autonomy.orderFilled,Levererade {n} {what} till {town} för {g} guld.
+dff.autonomy.estateInfo,{name} av Ätten {house} ({job}).
+dff.autonomy.estateReassign,{name} arbetar nu som {job}.
+dff.autonomy.estateNeedRoom,Bygg bostad först innan du bjuder in familjer.
+dff.autonomy.estateFull,Din egendom kan inte hysa fler familjer ännu.
+dff.autonomy.estateJoined,Ätten {house} har flyttat in på din egendom och börjat arbeta.
+dff.autonomy.estateGoldGot,Samlade in {g} guld intjänat av egendomens familjer.
+dff.autonomy.estateCount,Bosatta familjer: {n} av {m}
+dff.autonomy.estateInvite,Bjud in nybyggarfamilj ({g} guld)
+dff.autonomy.estateCollect,Hämta familjernas hantverksguld ({g} guld)
+dff.autonomy.estateRow,Ätten {house} — {jobs}

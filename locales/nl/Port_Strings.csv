@@ -13557,3 +13557,48 @@ mystic.cat.foe,Vijand
 mystic.cat.self,Zelf
 mystic.cat.world,Wereld & Verplaatsing
 mystic.cat.worldShort,Wereld
+features.dffNpcAutonomy.title,Autonome NPC-samenleving
+features.dffNpcAutonomy.note,"Stedelingen volgen behoeften en migreren, trouwen en voeden erfgenamen op die ambachten overnemen, beheren inkooporders en bevoorradingskaravanen en kunnen zich als werkende families vestigen op jouw landgoederen en kastelen."
+dff.autonomy.evSelfJob,{name} uit {town} ging aan het werk als {job}.
+dff.autonomy.evMigrated,{name} verliet {town} om een beter leven te zoeken in {dest}.
+dff.autonomy.evMarriage,{a} en {b} trouwden in {town} en stichtten Huis {house}.
+dff.autonomy.evBirth,"Een kind, {child}, werd geboren uit {a} en {b} in {town}."
+dff.autonomy.evGrown,{child} werd volwassen in {town} en sloot zich aan bij de werkers.
+dff.autonomy.evSuccession,{heir} erfde het ambacht ({job}) van {from} in {town}.
+dff.autonomy.evCaravanLost,Een karavaan met {qty} {good} van {from} naar {to} werd onderweg overvallen.
+dff.autonomy.evCaravanArrived,Een karavaan uit {from} leverde {qty} {good} in {to} voor {gold} goud.
+dff.autonomy.evEstateSettled,Huis {house} vestigde zich op jouw landgoed.
+dff.autonomy.gWork,Oefent ambacht uit
+dff.autonomy.gFood,Zoekt voedsel
+dff.autonomy.gShop,Verbetert persoonlijke uitrusting
+dff.autonomy.gSeek,Zoekt werk
+dff.autonomy.gShelter,Schuilt voor gevaar
+dff.autonomy.gSocial,Bezoekt buren
+dff.autonomy.gMigrate,Overweegt te verhuizen
+dff.autonomy.wpAge,Leeftijd: {age}.
+dff.autonomy.wpHouse,Huis {house}.
+dff.autonomy.wpSpouse,Partner: {name}.
+dff.autonomy.wpKids,Kinderen: {list}.
+dff.autonomy.wpHeir,Erfde ambacht van {name}.
+dff.autonomy.wpGoal,Doel: {goal}.
+dff.autonomy.selfTag,zelfstandig
+dff.autonomy.stFood,Voedselvoorziening
+dff.autonomy.stSafe,Veiligheid
+dff.autonomy.shopSupply,Winkelprijzen op basis van aanbod: {p}%.
+dff.autonomy.boFill,"Lever {what} (vraagt {n}, betaalt {g}g p/s)"
+dff.autonomy.cvLine,{from} -> {to}: {n} {what} (komt aan dag {d})
+dff.autonomy.cvNone,Momenteel zijn er geen bevoorradingskaravanen onderweg voor deze nederzetting.
+dff.autonomy.hSupply,Inkooporders & karavanen
+dff.autonomy.boNone,Lokale voorraden zijn stabiel — geen dringende orders.
+dff.autonomy.orderNoGoods,Breng hout of erts mee in je tas of opslag om deze order te vervullen.
+dff.autonomy.orderFilled,{n} {what} geleverd aan {town} voor {g} goud.
+dff.autonomy.estateInfo,{name} van Huis {house} ({job}).
+dff.autonomy.estateReassign,{name} werkt nu als {job}.
+dff.autonomy.estateNeedRoom,Bouw eerst woonruimte voordat je families uitnodigt.
+dff.autonomy.estateFull,Je landgoed kan nog geen extra families huisvesten.
+dff.autonomy.estateJoined,Huis {house} is op je landgoed ingetrokken en aan het werk gegaan.
+dff.autonomy.estateGoldGot,{g} goud opgehaald verdiend door je landgoedfamilies.
+dff.autonomy.estateCount,Woonachtige families: {n} van {m}
+dff.autonomy.estateInvite,Nodig kolonistenfamilie uit ({g} goud)
+dff.autonomy.estateCollect,Haal ambachtsgoud van families op ({g} goud)
+dff.autonomy.estateRow,Huis {house} — {jobs}

@@ -13557,3 +13557,48 @@ mystic.cat.foe,Fjende
 mystic.cat.self,Selv
 mystic.cat.world,Verden og bevægelse
 mystic.cat.worldShort,Verden
+features.dffNpcAutonomy.title,Autonomt NPC-samfund
+features.dffNpcAutonomy.note,"Byboere følger behov og migrerer, gifter sig og opfostrer arvinger til erhverv, driver købsordrer og forsyningskaravaner og kan slå sig ned som arbejdende familier på dine gårde og borge."
+dff.autonomy.evSelfJob,{name} fra {town} begyndte at arbejde som {job}.
+dff.autonomy.evMigrated,{name} forlod {town} for at søge et bedre liv i {dest}.
+dff.autonomy.evMarriage,{a} og {b} blev gift i {town} og grundlagde Slægten {house}.
+dff.autonomy.evBirth,"Et barn, {child}, blev født af {a} og {b} i {town}."
+dff.autonomy.evGrown,{child} blev voksen i {town} og sluttede sig til arbejdsstyrken.
+dff.autonomy.evSuccession,{heir} arvede {job}-erhvervet fra {from} i {town}.
+dff.autonomy.evCaravanLost,En forsyningskaravane med {qty} {good} fra {from} til {to} blev overfaldet på vejen.
+dff.autonomy.evCaravanArrived,En karavane fra {from} leverede {qty} {good} til {to} for {gold} guld.
+dff.autonomy.evEstateSettled,Slægten {house} slog sig ned på din ejendom.
+dff.autonomy.gWork,Udfører sit erhverv
+dff.autonomy.gFood,Søger efter mad
+dff.autonomy.gShop,Opgraderer personligt udstyr
+dff.autonomy.gSeek,Søger arbejde
+dff.autonomy.gShelter,Søger ly for fare
+dff.autonomy.gSocial,Besøger naboer
+dff.autonomy.gMigrate,Overvejer at flytte
+dff.autonomy.wpAge,Alder: {age}.
+dff.autonomy.wpHouse,Slægten {house}.
+dff.autonomy.wpSpouse,Ægtefælle: {name}.
+dff.autonomy.wpKids,Børn: {list}.
+dff.autonomy.wpHeir,Arvede erhverv fra {name}.
+dff.autonomy.wpGoal,Mål: {goal}.
+dff.autonomy.selfTag,selvstændig
+dff.autonomy.stFood,Føde
+dff.autonomy.stSafe,Tryghed
+dff.autonomy.shopSupply,Forsyningsjusterede butikspriser: {p}%.
+dff.autonomy.boFill,"Lever {what} (søger {n}, betaler {g}g stk.)"
+dff.autonomy.cvLine,{from} -> {to}: {n} {what} (ankommer dag {d})
+dff.autonomy.cvNone,Ingen forsyningskaravaner er på vej til denne bosættelse.
+dff.autonomy.hSupply,Købsordrer og karavaner
+dff.autonomy.boNone,Lokale lagre er stabile — ingen hastende købsordrer.
+dff.autonomy.orderNoGoods,Medbring tømmer eller malm i tasken eller lagrene for at opfylde ordren.
+dff.autonomy.orderFilled,Leverede {n} {what} til {town} for {g} guld.
+dff.autonomy.estateInfo,{name} af Slægten {house} ({job}).
+dff.autonomy.estateReassign,{name} arbejder nu som {job}.
+dff.autonomy.estateNeedRoom,"Byg boliger først, før du inviterer familier."
+dff.autonomy.estateFull,Din ejendom kan endnu ikke rumme flere familier.
+dff.autonomy.estateJoined,Slægten {house} er flyttet ind på din ejendom og begyndt at arbejde.
+dff.autonomy.estateGoldGot,Indsamlede {g} guld tjent af dine familier på ejendommen.
+dff.autonomy.estateCount,Bosatte familier: {n} af {m}
+dff.autonomy.estateInvite,Inviter nybyggerfamilie ({g} guld)
+dff.autonomy.estateCollect,Indsaml familiers håndværksguld ({g} guld)
+dff.autonomy.estateRow,Slægten {house} — {jobs}

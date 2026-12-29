@@ -37,6 +37,17 @@ import {
   buildHomesteadModel, homesteadNeeds, furnishedRooms, HOMESTEAD_ROOMS, HOMESTEAD_WINGS, HOMESTEAD_LAND, HOMESTEAD_STYLES,
   HOMESTEAD_BEDS, HOMESTEAD_FIRES, HOMESTEAD_GEAR, BENCH_AT, GALLERY_Y, FOOT_M,
 } from '../../world/homesteadModel.js';
+import { isNpcAutonomyOn, AUTONOMY_LIMITS } from '../npcAutonomy/npcAutonomyConfig.js';
+import { FAMILY_RECRUIT_GOLD, evaluateEstateResidentPos } from '../npcAutonomy/homesteadFolk.js';
+import {
+  getEstateState,
+  recruitEstateFamily,
+  cycleEstateMemberJob,
+  collectEstateCraftGold,
+  tickEstateAutonomy,
+  removeEstateState,
+  maxFamiliesForHome,
+} from '../npcAutonomy/npcAutonomyStore.js';
 
 export const HOMESTEAD_VENDOR = 'dff-homestead';
 export const HOMESTEADS_MAX = 3;
@@ -75,6 +86,8 @@ const GEAR_T = Object.freeze({ chest: 5880, lantern: 5881, plot: 5918 });
 const MODEL_BASE = 5950000;
 const STEWARD_FLAT = Object.freeze([182, 27]), FIRE_FLAT = Object.freeze([210, 1]);
 const STEWARD_AT = Object.freeze([-2.2, 0, -5]), CASTLE_STEWARD_AT = Object.freeze([2.8, 0, -20.4]), GUARD_FLAT = Object.freeze([183, 3]);   // the capitals' castles' own guard (world/capitalCastles.js)
+const RESIDENT_FLAT_M = Object.freeze([182, 20]), RESIDENT_FLAT_F = Object.freeze([182, 23]);
+const _estatePosScratch = [0, 0, 0];
 
 export const homesteadsOn = () => getPref('homesteads') !== false;
 export const castlesOn = () => getPref('castles') !== false;
@@ -388,13 +401,80 @@ export function createHomesteadHost({ host, camera, place, say, entity, advanceM
       batch.frame = 0;
       s.flats.set(f.key, { batch, pos, size: pic.size, fire: f.flat === FIRE_FLAT, anim: pic.count > 1 ? new FlatAnim(f.flat[0], pic.count, false) : null });
     }
+    syncEstateResidents(h, s, at, dt);
+  }
+  /** Live walking/working settler family residents on the homestead/castle grounds (zero per-frame GC). */
+  function syncEstateResidents(h, s, at, dt) {
+    const es = isNpcAutonomyOn() ? getEstateState(h.id) : null;
+    const members = [];
+    if (es?.families?.length) {
+      for (const fam of es.families) {
+        for (const m of fam.members ?? []) {
+          if (!m.child && members.length < AUTONOMY_LIMITS.HOMESTEAD_VISIBLE_RESIDENTS_MAX) {
+            members.push({ fam, m });
+          }
+        }
+      }
+    }
+    // Remove stale resident flats if autonomy toggled off or families changed
+    const keepKeys = new Set();
+    const minute = worldMinutes();
+    for (let i = 0; i < members.length; i++) {
+      const { fam, m } = members[i];
+      const key = `efolk:${m.id}`;
+      keepKeys.add(key);
+      const state = evaluateEstateResidentPos(m, i, minute, isCastle(h), _estatePosScratch);
+      const pos = sceneOf(h, at, state.pos);
+      const flat = drawnFlat(...(m.job === 'guard' ? GUARD_FLAT : m.gender === 'f' ? RESIDENT_FLAT_F : RESIDENT_FLAT_M));
+      const had = s.flats.get(key);
+      if (had && had.flatId === `${flat[0]}_${flat[1]}` && Math.hypot(pos[0] - had.basePos[0], pos[2] - had.basePos[2]) < 40) {
+        // Move billboard smoothly via batch origin delta (zero GL buffer rebuild)
+        const dx = pos[0] - had.basePos[0], dy = pos[1] - had.basePos[1], dz = pos[2] - had.basePos[2];
+        if (had.batch) had.batch.origin = [dx, dy, dz];
+        had.pos[0] = pos[0]; had.pos[1] = pos[1]; had.pos[2] = pos[2];
+        had.activity = state.activity;
+        had.member = m;
+        had.surname = fam.surname;
+        if (had.anim) had.batch.frame = had.anim.tick(dt);
+        continue;
+      }
+      const pic = picture(flat);
+      if (!pic || !renderer?.createBillboardBatch) continue;
+      if (had?.batch) renderer.destroyBillboardBatch?.(had.batch);
+      const batch = renderer.createBillboardBatch(flat[0], flat[1], pic.size, [pos]);
+      batch.frame = 0;
+      s.flats.set(key, {
+        batch,
+        basePos: [pos[0], pos[1], pos[2]],
+        pos: [pos[0], pos[1], pos[2]],
+        size: pic.size,
+        fire: false,
+        flatId: `${flat[0]}_${flat[1]}`,
+        member: m,
+        surname: fam.surname,
+        activity: state.activity,
+        anim: pic.count > 1 ? new FlatAnim(flat[0], pic.count, false) : null,
+      });
+    }
+    for (const [k, f] of s.flats) {
+      if (k.startsWith('efolk:') && !keepKeys.has(k)) {
+        if (f.batch) renderer?.destroyBillboardBatch?.(f.batch);
+        s.flats.delete(k);
+      }
+    }
   }
   function tick(dt = 0, nowMs = Date.now()) {
     const feet = feetOf(), slow = nowMs - slowAt >= 500;
     if (slow) slowAt = nowMs;
     if (!homes.length || !feet) return;
+    const nowMin = slow ? worldMinutes() : 0;
+    const nowDay = slow ? Math.floor(nowMin / 1440) : 0;
     for (const h of homes) {
-      if (slow) { stewardGathers(h, worldMinutes()); if (isCastle(h)) gatherTaxes(h, entity, worldMinutes()); }
+      if (slow) {
+        stewardGathers(h, nowMin);
+        if (isCastle(h)) gatherTaxes(h, entity, nowMin);
+        if (isNpcAutonomyOn()) tickEstateAutonomy(h, nowDay, planOf(h).pileMax);
+      }
       let at = posOf(h);
       if (!at || Math.hypot(at[0] - feet[0], at[2] - feet[2]) > STAND_M) { if (stood.has(h)) takeDown(h); continue; }
       let s = stood.get(h);
@@ -454,17 +534,44 @@ export function createHomesteadHost({ host, camera, place, say, entity, advanceM
       for (const [key, f] of s.flats) if (key.startsWith('guard')) aim(`homestead:guard:${h.id}:${key}`, h, s, GUARD_POSTS[Number(key.slice(5))], 0.35, f.size.h, 0.35);
       for (const r of P.furnished(h)) for (const b of P.beds[r] ?? []) aim(`homestead:bed:${h.id}`, h, s, b, 0.85, 0.7, 0.85);
       if (s.flats.has('steward')) aim(`homestead:steward:${h.id}`, h, s, P.stewardAt, 0.35, 1.8, 0.35);
+      for (const [fk, f] of s.flats) {
+        if (!fk.startsWith('efolk:') || !f.pos) continue;
+        if (Math.hypot(f.pos[0] - feet[0], f.pos[2] - feet[2]) > 12) continue;
+        out.push({
+          key: `homestead:efolk:${h.id}:${f.member.id}`,
+          aabb: { min: [f.pos[0] - 0.35, f.pos[1], f.pos[2] - 0.35], max: [f.pos[0] + 0.35, f.pos[1] + (f.size?.h ?? 1.75), f.pos[2] + 0.35] },
+          distance: RAY_DISTANCE,
+          reach: REACH,
+        });
+      }
     }
     return out;
   }
   const kindOf = (key) => (typeof key === 'string' && key.startsWith('homestead:') ? key.split(':')[1] : null);
   function hoverName(key) {
     const k = kindOf(key);
+    if (k === 'efolk') {
+      const parts = key.split(':'), hid = Number(parts[2]), mid = parts.slice(3).join(':');
+      const es = getEstateState(hid);
+      const mem = es?.families?.flatMap((f) => f.members ?? []).find((m) => m.id === mid);
+      return mem ? { title: `${mem.name} (${mem.job})` } : null;
+    }
     return k ? { title: k === 'bed' ? SAY.bed() : k === 'steward' ? SAY.stewardName() : k === 'throne' ? LORD.throne() : k === 'guard' ? LORD.guard() : SAY.bench() } : null;
   }
   function activate(key, mode) {
     const k = kindOf(key);
     if (!k) return false;
+    if (k === 'efolk') {
+      const parts = key.split(':'), hid = Number(parts[2]), mid = parts.slice(3).join(':');
+      const es = getEstateState(hid);
+      const fam = es?.families?.find((f) => (f.members ?? []).some((m) => m.id === mid));
+      const mem = fam?.members?.find((m) => m.id === mid);
+      if (!mem) return true;
+      if (mode === 'info') { say(t('dff.autonomy.estateInfo', '{name} of House {house} ({job}).', { name: mem.name, house: fam.surname, job: mem.job })); return true; }
+      const next = cycleEstateMemberJob(hid, mid);
+      say(t('dff.autonomy.estateReassign', '{name} now works as a {job}.', { name: mem.name, job: next ?? mem.job }));
+      return true;
+    }
     if (mode === 'info' || mode === 'dialogue' || k === 'guard') { say(hoverName(key).title); return true; }
     if (k === 'bed') { if (place?.()?.enemiesNearby) say(SAY.foes()); else host.restInBed?.(); return true; }
     const own = homes.find((h) => String(h.id) === key.split(':')[2]);
@@ -594,6 +701,7 @@ export function createHomesteadHost({ host, camera, place, say, entity, advanceM
     armed = null;
     const back = isCastle(h) ? h.vault : Math.floor(h.price / 2);   // a castle's land was the crown's: its treasury goes with its lord
     takeDown(h);
+    removeEstateState(h.id);
     homes = homes.filter((x) => x !== h);
     if (back > 0) addGold(entity, back);
     say(isCastle(h) ? LORD.left() : SAY.left(back));
@@ -605,14 +713,62 @@ export function createHomesteadHost({ host, camera, place, say, entity, advanceM
     if (!h) return [{ text: SAY.claim(landPrice()), run: claim, gold: true }, { text: SAY.hint() }];
     return worksRows(h);
   }
+  function recruitFamily(h) {
+    if (!isNpcAutonomyOn()) return false;
+    const cap = maxFamiliesForHome(h);
+    const es = getEstateState(h.id);
+    if (cap <= 0) { say(t('dff.autonomy.estateNeedRoom', 'Build living quarters first before inviting families.')); return false; }
+    if ((es?.families?.length ?? 0) >= cap) { say(t('dff.autonomy.estateFull', 'Your estate cannot house any more families yet.')); return false; }
+    if (totalGoldAmount(entity) < FAMILY_RECRUIT_GOLD) { say(SAY.poor(FAMILY_RECRUIT_GOLD)); return false; }
+    deductGold(entity, FAMILY_RECRUIT_GOLD);
+    const res = recruitEstateFamily(h, Math.floor(worldMinutes() / 1440));
+    if (res.ok && res.family) say(t('dff.autonomy.estateJoined', 'House {house} has moved onto your estate and begun working.', { house: res.family.surname }));
+    return res.ok;
+  }
+  function collectFamilyGold(h) {
+    const g = collectEstateCraftGold(h.id);
+    if (g < 1) return false;
+    addGold(entity, g);
+    say(t('dff.autonomy.estateGoldGot', 'Collected {g} gold earned by your estate families.', { g }));
+    return true;
+  }
   /** What may be done to a house or a castle as a building. */
   function worksRows(h) {
+    const familyRows = [];
+    if (isNpcAutonomyOn()) {
+      const cap = maxFamiliesForHome(h);
+      const es = getEstateState(h.id);
+      const fams = es?.families ?? [];
+      if (cap > 0) {
+        familyRows.push({ text: t('dff.autonomy.estateCount', 'Resident families: {n} of {m}', { n: fams.length, m: cap }) });
+        if (fams.length < cap) {
+          familyRows.push({ text: t('dff.autonomy.estateInvite', 'Invite settler family ({g} gold)', { g: FAMILY_RECRUIT_GOLD }), run: () => recruitFamily(h), gold: true });
+        }
+        if ((es?.craftGold ?? 0) >= 1) {
+          familyRows.push({ text: t('dff.autonomy.estateCollect', 'Collect family craft gold ({g} gold)', { g: Math.floor(es.craftGold) }), run: () => collectFamilyGold(h), gold: true });
+        }
+        for (const fam of fams) {
+          const adults = (fam.members ?? []).filter((m) => !m.child);
+          const jobsText = adults.map((m) => `${m.name.split(' ')[0]}: ${m.job}`).join(', ');
+          familyRows.push({
+            text: t('dff.autonomy.estateRow', 'House {house} — {jobs}', { house: fam.surname, jobs: jobsText }),
+            run: () => {
+              if (adults[0]) {
+                const next = cycleEstateMemberJob(h.id, adults[0].id);
+                say(t('dff.autonomy.estateReassign', '{name} now works as a {job}.', { name: adults[0].name, job: next ?? adults[0].job }));
+              }
+            },
+          });
+        }
+      }
+    }
     return [
       { text: SAY.mats(Object.fromEntries(KINDS.map((k) => [k, materialHeld(h, entity, k)]))) },
       ...homesteadWork(h).map((w) => ({ text: `${(w.do === 'build' ? SAY.build : SAY.furnish)(partName(w.part))} - ${SAY.mats(w.cost)}`, run: () => work(h, w), gold: goldFor(h, entity, w.cost) === 0 })),
       { text: SAY.cut(), run: () => labour(h, 'timber') },
       { text: SAY.quarry(), run: () => labour(h, 'stone') },
       ...(planOf(h).staffed(h) && h.steward == null ? [{ text: SAY.steward(STEWARD_PRICE), run: () => hire(h) }] : []),
+      ...familyRows,
       { text: SAY.style(), run: () => { h.style = (h.style + 1) % planOf(h).styles; } },
       { text: SAY.leave(), run: () => leave(h) },
     ];

@@ -13557,3 +13557,48 @@ mystic.cat.foe,Vihollinen
 mystic.cat.self,Itse
 mystic.cat.world,Maailma ja liikkuminen
 mystic.cat.worldShort,Maailma
+features.dffNpcAutonomy.title,Autonominen NPC-yhteisö
+features.dffNpcAutonomy.note,"Asukkaat seuraavat tarpeitaan ja muuttavat, avioituvat ja kasvattavat ammattien perijöitä, pitävät yllä ostotilauksia ja huoltokaravaaneja sekä voivat asettua työtätekeviksi perheiksi tiloillesi ja linnoihisi."
+dff.autonomy.evSelfJob,{name} kaupungista {town} ryhtyi tekemään työtä ({job}).
+dff.autonomy.evMigrated,{name} lähti paikasta {town} etsimään parempaa elämää kohteesta {dest}.
+dff.autonomy.evMarriage,{a} ja {b} avioituivat paikassa {town} perustaen suvun {house}.
+dff.autonomy.evBirth,"Lapsi, {child}, syntyi vanhemmille {a} ja {b} paikassa {town}."
+dff.autonomy.evGrown,{child} aikuistui paikassa {town} ja liittyi työvoimaan.
+dff.autonomy.evSuccession,{heir} peri ammatin ({job}) henkilöltä {from} paikassa {town}.
+dff.autonomy.evCaravanLost,Huoltokaravaani ({qty} {good}) matkalla {from} -> {to} ryöstettiin tiellä.
+dff.autonomy.evCaravanArrived,Karavaani paikasta {from} toimitti {qty} {good} paikkaan {to} hintaan {gold} kultaa.
+dff.autonomy.evEstateSettled,Suku {house} asettui tilallesi.
+dff.autonomy.gWork,Tekee ammattiaan
+dff.autonomy.gFood,Etsii ruokaa
+dff.autonomy.gShop,Päivittää varusteitaan
+dff.autonomy.gSeek,Etsii työtä
+dff.autonomy.gShelter,Suojautuu vaaralta
+dff.autonomy.gSocial,Vierailee naapureilla
+dff.autonomy.gMigrate,Harkitsee muuttoa
+dff.autonomy.wpAge,Ikä: {age}.
+dff.autonomy.wpHouse,Suku {house}.
+dff.autonomy.wpSpouse,Puoliso: {name}.
+dff.autonomy.wpKids,Lapset: {list}.
+dff.autonomy.wpHeir,Peri ammatin henkilöltä {name}.
+dff.autonomy.wpGoal,Tavoite: {goal}.
+dff.autonomy.selfTag,itsenäinen
+dff.autonomy.stFood,Ravinto
+dff.autonomy.stSafe,Turvallisuus
+dff.autonomy.shopSupply,Tarjonnan mukaiset kauppahinnat: {p}%.
+dff.autonomy.boFill,"Toimita {what} (tarve {n}, maksaa {g} k/kpl)"
+dff.autonomy.cvLine,{from} -> {to}: {n} {what} (saapuu päivänä {d})
+dff.autonomy.cvNone,Tähän asutukseen ei ole nyt matkalla huoltokaravaaneja.
+dff.autonomy.hSupply,Ostotilaukset ja karavaanit
+dff.autonomy.boNone,Paikalliset varastot ovat vakaat — ei kiireellisiä tilauksia.
+dff.autonomy.orderNoGoods,Tuo puuta tai malmia repussa tai varastoissa täyttääksesi tilauksen.
+dff.autonomy.orderFilled,Toimitettu {n} {what} paikkaan {town} hintaan {g} kultaa.
+dff.autonomy.estateInfo,"{name}, suku {house} ({job})."
+dff.autonomy.estateReassign,{name} työskentelee nyt roolissa {job}.
+dff.autonomy.estateNeedRoom,Rakenna ensin asuintiloja ennen perheiden kutsumista.
+dff.autonomy.estateFull,Tilallesi ei mahdu vielä enempää perheitä.
+dff.autonomy.estateJoined,Suku {house} muutti tilallesi ja aloitti työnteon.
+dff.autonomy.estateGoldGot,Kerättiin {g} kultaa tilan perheiden ansioista.
+dff.autonomy.estateCount,Asukasperheet: {n} / {m}
+dff.autonomy.estateInvite,Kutsu uudisasukasperhe ({g} kultaa)
+dff.autonomy.estateCollect,Kerää perheiden käsityökulta ({g} kultaa)
+dff.autonomy.estateRow,Suku {house} — {jobs}

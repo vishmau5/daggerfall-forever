@@ -641,11 +641,12 @@ function favouritesNow(res, places, home) {
 /**
  * THE DAY: `res`'s entries for `day` (the day's number - the living day begins at `day * 1440 + DAY_START_MIN`).
  * @param {Resident} res @param {Places} places @param {number} day
- * @param {{ mpm: number, away?: readonly Away[], visitor?: boolean, home?: Spot|null, watch?: number, bandOf?: ((faction: number) => (string|null)) | null, errands?: readonly { at: Spot|null, from: number, dur: number }[], browse?: readonly Spot[] }} opts - `away` the
+ * @param {{ mpm: number, away?: readonly Away[], visitor?: boolean, home?: Spot|null, watch?: number, bandOf?: ((faction: number) => (string|null)) | null, errands?: readonly { at: Spot|null, from: number, dur: number }[], browse?: readonly Spot[], autonomy?: { goal?: string, planOverride?: string|null, shelterIndoors?: boolean } | null }} opts - `away` the
  *   windows the roads hold them (trips.js); `visitor` a traveller lodging here (their home `home`, a tavern's door);
  *   WATCH-DAY `watch` the town's watch a shift (census.js watchShiftSize); CHAP5b `bandOf(faction)` a hall's chapter's
  *   band, the host's off the chapter sheet (none: every hall's two days); LW15 `errands` a patron's visits to a
- *   trader's house (`{ at, from, dur }`), `browse` the doors of the town's public traders' houses (a browser's errand)
+ *   trader's house (`{ at, from, dur }`), `browse` the doors of the town's public traders' houses (a browser's errand);
+ *   `autonomy` optional reactive needs/goal override from `systems/npcAutonomy/`.
  * @returns {Entry[]}
  */
 export function dayPlan(
@@ -661,6 +662,7 @@ export function dayPlan(
     bandOf = null,
     errands = [],
     browse = [],
+    autonomy = null,
   },
 ) {
   const D0 = day * DAY_MIN + DAY_START_MIN,
@@ -744,7 +746,31 @@ export function dayPlan(
           : 'visitor'
     : res.job; // LW13: a pilgrim come to a temple town keeps its temple
   const lodger = isLodger(res, places, home);
-  switch (job) {
+  const goalOverride = !visitor && autonomy?.planOverride ? autonomy.planOverride : null;
+  if (goalOverride === 'shelter') {
+    // Crisis/war/plague shelter: mostly indoors, brief temple prayer or quick market supply run
+    if (res.pious > 0.5 && fav.temple) I('temple', fav.temple, h(10), rollInt(rng, 45, 90));
+    else if (fav.market && rng() < 0.35) I('market', fav.market, h(11), rollInt(rng, 15, 25));
+  } else if (goalOverride === 'forage_food') {
+    // Hungry / famine: visit market early, then forage outside fields, then tavern meal
+    I('market', fav.market, h(7.5), rollInt(rng, 30, 50));
+    I('fields', exitNearest(places, home.cell), h(9.5), rollInt(rng, 180, 270), h(15));
+    if (fav.tavern) I('tavern', fav.tavern, h(16.5), rollInt(rng, 45, 90));
+  } else if (goalOverride === 'seek_work') {
+    // Workless resident actively seeks hire around the square, docks, and shops
+    I('social', places.square ?? fav.social[0] ?? null, h(8), rollInt(rng, 75, 120));
+    if (fav.shops.length) I('shop', fav.shops[Math.floor(rng() * Math.min(3, fav.shops.length))], h(11), rollInt(rng, 25, 45));
+    I('market', fav.market, h(13.5), rollInt(rng, 45, 75));
+    evening(h(18));
+  } else if (goalOverride === 'shop_upgrade') {
+    // Prosperous resident visits outfitters/general shops to upgrade personal gear
+    const outfitters = nearestOf(places, doorKinds(places).outfitters, home);
+    const targetShop = outfitters.length ? outfitters[Math.floor(rng() * Math.min(3, outfitters.length))] : fav.shops[0] ?? null;
+    if (targetShop) I('shop', targetShop, h(10), rollInt(rng, 35, 65));
+    I('market', fav.market, h(12.5), rollInt(rng, 30, 50));
+    I('social', places.square ?? fav.social[0] ?? null, h(15), rollInt(rng, 45, 90));
+    evening(h(18.5));
+  } else switch (job) {
     case 'keeper':
     case 'smith':
     case 'clerk':

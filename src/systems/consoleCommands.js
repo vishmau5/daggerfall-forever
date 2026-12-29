@@ -8214,6 +8214,45 @@ registerCommand(
   },
 );
 
+registerCommand(
+  'npc_autonomy',
+  'Inspect or control Autonomous NPC Society (needs, families, supply caravans, homestead families)',
+  'npc_autonomy [status | chronicle | caravans | families | reset]',
+  async (args = []) => {
+    const [{ isNpcAutonomyOn }, { getAutonomyState, getActiveCaravans, getAutonomyChronicle, resetAutonomyState }] = await Promise.all([
+      import('./npcAutonomy/npcAutonomyConfig.js'),
+      import('./npcAutonomy/npcAutonomyStore.js'),
+    ]);
+    const sub = String(args[0] ?? 'status').toLowerCase();
+    const s = getAutonomyState();
+    if (sub === 'reset') {
+      resetAutonomyState();
+      return 'Autonomous NPC Society state reset.';
+    }
+    if (sub === 'chronicle') {
+      const evs = getAutonomyChronicle().slice(0, 10);
+      if (!evs.length) return 'No autonomy chronicle events recorded yet.';
+      return evs.map((e) => `[Day ${e.day}] ${e.fallback.replace(/\{(\w+)\}/g, (_, k) => String(e.params?.[k] ?? ''))}`).join('\n');
+    }
+    if (sub === 'caravans') {
+      const list = getActiveCaravans();
+      if (!list.length) return 'No active supply caravans en route.';
+      return list.map((c) => `#${c.id} ${c.fromName} -> ${c.toName}: ${c.qty} ${c.good} (${c.payout}g, arrives day ${c.arriveDay})`).join('\n');
+    }
+    if (sub === 'families') {
+      const townMarriages = Object.values(s.towns).reduce((n, t) => n + (t.marriages?.length ?? 0), 0);
+      const townKids = Object.values(s.towns).reduce((n, t) => n + (t.children?.length ?? 0), 0);
+      const townHeirs = Object.values(s.towns).reduce((n, t) => n + (t.successions?.length ?? 0), 0);
+      const estateFams = Object.values(s.estates).reduce((n, e) => n + (e.families?.length ?? 0), 0);
+      return `Families: townMarriages=${townMarriages}, townChildren=${townKids}, successions=${townHeirs}, estateFamilies=${estateFams}`;
+    }
+    if (sub !== 'status') return 'Usage: npc_autonomy [status | chronicle | caravans | families | reset]';
+    const towns = Object.keys(s.towns).length;
+    const estates = Object.keys(s.estates).length;
+    return `npc_autonomy: active=${isNpcAutonomyOn()}, lastDay=${s.lastDay}, trackedTowns=${towns}, activeCaravans=${s.caravans.length}, estatesWithFolk=${estates}, chronicleEvents=${s.chronicle.length}`;
+  },
+);
+
 /** THE PORT'S DOOR (the departure above). ConsoleUI.ToggleConsole
  *  refuses to open at all when `LypyL_GameConsole` is off (:51-53), so
  *  the seam answers the same way rather than running the command. */

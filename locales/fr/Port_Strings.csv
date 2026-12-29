@@ -13557,3 +13557,48 @@ mystic.cat.foe,Ennemi
 mystic.cat.self,Soi
 mystic.cat.world,Monde et déplacement
 mystic.cat.worldShort,Monde
+features.dffNpcAutonomy.title,Société PNJ autonome
+features.dffNpcAutonomy.note,"Les habitants suivent leurs besoins et migrent, se marient et élèvent des héritiers qui reprennent les métiers, gèrent commandes et caravanes de ravitaillement, et peuvent s’installer en familles travailleuses sur vos domaines et châteaux."
+dff.autonomy.evSelfJob,{name} de {town} a pris un métier de {job}.
+dff.autonomy.evMigrated,{name} a quitté {town} pour chercher une vie meilleure à {dest}.
+dff.autonomy.evMarriage,"{a} et {b} se sont mariés à {town}, fondant la maison {house}."
+dff.autonomy.evBirth,"Un enfant, {child}, est né de {a} et {b} à {town}."
+dff.autonomy.evGrown,{child} a atteint l’âge adulte à {town} et a rejoint les travailleurs.
+dff.autonomy.evSuccession,{heir} a hérité du métier de {job} de {from} à {town}.
+dff.autonomy.evCaravanLost,Une caravane transportant {qty} {good} de {from} à {to} a été pillée en route.
+dff.autonomy.evCaravanArrived,Une caravane de {from} a livré {qty} {good} à {to} pour {gold} or.
+dff.autonomy.evEstateSettled,La maison {house} s’est installée sur votre domaine.
+dff.autonomy.gWork,Exerce son métier
+dff.autonomy.gFood,Cherche de la nourriture
+dff.autonomy.gShop,Améliore son équipement
+dff.autonomy.gSeek,Cherche du travail
+dff.autonomy.gShelter,S’abrite du danger
+dff.autonomy.gSocial,Rend visite aux voisins
+dff.autonomy.gMigrate,Songe à déménager
+dff.autonomy.wpAge,Âge : {age}.
+dff.autonomy.wpHouse,Maison {house}.
+dff.autonomy.wpSpouse,Conjoint(e) : {name}.
+dff.autonomy.wpKids,Enfants : {list}.
+dff.autonomy.wpHeir,Métier hérité de {name}.
+dff.autonomy.wpGoal,Objectif : {goal}.
+dff.autonomy.selfTag,indépendant
+dff.autonomy.stFood,Subsistance
+dff.autonomy.stSafe,Sécurité
+dff.autonomy.shopSupply,Prix des boutiques ajustés à l’offre : {p}%.
+dff.autonomy.boFill,"Livrer {what} (besoin {n}, paie {g} or/u)"
+dff.autonomy.cvLine,{from} -> {to} : {n} {what} (arrivée jour {d})
+dff.autonomy.cvNone,Aucune caravane de ravitaillement en route pour cette localité.
+dff.autonomy.hSupply,Commandes et caravanes
+dff.autonomy.boNone,Les stocks locaux sont stables — aucune commande urgente.
+dff.autonomy.orderNoGoods,Apportez du bois ou du minerai dans votre sac ou vos réserves pour honorer cette commande.
+dff.autonomy.orderFilled,{n} {what} livrés à {town} pour {g} or.
+dff.autonomy.estateInfo,{name} de la maison {house} ({job}).
+dff.autonomy.estateReassign,{name} travaille désormais comme {job}.
+dff.autonomy.estateNeedRoom,Construisez d’abord un logement avant d’inviter des familles.
+dff.autonomy.estateFull,Votre domaine ne peut pas encore accueillir davantage de familles.
+dff.autonomy.estateJoined,La maison {house} s’est installée sur votre domaine et a commencé à travailler.
+dff.autonomy.estateGoldGot,{g} or gagné par les familles du domaine récolté.
+dff.autonomy.estateCount,Familles résidentes : {n} sur {m}
+dff.autonomy.estateInvite,Inviter une famille de colons ({g} or)
+dff.autonomy.estateCollect,Récolter l’or d’artisanat des familles ({g} or)
+dff.autonomy.estateRow,Maison {house} — {jobs}
