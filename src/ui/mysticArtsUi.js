@@ -3,7 +3,7 @@
 // Daggerfall Forever's dark-iron, burnished-brass, bone-parchment, and verdigris visual language.
 // Components:
 //   1. Bottom-right medallion of the art in hand, with the menu's button (dirty-checked, zero per-frame DOM churn)
-//   2. Centered grid of every art in the menu (click / ArrowLeft-Right-Up-Down selection)
+//   2. Centered round wheel of every art in the menu (click / ArrowLeft-Right-Up-Down selection)
 //   3. Zero-DOM-churn 3D-projected 2D canvas overlay for Akaviri Art acupoints & Celestial Seize tethers
 
 import { powersShown } from '../combat/mysticPowers.js';
@@ -236,26 +236,41 @@ const MYSTIC_CSS = `
 }
 #${WHEEL_ID}.open { display: flex; }
 #${WHEEL_ID} .mw-ring {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-  width: min(640px, calc(100vw - 20px));
-  max-height: calc(100vh - 12px);
-  overflow: auto;
-  box-sizing: border-box;
-  padding: 6px;
-  border: 2px solid rgba(192, 138, 62, 0.72);
-  background: rgba(12, 15, 20, 0.94);
-  box-shadow: 0 0 42px rgba(0, 0, 0, 0.78);
-  pointer-events: auto;
-}
-@media (max-width: 560px) { #${WHEEL_ID} .mw-ring { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-#${WHEEL_ID} .mw-node {
+  --rx: min(238px, 50vw - 60px);
+  --ry: min(158px, 50vh - 28px);
+  --nw: 112px;
+  --d: calc(var(--ry) * 2);
   position: relative;
-  min-width: 0;
-  min-height: 50px;
-  padding: 3px 4px;
-  background: rgba(20, 24, 31, 0.94);
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  border: 2px solid rgba(192, 138, 62, 0.72);
+  background: radial-gradient(circle at center, rgba(17, 21, 27, 0.97) 0%, rgba(12, 15, 20, 0.95) 68%, rgba(25, 31, 39, 0.95) 100%);
+  box-shadow: 0 0 42px rgba(0, 0, 0, 0.78), inset 0 0 24px rgba(192, 138, 62, 0.16);
+  pointer-events: auto;
+  touch-action: none;
+  box-sizing: border-box;
+}
+#${WHEEL_ID} .mw-ring::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  border: 1px dashed rgba(192, 138, 62, 0.32);
+  pointer-events: none;
+}
+/* upright: narrower words, and the wheel stands taller than it is wide so that none touch */
+@media (max-width: 560px) {
+  #${WHEEL_ID} .mw-ring { --nw: min(20.3vw, 100px); --rx: calc(50vw - var(--nw) / 2 - 4px); --ry: min(222px, 50vh - 34px); width: calc(var(--rx) * 2); }
+  #${WHEEL_ID} .mw-node .mw-title { font-size: 13px !important; }
+}
+#${WHEEL_ID} .mw-node {
+  position: absolute;
+  width: var(--nw);
+  min-height: 44px;
+  padding: 4px 1px;
+  box-sizing: border-box;
+  background: rgba(20, 24, 31, 0.96);
   border: 1px solid rgba(138, 126, 102, 0.65);
   color: #dcd3bf;
   display: flex;
@@ -264,13 +279,16 @@ const MYSTIC_CSS = `
   justify-content: center;
   gap: 2px;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none;
+  transform: translate(-50%, -50%);
+  transition: border-color 110ms ease, background 110ms ease;
 }
 #${WHEEL_ID} .mw-node:hover,
 #${WHEEL_ID} .mw-node.sel {
   border-color: #e9bc68;
-  background: linear-gradient(180deg, rgba(44, 38, 25, 0.96), rgba(20, 25, 31, 0.96));
+  background: linear-gradient(180deg, rgba(44, 38, 25, 0.98), rgba(20, 25, 31, 0.98));
   color: #fff6e2;
+  box-shadow: 0 0 14px rgba(192, 138, 62, 0.45);
 }
 #${WHEEL_ID} .mw-node .mw-title {
   font-family: var(--display, 'Cormorant', Georgia, serif);
@@ -289,30 +307,38 @@ const MYSTIC_CSS = `
 }
 #${WHEEL_ID} .mw-node.grapple .mw-tag { color: #9ad8f5; }
 #${WHEEL_ID} .mw-node.power .mw-tag { color: #e79a86; }
-#${WHEEL_ID} .mw-cd { position: absolute; right: 5px; top: 3px; font-size: 11px; font-weight: 700; color: #8fd8ff; }
+#${WHEEL_ID} .mw-cd { position: absolute; right: 0; top: -8px; padding: 1px 4px; font-size: 11px; font-weight: 700; line-height: 1.1; color: #8fd8ff; background: #0e1116; }
+#${WHEEL_ID} .mw-cd:empty { display: none; }
 #${WHEEL_ID} .mw-core {
-  grid-column: 1 / -1;
-  min-height: 34px;
-  padding: 2px 8px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 186px;
+  height: 186px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.5px solid rgba(192, 138, 62, 0.72);
+  background: radial-gradient(circle at center, #1b212a 0%, #0e1116 88%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 14px 16px;
   text-align: center;
+  box-sizing: border-box;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none;
 }
 #${WHEEL_ID} .mw-core-name {
-  display: inline;
   font-family: var(--display, 'Cormorant', Georgia, serif);
   font-size: 16px;
   font-weight: 600;
+  line-height: 1.1;
   color: #f2e8d2;
-  margin-right: 8px;
 }
-#${WHEEL_ID} .mw-core-desc {
-  display: inline;
-  font-size: 12px;
-  line-height: 1.2;
-  color: #c4bba6;
-}
-#${WHEEL_ID} .mw-hint { grid-column: 1 / -1; font-size: 11px; text-align: center; color: #a9a18e; }
+#${WHEEL_ID} .mw-core-desc { font-size: 11px; line-height: 1.2; color: #c4bba6; }
+#${WHEEL_ID} .mw-hint { font-size: 11px; line-height: 1.1; color: #e6b865; }
 `;
 
 // ── Module UI State ────────────────────────────────────────────────
@@ -384,8 +410,8 @@ function keyLabelFor(action, fallback = '') {
 }
 
 const wheelHint = () => (onPhone()
-  ? t('mystic.wheel.hintTouch', 'Tap an art to take it in hand, or the top line to close')
-  : t('mystic.wheel.hint', 'Arrows / Mouse: Select · Release or Click: Confirm · Esc: Cancel'));
+  ? t('mystic.wheel.closeTouch', 'Tap here to close')
+  : t('mystic.wheel.keys', 'Arrows: Select · Esc: Cancel'));
 
 // ── 1. Bottom-Right WWM Mystic Skill Cluster ──────────────────────
 function ensureHud(doc = globalThis.document, hooks = {}) {
@@ -541,11 +567,14 @@ function ensureWheel(doc = globalThis.document) {
   ring.className = 'mw-ring';
 
   const byId = {};
-  for (const item of MENU_ARTS) {
+  for (const [i, item] of MENU_ARTS.entries()) {
     const copy = wheelItemCopy(item);
     const btn = neverTheFocus(doc.createElement('button'));
     btn.type = 'button';
     btn.className = `mw-node ${item.cls}`;
+    const turn = i / MENU_ARTS.length * Math.PI * 2;   // round the wheel from the top, clockwise
+    btn.style.left = `calc(50% + var(--rx) * ${Math.sin(turn).toFixed(4)})`;
+    btn.style.top = `calc(50% - var(--ry) * ${Math.cos(turn).toFixed(4)})`;
     const title = doc.createElement('span');
     title.className = 'mw-title';
     title.textContent = copy.title;
@@ -573,15 +602,14 @@ function ensureWheel(doc = globalThis.document) {
   coreName.className = 'mw-core-name';
   const coreDesc = doc.createElement('div');
   coreDesc.className = 'mw-core-desc';
-  core.append(coreName, coreDesc);
   bindInstantTap(core, () => closeMysticWheel(false));
 
   const hint = doc.createElement('div');
   hint.className = 'mw-hint';
   hint.textContent = wheelHint();
 
-  ring.prepend(core);
-  ring.append(hint);
+  core.append(coreName, coreDesc, hint);
+  ring.append(core);
   root.append(ring);
   root.onclick = (e) => {
     if (e.target === root) closeMysticWheel(false);
