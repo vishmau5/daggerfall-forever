@@ -260,13 +260,14 @@ export function testEntryById(id) {
  *  own name and base value) - so the T window, the travel card and the
  *  pack all answer hasHorse the way they would for a bought one. Once:
  *  a pack that already carries a horse is left alone. */
-export function seedTestMount(entity) {
-  if (hasHorse(entity.items)) return false;
+export function seedTestMount(entity, { another = false, coat = null } = {}) {   // WILD ANIMALS (Daggerfall Ultimate): a horse won in the wild is `another`, and a bay
+  if (!another && hasHorse(entity.items)) return false;
   const horse = mintCondition({
     group: 'Transportation', templateIndex: TRANSPORT_HORSE_TEMPLATE,
     name: templateByIndex(TRANSPORT_HORSE_TEMPLATE)?.name ?? 'Horse', flags: 0,
   });
   horse.value = itemBaseValue(horse);
+  if (coat != null) { horse.horseCoat = coat; horse.horseSeed = 1 + Math.floor(Math.random() * 60000); }
   addItem(entity.items, horse);
   return true;
 }

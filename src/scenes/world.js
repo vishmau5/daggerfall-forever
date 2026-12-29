@@ -578,7 +578,8 @@ import { createSerpentOmen, insideSerpentRing, SERPENT_OMEN_SETTLE_MS } from '..
 import { worldSerpentSite } from '../systems/serpent/serpentSite.js';   // SERPENT1: where it rises - on a packet lane, in open sea; WW7-12: the world's lanes', or the hub's word of it
 import { createSerpentLink } from '../net/serpent/serpentLink.js'; import { readSerpentReceipt } from '../net/serpent/serpentReceipt.js';   // SERPENT1: the cell's words of its fight, folded; a receipt's day, seed and earning
 import { createSerpentHost } from './serpentHost.js';   // SERPENT1: the client's half of the fight - the `in`, the volleys, the blows on my ship, the coil and the whirl
-import { createDwemerDesk } from '../systems/dwemer/dwemerDesk.js'; import { dwemerOn } from '../systems/dwemer/dwemerFuse.js'; import { DWEMER_MOBILES, FUSIONS, giveAll as giveAllDwemer } from '../systems/dwemer/dwemerLaw.js'; import { createDwemerBar } from '../ui/dwemerBar.js'; import { createToolBelt } from '../systems/tools/toolBelt.js'; import { createToolStrip } from '../ui/toolStrip.js'; import { triggerMysticGrapple, grappleCooldownLeft } from '../combat/bunnyfall/heavyGear/grapple.js'; import { glide, gliding, wingsLive } from '../combat/mysticPowers.js'; import { useToolArt, toolArtWait } from '../combat/mysticArtsRig.js'; import { mysticArtsEnabled } from '../combat/mysticArts.js'; import { playerDoor } from '../systems/playerDoor.js';
+import { createDwemerDesk } from '../systems/dwemer/dwemerDesk.js'; import { dwemerOn } from '../systems/dwemer/dwemerFuse.js'; import { DWEMER_MOBILES, FUSIONS, giveAll as giveAllDwemer } from '../systems/dwemer/dwemerLaw.js'; import { createDwemerBar } from '../ui/dwemerBar.js'; import { createToolBelt } from '../systems/tools/toolBelt.js'; import { createAnimalHost } from './animalHost.js'; import { isWildAnimal, ANIMALS as WILD_ANIMALS } from '../systems/wildAnimals/animalLaw.js'; import { seedTestMount as mintHorse } from '../systems/testRoom.js'; import { steedFoodOf } from '../systems/steedCare.js';
+import { createToolStrip } from '../ui/toolStrip.js'; import { triggerMysticGrapple, grappleCooldownLeft } from '../combat/bunnyfall/heavyGear/grapple.js'; import { glide, gliding, wingsLive } from '../combat/mysticPowers.js'; import { useToolArt, toolArtWait } from '../combat/mysticArtsRig.js'; import { mysticArtsEnabled } from '../combat/mysticArts.js'; import { playerDoor } from '../systems/playerDoor.js';
 import { createInvasionField, invasionFightHere } from './invasionField.js';   // CITY-EVENTS: an invasion on this screen
 import { createCityEvents } from '../systems/cityEvents/cityEvents.js';   // CITY-EVENTS: an invasion or a dragon attack near the player, by itself
 import { crownRulerFactionId } from '../systems/crownHall.js';   // TOWN-POLITICS: the thrones' own rulers
@@ -4857,6 +4858,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       playerFeet = null,
     } = {},
   ) {
+    if (wildAnimals && isWildAnimal(rec)) return wildAnimals.press(rec, distance);   // WILD ANIMALS (Daggerfall Ultimate)
     if (!parleyEnabled()) return false;
     const regionIndex = _musicLoc?.regionIndex ?? _questRegionIndex() ?? 0;
     // ANY-TALK: whoever Parley's own menu does not answer - a hostile foe near enough to hear, a boss, a guard - talks
@@ -9115,7 +9117,7 @@ export async function bootWorld(canvas, renderer, params, status) {
    *  swing and the enemies-near test read it at a frame. */
   let dragonSky = null;
   /** CITY-EVENTS: the events that come by themselves, and the invasion's fight on the street - made with the dragon's sky below. */
-  let cityEvents = null, invasionField = null, dwemerDesk = null;
+  let cityEvents = null, invasionField = null, dwemerDesk = null, wildAnimals = null;
   /** SERPENT4 (2026-10-11, the players: "also let players on the ship be able to hurt it"): THE SEA SERPENT'S STAND-IN - the
    *  entity a hand's shaft and spell are computed against on this machine by the port's own formulas (the gate's
    *  bossStandIn, on the Dreugh's own mobile - the Bay's sea-thing, whose voice it has): a hide no armour turns and nothing
@@ -26950,6 +26952,23 @@ export async function bootWorld(canvas, renderer, params, status) {
     place: () => ((modes?.mode ?? 'exterior') === 'exterior' ? 'street' : 'inside'), lift: (p) => { player.spawn(p[0], p[1], p[2]); cam.pos = [...player.eye]; }, hurt: (f, n) => playerDoor()?.hurtFoe?.(f, Math.max(1, Math.round(n))),
     horn: () => { const c = cityEvents?.call() ?? null; return !c ? null : c.already ? t('dff.dw.hornOn', 'Dwemer machines already march on {city}: see your map.', { city: c.city }) : t('dff.dw.hornOk', 'The Dwemer horn sounds. Machines march on {city}: the city is marked on your map.', { city: c.city }); },
   }) : null;
+  // WILD ANIMALS (scenes/animalHost.js): deer, sheep, goats, chickens, rabbits and horses in the open country - offline and in private co-op
+  const _wildGround = streamedWorld(heightAt, tvSeaY, groundSampleAt, collider, built, state);
+  wildAnimals = citySolo || privateHost ? createAnimalHost({
+    pool: exteriorFoes, on: () => getPref('wildAnimals') !== false && ownWorld(), may: () => walkMode && playerSpawned && (modes?.mode ?? 'exterior') === 'exterior' && !modes?.transitioning && !travelView?.active && !playerAfloat(),
+    me: () => ({ feet: player.feetAt(), yaw: cam.yaw, sneaking: !!(player.isSneaking || player.isCrouching), riding: isRiding(player.transportMode) }), others: () => peersNear() ?? [],
+    climate: () => { const p = playerTravelPixel(); return maps.getClimateIndex(p.x, p.y); }, wet: _wildGround.wet, ground: _wildGround.ground, wild: (p) => !_inAnyLocationRect(p),
+    player: () => playerEntity, foodFor: (items) => items.find((it) => steedFoodOf(it) && !steedFoodOf(it).dragon) ?? items.find((it) => it?.templateIndex === 534) ?? null,
+    spend: (it) => { if ((it.stackCount ?? 1) > 1) it.stackCount--; else { const i = playerEntity.items.indexOf(it); if (i >= 0) playerEntity.items.splice(i, 1); } },
+    keep: () => mintHorse(playerEntity, { another: true, coat: 0 }), say: (s) => townTalk.say(s, 5), show: (spec) => townTalk.showOverlay(new ChoiceWindow(spec)), neigh: (p) => audio?.play3d?.(SOUND.AnimalHorse, p, 1, { maxDistance: 40 }),
+  }) : null;
+  registerCommand('animal', 'Stands a small herd ahead of you: deer, sheep, goat, chicken, rabbit or horse', 'animal [kind] [number]', (args) => {
+    const kind = String(args?.[0] ?? 'horse').toLowerCase(), n = Math.max(1, Math.min(6, Number(args?.[1]) || 1));
+    if (!WILD_ANIMALS.some((a) => a.key === kind)) return `animal [${WILD_ANIMALS.map((a) => a.key).join(' | ')}] [number]`;
+    if ((modes?.mode ?? 'exterior') !== 'exterior') return 'Go outside first.';
+    wildAnimals.call(kind, n); return `${n} ${kind}: just ahead of you. Move slowly.`;
+  });
+  gateConsoleCommand('animal', () => !!wildAnimals && ownWorld());   // never on a public server
   // THE TOOL BELT (systems/tools/toolBelt.js): the arrows held bring up the row, let go uses the tool; android.js holds them
   const toolBelt = citySolo || privateHost ? createToolBelt({
     desk: () => (dwemerDesk && dwemerOn() ? dwemerDesk : null), grapple: () => triggerMysticGrapple((line) => townTalk.say(line, 3)), grappleWait: grappleCooldownLeft, gliding, art: useToolArt, artWait: toolArtWait, arts: mysticArtsEnabled, wings: wingsLive,
@@ -36669,6 +36688,7 @@ const _grassEyeScratch = new Float32Array(3);
     if (navalOn() && hccActionPressed('ShotCycle')) naval?.cycleShot?.(1);   // SHOT-KINDS: the guns' load, from its key (at a helm with guns - the host's own test)
     shipFlags.frame();   // SHIP-COLOURS: the flags flown this frame, and the pennants they replace
     if (creator && playerSpawned) { try { creator.frame(dt); } catch (e) { console.warn('[creator] frame', e?.message ?? e); } }   // CREATOR: in every mode
+    if (wildAnimals && playerSpawned && !gamePaused()) { try { wildAnimals.frame(dt); } catch (e) { console.warn('[animals] frame', e?.message ?? e); } }   // WILD ANIMALS
     if (dwemerDesk && playerSpawned) { try { _dwemerFrame(dt); } catch (e) { console.warn('[dwemer] frame', e?.message ?? e); } }   // DWEMER: in every mode
     if (townPolitics && playerSpawned) { try { townPolitics.frame(gamePaused() ? 0 : dt); _cmdFrame(dt); townHud?.draw((modes?.mode ?? 'exterior') === 'exterior' && !commandBar.up && !townTalk.overlayActive && !townTalk.hudHidden ? townPolitics.hud() : null); } catch (e) { console.warn('[town politics] frame', e?.message ?? e); } }   // TOWN-POLITICS: in every mode - its prices are asked indoors
     if (redMoon && playerSpawned) redMoon.frame(gamePaused() ? 0 : dt);   // RED-MOON: in every mode - its day turns indoors too

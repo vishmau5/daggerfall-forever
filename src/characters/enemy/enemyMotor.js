@@ -563,6 +563,7 @@ export class EnemyAI {
     // WERE-FRIGHT: the run from a fright (flee, below) - seconds left, and the point it runs from. No run by default.
     this.fleeLeft = 0;
     this.fleeFrom = null;
+    this.grazing = false;   // WILD ANIMALS (Daggerfall Ultimate): between runs it stands and eats, and senses nobody (scenes/animalHost.js)
     this.fleePace = 1;   // FLIGHT-FIRST: its run's share of its walk (flee, below)
     /** CREW-COMPANIONS: the leader a companion keeps to (the host sets it; null for every other foe). COMPANION-TRAIL:
      *  `trail` the crumbs where the leader walked, oldest first. @type {{ feet: () => (number[]|null), stop?: number, leash?: number, trail?: () => (number[][]|null) }|null} */
@@ -1939,8 +1940,20 @@ export class EnemyAI {
     this._walkStep(dt, this._pace);   // AUDIT PRE-MERGE 1003 D1: the walk's pace, for its own step alone
   }
 
+  /** WILD ANIMALS (Daggerfall Ultimate): one fixed step of a beast at its grass - the ground under it, a shove, and nothing else. */
+  _grazeStep(dt) {
+    this._clock += dt;
+    let classicTicks = 0;
+    this._classicTimer += dt;
+    while (this._classicTimer >= CLASSIC_UPDATE_INTERVAL) { this._classicTimer -= CLASSIC_UPDATE_INTERVAL; classicTicks++; }
+    this.canAct = false; this.inSight = false; this.detected = false; this.hurtKnock = false; this.moving = false;
+    if (this.knockbackSpeed > 0) { this._knockbackStep(dt, classicTicks); return; }
+    this._walkStep(dt);
+  }
+
   _step(dt, playerFeet, senses, paralyzed = false, paused = false) {
     if (this.fleeLeft > 0) { this._fleeStep(dt, paralyzed); return; }   // WERE-FRIGHT: a frightened foe only runs
+    if (this.grazing) { this._grazeStep(dt); return; }   // WILD ANIMALS
     if (this.walkGoal) { this._walkGoalStep(dt, paralyzed); return; }   // ARENA-FIX 8: a fighter walking to its mark
     // CH4 (the senses verify pass): DFU's cadence split, exactly -
     // sight/hearing/detection resolve EVERY FixedUpdate (the fixed

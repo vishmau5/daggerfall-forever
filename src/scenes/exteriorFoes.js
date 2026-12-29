@@ -13,6 +13,7 @@
 // stays false so the C-slice fallback makes them close), and the
 // 13 fixed-list casters do not cast up here yet.
 
+import { isWildAnimal } from '../systems/wildAnimals/animalLaw.js';
 import { ENEMY_BASICS, enemyEntityType, isClassEnemyId } from '../characters/enemy/enemyBasics.js';
 import { drainFoeFatigue, restoreFoeFatigue } from '../characters/enemy/foeFatigue.js';   // an empty foe staggers
 import { noteOwnerMark } from '../systems/foeStrength.js';
@@ -954,6 +955,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
   }
   function handleAttackFromPlayer(f, playerFeet = null, peer = false, peerId = null) {
     if (!f?.ai || f.companion != null || isSparProtected(f) || (!peer && sparedBySwing(f))) return;   // AUDIT CC-B1: no blow of the player's - nor a peer's - turns a companion; STAGE3.4: nor a spared skirmish/siege ally
+    if (isWildAnimal(f)) return;   // WILD ANIMALS (Daggerfall Ultimate): a deer struck turns on nobody, and nobody turns for it (scenes/animalHost.js sends it running)
     if (!peer) f._surrenderedSpar = false;
     // ROAD-B: DaggerfallEntityBehaviour.cs:255-258 sits BEFORE the
     // call below and is a different law - the whole area turns, this
@@ -2643,7 +2645,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     if (!f) return null;
     markFoeHovered(f, _eye, enemyDisplayName(f.mobileType));
     const t = mobileEntityName(liveEntityName(f, enemyDisplayName(f.mobileType)), { hostile: !!f.ai?.isHostile && !f.yielded && !f._pupYield });   // HOVER-PLAIN: a hostile foe is never named here, a champion, an elite or a revenant included - its name stands on its health bar alone; a kneeling revenant (mine or a peer's, still hostile in its motor) is done fighting, so it says so below
-    const parleyTag = t && !f.ai?.isHostile && !f.yielded && !f._pupYield && !isSparKneeling(f) && parleyEnabled() && canParleyInteract(f)
+    const parleyTag = t && !f.ai?.isHostile && !f.yielded && !f._pupYield && !isSparKneeling(f) && !isWildAnimal(f) && parleyEnabled() && canParleyInteract(f)
       ? ` (${parleyPacifiedTag()})`
       : '';
     return t ? { title: f.yielded || f._pupYield ? `${t} - beaten` : isSparKneeling(f) ? `${t} - ${LIVING_WORDS.adventurerYieldedTag()}` : `${t}${parleyTag}`, subs: questFoeSubs(f) } : null;   // REVENANT-FATE: a kneeling revenant says so; QUEST-FOE-LINE (FIELD BUGS 2026-10-04f): a quest's foe at peace says whose it is

@@ -1196,6 +1196,15 @@ export const FEATURES = Object.freeze([
     }),
   }),
   Object.freeze({
+    id: 'dff-wild-animals',
+    group: 'sight',
+    get title() { return t('features.dffWildAnimals.title', 'Wild animals'); },
+    get note() { return t('features.dffWildAnimals.note', 'Deer, sheep, goats, chickens and rabbits roam the wild to hunt for meat, and wild horses can be tamed. Never on a public server.'); },
+    get effect() { return t('features.dffWildAnimals.effect', 'Takes effect at the next herd.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'wildAnimals', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
     id: 'dff-air-combat',
     group: 'combat',
     get title() { return t('features.dffAirCombat.title', 'Flurry Rush and air combat'); },
