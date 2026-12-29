@@ -139,7 +139,7 @@ import {
 } from '../systems/living/quarantineGate.js';
 import { targetAimPoint, missileAimDirection, isLocalPlayerTarget, PLAYER_TARGET } from '../characters/enemy/enemyTargets.js';   // AUDIT WORLD6b-iii(a) C3: the ONE aim law for an enemy missile (the peer's transform, mine otherwise); HCC: CollectThreats' `senses.Target == player`
 import { setupExteriorQuestStaticNpcs } from '../characters/exteriorNpcs.js';   // C2 / AUDIT 26: RMBLayout's street StaticNPCs; E3: their quest pass
-import { installConsoleProbe, registerCommand, gateConsoleCommand, setDebugSceneContext, registerMiniDungeonRuntime, registerHotspotRuntime, registerOuterLairRuntime, registerGatherAuditRuntime } from '../systems/consoleCommands.js';   // E3: the console's door; CSA-C: the mod's commands
+import { executeConsoleCommand, installConsoleProbe, registerCommand, gateConsoleCommand, setDebugSceneContext, registerMiniDungeonRuntime, registerHotspotRuntime, registerOuterLairRuntime, registerGatherAuditRuntime } from '../systems/consoleCommands.js';   // E3: the console's door; CSA-C: the mod's commands
 import { veins as rolledVeins, trees as rolledTrees, herbPatches as rolledHerbs } from '../net/nodeLaw.js';
 import { regionalDraws, homeHerbDraws } from '../net/regionalNodes.js';
 import { createDungeonDayLocks } from './dungeonDayLocks.js';
@@ -578,7 +578,7 @@ import { createSerpentOmen, insideSerpentRing, SERPENT_OMEN_SETTLE_MS } from '..
 import { worldSerpentSite } from '../systems/serpent/serpentSite.js';   // SERPENT1: where it rises - on a packet lane, in open sea; WW7-12: the world's lanes', or the hub's word of it
 import { createSerpentLink } from '../net/serpent/serpentLink.js'; import { readSerpentReceipt } from '../net/serpent/serpentReceipt.js';   // SERPENT1: the cell's words of its fight, folded; a receipt's day, seed and earning
 import { createSerpentHost } from './serpentHost.js';   // SERPENT1: the client's half of the fight - the `in`, the volleys, the blows on my ship, the coil and the whirl
-import { createDwemerDesk } from '../systems/dwemer/dwemerDesk.js'; import { dwemerOn } from '../systems/dwemer/dwemerFuse.js'; import { DWEMER_MOBILES, giveAll as giveAllDwemer } from '../systems/dwemer/dwemerLaw.js'; import { createDwemerBar } from '../ui/dwemerBar.js'; import { playerDoor } from '../systems/playerDoor.js';
+import { createDwemerDesk } from '../systems/dwemer/dwemerDesk.js'; import { dwemerOn } from '../systems/dwemer/dwemerFuse.js'; import { DWEMER_MOBILES, FUSIONS, giveAll as giveAllDwemer } from '../systems/dwemer/dwemerLaw.js'; import { createDwemerBar } from '../ui/dwemerBar.js'; import { createToolBelt } from '../systems/tools/toolBelt.js'; import { createToolStrip } from '../ui/toolStrip.js'; import { triggerMysticGrapple, grappleCooldownLeft } from '../combat/bunnyfall/heavyGear/grapple.js'; import { glide, gliding } from '../combat/mysticPowers.js'; import { playerDoor } from '../systems/playerDoor.js';
 import { createInvasionField, invasionFightHere } from './invasionField.js';   // CITY-EVENTS: an invasion on this screen
 import { createCityEvents } from '../systems/cityEvents/cityEvents.js';   // CITY-EVENTS: an invasion or a dragon attack near the player, by itself
 import { crownRulerFactionId } from '../systems/crownHall.js';   // TOWN-POLITICS: the thrones' own rulers
@@ -1021,7 +1021,7 @@ import { techniqueMarksNow, techniqueHudChips, offsetTechniques } from '../comba
 import { setHudTechniqueChips } from '../ui/enhanced/enhancedHud.js';   // TECH1: the technique's chip, beside the set powers'
 import { techniqueKeyWord } from '../ui/techniqueKeyWord.js';   // TECH-KEY2: either technique key's word, kept a binding change
 import { noteLocalPlayer, tacticsNow, tickTactics, offsetTactics } from '../ai/tactics.js';   // TACT2; TACT4: the brain's clock; AUDIT TACT: its tick, the recentre's shift
-import { combatSimScale, setCombatFeelOnline, stepCombatTime } from '../combat/combatFeel.js';
+import { focusTime, combatSimScale, setCombatFeelOnline, stepCombatTime } from '../combat/combatFeel.js';
 import { drawableBlows, registerBlowDodgedListener } from '../ai/foeBlows.js';   // TACT4; AUDIT ARENA-LADDER: a dodge told
 import { landViewRead } from '../world/landView.js';   // LV1: the enhanced lane's own streamed radius; FT2: the read is the module's
 import { SUN_RIG_COLOR, INDIRECT_LIGHT_COLOR, INDIRECT_LIGHT_RANGE, exteriorAmbient, indirectLightScale, isCityLightsOn, isNight, hourOf, daylightScale, parseTimeOfDay, sunDirection, sunScale, windowStyleForTime, viewOutLight } from '../world/worldClock.js';
@@ -26948,10 +26948,20 @@ export async function bootWorld(canvas, renderer, params, status) {
     place: () => ((modes?.mode ?? 'exterior') === 'exterior' ? 'street' : 'inside'), lift: (p) => { player.spawn(p[0], p[1], p[2]); cam.pos = [...player.eye]; }, hurt: (f, n) => playerDoor()?.hurtFoe?.(f, Math.max(1, Math.round(n))),
     horn: () => { const c = cityEvents?.call() ?? null; return !c ? null : c.already ? t('dff.dw.hornOn', 'Dwemer machines already march on {city}: see your map.', { city: c.city }) : t('dff.dw.hornOk', 'The Dwemer horn sounds. Machines march on {city}: the city is marked on your map.', { city: c.city }); },
   }) : null;
-  registerCommand('dwemer', 'Gives every Dwemer power, 20 of each part and 500 scrap, or calls an attack', 'dwemer [all | attack]', (args) => {
+  // THE TOOL BELT (systems/tools/toolBelt.js): the arrows held bring up the row, let go uses the tool; android.js holds them
+  const toolBelt = citySolo || privateHost ? createToolBelt({
+    desk: () => (dwemerDesk && dwemerOn() ? dwemerDesk : null), grapple: () => triggerMysticGrapple((line) => townTalk.say(line, 3)), grappleWait: grappleCooldownLeft, gliding,
+    glide: () => { const r = glide(player); return r === null ? t('dff.tool.glideGround', 'Jump first: the glider opens in the air.') : null; },
+  }) : null;
+  const toolStrip = toolBelt ? createToolStrip({ view: () => toolBelt.view(), pick: (i) => toolBelt.pick(i), tapped: () => { toolStrip.close(); _useTool(); } }) : null;
+  const _toolsOk = () => !!toolBelt && ownWorld() && playerSpawned && walkMode && !gamePaused() && !townTalk.overlayActive && !modes?.overlayHeld;
+  const _useTool = () => { if (!_toolsOk()) return; if (!dwemerDesk?.open) _cmdOpen = false; const line = toolBelt.use(); if (line) townTalk.say(line, 3); _dwmIn = 0; };
+  globalThis.__dffTools = toolBelt ? { ready: _toolsOk, open: () => { if (_toolsOk()) toolStrip.open(); return toolStrip.up; }, step: (by) => { toolBelt.step(by); toolStrip.paint(); }, close: (use = true) => { if (!toolStrip.up) return; toolStrip.close(); if (use) _useTool(); }, use: _useTool } : null;
+  registerCommand('dwemer', 'Gives every Dwemer power, 20 of each part and 500 scrap; or 10 of every gem and monster piece for Fuse; or calls an attack', 'dwemer [all | gems | attack]', (args) => {
     const what = String(args?.[0] ?? 'all').toLowerCase();
     if (what === 'attack') { const c = cityEvents?.call() ?? null; return c ? `Dwemer machines march on ${c.city}.` : 'No attack can be called here: go outside, within reach of a city, with no other world event running.'; }
-    if (what !== 'all') return 'dwemer [all | attack]';
+    if (what === 'gems') { for (const f of Object.values(FUSIONS)) if (f.ing != null) executeConsoleCommand('additem', [String(f.ing), '10']); return 'You have 10 of every gem and monster piece that Fuse can use.'; }
+    if (what !== 'all') return 'dwemer [all | gems | attack]';
     giveAllDwemer();
     return 'You have every Dwemer power, 20 of each part and 500 scrap. Open Menu, System, Dwemer Mode.';
   });
@@ -26961,6 +26971,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   const _dwemerFrame = (dt) => {
     if (!dwemerDesk) return;
     if (!gamePaused()) dwemerDesk.frame(dt);
+    if (toolStrip?.up) { if (!_toolsOk()) toolStrip.close(); else { focusTime(0.55, 0.2); toolStrip.paint(); } }   // the world waits, near enough, while a tool is chosen
     const show = dwemerDesk.open && playerSpawned && walkMode && !townTalk.overlayActive && !modes?.overlayHeld && !townTalk.hudHidden;
     if (!show) { dwemerBar.draw(null); _dwmIn = 0; return; }
     if ((_dwmIn -= dt) > 0) return;

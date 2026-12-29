@@ -900,6 +900,14 @@ function drawPowers(g, renderer, W, H, tSec, dpr, p, reduced) {
     g.strokeStyle = `rgba(140, 226, 150, ${a})`; g.lineWidth = 3 * dpr; g.lineCap = 'round';
     for (let i = 0; i < 6; i++) { g.beginPath(); g.ellipse(W / 2, H / 2, W * 0.4, H * 0.42, 0, turn + i * (Math.PI / 3), turn + i * (Math.PI / 3) + 0.55); g.stroke(); }
   }
+  if (p.glider) {   // the canopy over the head, its struts to the hands
+    const sway = reduced ? 0 : Math.sin(tSec * 1.6) * W * 0.006, cx = W / 2 + sway;
+    g.fillStyle = 'rgba(122, 82, 38, 0.94)'; g.beginPath(); g.moveTo(cx - W * 0.34, 0); g.quadraticCurveTo(cx, H * 0.17, cx + W * 0.34, 0); g.fill();
+    g.strokeStyle = 'rgba(232, 190, 112, 0.95)'; g.lineWidth = 3 * dpr; g.beginPath(); g.moveTo(cx - W * 0.34, 0); g.quadraticCurveTo(cx, H * 0.17, cx + W * 0.34, 0);
+    for (const x of [-0.17, 0, 0.17]) { g.moveTo(cx + W * x, 0); g.lineTo(cx + W * x * 0.9, H * (0.085 - Math.abs(x) * 0.12)); }
+    g.stroke();
+    g.strokeStyle = 'rgba(70, 46, 22, 0.95)'; g.lineWidth = 5 * dpr; g.beginPath(); for (const s of [-1, 1]) { g.moveTo(cx + s * W * 0.25, H * 0.035); g.lineTo(cx + s * W * 0.17, H * 0.3); } g.stroke();
+  }
   if (p.wings) {
     const beat = reduced ? 0 : Math.sin(tSec * 3) * 0.05;
     g.fillStyle = 'rgba(12, 12, 18, 0.72)';

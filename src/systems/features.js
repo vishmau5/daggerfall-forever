@@ -1196,6 +1196,20 @@ export const FEATURES = Object.freeze([
     }),
   }),
   Object.freeze({
+    id: 'dff-air-combat',
+    group: 'combat',
+    get title() { return t('features.dffAirCombat.title', 'Flurry Rush and air combat'); },
+    get note() { return t('features.dffAirCombat.note', 'A perfect dodge opens a Flurry Rush, a bow drawn in the air slows time, and a raised shield can be jumped off. In co-op time does not slow.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({
+      store: 'prefs',
+      key: 'airCombat',
+      initial: true,
+      online: 'player',
+    }),
+  }),
+  Object.freeze({
     id: 'dff-dwemer',
     group: 'combat',
     get title() { return t('features.dffDwemer.title', 'Dwemer powers'); },

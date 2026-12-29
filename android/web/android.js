@@ -4387,6 +4387,8 @@
     // Update 131: Left / Right - a double tap opens the slot box; with it open a tap moves, a hold (0.45 s) uses.
     // True: this press is the picker's (the button's own action waits or is skipped).
     var lrLast = { id: null, at: 0 }, lrPending = 0;
+    function toolArrow(id) { var m = padMap(); return !m[id]; }
+    function toolsReady() { var k = globalThis.__dffTools; try { return !!(k && k.ready()); } catch (e) { return false; } }
     function padLR(id, b, e, t) {
       var now = Date.now(), step = id === 'Right' ? 1 : -1;
       if (slotOpen) {
@@ -4404,7 +4406,11 @@
         return true;
       }
       lrLast = { id: id, at: now };
-      if (!t) return true;
+      if (!t) {   // an arrow with no work of its own: the tool last chosen, once no second tap has come
+        clearTimeout(lrPending);
+        lrPending = setTimeout(function () { lrLast = { id: null, at: 0 }; if (toolArrow(id) && toolsReady()) globalThis.__dffTools.use(); }, 300);
+        return true;
+      }
       if (t.indexOf('pop:') === 0) {   // update 132: a dedicated box opens at once (a second press closes it)
         if (popKind === t.slice(4)) closePop(); else openPop(t.slice(4), b);
         return true;
@@ -4648,9 +4654,27 @@
           }, TRIG_CHORD_MS);
           return;
         }
+        // THE TOOL ROW: Left or Right held brings up the tools (ui/toolStrip.js), a slide chooses, letting go uses; a quick press stays its own.
+        // An arrow the player gave work of their own keeps it.
+        if ((id === 'Left' || id === 'Right') && !slotOpen && toolArrow(id) && toolsReady()) {
+          var tool = b._tool = { x: e.clientX, slid: false, up: false, t: t, ev: { pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY }, timer: 0 };
+          try { b.setPointerCapture(e.pointerId); } catch (err) { }
+          tool.timer = setTimeout(function () {
+            tool.timer = 0;
+            if (b._tool !== tool || editing) return;
+            tool.up = !!globalThis.__dffTools.open();
+            if (tool.up) { try { if (navigator.vibrate) navigator.vibrate(14); } catch (err) { } }
+          }, 260);
+          return;
+        }
         startSingle(e, t, false);
       });
       b.addEventListener('pointermove', function (e) {
+        if (b._tool && e.pointerId === activePid) {
+          if (!b._tool.up) return;
+          while (Math.abs(e.clientX - b._tool.x) >= 30) { var by = e.clientX > b._tool.x ? 1 : -1; b._tool.x += by * 30; b._tool.slid = true; globalThis.__dffTools.step(by); try { if (navigator.vibrate) navigator.vibrate(6); } catch (err) { } }
+          return;
+        }
         if (!editing && (held === 'wheel:abil' || held === 'wheel:dial')) { wheelMove(e); return; }
         if (!editing && held === 'rose:dial') { roseMove(e); return; }
         if (editing || !lookAt || e.pointerId !== lookAt.id) return;
@@ -4666,6 +4690,15 @@
         activePid = null;
         var wasHit = b.classList.contains('hit');
         var fromCancel = !e || e.type !== 'pointerup';
+        if (b._tool) {
+          var tl = b._tool; b._tool = null;
+          b.classList.remove('hit');
+          if (tl.timer) {   // a quick press
+            clearTimeout(tl.timer);
+            if (!fromCancel) { startSingle(tl.ev, tl.t, true); stopSingle(false); }
+          } else if (tl.up) globalThis.__dffTools.close(!fromCancel);
+          return;
+        }
         if (isTrig) {
           var st = trigChord[id];
           var wasDown = st.down;

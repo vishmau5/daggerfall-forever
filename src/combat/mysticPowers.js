@@ -77,13 +77,23 @@ export function powerProfile(/** @type {any} */ entity, /** @type {any} */ acupo
 }
 
 // ---- what lasts
-const fresh = () => ({ pull: /** @type {any} */ (null), leap: /** @type {any} */ (null), stone: /** @type {any} */ (null), ward: 0, wardHit: 1, wings: 0, opened: false, lifts: 0 });
+const fresh = () => ({ pull: /** @type {any} */ (null), leap: /** @type {any} */ (null), stone: /** @type {any} */ (null), ward: 0, wardHit: 1, wings: 0, opened: false, glider: false, lifts: 0 });
 let S = fresh();
 export function resetPowers() { S = fresh(); }
 export const wingsUp = () => S.wings > 0 && S.opened;
+/** THE GLIDER (systems/tools/toolBelt.js): Crow Wings' own glide, on brass and cloth and for as long as the fall lasts. Opened in the air alone. */
+export function glide(/** @type {any} */ motor) {
+  if (S.glider) { foldGlider(); return false; }
+  if (!motor || motor.grounded !== false || motor.swimming || motor.riding || motor.climb?.isClimbing) return null;
+  S.wings = Infinity; S.glider = true; S.opened = !(motor.velY > 0.5);
+  if (S.opened) motor.techFlight = false;
+  return true;
+}
+export const gliding = () => S.glider;
+export function foldGlider() { if (!S.glider) return; S.glider = false; S.wings = 0; S.opened = false; }
 export const wardUp = () => S.ward > 0;
 /** What the screen draws of them (ui/mysticArtsUi.js). */
-export const powersShown = () => (S.stone || S.ward > 0 || S.wings > 0 ? { stone: S.stone ? { at: S.stone.at, r: S.stone.r } : null, ward: S.ward, wings: wingsUp() } : null);
+export const powersShown = () => (S.stone || S.ward > 0 || S.wings > 0 ? { stone: S.stone ? { at: S.stone.at, r: S.stone.r } : null, ward: S.ward, wings: wingsUp() && !S.glider, glider: wingsUp() && S.glider } : null);
 
 const flat = (/** @type {number[]} */ a, /** @type {number[]} */ b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
 const arr = (/** @type {any} */ p) => [p[0], p[1], p[2]];
@@ -184,9 +194,9 @@ export function executePower({ entity, target, profile, foes = [], everyone = []
     return done(n ? t('mystic.msg.blast', 'The blast throws {n} back!', { n }) : '', { struck: n });
   }
   // Crow Wings
-  if (S.wings > 0) { S.wings = 0; S.opened = false; return done(t('mystic.msg.wingsFold', 'You fold the wings.'), { damage: 0, cooldown: 1, refundAll: true }); }
+  if (S.wings > 0 && !S.glider) { S.wings = 0; S.opened = false; return done(t('mystic.msg.wingsFold', 'You fold the wings.'), { damage: 0, cooldown: 1, refundAll: true }); }
   if (motor?.grounded !== false && !motor?.techniqueLaunch?.(ahead, POWER.liftAlong, POWER.wingUp)) return no(t('mystic.msg.noLeap', 'You cannot leap from here.'));
-  S.wings = POWER.wingS; S.opened = false;
+  S.wings = POWER.wingS; S.opened = false; S.glider = false;
   return done(t('mystic.msg.wings', 'Crow Wings open.'), { damage: 0 });
 }
 
@@ -249,6 +259,7 @@ export function stepPowers(/** @type {number} */ dt, { me = null, motor = null, 
     } else if (motor.grounded !== false) { S.wings = 0; S.opened = false; }
     if (S.opened) { motor._airVelX = Math.sin(yaw) * POWER.wingSpeed; motor._airVelZ = Math.cos(yaw) * POWER.wingSpeed; }
     if (S.wings <= 0) { S.wings = 0; S.opened = false; }
+    if (S.wings === 0) S.glider = false;
   }
 }
 
