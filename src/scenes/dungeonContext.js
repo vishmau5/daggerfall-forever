@@ -339,7 +339,7 @@ import { bloodHit } from '../combat/blood/bloodDecals.js';   // BLOOD1b: the blo
 import { bloodAtlas } from '../combat/blood/bloodArt.js';
 import { onPlayerMeleeSwing, onPlayerDamagedFrom, onFoeBackstabSwing, takePlayerHitMeta, combatSimScale } from '../combat/combatFeel.js';
 import { poseBody, isDown } from '../combat/bodyWeight.js';   // BODY-WEIGHT
-import { resolveIncomingBlock, willParryIncoming, performShove, resolveFoeTelegraphGlint } from '../combat/activeBlock.js';
+import { resolveIncomingBlock, willParryIncoming, performShove, resolveFoeTelegraphGlint, guardArrow } from '../combat/activeBlock.js';
 import { emitModEvent } from '../systems/mods/modEventBus.js';
 import { mwViewThirdPerson } from '../player/mwView.js';
 import { createDroppedTorches } from './droppedTorches.js';
@@ -5433,12 +5433,12 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
             // swing does (BowDamage :141) - so the Dodging tally
             // fires here too, hit roll or no.
             tallySkill(playerEntity, SKILLS.Dodging, 1);
-            const dmg = foeDeps && shooter ? _weighHit(shooter, foeDeps.calculateAttackDamage(shooter.entity, playerEntity, {
+            const dmg = foeDeps && shooter ? guardArrow(_weighHit(shooter, foeDeps.calculateAttackDamage(shooter.entity, playerEntity, {
               weapon: m.weapon,   // AUDIT 18: target group derived from the entity (isPlayer -> Humanoid)
               blowInfo: m.aimed ? aimedBlowInfo(m) : null,   // TELL6d: an aimed shot's x1.4
               onInflictPoison: (att, tgt, pt) => inflictPoison(playerEntity, pt, false, { currentMinute: Math.floor(classicMinutesRef.value) }),   // S19b: poisoned arrows
               say: (l) => hudText.add(l),   // C-slice
-            })) : 0;   // PSCALE1: an arrow as a blow is - weighed once, so the flash and the cry below read what I took (AUDIT PSCALE1 DOORS-3)
+            })), { from: shooter.ai?.feet, playerPos: playerFeet, playerYaw: _fpYaw, playerEntity, playerMotor: opts.technique?.motor?.() ?? null, audio, say: (l) => hudText.add(l) }) : 0;   // POSTURE: the raised guard stops a shaft; PSCALE1: an arrow as a blow is - weighed once, so the flash and the cry below read what I took (AUDIT PSCALE1 DOORS-3)
             hurtPlayer(dmg);
             // AUDIT 24 (wave 46): an enemy ARROW reaches the player
             // through BowDamage -> ApplyDamageToPlayer ->

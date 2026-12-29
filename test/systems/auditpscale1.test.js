@@ -462,7 +462,7 @@ test('AUDIT PSCALE1 REC-3/REC-6: the shared archer\'s arrow and a puppet\'s real
     const handler = mount('', {
       exteriorFoes: pool, calculateAttackDamage, tallySkill: noop, playerEntity: playerEntity(), SKILLS: { Dodging: 0 }, inflictPoison: noop, playerTicker: { classicMinutes: 0 },
       townTalk: { say: noop }, hurtPlayer: (e, d) => got.push(d), audio: { playOneShot: noop }, hitSoundFor: () => 0, PLAYER_HIT_VOLUME: 1, flashPlayerDamage: noop,
-      playPlayerVoice: noop, playerPainVoice: () => null, surfacePlayer: noop, addItem: noop, bowDamageArrow: () => ({}),
+      playPlayerVoice: noop, playerPainVoice: () => null, surfacePlayer: noop, addItem: noop, bowDamageArrow: () => ({}), guardArrow: (d) => d, player: { pos: [0, 0, 0] }, cam: { yaw: 0 },
     }, `return (m) => ${fn.slice(fn.indexOf('{'))};`);
     handler({ shooterFoe: { mobileType: 0, puppet: 'bob-0002', _fightN: 4, entity: {}, dead: false }, weapon: null });
     handler({ shooterFoe: { mobileType: 0, entity: {}, dead: false, isQuestFoe: true }, weapon: null });

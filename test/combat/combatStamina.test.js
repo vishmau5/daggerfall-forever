@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { _setPostureWorldForTests } from '../../src/combat/posture.js';
+_setPostureWorldForTests(() => false);   // the block and parry that pay in fatigue
 
 import { setPref, resetPrefs } from '../../src/systems/uiPrefs.js';
 import {
