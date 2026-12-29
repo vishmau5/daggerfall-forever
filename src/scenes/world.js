@@ -139,7 +139,7 @@ import {
 } from '../systems/living/quarantineGate.js';
 import { targetAimPoint, missileAimDirection, isLocalPlayerTarget, PLAYER_TARGET } from '../characters/enemy/enemyTargets.js';   // AUDIT WORLD6b-iii(a) C3: the ONE aim law for an enemy missile (the peer's transform, mine otherwise); HCC: CollectThreats' `senses.Target == player`
 import { setupExteriorQuestStaticNpcs } from '../characters/exteriorNpcs.js';   // C2 / AUDIT 26: RMBLayout's street StaticNPCs; E3: their quest pass
-import { installConsoleProbe, registerCommand, setDebugSceneContext, registerMiniDungeonRuntime, registerHotspotRuntime, registerOuterLairRuntime, registerGatherAuditRuntime } from '../systems/consoleCommands.js';   // E3: the console's door; CSA-C: the mod's commands
+import { installConsoleProbe, registerCommand, gateConsoleCommand, setDebugSceneContext, registerMiniDungeonRuntime, registerHotspotRuntime, registerOuterLairRuntime, registerGatherAuditRuntime } from '../systems/consoleCommands.js';   // E3: the console's door; CSA-C: the mod's commands
 import { veins as rolledVeins, trees as rolledTrees, herbPatches as rolledHerbs } from '../net/nodeLaw.js';
 import { regionalDraws, homeHerbDraws } from '../net/regionalNodes.js';
 import { createDungeonDayLocks } from './dungeonDayLocks.js';
@@ -578,7 +578,7 @@ import { createSerpentOmen, insideSerpentRing, SERPENT_OMEN_SETTLE_MS } from '..
 import { worldSerpentSite } from '../systems/serpent/serpentSite.js';   // SERPENT1: where it rises - on a packet lane, in open sea; WW7-12: the world's lanes', or the hub's word of it
 import { createSerpentLink } from '../net/serpent/serpentLink.js'; import { readSerpentReceipt } from '../net/serpent/serpentReceipt.js';   // SERPENT1: the cell's words of its fight, folded; a receipt's day, seed and earning
 import { createSerpentHost } from './serpentHost.js';   // SERPENT1: the client's half of the fight - the `in`, the volleys, the blows on my ship, the coil and the whirl
-import { createDwemerDesk } from '../systems/dwemer/dwemerDesk.js'; import { dwemerOn } from '../systems/dwemer/dwemerFuse.js'; import { DWEMER_MOBILES } from '../systems/dwemer/dwemerLaw.js'; import { createDwemerBar } from '../ui/dwemerBar.js'; import { playerDoor } from '../systems/playerDoor.js';
+import { createDwemerDesk } from '../systems/dwemer/dwemerDesk.js'; import { dwemerOn } from '../systems/dwemer/dwemerFuse.js'; import { DWEMER_MOBILES, giveAll as giveAllDwemer } from '../systems/dwemer/dwemerLaw.js'; import { createDwemerBar } from '../ui/dwemerBar.js'; import { playerDoor } from '../systems/playerDoor.js';
 import { createInvasionField, invasionFightHere } from './invasionField.js';   // CITY-EVENTS: an invasion on this screen
 import { createCityEvents } from '../systems/cityEvents/cityEvents.js';   // CITY-EVENTS: an invasion or a dragon attack near the player, by itself
 import { crownRulerFactionId } from '../systems/crownHall.js';   // TOWN-POLITICS: the thrones' own rulers
@@ -26948,6 +26948,14 @@ export async function bootWorld(canvas, renderer, params, status) {
     place: () => ((modes?.mode ?? 'exterior') === 'exterior' ? 'street' : 'inside'), lift: (p) => { player.spawn(p[0], p[1], p[2]); cam.pos = [...player.eye]; }, hurt: (f, n) => playerDoor()?.hurtFoe?.(f, Math.max(1, Math.round(n))),
     horn: () => { const c = cityEvents?.call() ?? null; return !c ? null : c.already ? t('dff.dw.hornOn', 'Dwemer machines already march on {city}: see your map.', { city: c.city }) : t('dff.dw.hornOk', 'The Dwemer horn sounds. Machines march on {city}: the city is marked on your map.', { city: c.city }); },
   }) : null;
+  registerCommand('dwemer', 'Gives every Dwemer power, 20 of each part and 500 scrap, or calls an attack', 'dwemer [all | attack]', (args) => {
+    const what = String(args?.[0] ?? 'all').toLowerCase();
+    if (what === 'attack') { const c = cityEvents?.call() ?? null; return c ? `Dwemer machines march on ${c.city}.` : 'No attack can be called here: go outside, within reach of a city, with no other world event running.'; }
+    if (what !== 'all') return 'dwemer [all | attack]';
+    giveAllDwemer();
+    return 'You have every Dwemer power, 20 of each part and 500 scrap. Open Menu, System, Dwemer Mode.';
+  });
+  gateConsoleCommand('dwemer', () => !!dwemerDesk && dwemerOn());   // never on a public server
   const dwemerBar = createDwemerBar({ press: (id) => { dwemerDesk?.press(id); _dwmIn = 0; }, close: () => { if (dwemerDesk) dwemerDesk.open = false; _dwmIn = 0; } });
   let _dwmIn = 0;
   const _dwemerFrame = (dt) => {

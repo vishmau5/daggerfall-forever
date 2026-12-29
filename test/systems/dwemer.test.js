@@ -202,6 +202,14 @@ test('Dwemer Mode: its pages, on eight buttons, and a fusion made from the pack'
   d.press('take'); assert.ok(g.w.held); assert.equal(d.view().title, 'Ultrahand'); d.press('release'); assert.equal(g.w.held, null);
 });
 
+test('the console gives every power and part, and takes nothing away', () => {
+  L._resetDwemerForTests(); L.givePart('fan', 33); L.giveAll();
+  assert.deepEqual([...L.dwemer().devices], [...L.DEVICES]); assert.equal(L.partCount('fan'), 33);
+  for (const k of L.PART_IDS) assert.ok(L.partCount(k) >= 20, k);
+  assert.equal(L.dwemer().scrap, 500);
+  assert.match(readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8'), /gateConsoleCommand\('dwemer', \(\) => !!dwemerDesk && dwemerOn\(\)\)/);
+});
+
 test('it is wired where it belongs', () => {
   const src = (f) => readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8');
   assert.match(src('scenes/world.js'), /dwemerDesk = citySolo \|\| privateHost \? createDwemerDesk\(/);
