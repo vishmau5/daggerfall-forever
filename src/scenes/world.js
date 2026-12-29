@@ -578,14 +578,14 @@ import { createSerpentOmen, insideSerpentRing, SERPENT_OMEN_SETTLE_MS } from '..
 import { worldSerpentSite } from '../systems/serpent/serpentSite.js';   // SERPENT1: where it rises - on a packet lane, in open sea; WW7-12: the world's lanes', or the hub's word of it
 import { createSerpentLink } from '../net/serpent/serpentLink.js'; import { readSerpentReceipt } from '../net/serpent/serpentReceipt.js';   // SERPENT1: the cell's words of its fight, folded; a receipt's day, seed and earning
 import { createSerpentHost } from './serpentHost.js';   // SERPENT1: the client's half of the fight - the `in`, the volleys, the blows on my ship, the coil and the whirl
-import { createDwemerDesk } from '../systems/dwemer/dwemerDesk.js'; import { dwemerOn } from '../systems/dwemer/dwemerFuse.js'; import { DWEMER_MOBILES, FUSIONS, giveAll as giveAllDwemer } from '../systems/dwemer/dwemerLaw.js'; import { createDwemerBar } from '../ui/dwemerBar.js'; import { createToolBelt } from '../systems/tools/toolBelt.js'; import { createToolStrip } from '../ui/toolStrip.js'; import { triggerMysticGrapple, grappleCooldownLeft } from '../combat/bunnyfall/heavyGear/grapple.js'; import { glide, gliding } from '../combat/mysticPowers.js'; import { playerDoor } from '../systems/playerDoor.js';
+import { createDwemerDesk } from '../systems/dwemer/dwemerDesk.js'; import { dwemerOn } from '../systems/dwemer/dwemerFuse.js'; import { DWEMER_MOBILES, FUSIONS, giveAll as giveAllDwemer } from '../systems/dwemer/dwemerLaw.js'; import { createDwemerBar } from '../ui/dwemerBar.js'; import { createToolBelt } from '../systems/tools/toolBelt.js'; import { createToolStrip } from '../ui/toolStrip.js'; import { triggerMysticGrapple, grappleCooldownLeft } from '../combat/bunnyfall/heavyGear/grapple.js'; import { glide, gliding, wingsLive } from '../combat/mysticPowers.js'; import { useToolArt, toolArtWait } from '../combat/mysticArtsRig.js'; import { mysticArtsEnabled } from '../combat/mysticArts.js'; import { playerDoor } from '../systems/playerDoor.js';
 import { createInvasionField, invasionFightHere } from './invasionField.js';   // CITY-EVENTS: an invasion on this screen
 import { createCityEvents } from '../systems/cityEvents/cityEvents.js';   // CITY-EVENTS: an invasion or a dragon attack near the player, by itself
 import { crownRulerFactionId } from '../systems/crownHall.js';   // TOWN-POLITICS: the thrones' own rulers
 import { essentialOn, REST_MS } from '../systems/essentialFolk.js';   // ESSENTIAL
 import { engineLand, hallWay } from './siegeHost.js';   // TOWN-POLITICS: the defences
 import { createPerkDesk } from '../systems/perks/perkDesk.js';   // PERK TREES
-import { perksChanged, perksOn } from '../systems/perks/perkPowers.js';
+import { perksChanged, perksOn, resetPerksRuntime } from '../systems/perks/perkPowers.js';
 import { createCommandBar } from '../ui/commandBar.js';   // COMMAND: the horse and the soldiers told what to do
 import { createTownPolitics, TOWN_LAW_CRIME } from '../systems/politics/townPolitics.js';   // TOWN-POLITICS: every settlement's lord, soldiers, laws, votes and wars
 import { createTownHallWindow } from '../ui/enhanced/enhancedTownHall.js'; import { createCreatorDesk, isMadeKey } from '../systems/creator/creatorDesk.js'; import { createCatalogue } from '../systems/creator/creatorCatalogue.js'; import { decorScanDeps as creatorScanDeps } from '../systems/decor/decorScan.js';   // CREATOR
@@ -7859,7 +7859,7 @@ export async function bootWorld(canvas, renderer, params, status) {
 
   setForceDeathHook(forcePlayerDeath);
   setCorpseClockReader(() => Math.floor(worldMinutes()));
-  registerPlayerRestoreHook(() => { bindCombatStaminaEntity(playerEntity); resetTacticalConsume(); resetTacticalCast(); resetActiveBlock(); resetCombatStamina(); _resetWeaponPoisonForTests(); });
+  registerPlayerRestoreHook(() => { bindCombatStaminaEntity(playerEntity); resetTacticalConsume(); resetTacticalCast(); resetActiveBlock(); resetCombatStamina(); _resetWeaponPoisonForTests(); resetPerksRuntime(); });
   bindCombatStaminaEntity(playerEntity);
 
   let _lichRespawning = false;
@@ -26950,7 +26950,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   }) : null;
   // THE TOOL BELT (systems/tools/toolBelt.js): the arrows held bring up the row, let go uses the tool; android.js holds them
   const toolBelt = citySolo || privateHost ? createToolBelt({
-    desk: () => (dwemerDesk && dwemerOn() ? dwemerDesk : null), grapple: () => triggerMysticGrapple((line) => townTalk.say(line, 3)), grappleWait: grappleCooldownLeft, gliding,
+    desk: () => (dwemerDesk && dwemerOn() ? dwemerDesk : null), grapple: () => triggerMysticGrapple((line) => townTalk.say(line, 3)), grappleWait: grappleCooldownLeft, gliding, art: useToolArt, artWait: toolArtWait, arts: mysticArtsEnabled, wings: wingsLive,
     glide: () => { const r = glide(player); return r === null ? t('dff.tool.glideGround', 'Jump first: the glider opens in the air.') : null; },
   }) : null;
   const toolStrip = toolBelt ? createToolStrip({ view: () => toolBelt.view(), pick: (i) => toolBelt.pick(i), tapped: () => { toolStrip.close(); _useTool(); } }) : null;

@@ -1,12 +1,12 @@
 // @ts-check
-// MYSTIC-ARTS UI: Where Winds Meet–inspired Mystic Skills interface tailored to
-// Daggerfall Forever's dark-iron, burnished-brass, bone-parchment, and verdigris visual language.
+// MYSTIC-ARTS UI: 3-part Mystic Arts interface (Foe · Self · World & Traversal) tailored to
+// Daggerfall Forever's dark-iron, burnished-brass, and bone-parchment visual language.
 // Components:
-//   1. Bottom-right Mystic Skill medallion cluster (dirty-checked, zero per-frame DOM churn)
-//   2. Centered Radial Mystic Skill Wheel (flick / click / ArrowLeft-Right-Up-Down selection)
-//   3. Zero-DOM-churn 3D-projected 2D canvas overlay for Akaviri Art acupoints & Celestial Seize tethers
+//   1. Bottom-right 3-part HUD medallion cluster: Foe, Self, World & Traversal (dirty-checked)
+//   2. Centered 3-part Art Selector Panel divided into Foe, Self, and World & Traversal
+//   3. Zero-DOM-churn 3D-projected 2D canvas overlay for aiming reticles, acupoints, tethers & VFX
 
-import { MYSTIC_POWERS, powersShown } from '../combat/mysticPowers.js';
+import { powersShown } from '../combat/mysticPowers.js';
 import { MERIDIAN_ACUPOINTS, MYSTIC_ART_ACTION, MYSTIC_WHEEL_ACTION, mysticArtById, acupointById } from '../combat/mysticArts.js';
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhanced/enhancedStyle.js';
 import { overlayOpen } from './enhanced/enhancedOverlays.js';
@@ -25,20 +25,79 @@ const OVERLAY_ID = 'dff-mystic-overlay';
 const NEAR_W = 0.05;
 const STALE_MS = 180;
 
-const MERIDIAN_SVG = `<svg viewBox="0 0 36 36" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <circle cx="18" cy="18" r="13.5" stroke-dasharray="3 2.5" opacity="0.65"/>
-  <path d="M18 5.5v25M12 11.5c3.5 2 8.5 2 12 0M11 23.5c4-2 10-2 14 0"/>
-  <circle cx="18" cy="11" r="2.2" fill="currentColor"/>
-  <circle cx="18" cy="18" r="2.6" fill="currentColor"/>
-  <circle cx="18" cy="25" r="2.2" fill="currentColor"/>
+/** The menu's two parts: Foe (11) and Self (4). The four of World & Traversal are on the tool row (TOOL_ARTS). */
+export const MYSTIC_CATEGORIES = Object.freeze([
+  Object.freeze({
+    id: /** @type {'foe'} */ ('foe'),
+    get name() { return t('mystic.cat.foe', 'Foe'); },
+    get shortName() { return t('mystic.cat.foe', 'Foe'); },
+    defaultId: 'immobilize',
+    items: Object.freeze([
+      Object.freeze({ id: 'immobilize', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'immobilize', cat: /** @type {'foe'} */ ('foe') }),
+      Object.freeze({ id: 'vital-break', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'vital-break', cat: /** @type {'foe'} */ ('foe') }),
+      Object.freeze({ id: 'calm-seal', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'calm-seal', cat: /** @type {'foe'} */ ('foe') }),
+      Object.freeze({ id: 'tai-chi', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'tai-chi', cat: /** @type {'foe'} */ ('foe') }),
+      Object.freeze({ id: 'blinding-mist', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'blinding-mist', cat: /** @type {'foe'} */ ('foe') }),
+      Object.freeze({ id: 'blinding-flash', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'blinding-flash', cat: /** @type {'foe'} */ ('foe') }),
+      Object.freeze({ id: 'force-palm', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'force-palm', cat: /** @type {'foe'} */ ('foe') }),
+      Object.freeze({ id: 'axiom-force', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'axiom-force', cat: /** @type {'foe'} */ ('foe') }),
+      Object.freeze({ id: 'ambush', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'ambush', cat: /** @type {'foe'} */ ('foe') }),
+      Object.freeze({ id: 'natures-grasp', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'natures-grasp', cat: /** @type {'foe'} */ ('foe') }),
+      Object.freeze({ id: 'stab', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'stab', cat: /** @type {'foe'} */ ('foe') }),
+    ]),
+  }),
+  Object.freeze({
+    id: /** @type {'self'} */ ('self'),
+    get name() { return t('mystic.cat.self', 'Self'); },
+    get shortName() { return t('mystic.cat.self', 'Self'); },
+    defaultId: 'serene-breeze',
+    items: Object.freeze([
+      Object.freeze({ id: 'serene-breeze', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'serene-breeze', cat: /** @type {'self'} */ ('self') }),
+      Object.freeze({ id: 'healing-palm', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'healing-palm', cat: /** @type {'self'} */ ('self') }),
+      Object.freeze({ id: 'natures-snare', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'natures-snare', cat: /** @type {'self'} */ ('self') }),
+      Object.freeze({ id: 'focus', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'focus', cat: /** @type {'self'} */ ('self') }),
+    ]),
+  }),
+]);
+
+/** THE TOOL ROW'S ARTS (systems/tools/toolBelt.js): what moves the player or fetches from the world, off the held arrows and not in this menu. */
+export const TOOL_ARTS = Object.freeze([
+  Object.freeze({ id: 'grapple', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'grapple', cat: /** @type {'world'} */ ('world') }),
+  Object.freeze({ id: 'explosive-leap', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'explosive-leap', cat: /** @type {'world'} */ ('world') }),
+  Object.freeze({ id: 'crow-wings', artId: /** @type {'meridian-touch'} */ ('meridian-touch'), acuId: 'crow-wings', cat: /** @type {'world'} */ ('world') }),
+  Object.freeze({ id: 'celestial-seize', artId: /** @type {'celestial-seize'} */ ('celestial-seize'), acuId: null, cat: /** @type {'world'} */ ('world') }),
+]);
+
+const ALL_ENTRIES = Object.freeze(MYSTIC_CATEGORIES.flatMap((c) => c.items));
+const ENTRY_BY_ID = Object.freeze(Object.fromEntries([...ALL_ENTRIES, ...TOOL_ARTS].map((x) => [x.id, x])));
+
+export const mysticItemId = (artId, acupointId = 'immobilize') => (
+  artId === 'celestial-seize' ? 'celestial-seize' : (acupointId || 'immobilize')
+);
+export const mysticEntryById = (id) => ENTRY_BY_ID[id] ?? ALL_ENTRIES[0];
+export const categoryOfItem = (id) => mysticEntryById(id).cat;
+export const categoryById = (catId) => MYSTIC_CATEGORIES.find((c) => c.id === catId) ?? MYSTIC_CATEGORIES[0];
+
+const FOE_SVG = `<svg viewBox="0 0 36 36" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <circle cx="18" cy="18" r="12.5" stroke-dasharray="3 2.5" opacity="0.6"/>
+  <path d="M11 25L25 11M20 11h5v5"/>
+  <path d="M11 11l14 14" opacity="0.8"/>
+  <circle cx="18" cy="18" r="2.3" fill="currentColor"/>
 </svg>`;
 
-const SEIZE_SVG = `<svg viewBox="0 0 36 36" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="M8.5 24.5C7 17.5 11.5 9.5 18 7.5c6.5 2 11 10 9.5 17"/>
-  <path d="M13 21.5c0-4 2.2-7.5 5-9 2.8 1.5 5 5 5 9"/>
-  <circle cx="18" cy="18.5" r="2.4" fill="currentColor"/>
-  <path d="M11 27.5l7-4.5 7 4.5" opacity="0.85"/>
+const SELF_SVG = `<svg viewBox="0 0 36 36" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M18 6.5c5 3 9 7.5 9 13.5 0 4.5-3.8 8.5-9 9.5-5.2-1-9-5-9-9.5 0-6 4-10.5 9-13.5z"/>
+  <path d="M18 12v12M13 18h10"/>
+  <circle cx="18" cy="18" r="2.2" fill="currentColor"/>
 </svg>`;
+
+const WORLD_SVG = `<svg viewBox="0 0 36 36" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <circle cx="18" cy="18" r="12.5" opacity="0.7"/>
+  <path d="M18 7.5l3.2 7.3L28.5 18l-7.3 3.2L18 28.5l-3.2-7.3L7.5 18l7.3-3.2z"/>
+  <circle cx="18" cy="18" r="2" fill="currentColor"/>
+</svg>`;
+
+const CAT_SVGS = Object.freeze({ foe: FOE_SVG, self: SELF_SVG, world: WORLD_SVG });
 
 const MYSTIC_CSS = `
 #${HUD_ID} {
@@ -49,7 +108,7 @@ const MYSTIC_CSS = `
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 6px;
+  gap: 5px;
   pointer-events: none;
   user-select: none;
   font-family: var(--data, 'Barlow Semi Condensed', system-ui, sans-serif);
@@ -59,9 +118,9 @@ const MYSTIC_CSS = `
 #${HUD_ID} .ma-cluster {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 10px;
-  background: linear-gradient(180deg, rgba(16, 20, 26, 0.88), rgba(10, 12, 16, 0.94));
+  gap: 7px;
+  padding: 5px 8px;
+  background: linear-gradient(180deg, rgba(16, 20, 26, 0.9), rgba(10, 12, 16, 0.95));
   border: 1px solid rgba(192, 138, 62, 0.55);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(233, 228, 217, 0.08);
   pointer-events: auto;
@@ -69,72 +128,65 @@ const MYSTIC_CSS = `
 }
 #${HUD_ID} .ma-slot {
   position: relative;
-  width: 52px;
-  height: 52px;
+  width: 46px;
+  height: 46px;
   padding: 0;
   border-radius: 50%;
   border: 2px solid rgba(122, 114, 98, 0.72);
   background: radial-gradient(circle at 35% 30%, #242b34 0%, #11151b 75%);
   color: #b7ae9c;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   touch-action: none;
   transition: border-color 120ms ease, color 120ms ease, transform 120ms ease, box-shadow 120ms ease;
 }
-#${HUD_ID} .ma-slot:hover {
-  border-color: #d7a554;
-  color: #f3ecdc;
+#${HUD_ID} .ma-slot .ma-cat {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+  margin-top: -1px;
+  opacity: 0.85;
+  pointer-events: none;
 }
-#${HUD_ID} .ma-slot.active {
-  border-color: #e6b865;
-  color: #f6eedc;
-  box-shadow: 0 0 12px rgba(192, 138, 62, 0.45), inset 0 0 8px rgba(78, 127, 114, 0.35);
+#${HUD_ID} .ma-slot:hover { color: #f3ecdc; }
+#${HUD_ID} .ma-slot.foe:hover, #${HUD_ID} .ma-slot.foe.active {
+  border-color: #e47a66;
+  color: #ffe9e2;
+  box-shadow: 0 0 12px rgba(228, 122, 102, 0.45), inset 0 0 8px rgba(176, 62, 48, 0.35);
 }
-#${HUD_ID} .ma-slot.active.seize {
-  box-shadow: 0 0 12px rgba(212, 166, 82, 0.55), inset 0 0 9px rgba(192, 138, 62, 0.32);
+#${HUD_ID} .ma-slot.self:hover, #${HUD_ID} .ma-slot.self.active {
+  border-color: #69d8a8;
+  color: #e5fff3;
+  box-shadow: 0 0 12px rgba(105, 216, 168, 0.45), inset 0 0 8px rgba(52, 134, 98, 0.35);
+}
+#${HUD_ID} .ma-slot.world:hover, #${HUD_ID} .ma-slot.world.active {
+  border-color: #82cef4;
+  color: #e8f7ff;
+  box-shadow: 0 0 12px rgba(130, 206, 244, 0.45), inset 0 0 8px rgba(62, 126, 168, 0.35);
 }
 #${HUD_ID} .ma-slot.aiming {
   transform: scale(1.08);
-  border-color: #7ee3c7;
-  box-shadow: 0 0 16px rgba(110, 216, 184, 0.6);
-}
-#${HUD_ID} .ma-slot.cooling {
-  opacity: 0.72;
+  border-color: #f3d27a !important;
+  box-shadow: 0 0 16px rgba(243, 210, 122, 0.65) !important;
 }
 #${HUD_ID} .ma-sweep {
   position: absolute;
-  inset: 0;
+  inset: -3px;
   border-radius: 50%;
   pointer-events: none;
-  background: conic-gradient(rgba(10, 12, 16, 0.78) var(--cd-deg, 0deg), transparent 0deg);
-  display: none;
-}
-#${HUD_ID} .ma-slot.cooling .ma-sweep { display: block; }
-#${HUD_ID} .ma-cd {
-  position: absolute;
-  inset: 0;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 700;
-  color: #f3e8ce;
-  text-shadow: 0 1px 3px #000;
-  pointer-events: none;
-}
-#${HUD_ID} .ma-slot.cooling .ma-cd { display: flex; }
-/* SHOUT-RECHARGE: an art used empties its ring and the bar under the arts; both fill again, and flash when it is ready */
-#${HUD_ID} .ma-slot.cooling { opacity: 1; border-color: transparent; box-shadow: none; }
-#${HUD_ID} .ma-slot.cooling > svg { opacity: 0.4; }
-#${HUD_ID} .ma-slot.cooling .ma-cd { display: none; }
-#${HUD_ID} .ma-sweep {
-  inset: -3px;
   background: conic-gradient(#8fd8ff var(--fill, 0deg), rgba(24, 34, 48, 0.85) 0deg);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  display: none;
 }
+#${HUD_ID} .ma-slot.cooling { border-color: transparent; box-shadow: none; }
+#${HUD_ID} .ma-slot.cooling > svg, #${HUD_ID} .ma-slot.cooling > .ma-cat { opacity: 0.42; }
+#${HUD_ID} .ma-slot.cooling .ma-sweep { display: block; }
 #${HUD_ID} .ma-shout {
   position: relative;
   align-self: stretch;
@@ -174,9 +226,9 @@ const MYSTIC_CSS = `
   position: absolute;
   right: -5px;
   bottom: -4px;
-  min-width: 18px;
+  min-width: 17px;
   padding: 1px 4px;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-align: center;
@@ -192,8 +244,8 @@ const MYSTIC_CSS = `
   align-items: center;
   justify-content: center;
   gap: 2px;
-  width: 34px;
-  height: 46px;
+  width: 32px;
+  height: 44px;
   padding: 2px;
   background: rgba(20, 24, 31, 0.9);
   border: 1px solid rgba(192, 138, 62, 0.45);
@@ -201,7 +253,7 @@ const MYSTIC_CSS = `
   cursor: pointer;
   touch-action: none;
   font-size: 9px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 #${HUD_ID} .ma-wheel-btn:hover {
@@ -210,11 +262,11 @@ const MYSTIC_CSS = `
 }
 #${HUD_ID} .ma-sub {
   font-size: 11px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: #d9cfba;
-  background: rgba(12, 15, 20, 0.84);
-  border: 1px solid rgba(192, 138, 62, 0.4);
+  background: rgba(12, 15, 20, 0.86);
+  border: 1px solid rgba(192, 138, 62, 0.42);
   padding: 2px 8px;
   text-shadow: 0 1px 2px #000;
 }
@@ -226,89 +278,170 @@ const MYSTIC_CSS = `
   display: none;
   align-items: center;
   justify-content: center;
-  background: transparent;
-  pointer-events: none;
+  background: rgba(6, 8, 12, 0.42);
+  pointer-events: auto;
   user-select: none;
   font-family: var(--data, 'Barlow Semi Condensed', system-ui, sans-serif);
 }
 #${WHEEL_ID}.open { display: flex; }
-#${WHEEL_ID} .mw-ring {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
-  width: min(720px, calc(100vw - 20px));
-  max-height: calc(100vh - 12px);
+#${WHEEL_ID} .mw-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(860px, calc(100vw - 20px));
+  max-height: calc(100dvh - 16px);
   overflow: auto;
   box-sizing: border-box;
-  padding: 6px;
-  border: 2px solid rgba(192, 138, 62, 0.72);
-  background: rgba(12, 15, 20, 0.94);
-  box-shadow: 0 0 42px rgba(0, 0, 0, 0.78);
-  pointer-events: auto;
+  padding: 10px 12px;
+  border: 2px solid rgba(192, 138, 62, 0.78);
+  background: rgba(12, 15, 20, 0.96);
+  box-shadow: 0 8px 42px rgba(0, 0, 0, 0.82);
 }
-@media (max-width: 560px) { #${WHEEL_ID} .mw-ring { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-#${WHEEL_ID} .mw-node {
+#${WHEEL_ID} .mw-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(192, 138, 62, 0.35);
+}
+#${WHEEL_ID} .mw-core {
+  flex: 1;
   min-width: 0;
-  min-height: 50px;
-  padding: 3px 4px;
-  background: rgba(20, 24, 31, 0.94);
-  border: 1px solid rgba(138, 126, 102, 0.65);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+#${WHEEL_ID} .mw-core-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border: 1px solid currentColor;
+}
+#${WHEEL_ID} .mw-core-badge.foe { color: #e98a77; }
+#${WHEEL_ID} .mw-core-badge.self { color: #6fdcb0; }
+#${WHEEL_ID} .mw-core-badge.world { color: #88d2f6; }
+#${WHEEL_ID} .mw-core-name {
+  font-family: var(--display, 'Cormorant', Georgia, serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: #f4ead4;
+}
+#${WHEEL_ID} .mw-core-desc {
+  font-size: 12.5px;
+  line-height: 1.25;
+  color: #c7bea9;
+}
+#${WHEEL_ID} .mw-close {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(138, 126, 102, 0.6);
+  background: rgba(24, 28, 36, 0.94);
+  color: #dcd3bf;
+  font-size: 15px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#${WHEEL_ID} .mw-close:hover { border-color: #e9bc68; color: #fff6e2; }
+#${WHEEL_ID} .mw-sections {
+  display: grid;
+  grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+@media (max-width: 640px) {
+  #${WHEEL_ID} .mw-sections { grid-template-columns: 1fr; gap: 8px; }
+}
+#${WHEEL_ID} .mw-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px 8px;
+  background: rgba(18, 22, 29, 0.88);
+  border: 1px solid rgba(128, 118, 98, 0.42);
+}
+#${WHEEL_ID} .mw-sec.foe { border-top: 2px solid #df7561; }
+#${WHEEL_ID} .mw-sec.self { border-top: 2px solid #5fd2a2; }
+#${WHEEL_ID} .mw-sec.world { border-top: 2px solid #78c8f0; }
+#${WHEEL_ID} .mw-sec-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+#${WHEEL_ID} .mw-sec.foe .mw-sec-hd { color: #f09582; }
+#${WHEEL_ID} .mw-sec.self .mw-sec-hd { color: #7be2b7; }
+#${WHEEL_ID} .mw-sec.world .mw-sec-hd { color: #92d8fa; }
+#${WHEEL_ID} .mw-sec-hd .mw-cnt { opacity: 0.72; font-weight: 600; }
+#${WHEEL_ID} .mw-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+}
+#${WHEEL_ID} .mw-sec.foe .mw-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 640px) { #${WHEEL_ID} .mw-sec.foe .mw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#${WHEEL_ID} .mw-node {
+  position: relative;
+  min-width: 0;
+  min-height: 44px;
+  padding: 5px 7px;
+  background: rgba(24, 29, 37, 0.94);
+  border: 1px solid rgba(138, 126, 102, 0.52);
   color: #dcd3bf;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   gap: 2px;
   cursor: pointer;
   touch-action: manipulation;
+  text-align: left;
 }
 #${WHEEL_ID} .mw-node:hover,
 #${WHEEL_ID} .mw-node.sel {
   border-color: #e9bc68;
-  background: linear-gradient(180deg, rgba(44, 38, 25, 0.96), rgba(20, 25, 31, 0.96));
+  background: linear-gradient(180deg, rgba(48, 40, 26, 0.98), rgba(22, 27, 34, 0.98));
   color: #fff6e2;
 }
 #${WHEEL_ID} .mw-node .mw-title {
   font-family: var(--display, 'Cormorant', Georgia, serif);
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 600;
   line-height: 1.05;
-  text-align: center;
 }
 #${WHEEL_ID} .mw-node .mw-tag {
-  font-size: 11px;
+  font-size: 10px;
   line-height: 1.05;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+#${WHEEL_ID} .mw-node.foe .mw-tag { color: #e89684; }
+#${WHEEL_ID} .mw-node.self .mw-tag { color: #7ae0b6; }
+#${WHEEL_ID} .mw-node.world .mw-tag { color: #8fd4f5; }
+#${WHEEL_ID} .mw-node .mw-cd {
+  position: absolute;
+  right: 6px;
+  top: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #8fd8ff;
+}
+#${WHEEL_ID} .mw-hint {
+  font-size: 11px;
   text-align: center;
-  color: #84cbb6;
+  color: #a9a18e;
+  padding-top: 2px;
 }
-#${WHEEL_ID} .mw-node.seize .mw-tag { color: #e5bc70; }
-#${WHEEL_ID} .mw-node.grapple .mw-tag { color: #9ad8f5; }
-#${WHEEL_ID} .mw-node.power .mw-tag { color: #e79a86; }
-#${WHEEL_ID} .mw-core {
-  grid-column: 1 / -1;
-  min-height: 34px;
-  padding: 2px 8px;
-  text-align: center;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-#${WHEEL_ID} .mw-core-name {
-  display: inline;
-  font-family: var(--display, 'Cormorant', Georgia, serif);
-  font-size: 16px;
-  font-weight: 600;
-  color: #f2e8d2;
-  margin-right: 8px;
-}
-#${WHEEL_ID} .mw-core-desc {
-  display: inline;
-  font-size: 12px;
-  line-height: 1.2;
-  color: #c4bba6;
-}
-#${WHEEL_ID} .mw-hint { grid-column: 1 / -1; font-size: 11px; text-align: center; color: #a9a18e; }
 `;
 
 // ── Module UI State ────────────────────────────────────────────────
@@ -383,7 +516,7 @@ const wheelHint = () => (onPhone()
   ? t('mystic.wheel.hintTouch', 'Tap an art to take it in hand')
   : t('mystic.wheel.hint', 'Arrows / Mouse: Select · Release or Click: Confirm · Esc: Cancel'));
 
-// ── 1. Bottom-Right WWM Mystic Skill Cluster ──────────────────────
+// ── 1. Bottom-Right 3-Part Mystic Skill Cluster (Foe · Self · World) ─
 function ensureHud(doc = globalThis.document, hooks = {}) {
   _hudHooks = hooks;
   if (!doc?.body) return null;
@@ -396,24 +529,25 @@ function ensureHud(doc = globalThis.document, hooks = {}) {
   const cluster = doc.createElement('div');
   cluster.className = 'ma-cluster';
 
-  const makeSlot = (artId, svg, cls) => {
+  /** @type {Record<string, any>} */
+  const slots = {};
+  for (const cat of MYSTIC_CATEGORIES) {
     const btn = neverTheFocus(doc.createElement('button'));
     btn.type = 'button';
-    btn.className = `ma-slot ${cls}`;
-    btn.innerHTML = svg;
+    btn.className = `ma-slot ${cat.id}`;
+    btn.innerHTML = CAT_SVGS[cat.id];
+    const lbl = doc.createElement('span');
+    lbl.className = 'ma-cat';
+    lbl.textContent = cat.shortName;
     const sweep = doc.createElement('span');
     sweep.className = 'ma-sweep';
-    const cd = doc.createElement('span');
-    cd.className = 'ma-cd';
     const key = doc.createElement('span');
     key.className = 'ma-key';
-    btn.append(sweep, cd, key);
-    bindInstantTap(btn, () => _hudHooks.onSlotClick?.(artId));
-    return { btn, sweep, cd, key };
-  };
-
-  const meridian = makeSlot('meridian-touch', MERIDIAN_SVG, 'meridian');
-  const seize = makeSlot('celestial-seize', SEIZE_SVG, 'seize');
+    btn.append(lbl, sweep, key);
+    bindInstantTap(btn, () => _hudHooks.onCatClick?.(cat.id));
+    cluster.append(btn);
+    slots[cat.id] = { btn, lbl, sweep, key };
+  }
 
   const wheelBtn = neverTheFocus(doc.createElement('button'));
   wheelBtn.type = 'button';
@@ -424,8 +558,7 @@ function ensureHud(doc = globalThis.document, hooks = {}) {
   const wheelKey = doc.createElement('span');
   wheelBtn.append(wheelGlyph, wheelKey);
   bindInstantTap(wheelBtn, () => _hudHooks.onWheelClick?.());
-
-  cluster.append(meridian.btn, wheelBtn, seize.btn);
+  cluster.append(wheelBtn);
 
   const sub = doc.createElement('div');
   sub.className = 'ma-sub';
@@ -438,12 +571,12 @@ function ensureHud(doc = globalThis.document, hooks = {}) {
   doc.body.append(root);
 
   _hudRoot = root;
-  _hudNodes = { shout, meridian, seize, wheelBtn, wheelKey, sub };
+  _hudNodes = { shout, slots, wheelBtn, wheelKey, sub };
   _lastHudSig = '';
   return root;
 }
 
-/** Update the bottom-right WWM Mystic Skill HUD cluster (dirty-checked; zero DOM work when unchanged). */
+/** Update the bottom-right 3-part Mystic Skill HUD cluster (dirty-checked; zero DOM work when unchanged). */
 export function updateMysticHud(state, hooks = {}) {
   const doc = globalThis.document;
   if (!doc?.body) return;
@@ -465,16 +598,23 @@ export function updateMysticHud(state, hooks = {}) {
   const rightPx = (retro ? retro.x : 0) + 22;
 
   const activeArt = state.activeArt ?? 'meridian-touch';
-  const acu = acupointById(state.acupointId);
-  const cdM = Math.max(0, Number(state.cooldowns?.['meridian-touch']) || 0);
-  const cdS = Math.max(0, Number(state.cooldowns?.['celestial-seize']) || 0);
-  const cdM10 = Math.ceil(cdM * 10);
-  const cdS10 = Math.ceil(cdS * 10);
+  const curId = mysticItemId(activeArt, state.acupointId);
+  const activeCat = state.activeCat ?? categoryOfItem(curId);
+  const slotData = state.slots ?? {
+    foe: { itemId: 'immobilize', cd: 0, total: 14, waitKey: 'meridian-touch' },
+    self: { itemId: 'serene-breeze', cd: 0, total: 25, waitKey: 'meridian-touch' },
+    world: { itemId: 'grapple', cd: 0, total: 6, waitKey: 'grapple' },
+  };
   const castKey = keyLabelFor(MYSTIC_ART_ACTION, 'F8');
   const wheelKeyText = keyLabelFor(MYSTIC_WHEEL_ACTION, 'RCTRL');
   const aiming = !!state.aiming;
 
-  const sig = `${activeArt}|${acu.id}|${cdM10}|${cdS10}|${castKey}|${wheelKeyText}|${aiming ? 1 : 0}|${scale.toFixed(2)}|${rightPx}`;
+  const sigParts = [activeCat, curId, castKey, wheelKeyText, aiming ? 1 : 0, scale.toFixed(2), rightPx];
+  for (const cat of MYSTIC_CATEGORIES) {
+    const sd = slotData[cat.id] ?? { itemId: cat.defaultId, cd: 0 };
+    sigParts.push(sd.itemId, Math.ceil(Math.max(0, Number(sd.cd) || 0) * 10));
+  }
+  const sig = sigParts.join('|');
   if (sig === _lastHudSig) return;
   _lastHudSig = sig;
 
@@ -482,18 +622,27 @@ export function updateMysticHud(state, hooks = {}) {
   _hudRoot.style.right = `${rightPx}px`;
   _hudRoot.style.transform = scale === 1 ? '' : `scale(${scale})`;
 
-  /** SHOUT-RECHARGE: how full a wait is, 0 just used .. 1 ready. */
   const fullOf = (cd, total) => 1 - Math.min(1, cd / Math.max(0.1, Number(total) || cd || 1));
   const flash = (el) => { el.classList.remove('ready'); void el.offsetWidth; el.classList.add('ready'); };
-  const syncSlot = (slot, id, cd, maxCd) => {
-    const isAct = activeArt === id;
-    const same = slot.for === undefined || slot.for === (id === 'meridian-touch' ? state.waitKey : id);   // the hook's wait is its own, and each power's: turning to it is no wait ended
-    slot.for = id === 'meridian-touch' ? state.waitKey : id;
+
+  let readyPlayed = false;
+  for (const cat of MYSTIC_CATEGORIES) {
+    const slot = _hudNodes.slots[cat.id];
+    const sd = slotData[cat.id] ?? { itemId: cat.defaultId, cd: 0, total: 1, waitKey: cat.id };
+    const isAct = activeCat === cat.id;
+    const cd = Math.max(0, Number(sd.cd) || 0);
+    const maxCd = Math.max(0.1, Number(sd.total) || cd || 1);
+    const same = slot.for === undefined || slot.for === sd.waitKey;
+    slot.for = sd.waitKey;
     if (slot.btn.classList.contains('cooling') && !(cd > 0.05) && same) {
       flash(slot.btn);
       if (isAct) flash(_hudNodes.shout);
-      _hudHooks.onReady?.();
+      if (!readyPlayed) {
+        readyPlayed = true;
+        _hudHooks.onReady?.();
+      }
     }
+    slot.lbl.textContent = cat.shortName;
     slot.btn.classList.toggle('active', isAct);
     slot.btn.classList.toggle('aiming', isAct && aiming);
     slot.btn.classList.toggle('cooling', cd > 0.05);
@@ -502,24 +651,21 @@ export function updateMysticHud(state, hooks = {}) {
     }
     slot.key.textContent = isAct ? castKey : '';
     slot.key.style.display = isAct && castKey ? '' : 'none';
-    const art = mysticArtById(id);
-    slot.btn.title = `${art.name} — ${art.summary}`;
-  };
+    const copy = entryCopy(mysticEntryById(sd.itemId));
+    slot.btn.title = `${cat.name}: ${copy.title} — ${copy.desc}`;
+  }
 
-  const totM = state.totals?.['meridian-touch'] ?? 14, totS = state.totals?.['celestial-seize'] ?? 6;
-  syncSlot(_hudNodes.meridian, 'meridian-touch', cdM, totM);
-  syncSlot(_hudNodes.seize, 'celestial-seize', cdS, totS);
-  // the bar is the art in hand's
-  const cdA = activeArt === 'celestial-seize' ? cdS : cdM;
+  const actSd = slotData[activeCat] ?? { cd: 0, total: 1 };
+  const cdA = Math.max(0, Number(actSd.cd) || 0);
   _hudNodes.shout.classList.toggle('on', cdA > 0.05);
-  _hudNodes.shout.firstChild.style.setProperty('--k', fullOf(cdA, activeArt === 'celestial-seize' ? totS : totM).toFixed(3));
+  _hudNodes.shout.firstChild.style.setProperty('--k', fullOf(cdA, actSd.total).toFixed(3));
   _hudRoot.classList.toggle('recharging', cdA > 0.05);
   _hudNodes.wheelKey.textContent = wheelKeyText || '•••';
   _hudNodes.wheelBtn.title = t('mystic.hud.wheelTip', 'Mystic Arts Wheel');
 
-  _hudNodes.sub.textContent = activeArt === 'meridian-touch'
-    ? `${mysticArtById('meridian-touch').shortName} · ${acu.name}`
-    : `${mysticArtById('celestial-seize').shortName} · ${t('mystic.mode.auto', 'Pull / Disarm / Seize')}`;
+  const actCatObj = categoryById(activeCat);
+  const actCopy = entryCopy(mysticEntryById(curId));
+  _hudNodes.sub.textContent = `${actCatObj.shortName} · ${actCopy.title}`;
 }
 
 export function hideMysticHud() {
@@ -527,21 +673,8 @@ export function hideMysticHud() {
   _lastHudSig = 'hidden';
 }
 
-// ── 2. WWM Radial Mystic Skill Wheel ──────────────────────────────
-const WHEEL_ITEMS = Object.freeze([
-  // in the order they are read: the touches, the forms, the hook and the seize, then the powers
-  { id: 'immobilize', artId: 'meridian-touch', acuId: 'immobilize', cls: 'meridian' },
-  { id: 'vital-break', artId: 'meridian-touch', acuId: 'vital-break', cls: 'meridian' },
-  { id: 'calm-seal', artId: 'meridian-touch', acuId: 'calm-seal', cls: 'meridian' },
-  { id: 'tai-chi', artId: 'meridian-touch', acuId: 'tai-chi', cls: 'grapple' },
-  { id: 'serene-breeze', artId: 'meridian-touch', acuId: 'serene-breeze', cls: 'grapple' },
-  { id: 'blinding-mist', artId: 'meridian-touch', acuId: 'blinding-mist', cls: 'grapple' },
-  { id: 'grapple', artId: 'meridian-touch', acuId: 'grapple', cls: 'seize' },
-  { id: 'celestial-seize', artId: 'celestial-seize', acuId: null, cls: 'seize' },
-  ...MYSTIC_POWERS.map((p) => ({ id: p.id, artId: 'meridian-touch', acuId: p.id, cls: 'power' })),
-]);
-
-function wheelItemCopy(item) {
+// ── 2. Centered 3-Part Mystic Arts Panel (Foe · Self · World & Traversal) ──
+function entryCopy(item) {
   if (item.artId === 'celestial-seize') {
     const art = mysticArtById('celestial-seize');
     return { title: art.name, tag: t('mystic.wheel.seizeTag', 'PULL · DISARM · SEIZE'), desc: art.summary };
@@ -552,11 +685,14 @@ function wheelItemCopy(item) {
 
 function renderWheelSelection() {
   if (!_wheelNodes) return;
-  const active = WHEEL_ITEMS.find((x) => x.id === _wheelSel) ?? WHEEL_ITEMS[0];
-  for (const item of WHEEL_ITEMS) {
+  const active = mysticEntryById(_wheelSel);
+  for (const item of ALL_ENTRIES) {
     _wheelNodes.byId[item.id]?.classList.toggle('sel', item.id === active.id);
   }
-  const copy = wheelItemCopy(active);
+  const cat = categoryById(active.cat);
+  const copy = entryCopy(active);
+  _wheelNodes.coreBadge.className = `mw-core-badge ${cat.id}`;
+  _wheelNodes.coreBadge.textContent = cat.name;
   _wheelNodes.coreName.textContent = copy.title;
   _wheelNodes.coreDesc.textContent = copy.desc;
 }
@@ -569,78 +705,127 @@ function ensureWheel(doc = globalThis.document) {
   const root = doc.createElement('div');
   root.id = WHEEL_ID;
 
-  const ring = doc.createElement('div');
-  ring.className = 'mw-ring';
+  const panel = doc.createElement('div');
+  panel.className = 'mw-panel';
 
-  const byId = {};
-  for (const item of WHEEL_ITEMS) {
-    const copy = wheelItemCopy(item);
-    const btn = neverTheFocus(doc.createElement('button'));
-    btn.type = 'button';
-    btn.className = `mw-node ${item.cls}`;
-    const title = doc.createElement('span');
-    title.className = 'mw-title';
-    title.textContent = copy.title;
-    const tag = doc.createElement('span');
-    tag.className = 'mw-tag';
-    tag.textContent = copy.tag;
-    btn.append(title, tag);
-    btn.onmouseenter = () => {
-      _wheelSel = item.id;
-      renderWheelSelection();
-    };
-    bindInstantTap(btn, () => {
-      _wheelSel = item.id;
-      commitMysticWheel();
-    });
-    ring.append(btn);
-    byId[item.id] = btn;
-  }
+  const head = doc.createElement('div');
+  head.className = 'mw-head';
 
   const core = doc.createElement('div');
   core.className = 'mw-core';
-  const coreName = doc.createElement('div');
+  const coreBadge = doc.createElement('span');
+  coreBadge.className = 'mw-core-badge foe';
+  const coreName = doc.createElement('span');
   coreName.className = 'mw-core-name';
-  const coreDesc = doc.createElement('div');
+  const coreDesc = doc.createElement('span');
   coreDesc.className = 'mw-core-desc';
-  core.append(coreName, coreDesc);
-  bindInstantTap(core, () => closeMysticWheel(false));
+  core.append(coreBadge, coreName, coreDesc);
+
+  const closeBtn = neverTheFocus(doc.createElement('button'));
+  closeBtn.type = 'button';
+  closeBtn.className = 'mw-close';
+  closeBtn.textContent = '✕';
+  closeBtn.setAttribute('aria-label', 'Close');
+  bindInstantTap(closeBtn, () => closeMysticWheel(false));
+
+  head.append(core, closeBtn);
+
+  const sections = doc.createElement('div');
+  sections.className = 'mw-sections';
+
+  /** @type {Record<string, HTMLButtonElement>} */
+  const byId = {};
+  /** @type {Record<string, HTMLElement>} */
+  const secHeads = {};
+
+  for (const cat of MYSTIC_CATEGORIES) {
+    const sec = doc.createElement('section');
+    sec.className = `mw-sec ${cat.id}`;
+
+    const hd = doc.createElement('div');
+    hd.className = 'mw-sec-hd';
+    const hdTitle = doc.createElement('span');
+    hdTitle.textContent = cat.name;
+    const hdCnt = doc.createElement('span');
+    hdCnt.className = 'mw-cnt';
+    hdCnt.textContent = String(cat.items.length);
+    hd.append(hdTitle, hdCnt);
+    secHeads[cat.id] = hdTitle;
+
+    const grid = doc.createElement('div');
+    grid.className = 'mw-grid';
+
+    for (const item of cat.items) {
+      const copy = entryCopy(item);
+      const btn = neverTheFocus(doc.createElement('button'));
+      btn.type = 'button';
+      btn.className = `mw-node ${cat.id}`;
+      const title = doc.createElement('span');
+      title.className = 'mw-title';
+      title.textContent = copy.title;
+      const tag = doc.createElement('span');
+      tag.className = 'mw-tag';
+      tag.textContent = copy.tag;
+      const cdEl = doc.createElement('span');
+      cdEl.className = 'mw-cd';
+      btn.append(title, tag, cdEl);
+      btn.onmouseenter = () => {
+        _wheelSel = item.id;
+        renderWheelSelection();
+      };
+      bindInstantTap(btn, () => {
+        _wheelSel = item.id;
+        commitMysticWheel();
+      });
+      grid.append(btn);
+      byId[item.id] = btn;
+    }
+
+    sec.append(hd, grid);
+    sections.append(sec);
+  }
 
   const hint = doc.createElement('div');
   hint.className = 'mw-hint';
   hint.textContent = wheelHint();
 
-  ring.prepend(core);
-  ring.append(hint);
-  root.append(ring);
+  panel.append(head, sections, hint);
+  root.append(panel);
   root.onclick = (e) => {
     if (e.target === root) closeMysticWheel(false);
   };
   doc.body.append(root);
 
   _wheelRoot = root;
-  _wheelNodes = { byId, coreName, coreDesc, hint };
+  _wheelNodes = { byId, secHeads, coreBadge, coreName, coreDesc, hint };
   return root;
 }
 
 export const isMysticWheelOpen = () => _wheelOpen;
 
-export function openMysticWheel({ activeArt = 'meridian-touch', acupointId = 'immobilize', onSelect = null, onClose = null } = {}) {
+export function openMysticWheel({ activeArt = 'meridian-touch', acupointId = 'immobilize', cooldownOf = null, onSelect = null, onClose = null } = {}) {
   const doc = globalThis.document;
   if (!doc?.body) return;
   ensureWheel(doc);
   if (!_wheelRoot) return;
   _wheelActions = { onSelect, onClose };
-  _wheelSel = activeArt === 'celestial-seize' ? 'celestial-seize' : (acupointId || 'immobilize');
-  // Refresh localized labels on open
-  for (const item of WHEEL_ITEMS) {
-    const node = _wheelNodes?.byId?.[item.id];
-    if (!node) continue;
-    const copy = wheelItemCopy(item);
-    const tEl = node.querySelector('.mw-title');
-    const gEl = node.querySelector('.mw-tag');
-    if (tEl) tEl.textContent = copy.title;
-    if (gEl) gEl.textContent = copy.tag;
+  _wheelSel = mysticItemId(activeArt, acupointId);
+  for (const cat of MYSTIC_CATEGORIES) {
+    if (_wheelNodes?.secHeads?.[cat.id]) _wheelNodes.secHeads[cat.id].textContent = cat.name;
+    for (const item of cat.items) {
+      const node = _wheelNodes?.byId?.[item.id];
+      if (!node) continue;
+      const copy = entryCopy(item);
+      const tEl = node.querySelector('.mw-title');
+      const gEl = node.querySelector('.mw-tag');
+      const cEl = node.querySelector('.mw-cd');
+      if (tEl) tEl.textContent = copy.title;
+      if (gEl) gEl.textContent = copy.tag;
+      if (cEl) {
+        const cd = typeof cooldownOf === 'function' ? Number(cooldownOf(item.id)) || 0 : 0;
+        cEl.textContent = cd > 0.05 ? `${Math.ceil(cd)}s` : '';
+      }
+    }
   }
   if (_wheelNodes?.hint) {
     _wheelNodes.hint.textContent = wheelHint();
@@ -656,12 +841,33 @@ export function openMysticWheel({ activeArt = 'meridian-touch', acupointId = 'im
         e.preventDefault();
         e.stopPropagation();
         closeMysticWheel(false);
-      } else if (/^Arrow(Left|Right|Up|Down)$/.test(e.code)) {   // eight arts: the arrows step round the wheel
+      } else if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') {
         e.preventDefault();
         e.stopPropagation();
-        const by = e.code === 'ArrowRight' || e.code === 'ArrowDown' ? 1 : -1;
-        const i = WHEEL_ITEMS.findIndex((x) => x.id === _wheelSel);
-        _wheelSel = WHEEL_ITEMS[(Math.max(0, i) + by + WHEEL_ITEMS.length) % WHEEL_ITEMS.length].id;
+        const cat = MYSTIC_CATEGORIES[Number(e.code.slice(-1)) - 1];
+        if (cat?.items[0]) {
+          _wheelSel = cat.items[0].id;
+          renderWheelSelection();
+        }
+      } else if (e.code === 'ArrowUp' || e.code === 'ArrowDown') {
+        e.preventDefault();
+        e.stopPropagation();
+        const cur = mysticEntryById(_wheelSel);
+        const cat = categoryById(cur.cat);
+        const idx = Math.max(0, cat.items.findIndex((x) => x.id === cur.id));
+        const by = e.code === 'ArrowDown' ? 1 : -1;
+        _wheelSel = cat.items[(idx + by + cat.items.length) % cat.items.length].id;
+        renderWheelSelection();
+      } else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+        e.preventDefault();
+        e.stopPropagation();
+        const cur = mysticEntryById(_wheelSel);
+        const ci = MYSTIC_CATEGORIES.findIndex((c) => c.id === cur.cat);
+        const curCat = MYSTIC_CATEGORIES[Math.max(0, ci)];
+        const row = Math.max(0, curCat.items.findIndex((x) => x.id === cur.id));
+        const by = e.code === 'ArrowRight' ? 1 : -1;
+        const nextCat = MYSTIC_CATEGORIES[(Math.max(0, ci) + by + MYSTIC_CATEGORIES.length) % MYSTIC_CATEGORIES.length];
+        _wheelSel = nextCat.items[Math.min(row, nextCat.items.length - 1)].id;
         renderWheelSelection();
       } else if (e.code === 'Enter') {
         e.preventDefault();
@@ -675,7 +881,7 @@ export function openMysticWheel({ activeArt = 'meridian-touch', acupointId = 'im
 
 export function commitMysticWheel() {
   if (!_wheelOpen) return;
-  const picked = WHEEL_ITEMS.find((x) => x.id === _wheelSel) ?? WHEEL_ITEMS[0];
+  const picked = mysticEntryById(_wheelSel);
   const cb = _wheelActions.onSelect;
   closeMysticWheel(true);
   cb?.({ artId: picked.artId, acupointId: picked.acuId });
@@ -998,16 +1204,21 @@ export function drawMysticOverlay({ canvas, renderer, aiming, artId, acupointId,
 
   const isSeize = artId === 'celestial-seize';
   const isGrapple = !isSeize && acupointId === 'grapple';
-  const accent = isSeize ? '#e5b963' : isGrapple ? '#8fd4f5' : '#7ae0c2';
-  const accentSoft = isSeize ? 'rgba(229, 185, 99, 0.34)' : isGrapple ? 'rgba(143, 212, 245, 0.34)' : 'rgba(122, 224, 192, 0.32)';
+  const activeCat = categoryOfItem(mysticItemId(artId, acupointId));
+  const accent = activeCat === 'self' ? '#69d8a8' : activeCat === 'world' ? (isSeize ? '#e5b963' : '#8fd4f5') : '#e48572';
+  const accentSoft = activeCat === 'self'
+    ? 'rgba(105, 216, 168, 0.34)'
+    : activeCat === 'world'
+      ? (isSeize ? 'rgba(229, 185, 99, 0.34)' : 'rgba(143, 212, 245, 0.34)')
+      : 'rgba(228, 133, 114, 0.34)';
   const cx = W * 0.5;
   const cy = H * 0.5;
 
-  // 2. Subtle focused-vision border vignette & center WWM aiming ring
+  // 2. Subtle focused-vision border vignette & center aiming ring
   g.save();
   const vig = g.createRadialGradient(cx, cy, Math.min(W, H) * 0.28, cx, cy, Math.max(W, H) * 0.65);
   vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
-  vig.addColorStop(1, isSeize ? 'rgba(22, 16, 8, 0.34)' : 'rgba(8, 22, 20, 0.34)');
+  vig.addColorStop(1, activeCat === 'self' ? 'rgba(8, 22, 16, 0.32)' : activeCat === 'world' ? 'rgba(10, 18, 26, 0.34)' : 'rgba(24, 12, 10, 0.34)');
   g.fillStyle = vig;
   g.fillRect(0, 0, W, H);
 

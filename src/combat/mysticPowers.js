@@ -81,6 +81,8 @@ const fresh = () => ({ pull: /** @type {any} */ (null), leap: /** @type {any} */
 let S = fresh();
 export function resetPowers() { S = fresh(); }
 export const wingsUp = () => S.wings > 0 && S.opened;
+/** Crow Wings called up, open or about to: using them again folds them, whatever their recharge. The glider is not them. */
+export const wingsLive = () => S.wings > 0 && !S.glider;
 /** THE GLIDER (systems/tools/toolBelt.js): Crow Wings' own glide, on brass and cloth and for as long as the fall lasts. Opened in the air alone. */
 export function glide(/** @type {any} */ motor) {
   if (S.glider) { foldGlider(); return false; }

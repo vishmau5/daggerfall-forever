@@ -45,14 +45,13 @@ test('talk: the macro set - %pcf first token, %oth by faction race (the DFU oath
   assert.equal(noOath.text, 'Plain hello.');
 });
 
-// PIN MOVED (MODE-WHEEL6, Daggerfall Ultimate): Build and Tactical after them
-test('townTalk: NextInteractionMode cycles Steal > Grab > Info > Talk > Build > Tactical > wrap', () => {
+test('townTalk: NextInteractionMode cycles Steal > Grab > Info > Talk > wrap (Build & Tactical live in Menu > System)', () => {
   assert.deepEqual(MODES, ['steal', 'grab', 'info', 'dialogue', 'build', 'tactical']);
   assert.equal(nextInteractionMode('steal'), 'grab');
   assert.equal(nextInteractionMode('grab'), 'info');
   assert.equal(nextInteractionMode('info'), 'dialogue');
-  assert.equal(nextInteractionMode('dialogue'), 'build');
-  assert.equal(nextInteractionMode('build'), 'tactical');
+  assert.equal(nextInteractionMode('dialogue'), 'steal');
+  assert.equal(nextInteractionMode('build'), 'steal');
   assert.equal(nextInteractionMode('tactical'), 'steal');
 });
 

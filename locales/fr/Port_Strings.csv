@@ -13553,3 +13553,7 @@ housing.offline.chestsRescuedWagon,{count} objet(s) de vos coffres de maison ont
 housing.offline.chestsRescuedPack,{count} objet(s) de vos coffres de maison ont été transférés en sécurité dans votre sac.
 starfall.offline.pausedWarning,Les étoiles filantes se taisent — la quête de Morwen est en pause tant que « Chute d’étoile (Hors ligne) » est désactivé.
 combat.stamina.overEncumberedSprint,Trop lourdement chargé pour sprinter.
+mystic.cat.foe,Ennemi
+mystic.cat.self,Soi
+mystic.cat.world,Monde et déplacement
+mystic.cat.worldShort,Monde

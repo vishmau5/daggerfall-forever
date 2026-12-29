@@ -82,8 +82,8 @@ test('BR1: every surface the player reads carries the one name', () => {
   // AUDIT BR5 (Mac, 2026-10-11: "Use the new logo"): it is the product's
   // logo again, the game's own file, named by its alt.
   // BR6 (Mac, 2026-10-26): the dragon mark, at its own 1232 x 1034.
-  // PIN MOVED (Daggerfall Ultimate): this version's own logo, given by its owner on 23 December 2026, at its own 2048 x 997
-  assert.ok(landing.includes(`<h1 class="wordmark"><img src="./src/assets/branding/daggerfall-ultimate.webp" alt="${NAME}" width="2048" height="997" /></h1>`), 'the wordmark');
+  // PIN MOVED (Daggerfall Ultimate): this version's own logo, given by its owner on 23 December 2026, optimized to 1228 x 598
+  assert.ok(landing.includes(`<h1 class="wordmark"><img src="./src/assets/branding/daggerfall-ultimate.webp" alt="${NAME}" width="1228" height="598" /></h1>`), 'the wordmark');
   assert.equal((landing.match(/<img\s/g) ?? []).length, 1, 'and it is the one image on the page');
   // THE WORDMARK SPLITS THE NAME ACROSS TWO ELEMENTS, so no adjacency
   // sweep can ever see it whole: the front door rendered DAGGERFALL over

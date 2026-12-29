@@ -242,7 +242,8 @@ test('R1 mode: ONE global interaction mode - the singleton, the wrap, and townTa
   const before = getInteractionMode();
   try {
     setInteractionMode('grab');
-    assert.equal(nextInteractionMode('dialogue'), 'build', 'Steal > Grab > Info > Talk > Build > Tactical > wrap');
+    assert.equal(nextInteractionMode('dialogue'), 'steal', 'Steal > Grab > Info > Talk > wrap (Build & Tactical live in Menu > System)');
+    assert.equal(nextInteractionMode('build'), 'steal');
     assert.equal(nextInteractionMode('tactical'), 'steal');
     setInteractionMode('steal');
     assert.equal(getInteractionMode(), 'steal');

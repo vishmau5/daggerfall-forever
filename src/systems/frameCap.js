@@ -96,6 +96,7 @@ const _state = { due: 0, at: -1, held: false };
 
 /** A host's question at the top of its frame: hold this one back? */
 export function frameCapSkip(now) {
+  if (/** @type {any} */ (globalThis).__dffRafPaced) return false;
   return capStep(_state, now, frameCapFps());
 }
 

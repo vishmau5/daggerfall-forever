@@ -62,7 +62,7 @@ test('U60: the root document is a page about the game, and the game is at /play/
   // build carries for the front door already - one copy, so public/brand/
   // stays untracked and the site cannot show a logo the game does not.
   // PIN MOVED (Daggerfall Ultimate): this version's own logo and name
-  const LOGO = '<h1 class="wordmark"><img src="./src/assets/branding/daggerfall-ultimate.webp" alt="Daggerfall Ultimate" width="2048" height="997" /></h1>';
+  const LOGO = '<h1 class="wordmark"><img src="./src/assets/branding/daggerfall-ultimate.webp" alt="Daggerfall Ultimate" width="1228" height="598" /></h1>';
   assert.equal(landing.split(LOGO).length, 2, 'the wordmark is the product\'s logo, once');
   const drawn = landing.replace(LOGO, '').replace(/url\(data:font\/woff2;base64,[A-Za-z0-9+/=]+\)/g, '');
   assert.doesNotMatch(drawn, /<img\s|<canvas|<video|<picture|url\(/i, 'beyond the logo, the landing page draws nothing but CSS');

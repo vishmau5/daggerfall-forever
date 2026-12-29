@@ -96,7 +96,11 @@ export function askInteractionMode(m) {
 }
 export const interactionModeAsks = (m) => _asks[m] ?? 0;
 
+/** Classic 4 interaction modes cycled by the Mode button / NextInteractionMode (Build & Tactical live in Menu > System). */
+export const CYCLE_MODES = Object.freeze(['steal', 'grab', 'info', 'dialogue']);
+
 /** NextInteractionMode, verbatim: Steal > Grab > Info > Talk > wrap. */
 export function nextInteractionMode(mode = _mode) {
-  return MODES[(MODES.indexOf(mode) + 1) % MODES.length];
+  const i = CYCLE_MODES.indexOf(mode);
+  return CYCLE_MODES[i >= 0 ? (i + 1) % CYCLE_MODES.length : 0];
 }

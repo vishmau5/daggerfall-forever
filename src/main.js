@@ -77,6 +77,21 @@ async function boot() {
   renderer.setRetroSource(retroFrameConfig);   // RETRO1: DFU's retro mode - asked once per world frame, so the settings screen's change lands on the next
   renderer.setRenderScaleSource(renderScaleSetting);   // PERF-SCALE: the world's share of the window's pixels - asked once per world frame, and retro wins
   const params = new URLSearchParams(location.search);
+  // LCP-BOOT: on the bare front-door route, start fetching the menu, intro and pad modules in parallel with localeData
+  // instead of waiting across 4 sequential dynamic-import round-trips. No static imports added (BOOT2 unchanged).
+  const isFrontDoor =
+    !params.has('music') && !params.has('textures') && !params.has('interior') && !params.has('dungeon') &&
+    !params.has('world') && !params.has('exterior') && !params.has('region') && !params.has('loc') &&
+    !params.has('shot') && !params.has('nomenu') && !params.has('begin');
+  const doorModules = isFrontDoor
+    ? Promise.all([
+        import('./ui/enhanced/enhancedMenu.js'),
+        import('./ui/intro/introScreen.js'),
+        import('./ui/menu/menuPad.js'),
+        import('./systems/padCursor.js'),
+        import('./ui/plus/plusCursor.js'),
+      ])
+    : null;
   // L10N1b: THE LANGUAGE FIRST. Every door below - the cinematic, the front door, the classic start, a probe's scene -
   // draws text, so the chosen language's tables are patched in before any of them runs (?lang= for one visit, else
   // the player's choice). A failure leaves English standing; nothing here can stop the game. Loaded behind a door
@@ -179,18 +194,25 @@ async function boot() {
   if (params.has('begin')) choice = 'begin';
   else {
     // BOOT1: THE WARM-UP. Every door out of this menu ends in bootWorld,
-    // so the world host's chunks start downloading NOW - behind the
-    // cinematic and the menu, where a player is looking at something
-    // else - and Play finds them in the cache instead of paying for them
-    // at the click. It sits ABOVE the MAC-N3 trio below (delete, publish, import the menu) because that trio is pinned adjacent - the URL must be published before the menu reads it - and the warm-up has no part in that law. Not awaited: nothing here needs the host yet. The
-    // catch is not optional: a deploy between page load and Play renames
-    // every chunk (systems/staleChunk.js), and a warm-up that rejected
-    // unhandled would be a console error for a failure the real import
-    // at Play reports properly through the same law.
-    import('./scenes/world.js').catch(() => {});
-    // The world's first files are read while the intro plays, from where the boot will read them, so Play finds them
-    // in memory. It asks for no folder and wipes no set, and a failure leaves the boot's own read (dataSource.js).
-    import('./scenes/worldFilesHost.js').then((files) => files.warmWorldFiles()).catch(() => {});
+    // so the world host's chunks start downloading behind the cinematic and
+    // the menu, where a player is looking at something else - and Play finds
+    // them in the cache instead of paying for them at the click. Scheduled
+    // onto idle / after initial paint so the 4.2 MB world bundle does not
+    // starve the menu/intro LCP chunks for bandwidth or main-thread parse.
+    // It sits ABOVE the MAC-N3 trio below (delete, publish, import the menu)
+    // because that trio is pinned adjacent - the URL must be published before
+    // the menu reads it - and the warm-up has no part in that law.
+    const warmWorld = () => {
+      import('./scenes/world.js').catch(() => {});
+      // The world's first files are read while the intro plays, from where the boot will read them, so Play finds them
+      // in memory. It asks for no folder and wipes no set, and a failure leaves the boot's own read (dataSource.js).
+      import('./scenes/worldFilesHost.js').then((files) => files.warmWorldFiles()).catch(() => {});
+    };
+    if (typeof globalThis.requestIdleCallback === 'function') {
+      globalThis.requestIdleCallback(warmWorld, { timeout: 600 });
+    } else {
+      setTimeout(warmWorld, 250);
+    }
     // MAC-N3: the menu DECIDES these keys, so it must not read a stale
     // set off the URL a previous session published - the Mods pane
     // would show the online lock, and uiSkin the online skin, for a
@@ -199,15 +221,21 @@ async function boot() {
     for (const k of BOOT_DOOR_KEYS) params.delete(k);
     publishBootParams(params);
     const { runEnhancedMenu } = await import('./ui/enhanced/enhancedMenu.js');
-    const { runCinematicFrontDoor } = await import('./ui/intro/introScreen.js');
     // PAD-DOOR (2026-09-27, Discord - an AYN Thor: "unable to select online, load game anything"): the intro, the menu
     // and its windows answer a controller - the d-pad moves, A presses, B backs out (ui/menu/menuPad.js) - until a game is
     // chosen, when the scene's own pad layer takes over.
     // PAD-CURSOR: and the stick is the game's own cursor here - its law and the gauntlet handed in, because the
     // door's loop is a leaf the desktop launcher serves alone (DA12)
-    const [{ attachMenuPad }, { padDoorCursorLaw }, { GAUNTLET_POINT }] = await Promise.all([
-      import('./ui/menu/menuPad.js'), import('./systems/padCursor.js'), import('./ui/plus/plusCursor.js'),
-    ]);
+    const [, { runCinematicFrontDoor }, { attachMenuPad }, { padDoorCursorLaw }, { GAUNTLET_POINT }] = await (
+      doorModules ??
+      Promise.all([
+        Promise.resolve(null),
+        import('./ui/intro/introScreen.js'),
+        import('./ui/menu/menuPad.js'),
+        import('./systems/padCursor.js'),
+        import('./ui/plus/plusCursor.js'),
+      ])
+    );
     const detachMenuPad = attachMenuPad({ cursor: { law: padDoorCursorLaw, art: GAUNTLET_POINT } });
     // SND2: the door's presses sound as the game's do - the click's sound bank read through this file's data gate, the
     // reader handed in (ui/uiClickSound.js names no data module: the HUD imports it). Not awaited, and a missing bank

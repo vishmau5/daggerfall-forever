@@ -113,8 +113,19 @@ export function createRealmMap(/** @type {any} */ d, /** @type {any} */ view, /*
   };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.2 : 1 / 1.2); }, { passive: false });
-  if (globalThis.ResizeObserver) new ResizeObserver(size).observe(box);
-  requestAnimationFrame(size);
-  return { box, zoomBy, home() { if (d.me) { view.cx = d.me[0] + 0.5; view.cy = d.me[1] + 0.5; hold(); draw(); } } };
+  const ro = globalThis.ResizeObserver ? new globalThis.ResizeObserver(() => {
+    if (box.isConnected === false) {
+      ro.disconnect();
+      return;
+    }
+    size();
+  }) : null;
+  ro?.observe(box);
+  const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(size) : 0;
+  const dispose = () => {
+    ro?.disconnect();
+    if (raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf);
+  };
+  return { box, dispose, zoomBy, home() { if (d.me) { view.cx = d.me[0] + 0.5; view.cy = d.me[1] + 0.5; hold(); draw(); } } };
 }
 export { rgb };

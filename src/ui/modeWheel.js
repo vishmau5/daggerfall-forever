@@ -25,13 +25,11 @@
 
 import { getInteractionMode } from '../player/interactionMode.js';
 
-/** The six spokes, clockwise from the top: [mode, label]. */
+/** The four spokes, clockwise from the top: [mode, label]. (Build & Tactical live in Menu > System.) */
 export const MODE_WHEEL_SPOKES = Object.freeze([
   Object.freeze(['dialogue', 'Talk']),
   Object.freeze(['grab', 'Grab']),
-  Object.freeze(['build', 'Build']),
   Object.freeze(['steal', 'Steal']),
-  Object.freeze(['tactical', 'Tactical']),
   Object.freeze(['info', 'Info']),
 ]);
 
@@ -43,12 +41,12 @@ export const MODE_WHEEL_MAX_ARM = 60;
 export const MODE_WHEEL_REVEAL_MS = 130;
 export const MODE_WHEEL_REVEAL_PX = 6;
 
-/** The spoke a flick of (dx, dy) points at - screen axes, +y down - or null inside the dead zone. Six equal 60-degree
- *  sectors centred on the spokes: up is Talk, clockwise through Grab, Build, Steal, Tactical, Info. */
+/** The spoke a flick of (dx, dy) points at - screen axes, +y down - or null inside the dead zone. Four equal 90-degree
+ *  sectors centred on the spokes: up is Talk, clockwise through Grab, Steal, Info. */
 export function spokeOf(dx, dy, deadZone = MODE_WHEEL_DEAD_ZONE) {
   if (!(Math.hypot(dx, dy) >= deadZone)) return null;
   const ang = ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360;
-  const idx = Math.floor(((ang + 30) % 360) / 60) % MODE_WHEEL_SPOKES.length;
+  const idx = Math.floor(((ang + 45) % 360) / 90) % MODE_WHEEL_SPOKES.length;
   return MODE_WHEEL_SPOKES[idx][0];
 }
 
@@ -94,7 +92,7 @@ export function createModeWheel(doc = globalThis.document ?? null) {
       letterSpacing: '0.08em',
       textTransform: 'uppercase',
     });
-    const at = { dialogue: [50, 14], grab: [82, 32], build: [82, 68], steal: [50, 86], tactical: [18, 68], info: [18, 32] };
+    const at = { dialogue: [50, 14], grab: [84, 50], steal: [50, 86], info: [16, 50] };
     for (const [mode, label] of MODE_WHEEL_SPOKES) {
       const c = doc.createElement('div');
       c.textContent = label;

@@ -83,5 +83,10 @@ test('POWERS: Explosive Leap throws foes off and the player up; Crow Wings open 
   assert.ok(g.use('crow-wings', { foe: null }).ok); assert.equal(g.launches.length, 1, 'already in the air'); assert.equal(wingsUp(), false, 'not on the way up');
   g.motor.velY = -1; g.run(0.1); assert.ok(wingsUp()); assert.equal(g.motor._airVelZ, POWER.wingSpeed);
   const mp = g.me.magicka; g.use('crow-wings', { foe: null }); assert.equal(wingsUp(), false); assert.equal(g.me.magicka, mp, 'folding is free');
+  g.use('crow-wings', { foe: null }); g.motor.velY = -1; g.run(0.1); assert.ok(wingsUp());
+  g.me.magicka = 0; g.me.fatigue = 0;
+  assert.ok(g.use('crow-wings', { foe: null }).ok, 'folding active Crow Wings works even at 0 MP and 0 Fatigue');
+  assert.equal(wingsUp(), false);
+  g.me.magicka = 100; g.me.fatigue = 6400;
   g.use('crow-wings', { foe: null }); g.motor.velY = -1; g.run(0.1); g.motor.grounded = true; g.run(0.1); assert.equal(wingsUp(), false);
 });

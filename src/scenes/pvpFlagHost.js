@@ -208,8 +208,11 @@ export function createPvpFlagHost(
    *  control in focus. A letter bound to the flag was typed into the game's text boxes as a flag. */
   const inGame = (el) => !windowUp() && !isDomControlTarget(el) && !el?.closest?.('[data-dom-focus]');
   const liveHost = FORK_FLAGS.ENABLE_ONLINE_PLAY || !!online();
+  let onKeyDown = /** @type {((e: any) => void) | null} */ (null);
+  let onMouseDown = /** @type {((e: any) => void) | null} */ (null);
+  let timer = /** @type {any} */ (null);
   if (doc && liveHost) {
-    doc.addEventListener('keydown', (e) => {
+    onKeyDown = (e) => {
       const el = /** @type {any} */ (e.target);
       if (e.repeat || el?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName ?? '')) return;
       const acts = inGame(el) ? keyActions(e) : []; // AUDIT PVP-KEY B2: eventActions - a combo's own, never its bare key's
@@ -218,10 +221,11 @@ export function createPvpFlagHost(
         noteCaps(acts.length ? 'game' : null);
       }
       if (here() && acts.includes(PVP_FLAG_ACTION)) toggle();
-    });
+    };
+    doc.addEventListener('keydown', onKeyDown);
     // PVP-KEY: a mouse button bound to the flag, on the world alone (AUDIT PVP-KEY B3: a window's button, the chat and this
     // button were pressed through)
-    doc.addEventListener('mousedown', (e) => {
+    onMouseDown = (e) => {
       const code = mouseCode(e.button),
         el = /** @type {any} */ (e.target);
       if (
@@ -232,7 +236,8 @@ export function createPvpFlagHost(
         keyActions({ code, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, altKey: e.altKey }).includes(PVP_FLAG_ACTION)
       )
         toggle();
-    });
+    };
+    doc.addEventListener('mousedown', onMouseDown);
     // PVP-FLAG-SPOT: the screen's right edge, just over its middle -
     // clear of the Decorate button centred there (ui/decorPanel.js .dfdecor-open).
     button = doc.createElement('button');
@@ -263,7 +268,7 @@ export function createPvpFlagHost(
         paint();
       }); // PVP-HUD: the ring, the banner, the last hits
     paint();
-    setInterval(() => {
+    timer = setInterval(() => {
       beat();
       leave();
       if (button) {
@@ -271,7 +276,26 @@ export function createPvpFlagHost(
         paint();
       }
     }, 1000); // where the zone's law reaches; the aggro's end
+    timer?.unref?.();
   }
+  const dispose = () => {
+    if (timer != null) {
+      clearInterval(timer);
+      timer = null;
+    }
+    if (doc && onKeyDown) {
+      doc.removeEventListener?.('keydown', onKeyDown);
+      onKeyDown = null;
+    }
+    if (doc && onMouseDown) {
+      doc.removeEventListener?.('mousedown', onMouseDown);
+      onMouseDown = null;
+    }
+    button?.remove?.();
+    button = null;
+    hud?.dispose?.();
+    hud = null;
+  };
   const api = {
     on: () => on,
     toggle,
@@ -279,6 +303,7 @@ export function createPvpFlagHost(
     heard,
     beat,
     sayLock,
+    dispose,
     /** PVP-HUD: the last hits panel's lines, newest first. */
     hits: () => hitLines,
     nameOf,

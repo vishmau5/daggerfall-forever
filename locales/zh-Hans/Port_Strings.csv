@@ -13553,3 +13553,7 @@ housing.offline.chestsRescuedWagon,家中箱子里的 {count} 件物品已安全
 housing.offline.chestsRescuedPack,家中箱子里的 {count} 件物品已安全移至您的背包。
 starfall.offline.pausedWarning,陨星归于沉寂——当“星落（离线）”关闭时，莫温的任务线将暂停。
 combat.stamina.overEncumberedSprint,负重过高，无法冲刺。
+mystic.cat.foe,敌方
+mystic.cat.self,自身
+mystic.cat.world,世界与移动
+mystic.cat.worldShort,世界

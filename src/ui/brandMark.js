@@ -47,6 +47,8 @@ function pictureOf(doc) {
   image.alt = brandLogoAlt();
   image.width = 1228;
   image.height = 598;
+  image.fetchPriority = 'high';
+  image.decoding = 'async';
   image.draggable = false;
   image.onerror = () => image.replaceWith(brandLogoAlt()); // the name in words, as it stood before
   return image;
@@ -71,6 +73,8 @@ export function brandMark(doc = document, { textOnly = FORK_FLAGS.TEXT_BRAND_MAR
   image.className = 'brand-logo';
   image.width = 1232;
   image.height = 1034;
+  image.fetchPriority = 'high';
+  image.decoding = 'async';
   image.draggable = false;
   return image;
 }

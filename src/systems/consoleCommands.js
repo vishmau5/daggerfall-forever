@@ -1383,6 +1383,24 @@ function handleSetMpCommand(args = []) {
 registerCommand('setmp', 'Set player magicka for testing: setmp <value | N%>', 'setmp <value | N%>', handleSetMpCommand);
 registerCommand('player_mp', 'Alias for setmp <value | N%>', 'player_mp <value | N%>', handleSetMpCommand);
 
+// Zero-allocation MP reader/adder for Android magicka regen (replaces heavy raceaudit polling).
+const _playerMpOut = [0, 0];
+if (typeof globalThis !== 'undefined') {
+  /** @type {any} */ (globalThis).__dffPlayerMp = (add = 0) => {
+    if (!playerEntity) return null;
+    const maxMp = Math.max(0, Number(playerEntity.maxMagicka) || 0);
+    let curMp = Math.max(0, Number(playerEntity.magicka) || 0);
+    if (add > 0 && maxMp > 0 && curMp < maxMp) {
+      curMp = Math.min(maxMp, Math.round(curMp) + add);
+      playerEntity.magicka = curMp;
+      surfacePlayer?.();
+    }
+    _playerMpOut[0] = curMp;
+    _playerMpOut[1] = maxMp;
+    return _playerMpOut;
+  };
+}
+
 function handleSetFatigueCommand(args = []) {
   if (!playerEntity) return 'No player entity found.';
   if (!args || !args.length) return 'Usage: set_fatigue <amount|percent%>. Examples: set_fatigue 0, set_fatigue 50, set_fatigue 10%';

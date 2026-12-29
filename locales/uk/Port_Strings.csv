@@ -13553,3 +13553,7 @@ housing.offline.chestsRescuedWagon,Із домашніх скринь у віз 
 housing.offline.chestsRescuedPack,Із домашніх скринь у наплічник безпечно перенесено предметів: {count}.
 starfall.offline.pausedWarning,"Падучі зорі замовкають — сюжетна лінія Морвен призупиняється, доки «Зорепад (офлайн)» вимкнено."
 combat.stamina.overEncumberedSprint,Надто важка ноша для бігу.
+mystic.cat.foe,Ворог
+mystic.cat.self,На себе
+mystic.cat.world,Світ і переміщення
+mystic.cat.worldShort,Світ

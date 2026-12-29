@@ -13553,3 +13553,7 @@ housing.offline.chestsRescuedWagon,{count} esine(ttä) kotisi arkuista siirretti
 housing.offline.chestsRescuedPack,{count} esine(ttä) kotisi arkuista siirrettiin turvallisesti reppuusi.
 starfall.offline.pausedWarning,"Pudonneet tähdet hiljenevät — Morwenin tehtäväsarja keskeytyy, kun ”Tähdenlento (Offline)” on poissa päältä."
 combat.stamina.overEncumberedSprint,Liian raskaasti kuormattu juoksemaan.
+mystic.cat.foe,Vihollinen
+mystic.cat.self,Itse
+mystic.cat.world,Maailma ja liikkuminen
+mystic.cat.worldShort,Maailma
