@@ -23,6 +23,7 @@
 // the module's own sentinel, appended the way GetActiveTarget-
 // EntityBehaviours yields the player after the enemies (:748).
 
+import { isWildAnimal } from '../../systems/wildAnimals/animalLaw.js';
 import { canSeeTarget, SYSTEM_TIMER_UPDATES_DIVISOR, SENSES_INTERVAL_UNITS } from './enemyMotor.js';
 import { CAPSULE_HEIGHT } from '../../player/motor.js';   // REVIEW 2026-09-05: the player's transform above its feet
 import { getBool } from '../../systems/settings/settings.js';
@@ -255,7 +256,10 @@ export function getTargets(self, candidates, playerFeet, {
     // STAR5: a fallen star is quarry for its own coven's monsters alone (huntsStar), and no team's
     const star = !isPlayer && c.starWard === true;
     if (star && !huntsStar(self, c)) continue;
-    const goal = !isPlayer && !self.raidTurned && huntsRaidGoal(self, c);   // AUDIT WORLD-EVENTS L6-5: a raid's goal, past the chain below - until a blow turns the raider
+    // WILD ANIMALS (Daggerfall Ultimate): the one body a hunter was given (scenes/wildHuntHost.js) is its foe past every team; a wild animal is nobody else's
+    const quarry = !isPlayer && self.quarry != null && self.quarry === c;
+    if (!quarry && !isPlayer && isWildAnimal(c)) continue;
+    const goal = quarry || !isPlayer && !self.raidTurned && huntsRaidGoal(self, c);   // AUDIT WORLD-EVENTS L6-5: a raid's goal, past the chain below - until a blow turns the raider
     // ARENA2: THE BOUT TEAM - a bout's pair skips the chain below; anyone else meets no fighter, and no fighter meets them
     const bout = boutGate(self, c, isPlayer, playerBout);
     if (bout === false) continue;

@@ -305,6 +305,7 @@ import { hashSeed, chipDiscs, CARD_W, CARD_L } from '../world/card/cardMotion.js
 import { createCardTableDraw, cardMatrix } from '../render/cardTableDraw.js';   // CARDS3: and their bodies on the GL
 import { seededPersonName } from '../characters/personNames.js';   // CARDS4: the tavern's regulars, named as the living world names its people (REGION-NAMES)
 import { registerPlayerHurtListener } from '../characters/playerEntity.js';   // CARDS2b: a hit stands you up
+import { book as huntBook } from '../systems/wildAnimals/huntLaw.js';
 import { BUILDING_TYPES, isResidence, isTavern } from '../world/buildingNames.js';   // ROAD-B B4: IsTavern joins IsResidence at the door latch
 import { getInteractionMode, setInteractionMode } from '../player/interactionMode.js';   // R1: PlayerActivate.currentMode, the one home
 import { buildingIsUnlocked, buildingLockValue, isBuildingOpen, lockedExteriorDoorText, buildingClosedText } from '../systems/buildingLocks.js';   // R1: opening hours + the unlocked ladder   // P1: the people gate reads the same hours   // WORLD-HOVER: the closed sentence, not the two tables it is built from
@@ -3817,6 +3818,7 @@ let _lastInteriorNecroAlertMs = 0;
     // the player walked in, for ever.
     const today = stockedToday();
     const fresh = needsRestock(shelf, today);   // AUDIT WORLD6a A5: said at the window's mount, whichever window
+    const huntMeat = () => { if (b.buildingType === BUILDING_TYPES.GeneralStore && Array.isArray(shelf.items)) huntBook.shelve(shelf.items, Math.floor(skyMinutes() / 1440)); };   // THE HUNT (Daggerfall Ultimate): what the huntsmen sold here
     if (fresh) {
       shelf.stockedDate = today;
       shelf.items = shelfLootSpawned(stockShopShelf({
@@ -3829,6 +3831,7 @@ let _lastInteriorNecroAlertMs = 0;
         }),
       }, playerEntity, { shelfIndex: i }), b);   // PlayerActivate.OnLootSpawned (:885): RRI2's three shelf hooks, then the other mods' in load order (Foraging's FORAGE3, Come Sail Away's CSA-H)
     }
+    huntMeat();
     // AUDIT 26 F066: DFU NEVER opens a paying trade window in a
     // closed shop. PlayerActivate gates shelf activation on
     // IsPlayerInsideOpenShop (:887-899) - open opens Buy, CLOSED

@@ -452,7 +452,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
   const _peerCands = new Map();   // id -> { isPlayer, isPeer, id, feet, height, health }
   let _peerFrame = 0, _peerRead = -1;
 
-  const activeCount = () => foes.filter((f) => !f.dead && !f.puppet && !f.placed && f.companion == null).length;   // AUDIT CC-A7: a companion is the player's, never one of the place's encounter slots   // WORLD6b: a puppet is its owner's, not this cap's; WOD3: nor is a foe a mod PLACED
+  const activeCount = () => foes.filter((f) => !f.dead && !f.puppet && !f.placed && f.companion == null && !isWildAnimal(f) && !f.huntsman).length;   // WILD ANIMALS: game and huntsmen take no foe's place   // AUDIT CC-A7: a companion is the player's, never one of the place's encounter slots   // WORLD6b: a puppet is its owner's, not this cap's; WOD3: nor is a foe a mod PLACED
 
   /** One encounter foe at a world position - the dungeon load chain's
    *  shape, host-owned. B1 opts: a QUEST foe rides the same chain -
@@ -729,7 +729,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       // revert a struck ally's team, both for a blow the player never
       // struck. (The audit lane's F041 pin caught exactly this on the
       // merge - the two laws meet here.)
-      f.hurtFromFoe = (dmg, dir, striker = null) => damageFoe(f, dmg, null, dir ?? null, { fromPlayer: false, striker });   // AUDIT CC-E1: and whose blow
+      f.hurtFromFoe = (dmg, dir, striker = null) => damageFoe(f, striker?.quarry === f && isWildAnimal(f) ? dmg * 4 : dmg, null, dir ?? null, { fromPlayer: false, striker });   // WILD ANIMALS (Daggerfall Ultimate): a hunter's blow on its own quarry goes home   // AUDIT CC-E1: and whose blow
       // A5 - SetupDemoEnemy.cs:191-195: "Add special behaviour for
       // Daedra Seducer mobiles", gated on the mobile ID and nothing
       // else. RandomEncounters lists the seducer in five outdoor
@@ -955,7 +955,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
   }
   function handleAttackFromPlayer(f, playerFeet = null, peer = false, peerId = null) {
     if (!f?.ai || f.companion != null || isSparProtected(f) || (!peer && sparedBySwing(f))) return;   // AUDIT CC-B1: no blow of the player's - nor a peer's - turns a companion; STAGE3.4: nor a spared skirmish/siege ally
-    if (isWildAnimal(f)) return;   // WILD ANIMALS (Daggerfall Ultimate): a deer struck turns on nobody, and nobody turns for it (scenes/animalHost.js sends it running)
+    if (isWildAnimal(f)) return;   // WILD ANIMALS: it only runs
     if (!peer) f._surrenderedSpar = false;
     // ROAD-B: DaggerfallEntityBehaviour.cs:255-258 sits BEFORE the
     // call below and is a different law - the whole area turns, this
