@@ -16,7 +16,8 @@ import {
   executeCelestialSeize,
 } from '../../src/combat/mysticArts.js';
 import { MYSTIC_FORMS } from '../../src/combat/mysticForms.js';
-import { MYSTIC_CATEGORIES, TOOL_ARTS, categoryOfItem, mysticEntryById } from '../../src/ui/mysticArtsUi.js';
+import '../../src/combat/mysticArtsRig.js';
+import { MENU_ARTS, TOOL_ARTS, mysticEntryById } from '../../src/ui/mysticArtsUi.js';
 import { FEATURES, checkFeature } from '../../src/systems/features.js';
 import { whereIs } from '../../src/ui/settings/settingsMap.js';
 import { setPref, _resetForTests as resetPrefs } from '../../src/systems/uiPrefs.js';
@@ -128,17 +129,14 @@ test('Settings & KB1 contract: feat:dff-mystic-arts and MysticArt/MysticWheel ac
     assert.equal(grappleProf.damage, 0);
     assert.equal(grappleProf.magickaCost, 0);
 
-    // Foe and Self in the menu, World & Traversal on the tool row: together they cover every Mystic Art with zero gaps or duplicates
-    assert.deepEqual(MYSTIC_CATEGORIES.map((c) => c.id), ['foe', 'self']);
+    // The arts used on a foe in the menu, the four that move or fetch on the tool row; the four on oneself were taken out
     assert.deepEqual(TOOL_ARTS.map((x) => x.id), ['grapple', 'explosive-leap', 'crow-wings', 'celestial-seize']);
-    const uiIds = [...MYSTIC_CATEGORIES.flatMap((c) => c.items), ...TOOL_ARTS].map((x) => x.id);
-    const expectedIds = [...MERIDIAN_ACUPOINTS.map((a) => a.id), 'celestial-seize'];
-    assert.equal(new Set(uiIds).size, uiIds.length, 'no duplicate art in 3-part UI');
-    assert.deepEqual([...uiIds].sort(), [...expectedIds].sort(), 'every art mapped into Foe / Self / World & Traversal');
-    assert.equal(categoryOfItem('immobilize'), 'foe');
-    assert.equal(categoryOfItem('serene-breeze'), 'self');
-    assert.equal(categoryOfItem('grapple'), 'world');
-    assert.equal(categoryOfItem('celestial-seize'), 'world');
+    const gone = ['serene-breeze', 'healing-palm', 'natures-snare', 'focus'], shown = [...MENU_ARTS, ...TOOL_ARTS].map((x) => x.id);
+    assert.equal(MENU_ARTS.length, 11);
+    assert.deepEqual([...shown, ...gone].sort(), [...MERIDIAN_ACUPOINTS.map((a) => a.id), 'celestial-seize'].sort(), 'every art is in one place, or taken out');
+    const api = globalThis.__dffMysticArts;
+    assert.deepEqual(api.arts().map((x) => x.id), MENU_ARTS.map((x) => x.id));
+    for (const id of gone) { api.selectArt('meridian-touch', id); assert.equal(api.acupoint(), 'immobilize', `${id} cannot be taken in hand`); }
     assert.equal(mysticEntryById('celestial-seize').artId, 'celestial-seize');
   } finally {
     resetPrefs();

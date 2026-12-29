@@ -1479,11 +1479,6 @@
     '#dff-mystic-pop .hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-bottom:1px solid #2b323b;flex:none}',
     '#dff-mystic-pop .hd span{color:#e6c07b;font:700 11px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}',
     '#dff-mystic-pop .hd .x{width:40px;height:40px;border-radius:8px;border:1px solid #2b323b;background:#171b21;color:#cfc8b8;font:700 13px/1 system-ui,sans-serif;touch-action:none}',
-    '#dff-mystic-pop .tabs{display:flex;gap:4px;padding:6px 6px 2px;flex:none}',
-    '#dff-mystic-pop .tabs button{flex:1;min-height:38px;padding:4px 6px;border-radius:8px;border:1px solid #2b323b;background:#171b21;color:#b8b0a0;font:700 11px/1.1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;touch-action:none}',
-    '#dff-mystic-pop .tabs button.on.foe{background:#662d25;border-color:#e47a66;color:#ffeae4}',
-    '#dff-mystic-pop .tabs button.on.self{background:#1f4e3c;border-color:#69d8a8;color:#e6fff4}',
-    '#dff-mystic-pop .tabs button.on.world{background:#1f435a;border-color:#82cef4;color:#e8f7ff}',
     '#dff-mystic-pop .body{overflow:auto;flex:1;min-height:0}',
     '#dff-mystic-pop .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:5px 6px 6px}',
     '#dff-mystic-pop .g button{min-height:42px;padding:5px 6px;border-radius:8px;border:1px solid #2b323b;background:#171b21;',
@@ -1633,8 +1628,8 @@
     '#dff-pad button::before,html.dff-pad #dff-actbtn::before,html.dff-pad #dff-mysticbtn::before{content:"";position:absolute;inset:-4px}',
     // ...the Akaviri rings at a thumb's size whatever the HUD's scale, their word close under them
     'html.dff-fit #dff-mystic-hud{transform:none !important;gap:3px;align-items:center}',
-    'html.dff-fit #dff-mystic-hud .ma-shout{position:absolute;left:0;right:0;top:57px;margin:0 9px}',
-    'html.dff-fit #dff-mystic-hud .ma-sub{max-width:216px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}',
+    'html.dff-fit #dff-mystic-hud .ma-shout{position:absolute;left:0;right:0;top:63px;margin:0 9px}',
+    'html.dff-fit #dff-mystic-hud .ma-sub{max-width:176px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}',
     // ...and the HUD's own pieces in the free middle column, none under a button. One the player moved (Alt+U) stays his.
     'html.dff-fit .hud .hud-compass:not([data-hm-len]){width:min(520px,60vw,calc(var(--dff-mid) / var(--hud-scale,1)))}',
     'html.dff-fit .hud .hud-bottom{transform:translateX(-50%) scale(min(var(--hud-scale),var(--dff-hb)))}',
@@ -4025,7 +4020,6 @@
       b.addEventListener('lostpointercapture', rel);
       return b;
     }
-    var mysticPopTab = 'foe';
     function renderMysticPop() {
       mysticPop.innerHTML = '';
       var hd = document.createElement('div');
@@ -4040,51 +4034,19 @@
       mysticPop.appendChild(hd);
 
       var ma = globalThis.__dffMysticArts;
-      var cats = null;
-      try { if (ma && typeof ma.categories === 'function') cats = ma.categories(); } catch (e) { }
-      if (!Array.isArray(cats) || !cats.length) {
-        cats = [
-          { id: 'foe', name: 'Foe', shortName: 'Foe', items: [
-            { id: 'immobilize', artId: 'meridian-touch', acuId: 'immobilize', name: 'Stillpoint', tag: 'IMMOBILIZE', cd: 0 },
-            { id: 'vital-break', artId: 'meridian-touch', acuId: 'vital-break', name: 'Vital Break', tag: 'STAGGER BREAK', cd: 0 },
-            { id: 'calm-seal', artId: 'meridian-touch', acuId: 'calm-seal', name: 'Qi Seal', tag: 'SILENCE / CALM', cd: 0 },
-          ] },
-          { id: 'self', name: 'Self', shortName: 'Self', items: [
-            { id: 'serene-breeze', artId: 'meridian-touch', acuId: 'serene-breeze', name: 'Serene Breeze', tag: 'CLEANSE', cd: 0 },
-          ] },
-        ];
-      }
-      var curCat = cats.find(function (c) { return c.id === mysticPopTab; }) || cats[0];
-      mysticPopTab = curCat.id;
-
-      var tabs = document.createElement('div');
-      tabs.className = 'tabs';
-      cats.forEach(function (c) {
-        var tb = document.createElement('button');
-        tb.type = 'button';
-        tb.className = c.id + (c.id === curCat.id ? ' on' : '');
-        tb.textContent = c.shortName || c.name;
-        tb.addEventListener('pointerup', function (e) {
-          e.stopPropagation();
-          mysticPopTab = c.id;
-          renderMysticPop();
-        });
-        tabs.appendChild(tb);
-      });
-      mysticPop.appendChild(tabs);
-
+      var arts = null;
+      try { if (ma && typeof ma.arts === 'function') arts = ma.arts(); } catch (e) { }
       var body = document.createElement('div');
       body.className = 'body';
       var grid = document.createElement('div');
       grid.className = 'g';
-      curCat.items.forEach(function (it, idx) {
-        var sub = it.cd > 0.05 ? (it.tag + ' · ' + Math.ceil(it.cd) + 's') : it.tag;
-        var wide = curCat.items.length % 2 === 1 && idx === curCat.items.length - 1;
-        grid.appendChild(makeMysticHoldBtn(it.name, sub, it.artId, it.acuId, wide));
+      (arts || []).forEach(function (it, idx) {
+        var sub = it.cd > 0.05 ? (it.tag + ' \u00b7 ' + Math.ceil(it.cd) + 's') : it.tag;
+        grid.appendChild(makeMysticHoldBtn(it.name, sub, it.artId, it.acuId, arts.length % 2 === 1 && idx === arts.length - 1));
       });
       var wb = document.createElement('button');
       wb.type = 'button'; wb.className = 'wide';
-      wb.innerHTML = 'Full 3-Part Panel<small>Foe · Self · World & Traversal</small>';
+      wb.innerHTML = 'All Akaviri arts<small>open the menu</small>';
       wb.addEventListener('pointerup', function (e) {
         e.stopPropagation();
         closeMysticPop();

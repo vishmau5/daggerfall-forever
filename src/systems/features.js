@@ -3595,7 +3595,7 @@ export const FEATURES = Object.freeze([
     id: 'dff-mystic-arts',
     group: 'combat',
     get title() { return t('features.dffMysticArts.title', 'Mystic Arts (Akaviri Art & Celestial Seize)'); },
-    get note() { return t('features.dffMysticArts.note', 'Adds Akaviri Art (acupoint immobilize, stance break, and Qi seal, with Tai Chi, Serene Breeze and Blinding Mist) and Celestial Seize (telekinetic loot pull, combat disarm, and covert ranged pickpocket) with a bottom-right skill cluster, radial wheel, and 3D targeting overlay.'); },
+    get note() { return t('features.dffMysticArts.note', 'Adds Akaviri Art (acupoint immobilize, stance break, and Qi seal, with Tai Chi and Blinding Mist) and Celestial Seize (telekinetic loot pull, combat disarm, and covert ranged pickpocket) with a bottom-right skill cluster, radial wheel, and 3D targeting overlay.'); },
     get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
     kinds: Object.freeze(['enhanced']),
     control: Object.freeze({
