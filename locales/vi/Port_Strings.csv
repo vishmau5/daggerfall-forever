@@ -13553,3 +13553,7 @@ housing.offline.chestsRescuedWagon,{count} vật phẩm từ rương trong nhà 
 housing.offline.chestsRescuedPack,{count} vật phẩm từ rương trong nhà đã được chuyển an toàn vào ba lô của bạn.
 starfall.offline.pausedWarning,Những ngôi sao rơi dần im lặng — chuỗi nhiệm vụ của Morwen tạm dừng khi «Sao Rơi (Ngoại tuyến)» đang tắt.
 combat.stamina.overEncumberedSprint,Mang quá nặng để chạy nước rút.
+mystic.cat.foe,Kẻ địch
+mystic.cat.self,Bản thân
+mystic.cat.world,Thế giới & Di chuyển
+mystic.cat.worldShort,Thế giới

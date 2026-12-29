@@ -13553,3 +13553,7 @@ housing.offline.chestsRescuedWagon,{count} objeto(s) de los cofres de tu casa se
 housing.offline.chestsRescuedPack,{count} objeto(s) de los cofres de tu casa se movieron a salvo a tu mochila.
 starfall.offline.pausedWarning,Las estrellas caídas guardan silencio — la historia de Morwen se pausa mientras «Lluvia de estrellas (Sin conexión)» está desactivado.
 combat.stamina.overEncumberedSprint,Demasiado cargado para correr.
+mystic.cat.foe,Enemigo
+mystic.cat.self,Propio
+mystic.cat.world,Mundo y desplazamiento
+mystic.cat.worldShort,Mundo

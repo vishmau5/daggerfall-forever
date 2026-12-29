@@ -23,6 +23,11 @@ import { stepWhirl, MIST } from './mysticForms.js';   // MYSTIC-FORMS
 import { isMysticPower, powerIsSelf, stepPowers, resetPowers } from './mysticPowers.js';   // MYSTIC-POWERS
 import { foeUnaware } from './playerWeapon.js';
 import {
+  MYSTIC_CATEGORIES,
+  mysticItemId,
+  categoryOfItem,
+  categoryById,
+  mysticEntryById,
   updateMysticHud,
   hideMysticHud,
   openMysticWheel,
@@ -55,6 +60,8 @@ const S = {
   /** @type {'meridian-touch' | 'celestial-seize'} */
   activeArt: 'meridian-touch',
   acupointIndex: 0,
+  /** Last selected art per 3-part category (`foe` | `self` | `world`). */
+  lastByCat: { foe: 'immobilize', self: 'serene-breeze', world: 'grapple' },
   /** SHOUT-RECHARGE: as a shout's - every Akaviri Art waits on one recharge, as long as the art last used asks; the seize has its own. */
   cooldowns: { 'meridian-touch': 0, 'celestial-seize': 0 },
   /** @type {any} Tai Chi's foe, on its way in or out */
@@ -76,10 +83,32 @@ const S = {
   pendingCycle: 0,
   pendingSwitchArt: false,
   pendingCancel: false,
-  /** @type {'meridian-touch' | 'celestial-seize' | null} */
-  pendingClickArt: null,
+  /** @type {'foe' | 'self' | 'world' | null} */
+  pendingClickCat: null,
   pendingClickWheel: false,
 };
+
+function selectEntry(entry) {
+  if (!entry) return;
+  S.activeArt = entry.artId;
+  if (entry.acuId) {
+    const idx = MERIDIAN_ACUPOINTS.findIndex((a) => a.id === entry.acuId);
+    if (idx >= 0) S.acupointIndex = idx;
+  }
+  const cat = categoryOfItem(entry.id);
+  S.lastByCat[cat] = entry.id;
+}
+
+const currentEntryId = () => mysticItemId(S.activeArt, MERIDIAN_ACUPOINTS[S.acupointIndex]?.id ?? 'immobilize');
+
+function entryCooldown(entryId) {
+  const entry = mysticEntryById(entryId);
+  if (entry.id === 'grapple') {
+    return { cd: grappleCooldownLeft(), total: grappleCooldownTotal() || 6, waitKey: 'grapple' };
+  }
+  const wk = waitKey(entry.artId, entry.acuId);
+  return { cd: S.cooldowns[wk] ?? 0, total: S.totals[wk] ?? 1, waitKey: wk };
+}
 
 if (typeof globalThis !== 'undefined') {
   globalThis.__dffMysticArts = {
@@ -88,16 +117,36 @@ if (typeof globalThis !== 'undefined') {
     isWheelOpen: () => isMysticWheelOpen(),
     activeArt: () => S.activeArt,
     acupoint: () => MERIDIAN_ACUPOINTS[S.acupointIndex]?.id ?? 'immobilize',
+    activeCategory: () => categoryOfItem(currentEntryId()),
     cooldowns: () => ({ ...S.cooldowns }),
+    cooldownFor: (id) => entryCooldown(id).cd,
+    categories: () => MYSTIC_CATEGORIES.map((c) => ({
+      id: c.id,
+      name: c.name,
+      shortName: c.shortName,
+      items: c.items.map((it) => {
+        const isSeize = it.artId === 'celestial-seize';
+        const art = isSeize ? mysticArtById('celestial-seize') : acupointById(it.acuId);
+        return {
+          id: it.id,
+          artId: it.artId,
+          acuId: it.acuId,
+          name: art.name,
+          tag: isSeize ? t('mystic.wheel.seizeTag', 'PULL · DISARM · SEIZE') : art.tag,
+          desc: isSeize ? art.summary : art.desc,
+          cd: entryCooldown(it.id).cd,
+        };
+      }),
+    })),
     setCastHeld: (down) => { S.touchCastDown = !!down; },
     setWheelHeld: (down) => { S.touchWheelDown = !!down; },
     openWheel: () => { S.pendingClickWheel = true; },
     selectArt: (artId, acuId = null) => {
-      if (artId === 'meridian-touch' || artId === 'celestial-seize') S.activeArt = artId;
-      if (acuId) {
-        const idx = MERIDIAN_ACUPOINTS.findIndex((a) => a.id === acuId);
-        if (idx >= 0) S.acupointIndex = idx;
-      }
+      const id = mysticItemId(artId, acuId);
+      selectEntry(mysticEntryById(id));
+    },
+    selectCategory: (catId) => {
+      if (catId === 'foe' || catId === 'self' || catId === 'world') S.pendingClickCat = catId;
     },
     cycleAcupoint: (delta = 1) => { S.pendingCycle += delta > 0 ? 1 : -1; },
     cancel: () => { S.pendingCancel = true; },
@@ -127,7 +176,7 @@ export function resetMysticArtsRig() {
   S.pendingCycle = 0;
   S.pendingSwitchArt = false;
   S.pendingCancel = false;
-  S.pendingClickArt = null;
+  S.pendingClickCat = null;
   S.pendingClickWheel = false;
   resetMysticArtsUi();
 }
@@ -148,12 +197,9 @@ function openWheelNow(say) {
   openMysticWheel({
     activeArt: S.activeArt,
     acupointId: MERIDIAN_ACUPOINTS[S.acupointIndex]?.id ?? 'immobilize',
+    cooldownOf: (id) => entryCooldown(id).cd,
     onSelect: ({ artId, acupointId }) => {
-      S.activeArt = artId;
-      if (acupointId) {
-        const idx = MERIDIAN_ACUPOINTS.findIndex((a) => a.id === acupointId);
-        if (idx >= 0) S.acupointIndex = idx;
-      }
+      selectEntry(mysticEntryById(mysticItemId(artId, acupointId)));
       audio.playOneShot(SOUND.ButtonClick, 0.7);
       const art = mysticArtById(S.activeArt);
       const acu = acupointById(MERIDIAN_ACUPOINTS[S.acupointIndex]?.id);
@@ -239,38 +285,43 @@ export function stepMysticArtsRig(o) {
   const breezeHeld = S.activeArt === 'meridian-touch' && curAcuId === 'serene-breeze';   // MYSTIC-FORMS: the one art a held body can still do
   const hardBlocked = !!(o.blocked || (o.paralyzed && !breezeHeld) || o.climbing);
 
-  const isGrappleSelected = S.activeArt === 'meridian-touch' && curAcuId === 'grapple';
+  const curId = currentEntryId();
+  const activeCat = categoryOfItem(curId);
+  S.lastByCat[activeCat] = curId;
+  const slots = {
+    foe: { itemId: S.lastByCat.foe, ...entryCooldown(S.lastByCat.foe) },
+    self: { itemId: S.lastByCat.self, ...entryCooldown(S.lastByCat.self) },
+    world: { itemId: S.lastByCat.world, ...entryCooldown(S.lastByCat.world) },
+  };
 
-  // Sync bottom-right WWM Mystic Skill HUD cluster (dirty-checked)
+  // Sync bottom-right 3-part Mystic Skill HUD cluster (dirty-checked)
   updateMysticHud(
     {
       enabled: true,
       hidden: paused,
+      activeCat,
       activeArt: S.activeArt,
       acupointId: curAcuId,
-      cooldowns: {
-        'meridian-touch': isGrappleSelected ? grappleCooldownLeft() : S.cooldowns[waitKey('meridian-touch', curAcuId)] ?? 0,
-        'celestial-seize': S.cooldowns['celestial-seize'],
-      },
-      totals: { 'meridian-touch': isGrappleSelected ? grappleCooldownTotal() : S.totals[waitKey('meridian-touch', curAcuId)] ?? 1, 'celestial-seize': S.totals['celestial-seize'] },
+      slots,
       aiming: S.aiming,
-      waitKey: isGrappleSelected ? 'grapple' : waitKey('meridian-touch', curAcuId),
     },
     {
-      onSlotClick: (artId) => { S.pendingClickArt = artId; },
+      onCatClick: (catId) => { S.pendingClickCat = catId; },
       onWheelClick: () => { S.pendingClickWheel = true; },
       onReady: () => audio.playOneShot(SOUND.MakeItem, 0.3),
     },
   );
 
-  // Handle clicks from bottom-right HUD medallions (free mouse / Tactical Pause / touch)
-  if (S.pendingClickArt) {
-    const clicked = S.pendingClickArt;
-    S.pendingClickArt = null;
-    if (S.activeArt === clicked && clicked === 'meridian-touch') {
-      S.acupointIndex = (S.acupointIndex + 1) % MERIDIAN_ACUPOINTS.length;
+  // Handle clicks from bottom-right 3-part HUD medallions (free mouse / Tactical Pause / touch)
+  if (S.pendingClickCat) {
+    const clicked = S.pendingClickCat;
+    S.pendingClickCat = null;
+    const cat = categoryById(clicked);
+    if (activeCat === clicked) {
+      const idx = Math.max(0, cat.items.findIndex((x) => x.id === curId));
+      selectEntry(cat.items[(idx + 1) % cat.items.length]);
     } else {
-      S.activeArt = clicked;
+      selectEntry(mysticEntryById(S.lastByCat[clicked] || cat.defaultId));
     }
     audio.playOneShot(SOUND.ButtonClick, 0.65);
   }
@@ -309,11 +360,16 @@ export function stepMysticArtsRig(o) {
     if (S.wheelOpenedByHold && isMysticWheelOpen()) {
       commitMysticWheel();
     } else if (!isMysticWheelOpen() && S.wheelHoldTime > 0 && S.wheelHoldTime < WHEEL_HOLD_S) {
-      // Quick tap toggles Meridian Touch <-> Celestial Seize
-      S.activeArt = S.activeArt === 'meridian-touch' ? 'celestial-seize' : 'meridian-touch';
+      // Quick tap cycles through the 3 parts: Foe -> Self -> World & Traversal
+      const ci = MYSTIC_CATEGORIES.findIndex((c) => c.id === activeCat);
+      const nextCat = MYSTIC_CATEGORIES[(Math.max(0, ci) + 1) % MYSTIC_CATEGORIES.length];
+      selectEntry(mysticEntryById(S.lastByCat[nextCat.id] || nextCat.defaultId));
       audio.playOneShot(SOUND.ButtonClick, 0.65);
-      const art = mysticArtById(S.activeArt);
-      o.say?.(t('mystic.msg.selectedSeize', 'Mystic Art: {art}', { art: art.name }));
+      const nextEntry = mysticEntryById(currentEntryId());
+      const label = nextEntry.artId === 'celestial-seize'
+        ? mysticArtById('celestial-seize').name
+        : acupointById(nextEntry.acuId).name;
+      o.say?.(`${nextCat.shortName}: ${label}`);
     }
     S.wheelHoldTime = 0;
   }
@@ -412,17 +468,18 @@ export function stepMysticArtsRig(o) {
 
   if (S.aiming && castDown) {
     if (S.pendingSwitchArt) {
-      S.activeArt = S.activeArt === 'meridian-touch' ? 'celestial-seize' : 'meridian-touch';
+      const ci = MYSTIC_CATEGORIES.findIndex((c) => c.id === categoryOfItem(currentEntryId()));
+      const nextCat = MYSTIC_CATEGORIES[(Math.max(0, ci) + 1) % MYSTIC_CATEGORIES.length];
+      selectEntry(mysticEntryById(S.lastByCat[nextCat.id] || nextCat.defaultId));
       S.pendingSwitchArt = false;
       audio.playOneShot(SOUND.ButtonClick, 0.55);
     }
     if (S.pendingCycle !== 0) {
-      if (S.activeArt === 'meridian-touch') {
-        const len = MERIDIAN_ACUPOINTS.length;
-        S.acupointIndex = ((S.acupointIndex + S.pendingCycle) % len + len) % len;
-      } else {
-        S.activeArt = 'meridian-touch';
-      }
+      const cur = currentEntryId();
+      const cat = categoryById(categoryOfItem(cur));
+      const len = cat.items.length;
+      const idx = Math.max(0, cat.items.findIndex((x) => x.id === cur));
+      selectEntry(cat.items[((idx + S.pendingCycle) % len + len) % len]);
       S.pendingCycle = 0;
     }
 

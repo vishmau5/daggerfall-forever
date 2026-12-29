@@ -13553,3 +13553,7 @@ housing.offline.chestsRescuedWagon,{count} αντικείμενο(α) από τ�
 housing.offline.chestsRescuedPack,{count} αντικείμενο(α) από τα σεντούκια του σπιτιού σας μεταφέρθηκαν με ασφάλεια στον σάκο σας.
 starfall.offline.pausedWarning,Τα πεσμένα άστρα σιωπούν — η αποστολή της Μόρβεν σταματά όσο η «Πτώση Άστρων (Εκτός σύνδεσης)» είναι ανενεργή.
 combat.stamina.overEncumberedSprint,Υπερβολικά βαρύ φορτίο για τρέξιμο.
+mystic.cat.foe,Εχθρός
+mystic.cat.self,Εαυτός
+mystic.cat.world,Κόσμος & Μετακίνηση
+mystic.cat.worldShort,Κόσμος

@@ -13553,3 +13553,7 @@ housing.offline.chestsRescuedWagon,{count} voorwerp(en) uit je thuiskisten zijn 
 housing.offline.chestsRescuedPack,{count} voorwerp(en) uit je thuiskisten zijn veilig naar je rugzak verplaatst.
 starfall.offline.pausedWarning,De gevallen sterren zwijgen — Morwens verhaallijn pauzeert zolang ‘Sterrenregen (Offline)’ uit staat.
 combat.stamina.overEncumberedSprint,Te zwaar beladen om te sprinten.
+mystic.cat.foe,Vijand
+mystic.cat.self,Zelf
+mystic.cat.world,Wereld & Verplaatsing
+mystic.cat.worldShort,Wereld

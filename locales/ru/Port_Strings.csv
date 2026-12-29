@@ -13553,3 +13553,7 @@ housing.offline.chestsRescuedWagon,Из домашних сундуков в п�
 housing.offline.chestsRescuedPack,Из домашних сундуков в рюкзак безопасно перенесено предметов: {count}.
 starfall.offline.pausedWarning,"Падшие звёзды умолкают — сюжетная линия Морвен приостанавливается, пока «Звездопад (офлайн)» выключен."
 combat.stamina.overEncumberedSprint,Слишком тяжелая ноша для бега.
+mystic.cat.foe,Враг
+mystic.cat.self,На себя
+mystic.cat.world,Мир и перемещение
+mystic.cat.worldShort,Мир

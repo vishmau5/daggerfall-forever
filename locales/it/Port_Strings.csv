@@ -13553,3 +13553,7 @@ housing.offline.chestsRescuedWagon,{count} oggetto/i dai forzieri di casa sono s
 housing.offline.chestsRescuedPack,{count} oggetto/i dai forzieri di casa sono stati spostati al sicuro nel tuo zaino.
 starfall.offline.pausedWarning,Le stelle cadute tacciono — la missione di Morwen resta in pausa finché «Pioggia di stelle (Offline)» è disattivata.
 combat.stamina.overEncumberedSprint,Troppo carico per correre.
+mystic.cat.foe,Nemico
+mystic.cat.self,Sé
+mystic.cat.world,Mondo e movimento
+mystic.cat.worldShort,Mondo

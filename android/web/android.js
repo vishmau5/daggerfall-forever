@@ -1469,26 +1469,30 @@
     '.dff-editing #dff-mystic-hud{display:flex !important;pointer-events:auto !important;touch-action:none !important}',
     '.dff-editing #dff-mystic-hud *{pointer-events:none !important}',
     '#dff-mystic-wheel{z-index:2147483170 !important}',
-    '#dff-mystic-pop{display:none;position:fixed;left:50%;top:50%;z-index:2147483160;width:min(270px,74vw);max-height:66vh;',
-    'flex-direction:column;overflow:hidden;border-radius:12px;background:rgba(12,15,20,.94);contain:layout style;',
+    '#dff-mystic-pop{display:none;position:fixed;left:50%;top:50%;z-index:2147483160;width:min(310px,82vw);max-height:70vh;',
+    'flex-direction:column;overflow:hidden;border-radius:12px;background:rgba(12,15,20,.95);contain:layout style;',
     'border:1px solid #c08a3e88;box-shadow:0 4px 12px rgba(0,0,0,.6);',
     'color:#e9e4d9;font:600 12px/1.15 system-ui,sans-serif;',
     '-webkit-user-select:none;user-select:none;touch-action:none;transition:opacity 100ms ease}',
     'html.dff-mystic-pop-open.dff-ingame:not(.dff-menu):not(.dff-editing):not(.dff-tactical) #dff-mystic-pop{display:flex}',
     'html.dff-mystic-aiming #dff-mystic-pop{opacity:.12;pointer-events:none}',
-    '#dff-mystic-pop .hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-bottom:1px solid #2b323b}',
+    '#dff-mystic-pop .hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-bottom:1px solid #2b323b;flex:none}',
     '#dff-mystic-pop .hd span{color:#e6c07b;font:700 11px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}',
     '#dff-mystic-pop .hd .x{width:40px;height:40px;border-radius:8px;border:1px solid #2b323b;background:#171b21;color:#cfc8b8;font:700 13px/1 system-ui,sans-serif;touch-action:none}',
-    '#dff-mystic-pop .sec{padding:6px 6px 2px;color:#8ccbb9;font:700 10px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}',
-    '#dff-mystic-pop .sec.seize{color:#e0b86b}',
-    '#dff-mystic-pop .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:4px 6px 6px}',
+    '#dff-mystic-pop .tabs{display:flex;gap:4px;padding:6px 6px 2px;flex:none}',
+    '#dff-mystic-pop .tabs button{flex:1;min-height:38px;padding:4px 6px;border-radius:8px;border:1px solid #2b323b;background:#171b21;color:#b8b0a0;font:700 11px/1.1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;touch-action:none}',
+    '#dff-mystic-pop .tabs button.on.foe{background:#662d25;border-color:#e47a66;color:#ffeae4}',
+    '#dff-mystic-pop .tabs button.on.self{background:#1f4e3c;border-color:#69d8a8;color:#e6fff4}',
+    '#dff-mystic-pop .tabs button.on.world{background:#1f435a;border-color:#82cef4;color:#e8f7ff}',
+    '#dff-mystic-pop .body{overflow:auto;flex:1;min-height:0}',
+    '#dff-mystic-pop .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:5px 6px 6px}',
     '#dff-mystic-pop .g button{min-height:42px;padding:5px 6px;border-radius:8px;border:1px solid #2b323b;background:#171b21;',
     'color:#e9e4d9;font:600 12px/1.15 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none}',
     '#dff-mystic-pop .g button.wide{grid-column:1/-1}',
     '#dff-mystic-pop .g button small{font:400 10px/1.1 system-ui,sans-serif;color:#9a9486}',
     '#dff-mystic-pop .g button.hit{background:#c08a3e;border-color:#f3d27a;color:#0e1013}',
     '#dff-mystic-pop .g button.hit small{color:#261b0b}',
-    '#dff-mystic-pop .hint{padding:0 8px 6px;color:#9a9486;font:400 10px/1.25 system-ui,sans-serif;text-align:center}',
+    '#dff-mystic-pop .hint{padding:2px 8px 6px;color:#9a9486;font:400 10px/1.25 system-ui,sans-serif;text-align:center;flex:none}',
     // Dedicated on-screen Action button visibility rules + compact Minions / Transport tabbed drawer
     'html.dff-menu:not(.dff-editing) #dff-actbtn,html.dff-tactical #dff-actbtn,html.dff-dialhold #dff-actbtn{display:none !important}',
     '#dff-panel.open~#dff-actbtn{display:none !important}',
@@ -4015,6 +4019,7 @@
       b.addEventListener('lostpointercapture', rel);
       return b;
     }
+    var mysticPopTab = 'foe';
     function renderMysticPop() {
       mysticPop.innerHTML = '';
       var hd = document.createElement('div');
@@ -4028,36 +4033,59 @@
       hd.appendChild(sp); hd.appendChild(cx);
       mysticPop.appendChild(hd);
 
-      var cds = { 'meridian-touch': 0, 'celestial-seize': 0 };
-      try { if (globalThis.__dffMysticArts && typeof globalThis.__dffMysticArts.cooldowns === 'function') cds = globalThis.__dffMysticArts.cooldowns() || cds; } catch (e) { }
-      var mCd = cds['meridian-touch'] > 0.05 ? ' (' + cds['meridian-touch'].toFixed(1) + 's)' : '';
-      var sCd = cds['celestial-seize'] > 0.05 ? ' (' + cds['celestial-seize'].toFixed(1) + 's)' : '';
+      var ma = globalThis.__dffMysticArts;
+      var cats = null;
+      try { if (ma && typeof ma.categories === 'function') cats = ma.categories(); } catch (e) { }
+      if (!Array.isArray(cats) || !cats.length) {
+        cats = [
+          { id: 'foe', name: 'Foe', shortName: 'Foe', items: [
+            { id: 'immobilize', artId: 'meridian-touch', acuId: 'immobilize', name: 'Stillpoint', tag: 'IMMOBILIZE', cd: 0 },
+            { id: 'vital-break', artId: 'meridian-touch', acuId: 'vital-break', name: 'Vital Break', tag: 'STAGGER BREAK', cd: 0 },
+            { id: 'calm-seal', artId: 'meridian-touch', acuId: 'calm-seal', name: 'Qi Seal', tag: 'SILENCE / CALM', cd: 0 },
+          ] },
+          { id: 'self', name: 'Self', shortName: 'Self', items: [
+            { id: 'serene-breeze', artId: 'meridian-touch', acuId: 'serene-breeze', name: 'Serene Breeze', tag: 'CLEANSE', cd: 0 },
+          ] },
+          { id: 'world', name: 'World & Traversal', shortName: 'World', items: [
+            { id: 'grapple', artId: 'meridian-touch', acuId: 'grapple', name: 'Grappling Hook', tag: 'GRAPPLE', cd: 0 },
+            { id: 'celestial-seize', artId: 'celestial-seize', acuId: null, name: 'Celestial Seize', tag: 'PULL · DISARM · SEIZE', cd: 0 },
+          ] },
+        ];
+      }
+      var curCat = cats.find(function (c) { return c.id === mysticPopTab; }) || cats[0];
+      mysticPopTab = curCat.id;
 
-      var s1 = document.createElement('div');
-      s1.className = 'sec';
-      s1.textContent = 'Akaviri Art' + mCd;
-      mysticPop.appendChild(s1);
-      var g1 = document.createElement('div');
-      g1.className = 'g';
-      g1.appendChild(makeMysticHoldBtn('Stillpoint', 'Freeze / Stagger', 'meridian-touch', 'immobilize', false));
-      g1.appendChild(makeMysticHoldBtn('Vital Break', 'Heavy Burst', 'meridian-touch', 'vital-break', false));
-      g1.appendChild(makeMysticHoldBtn('Qi Seal', 'Silence & Calm', 'meridian-touch', 'calm-seal', true));
-      mysticPop.appendChild(g1);
+      var tabs = document.createElement('div');
+      tabs.className = 'tabs';
+      cats.forEach(function (c) {
+        var tb = document.createElement('button');
+        tb.type = 'button';
+        tb.className = c.id + (c.id === curCat.id ? ' on' : '');
+        tb.textContent = c.shortName || c.name;
+        tb.addEventListener('pointerup', function (e) {
+          e.stopPropagation();
+          mysticPopTab = c.id;
+          renderMysticPop();
+        });
+        tabs.appendChild(tb);
+      });
+      mysticPop.appendChild(tabs);
 
-      var s2 = document.createElement('div');
-      s2.className = 'sec seize';
-      s2.textContent = 'Celestial Seize' + sCd;
-      mysticPop.appendChild(s2);
-      var g2 = document.createElement('div');
-      g2.className = 'g';
-      g2.appendChild(makeMysticHoldBtn('Celestial Seize', 'Pull Loot / Disarm / Pickpocket', 'celestial-seize', null, true));
+      var body = document.createElement('div');
+      body.className = 'body';
+      var grid = document.createElement('div');
+      grid.className = 'g';
+      curCat.items.forEach(function (it, idx) {
+        var sub = it.cd > 0.05 ? (it.tag + ' · ' + Math.ceil(it.cd) + 's') : it.tag;
+        var wide = curCat.items.length % 2 === 1 && idx === curCat.items.length - 1;
+        grid.appendChild(makeMysticHoldBtn(it.name, sub, it.artId, it.acuId, wide));
+      });
       var wb = document.createElement('button');
       wb.type = 'button'; wb.className = 'wide';
-      wb.innerHTML = 'Mystic Radial Wheel<small>open WWM 4-way wheel</small>';
+      wb.innerHTML = 'Full 3-Part Panel<small>Foe · Self · World & Traversal</small>';
       wb.addEventListener('pointerup', function (e) {
         e.stopPropagation();
         closeMysticPop();
-        var ma = globalThis.__dffMysticArts;
         if (ma && typeof ma.openWheel === 'function') {
           try { ma.openWheel(); } catch (err) { }
         } else {
@@ -4065,8 +4093,9 @@
           down(wk); setTimeout(function () { up(wk); }, 280);
         }
       });
-      g2.appendChild(wb);
-      mysticPop.appendChild(g2);
+      grid.appendChild(wb);
+      body.appendChild(grid);
+      mysticPop.appendChild(body);
 
       var hint = document.createElement('div');
       hint.className = 'hint';

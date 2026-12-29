@@ -13553,3 +13553,7 @@ housing.offline.chestsRescuedWagon,Ev sandıklarınızdaki {count} eşya güvenl
 housing.offline.chestsRescuedPack,Ev sandıklarınızdaki {count} eşya güvenle çantanıza taşındı.
 starfall.offline.pausedWarning,Düşen yıldızlar sessizleşiyor — “Yıldız Yağmuru (Çevrimdışı)” kapalıyken Morwen’in görev dizisi duraklatılır.
 combat.stamina.overEncumberedSprint,Koşmak için fazla yüklüsün.
+mystic.cat.foe,Düşman
+mystic.cat.self,Kendine
+mystic.cat.world,Dünya ve Hareket
+mystic.cat.worldShort,Dünya

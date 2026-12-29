@@ -13553,3 +13553,7 @@ housing.offline.chestsRescuedWagon,Az otthoni ládákból {count} tárgy biztons
 housing.offline.chestsRescuedPack,Az otthoni ládákból {count} tárgy biztonságosan a hátizsákjába került.
 starfall.offline.pausedWarning,"A hullócsillagok elcsendesednek — Morwen küldetéssorozata szünetel, amíg a „Csillaghullás (Offline)” ki van kapcsolva."
 combat.stamina.overEncumberedSprint,Túl nagy a teher a futáshoz.
+mystic.cat.foe,Ellenfél
+mystic.cat.self,Önmaga
+mystic.cat.world,Világ és mozgás
+mystic.cat.worldShort,Világ

@@ -13553,3 +13553,7 @@ housing.offline.chestsRescuedWagon,{count} föremål från dina hemmakistor flyt
 housing.offline.chestsRescuedPack,{count} föremål från dina hemmakistor flyttades säkert till din packning.
 starfall.offline.pausedWarning,De fallna stjärnorna tystnar — Morwens uppdrag pausas medan ”Stjärnfall (Offline)” är avstängt.
 combat.stamina.overEncumberedSprint,För tungt lastad för att springa.
+mystic.cat.foe,Fiende
+mystic.cat.self,Själv
+mystic.cat.world,Värld och rörelse
+mystic.cat.worldShort,Värld
