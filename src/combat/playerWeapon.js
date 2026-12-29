@@ -44,6 +44,7 @@ import { createPair, PAIR_TRIGGER } from './gun/pistolPair.js'; // PISTOL-PORT: 
 import { WEAPONS } from '../characters/weapons.js';
 import { POSES } from '../characters/poses.js';
 import { calculateAttackDamage } from './formulas.js';
+import { postureStrike } from './activeBlock.js';
 import { isShieldTemplate } from '../systems/armorMaterials.js'; // a12: UpdateHands' IsShield leg
 import { equipDelayFor } from '../systems/equip.js'; // a12: ToggleHand's EquipDelayTimes[GroupIndex]
 import { getBool, getFloat, getInt } from '../systems/settings/settings.js'; // AUDIT 28 W2b: MeleeAttackFriendlyProtection; W11: WeaponAttackThreshold, WeaponSwingMode
@@ -1392,6 +1393,7 @@ export class PlayerWeapon {
       if (damage > 0 && !playerBody(foe)) {   // BODY-WEIGHT: never a player's body
         damage = bodyStruck(foe, damage, { weapon: this.strikingWeapon, state: this.machine.state, heavy: techOn(foe) ? null : this.heavy });
         cutLanded(this, this.machine.state);
+        if (!foe.entity.allied && foe.ai?.isHostile !== false) damage = postureStrike(foe, damage, bossLike(foe.entity));   // POSTURE: weight on its bar, or the deathblow
       }
       results.push({ foe, damage });
       this.onAttackResult?.({ foe, damage }); // WW1: OnAttackDamageCalculated's one consumer, the weapon widget's recoil

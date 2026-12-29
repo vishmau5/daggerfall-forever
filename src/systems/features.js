@@ -1182,6 +1182,20 @@ export const FEATURES = Object.freeze([
     }),
   }),
   Object.freeze({
+    id: 'dff-posture',
+    group: 'combat',
+    get title() { return t('features.dffPosture.title', 'Posture: deflect and deathblow'); },
+    get note() { return t('features.dffPosture.note', 'A raised guard stops the whole blow and fills your posture bar, and Block pressed just before a blow lands deflects it and fills the enemy’s. A full enemy bar means a deathblow; a red ! is a blow you must deflect or dodge.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({
+      store: 'prefs',
+      key: 'postureGuard',
+      initial: true,
+      online: 'player',
+    }),
+  }),
+  Object.freeze({
     id: 'modern-mouse-combat',
     group: 'combat',
     get title() { return t('features.modernMouseCombat.title', 'Modern mouse combat'); },

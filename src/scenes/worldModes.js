@@ -180,7 +180,7 @@ import { createExteriorFoes } from './exteriorFoes.js'; import { INTERIOR_CLEAR 
 import { combatSimScale, stepCombatTime } from '../combat/combatFeel.js';
 import { isTacticalConsuming, stepTacticalConsume, resetTacticalConsume, TACTICAL_CONSUME_HARM_TAIL_MS } from '../combat/tacticalConsume.js';
 import { isTacticalCasting, resetTacticalCast } from '../combat/tacticalCast.js';
-import { isPlayerBlocking } from '../combat/activeBlock.js';
+import { isPlayerBlocking, guardArrow } from '../combat/activeBlock.js';
 import { stepCombatStamina, noteStaminaSpend, isCombatStaminaActive, isEntityTransformedWerecreature } from '../combat/combatStamina.js';
 import { createCityGuards } from './cityGuards.js';   // ROAD-B: SpawnCityGuards' INDOOR arm needs a watch pool in the building
 import { createDroppedLoot, droppedLootHooks, containerDropPos } from './droppedLoot.js';
@@ -11792,12 +11792,12 @@ let _lastInteriorNecroAlertMs = 0;
       onPlayerHit: (m) => {
         const shooter = m.shooterFoe;
         tallySkill(playerEntity, SKILLS.Dodging, 1);
-        const dmg = shooter && !shooter.dead ? calculateAttackDamage(shooter.entity, playerEntity, {
+        const dmg = shooter && !shooter.dead ? guardArrow(calculateAttackDamage(shooter.entity, playerEntity, {
           weapon: m.weapon,
           blowInfo: m.aimed ? aimedBlowInfo(m) : null,   // TELL6d: an aimed shot's x1.4
           onInflictPoison: (att, tgt, pt) => inflictPoison(playerEntity, pt, false, { currentMinute: Math.floor(interiorTicker.ownMinutes) }),
           say: (l) => say(l),
-        }) : 0;
+        }), { from: shooter.ai?.feet, playerPos: player.pos, playerYaw: cam.yaw, playerEntity, playerMotor: player, audio, say: (l) => say(l) }) : 0;
         if (dmg > 0) {
           hurtPlayer(playerEntity, dmg);
           audio.playOneShot(hitSoundFor(m.weapon), PLAYER_HIT_VOLUME);   // AUDIT 58: PlayerFootsteps.cs:330-344 - the blow that lands ON the player is volumeScale 1, not EnemySounds' 1.1

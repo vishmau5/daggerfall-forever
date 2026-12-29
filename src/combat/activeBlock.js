@@ -36,6 +36,8 @@ import { projectToScreen } from '../player/tapRay.js';
 import { isLocalPlayerTarget } from '../characters/enemy/enemyTargets.js';
 import * as bfAB from './bunnyfall/activeBlockRules.js';   // BF-AB1: gloomWOLF's Active Block rules
 
+import * as PO from './posture.js';   // POSTURE: the guard as a duel of two bars, in a world of the player's own
+
 registerModernMouseReader(() => getPref('modernMouseCombat') === true);
 
 export const activeBlockOn = () => getPref('activeBlock') !== false;
@@ -282,6 +284,11 @@ export function stepActiveBlock(dt, {
   _state.prevAttackHeld = !!attackHeld;
 
   let shoveTriggered = false;
+  // POSTURE: a tapped guard stays up through its deflect, a press while it is up deflects again, and the attack key lets it down
+  const posture = PO.postureOn();
+  const tapped = posture && _state.active && !inputHeld && !freshAttack && _state.blockElapsed < PO.POSTURE.tapS;
+  const strikeOpen = posture && !!attackHeld && PO.openFoeNear(null);
+  if (posture && _state.active && freshPress) { _state.parryRemaining = PO.deflectWindow(); _state.blockElapsed = 0; }
 
   if (!enabled || paused || !profile) {
     if (_state.active && !_state.parriedThisBlock) _state.parryRearmCooldown = 0.5;
@@ -292,26 +299,26 @@ export function stepActiveBlock(dt, {
     const cs = isCombatStaminaActive();
     const winded = cs && isStaminaWinded();
     const fat = Number(entity?.fatigue ?? 1);
-    const canRaise = !(attacking && !_state.active) && fat > 0 && !winded;
-    if (inputHeld && !canRaise && winded) {
+    const canRaise = !(attacking && !_state.active) && (posture ? !strikeOpen : fat > 0 && !winded);
+    if (inputHeld && !canRaise && winded && !posture) {
       if (freshPress) noteLockedActionAttempt();
       _state.windedBlockFlash = 0.45;
       _state.hudFade = HUD_FADE_S;
     }
-    if (inputHeld && canRaise) {
+    if ((inputHeld || tapped) && canRaise) {
       if (!_state.active && (freshPress || !attacking)) {
         _state.active = true;
         _state.blockElapsed = 0;
         _state.parriedThisBlock = false;
-        _state.parryRemaining = _state.parryRearmCooldown <= 0 ? profile.parryWindow : 0;
-        if (!cs && entity && typeof entity.fatigue === 'number') {
+        _state.parryRemaining = posture ? PO.deflectWindow() : _state.parryRearmCooldown <= 0 ? profile.parryWindow : 0;
+        if (!posture && !cs && entity && typeof entity.fatigue === 'number') {
           const raiseCost = portStamina() ? Math.max(1, Math.round(entityMaxFatigue(entity) * 0.005)) : Math.max(1, Math.round(entityMaxFatigue(entity) * 0.02));   // KIT105: raising the guard costs half
           entity.fatigue = Math.max(0, entity.fatigue - raiseCost);
         }
       }
       if (_state.active) {
         _state.blockElapsed += stepDt;
-        if (portStamina() && entity && typeof entity.fatigue === 'number' && stepDt > 0) {   // KIT109: held, 0.5 points a second
+        if (!posture && portStamina() && entity && typeof entity.fatigue === 'number' && stepDt > 0) {   // KIT109: held, 0.5 points a second
           _state.holdOwed = (_state.holdOwed || 0) + 0.5 * 64 * stepDt;
           const take = Math.floor(_state.holdOwed);
           if (take > 0) { _state.holdOwed -= take; entity.fatigue = Math.max(0, entity.fatigue - take); }
@@ -319,7 +326,7 @@ export function stepActiveBlock(dt, {
         if (_state.parryRemaining > 0) _state.parryRemaining = Math.max(0, _state.parryRemaining - stepDt);
         _state.hudFade = HUD_FADE_S;
 
-        if (freshAttack && _state.shoveCooldown <= 0 && entity) {
+        if (freshAttack && inputHeld && _state.shoveCooldown <= 0 && entity) {
           const cost = cs
             ? combatShoveCost(profile, entity)
             : portStamina() ? Math.max(1, Math.round(entityMaxFatigue(entity) * racialBlockFatigueMult(entity) * profile.shoveShare * 0.25))
@@ -353,6 +360,7 @@ export function stepActiveBlock(dt, {
     if (_state.hudFade > 0) _state.hudFade = Math.max(0, _state.hudFade - stepDt);
   }
 
+  if (posture) PO.stepPosture(entity, _state.active);
   _stepOut.blocking = _state.active;
   _stepOut.guardBlend = _state.guardBlend;
   _stepOut.parryActive = _state.active && _state.parryRemaining > 0;
@@ -461,6 +469,8 @@ export function queueParryIcon(x, y, z) {
  * wind-ups of enemies targeting the local player.
  */
 export function resolveFoeTelegraphGlint(foe, aiGlint, lastStand, reduced, worldOrigin, spriteHeight) {
+  const wind = foe?.ai?._tac;
+  if (wind?.state === 'windup' && wind.blow?.guard === 'iron' && !foe.dead && PO.postureOn() && isTargetingLocalPlayer(foe)) PO.noteDanger(wind.blow);   // POSTURE: a blow no guard stops, marked as it is wound up
   if (aiGlint) return aiGlint;
   const mode = combatParryGlintMode();
   if (mode === 'off') return lastStand ?? null;
@@ -552,7 +562,7 @@ function isRearAttack(attackerPos, playerPos, playerYaw) {
  */
 export function willParryIncoming({ attackerPos, playerPos, playerYaw, playerEntity } = {}) {
   if (!activeBlockOn() || !_state.active || !_state.profile || _state.parryRemaining <= 0) return false;
-  if (!playerEntity || (Number(playerEntity.fatigue) || 0) <= 0) return false;
+  if (!playerEntity || ((Number(playerEntity.fatigue) || 0) <= 0 && !PO.postureOn())) return false;
   return !isRearAttack(attackerPos, playerPos, playerYaw) && !(bfAB.abArcOn() && bfAB.abOutsideArc(attackerPos, playerPos, playerYaw));
 }
 
@@ -577,6 +587,11 @@ export function resolveIncomingBlock({
   say = null,
   shake = null,
 } = {}) {
+  if (PO.postureOn() && playerEntity) {
+    const met = postureBlow({ damage, attackerPos, playerPos, playerYaw, foeAi, foeEntity, playerEntity, playerMotor, weapon, shield, audio, spawnMeleeFx, fxAt: hitPos ?? attackerPos ?? playerPos, say, shake });
+    if (met) return met;
+    return { handled: false, damage, outcome: 'none', staggered: false, guardBroken: false };
+  }
   if (bfAB.abDeflectOn() && activeBlockOn() && _state.active && playerEntity && !(damage > 0)   // BF-AB1: a frontal miss on the raised guard
       && !isRearAttack(attackerPos, playerPos, playerYaw) && !(bfAB.abArcOn() && bfAB.abOutsideArc(attackerPos, playerPos, playerYaw))) {
     showWord('Deflected!', 'word');
@@ -695,6 +710,82 @@ export function resolveIncomingBlock({
   return { handled: true, damage: remainingDamage, outcome: 'block', staggered: false, guardBroken: false };
 }
 
+// ---- POSTURE (combat/posture.js): what the raised guard does with a blow, and the player's own blow on a foe
+let _clang = 0;
+const staggerFoe = (/** @type {any} */ ai, /** @type {any} */ e, /** @type {number} */ s) => forceStaggerFoe(ai, e, s, { source: 'parry' });
+/** A foe's bar filled: thrown open for the deathblow. */
+function brokeFoe(/** @type {any} */ audio, /** @type {any} */ spawnMeleeFx, /** @type {any} */ at) {
+  audio?.playOneShot?.(SOUND.PlayerDoorBash, 1, 0.62);
+  audio?.playOneShot?.(PARRY_CLIP_FIRST + 8, 1, 0.7);
+  if (at) spawnMeleeFx?.('parryBurst', at);
+  showWord(t('combat.postureBroken', 'Strike now!'), 'perfect');
+  triggerHitstop(0.09);
+}
+function postureBlow(/** @type {any} */ b) {
+  const { damage, attackerPos, playerPos, playerYaw, foeAi, foeEntity, playerEntity, audio, spawnMeleeFx, fxAt } = b;
+  const heavy = foeAi?._blowFx?.iron === true, kind = _state.profile?.kind ?? 'oneHanded';
+  const outside = isRearAttack(attackerPos, playerPos, playerYaw) || (bfAB.abArcOn() && bfAB.abOutsideArc(attackerPos, playerPos, playerYaw));
+  if (!activeBlockOn() || !_state.active || !_state.profile || outside) { PO.tookBlow(damage, playerEntity); return null; }
+  _state.hudFade = HUD_FADE_S;
+  if (_state.parryRemaining > 0) {   // the deflect: a blow rolled to nothing is turned as any other
+    _state.parryRemaining = Math.min(_state.parryRemaining, 0.1);   // a second blow of the same moment is turned too
+    _state.parriedThisBlock = true;
+    _state.recoil = 0.5;
+    _state.flashTimer = 0.22;
+    PO.deflected();
+    PO.tookDeflect(damage, playerEntity, kind);
+    if (fxAt) spawnMeleeFx?.('parryBurst', fxAt);
+    _clang = (_clang + 1) % 3;
+    audio?.playOneShot?.(SOUND.Parry6, 1.0, 1.16 + 0.1 * _clang);
+    kickFx({ pitch: -0.7, roll: _clang % 2 ? 0.8 : -0.8 }, { y: 0.01 }, 1);
+    for (const fn of parryListenersMap().values()) { try { fn({ playerEntity, foeEntity, foeAi, damage, hitPos: fxAt }); } catch { /* a parry listener must not break combat */ } }
+    const broke = PO.pressFoe(foeAi, foeEntity, PO.POSTURE.foeDeflect * (heavy ? PO.POSTURE.foeHeavy : 1), staggerFoe);
+    if (broke) brokeFoe(audio, spawnMeleeFx, fxAt);
+    else { forceStaggerFoe(foeAi, foeEntity, 0.45, { source: 'parry' }); showWord(t('combat.deflect', 'Deflect'), 'perfect'); triggerHitstop(0.045); }
+    return { handled: true, damage: 0, outcome: 'parry', staggered: true, guardBroken: false };
+  }
+  if (!(damage > 0)) return null;
+  if (heavy) { PO.tookHeavy(); showWord(t('combat.noGuard', 'No guard stops that'), 'word'); return null; }
+  const rear = false, broke = PO.tookGuard(damage, playerEntity, kind, rear);
+  if (broke) {
+    _state.active = false; _state.guardBlend = 0; _state.parryRemaining = 0; _state.recoil = 1.0; _state.flashTimer = -0.55;
+    applyPlayerStagger({ motor: b.playerMotor, entity: playerEntity, shake: b.shake, bypassGuard: true, lockSeconds: 1.25 });
+    audio?.playOneShot?.(SOUND.FallHard, 0.98, 0.65);
+    audio?.playOneShot?.(PARRY_CLIP_FIRST + 2, 0.88, 0.62);
+    b.say?.(t('combat.guardBroken', 'Guard broken!'));
+    showWord('Guard Break', 'word');
+    b.shake?.(0.42);
+    kickFx({ pitch: 1.5, roll: -1.1 }, { y: 0.025 }, 1);
+    return { handled: true, damage: 0, outcome: 'block', staggered: false, guardBroken: true };   // the blow itself is spent on the guard; the next finds none
+  }
+  _state.recoil = 0.65;
+  audio?.playOneShot?.(SOUND.PlayerDoorBash, 0.68, 1.15);
+  audio?.playOneShot?.(PARRY_CLIP_FIRST + (Math.random() < 0.5 ? 0 : 4), 0.78, 0.9 + Math.random() * 0.12);
+  if (fxAt) spawnMeleeFx?.('armorClang', fxAt);
+  showWord('Blocked', 'word');
+  kickFx({ pitch: -0.6, roll: 0.45 }, { y: 0.012 }, 1);
+  return { handled: true, damage: 0, outcome: 'block', staggered: false, guardBroken: false };
+}
+/** A foe's arrow at the raised guard: what is left of its damage. Deflected or blocked it does none; there is nobody near to wear down. */
+export function guardArrow(/** @type {number} */ damage, /** @type {any} */ { from = null, playerPos = null, playerYaw = 0, playerEntity = null, playerMotor = null, audio = null, say = null } = {}) {
+  if (!(damage > 0) || !PO.postureOn()) return damage;
+  const met = postureBlow({ damage, attackerPos: from, playerPos, playerYaw, foeAi: null, foeEntity: null, playerEntity, playerMotor, audio, spawnMeleeFx: null, fxAt: null, say, shake: null });
+  return met ? met.damage : damage;
+}
+/** The player's blow on `foe` as posture weighs it (combat/playerWeapon.js): the damage it does. */
+export function postureStrike(/** @type {any} */ foe, /** @type {number} */ damage, great = false) {
+  if (!PO.postureOn() || !activeBlockOn()) return damage;
+  const x = PO.strikeFoe(foe, damage, { great, stagger: staggerFoe });
+  if (x.deathblow) {
+    _state.shovePulse = 0;
+    showWord(t('combat.deathblow', 'Deathblow'), 'perfect');
+    triggerHitstop(0.1);
+    triggerSlowMo({ durationS: 0.35, scale: 0.35 });
+    kickFx({ pitch: 1.6, roll: -1.2 }, { y: -0.02 }, 1);
+  } else if (x.broke) brokeFoe(null, null, null);
+  return x.damage;
+}
+
 /** Vermintide Shove: pushes and staggers enemies in a short frontal cone. */
 export function performShove({
   playerPos = null,
@@ -731,6 +822,7 @@ export function performShove({
     f.ai.knockbackSpeed = Math.max(Number(f.ai.knockbackSpeed) || 0, p.shoveSpeed);
     f.ai.knockbackDir = [nx, 0, nz];
     forceStaggerFoe(f.ai, f.entity, p.shoveStagger, { source: 'shove' });
+    if (PO.postureOn() && PO.pressFoe(f.ai, f.entity, PO.POSTURE.foeShove, staggerFoe)) brokeFoe(audio, spawnMeleeFx, null);
     spawnMeleeFx?.('armorClang', [f.ai.feet[0], (f.ai.feet[1] ?? 0) + 1.0, f.ai.feet[2]]);
   }
 
@@ -764,6 +856,18 @@ export function drawBlockHud(renderer, canvas, {
   let bfPips = null;
   try { bfPips = _bfPipSource ? _bfPipSource(entity) : null; } catch { bfPips = null; }   // BF-REN3: the shield guard's pips
   if ((!activeBlockOn() && !bfPips) || cursorActive) return;
+  if (!bfPips && PO.postureOn()) {
+    if (PO.postureShown() && renderer?.drawScreenQuad && canvas) {
+      const w = Number(canvas.width) || 320, h = Number(canvas.height) || 200;
+      PO.drawPosture(renderer, { w, h, cy: crosshairCentreY(h, largeHudHeight), s: Math.max(0.75, Number(scale) || 1), flash: _state.flashTimer, at: (p) => {
+        if (!renderer._proj || !renderer._view) return null;
+        multiply(renderer._proj, renderer._view, _iconPv);
+        const q = projectToScreen(p, w, h, renderer._proj, renderer._view, renderer.worldViewportRect ?? null, false, _iconPv);
+        return q.front && q.x > 0 && q.x < w && q.y > 0 && q.y < h ? { x: q.x, y: q.y } : null;
+      } });
+    }
+    return;
+  }
   if (!bfPips && !_state.active && _state.hudFade <= 0 && !isRiposteReady() && (_state.windedBlockFlash ?? 0) <= 0) return;
   if (!renderer?.drawScreenQuad || !canvas) return;
 
@@ -908,4 +1012,5 @@ export function resetActiveBlock() {
   _state.profile = BLOCK_PROFILES.oneHanded;
   _parryIconCount = 0;
   _demoParryIcon.until = 0;
+  PO.resetPosture();
 }

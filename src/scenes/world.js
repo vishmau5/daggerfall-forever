@@ -47,7 +47,7 @@ import { revenantToReturn, revenantSpawnOptions, revenantPresence, takeRevenantN
 import { endPlayerFights, playerHarmMark, playerHarmedWithin } from '../systems/harmMark.js';   // RVN10 (bible/12-Enhanced-AI/Feud-Arc.md 21.2): a respawn's jump is no flight
 import { isTacticalConsuming, stepTacticalConsume, resetTacticalConsume, TACTICAL_CONSUME_HARM_TAIL_MS } from '../combat/tacticalConsume.js';
 import { setTacticalCastHoldReaders, resetTacticalCast } from '../combat/tacticalCast.js';
-import { resetActiveBlock, isPlayerBlocking } from '../combat/activeBlock.js';
+import { resetActiveBlock, isPlayerBlocking, guardArrow } from '../combat/activeBlock.js';
 import { stepCombatStamina, noteStaminaSpend, resetCombatStamina, isCombatStaminaActive, bindCombatStaminaEntity, isEntityTransformedWerecreature } from '../combat/combatStamina.js';
 import { closeDebugConsole } from '../ui/debugConsole.js';
 import { DEVOTED } from '../systems/revenant/revenantFeud.js';   // RVN11 (Feud-Arc.md 22.1): a Devoted one's wait between warnings
@@ -39819,9 +39819,10 @@ const _grassEyeScratch = new Float32Array(3);
           onInflictPoison: (att, tgt, pt) => inflictPoison(playerEntity, pt, false, { currentMinute: Math.floor(playerTicker.ownMinutes) }),
           say: (l) => townTalk.say(l),
         }), shooter) : 0;   // PSCALE1: a shared archer's arrow, harder for the party beside me
+        const leftOfIt = guardArrow(dmg, { from: shooter?.ai?.feet, playerPos: player.pos, playerYaw: cam.yaw, playerEntity, playerMotor: player, audio, say: (l) => townTalk.say(l) });   // POSTURE: the raised guard stops a shaft
         const appliedArrowDmg = shooter?._isSparring
-          ? Math.min(dmg, Math.max(0, (playerEntity.health ?? 1) - 1))
-          : dmg;
+          ? Math.min(leftOfIt, Math.max(0, (playerEntity.health ?? 1) - 1))
+          : leftOfIt;
         if (appliedArrowDmg > 0) {
           hurtPlayer(playerEntity, appliedArrowDmg);
           audio.playOneShot(hitSoundFor(m.weapon), PLAYER_HIT_VOLUME);   // AUDIT 58: PlayerFootsteps.cs:330-344 - the blow that lands ON the player is volumeScale 1, not EnemySounds' 1.1
@@ -39832,7 +39833,7 @@ const _grassEyeScratch = new Float32Array(3);
           flashPlayerDamage(appliedArrowDmg);   // BA1: RemoveHealth carries the amount
           playPlayerVoice(audio, playerPainVoice(playerEntity, appliedArrowDmg));
           surfacePlayer();
-        } else playerBlowCameToNothing(playerEntity);   // AUDIT FINAL F10: an arrow weighed to nothing for the party is the door's word too
+        } else if (!(dmg > 0)) playerBlowCameToNothing(playerEntity);   // AUDIT FINAL F10: an arrow weighed to nothing for the party is the door's word too
         addItem(playerEntity.items, bowDamageArrow());   // BowDamage: the arrow is recoverable from the target; MAC-N1: minted, not a bare literal
       },
       // AR1: the impact learns the FOES - the shaft an archer looses

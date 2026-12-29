@@ -8,6 +8,7 @@ export const LAW = Object.freeze({
   livingNemesis: 0,              // Nemesis: only an elite or a champion with the mark rises
   revenantMode: 'cross-save',    // v0.9.0: the character's mirror carries its revenants between saves
   bfActiveBlockRules: false,     // Active Block's own shares
+  postureGuard: false,           // POSTURE: the bars, the deflect and the deathblow are the port's own
   bfGlance: false,               // no glancing blows
   bfSwingStamina: false,         // a swing's own fatigue, not Bunnyfall's whole points
   bfStrikeAnyone: false,         // the town's defenders are spared
