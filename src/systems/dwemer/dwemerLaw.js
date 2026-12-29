@@ -145,6 +145,12 @@ export function loot(/** @type {{ boss?: boolean, rand?: () => number }} */ { bo
   R.scrap += scrap;
   return { devices, parts: got, scrap };
 }
+/** The console's `dwemer`: every device, at least `each` of every part, and scrap to build with. */
+export function giveAll(each = 20, scrap = 500) {
+  R.devices = [...DEVICES];
+  for (const k of [...PART_IDS, 'log', 'boulder']) R.parts[k] = Math.max(partCount(k), each);
+  R.scrap = Math.max(R.scrap, scrap);
+}
 export function lootSays(/** @type {any} */ l) {
   const parts = Object.entries(l.parts).map(([k, n]) => `${partName(k)}${n > 1 ? ` x${n}` : ''}`).join(', ');
   const got = t('dff.dw.got', 'Dwemer salvage: {parts}, {n} scrap.', { parts, n: l.scrap });
