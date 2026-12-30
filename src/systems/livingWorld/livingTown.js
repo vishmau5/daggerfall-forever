@@ -1161,7 +1161,7 @@ export class LivingTown {
   }
 
   _free(row) {
-    row.active = false; row.scheduleEnable = false; row.scheduleRecycle = false; row.visible = false; row.arrival = false; row.paused = false; row.flee = null; row.side = 0; row.halt = false; row._gyValid = false;
+    row.active = false; row.scheduleEnable = false; row.scheduleRecycle = false; row.visible = false; row.arrival = false; row.paused = false; row.flee = null; row.led = 0; row.side = 0; row.halt = false; row._gyValid = false;
     if (row.res) this._lag.delete(row.res.id);
     row.res = null;
     if (row.person) row.person.living = null;
@@ -1241,6 +1241,31 @@ export class LivingTown {
       p.pace = FLEE_SPEED / PERSON_MOVE_SPEED;   // their legs at the run's cadence (residentWalker.js pace)
       return;
     }
+  }
+
+  /** THE STREET'S MIND: whether one a will led off walks back to where their day has them - not through a wall for long, and at once where nobody sees. */
+  _leading(row, w, dt) {
+    if (!row.led) return false;
+    const p = row.person, d = Math.hypot(w.x - p.pos[0], w.z - p.pos[2]);
+    row.led -= dt;
+    if (d < 1.2 || w.pending || row.led <= 0) { row.led = 0; return false; }
+    return true;
+  }
+
+  /** THE STREET'S MIND: a frame's walk to where a will calls them, round what stands in the way; there, they face what they came for. */
+  _lead(row, to, stop, dt) {
+    const p = row.person, dx = to.x - p.pos[0], dz = to.z - p.pos[2], d = Math.hypot(dx, dz), v = PERSON_MOVE_SPEED * (to.run ? FLEE_SPEED / PERSON_MOVE_SPEED : 1), stride = Math.min(d, v * dt);
+    p.moving = false; row._gyValid = false;
+    if (d > (to.stop ?? 0.25) && !stop) {
+      const a0 = Math.atan2(dx, dz);
+      for (const turn of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) {
+        const a = a0 + turn, x = p.pos[0] + Math.sin(a) * stride, z = p.pos[2] + Math.cos(a) * stride;
+        if (!this._street.clear(p.pos[0], p.pos[2], x, z)) continue;
+        p.pos[0] = x; p.pos[2] = z; p.pos[1] = p.groundY(x, z); p.yaw = a; p.moving = true; p.pace = v / PERSON_MOVE_SPEED;
+        return;
+      }
+    }
+    p.yaw = to.look ? Math.atan2(to.look[0] - p.pos[0], to.look[1] - p.pos[2]) : to.yaw ?? p.yaw;
   }
 
   /** The census read: who is wanted on the street now, and the circles at the spots. */
@@ -1606,10 +1631,11 @@ export class LivingTown {
       // walk's), and a frame the clock stands still (a talk window open) keeps the fright as it was
       const fear = row.visible ? this._fright(row, p, dangers, dt) : null;
       const stop = row.visible && dt > 0 && !fear ? !!wantsToStopFn(p) : false;
+      const will = row.visible && dt > 0 && !fear ? this.o.mind?.(row, this, dt) ?? null : null;   // THE STREET'S MIND (Daggerfall Ultimate): what happens round them calls them for a moment (streetMind.js)
       p.pace = 1;
       // the politeness gate's minutes, owed and walked off - LW-STAND: and a pause's, on a walk not yet searched
       let lag = this._lag.get(res.id) ?? 0;
-      if (stop || row.paused || fear) lag += dt * rate;
+      if (stop || row.paused || fear || will || row.led) lag += dt * rate;
       else if (lag > 0) lag = Math.max(0, lag - dt * rate * CATCH_UP);
       const w = this.where(res, this._now - lag, true);
       if (!w) { this._free(row); continue; }   // indoors: in through the door, out through the gate
@@ -1624,6 +1650,9 @@ export class LivingTown {
       if (fear) {
         this._run(p, fear, dt);
         row._gyValid = false;
+      } else if (will || this._leading(row, w, dt)) {
+        if (will) row.led = 14;
+        this._lead(row, will ?? { x: w.x, z: w.z, yaw: w.yaw, run: false }, stop, dt);
       } else if (w.pending) { if (!row.visible) continue; p.moving = false; }
       else {
         const prevX = p.pos[0], prevZ = p.pos[2];
@@ -1823,6 +1852,8 @@ export class LivingTown {
     const fromTavern = (/** @type {any} */ e) => e.from?.kind === 'door' && this.typeOf(e.from.building) === BUILDING_TYPES.Tavern;
     this._greetings = this._greetings.filter((g) => g.until > this._realNow);
     if (this._scripts.size > 4096) this._scripts.clear();
+    /** THE STREET'S MIND: what it has them say comes before their small talk */
+    const minded = this.o.mindLines?.(this) ?? [];
     /** LW-TALK: a circle's line is said aloud to a circle that stands together on this street - every one of them stood
      *  and at their place (22-84% of the first cut's lines were said while their circle was still walking together, or
      *  to one the street had not stood) - WATCH-PROTECTS: and none of them frightened (`flee`): scattered from a monster,
@@ -1835,6 +1866,9 @@ export class LivingTown {
       const p = row.person;
       if (Math.hypot(p.pos[0] - eye[0], p.pos[2] - eye[2]) > range) continue;
       const id = row.res.id;
+      const mind = minded.length ? minded.find((/** @type {any} */ l) => l.person === p) : null;
+      if (mind) { out.push({ person: p, text: mind.text, kind: mind.kind }); continue; }
+      if (row.led) continue;
       const c = this._inCircle.get(id);
       // LW-STIR: an incident's line, said by its part - its two stood together on this street, as a circle's are
       const own = this._inStir.get(id)?.inc ?? null;

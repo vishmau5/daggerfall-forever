@@ -286,9 +286,25 @@ export function createTownPolitics(o) {
   /** What a garrison of the player's is worth beside raw men on foot, of 100: its drill, its horse, its own people, its captain. */
   function worth(/** @type {string} */ k, /** @type {boolean} */ attacking, foot = 40) {
     const r = rec(k), cp = r?.cp, tg = taughtAt(k);
-    return growth.edge(k, attacking) + growth.gives(k).edge + tg.edge + (attacking ? 0 : tg.hold) + tg.ride * horseShare(k) + U.eliteEdge(eliteShare(k)) + B.skillEdge(B.skillOf(r)) + V.horseEdge(horseShare(k), attacking, foot) + (men(k) > 0 ? V.artsEdge(crowd(k, 'men').tally, attacking) + workers.edge(k) : 0) + (cp ? cp.k * V.CAPTAIN_EDGE : 0);
+    return (attacking || !mine(k) ? 0 : o.guards?.() ?? 0) + growth.edge(k, attacking) + growth.gives(k).edge + tg.edge + (attacking ? 0 : tg.hold) + tg.ride * horseShare(k) + U.eliteEdge(eliteShare(k)) + B.skillEdge(B.skillOf(r)) + V.horseEdge(horseShare(k), attacking, foot) + (men(k) > 0 ? V.artsEdge(crowd(k, 'men').tally, attacking) + workers.edge(k) : 0) + (cp ? cp.k * V.CAPTAIN_EDGE : 0);
   }
   // ---- war
+  /** THE ROADS (scenes/roadBandsHost.js): the wars still walking, a soldier lost on the way, and a gang the player put an end to. */
+  const roads = {
+    wars: () => S().wars.filter((w) => w.day > today() && place(w.a) && place(w.b)).map((w) => ({ a: w.a, b: w.b, day: w.day, n: w.n, days: w.kw ? 5 : L.MARCH_DAYS, foe: mine(w.b) && !mine(w.a), own: mine(w.a) || w.by === me(), pa: place(w.a), pb: place(w.b), named: t('dff.town.host', '{n} soldiers of {a}', { n: w.n, a: nameOf(w.a) }) })),
+    hit(/** @type {any} */ x) {
+      const w = S().wars.find((y) => y.a === x.a && y.b === x.b && y.day === x.day);
+      if (!w) return 0;
+      w.n = Math.max(0, Math.round(w.n - x.each));
+      if (w.n <= 0) { S().wars = S().wars.filter((y) => y !== w); closeWar(warId(w)); addRep(w.b, 12); news(t('dff.town.hostGone', 'The soldiers of {a} never reached {b}. Word of it is everywhere.', { a: nameOf(w.a), b: nameOf(w.b) }), true); } else tellWar(w);
+      return w.n;
+    },
+    beaten(/** @type {string} */ gang, /** @type {string[]} */ towns) {
+      for (const k of towns) if (place(k)) addRep(k, 6);
+      const names = towns.filter((k) => place(k)).map(nameOf);
+      if (names.length) news(t('dff.town.roadSafe', '{gang} no longer troubles the road between {towns}. The towns know whom to thank.', { gang: gang.charAt(0).toUpperCase() + gang.slice(1), towns: names.join(', ') }), true);
+    },
+  };
   const closeWar = (/** @type {string} */ id) => { const s = S(); if (!s.over.includes(id)) s.over.push(id); if (s.over.length > 40) s.over.splice(0, s.over.length - 40); };
   function addWar(/** @type {any} */ w, share = true) {
     const s = S(), id = warId(w);
@@ -1530,7 +1546,7 @@ export function createTownPolitics(o) {
   }
   const cycle = (/** @type {readonly string[]} */ all, /** @type {string} */ now) => all[(all.indexOf(now) + 1) % all.length];
   return {
-    open,
+    open, roads, /** What a settlement thinks of the player, -100 to 100. */ standing: (/** @type {string} */ k) => (place(k) ? rep(k) : 0),
     /** The two buttons on the battle's panel: the next order, the next formation. */
     nextOrder() { setOrder(cycle(C.ORDERS, S().order)); },
     nextForm() { setForm(cycle(C.FORMATIONS, S().form)); },

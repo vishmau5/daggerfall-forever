@@ -6,6 +6,7 @@
 // A point `n` is in metres of the whole world (scenes/creatorHost.js turns it into the world's natives) and is the middle of a piece's FOOT, whatever its model's own origin, so a
 // piece turns and grows where it stands.
 import { registerModSaveData } from '../modSaveData.js';
+import { cleanSquad } from '../squad/squadLaw.js';
 
 export const CREATOR_VENDOR = 'dff-creator';
 export const PIECES_MAX = 300, FOLK_MAX = 40, CREW_MAX = 12, DESIGNS_MAX = 20, DESIGN_PARTS = 60, WORDS_MAX = 4;
@@ -53,7 +54,7 @@ export function cleanFollower(/** @type {any} */ p) {
   const st = ['with', 'wait', 'home', 'rest'].includes(p.st) ? p.st : 'home', max = num(p.max, 1, 1e5, 0);
   return /** @type {any} */ ({
     i: p.i, name: text(p.name, 32) || 'Follower', c: p.c, g: p.g ? 1 : 0, p: int(p.p) ? p.p >>> 0 : 0, pow: Math.round(num(p.pow, -1, 1, 0)), st, say: words(p.say),
-    ...(st === 'rest' ? { until: num(p.until, 0, 1e12, 0) } : {}), ...(max ? { max, hp: num(p.hp, 1, max, max) } : {}),
+    ...(st === 'rest' ? { until: num(p.until, 0, 1e12, 0) } : {}), ...(max ? { max, hp: num(p.hp, 1, max, max) } : {}), ...cleanSquad(p),   // THE SQUAD (systems/squad/): what they can do, their job and their arms
   });
 }
 function cleanDesign(/** @type {any} */ d) {

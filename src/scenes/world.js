@@ -172,6 +172,7 @@ import { troubleOf, troubledTrip } from '../systems/livingWorld/trouble.js';   /
 import { foeWord } from '../systems/livingWorld/lines.js';   // LW4: a foe's word for the town's talk and a mark
 import { berthOf, sailorAt, crewsAshore } from '../systems/livingWorld/portCrews.js';   // LW5: the Bay's sailors
 import { createLivingLanes } from './livingWorld/livingLanes.js';   // AUDIT WW F7: the lanes' books, made again when the world moves
+import { createRoadBands, roadRecord } from './roadBandsHost.js'; import { partyLabel } from './livingWorld/livingRoads.js'; import { partyAt, membersAt } from '../systems/livingWorld/trips.js'; import { enemyArmorValues } from '../combat/enemyEquipment.js'; import { createSquadDesk } from '../systems/squad/squadDesk.js'; import { createStreetMind } from '../systems/livingWorld/streetMind.js';   // THE ROADS, THE SQUAD, THE STREET'S MIND (Daggerfall Ultimate)
 import { createLivingRoads } from './livingWorld/livingRoads.js';   // LW3: the parties on the road near the player
 import { createRoadTeams } from '../world/road/roadTeams.js';   // LW10: their horses and wagons
 import { createCaravanHost, travellerOf, tripOfId } from './caravanHost.js';   // LW11: the caravan's door
@@ -3208,6 +3209,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // world's (rolled, shared on the weather map, saved) and comes back the frame the event ends. Offline nothing sets it.
   const sunbaby = createSunbaby();
   let creator = /** @type {ReturnType<typeof createCreatorDesk>|null} */ (null);   // CREATOR
+  let squadDesk = /** @type {ReturnType<typeof createSquadDesk>|null} */ (null), streetMind = /** @type {ReturnType<typeof createStreetMind>|null} */ (null);   // THE SQUAD, THE STREET'S MIND
   let townPolitics = /** @type {ReturnType<typeof createTownPolitics>|null} */ (null);   // TOWN-POLITICS
   let redMoon = /** @type {ReturnType<typeof createRedMoon>|null} */ (null);   // RED-MOON
   const shownWeather = () => (sunbaby.on ? SUNBABY_WEATHER : redMoon?.on ? RED_MOON_WEATHER : seaStormShown() ?? currentWeather());   // SEA-EVENTS: the Aether Storm's thunder over the player at sea (scenes/seaVenturesHost.js), shown as the Sun Baby's clear day is
@@ -5336,6 +5338,19 @@ export async function bootWorld(canvas, renderer, params, status) {
         triggerEncounter: (kind, forcedEventId = null) => triggerWildernessEncounter(kind, forcedEventId),
       }),
   );
+  // THE ROADS (Daggerfall Ultimate): gangs that ride out of their hideouts and the soldiers of a war, on the living world's own roads - never on a public server
+  let _roadBands = /** @type {ReturnType<typeof createRoadBands>|null} */ (null);
+  const _hideTowns = (h) => { const a = livingIndex.townOfId(h.a), b = livingIndex.townOfId(h.b); return a && b ? /** @type {[any, any]} */ ([a, b]) : null; };
+  const roadBandsOf = () => (citySolo || privateHost ? (_roadBands ??= createRoadBands({
+    on: () => getPref('roadGangs') !== false && ownWorld(), solo: citySolo, clock: skyMinutes, world: livingTripWorld, bandAt: (h, m) => outlawBandAt(h, m, livingRouts()), towns: _hideTowns, pace: () => (PERSON_MOVE_SPEED / livingBaseRate()) * 40,
+    hideouts: (x, z, r) => { const px = Math.floor(x / 32768), py = 499 - Math.floor(z / 32768); return [...new Set(livingTripWorld.townsNear(px, py, r).map((q) => q.area | 0))].flatMap((a) => livingHideoutsOf(a)); },
+    name: (seed, female) => residentName(seed, getNameBankOfRegion(Math.max(0, _questRegionIndex() ?? 0)), female ? 1 : 0),
+    wars: () => (getPref('townPolitics') !== false ? townPolitics?.roads.wars() ?? [] : []).map((w) => ({ ...w, from: livingTownAt(w.pa.x, w.pa.y), to: livingTownAt(w.pb.x, w.pb.y) })),
+    level: () => effectiveLevel(playerEntity), gold: () => totalGoldAmount(playerEntity), pay: (n) => { if (totalGoldAmount(playerEntity) < n) return false; deductGold(playerEntity, n); return true; }, give: (n) => addGoldPieces(playerEntity, n),
+    speech: () => Math.max(skillValue(playerEntity, SKILLS.Streetwise), skillValue(playerEntity, SKILLS.Etiquette)), sneaking: () => !!(player.isSneaking || player.isCrouching), busy: () => townTalk.overlayActive || !!modes?.overlayHeld,
+    choose: (lines, options) => townTalk.showOverlay(new ChoiceWindow({ lines, options })), say: (s) => townTalk.say(s, 6),
+    beaten: (trip) => townPolitics?.roads.beaten(trip.title, [trip.from, trip.to].map((q) => `${q.px},${q.py}`)), armyHit: (a) => townPolitics?.roads.hit(a) ?? 0,
+  })) : null);
   const livingRoadsOf = () => (livingRoads ??= createLivingRoads({
     world: livingTripWorld, mpm: PERSON_MOVE_SPEED / livingBaseRate(), clock: skyMinutes, baseRate: livingBaseRate,
     sceneOf: (nx, nz) => tvSceneOf(nx, nz, 0),
@@ -5343,6 +5358,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     sprites: createTravellerSprites({ renderer, getTexture, uploadRecordFrame, living: _livingRoadsDoor }),
     teams: createRoadTeams({ renderer, presentation: () => hcc.presentation, collider: () => collider, horses3d: mwViewHorseRig }),   // COATS3D: their horses 3D on the Morrowind lane   // LW10: the wagon trains, with Horse Cart and Cargo's own pieces
     memo: _livingTripMemo, relations: () => livingRelations, playerName: () => playerEntity.name ?? '', weather: () => weather,
+    bands: roadBandsOf(),   // GANGS: the outlaws and the armies on the road
     foeName: livingFoeWord,   // LW4: what besets a party, on its mark
     slay: livingRoadSlay,   // LW7: a traveller struck down - the hand's turn; LW11: and the road's report of it
     robbed: (tripId) => caravanHostOf().robbed(tripId),   // LW11: a caravan this character robbed carries a quarter
@@ -5380,6 +5396,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       relations: () => livingRelations,
       slay: livingRoadSlay, killed: livingKilled, died: livingDied,   // AUDIT FB1025i D2: a stood foe another hand cut down is killed, never the player's slain (no report)
       deadAt: livingDeadAt,   // AUDIT-B4: one a hand took is never stood again (the roads' parties are read once a second)
+      raider: (res, trip, far) => roadBandsOf()?.raider(res, trip, far) ?? null, fell: (res, trip, t, mine) => roadBandsOf()?.fell(res, trip, t, mine) ?? false,   // GANGS
       fighting: () => hccThreats().some((q) => Math.hypot(q[0] - player.pos[0], q[2] - player.pos[2]) <= FIGHT_NEAR_M),
       say: (text) => townTalk.say(text),
       door: _livingRoadsDoor,
@@ -7124,7 +7141,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     get hccGroundMoved() { return hccGroundMoved; },
     get labGrassField() { return labGrassField; },
     get legacyHost() { return legacyHost; },
-    get livingDangers() { return livingDangers; },
+    get livingDangers() { return livingDangers; }, get streetMind() { return streetMind; },
     get livingRelations() { return livingRelations; },
     get millParts() { return millParts; }, set millParts(v) { millParts = v; },
     get oceanHoles() { return oceanHoles; },
@@ -14341,11 +14358,11 @@ export async function bootWorld(canvas, renderer, params, status) {
   // TOWN-FIGHT: a townsperson struck, or held at a weapon's point, fights (systems/townFight.js)
   const townFight = createTownFight({
     // `placed` with no site: this screen's own quarrel - no cap, no grant, no cull, and no peer's stream
-    stand: async (type, person, pos, yaw, level) => {
+    stand: async (type, person, pos, yaw, level, ally = false) => {
       const tex = await Promise.resolve(getTexture(person.archive)).catch(() => null);   // before the body stands, so no frame shows another's
       const look = person._mwRes?.look ?? person._mwFolk?.look ?? null;   // the body the street drew them in, if it did
-      const f = await exteriorFoes.spawnFoe(type, pos, { yaw, level, gender: spriteSex(person.archive) ?? 'male',
-        ...(isOnlinePage() ? { loose: true } : { placed: true }), transient: true, eliteFoe: false, champion: null, traits: false });
+      const f = await exteriorFoes.spawnFoe(type, pos, { yaw, level, gender: spriteSex(person.archive) ?? 'male', ...(ally ? { allied: true } : {}),
+        ...(isOnlinePage() || ally ? { loose: true } : { placed: true }), transient: true, eliteFoe: false, champion: null, traits: false });
       return f ? dressTownsfolk(f, person, tex, look) : null;
     },
     take: (person) => _guardPool().find((e) => e.person === person)?.disable(),
@@ -14353,6 +14370,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     foes: () => exteriorFoes.foes,
     say: (l) => townTalk.say(l),
     playerLevel: () => effectiveLevel(playerEntity),
+    trouble: (f) => exteriorFoes.foes.some((x) => !x.dead && x !== f && x.ai?.isHostile && x.entity?.team !== 'PlayerAlly' && Math.hypot(x.ai.feet[0] - f.ai.feet[0], x.ai.feet[2] - f.ai.feet[2]) < 32),
     killed: (f, living, mine) => {
       townPolitics?.folkSlain(mine, mine ? _whoWas(living) : null);   // TOWN-POLITICS: one villager fewer
       if (living?.res && living.town?.o?.town) townPolitics?.noteAutonomyDeath?.(`${living.town.o.town.px},${living.town.o.town.py}`, living.res);
@@ -26869,7 +26887,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     take: (n) => { let left = n; for (const it of _foods()) { if (left <= 0) break; const g = Math.min(left, Math.max(1, it.stackCount ?? 1)); left -= g; if ((it.stackCount ?? 1) > g) it.stackCount -= g; else playerEntity.items.splice(playerEntity.items.indexOf(it), 1); } return n - left; } };
   townPolitics = citySolo || privateHost ? createTownPolitics({
     watch: () => downfall?.watch() ?? [], sagas: () => getPref('worldStory') !== false, story: () => getPref('worldStory') !== false, date: (d) => dateFromClassicMinutes(d * 1440 + 720), food: _storyFood,   // THE ANNALS
-    solo: citySolo, on: () => getPref('townPolitics') !== false, day: () => Math.floor(skyMinutes() / 1440), minute: () => skyMinutes() % 1440, places: _townPlaces,
+    guards: () => (getPref('squad') !== false ? squadDesk?.guards() ?? 0 : 0), solo: citySolo, on: () => getPref('townPolitics') !== false, day: () => Math.floor(skyMinutes() / 1440), minute: () => skyMinutes() % 1440, places: _townPlaces,
     here: () => ((modes?.mode ?? 'exterior') !== 'dungeon' && playerSpawned && _musicInLocationRect() ? (({ x, y }) => ({ px: x, py: y }))(playerTravelPixel()) : null),
     outdoors: () => cityStreet() && walkMode && !wildTravelling() && !travelOptions?.isTravelActive, busy: () => townTalk.overlayActive,
     region: () => _questRegionIndex() ?? -1, regionName: (r) => REGION_NAMES[r] ?? 'the Iliac Bay', rulesRegion: (r) => lordOf() != null && lordOf() === r, ruler: (r) => { if (!townTalk.factionDict) Promise.resolve(townTalk.ensureFactions?.()).catch(() => {}); const id = crownRulerFactionId(townTalk.factionDict, r); return id == null ? null : townTalk.factionDict.get(id)?.name ?? null; },
@@ -26944,6 +26962,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     window: (ctrl) => { if (!isEnhanced()) return null; const w = createTownHallWindow(ctrl); return _creatorShow(w) === false ? null : w; },
     choose: (lines, options) => _creatorShow(new ChoiceWindow({ lines, options: options.map((x, i) => ({ code: i === options.length - 1 ? 'Escape' : `Digit${i + 1}`, label: x.label, action: x.onPick })) })),
     say: (text) => { townTalk.say(text, 6); }, level: () => effectiveLevel(playerEntity), minutes: () => Math.floor(playerTicker.ownMinutes),
+    stood: (c, rec, fresh) => { if (getPref('squad') !== false) squadDesk?.stood(c, rec, fresh); }, healPace: () => (getPref('squad') !== false ? squadDesk?.healPace() ?? 1 : 1),   // THE SQUAD
     randomName: (seed, female) => residentName(seed, getNameBankOfRegion(_questRegionIndex() ?? 0), female ? 1 : 0),
     catalogue: createCatalogue({ blocks, radius: creatorScanDeps({ blocks, arch, getTexture }).modelRadius, caption: (a, r) => { const c = pipeline.flatsFile?.()?.caption(a, r) ?? null; return c ? c.charAt(0).toUpperCase() + c.slice(1) : null; } }),
   }) : null;
@@ -26983,7 +27002,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   const openCommand = () => { if (!playerSpawned) return; if (!_cmdOutside()) { townTalk.say(t('dff.cmd.outside', 'You command your horse and soldiers under the open sky, on your own feet or in the saddle.'), 6); return; } _cmdOpen = !_cmdOpen; _cmdIn = 0; };
   window.addEventListener('keydown', (e) => { if (e.code === 'Command' && !e.repeat && !townTalk.overlayActive && !modes?.overlayHeld) openCommand(); });
   window.addEventListener('dff-do', (e) => { const act = /** @type {any} */ (e).detail; if (!playerSpawned || typeof act !== 'string') return; e.preventDefault(); if ((modes?.mode ?? 'exterior') === 'exterior') townTalk.closeOverlay(); else modes?.closeWindow?.(modes?.topWindow?.());
-    setTimeout(() => { if (act === 'command') { _cmdOpen = false; if (dwemerDesk) dwemerDesk.open = false; openCommand(); } else if (act === 'dwemer') { if (dwemerDesk) dwemerDesk.open = false; openDwemer(); } else if (act.startsWith('mode:')) setInteractionMode(act.slice(5)); else /** @type {any} */ (globalThis).__dffPress?.(act); }, 120); });
+    setTimeout(() => { if (act === 'squad') openSquad(); else if (act === 'command') { _cmdOpen = false; if (dwemerDesk) dwemerDesk.open = false; openCommand(); } else if (act === 'dwemer') { if (dwemerDesk) dwemerDesk.open = false; openDwemer(); } else if (act.startsWith('mode:')) setInteractionMode(act.slice(5)); else /** @type {any} */ (globalThis).__dffPress?.(act); }, 120); });
   window.addEventListener('dff-creator', (e) => { if (!creator || !playerSpawned) return; e.preventDefault(); if ((modes?.mode ?? 'exterior') === 'exterior') townTalk.closeOverlay(); else modes?.closeWindow?.(modes?.topWindow?.()); setTimeout(() => creator?.open(), 60); });   // the settings page's own button
   // PERK TREES (systems/perks/): the character's perks, anywhere a window may stand
   const perkDesk = createPerkDesk({ me: () => playerEntity, on: perksOn, changed: perksChanged, tell: (text) => townTalk.say(text, 6), say: (text) => perkDesk.say(text),
@@ -26992,6 +27011,61 @@ export async function bootWorld(canvas, renderer, params, status) {
   const openPerks = () => { if (playerSpawned && !townTalk.overlayActive && !modes?.overlayHeld) perkDesk.open(); };
   window.addEventListener('keydown', (e) => { if (e.code === 'Perks' && !e.repeat) openPerks(); });
   window.addEventListener('dff-perks', (e) => { if (!playerSpawned) return; e.preventDefault(); if ((modes?.mode ?? 'exterior') === 'exterior') townTalk.closeOverlay(); else modes?.closeWindow?.(modes?.topWindow?.()); setTimeout(openPerks, 60); });   // the settings' and the character page's own button
+  // THE SQUAD (systems/squad/): the followers hired, armed and set to work, and the page of who is on the roads
+  const _roadList = () => {
+    const here = playerSpawned ? state.worldCoords(player.pos) : null, now = skyMinutes(), out = [];
+    if (!here || !livingWorldOn()) return { list: out, track: roadRecord().track };
+    const px = Math.floor(here.x / 32768), py = 499 - Math.floor(here.z / 32768), parties = [...(livingRoads?.parties() ?? [])], seen = new Set(parties.map((p) => p.trip.id));
+    if (squadDesk?.watcher()) for (const p of roadBandsOf()?.near(px, py, now, 12) ?? []) if (!seen.has(p.trip.id)) parties.push(p);
+    for (const { trip } of parties) {
+      const at = partyAt(trip, now), men = membersAt(trip, now);
+      if ((at.phase !== 'out' && at.phase !== 'back') || at.inn || at.x == null || !men.length) continue;
+      out.push({ id: trip.id, label: partyLabel({ ...trip, party: men }), kind: trip.kind, east: (at.x - here.x) / 40, north: (at.z - here.z) / 40, n: men.length, mine: trip.raid || trip.army?.foe ? 'foe' : trip.army?.own ? 'own' : '', at: [at.x, at.z] });
+    }
+    return { list: out, track: roadRecord().track };
+  };
+  const _armsOf = (it) => it && it.equipSlot == null && (it.group === 'Weapons' || it.group === 'Armor') && it.templateIndex !== 131 && !it.questItem && !it.questUID;
+  squadDesk = citySolo || privateHost ? createSquadDesk({
+    on: () => getPref('squad') !== false, desk: () => creator?.squad ?? null, day: () => Math.floor(skyMinutes() / 1440), level: () => effectiveLevel(playerEntity),
+    town: () => { const at = (modes?.mode ?? 'exterior') !== 'dungeon' && playerSpawned && _musicInLocationRect() ? playerTravelPixel() : null, q = at ? livingTownAt(at.x, at.y) : null; return q ? { k: `${at.x},${at.y}`, name: q.name, size: (q.blocks | 0) * 60 } : null; },
+    person: (seed, female) => residentName(seed, getNameBankOfRegion(Math.max(0, _questRegionIndex() ?? 0)), female ? 1 : 0),
+    gold: () => totalGoldAmount(playerEntity), pay: (n) => { if (totalGoldAmount(playerEntity) < n) return false; deductGold(playerEntity, n); return true; }, give: (n) => addGoldPieces(playerEntity, n),
+    gear: { list: () => (playerEntity.items ?? []).filter(_armsOf), take: (it) => { const i = playerEntity.items?.indexOf(it) ?? -1; if (i < 0) return null; playerEntity.items.splice(i, 1); computeEntityMods(playerEntity); return it; }, give: (it) => { delete it.equipSlot; addItem((playerEntity.items ??= []), it); }, name: (it) => itemLongName(it) },
+    meat: (n) => { for (let i = 0; i < n; i++) playerEntity.items.push(createSurvivalItem(538)); },
+    mend: (share) => { for (const it of playerEntity.items ?? []) if (it.equipSlot != null && it.maxCondition > 0 && it.currentCondition < it.maxCondition) it.currentCondition = Math.min(it.maxCondition, Math.round(it.currentCondition + it.maxCondition * share)); },
+    bodies: () => madeAshore.bodies().map((rec) => ({ rec, c: creator?.squad.crew().find((c) => `made:${c.i}` === rec.companion) ?? null })), me: () => (playerSpawned ? { feet: player.feetAt(), entity: playerEntity } : null),
+    foes: () => ((modes?.mode ?? 'exterior') === 'exterior' ? exteriorFoes.foes : modes?.dungeonCtx?.foes ?? []), roads: _roadList, track: (id) => { roadRecord().track = id; },
+    wear: (rec, weapon, armour) => {
+      const e = rec.entity;
+      if (weapon) { e.weapon = weapon; const slots = equipTableOf(e); slots[EQUIP_SLOTS.RightHand] = weapon; }
+      if (armour.length) { const v = enemyArmorValues(e, armour.map((it) => ({ item: it, piece: it.templateIndex, material: it.material, shield: it.templateIndex >= 109 && it.templateIndex <= 112 }))); e.armorValues = (e.armorValues ?? v).map((x, i) => Math.min(x, v[i] ?? x)); }
+    },
+    window: (ctrl) => { if (!isEnhanced()) return null; const w = createTownHallWindow(ctrl); return _creatorShow(w) === false ? null : w; }, say: (s) => townTalk.say(s, 6),
+  }) : null;
+  const openSquad = (tab) => { if (playerSpawned && !townTalk.overlayActive && !modes?.overlayHeld) squadDesk?.open(tab); };
+  window.addEventListener('keydown', (e) => { if (e.code === 'Squad' && !e.repeat) openSquad(); });
+  registerCommand('squad', 'Opens the squad page, or the roads page', 'squad [hire | road]', (args) => { const w = String(args?.[0] ?? ''); setTimeout(() => openSquad(['hire', 'road'].includes(w) ? w : undefined), 60); return 'The squad.'; });
+  registerCommand('gang', 'Puts you on the road by the nearest travelling group', 'gang [caravan | army | patrol]', (args) => {
+    const kind = { caravan: 'merchant', army: 'army', patrol: 'patrol' }[String(args?.[0] ?? '')] ?? 'gang', l = _roadList().list.filter((x) => x.kind === kind).sort((a, b) => Math.hypot(a.east, a.north) - Math.hypot(b.east, b.north))[0];
+    if (!l) return `No ${kind} on the roads near here now.`;
+    roadRecord().track = l.id; return `${l.label}: ${Math.round(Math.hypot(l.east, l.north))} m off, marked on your compass.`;
+  });
+  // THE STREET'S MIND (systems/livingWorld/streetMind.js): the townspeople about rain, a fight, a rescue, the fallen
+  let _fellMine = 0, _rallySaid = -1e9; registerPlayerKillListener('street-mind', () => { _fellMine++; });
+  streetMind = citySolo || privateHost ? createStreetMind({
+    on: () => getPref('streetMind') !== false && ownWorld(), weather: () => weather, armed: () => walkMode && !weaponRig.playerWeapon.sheathed, yaw: () => cam.yaw, title: () => String(playerEntity.name || t('dff.mind.friend', 'friend')).split(' ')[0], won: () => _fellMine,
+    bodies: (town) => exteriorFoes.foes.concat(cityGuards.guards).filter((f) => f.dead && f.corpse && !f.essential && (f.townsfolk || f.livingFrom)).map((f) => { const p = livingLocalOf(town, f.ai.feet); return p ? [p[0], p[2], f.entity?.name ?? ''] : null; }).filter(Boolean),
+    fighters: () => townFight.allies(),
+    rally: (row, town) => {
+      const b = [...built.values()].find((x) => x.population === town);   // asked in the street's own turn, while the list of who is on it is being made: the place is read off the town
+      if (!b?.locOrigin || row.person.guard) return false;
+      const tr = state.pixelTranslation(b.px, b.py), q = row.person.pos;
+      townFight.rally({ person: row.person, pos: [q[0] + b.locOrigin[0] + tr[0], q[1] + tr[1], q[2] + b.locOrigin[2] + tr[2]], yaw: row.person.facingYaw ?? row.person.yaw ?? 0 }).then((f) => { if (f && performance.now() - _rallySaid > 20000) { _rallySaid = performance.now(); townTalk.say(t('dff.mind.rally', '{name}: "Not in my town!"', { name: f.entity.name }), 4); } }).catch((x) => console.warn('[street] rally', x?.message ?? x));
+      return true;
+    },
+    liked: (town) => { const q = town.o.town; return q ? townPolitics?.standing?.(`${q.px},${q.py}`) ?? 0 : 0; },
+    gift: () => { const it = createSurvivalItem([535, 536, 537][Math.floor(Math.random() * 3)]); if (!it) return null; playerEntity.items.push(it); return itemLongName(it); },
+  }) : null;
   registerPlayerKillListener('town-politics', townPolitics ? (entity) => { if (entity?.mobileType === MOBILE_TYPES.Knight_CityWatch) townPolitics?.guardSlain(); else townPolitics?.foeSlain(); } : null);
   window.addEventListener('keydown', (e) => { if (e.code === 'TownHall' && !e.repeat && playerSpawned && !townTalk.overlayActive && !modes?.overlayHeld) { if ((modes?.mode ?? 'exterior') === 'exterior') townPolitics?.open(); else townTalk.say(t('dff.town.outside', 'Go out into the street first.'), 5); } });
   // DWEMER MODE (systems/dwemer/): the devices off fallen Dwemer machines, on Command Mode's bar - never on a public server
@@ -28903,6 +28977,18 @@ export async function bootWorld(canvas, renderer, params, status) {
    *  partyCompassPoints) - the bodies the maps mark where they stand, and the rest where their poses say: the leader's
    *  own feet (`wx`,`wz`), else the middle of their map pixel (the pixel's terrain spans TERRAIN_SIZE from its
    *  translation, as gateSceneXZ reads it). Out of a party, none. */
+  /** THE ROADS: the group the player tracks, on the compass beside the party. */
+  let _trackAt = 0, _trackGone = 0;
+  const _trackPoint = (points) => {
+    const id = roadRecord().track;
+    if (!id || _mode() !== 'exterior' || !livingRoads) return points;
+    const p = livingRoads.parties().find((x) => x.trip.id === id), at = p ? partyAt(p.trip, skyMinutes()) : null, now = performance.now();
+    if (!at || at.x == null || (at.phase !== 'out' && at.phase !== 'back')) { _trackGone ||= now; if (now - _trackGone > 8000) { roadRecord().track = null; _trackGone = 0; townTalk.say(t('dff.sq.lost', 'You have lost their trail.'), 5); } return points; }
+    _trackGone = 0;
+    const s = state.localFromWorld(at.x, at.z), d = Math.hypot(s[0] - player.pos[0], s[1] - player.pos[2]);
+    if (d < 180 && now - _trackAt > 60000) { _trackAt = now; townTalk.say(t('dff.sq.close', '{who}: {n} m ahead.', { who: partyLabel({ ...p.trip, party: membersAt(p.trip, skyMinutes()) }), n: Math.round(d / 10) * 10 }), 4); }
+    return [...(points ?? []), s];
+  };
   const partyCompass = () => (social?.party ? partyCompassPoints({
     bodies: partyOnMaps, others: social.others().filter((m) => !m.peers?.some((id) => _hiddenPeers.has(id))), here: playerTravelPixel(),   // AUDIT C4: a concealed mate is no mark - the leader's own feet (`wx`) followed them
     fromWorld: (wx, wz) => state.localFromWorld(wx, wz),
@@ -36833,6 +36919,7 @@ const _grassEyeScratch = new Float32Array(3);
     if (navalOn() && hccActionPressed('ShotCycle')) naval?.cycleShot?.(1);   // SHOT-KINDS: the guns' load, from its key (at a helm with guns - the host's own test)
     shipFlags.frame();   // SHIP-COLOURS: the flags flown this frame, and the pennants they replace
     if (creator && playerSpawned) { try { creator.frame(dt); } catch (e) { console.warn('[creator] frame', e?.message ?? e); } }   // CREATOR: in every mode
+    if (squadDesk && playerSpawned && !gamePaused()) { try { squadDesk.frame(dt); } catch (e) { console.warn('[squad] frame', e?.message ?? e); } }   // THE SQUAD
     if (downfall && playerSpawned && !gamePaused()) { try { downfall.frame(dt); } catch (e) { console.warn('[downfall] frame', e?.message ?? e); } }
     if (orchard && playerSpawned && !gamePaused()) { try { orchard.frame(dt); } catch (e) { console.warn('[fruit] frame', e?.message ?? e); } }
     if (wildAnimals && playerSpawned && !gamePaused()) { try { wildAnimals.frame(dt); wildHunt?.frame(dt); } catch (e) { console.warn('[animals] frame', e?.message ?? e); } }   // WILD ANIMALS
@@ -40389,6 +40476,7 @@ const _grassEyeScratch = new Float32Array(3);
           sd: sdCompassMark(),   // SD2c: a found Super dungeon on the compass, while the player stands within SD_COMPASS_M of it
           quest: vendorCompassMark() ?? townQuestCompassMark() ?? questCompassMark(),   // GUIDE5: the tracker's quest's place on the compass, on the street; HOME-VENDOR: a trader's waypoint first, while it is set; GUIDE8: the Town tier's building, in its town
           party: partyCompass(),   // COMPASS-PARTY: the party's marks - the bodies drawn here, the rest where their poses say
+          ...(roadRecord().track ? { party: _trackPoint(partyCompass()) } : {}),   // THE ROADS: and the group the player tracks
           ships: navalOn() && _mode() === 'exterior' ? naval?.compassShips() ?? null : null, boats: csaRuntime && _mode() === 'exterior' ? boatCompassPoints(csaRuntime.AllBoats, csaBoatUnderMe(), enchantFeet(), state, TERRAIN_SIZE) : null,   // AUDIT NAV1 (the helm): the sea's ships on the compass; BOAT-MARK: my own boats, from anywhere on the street (under the travel view too), the one at my helm left out
           nodes: professionMarks(),   // NODE-MARKS: every profession's nodes near (PROF2: a Prospector's veins within 500 m since MINE-PERKS, PROF0 3.3); PROF7: a Tracker's animals within 100 m
           extraNodes: _mode() === 'exterior' ? (extraNodeCompassPoints(miniDungeonsHost?.compassMarks?.(enchantFeet())) ?? null) : null,

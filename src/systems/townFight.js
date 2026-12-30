@@ -98,7 +98,7 @@ export function dressPeerTownsfolk(foes, { find, texture, look }) {
  * The host's half. `stand(mobileType, person, pos, yaw, level)` stands the foe (or null); `take(person)` the body off the
  * street; `remove(f)` a foe gone with no body; `foes()` the pool; `killed(f)` one the player cut down, told once.
  */
-export function createTownFight({ stand, take, remove, foes, killed, say, playerLevel, rand = Math.random }) {
+export function createTownFight({ stand, take, remove, foes, killed, say, playerLevel, trouble = () => false, rand = Math.random }) {
   const pending = new Set();
   /** @type {{ f: any, living: any, calm: number }[]} */
   const standing = [];
@@ -134,6 +134,28 @@ export function createTownFight({ stand, take, remove, foes, killed, say, player
     }
   }
 
+  /** THE STREET'S MIND: one of the brave runs to a fight in the street, on the player's side; back to their day when it is over. */
+  async function rally({ person, pos, yaw = 0 }) {
+    if (pending.has(person)) return null;
+    pending.add(person);
+    try {
+      const living = person.living ?? null, level = townFighterLevel(playerLevel()) + 1;
+      const f = await stand(TOWN_FIGHTERS[Math.floor(rand() * TOWN_FIGHTERS.length)], person, pos, yaw, level, true);
+      if (!f) return null;
+      const name = townFighterName(person);
+      f.townsfolk = true; f.townAlly = true;
+      f.entity.name = name; f.entity.properName = name;
+      f.entity.maxHealth = f.entity.health = townFighterHealth(level, rand) + 10;
+      f.essential = essentialOn();
+      if (f.essential) lastBreath(f.entity);
+      take(person);
+      living?.town?.lend?.(living.res);
+      if (living?.res?.id != null) f.livingFrom = { id: living.res.id };
+      standing.push({ f, living, calm: 0 });
+      return f;
+    } finally { pending.delete(person); }
+  }
+
   /** One beat: how the ones standing ended. */
   function step(playerFeet) {
     const pool = foes();
@@ -141,8 +163,12 @@ export function createTownFight({ stand, take, remove, foes, killed, say, player
       const { f, living } = standing[i];
       const here = pool.includes(f);
       const beaten = f.essential && !f.dead && f.entity.health <= 1;
-      if (beaten) { say(t('townfight.yield', '{name} yields. You cannot kill them.', { name: f.entity.name })); if (here) remove(f); }
-      if (here && !f.dead && !beaten) {
+      if (beaten) { say(f.townAlly ? t('townfight.down', '{name} is down, and crawls to safety.', { name: f.entity.name }) : t('townfight.yield', '{name} yields. You cannot kill them.', { name: f.entity.name })); if (here) remove(f); }
+      if (here && !f.dead && !beaten && f.townAlly) {
+        standing[i].calm = trouble(f) ? 0 : standing[i].calm + 1;
+        if (standing[i].calm < 200) continue;
+        remove(f);
+      } else if (here && !f.dead && !beaten) {
         const d = Math.hypot(f.ai.feet[0] - playerFeet[0], f.ai.feet[2] - playerFeet[2]);
         if (f.companion != null || d <= (f.ai.isHostile ? FIGHT_LEAVE_M : CALM_LEAVE_M)) continue;
         remove(f);
@@ -174,5 +200,5 @@ export function createTownFight({ stand, take, remove, foes, killed, say, player
     }).catch((e) => console.error('[townfight]', e));
   }
 
-  return { provoke, step, threaten, standing: () => standing.map((s) => s.f) };
+  return { provoke, rally, allies: () => standing.filter((s) => s.f.townAlly).length, step, threaten, standing: () => standing.map((s) => s.f) };
 }
