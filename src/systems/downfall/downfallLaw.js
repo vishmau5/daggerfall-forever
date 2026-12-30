@@ -44,7 +44,7 @@ export const fresh = () => ({ v: 1, cap: /** @type {any} */ (null), stash: /** @
 export function clean(/** @type {any} */ r) {
   const s = fresh();
   if (!isObj(r)) return s;
-  if (isObj(r.cap) && typeof r.cap.by === 'string') s.cap = { by: r.cap.by.slice(0, 60), sort: r.cap.sort === 'orc' ? 'orc' : 'person', px: int(r.cap.px), py: int(r.cap.py), d: int(r.cap.d), n: clamp(int(r.cap.n, 2), 1, 5), tries: clamp(int(r.cap.tries), 0, 9), ransom: Math.max(0, int(r.cap.ransom)), ...(typeof r.cap.e === 'string' ? { e: r.cap.e.slice(0, 40) } : {}) };
+  if (isObj(r.cap) && typeof r.cap.by === 'string') s.cap = { by: r.cap.by.slice(0, 60), sort: r.cap.sort === 'orc' ? 'orc' : 'person', px: int(r.cap.px), py: int(r.cap.py), d: int(r.cap.d), n: clamp(int(r.cap.n, 2), 1, 5), tries: clamp(int(r.cap.tries), 0, 9), ransom: Math.max(0, int(r.cap.ransom)), ...(typeof r.cap.e === 'string' ? { e: r.cap.e.slice(0, 40) } : {}), ...(Array.isArray(r.cap.n3) && r.cap.n3.length === 3 && r.cap.n3.every(Number.isFinite) ? { n3: r.cap.n3.map(Number), yaw: r.cap.yaw === 90 ? 90 : 0, cage: !!r.cap.cage } : {}) };
   s.stash = items(r.stash); s.gold = Math.max(0, int(r.gold)); s.last = int(r.last, -99);
   if (isObj(r.thief) && typeof r.thief.n === 'string') s.thief = { n: r.thief.n.slice(0, 60), t: int(r.thief.t, M.Thief), items: items(r.thief.items), gold: Math.max(0, int(r.thief.gold)), k: typeof r.thief.k === 'string' ? r.thief.k.slice(0, 12) : null, d: int(r.thief.d), at: int(r.thief.at), ...(typeof r.thief.e === 'string' ? { e: r.thief.e.slice(0, 40) } : {}) };
   if (isObj(r.wound) && Number.isInteger(r.wound.u)) s.wound = { u: r.wound.u };

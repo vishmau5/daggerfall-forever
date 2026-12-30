@@ -16,7 +16,7 @@ const WOUND = 'downfall';
 export function createDownfall(d) {
   const roll = d.roll ?? Math.random, S = D.record, on = () => d.on();
   let loads = -1, look = 0, asked = false, asking = false, standing = false, t0 = 0, quiet = 0;
-  let camp = /** @type {{ foes: any[], at: number[], alarm: boolean } | null} */ (null), duel = /** @type {any} */ (null);
+  let camp = /** @type {{ foes: any[], alarm: boolean } | null} */ (null), duel = /** @type {any} */ (null);
   const flat = (/** @type {number[]} */ a, /** @type {number[]} */ b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
   const write = (/** @type {string} */ kind, /** @type {any} */ x, /** @type {string|undefined} */ c = undefined) => d.write?.(kind, { foe: d.name(), ...x }, c) ?? undefined;
   const lost = (/** @type {any} */ f) => !f || !d.inPool(f);
@@ -98,7 +98,12 @@ export function createDownfall(d) {
   async function pitch() {
     const c = S().cap; if (!c || camp || standing) return;
     standing = true;
-    const made = { foes: /** @type {any[]} */ ([]), at: [...d.feet()], alarm: false }, n = loads, kinds = c.sort === 'orc' ? ORCS : BAND;
+    if (!c.n3) {   // where it is: land for the cage if there is any, and the prisoner in it
+      const g = d.site?.(c.sort === 'orc') ?? null, at = g?.n ?? d.toNatives([...d.feet()]);
+      c.n3 = [at[0], at[1], at[2]]; c.yaw = g?.yaw ?? 0; c.cage = !!g;
+    } else if (c.cage) d.stands?.({ n: c.n3, yaw: c.yaw, orc: c.sort === 'orc' });
+    if (c.cage) d.cell?.();
+    const made = { foes: /** @type {any[]} */ ([]), alarm: false }, n = loads, kinds = c.sort === 'orc' ? ORCS : BAND;
     try {
       for (let i = 0; i < c.n; i++) {
         const f = await d.stand({ mobileType: kinds[i % kinds.length], minDistance: 4, maxDistance: 10, lineOfSightCheck: false, spawn: { level: Math.max(1, d.level() - 1), champion: null, eliteFoe: false, traits: false, transient: true } });
@@ -136,8 +141,8 @@ export function createDownfall(d) {
     const rows = /** @type {[string, () => void][]} */ ([
       [t('dff.df.mSlip', 'Wait for the dark and slip away ({n} in 100)', { n: pal ? 100 : slip }), () => {
         d.untilNight();
-        if (pal) { free('dfrescue'); d.say(t('dff.df.rescue', 'Somebody cuts the rope in the dark. "Quiet," says {who}. "I told you I would come." Your pack is on their shoulder.', { who: pal })); return; }
-        if (roll() * 100 < slip) { const kept = roll() * 100 < slip * 0.6; free('dfescaped', kept); d.say(kept ? t('dff.df.slippedAll', 'You work the rope loose, lift your pack from beside a sleeping guard, and walk away.') : t('dff.df.slipped', 'You work the rope loose and crawl into the dark. Your things are still by the fire.')); if (!kept) d.say(whereIs()); }
+        if (pal) { free('dfrescue'); d.away?.(); d.say(t('dff.df.rescue', 'Somebody cuts the rope in the dark. "Quiet," says {who}. "I told you I would come." Your pack is on their shoulder.', { who: pal })); return; }
+        if (roll() * 100 < slip) { const kept = roll() * 100 < slip * 0.6; free('dfescaped', kept); d.away?.(); d.say(kept ? t('dff.df.slippedAll', 'You work the rope loose, lift your pack from beside a sleeping guard, and walk away.') : t('dff.df.slipped', 'You work the rope loose and crawl into the dark. Your things are still by the fire.')); if (!kept) d.say(whereIs()); }
         else caught(t('dff.df.caught', 'A branch breaks under your knee. They drag you back and beat you for it.')); }],
       [t('dff.df.mFight', 'Break loose, grab a blade and fight all {n}', { n: camp?.foes.filter((f) => !f.dead).length ?? c.n }), () => { d.arm(); alarm(); d.say(t('dff.df.fight', 'You tear free and snatch a blade from the ground!')); }],
       [t('dff.df.mTalk', 'Talk them round ({n} in 100)', { n: talk }), () => {
@@ -148,12 +153,12 @@ export function createDownfall(d) {
     if (bank >= c.ransom) rows.unshift([t('dff.df.mPay', 'Send to your bank for the ransom: {n} gold', { n: c.ransom }), () => { if (!d.payBank(c.ransom)) { again(); return; } S().gold = 0; free('dfransom'); d.say(t('dff.df.paid', 'The gold comes by evening. {who} counts it twice, cuts the rope, and gives you your pack.', { who: c.by })); }]);
     d.choose([t('dff.df.held', '{who} holds you for a ransom of {n} gold.', { who: c.by, n: c.ransom }), ...(bank < c.ransom ? [t('dff.df.noBank', 'You have {n} in the bank. It is not enough.', { n: bank })] : []), ...(pal ? [t('dff.df.palNear', 'Between the trees you think you see {who}.', { who: pal })] : [])],
       [...rows.map(([label, action], i) => ({ code: `Digit${i + 1}`, label: `${i + 1} - ${label}`, action: act(action) })),
-        { code: 'Digit0', label: `0 - ${t('dff.df.mWait', 'Look around first')}`, action: () => { asking = false; quiet = 20; d.say(t('dff.df.watch', 'They are not all watching. If you go far enough without being seen, you are free. Your pack stays here.')); } }]);
+        { code: 'Digit0', label: `0 - ${t('dff.df.mWait', 'Look around first')}`, action: () => { asking = false; quiet = 20; d.say(t('dff.df.watch', 'They did not even lock you in. If you go far enough without being seen, you are free. Your pack stays here.')); } }]);
   }
   function prisoner(/** @type {number} */ step) {
     const c = S().cap, day = d.day();
     if (!camp) { if (day - c.d > 30) { free('dfescaped', false); return; } pitch().catch(() => {}); return; }
-    const live = camp.foes.filter((f) => !f.dead && !lost(f)), off = flat(d.feet(), camp.at);
+    const live = camp.foes.filter((f) => !f.dead && !lost(f)), off = flat(d.feet(), d.fromNatives(c.n3) ?? d.feet());
     if (!live.length) { if (!camp.foes.length && (t0 += step) < 20) { camp = null; return; } const by = c.by; free('dfbroke'); d.say(t('dff.df.won', '{who} and the rest are down. Your pack is by the fire, and everything is in it.', { who: by })); t0 = 0; return; }
     if (off > FLED || (off > WAY && !camp.alarm)) { const by = c.by; free('dfescaped', false); d.say(t('dff.df.ran', 'Nobody is behind you any more. {who} still has your things.', { who: by })); d.say(whereIs()); return; }
     if (!camp.alarm) {

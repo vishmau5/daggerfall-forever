@@ -1579,6 +1579,14 @@ export function createTownPolitics(o) {
     },
     /** THE SAGAS (townSagas.js): what one of the town says of the player before anything else. */
     memory: (/** @type {number} */ seed, /** @type {string|null} */ home) => (o.on() && at ? sagas.word(at, seed, home) : null), get sagas() { return sagas; },
+    /** STORY SCENES (scenes/storyScenesHost.js): how a settlement looks for the state it is in: { look, seed, fresh }, or null. */
+    look: (/** @type {string} */ k) => {
+      if (!o.on() || !annals?.on() || !place(k) || isWild(k)) return null;
+      const w = rec(k)?.ws, d = today();
+      if (w) return { look: w.s, seed: L.seedOf(/** @type {L.Place} */ (place(k))) ^ w.d, fresh: false };
+      const e = S().an.ev.findLast((/** @type {any} */ x) => x.k === k && d - x.d <= 15 && ['sack', 'fell', 'youtook'].includes(x.t));
+      return e ? { look: 'burnt', seed: L.seedOf(/** @type {L.Place} */ (place(k))) ^ e.d, fresh: d - e.d <= 2 } : null;
+    },
     /** BEATEN, NOT DEAD (scenes/downfallHost.js): a town near where a thief may be found, its name, and whether the player stands in its street. */
     haunt: (/** @type {number} */ dice) => { const q = o.pixel?.(); if (!o.on() || !q) return null; const l = inRegion(o.region()).filter((p) => !p.wild).sort((a, b) => L.apart(a, q) - L.apart(b, q)).slice(0, 6); return l.length ? L.keyOf(l[dice % l.length]) : null; },
     townName: nameOf, inStreet: (/** @type {string} */ k) => at === k && street(), fiefs: () => (o.on() ? myTowns().length : 0),
@@ -1690,6 +1698,8 @@ export function createTownPolitics(o) {
       const p = /** @type {L.Place} */ (place(at));
       if (what === 'famine') { if (rec(at)?.ws) delete rec(at).ws; annals.hunger(at, today()); }
       else if (what === 'chief') annals.seize(at, today());
+      else if (what === 'burnt') { const r = rec(at); if (r?.ws) delete r.ws; annals.write('sack', { town: p.name, who: 'Orcs', by: 'the console', n: 12 }, { k: at }); }
+      else if (what === 'calm') { const r = rec(at); if (r) { delete r.ws; delete r.v; if (r.l?.ch) { delete r.l; delete r.own; delete r.od; delete r.w; } } S().an.ev = S().an.ev.filter((/** @type {any} */ e) => e.k !== at); }
       else if (what === 'empty') annals.leave(at, today());
       else if (what === 'avenger') { sagas.cast('avenger', at, { m: 1, of: o.person(77, p.region), rel: 'son' }); return sagas.face() ? 'They are here.' : 'Nobody.'; }
       else if (what === 'grateful') { sagas.cast('grateful', at, { m: 1 }); sagas.thanks(); }
