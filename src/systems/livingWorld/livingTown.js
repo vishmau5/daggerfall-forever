@@ -45,7 +45,7 @@
 import { roomMs } from '../frameRoom.js';   // FRAME-ROOM
 import { POP_RECYCLE_DISTANCE, POP_VISIBLE_RANGE, maxPopulationFor, popAllowChange } from '../town/townPopulation.js';
 import { PERSON_MOVE_SPEED } from '../../characters/mobile/mobilePerson.js';
-import { townPlaces, townPlacesSteps, exitToward, harbourDock, streetGeometry } from './places.js';
+import { townPlaces, townPlacesSteps, exitToward, harbourDock, streetGeometry, nearestNetCell } from './places.js';
 import { stepsBreathing } from '../../world/puddleMask.js';   // IC-STUTTER: OW-HITCH's runner
 import { townCensus, quarterCensus, isHome, watchShiftSize, CROWD_FROM_BLOCKS } from './census.js';
 import { isCapitalPlaceId } from '../../world/capitalLane.js';   // IC-GRAND: a capital's slice a town of quarters
@@ -53,7 +53,7 @@ import { dayPlan, entryAt, isOutdoor, walkMinutes, DAY_START_MIN, DAY_MIN, GUILD
 import { townClassOf, stillRoleOf, stillFlatOf } from './looks.js';
 import { BUILDING_TYPES } from '../../world/buildingNames.js';
 import { DIVINES } from '../guild/guildFactions.js';   // AUDIT LW-ANTICS B7: a temple's god, for its sermon
-import { NAV_CELL } from '../../world/city/cityNavigation.js';   // LW-DAWN: a berth's cell
+import { NAV_CELL, HALF_CELL } from '../../world/city/cityNavigation.js';   // LW-DAWN: a berth's cell
 import { createPathBook, pointOnLine } from './townPaths.js';
 import { spotCircles, spotRound, circleLine, circlesStands, aloneStand, aloneStands, ROUND_S, GATHER_BEAT_S, lineMinutes, ALONE_FAR_M, SPACE_M } from './meetups.js';
 import { spotIncidents, stirLine, stirLoud, smallVoice, gateWord, cutpurseRun, CHASE_M, CAUGHT_M } from './stir.js';
@@ -67,6 +67,7 @@ import { patronVisits, patronOf, PATRON_DELAY_DAYS } from './patrons.js';   // L
 import { carriedNews, reputeOf, reputeKind, regardWithRepute, heardOf } from './carried.js';   // LW16: the word carried, the character's repute
 
 const SOLDIER_CLASS = MOBILE_TYPES.Warrior;   // TOWN-POLITICS
+const GENERAL_CLASS = MOBILE_TYPES.Knight;    // TOWN-POLITICS: squad general in knightly arms
 /** AUDIT LEGACY II B2: whose household a resident is of - their own `household` when they live here beyond the census
  *  (Project Legacy's line), else their census house; null for none. */
 export const householdKeyOf = (res) => res?.household ?? (res?.home == null ? null : `H${res.home}`);
@@ -564,7 +565,7 @@ export class LivingTown {
     if (e && e.day !== day) { const o = swapDay(e, day); if (o) this._plans.set(res.id, e = o); }   // LW-DAWN: the other day, kept
     const crew = this._crewOf.get(res.id) ?? null, wk = crew ? null : this.o.workOf?.(res) ?? null;   // TOWN-POLITICS: the work their lord gave them (politics/townWorkers.js planOf)
     const auto = crew ? null : this.o.autonomyOf?.(res, day) ?? null;   // NPC-AUTONOMY: reactive needs, goals, marriages & migration
-    const autoSig = auto ? `${auto.goal}|${auto.planOverride ?? ''}|${auto.homeOverride ?? ''}|${auto.migratedAway ? 1 : 0}|${auto.deceased ? 1 : 0}` : '';
+    const autoSig = auto ? `${auto.goal}|${auto.planOverride ?? ''}|${auto.homeOverride ?? ''}|${auto.migratedAway ? 1 : 0}|${auto.deceased ? 1 : 0}|${auto.farm?.stage ?? ''}` : '';
     const effHome = auto?.homeOverride ?? res.home;
     // AUDIT LEGACY II B3: a resident whose HOME changed (Project Legacy's line moved into a house bought, or to the home
     // the player marked) is planned again at once - kept by the day alone, they slept the rest of it in the old house
@@ -602,7 +603,8 @@ export class LivingTown {
         const P = this._placesFor(homeDoor);   // IC-GRAND: its home's quarter's
         const away = (roads?.away.get(res.id) ?? []).map((w) => ({ t0: w.t0, t1: w.t1, exit: w.dock ? (this.dockSpot() ?? exitToward(P, w.yaw)) : exitToward(P, w.yaw), armed: w.armed }));   // LW5b: a passage leaves by the dock
         const resPlanned = wk ? this._atWork(res, wk) : (auto?.selfJob ? { ...res, job: auto.selfJob } : res);
-        plan = dayPlan(resPlanned, P, day, { mpm: this.o.mpm, away, home: homeDoor, watch: this._watchSize, bandOf: this._bandOf, autonomy: auto, ...this._patronsFor(res, day, P) });   // LW15: a patron's errand, a browser's
+        const patrol = wk?.as === 'soldier' ? this._patrolOpt(wk, P) : null;
+        plan = dayPlan(resPlanned, P, day, { mpm: this.o.mpm, away, home: homeDoor, watch: this._watchSize, bandOf: this._bandOf, autonomy: auto, patrol, ...this._patronsFor(res, day, P) });   // LW15: a patron's errand, a browser's
         signed = this._patronSign(res, day);   // AUDIT LW-II-2 W5: what it read of the patrons' word
       }
       e = { day, plan, roads: !!roads, home: effHome, other, sheet, wk, autoSig, ...signed };
@@ -610,6 +612,25 @@ export class LivingTown {
       this._plans.set(res.id, e);
     }
     return e.plan;
+  }
+
+  /** TOWN-POLITICS: resolve a town soldier's patrol place & optional custom street post onto the town's street net. @param {any} wk @param {any} P */
+  _patrolOpt(wk, P) {
+    let spot = null;
+    if (wk.post && Number.isFinite(wk.post.x) && Number.isFinite(wk.post.z)) {
+      const cell = this.nav && P?.net ? nearestNetCell(this.nav, P.net, P.netId, wk.post.x, wk.post.z, 24) : null;
+      if (cell) {
+        spot = {
+          key: `patrolpost:${wk.post.i}`,
+          kind: /** @type {'social'} */ ('social'),
+          cell,
+          x: cell[0] * NAV_CELL + HALF_CELL,
+          z: cell[1] * NAV_CELL + HALF_CELL,
+          yaw: 0,
+        };
+      }
+    }
+    return { place: wk.patrol ?? 'all', squadId: wk.squadId ?? null, isGeneral: !!wk.isGeneral, spot };
   }
 
   /** TOWN-POLITICS: a resident as the work given them has them: its trade, and its house where the town has one. @param {any} res @param {any} wk */
@@ -1639,7 +1660,8 @@ export class LivingTown {
       // LW3: walking to or from the road, in their gear - LW-LOOKS: and in town too, in the class their calling keeps (looks.js
       // townClassOf: one with a class of their own - the road's armed - a guild hall's own, a priest's robes); put on as the
       // uniform is, where nobody sees it, and as they were till its art is in
-      const cls = this.o.workOf?.(res)?.as === 'soldier' ? SOLDIER_CLASS : townClassOf(res);   // TOWN-POLITICS: a soldier of the lord's in arms
+      const wkNow = this.o.workOf?.(res);
+      const cls = wkNow?.as === 'soldier' ? (wkNow.isGeneral || (wkNow.rankTier ?? 0) >= 4 ? GENERAL_CLASS : SOLDIER_CLASS) : townClassOf(res);   // TOWN-POLITICS: generals & lieutenants in knightly arms, soldiers in arms
       if ((cls ?? null) !== (p.cls ?? null) && typeof p.arm === 'function' && (!row.visible || allowChange)) { if (cls == null) p.arm(null); else { const look = this.o.armOf?.(cls === res.cls ? res : { ...res, cls }) ?? null; if (look) p.arm(look); } }
       // LW-LOOKS: one keeping their place alone - a beggar at their pitch, a stall-keeper at their stall, a priest at the
       // temple's door - stands as Daggerfall's still picture of their kind (looks.js), stood where nobody sees it, as the

@@ -13602,3 +13602,163 @@ dff.autonomy.estateCount,Keluarga penghuni: {n} dari {m}
 dff.autonomy.estateInvite,Undang keluarga pemukim ({g} emas)
 dff.autonomy.estateCollect,Ambil emas kerajinan keluarga ({g} emas)
 dff.autonomy.estateRow,Keluarga {house} — {jobs}
+dff.town.ptPostN,Pos patroli #{n}
+dff.town.ptAll,Seluruh kota
+dff.town.ptGates,Gerbang kota
+dff.town.ptSquare,Alun-alun kota
+dff.town.ptMarket,Pasar & toko
+dff.town.ptTaverns,Kedai & kuil
+dff.town.ptStreets,Jalan & sudut kota
+dff.town.ptDocks,Pelabuhan & dermaga
+dff.town.ptPostFull,{town} sudah memiliki {n} pos patroli. Hapus satu terlebih dahulu.
+dff.town.ptStandIn,Berdirilah di jalanan {town} untuk menandai pos patroli.
+dff.town.ptNoStreet,Melangkahlah ke jalan yang lapang di dalam {town} untuk memasang pos patroli.
+dff.town.ptPostSet,{what} dipasang di {town}. Tugaskan prajurit atau regu untuk berpatroli di sana.
+dff.town.ptPostDel,Pos patroli #{n} dihapus.
+dff.town.ptFollowsGen,{name} mengikuti rute patroli Jenderal {gen}.
+dff.town.ptSolSet,{name} kini berpatroli di: {place}.
+dff.town.ptGenFull,{town} sudah memiliki {n} jenderal. Copot satu terlebih dahulu.
+dff.town.ptGenNew,{name} kini menjadi jenderal {town} (regu 0/{max}).
+dff.town.ptGenOff,{name} dibebastugaskan sebagai jenderal. Regunya dibubarkan.
+dff.town.ptIsGen,{name} sudah menjadi jenderal dan tidak bisa masuk regu lain.
+dff.town.ptSqFull,Regu Jenderal {name} sudah penuh ({max}/{max} prajurit).
+dff.town.ptSqAdd,{soldier} bergabung ke regu Jenderal {gen} ({n}/{max}).
+dff.town.ptSqRem,{soldier} keluar dari regu Jenderal {gen}.
+dff.town.ptSqPlace,Regu Jenderal {gen} kini berpatroli di: {place}.
+dff.town.ptGenProm,{name} mengambil alih komando regu di {town}.
+dff.town.ptRoleGen,Pangkat: Jenderal (regu {n}/{max}).
+dff.town.ptRoleMem,Regu: di bawah Jenderal {gen} ({n}/{max}).
+dff.town.ptRoleFree,Regu: belum ditugaskan.
+dff.town.ptPatrolAt,Tempat patroli: {place}.
+dff.town.ptSetPlace,Atur tempat patroli ({place})
+dff.town.ptPickSq,Di mana regu Jenderal {gen} harus berpatroli?
+dff.town.ptRelieve,Copot jabatan jenderal
+dff.town.ptLeaveSq,Keluarkan dari regu Jenderal {gen}
+dff.town.ptMakeGen,Angkat sebagai jenderal
+dff.town.ptPickSol,Di mana {name} harus berpatroli?
+dff.town.ptJoinSq,Tugaskan ke regu jenderal
+dff.town.ptPickGen,Tugaskan {name} ke regu jenderal mana?
+dff.town.ptHeading,Patroli & komando
+dff.town.ptTitle,Patroli prajurit & regu
+dff.town.ptSummary,Prajurit bertugas: {s}. Jenderal: {g} dari {gm}. Pos patroli khusus: {p} dari {pm}.
+dff.town.ptExplain,Angkat seorang jenderal dari prajuritmu untuk memimpin regu hingga {max} prajurit pada rute patroli bersama.
+dff.town.ptPlacePost,Pasang pos patroli di sini
+dff.town.ptAppoint,Angkat jenderal
+dff.town.ptChooseGen,Pilih prajurit untuk diangkat menjadi jenderal (memimpin hingga {max} prajurit):
+dff.town.ptGenerals,Jenderal & regu
+dff.town.ptGenRow,Jend. {name}
+dff.town.ptNoGen,Belum ada jenderal yang diangkat.
+dff.town.ptUnassigned,Prajurit tanpa regu ({n})
+dff.town.ptAllInSq,Semua prajurit sudah masuk regu.
+dff.town.ptNoSoldiers,Tugaskan warga sebagai prajurit terlebih dahulu di tab Penduduk.
+dff.town.ptPosts,Pos patroli khusus
+dff.town.ptRemove,Hapus
+dff.town.ptSqCard,Jenderal {name}
+dff.town.ptGenSkill,Kepemimpinan: {stars}
+dff.town.ptSqCount,Kekuatan regu: {n} dari {max} prajurit.
+dff.town.ptSquadWord,Regu
+dff.town.ptAddSol,Tugaskan prajurit ({n}/{max})
+dff.town.ptPickSolForSq,Tambahkan prajurit ke regu Jenderal {gen} ({n}/{max}):
+dff.town.ptMembers,Prajurit regu ({n}/{max})
+dff.town.ptSqEmpty,Belum ada prajurit yang ditugaskan ke regu ini.
+dff.hall.tPatrol,Patroli
+dff.town.ptGenDead,Jenderal {name} dari {town} telah gugur.
+dff.town.tabPatrol,Patroli
+dff.town.ptRkRecruit,Rekrutan
+dff.town.ptRkFootman,Prajurit
+dff.town.ptRkCorporal,Kopral
+dff.town.ptRkSergeant,Sersan
+dff.town.ptRkLieutenant,Letnan
+dff.town.ptRkGeneral,Jenderal
+dff.town.ptGearBack,{n} perlengkapan prajurit yang diberikan telah dikembalikan ke tasmu.
+dff.town.ptRkTop,{name} sudah memegang pangkat tertinggi.
+dff.town.ptPromoted,{name} naik pangkat menjadi {rank}.
+dff.town.ptRankUp,{name} dari {town} mencapai level {lv} dan naik pangkat menjadi {rank}!
+dff.town.ptLevelUp,{name} dari {town} mencapai level {lv} ({rank}).
+dff.town.ptNoPack,Tasmu tidak tersedia di sini.
+dff.town.ptBadGear,"Hanya senjata, perisai, dan zirah yang bisa diberikan kepada prajurit."
+dff.town.ptGearGiven,Memberikan {item} kepada {name}.
+dff.town.ptGearTakenAll,Mengambil kembali {n} perlengkapan dari {name}.
+dff.town.ptGearTaken,Mengambil kembali {item} dari {name}.
+dff.town.ptNoWeap,Tidak ada senjata cadangan di tasmu.
+dff.town.ptNoShield,Tidak ada perisai cadangan di tasmu.
+dff.town.ptNoArmor,Tidak ada zirah cadangan di tasmu.
+dff.town.ptPickWeap,Berikan senjata mana kepada {name}?
+dff.town.ptPickShield,Berikan perisai mana kepada {name}?
+dff.town.ptPickArmor,Berikan zirah mana kepada {name}?
+dff.town.ptRankLvGen,Pangkat: {rank} · Lv. {lv} (regu {n}/{max}).
+dff.town.ptRankLvMem,Pangkat: {rank} · Lv. {lv} · di bawah Jenderal {gen} ({n}/{max}).
+dff.town.ptRankLvFree,Pangkat: {rank} · Lv. {lv} · tanpa regu.
+dff.town.ptRecord,Catatan: {k} musuh gugur · {m} misi.
+dff.town.ptGearList,Perlengkapan: {list}.
+dff.town.ptPromoteFee,Promosikan ke {rank} ({g} emas)
+dff.town.ptPromoteFree,Promosikan ke {rank}
+dff.town.ptGiveWeap,Beri senjata
+dff.town.ptGiveShield,Beri perisai
+dff.town.ptGiveArmor,Beri zirah
+dff.town.ptTakeGear,Ambil kembali semua perlengkapan ({n})
+dff.town.ptGearHead,Senjata & zirah
+dff.town.ptXpLabel,EXP Level {lv}
+dff.town.ptLvMax,MAKS
+dff.town.ptHierarchyLine,Hierarki: {list}.
+dff.farm.cCabbage,Kubis
+dff.farm.cCarrots,Wortel
+dff.farm.cPotatoes,Kentang
+dff.farm.cCorn,Jagung
+dff.farm.stBuySeed,Membeli benih di pasar
+dff.farm.stWater,Mengambil air
+dff.farm.stPlant,Menanam benih di ladang
+dff.farm.stGrow,Menyiram & merawat tanaman
+dff.farm.stHarvest,Memanen hasil tani matang
+dff.farm.stSell,Menjual hasil panen di pasar
+dff.farm.wpStage,Bertani ({crop}): {stage}.
+dff.farm.wpStock,Benih: {sd} · Air: {wt} · Petak: {pl} · Terjual: {so} ({g}e).
+dff.farm.stCropProg,Pertumbuhan tanaman ({crop})
+dff.farm.hallLine,Petani: {f} · Petak ditanam: {p} · Benih: {sd} · Air: {wt} · Panen terjual: {so} ({g}e).
+dff.farm.chronHarvest,Para petani di {town} memanen dan menjual {n} hasil tani di pasar seharga {g} emas.
+dff.circuit.tabName,Sirkuit
+dff.circuit.toolAim,"[{tool}] Arahkan ke simpul sirkuit atau jebakan, lalu gunakan bilah atas."
+dff.circuit.placed,[Aetherium] Meletakkan {name}. Hubungkan dengan Kunci Tonal.
+dff.circuit.btnLink,Hubungkan
+dff.circuit.btnToggle,Buka/Tutup
+dff.circuit.btnUnlink,Putuskan
+dff.circuit.btnPin,Pin A/B
+dff.circuit.btnTune,Gerbang/Ch
+dff.circuit.btnDelay,Jeda
+dff.circuit.btnInspect,Periksa
+dff.circuit.beaconAlert,[Aetherium] Suar Tonalmu berbunyi — sirkuit berdaya!
+dff.circuit.arcHit,[Aetherium] Busur Kejut Dwemer menyambar musuh!
+dff.circuit.steamHit,[Dwemer] Ventilasi Uapmu membakar musuh!
+dff.circuit.snareHit,[Tonal] Kumparan Stasis mengunci musuh di tempat!
+dff.circuit.pinReset,Pin B (Reset)
+dff.circuit.pinSet,Pin A (Utama/Set)
+dff.circuit.pinChanged,[Kunci Tonal] Pin kabel aktif: {pin}.
+dff.circuit.noTarget,[Aetherium] Arahkan ke perangkat sirkuit atau jebakan dahulu.
+dff.circuit.unlinked,[Kunci Tonal] Memutus {count} konduit dari {name}.
+dff.circuit.noWires,[Kunci Tonal] {name} tidak memiliki konduit terpasang.
+dff.circuit.cannotToggle,[Aetherium] {name} tidak dapat dialihkan langsung.
+dff.circuit.stateClosed,TERTUTUP (Berdaya)
+dff.circuit.stateOpen,TERBUKA (Mati)
+dff.circuit.toggled,[Sakelar Tonal] {name} kini {state}.
+dff.circuit.notDelay,[Garpu Tala] Arahkan ke Relai Jeda Tonal untuk mengubah waktu.
+dff.circuit.delaySet,[Garpu Tala] Jeda {name} diatur ke {sec}d.
+dff.circuit.inspectLine,[Probe] {name}: {state}{extra} (Masuk {inCount} / Keluar {outCount}){trap}
+dff.circuit.cannotTune,[Garpu Tala] {name} tidak memiliki setelan tonal.
+dff.circuit.tuned,[Garpu Tala] Menyetel {name} ke {val}.
+dff.circuit.notEmitter,"[Kunci Tonal] {name} hanya menerima daya — pilih sumber, sensor, atau gerbang dulu."
+dff.circuit.linkStart,[Kunci Tonal] Konduit ditambatkan di {name}. Arahkan ke gerbang atau jebakan.
+dff.circuit.linkCancel,[Kunci Tonal] Sambungan konduit dibatalkan.
+dff.circuit.tooFar,[Kunci Tonal] Terlalu jauh ({dist}m > {max}m). Pasang Konduit atau Resonator di antaranya.
+dff.circuit.notReceiver,[Kunci Tonal] {name} tidak bisa menerima konduit.
+dff.circuit.duplicate,[Kunci Tonal] Sudah terhubung ke {name}.
+dff.circuit.wireFail,[Kunci Tonal] Gagal menghubungkan {name}.
+dff.circuit.wired,[Kunci Tonal] Terhubung: {from} → {to} ({pin}).
+dff.circuit.tabStatus,Jaringan Aetherium: {nodes} simpul ({on} aktif) · {wires} konduit
+dff.circuit.toolWrench,Kunci Tonal (Sambung / Sakelar)
+dff.circuit.toolFork,Garpu Tala (Gerbang Logika / Ch)
+dff.circuit.toolProbe,Probe Sirkuit (Periksa)
+dff.circuit.quickOpen,Buka Sirkuit: {name}
+dff.circuit.quickClose,Tutup Sirkuit: {name}
+dff.circuit.quickTune,Setel Terdekat: {name}
+dff.circuit.noneOwned,Tidak ada komponen Aetherium — beli di toko atau konsol: circuit kit
+dff.circuit.buildRestricted,"[Bangun] Mode bangun hanya mengizinkan perlengkapan kemah, jebakan, dan sirkuit Aetherium Dwemer."

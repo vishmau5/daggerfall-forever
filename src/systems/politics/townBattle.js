@@ -3,8 +3,11 @@
 // speaks for several soldiers where there are many (`each`), so a city's garrison is a fight and not a slaughter. It ends when one
 // side has nobody left to stand, or the player falls or walks away. The numbers left are the towns' own to count.
 import { MOBILE_TYPES } from '../../characters/mobile/mobileTypes.js';
+import { EQUIP_SLOTS, equipTableOf, getEquipSlot, getItemHands, ITEM_HANDS } from '../equip.js';
+import { itemArmorValue, SHIELD_PARTS, SHIELD_VALUES } from '../armorMaterials.js';
 import { ART_DOES } from './villageLaw.js';
 import { ARMY, FORM_DOES, RANKS as ARMS, rankAt, slotOf } from './courtLaw.js';
+import { cloneGearItem, gearCombatBonus, soldierCombatBonus } from './patrolLaw.js';
 
 export const FIGHTERS = 12;       // the most fighters one side sends in a battle
 export const FOES_UP = 5, FRIENDS_UP = 6;
@@ -17,6 +20,61 @@ const LEASH = Object.freeze({ follow: 13, hold: 9, back: 4, charge: null });
 /** The same of an escort told to charge: they come back when there is nobody left to fight. */
 const ESCORT_CHARGE = 40;
 const ROGUES = Object.freeze([MOBILE_TYPES.Rogue, MOBILE_TYPES.Thief, MOBILE_TYPES.Burglar]);   // hired bandits, at the player's side
+
+const ARMOR_BODY_PART = Object.freeze({
+  [EQUIP_SLOTS.Head]: 0,
+  [EQUIP_SLOTS.RightArm]: 1,
+  [EQUIP_SLOTS.LeftArm]: 2,
+  [EQUIP_SLOTS.ChestArmor]: 3,
+  [EQUIP_SLOTS.Gloves]: 4,
+  [EQUIP_SLOTS.LegsArmor]: 5,
+  [EQUIP_SLOTS.Feet]: 6,
+});
+
+/** Equip a soldier's gifted unique weapon, shield & armour onto a spawned 3D entity (both equipTableOf & entity.items). */
+function applySoldierGear(/** @type {any} */ entity, /** @type {any} */ eq) {
+  if (!entity || !eq || typeof eq !== 'object') return;
+  const slots = equipTableOf(entity);
+  entity.items ??= [];
+  if (eq.w) {
+    const w = cloneGearItem(eq.w);
+    if (w) {
+      slots[EQUIP_SLOTS.RightHand] = w;
+      if (getItemHands(w) === ITEM_HANDS.Both) slots[EQUIP_SLOTS.LeftHand] = null;
+      entity.weapon = w;
+      entity.items.push(w);
+    }
+  }
+  if (eq.s) {
+    const s = cloneGearItem(eq.s);
+    if (s && (!slots[EQUIP_SLOTS.RightHand] || getItemHands(slots[EQUIP_SLOTS.RightHand]) !== ITEM_HANDS.Both)) {
+      slots[EQUIP_SLOTS.LeftHand] = s;
+      entity.items.push(s);
+      if (Array.isArray(entity.armorValues)) {
+        const sv = SHIELD_VALUES.get(Number(s.templateIndex)) ?? itemArmorValue(s);
+        const parts = SHIELD_PARTS.get(Number(s.templateIndex)) ?? [1, 2, 3];
+        for (const p of parts) {
+          if (Number.isFinite(entity.armorValues[p])) entity.armorValues[p] = Math.max(-25, entity.armorValues[p] - sv);
+        }
+      }
+    }
+  }
+  if (Array.isArray(eq.a)) {
+    for (const raw of eq.a) {
+      const piece = cloneGearItem(raw);
+      if (!piece) continue;
+      const slot = getEquipSlot(entity, piece);
+      if (slot === EQUIP_SLOTS.None) continue;
+      slots[slot] = piece;
+      entity.items.push(piece);
+      const part = /** @type {any} */ (ARMOR_BODY_PART)[slot];
+      if (part != null && Array.isArray(entity.armorValues) && Number.isFinite(entity.armorValues[part])) {
+        const av = itemArmorValue(piece);
+        entity.armorValues[part] = Math.max(-25, entity.armorValues[part] - av);
+      }
+    }
+  }
+}
 
 const side = (/** @type {number} */ n) => { const each = Math.max(1, Math.ceil(n / FIGHTERS)); return { men: Math.max(0, Math.floor(n)), each, up: /** @type {any[]} */ ([]), asked: 0, sent: 0 }; };
 
@@ -89,9 +147,32 @@ export function createTownBattle(o) {
   };
   let wait = o.escort ? 0.4 : FIRST_WAVE_S, look = 0, gone = 0, over = false, epoch = 0;
 
+  function nearestNamedAlly(/** @type {any} */ foe) {
+    const pos = foe?.ai?.feet;
+    let best = null;
+    let bestD = Infinity;
+    for (const a of us.up) {
+      if (a.dead || !a.townPost?.who?.id) continue;
+      const af = a.ai?.feet;
+      const d = pos && af ? Math.hypot(af[0] - pos[0], af[2] - pos[2]) : 0;
+      if (d < bestD) {
+        bestD = d;
+        best = a.townPost.who;
+      }
+    }
+    return best;
+  }
   function muster(/** @type {ReturnType<typeof side>} */ s) {
     s.up = s.up.filter((f) => {
-      if (f.dead) { s.men = Math.max(0, s.men - s.each); if (f.townPost?.who) o.fell?.(f.townPost.who); return false; }
+      if (f.dead) {
+        s.men = Math.max(0, s.men - s.each);
+        if (s === them && o.kill) {
+          const killer = nearestNamedAlly(f);
+          if (killer) o.kill(killer, { count: s.each });
+        }
+        if (f.townPost?.who) o.fell?.(f.townPost.who);
+        return false;
+      }
       return o.inPool(f);   // one the street let go (walked away from) is not dead: it stands again
     });
   }
@@ -113,10 +194,21 @@ export function createTownBattle(o) {
             f._suppressLoot = true;
             f.townPost = { rank: next.rank, base: f.entity.damageScale > 0 ? f.entity.damageScale : 1, follow: { feet: () => placeOf(f), stop: 0.9, leash: 13 }, hit: 1, mend: 0, all: 0, who: null };
             const who = next.rank === 'rogue' ? null : o.who?.() ?? null, art = who && /** @type {any} */ (ART_DOES)[who.art];
-            if (art) {   // somebody, and what they are good at
-              const k = who.skill * (who.captain ? 1.6 : 1);
-              f.townPost.who = who; f.townPost.hit = 1 + (art.hit ?? 0) * k + (who.captain ? 0.15 : 0); f.townPost.mend = (art.mend ?? 0) * k; f.townPost.all = (art.all ?? 0) * k;
-              if (f.entity.maxHealth > 0) { const life = Math.max(1, Math.round(f.entity.maxHealth * (1 + (art.life ?? 0) * k + (who.captain ? 0.3 : 0)))); f.entity.maxHealth = life; f.entity.health = life; }
+            if (art) {   // somebody, and what they are good at (captain, general, hierarchy rank, level & gifted gear)
+              const k = who.skill * (who.captain ? 1.6 : who.general ? 1.4 : 1);
+              const prog = who.level || who.rank ? soldierCombatBonus({ lv: who.level ?? 1, rk: who.rank?.tier ?? 0 }, !!who.general) : { hit: 1, life: 1 };
+              const gear = who.eq ? gearCombatBonus(who.eq) : { hit: 1, life: 1 };
+              f.townPost.who = who;
+              f.townPost.hit = (1 + (art.hit ?? 0) * k + (who.captain ? 0.15 : who.general ? 0.12 : 0)) * prog.hit * gear.hit;
+              f.townPost.mend = (art.mend ?? 0) * k;
+              f.townPost.all = (art.all ?? 0) * k;
+              if (who.level && f.entity.level != null) f.entity.level = Math.max(f.entity.level, who.level);
+              if (f.entity.maxHealth > 0) {
+                const life = Math.max(1, Math.round(f.entity.maxHealth * (1 + (art.life ?? 0) * k + (who.captain ? 0.3 : who.general ? 0.25 : 0)) * prog.life * gear.life));
+                f.entity.maxHealth = life;
+                f.entity.health = life;
+              }
+              if (who.eq) applySoldierGear(f.entity, who.eq);
             }
             const best = next.rank === 'elite' ? o.eliteDoes : null, life = (best?.life ?? 1) * (next.rank === 'rogue' ? 1 : 1 + taught.life);
             if (best) f.townPost.hit *= best.hit;

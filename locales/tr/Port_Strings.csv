@@ -13602,3 +13602,163 @@ dff.autonomy.estateCount,Yerleşik aileler: {n} / {m}
 dff.autonomy.estateInvite,Yerleşimci aile davet et ({g} altın)
 dff.autonomy.estateCollect,Ailelerin zanaat altınını topla ({g} altın)
 dff.autonomy.estateRow,{house} Hanesi — {jobs}
+dff.town.ptPostN,Devriye noktası #{n}
+dff.town.ptAll,Tüm kasaba
+dff.town.ptGates,Kasaba kapıları
+dff.town.ptSquare,Kasaba meydanı
+dff.town.ptMarket,Pazar ve dükkânlar
+dff.town.ptTaverns,Hanlar ve tapınaklar
+dff.town.ptStreets,Sokaklar ve köşeler
+dff.town.ptDocks,Liman ve rıhtım
+dff.town.ptPostFull,{town} zaten {n} devriye noktasına sahip. Önce birini kaldır.
+dff.town.ptStandIn,Devriye noktası işaretlemek için {town} sokaklarında dur.
+dff.town.ptNoStreet,Devriye noktası yerleştirmek için {town} içinde açık bir sokağa çık.
+dff.town.ptPostSet,"{what}, {town} içine yerleştirildi. Devriye için bir asker veya manga ata."
+dff.town.ptPostDel,Devriye noktası #{n} kaldırıldı.
+dff.town.ptFollowsGen,"{name}, General {gen} devriye rotasını izliyor."
+dff.town.ptSolSet,{name} artık şurada devriye geziyor: {place}.
+dff.town.ptGenFull,{town} zaten {n} generale sahip. Önce birini görevden al.
+dff.town.ptGenNew,{name} artık {town} generali (manga 0/{max}).
+dff.town.ptGenOff,{name} generallikten alındı. Mangası dağıtıldı.
+dff.town.ptIsGen,"{name} zaten general, başka bir mangaya katılamaz."
+dff.town.ptSqFull,General {name} mangası dolu ({max}/{max} asker).
+dff.town.ptSqAdd,"{soldier}, General {gen} mangasına katıldı ({n}/{max})."
+dff.town.ptSqRem,"{soldier}, General {gen} mangasından ayrıldı."
+dff.town.ptSqPlace,General {gen} mangası artık şurada devriye geziyor: {place}.
+dff.town.ptGenProm,"{name}, {town} içindeki manganın komutasını devraldı."
+dff.town.ptRoleGen,Rütbe: General (manga {n}/{max}).
+dff.town.ptRoleMem,Manga: General {gen} emrinde ({n}/{max}).
+dff.town.ptRoleFree,Manga: atanmamış.
+dff.town.ptPatrolAt,Devriye yeri: {place}.
+dff.town.ptSetPlace,Devriye yerini seç ({place})
+dff.town.ptPickSq,General {gen} mangası nerede devriye gezsin?
+dff.town.ptRelieve,Generallikten al
+dff.town.ptLeaveSq,General {gen} mangasından çıkar
+dff.town.ptMakeGen,General olarak ata
+dff.town.ptPickSol,{name} nerede devriye gezsin?
+dff.town.ptJoinSq,Bir generalin mangasına ata
+dff.town.ptPickGen,{name} hangi generalin mangasına atansın?
+dff.town.ptHeading,Devriye ve komuta
+dff.town.ptTitle,Asker devriyeleri ve mangalar
+dff.town.ptSummary,Atanan askerler: {s}. Generaller: {g}/{gm}. Özel devriye noktaları: {p}/{pm}.
+dff.town.ptExplain,Askerlerinden birini general ata; en fazla {max} askerden oluşan mangayla ortak rotada devriye gezsin.
+dff.town.ptPlacePost,Buraya devriye noktası koy
+dff.town.ptAppoint,General ata
+dff.town.ptChooseGen,General atanacak askeri seç (en fazla {max} askere komuta eder):
+dff.town.ptGenerals,Generaller ve mangalar
+dff.town.ptGenRow,Gen. {name}
+dff.town.ptNoGen,Henüz general atanmadı.
+dff.town.ptUnassigned,Mangasız askerler ({n})
+dff.town.ptAllInSq,Tüm askerler bir mangada.
+dff.town.ptNoSoldiers,Önce Halk sekmesinden köylüleri asker olarak ata.
+dff.town.ptPosts,Özel devriye noktaları
+dff.town.ptRemove,Kaldır
+dff.town.ptSqCard,General {name}
+dff.town.ptGenSkill,Komuta: {stars}
+dff.town.ptSqCount,Manga gücü: {n}/{max} asker.
+dff.town.ptSquadWord,Manga
+dff.town.ptAddSol,Asker ata ({n}/{max})
+dff.town.ptPickSolForSq,General {gen} mangasına asker ekle ({n}/{max}):
+dff.town.ptMembers,Manga askerleri ({n}/{max})
+dff.town.ptSqEmpty,Bu mangaya henüz asker atanmadı.
+dff.hall.tPatrol,Devriyeler
+dff.town.ptGenDead,{town} generali {name} şehit düştü.
+dff.town.tabPatrol,Devriyeler
+dff.town.ptRkRecruit,Acemi
+dff.town.ptRkFootman,Piyade
+dff.town.ptRkCorporal,Onbaşı
+dff.town.ptRkSergeant,Çavuş
+dff.town.ptRkLieutenant,Teğmen
+dff.town.ptRkGeneral,General
+dff.town.ptGearBack,Askerlere verilen {n} parça teçhizat çantana geri döndü.
+dff.town.ptRkTop,{name} zaten en yüksek rütbede.
+dff.town.ptPromoted,"{name}, {rank} rütbesine terfi etti."
+dff.town.ptRankUp,"{town} askeri {name}, {lv}. seviyeye ulaştı ve {rank} rütbesine terfi etti!"
+dff.town.ptLevelUp,"{town} askeri {name}, {lv}. seviyeye ulaştı ({rank})."
+dff.town.ptNoPack,Çantana buradan erişilemiyor.
+dff.town.ptBadGear,"Askerlere yalnızca silah, kalkan ve zırh verilebilir."
+dff.town.ptGearGiven,{name} adlı askere {item} verildi.
+dff.town.ptGearTakenAll,{name} adlı askerden {n} parça teçhizat geri alındı.
+dff.town.ptGearTaken,{name} adlı askerden {item} geri alındı.
+dff.town.ptNoWeap,Çantanda fazladan silah yok.
+dff.town.ptNoShield,Çantanda fazladan kalkan yok.
+dff.town.ptNoArmor,Çantanda fazladan zırh yok.
+dff.town.ptPickWeap,{name} adlı askere hangi silahı vereceksin?
+dff.town.ptPickShield,{name} adlı askere hangi kalkanı vereceksin?
+dff.town.ptPickArmor,{name} adlı askere hangi zırh parçasını vereceksin?
+dff.town.ptRankLvGen,Rütbe: {rank} · Sv. {lv} (manga {n}/{max}).
+dff.town.ptRankLvMem,Rütbe: {rank} · Sv. {lv} · General {gen} emrinde ({n}/{max}).
+dff.town.ptRankLvFree,Rütbe: {rank} · Sv. {lv} · atanmamış.
+dff.town.ptRecord,Sicil: {k} düşman · {m} görev.
+dff.town.ptGearList,Teçhizat: {list}.
+dff.town.ptPromoteFee,{rank} rütbesine terfi ettir ({g} altın)
+dff.town.ptPromoteFree,{rank} rütbesine terfi ettir
+dff.town.ptGiveWeap,Silah ver
+dff.town.ptGiveShield,Kalkan ver
+dff.town.ptGiveArmor,Zırh ver
+dff.town.ptTakeGear,Tüm teçhizatı geri al ({n})
+dff.town.ptGearHead,Silah ve zırh
+dff.town.ptXpLabel,Sv. {lv} TP
+dff.town.ptLvMax,MAKS
+dff.town.ptHierarchyLine,Hiyerarşi: {list}.
+dff.farm.cCabbage,Lahana
+dff.farm.cCarrots,Havuç
+dff.farm.cPotatoes,Patates
+dff.farm.cCorn,Mısır
+dff.farm.stBuySeed,Pazardan tohum alıyor
+dff.farm.stWater,Su taşıyor
+dff.farm.stPlant,Tarlalara tohum ekiyor
+dff.farm.stGrow,Ekinleri sulayıp bakıyor
+dff.farm.stHarvest,Olgun ekinleri hasat ediyor
+dff.farm.stSell,Pazarda mahsul satıyor
+dff.farm.wpStage,Tarım ({crop}): {stage}.
+dff.farm.wpStock,Tohum: {sd} · Su: {wt} · Tarh: {pl} · Satılan: {so} ({g}a).
+dff.farm.stCropProg,Ekin büyümesi ({crop})
+dff.farm.hallLine,Çiftçiler: {f} · Ekili tarh: {p} · Tohum: {sd} · Su: {wt} · Satılan mahsul: {so} ({g}a).
+dff.farm.chronHarvest,{town} çiftçileri pazarda {n} mahsul hasat edip {g} altına sattı.
+dff.circuit.tabName,Devreler
+dff.circuit.toolAim,[{tool}] Bir devre düğümüne veya tuzağa nişan al ve üst çubuğu kullan.
+dff.circuit.placed,[Aetherium] {name} yerleştirildi. Tonal Anahtar ile bağla.
+dff.circuit.btnLink,Bağla
+dff.circuit.btnToggle,Aç/Kapat
+dff.circuit.btnUnlink,Ayır
+dff.circuit.btnPin,Uç A/B
+dff.circuit.btnTune,Kapı/Kanal
+dff.circuit.btnDelay,Gecikme
+dff.circuit.btnInspect,İncele
+dff.circuit.beaconAlert,[Aetherium] Tonal fenerin çınlıyor — devre enerjilendi!
+dff.circuit.arcHit,[Aetherium] Dwemer şok arkın bir düşmanı vurdu!
+dff.circuit.steamHit,[Dwemer] Buhar çıkışın bir düşmanı yaktı!
+dff.circuit.snareHit,[Tonal] Staz bobinin bir düşmanı kilitledi!
+dff.circuit.pinReset,Uç B (Sıfırla)
+dff.circuit.pinSet,Uç A (Ana/Kur)
+dff.circuit.pinChanged,[Tonal Anahtar] Etkin kablo ucu: {pin}.
+dff.circuit.noTarget,[Aetherium] Önce bir devre cihazına veya tuzağa nişan al.
+dff.circuit.unlinked,[Tonal Anahtar] {name} üzerinden {count} hat ayrıldı.
+dff.circuit.noWires,[Tonal Anahtar] {name} bağlı bir hatta sahip değil.
+dff.circuit.cannotToggle,[Aetherium] {name} doğrudan açılıp kapatılamaz.
+dff.circuit.stateClosed,KAPALI (Enerjili)
+dff.circuit.stateOpen,AÇIK (Enerjisiz)
+dff.circuit.toggled,[Tonal Anahtar] {name} şimdi {state}.
+dff.circuit.notDelay,[Diyapazon] Süreyi değiştirmek için Tonal Gecikme Rölesine nişan al.
+dff.circuit.delaySet,[Diyapazon] {name} gecikmesi {sec}sn olarak ayarlandı.
+dff.circuit.inspectLine,[Prob] {name}: {state}{extra} (Gir {inCount} / Çık {outCount}){trap}
+dff.circuit.cannotTune,[Diyapazon] {name} için tonal ayar yok.
+dff.circuit.tuned,[Diyapazon] {name} şuna ayarlandı: {val}.
+dff.circuit.notEmitter,"[Tonal Anahtar] {name} sadece güç alır — önce kaynak, sensör veya kapı seç."
+dff.circuit.linkStart,[Tonal Anahtar] Hat {name} üzerinde sabitlendi. Bir kapı veya tuzağa nişan al.
+dff.circuit.linkCancel,[Tonal Anahtar] Hat bağlantısı temizlendi.
+dff.circuit.tooFar,[Tonal Anahtar] Çok uzak ({dist}m > {max}m). Araya iletken veya rezonatör koy.
+dff.circuit.notReceiver,[Tonal Anahtar] {name} hat kabul etmez.
+dff.circuit.duplicate,[Tonal Anahtar] Zaten {name} ile bağlı.
+dff.circuit.wireFail,[Tonal Anahtar] {name} bağlanamadı.
+dff.circuit.wired,[Tonal Anahtar] Bağlandı: {from} → {to} ({pin}).
+dff.circuit.tabStatus,Aetherium Ağı: {nodes} düğüm ({on} aktif) · {wires} hat
+dff.circuit.toolWrench,Tonal Anahtar (Bağla / Aç-Kapat)
+dff.circuit.toolFork,Diyapazon (Mantık Kapısı / Kanal)
+dff.circuit.toolProbe,Devre Probu (İncele)
+dff.circuit.quickOpen,Devreyi Aç: {name}
+dff.circuit.quickClose,Devreyi Kapat: {name}
+dff.circuit.quickTune,Yakını Ayarla: {name}
+dff.circuit.noneOwned,Çantada Aetherium parçası yok — dükkândan al veya konsol: circuit kit
+dff.circuit.buildRestricted,"[İnşa] İnşa modu yalnızca kamp eşyalarına, tuzaklara ve Dwemer Aetherium devrelerine izin verir."

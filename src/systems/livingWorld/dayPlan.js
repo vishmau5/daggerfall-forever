@@ -641,7 +641,7 @@ function favouritesNow(res, places, home) {
 /**
  * THE DAY: `res`'s entries for `day` (the day's number - the living day begins at `day * 1440 + DAY_START_MIN`).
  * @param {Resident} res @param {Places} places @param {number} day
- * @param {{ mpm: number, away?: readonly Away[], visitor?: boolean, home?: Spot|null, watch?: number, bandOf?: ((faction: number) => (string|null)) | null, errands?: readonly { at: Spot|null, from: number, dur: number }[], browse?: readonly Spot[], autonomy?: { goal?: string, planOverride?: string|null, shelterIndoors?: boolean } | null }} opts - `away` the
+ * @param {{ mpm: number, away?: readonly Away[], visitor?: boolean, home?: Spot|null, watch?: number, bandOf?: ((faction: number) => (string|null)) | null, errands?: readonly { at: Spot|null, from: number, dur: number }[], browse?: readonly Spot[], autonomy?: { goal?: string, planOverride?: string|null, shelterIndoors?: boolean, farm?: { crop?: string, stage?: string, seeds?: number, water?: number, planted?: number, crops?: number } | null } | null, patrol?: { place?: string, squadId?: number|null, isGeneral?: boolean, spot?: Spot|null } | null }} opts - `away` the
  *   windows the roads hold them (trips.js); `visitor` a traveller lodging here (their home `home`, a tavern's door);
  *   WATCH-DAY `watch` the town's watch a shift (census.js watchShiftSize); CHAP5b `bandOf(faction)` a hall's chapter's
  *   band, the host's off the chapter sheet (none: every hall's two days); LW15 `errands` a patron's visits to a
@@ -663,6 +663,7 @@ export function dayPlan(
     errands = [],
     browse = [],
     autonomy = null,
+    patrol = null,
   },
 ) {
   const D0 = day * DAY_MIN + DAY_START_MIN,
@@ -837,10 +838,31 @@ export function dayPlan(
       break;
     }
     case 'carter':
-    case 'hunter': // LW9: a farm's and a village's own, at home
-    case 'farmer': {
+    case 'hunter': { // LW9: a farm's and a village's own, at home
       I('fields', exitNearest(places, home.cell), h(6), 660, h(17));
       evening(h(18));
+      break;
+    }
+    case 'farmer': {
+      // NPC-FARMING: full daily agricultural loop visible in town streets:
+      // buy seeds (shop/market) -> collect water (well/square/dock) -> plant & water (fields)
+      // -> midday water refill -> tend & harvest (fields) -> sell crops (market stall)
+      const fieldExit = exitNearest(places, home.cell);
+      if (autonomy?.farm) {
+        const seedShop = fav.shops[0] ?? fav.market ?? places.square ?? null;
+        const waterSpot = places.dock[0] ?? places.square ?? fav.social[0] ?? null;
+        const marketSpot = fav.market ?? places.market[0] ?? places.square ?? null;
+        I('shop', seedShop, h(6), 45, h(7));
+        I(places.dock.length ? 'dock' : 'social', waterSpot, h(7.25), 35, h(8));
+        I('fields', fieldExit, h(8.25), 220, h(12));
+        I(places.dock.length ? 'dock' : 'social', waterSpot, h(12.25), 30, h(13));
+        I('fields', fieldExit, h(13.25), 145, h(15.75));
+        I('market', marketSpot, h(16), 90, h(17.75));
+        evening(h(18.25));
+      } else {
+        I('fields', fieldExit, h(6), 660, h(17));
+        evening(h(18));
+      }
       break;
     }
     case 'fisher':
@@ -929,8 +951,56 @@ export function dayPlan(
       break;
     }
     case 'town-soldier': {
-      // TOWN-POLITICS: a villager their lord made a soldier - a gate in the morning, the square and another gate after noon
-      const gates = [...places.exits].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)), at = lwSeed(res.town, res.slot, day);
+      // TOWN-POLITICS: a villager their lord made a soldier - patrols their assigned place (named district or custom
+      // patrol post), and when led by a General (squadId), the General and squad (up to 10) march the same route together
+      const gates = [...places.exits].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+      const squares = places.squares?.length ? places.squares : (places.square ? [places.square] : []);
+      const allStreet = [...places.exits, ...places.social, ...(places.corners ?? []), ...places.market];
+      const placeId = patrol?.place ?? 'all';
+      const squadId = patrol?.squadId ?? null;
+      const customSpot = patrol?.spot ?? null;
+      /** @type {Spot[]} */
+      let pool = [];
+      if (customSpot) {
+        const near = allStreet
+          .filter((sp) => sp && sp.key !== customSpot.key)
+          .map((sp) => ({ sp, d: Math.abs(sp.cell[0] - customSpot.cell[0]) + Math.abs(sp.cell[1] - customSpot.cell[1]) }))
+          .sort((a, b) => a.d - b.d || (a.sp.key < b.sp.key ? -1 : a.sp.key > b.sp.key ? 1 : 0))
+          .slice(0, 3)
+          .map((x) => x.sp);
+        pool = [customSpot, ...near];
+      } else if (placeId === 'gates') pool = gates;
+      else if (placeId === 'square') pool = squares;
+      else if (placeId === 'market') pool = places.market;
+      else if (placeId === 'taverns') pool = places.social;
+      else if (placeId === 'streets') pool = [...(places.corners ?? []), ...places.social];
+      else if (placeId === 'docks') pool = places.dock?.length ? places.dock : gates;
+
+      if (customSpot || placeId !== 'all' || squadId != null) {
+        const beat = pool.length ? pool.slice(0, 6) : (gates.length ? gates : squares.length ? squares : allStreet.slice(0, 4));
+        const seedA = squadId != null ? lwSeed(res.town, 0x535141, squadId, day) : lwSeed(res.town, res.slot, day);
+        const squadRngAm = squadId != null ? lwRng(res.town, 0x535142, squadId, day) : lwRng(res.town, res.slot, day, 1);
+        const squadRngPm = squadId != null ? lwRng(res.town, 0x535143, squadId, day) : lwRng(res.town, res.slot, day, 2);
+        const mark = squadId != null ? { duty: true } : undefined;
+        if (beat.length >= 2) {
+          for (const s of patrolStops(beat, squadRngAm, seedA % beat.length, h(7), h(11.5), mpm, true))
+            I('watch', s.at, s.from, s.dur, h(11.5), undefined, mark);
+        } else if (beat.length === 1) {
+          I('post', beat[0], h(7), 240, h(11.5), undefined, mark);
+        }
+        const taverns = doorKinds(places).tavern;
+        const lunchTavern = squadId != null && taverns.length ? taverns[seedA % taverns.length] : fav.tavern;
+        I('tavern', lunchTavern, h(12), 40);
+        if (beat.length >= 2) {
+          for (const s of patrolStops(beat, squadRngPm, (seedA + 1) % beat.length, h(13), h(17.75), mpm, true))
+            I('watch', s.at, s.from, s.dur, h(17.75), undefined, mark);
+        } else if (beat.length === 1) {
+          I('post', beat[0], h(13), 270, h(17.75), undefined, mark);
+        }
+        evening(h(18.5));
+        break;
+      }
+      const at = lwSeed(res.town, res.slot, day);
       const spots = [...places.social, ...places.market];
       I(gates.length ? 'post' : 'social', gates.length ? gates[at % gates.length] : (places.square ?? null), h(7), 240, h(11.5));
       I('tavern', fav.tavern, h(12), 40);

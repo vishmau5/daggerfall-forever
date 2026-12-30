@@ -13602,3 +13602,163 @@ dff.autonomy.estateCount,定住家族: {n} / {m}
 dff.autonomy.estateInvite,入植家族を招く（{g}ゴールド）
 dff.autonomy.estateCollect,家族の工芸収入を回収（{g}ゴールド）
 dff.autonomy.estateRow,{house}家 — {jobs}
+dff.town.ptPostN,巡回拠点 #{n}
+dff.town.ptAll,町全体
+dff.town.ptGates,城門
+dff.town.ptSquare,町の広場
+dff.town.ptMarket,市場と商店
+dff.town.ptTaverns,酒場と神殿
+dff.town.ptStreets,通りと街角
+dff.town.ptDocks,港と波止場
+dff.town.ptPostFull,{town}には既に{n}か所の巡回拠点があります。先に1つ撤去してください。
+dff.town.ptStandIn,{town}の通りに立って巡回拠点を指定してください。
+dff.town.ptNoStreet,{town}内の開けた通りに出てから巡回拠点を設置してください。
+dff.town.ptPostSet,{town}に{what}を設置しました。兵士または部隊を巡回に割り当ててください。
+dff.town.ptPostDel,巡回拠点 #{n} を撤去しました。
+dff.town.ptFollowsGen,{name}は{gen}将軍の巡回経路に従っています。
+dff.town.ptSolSet,{name}の巡回先を{place}に設定しました。
+dff.town.ptGenFull,{town}には既に{n}人の将軍がいます。先に1人を解任してください。
+dff.town.ptGenNew,{name}が{town}の将軍に就任しました（部隊 0/{max}）。
+dff.town.ptGenOff,{name}は将軍を解任され、部隊は解散しました。
+dff.town.ptIsGen,{name}は既に将軍のため、他の部隊には配属できません。
+dff.town.ptSqFull,{name}将軍の部隊は満員です（{max}/{max}人）。
+dff.town.ptSqAdd,{soldier}が{gen}将軍の部隊に配属されました（{n}/{max}）。
+dff.town.ptSqRem,{soldier}が{gen}将軍の部隊から外れました。
+dff.town.ptSqPlace,{gen}将軍の部隊の巡回先を{place}に設定しました。
+dff.town.ptGenProm,{name}が{town}の部隊の指揮を引き継ぎました。
+dff.town.ptRoleGen,階級：将軍（部隊 {n}/{max}）。
+dff.town.ptRoleMem,部隊：{gen}将軍の配下（{n}/{max}）。
+dff.town.ptRoleFree,部隊：未配属。
+dff.town.ptPatrolAt,巡回場所：{place}。
+dff.town.ptSetPlace,巡回場所を設定（{place}）
+dff.town.ptPickSq,{gen}将軍の部隊はどこを巡回させますか？
+dff.town.ptRelieve,将軍を解任
+dff.town.ptLeaveSq,{gen}将軍の部隊から外す
+dff.town.ptMakeGen,将軍に任命
+dff.town.ptPickSol,{name}はどこを巡回させますか？
+dff.town.ptJoinSq,将軍の部隊に配属
+dff.town.ptPickGen,{name}をどの将軍の部隊に配属しますか？
+dff.town.ptHeading,巡回と指揮
+dff.town.ptTitle,兵士の巡回と部隊
+dff.town.ptSummary,配属兵士：{s}人。将軍：{g}/{gm}人。設置拠点：{p}/{pm}か所。
+dff.town.ptExplain,兵士から将軍を任命し、最大{max}人の部隊を率いて同じ巡回経路を警備させられます。
+dff.town.ptPlacePost,ここに巡回拠点を設置
+dff.town.ptAppoint,将軍を任命
+dff.town.ptChooseGen,将軍に任命する兵士を選択（最大{max}人を指揮）：
+dff.town.ptGenerals,将軍と部隊
+dff.town.ptGenRow,将軍 {name}
+dff.town.ptNoGen,まだ将軍は任命されていません。
+dff.town.ptUnassigned,未配属の兵士（{n}）
+dff.town.ptAllInSq,すべての兵士が部隊に所属しています。
+dff.town.ptNoSoldiers,先に住民タブで住民を兵士に任命してください。
+dff.town.ptPosts,設置した巡回拠点
+dff.town.ptRemove,撤去
+dff.town.ptSqCard,{name}将軍
+dff.town.ptGenSkill,統率：{stars}
+dff.town.ptSqCount,部隊戦力：{n}/{max}人の兵士。
+dff.town.ptSquadWord,部隊
+dff.town.ptAddSol,兵士を配属（{n}/{max}）
+dff.town.ptPickSolForSq,{gen}将軍の部隊に兵士を追加（{n}/{max}）：
+dff.town.ptMembers,部隊の兵士（{n}/{max}）
+dff.town.ptSqEmpty,この部隊にはまだ兵士が配属されていません。
+dff.hall.tPatrol,巡回
+dff.town.ptGenDead,{town}の{name}将軍が戦死しました。
+dff.town.tabPatrol,巡回
+dff.town.ptRkRecruit,新兵
+dff.town.ptRkFootman,歩兵
+dff.town.ptRkCorporal,伍長
+dff.town.ptRkSergeant,軍曹
+dff.town.ptRkLieutenant,中尉
+dff.town.ptRkGeneral,将軍
+dff.town.ptGearBack,兵士に預けていた装備{n}点が所持品に戻りました。
+dff.town.ptRkTop,{name}はすでに最高階級です。
+dff.town.ptPromoted,{name}が{rank}に昇進しました。
+dff.town.ptRankUp,{town}の{name}がレベル{lv}に達し、{rank}に昇進しました！
+dff.town.ptLevelUp,{town}の{name}がレベル{lv}に達しました（{rank}）。
+dff.town.ptNoPack,ここでは所持品を開けません。
+dff.town.ptBadGear,兵士に渡せるのは武器・盾・防具のみです。
+dff.town.ptGearGiven,{name}に{item}を渡しました。
+dff.town.ptGearTakenAll,{name}から装備{n}点を回収しました。
+dff.town.ptGearTaken,{name}から{item}を回収しました。
+dff.town.ptNoWeap,所持品に予備の武器がありません。
+dff.town.ptNoShield,所持品に予備の盾がありません。
+dff.town.ptNoArmor,所持品に予備の防具がありません。
+dff.town.ptPickWeap,{name}にどの武器を渡しますか？
+dff.town.ptPickShield,{name}にどの盾を渡しますか？
+dff.town.ptPickArmor,{name}にどの防具を渡しますか？
+dff.town.ptRankLvGen,階級：{rank} · Lv.{lv}（部隊 {n}/{max}）。
+dff.town.ptRankLvMem,階級：{rank} · Lv.{lv} · {gen}将軍配下（{n}/{max}）。
+dff.town.ptRankLvFree,階級：{rank} · Lv.{lv} · 未配属。
+dff.town.ptRecord,戦績：討伐 {k} · 任務 {m}。
+dff.town.ptGearList,装備：{list}。
+dff.town.ptPromoteFee,{rank}に昇進させる（{g}ゴールド）
+dff.town.ptPromoteFree,{rank}に昇進させる
+dff.town.ptGiveWeap,武器を渡す
+dff.town.ptGiveShield,盾を渡す
+dff.town.ptGiveArmor,防具を渡す
+dff.town.ptTakeGear,装備をすべて回収（{n}）
+dff.town.ptGearHead,武器と防具
+dff.town.ptXpLabel,Lv.{lv} 経験値
+dff.town.ptLvMax,最大
+dff.town.ptHierarchyLine,階級構成：{list}。
+dff.farm.cCabbage,キャベツ
+dff.farm.cCarrots,ニンジン
+dff.farm.cPotatoes,ジャガイモ
+dff.farm.cCorn,トウモロコシ
+dff.farm.stBuySeed,市場で種を購入中
+dff.farm.stWater,水を汲みに行っている
+dff.farm.stPlant,畑に種をまいている
+dff.farm.stGrow,作物に水やりと世話をしている
+dff.farm.stHarvest,実った作物を収穫中
+dff.farm.stSell,市場で作物を販売中
+dff.farm.wpStage,農業（{crop}）：{stage}。
+dff.farm.wpStock,種：{sd} · 水：{wt} · 畑：{pl} · 販売済み：{so}（{g}G）。
+dff.farm.stCropProg,作物の成長（{crop}）
+dff.farm.hallLine,農家：{f} · 作付け畑：{p} · 種：{sd} · 水：{wt} · 販売作物：{so}（{g}G）。
+dff.farm.chronHarvest,{town}の農家が市場で{n}個の作物を収穫・販売し、{g}ゴールドを得ました。
+dff.circuit.tabName,回路
+dff.circuit.toolAim,[{tool}] 回路ノードか罠に照準を合わせ、上部バーを使ってください。
+dff.circuit.placed,[エセリウム] {name}を設置しました。音律レンチで配線できます。
+dff.circuit.btnLink,配線
+dff.circuit.btnToggle,開閉
+dff.circuit.btnUnlink,配線解除
+dff.circuit.btnPin,端子A/B
+dff.circuit.btnTune,ゲート/Ch
+dff.circuit.btnDelay,遅延
+dff.circuit.btnInspect,検査
+dff.circuit.beaconAlert,[エセリウム] 音律ビーコンが響いた — 回路が通電しました！
+dff.circuit.arcHit,[エセリウム] ドゥーマーの電撃アークが敵を撃ちました！
+dff.circuit.steamHit,[ドゥーマー] 蒸気噴射口が敵を焼きました！
+dff.circuit.snareHit,[音律] 停滞コイルが敵を拘束しました！
+dff.circuit.pinReset,端子B (リセット)
+dff.circuit.pinSet,端子A (主/セット)
+dff.circuit.pinChanged,[音律レンチ] 現在の配線端子: {pin}。
+dff.circuit.noTarget,[エセリウム] 先に回路装置か罠に照準を合わせてください。
+dff.circuit.unlinked,[音律レンチ] {name}から導線{count}本を外しました。
+dff.circuit.noWires,[音律レンチ] {name}には導線が接続されていません。
+dff.circuit.cannotToggle,[エセリウム] {name}は直接切り替えできません。
+dff.circuit.stateClosed,閉路 (通電中)
+dff.circuit.stateOpen,開路 (遮断)
+dff.circuit.toggled,[音律スイッチ] {name}は{state}になりました。
+dff.circuit.notDelay,[音叉] 遅延時間を変えるには音律遅延リレーに向けてください。
+dff.circuit.delaySet,[音叉] {name}の遅延を{sec}秒に設定しました。
+dff.circuit.inspectLine,[プローブ] {name}: {state}{extra} (入力{inCount} / 出力{outCount}){trap}
+dff.circuit.cannotTune,[音叉] {name}には調律できる設定がありません。
+dff.circuit.tuned,[音叉] {name}を{val}に調律しました。
+dff.circuit.notEmitter,[音律レンチ] {name}は受信専用です — 電源・センサー・ゲートを先に選んでください。
+dff.circuit.linkStart,[音律レンチ] {name}を始点にしました。ゲートか罠に合わせて接続してください。
+dff.circuit.linkCancel,[音律レンチ] 配線選択を解除しました。
+dff.circuit.tooFar,[音律レンチ] 遠すぎます ({dist}m > {max}m)。間に導線柱か共振器を置いてください。
+dff.circuit.notReceiver,[音律レンチ] {name}には導線を接続できません。
+dff.circuit.duplicate,[音律レンチ] {name}には既に接続済みです。
+dff.circuit.wireFail,[音律レンチ] {name}へ配線できませんでした。
+dff.circuit.wired,[音律レンチ] 接続しました: {from} → {to} ({pin})。
+dff.circuit.tabStatus,エセリウム回路網: {nodes}ノード ({on}通電) · 導線{wires}本
+dff.circuit.toolWrench,音律レンチ (配線 / 開閉)
+dff.circuit.toolFork,音叉 (論理ゲート / チャンネル)
+dff.circuit.toolProbe,回路プローブ (検査)
+dff.circuit.quickOpen,回路を開く: {name}
+dff.circuit.quickClose,回路を閉じる: {name}
+dff.circuit.quickTune,近くの装置を調律: {name}
+dff.circuit.noneOwned,エセリウム部品がありません — 雑貨店で購入するかコンソール: circuit kit
+dff.circuit.buildRestricted,[建築] 建築モードではキャンプ用品、罠、ドゥーマーのエセリウム回路のみ配置できます。

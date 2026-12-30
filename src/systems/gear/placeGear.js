@@ -33,6 +33,22 @@ import { survivalOn, survivalRules } from '../survival/switch.js';
 import { SURVIVAL_RULES } from '../survival/difficulty.js';
 import { worldMinutes } from '../worldTick.js';
 import { getInteractionMode, setInteractionMode, onInteractionModeChange } from '../../player/interactionMode.js';
+import { t as tr } from '../textManager.js';
+import { CIRCUIT_PIECES, createCircuitNodeState, cleanCircuitNodeState } from './aetheriumCircuitLaw.js';
+import {
+  stepCircuitNetwork,
+  collectCircuitLights,
+  onCircuitEntryRemoved,
+  pruneCircuitWires,
+  runCircuitToolAction,
+  buildCircuitTabRows,
+  nodeDisplayName,
+  circuitLinkFrom,
+  circuitLinkPin,
+  clearCircuitLink,
+  grantCircuitKit,
+  circuitStatusSummary,
+} from './aetheriumCircuit.js';
 
 export const GEAR_VENDOR = 'dff-place-anywhere';
 /** The traps' painted pictures - a pseudo-archive of this module's own (past Daggerfall's TEXTURE.000-511). */
@@ -84,6 +100,7 @@ export const GEAR_PIECES = Object.freeze([
     { t: c.seed, kind: 'seed', crop: id, name: `${c.name} Seeds`, a: GEAR_TRAP_ARCHIVE, r: FARM_ART.seeds, price: 3, w: 0.1 },
     { t: c.crop, kind: 'crop', crop: id, name: c.name, a: GEAR_TRAP_ARCHIVE, r: FARM_ART.icon[id], price: 4, w: 0.5 },
   ]),
+  ...CIRCUIT_PIECES,
 ].map(Object.freeze));
 const BY_T = new Map(GEAR_PIECES.map((p) => [p.t, p]));
 export const gearPieceOf = (item) => BY_T.get(item?.templateIndex) ?? null;
@@ -95,16 +112,22 @@ const CELL = 3.2, STOREY = 3.225;
 
 registerCustomTemplates(GEAR_PIECES.map((p) => ({
   group: 'MiscItems',   // the item law reads it (item/itemLaw.js templateGroups): without it a friend's game refused every piece, and the chest or shelf it lay in
-  index: p.t, name: p.name, baseWeight: p.w, hitPoints: 100, basePrice: p.price, rarity: 1, stackable: p.kind === 'build' || p.kind === 'seed' || p.kind === 'crop',
+  index: p.t, name: p.name, baseWeight: p.w, hitPoints: 100, basePrice: p.price, rarity: 1, stackable: p.kind === 'build' || p.kind === 'seed' || p.kind === 'crop' || p.kind === 'circuit',
   worldTextureArchive: p.a, worldTextureRecord: p.r, playerTextureArchive: 0, playerTextureRecord: 0,
 })));
 const LORE = {
   flat: (p) => `Use it outdoors to set it down where you choose. Open it there to store things, or take the ${p.name.toLowerCase()} back to pack it up.`,
-  trap: (p) => `Use it outdoors to set it down. A foe that steps on it is ${p.trap === 'bear' ? 'caught and held' : p.trap === 'spikes' ? 'cut' : p.trap === 'caltrops' ? 'slowed and cut' : 'heard: the bell rings'}. It never harms you.`,
-  build: (p) => `A ${p.name.toLowerCase()} of Daggerfall's own building kit. Use it outdoors: it snaps to a grid of 3.2 m cells, one storey or more up. Style picks its look.`,
+  trap: (p) => `Use it outdoors to set it down. A foe that steps on it is ${p.trap === 'bear' ? 'caught and held' : p.trap === 'spikes' ? 'cut' : p.trap === 'caltrops' ? 'slowed and cut' : 'heard: the bell rings'}. Wire it into an Aetherium circuit to arm or disarm it remotely. It never harms you.`,
+  build: (p) => `A ${p.name.toLowerCase()} of the realm's building kit. Use it outdoors: it snaps to a grid of 3.2 m cells, one storey or more up. Style picks its look.`,
   tool: () => 'Use it, aim at anything you have set down, and pack it up - with whatever it holds.',
   seed: (p) => `Stand by an empty Garden Plot and use them to sow. ${CROPS[p.crop].name} ripen in about ${CROPS[p.crop].days} days - slower in winter.`,
   crop: (p) => `Fresh from the garden. Use it to eat.`,
+  circuit: (p) => `Dwemer tonal engineering component (${p.name}). Place outdoors and wire with a Dwemer Tonal Wrench to open, close, and gate Aetherium circuits and traps.`,
+  ctool: (p) => (p.tool === 'wrench'
+    ? 'Use outdoors to wire Aetherium conduits between sources, logic gates, and traps, or to open and close tonal switches.'
+    : p.tool === 'fork'
+      ? 'Use outdoors to retune Dwemer logic gates (AND, OR, NOT, XOR, NAND, LATCH, DELAY), resonator channels, and oscillator timing.'
+      : 'Use outdoors to inspect any placed Aetherium device, logic gate, or wired trap.'),
 };
 /** FARM: the crops as food (survival/food.js registerFoods) - Apples' and Bread's kind of keeping. */
 registerFoods({
@@ -155,6 +178,14 @@ export function gearShelfStock(rolls = Math.random, n = 5) {
   if (rolls() < 0.6) items.push(createGearItem(5918));   // FARM: a plot, and seeds for it
   const seeds = Object.values(CROPS);
   for (let i = 0; i < 2; i++) items.push(createGearItem(seeds[Math.floor(rolls() * seeds.length)].seed, 3 + Math.floor(rolls() * 6)));
+  if (rolls() < 0.45) {
+    const circuits = CIRCUIT_PIECES.filter((p) => p.kind === 'circuit');
+    if (circuits.length) {
+      const cPick = circuits[Math.floor(rolls() * circuits.length)];
+      items.push(createGearItem(cPick.t, 1 + Math.floor(rolls() * 2)));
+    }
+    if (rolls() < 0.5) items.push(createGearItem(5938));
+  }
   return items;
 }
 
@@ -253,7 +284,18 @@ const GEAR_LIGHTS_MAX = 4;
 export const GEAR_MAX = 600;
 let lastStyle = 0;
 
-const cleanEntry = (e) => ({ id: e.id, t: e.t, n: [...e.n], a: e.a, r: e.r, items: e.items.map((it) => ({ ...it })), ...(e.build ? { build: { ...e.build } } : {}), ...(e.trap ? { trap: { kind: e.trap.kind } } : {}), ...(e.farm ? { farm: { ...e.farm } } : {}) });
+const cleanEntry = (e) => ({
+  id: e.id,
+  t: e.t,
+  n: [...e.n],
+  a: e.a,
+  r: e.r,
+  items: e.items.map((it) => ({ ...it })),
+  ...(e.build ? { build: { ...e.build } } : {}),
+  ...(e.trap ? { trap: { kind: e.trap.kind } } : {}),
+  ...(e.farm ? { farm: { ...e.farm } } : {}),
+  ...(e.circuit ? { circuit: cleanCircuitNodeState(e.circuit, BY_T.get(e.t)) } : {}),
+});
 registerModSaveData(GEAR_VENDOR, {
   newSaveData: () => ({ v: 2, e: [], style: 0 }),
   getSaveData: () => ({ v: 2, e: entries.filter((e) => e.items.length).map(cleanEntry), style: lastStyle }),
@@ -261,9 +303,15 @@ registerModSaveData(GEAR_VENDOR, {
     for (const e of entries) dropCollider(e);
     entries = Array.isArray(data?.e) ? data.e.filter((e) => e && Array.isArray(e.n) && e.n.length === 3 && Array.isArray(e.items) && e.items.length).map(cleanEntry) : [];
     for (const e of entries) {
-      const k = Number(String(e.id).split(':')[1]); if (k >= _nextId) _nextId = k + 1;
-      if (e.trap) { e.trap.armedAt = 0; const p = BY_T.get(e.t); if (p) e.r = p.r; }   // a load finds a trap set again
+      const k = Number(String(e.id).split(':')[1]);
+      if (k >= _nextId) _nextId = k + 1;
+      if (e.trap) {
+        e.trap.armedAt = 0;
+        const p = BY_T.get(e.t);
+        if (p) e.r = p.r;
+      }
     }
+    pruneCircuitWires(entries);
     lastStyle = Number.isInteger(data?.style) ? data.style : 0;
   },
 });
@@ -334,15 +382,24 @@ const TEXT = Object.freeze({
 export function beginGearPlacement(item, list, ctx) {
   const piece = gearPieceOf(item);
   if (!piece) return false;
+  if (piece.kind === 'build' && getInteractionMode() === 'build') {
+    ctx.say?.(tr('dff.circuit.buildRestricted', '[Build] Build mode only allows camp gear, traps, and Dwemer Aetherium circuits.'));
+    return false;
+  }
   const where = ctx.place?.() ?? {};
   if (!ctx.host || where.insideBuilding || where.insideDungeon) { ctx.say?.(TEXT.indoors); return false; }
   if (piece.kind === 'seed') return sow(item, list, ctx, piece);
-  if (piece.kind !== 'tool' && where.inWater) { ctx.say?.(TEXT.water); return false; }
-  if (piece.kind !== 'tool' && entries.length >= GEAR_MAX) { ctx.say?.(TEXT.full); return false; }
+  const isToolLike = piece.kind === 'tool' || piece.kind === 'ctool';
+  if (!isToolLike && where.inWater) { ctx.say?.(TEXT.water); return false; }
+  if (!isToolLike && entries.length >= GEAR_MAX) { ctx.say?.(TEXT.full); return false; }
   endSession(false);
   session = { item, list, piece, ctx, dist: piece.kind === 'build' ? 3 : 2.5, raise: piece.hang ?? 0, storey: 0, edge: -1, turn: 0, style: lastStyle, ghost: null, ghostAt: null, bar: null, pose: null, target: null };
   session.bar = makeBar(session);
-  ctx.say?.(piece.kind === 'tool' ? TEXT.hammer : TEXT.start(piece.name));
+  ctx.say?.(piece.kind === 'tool'
+    ? TEXT.hammer
+    : piece.kind === 'ctool'
+      ? tr('dff.circuit.toolAim', '[{tool}] Aim at a circuit node or trap, then use the top bar.', { tool: piece.name })
+      : TEXT.start(piece.name));
   return true;
 }
 export const placingGear = () => !!session;
@@ -412,9 +469,21 @@ function nearestBuild(nx, nz, r) {
 /** HOMESTEAD (gear/homestead.js): one piece set down by the game itself, at natives `n` - the player's own from then on, as a
  *  piece they placed is (opened, taken back, packed up by the hammer). */
 export function addGearAt(t, n) {
-  const p = BY_T.get(t), item = p && (p.kind === 'flat') ? createGearItem(t) : null;
+  const p = BY_T.get(t);
+  const allowed = p && (p.kind === 'flat' || p.kind === 'trap' || p.kind === 'circuit');
+  const item = allowed ? createGearItem(t) : null;
   if (!item || !n?.every?.(Number.isFinite)) return null;
-  const entry = { id: `gear:${_nextId++}`, t, n: [n[0], n[1], n[2]], a: p.a, r: p.r, items: [item], ...(p.farm ? { farm: { crop: null } } : {}) };
+  const entry = {
+    id: `gear:${_nextId++}`,
+    t,
+    n: [n[0], n[1], n[2]],
+    a: p.a,
+    r: p.r,
+    items: [item],
+    ...(p.farm ? { farm: { crop: null } } : {}),
+    ...(p.kind === 'trap' ? { trap: { kind: p.trap, armedAt: 0 } } : {}),
+    ...(p.kind === 'circuit' ? { circuit: createCircuitNodeState(p) } : {}),
+  };
   entries.push(entry);
   syncAt = -Infinity;
   return entry;
@@ -450,6 +519,7 @@ function endSession(say = true) {
   const s = session;
   if (!s) return;
   session = null;
+  if (s.piece?.kind === 'ctool') clearCircuitLink();
   try { if (s.ghost) s.ctx.host?.pool?.()?.removePile(s.ghost); } catch { /* gone with the scene */ }
   try { s.bar?.remove(); } catch { /* no DOM */ }
   try { removeEventListener('keydown', onKey, true); } catch { /* no DOM */ }
@@ -471,6 +541,12 @@ function placeNow() {
   const s = session;
   if (!s) return;
   if (s.piece.kind === 'tool') return packTarget();
+  if (s.piece.kind === 'ctool') {
+    runCircuitToolAction(s.piece.tool, 'primary', hammerTarget(s), entries, s.ctx.say);
+    syncAt = -Infinity;
+    paintBar(s);
+    return;
+  }
   const host = s.ctx.host;
   let entry;
   if (s.piece.kind === 'build') {
@@ -495,11 +571,30 @@ function placeNow() {
   const one = takeOne(s.list, s.item);
   if (!one) { s.ctx.say?.(TEXT.gone); endSession(false); return; }
   const n = host.toNatives(at);
-  entry = { id: `gear:${_nextId++}`, t: s.piece.t, n: [n[0], n[1], n[2]], a: s.piece.a, r: s.piece.r, items: [one], ...(s.piece.kind === 'trap' ? { trap: { kind: s.piece.trap, armedAt: 0 } } : {}), ...(s.piece.farm ? { farm: { crop: null } } : {}) };
+  entry = {
+    id: `gear:${_nextId++}`,
+    t: s.piece.t,
+    n: [n[0], n[1], n[2]],
+    a: s.piece.a,
+    r: s.piece.r,
+    items: [one],
+    ...(s.piece.kind === 'trap' ? { trap: { kind: s.piece.trap, armedAt: 0 } } : {}),
+    ...(s.piece.farm ? { farm: { crop: null } } : {}),
+    ...(s.piece.kind === 'circuit' ? { circuit: createCircuitNodeState(s.piece) } : {}),
+  };
   entries.push(entry);
-  const ctx = s.ctx, piece = s.piece;
+  const ctx = s.ctx;
+  const piece = s.piece;
+  if (piece.kind === 'circuit' && s.list?.includes?.(s.item)) {
+    ctx.say?.(tr('dff.circuit.placed', '[Aetherium] Placed {name}. Wire it with a Tonal Wrench.', { name: piece.name }));
+    paintBar(s);
+    syncAt = -Infinity;
+    return;
+  }
   endSession(false);
-  ctx.say?.(TEXT.placed(piece));
+  ctx.say?.(piece.kind === 'circuit'
+    ? tr('dff.circuit.placed', '[Aetherium] Placed {name}. Wire it with a Tonal Wrench.', { name: piece.name })
+    : TEXT.placed(piece));
   syncAt = -Infinity;
 }
 
@@ -596,6 +691,7 @@ function packTarget() {
   for (const it of items) mergeInto(pack, it);
   if (pile) pool.removePile(pile);
   dropCollider(e);
+  onCircuitEntryRemoved(e.id);
   entries = entries.filter((x) => x !== e);
   s.ctx.say?.(TEXT.packed(BY_T.get(e.t)?.name ?? 'piece'));
 }
@@ -654,19 +750,47 @@ function makeBar(s) {
     b.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); fn(); });
     bar.append(b);
   };
-  if (s.piece.kind !== 'tool') {
+  if (s.piece.kind !== 'tool' && s.piece.kind !== 'ctool') {
     btn('Closer', () => nudge('closer'));
     btn('Farther', () => nudge('farther'));
     btn('Up', () => nudge('up'));
     btn('Down', () => nudge('down'));
     if (s.piece.kind === 'build') { btn('Turn', () => nudge('turn')); btn('Style', () => nudge('style')); }
     btn('Place', placeNow, true);
+  } else if (s.piece.kind === 'ctool') {
+    btn('Closer', () => nudge('closer'));
+    btn('Farther', () => nudge('farther'));
+    if (s.piece.tool === 'wrench') {
+      btn(tr('dff.circuit.btnLink', 'Wire'), placeNow, true);
+      btn(tr('dff.circuit.btnToggle', 'Open/Close'), () => {
+        runCircuitToolAction('wrench', 'toggle', hammerTarget(s), entries, s.ctx.say);
+        syncAt = -Infinity;
+        paintBar(s);
+      });
+      btn(tr('dff.circuit.btnUnlink', 'Unwire'), () => {
+        runCircuitToolAction('wrench', 'unlink', hammerTarget(s), entries, s.ctx.say);
+        syncAt = -Infinity;
+        paintBar(s);
+      });
+      btn(tr('dff.circuit.btnPin', 'Pin A/B'), () => {
+        runCircuitToolAction('wrench', 'pin', null, entries, s.ctx.say);
+        paintBar(s);
+      });
+    } else if (s.piece.tool === 'fork') {
+      btn(tr('dff.circuit.btnTune', 'Tune Gate/Ch'), placeNow, true);
+      btn(tr('dff.circuit.btnDelay', 'Delay'), () => {
+        runCircuitToolAction('fork', 'delay', hammerTarget(s), entries, s.ctx.say);
+        paintBar(s);
+      });
+    } else {
+      btn(tr('dff.circuit.btnInspect', 'Inspect'), placeNow, true);
+    }
   } else {
     btn('Closer', () => nudge('closer'));
     btn('Farther', () => nudge('farther'));
     btn('Pack up', placeNow, true);
   }
-  btn(s.piece.kind === 'tool' ? 'Done' : 'Cancel', () => endSession(s.piece.kind !== 'tool'));
+  btn((s.piece.kind === 'tool' || s.piece.kind === 'ctool') ? 'Done' : 'Cancel', () => endSession(s.piece.kind !== 'tool' && s.piece.kind !== 'ctool'));
   doc.body.append(bar);
   s.bar = bar;
   paintBar(s);
@@ -675,7 +799,25 @@ function makeBar(s) {
 function paintBar(s) {
   const label = s?.bar?.querySelector?.('.dff-place-label');
   if (!label) return;
-  if (s.piece.kind === 'tool') { const e = s.target; label.textContent = e ? `Hammer: ${BY_T.get(e.t)?.name ?? 'piece'}` : 'Hammer: aim at a piece'; return; }
+  if (s.piece.kind === 'tool') {
+    const e = s.target;
+    label.textContent = e ? `Hammer: ${BY_T.get(e.t)?.name ?? 'piece'}` : 'Hammer: aim at a piece';
+    return;
+  }
+  if (s.piece.kind === 'ctool') {
+    const e = s.target;
+    const fromId = circuitLinkFrom();
+    const pinTag = s.piece.tool === 'wrench' ? ` [${circuitLinkPin().toUpperCase()}]` : '';
+    const linkTag = fromId ? ' (linking)' : '';
+    label.textContent = e
+      ? `${s.piece.name}${pinTag}${linkTag}: ${nodeDisplayName(e)}`
+      : `${s.piece.name}${pinTag}${linkTag}: aim at device`;
+    return;
+  }
+  if (s.piece.kind === 'circuit') {
+    label.textContent = `${s.piece.name} x${s.item.stackCount ?? 1}`;
+    return;
+  }
   label.textContent = s.piece.kind === 'build' ? `${s.piece.name} x${s.item.stackCount ?? 1} - ${GEAR_STYLES[s.style]}` : s.piece.name;
 }
 
@@ -702,8 +844,16 @@ let syncAt = -Infinity, trapAt = -Infinity;
 export function tickGear(host, camera, nowMs = Date.now()) {
   if (session && session.ctx.host === host) {
     if (session.piece.kind === 'build') session.pose = buildPose(session);
-    else if (session.piece.kind === 'tool') { const t = hammerTarget(session); if (t !== session.target) { session.target = t; paintBar(session); } }
-    else { const at = spotOf(session); if (at) moveGhost(session, at); }
+    else if (session.piece.kind === 'tool' || session.piece.kind === 'ctool') {
+      const t = hammerTarget(session);
+      if (t !== session.target) {
+        session.target = t;
+        paintBar(session);
+      }
+    } else {
+      const at = spotOf(session);
+      if (at) moveGhost(session, at);
+    }
   }
   if (!host) return;
   if (nowMs - trapAt >= 100) { trapAt = nowMs; try { stepTraps(host, nowMs); } catch (e) { console.warn('[gear] traps', e?.message ?? e); } }
@@ -730,14 +880,20 @@ export function tickGear(host, camera, nowMs = Date.now()) {
     if (p) {
       live.delete(e.id);
       e.items = p.items;
-      if (!e.items.length) continue;   // emptied - packed up
+      if (!e.items.length) {
+        onCircuitEntryRemoved(e.id);
+        continue;
+      }
       if (e.farm) stepFarm(e, e.items, worldMinutes(), (l) => playerDoor()?.say?.(l));
       if (p.record !== e.r) { pool.removePile(p); keep.push(e); standPile(host, pool, e, feet); continue; }   // a trap's picture changed
       if (Math.hypot(p.pos[0] - feet[0], p.pos[2] - feet[2]) > GEAR_DROP_M) pool.removePile(p);
       keep.push(e);
       continue;
     }
-    if (!e.items.length) continue;
+    if (!e.items.length) {
+      onCircuitEntryRemoved(e.id);
+      continue;
+    }
     if (e.farm) stepFarm(e, e.items, worldMinutes(), null);   // growing out of sight: ripe or not, it waits in the plot
     keep.push(e);
     standPile(host, pool, e, feet);
@@ -784,7 +940,8 @@ const _hitAt = new WeakMap();   // foe -> { [entry id]: ms }
 function stepTraps(host, nowMs) {
   const door = playerDoor();
   const foes = door?.foes?.() ?? [];
-  if (!foes.length) return;
+  const circuitRes = stepCircuitNetwork(entries, host, foes, nowMs, door);
+  if (circuitRes.changedArt.size > 0) syncAt = -Infinity;
   const pool = host.pool?.();
   for (const e of entries) {
     if (!e.trap) continue;
@@ -792,6 +949,13 @@ function stepTraps(host, nowMs) {
     if (!pile) continue;   // not stood (far away)
     const law = TRAP[e.trap.kind];
     if (!law) continue;
+    // Wired classic traps obey their Aetherium circuit: OPEN = disarmed, CLOSED = armed!
+    if (e.trap.circuitGated && !e.trap.circuitOn) continue;
+    if (e.trap.kind === 'alarm' && e.trap.circuitGated && circuitRes.rising?.has(e.id)) {
+      door?.say?.('[Alarm] Your circuit-wired bell rings!');
+      door?.sfx?.(28, pile.pos);
+    }
+    if (!foes.length) continue;
     if (e.trap.kind === 'bear' && e.trap.armedAt > nowMs) continue;   // sprung, setting itself again
     if (e.trap.kind === 'bear' && e.r !== TRAP_ART.bearOpen) { e.r = TRAP_ART.bearOpen; syncAt = -Infinity; }
     for (const f of foes) {
@@ -830,6 +994,7 @@ export function gearLights(host, feet) {
     const d = Math.hypot(p.pos[0] - feet[0], p.pos[1] - feet[1], p.pos[2] - feet[2]);
     if (d <= GEAR_LIGHT_M) out.push([d, { x: p.pos[0], y: p.pos[1] + 0.8, z: p.pos[2], range: piece.light, key: p }]);
   }
+  collectCircuitLights(entries, pool, feet, GEAR_LIGHT_M, out);
   return out.sort((a, b) => a[0] - b[0]).slice(0, GEAR_LIGHTS_MAX).map((x) => x[1]);
 }
 
@@ -840,9 +1005,32 @@ queueMicrotask(() => {
       const ent = pe.playerEntity;
       if (!ent) return 'No character.';
       ent.items ??= [];
-      for (const p of GEAR_PIECES) ent.items.push(createGearItem(p.t, p.kind === 'build' ? 10 : p.kind === 'seed' ? 5 : 1));
+      for (const p of GEAR_PIECES) ent.items.push(createGearItem(p.t, p.kind === 'build' ? 10 : p.kind === 'seed' ? 5 : p.kind === 'circuit' ? 2 : 1));
       try { pe.surfacePlayer?.(); } catch { /* the pack shows it next time */ }
       return `Added ${GEAR_PIECES.length} kinds of placeable pieces to your pack. Use one outdoors to set it down.`;
+    });
+    m.registerCommand?.('circuit', 'Aetherium & Dwemer Tonal circuits: circuit [kit|status|toggle <id>|tab]', 'circuit kit', (args) => {
+      const sub = String(args?.[0] ?? 'status').toLowerCase();
+      if (sub === 'kit') {
+        const ent = pe.playerEntity;
+        if (!ent) return 'No character.';
+        const added = grantCircuitKit(ent, createGearItem);
+        try { pe.surfacePlayer?.(); } catch { /* pack refreshes next open */ }
+        return `Granted ${added} Aetherium & Dwemer Tonal engineering items/tools to your pack. Open Build Mode -> Circuits outdoors.`;
+      }
+      if (sub === 'tab') {
+        openBuildTab('circuit');
+        return 'Opened Build Mode -> Circuits tab.';
+      }
+      if (sub === 'toggle') {
+        const id = args?.[1];
+        const target = id ? entries.find((e) => e.id === id) : entries.find((e) => e.circuit?.ctype === 'tonal_lever' || e.circuit?.ctype === 'aetherium_core');
+        if (!target) return 'No switch or Aetherium Power Core placed yet.';
+        const out = runCircuitToolAction('wrench', 'toggle', target, entries);
+        syncAt = -Infinity;
+        return out.ok ? `${target.id} (${nodeDisplayName(target)}) is now ${out.state.toUpperCase()}.` : 'Could not toggle node.';
+      }
+      return circuitStatusSummary(entries);
     });
   }).catch(() => {});
 });
@@ -856,13 +1044,18 @@ export const gearSession = () => session;
 // ── BUILD INTERACTION MODE BAR ──────────────────────────────────────────────────────────────────────────────────────
 let buildCtx = null;
 let buildBar = null;
-let buildTab = 'build';
+/** Build Mode strictly allows Camp gear (`flat`), Traps (`trap`), and Dwemer Aetherium logic (`circuit`). */
+const BUILD_MODE_TABS = Object.freeze(new Set(['flat', 'trap', 'circuit']));
+let buildTab = 'flat';
+/** Explicit external tab opened programmatically (e.g. Homestead Drafting Table); never shown on the regular Build Mode bar. */
+let explicitExternalTab = null;
 /** Another system's tab on the Build bar: { id, name(), on(), rows() -> [{ text, run?, gold? }] } - a row with no `run` only tells. */
 const extraTabs = [];
 export function registerBuildTab(tab) { if (!extraTabs.some((x) => x.id === tab.id)) extraTabs.push(tab); }
 /** Build mode opened at a tab. */
 export function openBuildTab(id) {
   buildTab = id;
+  explicitExternalTab = BUILD_MODE_TABS.has(id) ? null : id;
   if (getInteractionMode() === 'build') refreshBuildBar();
   else setInteractionMode('build', { source: 'build-tab' });
 }
@@ -894,20 +1087,43 @@ function resolveBuildCtx() {
 }
 
 function startVirtualHammer(ctx) {
-  const hammerPiece = BY_T.get(5907);
-  if (!hammerPiece || !ctx) return;
+  return startVirtualTool(ctx, 5907);
+}
+function startVirtualTool(ctx, templateIndex) {
+  const toolPiece = BY_T.get(templateIndex);
+  if (!toolPiece || !ctx) return;
   const where = ctx.place?.() ?? {};
   if (!ctx.host || where.insideBuilding || where.insideDungeon) { ctx.say?.(TEXT.indoors); return; }
   endSession(false);
-  const virtualHammer = { templateIndex: 5907, shortName: hammerPiece.name, stackCount: 1 };
+  const virtualTool = { templateIndex, shortName: toolPiece.name, stackCount: 1 };
   session = {
-    item: virtualHammer, list: ctx.entity?.items ?? [], piece: hammerPiece, ctx,
+    item: virtualTool, list: ctx.entity?.items ?? [], piece: toolPiece, ctx,
     dist: 2.5, raise: 0, storey: 0, edge: -1, turn: 0, style: lastStyle,
     ghost: null, ghostAt: null, bar: null, pose: null, target: null,
   };
   session.bar = makeBar(session);
-  ctx.say?.(TEXT.hammer);
+  ctx.say?.(toolPiece.kind === 'tool'
+    ? TEXT.hammer
+    : tr('dff.circuit.toolAim', '[{tool}] Aim at a circuit node or trap, then use the top bar.', { tool: toolPiece.name }));
 }
+
+registerBuildTab({
+  id: 'circuit',
+  name: () => tr('dff.circuit.tabName', 'Circuits'),
+  on: () => !!buildCtx,
+  rows: () => {
+    const ctx = resolveBuildCtx();
+    if (!ctx) return [];
+    return buildCircuitTabRows({
+      ctx,
+      entries,
+      startPlacement: beginGearPlacement,
+      startTool: (tId) => startVirtualTool(ctx, tId),
+      createItem: createGearItem,
+      refreshSync: () => { syncAt = -Infinity; },
+    });
+  },
+});
 
 function refreshBuildBar() {
   if (getInteractionMode() !== 'build' || session) { hideBuildBar(); return; }
@@ -944,12 +1160,21 @@ function refreshBuildBar() {
     return b;
   };
 
-  for (const [id, name] of [['build', 'Structures'], ['flat', 'Camp'], ['trap', 'Traps']]) {
-    hd.append(mkBtn(name, () => { buildTab = id; refreshBuildBar(); }, { active: buildTab === id }));
+  for (const [id, name] of [['flat', 'Camp'], ['trap', 'Traps']]) {
+    hd.append(mkBtn(name, () => { buildTab = id; explicitExternalTab = null; refreshBuildBar(); }, { active: buildTab === id }));
   }
-  const tabs = extraTabs.filter((x) => x.on());
-  if (buildTab !== 'build' && buildTab !== 'flat' && buildTab !== 'trap' && !tabs.some((x) => x.id === buildTab)) buildTab = 'build';
-  for (const x of tabs) hd.append(mkBtn(x.name(), () => { buildTab = x.id; refreshBuildBar(); }, { active: buildTab === x.id }));
+  const tabs = extraTabs.filter((x) => x.on() && (BUILD_MODE_TABS.has(x.id) || x.id === explicitExternalTab));
+  if (buildTab !== 'flat' && buildTab !== 'trap' && !tabs.some((x) => x.id === buildTab)) {
+    buildTab = 'flat';
+    explicitExternalTab = null;
+  }
+  for (const x of tabs) {
+    hd.append(mkBtn(x.name(), () => {
+      buildTab = x.id;
+      if (BUILD_MODE_TABS.has(x.id)) explicitExternalTab = null;
+      refreshBuildBar();
+    }, { active: buildTab === x.id }));
+  }
   const ctx = resolveBuildCtx();
   const where = ctx?.place?.() ?? {};
   const outdoorsOk = !!(ctx?.host && !where.insideBuilding && !where.insideDungeon);
@@ -967,7 +1192,7 @@ function refreshBuildBar() {
   row.style.cssText = 'display:flex;align-items:center;gap:5px;overflow-x:auto;padding-bottom:2px;touch-action:pan-x';
   if (!outdoorsOk) {
     const note = doc.createElement('span');
-    note.textContent = 'Build mode works outdoors — step outside to place structures, camp gear, and traps.';
+    note.textContent = 'Build mode works outdoors — step outside to place camp gear, traps, and Dwemer Aetherium circuits.';
     note.style.cssText = 'color:#cfc8b8;font:500 11px/1.25 system-ui,sans-serif';
     row.append(note);
   } else if (tabs.some((x) => x.id === buildTab)) {
@@ -992,7 +1217,7 @@ function refreshBuildBar() {
     }
     if (!owned.length) {
       const note = doc.createElement('span');
-      note.textContent = `No ${buildTab === 'build' ? 'structure' : buildTab === 'flat' ? 'camp' : 'trap'} pieces in pack — buy at General Store / Pawn Shop (or console: gear).`;
+      note.textContent = `No ${buildTab === 'flat' ? 'camp' : 'trap'} pieces in pack — buy at General Store / Pawn Shop (or console: gear).`;
       note.style.cssText = 'color:#b7ae9c;font:500 11px/1.25 system-ui,sans-serif';
       row.append(note);
     } else {
@@ -1012,6 +1237,8 @@ onInteractionModeChange(({ mode }) => {
   if (mode === 'build') {
     refreshBuildBar();
   } else {
+    explicitExternalTab = null;
+    if (!BUILD_MODE_TABS.has(buildTab)) buildTab = 'flat';
     hideBuildBar();
     if (session) endSession(false);
   }

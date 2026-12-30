@@ -13602,3 +13602,163 @@ dff.autonomy.estateCount,Resident families: {n} of {m}
 dff.autonomy.estateInvite,Invite settler family ({g} gold)
 dff.autonomy.estateCollect,Collect family craft gold ({g} gold)
 dff.autonomy.estateRow,House {house} — {jobs}
+dff.town.ptPostN,Patrol post #{n}
+dff.town.ptAll,Whole town
+dff.town.ptGates,Town gates
+dff.town.ptSquare,Town square
+dff.town.ptMarket,Market & shops
+dff.town.ptTaverns,Taverns & temples
+dff.town.ptStreets,Streets & corners
+dff.town.ptDocks,Harbour & docks
+dff.town.ptPostFull,{town} already has {n} patrol posts. Remove one first.
+dff.town.ptStandIn,Stand in the streets of {town} to mark a patrol post.
+dff.town.ptNoStreet,Step onto a clear street inside {town} to mark a patrol post.
+dff.town.ptPostSet,{what} placed in {town}. Assign a soldier or squad to patrol it.
+dff.town.ptPostDel,Patrol post #{n} removed.
+dff.town.ptFollowsGen,{name} follows General {gen}'s patrol route.
+dff.town.ptSolSet,{name} now patrols: {place}.
+dff.town.ptGenFull,{town} already has {n} generals. Relieve one first.
+dff.town.ptGenNew,{name} is now a general of {town} (squad 0/{max}).
+dff.town.ptGenOff,{name} is relieved as general. Their squad stands down.
+dff.town.ptIsGen,{name} is already a general and cannot join another squad.
+dff.town.ptSqFull,General {name}'s squad is full ({max}/{max} soldiers).
+dff.town.ptSqAdd,{soldier} joins General {gen}'s squad ({n}/{max}).
+dff.town.ptSqRem,{soldier} leaves General {gen}'s squad.
+dff.town.ptSqPlace,General {gen}'s squad now patrols: {place}.
+dff.town.ptGenProm,{name} takes command of the squad in {town}.
+dff.town.ptRoleGen,Rank: General (squad {n}/{max}).
+dff.town.ptRoleMem,Squad: under General {gen} ({n}/{max}).
+dff.town.ptRoleFree,Squad: unassigned.
+dff.town.ptPatrolAt,Patrol place: {place}.
+dff.town.ptSetPlace,Set patrol place ({place})
+dff.town.ptPickSq,Where should General {gen}'s squad patrol?
+dff.town.ptRelieve,Relieve as general
+dff.town.ptLeaveSq,Remove from General {gen}'s squad
+dff.town.ptMakeGen,Appoint as general
+dff.town.ptPickSol,Where should {name} patrol?
+dff.town.ptJoinSq,Assign to a general's squad
+dff.town.ptPickGen,Assign {name} to which general's squad?
+dff.town.ptHeading,Patrol & command
+dff.town.ptTitle,Soldier patrols & squads
+dff.town.ptSummary,Assigned soldiers: {s}. Generals: {g} of {gm}. Custom patrol posts: {p} of {pm}.
+dff.town.ptExplain,Appoint a general from your soldiers to command a squad of up to {max} soldiers and march a shared patrol route.
+dff.town.ptPlacePost,Place patrol post here
+dff.town.ptAppoint,Appoint a general
+dff.town.ptChooseGen,Choose a soldier to appoint as general (commands up to {max} soldiers):
+dff.town.ptGenerals,Generals & squads
+dff.town.ptGenRow,Gen. {name}
+dff.town.ptNoGen,No generals appointed yet.
+dff.town.ptUnassigned,Unassigned soldiers ({n})
+dff.town.ptAllInSq,Every soldier is in a squad.
+dff.town.ptNoSoldiers,Assign villagers as soldiers in the Villagers tab first.
+dff.town.ptPosts,Custom patrol posts
+dff.town.ptRemove,Remove
+dff.town.ptSqCard,General {name}
+dff.town.ptGenSkill,Leadership: {stars}
+dff.town.ptSqCount,Squad strength: {n} of {max} soldiers.
+dff.town.ptSquadWord,Squad
+dff.town.ptAddSol,Assign soldier ({n}/{max})
+dff.town.ptPickSolForSq,Add a soldier to General {gen}'s squad ({n}/{max}):
+dff.town.ptMembers,Squad soldiers ({n}/{max})
+dff.town.ptSqEmpty,No soldiers assigned to this squad yet.
+dff.hall.tPatrol,Patrols
+dff.town.ptGenDead,General {name} of {town} has fallen.
+dff.town.tabPatrol,Patrols
+dff.town.ptRkRecruit,Recruit
+dff.town.ptRkFootman,Footman
+dff.town.ptRkCorporal,Corporal
+dff.town.ptRkSergeant,Sergeant
+dff.town.ptRkLieutenant,Lieutenant
+dff.town.ptRkGeneral,General
+dff.town.ptGearBack,{n} pieces of gifted soldier gear were returned to your pack.
+dff.town.ptRkTop,{name} already holds the highest rank.
+dff.town.ptPromoted,{name} is promoted to {rank}.
+dff.town.ptRankUp,{name} of {town} reached level {lv} and was promoted to {rank}!
+dff.town.ptLevelUp,{name} of {town} reached level {lv} ({rank}).
+dff.town.ptNoPack,Your pack is not available here.
+dff.town.ptBadGear,"Only weapons, shields and armour can be given to soldiers."
+dff.town.ptGearGiven,Gave {item} to {name}.
+dff.town.ptGearTakenAll,Took back {n} pieces of gear from {name}.
+dff.town.ptGearTaken,Took back {item} from {name}.
+dff.town.ptNoWeap,You have no spare weapons in your pack.
+dff.town.ptNoShield,You have no spare shields in your pack.
+dff.town.ptNoArmor,You have no spare armour in your pack.
+dff.town.ptPickWeap,Give which weapon to {name}?
+dff.town.ptPickShield,Give which shield to {name}?
+dff.town.ptPickArmor,Give which armour piece to {name}?
+dff.town.ptRankLvGen,Rank: {rank} · Lv. {lv} (squad {n}/{max}).
+dff.town.ptRankLvMem,Rank: {rank} · Lv. {lv} · under General {gen} ({n}/{max}).
+dff.town.ptRankLvFree,Rank: {rank} · Lv. {lv} · unassigned.
+dff.town.ptRecord,Record: {k} kills · {m} missions.
+dff.town.ptGearList,Equipped gear: {list}.
+dff.town.ptPromoteFee,Promote to {rank} ({g} gold)
+dff.town.ptPromoteFree,Promote to {rank}
+dff.town.ptGiveWeap,Give weapon
+dff.town.ptGiveShield,Give shield
+dff.town.ptGiveArmor,Give armour
+dff.town.ptTakeGear,Take back all gear ({n})
+dff.town.ptGearHead,Weapon & armour
+dff.town.ptXpLabel,Level {lv} EXP
+dff.town.ptLvMax,MAX
+dff.town.ptHierarchyLine,Hierarchy: {list}.
+dff.farm.cCabbage,Cabbage
+dff.farm.cCarrots,Carrots
+dff.farm.cPotatoes,Potatoes
+dff.farm.cCorn,Corn
+dff.farm.stBuySeed,Buying seeds at market
+dff.farm.stWater,Collecting water
+dff.farm.stPlant,Planting seeds in the fields
+dff.farm.stGrow,Watering & tending crops
+dff.farm.stHarvest,Harvesting ripe crops
+dff.farm.stSell,Selling crops at market
+dff.farm.wpStage,Farming ({crop}): {stage}.
+dff.farm.wpStock,Seeds: {sd} · Water: {wt} · Plots: {pl} · Sold: {so} ({g}g).
+dff.farm.stCropProg,Crop growth ({crop})
+dff.farm.hallLine,Farmers: {f} · Planted plots: {p} · Seeds: {sd} · Water: {wt} · Crops sold: {so} ({g}g).
+dff.farm.chronHarvest,Farmers in {town} harvested and sold {n} crops at market for {g} gold.
+dff.circuit.tabName,Circuits
+dff.circuit.toolAim,"[{tool}] Aim at a circuit node or trap, then use the top bar."
+dff.circuit.placed,[Aetherium] Placed {name}. Wire it with a Tonal Wrench.
+dff.circuit.btnLink,Wire
+dff.circuit.btnToggle,Open/Close
+dff.circuit.btnUnlink,Unwire
+dff.circuit.btnPin,Pin A/B
+dff.circuit.btnTune,Tune Gate/Ch
+dff.circuit.btnDelay,Delay
+dff.circuit.btnInspect,Inspect
+dff.circuit.beaconAlert,[Aetherium] Your Tonal Beacon chimes — circuit energized!
+dff.circuit.arcHit,[Aetherium] Your Dwemer Shock Arc strikes a foe!
+dff.circuit.steamHit,[Dwemer] Your Steam Vent blasts a foe!
+dff.circuit.snareHit,[Tonal] Your Stasis Coil locks a foe in place!
+dff.circuit.pinReset,Pin B (Reset)
+dff.circuit.pinSet,Pin A (Main/Set)
+dff.circuit.pinChanged,[Tonal Wrench] Active wire pin: {pin}.
+dff.circuit.noTarget,[Aetherium] Aim at a circuit device or trap first.
+dff.circuit.unlinked,[Tonal Wrench] Disconnected {count} conduit(s) from {name}.
+dff.circuit.noWires,[Tonal Wrench] {name} has no conduits attached.
+dff.circuit.cannotToggle,[Aetherium] {name} cannot be switched directly.
+dff.circuit.stateClosed,CLOSED (Powered)
+dff.circuit.stateOpen,OPEN (Unpowered)
+dff.circuit.toggled,[Tonal Switch] {name} is now {state}.
+dff.circuit.notDelay,[Tuning Fork] Aim at a Tonal Delay Relay to change delay timing.
+dff.circuit.delaySet,[Tuning Fork] {name} delay set to {sec}s.
+dff.circuit.inspectLine,[Probe] {name}: {state}{extra} (In {inCount} / Out {outCount}){trap}
+dff.circuit.cannotTune,[Tuning Fork] {name} has no tonal setting to tune.
+dff.circuit.tuned,[Tuning Fork] Tuned {name} to {val}.
+dff.circuit.notEmitter,"[Tonal Wrench] {name} only receives power — pick a source, sensor, or gate first."
+dff.circuit.linkStart,[Tonal Wrench] Conduit anchored at {name}. Aim at a gate or trap to connect.
+dff.circuit.linkCancel,[Tonal Wrench] Conduit link cleared.
+dff.circuit.tooFar,[Tonal Wrench] Too far ({dist}m > {max}m). Place an Aetherium Conduit or Tonal Resonator between them.
+dff.circuit.notReceiver,[Tonal Wrench] {name} cannot receive a conduit wire.
+dff.circuit.duplicate,[Tonal Wrench] Already wired to {name}.
+dff.circuit.wireFail,[Tonal Wrench] Could not wire {name}.
+dff.circuit.wired,[Tonal Wrench] Linked {from} → {to} ({pin}).
+dff.circuit.tabStatus,Aetherium Network: {nodes} nodes ({on} powered) · {wires} conduits
+dff.circuit.toolWrench,Tonal Wrench (Wire / Toggle)
+dff.circuit.toolFork,Tuning Fork (Cycle Logic Gate / Ch)
+dff.circuit.toolProbe,Circuit Probe (Inspect)
+dff.circuit.quickOpen,Open Circuit: {name}
+dff.circuit.quickClose,Close Circuit: {name}
+dff.circuit.quickTune,Tune Nearby: {name}
+dff.circuit.noneOwned,No Aetherium components in pack — buy at General Store or use console: circuit kit
+dff.circuit.buildRestricted,"[Build] Build mode only allows camp gear, traps, and Dwemer Aetherium circuits."

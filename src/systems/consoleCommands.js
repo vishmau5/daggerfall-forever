@@ -1088,7 +1088,7 @@ registerCommand(
 registerCommand(
   'town',
   'Town politics where you stand: the town hall, who is lord, your name there, a war on it, an attack',
-  'town <open | status | lord | name <n> | war | attack <soldiers>>',
+  'town <open | status | lord | name <n> | war | attack <soldiers> | patrol | post | general | hierarchy | soldier_xp <n> | soldier_kill [n]>',
   (args = []) => getDebugSceneContext()?.townPolitics?.(String(args[0] ?? 'status').toLowerCase(), args[1]) ?? 'Town politics is unavailable here (single player or private co-op, in the world).'
 );
 
@@ -8217,7 +8217,7 @@ registerCommand(
 registerCommand(
   'npc_autonomy',
   'Inspect or control Autonomous NPC Society (needs, families, supply caravans, homestead families)',
-  'npc_autonomy [status | chronicle | caravans | families | reset]',
+  'npc_autonomy [status | chronicle | caravans | families | farms | reset]',
   async (args = []) => {
     const [{ isNpcAutonomyOn }, { getAutonomyState, getActiveCaravans, getAutonomyChronicle, resetAutonomyState }] = await Promise.all([
       import('./npcAutonomy/npcAutonomyConfig.js'),
@@ -8246,7 +8246,19 @@ registerCommand(
       const estateFams = Object.values(s.estates).reduce((n, e) => n + (e.families?.length ?? 0), 0);
       return `Families: townMarriages=${townMarriages}, townChildren=${townKids}, successions=${townHeirs}, estateFamilies=${estateFams}`;
     }
-    if (sub !== 'status') return 'Usage: npc_autonomy [status | chronicle | caravans | families | reset]';
+    if (sub === 'farms') {
+      const lines = [];
+      for (const [tk, t] of Object.entries(s.towns)) {
+        const list = Object.entries(t.farms ?? {});
+        if (!list.length) continue;
+        const planted = list.reduce((n, [, f]) => n + (f.planted ?? 0), 0);
+        const sold = list.reduce((n, [, f]) => n + (f.soldTotal ?? 0), 0);
+        const gold = list.reduce((n, [, f]) => n + (f.earnedGold ?? 0), 0);
+        lines.push(`${tk}: farmers=${list.length}, plots=${planted}, sold=${sold} crops (${gold}g)`);
+      }
+      return lines.length ? lines.join('\n') : 'No active NPC farms simulated yet.';
+    }
+    if (sub !== 'status') return 'Usage: npc_autonomy [status | chronicle | caravans | families | farms | reset]';
     const towns = Object.keys(s.towns).length;
     const estates = Object.keys(s.estates).length;
     return `npc_autonomy: active=${isNpcAutonomyOn()}, lastDay=${s.lastDay}, trackedTowns=${towns}, activeCaravans=${s.caravans.length}, estatesWithFolk=${estates}, chronicleEvents=${s.chronicle.length}`;

@@ -13602,3 +13602,163 @@ dff.autonomy.estateCount,Bosatta familjer: {n} av {m}
 dff.autonomy.estateInvite,Bjud in nybyggarfamilj ({g} guld)
 dff.autonomy.estateCollect,Hämta familjernas hantverksguld ({g} guld)
 dff.autonomy.estateRow,Ätten {house} — {jobs}
+dff.town.ptPostN,Patrullpost #{n}
+dff.town.ptAll,Hela staden
+dff.town.ptGates,Stadsportarna
+dff.town.ptSquare,Stortorget
+dff.town.ptMarket,Marknad och bodar
+dff.town.ptTaverns,Värdshus och tempel
+dff.town.ptStreets,Gator och hörn
+dff.town.ptDocks,Hamn och kajer
+dff.town.ptPostFull,{town} har redan {n} patrullposter. Ta bort en först.
+dff.town.ptStandIn,Ställ dig på gatorna i {town} för att märka ut en patrullpost.
+dff.town.ptNoStreet,Gå ut på en öppen gata i {town} för att sätta en patrullpost.
+dff.town.ptPostSet,{what} placerad i {town}. Tilldela en soldat eller trupp att patrullera den.
+dff.town.ptPostDel,Patrullpost #{n} borttagen.
+dff.town.ptFollowsGen,{name} följer general {gen}s patrullrutt.
+dff.town.ptSolSet,{name} patrullerar nu: {place}.
+dff.town.ptGenFull,{town} har redan {n} generaler. Entlediga en först.
+dff.town.ptGenNew,{name} är nu general i {town} (trupp 0/{max}).
+dff.town.ptGenOff,{name} är entledigad som general. Truppen upplöses.
+dff.town.ptIsGen,{name} är redan general och kan inte ingå i en annan trupp.
+dff.town.ptSqFull,General {name}s trupp är full ({max}/{max} soldater).
+dff.town.ptSqAdd,{soldier} ansluter sig till general {gen}s trupp ({n}/{max}).
+dff.town.ptSqRem,{soldier} lämnar general {gen}s trupp.
+dff.town.ptSqPlace,General {gen}s trupp patrullerar nu: {place}.
+dff.town.ptGenProm,{name} tar befälet över truppen i {town}.
+dff.town.ptRoleGen,Grad: General (trupp {n}/{max}).
+dff.town.ptRoleMem,Trupp: under general {gen} ({n}/{max}).
+dff.town.ptRoleFree,Trupp: ej tilldelad.
+dff.town.ptPatrolAt,Patrullplats: {place}.
+dff.town.ptSetPlace,Välj patrullplats ({place})
+dff.town.ptPickSq,Var ska general {gen}s trupp patrullera?
+dff.town.ptRelieve,Entlediga som general
+dff.town.ptLeaveSq,Ta bort från general {gen}s trupp
+dff.town.ptMakeGen,Utnämn till general
+dff.town.ptPickSol,Var ska {name} patrullera?
+dff.town.ptJoinSq,Tilldela en generals trupp
+dff.town.ptPickGen,Vilken generals trupp ska {name} tilldelas?
+dff.town.ptHeading,Patrull och befäl
+dff.town.ptTitle,Soldatpatruller och trupper
+dff.town.ptSummary,Tilldelade soldater: {s}. Generaler: {g} av {gm}. Egna poster: {p} av {pm}.
+dff.town.ptExplain,Utnämn en general bland dina soldater för att föra befäl över en trupp på upp till {max} soldater längs en gemensam rutt.
+dff.town.ptPlacePost,Placera patrullpost här
+dff.town.ptAppoint,Utnämn en general
+dff.town.ptChooseGen,Välj en soldat till general (för befäl över upp till {max} soldater):
+dff.town.ptGenerals,Generaler och trupper
+dff.town.ptGenRow,Gen. {name}
+dff.town.ptNoGen,Inga generaler utnämnda ännu.
+dff.town.ptUnassigned,Otilldelade soldater ({n})
+dff.town.ptAllInSq,Varje soldat tillhör en trupp.
+dff.town.ptNoSoldiers,Tilldela invånare som soldater under Invånare först.
+dff.town.ptPosts,Egna patrullposter
+dff.town.ptRemove,Ta bort
+dff.town.ptSqCard,General {name}
+dff.town.ptGenSkill,Ledarskap: {stars}
+dff.town.ptSqCount,Truppstyrka: {n} av {max} soldater.
+dff.town.ptSquadWord,Trupp
+dff.town.ptAddSol,Tilldela soldat ({n}/{max})
+dff.town.ptPickSolForSq,Lägg till en soldat i general {gen}s trupp ({n}/{max}):
+dff.town.ptMembers,Truppens soldater ({n}/{max})
+dff.town.ptSqEmpty,Inga soldater tilldelade denna trupp ännu.
+dff.hall.tPatrol,Patruller
+dff.town.ptGenDead,General {name} av {town} har stupat.
+dff.town.tabPatrol,Patruller
+dff.town.ptRkRecruit,Rekryt
+dff.town.ptRkFootman,Fotsoldat
+dff.town.ptRkCorporal,Korpral
+dff.town.ptRkSergeant,Sergeant
+dff.town.ptRkLieutenant,Löjtnant
+dff.town.ptRkGeneral,General
+dff.town.ptGearBack,{n} utrustningsdelar som lämnats till soldater lades tillbaka i din packning.
+dff.town.ptRkTop,{name} har redan den högsta graden.
+dff.town.ptPromoted,{name} befordras till {rank}.
+dff.town.ptRankUp,{name} av {town} nådde nivå {lv} och befordrades till {rank}!
+dff.town.ptLevelUp,{name} av {town} nådde nivå {lv} ({rank}).
+dff.town.ptNoPack,Din packning är inte tillgänglig här.
+dff.town.ptBadGear,"Endast vapen, sköldar och rustningar kan ges till soldater."
+dff.town.ptGearGiven,Gav {item} till {name}.
+dff.town.ptGearTakenAll,Tog tillbaka {n} utrustningsdelar från {name}.
+dff.town.ptGearTaken,Tog tillbaka {item} från {name}.
+dff.town.ptNoWeap,Du har inga lediga vapen i packningen.
+dff.town.ptNoShield,Du har inga lediga sköldar i packningen.
+dff.town.ptNoArmor,Du har ingen ledig rustning i packningen.
+dff.town.ptPickWeap,Vilket vapen ska ges till {name}?
+dff.town.ptPickShield,Vilken sköld ska ges till {name}?
+dff.town.ptPickArmor,Vilken rustningsdel ska ges till {name}?
+dff.town.ptRankLvGen,Grad: {rank} · Nivå {lv} (trupp {n}/{max}).
+dff.town.ptRankLvMem,Grad: {rank} · Nivå {lv} · under general {gen} ({n}/{max}).
+dff.town.ptRankLvFree,Grad: {rank} · Nivå {lv} · ej tilldelad.
+dff.town.ptRecord,Meriter: {k} dräpta · {m} uppdrag.
+dff.town.ptGearList,Utrustning: {list}.
+dff.town.ptPromoteFee,Befordra till {rank} ({g} guld)
+dff.town.ptPromoteFree,Befordra till {rank}
+dff.town.ptGiveWeap,Ge vapen
+dff.town.ptGiveShield,Ge sköld
+dff.town.ptGiveArmor,Ge rustning
+dff.town.ptTakeGear,Ta tillbaka all utrustning ({n})
+dff.town.ptGearHead,Vapen och rustning
+dff.town.ptXpLabel,Nivå {lv} EXP
+dff.town.ptLvMax,MAX
+dff.town.ptHierarchyLine,Hierarki: {list}.
+dff.farm.cCabbage,Kål
+dff.farm.cCarrots,Morötter
+dff.farm.cPotatoes,Potatis
+dff.farm.cCorn,Majs
+dff.farm.stBuySeed,Köper frön på marknaden
+dff.farm.stWater,Hämtar vatten
+dff.farm.stPlant,Sår frön på åkrarna
+dff.farm.stGrow,Vattnar och sköter grödor
+dff.farm.stHarvest,Skördar mogna grödor
+dff.farm.stSell,Säljer grödor på marknaden
+dff.farm.wpStage,Jordbruk ({crop}): {stage}.
+dff.farm.wpStock,Frön: {sd} · Vatten: {wt} · Bäddar: {pl} · Sålda: {so} ({g}g).
+dff.farm.stCropProg,Grödtillväxt ({crop})
+dff.farm.hallLine,Bönder: {f} · Sådda bäddar: {p} · Frön: {sd} · Vatten: {wt} · Sålda grödor: {so} ({g}g).
+dff.farm.chronHarvest,Bönder i {town} skördade och sålde {n} grödor på marknaden för {g} guld.
+dff.circuit.tabName,Kretsar
+dff.circuit.toolAim,[{tool}] Sikta på en kretsnod eller fälla och använd övre fältet.
+dff.circuit.placed,[Aetherium] Placerade {name}. Koppla med en Tonalnyckel.
+dff.circuit.btnLink,Koppla
+dff.circuit.btnToggle,Öppna/Stäng
+dff.circuit.btnUnlink,Koppla loss
+dff.circuit.btnPin,Stift A/B
+dff.circuit.btnTune,Grind/Kanal
+dff.circuit.btnDelay,Fördröjning
+dff.circuit.btnInspect,Inspektera
+dff.circuit.beaconAlert,[Aetherium] Din tonalfyr ljuder — kretsen är strömsatt!
+dff.circuit.arcHit,[Aetherium] Din dwemer-chockbåge träffar en fiende!
+dff.circuit.steamHit,[Dwemer] Din ångventil bränner en fiende!
+dff.circuit.snareHit,[Tonal] Din stasisspole låser fast en fiende!
+dff.circuit.pinReset,Stift B (Återställ)
+dff.circuit.pinSet,Stift A (Huvud/Sätt)
+dff.circuit.pinChanged,[Tonalnyckel] Aktivt ledningsstift: {pin}.
+dff.circuit.noTarget,[Aetherium] Sikta först på en kretsenhet eller fälla.
+dff.circuit.unlinked,[Tonalnyckel] Kopplade bort {count} ledning(ar) från {name}.
+dff.circuit.noWires,[Tonalnyckel] {name} har inga anslutna ledningar.
+dff.circuit.cannotToggle,[Aetherium] {name} kan inte slås av/på direkt.
+dff.circuit.stateClosed,SLUTEN (Strömsatt)
+dff.circuit.stateOpen,ÖPPEN (Strömlös)
+dff.circuit.toggled,[Tonalbrytare] {name} är nu {state}.
+dff.circuit.notDelay,[Stämgaffel] Sikta på ett fördröjningsrelä för att ändra tid.
+dff.circuit.delaySet,[Stämgaffel] Fördröjning på {name} satt till {sec}s.
+dff.circuit.inspectLine,[Sond] {name}: {state}{extra} (In {inCount} / Ut {outCount}){trap}
+dff.circuit.cannotTune,[Stämgaffel] {name} har ingen tonal inställning.
+dff.circuit.tuned,[Stämgaffel] Stämde {name} till {val}.
+dff.circuit.notEmitter,"[Tonalnyckel] {name} tar bara emot — välj källa, sensor eller grind först."
+dff.circuit.linkStart,[Tonalnyckel] Ledning fäst vid {name}. Sikta på en grind eller fälla.
+dff.circuit.linkCancel,[Tonalnyckel] Ledningskoppling avbruten.
+dff.circuit.tooFar,[Tonalnyckel] För långt ({dist}m > {max}m). Placera en ledare eller resonator emellan.
+dff.circuit.notReceiver,[Tonalnyckel] {name} kan inte ta emot ledning.
+dff.circuit.duplicate,[Tonalnyckel] Redan kopplad till {name}.
+dff.circuit.wireFail,[Tonalnyckel] Kunde inte koppla {name}.
+dff.circuit.wired,[Tonalnyckel] Kopplade {from} → {to} ({pin}).
+dff.circuit.tabStatus,Aetherium-nät: {nodes} noder ({on} aktiva) · {wires} ledningar
+dff.circuit.toolWrench,Tonalnyckel (Koppla / Brytare)
+dff.circuit.toolFork,Stämgaffel (Logikgrind / Kanal)
+dff.circuit.toolProbe,Kretssond (Inspektera)
+dff.circuit.quickOpen,Öppna krets: {name}
+dff.circuit.quickClose,Slut krets: {name}
+dff.circuit.quickTune,Stäm närmaste: {name}
+dff.circuit.noneOwned,Inga Aetherium-delar i packningen — köp i butik eller konsol: circuit kit
+dff.circuit.buildRestricted,"[Bygg] Byggläget tillåter bara lägerutrustning, fällor och dwemeriska aetheriumkretsar."

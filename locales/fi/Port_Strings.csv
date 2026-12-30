@@ -13602,3 +13602,163 @@ dff.autonomy.estateCount,Asukasperheet: {n} / {m}
 dff.autonomy.estateInvite,Kutsu uudisasukasperhe ({g} kultaa)
 dff.autonomy.estateCollect,Kerää perheiden käsityökulta ({g} kultaa)
 dff.autonomy.estateRow,Suku {house} — {jobs}
+dff.town.ptPostN,Partiopiste #{n}
+dff.town.ptAll,Koko kaupunki
+dff.town.ptGates,Kaupungin portit
+dff.town.ptSquare,Kaupungin aukio
+dff.town.ptMarket,Tori ja kaupat
+dff.town.ptTaverns,Majatalot ja temppelit
+dff.town.ptStreets,Kadut ja kulmat
+dff.town.ptDocks,Satama ja laiturit
+dff.town.ptPostFull,Paikassa {town} on jo {n} partiopistettä. Poista yksi ensin.
+dff.town.ptStandIn,Seiso paikan {town} kaduilla merkitäksesi partiopisteen.
+dff.town.ptNoStreet,Astu vapaalle kadulle paikassa {town} partiopisteen asettamiseksi.
+dff.town.ptPostSet,{what} asetettu paikkaan {town}. Määrää sotilas tai ryhmä partioimaan sitä.
+dff.town.ptPostDel,Partiopiste #{n} poistettu.
+dff.town.ptFollowsGen,{name} seuraa kenraali {gen}n partioreittiä.
+dff.town.ptSolSet,{name} partioi nyt: {place}.
+dff.town.ptGenFull,Paikassa {town} on jo {n} kenraalia. Vapauta yksi ensin.
+dff.town.ptGenNew,{name} on nyt paikan {town} kenraali (ryhmä 0/{max}).
+dff.town.ptGenOff,{name} vapautettiin kenraalin tehtävästä. Ryhmä hajaantuu.
+dff.town.ptIsGen,{name} on jo kenraali eikä voi liittyä toiseen ryhmään.
+dff.town.ptSqFull,Kenraali {name}n ryhmä on täynnä ({max}/{max} sotilasta).
+dff.town.ptSqAdd,{soldier} liittyy kenraali {gen}n ryhmään ({n}/{max}).
+dff.town.ptSqRem,{soldier} poistuu kenraali {gen}n ryhmästä.
+dff.town.ptSqPlace,Kenraali {gen}n ryhmä partioi nyt: {place}.
+dff.town.ptGenProm,{name} ottaa ryhmän komennon paikassa {town}.
+dff.town.ptRoleGen,Arvo: Kenraali (ryhmä {n}/{max}).
+dff.town.ptRoleMem,Ryhmä: kenraali {gen}n alaisuudessa ({n}/{max}).
+dff.town.ptRoleFree,Ryhmä: ei määrätty.
+dff.town.ptPatrolAt,Partiopaikka: {place}.
+dff.town.ptSetPlace,Aseta partiopaikka ({place})
+dff.town.ptPickSq,Missä kenraali {gen}n ryhmän tulisi partioida?
+dff.town.ptRelieve,Vapauta kenraalin tehtävästä
+dff.town.ptLeaveSq,Poista kenraali {gen}n ryhmästä
+dff.town.ptMakeGen,Nimitä kenraaliksi
+dff.town.ptPickSol,Missä {name}n tulisi partioida?
+dff.town.ptJoinSq,Määrää kenraalin ryhmään
+dff.town.ptPickGen,Kenen kenraalin ryhmään {name} määrätään?
+dff.town.ptHeading,Partio ja komento
+dff.town.ptTitle,Sotilaspartiot ja ryhmät
+dff.town.ptSummary,Määrätyt sotilaat: {s}. Kenraalit: {g}/{gm}. Omat partiopisteet: {p}/{pm}.
+dff.town.ptExplain,Nimitä sotilaistasi kenraali johtamaan enintään {max} sotilaan ryhmää yhteisellä partioreitillä.
+dff.town.ptPlacePost,Aseta partiopiste tähän
+dff.town.ptAppoint,Nimitä kenraali
+dff.town.ptChooseGen,Valitse sotilas kenraaliksi (johtaa enintään {max} sotilasta):
+dff.town.ptGenerals,Kenraalit ja ryhmät
+dff.town.ptGenRow,Kenr. {name}
+dff.town.ptNoGen,Kenraaleja ei ole vielä nimitetty.
+dff.town.ptUnassigned,Ryhmättömät sotilaat ({n})
+dff.town.ptAllInSq,Jokainen sotilas kuuluu ryhmään.
+dff.town.ptNoSoldiers,Määrää ensin asukkaita sotilaiksi Asukkaat-välilehdellä.
+dff.town.ptPosts,Omat partiopisteet
+dff.town.ptRemove,Poista
+dff.town.ptSqCard,Kenraali {name}
+dff.town.ptGenSkill,Johtajuus: {stars}
+dff.town.ptSqCount,Ryhmän vahvuus: {n}/{max} sotilasta.
+dff.town.ptSquadWord,Ryhmä
+dff.town.ptAddSol,Määrää sotilas ({n}/{max})
+dff.town.ptPickSolForSq,Lisää sotilas kenraali {gen}n ryhmään ({n}/{max}):
+dff.town.ptMembers,Ryhmän sotilaat ({n}/{max})
+dff.town.ptSqEmpty,Tähän ryhmään ei ole vielä määrätty sotilaita.
+dff.hall.tPatrol,Partiot
+dff.town.ptGenDead,Kenraali {name} paikasta {town} on kaatunut.
+dff.town.tabPatrol,Partiot
+dff.town.ptRkRecruit,Alokas
+dff.town.ptRkFootman,Jalkamies
+dff.town.ptRkCorporal,Korpraali
+dff.town.ptRkSergeant,Kersantti
+dff.town.ptRkLieutenant,Luutnantti
+dff.town.ptRkGeneral,Kenraali
+dff.town.ptGearBack,{n} sotilaille annettua varustetta palautettiin reppuusi.
+dff.town.ptRkTop,{name} on jo korkeimmassa arvossa.
+dff.town.ptPromoted,{name} ylennettiin arvoon {rank}.
+dff.town.ptRankUp,{name} paikasta {town} saavutti tason {lv} ja ylennettiin arvoon {rank}!
+dff.town.ptLevelUp,{name} paikasta {town} saavutti tason {lv} ({rank}).
+dff.town.ptNoPack,Reppusi ei ole saatavilla täällä.
+dff.town.ptBadGear,"Sotilaille voi antaa vain aseita, kilpiä ja haarniskoja."
+dff.town.ptGearGiven,Annoit esineen {item} sotilaalle {name}.
+dff.town.ptGearTakenAll,Otit takaisin {n} varustetta sotilaalta {name}.
+dff.town.ptGearTaken,Otit takaisin esineen {item} sotilaalta {name}.
+dff.town.ptNoWeap,Repussasi ei ole ylimääräisiä aseita.
+dff.town.ptNoShield,Repussasi ei ole ylimääräisiä kilpiä.
+dff.town.ptNoArmor,Repussasi ei ole ylimääräisiä haarniskoja.
+dff.town.ptPickWeap,Minkä aseen annat sotilaalle {name}?
+dff.town.ptPickShield,Minkä kilven annat sotilaalle {name}?
+dff.town.ptPickArmor,Minkä haarniskan osan annat sotilaalle {name}?
+dff.town.ptRankLvGen,Arvo: {rank} · Taso {lv} (ryhmä {n}/{max}).
+dff.town.ptRankLvMem,Arvo: {rank} · Taso {lv} · kenraali {gen}n alaisuudessa ({n}/{max}).
+dff.town.ptRankLvFree,Arvo: {rank} · Taso {lv} · ei ryhmässä.
+dff.town.ptRecord,Tilasto: {k} kaatoa · {m} tehtävää.
+dff.town.ptGearList,Varusteet: {list}.
+dff.town.ptPromoteFee,Ylennä arvoon {rank} ({g} kultaa)
+dff.town.ptPromoteFree,Ylennä arvoon {rank}
+dff.town.ptGiveWeap,Anna ase
+dff.town.ptGiveShield,Anna kilpi
+dff.town.ptGiveArmor,Anna haarniska
+dff.town.ptTakeGear,Ota kaikki varusteet takaisin ({n})
+dff.town.ptGearHead,Ase ja haarniska
+dff.town.ptXpLabel,Tason {lv} kokemus
+dff.town.ptLvMax,MAKS
+dff.town.ptHierarchyLine,Arvojärjestys: {list}.
+dff.farm.cCabbage,Kaali
+dff.farm.cCarrots,Porkkanat
+dff.farm.cPotatoes,Perunat
+dff.farm.cCorn,Maissi
+dff.farm.stBuySeed,Ostaa siemeniä torilta
+dff.farm.stWater,Hakee vettä
+dff.farm.stPlant,Kylvää siemeniä pelloille
+dff.farm.stGrow,Kastelee ja hoitaa satoa
+dff.farm.stHarvest,Korjaa kypsää satoa
+dff.farm.stSell,Myy satoa torilla
+dff.farm.wpStage,Viljely ({crop}): {stage}.
+dff.farm.wpStock,Siemenet: {sd} · Vesi: {wt} · Palstat: {pl} · Myyty: {so} ({g}k).
+dff.farm.stCropProg,Sadon kasvu ({crop})
+dff.farm.hallLine,Viljelijät: {f} · Kylvetyt palstat: {p} · Siemenet: {sd} · Vesi: {wt} · Myyty sato: {so} ({g}k).
+dff.farm.chronHarvest,Viljelijät paikassa {town} korjasivat ja myivät torilla {n} satoa {g} kullalla.
+dff.circuit.tabName,Virtapiirit
+dff.circuit.toolAim,[{tool}] Tähtää virtapiirin osaan tai ansaan ja käytä yläpalkkia.
+dff.circuit.placed,[Aetherium] Asetettiin {name}. Johdota tonaaliavaimella.
+dff.circuit.btnLink,Johdota
+dff.circuit.btnToggle,Avaa/Sulje
+dff.circuit.btnUnlink,Irrota
+dff.circuit.btnPin,Nasta A/B
+dff.circuit.btnTune,Portti/Kanava
+dff.circuit.btnDelay,Viive
+dff.circuit.btnInspect,Tutki
+dff.circuit.beaconAlert,[Aetherium] Tonaalimajakkasi soi — virtapiiri on päällä!
+dff.circuit.arcHit,[Aetherium] Dwemer-sähkökaaresi iskee viholliseen!
+dff.circuit.steamHit,[Dwemer] Höyryventtiilisi polttaa vihollisen!
+dff.circuit.snareHit,[Tonaali] Staasikäämisi pysäyttää vihollisen!
+dff.circuit.pinReset,Nasta B (Nollaus)
+dff.circuit.pinSet,Nasta A (Pää/Aseta)
+dff.circuit.pinChanged,[Tonaaliavain] Aktiivinen johdon nasta: {pin}.
+dff.circuit.noTarget,[Aetherium] Tähtää ensin piirilaitteeseen tai ansaan.
+dff.circuit.unlinked,[Tonaaliavain] Irrotettiin {count} johdin(ta) laitteesta {name}.
+dff.circuit.noWires,[Tonaaliavain] Laitteessa {name} ei ole johtimia.
+dff.circuit.cannotToggle,[Aetherium] Laitetta {name} ei voi kytkeä suoraan.
+dff.circuit.stateClosed,SULJETTU (Virta päällä)
+dff.circuit.stateOpen,AVOIN (Virta pois)
+dff.circuit.toggled,[Tonaalikytkin] {name} on nyt {state}.
+dff.circuit.notDelay,[Äänirauta] Tähtää viivereleeseen ajan vaihtamiseksi.
+dff.circuit.delaySet,[Äänirauta] Laitteen {name} viive asetettu: {sec}s.
+dff.circuit.inspectLine,[Koetin] {name}: {state}{extra} (Sis {inCount} / Ulos {outCount}){trap}
+dff.circuit.cannotTune,[Äänirauta] Laitteella {name} ei ole viritettävää asetusta.
+dff.circuit.tuned,[Äänirauta] {name} viritettiin arvoon {val}.
+dff.circuit.notEmitter,"[Tonaaliavain] {name} vain vastaanottaa — valitse ensin lähde, anturi tai portti."
+dff.circuit.linkStart,[Tonaaliavain] Johdin kiinnitetty: {name}. Tähtää porttiin tai ansaan.
+dff.circuit.linkCancel,[Tonaaliavain] Johdon liitos peruttu.
+dff.circuit.tooFar,[Tonaaliavain] Liian kaukana ({dist}m > {max}m). Aseta johdin tai resonaattori väliin.
+dff.circuit.notReceiver,[Tonaaliavain] {name} ei voi vastaanottaa johdinta.
+dff.circuit.duplicate,[Tonaaliavain] Jo yhdistetty laitteeseen {name}.
+dff.circuit.wireFail,[Tonaaliavain] Laitetta {name} ei voitu johdottaa.
+dff.circuit.wired,[Tonaaliavain] Yhdistettiin: {from} → {to} ({pin}).
+dff.circuit.tabStatus,Aetherium-verkko: {nodes} solmua ({on} aktiiv.) · {wires} johdinta
+dff.circuit.toolWrench,Tonaaliavain (Johdota / Kytke)
+dff.circuit.toolFork,Äänirauta (Logiikkaportti / Kanava)
+dff.circuit.toolProbe,Piirikoetin (Tutki)
+dff.circuit.quickOpen,Avaa virtapiiri: {name}
+dff.circuit.quickClose,Sulje virtapiiri: {name}
+dff.circuit.quickTune,Viritä lähin: {name}
+dff.circuit.noneOwned,Ei Aetherium-osia repussa — osta kaupasta tai konsoli: circuit kit
+dff.circuit.buildRestricted,"[Rakennus] Rakennustila sallii vain leirivarusteet, ansat ja dwemeriläiset aetherium-virtapiirit."

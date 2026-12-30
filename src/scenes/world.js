@@ -26864,6 +26864,13 @@ export async function bootWorld(canvas, renderer, params, status) {
       return { list, sig: `${id}|${day}|${list.length}`, now: (/** @type {string} */ x) => { const r = of(x); return r ? pop.entryOf(r, m)?.e.kind ?? null : null; },
         day: (/** @type {string} */ x) => { const r = of(x); if (!r) return null; const out = /** @type {[number, string][]} */ ([]); for (const e of pop.planOf(r, day)) if (e.kind !== 'walk' && out[out.length - 1]?.[1] !== e.kind) out.push([(e.t0 % 1440) / 60, e.kind]); return out; } };
     },
+    patrolHere: () => {   // TOWN-POLITICS: player's current street position in town location-frame metres, for custom patrol posts
+      const at = playerTravelPixel(), b = at ? built.get(`${at.x},${at.y}`) : null;
+      if (!(b?.population instanceof LivingTown) || !b.locOrigin) return null;
+      const f = player.feetAt(), tr = state.pixelTranslation(at.x, at.y);
+      const x = f[0] - tr[0] - b.locOrigin[0], z = f[2] - tr[2] - b.locOrigin[2];
+      return Number.isFinite(x) && Number.isFinite(z) ? { x, z } : null;
+    },
     drawn: () => !weaponRig.playerWeapon.sheathed, danger: () => livingTravelEnemies() || raidDefendingHere() || exteriorFoes.foes.some((f) => !f.dead && f.ai?.isHostile && Math.hypot(f.ai.feet[0] - player.pos[0], f.ai.feet[2] - player.pos[2]) < 40),
     crime: () => playerEntity.crimeCommitted, offence: () => { if (!playerEntity.crimeCommitted) setCrimeCommitted(playerEntity, CRIMES[TOWN_LAW_CRIME]); _spawnGuards(true); },
     disgrace: (region, n) => changeLegalRep(playerEntity, region, n),
@@ -26871,6 +26878,24 @@ export async function bootWorld(canvas, renderer, params, status) {
     track: (id) => { if (questTracker.pinned == null) questTracker.pinned = id; },
     pixel: () => { const p = playerTravelPixel(); return { px: p.x, py: p.y }; }, stealth: () => skillValue(playerEntity, SKILLS.Stealth), regionAt: (px, py) => (maps.getPoliticIndex(px, py) === 64 ? -1 : maps.getRegionIndexAt(px, py)), sea: (px, py) => maps.getClimateIndex(px, py) === CLIMATES.Ocean, people: (r) => REGION_RACES[r] ?? null, worksLand: (id) => seekWorksLand(id),
     goods: { count: (g) => TOWN_GOODS[g].reduce((n, m) => n + offlineStoreCount(m.key), 0), take: (g, n) => { let left = n; for (const m of TOWN_GOODS[g]) { if (left <= 0) break; left -= spendOfflineStore(m.key, left); } return n - left; } },
+    gear: {
+      list: () => (playerEntity.items ?? []).filter((it) => it && it.equipSlot == null),
+      take: (uid) => {
+        const items = playerEntity.items ?? [];
+        const idx = items.findIndex((it) => it && (it.uid === uid || it === uid));
+        if (idx < 0) return null;
+        const [item] = items.splice(idx, 1);
+        if (item.equipSlot != null) unequipItem(playerEntity, item);
+        delete item.equipSlot;
+        computeEntityMods(playerEntity);
+        return item;
+      },
+      give: (item) => {
+        if (!item) return;
+        delete item.equipSlot;
+        addItem((playerEntity.items ??= []), item);
+      },
+    },
     reveal: (k) => { const [x, y] = k.split(',').map(Number), l = locationIndex.get(k), s = travelLocationSummaryAt(mapDict, x, y), id = s?.mapID ?? s?.mapId ?? l?.mapTableData?.mapId; if (id == null) return false; discoverLocation(id, { regionName: REGION_NAMES[maps.getRegionIndexAt(x, y)] ?? '', locationName: l?.name ?? '' }); return true; },
     engineLand, hallWay, feet: () => player.feetAt(), ahead: () => [Math.sin(cam.yaw), Math.cos(cam.yaw)], mounts: () => exteriorFoes.mountedPeers(),
     stand: (hit) => _standEncounterFoe(hit, player.feetAt()), inPool: (f) => exteriorFoes.foes.includes(f), remove: (f) => exteriorFoes.removeFoe(f), dead: () => !(playerEntity.health > 0),

@@ -13602,3 +13602,163 @@ dff.autonomy.estateCount,Bosatte familier: {n} av {m}
 dff.autonomy.estateInvite,Inviter nybyggerfamilie ({g} gull)
 dff.autonomy.estateCollect,Samle inn familiers håndverksgull ({g} gull)
 dff.autonomy.estateRow,Slekten {house} — {jobs}
+dff.town.ptPostN,Patruljepost #{n}
+dff.town.ptAll,Hele byen
+dff.town.ptGates,Byportene
+dff.town.ptSquare,Torget
+dff.town.ptMarket,Marked og butikker
+dff.town.ptTaverns,Vertshus og templer
+dff.town.ptStreets,Gater og hjørner
+dff.town.ptDocks,Havn og brygger
+dff.town.ptPostFull,{town} har allerede {n} patruljeposter. Fjern en først.
+dff.town.ptStandIn,Stå i gatene i {town} for å merke en patruljepost.
+dff.town.ptNoStreet,Gå ut på en åpen gate i {town} for å sette en patruljepost.
+dff.town.ptPostSet,{what} plassert i {town}. Sett en soldat eller tropp til å patruljere der.
+dff.town.ptPostDel,Patruljepost #{n} fjernet.
+dff.town.ptFollowsGen,{name} følger general {gen}s patruljerute.
+dff.town.ptSolSet,{name} patruljerer nå: {place}.
+dff.town.ptGenFull,{town} har allerede {n} generaler. Avløs en først.
+dff.town.ptGenNew,{name} er nå general i {town} (tropp 0/{max}).
+dff.town.ptGenOff,{name} er avløst som general. Troppen oppløses.
+dff.town.ptIsGen,{name} er allerede general og kan ikke settes i en annen tropp.
+dff.town.ptSqFull,General {name}s tropp er full ({max}/{max} soldater).
+dff.town.ptSqAdd,{soldier} blir med i general {gen}s tropp ({n}/{max}).
+dff.town.ptSqRem,{soldier} forlater general {gen}s tropp.
+dff.town.ptSqPlace,General {gen}s tropp patruljerer nå: {place}.
+dff.town.ptGenProm,{name} tar kommandoen over troppen i {town}.
+dff.town.ptRoleGen,Grad: General (tropp {n}/{max}).
+dff.town.ptRoleMem,Tropp: under general {gen} ({n}/{max}).
+dff.town.ptRoleFree,Tropp: ikke tildelt.
+dff.town.ptPatrolAt,Patruljested: {place}.
+dff.town.ptSetPlace,Velg patruljested ({place})
+dff.town.ptPickSq,Hvor skal general {gen}s tropp patruljere?
+dff.town.ptRelieve,Avløs som general
+dff.town.ptLeaveSq,Fjern fra general {gen}s tropp
+dff.town.ptMakeGen,Utnevn til general
+dff.town.ptPickSol,Hvor skal {name} patruljere?
+dff.town.ptJoinSq,Tildel en generals tropp
+dff.town.ptPickGen,Hvilken generals tropp skal {name} tildeles?
+dff.town.ptHeading,Patrulje og kommando
+dff.town.ptTitle,Soldatpatruljer og tropper
+dff.town.ptSummary,Tildelte soldater: {s}. Generaler: {g} av {gm}. Egne poster: {p} av {pm}.
+dff.town.ptExplain,Utnevn en general blant soldatene dine til å lede en tropp på opptil {max} soldater langs en felles rute.
+dff.town.ptPlacePost,Plasser patruljepost her
+dff.town.ptAppoint,Utnevn en general
+dff.town.ptChooseGen,Velg en soldat som general (leder opptil {max} soldater):
+dff.town.ptGenerals,Generaler og tropper
+dff.town.ptGenRow,Gen. {name}
+dff.town.ptNoGen,Ingen generaler utnevnt ennå.
+dff.town.ptUnassigned,Ufordelte soldater ({n})
+dff.town.ptAllInSq,Alle soldater er i en tropp.
+dff.town.ptNoSoldiers,Tildel innbyggere som soldater i Innbyggere-fanen først.
+dff.town.ptPosts,Egne patruljeposter
+dff.town.ptRemove,Fjern
+dff.town.ptSqCard,General {name}
+dff.town.ptGenSkill,Lederskap: {stars}
+dff.town.ptSqCount,Troppstyrke: {n} av {max} soldater.
+dff.town.ptSquadWord,Tropp
+dff.town.ptAddSol,Tildel soldat ({n}/{max})
+dff.town.ptPickSolForSq,Legg en soldat til general {gen}s tropp ({n}/{max}):
+dff.town.ptMembers,Troppens soldater ({n}/{max})
+dff.town.ptSqEmpty,Ingen soldater er tildelt denne troppen ennå.
+dff.hall.tPatrol,Patruljer
+dff.town.ptGenDead,General {name} av {town} har falt.
+dff.town.tabPatrol,Patruljer
+dff.town.ptRkRecruit,Rekrutt
+dff.town.ptRkFootman,Fotsoldat
+dff.town.ptRkCorporal,Korporal
+dff.town.ptRkSergeant,Sersjant
+dff.town.ptRkLieutenant,Løytnant
+dff.town.ptRkGeneral,General
+dff.town.ptGearBack,{n} deler av utlånt soldatutstyr ble lagt tilbake i sekken din.
+dff.town.ptRkTop,{name} har allerede den høyeste graden.
+dff.town.ptPromoted,{name} forfremmes til {rank}.
+dff.town.ptRankUp,{name} av {town} nådde nivå {lv} og ble forfremmet til {rank}!
+dff.town.ptLevelUp,{name} av {town} nådde nivå {lv} ({rank}).
+dff.town.ptNoPack,Sekken din er ikke tilgjengelig her.
+dff.town.ptBadGear,"Bare våpen, skjold og rustning kan gis til soldater."
+dff.town.ptGearGiven,Ga {item} til {name}.
+dff.town.ptGearTakenAll,Tok tilbake {n} deler utstyr fra {name}.
+dff.town.ptGearTaken,Tok tilbake {item} fra {name}.
+dff.town.ptNoWeap,Du har ingen ledige våpen i sekken.
+dff.town.ptNoShield,Du har ingen ledige skjold i sekken.
+dff.town.ptNoArmor,Du har ingen ledig rustning i sekken.
+dff.town.ptPickWeap,Hvilket våpen skal gis til {name}?
+dff.town.ptPickShield,Hvilket skjold skal gis til {name}?
+dff.town.ptPickArmor,Hvilken rustningsdel skal gis til {name}?
+dff.town.ptRankLvGen,Grad: {rank} · Niv. {lv} (tropp {n}/{max}).
+dff.town.ptRankLvMem,Grad: {rank} · Niv. {lv} · under general {gen} ({n}/{max}).
+dff.town.ptRankLvFree,Grad: {rank} · Niv. {lv} · ikke tildelt.
+dff.town.ptRecord,Meritter: {k} falne fiender · {m} oppdrag.
+dff.town.ptGearList,Utstyr: {list}.
+dff.town.ptPromoteFee,Forfrem til {rank} ({g} gull)
+dff.town.ptPromoteFree,Forfrem til {rank}
+dff.town.ptGiveWeap,Gi våpen
+dff.town.ptGiveShield,Gi skjold
+dff.town.ptGiveArmor,Gi rustning
+dff.town.ptTakeGear,Ta tilbake alt utstyr ({n})
+dff.town.ptGearHead,Våpen og rustning
+dff.town.ptXpLabel,Nivå {lv} EXP
+dff.town.ptLvMax,MAKS
+dff.town.ptHierarchyLine,Hierarki: {list}.
+dff.farm.cCabbage,Kål
+dff.farm.cCarrots,Gulrøtter
+dff.farm.cPotatoes,Poteter
+dff.farm.cCorn,Mais
+dff.farm.stBuySeed,Kjøper frø på markedet
+dff.farm.stWater,Henter vann
+dff.farm.stPlant,Sår frø på åkeren
+dff.farm.stGrow,Vanner og steller avlinger
+dff.farm.stHarvest,Høster modne avlinger
+dff.farm.stSell,Selger avlinger på markedet
+dff.farm.wpStage,Jordbruk ({crop}): {stage}.
+dff.farm.wpStock,Frø: {sd} · Vann: {wt} · Bed: {pl} · Solgt: {so} ({g}g).
+dff.farm.stCropProg,Avlingsvekst ({crop})
+dff.farm.hallLine,Bønder: {f} · Sådde bed: {p} · Frø: {sd} · Vann: {wt} · Solgte avlinger: {so} ({g}g).
+dff.farm.chronHarvest,Bønder i {town} høstet og solgte {n} avlinger på markedet for {g} gull.
+dff.circuit.tabName,Kretser
+dff.circuit.toolAim,"[{tool}] Sikt på en kretsnode eller felle, og bruk topplinjen."
+dff.circuit.placed,[Aetherium] Plasserte {name}. Koble til med Tonalnøkkel.
+dff.circuit.btnLink,Koble
+dff.circuit.btnToggle,Åpne/Lukke
+dff.circuit.btnUnlink,Koble fra
+dff.circuit.btnPin,Pinne A/B
+dff.circuit.btnTune,Port/Kanal
+dff.circuit.btnDelay,Forsinkelse
+dff.circuit.btnInspect,Inspiser
+dff.circuit.beaconAlert,[Aetherium] Tonalfyret ditt klinger — kretsen er aktiv!
+dff.circuit.arcHit,[Aetherium] Dwemer-støtbuen din treffer en fiende!
+dff.circuit.steamHit,[Dwemer] Dampventilen din treffer en fiende!
+dff.circuit.snareHit,[Tonal] Stasisspolen din låser en fiende fast!
+dff.circuit.pinReset,Pinne B (Nullstill)
+dff.circuit.pinSet,Pinne A (Hoved/Sett)
+dff.circuit.pinChanged,[Tonalnøkkel] Aktiv ledningspinne: {pin}.
+dff.circuit.noTarget,[Aetherium] Sikt først på en kretsenhet eller felle.
+dff.circuit.unlinked,[Tonalnøkkel] Koblet fra {count} ledning(er) fra {name}.
+dff.circuit.noWires,[Tonalnøkkel] {name} har ingen tilkoblede ledninger.
+dff.circuit.cannotToggle,[Aetherium] {name} kan ikke slås av/på direkte.
+dff.circuit.stateClosed,LUKKET (Strømførende)
+dff.circuit.stateOpen,ÅPEN (Strømløs)
+dff.circuit.toggled,[Tonalbryter] {name} er nå {state}.
+dff.circuit.notDelay,[Stemmegaffel] Sikt på et forsinkelsesrelé for å endre tid.
+dff.circuit.delaySet,[Stemmegaffel] Forsinkelse på {name} satt til {sec}s.
+dff.circuit.inspectLine,[Sonde] {name}: {state}{extra} (Inn {inCount} / Ut {outCount}){trap}
+dff.circuit.cannotTune,[Stemmegaffel] {name} har ingen tonal innstilling.
+dff.circuit.tuned,[Stemmegaffel] Stilte {name} til {val}.
+dff.circuit.notEmitter,"[Tonalnøkkel] {name} mottar bare — velg kilde, sensor eller port først."
+dff.circuit.linkStart,[Tonalnøkkel] Ledning festet til {name}. Sikt på port eller felle.
+dff.circuit.linkCancel,[Tonalnøkkel] Ledningskobling avbrutt.
+dff.circuit.tooFar,[Tonalnøkkel] For langt ({dist}m > {max}m). Plasser en leder eller resonator imellom.
+dff.circuit.notReceiver,[Tonalnøkkel] {name} kan ikke motta ledning.
+dff.circuit.duplicate,[Tonalnøkkel] Allerede koblet til {name}.
+dff.circuit.wireFail,[Tonalnøkkel] Kunne ikke koble til {name}.
+dff.circuit.wired,[Tonalnøkkel] Koblet {from} → {to} ({pin}).
+dff.circuit.tabStatus,Aetherium-nett: {nodes} noder ({on} aktive) · {wires} ledninger
+dff.circuit.toolWrench,Tonalnøkkel (Koble / Bryter)
+dff.circuit.toolFork,Stemmegaffel (Logikkport / Kanal)
+dff.circuit.toolProbe,Kretssonde (Inspiser)
+dff.circuit.quickOpen,Åpne krets: {name}
+dff.circuit.quickClose,Lukk krets: {name}
+dff.circuit.quickTune,Stem nærmeste: {name}
+dff.circuit.noneOwned,Ingen Aetherium-deler i sekken — kjøp i butikk eller konsoll: circuit kit
+dff.circuit.buildRestricted,"[Bygg] Byggemodus tillater bare leirutstyr, feller og dwemeriske aetherium-kretser."

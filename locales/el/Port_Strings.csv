@@ -13602,3 +13602,163 @@ dff.autonomy.estateCount,Οικογένειες κατοίκων: {n} από {m}
 dff.autonomy.estateInvite,Πρόσκληση οικογένειας εποίκων ({g} χρυσός)
 dff.autonomy.estateCollect,Είσπραξη χρυσού τεχνιτών ({g} χρυσός)
 dff.autonomy.estateRow,Οίκος {house} — {jobs}
+dff.town.ptPostN,Φυλάκιο περιπόλου #{n}
+dff.town.ptAll,Όλη η πόλη
+dff.town.ptGates,Πύλες της πόλης
+dff.town.ptSquare,Πλατεία της πόλης
+dff.town.ptMarket,Αγορά & καταστήματα
+dff.town.ptTaverns,Ταβέρνες & ναοί
+dff.town.ptStreets,Δρόμοι & γωνιές
+dff.town.ptDocks,Λιμάνι & αποβάθρες
+dff.town.ptPostFull,Η πόλη {town} έχει ήδη {n} φυλάκια περιπόλου. Αφαίρεσε ένα πρώτα.
+dff.town.ptStandIn,Στάσου στους δρόμους της πόλης {town} για να ορίσεις φυλάκιο περιπόλου.
+dff.town.ptNoStreet,Βγες σε ελεύθερο δρόμο μέσα στην πόλη {town} για να βάλεις φυλάκιο περιπόλου.
+dff.town.ptPostSet,{what} τοποθετήθηκε στην πόλη {town}. Όρισε στρατιώτη ή διμοιρία να το περιπολεί.
+dff.town.ptPostDel,Το φυλάκιο περιπόλου #{n} αφαιρέθηκε.
+dff.town.ptFollowsGen,Ο/Η {name} ακολουθεί τη διαδρομή περιπόλου του στρατηγού {gen}.
+dff.town.ptSolSet,Ο/Η {name} περιπολεί πλέον: {place}.
+dff.town.ptGenFull,Η πόλη {town} έχει ήδη {n} στρατηγούς. Απάλλαξε έναν πρώτα.
+dff.town.ptGenNew,Ο/Η {name} είναι πλέον στρατηγός της πόλης {town} (διμοιρία 0/{max}).
+dff.town.ptGenOff,Ο/Η {name} απαλλάχθηκε από στρατηγός. Η διμοιρία διαλύθηκε.
+dff.town.ptIsGen,Ο/Η {name} είναι ήδη στρατηγός και δεν μπορεί να μπει σε άλλη διμοιρία.
+dff.town.ptSqFull,Η διμοιρία του στρατηγού {name} είναι πλήρης ({max}/{max} στρατιώτες).
+dff.town.ptSqAdd,Ο/Η {soldier} εντάσσεται στη διμοιρία του στρατηγού {gen} ({n}/{max}).
+dff.town.ptSqRem,Ο/Η {soldier} αποχωρεί από τη διμοιρία του στρατηγού {gen}.
+dff.town.ptSqPlace,Η διμοιρία του στρατηγού {gen} περιπολεί πλέον: {place}.
+dff.town.ptGenProm,Ο/Η {name} αναλαμβάνει τη διοίκηση της διμοιρίας στην πόλη {town}.
+dff.town.ptRoleGen,Βαθμός: Στρατηγός (διμοιρία {n}/{max}).
+dff.town.ptRoleMem,Διμοιρία: υπό τον στρατηγό {gen} ({n}/{max}).
+dff.town.ptRoleFree,Διμοιρία: χωρίς ανάθεση.
+dff.town.ptPatrolAt,Τόπος περιπόλου: {place}.
+dff.town.ptSetPlace,Ορισμός τόπου περιπόλου ({place})
+dff.town.ptPickSq,Πού να περιπολεί η διμοιρία του στρατηγού {gen};
+dff.town.ptRelieve,Απαλλαγή από στρατηγός
+dff.town.ptLeaveSq,Αφαίρεση από τη διμοιρία του στρατηγού {gen}
+dff.town.ptMakeGen,Διορισμός ως στρατηγός
+dff.town.ptPickSol,Πού να περιπολεί ο/η {name};
+dff.town.ptJoinSq,Ανάθεση σε διμοιρία στρατηγού
+dff.town.ptPickGen,Σε ποια διμοιρία στρατηγού να ανατεθεί ο/η {name};
+dff.town.ptHeading,Περίπολος & διοίκηση
+dff.town.ptTitle,Περίπολοι στρατιωτών & διμοιρίες
+dff.town.ptSummary,Στρατιώτες: {s}. Στρατηγοί: {g} από {gm}. Προσαρμοσμένα φυλάκια: {p} από {pm}.
+dff.town.ptExplain,Διόρισε έναν στρατηγό από τους στρατιώτες σου για να διοικεί διμοιρία έως {max} στρατιωτών σε κοινή διαδρομή.
+dff.town.ptPlacePost,Τοποθέτηση φυλακίου εδώ
+dff.town.ptAppoint,Διορισμός στρατηγού
+dff.town.ptChooseGen,Διάλεξε στρατιώτη για στρατηγό (διοικεί έως {max} στρατιώτες):
+dff.town.ptGenerals,Στρατηγοί & διμοιρίες
+dff.town.ptGenRow,Στρ. {name}
+dff.town.ptNoGen,Δεν έχουν διοριστεί ακόμη στρατηγοί.
+dff.town.ptUnassigned,Αδιάθετοι στρατιώτες ({n})
+dff.town.ptAllInSq,Κάθε στρατιώτης ανήκει σε διμοιρία.
+dff.town.ptNoSoldiers,Ανάθεσε πρώτα κατοίκους ως στρατιώτες στην καρτέλα Κάτοικοι.
+dff.town.ptPosts,Προσαρμοσμένα φυλάκια περιπόλου
+dff.town.ptRemove,Αφαίρεση
+dff.town.ptSqCard,Στρατηγός {name}
+dff.town.ptGenSkill,Ηγεσία: {stars}
+dff.town.ptSqCount,Δύναμη διμοιρίας: {n} από {max} στρατιώτες.
+dff.town.ptSquadWord,Διμοιρία
+dff.town.ptAddSol,Ανάθεση στρατιώτη ({n}/{max})
+dff.town.ptPickSolForSq,Πρόσθεσε στρατιώτη στη διμοιρία του στρατηγού {gen} ({n}/{max}):
+dff.town.ptMembers,Στρατιώτες διμοιρίας ({n}/{max})
+dff.town.ptSqEmpty,Δεν έχουν ανατεθεί ακόμη στρατιώτες σε αυτή τη διμοιρία.
+dff.hall.tPatrol,Περίπολοι
+dff.town.ptGenDead,Ο στρατηγός {name} της πόλης {town} έπεσε στη μάχη.
+dff.town.tabPatrol,Περίπολοι
+dff.town.ptRkRecruit,Νεοσύλλεκτος
+dff.town.ptRkFootman,Πεζικάριος
+dff.town.ptRkCorporal,Δεκανέας
+dff.town.ptRkSergeant,Λοχίας
+dff.town.ptRkLieutenant,Υπολοχαγός
+dff.town.ptRkGeneral,Στρατηγός
+dff.town.ptGearBack,{n} κομμάτια εξοπλισμού στρατιωτών επιστράφηκαν στον σάκο σου.
+dff.town.ptRkTop,Ο/Η {name} έχει ήδη τον ανώτατο βαθμό.
+dff.town.ptPromoted,Ο/Η {name} προήχθη σε {rank}.
+dff.town.ptRankUp,Ο/Η {name} της πόλης {town} έφτασε στο επίπεδο {lv} και προήχθη σε {rank}!
+dff.town.ptLevelUp,Ο/Η {name} της πόλης {town} έφτασε στο επίπεδο {lv} ({rank}).
+dff.town.ptNoPack,Ο σάκος σου δεν είναι διαθέσιμος εδώ.
+dff.town.ptBadGear,"Μόνο όπλα, ασπίδες και πανοπλίες μπορούν να δοθούν σε στρατιώτες."
+dff.town.ptGearGiven,Δόθηκε {item} στον/στην {name}.
+dff.town.ptGearTakenAll,Επιστράφηκαν {n} κομμάτια εξοπλισμού από τον/την {name}.
+dff.town.ptGearTaken,Επιστράφηκε {item} από τον/την {name}.
+dff.town.ptNoWeap,Δεν έχεις εφεδρικά όπλα στον σάκο σου.
+dff.town.ptNoShield,Δεν έχεις εφεδρικές ασπίδες στον σάκο σου.
+dff.town.ptNoArmor,Δεν έχεις εφεδρικές πανοπλίες στον σάκο σου.
+dff.town.ptPickWeap,Ποιο όπλο να δώσεις στον/στην {name};
+dff.town.ptPickShield,Ποια ασπίδα να δώσεις στον/στην {name};
+dff.town.ptPickArmor,Ποιο κομμάτι πανοπλίας να δώσεις στον/στην {name};
+dff.town.ptRankLvGen,Βαθμός: {rank} · Επ. {lv} (διμοιρία {n}/{max}).
+dff.town.ptRankLvMem,Βαθμός: {rank} · Επ. {lv} · υπό τον στρατηγό {gen} ({n}/{max}).
+dff.town.ptRankLvFree,Βαθμός: {rank} · Επ. {lv} · χωρίς διμοιρία.
+dff.town.ptRecord,Μητρώο: {k} φόνοι · {m} αποστολές.
+dff.town.ptGearList,Εξοπλισμός: {list}.
+dff.town.ptPromoteFee,Προαγωγή σε {rank} ({g} χρυσός)
+dff.town.ptPromoteFree,Προαγωγή σε {rank}
+dff.town.ptGiveWeap,Δώσε όπλο
+dff.town.ptGiveShield,Δώσε ασπίδα
+dff.town.ptGiveArmor,Δώσε πανοπλία
+dff.town.ptTakeGear,Πάρε πίσω όλο τον εξοπλισμό ({n})
+dff.town.ptGearHead,Όπλο & πανοπλία
+dff.town.ptXpLabel,Εμπειρία Επ. {lv}
+dff.town.ptLvMax,ΜΕΓ.
+dff.town.ptHierarchyLine,Ιεραρχία: {list}.
+dff.farm.cCabbage,Λάχανο
+dff.farm.cCarrots,Καρότα
+dff.farm.cPotatoes,Πατάτες
+dff.farm.cCorn,Καλαμπόκι
+dff.farm.stBuySeed,Αγοράζει σπόρους στην αγορά
+dff.farm.stWater,Φέρνει νερό
+dff.farm.stPlant,Σπέρνει σπόρους στα χωράφια
+dff.farm.stGrow,Ποτίζει & φροντίζει τις σοδειές
+dff.farm.stHarvest,Θερίζει ώριμες σοδειές
+dff.farm.stSell,Πουλά σοδειά στην αγορά
+dff.farm.wpStage,Γεωργία ({crop}): {stage}.
+dff.farm.wpStock,Σπόροι: {sd} · Νερό: {wt} · Παράλληλα: {pl} · Πωλήσεις: {so} ({g}χ).
+dff.farm.stCropProg,Ανάπτυξη σοδειάς ({crop})
+dff.farm.hallLine,Αγρότες: {f} · Φυτεμένα παρτέρια: {p} · Σπόροι: {sd} · Νερό: {wt} · Πωλημένη σοδειά: {so} ({g}χ).
+dff.farm.chronHarvest,Οι αγρότες στην πόλη {town} θέρισαν και πούλησαν {n} σοδειές στην αγορά για {g} χρυσό.
+dff.circuit.tabName,Κυκλώματα
+dff.circuit.toolAim,[{tool}] Στοχεύστε έναν κόμβο κυκλώματος ή παγίδα και χρησιμοποιήστε την επάνω μπάρα.
+dff.circuit.placed,[Αιθέριο] Τοποθετήθηκε {name}. Συνδέστε με Τονικό Κλειδί.
+dff.circuit.btnLink,Σύνδεση
+dff.circuit.btnToggle,Άνοιγμα/Κλείσιμο
+dff.circuit.btnUnlink,Αποσύνδεση
+dff.circuit.btnPin,Ακίδα A/B
+dff.circuit.btnTune,Πύλη/Κανάλι
+dff.circuit.btnDelay,Καθυστέρηση
+dff.circuit.btnInspect,Έλεγχος
+dff.circuit.beaconAlert,[Αιθέριο] Ο Τονικός Φάρος ηχεί — το κύκλωμα έχει ρεύμα!
+dff.circuit.arcHit,[Αιθέριο] Το τόξο σοκ των Ντουέμερ χτυπά έναν εχθρό!
+dff.circuit.steamHit,[Ντουέμερ] Ο ατμοεκτοξευτής καίει έναν εχθρό!
+dff.circuit.snareHit,[Τονικό] Το πηνίο στάσης ακινητοποιεί έναν εχθρό!
+dff.circuit.pinReset,Ακίδα B (Επαναφορά)
+dff.circuit.pinSet,Ακίδα A (Κύρια/Ορισμός)
+dff.circuit.pinChanged,[Τονικό Κλειδί] Ενεργή ακίδα καλωδίου: {pin}.
+dff.circuit.noTarget,[Αιθέριο] Στοχεύστε πρώτα μια συσκευή κυκλώματος ή παγίδα.
+dff.circuit.unlinked,[Τονικό Κλειδί] Αποσυνδέθηκαν {count} αγωγός/οί από {name}.
+dff.circuit.noWires,[Τονικό Κλειδί] Το {name} δεν έχει συνδεδεμένους αγωγούς.
+dff.circuit.cannotToggle,[Αιθέριο] Το {name} δεν μπορεί να αλλάξει άμεσα.
+dff.circuit.stateClosed,ΚΛΕΙΣΤΟ (Υπό τάση)
+dff.circuit.stateOpen,ΑΝΟΙΧΤΟ (Χωρίς τάση)
+dff.circuit.toggled,[Τονικός Διακόπτης] Το {name} είναι τώρα {state}.
+dff.circuit.notDelay,[Διαπασών] Στοχεύστε ένα ρελέ καθυστέρησης.
+dff.circuit.delaySet,[Διαπασών] Η καθυστέρηση του {name} ορίστηκε σε {sec}δ.
+dff.circuit.inspectLine,[Αισθητήρας] {name}: {state}{extra} (Εισ {inCount} / Εξ {outCount}){trap}
+dff.circuit.cannotTune,[Διαπασών] Το {name} δεν έχει τονική ρύθμιση.
+dff.circuit.tuned,[Διαπασών] Το {name} ρυθμίστηκε σε {val}.
+dff.circuit.notEmitter,"[Τονικό Κλειδί] Το {name} μόνο δέχεται — επιλέξτε πηγή, αισθητήρα ή πύλη."
+dff.circuit.linkStart,[Τονικό Κλειδί] Ο αγωγός στερεώθηκε στο {name}. Στοχεύστε πύλη ή παγίδα.
+dff.circuit.linkCancel,[Τονικό Κλειδί] Η σύνδεση αγωγού ακυρώθηκε.
+dff.circuit.tooFar,[Τονικό Κλειδί] Πολύ μακριά ({dist}μ > {max}μ). Βάλτε αγωγό ή αντηχείο ενδιάμεσα.
+dff.circuit.notReceiver,[Τονικό Κλειδί] Το {name} δεν δέχεται αγωγό.
+dff.circuit.duplicate,[Τονικό Κλειδί] Ήδη συνδεδεμένο με {name}.
+dff.circuit.wireFail,[Τονικό Κλειδί] Αδυναμία σύνδεσης με {name}.
+dff.circuit.wired,[Τονικό Κλειδί] Συνδέθηκε: {from} → {to} ({pin}).
+dff.circuit.tabStatus,Δίκτυο Αιθερίου: {nodes} κόμβοι ({on} ενεργοί) · {wires} αγωγοί
+dff.circuit.toolWrench,Τονικό Κλειδί (Σύνδεση / Διακόπτης)
+dff.circuit.toolFork,Διαπασών (Λογική Πύλη / Κανάλι)
+dff.circuit.toolProbe,Αισθητήρας Κυκλώματος (Έλεγχος)
+dff.circuit.quickOpen,Άνοιγμα κυκλώματος: {name}
+dff.circuit.quickClose,Κλείσιμο κυκλώματος: {name}
+dff.circuit.quickTune,Ρύθμιση κοντινού: {name}
+dff.circuit.noneOwned,Χωρίς εξαρτήματα Αιθερίου — αγοράστε ή κονσόλα: circuit kit
+dff.circuit.buildRestricted,"[Κατασκευή] Η λειτουργία κατασκευής επιτρέπει μόνο εξοπλισμό κατασκήνωσης, παγίδες και ντουεμερικά κυκλώματα αιθερίου."
