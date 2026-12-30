@@ -6,6 +6,7 @@ import { MOBILE_TYPES } from '../../characters/mobile/mobileTypes.js';
 import { EQUIP_SLOTS, equipTableOf, getEquipSlot, getItemHands, ITEM_HANDS } from '../equip.js';
 import { itemArmorValue, SHIELD_PARTS, SHIELD_VALUES } from '../armorMaterials.js';
 import { ART_DOES } from './villageLaw.js';
+import { steerFollow } from '../../ai/gambitSteer.js';
 import { ARMY, FORM_DOES, RANKS as ARMS, rankAt, slotOf } from './courtLaw.js';
 import { cloneGearItem, gearCombatBonus, soldierCombatBonus } from './patrolLaw.js';
 
@@ -126,9 +127,10 @@ export function createTownBattle(o) {
     const does = /** @type {any} */ (FORM_DOES)[form()] ?? FORM_DOES.line;
     f.entity.damageScale = b.base * (1 + (does.hit + (o.edge ?? 0) + (b.rank === 'horse' ? (order() === 'charge' ? 50 : 15) : 0)) / 100) * (1 + (b.rank === 'rogue' ? 0 : taught.hit + (b.rank === 'horse' ? taught.horse : b.rank === 'archer' ? taught.bow : b.rank === 'elite' ? taught.elite : 0))) * b.hit * (1 + drums);
     if (does.hold > 0 && f.entity.health > 0 && f.entity.maxHealth > 0) f.entity.health = Math.min(f.entity.maxHealth, f.entity.health + f.entity.maxHealth * does.hold * 0.0002);   // shields together: a tight rank wears its wounds longer
-    if (leash == null || !o.feet) { f.ai.follow = null; return; }
-    if (f.ai.follow !== b.follow) f.ai.follow = b.follow;
+    if (leash == null || !o.feet) { f.ai.follow = steerFollow(f, null); return; }
     b.follow.leash = leash;
+    const go = steerFollow(f, b.follow);   // GAMBITS
+    if (f.ai.follow !== go) f.ai.follow = go;
   }
   /** The players' own who mend and drum: what the living ones do for the rest. */
   let drums = 0;

@@ -48,6 +48,8 @@ import { TravelMapWindow } from '../../src/ui/travel/travelMapWindow.js';
 import { daysUntilFreedomText, PrisonScreenWindow } from '../../src/ui/prisonScreen.js';
 import { bookshelfAccess } from '../../src/systems/bookshelf.js';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
+import { setPref as setOwnClass } from '../../src/systems/uiPrefs.js';
+setOwnClass('ownClass', true);   // OWN CLASS: these read the row the settings hide by default
 
 beforeEach(() => tm._resetTextManagerForTests());
 

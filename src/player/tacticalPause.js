@@ -170,6 +170,13 @@ export function pickFoeAlongRay({
   return foe ? { foe, distance: hit.distance } : null;
 }
 
+/** The way a point on the screen looks into the world, or null. */
+export function rayAtScreenPoint(clientX, clientY, { canvas = null, proj = null, view = null, viewportRect = null, eye = null } = {}) {
+  if (!canvas || !proj || !view || !eye) return null;
+  const cr = canvas.getBoundingClientRect();
+  return rayDirFromScreen(clientX - cr.left, clientY - cr.top, cr.width || canvas.clientWidth, cr.height || canvas.clientHeight, proj, view, eye, viewportRect ?? null);
+}
+
 export function pickFoeAtScreenPoint(clientX, clientY, {
   canvas = null,
   proj = null,

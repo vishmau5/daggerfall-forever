@@ -4,6 +4,7 @@
 // inventory, lowers first-person hands, slows on-foot movement, locks attacks/blocks/spells, and commits the item
 // after 1.3s of live unpaused gameplay time. Special bottles (Elixir of Unlife, ES Relics, quest items) remain instant.
 
+import { handsShare } from './classArts/classLeaf.js';
 import { getPref } from '../systems/uiPrefs.js';
 import { t } from '../systems/textManager.js';
 import { potionBundleForItem } from '../systems/potions.js';
@@ -258,7 +259,7 @@ export function tryStartTacticalConsume(
     cls,
     commit,
     elapsed: 0,
-    duration: TACTICAL_CONSUME_DURATION_S,
+    duration: TACTICAL_CONSUME_DURATION_S * handsShare(),   // CLASS ARTS: a Thief's hands
     pulseStage: 0,
     name: name ?? '',
     audio: host?.audio ?? null,

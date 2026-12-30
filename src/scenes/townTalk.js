@@ -855,7 +855,13 @@ export function createTownTalk({ renderer, canvas, fetchBytes, playerEntity, reg
     return true;
   }
 
+  const liveMode = getInteractionMode;
+  let _afar = false;
+  /** CELESTIAL SEIZE (combat/mysticArtsRig.js): the same hand in the same purse, from across the street; false when it has been there before. */
+  function robAfar(person) { if (!person || person.pickpocketAttempted) return false; ensureLoaded().then(() => { _afar = true; try { activate({ person }, 0); } finally { _afar = false; } }); return true; }
+
   function activate(target, dist) {
+    const getInteractionMode = _afar ? () => 'steal' : liveMode;
     if (getInteractionMode() === 'steal') {
       // PlayerActivate: pickpocket once per person, 3.2 max - and
       // F048's nesting, so the already-attempted arm is SILENT here
@@ -1678,6 +1684,7 @@ export function createTownTalk({ renderer, canvas, fetchBytes, playerEntity, reg
   });
   registerPresenter({ holds: (win) => windows.containsWindow(win) });   // TUT1 audit: whether this host's stack still holds a window (systems/notify.js windowHeld) - a registration of its own, no `mount`, so the presenter above keeps its shape
   return {
+    robAfar,
     keydown, keyup, tryActivate, frame, ensureLoaded, nextMode, setMode, pickMode, showOverlay, pushOverlay, setTopics, setPorts, pointerdown, pointer, wheel, hover,   // ROAD-B B1: pushOverlay is the stacking door beside the replacing one   // U45: setMode is the large HUD's mode panel, whose cycle is not nextMode's   // c2/S10: `pointer` is the RELEASE route (down rides pointerdown, move rides hover)
     openTalkWindow,   // B7: TalkToStaticNPC's window push routes here (worldModes' click + the guild popup's TALK)
     /** TK-v: the two halves of the tone the ENGINE asks the host for -

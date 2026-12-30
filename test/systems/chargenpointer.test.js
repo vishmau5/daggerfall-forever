@@ -9,6 +9,8 @@ import { ChargenFlow } from '../../src/ui/chargen.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { createChargenWindow } from '../../src/systems/chargenSession.js';   // ROAD-E2: the wrapper's hover seam
 import { readFileSync } from 'node:fs';
+import { setPref as setOwnClass } from '../../src/systems/uiPrefs.js';
+setOwnClass('ownClass', true);   // OWN CLASS: these read the row the settings hide by default
 
 test('U14: the backdrop is OPAQUE black, not a dim', () => {
   // DaggerfallBaseWindow.cs:40 - parentPanel.BackgroundColor = black.

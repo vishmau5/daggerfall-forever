@@ -50,6 +50,8 @@ import { overlayAction, isTextEntryTarget } from '../input.js';   // CG2: one de
 import { skillName } from '../../systems/skills.js';
 import { reviseClassDescription } from '../../systems/stockClasses.js';   // CLASS-USE: the description names the revised skills
 import { QUESTION_COUNT } from '../../systems/classQuestions.js';        // AUDIT 39: the quiz's own count, not a tenth copy of ten
+import { getPref } from '../../systems/uiPrefs.js';
+import { CLASS_ARTS, artName, artText } from '../../combat/classArts/classArtsLaw.js';
 import { HELP_TOPICS, REP_GROUPS, REP_MAX, DIFFICULTY_MIN, DIFFICULTY_MAX, advancementMultiplier, daggerFraction, customClassDoc } from '../../systems/customClass.js';              // AUDIT 39: the builder's help picker; CC-REP: the reputation ledger's groups and reach; UXB1-H/I: the class document, the dagger
 import { ATTRIBUTE_BLURB, attributeLabel as attrName } from '../levelUp/levelUpView.js';   // UXB1-G: the port's own line per attribute, each true of the code (LV1's audit)
 import { statTooltip, skillTooltip, advDisTooltip, advDisCost, advDisCostRange } from '../../systems/chargenTooltips.js';
@@ -522,6 +524,11 @@ export function leadingAttributes(career, n = 2) {
   if (!career) return [];
   return STAT_KEYS_ORDER.map((k, i) => [k, Number(career[k]) || 0, i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).slice(0, n).map(([k]) => attrName(k));
 }
+/** CLASS ARTS: the three abilities that are this class's own, read before it is taken. */
+function classArtLines(name) {
+  if (!CLASS_ARTS[name] || getPref('classArts') === false) return [];
+  return CLASS_ARTS[name].map((x) => { const p = el('p', 'cprof-skills'); p.append(el('span', 'cprof-label', artName(x)), document.createTextNode(artText(x))); return p; });
+}
 /** UI-CALM: the class's profile on its card - its attributes as bars, its skills, its hit points a level. */
 function classProfile(career) {
   const box = el('div', 'cprofile');
@@ -612,6 +619,7 @@ function classStage() {
   } else {
     const career = flow.classListIndex === flow.careers.length ? null : flow.careers[flow.classListIndex]?.career;
     if (career) d.append(classProfile(career));
+    if (career) for (const p of classArtLines(flow.careers[flow.classListIndex]?.name)) d.append(p);
     d.append(el('p', null, flow.classListIndex === flow.careers.length
       ? 'Twelve skills, your own attributes, your own advantages, and a difficulty that moves as you spend.'
       : 'Read what this class is before you commit to it.'));

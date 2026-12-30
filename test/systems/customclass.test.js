@@ -18,6 +18,8 @@ import { SKILLS, SKILL_NAMES, SKILL_COUNT, MAGIC_SKILLS } from '../../src/system
 import { STAT_KEYS_ORDER } from '../../src/systems/chargen.js';
 import { createChargenWindow } from '../../src/systems/chargenSession.js';
 import { readFileSync } from 'node:fs';
+import { setPref as setOwnClass } from '../../src/systems/uiPrefs.js';
+setOwnClass('ownClass', true);   // OWN CLASS: these read the row the settings hide by default
 
 // ---- the difficulty laws ----
 

@@ -42,6 +42,7 @@ const CSS = `
 .th-list { display: flex; flex-direction: column; gap: 5px; }
 #enhanced-townhall .th-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; }
 #enhanced-townhall .th-row[aria-pressed=true] { border-color: #e0b03a; background: rgba(70,58,26,.8); }
+#enhanced-townhall .th-long .th-n { white-space: normal; font-size: 13.5px; line-height: 1.25; } #enhanced-townhall .th-long .th-m { flex: 0 1 26%; }
 div.th-row { min-height: 34px; padding: 4px 10px; box-sizing: border-box; background: rgba(8,9,11,.35); border: 1px solid rgba(125,116,96,.35); font-size: 15px; }
 .th-pip { flex: none; width: 12px; height: 12px; border-radius: 50%; } .th-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .th-n { flex: 1 0 45%; } .th-m { flex: 0 1 auto; min-width: 0; font-size: 13px; line-height: 1.15; text-align: right; opacity: .85; }
@@ -160,7 +161,7 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
     } else if (b.type === 'rows') {
       const list = el(doc, 'div', 'th-list');
       for (const r of b.items) {
-        const live = r.key || r.act, row = live ? button('th-row', '', () => (r.key ? ((picked = r.key), (said = ''), paint(false)) : press(r.act))) : el(doc, 'div', 'th-row');
+        const live = r.key || r.act, row = live ? button(`th-row${r.long ? ' th-long' : ''}`, '', () => (r.key ? ((picked = r.key), (said = ''), paint(false)) : press(r.act))) : el(doc, 'div', 'th-row');
         if (r.stance) { const p = el(doc, 'span', 'th-pip'); p.style.background = /** @type {any} */ (TOWN_INK)[r.stance]; row.append(p); }
         row.append(el(doc, 'span', 'th-n', r.name), el(doc, 'span', 'th-m', r.meta ?? ''));
         if (r.key) row.setAttribute('aria-pressed', String(!!r.on));

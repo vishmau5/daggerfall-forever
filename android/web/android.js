@@ -1058,8 +1058,8 @@
       ['Dodge', 'the way you move', 'dodge'], ['Swap weapon', 'other weapon', 'QuickSwap'],
       ['Slide', 'while running', 'Slide'], ['Grappling hook', 'throw from pack', 'GrapplingHook'],
       ['Throw item', 'hold to aim', 'ThrowItem'],
-      ['Ability 1', 'skill 25', 'Ability1'], ['Ability 2', 'skill 50', 'Ability2'],
-      ['Ability 3', 'skill 75', 'Ability3'], ['Ability 4', 'skill 100', 'Ability4'],
+      ['Ability 1', 'your class', 'Ability1'], ['Ability 2', 'your class', 'Ability2'],
+      ['Ability 3', 'your class', 'Ability3'],
       ['Combination 1', 'two skills 75', 'Ability5'], ['Combination 2', 'two skills 100', 'Ability6'],
       ['Racial ability', 'your race', 'Ability7'],
       ['Utility ability', 'chosen in Abilities', 'Ability8'],
@@ -1688,6 +1688,7 @@
     '#dff-wheel .box{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(8,8,10,.8) 52%,rgba(8,8,10,.55) 64%,rgba(8,8,10,0) 72%)}',
     '#dff-wheel .ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid rgba(125,116,96,.55);border-radius:50%;pointer-events:none}',
     '#dff-wheel .gem{position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%) rotate(45deg);background:linear-gradient(135deg,#f3ef2c,#c08a3e);border:2px solid #2a2420;box-shadow:0 0 0 2px #7d7460;pointer-events:none}',
+    '#dff-wheel .item.live{color:#9fd6ff}',
     '#dff-wheel .title{position:absolute;left:50%;top:calc(50% + 18px);transform:translateX(-50%);color:#7d7460;font:600 8px/1 system-ui,sans-serif;letter-spacing:.25em;text-transform:uppercase;text-shadow:1px 1px 0 #000;pointer-events:none}',
     '#dff-wheel .item{position:absolute;transform:translate(-50%,-50%);width:76px;padding:3px 2px;background:none;border:0;color:#c5bda2;text-align:center;text-transform:uppercase;letter-spacing:.08em;text-shadow:1px 1px 0 rgba(0,0,0,.9);font:600 9px/1.15 system-ui,sans-serif;touch-action:none}',
     '#dff-wheel .item b{display:block;font-size:14px;letter-spacing:.12em;color:#e8dcc0}',
@@ -2157,8 +2158,8 @@
   }
   // TIP-NAMES: the game's tips say which key does a thing ("[E]", "[F5]") - a phone has none. They say the button: the one
   // on the screen, as the layout names it, else the quick dial's arm, else where it stands in the Tools panel.
-  var TIP_ROAD = { Inventory: 'Quick dial > Items', CharacterSheet: 'Quick dial > Skills', TravelMap: 'Quick dial > Map', CastSpell: 'Quick dial > Magic', Rest: 'Quick dial > Rest',
-    Transport: 'Menu > System > Transport', HorseMount: 'Menu > System > Transport', HorseSummon: 'Menu > System > Transport', LogBook: 'Menu > Quests', BoatToggleSail: 'Sail up', BoatSailUp: 'More sail', BoatSailDown: 'Less sail', BoatToggleLight: 'Light on', BoatDisembark: 'Leave helm', Escape: 'Menu', Tutorial: 'Menu > Tutorials',
+  var TIP_ROAD = { Inventory: 'Quick dial > Items', CharacterSheet: 'Quick dial > Skills', Rest: 'Quick dial > Rest',
+    Transport: 'Menu > Actions > Transport', HorseMount: 'Menu > Actions > Transport', HorseSummon: 'Menu > Actions > Transport', LogBook: 'Menu > Quests', BoatToggleSail: 'Sail up', BoatSailUp: 'More sail', BoatSailDown: 'Less sail', BoatToggleLight: 'Light on', BoatDisembark: 'Leave helm', Escape: 'Menu', Tutorial: 'Menu > Tutorials',
     ModeWheel: 'Mode', ActivateCursor: 'Chat', SocialInteract: '\u263a', Run: 'stick all the way' };
   globalThis.__dffButtonName = function (action) {
     if (padOn()) {
@@ -3044,7 +3045,7 @@
         grid.appendChild(head); grid.appendChild(help);
         return;
       }
-      head.textContent = (v.weapon || 'Weapon') + (v.afterimages ? '  -  afterimages: ' + v.afterimages : '');
+      head.textContent = (v.cls ? v.cls.cls : v.weapon || 'Weapon') + (v.afterimages ? '  -  afterimages: ' + v.afterimages : '');
       grid.appendChild(head);
       if (v.on === false) {
         help.textContent = 'Bunnyfall weapon abilities are off (game Settings > Controls).';
@@ -3059,14 +3060,24 @@
       v.list.forEach(function (a) {
         var b = document.createElement('button');
         b.type = 'button';
-        var state = !a.learned ? 'needs ' + a.skills + ' ' + a.rank : a.wait > 0 ? 'ready in ' + a.wait + 's' : 'ready';
-        b.innerHTML = 'A' + a.slot + ' ' + a.name + '<small>' + state + ' | ' + a.cooldown + 's | ' + a.fatigue + ' fatigue' + (a.beats > 1 ? ' | ' + a.beats + ' hits' : '') + '</small>';
+        var state = !a.learned ? 'needs ' + a.skills + ' ' + a.rank : a.wait > 0 ? 'ready in ' + a.wait + 's' : a.lack ? a.lack : a.passive ? 'always on' : a.mode || (a.on ? 'on' : 'ready');
+        b.innerHTML = 'A' + a.slot + ' ' + a.name + '<small>' + state + (v.cls && !a.cooldown ? '' : ' | ' + a.cooldown + 's') + (v.cls && !a.fatigue ? '' : ' | ' + a.fatigue + ' fatigue') + (a.magicka ? ' | ' + a.magicka + ' Magicka' : '') + (a.bow ? ' | bow' : '') + (a.beats > 1 ? ' | ' + a.beats + ' hits' : '') + '</small>';
         if (!a.learned) b.style.opacity = '0.5';
         b.addEventListener('click', function () { help.textContent = a.name + ': ' + (a.description || ''); });
         grid.appendChild(b);
       });
       help.textContent = 'Tap an ability to read it. Use it with A' + v.list.map(function (a) { return a.slot; }).join(' / A') + ' (or the Ability keys).';
       grid.appendChild(help);
+      if (v.cls && v.cls.own) {   // a character of a class of its own: whose abilities it takes
+        var oh = document.createElement('div'); oh.className = 'pickhead'; oh.textContent = 'Your class is your own. Abilities of';
+        grid.appendChild(oh);
+        v.cls.all.forEach(function (c) {
+          var b = document.createElement('button'); b.type = 'button'; b.textContent = c.name;
+          if (c.key === v.cls.key) b.style.borderColor = '#e0b050';
+          b.addEventListener('click', function () { try { window.__dffClassPick(c.key); } catch (e) { } setTimeout(function () { show('abil'); }, 120); });
+          grid.appendChild(b);
+        });
+      }
       // Update 55: the race's own ability (R) and trait.
       if (v.racial) {
         var rh = document.createElement('div');
@@ -3803,8 +3814,7 @@
     function onScreenTargets() {
       var m = {};
       if (padOn()) {   // update 125: the rose's doors and whatever the controller presses
-        ['CharacterSheet', 'Inventory', 'AutoMap', 'CastSpell', 'Rest', 'TravelView',
-          ].forEach(function (t) { m[t] = 1; });
+        ['CharacterSheet', 'Inventory', 'Rest'].forEach(function (t) { m[t] = 1; });
         PAD_BTNS.forEach(function (d) { var t = padTarget(d[0]); if (t) m[t] = 1; });
         return m;
       }
@@ -3893,7 +3903,7 @@
     shield(fight);
     document.body.appendChild(fight);
 
-    // SETTINGS-ACTS: the Action button is gone (Menu > System > Town, Transport; the helm bar at a wheel; Minions: Tools). What those tabs press.
+    // SETTINGS-ACTS: the Action button is gone (Menu > Actions > Town, Transport; the helm bar at a wheel; Minions: Tools). What those tabs press.
     globalThis.__dffPress = function (target) {
       var code = target.indexOf('key:') === 0 ? target.slice(4) : keyFor(target);
       if (!code) return false;
@@ -4126,7 +4136,9 @@
       var state = function (learned, wait, need) { return !learned ? need : wait > 0 ? wait + 's' : 'ready'; };
       if (v && v.list && v.on !== false) {
         v.list.forEach(function (a) {
-          out.push({ tag: 'A' + a.slot, name: a.name, act: 'Ability' + a.slot, note: state(a.learned, a.wait, 'needs ' + a.rank), dim: !a.learned || a.wait > 0 });
+          // CLASS ARTS: the class's own three - one always at work says so, one that is on says that, Focus Aim is held for the finger
+          out.push({ tag: 'A' + a.slot, name: a.name, act: 'Ability' + a.slot, note: a.wait > 0 || !v.cls ? state(a.learned, a.wait, 'needs ' + a.rank) : a.lack ? a.lack : a.passive ? 'always on' : a.mode ? a.mode : a.on ? 'on' : 'ready',
+            dim: !a.learned || a.wait > 0 || !!a.lack, on: !!a.on, hold: /focus-aim$/.test(a.id || '') ? 2400 : 0 });
         });
       } else {
         ['A1', 'A2', 'A3', 'A4'].forEach(function (t, i) { out.push({ tag: t, name: '', act: 'Ability' + (i + 1), note: '', dim: false }); });
@@ -4134,38 +4146,39 @@
       var u = null;
       try { u = typeof window.__dffUtilities === 'function' ? window.__dffUtilities() : null; } catch (e) { u = null; }
       var picked = u && u.filter ? u.filter(function (x) { return x.picked; })[0] : null;
-      out.push({ tag: 'U', name: picked ? picked.name : 'Utility', act: 'Ability8', note: picked ? (picked.wait > 0 ? picked.wait + 's' : 'ready') : '', dim: !!(picked && picked.wait > 0) });
+      var trail = v && v.cls && u && u.filter ? u.filter(function (x) { return x.id === 'utility.trailblazer'; })[0] : null;   // beside a class's three: Trailblazer alone
+      if (trail) out.push({ tag: 'U', name: trail.name, act: null, run: function () { try { window.__dffUseUtility('utility.trailblazer'); } catch (e) { } }, note: !trail.learned ? 'needs ' + trail.rank : trail.wait > 0 ? trail.wait + 's' : 'ready', dim: !trail.learned || trail.wait > 0 });
+      else out.push({ tag: 'U', name: picked ? picked.name : 'Utility', act: 'Ability8', note: picked ? (picked.wait > 0 ? picked.wait + 's' : 'ready') : '', dim: !!(picked && picked.wait > 0) });
       out.push({ tag: 'Swap', name: 'Swap weapon', act: 'QuickSwap', note: '', dim: false });
       return out;
     }
-    // update 130: the quick dial's doors on the same wheel - the compass rose's four and its six extras
+    // update 130: the quick dial's doors on the same wheel - the three of the compass rose
     function dialEntries() {
-      return [['Char', 'Character', 'CharacterSheet'], ['Items', 'Inventory', 'Inventory'], ['Map', 'Map', 'AutoMap'],
-        ['Magic', 'Spellbook', 'CastSpell'], ['Rest', 'Rest', 'Rest'], ['Travel', 'Travel view', 'TravelView'],
-        ['Log', 'Journal', 'LogBook']].map(function (d) {
+      return [['Char', 'Character', 'CharacterSheet'], ['Items', 'Inventory', 'Inventory'], ['Map', 'Map', 'TravelMap'], ['Rest', 'Rest', 'Rest']].map(function (d) {
         return { tag: d[0], name: d[1], act: d[2], note: '', dim: false, small: true };
       });
     }
+    function wheelTitle() { var v = null; try { v = window.__dffAbilities(); } catch (e) { } return v && v.cls ? v.cls.cls : 'Abilities'; }
     function openWheel(x, y, kind) {
       var list = kind === 'dial' ? dialEntries() : abilityEntries(), n = list.length, pad = 58;
       WHEEL_R = kind === 'dial' ? 112 : 92;
       var cx = Math.max(WHEEL_R + pad, Math.min(window.innerWidth - WHEEL_R - pad, x));
       var cy = Math.max(WHEEL_R + 30, Math.min(window.innerHeight - WHEEL_R - 30, y));
       var html = '<div class="box" style="left:' + cx + 'px;top:' + cy + 'px;width:' + (WHEEL_R * 2 + pad * 2) + 'px;height:' + (WHEEL_R * 2 + pad * 2) + 'px">' +
-        '<div class="ring" style="width:' + WHEEL_R * 2 + 'px;height:' + WHEEL_R * 2 + 'px"></div><div class="gem"></div><div class="title">' + (kind === 'dial' ? 'Quick dial' : 'Abilities') + '</div></div>';
+        '<div class="ring" style="width:' + WHEEL_R * 2 + 'px;height:' + WHEEL_R * 2 + 'px"></div><div class="gem"></div><div class="title">' + (kind === 'dial' ? 'Quick dial' : wheelTitle()) + '</div></div>';
       wheel.innerHTML = html;
       var box = wheel.firstChild;
       wheelItems = list.map(function (a, i) {
         var ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
         var el = document.createElement('button');
         el.type = 'button';
-        el.className = 'item' + (a.dim ? ' dim' : '') + (a.small ? ' short' : '');
+        el.className = 'item' + (a.dim ? ' dim' : '') + (a.on ? ' live' : '') + (a.small ? ' short' : '');
         el.innerHTML = a.small ? '<i></i><b>' + a.tag + '</b>' : '<i></i><b>' + a.tag + '</b><span>' + (a.name || '') + '</span><small>' + (a.note || '') + '</small>';
         el.style.left = 'calc(50% + ' + Math.round(Math.cos(ang) * WHEEL_R) + 'px)';
         el.style.top = 'calc(50% + ' + Math.round(Math.sin(ang) * WHEEL_R) + 'px)';
         el.addEventListener('pointerup', function (e) { e.stopPropagation(); useWheel(i); });
         box.appendChild(el);
-        return { el: el, ang: ang, act: a.act, combo: a.combo || null };
+        return { el: el, ang: ang, act: a.act, combo: a.combo || null, run: a.run || null, hold: a.hold || 0 };
       });
       wheelSel = -1;
       wheelFrom = { x: cx, y: cy };
@@ -4195,10 +4208,11 @@
       closeWheel();
       if (!it) return;
       if (it.combo) { try { if (typeof window.__dffComboPick === 'function') window.__dffComboPick(it.combo); } catch (e) { } }
+      if (it.run) { it.run(); return; }
       var code = keyFor(it.act);
       if (!code) return;
       down(code);
-      setTimeout(function () { up(code); }, 90);
+      setTimeout(function () { up(code); }, it.hold || 90);
     }
     wheel.addEventListener('pointerup', function (e) { if (e.target === wheel || (e.target.className || '').indexOf('box') >= 0) closeWheel(); });
     function wheelDown(e, kind) { openWheel(e.clientX, e.clientY, kind); }
@@ -5529,14 +5543,17 @@
     setInterval(refreshInGame, 300);
 
     // Magicka regeneration. The game only restores magicka by resting; this
-    // adds a steady trickle. Every 2 s it reads magicka with the console's
-    // read-only "raceaudit" command (it prints mp=current/max) and tops it up
-    // with "setmp". Half speed in combat. Paused while a menu or the Tool
+    // adds a steady trickle. Every 2 s it reads magicka and tops it up through
+    // the game's own __dffPlayerMp (systems/consoleCommands.js), never through the
+    // console: with the Developer Console switched off that refused, and the
+    // magicka stood still without a word. Half speed in combat. Paused while a menu or the Tool
     // panel is open. Rate is a share of max magicka per second.
     var REGEN_RATES = { off: 0, slow: 0.005, normal: 0.01, fast: 0.025 };
     var REGEN_NAMES = { off: 'Off', slow: 'Slow', normal: 'Normal', fast: 'Fast' };
     var regenMode = recall('dff.android.regen') || 'normal';
     if (!(regenMode in REGEN_RATES)) regenMode = 'normal';
+    // once: a refill left off comes back on (the player: "Magicka do not auto regen"); switched off after this it stays off
+    if (!recall('dff.android.regen.back')) { remember('dff.android.regen.back', '1'); if (regenMode === 'off') { regenMode = 'normal'; remember('dff.android.regen', regenMode); } }
     var regenCarry = 0, regenLast = 0;
     function regenTick() {
       if (document.hidden) return;
@@ -5546,9 +5563,9 @@
       regenLast = now;
       if (!rate || !dt || !inGame || editing || panel.classList.contains('open') ||
           document.documentElement.classList.contains('dff-menu') ||
-          typeof globalThis.__console !== 'function') { regenCarry = 0; return; }
+          typeof globalThis.__dffPlayerMp !== 'function') { regenCarry = 0; return; }
       var m = null;
-      try { m = typeof globalThis.__dffMana === 'function' ? globalThis.__dffMana() : (/mp=(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)/.exec(String(globalThis.__console('raceaudit') || '')) || []).slice(1); } catch (e) { return; }
+      try { m = globalThis.__dffPlayerMp(0); } catch (e) { return; }
       if (!m || m.length < 2) return;
       var cur = parseFloat(m[0]), max = parseFloat(m[1]);
       if (!(max > 0) || cur >= max) { regenCarry = 0; return; }
@@ -5558,7 +5575,7 @@
       var add = Math.floor(regenCarry);
       if (add < 1) return;
       regenCarry -= add;
-      try { globalThis.__console('setmp ' + Math.min(max, Math.round(cur) + add)); } catch (e) { }
+      try { globalThis.__dffPlayerMp(add); } catch (e) { }
     }
     setInterval(regenTick, 2000);
 
