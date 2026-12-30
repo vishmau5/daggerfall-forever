@@ -91,6 +91,8 @@ export function createCrown(c) {
   function cause(/** @type {string} */ k) {
     const x = X(), d = today(), r = rec(k), late = (/** @type {number|undefined} */ n) => n != null && d - n < K.GRUDGE_DAYS;
     if (x.lost[k] != null) return 'reconquest';
+    if (r?.l?.ch) return 'free';   // THE ANNALS: outlaws hold it
+    if (c.annals()?.throne(place(k)?.region ?? -1) && seat(place(k)?.region ?? -1) === k) return 'claim';   // a crown nobody wears
     if (S().court.claim[k]) return 'claim';
     if (late(x.gr[k]) || late(x.gr[root(k)])) return 'defence';
     if (enemyLand(place(k)?.region ?? -1)) return 'king';
@@ -106,7 +108,7 @@ export function createCrown(c) {
   }
   /** The player strikes a settlement: a truce broken, a war begun or carried on. */
   function declare(/** @type {string} */ k) {
-    if (isWild(k) || mine(k)) return;
+    if (isWild(k) || mine(k) || rec(k)?.l?.ch) return;
     const x = X(), top = root(k), why = cause(k), d = today();
     if (truced(k)) {
       delete x.truce[k]; delete x.truce[top];
@@ -188,6 +190,7 @@ export function createCrown(c) {
     if (tellIt) tellKing(w);
     const side = called(w);
     if (side && amKing(side === 'a' ? w.a : w.b)) w.side = side;
+    c.annals()?.write('kwar', { a: region(w.a), b: region(w.b) }, { r: w.a, d: w.d });
     news(t('dff.town.kwBegun', '{king} of {a} goes to war with {foe} of {b} over {why}.', { king: king(w.a), a: region(w.a), foe: king(w.b), b: region(w.b), why: /** @type {any} */ (KCAUSE())[w.cb] }), !!side);
     return true;
   }
@@ -265,6 +268,7 @@ export function createCrown(c) {
     x.kw = x.kw.filter((y) => y !== w);
     x.kt[`${Math.min(w.a, w.b)}-${Math.max(w.a, w.b)}`] = today() + K.KING_REST;
     if (tellIt) share()?.king({ ...bare(w), over: 1 });
+    c.annals()?.write('kpeace', { a: region(w.a), b: region(w.b), won: won ? t('dff.an.wonIt', '{a} won it.', { a: region(won === 'a' ? w.a : w.b) }) : t('dff.an.wonNone', 'Nobody won it.') }, { r: w.a, c: `${w.d}.kwar.${w.a}` });
     news(won ? t('dff.town.kwWon', 'The war of {war} is over. {king} of {region} has won it.', { war: warName(w), king: king(won === 'a' ? w.a : w.b), region: region(won === 'a' ? w.a : w.b) }) : t('dff.town.kwDrawn', 'The war of {war} is over, and neither king has won.', { war: warName(w) }), !!w.side || !!called(w));
     if (!w.side || amKing(ourOf(w))) return;
     const r = ourOf(w), mineWon = won === w.side, p = kingP(r), g = w.ct || mineWon ? K.kingPay(o.level(), w.ct ?? 0, mineWon) : 0;

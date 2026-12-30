@@ -2,6 +2,7 @@
 // TOWN POLITICS, THE VILLAGE'S LAW (Daggerfall Ultimate): the tax a lord sets, what the villagers cut, pick and dig, the horsemen, and
 // the people themselves - every villager and every soldier somebody, with a name and one thing they are good at. Pure: a person is a
 // seed, worked out of the town and their number, so a thousand of them cost nothing to keep.
+import { cleanState } from './annalsLaw.js';
 import { mix } from '../cityEvents/cityEventLaw.js';
 import { cleanGrowth } from './growthLaw.js';
 import { cleanWorkers } from './workerLaw.js';
@@ -89,6 +90,7 @@ export function cleanTown(/** @type {any} */ r) {
   if (r.st != null) { if (obj(r.st)) r.st = Object.fromEntries(GOODS.map((g) => [g, num(r.st[g])])); else delete r.st; }
   if (r.hr != null) { r.hr = num(r.hr, 0, 0.5); if (!r.hr) delete r.hr; }
   if (r.d != null && !Number.isInteger(r.d)) delete r.d;
+  if (r.ws != null) { r.ws = cleanState(r.ws); if (!r.ws) delete r.ws; }
   if (r.el != null) { r.el = num(r.el, 0, 0.2); if (!r.el) delete r.el; }
   if (r.ls != null && typeof r.ls !== 'string') delete r.ls;
   for (const f of ['sf', 'vf']) if (r[f] != null) { r[f] = Math.floor(num(r[f])); if (!r[f]) delete r[f]; }

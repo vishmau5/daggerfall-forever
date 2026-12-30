@@ -185,11 +185,13 @@ export function createHouse(c) {
 
   // ---- the days
   /** A settlement's lord gone by a plot or in disgrace: the next in the seat. */
-  function unseat(/** @type {string} */ k, /** @type {number} */ p) {
+  function unseat(/** @type {string} */ k, /** @type {number} */ p, how = '') {
     const r = c.open_(k), kin = r.l?.kin && H()?.kin.find((/** @type {any} */ x) => x.seed === p);
     if (kin) kin.dead = 1;
+    const was = c.lordName(lord(k), place(k).region), region = place(k).region, king = c.crown().seat(region) === k ? c.crown().king(region) : null;
     r.l = { p: C.heirOf(p) }; delete r.w;
     tell(k);
+    if (how) { const e = c.annals()?.write('lorddead', { was, town: nameOf(k), now: c.lordName(lord(k), region) }, { k }); if (king) c.annals()?.kingDies(region, king, how, today(), e); }
   }
   function resolve(/** @type {any} */ x) {
     const k = x.k, p = x.p, chance = oddsAt(x.kind, k, p), won = roll() * 100 < chance, who = c.lordName(lord(k), place(k).region), town = nameOf(k);
@@ -222,7 +224,7 @@ export function createHouse(c) {
     else if (x.kind === 'ring') { K().rings = { ...(K().rings ?? {}), [k]: today() }; news(t('dff.town.plotRing', 'Smugglers work for you in {town}. Their gold waits for you under Intrigue.', { town }), true); }
     else if (x.kind === 'recruit') { c.open_(k).nr = today() + RECRUIT_DAYS; c.crown().blow(k, SCORE.burn); tell(k); news(t('dff.town.plotRecruit', 'Your spies tell every young man of {town} what happened to the last ones. Nobody joins its soldiers for {d} days.', { town, d: RECRUIT_DAYS }), true); }
     else if (x.kind === 'murder') {
-      unseat(k, p);
+      unseat(k, p, t('dff.an.how3', 'a knife in the dark'));
       delete K().hooks[p]; delete K().op[p];
       news(t('dff.town.plotMurder', '{who} of {town} is dead, and nobody knows why. {heir} takes the seat.', { who, town, heir: c.lordName(lord(k), place(k).region) }), true);
     }

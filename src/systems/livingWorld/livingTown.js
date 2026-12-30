@@ -499,7 +499,11 @@ export class LivingTown {
   /** LW5: a sailor at sea, or ashore at the far port, is in no street of this town. @param {Resident} res */
   _gone(res) {
     const a = this.o.ashore?.(res) ?? null;
-    return a === 'sea' || a === 'abroad';
+    if (a === 'sea' || a === 'abroad') return true;
+    const n = this.o.peopled?.() ?? 1;   // THE ANNALS: a town that has lost its people shows it
+    if (n >= 1 || res.town == null || (res.town >>> 0) !== (this.o.town.mapId >>> 0)) return false;
+    let h = 7; for (const c of String(res.id)) h = (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0;
+    return (h % 1000) / 1000 >= n;
   }
 
   /** LW5: the crews of the packets lying here from elsewhere, read afresh at each census. @returns {Resident[]} */

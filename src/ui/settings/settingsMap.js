@@ -94,6 +94,7 @@ export const CATEGORIES = Object.freeze([
       'feat:wildlife',
       'feat:dff-wild-animals',
       'feat:dff-fruit-trees',
+      'feat:dff-world-story',
       'feat:mod-low-poly-trees',
       'feat:mod-seasons-iliac-bay',
     ]),
