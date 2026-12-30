@@ -21,6 +21,8 @@ import { createTownHall } from './townHall.js';
 import * as SG from './siegeLaw.js';
 import * as L from './townLaw.js';
 import { createAnnals } from './townAnnals.js';
+import { createSagas } from './townSagas.js';
+import { cleanSaga, freshSaga } from './sagaLaw.js';
 import { cleanAnnals, freshAnnals } from './annalsLaw.js';
 import * as R from './realmLaw.js';
 import * as B from './townWorks.js';
@@ -51,7 +53,7 @@ const CURFEW_FROM = 23 * 60, CURFEW_TO = 5 * 60, CURFEW_GRACE_S = 60, ARMS_GRACE
 const fresh = () => ({ day: -1, rec: /** @type {Record<string, any>} */ ({}), rep: /** @type {Record<string, number>} */ ({}), did: /** @type {Record<string, number>} */ ({}),
   wars: /** @type {any[]} */ ([]), over: /** @type {string[]} */ ([]), news: /** @type {any[]} */ ([]), hit: -99,
   ties: /** @type {Record<string, any>} */ ({}), coal: /** @type {string[]} */ ([]), band: { n: 0 },
-  house: /** @type {any} */ (null), court: freshCourt(), army: /** @type {any} */ ({ ...C.ARMY }), form: 'line', order: 'follow', esc: /** @type {{ k: string|null, n: number }|null} */ (null), born: 0, cq: freshQuests(), cr: freshCrown(), an: freshAnnals() });
+  house: /** @type {any} */ (null), court: freshCourt(), army: /** @type {any} */ ({ ...C.ARMY }), form: 'line', order: 'follow', esc: /** @type {{ k: string|null, n: number }|null} */ (null), born: 0, cq: freshQuests(), cr: freshCrown(), an: freshAnnals(), sg: freshSaga() });
 const KEY = /^\d+,\d+$/;
 const cleanParts = (/** @type {any} */ v) => (Array.isArray(v) ? v.filter((x) => isObj(x) && typeof x.k === 'string' && (KEY.test(x.k) || x.k.startsWith('bandit@')) && Number.isInteger(x.n) && x.n > 0).slice(0, 24).map((x) => ({ k: x.k, n: Math.min(x.n, 500) })) : []);
 /** A war as it may be kept: who marches, on whom, and who goes with either side. */
@@ -81,7 +83,7 @@ function clean(/** @type {any} */ v) {
   if (C.ORDERS.includes(v.order)) s.order = v.order;
   if (isObj(v.esc) && Number.isInteger(v.esc.n) && v.esc.n > 0 && (v.esc.k === null || KEY.test(String(v.esc.k)))) s.esc = { k: v.esc.k, n: Math.min(v.esc.n, ESCORT_MOST) };
   if (v.born) s.born = 1;
-  s.cq = cleanQuests(v.cq); s.cr = cleanCrown(v.cr); s.an = cleanAnnals(v.an);
+  s.cq = cleanQuests(v.cq); s.cr = cleanCrown(v.cr); s.an = cleanAnnals(v.an); s.sg = cleanSaga(v.sg);
   if (Array.isArray(v.news)) s.news = v.news.filter(isObj).slice(-NEWS);
   for (const [k, n] of Object.entries(v.did ?? {})) if (Number.isInteger(n)) s.did[k] = Number(n);
   if (Array.isArray(v.over)) s.over = v.over.filter((/** @type {any} */ x) => typeof x === 'string').slice(-40);
@@ -166,7 +168,7 @@ export function createTownPolitics(o) {
     if (l.me) return l.me === me() ? t('dff.town.youLord', 'you, {name}', { name: o.name() }) : String(l.name ?? '?');
     return t(l.p & 1 ? 'dff.town.lady' : 'dff.town.lord', l.p & 1 ? 'Lady {name}' : 'Lord {name}', { name: l.n ?? o.person(l.p, region) });
   }
-  let annals = /** @type {any} */ (null);   // THE ANNALS (townAnnals.js)
+  let annals = /** @type {any} */ (null), sagas = /** @type {any} */ (null);   // THE ANNALS (townAnnals.js), THE SAGAS (townSagas.js)
   function news(/** @type {string} */ text, loud = false, day = today()) {
     if (annals?.quiet) return;
     const n = S().news;
@@ -416,6 +418,7 @@ export function createTownPolitics(o) {
     house.day(d);
     crown.day(d, [...new Set([o.region(), ...myTowns().map((k) => /** @type {any} */ (place(k)).region)])].filter((r) => r >= 0));
     annals?.day(d, [...new Set([o.region(), ...myTowns().map((k) => /** @type {any} */ (place(k)).region)])].filter((r) => r >= 0));
+    sagas?.day(d);
     const trade = dip.trade(d);
     share?.sweep();   // the player's own doings, before the days'
     for (const k of Object.keys(s.rec)) {
@@ -984,7 +987,8 @@ export function createTownPolitics(o) {
       tell(k); if (!gift) quests.did('take', k);
       news(t('dff.town.ceded', '{town} is yours now, by seal and paper.', { town: nameOf(k) }), true);
   }
-  annals = createAnnals({ o, S, place, nameOf, today, rep, addRep, mine, men, rec, open_, tell, news, list, lord, lordName, isWild, inRegion, regions: () => { atlas(); return [...byRegion.keys()].filter((r) => r >= 0).sort((a, b) => a - b); }, me, roll, fall, spend, home, addWar, acts, poor, crown: () => crown, share: () => share, cede });
+  annals = createAnnals({ born: (/** @type {any} */ e) => sagas?.born(e), lives: () => (sagas?.on() ? sagas.lives() : []), o, S, place, nameOf, today, rep, addRep, mine, men, rec, open_, tell, news, list, lord, lordName, isWild, inRegion, regions: () => { atlas(); return [...byRegion.keys()].filter((r) => r >= 0).sort((a, b) => a - b); }, me, roll, fall, spend, home, addWar, acts, poor, crown: () => crown, share: () => share, cede });
+  sagas = createSagas({ o, S, place, nameOf, today, rep, addRep, mine, men, rec, open_, tell, news, lord, lordName, isWild, inRegion, roll, fall, poor, street, spend, addWar, annals: () => annals, share: () => share });
   const quests = createConquestQuests({ o, S, place, nameOf, today, men, mine, myTowns, rec, addRep, news, lord, lordName, isWild, inRegion, wildsIn, wildWord, rank: () => house.rank(), ally: (/** @type {string} */ k) => dip.ally(k),
     bestIn: (/** @type {string} */ k) => horsemen(k) + Math.round(eliteShare(k) * men(k)), room: (/** @type {string} */ k) => L.menMost(/** @type {L.Place} */ (place(k)), laws(k), rec(k)) - men(k) });
 
@@ -1540,7 +1544,7 @@ export function createTownPolitics(o) {
     },
     /** Once a frame in every mode; `dt` real seconds, 0 while the game stands. */
     frame(/** @type {number} */ dt) {
-      if (seen !== loads) { seen = loads; const b = battle; battle = null; if (b) b.run.end = () => {}; esc?.clear(); esc = null; goal = null; at = null; asked = ''; lastCrime = 0; curfew = arms = 0; share?.forget(); }   // another life loaded
+      if (seen !== loads) { seen = loads; const b = battle; battle = null; if (b) b.run.end = () => {}; sagas?.clear(); esc?.clear(); esc = null; goal = null; at = null; asked = ''; lastCrime = 0; curfew = arms = 0; share?.forget(); }   // another life loaded
       if (!o.on()) { if (battle) battle.run.end('fled'); at = null; return; }
       battle?.run.frame(dt);
       escortFrame(dt);
@@ -1561,17 +1565,20 @@ export function createTownPolitics(o) {
       if (at && street()) arrived();
       if (!S().born && !battle && street() && crown.waiting()) crown.ask();
       if (!S().born && !battle && !o.busy()) quests.look();
+      if (!battle && !S().born) sagas.frame(step, true);
       const d = today(), did = S().did;   // yesterday's errands are nobody's
       if (Object.keys(did).length > 60) for (const x of Object.keys(did)) if (did[x] !== d) delete did[x];
     },
     /** A town's own person struck dead in its streets. */
-    folkSlain(byPlayer = false) {
+    folkSlain(byPlayer = false, /** @type {any} */ who = null) {
       if (!at) return;
       const p = /** @type {L.Place} */ (place(at)), r = open_(at);
       r.v = Math.max(0, L.folkNow(p, r) - 1); r.vf = (r.vf ?? 0) + 1;
       if (share) tell(at);
-      if (byPlayer) addRep(at, -15);
+      if (byPlayer) { addRep(at, -15); sagas.killed(at, who); }
     },
+    /** THE SAGAS (townSagas.js): what one of the town says of the player before anything else. */
+    memory: (/** @type {number} */ seed, /** @type {string|null} */ home) => (o.on() && at ? sagas.word(at, seed, home) : null), get sagas() { return sagas; },
     /** A soldier of the watch slain by the player. */
     guardSlain() { if (!at || battle || share?.field(at)) return; spend(at, 1); if (share) tell(at); addRep(at, -8); },
     /** A monster or an outlaw put down inside the town or beside escort soldiers by the player. */
@@ -1681,6 +1688,9 @@ export function createTownPolitics(o) {
       if (what === 'famine') { if (rec(at)?.ws) delete rec(at).ws; annals.hunger(at, today()); }
       else if (what === 'chief') annals.seize(at, today());
       else if (what === 'empty') annals.leave(at, today());
+      else if (what === 'avenger') { sagas.cast('avenger', at, { m: 1, of: o.person(77, p.region), rel: 'son' }); return sagas.face() ? 'They are here.' : 'Nobody.'; }
+      else if (what === 'grateful') { sagas.cast('grateful', at, { m: 1 }); sagas.thanks(); }
+      else if (what === 'sagas') { sagas.quicken(); return JSON.stringify(sagas.lives()); }
       else if (what === 'throne') { const r = p.region, k = crown.seat(r); if (!k) return 'No crown here.'; const w = crown.king(r); annals.heir(k); annals.kingDies(r, w, 'the console', today()); }
       else if (what === 'lord') { const r = open_(at); r.l = { me: me(), name: o.name() }; r.w = { tax: 1, curfew: 0, arms: 0, levy: 0, vote: 1 }; tell(at); }
       else if (what === 'name') setRep(at, Number(arg) || 0);

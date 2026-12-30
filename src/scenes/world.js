@@ -8147,6 +8147,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     renderer, canvas, fetchBytes, playerEntity, palette,
     // LW2: the living world's two doors - an enemy's refusal, and a word noted in the resident's regard (the body's
     // own town answers both: systems/livingWorld/livingTown.js)
+    townMemory: (seed, person) => townPolitics?.memory?.(seed, person?.living?.res?.home == null ? null : String(person.living.res.home)) ?? null,   // THE SAGAS
     livingTalk: { refuses: (person) => person?.living?.town?.refuses(person) ?? null, talked: (person) => person?.living?.town?.talked(person), caught: (person) => person?.living?.town?.caught?.(person),
       regard: (person) => regardBadge(person?.living?.town?.regardCard?.(person) ?? null),   // PLAIN-UI: the talk panel's regard badge
       friendsMade: () => friendCards(livingRelations.friendsMade(), livingTownOfId, legacyTopicRows),   // REGARD-OWN, AUDIT FB1021d RO-1/RO-4: the friends made, said once the HUD is clear
@@ -14331,6 +14332,12 @@ export async function bootWorld(canvas, renderer, params, status) {
     playVoice: (f, v) => audio.play3d(v.clip, [f.ai.feet[0], f.ai.feet[1] + 0.9, f.ai.feet[2]], monsterVolume(), { maxDistance: 16, pitch: 1 + v.pitchLift }),   // AUDIT-RR2 G5: EnemySounds.cs:172-175
   });
   function rrRidingContacts() { rrRiding.contacts(); }
+  /** THE SAGAS: who a resident struck dead was, and one of their house who is left. */
+  const _whoWas = (living) => {
+    const r = living?.res; if (!r?.name) return null;
+    const kin = r.home == null ? null : (living.town?.residents ?? []).find((x) => x !== r && x.home === r.home && (x.town >>> 0) === (r.town >>> 0) && x.name && !x.guard);
+    return { name: r.name, home: r.home == null ? null : String(r.home), kin: kin ? { name: kin.name, female: kin.gender === 1 || kin.gender === 'female' } : null };
+  };
   // TOWN-FIGHT: a townsperson struck, or held at a weapon's point, fights (systems/townFight.js)
   const townFight = createTownFight({
     // `placed` with no site: this screen's own quarrel - no cap, no grant, no cull, and no peer's stream
@@ -14347,7 +14354,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     say: (l) => townTalk.say(l),
     playerLevel: () => effectiveLevel(playerEntity),
     killed: (f, living, mine) => {
-      townPolitics?.folkSlain(mine);   // TOWN-POLITICS: one villager fewer
+      townPolitics?.folkSlain(mine, mine ? _whoWas(living) : null);   // TOWN-POLITICS: one villager fewer
       if (living?.res && living.town?.o?.town) townPolitics?.noteAutonomyDeath?.(`${living.town.o.town.px},${living.town.o.town.py}`, living.res);
       const body = living ? { living, pos: livingLocalOf(living.town, f.ai.feet) } : null;
       if (!mine) { if (body) living.town.killed?.(body); return; }
@@ -26851,7 +26858,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   const _foods = () => (playerEntity.items ?? []).filter((it) => isFood(it) && it.equipSlot == null && !it.questItem && foodStage(it) < 3), _storyFood = { count: () => _foods().reduce((n, it) => n + Math.max(1, it.stackCount ?? 1), 0),
     take: (n) => { let left = n; for (const it of _foods()) { if (left <= 0) break; const g = Math.min(left, Math.max(1, it.stackCount ?? 1)); left -= g; if ((it.stackCount ?? 1) > g) it.stackCount -= g; else playerEntity.items.splice(playerEntity.items.indexOf(it), 1); } return n - left; } };
   townPolitics = citySolo || privateHost ? createTownPolitics({
-    story: () => getPref('worldStory') !== false, date: (d) => dateFromClassicMinutes(d * 1440 + 720), food: _storyFood,   // THE ANNALS
+    sagas: () => getPref('worldStory') !== false, story: () => getPref('worldStory') !== false, date: (d) => dateFromClassicMinutes(d * 1440 + 720), food: _storyFood,   // THE ANNALS
     solo: citySolo, on: () => getPref('townPolitics') !== false, day: () => Math.floor(skyMinutes() / 1440), minute: () => skyMinutes() % 1440, places: _townPlaces,
     here: () => ((modes?.mode ?? 'exterior') !== 'dungeon' && playerSpawned && _musicInLocationRect() ? (({ x, y }) => ({ px: x, py: y }))(playerTravelPixel()) : null),
     outdoors: () => cityStreet() && walkMode && !wildTravelling() && !travelOptions?.isTravelActive, busy: () => townTalk.overlayActive,

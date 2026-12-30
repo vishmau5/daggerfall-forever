@@ -40,7 +40,7 @@ export function createAnnals(c) {
     const d = a.d ?? today(), r = a.r ?? (a.k ? place(a.k)?.region : undefined), c_ = a.c ?? cause(kind, a.k, d);
     const e = A.cleanEvent({ id: `${d}.${kind}.${a.k ?? r ?? ''}`, d, t: kind, x, k: a.k, r, c: c_ });
     if (!e) return null;
-    if (take(e) && share()) coopSend(WORD, { ev: [e] });
+    if (take(e)) { if (share()) coopSend(WORD, { ev: [e] }); c.born?.(e); }
     return e.id;
   }
   if (!o.solo) {
@@ -80,11 +80,11 @@ export function createAnnals(c) {
     news(t('dff.an.nHunger', 'Famine in {town}! Its people have nothing left to eat. Bring food, or pay for grain.', { town: p.name }), mine(k) || close(k), d);
   }
   /** Outlaws rule it, under a chief. */
-  function seize(/** @type {string} */ k, /** @type {number} */ d) {
-    const p = place(k), r = open_(k), was = lordName(lord(k), p.region), seed = mix(L.seedOf(p), d);
+  function seize(/** @type {string} */ k, /** @type {number} */ d, /** @type {{ p?: number, c?: string }} */ by = {}) {
+    const p = place(k), r = open_(k), was = lordName(lord(k), p.region), seed = by.p ?? mix(L.seedOf(p), d);
     r.l = { p: seed, ch: 1 }; r.own = 'sword'; r.od = d; r.w = { tax: 2, curfew: 0, arms: 0, levy: 0, vote: 0 };
     r.s = Math.max(5, Math.ceil(L.menOf(p) * 0.8)); delete r.c; delete r.q; delete r.el; delete r.hr;
-    r.ws = { s: 'chief', d, e: write('chief', { by: lordName(r.l, p.region), town: p.name, was }, { k, d }) ?? undefined };
+    r.ws = { s: 'chief', d, e: write('chief', { by: lordName(r.l, p.region), town: p.name, was }, { k, d, c: by.c }) ?? undefined };
     tell(k);
     news(t('dff.an.nChief', '{chief} and a band of outlaws have seized {town}. {was} is gone.', { chief: lordName(r.l, p.region), town: p.name, was }), close(k), d);
   }
@@ -277,8 +277,10 @@ export function createAnnals(c) {
     const towns = Object.keys(S().rec).filter((k) => place(k) && rec(k).ws).sort((a, b) => far(a) - far(b)), of_ = (/** @type {string} */ s) => towns.filter((k) => rec(k).ws.s === s);
     const at = (/** @type {string} */ k) => `${nameOf(k)}, ${o.regionName(place(k).region)}`, days = (/** @type {string} */ k) => t('dff.an.since', 'for {d} days', { d: Math.max(0, d - rec(k).ws.d) });
     const rows = (/** @type {string} */ h, /** @type {string[]} */ l, /** @type {string} */ stance, /** @type {string} */ none, /** @type {(k: string) => string} */ meta = days) => ({ type: 'rows', h: `${h} (${l.length})`, items: l.length ? l.slice(0, 7).map((k) => ({ stance, name: at(k), meta: meta(k) })) : [{ name: none }] });
+    const lives = c.lives?.() ?? [];
     const th = Object.keys(X().th).map(Number).filter((r) => crown().seat(r)).sort((a, b) => Number(b === here) - Number(a === here));
     return [
+      ...(lives.length ? [{ type: 'rows', wide: true, h: t('dff.sg.hLives', 'People to watch'), items: lives }] : []),
       { type: 'rows', h: `${t('dff.an.hThrones', 'Empty thrones')} (${th.length})`, items: th.length ? th.slice(0, 7).map((r) => ({ stance: 'enemy', name: o.regionName(r), meta: t('dff.an.thLeft', '{d} days left', { d: Math.max(0, X().th[r].u - d) }) })) : [{ name: t('dff.an.noThrone', 'Every crown has a head under it') }] },
       rows(t('dff.an.hHunger', 'Famine'), of_('hunger'), 'hostile', t('dff.an.noHunger', 'Nobody is starving'), (k) => t('dff.an.needs', 'needs {n} food', { n: rec(k).ws.n ?? 1 })),
       rows(t('dff.an.hChief', 'Ruled by outlaws'), of_('chief'), 'wild', t('dff.an.noChief', 'No town is in the hands of outlaws'), (k) => lordName(lord(k), place(k).region)),
@@ -287,9 +289,9 @@ export function createAnnals(c) {
   }
   function people(/** @type {number} */ r) {
     const by = /** @type {Map<string, any[]>} */ (new Map());
-    for (const e of [...past(r).events, ...X().ev.filter((x) => x.r === r)]) for (const f of ['king', 'who', 'by', 'was', 'now']) {
+    for (const e of [...past(r).events, ...X().ev.filter((x) => x.r === r)]) for (const f of ['king', 'who', 'by', 'was', 'now', 'of', 'foe', 'chief']) {
       const n = e.x[f];
-      if (typeof n !== 'string' || !/ /.test(n) || (f === 'by' && ['razed', 'fell', 'usurped', 'sack'].includes(e.t)) || (f === 'who' && ['sack', 'land'].includes(e.t))) continue;
+      if (typeof n !== 'string' || !/ /.test(n) || (f === 'by' && ['razed', 'fell', 'usurped', 'sack', 'sgclaim'].includes(e.t)) || (f === 'who' && ['sack', 'land'].includes(e.t))) continue;
       const l = by.get(n) ?? []; if (l[l.length - 1] !== e) l.push(e); by.set(n, l);
     }
     return [...by].sort((a, b) => b[1].length - a[1].length || yearOf(b[1][0]) - yearOf(a[1][0]));
@@ -311,7 +313,7 @@ export function createAnnals(c) {
   }
 
   return {
-    on, state, is, write, day, dayOf, fell, help, line, rumor, view, throne, kingDies, past, heir, hunger, seize, leave, told,
+    on, state, is, free, write, day, dayOf, fell, help, line, rumor, view, throne, kingDies, past, heir, hunger, seize, leave, told,
     get quiet() { return quiet; },
     price: (/** @type {string} */ k) => A.statePrice(state(k)),
     share: (/** @type {string} */ k) => { const p = place(k), r = rec(k); return on() && p && r && !isWild(k) && (r.ws || r.v != null) ? A.streetShare(L.folkNow(p, r), L.folkOf(p), r.ws) : 1; },
