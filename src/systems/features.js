@@ -1205,6 +1205,15 @@ export const FEATURES = Object.freeze([
     control: Object.freeze({ store: 'prefs', key: 'wildAnimals', initial: true, online: 'player' }),
   }),
   Object.freeze({
+    id: 'dff-downfall',
+    group: 'sight',
+    get title() { return t('features.dffDownfall.title', 'Beaten, not dead'); },
+    get note() { return t('features.dffDownfall.note', 'Whoever strikes you down may rob you, take you prisoner or leave you wounded instead. Needs the offline respawn, and never runs on a public server.'); },
+    get effect() { return t('features.dffDownfall.effect', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'downfall', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
     id: 'dff-world-story',
     group: 'sight',
     get title() { return t('features.dffWorldStory.title', 'World history and world states'); },

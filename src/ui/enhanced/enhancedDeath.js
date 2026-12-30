@@ -89,14 +89,14 @@ function build(screen) {
   root.setAttribute('role', 'alert');
   root.append(el('i', 'dth-veil'), el('i', 'dth-edge'));
   const band = el('div', 'dth-band');
-  const title = el('h1', 'dth-title', t('death.youDied', 'You Died'));
+  const title = el('h1', 'dth-title', screen.beaten ? t('death.youBeaten', 'You Are Beaten') : t('death.youDied', 'You Died'));
   const rule = el('div', 'dth-rule');
   rule.append(el('i'), el('span', 'dth-gem'), el('i'));
   // DEATH-PENALTY (Mac: "remove the tale line and use the same fonts for the gold loss message in online
   // mode"): a death that costs gold says so IN the line's place, in the line's own italic serif, rather than
   // under it in a second face. A death that costs nothing (no respawn - BAL4: an offline Legacy rise pays - or a purse under ten coins) keeps its words.
   const lossLine = screen.goldLoss > 0 ? (screen.goldLossLine || deathPenaltyLine(screen.goldLoss)) : '';
-  const line = el('p', `dth-line${lossLine ? ' dth-lossline' : ''}`, lossLine || (respawns
+  const line = el('p', `dth-line${lossLine ? ' dth-lossline' : ''}`, lossLine || (screen.beaten ? t('death.lineBeaten', 'Everything goes dark. You are still breathing.') : respawns
     ? t('death.lineOnline', 'Your body falls. The world is not done with you yet.')
     : t('death.line', 'Your tale ends here.')));
   const keys = el('div', 'dth-keys');

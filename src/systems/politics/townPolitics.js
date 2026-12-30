@@ -987,7 +987,7 @@ export function createTownPolitics(o) {
       tell(k); if (!gift) quests.did('take', k);
       news(t('dff.town.ceded', '{town} is yours now, by seal and paper.', { town: nameOf(k) }), true);
   }
-  annals = createAnnals({ born: (/** @type {any} */ e) => sagas?.born(e), lives: () => (sagas?.on() ? sagas.lives() : []), o, S, place, nameOf, today, rep, addRep, mine, men, rec, open_, tell, news, list, lord, lordName, isWild, inRegion, regions: () => { atlas(); return [...byRegion.keys()].filter((r) => r >= 0).sort((a, b) => a - b); }, me, roll, fall, spend, home, addWar, acts, poor, crown: () => crown, share: () => share, cede });
+  annals = createAnnals({ born: (/** @type {any} */ e) => sagas?.born(e), lives: () => [...(o.watch?.() ?? []), ...(sagas?.on() ? sagas.lives() : [])], o, S, place, nameOf, today, rep, addRep, mine, men, rec, open_, tell, news, list, lord, lordName, isWild, inRegion, regions: () => { atlas(); return [...byRegion.keys()].filter((r) => r >= 0).sort((a, b) => a - b); }, me, roll, fall, spend, home, addWar, acts, poor, crown: () => crown, share: () => share, cede });
   sagas = createSagas({ o, S, place, nameOf, today, rep, addRep, mine, men, rec, open_, tell, news, lord, lordName, isWild, inRegion, roll, fall, poor, street, spend, addWar, annals: () => annals, share: () => share });
   const quests = createConquestQuests({ o, S, place, nameOf, today, men, mine, myTowns, rec, addRep, news, lord, lordName, isWild, inRegion, wildsIn, wildWord, rank: () => house.rank(), ally: (/** @type {string} */ k) => dip.ally(k),
     bestIn: (/** @type {string} */ k) => horsemen(k) + Math.round(eliteShare(k) * men(k)), room: (/** @type {string} */ k) => L.menMost(/** @type {L.Place} */ (place(k)), laws(k), rec(k)) - men(k) });
@@ -1579,6 +1579,9 @@ export function createTownPolitics(o) {
     },
     /** THE SAGAS (townSagas.js): what one of the town says of the player before anything else. */
     memory: (/** @type {number} */ seed, /** @type {string|null} */ home) => (o.on() && at ? sagas.word(at, seed, home) : null), get sagas() { return sagas; },
+    /** BEATEN, NOT DEAD (scenes/downfallHost.js): a town near where a thief may be found, its name, and whether the player stands in its street. */
+    haunt: (/** @type {number} */ dice) => { const q = o.pixel?.(); if (!o.on() || !q) return null; const l = inRegion(o.region()).filter((p) => !p.wild).sort((a, b) => L.apart(a, q) - L.apart(b, q)).slice(0, 6); return l.length ? L.keyOf(l[dice % l.length]) : null; },
+    townName: nameOf, inStreet: (/** @type {string} */ k) => at === k && street(), fiefs: () => (o.on() ? myTowns().length : 0),
     /** A soldier of the watch slain by the player. */
     guardSlain() { if (!at || battle || share?.field(at)) return; spend(at, 1); if (share) tell(at); addRep(at, -8); },
     /** A monster or an outlaw put down inside the town or beside escort soldiers by the player. */
