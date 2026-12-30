@@ -50,7 +50,7 @@ import { isEnhanced } from '../systems/uiSkin.js';
 import { requestLook, releaseLook } from '../player/pointerLock.js';   // PL3: the dial gives the pointer back when it goes
 import { eventMeans } from './input.js';
 import { swallowPresses } from './ownPresses.js';
-import { addDialExtras } from '../combat/bunnyfall/dialExtras.js';   // KIT117   // KB1: the key that opened it is the registry's QuickDial
+import { addDialExtras, phoneDial } from '../combat/bunnyfall/dialExtras.js';   // KIT117   // KB1: the key that opened it is the registry's QuickDial
 
 const el = (t, cls, txt) => {
   const n = document.createElement(t);
@@ -98,7 +98,7 @@ export function mountPixelDial(hostEl, { entries = [], onClose = () => {} } = {}
   rose.append(knot);
 
   const byDir = {};
-  for (const entry of entries) {
+  for (const entry of phoneDial(entries)) {   // PHONE-DIAL: three on the phone
     if (!DIRS[entry.dir] || byDir[entry.dir]) continue;   // one arm per direction, no dead arms
     byDir[entry.dir] = entry;
     const arm = el('button', `px-arm px-${entry.dir}`);
