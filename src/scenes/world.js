@@ -27201,7 +27201,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     if (what === 'gems') { for (const f of Object.values(FUSIONS)) if (f.ing != null) executeConsoleCommand('additem', [String(f.ing), '10']); return 'You have 10 of every gem and monster piece that Fuse can use.'; }
     if (what !== 'all') return 'dwemer [all | gems | attack]';
     giveAllDwemer();
-    return 'You have every Dwemer power, 20 of each part and 500 scrap. Open Menu, System, Dwemer Mode.';
+    return 'You have every Dwemer power, 20 of each part and 500 scrap. Open Menu, Actions, Dwemer Mode.';
   });
   gateConsoleCommand('dwemer', () => !!dwemerDesk && dwemerOn());   // never on a public server
   const dwemerBar = createDwemerBar({ press: (id) => { dwemerDesk?.press(id); _dwmIn = 0; }, close: () => { if (dwemerDesk) dwemerDesk.open = false; _dwmIn = 0; } });
