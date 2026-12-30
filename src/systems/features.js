@@ -1235,7 +1235,7 @@ export const FEATURES = Object.freeze([
     id: 'dff-squad',
     group: 'sight',
     get title() { return t('features.dffSquad.title', 'Squad'); },
-    get note() { return t('features.dffSquad.note', 'Hire people in towns, arm them, take five along and give the rest work. Open it under System in the menu. Never on a public server.'); },
+    get note() { return t('features.dffSquad.note', 'Hire people in towns, arm them, take five along and give the rest work. Open it under Actions in the menu. Never on a public server.'); },
     get effect() { return t('features.dffSquad.effect', 'Takes effect at once.'); },
     kinds: Object.freeze(['enhanced']),
     control: Object.freeze({ store: 'prefs', key: 'squad', initial: true, online: 'player' }),
@@ -1276,7 +1276,7 @@ export const FEATURES = Object.freeze([
     id: 'dff-dwemer',
     group: 'combat',
     get title() { return t('features.dffDwemer.title', 'Dwemer powers'); },
-    get note() { return t('features.dffDwemer.note', 'Ultrahand, Fuse, Ascend, Recall and Autobuild, from devices taken off fallen Dwemer machines. Open them in Menu, System, Dwemer Mode.'); },
+    get note() { return t('features.dffDwemer.note', 'Ultrahand, Fuse, Ascend, Recall and Autobuild, from devices taken off fallen Dwemer machines. Open them in Menu, Actions, Dwemer Mode.'); },
     get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
     kinds: Object.freeze(['enhanced', 'classic']),
     control: Object.freeze({
