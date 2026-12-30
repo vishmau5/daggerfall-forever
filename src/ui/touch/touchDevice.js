@@ -45,6 +45,8 @@ function touchNow(win) {
   if (!win) return false;
   const door = touchDoor(win.location?.search);
   if (door !== null) return door;
+  // PC desktop port (Electron shell): never mount in-game touch controls or mobile layouts on Windows/macOS/Linux
+  if (win.daggerShell) return false;
   const sniff = 'ontouchstart' in win || (win.navigator?.maxTouchPoints ?? 0) > 0;
   if (!sniff) return false;
   if (typeof win.matchMedia !== 'function') return true; // no media queries: the sniff is all there is

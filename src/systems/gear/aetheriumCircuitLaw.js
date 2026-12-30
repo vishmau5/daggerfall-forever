@@ -50,35 +50,35 @@ export const DELAY_MS_STEPS = Object.freeze([1000, 2000, 4000]);
 
 /**
  * Placeable Aetherium Circuit, Dwemer Tonal, Logic Gate, Powered Trap, and Tool definitions.
- * Template indices 5920..5940 (audited collision-free against `placeGear.js` 5880..5918 and all mods).
+ * Template indices 5960..5980 (audited collision-free against `placeGear.js` 5880..5918, `fruitLaw.js` 5920..5925, and all mods).
  */
 export const CIRCUIT_PIECES = Object.freeze([
   // ── Power & Input Sources ──────────────────────────────────────────────────────────────────
-  { t: 5920, kind: 'circuit', role: 'source', ctype: 'aetherium_core', name: 'Aetherium Power Core', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.coreOn, price: 140, w: 4, defaultClosed: true },
-  { t: 5921, kind: 'circuit', role: 'source', ctype: 'tonal_lever', name: 'Dwemer Tonal Switch', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.leverOpen, price: 45, w: 2, defaultClosed: false },
-  { t: 5922, kind: 'circuit', role: 'sensor', ctype: 'pressure_plate', name: 'Dwemer Pressure Plate', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.plateOff, price: 55, w: 3 },
-  { t: 5923, kind: 'circuit', role: 'source', ctype: 'tonal_clock', name: 'Tonal Oscillator', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.clockOff, price: 75, w: 2.5, periodMs: 4000 },
-  { t: 5924, kind: 'circuit', role: 'sensor', ctype: 'tripwire_sensor', name: 'Tonal Proximity Sensor', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.sensorOff, price: 85, w: 2 },
+  { t: 5960, kind: 'circuit', role: 'source', ctype: 'aetherium_core', name: 'Aetherium Power Core', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.coreOn, price: 140, w: 4, defaultClosed: true },
+  { t: 5961, kind: 'circuit', role: 'source', ctype: 'tonal_lever', name: 'Dwemer Tonal Switch', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.leverOpen, price: 45, w: 2, defaultClosed: false },
+  { t: 5962, kind: 'circuit', role: 'sensor', ctype: 'pressure_plate', name: 'Dwemer Pressure Plate', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.plateOff, price: 55, w: 3 },
+  { t: 5963, kind: 'circuit', role: 'source', ctype: 'tonal_clock', name: 'Tonal Oscillator', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.clockOff, price: 75, w: 2.5, periodMs: 4000 },
+  { t: 5964, kind: 'circuit', role: 'sensor', ctype: 'tripwire_sensor', name: 'Tonal Proximity Sensor', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.sensorOff, price: 85, w: 2 },
   // ── Logic Gates (Open & Close Circuits) ────────────────────────────────────────────────────
-  { t: 5925, kind: 'circuit', role: 'gate', ctype: 'gate_and', gate: 'and', name: 'Tonal Gate: AND', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.gateOff, price: 65, w: 2 },
-  { t: 5926, kind: 'circuit', role: 'gate', ctype: 'gate_or', gate: 'or', name: 'Tonal Gate: OR', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.gateOff, price: 65, w: 2 },
-  { t: 5927, kind: 'circuit', role: 'gate', ctype: 'gate_not', gate: 'not', name: 'Tonal Inverter: NOT', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.gateOn, price: 65, w: 2 },
-  { t: 5928, kind: 'circuit', role: 'gate', ctype: 'gate_xor', gate: 'xor', name: 'Tonal Gate: XOR', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.gateOff, price: 75, w: 2 },
-  { t: 5929, kind: 'circuit', role: 'gate', ctype: 'gate_nand', gate: 'nand', name: 'Tonal Gate: NAND', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.gateOn, price: 75, w: 2 },
-  { t: 5930, kind: 'circuit', role: 'gate', ctype: 'gate_latch', gate: 'latch', name: 'Tonal RS Latch', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.gateOff, price: 90, w: 2.5 },
-  { t: 5931, kind: 'circuit', role: 'gate', ctype: 'gate_delay', gate: 'delay', name: 'Tonal Delay Relay', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.gateOff, price: 80, w: 2.5, delayMs: 2000 },
+  { t: 5965, kind: 'circuit', role: 'gate', ctype: 'gate_and', gate: 'and', name: 'Tonal Gate: AND', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.gateOff, price: 65, w: 2 },
+  { t: 5966, kind: 'circuit', role: 'gate', ctype: 'gate_or', gate: 'or', name: 'Tonal Gate: OR', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.gateOff, price: 65, w: 2 },
+  { t: 5967, kind: 'circuit', role: 'gate', ctype: 'gate_not', gate: 'not', name: 'Tonal Inverter: NOT', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.gateOn, price: 65, w: 2 },
+  { t: 5968, kind: 'circuit', role: 'gate', ctype: 'gate_xor', gate: 'xor', name: 'Tonal Gate: XOR', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.gateOff, price: 75, w: 2 },
+  { t: 5969, kind: 'circuit', role: 'gate', ctype: 'gate_nand', gate: 'nand', name: 'Tonal Gate: NAND', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.gateOn, price: 75, w: 2 },
+  { t: 5970, kind: 'circuit', role: 'gate', ctype: 'gate_latch', gate: 'latch', name: 'Tonal RS Latch', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.gateOff, price: 90, w: 2.5 },
+  { t: 5971, kind: 'circuit', role: 'gate', ctype: 'gate_delay', gate: 'delay', name: 'Tonal Delay Relay', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.gateOff, price: 80, w: 2.5, delayMs: 2000 },
   // ── Conduits & Wireless Tonal Resonance ────────────────────────────────────────────────────
-  { t: 5932, kind: 'circuit', role: 'relay', ctype: 'aetherium_conduit', name: 'Aetherium Conduit', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.conduitOff, price: 35, w: 1.5 },
-  { t: 5933, kind: 'circuit', role: 'resonator', ctype: 'tonal_resonator', name: 'Dwemer Tonal Resonator', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.resonatorOff, price: 110, w: 3, channel: 1 },
+  { t: 5972, kind: 'circuit', role: 'relay', ctype: 'aetherium_conduit', name: 'Aetherium Conduit', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.conduitOff, price: 35, w: 1.5 },
+  { t: 5973, kind: 'circuit', role: 'resonator', ctype: 'tonal_resonator', name: 'Dwemer Tonal Resonator', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.resonatorOff, price: 110, w: 3, channel: 1 },
   // ── Powered Dwemer Tonal Traps & Actuators ─────────────────────────────────────────────────
-  { t: 5934, kind: 'circuit', role: 'actuator', ctype: 'tonal_arc_trap', name: 'Dwemer Shock Arc', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.arcOff, price: 150, w: 6 },
-  { t: 5935, kind: 'circuit', role: 'actuator', ctype: 'steam_flame_trap', name: 'Dwemer Steam Vent', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.steamOff, price: 135, w: 6 },
-  { t: 5936, kind: 'circuit', role: 'actuator', ctype: 'tonal_snare', name: 'Tonal Stasis Coil', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.snareOff, price: 145, w: 5 },
-  { t: 5937, kind: 'circuit', role: 'actuator', ctype: 'tonal_beacon', name: 'Aetherium Tonal Beacon', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.beaconOff, price: 70, w: 3 },
+  { t: 5974, kind: 'circuit', role: 'actuator', ctype: 'tonal_arc_trap', name: 'Dwemer Shock Arc', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.arcOff, price: 150, w: 6 },
+  { t: 5975, kind: 'circuit', role: 'actuator', ctype: 'steam_flame_trap', name: 'Dwemer Steam Vent', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.steamOff, price: 135, w: 6 },
+  { t: 5976, kind: 'circuit', role: 'actuator', ctype: 'tonal_snare', name: 'Tonal Stasis Coil', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.snareOff, price: 145, w: 5 },
+  { t: 5977, kind: 'circuit', role: 'actuator', ctype: 'tonal_beacon', name: 'Aetherium Tonal Beacon', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.beaconOff, price: 70, w: 3 },
   // ── Engineering Tools ──────────────────────────────────────────────────────────────────────
-  { t: 5938, kind: 'ctool', tool: 'wrench', name: 'Dwemer Tonal Wrench', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.wrenchIcon, price: 45, w: 1.5 },
-  { t: 5939, kind: 'ctool', tool: 'fork', name: 'Dwemer Tuning Fork', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.forkIcon, price: 40, w: 0.8 },
-  { t: 5940, kind: 'ctool', tool: 'probe', name: 'Aetherium Circuit Probe', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.probeIcon, price: 50, w: 1.0 },
+  { t: 5978, kind: 'ctool', tool: 'wrench', name: 'Dwemer Tonal Wrench', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.wrenchIcon, price: 45, w: 1.5 },
+  { t: 5979, kind: 'ctool', tool: 'fork', name: 'Dwemer Tuning Fork', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.forkIcon, price: 40, w: 0.8 },
+  { t: 5980, kind: 'ctool', tool: 'probe', name: 'Aetherium Circuit Probe', a: CIRCUIT_ARCHIVE, r: CIRCUIT_ART.probeIcon, price: 50, w: 1.0 },
 ].map(Object.freeze));
 
 const BY_TEMPLATE = new Map(CIRCUIT_PIECES.map((p) => [p.t, p]));

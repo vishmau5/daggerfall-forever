@@ -335,7 +335,7 @@ export function mountFirmamentWindow(host, { book = firmamentBook(), preview = n
   if ((globalThis.innerWidth ?? 1280) < 760) side.classList.add('shut');
   const tip = el('div', 'fmt-tip');
   tip.setAttribute('data-grim', 'ink');
-  const coarse = !!globalThis.matchMedia?.('(pointer: coarse)')?.matches;   // AUDIT UICALM-FIRM1 L4 H1: a finger's words
+  const coarse = !globalThis.daggerShell && !!globalThis.matchMedia?.('(pointer: coarse)')?.matches;   // AUDIT UICALM-FIRM1 L4 H1: a finger's words
   const hint = el('div', 'fmt-hint', coarse ? t('firmament.hintTouch', 'Tap a star to see it, tap again to learn it and the stars on the way · Hold a learned star to remove it · Drag to pan · Pinch to zoom')
     : t('firmament.hint', 'Click a star to learn it and the stars on the way · Right-click a learned star to remove it · Drag to pan · Scroll to zoom · F: center on your birthsign'));
   hint.setAttribute('data-grim', 'ink');

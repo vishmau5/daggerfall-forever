@@ -60,8 +60,10 @@
               <div id="private-worlds"></div>
             </div>
             <label class="files" for="private-address">Or type friend's address (PC or Android)</label>
-            <input id="private-address" class="address" type="text" maxlength="80" placeholder="192.168.1.20:7777" spellcheck="false" autocomplete="off">
-            <button class="plaque small" type="button" data-act="private-join">Join</button>
+            <div class="private-row">
+              <input id="private-address" class="address" type="text" maxlength="80" placeholder="192.168.1.20:7777" spellcheck="false" autocomplete="off">
+              <button class="plaque small" type="button" data-act="private-join">Join</button>
+            </div>
           </div>
           <button id="private-stop" class="plaque small" type="button" data-act="private-stop" hidden>Stop</button>
           <p class="files">Once you host or join, press PLAY to load a character in co-op.</p>

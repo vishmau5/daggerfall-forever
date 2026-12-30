@@ -2,6 +2,7 @@
 // THE TOOL ROW ON THE SCREEN (Daggerfall Ultimate): dark tiles in a line over the middle of the view, the chosen one framed in brass with a mark
 // under it, its name below. Up while an arrow is held; a finger slid along moves the choice, a tile may be tapped. systems/tools/toolBelt.js says what is in it.
 import { PIXEL_STACK } from './pixelifyFive.js';
+import { isTouchDevice } from './touch/touchDevice.js';
 
 const B = '#c9964a', H = '#f0d08a', D = '#5b4326', G = '#6fe0cf';
 /** Each tool's picture, drawn in the port's own brass and blue. */
@@ -33,6 +34,41 @@ const STEP = 62;
 /** `view()` the belt's row; `pick(i)`. @param {{ view: () => any, pick: (i: number) => void, tapped?: () => void, doc?: Document }} o */
 export function createToolStrip({ view, pick, tapped, doc = globalThis.document }) {
   let box = /** @type {any} */ (null), last = '';
+  let pcBound = false;
+  const stepBy = (/** @type {number} */ delta) => {
+    const v = view();
+    const len = v?.tools?.length ?? 0;
+    if (!len) return;
+    const next = ((v.at ?? 0) + delta + len) % len;
+    pick(next);
+    paint();
+  };
+  const onPcKey = (/** @type {KeyboardEvent} */ e) => {
+    if (!box || box.hidden || isTouchDevice()) return;
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+      e.preventDefault();
+      e.stopPropagation();
+      stepBy(-1);
+    } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+      e.preventDefault();
+      e.stopPropagation();
+      stepBy(1);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      e.stopPropagation();
+      tapped?.();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      box.hidden = true;
+    }
+  };
+  const onPcWheel = (/** @type {WheelEvent} */ e) => {
+    if (!box || box.hidden || isTouchDevice() || !e.deltaY) return;
+    e.preventDefault();
+    e.stopPropagation();
+    stepBy(e.deltaY > 0 ? 1 : -1);
+  };
   function build() {
     const css = doc.createElement('style'); css.textContent = CSS; doc.head.append(css);
     box = doc.createElement('div'); box.className = 'toolrow'; box.hidden = true;
@@ -46,6 +82,11 @@ export function createToolStrip({ view, pick, tapped, doc = globalThis.document 
       box.querySelector('.toolrow-line').append(b);
     });
     doc.body.append(box);
+    if (!pcBound && doc.defaultView?.addEventListener) {
+      doc.defaultView.addEventListener('keydown', onPcKey, true);
+      doc.defaultView.addEventListener('wheel', onPcWheel, { capture: true, passive: false });
+      pcBound = true;
+    }
   }
   function paint() {
     const v = view(), w = doc.documentElement.clientWidth || 780, sig = JSON.stringify([v, w]);
