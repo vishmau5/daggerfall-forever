@@ -1822,21 +1822,6 @@ export class AirPass {
       depths.push(depth);
       fbos.push(fb);
     }
-    // full-res puddle out (half-res tore reflections into bands); no prevColour - the proxy reads this frame
-    const mkColor = (texW, texH) => {
-      const tex = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, texW, texH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      const fbo = gl.createFramebuffer();
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-      return { tex, fbo, w: texW, h: texH };
-    };
-    const puddle = mkColor(W, H);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.bindTexture(gl.TEXTURE_2D, null);
     this.frame = this._frames[slot] = {
@@ -1846,10 +1831,10 @@ export class AirPass {
       depthIndex: 0,
       depth: depths[0],
       prevDepth: depths[1],
-      puddle: puddle.tex,
-      puddleFbo: puddle.fbo,
-      puddleW: W,
-      puddleH: H,
+      puddle: null,
+      puddleFbo: null,
+      puddleW: 0,
+      puddleH: 0,
       fbo: fbos[0],
       w: W,
       h: H,
@@ -2779,8 +2764,25 @@ export class AirPass {
       frameImg = this.frame,
       progs = this.programs,
       inputs = this.f;
-    if (!frameImg?.tex || !frameImg.puddleFbo || !inputs?.eye || !puddleProxyOn() || !(this._wet[1] > WET_PROXY_GATE))
+    if (!frameImg?.tex || !inputs?.eye || !puddleProxyOn() || !(this._wet[1] > WET_PROXY_GATE))
       return;
+    if (!frameImg.puddleFbo) {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, frameImg.w, frameImg.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      const fbo = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      frameImg.puddle = tex;
+      frameImg.puddleFbo = fbo;
+      frameImg.puddleW = frameImg.w;
+      frameImg.puddleH = frameImg.h;
+    }
     const puddleProg = progs.puddle;
     gl.disable(gl.BLEND); // Resolve left blend off; keep the half-res out opaque writes
     gl.bindFramebuffer(gl.FRAMEBUFFER, frameImg.puddleFbo);
@@ -2848,6 +2850,56 @@ export class AirPass {
     this.pending = false;
     this.fresh = false; // AUDIT 68 S16-air-stale-ao-unprepared: a prepare the resolve never took is no frame's when the door reopens
     this._cut = true; // LA-POST6: and the frame the reopened door draws follows none - the depth it would march is from before the door shut
+  }
+
+  /** Free all offscreen framebuffers, textures, VAOs, and programs owned by AirPass. */
+  dispose() {
+    this.release();
+    const gl = this.gl;
+    if (!gl) return;
+    if (this._frames) {
+      for (const k of Object.values(this._frames)) {
+        if (k) this._deleteFrame(k);
+      }
+      this._frames = { canvas: null, retro: null };
+    }
+    this.frame = null;
+    if (this.targets) {
+      for (const k of Object.values(this.targets)) {
+        if (!k || typeof k !== 'object') continue;
+        if (k.tex) gl.deleteTexture?.(k.tex);
+        if (k.fbo) gl.deleteFramebuffer?.(k.fbo);
+      }
+      this.targets = null;
+    }
+    if (this.lum) {
+      gl.deleteTexture?.(this.lum.tex);
+      gl.deleteFramebuffer?.(this.lum.fbo);
+      this.lum = null;
+    }
+    if (this.adapt) {
+      for (const a of this.adapt) {
+        if (a?.tex) gl.deleteTexture?.(a.tex);
+        if (a?.fbo) gl.deleteFramebuffer?.(a.fbo);
+      }
+      this.adapt = null;
+    }
+    if (this._wetRoadDummy) {
+      gl.deleteTexture?.(this._wetRoadDummy);
+      this._wetRoadDummy = null;
+    }
+    if (this.vao) {
+      gl.deleteVertexArray?.(this.vao);
+      this.vao = null;
+    }
+    if (this.glareVao) {
+      gl.deleteVertexArray?.(this.glareVao);
+      this.glareVao = null;
+    }
+    if (this.glareBuf) {
+      gl.deleteBuffer?.(this.glareBuf);
+      this.glareBuf = null;
+    }
   }
 
   /** LA-POST3: a target read back as bytes, however it is stored - a probe's read (a half-float image refuses an

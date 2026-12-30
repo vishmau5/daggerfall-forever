@@ -428,7 +428,8 @@ let _watchdog = null;
 let _entity = null;
 let _faultSaid = false;
 let _lastTop = null,
-  _lastScale = null;
+  _lastScale = null,
+  _placeTick = 0;
 /** Pieces the codex announced before the watcher saw them (a take tells the codex inside the press): their banner
  *  says so. */
 const _codexNew = new WeakSet();
@@ -794,9 +795,10 @@ export function drawLootBanners({ entity = null, hidden = false, dt = 0, doc = d
     sound(entered);
     if (!queue.size) {
       takeDown();
+      _placeTick = 0;
       return 0;
     }
-    place(doc);
+    if (entered.length || gone.length || (_placeTick = (_placeTick + 1) % 30) === 1) place(doc);
     return queue.size;
   } catch (e) {
     if (!_faultSaid) {

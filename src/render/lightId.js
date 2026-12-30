@@ -86,7 +86,9 @@ export function lightList(n) {
 
 /** THE SEAM: light `l` into list `out` (a lightList) at `i` - its place, `range` (its own by default) and its identity. */
 export function packLight(out, i, l, range = l.range) {
-  out[i * 4] = l.x; out[i * 4 + 1] = l.y; out[i * 4 + 2] = l.z; out[i * 4 + 3] = range;
+  const x = l?.x, y = l?.y, z = l?.z;
+  const ok = Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z) && Number.isFinite(range);
+  out[i * 4] = ok ? x : 0; out[i * 4 + 1] = ok ? y : 0; out[i * 4 + 2] = ok ? z : 0; out[i * 4 + 3] = ok ? range : 0;
   if (out.ids) out.ids[i] = lightIdOf(l);
 }
 

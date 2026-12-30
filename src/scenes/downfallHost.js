@@ -4,6 +4,7 @@
 // a thief somewhere with the player's things; a wound that heals.
 import { t } from '../systems/textManager.js';
 import { increaseDrainMagnitude } from '../systems/statMods.js';
+import { computeEntityMods } from '../systems/entityMods.js';
 import { MOBILE_TYPES } from '../characters/mobile/mobileTypes.js';
 import * as D from '../systems/downfall/downfallLaw.js';
 import { coopHas, coopNameOf, coopOnJoin, coopOnWord, coopSend } from '../systems/online/coopBus.js';
@@ -70,7 +71,7 @@ export function createDownfall(d) {
     if (kind === 'taken' && !at) kind = 'robbed';   // nowhere to hold anybody
     if (kind === 'robbed' && s.thief) kind = 'wounded';
     if (kind === 'thrown') {
-      const c = s.cap; dropCamp(); s.cap = null; tellFriends();
+      const c = s.cap; dropCamp(); s.cap = null; d.stands?.(null); tellFriends();
       hand({ n: c?.by ?? name, t: f.type }, c?.e);
       write('dfthrown', { who: c?.by ?? name }, c?.e);
       return [t('dff.df.thrown', '{who} got tired of you and had you thrown on the road. They have kept what was yours.', { who: c?.by ?? name }), whereIs()];
@@ -117,7 +118,7 @@ export function createDownfall(d) {
     }
     S().wound = { u: day + D.WOUND_DAYS };
   }
-  function heal() { const p = d.entity(); if (Array.isArray(p.activeEffects)) p.activeEffects = p.activeEffects.filter((/** @type {any} */ x) => x.src !== WOUND); S().wound = null; }
+  function heal() { const p = d.entity(); if (Array.isArray(p.activeEffects)) { p.activeEffects = p.activeEffects.filter((/** @type {any} */ x) => x.src !== WOUND); computeEntityMods(p); } S().wound = null; }
 
   // ---- the prisoner
   function dropCamp() { if (camp) for (const f of camp.foes) if (!f.dead && !lost(f)) d.remove_(f); camp = null; }
@@ -150,7 +151,7 @@ export function createDownfall(d) {
     write(how, { who: c.by }, c.e);
     dropCamp();
     if (kept) giveBack(); else hand({ n: c.by, t: M.Rogue }, c.e);
-    S().cap = null; asked = false; tellFriends();
+    S().cap = null; asked = false; d.stands?.(null); tellFriends();
   }
   function alarm() { if (!camp || camp.alarm) return; camp.alarm = true; for (const f of camp.foes) if (!f.dead && f.ai) f.ai.isHostile = true; }
   /** Caught at it: a beating, and the third time they have had enough. */
@@ -229,7 +230,7 @@ export function createDownfall(d) {
   }
 
   function frame(/** @type {number} */ dt) {
-    if (loads !== D.recordLoads()) { loads = D.recordLoads(); camp = null; duel = null; asking = asked = standing = false; quiet = 0; t0 = 0; if (!S().cap) tellFriends(); }
+    if (loads !== D.recordLoads()) { loads = D.recordLoads(); camp = null; duel = null; asking = asked = standing = false; quiet = 0; t0 = 0; if (!S().cap) { d.stands?.(null); tellFriends(); } }
     if ((look += dt) < 0.5) return;
     const step = look; look = 0;
     const s = S();

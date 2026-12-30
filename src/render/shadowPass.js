@@ -1159,6 +1159,8 @@ export class ShadowPass {
     this.loTex = this._depthArray(1, 6, gl.LINEAR);
     this._loFbos = [];
     this._loCap = 0;
+    const maxLayers = Number(typeof gl.getParameter === 'function' ? gl.getParameter(gl.MAX_ARRAY_TEXTURE_LAYERS) : 0) || 256;
+    this._loMax = Math.max(SHADOW_LO_STEP, Math.min(SHADOW_LO_MAX, Math.floor(maxLayers / 6)));
     this._loSlotLight = new Float32Array(0);   // per lo slot, the light (x, y, z, far) its map was drawn from
     this._loSlotId = new Float64Array(0);      // STAGE2: per lo slot, lightId for player-lo sticky matching
     this._loSlotSig = new Int32Array(0);       // ...and the static signature's (hash, count) it was drawn with
@@ -1285,7 +1287,7 @@ export class ShadowPass {
   /** DISC15: room for `slots` lo maps - the array grown by SHADOW_LO_STEP (texStorage is immutable: a new array, and
    *  every slot drawn afresh), never shrunk (the next room of the session reuses it). */
   _ensureLo(slots) {
-    const want = Math.min(SHADOW_LO_MAX, Math.ceil(slots / SHADOW_LO_STEP) * SHADOW_LO_STEP);
+    const want = Math.min(this._loMax, Math.ceil(slots / SHADOW_LO_STEP) * SHADOW_LO_STEP);
     if (want <= this._loCap) return;
     const gl = this.gl;
     gl.deleteTexture(this.loTex);
@@ -2951,6 +2953,29 @@ export class ShadowPass {
     gl.uniform4fv(loc.pointParams, this.pointParams);   // EL5: all the casters' vec4s at once
     gl.uniform1iv(loc.shadowIndex, this.shadowIndex);
     gl.uniform1iv(loc.casterOf, this.casterOf);   // EL8
+  }
+
+  /** Free all depth texture arrays, FBOs, and VAOs owned by ShadowPass. */
+  dispose() {
+    this.discard();
+    const gl = this.gl;
+    if (!gl) return;
+    const delFbos = (list) => {
+      if (!list) return;
+      for (const fb of list) {
+        if (fb) gl.deleteFramebuffer?.(fb);
+      }
+      list.length = 0;
+    };
+    delFbos(this.sunFbos);
+    delFbos(this.pointFbos);
+    delFbos(this.cacheFbos);
+    delFbos(this._loFbos);
+    if (this.sunTex) { gl.deleteTexture?.(this.sunTex); this.sunTex = null; }
+    if (this.pointTex) { gl.deleteTexture?.(this.pointTex); this.pointTex = null; }
+    if (this.cacheTex) { gl.deleteTexture?.(this.cacheTex); this.cacheTex = null; }
+    if (this.loTex) { gl.deleteTexture?.(this.loTex); this.loTex = null; }
+    if (this._copyVao) { gl.deleteVertexArray?.(this._copyVao); this._copyVao = null; }
   }
 
 }

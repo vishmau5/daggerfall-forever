@@ -2536,7 +2536,7 @@ const readable = (style) => {
   return t;
 };
 const TEXT_FONT_ID = 'dfo-text-font';
-const LIVE_HUD_SKIP = '.hud, #enhanced-hitnums, .dfnames, .wplaque, #fps-counter, .hudmid, .hudstatus, .etl-layer, .pickfeed, .lootbanner-stack, .qtrack, .qherald-live, .wb-boss-bar, .dfnaval-hud, .sg-hud, .dftouch-layer, #hud-layout-handles, .notice-stack, .inv-tip.hud-tip, .hb, .hb-droplayer, #travel-view, #c';
+const LIVE_HUD_SKIP = '.hud, #enhanced-hitnums, .dfnames, .wplaque, #fps-counter, .hudmid, .hudstatus, .etl-layer, .pickfeed, .lootbanner-stack, .qtrack, .qherald-live, .wb-boss-bar, .dfnaval-hud, .sg-hud, .dftouch-layer, #touch-ui, #dff-charge, #dff-pad, #dff-fight, #dff-hud, #dff-fn, #dff-actbtn, #dff-mysticbtn, #dff-mystic-hud, .eg-spire, .eg-sigils, .dfchat, .cmdbar, .toolrow, #hud-layout-handles, .notice-stack, .inv-tip.hud-tip, .hb, .hb-droplayer, #travel-view, #c';
 const GRIM_ROOT_ATTRS = ['plusDress', 'grimPages', 'grimBackdrop', 'grimVitals', 'grimSpellbook', 'grimDial', 'grimDialArt', 'grimDialFace', 'grimArt', 'grimGp', 'grimGrid'];
 const GRIM_NODE_ATTRS = ['data-grim', 'data-grim-on', 'data-grim-desk', 'data-grim-exit', 'data-grim-cancel', 'data-grim-unroll', 'data-grim-book'];
 

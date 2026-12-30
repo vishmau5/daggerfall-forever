@@ -4,7 +4,13 @@ export const SKIRMISH_LOCATION_COOLDOWN_MINUTES = LOCATION_EVENT_COOLDOWN_MINUTE
 export const locationEventCooldowns = new Map();
 export const locationSkirmishCooldowns = locationEventCooldowns; // backwards-compatible alias
 
-export function getLocationEventCooldownsSnapshot() {
+export function getLocationEventCooldownsSnapshot(nowMinutes = null) {
+  if (Number.isFinite(nowMinutes) && /** @type {number} */ (nowMinutes) > 0) {
+    const cutoff = /** @type {number} */ (nowMinutes) - LOCATION_EVENT_COOLDOWN_MINUTES;
+    for (const [k, v] of locationEventCooldowns) {
+      if (!Number.isFinite(v) || v < cutoff) locationEventCooldowns.delete(k);
+    }
+  }
   return Object.fromEntries(locationEventCooldowns);
 }
 

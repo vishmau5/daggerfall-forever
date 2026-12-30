@@ -735,6 +735,7 @@ function postureBlow(/** @type {any} */ b) {
   if (_state.parryRemaining > 0) {   // the deflect: a blow rolled to nothing is turned as any other
     _state.parryRemaining = Math.min(_state.parryRemaining, 0.1);   // a second blow of the same moment is turned too
     _state.parriedThisBlock = true;
+    _state.riposteRemaining = RIPOSTE_WINDOW_S;
     _state.recoil = 0.5;
     _state.flashTimer = 0.22;
     PO.deflected();

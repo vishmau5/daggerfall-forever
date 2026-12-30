@@ -41,6 +41,8 @@ let _linkPin = 'a';
 const _foeHitAt = new WeakMap();
 /** Per-node cooldowns for beacons/alerts. */
 const _beaconAt = new Map();
+/** Last monotonic clock timestamp observed from stepCircuitNetwork (keeps tool evaluations in the same clock domain). */
+let _lastNowMs = 0;
 
 export const circuitWires = () => _wires;
 export const circuitLinkFrom = () => _linkFromId;
@@ -57,6 +59,7 @@ export function resetCircuitState() {
   _linkFromId = null;
   _linkPin = 'a';
   _beaconAt.clear();
+  _lastNowMs = 0;
 }
 
 registerModSaveData(CIRCUIT_VENDOR, {
@@ -323,6 +326,7 @@ try {
  * @param {any} door
  */
 export function stepCircuitNetwork(entries, host, foes, nowMs, door) {
+  if (Number.isFinite(nowMs) && nowMs > 0) _lastNowMs = nowMs;
   let hasAny = _wires.length > 0;
   if (!hasAny) {
     for (const e of entries) {
@@ -480,7 +484,7 @@ export function runCircuitToolAction(toolKind, action, target, entries, say) {
   if (action === 'unlink') {
     const n = disconnectCircuitWires(_wires, target.id);
     if (_linkFromId === target.id) _linkFromId = null;
-    evaluateCircuit(entries, _wires, Date.now());
+    evaluateCircuit(entries, _wires, _lastNowMs || Date.now());
     say?.(n > 0
       ? t('dff.circuit.unlinked', '[Tonal Wrench] Disconnected {count} conduit(s) from {name}.', { count: n, name: label })
       : t('dff.circuit.noWires', '[Tonal Wrench] {name} has no conduits attached.', { name: label }));
@@ -493,7 +497,7 @@ export function runCircuitToolAction(toolKind, action, target, entries, say) {
       say?.(t('dff.circuit.cannotToggle', '[Aetherium] {name} cannot be switched directly.', { name: label }));
       return { ok: false, reason: 'cannot_toggle' };
     }
-    evaluateCircuit(entries, _wires, Date.now());
+    evaluateCircuit(entries, _wires, _lastNowMs || Date.now());
     const stateText = res.state === 'closed' ? t('dff.circuit.stateClosed', 'CLOSED (Powered)') : t('dff.circuit.stateOpen', 'OPEN (Unpowered)');
     say?.(t('dff.circuit.toggled', '[Tonal Switch] {name} is now {state}.', { name: label, state: stateText }));
     return { ok: true, state: res.state };
@@ -533,7 +537,7 @@ export function runCircuitToolAction(toolKind, action, target, entries, say) {
       say?.(t('dff.circuit.cannotTune', '[Tuning Fork] {name} has no tonal setting to tune.', { name: label }));
       return { ok: false };
     }
-    evaluateCircuit(entries, _wires, Date.now());
+    evaluateCircuit(entries, _wires, _lastNowMs || Date.now());
     say?.(t('dff.circuit.tuned', '[Tuning Fork] Tuned {name} to {val}.', { name: label, val: res.label }));
     return { ok: true, result: res };
   }
@@ -580,7 +584,7 @@ export function runCircuitToolAction(toolKind, action, target, entries, say) {
   }
 
   _linkFromId = null;
-  evaluateCircuit(entries, _wires, Date.now());
+  evaluateCircuit(entries, _wires, _lastNowMs || Date.now());
   const fromName = nodeDisplayName(fromEntry);
   say?.(t('dff.circuit.wired', '[Tonal Wrench] Linked {from} → {to} ({pin}).', {
     from: fromName,

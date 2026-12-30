@@ -11,43 +11,59 @@ export const bloomRingPx = (deg, height, fov) =>
   Math.round((2 * (height / 2) * Math.tan((deg * Math.PI) / 180)) / Math.tan(fov / 2));
 
 let _ring = /** @type {HTMLElement | null} */ (null);
+let _ringRaf = 0;
+let _lastPx = -1;
 
 /** Draw the ring now: shown at the bloom's size, hidden once it closes. */
 export function paintBowBloomRing(ring, deg, height, fov) {
   const px = deg > 0.05 ? bloomRingPx(deg, height, fov) : 0;
-  ring.style.display = px >= 4 ? 'block' : 'none';
-  if (px >= 4) Object.assign(ring.style, { width: `${px}px`, height: `${px}px` });
+  const show = px >= 4;
+  const wantDisplay = show ? 'block' : 'none';
+  if (ring.style.display !== wantDisplay) ring.style.display = wantDisplay;
+  if (show && px !== _lastPx) {
+    _lastPx = px;
+    ring.style.width = `${px}px`;
+    ring.style.height = `${px}px`;
+  } else if (!show) {
+    _lastPx = -1;
+  }
+  return show;
 }
 
 function startRing() {
   if (
-    _ring ||
     typeof window === 'undefined' ||
     typeof document === 'undefined' ||
     !document.body ||
     typeof requestAnimationFrame === 'undefined'
   )
     return;
-  const ring = document.createElement('div');
-  Object.assign(ring.style, {
-    position: 'fixed',
-    left: '50%',
-    top: '50%',
-    transform: 'translate(-50%, -50%)',
-    borderRadius: '50%',
-    border: '2px solid rgba(240, 230, 210, 0.75)',
-    boxShadow: '0 0 2px rgba(0, 0, 0, 0.8)',
-    pointerEvents: 'none',
-    zIndex: '30',
-    display: 'none',
-  });
-  document.body.appendChild(ring);
-  _ring = ring;
+  if (!_ring) {
+    const ring = document.createElement('div');
+    Object.assign(ring.style, {
+      position: 'fixed',
+      left: '50%',
+      top: '50%',
+      transform: 'translate(-50%, -50%)',
+      borderRadius: '50%',
+      border: '2px solid rgba(240, 230, 210, 0.75)',
+      boxShadow: '0 0 2px rgba(0, 0, 0, 0.8)',
+      pointerEvents: 'none',
+      zIndex: '30',
+      display: 'none',
+    });
+    document.body.appendChild(ring);
+    _ring = ring;
+  }
+  if (_ringRaf) return;
+  const ring = _ring;
   const frame = () => {
-    paintBowBloomRing(ring, bowBloomNow(), window.innerHeight, fieldOfView());
-    requestAnimationFrame(frame);
+    _ringRaf = 0;
+    const deg = bowBloomNow();
+    paintBowBloomRing(ring, deg, window.innerHeight, fieldOfView());
+    if (deg > 0.05) _ringRaf = requestAnimationFrame(frame);
   };
-  requestAnimationFrame(frame);
+  _ringRaf = requestAnimationFrame(frame);
 }
 
 /** A player's shot along `dir` from bow `weapon`: where it flies (combat/bowBloom.js), the ring and pace mark started. */

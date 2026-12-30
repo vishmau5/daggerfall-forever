@@ -2755,6 +2755,7 @@ export class Renderer {
     } else {
       this._shadows?.discard();
       this._shadows = null;
+      if (this._shadowPass) { this._shadowPass.dispose?.(); this._shadowPass = null; }
     }
     this._syncAir();
     if (lane) this._ensureClusters();   // LC1: the grid's textures, once - a lane program's usampler must always have an integer texture under it
@@ -3017,7 +3018,7 @@ export class Renderer {
       this._air.volOn = this._volumetricsWanted !== false;
       this._air.hazeOn = this._hazeWanted !== false;   // VC7b
     }
-    else { if (this._air) { this._air.release(); this._frameFbo = null; } this._air = null; }
+    else { if (this._air) { this._air.release(); this._frameFbo = null; } this._air = null; if (this._airPass && !this._lane?.air) { this._airPass.dispose?.(); this._airPass = null; } }
     this._frameStamp++;   // LA-COST1: the eye, the contact block and the glow's gate are the air pass's - a new or a gone one moves every block
   }
   /** EL4: the adaptation image, for a foreign pass that exposes on the lane (the far ring). */
@@ -4766,7 +4767,9 @@ export class Renderer {
       this._ensureCharQuadProgram();
     }
     const [cx, cy, cz] = center, [rx, ry, rz] = right;   // BODY-CROP: a cropped picture's right is the view's own, which may tilt; every card's is level
+    if (!Number.isFinite(cx) || !Number.isFinite(cy) || !Number.isFinite(cz) || !Number.isFinite(rx) || !Number.isFinite(ry) || !Number.isFinite(rz) || !Number.isFinite(halfW) || !Number.isFinite(halfH) || !Number.isFinite(u1) || !Number.isFinite(v1)) return;
     const ux = up ? up[0] * halfH : 0, uy = up ? up[1] * halfH : halfH, uz = up ? up[2] * halfH : 0;
+    if (!Number.isFinite(ux) || !Number.isFinite(uy) || !Number.isFinite(uz)) return;
     const v = (this._charQuadVerts ??= new Float32Array(20));
     v[0] = cx - rx * halfW - ux; v[1] = cy - ry * halfW - uy; v[2] = cz - rz * halfW - uz; v[3] = 0; v[4] = 0;
     v[5] = cx - rx * halfW + ux; v[6] = cy - ry * halfW + uy; v[7] = cz - rz * halfW + uz; v[8] = 0; v[9] = v1;
@@ -8084,7 +8087,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     for (let i = 0; i < layers.length; i++) {
       kept?.push(new Uint8Array(layers[i].colors.buffer, layers[i].colors.byteOffset, w * h * 4).slice());
       gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, w, h, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(layers[i].colors.buffer, layers[i].colors.byteOffset, w * h * 4));
-      if ((i + 1) % TILE_LAYERS_A_STEP === 0 && i + 1 < layers.length) { yield; gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex); }
+      if ((i + 1) % TILE_LAYERS_A_STEP === 0 && i + 1 < layers.length) { yield; this._activeTexture(gl.TEXTURE0); this._tArrayTex = null; gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex); }
     }
     if (!replace && this.tileArrays.has(archive)) { gl.deleteTexture(tex); return this.tileArrays.get(archive); }   // another upload of the key finished first (a caller that did not wait on this one)
     // GRAIN1 (2026-09-19, Mac: "distance terrian has a weird grain look"):

@@ -76,7 +76,8 @@ export function paintBowPaceMark(parts, layout) {
   });
 }
 
-let started = false;
+let _parts = /** @type {MarkParts | null} */ (null);
+let _paceRaf = 0;
 
 /** An SVG element of `tag` with `attributes`. */
 function svgPart(/** @type {string} */ tag, /** @type {Record<string, string>} */ attributes) {
@@ -85,40 +86,44 @@ function svgPart(/** @type {string} */ tag, /** @type {Record<string, string>} *
   return part;
 }
 
-/** Puts the mark on the page once and repaints it every frame from the bow's pace. Does nothing without a window. */
+/** Puts the mark on the page once and repaints it while the bow's pace is active (stops rAF when idle). */
 export function startBowPaceMark() {
   if (
-    started ||
     typeof window === 'undefined' ||
     typeof document === 'undefined' ||
     !document.body ||
     typeof requestAnimationFrame === 'undefined'
   )
     return;
-  started = true;
-  const root = svgPart('svg', { 'aria-hidden': 'true' });
-  Object.assign(root.style, {
-    position: 'fixed',
-    left: '50%',
-    top: '50%',
-    transform: 'translate(-50%, -50%)',
-    pointerEvents: 'none',
-    zIndex: '30',
-    display: 'none',
-    filter: 'drop-shadow(0 0 1px rgba(0, 0, 0, 0.8))',
-  });
-  const ringLook = { fill: 'none', 'stroke-width': String(PACE_MARK_LINE) };
-  const track = svgPart('circle', { ...ringLook, stroke: PACE_MARK_COLOURS.track });
-  const arc = svgPart('circle', { ...ringLook, stroke: PACE_MARK_COLOURS.filled, 'stroke-linecap': 'round' });
-  const pips = Array.from({ length: BOW_FAST.most }, () =>
-    svgPart('circle', { r: String(PACE_PIP.size / 2), fill: PACE_MARK_COLOURS.pip }),
-  );
-  root.append(track, arc, ...pips);
-  document.body.appendChild(root);
-  const parts = /** @type {MarkParts} */ (/** @type {unknown} */ ({ root, track, arc, pips }));
+  if (!_parts) {
+    const root = svgPart('svg', { 'aria-hidden': 'true' });
+    Object.assign(root.style, {
+      position: 'fixed',
+      left: '50%',
+      top: '50%',
+      transform: 'translate(-50%, -50%)',
+      pointerEvents: 'none',
+      zIndex: '30',
+      display: 'none',
+      filter: 'drop-shadow(0 0 1px rgba(0, 0, 0, 0.8))',
+    });
+    const ringLook = { fill: 'none', 'stroke-width': String(PACE_MARK_LINE) };
+    const track = svgPart('circle', { ...ringLook, stroke: PACE_MARK_COLOURS.track });
+    const arc = svgPart('circle', { ...ringLook, stroke: PACE_MARK_COLOURS.filled, 'stroke-linecap': 'round' });
+    const pips = Array.from({ length: BOW_FAST.most }, () =>
+      svgPart('circle', { r: String(PACE_PIP.size / 2), fill: PACE_MARK_COLOURS.pip }),
+    );
+    root.append(track, arc, ...pips);
+    document.body.appendChild(root);
+    _parts = /** @type {MarkParts} */ (/** @type {unknown} */ ({ root, track, arc, pips }));
+  }
+  if (_paceRaf) return;
+  const parts = _parts;
   const frame = () => {
-    paintBowPaceMark(parts, paceMarkLayout(bowFastPace(), window.innerHeight));
-    requestAnimationFrame(frame);
+    _paceRaf = 0;
+    const layout = paceMarkLayout(bowFastPace(), window.innerHeight);
+    paintBowPaceMark(parts, layout);
+    if (layout.shown) _paceRaf = requestAnimationFrame(frame);
   };
-  requestAnimationFrame(frame);
+  _paceRaf = requestAnimationFrame(frame);
 }

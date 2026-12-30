@@ -1089,7 +1089,6 @@ function slotFit(spell = false) {
   const scale = barLayout > 0 && barShown > 0 ? barShown / barLayout : 1;
   const dpr = Math.round(clampDpr(screenDpr() * scale) * 1000) / 1000;
   if (!s) {
-    faceFitAge[k] = 0;
     faceFit[k] = { box: spell ? FIT_DEFAULT_SPELL_BOX : FIT_DEFAULT_BOX, dpr };
     return faceFit[k];
   }
@@ -1148,9 +1147,14 @@ function slotNodeFor(page, i) {
 function strikeAt(page, i, good) {
   const n = slotNodeFor(page, i);
   if (!n) return;
+  const cls = good ? 'hb-strike' : 'hb-deny';
+  const wasActive = n.classList.contains('hb-strike') || n.classList.contains('hb-deny');
   n.classList.remove('hb-strike', 'hb-deny');
-  void n.offsetWidth; // restart the animation on a second press inside the first
-  n.classList.add(good ? 'hb-strike' : 'hb-deny');
+  if (wasActive && typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => n.classList.add(cls));
+  } else {
+    n.classList.add(cls);
+  }
   if (good) {
     const ring = el('i', 'hb-ring');
     n.append(ring);

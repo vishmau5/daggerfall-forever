@@ -423,7 +423,7 @@ export function createTownPolitics(o) {
     share?.sweep();   // the player's own doings, before the days'
     for (const k of Object.keys(s.rec)) {
       const p = place(k), r = s.rec[k];
-      if (!p || (share && !share.due(k, r, d, (x) => { B.worksDay(r, x); growth.day(k, p, r, x); workDay(k, p, r); L.dayOver(p, r, x); }))) continue;
+      if (!p || (share && !share.due(k, r, d, (x) => { B.worksDay(r, x); growth.day(k, p, r, x); workDay(k, p, r, x); L.dayOver(p, r, x); }))) continue;
       if (r.ws && !annals?.dayOf(k, r, d)) continue;   // THE ANNALS: famine, outlaws, an empty town
       if (r.l?.me === me()) {
         const w = L.lawsOf(p, r, d);
@@ -1567,7 +1567,14 @@ export function createTownPolitics(o) {
       if (!S().born && !battle && !o.busy()) quests.look();
       if (!battle && !S().born) sagas.frame(step, true);
       const d = today(), did = S().did;   // yesterday's errands are nobody's
-      if (Object.keys(did).length > 60) for (const x of Object.keys(did)) if (did[x] !== d) delete did[x];
+      if (Object.keys(did).length > 60) {
+        const killSuffix = ` ${d}`;
+        for (const x of Object.keys(did)) {
+          if (x.startsWith('kill ')) {
+            if (!x.endsWith(killSuffix)) delete did[x];
+          } else if (did[x] !== d) delete did[x];
+        }
+      }
     },
     /** A town's own person struck dead in its streets. */
     folkSlain(byPlayer = false, /** @type {any} */ who = null) {

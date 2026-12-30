@@ -17596,9 +17596,11 @@ export async function bootWorld(canvas, renderer, params, status) {
         playerTicker.advance(hoursPassed * 60);
         _lastEncMinutes = Math.floor(playerTicker.ownMinutes);
         timeLine = timePassedText(hoursPassed);
+        if (fateLines) downfall.woken();
         try { worldQuickSave?.('AutoSave', { quiet: true }); } catch { /* quiet autosave */ }
+      } else if (fateLines) {
+        downfall.woken();
       }
-      if (fateLines) downfall.woken();
       townTalk.showOverlay(fateLines ? new ActionTextBox([...fateLines, timeLine, took?.line].filter(Boolean)) : new ActionTextBox([respawnFlavorText(kind), deathPenaltyText(goldLost), timeLine, took?.line].filter(Boolean)));   // DEATH-PENALTY: and what the fall cost; RVN8: and what it took; OFFLINE-RESPAWN: time passed
     }).catch((e) => {
       // RISE-STUCK: A RISE THAT THREW STILL RISES. The heal ran first
@@ -18517,6 +18519,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       resetTacticalConsume(); resetTacticalCast();
       resetActiveBlock();
       resetCombatStamina();
+      unstuckCancel(null);
       dismissAllMinions();
       clearAllUndeadMinions();
       _undeadMinionFoes.clear();
@@ -33000,6 +33003,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       resetTacticalConsume(); resetTacticalCast();
       resetActiveBlock();
       resetCombatStamina();
+      unstuckCancel(null);
       dismissAllMinions();
       clearAllUndeadMinions();
       _undeadMinionFoes.clear();
@@ -36716,7 +36720,7 @@ const _grassEyeScratch = new Float32Array(3);
     // shipped; the HOSTS that drive it never did, and `world.js`
     // imported the door without ever calling it. A host that boots
     // after this one rebuilds the node on its first painted frame.
-    if (!frameAlive(_frameToken)) { destroyWorldPlaque(); return; }   // P0: a later boot or an unwind killed this loop (TV1: the travel view goes on its own heartbeat - scenes/travelView.js)
+    if (!frameAlive(_frameToken)) { unstuckCancel(null); destroyWorldPlaque(); return; }   // P0: a later boot or an unwind killed this loop (TV1: the travel view goes on its own heartbeat - scenes/travelView.js)
     if (frameCapSkip(now)) { requestAnimationFrame(frame); return; }   // FPS-CAP1: held back to the Frame Rate Cap - no stamp, no input frame, `last` kept
     frameBegin(now);   // PERF1: the script time (systems/frameClock.js)
     beginInputFrame(latch.edge); csaInputFrame();   // MWCROUCH; CSA-I: the position reading's window keys, rotated with the host's

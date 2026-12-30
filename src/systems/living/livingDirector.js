@@ -149,8 +149,8 @@ export function getLivingSaveData() {
       adventurerLootMode: LivingTamrielConfig.adventurerLootMode,
     },
     subsystems: {
-      regions: _state.subsystems.regions || {},
-      adventurers: _state.subsystems.adventurers || {},
+      regions: { ...(_state.subsystems.regions || {}) },
+      adventurers: { ...(_state.subsystems.adventurers || {}) },
       travel: {
         lastInterruptMinute: Number(_state.subsystems.travel?.lastInterruptMinute) || -999999,
         roadIntelUntilMinute: Math.max(0, Number(_state.subsystems.travel?.roadIntelUntilMinute) || 0),
@@ -167,6 +167,12 @@ export function getLivingSaveData() {
         lastNemesisName: _state.subsystems.nemesis?.lastNemesisName ?? null,
         lastArchetype: _state.subsystems.nemesis?.lastArchetype ?? null,
         hasGrudge: Boolean(_state.subsystems.nemesis?.hasGrudge),
+        cooldownUntilMinutes: Number.isFinite(Number(_state.subsystems.nemesis?.cooldownUntilMinutes))
+          ? Number(_state.subsystems.nemesis.cooldownUntilMinutes)
+          : -999999,
+        retiredNames: Array.isArray(_state.subsystems.nemesis?.retiredNames)
+          ? _state.subsystems.nemesis.retiredNames.filter((n) => typeof n === 'string').slice(-50)
+          : [],
       },
       checkpoints: {
         passesByRegion: { ...(_state.subsystems.checkpoints?.passesByRegion || {}) },
@@ -182,7 +188,7 @@ export function getLivingSaveData() {
           ? Number(_state.subsystems.holdup?.lastHoldupMinute)
           : -999999,
       },
-      locationCooldowns: getLocationEventCooldownsSnapshot(),
+      locationCooldowns: getLocationEventCooldownsSnapshot(_state.lastWorldTickMinute),
       settlementProsperity: getSettlementProsperitySnapshot(),
     },
   };

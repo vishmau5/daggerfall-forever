@@ -56,6 +56,10 @@ function freshState() {
 }
 
 let _state = freshState();
+let _planRev = 0;
+/** Per-resident daily autonomy plan cache (eliminates per-frame recomputation in LivingTown.planOf). @type {Map<string, { sig: string, plan: any }>} */
+const _planCache = new Map();
+const invalidateAutonomyPlanCache = () => { _planRev++; _planCache.clear(); };
 
 /**
  * Sanitizes incoming save data cleanly so malformed or legacy payloads never throw.
@@ -120,6 +124,7 @@ registerModSaveData(NPC_AUTONOMY_VENDOR, {
   getSaveData: () => _state,
   restoreSaveData: (data) => {
     _state = cleanAutonomyState(data);
+    invalidateAutonomyPlanCache();
   },
 });
 
@@ -129,6 +134,7 @@ export function getAutonomyState() {
 
 export function resetAutonomyState() {
   _state = freshState();
+  invalidateAutonomyPlanCache();
 }
 
 /**
@@ -178,6 +184,14 @@ function pushChronicle(/** @type {number} */ day, /** @type {string} */ townKey,
 export function getResidentAutonomyPlan(townKey, res, day, env = {}) {
   if (!isNpcAutonomyOn()) return null;
   const ts = _state.towns[townKey];
+  const wk = env.workerRec ?? null;
+  const foodKey = Number.isFinite(env.foodRatio) ? Math.round(/** @type {number} */ (env.foodRatio) * 1000) : -1;
+  const taxKey = Number.isFinite(env.taxRate) ? Math.round(/** @type {number} */ (env.taxRate) * 10) : -1;
+  const wkKey = wk ? `${wk.j ?? ''}:${wk.d ?? ''}:${wk.g ?? ''}:${wk.t ?? ''}` : '';
+  const cacheKey = `${townKey}|${res.id}`;
+  const sig = `${_planRev}|${day}|${foodKey}|${env.crisisType ?? 'PEACE'}|${env.underSiege ? 1 : 0}|${taxKey}|${wkKey}|${res.job ?? ''}|${res.home ?? ''}`;
+  const hit = _planCache.get(cacheKey);
+  if (hit && hit.sig === sig) return hit.plan;
   const seed = Number.isFinite(res.seed) ? /** @type {number} */ (res.seed) : hashId(res.id);
   const soul = {
     id: res.id,
@@ -191,12 +205,12 @@ export function getResidentAutonomyPlan(townKey, res, day, env = {}) {
   };
   const selfJob = ts?.selfJobs?.[res.id] ?? null;
   const gearTier = ts?.gearTiers?.[res.id] ?? 0;
-  const decision = selectNpcGoal(soul, env.workerRec ?? null, day, { ...env, selfJob, gearTier });
+  const decision = selectNpcGoal(soul, wk, day, { ...env, selfJob, gearTier });
   const baseDay = _state.baseDay >= 0 ? _state.baseDay : day;
   const family = familySummaryOf(ts, res.id, seed, day, baseDay);
   const migratedAway = !!ts?.migrated?.[res.id];
   let farm = null;
-  if (isResidentFarmer(soul, env.workerRec ?? null, selfJob)) {
+  if (isResidentFarmer(soul, wk, selfJob)) {
     const f = ts?.farms?.[res.id] ?? createFarmerState(seed, day);
     const spec = FARM_CROPS[f.crop] ?? FARM_CROPS.cabbage;
     farm = {
@@ -214,7 +228,7 @@ export function getResidentAutonomyPlan(townKey, res, day, env = {}) {
       collectedWater: f.collectedWater,
     };
   }
-  return {
+  const plan = {
     goal: decision.goal,
     needs: decision.needs,
     planOverride: decision.planOverride,
@@ -227,6 +241,9 @@ export function getResidentAutonomyPlan(townKey, res, day, env = {}) {
     deceased: family.deceased,
     homeOverride: family.homeOverride,
   };
+  if (_planCache.size >= 2048) _planCache.clear();
+  _planCache.set(cacheKey, { sig, plan });
+  return plan;
 }
 
 /**
@@ -406,6 +423,7 @@ export function tickAutonomyDay(ctx) {
   summaries.delivered = cRes.delivered;
   summaries.intercepted = cRes.intercepted;
   summaries.dispatched = cRes.dispatched;
+  invalidateAutonomyPlanCache();
 
   return summaries;
 }
@@ -418,10 +436,12 @@ export function tickAutonomyDay(ctx) {
 export function noteResidentDeathForAutonomy(townKey, info) {
   if (!isNpcAutonomyOn()) return null;
   const ts = ensureTownAutonomy(townKey);
-  return resolveResidentSuccession(ts, {
+  const out = resolveResidentSuccession(ts, {
     ...info,
     onChronicle: (key, fallback, params) => pushChronicle(info.day, townKey, key, fallback, params),
   });
+  invalidateAutonomyPlanCache();
+  return out;
 }
 
 // ── HOMESTEAD / CASTLE ESTATE FAMILIES API ────────────────────────────────────

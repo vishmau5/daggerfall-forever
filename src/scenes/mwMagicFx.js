@@ -149,8 +149,9 @@ export function createMwMagicFx({
   }
   /** An actor's effect at its feet (a pass point), a creature's sized off its body (`body`: { height, radius } in
    *  metres; omitted for a person). */
+  const isVec3 = (v) => !!v && typeof v.length === 'number' && v.length >= 3 && Number.isFinite(v[0]) && Number.isFinite(v[1]) && Number.isFinite(v[2]);
   function atActor(visual, feet, body = null, alpha = 1) {
-    if (!visual || !Array.isArray(feet)) return null;
+    if (!visual || !isVec3(feet)) return null;
     const p = passToMw(feet);
     let place = translate(p);
     if (body) {
@@ -210,7 +211,7 @@ export function createMwMagicFx({
     area(sp, at, radius) {
       const cat = catalogNow();
       const plan = cat ? planOf(cat, sp) : null;
-      if (!plan || !Array.isArray(at)) return 0;
+      if (!plan || !isVec3(at)) return 0;
       const place = translate(passToMw(at), areaVisualScale(radius, MW_UNITS_PER_METER));
       for (const v of plan.area) spawn(v, () => place);
       return plan.area.length;

@@ -62,6 +62,7 @@ public class MainActivity extends Activity {
     // LAN play (LanServer.java): the world this phone has open, the search for others, and the way to a friend's.
     private LanServer lan;
     private LanServer.Finder finder;
+    private boolean finderPausedByLifecycle;
     private LanServer.Bridge bridge;
     private boolean freshStart;               // the page's process is gone: no state of it is kept
     private WebView lanPage;                 // hidden: its worker runs the game's server (assets/www/lan)
@@ -423,6 +424,10 @@ public class MainActivity extends Activity {
         super.onResume();
         web.onResume();
         web.resumeTimers();
+        if (finderPausedByLifecycle) {
+            finderPausedByLifecycle = false;
+            lanLook(true);
+        }
         hideSystemUi();
     }
 
@@ -431,6 +436,10 @@ public class MainActivity extends Activity {
         // Fully stop the game loop while the app is in the background,
         // so it does not keep the CPU and GPU busy (and warm) off-screen.
         web.evaluateJavascript("window.__dffPutAway&&__dffPutAway()", null);   // saved before the page is stopped
+        if (finder != null) {
+            finderPausedByLifecycle = true;
+            lanLook(false);
+        }
         web.onPause();
         web.pauseTimers();
         super.onPause();
@@ -772,7 +781,15 @@ public class MainActivity extends Activity {
         /** The page's process was ended (memory, a graphics fault): the game opens again at its title instead of the app closing. */
         @Override
         public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
-            if (view != web) return true;
+            if (view != web) {
+                if (view == lanPage) {
+                    android.view.ViewGroup at = (android.view.ViewGroup) view.getParent();
+                    if (at != null) at.removeView(view);
+                    view.destroy();
+                    lanPage = null;
+                }
+                return true;
+            }
             freshStart = true;
             recreate();
             return true;

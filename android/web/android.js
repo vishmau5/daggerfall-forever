@@ -404,7 +404,7 @@
   // AUTO-SMOOTH: in steps. Warm (37 C) draws a smaller picture at the full frame rate; only hot (40 C, or Android's own word that
   // the phone is being held back) lowers the frame rate, and very hot (43 C) lowers it again.
   // STEADY-30 (you asked for a fixed 30): a hot phone keeps its 30 frames a second and draws a smaller picture instead (governor.floor, below).
-  var WARM_C = 37, HOT_C = 40, HOT_FPS = 30, VERY_HOT_C = 43, VERY_HOT_FPS = 30, COOLED_C = 38;
+  var WARM_C = 37, HOT_C = 40, HOT_FPS = 25, VERY_HOT_C = 43, VERY_HOT_FPS = 20, COOLED_C = 38;
   var warm = false;
   var veryHot = false;
   if (getItem('dff.android.autocoolV93') !== '1') { setItem('dff.android.autocool', '1'); setItem('dff.android.autocoolV93', '1'); }   // update 93: switched back on once
@@ -5500,7 +5500,7 @@
         }
       }
       var menu = !!touchUi && !editing && !panel.classList.contains('open') && (gameMenuOpen(touchUi) || chatUp(dirty));
-      var win = menu ? (dirty || !prevMenuForWin || !lastWin ? windowUp() : lastWin) : '';
+      var win = menu ? (dirty || !prevMenuForWin ? windowUp() : lastWin) : '';
       prevMenuForWin = menu;
       if (win !== lastWin) {
         lastWin = win;

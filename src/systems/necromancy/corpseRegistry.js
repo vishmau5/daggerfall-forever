@@ -209,6 +209,10 @@ export function registerCorpse({
   };
 
   _corpses.set(id, record);
+  if (_corpses.size > 250) {
+    const oldest = _corpses.keys().next().value;
+    if (oldest !== undefined && oldest !== id) _corpses.delete(oldest);
+  }
   return record;
 }
 
@@ -451,6 +455,7 @@ export function consumeCorpse(corpseId) {
   if (!corpse) return false;
   corpse.consumed = true;
   corpse.corpseState = CORPSE_STATE.DESECRATED;
+  _corpses.delete(corpseId);
   return true;
 }
 

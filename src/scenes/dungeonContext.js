@@ -8281,7 +8281,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // the thing you drained. Off the frame's dt, not the minute loop.
     for (const f of foes) if (!f.dead) killIfAnyLiveStatZero(f.entity, (f._sinksNoSrc ??= foeSinks(f, false)), isTacticalSimPaused() ? 0 : dt);   // AUDIT 68 S19-round-ticks-player-provenance: SetHealth(0), no source
     collisionTriggers(dt, playerFeet, moveHeld, playerHeight, playerMove);
-    updateMissiles(dt, playerFeet, playerHeight);
+    updateMissiles(simDt, playerFeet, playerHeight);
     // X11: the look direction and the capsule height ride along now -
     // the engine hangs the Light effect's magic candle 1.4 units in
     // FRONT of the player, and `-view[2..10]` is the same forward the
@@ -8657,7 +8657,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         // releases at them.
         const _castEnt = (!foeDeps || !f.ai._armedTargeting || foeDeps.isLocalPlayerTarget(f.ai.target))
           ? playerEntity : (f.ai.target?.entity ?? foeDeps.PEER_CAST_TARGET ?? playerEntity);   // AUDIT WORLD6b-iii(a) A10: a PEER's effects are none to the pick (AUDIT WORLD6b-ii A9's law, unpaid here - isPlayerTarget admitted a peer and the veto read MINE)
-        const dec = f.caster.update(foeFrameDt(dt) * _chronoScale, f.ai, f.attack, _tgt, _castEnt);
+        const dec = f.caster.update(foeFrameDt(simDt) * _chronoScale, f.ai, f.attack, _tgt, _castEnt);
         if (dec) { f._castN = ((f._castN | 0) + 1) & 0xffff; f._castIdx = dec.spell.index | 0; castEnemySpell(f, dec.spell); }   // WORLD3: the cast rides the stream (c, s)
       }
       // E3b: the machine's hit frame resolves against the player -
@@ -8708,7 +8708,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
           // it raises. Its one input is `enemySenses.Target ==
           // PlayerEntityBehaviour`, spelled here exactly as the alert
           // arm below spells it (an unarmed host targets the player).
-          f.seducer?.update(foeFrameDt(dt), !foeDeps || !f.ai._armedTargeting || foeDeps.isLocalPlayerTarget(f.ai.target));   // AUDIT WORLD6b-ii A4: DFU's trigger is Target == PlayerEntityBehaviour - ME, not a peer
+          f.seducer?.update(foeFrameDt(simDt), !foeDeps || !f.ai._armedTargeting || foeDeps.isLocalPlayerTarget(f.ai.target));   // AUDIT WORLD6b-ii A4: DFU's trigger is Target == PlayerEntityBehaviour - ME, not a peer
           // EnemyMotor.CanFly (:837-845) reads `mobile.Enemy.Behaviour`
           // LIVE - "This can change in the case of a transformed
           // Seducer" - where the port's motor captured it at spawn.

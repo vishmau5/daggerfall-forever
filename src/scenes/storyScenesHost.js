@@ -69,7 +69,13 @@ export function createStoryScenes({ host, camera, renderer, getTexture, uploadRe
       const made = buildTownMarks({ look: w.look, seed: w.seed, doors });
       k = made ? { id: _next++, made, fires: doors.slice().sort((/** @type {any} */ a, /** @type {any} */ b) => ((a.at[0] * 31 + a.at[2] * 17) % 7) - ((b.at[0] * 31 + b.at[2] * 17) % 7)).slice(0, FLAMES_MOST).map((/** @type {any} */ d) => [d.at[0] + Math.sin(d.yaw) * 0.9, d.at[1] - d.h / 2 + 0.05, d.at[2] + Math.cos(d.yaw) * 0.9]) } : { id: 0 };
       if (k.id) registerCustomModel(k.id, () => k.made.model, () => true, { climateFree: true });
-      _kept.set(key, k); if (_kept.size > 24) _kept.delete(/** @type {string} */ (_kept.keys().next().value));
+      _kept.set(key, k);
+      if (_kept.size > 24) {
+        const oldKey = /** @type {string} */ (_kept.keys().next().value);
+        const old = _kept.get(oldKey);
+        _kept.delete(oldKey);
+        if (old?.id) models.delete(old.id);
+      }
     }
     marks = { key, id: k.id, solid: k.made?.solid ?? null, fires: w.look === 'burnt' && w.fresh ? k.fires : [], origin: w.origin, col: null, colAt: null, flames: null };
   }

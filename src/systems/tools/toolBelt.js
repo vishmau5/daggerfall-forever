@@ -2,6 +2,7 @@
 // THE TOOL BELT (Daggerfall Ultimate): the tools the left and right arrows bring up while held (ui/toolStrip.js draws the row): the Dwemer
 // devices, the grappling hook and the glider. Letting go uses the one chosen; a tap uses it again.
 import { t } from '../textManager.js';
+import { appStorage } from '../appStorage.js';
 import * as L from '../dwemer/dwemerLaw.js';
 
 export const TOOLS = Object.freeze(['grapple', 'glider', 'explosive-leap', 'crow-wings', 'celestial-seize', 'ultrahand', 'ascend', 'recall', 'fuse', 'autobuild', 'parts']);
@@ -21,7 +22,7 @@ const KEY = 'dff.tool';
 /** `desk()` the Dwemer desk or null, `grapple()` thrown, `grappleWait()` s, `glide()` the glider opened or folded (a line), `gliding()`, `art(id)` an art used, `artWait(id)` s, `arts()` whether they are on, `wings()` Crow Wings up. @param {any} o */
 export function createToolBelt(o) {
   let at = 0;
-  try { at = Math.max(0, TOOLS.indexOf(globalThis.localStorage?.getItem(KEY) ?? '')); } catch { /* the first */ }
+  try { at = Math.max(0, TOOLS.indexOf(appStorage()?.getItem(KEY) ?? '')); } catch { /* the first */ }
   const dwemer = (/** @type {string} */ id) => id !== 'grapple' && id !== 'glider' && !ARTS.includes(id);
   const has = (/** @type {string} */ id) => ARTS.includes(id) ? o.arts() : !dwemer(id) || (!!o.desk() && (id === 'parts' ? L.owns('ultrahand') || L.dwemer().scrap > 0 : L.owns(id)));
   const locked = (/** @type {string} */ id) => (ARTS.includes(id) ? t('dff.tool.artsOff', 'Akaviri Arts are switched off in Settings.') : t('dff.tool.locked', 'Not yours yet. Beat Dwemer machines to take it.'));
@@ -35,7 +36,7 @@ export function createToolBelt(o) {
   };
   const belt = {
     get at() { return at; },
-    pick(/** @type {number} */ i) { at = Math.max(0, Math.min(TOOLS.length - 1, i)); try { globalThis.localStorage?.setItem(KEY, TOOLS[at]); } catch { /* not kept */ } },
+    pick(/** @type {number} */ i) { at = Math.max(0, Math.min(TOOLS.length - 1, i)); try { appStorage()?.setItem(KEY, TOOLS[at]); } catch { /* not kept */ } },
     step(/** @type {number} */ by) { belt.pick((at + by + TOOLS.length * 8) % TOOLS.length); },
     /** What the row draws. */
     view: () => ({ at, name: NAMES[TOOLS[at]]?.() ?? L.deviceName(TOOLS[at]), says: has(TOOLS[at]) ? SAYS[TOOLS[at]]() : locked(TOOLS[at]), tools: TOOLS.map((id) => ({ id, own: has(id), ...badge(id), lit: (id === 'glider' && !!o.gliding()) || (id === 'crow-wings' && !!o.wings()) })) }),

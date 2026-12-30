@@ -21,6 +21,7 @@ import {
 } from './mysticArts.js';
 import { stepWhirl, MIST } from './mysticForms.js';   // MYSTIC-FORMS
 import { isMysticPower, powerIsSelf, stepPowers, resetPowers, wingsLive } from './mysticPowers.js';   // MYSTIC-POWERS
+import { resetAir } from './airCombat.js';
 import { foeUnaware } from './playerWeapon.js';
 import {
   MENU_ARTS,
@@ -138,7 +139,7 @@ if (typeof globalThis !== 'undefined') {
 /** True while aiming a Mystic Art or choosing from the Mystic Wheel (suppresses weapon swings). */
 export const isMysticArtsActive = () => S.aiming || isMysticWheelOpen();
 
-const clearWaits = () => { for (const k of Object.keys(S.cooldowns)) S.cooldowns[k] = 0; S.whirl = null; resetPowers(); };
+const clearWaits = () => { for (const k of Object.keys(S.cooldowns)) S.cooldowns[k] = 0; S.whirl = null; resetPowers(); resetAir(); };
 /** Whose recharge an art waits on: the touches and the forms share one, the seize has its own, and so has each of the powers. */
 const waitKey = (art, acu) => (art === 'meridian-touch' && isMysticPower(acu) ? acu : art);
 

@@ -251,7 +251,8 @@ public final class LanServer {
         /** To be written by the connection's own thread: one slow phone holds up nobody else's words. */
         void queue(byte[] f) {
             if (dead) return;
-            if (waiting.addAndGet(f.length) > BACKLOG_MAX && this != line) { drop(); return; }
+            long cap = this == line ? BACKLOG_MAX * 4 : BACKLOG_MAX;
+            if (waiting.addAndGet(f.length) > cap) { drop(); return; }
             out.add(f);
         }
 
@@ -440,15 +441,16 @@ public final class LanServer {
 
         /** Some routers pass no announcement on: then every address of the network is asked, a few times a minute at most. */
         final class Sweep implements Runnable {
+            private final AtomicInteger activeKnockers = new AtomicInteger();
             @Override
             public void run() {
                 pause(2500);
                 while (on) {
-                    if (found.isEmpty() || hasSwept()) {
+                    if ((found.isEmpty() || hasSwept()) && activeKnockers.get() == 0) {
                         LinkedBlockingQueue<String> todo = new LinkedBlockingQueue<String>(neighbours());
-                        AtomicInteger left = new AtomicInteger(32);
-                        for (int i = 0; i < 32; i++) LanServer.run(new Knock(todo, left), "lan-knock");
-                        for (int i = 0; on && left.get() > 0 && i < 100; i++) pause(100);
+                        activeKnockers.set(32);
+                        for (int i = 0; i < 32; i++) LanServer.run(new Knock(todo, activeKnockers), "lan-knock");
+                        for (int i = 0; on && activeKnockers.get() > 0 && i < 100; i++) pause(100);
                     }
                     for (int i = 0; on && i < 80; i++) pause(100);
                 }

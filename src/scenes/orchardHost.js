@@ -74,8 +74,10 @@ export function createOrchard(d) {
     if (!ready) { if (!asked) { asked = true; d.getTexture(FRUIT_ARCHIVE).then((tex) => { if (!tex) return; FRUITS.forEach((_, r) => d.uploadRecord(FRUIT_ARCHIVE, r)); ready = true; }).catch((e) => console.warn('[fruit] art', e?.message ?? e)); } return; }
     const feet = d.me().feet, gone = drawn.some((x) => !x.p.batches?.includes(x.batch)), n = [...d.built.values()].reduce((a, p) => a + (p.forest ? 1 : 0), 0);
     if (!at || gone || n !== builtN || stamp !== trees.stamp || Math.hypot(feet[0] - at[0], feet[2] - at[2]) > ORCHARD.step) { at = [...feet]; stamp = trees.stamp; builtN = n; draw(feet); }
-    const by = near(feet, ORCHARD.reach)[0];
-    if (by && !told.has(by.tree.kind)) { told.add(by.tree.kind); d.say(t('dff.fruit.hint', '{tree}: look at it and press Interact to pick its fruit.', { tree: nameOf(by.tree.kind) })); }
+    if (told.size < FRUITS.length) {
+      const by = near(feet, ORCHARD.reach)[0];
+      if (by && !told.has(by.tree.kind)) { told.add(by.tree.kind); d.say(t('dff.fruit.hint', '{tree}: look at it and press Interact to pick its fruit.', { tree: nameOf(by.tree.kind) })); }
+    }
   }
   const nameOf = (/** @type {string} */ k) => { const f = /** @type {any} */ (FRUITS.find((x) => x.key === k)); return t(`dff.fruit.tree.${k}`, f.tree); };
   /** The bearing tree the look meets in reach. */

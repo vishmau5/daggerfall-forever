@@ -48,7 +48,7 @@ export function createDwemerHost({ host, camera }) {
   function stateOf(/** @type {any} */ m, from = '') {
     const k = keyOf(m, from);
     let r = run.get(k);
-    if (!r || r.m !== m) { if (r) drop(k); run.set(k, r = { k, m, from, at: null, R: yaw3(m.y), v: [0, 0, 0], rest: false, hist: [], histAt: 0, back: null, hang: 0, burn: {}, hit: new Map(), beat: 0, stale: true, col: null, rad: L.radiusOf(m.parts) }); }
+    if (!r || r.m !== m) { if (r) drop(k); run.set(k, r = { k, m, from, at: null, R: yaw3(m.y), v: [0, 0, 0], rest: false, hist: [], histAt: 0, back: null, hang: 0, burn: {}, hit: new WeakMap(), beat: 0, stale: true, col: null, rad: L.radiusOf(m.parts) }); }
     return r;
   }
   function drop(/** @type {string} */ k) { const r = run.get(k); if (!r) return; try { r.col?.removeBucket?.(k); } catch { /* the collider went with its scene */ } run.delete(k); }
@@ -118,6 +118,7 @@ export function createDwemerHost({ host, camera }) {
 
   const rides = (/** @type {any} */ r) => { const b = host.motor?.(); return !!b && b.groundKey === r.k; };
   function drive(/** @type {any} */ r, /** @type {number} */ dt) {
+    if (!r.m.parts.length) return;
     const col = host.collider?.(), parts = r.m.parts, on = !!r.m.on, w = L.weightOf(parts), cam = camera?.(), v = r.v;
     let ax = 0, ay = -G, az = 0, y = r.m.y;
     const helm = parts.find((/** @type {any} */ p) => p.k === 'helm'), steer = on && helm && rides(r) && cam, fwdOf = (/** @type {any} */ p) => { const f = app3(mul3(r.R, p.r), [0, 0, 1]), l = Math.hypot(f[0], f[2]); return l > 0.3 ? [f[0] / l, 0, f[2] / l] : null; };
@@ -149,13 +150,13 @@ export function createDwemerHost({ host, camera }) {
     let to = [r.at[0], r.at[1], r.at[2]];
     if (sp > 0.03) {
       const dir = [v[0] / sp, 0, v[2] / sp], step = sp * dt;
-      if (blocked(col, r, dir, step)) { if (fast > 7) burst(r); v[0] = v[2] = 0; } else { to[0] += v[0] * dt; to[2] += v[2] * dt; }
+      if (blocked(col, r, dir, step)) { if (fast > 7) { burst(r); if (!r.m.parts.length) return; } v[0] = v[2] = 0; } else { to[0] += v[0] * dt; to[2] += v[2] * dt; }
     }
     const gap = rise(col, r, [to[0], r.at[1], to[2]]);   // what stands under where it goes
     if (gap === -Infinity) { v[0] = v[1] = v[2] = 0; return; }   // the land there is not in yet: it waits
     const fall = v[1] * dt;
     if (fall <= gap + 0.001) {
-      if (gap > 0.6 + sp * dt * 1.6) { to = [r.at[0], r.at[1], r.at[2]]; v[0] = v[2] = 0; if (v[1] < 0) v[1] = 0; } else { to[1] += gap; if (v[1] < -9) burst(r); if (v[1] < 0) v[1] = 0; r.down = true; }
+      if (gap > 0.6 + sp * dt * 1.6) { to = [r.at[0], r.at[1], r.at[2]]; v[0] = v[2] = 0; if (v[1] < 0) v[1] = 0; } else { to[1] += gap; if (v[1] < -9) { burst(r); if (!r.m.parts.length) return; } if (v[1] < 0) v[1] = 0; r.down = true; }
     } else { to[1] += fall; r.down = false; }
     if (!on && r.down && Math.hypot(v[0], v[1], v[2]) < 0.06) { r.rest = true; v[0] = v[1] = v[2] = 0; }
     if (to[0] !== r.at[0] || to[1] !== r.at[1] || to[2] !== r.at[2] || y !== r.m.y) { move(r, to, y); keepWay(r); }

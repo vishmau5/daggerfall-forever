@@ -50,6 +50,9 @@ export const TRAITS = Object.freeze({
   merry: Object.freeze({ mood: 15 }), loner: Object.freeze({ mood: -5, work: 0.05 }), worker: Object.freeze({ work: 0.2 }), lazy: Object.freeze({ work: -0.2 }),
   thrifty: Object.freeze({ cost: -1 }), greedy: Object.freeze({ mood: -10, work: 0.1 }), loyal: Object.freeze({ mood: 10, stays: 1 }), restless: Object.freeze({ mood: -12 }) });
 const OPPOSED = Object.freeze([['early', 'owl'], ['worker', 'lazy'], ['merry', 'loner'], ['loyal', 'restless'], ['thrifty', 'greedy']]);
+const ALL_TRAIT_KEYS = Object.freeze(Object.keys(TRAITS));
+const STREET_TRAIT_SET = new Set(['early', 'owl', 'drinker', 'pious', 'merry', 'loner']);
+const EXTRA_TRAIT_KEYS = Object.freeze(ALL_TRAIT_KEYS.filter((x) => !STREET_TRAIT_SET.has(x)));
 const against = (/** @type {string} */ a, /** @type {string} */ b) => a === b || OPPOSED.some((x) => x.includes(a) && x.includes(b));
 
 /** @typedef {{ id: string, seed: number, name: string, job?: string, temper?: number, social?: number, pious?: number, drink?: number }} Soul - one of a town's people: a resident of the living town, or one worked out of the town's number */
@@ -64,7 +67,7 @@ export function natureOf(w) {
   if (w.temper === 2) add('owl');
   if (w.social != null && w.social > 0.85) add('merry');
   if (w.social != null && w.social < 0.1) add('loner');
-  const all = Object.keys(TRAITS).filter((x) => w.social == null || !['early', 'owl', 'drinker', 'pious', 'merry', 'loner'].includes(x));
+  const all = w.social == null ? ALL_TRAIT_KEYS : EXTRA_TRAIT_KEYS;
   for (let i = 0; traits.length < 2 && i < 40; i++) add(all[mix(s, 0x60 + i) % all.length]);
   const r = mix(s, 0x59) % 100;
   return { strength: GIFT_IDS[a], weakness: GIFT_IDS[b], traits, skill: r < 45 ? 1 : r < 78 ? 2 : r < 95 ? 3 : 4, gift: WORKER_JOBS[mix(s, 0x5a) % WORKER_JOBS.length] };

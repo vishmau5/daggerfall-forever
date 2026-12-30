@@ -533,12 +533,28 @@ export class AudioEngine {
 
   /** Hook the first-gesture resume. Call once after init; idempotent. */
   attachGestureResume(target = window) {
+    if (this._gestureAttached) return;
+    this._gestureAttached = true;
     const resume = () => {
       this._ensureCtx();
-      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      if (this.ctx && this.ctx.state === 'suspended' && !document?.hidden) this.ctx.resume?.()?.catch?.(() => {});
     };
     for (const ev of ['pointerdown', 'keydown', 'touchstart']) {
       target.addEventListener(ev, resume, { passive: true });
+    }
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener('visibilitychange', () => {
+        const c = this.ctx;
+        if (!c || c.state === 'closed') return;
+        try {
+          if (document.hidden) {
+            if (c.state === 'running') { this._wasRunningBeforeHide = true; c.suspend?.()?.catch?.(() => {}); }
+          } else if (this._wasRunningBeforeHide) {
+            this._wasRunningBeforeHide = false;
+            c.resume?.()?.catch?.(() => {});
+          }
+        } catch { /* ignore */ }
+      });
     }
   }
 
@@ -1517,10 +1533,10 @@ export class AudioEngine {
           fade.gain.setValueAtTime(fade.gain.value, now);
           fade.gain.linearRampToValueAtTime(0, now + seconds);
           src.stop(now + seconds + 0.05);
-          src.onended = () => { try { src.disconnect(); fade.disconnect(); pan?.disconnect(); } catch { /* gone */ } };
+          src.onended = () => { try { src.disconnect(); fade.disconnect(); gain.disconnect(); pan?.disconnect(); } catch { /* gone */ } };
         } catch {
           try { src.stop(); } catch { /* already stopped */ }
-          try { src.disconnect(); fade.disconnect(); pan?.disconnect(); } catch { /* gone */ }
+          try { src.disconnect(); fade.disconnect(); gain.disconnect(); pan?.disconnect(); } catch { /* gone */ }
         }
       },
     };

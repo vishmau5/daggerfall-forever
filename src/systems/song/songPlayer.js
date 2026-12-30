@@ -666,6 +666,7 @@ export class SongPlayer {
       }
     }
     this._voices = [];
+    this._dropChannelChains();
     this.song = null;
   }
 
@@ -787,10 +788,11 @@ export class SongPlayer {
     if (e.channel === PERCUSSION_CHANNEL) {
       const own = this._songKit?.get(e.note) ?? null; // EG-ROAR: the song's own drum, over the kit's
       spec = own ? { ...percussionSpec(e.note), ...own } : percussionSpec(e.note);
+      let bp = null;
       if (spec.kind === 'noise') {
         node = ctx.createBufferSource();
         node.buffer = this._noiseBuffer();
-        const bp = ctx.createBiquadFilter();
+        bp = ctx.createBiquadFilter();
         bp.type = 'bandpass';
         bp.frequency.value = spec.hz;
         bp.Q.value = spec.q ?? 1.2;
@@ -816,6 +818,25 @@ export class SongPlayer {
       gain.gain.linearRampToValueAtTime(peak, when + spec.attack);
       gain.gain.exponentialRampToValueAtTime(0.0001, when + spec.attack + spec.decay);
       this._connect(gain, ch.pan, e.channel);
+      const cleanNode = node;
+      const cleanBp = bp;
+      cleanNode.onended = () => {
+        try {
+          cleanNode.disconnect();
+        } catch {
+          /* gone */
+        }
+        try {
+          cleanBp?.disconnect();
+        } catch {
+          /* gone */
+        }
+        try {
+          gain.disconnect();
+        } catch {
+          /* gone */
+        }
+      };
       node.start(when);
       node.stop(when + spec.attack + spec.decay + 0.02);
       const extra = own ? this._drumLayers(spec, when, peak, ch.pan, e.channel) : null; // EG-ROAR: its click and its body

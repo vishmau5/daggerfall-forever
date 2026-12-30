@@ -590,7 +590,15 @@ export function attachTouch(canvas, hooks = {}) {
   let lookId = null;
   let flick = null;   // EG-ZH: the look finger's landing (`y`, `t`) while it may still be a flick, in the Spire
   const gesture = createGestureRecognizer({ locked: () => !!hooks.locked?.() });
-  const local = (tch) => { const r = canvas.getBoundingClientRect(); return [tch.clientX - r.left, tch.clientY - r.top, r.width]; };
+  let _canvasRect = null;
+  const canvasRect = () => {
+    if (!_canvasRect || !_canvasRect.width || !_canvasRect.height) _canvasRect = canvas.getBoundingClientRect();
+    return _canvasRect;
+  };
+  const dropCanvasRect = () => { _canvasRect = null; };
+  window.addEventListener('resize', dropCanvasRect, { passive: true });
+  window.addEventListener('orientationchange', dropCanvasRect, { passive: true });
+  const local = (tch) => { const r = canvasRect(); return [tch.clientX - r.left, tch.clientY - r.top, r.width]; };
 
   // AUDIT 62 F8: the stick holds ACTIONS, and remembers the code each
   // one resolved to, so a binding changed mid-hold releases the code it
@@ -650,7 +658,7 @@ export function attachTouch(canvas, hooks = {}) {
   // TI2: one CSS pixel of finger is worth TOUCH_REF_HEIGHT/height of
   // TI1b's, times the player's touch sensitivity - the drag is a
   // fraction of the screen, not a count of whatever pixels it has.
-  const lookNorm = () => lookNormalisation(canvas.getBoundingClientRect().height, getPref('touchLookSensitivity'));
+  const lookNorm = () => lookNormalisation(canvasRect().height, getPref('touchLookSensitivity'));
   function route(events) {
     const paused = !!hooks.paused?.();
     const table = !!hooks.cardTable?.();   // CARDS-TOUCH: the finger is the table's - a held swing let go, nothing else said

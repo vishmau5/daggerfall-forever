@@ -209,14 +209,17 @@ export class TownSight {
   _build() {
     const { gl } = this;
     const p = gl.createProgram();
+    const shaders = [];
     for (const [k, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
       const sh = gl.createShader(k);
       gl.shaderSource(sh, src);
       gl.compileShader(sh);
       gl.attachShader(p, sh);
+      shaders.push(sh);
     }
     gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.warn('[sight] not built:', gl.getProgramInfoLog(p)); return false; }
+    for (const sh of shaders) { gl.detachShader(p, sh); gl.deleteShader(sh); }
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.warn('[sight] not built:', gl.getProgramInfoLog(p)); gl.deleteProgram(p); return false; }
     this.prog = p;
     this.vao = gl.createVertexArray();
     this.uPv = gl.getUniformLocation(p, 'uPv');

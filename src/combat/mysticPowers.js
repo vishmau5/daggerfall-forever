@@ -257,7 +257,7 @@ export function stepPowers(/** @type {number} */ dt, { me = null, motor = null, 
   if (S.wings > 0) {
     S.wings -= dt;
     if (!motor || motor.swimming || motor.riding || motor.climb?.isClimbing) { S.wings = 0; S.opened = false; } else if (!S.opened) {
-      if (motor.grounded === false && !(motor.velY > 0.5)) { S.opened = true; motor.techFlight = false; } else if (motor.grounded !== false && S.wings < POWER.wingS - 0.6) S.wings = 0;   // it never left the ground
+      if (motor.grounded === false && !(motor.velY > 0.5)) { S.opened = true; motor.techFlight = false; } else if (motor.grounded !== false && (S.glider || S.wings < POWER.wingS - 0.6)) S.wings = 0;   // it never left the ground or landed before cresting
     } else if (motor.grounded !== false) { S.wings = 0; S.opened = false; }
     if (S.opened) { motor._airVelX = Math.sin(yaw) * POWER.wingSpeed; motor._airVelZ = Math.cos(yaw) * POWER.wingSpeed; }
     if (S.wings <= 0) { S.wings = 0; S.opened = false; }

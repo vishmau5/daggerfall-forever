@@ -138,14 +138,16 @@ export function drawRigSpriteBox(renderer, canvas, mesh, rigMat, { center, halfW
   const qUp = up ?? (flat ? WORLD_UP : pictureUp(camDir));   // AUDIT OW4 J6: the quad's vertical
   const at = aim === center ? center : landAnchor(center, anchor, camDir, right, qUp);   // PR-BOW1: where the quad stands
   const pvS = multiply(proj, view);
-  const prjY = (x, y, z) => { const w = pvS[3]*x + pvS[7]*y + pvS[11]*z + pvS[15]; return (pvS[1]*x + pvS[5]*y + pvS[9]*z + pvS[13]) / w; };
+  const prjY = (x, y, z) => { const w = pvS[3]*x + pvS[7]*y + pvS[11]*z + pvS[15]; return Math.abs(w) > 1e-6 ? (pvS[1]*x + pvS[5]*y + pvS[9]*z + pvS[13]) / w : 0; };
   // PR-BOW1: the resolution is read where the quad is drawn, so a texel stays `pixel` screen pixels. AUDIT RETRO1 C6:
   // under retro mode the world is drawn into its small image, so the sprite is sized in the IMAGE's pixels and a texel
   // is a whole number of them - a canvas-sized texel (9 px) is 1.67 of a 200-row image's, and the sprite's texels came
   // out 1 and 2 pixels wide and shimmered
   const span = renderer.retroImageSpan ?? null;
   const texel = imageTexel(span, pixel);
-  const screenPxH = Math.abs(prjY(at[0] + qUp[0] * halfH, at[1] + qUp[1] * halfH, at[2] + qUp[2] * halfH) - prjY(at[0] - qUp[0] * halfH, at[1] - qUp[1] * halfH, at[2] - qUp[2] * halfH)) * (span ? span[0] : canvas.clientHeight) / 2;
+  const rawScreenPxH = Math.abs(prjY(at[0] + qUp[0] * halfH, at[1] + qUp[1] * halfH, at[2] + qUp[2] * halfH) - prjY(at[0] - qUp[0] * halfH, at[1] - qUp[1] * halfH, at[2] - qUp[2] * halfH)) * (span ? span[0] : canvas.clientHeight) / 2;
+  const screenPxH = Number.isFinite(rawScreenPxH) ? rawScreenPxH : 0;
+  if (!(halfH > 1e-6) || !(halfW > 1e-6) || !Number.isFinite(halfW) || !Number.isFinite(halfH)) return { center: at, halfW: 0, halfH: 0, pw: 0, ph: 0 };
   // MW-DETAIL: the target's room for the rows a texel of `pixel` takes (Sharp's card up close is past the 1024 it was made
   // at) - never more than the screen's own rows: a card that runs off the screen takes coarser texels, not a larger target
   const rows = span ? span[0] : canvas.clientHeight;
@@ -327,6 +329,7 @@ export function drawBodyPicture(renderer, canvas, mesh, rigMat, box, proj, view,
   // the window takes a coarser texel instead
   const edge = renderer.charSpriteRoom?.(Math.max(pic.pw, pic.ph)) ?? CHAR_SPRITE_RT_SIZE;
   if (pic.pw > edge || pic.ph > edge) pic = cropPicture(proj, view, body, texel, image, padOf, edge);
+  if (!pic) return { center: anchor ?? center, halfW: 0, halfH: 0, pw: 0, ph: 0 };
   const q = cropQuad(proj, view, pic.ndc, anchor ?? center);
   if (renderer.characterSpriteBatchOpen) renderer.queueCharacterSprite({ mesh, model: rigMat, also, proj: pic.proj, view, pw: pic.pw, ph: pic.ph, tx: 0, ty: 0, quad: { at: q.at, halfW: q.halfW, halfH: q.halfH, right: q.right, hitFlash, conceal, up: q.up, fx, depth: WINDOW_DEPTH } });
   else {

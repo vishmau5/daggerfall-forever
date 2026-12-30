@@ -11789,7 +11789,8 @@ let _lastInteriorNecroAlertMs = 0;
     // world.js's, sourced from this host's own motor and pool.
     // (#64): and the fifth is the PLAYER's shaft, which no non-dungeon
     // host resolved at all.
-    interiorArrows.update(dt * combatSimScale(), {
+    const interiorSimDt = (overlayHeld || isTacticalSimPaused()) ? 0 : dt * combatSimScale();
+    interiorArrows.update(interiorSimDt, {
       playerFeet: player.pos,
       playerHeight: player.height,   // ROAD-H tail (review): the contact is the LIVE capsule (crouch 0.9, ride 2.6) - the THIRD ArrowFlight host, which the lane's outdoor pair got and this one did not
       onPlayerHit: (m) => {
@@ -11897,7 +11898,7 @@ let _lastInteriorNecroAlertMs = 0;
     if (regularsInside.length) renderer.drawBillboards(regularsInside, camRight, UP_Y);
     // HE1: the blood, on the same axis and the same call the exterior
     // host makes for its own pool.
-    interiorHitEffects.tick(dt * combatSimScale());
+    interiorHitEffects.tick(interiorSimDt);
     interiorHitEffects.bleedPlayer(overlayHeld ? 0 : dt, player.pos, playerEntity);   // BLOOD2e: the player's own blood, at the feet, on the same clock; BLOOD AUDIT 5: not under a window
     {
       const _blood = interiorHitEffects.batches();
