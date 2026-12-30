@@ -13602,3 +13602,163 @@ dff.autonomy.estateCount,Lakó családok: {n} / {m}
 dff.autonomy.estateInvite,Telepes család meghívása ({g} arany)
 dff.autonomy.estateCollect,Családok kézműves aranyának begyűjtése ({g} arany)
 dff.autonomy.estateRow,{house} ház — {jobs}
+dff.town.ptPostN,Őrjárati pont #{n}
+dff.town.ptAll,Egész város
+dff.town.ptGates,Városkapuk
+dff.town.ptSquare,Főtér
+dff.town.ptMarket,Piac és boltok
+dff.town.ptTaverns,Fogadók és templomok
+dff.town.ptStreets,Utcák és sarkok
+dff.town.ptDocks,Kikötő és dokkok
+dff.town.ptPostFull,{town} már rendelkezik {n} őrjárati ponttal. Előbb törölj egyet.
+dff.town.ptStandIn,"Állj {town} utcáin, hogy kijelölj egy őrjárati pontot."
+dff.town.ptNoStreet,Lépj szabad utcára {town} területén az őrjárati pont lerakásához.
+dff.town.ptPostSet,{what} lerakva itt: {town}. Rendelj hozzá katonát vagy osztagot.
+dff.town.ptPostDel,#{n}. őrjárati pont eltávolítva.
+dff.town.ptFollowsGen,{name} {gen} tábornok őrjárati útvonalát követi.
+dff.town.ptSolSet,{name} új őrjárati helye: {place}.
+dff.town.ptGenFull,{town} már {n} tábornokkal bír. Előbb válts le egyet.
+dff.town.ptGenNew,{name} mostantól {town} tábornoka (osztag: 0/{max}).
+dff.town.ptGenOff,{name} felmentve tábornoki posztjáról. Osztaga feloszlik.
+dff.town.ptIsGen,"{name} már tábornok, nem léphet be másik osztagba."
+dff.town.ptSqFull,{name} tábornok osztaga megtelt ({max}/{max} katona).
+dff.town.ptSqAdd,{soldier} csatlakozik {gen} tábornok osztagához ({n}/{max}).
+dff.town.ptSqRem,{soldier} elhagyja {gen} tábornok osztagát.
+dff.town.ptSqPlace,{gen} tábornok osztaga most itt járőrözik: {place}.
+dff.town.ptGenProm,{name} átvette az osztag parancsnokságát itt: {town}.
+dff.town.ptRoleGen,Rang: Tábornok (osztag {n}/{max}).
+dff.town.ptRoleMem,Osztag: {gen} tábornok alatt ({n}/{max}).
+dff.town.ptRoleFree,Osztag: nincs beosztva.
+dff.town.ptPatrolAt,Őrjárati hely: {place}.
+dff.town.ptSetPlace,Őrjárati hely beállítása ({place})
+dff.town.ptPickSq,Hol járőrözzön {gen} tábornok osztaga?
+dff.town.ptRelieve,Felmentés tábornoki posztról
+dff.town.ptLeaveSq,Eltávolítás {gen} tábornok osztagából
+dff.town.ptMakeGen,Kinevezés tábornokká
+dff.town.ptPickSol,Hol járőrözzön {name}?
+dff.town.ptJoinSq,Beosztás tábornok osztagába
+dff.town.ptPickGen,Melyik tábornok osztagába osszuk be {name} katonát?
+dff.town.ptHeading,Őrjárat és parancsnokság
+dff.town.ptTitle,Katonai őrjáratok és osztagok
+dff.town.ptSummary,Beosztott katonák: {s}. Tábornokok: {g}/{gm}. Egyéni őrpontok: {p}/{pm}.
+dff.town.ptExplain,"Nevezz ki tábornokot a katonáid közül, hogy akár {max} fős osztagot vezessen közös őrjáraton."
+dff.town.ptPlacePost,Őrjárati pont lerakása ide
+dff.town.ptAppoint,Tábornok kinevezése
+dff.town.ptChooseGen,Válassz katonát tábornoknak (legfeljebb {max} katonát vezet):
+dff.town.ptGenerals,Tábornokok és osztagok
+dff.town.ptGenRow,Táb. {name}
+dff.town.ptNoGen,Még nincs kinevezett tábornok.
+dff.town.ptUnassigned,Osztag nélküli katonák ({n})
+dff.town.ptAllInSq,Minden katona osztagba van osztva.
+dff.town.ptNoSoldiers,Előbb nevezz ki lakosokat katonának a Lakosok fülön.
+dff.town.ptPosts,Egyéni őrjárati pontok
+dff.town.ptRemove,Eltávolítás
+dff.town.ptSqCard,{name} tábornok
+dff.town.ptGenSkill,Parancsnokság: {stars}
+dff.town.ptSqCount,Osztag létszáma: {n}/{max} katona.
+dff.town.ptSquadWord,Osztag
+dff.town.ptAddSol,Katona beosztása ({n}/{max})
+dff.town.ptPickSolForSq,Katona hozzáadása {gen} tábornok osztagához ({n}/{max}):
+dff.town.ptMembers,Osztag katonái ({n}/{max})
+dff.town.ptSqEmpty,Ehhez az osztaghoz még nincs katona beosztva.
+dff.hall.tPatrol,Őrjáratok
+dff.town.ptGenDead,"{name}, {town} tábornoka elesett."
+dff.town.tabPatrol,Őrjáratok
+dff.town.ptRkRecruit,Újonc
+dff.town.ptRkFootman,Gyalogos
+dff.town.ptRkCorporal,Tizedes
+dff.town.ptRkSergeant,Őrmester
+dff.town.ptRkLieutenant,Hadnagy
+dff.town.ptRkGeneral,Tábornok
+dff.town.ptGearBack,{n} katonáknak adott felszerelés visszakerült a hátizsákodba.
+dff.town.ptRkTop,{name} már a legmagasabb rangot viseli.
+dff.town.ptPromoted,{name} előléptetve: {rank}.
+dff.town.ptRankUp,{name} ({town}) elérte a(z) {lv}. szintet és {rank} rangot kapott!
+dff.town.ptLevelUp,{name} ({town}) elérte a(z) {lv}. szintet ({rank}).
+dff.town.ptNoPack,A hátizsákod itt nem érhető el.
+dff.town.ptBadGear,"Katonáknak csak fegyver, pajzs és páncél adható."
+dff.town.ptGearGiven,Átadtad ezt: {item} ({name} részére).
+dff.town.ptGearTakenAll,Visszavettél {n} felszerelést {name} katonától.
+dff.town.ptGearTaken,Visszavetted ezt: {item} ({name} katonától).
+dff.town.ptNoWeap,Nincs tartalék fegyver a hátizsákodban.
+dff.town.ptNoShield,Nincs tartalék pajzs a hátizsákodban.
+dff.town.ptNoArmor,Nincs tartalék páncél a hátizsákodban.
+dff.town.ptPickWeap,Melyik fegyvert adod {name} kezébe?
+dff.town.ptPickShield,Melyik pajzsot adod {name} kezébe?
+dff.town.ptPickArmor,Melyik páncéldarabot adod {name} részére?
+dff.town.ptRankLvGen,Rang: {rank} · Szint {lv} (osztag {n}/{max}).
+dff.town.ptRankLvMem,Rang: {rank} · Szint {lv} · {gen} tábornok alatt ({n}/{max}).
+dff.town.ptRankLvFree,Rang: {rank} · Szint {lv} · osztag nélkül.
+dff.town.ptRecord,Eredmény: {k} legyőzött · {m} küldetés.
+dff.town.ptGearList,Felszerelés: {list}.
+dff.town.ptPromoteFee,"Előléptetés ({rank}, {g} arany)"
+dff.town.ptPromoteFree,Előléptetés ({rank})
+dff.town.ptGiveWeap,Fegyver adása
+dff.town.ptGiveShield,Pajzs adása
+dff.town.ptGiveArmor,Páncél adása
+dff.town.ptTakeGear,Minden felszerelés visszavétele ({n})
+dff.town.ptGearHead,Fegyver és páncél
+dff.town.ptXpLabel,{lv}. szint TP
+dff.town.ptLvMax,MAX
+dff.town.ptHierarchyLine,Hierarchia: {list}.
+dff.farm.cCabbage,Káposzta
+dff.farm.cCarrots,Sárgarépa
+dff.farm.cPotatoes,Burgonya
+dff.farm.cCorn,Kukorica
+dff.farm.stBuySeed,Vetőmagot vásárol a piacon
+dff.farm.stWater,Vizet hord
+dff.farm.stPlant,Magot vet a földeken
+dff.farm.stGrow,Öntözi és gondozza a termést
+dff.farm.stHarvest,Betakarítja az érett termést
+dff.farm.stSell,Termést árul a piacon
+dff.farm.wpStage,Gazdálkodás ({crop}): {stage}.
+dff.farm.wpStock,Magok: {sd} · Víz: {wt} · Ágyások: {pl} · Eladva: {so} ({g} a.).
+dff.farm.stCropProg,Termés növekedése ({crop})
+dff.farm.hallLine,Gazdák: {f} · Bevetett ágyások: {p} · Magok: {sd} · Víz: {wt} · Eladott termés: {so} ({g} a.).
+dff.farm.chronHarvest,{town} gazdái {n} termést takarítottak be és adtak el a piacon {g} aranyért.
+dff.circuit.tabName,Áramkörök
+dff.circuit.toolAim,"[{tool}] Célozz egy áramköri elemre vagy csapdára, majd használd a felső sávot."
+dff.circuit.placed,[Aetherium] Lerakva: {name}. Kösd össze Tonális Kulccsal.
+dff.circuit.btnLink,Bekötés
+dff.circuit.btnToggle,Nyit/Zár
+dff.circuit.btnUnlink,Lekötés
+dff.circuit.btnPin,Láb A/B
+dff.circuit.btnTune,Kapu/Csat.
+dff.circuit.btnDelay,Késleltetés
+dff.circuit.btnInspect,Vizsgálat
+dff.circuit.beaconAlert,[Aetherium] A tonális jelző megszólalt — az áramkör aktív!
+dff.circuit.arcHit,[Aetherium] A dwemer villámív eltalált egy ellenséget!
+dff.circuit.steamHit,[Dwemer] A gőzfúvóka megperzselt egy ellenséget!
+dff.circuit.snareHit,[Tonális] A sztázistekercs megbénított egy ellenséget!
+dff.circuit.pinReset,B láb (Törlés)
+dff.circuit.pinSet,A láb (Fő/Beáll.)
+dff.circuit.pinChanged,[Tonális Kulcs] Aktív vezeték láb: {pin}.
+dff.circuit.noTarget,[Aetherium] Előbb célozz egy áramköri eszközre vagy csapdára.
+dff.circuit.unlinked,[Tonális Kulcs] {count} vezeték leválasztva innen: {name}.
+dff.circuit.noWires,[Tonális Kulcs] A(z) {name} nem csatlakozik vezetékhez.
+dff.circuit.cannotToggle,[Aetherium] A(z) {name} közvetlenül nem kapcsolható.
+dff.circuit.stateClosed,ZÁRT (Áram alatt)
+dff.circuit.stateOpen,NYITOTT (Áramtalan)
+dff.circuit.toggled,[Tonális Kapcsoló] {name} most: {state}.
+dff.circuit.notDelay,[Hangvilla] Célozz egy késleltető relére az idő váltásához.
+dff.circuit.delaySet,[Hangvilla] {name} késleltetése: {sec} mp.
+dff.circuit.inspectLine,[Szonda] {name}: {state}{extra} (Be {inCount} / Ki {outCount}){trap}
+dff.circuit.cannotTune,[Hangvilla] A(z) {name} nem hangolható.
+dff.circuit.tuned,[Hangvilla] {name} beállítva erre: {val}.
+dff.circuit.notEmitter,"[Tonális Kulcs] {name} csak fogad — válassz forrást, érzékelőt vagy kaput."
+dff.circuit.linkStart,[Tonális Kulcs] Vezeték rögzítve: {name}. Célozz egy kapura vagy csapdára.
+dff.circuit.linkCancel,[Tonális Kulcs] Vezeték-kötés törölve.
+dff.circuit.tooFar,[Tonális Kulcs] Túl messze ({dist}m > {max}m). Tegyél közbe vezetőt vagy rezonátort.
+dff.circuit.notReceiver,[Tonális Kulcs] {name} nem fogadhat vezetéket.
+dff.circuit.duplicate,[Tonális Kulcs] Már össze van kötve ezzel: {name}.
+dff.circuit.wireFail,[Tonális Kulcs] Nem sikerült bekötni: {name}.
+dff.circuit.wired,[Tonális Kulcs] Összekötve: {from} → {to} ({pin}).
+dff.circuit.tabStatus,Aetherium-hálózat: {nodes} csomópont ({on} aktív) · {wires} vezeték
+dff.circuit.toolWrench,Tonális Kulcs (Bekötés / Kapcsolás)
+dff.circuit.toolFork,Hangvilla (Logikai kapu / Csatorna)
+dff.circuit.toolProbe,Áramkör-szonda (Vizsgálat)
+dff.circuit.quickOpen,Áramkör nyitása: {name}
+dff.circuit.quickClose,Áramkör zárása: {name}
+dff.circuit.quickTune,Közeli hangolása: {name}
+dff.circuit.noneOwned,Nincs Aetherium-alkatrész — vegyél boltban vagy konzol: circuit kit
+dff.circuit.buildRestricted,"[Építés] Az építési mód csak tábori felszerelést, csapdákat és dwemer aetherium-áramköröket engedélyez."

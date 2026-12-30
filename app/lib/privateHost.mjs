@@ -15,11 +15,17 @@
 // every game connects to ws://127.0.0.1:<port> - the only plain ws:// address wire.js relayUrl accepts.
 import http from 'node:http';
 import net from 'node:net';
+import dgram from 'node:dgram';
+import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 import { mintToken, claimsValid, _b64url } from '../../src/net/identityToken.js';
 
 export const PRIVATE_PORT = 7777;
+/** Cross-platform LAN discovery UDP port & wire tokens (matches Android LanServer.java). */
+export const LAN_FIND_PORT = 7778;
+export const LAN_HELLO = 'DFULAN1 ';
+export const LAN_ASK = 'DFULAN?';
 export const PLAYERS_MIN = 2;
 export const PLAYERS_MAX = 10;
 /** A token's life on a private server - the relay's own ceiling (IDENTITY_MAX_TTL_S is passed the same). */
@@ -129,6 +135,189 @@ const listen = (server, port, host) => new Promise((resolve, reject) => {
   server.listen(port, host, () => { server.off('error', reject); resolve(server.address().port); });
 });
 
+/** Build a cross-platform UDP discovery packet matching Android LanServer.java (`DFULAN1 {...}`). */
+export function formatLanAnnouncement({ name = 'Daggerfall Ultimate', port = PRIVATE_PORT, players = 0, max = PLAYERS_MAX }) {
+  const safeName = String(name || 'Daggerfall Ultimate').slice(0, 48);
+  const safePort = Number.isInteger(port) && port >= 1 && port <= 65535 ? port : PRIVATE_PORT;
+  const safePlayers = Math.max(0, Math.floor(Number(players) || 0));
+  const safeMax = Math.max(PLAYERS_MIN, Math.min(PLAYERS_MAX, Math.floor(Number(max) || PLAYERS_MAX)));
+  return LAN_HELLO + JSON.stringify({ name: safeName, port: safePort, state: { players: safePlayers, max: safeMax } });
+}
+
+/** Parse a cross-platform `DFULAN1 {...}` packet from an Android or desktop host. */
+export function parseLanAnnouncement(text, remoteHost) {
+  if (typeof text !== 'string' || !text.startsWith(LAN_HELLO)) return null;
+  let data = null;
+  try {
+    data = JSON.parse(text.slice(LAN_HELLO.length));
+  } catch {
+    return null;
+  }
+  if (!data || typeof data.name !== 'string') return null;
+  const host = String(remoteHost ?? '').replace(/^::ffff:/, '').trim();
+  if (!host) return null;
+  const port = Number(data.port);
+  const safePort = Number.isInteger(port) && port >= 1 && port <= 65535 ? port : PRIVATE_PORT;
+  const st = data.state && typeof data.state === 'object' ? data.state : data;
+  const players = Math.max(0, Math.floor(Number(st.players) || 0));
+  const max = Math.max(PLAYERS_MIN, Math.min(PLAYERS_MAX, Math.floor(Number(st.max) || PLAYERS_MAX)));
+  return { host, port: safePort, name: data.name.slice(0, 48) || host, players, max };
+}
+
+/** Compute local IPv4 addresses and subnet broadcast targets for cross-platform Wi-Fi/LAN discovery. */
+function ipv4Targets() {
+  const mine = new Set();
+  const broadcasts = new Set(['255.255.255.255']);
+  try {
+    for (const list of Object.values(os.networkInterfaces())) {
+      for (const n of list ?? []) {
+        if (!n || n.family !== 'IPv4' || n.internal) continue;
+        mine.add(n.address);
+        if (n.netmask) {
+          const a = n.address.split('.').map(Number);
+          const m = n.netmask.split('.').map(Number);
+          if (a.length === 4 && m.length === 4 && a.every(Number.isFinite) && m.every(Number.isFinite)) {
+            broadcasts.add(a.map((v, i) => (v | (~m[i] & 255))).join('.'));
+          }
+        }
+      }
+    }
+  } catch { /* fallback to global broadcast */ }
+  return { mine, broadcasts: [...broadcasts] };
+}
+
+/**
+ * Broadcast this desktop host over UDP so Android (`Play LAN`) and other PCs discover it automatically.
+ * Also answers incoming `DFULAN?` probes immediately.
+ */
+export function startLanAnnouncer({ name, port = PRIVATE_PORT, players = () => 0, max = PLAYERS_MAX, findPort = LAN_FIND_PORT }) {
+  let closed = false;
+  let timer = null;
+  let sock = null;
+  const packet = () => Buffer.from(formatLanAnnouncement({ name, port, players: players(), max }), 'utf8');
+  const shout = () => {
+    if (closed || !sock) return;
+    const buf = packet();
+    for (const dst of ipv4Targets().broadcasts) {
+      try {
+        sock.send(buf, 0, buf.length, findPort, dst);
+      } catch { /* best-effort per interface */ }
+    }
+  };
+  try {
+    sock = dgram.createSocket({ type: 'udp4', reuseAddr: true });
+    sock.on('error', () => { /* non-fatal if firewall blocks UDP */ });
+    sock.on('message', (msg, rinfo) => {
+      if (closed || !sock) return;
+      if (msg.toString('utf8').startsWith(LAN_ASK)) {
+        const buf = packet();
+        try {
+          sock.send(buf, 0, buf.length, rinfo.port, rinfo.address);
+        } catch { /* ignore send error */ }
+      }
+    });
+    sock.bind(findPort, () => {
+      if (closed || !sock) return;
+      try { sock.setBroadcast(true); } catch { /* ignore */ }
+      shout();
+      timer = setInterval(shout, 1500);
+      timer.unref?.();
+    });
+  } catch {
+    sock = null;
+  }
+  return {
+    stop: () => {
+      closed = true;
+      if (timer) clearInterval(timer);
+      timer = null;
+      try { sock?.close(); } catch { /* already closed */ }
+      sock = null;
+    },
+  };
+}
+
+/**
+ * Discover open Daggerfall Ultimate worlds hosted by Android phones or desktop PCs on the local network.
+ * @param {{ onChange?: (worlds: any[]) => void, findPort?: number }} [opts]
+ */
+export function startLanFinder({ onChange = () => {}, findPort = LAN_FIND_PORT } = {}) {
+  const GONE_MS = 8000;
+  const found = new Map();
+  let closed = false;
+  let timer = null;
+  let sock = null;
+  let lastKey = '';
+
+  const snapshot = () => {
+    const now = Date.now();
+    const { mine } = ipv4Targets();
+    const out = [];
+    for (const [k, entry] of found) {
+      if (now - entry.at > GONE_MS || mine.has(entry.world.host)) {
+        found.delete(k);
+        continue;
+      }
+      out.push(entry.world);
+    }
+    out.sort((a, b) => a.name.localeCompare(b.name) || a.host.localeCompare(b.host));
+    return out;
+  };
+
+  const emit = () => {
+    const list = snapshot();
+    const key = JSON.stringify(list);
+    if (key !== lastKey) {
+      lastKey = key;
+      try { onChange(list); } catch { /* listener guard */ }
+    }
+  };
+
+  const probeAll = () => {
+    if (closed || !sock) return;
+    const ask = Buffer.from(LAN_ASK, 'utf8');
+    for (const dst of ipv4Targets().broadcasts) {
+      try {
+        sock.send(ask, 0, ask.length, findPort, dst);
+      } catch { /* best-effort */ }
+    }
+    emit();
+  };
+
+  try {
+    sock = dgram.createSocket({ type: 'udp4', reuseAddr: true });
+    sock.on('error', () => { /* non-fatal */ });
+    sock.on('message', (msg, rinfo) => {
+      if (closed) return;
+      const w = parseLanAnnouncement(msg.toString('utf8'), rinfo.address);
+      if (!w) return;
+      found.set(`${w.host}:${w.port}`, { world: w, at: Date.now() });
+      emit();
+    });
+    sock.bind(findPort, () => {
+      if (closed || !sock) return;
+      try { sock.setBroadcast(true); } catch { /* ignore */ }
+      probeAll();
+      timer = setInterval(probeAll, 2000);
+      timer.unref?.();
+    });
+  } catch {
+    sock = null;
+  }
+
+  return {
+    list: snapshot,
+    stop: () => {
+      closed = true;
+      if (timer) clearInterval(timer);
+      timer = null;
+      found.clear();
+      try { sock?.close(); } catch { /* already closed */ }
+      sock = null;
+    },
+  };
+}
+
 /**
  * Host a private server. `dir` holds the world and the host's key; `relayScript` is the bundled relay;
  * `Miniflare` is miniflare's class (passed in, so this module loads without it where nobody hosts).
@@ -136,6 +325,7 @@ const listen = (server, port, host) => new Promise((resolve, reject) => {
  */
 export async function startHost({ dir, relayScript, Miniflare, compatibilityDate, port = PRIVATE_PORT, maxPlayers = PLAYERS_MAX, name, listenHost = '0.0.0.0' }) {
   const cap = Math.min(PLAYERS_MAX, Math.max(PLAYERS_MIN, Math.floor(Number(maxPlayers)) || PLAYERS_MAX));
+  const worldName = String(name || `${os.hostname?.() || 'Desktop'} world`).slice(0, 48);
   const { privateKey, publicB64 } = await hostKeys(dir);
   const mf = new Miniflare({
     modules: true,
@@ -148,18 +338,26 @@ export async function startHost({ dir, relayScript, Miniflare, compatibilityDate
     port: 0,
   });
   let front = null;
+  let announcer = null;
   try {
     const relayPort = Number(new URL(String(await mf.ready)).port);
-    front = frontServer({ relayPort, mint: tokenMinter(privateKey), maxPlayers: cap, name });
+    front = frontServer({ relayPort, mint: tokenMinter(privateKey), maxPlayers: cap, name: worldName });
     const bound = await listen(front.server, port, listenHost);
+    announcer = startLanAnnouncer({ name: worldName, port: bound, players: () => front.players().size, max: cap });
     return {
       url: `ws://127.0.0.1:${bound}`,
       port: bound,
       max: cap,
       players: () => front.players().size,
-      stop: async () => { front.server.close(); front.server.closeAllConnections?.(); await mf.dispose(); },
+      stop: async () => {
+        announcer?.stop();
+        front.server.close();
+        front.server.closeAllConnections?.();
+        await mf.dispose();
+      },
     };
   } catch (e) {
+    announcer?.stop();
     front?.server.close();
     await mf.dispose().catch(() => {});
     throw e;

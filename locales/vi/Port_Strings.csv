@@ -13602,3 +13602,163 @@ dff.autonomy.estateCount,Gia đình cư trú: {n} / {m}
 dff.autonomy.estateInvite,Mời gia đình định cư ({g} vàng)
 dff.autonomy.estateCollect,Thu vàng thủ công của các gia đình ({g} vàng)
 dff.autonomy.estateRow,Gia tộc {house} — {jobs}
+dff.town.ptPostN,Chốt tuần tra #{n}
+dff.town.ptAll,Toàn thị trấn
+dff.town.ptGates,Cổng thị trấn
+dff.town.ptSquare,Quảng trường
+dff.town.ptMarket,Chợ & cửa hiệu
+dff.town.ptTaverns,Quán rượu & đền thờ
+dff.town.ptStreets,Đường phố & góc phố
+dff.town.ptDocks,Cảng & bến tàu
+dff.town.ptPostFull,{town} đã có đủ {n} chốt tuần tra. Hãy gỡ bớt một chốt trước.
+dff.town.ptStandIn,Hãy đứng trên đường phố {town} để đánh dấu chốt tuần tra.
+dff.town.ptNoStreet,Hãy bước ra con đường trống trong {town} để đặt chốt tuần tra.
+dff.town.ptPostSet,Đã đặt {what} tại {town}. Hãy phân binh sĩ hoặc tiểu đội đến tuần tra.
+dff.town.ptPostDel,Đã gỡ chốt tuần tra #{n}.
+dff.town.ptFollowsGen,{name} đang đi theo tuyến tuần tra của Tướng quân {gen}.
+dff.town.ptSolSet,{name} hiện tuần tra tại: {place}.
+dff.town.ptGenFull,{town} đã có {n} tướng quân. Hãy bãi nhiệm một người trước.
+dff.town.ptGenNew,{name} nay là tướng quân của {town} (tiểu đội 0/{max}).
+dff.town.ptGenOff,{name} đã thôi chức tướng quân. Tiểu đội được giải tán.
+dff.town.ptIsGen,"{name} đã là tướng quân, không thể gia nhập tiểu đội khác."
+dff.town.ptSqFull,Tiểu đội của Tướng quân {name} đã đầy ({max}/{max} binh sĩ).
+dff.town.ptSqAdd,{soldier} gia nhập tiểu đội của Tướng quân {gen} ({n}/{max}).
+dff.town.ptSqRem,{soldier} rời khỏi tiểu đội của Tướng quân {gen}.
+dff.town.ptSqPlace,Tiểu đội của Tướng quân {gen} hiện tuần tra tại: {place}.
+dff.town.ptGenProm,{name} tiếp quản chỉ huy tiểu đội tại {town}.
+dff.town.ptRoleGen,Cấp bậc: Tướng quân (tiểu đội {n}/{max}).
+dff.town.ptRoleMem,Tiểu đội: dưới quyền Tướng quân {gen} ({n}/{max}).
+dff.town.ptRoleFree,Tiểu đội: chưa phân công.
+dff.town.ptPatrolAt,Nơi tuần tra: {place}.
+dff.town.ptSetPlace,Chọn nơi tuần tra ({place})
+dff.town.ptPickSq,Tiểu đội của Tướng quân {gen} nên tuần tra ở đâu?
+dff.town.ptRelieve,Bãi nhiệm chức tướng quân
+dff.town.ptLeaveSq,Rút khỏi tiểu đội của Tướng quân {gen}
+dff.town.ptMakeGen,Bổ nhiệm làm tướng quân
+dff.town.ptPickSol,{name} nên tuần tra ở đâu?
+dff.town.ptJoinSq,Phân vào tiểu đội của một tướng quân
+dff.town.ptPickGen,Phân {name} vào tiểu đội của tướng quân nào?
+dff.town.ptHeading,Tuần tra & chỉ huy
+dff.town.ptTitle,Tuần tra binh sĩ & tiểu đội
+dff.town.ptSummary,Binh sĩ được giao: {s}. Tướng quân: {g}/{gm}. Chốt tự đặt: {p}/{pm}.
+dff.town.ptExplain,Bổ nhiệm một binh sĩ làm tướng quân để chỉ huy tiểu đội tối đa {max} binh sĩ cùng tuần tra một tuyến đường.
+dff.town.ptPlacePost,Đặt chốt tuần tra tại đây
+dff.town.ptAppoint,Bổ nhiệm tướng quân
+dff.town.ptChooseGen,Chọn binh sĩ để bổ nhiệm làm tướng quân (chỉ huy tối đa {max} binh sĩ):
+dff.town.ptGenerals,Tướng quân & tiểu đội
+dff.town.ptGenRow,Tướng {name}
+dff.town.ptNoGen,Chưa có tướng quân nào được bổ nhiệm.
+dff.town.ptUnassigned,Binh sĩ chưa vào tiểu đội ({n})
+dff.town.ptAllInSq,Mọi binh sĩ đều đã ở trong tiểu đội.
+dff.town.ptNoSoldiers,Hãy phân dân làng làm binh sĩ ở thẻ Dân làng trước.
+dff.town.ptPosts,Chốt tuần tra tự đặt
+dff.town.ptRemove,Gỡ bỏ
+dff.town.ptSqCard,Tướng quân {name}
+dff.town.ptGenSkill,Chỉ huy: {stars}
+dff.town.ptSqCount,Quân số tiểu đội: {n}/{max} binh sĩ.
+dff.town.ptSquadWord,Tiểu đội
+dff.town.ptAddSol,Phân binh sĩ ({n}/{max})
+dff.town.ptPickSolForSq,Thêm binh sĩ vào tiểu đội của Tướng quân {gen} ({n}/{max}):
+dff.town.ptMembers,Binh sĩ trong tiểu đội ({n}/{max})
+dff.town.ptSqEmpty,Chưa có binh sĩ nào được phân vào tiểu đội này.
+dff.hall.tPatrol,Tuần tra
+dff.town.ptGenDead,Tướng quân {name} của {town} đã tử trận.
+dff.town.tabPatrol,Tuần tra
+dff.town.ptRkRecruit,Tân binh
+dff.town.ptRkFootman,Bộ binh
+dff.town.ptRkCorporal,Hạ sĩ
+dff.town.ptRkSergeant,Trung sĩ
+dff.town.ptRkLieutenant,Trung úy
+dff.town.ptRkGeneral,Tướng quân
+dff.town.ptGearBack,{n} món trang bị cấp cho binh sĩ đã được trả về hành trang của bạn.
+dff.town.ptRkTop,{name} đã giữ cấp bậc cao nhất.
+dff.town.ptPromoted,{name} được thăng lên cấp {rank}.
+dff.town.ptRankUp,{name} của {town} đạt cấp {lv} và được thăng lên {rank}!
+dff.town.ptLevelUp,{name} của {town} đạt cấp {lv} ({rank}).
+dff.town.ptNoPack,Không thể mở hành trang của bạn tại đây.
+dff.town.ptBadGear,"Chỉ có thể cấp vũ khí, khiên và áo giáp cho binh sĩ."
+dff.town.ptGearGiven,Đã trao {item} cho {name}.
+dff.town.ptGearTakenAll,Đã thu hồi {n} món trang bị từ {name}.
+dff.town.ptGearTaken,Đã thu hồi {item} từ {name}.
+dff.town.ptNoWeap,Bạn không có vũ khí dự phòng trong hành trang.
+dff.town.ptNoShield,Bạn không có khiên dự phòng trong hành trang.
+dff.town.ptNoArmor,Bạn không có áo giáp dự phòng trong hành trang.
+dff.town.ptPickWeap,Trao vũ khí nào cho {name}?
+dff.town.ptPickShield,Trao khiên nào cho {name}?
+dff.town.ptPickArmor,Trao mảnh giáp nào cho {name}?
+dff.town.ptRankLvGen,Cấp bậc: {rank} · Cấp {lv} (tiểu đội {n}/{max}).
+dff.town.ptRankLvMem,Cấp bậc: {rank} · Cấp {lv} · dưới quyền Tướng quân {gen} ({n}/{max}).
+dff.town.ptRankLvFree,Cấp bậc: {rank} · Cấp {lv} · chưa vào tiểu đội.
+dff.town.ptRecord,Chiến tích: {k} hạ gục · {m} nhiệm vụ.
+dff.town.ptGearList,Trang bị: {list}.
+dff.town.ptPromoteFee,Thăng lên {rank} ({g} vàng)
+dff.town.ptPromoteFree,Thăng lên {rank}
+dff.town.ptGiveWeap,Trao vũ khí
+dff.town.ptGiveShield,Trao khiên
+dff.town.ptGiveArmor,Trao áo giáp
+dff.town.ptTakeGear,Thu hồi toàn bộ trang bị ({n})
+dff.town.ptGearHead,Vũ khí & áo giáp
+dff.town.ptXpLabel,Kinh nghiệm cấp {lv}
+dff.town.ptLvMax,TỐI ĐA
+dff.town.ptHierarchyLine,Hệ thống cấp bậc: {list}.
+dff.farm.cCabbage,Bắp cải
+dff.farm.cCarrots,Cà rốt
+dff.farm.cPotatoes,Khoai tây
+dff.farm.cCorn,Ngô
+dff.farm.stBuySeed,Mua hạt giống ngoài chợ
+dff.farm.stWater,Đi lấy nước
+dff.farm.stPlant,Gieo hạt ngoài đồng
+dff.farm.stGrow,Tưới nước & chăm sóc cây
+dff.farm.stHarvest,Thu hoạch nông sản chín
+dff.farm.stSell,Bán nông sản ngoài chợ
+dff.farm.wpStage,Nông nghiệp ({crop}): {stage}.
+dff.farm.wpStock,Hạt giống: {sd} · Nước: {wt} · Luống: {pl} · Đã bán: {so} ({g}v).
+dff.farm.stCropProg,Sinh trưởng ({crop})
+dff.farm.hallLine,Nông dân: {f} · Luống đã gieo: {p} · Hạt giống: {sd} · Nước: {wt} · Nông sản đã bán: {so} ({g}v).
+dff.farm.chronHarvest,Nông dân ở {town} đã thu hoạch và bán {n} nông sản ngoài chợ thu về {g} vàng.
+dff.circuit.tabName,Mạch điện
+dff.circuit.toolAim,"[{tool}] Ngắm vào nút mạch hoặc bẫy, rồi dùng thanh phía trên."
+dff.circuit.placed,[Aetherium] Đã đặt {name}. Nối dây bằng Cờ-lê Âm luật.
+dff.circuit.btnLink,Nối dây
+dff.circuit.btnToggle,Đóng/Ngắt
+dff.circuit.btnUnlink,Gỡ dây
+dff.circuit.btnPin,Chân A/B
+dff.circuit.btnTune,Cổng/Kênh
+dff.circuit.btnDelay,Độ trễ
+dff.circuit.btnInspect,Kiểm tra
+dff.circuit.beaconAlert,[Aetherium] Đèn hiệu Âm luật vang lên — mạch đã có điện!
+dff.circuit.arcHit,[Aetherium] Hồ quang điện Dwemer đánh trúng kẻ địch!
+dff.circuit.steamHit,[Dwemer] Ống phun hơi nước thiêu đốt kẻ địch!
+dff.circuit.snareHit,[Âm luật] Cuộn ngưng đọng trói chặt kẻ địch!
+dff.circuit.pinReset,Chân B (Đặt lại)
+dff.circuit.pinSet,Chân A (Chính/Bật)
+dff.circuit.pinChanged,[Cờ-lê Âm luật] Chân dây đang chọn: {pin}.
+dff.circuit.noTarget,[Aetherium] Hãy ngắm vào thiết bị mạch hoặc bẫy trước.
+dff.circuit.unlinked,[Cờ-lê Âm luật] Đã ngắt {count} dây dẫn khỏi {name}.
+dff.circuit.noWires,[Cờ-lê Âm luật] {name} chưa có dây dẫn nào.
+dff.circuit.cannotToggle,[Aetherium] Không thể bật/tắt trực tiếp {name}.
+dff.circuit.stateClosed,ĐÓNG (Có điện)
+dff.circuit.stateOpen,NGẮT (Không điện)
+dff.circuit.toggled,[Công tắc Âm luật] {name} hiện đang {state}.
+dff.circuit.notDelay,[Âm thoa] Ngắm vào Rơ-le Trễ để đổi thời gian.
+dff.circuit.delaySet,[Âm thoa] Đặt độ trễ của {name} thành {sec}s.
+dff.circuit.inspectLine,[Đầu dò] {name}: {state}{extra} (Vào {inCount} / Ra {outCount}){trap}
+dff.circuit.cannotTune,[Âm thoa] {name} không có thiết lập âm luật.
+dff.circuit.tuned,[Âm thoa] Đã chỉnh {name} sang {val}.
+dff.circuit.notEmitter,"[Cờ-lê Âm luật] {name} chỉ nhận điện — chọn nguồn, cảm biến hoặc cổng trước."
+dff.circuit.linkStart,[Cờ-lê Âm luật] Đã neo dây tại {name}. Ngắm vào cổng hoặc bẫy để nối.
+dff.circuit.linkCancel,[Cờ-lê Âm luật] Đã hủy chọn nối dây.
+dff.circuit.tooFar,[Cờ-lê Âm luật] Quá xa ({dist}m > {max}m). Đặt Trụ dẫn hoặc Bộ cộng hưởng ở giữa.
+dff.circuit.notReceiver,[Cờ-lê Âm luật] {name} không thể nhận dây dẫn.
+dff.circuit.duplicate,[Cờ-lê Âm luật] Đã nối sẵn tới {name}.
+dff.circuit.wireFail,[Cờ-lê Âm luật] Không thể nối dây tới {name}.
+dff.circuit.wired,[Cờ-lê Âm luật] Đã nối: {from} → {to} ({pin}).
+dff.circuit.tabStatus,Mạng Aetherium: {nodes} nút ({on} đang chạy) · {wires} dây dẫn
+dff.circuit.toolWrench,Cờ-lê Âm luật (Nối dây / Công tắc)
+dff.circuit.toolFork,Âm thoa (Cổng logic / Kênh)
+dff.circuit.toolProbe,Đầu dò Mạch (Kiểm tra)
+dff.circuit.quickOpen,Ngắt mạch: {name}
+dff.circuit.quickClose,Đóng mạch: {name}
+dff.circuit.quickTune,Chỉnh gần nhất: {name}
+dff.circuit.noneOwned,Chưa có linh kiện Aetherium — mua ở cửa hàng hoặc console: circuit kit
+dff.circuit.buildRestricted,"[Xây dựng] Chế độ xây dựng chỉ cho phép đồ cắm trại, bẫy và mạch Aetherium Dwemer."

@@ -19,6 +19,15 @@ import { evaluateNpcNeeds, selectNpcGoal, tickTownNeedsDay } from './npcNeeds.js
 import { familySummaryOf, resolveResidentSuccession, tickTownFamiliesDay } from './npcFamilies.js';
 import { evaluateTownSupply, tickSupplyCaravansDay } from './npcSupplyChain.js';
 import {
+  FARM_CROPS,
+  cleanTownFarms,
+  createFarmerState,
+  currentFarmStage,
+  isResidentFarmer,
+  summarizeTownFarms,
+  tickTownFarmsDay,
+} from './npcFarming.js';
+import {
   createSettlerFamily,
   maxFamiliesForHome,
   setEstateMemberJob,
@@ -74,6 +83,7 @@ export function cleanAutonomyState(raw) {
         children: Array.isArray(t.children) ? t.children.slice(0, AUTONOMY_LIMITS.MAX_CHILDREN_PER_TOWN) : [],
         successions: Array.isArray(t.successions) ? t.successions.slice(0, AUTONOMY_LIMITS.MAX_SUCCESSIONS_PER_TOWN) : [],
         elderDead: t.elderDead && typeof t.elderDead === 'object' && !Array.isArray(t.elderDead) ? { ...t.elderDead } : {},
+        farms: cleanTownFarms(t.farms),
       };
     }
   }
@@ -143,6 +153,7 @@ export function ensureTownAutonomy(townKey) {
       children: [],
       successions: [],
       elderDead: {},
+      farms: {},
     };
   }
   return _state.towns[townKey];
@@ -184,6 +195,25 @@ export function getResidentAutonomyPlan(townKey, res, day, env = {}) {
   const baseDay = _state.baseDay >= 0 ? _state.baseDay : day;
   const family = familySummaryOf(ts, res.id, seed, day, baseDay);
   const migratedAway = !!ts?.migrated?.[res.id];
+  let farm = null;
+  if (isResidentFarmer(soul, env.workerRec ?? null, selfJob)) {
+    const f = ts?.farms?.[res.id] ?? createFarmerState(seed, day);
+    const spec = FARM_CROPS[f.crop] ?? FARM_CROPS.cabbage;
+    farm = {
+      crop: f.crop,
+      stage: currentFarmStage(f),
+      seeds: f.seeds,
+      water: f.water,
+      planted: f.planted,
+      progress: f.progress,
+      daysNeeded: spec.days,
+      crops: f.crops,
+      soldTotal: f.soldTotal,
+      earnedGold: f.earnedGold,
+      boughtSeeds: f.boughtSeeds,
+      collectedWater: f.collectedWater,
+    };
+  }
   return {
     goal: decision.goal,
     needs: decision.needs,
@@ -192,10 +222,20 @@ export function getResidentAutonomyPlan(townKey, res, day, env = {}) {
     selfJob,
     gearTier,
     family,
+    farm,
     migratedAway,
     deceased: family.deceased,
     homeOverride: family.homeOverride,
   };
+}
+
+/**
+ * Returns aggregated autonomous farming metrics for a town (or null when Autonomy is OFF).
+ * @param {string | null | undefined} townKey
+ */
+export function getTownFarmSummary(townKey) {
+  if (!isNpcAutonomyOn() || !townKey) return null;
+  return summarizeTownFarms(_state.towns[townKey]);
 }
 
 /**
@@ -238,6 +278,7 @@ export function getTownSupplyPriceFactor(townKey) {
  *   onCaravanDispatch?: (caravan: any) => void,
  *   onCaravanDeliver?: (caravan: any) => void,
  *   onCaravanIntercepted?: (caravan: any) => void,
+ *   onFarmSale?: (townKey: string, sale: { food: number, titheGold: number, soldCrops: number, earnedGold: number }) => void,
  *   onNews?: (key: string, fallback: string, params: Record<string, any>) => void,
  * }} ctx
  */
@@ -249,7 +290,24 @@ export function tickAutonomyDay(ctx) {
   if (_state.lastDay === day) return null;
   _state.lastDay = day;
 
-  const summaries = { switched: 0, upgraded: 0, migrated: 0, married: 0, born: 0, grown: 0, succeeded: 0, delivered: 0, intercepted: 0, dispatched: 0 };
+  const summaries = {
+    switched: 0,
+    upgraded: 0,
+    migrated: 0,
+    married: 0,
+    born: 0,
+    grown: 0,
+    succeeded: 0,
+    delivered: 0,
+    intercepted: 0,
+    dispatched: 0,
+    farmBoughtSeeds: 0,
+    farmCollectedWater: 0,
+    farmPlanted: 0,
+    farmHarvested: 0,
+    farmSold: 0,
+    farmGold: 0,
+  };
 
   // Pre-compute town safety/food scores for migration targeting
   const neighborMeta = towns.map((town) => {
@@ -305,6 +363,33 @@ export function tickAutonomyDay(ctx) {
     summaries.born += fRes.born;
     summaries.grown += fRes.grown;
     summaries.succeeded += fRes.succeeded;
+
+    const farmRes = tickTownFarmsDay(ts, {
+      townKey: town.key,
+      townName: town.name,
+      day,
+      souls: town.souls,
+      workerMap: town.workerMap,
+      priceFactor: supply.priceFactor,
+      orchardLevel: /** @type {any} */ (town).orchardLevel ?? 0,
+      winter: /** @type {any} */ (town).winter ?? false,
+      underSiege: town.underSiege,
+      onChronicle,
+    });
+    summaries.farmBoughtSeeds += farmRes.boughtSeeds;
+    summaries.farmCollectedWater += farmRes.collectedWater;
+    summaries.farmPlanted += farmRes.plantedPlots;
+    summaries.farmHarvested += farmRes.harvestedCrops;
+    summaries.farmSold += farmRes.soldCrops;
+    summaries.farmGold += farmRes.earnedGold;
+    if (farmRes.soldCrops > 0) {
+      ctx.onFarmSale?.(town.key, {
+        food: farmRes.townFoodDelta,
+        titheGold: farmRes.lordTitheGold,
+        soldCrops: farmRes.soldCrops,
+        earnedGold: farmRes.earnedGold,
+      });
+    }
   }
 
   const cRes = tickSupplyCaravansDay(_state, {

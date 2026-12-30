@@ -13602,3 +13602,163 @@ dff.autonomy.estateCount,常駐家庭：{n} / {m}
 dff.autonomy.estateInvite,邀請定居家庭（{g}金幣）
 dff.autonomy.estateCollect,收取家庭手藝收入（{g}金幣）
 dff.autonomy.estateRow,{house}家族 — {jobs}
+dff.town.ptPostN,巡邏崗哨 #{n}
+dff.town.ptAll,全城
+dff.town.ptGates,城門
+dff.town.ptSquare,城鎮廣場
+dff.town.ptMarket,市集與商鋪
+dff.town.ptTaverns,酒館與神殿
+dff.town.ptStreets,街道與街角
+dff.town.ptDocks,港口與碼頭
+dff.town.ptPostFull,{town}已有{n}處巡邏崗哨。請先移除一處。
+dff.town.ptStandIn,請站在{town}的街道上再標記巡邏崗哨。
+dff.town.ptNoStreet,請走到{town}內空曠的街道上再設置巡邏崗哨。
+dff.town.ptPostSet,已在{town}設立{what}。指派士兵或小隊前往巡邏。
+dff.town.ptPostDel,已移除巡邏崗哨 #{n}。
+dff.town.ptFollowsGen,{name}正隨{gen}將軍的巡邏路線行進。
+dff.town.ptSolSet,{name}現在巡邏：{place}。
+dff.town.ptGenFull,{town}已有{n}名將軍。請先解除一名。
+dff.town.ptGenNew,{name}現已成為{town}的將軍（小隊 0/{max}）。
+dff.town.ptGenOff,{name}已被解除將軍職務，其小隊已解散。
+dff.town.ptIsGen,{name}已是將軍，不能加入其他小隊。
+dff.town.ptSqFull,{name}將軍的小隊已滿（{max}/{max}名士兵）。
+dff.town.ptSqAdd,{soldier}加入了{gen}將軍的小隊（{n}/{max}）。
+dff.town.ptSqRem,{soldier}離開了{gen}將軍的小隊。
+dff.town.ptSqPlace,{gen}將軍的小隊現在巡邏：{place}。
+dff.town.ptGenProm,{name}接管了{town}的小隊指揮權。
+dff.town.ptRoleGen,軍銜：將軍（小隊 {n}/{max}）。
+dff.town.ptRoleMem,小隊：隸屬{gen}將軍（{n}/{max}）。
+dff.town.ptRoleFree,小隊：未編入。
+dff.town.ptPatrolAt,巡邏地點：{place}。
+dff.town.ptSetPlace,設定巡邏地點（{place}）
+dff.town.ptPickSq,{gen}將軍的小隊應在哪裡巡邏？
+dff.town.ptRelieve,解除將軍職務
+dff.town.ptLeaveSq,移出{gen}將軍的小隊
+dff.town.ptMakeGen,任命為將軍
+dff.town.ptPickSol,{name}應在哪裡巡邏？
+dff.town.ptJoinSq,編入將軍的小隊
+dff.town.ptPickGen,將{name}編入哪位將軍的小隊？
+dff.town.ptHeading,巡邏與指揮
+dff.town.ptTitle,士兵巡邏與小隊
+dff.town.ptSummary,在役士兵：{s}。將軍：{g}/{gm}。自設崗哨：{p}/{pm}。
+dff.town.ptExplain,從你的士兵中任命將軍，統領最多{max}名士兵沿同一路線共同巡邏。
+dff.town.ptPlacePost,在此設立巡邏崗哨
+dff.town.ptAppoint,任命將軍
+dff.town.ptChooseGen,選擇一名士兵任命為將軍（最多統領{max}名士兵）：
+dff.town.ptGenerals,將軍與小隊
+dff.town.ptGenRow,將軍 {name}
+dff.town.ptNoGen,尚未任命任何將軍。
+dff.town.ptUnassigned,未編隊士兵（{n}）
+dff.town.ptAllInSq,所有士兵都已編入小隊。
+dff.town.ptNoSoldiers,請先在居民分頁中將居民指派為士兵。
+dff.town.ptPosts,自設巡邏崗哨
+dff.town.ptRemove,移除
+dff.town.ptSqCard,{name}將軍
+dff.town.ptGenSkill,統帥：{stars}
+dff.town.ptSqCount,小隊兵力：{n}/{max}名士兵。
+dff.town.ptSquadWord,小隊
+dff.town.ptAddSol,指派士兵（{n}/{max}）
+dff.town.ptPickSolForSq,向{gen}將軍的小隊新增士兵（{n}/{max}）：
+dff.town.ptMembers,小隊士兵（{n}/{max}）
+dff.town.ptSqEmpty,該小隊尚未指派士兵。
+dff.hall.tPatrol,巡邏
+dff.town.ptGenDead,{town}的{name}將軍陣亡了。
+dff.town.tabPatrol,巡邏
+dff.town.ptRkRecruit,新兵
+dff.town.ptRkFootman,步兵
+dff.town.ptRkCorporal,下士
+dff.town.ptRkSergeant,軍士
+dff.town.ptRkLieutenant,中尉
+dff.town.ptRkGeneral,將軍
+dff.town.ptGearBack,配發給士兵的{n}件裝備已退回你的行囊。
+dff.town.ptRkTop,{name}已達到最高軍銜。
+dff.town.ptPromoted,{name}晉升為{rank}。
+dff.town.ptRankUp,{town}的{name}升至{lv}級並晉升為{rank}！
+dff.town.ptLevelUp,{town}的{name}升至{lv}級（{rank}）。
+dff.town.ptNoPack,此處無法開啟你的行囊。
+dff.town.ptBadGear,只能向士兵配發武器、盾牌和護甲。
+dff.town.ptGearGiven,已將{item}配發給{name}。
+dff.town.ptGearTakenAll,已從{name}處收回{n}件裝備。
+dff.town.ptGearTaken,已從{name}處收回{item}。
+dff.town.ptNoWeap,你的行囊中沒有多餘的武器。
+dff.town.ptNoShield,你的行囊中沒有多餘的盾牌。
+dff.town.ptNoArmor,你的行囊中沒有多餘的護甲。
+dff.town.ptPickWeap,要將哪件武器配發給{name}？
+dff.town.ptPickShield,要將哪面盾牌配發給{name}？
+dff.town.ptPickArmor,要將哪件護甲配發給{name}？
+dff.town.ptRankLvGen,軍銜：{rank} · {lv}級（小隊 {n}/{max}）。
+dff.town.ptRankLvMem,軍銜：{rank} · {lv}級 · 隸屬{gen}將軍（{n}/{max}）。
+dff.town.ptRankLvFree,軍銜：{rank} · {lv}級 · 未編隊。
+dff.town.ptRecord,戰績：擊殺 {k} · 任務 {m}。
+dff.town.ptGearList,已配裝備：{list}。
+dff.town.ptPromoteFee,晉升為{rank}（{g}金幣）
+dff.town.ptPromoteFree,晉升為{rank}
+dff.town.ptGiveWeap,配發武器
+dff.town.ptGiveShield,配發盾牌
+dff.town.ptGiveArmor,配發護甲
+dff.town.ptTakeGear,收回全部裝備（{n}）
+dff.town.ptGearHead,武器與護甲
+dff.town.ptXpLabel,{lv}級經驗
+dff.town.ptLvMax,滿級
+dff.town.ptHierarchyLine,軍銜階層：{list}。
+dff.farm.cCabbage,高麗菜
+dff.farm.cCarrots,胡蘿蔔
+dff.farm.cPotatoes,馬鈴薯
+dff.farm.cCorn,玉米
+dff.farm.stBuySeed,在市集購買種子
+dff.farm.stWater,正在打水
+dff.farm.stPlant,在田間播種
+dff.farm.stGrow,澆水照料作物
+dff.farm.stHarvest,收割成熟作物
+dff.farm.stSell,在市集出售作物
+dff.farm.wpStage,農耕（{crop}）：{stage}。
+dff.farm.wpStock,種子：{sd} · 水：{wt} · 田畦：{pl} · 已售：{so}（{g}金）。
+dff.farm.stCropProg,作物生長（{crop}）
+dff.farm.hallLine,農夫：{f} · 已種田畦：{p} · 種子：{sd} · 水：{wt} · 已售作物：{so}（{g}金）。
+dff.farm.chronHarvest,{town}的農夫在市集收穫並售出{n}份作物，賺取了{g}金幣。
+dff.circuit.tabName,電路
+dff.circuit.toolAim,[{tool}] 對準電路節點或陷阱，再使用頂部列操作。
+dff.circuit.placed,[乙太] 已放置{name}。使用音律扳手連線。
+dff.circuit.btnLink,連線
+dff.circuit.btnToggle,開/閉
+dff.circuit.btnUnlink,斷線
+dff.circuit.btnPin,接腳A/B
+dff.circuit.btnTune,邏輯閘/頻道
+dff.circuit.btnDelay,延遲
+dff.circuit.btnInspect,檢測
+dff.circuit.beaconAlert,[乙太] 你的音律信標鳴響——電路已通電！
+dff.circuit.arcHit,[乙太] 你的鍛莫電弧擊中了一名敵人！
+dff.circuit.steamHit,[鍛莫] 你的蒸氣噴口灼傷了一名敵人！
+dff.circuit.snareHit,[音律] 你的靜滯線圈鎖住了一名敵人！
+dff.circuit.pinReset,接腳B (重置)
+dff.circuit.pinSet,接腳A (主/設定)
+dff.circuit.pinChanged,[音律扳手] 目前接線接腳：{pin}。
+dff.circuit.noTarget,[乙太] 請先對準電路裝置或陷阱。
+dff.circuit.unlinked,[音律扳手] 已從{name}斷開{count}條導線。
+dff.circuit.noWires,[音律扳手] {name}未連接任何導線。
+dff.circuit.cannotToggle,[乙太] {name}無法直接開關。
+dff.circuit.stateClosed,閉合 (通電)
+dff.circuit.stateOpen,斷開 (斷電)
+dff.circuit.toggled,[音律開關] {name}現已{state}。
+dff.circuit.notDelay,[音叉] 請對準音律延遲繼電器以調整時間。
+dff.circuit.delaySet,[音叉] {name}延遲已設為{sec}秒。
+dff.circuit.inspectLine,[探針] {name}：{state}{extra} (入{inCount} / 出{outCount}){trap}
+dff.circuit.cannotTune,[音叉] {name}沒有可調諧的音律項。
+dff.circuit.tuned,[音叉] 已將{name}調諧為{val}。
+dff.circuit.notEmitter,[音律扳手] {name}僅能接收訊號——請先選擇電源、感測器或邏輯閘。
+dff.circuit.linkStart,[音律扳手] 導線起點已固定在{name}。對準邏輯閘或陷阱連接。
+dff.circuit.linkCancel,[音律扳手] 已清除導線選擇。
+dff.circuit.tooFar,[音律扳手] 距離過遠 ({dist}公尺 > {max}公尺)。請在中間放置乙太導管或共振器。
+dff.circuit.notReceiver,[音律扳手] {name}無法接入導線。
+dff.circuit.duplicate,[音律扳手] 已與{name}連接。
+dff.circuit.wireFail,[音律扳手] 無法連接到{name}。
+dff.circuit.wired,[音律扳手] 已連接：{from} → {to} ({pin})。
+dff.circuit.tabStatus,乙太電路網：{nodes}節點 ({on}通電) · {wires}導線
+dff.circuit.toolWrench,音律扳手 (連線 / 開關)
+dff.circuit.toolFork,音叉 (切換邏輯閘 / 頻道)
+dff.circuit.toolProbe,電路探針 (檢測)
+dff.circuit.quickOpen,斷開電路：{name}
+dff.circuit.quickClose,閉合電路：{name}
+dff.circuit.quickTune,調諧附近：{name}
+dff.circuit.noneOwned,背包中無乙太元件——可在雜貨店購買或主控台輸入：circuit kit
+dff.circuit.buildRestricted,[建造] 建造模式僅允許放置營地物品、陷阱與鍛莫乙太電路。

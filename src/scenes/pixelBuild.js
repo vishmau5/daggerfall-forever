@@ -1014,6 +1014,7 @@ export function createPixelBuild(host) {
           carriedOf: (day) => livingCarriedOf(livingTown, day),   // LW16: the word carried in from the towns about
           tripsOf: (day) => livingTripsOf(livingTown, day), armOf: livingArmOf, flatOf: livingFlatOf,   // LW3: its travellers away and armed, its visitors - LW-LOOKS: its still pictures
           workOf: (res) => host.townWorkOf?.(`${px},${py}`, res.id) ?? null,   // TOWN-POLITICS: the work a lord gave them
+          peopled: () => host.townPeopled?.(`${px},${py}`) ?? 1,   // THE ANNALS
           autonomyOf: (res, day) => host.townAutonomyOf?.(`${px},${py}`, res, day) ?? null,   // NPC-AUTONOMY: reactive needs, goals, families & migration
           familyNews: (t) => host.legacyHost?.newsFor(livingTown.mapId, t) ?? null,   // LEGACY6: what the town says of the line
           // CHAP5b (Chapters-Arc 9): a guild's chapter here off the sheet the tab holds - its band, its guild named - for

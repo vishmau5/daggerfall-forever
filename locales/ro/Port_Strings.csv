@@ -13602,3 +13602,163 @@ dff.autonomy.estateCount,Familii rezidente: {n} din {m}
 dff.autonomy.estateInvite,Invită o familie de coloniști ({g} aur)
 dff.autonomy.estateCollect,Colectează aurul meșteșugăresc al familiilor ({g} aur)
 dff.autonomy.estateRow,Casa {house} — {jobs}
+dff.town.ptPostN,Post de patrulă #{n}
+dff.town.ptAll,Întregul oraș
+dff.town.ptGates,Porțile orașului
+dff.town.ptSquare,Piața orașului
+dff.town.ptMarket,Piață și prăvălii
+dff.town.ptTaverns,Taverne și temple
+dff.town.ptStreets,Străzi și colțuri
+dff.town.ptDocks,Port și docuri
+dff.town.ptPostFull,{town} are deja {n} posturi de patrulă. Elimină unul mai întâi.
+dff.town.ptStandIn,Stai pe străzile din {town} pentru a marca un post de patrulă.
+dff.town.ptNoStreet,Pășește pe o stradă liberă din {town} pentru a așeza un post de patrulă.
+dff.town.ptPostSet,{what} așezat în {town}. Desemnează un soldat sau un pluton să-l patruleze.
+dff.town.ptPostDel,Postul de patrulă #{n} a fost eliminat.
+dff.town.ptFollowsGen,{name} urmează ruta de patrulă a generalului {gen}.
+dff.town.ptSolSet,{name} patrulează acum: {place}.
+dff.town.ptGenFull,{town} are deja {n} generali. Eliberează unul mai întâi.
+dff.town.ptGenNew,{name} este acum general al orașului {town} (pluton 0/{max}).
+dff.town.ptGenOff,{name} a fost eliberat din funcția de general. Plutonul se desființează.
+dff.town.ptIsGen,{name} este deja general și nu poate intra în alt pluton.
+dff.town.ptSqFull,Plutonul generalului {name} este plin ({max}/{max} soldați).
+dff.town.ptSqAdd,{soldier} intră în plutonul generalului {gen} ({n}/{max}).
+dff.town.ptSqRem,{soldier} părăsește plutonul generalului {gen}.
+dff.town.ptSqPlace,Plutonul generalului {gen} patrulează acum: {place}.
+dff.town.ptGenProm,{name} preia comanda plutonului în {town}.
+dff.town.ptRoleGen,Rang: General (pluton {n}/{max}).
+dff.town.ptRoleMem,Pluton: sub generalul {gen} ({n}/{max}).
+dff.town.ptRoleFree,Pluton: nerepartizat.
+dff.town.ptPatrolAt,Loc de patrulă: {place}.
+dff.town.ptSetPlace,Stabilește locul de patrulă ({place})
+dff.town.ptPickSq,Unde să patruleze plutonul generalului {gen}?
+dff.town.ptRelieve,Eliberează din funcția de general
+dff.town.ptLeaveSq,Scoate din plutonul generalului {gen}
+dff.town.ptMakeGen,Numește general
+dff.town.ptPickSol,Unde să patruleze {name}?
+dff.town.ptJoinSq,Repartizează la plutonul unui general
+dff.town.ptPickGen,La plutonul cărui general îl repartizezi pe {name}?
+dff.town.ptHeading,Patrulă și comandă
+dff.town.ptTitle,Patrule de soldați și plutoane
+dff.town.ptSummary,Soldați repartizați: {s}. Generali: {g} din {gm}. Posturi proprii: {p} din {pm}.
+dff.town.ptExplain,Numește un general dintre soldații tăi pentru a conduce un pluton de până la {max} soldați pe aceeași rută.
+dff.town.ptPlacePost,Așază post de patrulă aici
+dff.town.ptAppoint,Numește un general
+dff.town.ptChooseGen,Alege un soldat pentru a-l numi general (conduce până la {max} soldați):
+dff.town.ptGenerals,Generali și plutoane
+dff.town.ptGenRow,Gen. {name}
+dff.town.ptNoGen,Niciun general numit încă.
+dff.town.ptUnassigned,Soldați nerepartizați ({n})
+dff.town.ptAllInSq,Toți soldații sunt într-un pluton.
+dff.town.ptNoSoldiers,Desemnează mai întâi locuitori ca soldați în fila Locuitori.
+dff.town.ptPosts,Posturi de patrulă proprii
+dff.town.ptRemove,Elimină
+dff.town.ptSqCard,Generalul {name}
+dff.town.ptGenSkill,Conducere: {stars}
+dff.town.ptSqCount,Efectivul plutonului: {n} din {max} soldați.
+dff.town.ptSquadWord,Pluton
+dff.town.ptAddSol,Repartizează soldat ({n}/{max})
+dff.town.ptPickSolForSq,Adaugă un soldat în plutonul generalului {gen} ({n}/{max}):
+dff.town.ptMembers,Soldații plutonului ({n}/{max})
+dff.town.ptSqEmpty,Niciun soldat repartizat încă acestui pluton.
+dff.hall.tPatrol,Patrule
+dff.town.ptGenDead,Generalul {name} din {town} a căzut.
+dff.town.tabPatrol,Patrule
+dff.town.ptRkRecruit,Recrut
+dff.town.ptRkFootman,Pedestraș
+dff.town.ptRkCorporal,Caporal
+dff.town.ptRkSergeant,Sergent
+dff.town.ptRkLieutenant,Locotenent
+dff.town.ptRkGeneral,General
+dff.town.ptGearBack,{n} piese de echipament oferite soldaților au fost returnate în rucsacul tău.
+dff.town.ptRkTop,{name} deține deja cel mai înalt rang.
+dff.town.ptPromoted,{name} este promovat la rangul de {rank}.
+dff.town.ptRankUp,{name} din {town} a atins nivelul {lv} și a fost promovat {rank}!
+dff.town.ptLevelUp,{name} din {town} a atins nivelul {lv} ({rank}).
+dff.town.ptNoPack,Rucsacul tău nu este disponibil aici.
+dff.town.ptBadGear,"Soldaților li se pot oferi doar arme, scuturi și armuri."
+dff.town.ptGearGiven,Ai oferit {item} lui {name}.
+dff.town.ptGearTakenAll,Ai luat înapoi {n} piese de echipament de la {name}.
+dff.town.ptGearTaken,Ai luat înapoi {item} de la {name}.
+dff.town.ptNoWeap,Nu ai arme de rezervă în rucsac.
+dff.town.ptNoShield,Nu ai scuturi de rezervă în rucsac.
+dff.town.ptNoArmor,Nu ai armuri de rezervă în rucsac.
+dff.town.ptPickWeap,Ce armă îi oferi lui {name}?
+dff.town.ptPickShield,Ce scut îi oferi lui {name}?
+dff.town.ptPickArmor,Ce piesă de armură îi oferi lui {name}?
+dff.town.ptRankLvGen,Rang: {rank} · Niv. {lv} (pluton {n}/{max}).
+dff.town.ptRankLvMem,Rang: {rank} · Niv. {lv} · sub generalul {gen} ({n}/{max}).
+dff.town.ptRankLvFree,Rang: {rank} · Niv. {lv} · nerepartizat.
+dff.town.ptRecord,Activitate: {k} inamici învinși · {m} misiuni.
+dff.town.ptGearList,Echipament: {list}.
+dff.town.ptPromoteFee,Promovează la {rank} ({g} aur)
+dff.town.ptPromoteFree,Promovează la {rank}
+dff.town.ptGiveWeap,Oferă armă
+dff.town.ptGiveShield,Oferă scut
+dff.town.ptGiveArmor,Oferă armură
+dff.town.ptTakeGear,Ia înapoi tot echipamentul ({n})
+dff.town.ptGearHead,Armă și armură
+dff.town.ptXpLabel,EXP nivel {lv}
+dff.town.ptLvMax,MAX
+dff.town.ptHierarchyLine,Ierarhie: {list}.
+dff.farm.cCabbage,Varză
+dff.farm.cCarrots,Morcovi
+dff.farm.cPotatoes,Cartofi
+dff.farm.cCorn,Porumb
+dff.farm.stBuySeed,Cumpără semințe de la piață
+dff.farm.stWater,Aduce apă
+dff.farm.stPlant,Seamănă pe câmp
+dff.farm.stGrow,Udă și îngrijește culturile
+dff.farm.stHarvest,Recoltează culturile coapte
+dff.farm.stSell,Vinde recolta la piață
+dff.farm.wpStage,Agricultură ({crop}): {stage}.
+dff.farm.wpStock,Semințe: {sd} · Apă: {wt} · Loturi: {pl} · Vândute: {so} ({g}a).
+dff.farm.stCropProg,Creștere recoltă ({crop})
+dff.farm.hallLine,Fermieri: {f} · Loturi semănate: {p} · Semințe: {sd} · Apă: {wt} · Recolte vândute: {so} ({g}a).
+dff.farm.chronHarvest,Fermierii din {town} au recoltat și vândut la piață {n} culturi pentru {g} aur.
+dff.circuit.tabName,Circuite
+dff.circuit.toolAim,[{tool}] Țintește un nod de circuit sau o capcană și folosește bara de sus.
+dff.circuit.placed,[Aetherium] Ai plasat {name}. Conectează-l cu Cheia Tonală.
+dff.circuit.btnLink,Conectează
+dff.circuit.btnToggle,Desch./Înch.
+dff.circuit.btnUnlink,Deconect.
+dff.circuit.btnPin,Pin A/B
+dff.circuit.btnTune,Poartă/Canal
+dff.circuit.btnDelay,Întârziere
+dff.circuit.btnInspect,Inspectează
+dff.circuit.beaconAlert,[Aetherium] Farul tău tonal sună — circuit alimentat!
+dff.circuit.arcHit,[Aetherium] Arcul de șoc Dwemer lovește un inamic!
+dff.circuit.steamHit,[Dwemer] Supapa de abur arde un inamic!
+dff.circuit.snareHit,[Tonal] Bobina de stază imobilizează un inamic!
+dff.circuit.pinReset,Pin B (Reset)
+dff.circuit.pinSet,Pin A (Princ./Set)
+dff.circuit.pinChanged,[Cheia Tonală] Pin activ de fir: {pin}.
+dff.circuit.noTarget,[Aetherium] Țintește mai întâi un dispozitiv sau o capcană.
+dff.circuit.unlinked,[Cheia Tonală] Deconectate {count} conductă(e) de la {name}.
+dff.circuit.noWires,[Cheia Tonală] {name} nu are conducte conectate.
+dff.circuit.cannotToggle,[Aetherium] {name} nu poate fi comutat direct.
+dff.circuit.stateClosed,ÎNCHIS (Alimentat)
+dff.circuit.stateOpen,DESCHIS (Nealimentat)
+dff.circuit.toggled,[Întrerupător Tonal] {name} este acum {state}.
+dff.circuit.notDelay,[Diapazon] Țintește un releu de întârziere tonală.
+dff.circuit.delaySet,[Diapazon] Întârzierea pentru {name} setată la {sec}s.
+dff.circuit.inspectLine,[Sondă] {name}: {state}{extra} (In {inCount} / Out {outCount}){trap}
+dff.circuit.cannotTune,[Diapazon] {name} nu are reglaj tonal.
+dff.circuit.tuned,[Diapazon] {name} acordat la {val}.
+dff.circuit.notEmitter,"[Cheia Tonală] {name} doar primește — alege sursă, senzor sau poartă."
+dff.circuit.linkStart,[Cheia Tonală] Conductă ancorată la {name}. Țintește o poartă sau capcană.
+dff.circuit.linkCancel,[Cheia Tonală] Legarea conductei a fost anulată.
+dff.circuit.tooFar,[Cheia Tonală] Prea departe ({dist}m > {max}m). Pune o conductă sau un rezonator între ele.
+dff.circuit.notReceiver,[Cheia Tonală] {name} nu poate primi conducte.
+dff.circuit.duplicate,[Cheia Tonală] Deja conectat la {name}.
+dff.circuit.wireFail,[Cheia Tonală] Nu s-a putut conecta {name}.
+dff.circuit.wired,[Cheia Tonală] Legat: {from} → {to} ({pin}).
+dff.circuit.tabStatus,Rețea Aetherium: {nodes} noduri ({on} active) · {wires} conducte
+dff.circuit.toolWrench,Cheie Tonală (Conectare / Comutare)
+dff.circuit.toolFork,Diapazon (Poartă logică / Canal)
+dff.circuit.toolProbe,Sondă de circuit (Inspectează)
+dff.circuit.quickOpen,Deschide circuit: {name}
+dff.circuit.quickClose,Închide circuit: {name}
+dff.circuit.quickTune,Acordează apropiat: {name}
+dff.circuit.noneOwned,Fără piese Aetherium — cumpără din magazin sau consolă: circuit kit
+dff.circuit.buildRestricted,"[Construcție] Modul de construcție permite doar echipament de tabără, capcane și circuite dwemer cu aetherium."

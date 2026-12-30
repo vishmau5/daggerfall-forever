@@ -89,10 +89,20 @@ export function createTownHall(c) {
       const caravanLines = sup.caravans?.length
         ? sup.caravans.map((/** @type {any} */ cv) => t('dff.autonomy.cvLine', '{from} -> {to}: {n} {what} (arrives day {d})', { from: cv.fromName, to: cv.toName, n: cv.qty, what: c.goodName(cv.good).toLowerCase(), d: cv.arriveDay }))
         : [t('dff.autonomy.cvNone', 'No supply caravans currently on the road for this settlement.')];
+      const farmLines = sup.farms && sup.farms.farmers > 0
+        ? [t('dff.farm.hallLine', 'Farmers: {f} · Planted plots: {p} · Seeds: {sd} · Water: {wt} · Crops sold: {so} ({g}g).', {
+          f: sup.farms.farmers,
+          p: sup.farms.plantedPlots,
+          sd: sup.farms.seedsHeld,
+          wt: sup.farms.waterHeld,
+          so: sup.farms.soldTotal,
+          g: sup.farms.earnedGold,
+        })]
+        : [];
       out.push({
         type: 'group',
         items: [
-          { type: 'text', h: t('dff.autonomy.hSupply', 'Buy Orders & Caravans'), lines: [...(sup.buyOrders.length ? [] : [t('dff.autonomy.boNone', 'Local stockpiles are steady — no urgent buy orders.')]), ...caravanLines] },
+          { type: 'text', h: t('dff.autonomy.hSupply', 'Buy Orders & Caravans'), lines: [...(sup.buyOrders.length ? [] : [t('dff.autonomy.boNone', 'Local stockpiles are steady — no urgent buy orders.')]), ...caravanLines, ...farmLines] },
           ...(orderItems.length ? [{ type: 'acts', items: orderItems }] : []),
         ],
       });
@@ -108,9 +118,10 @@ export function createTownHall(c) {
   }
   const ledger = {
     closed() { c.window(null); },
-    tabs: () => [{ id: 'folk', label: t('dff.hall.tFolk', 'People') }, { id: 'work', label: t('dff.hall.tWork', 'Work') }, { id: 'goods', label: t('dff.hall.tGoods', 'Resources') }, { id: 'defence', label: t('dff.hall.tDef', 'Defences') }],
+    tabs: () => [{ id: 'folk', label: t('dff.hall.tFolk', 'People') }, { id: 'patrol', label: t('dff.hall.tPatrol', 'Patrols') }, { id: 'work', label: t('dff.hall.tWork', 'Work') }, { id: 'goods', label: t('dff.hall.tGoods', 'Resources') }, { id: 'defence', label: t('dff.hall.tDef', 'Defences') }],
     view(/** @type {string} */ tab, /** @type {string|null} */ picked) {
       const key = /** @type {string} */ (k), p = place(key), head = { title: t('dff.hall.title', '{town} town hall', { town: p.name }), sub: `${KIND(p)}, ${t('dff.hall.lord', 'lord: {name}', { name: c.lordWord(key) })}`, picked: /** @type {string|null} */ (null) };
+      if (tab === 'patrol') { const x = workers.patrolView(key, picked); return { ...head, picked: x.picked, blocks: x.blocks }; }
       if (tab === 'work') return { ...head, blocks: work(key) };
       if (tab === 'goods') return { ...head, blocks: goods(key) };
       if (tab === 'defence') return { ...head, blocks: defence(key) };

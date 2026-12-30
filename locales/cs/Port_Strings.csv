@@ -13602,3 +13602,163 @@ dff.autonomy.estateCount,Usazené rodiny: {n} z {m}
 dff.autonomy.estateInvite,Pozvat rodinu osadníků ({g} zlata)
 dff.autonomy.estateCollect,Vybrat řemeslné zlato rodin ({g} zlata)
 dff.autonomy.estateRow,Rod {house} — {jobs}
+dff.town.ptPostN,Hlídací stanoviště #{n}
+dff.town.ptAll,Celé město
+dff.town.ptGates,Městské brány
+dff.town.ptSquare,Náměstí
+dff.town.ptMarket,Tržiště a obchody
+dff.town.ptTaverns,Krčmy a chrámy
+dff.town.ptStreets,Ulice a nároží
+dff.town.ptDocks,Přístav a doky
+dff.town.ptPostFull,{town} už má {n} hlídacích stanovišť. Nejprve jedno odstraň.
+dff.town.ptStandIn,"Postav se do ulic {town}, abys vyznačil hlídací stanoviště."
+dff.town.ptNoStreet,Vstup na volnou ulici v {town} pro umístění hlídacího stanoviště.
+dff.town.ptPostSet,{what} umístěno v {town}. Přiřaď vojáka nebo oddíl k hlídkování.
+dff.town.ptPostDel,Hlídací stanoviště #{n} odstraněno.
+dff.town.ptFollowsGen,{name} sleduje hlídkovou trasu generála {gen}.
+dff.town.ptSolSet,{name} nyní hlídkuje: {place}.
+dff.town.ptGenFull,{town} už má {n} generálů. Nejprve jednoho odvolej.
+dff.town.ptGenNew,{name} je nyní generálem {town} (oddíl 0/{max}).
+dff.town.ptGenOff,{name} byl odvolán z funkce generála. Oddíl se rozpouští.
+dff.town.ptIsGen,{name} je už generál a nemůže vstoupit do jiného oddílu.
+dff.town.ptSqFull,Oddíl generála {name} je plný ({max}/{max} vojáků).
+dff.town.ptSqAdd,{soldier} se připojuje k oddílu generála {gen} ({n}/{max}).
+dff.town.ptSqRem,{soldier} opouští oddíl generála {gen}.
+dff.town.ptSqPlace,Oddíl generála {gen} nyní hlídkuje: {place}.
+dff.town.ptGenProm,{name} přebírá velení oddílu v {town}.
+dff.town.ptRoleGen,Hodnost: Generál (oddíl {n}/{max}).
+dff.town.ptRoleMem,Oddíl: pod generálem {gen} ({n}/{max}).
+dff.town.ptRoleFree,Oddíl: nepřiřazen.
+dff.town.ptPatrolAt,Místo hlídky: {place}.
+dff.town.ptSetPlace,Nastavit místo hlídky ({place})
+dff.town.ptPickSq,Kde má hlídkovat oddíl generála {gen}?
+dff.town.ptRelieve,Odvolat z funkce generála
+dff.town.ptLeaveSq,Odebrat z oddílu generála {gen}
+dff.town.ptMakeGen,Jmenovat generálem
+dff.town.ptPickSol,Kde má hlídkovat {name}?
+dff.town.ptJoinSq,Přiřadit k oddílu generála
+dff.town.ptPickGen,Ke kterému generálovi přiřadit {name}?
+dff.town.ptHeading,Hlídky a velení
+dff.town.ptTitle,Hlídky vojáků a oddíly
+dff.town.ptSummary,Přiřazení vojáci: {s}. Generálové: {g} z {gm}. Vlastní stanoviště: {p} z {pm}.
+dff.town.ptExplain,"Jmenuj generála ze svých vojáků, aby velel oddílu až {max} vojáků na společné hlídkové trase."
+dff.town.ptPlacePost,Umístit hlídací stanoviště zde
+dff.town.ptAppoint,Jmenovat generála
+dff.town.ptChooseGen,Vyber vojáka k jmenování generálem (velí až {max} vojákům):
+dff.town.ptGenerals,Generálové a oddíly
+dff.town.ptGenRow,Gen. {name}
+dff.town.ptNoGen,Zatím nebyl jmenován žádný generál.
+dff.town.ptUnassigned,Nepřiřazení vojáci ({n})
+dff.town.ptAllInSq,Každý voják je v oddílu.
+dff.town.ptNoSoldiers,Nejprve přiřaď obyvatele jako vojáky v záložce Obyvatelé.
+dff.town.ptPosts,Vlastní hlídací stanoviště
+dff.town.ptRemove,Odstranit
+dff.town.ptSqCard,Generál {name}
+dff.town.ptGenSkill,Velení: {stars}
+dff.town.ptSqCount,Síla oddílu: {n} z {max} vojáků.
+dff.town.ptSquadWord,Oddíl
+dff.town.ptAddSol,Přiřadit vojáka ({n}/{max})
+dff.town.ptPickSolForSq,Přidat vojáka do oddílu generála {gen} ({n}/{max}):
+dff.town.ptMembers,Vojáci v oddílu ({n}/{max})
+dff.town.ptSqEmpty,Do tohoto oddílu zatím nebyl přiřazen žádný voják.
+dff.hall.tPatrol,Hlídky
+dff.town.ptGenDead,Generál {name} z {town} padl.
+dff.town.tabPatrol,Hlídky
+dff.town.ptRkRecruit,Rekrut
+dff.town.ptRkFootman,Pěšák
+dff.town.ptRkCorporal,Desátník
+dff.town.ptRkSergeant,Seržant
+dff.town.ptRkLieutenant,Poručík
+dff.town.ptRkGeneral,Generál
+dff.town.ptGearBack,{n} kusů darované výbavy vojáků bylo vráceno do tvého batohu.
+dff.town.ptRkTop,{name} již drží nejvyšší hodnost.
+dff.town.ptPromoted,{name} byl povýšen na hodnost {rank}.
+dff.town.ptRankUp,{name} z {town} dosáhl úrovně {lv} a byl povýšen na {rank}!
+dff.town.ptLevelUp,{name} z {town} dosáhl úrovně {lv} ({rank}).
+dff.town.ptNoPack,Tvůj batoh zde není dostupný.
+dff.town.ptBadGear,"Vojákům lze předat pouze zbraně, štíty a zbroj."
+dff.town.ptGearGiven,Předal jsi {item} vojákovi {name}.
+dff.town.ptGearTakenAll,Vzal jsi zpět {n} kusů výbavy od {name}.
+dff.town.ptGearTaken,Vzal jsi zpět {item} od {name}.
+dff.town.ptNoWeap,V batohu nemáš žádné náhradní zbraně.
+dff.town.ptNoShield,V batohu nemáš žádné náhradní štíty.
+dff.town.ptNoArmor,V batohu nemáš žádnou náhradní zbroj.
+dff.town.ptPickWeap,Jakou zbraň předat vojákovi {name}?
+dff.town.ptPickShield,Jaký štít předat vojákovi {name}?
+dff.town.ptPickArmor,Jaký kus zbroje předat vojákovi {name}?
+dff.town.ptRankLvGen,Hodnost: {rank} · Úr. {lv} (oddíl {n}/{max}).
+dff.town.ptRankLvMem,Hodnost: {rank} · Úr. {lv} · pod generálem {gen} ({n}/{max}).
+dff.town.ptRankLvFree,Hodnost: {rank} · Úr. {lv} · bez oddílu.
+dff.town.ptRecord,Záznam: {k} zabití · {m} misí.
+dff.town.ptGearList,Výbava: {list}.
+dff.town.ptPromoteFee,Povýšit na {rank} ({g} zlata)
+dff.town.ptPromoteFree,Povýšit na {rank}
+dff.town.ptGiveWeap,Předat zbraň
+dff.town.ptGiveShield,Předat štít
+dff.town.ptGiveArmor,Předat zbroj
+dff.town.ptTakeGear,Vzít zpět veškerou výbavu ({n})
+dff.town.ptGearHead,Zbraň a zbroj
+dff.town.ptXpLabel,Zkušenosti úr. {lv}
+dff.town.ptLvMax,MAX
+dff.town.ptHierarchyLine,Hierarchie: {list}.
+dff.farm.cCabbage,Zelí
+dff.farm.cCarrots,Mrkev
+dff.farm.cPotatoes,Brambory
+dff.farm.cCorn,Kukuřice
+dff.farm.stBuySeed,Kupuje semena na trhu
+dff.farm.stWater,Nabírá vodu
+dff.farm.stPlant,Sází semena na poli
+dff.farm.stGrow,Zalévá a pečuje o plodiny
+dff.farm.stHarvest,Sklízí zralou úrodu
+dff.farm.stSell,Prodává úrodu na trhu
+dff.farm.wpStage,Zemědělství ({crop}): {stage}.
+dff.farm.wpStock,Semena: {sd} · Voda: {wt} · Záhony: {pl} · Prodáno: {so} ({g} zl.).
+dff.farm.stCropProg,Růst plodin ({crop})
+dff.farm.hallLine,Rolníci: {f} · Osázené záhony: {p} · Semena: {sd} · Voda: {wt} · Prodaná úroda: {so} ({g} zl.).
+dff.farm.chronHarvest,Rolníci v {town} sklidili a prodali na trhu {n} plodin za {g} zlata.
+dff.circuit.tabName,Obvody
+dff.circuit.toolAim,[{tool}] Zamiřte na uzel obvodu nebo past a použijte horní lištu.
+dff.circuit.placed,[Aetherium] Umístěno: {name}. Propojte tonálním klíčem.
+dff.circuit.btnLink,Propojit
+dff.circuit.btnToggle,Otevřít/Zavřít
+dff.circuit.btnUnlink,Odpojit
+dff.circuit.btnPin,Kolík A/B
+dff.circuit.btnTune,Hradlo/Kanál
+dff.circuit.btnDelay,Zpoždění
+dff.circuit.btnInspect,Prověřit
+dff.circuit.beaconAlert,[Aetherium] Tonální maják zvoní — obvod je pod proudem!
+dff.circuit.arcHit,[Aetherium] Dwemerský výboj zasáhl nepřítele!
+dff.circuit.steamHit,[Dwemer] Parní ventil opařil nepřítele!
+dff.circuit.snareHit,[Tonální] Stázová cívka znehybnila nepřítele!
+dff.circuit.pinReset,Kolík B (Reset)
+dff.circuit.pinSet,Kolík A (Hlavní/Set)
+dff.circuit.pinChanged,[Tonální klíč] Aktivní kolík vodiče: {pin}.
+dff.circuit.noTarget,[Aetherium] Nejprve zamiřte na prvek obvodu nebo past.
+dff.circuit.unlinked,[Tonální klíč] Odpojeno {count} vodič(ů) od {name}.
+dff.circuit.noWires,[Tonální klíč] K {name} nejsou připojeny žádné vodiče.
+dff.circuit.cannotToggle,[Aetherium] {name} nelze přepnout přímo.
+dff.circuit.stateClosed,UZAVŘENO (Napájeno)
+dff.circuit.stateOpen,OTEVŘENO (Bez napětí)
+dff.circuit.toggled,[Tonální spínač] {name} je nyní {state}.
+dff.circuit.notDelay,[Ladička] Zamiřte na zpožďovací relé pro změnu času.
+dff.circuit.delaySet,[Ladička] Zpoždění {name} nastaveno na {sec}s.
+dff.circuit.inspectLine,[Sonda] {name}: {state}{extra} (Vst {inCount} / Výst {outCount}){trap}
+dff.circuit.cannotTune,[Ladička] {name} nemá žádné tonální ladění.
+dff.circuit.tuned,[Ladička] {name} naladěno na {val}.
+dff.circuit.notEmitter,"[Tonální klíč] {name} pouze přijímá — zvolte zdroj, snímač nebo hradlo."
+dff.circuit.linkStart,[Tonální klíč] Vodič ukotven u {name}. Zamiřte na hradlo nebo past.
+dff.circuit.linkCancel,[Tonální klíč] Propojování vodiče zrušeno.
+dff.circuit.tooFar,[Tonální klíč] Příliš daleko ({dist}m > {max}m). Vložte vodič nebo rezonátor.
+dff.circuit.notReceiver,[Tonální klíč] {name} nemůže přijímat vodič.
+dff.circuit.duplicate,[Tonální klíč] Již propojeno s {name}.
+dff.circuit.wireFail,[Tonální klíč] Nelze propojit {name}.
+dff.circuit.wired,[Tonální klíč] Propojeno: {from} → {to} ({pin}).
+dff.circuit.tabStatus,Síť Aetheria: {nodes} uzlů ({on} aktiv.) · {wires} vodičů
+dff.circuit.toolWrench,Tonální klíč (Propojit / Přepnout)
+dff.circuit.toolFork,Ladička (Logické hradlo / Kanál)
+dff.circuit.toolProbe,Obvodová sonda (Prověřit)
+dff.circuit.quickOpen,Otevřít obvod: {name}
+dff.circuit.quickClose,Uzavřít obvod: {name}
+dff.circuit.quickTune,Naladit poblíž: {name}
+dff.circuit.noneOwned,Žádné díly Aetheria — kupte v obchodě nebo konzole: circuit kit
+dff.circuit.buildRestricted,"[Stavba] Režim stavby povoluje pouze táborové vybavení, pasti a dwemerské aetheriové obvody."

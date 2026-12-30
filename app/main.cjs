@@ -2009,6 +2009,7 @@ function runLauncher() {
     startRechecks();
   }
   if (savedDir) judgeSaved(launcher, savedDir);
+  startLauncherLanFinder();
   advanceLauncher();
 }
 
@@ -2141,6 +2142,27 @@ ipcMain.on('dagger:gpu-trail', (e, trail) => {
 // 127.0.0.1 to a friend's host. Either way the game page is told the address (dagger:private-server) and a local
 // character it loads plays online there - never on the main servers.
 let priv = null;   // { url, stop, timer } while hosting or joined
+let lanFinder = null;   // cross-platform UDP LAN world discovery while launcher is open
+function stopLauncherLanFinder() {
+  if (!lanFinder) return;
+  try { lanFinder.stop(); } catch { /* ignore */ }
+  lanFinder = null;
+}
+function startLauncherLanFinder() {
+  if (lanFinder) return;
+  privateHost().then((host) => {
+    if (!launcher?.win || launcher.win.isDestroyed() || lanFinder) return;
+    if (typeof host?.startLanFinder !== 'function') return;
+    lanFinder = host.startLanFinder({
+      onChange: (worlds) => {
+        if (launcher?.win && !launcher.win.isDestroyed()) {
+          launcherDispatch({ type: 'lan-worlds', worlds });
+        }
+      },
+    });
+    launcher.win.once('closed', stopLauncherLanFinder);
+  }).catch(() => { /* non-fatal if host module unavailable */ });
+}
 let hostingStore = null;   // the pinned release's game (lib/hostingPin.cjs), opened on the first Host or Join
 let servingStore = null;   // the store dagger:// serves while a private server runs: the pin's, or null for the app's
 /** The pinned release's game, fetched once into its own folder - or null when nothing is pinned or the app plays it. */
@@ -2214,7 +2236,7 @@ async function privateAct(action, arg) {
     privateTell({ status: 'failed', error: e?.code === 'EADDRINUSE' ? 'Port 7777 is already in use on this PC. Is another server running?' : `Could not start: ${e?.message ?? e}` });
   }
 }
-app.on('will-quit', () => { void privateStop(); });
+app.on('will-quit', () => { stopLauncherLanFinder(); void privateStop(); });
 // the game page asks once, as it boots (app/preload.cjs): the address its online play goes to, or null for the main servers
 ipcMain.on('dagger:private-server', (e) => { e.returnValue = priv ? { url: priv.url } : null; });
 

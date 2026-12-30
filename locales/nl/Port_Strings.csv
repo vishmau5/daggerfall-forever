@@ -13602,3 +13602,163 @@ dff.autonomy.estateCount,Woonachtige families: {n} van {m}
 dff.autonomy.estateInvite,Nodig kolonistenfamilie uit ({g} goud)
 dff.autonomy.estateCollect,Haal ambachtsgoud van families op ({g} goud)
 dff.autonomy.estateRow,Huis {house} — {jobs}
+dff.town.ptPostN,Patrouillepost #{n}
+dff.town.ptAll,Hele stad
+dff.town.ptGates,Stadspoorten
+dff.town.ptSquare,Stadsplein
+dff.town.ptMarket,Markt en winkels
+dff.town.ptTaverns,Taveernes en tempels
+dff.town.ptStreets,Straten en hoeken
+dff.town.ptDocks,Haven en kades
+dff.town.ptPostFull,{town} heeft al {n} patrouilleposten. Verwijder er eerst een.
+dff.town.ptStandIn,Ga in de straten van {town} staan om een patrouillepost aan te wijzen.
+dff.town.ptNoStreet,Stap op een vrije straat in {town} om een patrouillepost te plaatsen.
+dff.town.ptPostSet,{what} geplaatst in {town}. Wijs een soldaat of vendel toe om er te patrouilleren.
+dff.town.ptPostDel,Patrouillepost #{n} verwijderd.
+dff.town.ptFollowsGen,{name} volgt de patrouilleroute van generaal {gen}.
+dff.town.ptSolSet,{name} patrouilleert nu: {place}.
+dff.town.ptGenFull,{town} heeft al {n} generaals. Onthef er eerst een.
+dff.town.ptGenNew,{name} is nu generaal van {town} (vendel 0/{max}).
+dff.town.ptGenOff,{name} is als generaal ontheven. Het vendel wordt ontbonden.
+dff.town.ptIsGen,{name} is al generaal en kan niet bij een ander vendel dienen.
+dff.town.ptSqFull,Het vendel van generaal {name} is vol ({max}/{max} soldaten).
+dff.town.ptSqAdd,{soldier} voegt zich bij het vendel van generaal {gen} ({n}/{max}).
+dff.town.ptSqRem,{soldier} verlaat het vendel van generaal {gen}.
+dff.town.ptSqPlace,Het vendel van generaal {gen} patrouilleert nu: {place}.
+dff.town.ptGenProm,{name} neemt het bevel over het vendel in {town} over.
+dff.town.ptRoleGen,Rang: Generaal (vendel {n}/{max}).
+dff.town.ptRoleMem,Vendel: onder generaal {gen} ({n}/{max}).
+dff.town.ptRoleFree,Vendel: niet ingedeeld.
+dff.town.ptPatrolAt,Patrouilleplek: {place}.
+dff.town.ptSetPlace,Patrouilleplek kiezen ({place})
+dff.town.ptPickSq,Waar moet het vendel van generaal {gen} patrouilleren?
+dff.town.ptRelieve,Als generaal ontheffen
+dff.town.ptLeaveSq,Uit het vendel van generaal {gen} halen
+dff.town.ptMakeGen,Tot generaal benoemen
+dff.town.ptPickSol,Waar moet {name} patrouilleren?
+dff.town.ptJoinSq,Indelen bij het vendel van een generaal
+dff.town.ptPickGen,Bij welk vendel wil je {name} indelen?
+dff.town.ptHeading,Patrouille en bevel
+dff.town.ptTitle,Soldatenpatrouilles en vendels
+dff.town.ptSummary,Ingedeelde soldaten: {s}. Generaals: {g} van {gm}. Eigen posten: {p} van {pm}.
+dff.town.ptExplain,Benoem een generaal uit je soldaten om een vendel van maximaal {max} soldaten op een gezamenlijke route te leiden.
+dff.town.ptPlacePost,Patrouillepost hier plaatsen
+dff.town.ptAppoint,Generaal benoemen
+dff.town.ptChooseGen,Kies een soldaat om tot generaal te benoemen (leidt tot {max} soldaten):
+dff.town.ptGenerals,Generaals en vendels
+dff.town.ptGenRow,Gen. {name}
+dff.town.ptNoGen,Nog geen generaals benoemd.
+dff.town.ptUnassigned,Niet-ingedeelde soldaten ({n})
+dff.town.ptAllInSq,Elke soldaat zit in een vendel.
+dff.town.ptNoSoldiers,Wijs eerst inwoners als soldaat aan op het tabblad Inwoners.
+dff.town.ptPosts,Eigen patrouilleposten
+dff.town.ptRemove,Verwijderen
+dff.town.ptSqCard,Generaal {name}
+dff.town.ptGenSkill,Leiderschap: {stars}
+dff.town.ptSqCount,Vendelsterkte: {n} van {max} soldaten.
+dff.town.ptSquadWord,Vendel
+dff.town.ptAddSol,Soldaat indelen ({n}/{max})
+dff.town.ptPickSolForSq,Voeg een soldaat toe aan het vendel van generaal {gen} ({n}/{max}):
+dff.town.ptMembers,Soldaten in vendel ({n}/{max})
+dff.town.ptSqEmpty,Er zijn nog geen soldaten aan dit vendel toegewezen.
+dff.hall.tPatrol,Patrouilles
+dff.town.ptGenDead,Generaal {name} van {town} is gesneuveld.
+dff.town.tabPatrol,Patrouilles
+dff.town.ptRkRecruit,Rekruut
+dff.town.ptRkFootman,Voetsoldaat
+dff.town.ptRkCorporal,Korporaal
+dff.town.ptRkSergeant,Sergeant
+dff.town.ptRkLieutenant,Luitenant
+dff.town.ptRkGeneral,Generaal
+dff.town.ptGearBack,{n} uitrustingsstukken van soldaten zijn teruggeplaatst in je tas.
+dff.town.ptRkTop,{name} bekleedt al de hoogste rang.
+dff.town.ptPromoted,{name} wordt bevorderd tot {rank}.
+dff.town.ptRankUp,{name} van {town} bereikte niveau {lv} en werd bevorderd tot {rank}!
+dff.town.ptLevelUp,{name} van {town} bereikte niveau {lv} ({rank}).
+dff.town.ptNoPack,Je tas is hier niet beschikbaar.
+dff.town.ptBadGear,"Alleen wapens, schilden en harnassen kunnen aan soldaten worden gegeven."
+dff.town.ptGearGiven,{item} gegeven aan {name}.
+dff.town.ptGearTakenAll,{n} uitrustingsstukken teruggenomen van {name}.
+dff.town.ptGearTaken,{item} teruggenomen van {name}.
+dff.town.ptNoWeap,Je hebt geen losse wapens in je tas.
+dff.town.ptNoShield,Je hebt geen losse schilden in je tas.
+dff.town.ptNoArmor,Je hebt geen losse harnasdelen in je tas.
+dff.town.ptPickWeap,Welk wapen geef je aan {name}?
+dff.town.ptPickShield,Welk schild geef je aan {name}?
+dff.town.ptPickArmor,Welk harnasdeel geef je aan {name}?
+dff.town.ptRankLvGen,Rang: {rank} · Niv. {lv} (vendel {n}/{max}).
+dff.town.ptRankLvMem,Rang: {rank} · Niv. {lv} · onder generaal {gen} ({n}/{max}).
+dff.town.ptRankLvFree,Rang: {rank} · Niv. {lv} · niet ingedeeld.
+dff.town.ptRecord,Staat van dienst: {k} verslagen · {m} opdrachten.
+dff.town.ptGearList,Uitrusting: {list}.
+dff.town.ptPromoteFee,Bevorderen tot {rank} ({g} goud)
+dff.town.ptPromoteFree,Bevorderen tot {rank}
+dff.town.ptGiveWeap,Wapen geven
+dff.town.ptGiveShield,Schild geven
+dff.town.ptGiveArmor,Harnas geven
+dff.town.ptTakeGear,Alle uitrusting terugnemen ({n})
+dff.town.ptGearHead,Wapen en harnas
+dff.town.ptXpLabel,Niveau {lv} EXP
+dff.town.ptLvMax,MAX
+dff.town.ptHierarchyLine,Hiërarchie: {list}.
+dff.farm.cCabbage,Kool
+dff.farm.cCarrots,Wortelen
+dff.farm.cPotatoes,Aardappelen
+dff.farm.cCorn,Maïs
+dff.farm.stBuySeed,Koopt zaden op de markt
+dff.farm.stWater,Haalt water
+dff.farm.stPlant,Zaait op de velden
+dff.farm.stGrow,Begiet en verzorgt gewassen
+dff.farm.stHarvest,Oogst rijpe gewassen
+dff.farm.stSell,Verkoopt oogst op de markt
+dff.farm.wpStage,Landbouw ({crop}): {stage}.
+dff.farm.wpStock,Zaden: {sd} · Water: {wt} · Akkers: {pl} · Verkocht: {so} ({g}g).
+dff.farm.stCropProg,Gewasgroei ({crop})
+dff.farm.hallLine,Boeren: {f} · Beplante akkers: {p} · Zaden: {sd} · Water: {wt} · Verkochte oogst: {so} ({g}g).
+dff.farm.chronHarvest,Boeren in {town} oogstten en verkochten {n} gewassen op de markt voor {g} goud.
+dff.circuit.tabName,Circuits
+dff.circuit.toolAim,[{tool}] Richt op een circuitknooppunt of val en gebruik de bovenbalk.
+dff.circuit.placed,[Aetherium] {name} geplaatst. Bedraad met een Tonaalsleutel.
+dff.circuit.btnLink,Bedraad
+dff.circuit.btnToggle,Open/Sluit
+dff.circuit.btnUnlink,Loskop.
+dff.circuit.btnPin,Pin A/B
+dff.circuit.btnTune,Poort/Kanaal
+dff.circuit.btnDelay,Vertraging
+dff.circuit.btnInspect,Inspecteer
+dff.circuit.beaconAlert,[Aetherium] Je Tonaalbaken klinkt — circuit staat onder stroom!
+dff.circuit.arcHit,[Aetherium] Je Dwemer-schokboog raakt een vijand!
+dff.circuit.steamHit,[Dwemer] Je stoomklep verschroeit een vijand!
+dff.circuit.snareHit,[Tonaal] Je stasisspoel zet een vijand vast!
+dff.circuit.pinReset,Pin B (Reset)
+dff.circuit.pinSet,Pin A (Hoofd/Set)
+dff.circuit.pinChanged,[Tonaalsleutel] Actieve draadpin: {pin}.
+dff.circuit.noTarget,[Aetherium] Richt eerst op een circuitonderdeel of val.
+dff.circuit.unlinked,[Tonaalsleutel] {count} leiding(en) losgekoppeld van {name}.
+dff.circuit.noWires,[Tonaalsleutel] {name} heeft geen aangesloten leidingen.
+dff.circuit.cannotToggle,[Aetherium] {name} kan niet direct worden geschakeld.
+dff.circuit.stateClosed,GESLOTEN (Actief)
+dff.circuit.stateOpen,OPEN (Uit)
+dff.circuit.toggled,[Tonaalschakelaar] {name} is nu {state}.
+dff.circuit.notDelay,[Stemvork] Richt op een vertragingsrelais om de tijd te wijzigen.
+dff.circuit.delaySet,[Stemvork] Vertraging van {name} ingesteld op {sec}s.
+dff.circuit.inspectLine,[Sonde] {name}: {state}{extra} (In {inCount} / Uit {outCount}){trap}
+dff.circuit.cannotTune,[Stemvork] {name} heeft geen tonale instelling.
+dff.circuit.tuned,[Stemvork] {name} afgestemd op {val}.
+dff.circuit.notEmitter,"[Tonaalsleutel] {name} ontvangt alleen — kies eerst een bron, sensor of poort."
+dff.circuit.linkStart,[Tonaalsleutel] Leiding verankerd op {name}. Richt op een poort of val.
+dff.circuit.linkCancel,[Tonaalsleutel] Bedradingskoppeling gewist.
+dff.circuit.tooFar,[Tonaalsleutel] Te ver ({dist}m > {max}m). Plaats een geleider of resonator ertussen.
+dff.circuit.notReceiver,[Tonaalsleutel] {name} kan geen leiding ontvangen.
+dff.circuit.duplicate,[Tonaalsleutel] Al verbonden met {name}.
+dff.circuit.wireFail,[Tonaalsleutel] Kon {name} niet bedraden.
+dff.circuit.wired,[Tonaalsleutel] Verbonden: {from} → {to} ({pin}).
+dff.circuit.tabStatus,Aetherium-net: {nodes} knopen ({on} actief) · {wires} leidingen
+dff.circuit.toolWrench,Tonaalsleutel (Bedraden / Schakelen)
+dff.circuit.toolFork,Stemvork (Logische poort / Kanaal)
+dff.circuit.toolProbe,Circuitsonde (Inspecteer)
+dff.circuit.quickOpen,Open circuit: {name}
+dff.circuit.quickClose,Sluit circuit: {name}
+dff.circuit.quickTune,Stem nabijgelegen: {name}
+dff.circuit.noneOwned,Geen Aetherium-delen — koop in de winkel of console: circuit kit
+dff.circuit.buildRestricted,"[Bouwen] De bouwmodus staat alleen kampuitrusting, vallen en Dwemer-aetheriumcircuits toe."

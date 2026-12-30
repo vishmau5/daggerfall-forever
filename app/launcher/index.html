@@ -49,18 +49,22 @@
           </div>
           <button class="link back" type="button">Back to patch notes</button>
         </section>
-        <!-- Host a private server on this PC, or join a friend's (app/lib/launcherState.cjs privateView) -->
+        <!-- Host a cross-platform private server on this PC, or join a PC/Android friend's (app/lib/launcherState.cjs privateView) -->
         <section id="private" class="private" hidden>
-          <h2 class="caps">Private server</h2>
+          <h2 class="caps">Cross-Platform Co-op / LAN</h2>
           <p id="private-note" class="files"></p>
           <div id="private-off">
-            <button class="plaque small" type="button" data-act="private-host">Host a game</button>
-            <label class="files" for="private-address">Friend's address</label>
+            <button class="plaque small" type="button" data-act="private-host">Host a game (PC &amp; Android)</button>
+            <div id="private-worlds-wrap" hidden>
+              <p class="files">Worlds on this Wi-Fi / LAN:</p>
+              <div id="private-worlds"></div>
+            </div>
+            <label class="files" for="private-address">Or type friend's address (PC or Android)</label>
             <input id="private-address" class="address" type="text" maxlength="80" placeholder="192.168.1.20:7777" spellcheck="false" autocomplete="off">
             <button class="plaque small" type="button" data-act="private-join">Join</button>
           </div>
           <button id="private-stop" class="plaque small" type="button" data-act="private-stop" hidden>Stop</button>
-          <p class="files">Once you host or join, press PLAY to load a character there.</p>
+          <p class="files">Once you host or join, press PLAY to load a character in co-op.</p>
           <button class="link back" type="button">Back</button>
         </section>
       </main>
@@ -74,6 +78,11 @@
         <section class="opt">
           <h3 class="caps">Saves</h3>
           <button class="plaque small" type="button" data-act="open-saves">Open saves folder</button>
+        </section>
+        <section class="opt">
+          <h3 class="caps">Multiplayer</h3>
+          <p id="coop-summary" class="files">PC &amp; Android LAN / Co-op</p>
+          <button id="coop-open" class="plaque small" type="button">Co-op / LAN</button>
         </section>
         <section class="opt">
           <h3 class="caps">Updates</h3>

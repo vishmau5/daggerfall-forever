@@ -2,9 +2,10 @@
 // TOWN POLITICS, THE WORKERS' LAW (Daggerfall Ultimate): each villager's strength, weakness and two traits; the work a lord may give
 // them and how good they are at it; what they earn, spend and keep; and the errands they may be sent on. Pure: who somebody is comes
 // from their seed (and, on the street, from the resident's own temper), so only those given work are written down:
-//   rec.wk { [id]: { j job or null, d the day it was given, g gold they had then, n name, s seed, o their own trade, v their temper, t errand, td its day } }
+//   rec.wk { [id]: { j job or null, d the day it was given, g gold they had then, n name, s seed, o their own trade, v their temper, t errand, td its day, p patrol place } }
 import { mix } from '../cityEvents/cityEventLaw.js';
 import * as V from './villageLaw.js';
+import { isPatrolPlace, cleanSoldierGear, SOLDIER_LEVEL_MAX, MAX_ENLISTED_TIER } from './patrolLaw.js';
 
 const clamp = (/** @type {number} */ n, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, n));
 
@@ -139,9 +140,33 @@ export function cleanWorkers(/** @type {any} */ wk) {
   const out = /** @type {Record<string, any>} */ ({}), whole = (/** @type {any} */ v) => Number.isInteger(v);
   for (const [id, x] of Object.entries(wk).slice(0, WORKERS_MOST)) {
     if (!/^[\w.~:-]{1,40}$/.test(id) || id === '__proto__' || !x || typeof x !== 'object' || !Number.isFinite(x.s) || !whole(x.d)) continue;
-    const j = WORKER_JOBS.includes(x.j) ? x.j : null, t = Object.hasOwn(ERRANDS, x.t) && whole(x.td) ? x.t : null;
+    const j = WORKER_JOBS.includes(x.j) ? x.j : null;
+    const t = Object.hasOwn(ERRANDS, x.t) && whole(x.td) ? x.t : null;
     if (!j && !t) continue;
-    out[id] = { j, d: x.d, g: clamp(Number(x.g) || 0, 0, PURSE_MOST), n: String(x.n ?? '?').slice(0, 40), s: x.s >>> 0, ...(typeof x.o === 'string' ? { o: x.o.slice(0, 16) } : {}), ...(Array.isArray(x.v) && x.v.length === 4 && x.v.every(Number.isFinite) ? { v: x.v } : {}), ...(t ? { t, td: x.td } : {}) };
+    const p = j === 'soldier' && isPatrolPlace(x.p) && x.p !== 'all' ? x.p : null;
+    const lv = j === 'soldier' && whole(x.lv) ? clamp(x.lv, 1, SOLDIER_LEVEL_MAX) : 1;
+    const xp = j === 'soldier' && whole(x.xp) && x.xp > 0 ? clamp(x.xp, 0, 1e6) : 0;
+    const kl = j === 'soldier' && whole(x.kl) && x.kl > 0 ? clamp(x.kl, 0, 1e6) : 0;
+    const ms = j === 'soldier' && whole(x.ms) && x.ms > 0 ? clamp(x.ms, 0, 1e6) : 0;
+    const rk = j === 'soldier' && whole(x.rk) && x.rk > 0 ? clamp(x.rk, 0, MAX_ENLISTED_TIER) : 0;
+    const eq = j === 'soldier' ? cleanSoldierGear(x.eq) : null;
+    out[id] = {
+      j,
+      d: x.d,
+      g: clamp(Number(x.g) || 0, 0, PURSE_MOST),
+      n: String(x.n ?? '?').slice(0, 40),
+      s: x.s >>> 0,
+      ...(typeof x.o === 'string' ? { o: x.o.slice(0, 16) } : {}),
+      ...(Array.isArray(x.v) && x.v.length === 4 && x.v.every(Number.isFinite) ? { v: x.v } : {}),
+      ...(t ? { t, td: x.td } : {}),
+      ...(p ? { p } : {}),
+      ...(lv > 1 ? { lv } : {}),
+      ...(xp > 0 ? { xp } : {}),
+      ...(kl > 0 ? { kl } : {}),
+      ...(ms > 0 ? { ms } : {}),
+      ...(rk > 0 ? { rk } : {}),
+      ...(eq ? { eq } : {}),
+    };
   }
   return Object.keys(out).length ? out : null;
 }

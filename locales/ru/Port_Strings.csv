@@ -13602,3 +13602,163 @@ dff.autonomy.estateCount,Проживающие семьи: {n} из {m}
 dff.autonomy.estateInvite,Пригласить семью поселенцев ({g} золота)
 dff.autonomy.estateCollect,Забрать ремесленное золото семей ({g} золота)
 dff.autonomy.estateRow,Род {house} — {jobs}
+dff.town.ptPostN,Патрульный пост №{n}
+dff.town.ptAll,Весь город
+dff.town.ptGates,Городские ворота
+dff.town.ptSquare,Городская площадь
+dff.town.ptMarket,Рынок и лавки
+dff.town.ptTaverns,Таверны и храмы
+dff.town.ptStreets,Улицы и перекрёстки
+dff.town.ptDocks,Гавань и причалы
+dff.town.ptPostFull,В поселении {town} уже есть {n} патрульных постов. Сначала уберите один.
+dff.town.ptStandIn,"Встаньте на улицах поселения {town}, чтобы отметить патрульный пост."
+dff.town.ptNoStreet,"Выйдите на свободную улицу в {town}, чтобы поставить патрульный пост."
+dff.town.ptPostSet,{what} установлен в {town}. Назначьте солдата или отряд патрулировать его.
+dff.town.ptPostDel,Патрульный пост №{n} убран.
+dff.town.ptFollowsGen,{name} следует по маршруту патруля генерала {gen}.
+dff.town.ptSolSet,{name} теперь патрулирует: {place}.
+dff.town.ptGenFull,В поселении {town} уже {n} генералов. Сначала сместите одного.
+dff.town.ptGenNew,{name} теперь генерал поселения {town} (отряд 0/{max}).
+dff.town.ptGenOff,{name} снят с поста генерала. Отряд распущен.
+dff.town.ptIsGen,{name} уже генерал и не может вступить в чужой отряд.
+dff.town.ptSqFull,Отряд генерала {name} полон ({max}/{max} солдат).
+dff.town.ptSqAdd,{soldier} вступает в отряд генерала {gen} ({n}/{max}).
+dff.town.ptSqRem,{soldier} покидает отряд генерала {gen}.
+dff.town.ptSqPlace,Отряд генерала {gen} теперь патрулирует: {place}.
+dff.town.ptGenProm,{name} принимает командование отрядом в {town}.
+dff.town.ptRoleGen,Звание: генерал (отряд {n}/{max}).
+dff.town.ptRoleMem,Отряд: под началом генерала {gen} ({n}/{max}).
+dff.town.ptRoleFree,Отряд: не назначен.
+dff.town.ptPatrolAt,Место патруля: {place}.
+dff.town.ptSetPlace,Задать место патруля ({place})
+dff.town.ptPickSq,Где должен патрулировать отряд генерала {gen}?
+dff.town.ptRelieve,Сместить с поста генерала
+dff.town.ptLeaveSq,Исключить из отряда генерала {gen}
+dff.town.ptMakeGen,Назначить генералом
+dff.town.ptPickSol,Где должен патрулировать {name}?
+dff.town.ptJoinSq,Назначить в отряд генерала
+dff.town.ptPickGen,В отряд какого генерала направить {name}?
+dff.town.ptHeading,Патруль и командование
+dff.town.ptTitle,Патрули и отряды солдат
+dff.town.ptSummary,Солдат на службе: {s}. Генералов: {g} из {gm}. Своих постов: {p} из {pm}.
+dff.town.ptExplain,"Назначьте генерала из числа солдат, чтобы он командовал отрядом до {max} бойцов на общем маршруте патруля."
+dff.town.ptPlacePost,Поставить патрульный пост здесь
+dff.town.ptAppoint,Назначить генерала
+dff.town.ptChooseGen,Выберите солдата на пост генерала (отряд до {max} солдат):
+dff.town.ptGenerals,Генералы и отряды
+dff.town.ptGenRow,Ген. {name}
+dff.town.ptNoGen,Генералы ещё не назначены.
+dff.town.ptUnassigned,Солдаты без отряда ({n})
+dff.town.ptAllInSq,Все солдаты распределены по отрядам.
+dff.town.ptNoSoldiers,Сначала назначьте жителей солдатами во вкладке «Жители».
+dff.town.ptPosts,Свои патрульные посты
+dff.town.ptRemove,Убрать
+dff.town.ptSqCard,Генерал {name}
+dff.town.ptGenSkill,Командование: {stars}
+dff.town.ptSqCount,Численность отряда: {n} из {max} солдат.
+dff.town.ptSquadWord,Отряд
+dff.town.ptAddSol,Назначить солдата ({n}/{max})
+dff.town.ptPickSolForSq,Добавить солдата в отряд генерала {gen} ({n}/{max}):
+dff.town.ptMembers,Солдаты отряда ({n}/{max})
+dff.town.ptSqEmpty,В этот отряд ещё не назначены солдаты.
+dff.hall.tPatrol,Патрули
+dff.town.ptGenDead,Генерал {name} из {town} пал в бою.
+dff.town.tabPatrol,Патрули
+dff.town.ptRkRecruit,Новобранец
+dff.town.ptRkFootman,Пехотинец
+dff.town.ptRkCorporal,Капрал
+dff.town.ptRkSergeant,Сержант
+dff.town.ptRkLieutenant,Лейтенант
+dff.town.ptRkGeneral,Генерал
+dff.town.ptGearBack,{n} предм. снаряжения солдат возвращено в ваш рюкзак.
+dff.town.ptRkTop,{name} уже носит высшее звание.
+dff.town.ptPromoted,{name} повышен до звания «{rank}».
+dff.town.ptRankUp,{name} из {town} достиг {lv} уровня и получил звание «{rank}»!
+dff.town.ptLevelUp,{name} из {town} достиг {lv} уровня ({rank}).
+dff.town.ptNoPack,Ваш рюкзак сейчас недоступен.
+dff.town.ptBadGear,"Солдатам можно выдавать только оружие, щиты и броню."
+dff.town.ptGearGiven,Вы передали {item} солдату {name}.
+dff.town.ptGearTakenAll,Вы забрали у {name} {n} предм. снаряжения.
+dff.town.ptGearTaken,Вы забрали {item} у {name}.
+dff.town.ptNoWeap,В вашем рюкзаке нет свободного оружия.
+dff.town.ptNoShield,В вашем рюкзаке нет свободных щитов.
+dff.town.ptNoArmor,В вашем рюкзаке нет свободной брони.
+dff.town.ptPickWeap,Какое оружие выдать солдату {name}?
+dff.town.ptPickShield,Какой щит выдать солдату {name}?
+dff.town.ptPickArmor,Какую часть брони выдать солдату {name}?
+dff.town.ptRankLvGen,Звание: {rank} · Ур. {lv} (отряд {n}/{max}).
+dff.town.ptRankLvMem,Звание: {rank} · Ур. {lv} · под началом генерала {gen} ({n}/{max}).
+dff.town.ptRankLvFree,Звание: {rank} · Ур. {lv} · без отряда.
+dff.town.ptRecord,Служба: {k} убитых · {m} заданий.
+dff.town.ptGearList,Снаряжение: {list}.
+dff.town.ptPromoteFee,Повысить до «{rank}» ({g} зол.)
+dff.town.ptPromoteFree,Повысить до «{rank}»
+dff.town.ptGiveWeap,Выдать оружие
+dff.town.ptGiveShield,Выдать щит
+dff.town.ptGiveArmor,Выдать броню
+dff.town.ptTakeGear,Забрать всё снаряжение ({n})
+dff.town.ptGearHead,Оружие и броня
+dff.town.ptXpLabel,Опыт {lv} ур.
+dff.town.ptLvMax,МАКС
+dff.town.ptHierarchyLine,Иерархия: {list}.
+dff.farm.cCabbage,Капуста
+dff.farm.cCarrots,Морковь
+dff.farm.cPotatoes,Картофель
+dff.farm.cCorn,Кукуруза
+dff.farm.stBuySeed,Покупает семена на рынке
+dff.farm.stWater,Набирает воду
+dff.farm.stPlant,Сажает семена в поле
+dff.farm.stGrow,Поливает и ухаживает за посевами
+dff.farm.stHarvest,Собирает спелый урожай
+dff.farm.stSell,Продаёт урожай на рынке
+dff.farm.wpStage,Земледелие ({crop}): {stage}.
+dff.farm.wpStock,Семена: {sd} · Вода: {wt} · Грядки: {pl} · Продано: {so} ({g} зол.).
+dff.farm.stCropProg,Рост урожая ({crop})
+dff.farm.hallLine,Фермеры: {f} · Засеяно грядок: {p} · Семена: {sd} · Вода: {wt} · Продано урожая: {so} ({g} зол.).
+dff.farm.chronHarvest,Фермеры в {town} собрали и продали {n} ед. урожая на рынке за {g} золота.
+dff.circuit.tabName,Схемы
+dff.circuit.toolAim,[{tool}] Наведите на узел схемы или ловушку и используйте верхнюю панель.
+dff.circuit.placed,[Этерий] Установлено: {name}. Соедините тональным ключом.
+dff.circuit.btnLink,Связать
+dff.circuit.btnToggle,Разомк./Замк.
+dff.circuit.btnUnlink,Отвязать
+dff.circuit.btnPin,Контакт A/B
+dff.circuit.btnTune,Вентиль/Кан.
+dff.circuit.btnDelay,Задержка
+dff.circuit.btnInspect,Осмотр
+dff.circuit.beaconAlert,[Этерий] Тональный маяк звенит — цепь под напряжением!
+dff.circuit.arcHit,[Этерий] Двемерская дуга поражает врага!
+dff.circuit.steamHit,[Двемеры] Паровой клапан обжигает врага!
+dff.circuit.snareHit,[Тон] Стазис-катушка сковывает врага!
+dff.circuit.pinReset,Контакт B (Сброс)
+dff.circuit.pinSet,Контакт A (Осн./Запись)
+dff.circuit.pinChanged,[Тональный ключ] Активный контакт провода: {pin}.
+dff.circuit.noTarget,[Этерий] Сначала наведите на узел схемы или ловушку.
+dff.circuit.unlinked,[Тональный ключ] Отключено проводников ({count}) от {name}.
+dff.circuit.noWires,[Тональный ключ] К {name} не подключены проводники.
+dff.circuit.cannotToggle,[Этерий] {name} нельзя переключить напрямую.
+dff.circuit.stateClosed,ЗАМКНУТО (Запитано)
+dff.circuit.stateOpen,РАЗОМКНУТО (Обесточено)
+dff.circuit.toggled,[Тональный ключ] {name}: теперь {state}.
+dff.circuit.notDelay,[Камертон] Наведите на реле задержки для смены времени.
+dff.circuit.delaySet,[Камертон] Задержка {name} установлена на {sec} с.
+dff.circuit.inspectLine,[Зонд] {name}: {state}{extra} (Вх. {inCount} / Вых. {outCount}){trap}
+dff.circuit.cannotTune,[Камертон] У {name} нет тональной настройки.
+dff.circuit.tuned,[Камертон] {name} настроено на {val}.
+dff.circuit.notEmitter,"[Тональный ключ] {name} только принимает сигнал — выберите источник, датчик или вентиль."
+dff.circuit.linkStart,[Тональный ключ] Начало линии: {name}. Наведите на вентиль или ловушку.
+dff.circuit.linkCancel,[Тональный ключ] Привязка проводника сброшена.
+dff.circuit.tooFar,[Тональный ключ] Слишком далеко ({dist}м > {max}м). Поставьте проводник или резонатор.
+dff.circuit.notReceiver,[Тональный ключ] {name} не принимает входящий проводник.
+dff.circuit.duplicate,[Тональный ключ] Уже подключено к {name}.
+dff.circuit.wireFail,[Тональный ключ] Не удалось подключить {name}.
+dff.circuit.wired,[Тональный ключ] Связано: {from} → {to} ({pin}).
+dff.circuit.tabStatus,Этериевая сеть: {nodes} узлов ({on} актив.) · {wires} линий
+dff.circuit.toolWrench,Тональный ключ (Связь / Перекл.)
+dff.circuit.toolFork,Камертон (Логический вентиль / Кан.)
+dff.circuit.toolProbe,Этериевый зонд (Осмотр)
+dff.circuit.quickOpen,Разомкнуть цепь: {name}
+dff.circuit.quickClose,Замкнуть цепь: {name}
+dff.circuit.quickTune,Настроить рядом: {name}
+dff.circuit.noneOwned,Нет деталей этерия — купите в лавке или консоль: circuit kit
+dff.circuit.buildRestricted,"[Стройка] Режим строительства допускает только лагерное снаряжение, ловушки и двемерские этериевые схемы."

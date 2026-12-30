@@ -13602,3 +13602,163 @@ dff.autonomy.estateCount,Rodziny zamieszkałe: {n} z {m}
 dff.autonomy.estateInvite,Zaproś rodzinę osadników ({g} złota)
 dff.autonomy.estateCollect,Odbierz rzemieślnicze złoto rodzin ({g} złota)
 dff.autonomy.estateRow,Ród {house} — {jobs}
+dff.town.ptPostN,Posterunek patrolu #{n}
+dff.town.ptAll,Całe miasto
+dff.town.ptGates,Bramy miasta
+dff.town.ptSquare,Rynek miasta
+dff.town.ptMarket,Targ i sklepy
+dff.town.ptTaverns,Karczmy i świątynie
+dff.town.ptStreets,Ulice i narożniki
+dff.town.ptDocks,Port i przystanie
+dff.town.ptPostFull,{town} ma już {n} posterunków patrolu. Najpierw usuń jeden.
+dff.town.ptStandIn,"Stań na ulicach {town}, aby wyznaczyć posterunek patrolu."
+dff.town.ptNoStreet,"Wejdź na wolną ulicę w {town}, aby ustawić posterunek patrolu."
+dff.town.ptPostSet,{what} ustawiono w {town}. Przydziel żołnierza lub oddział do patrolu.
+dff.town.ptPostDel,Posterunek patrolu #{n} usunięty.
+dff.town.ptFollowsGen,{name} podąża trasą patrolu generała {gen}.
+dff.town.ptSolSet,{name} patroluje teraz: {place}.
+dff.town.ptGenFull,{town} ma już {n} generałów. Najpierw odwołaj jednego.
+dff.town.ptGenNew,{name} zostaje generałem w {town} (oddział 0/{max}).
+dff.town.ptGenOff,{name} został odwołany z funkcji generała. Oddział rozwiązano.
+dff.town.ptIsGen,{name} jest już generałem i nie może dołączyć do innego oddziału.
+dff.town.ptSqFull,Oddział generała {name} jest pełny ({max}/{max} żołnierzy).
+dff.town.ptSqAdd,{soldier} dołącza do oddziału generała {gen} ({n}/{max}).
+dff.town.ptSqRem,{soldier} opuszcza oddział generała {gen}.
+dff.town.ptSqPlace,Oddział generała {gen} patroluje teraz: {place}.
+dff.town.ptGenProm,{name} przejmuje dowództwo nad oddziałem w {town}.
+dff.town.ptRoleGen,Stopień: Generał (oddział {n}/{max}).
+dff.town.ptRoleMem,Oddział: pod generałem {gen} ({n}/{max}).
+dff.town.ptRoleFree,Oddział: nieprzydzielony.
+dff.town.ptPatrolAt,Miejsce patrolu: {place}.
+dff.town.ptSetPlace,Ustaw miejsce patrolu ({place})
+dff.town.ptPickSq,Gdzie ma patrolować oddział generała {gen}?
+dff.town.ptRelieve,Odwołaj ze stanowiska generała
+dff.town.ptLeaveSq,Usuń z oddziału generała {gen}
+dff.town.ptMakeGen,Mianuj generałem
+dff.town.ptPickSol,Gdzie ma patrolować {name}?
+dff.town.ptJoinSq,Przydziel do oddziału generała
+dff.town.ptPickGen,Do oddziału którego generała przydzielić {name}?
+dff.town.ptHeading,Patrol i dowodzenie
+dff.town.ptTitle,Patrole żołnierzy i oddziały
+dff.town.ptSummary,Przydzieleni żołnierze: {s}. Generałowie: {g} z {gm}. Własne posterunki: {p} z {pm}.
+dff.town.ptExplain,"Mianuj generała spośród żołnierzy, by dowodził oddziałem do {max} żołnierzy na wspólnej trasie patrolu."
+dff.town.ptPlacePost,Ustaw posterunek patrolu tutaj
+dff.town.ptAppoint,Mianuj generała
+dff.town.ptChooseGen,Wybierz żołnierza na generała (dowodzi do {max} żołnierzami):
+dff.town.ptGenerals,Generałowie i oddziały
+dff.town.ptGenRow,Gen. {name}
+dff.town.ptNoGen,Nie mianowano jeszcze żadnego generała.
+dff.town.ptUnassigned,Nieprzydzieleni żołnierze ({n})
+dff.town.ptAllInSq,Każdy żołnierz należy do oddziału.
+dff.town.ptNoSoldiers,Najpierw wyznacz mieszkańców na żołnierzy w zakładce Mieszkańcy.
+dff.town.ptPosts,Własne posterunki patrolu
+dff.town.ptRemove,Usuń
+dff.town.ptSqCard,Generał {name}
+dff.town.ptGenSkill,Dowodzenie: {stars}
+dff.town.ptSqCount,Siła oddziału: {n} z {max} żołnierzy.
+dff.town.ptSquadWord,Oddział
+dff.town.ptAddSol,Przydziel żołnierza ({n}/{max})
+dff.town.ptPickSolForSq,Dodaj żołnierza do oddziału generała {gen} ({n}/{max}):
+dff.town.ptMembers,Żołnierze w oddziale ({n}/{max})
+dff.town.ptSqEmpty,Do tego oddziału nie przydzielono jeszcze żołnierzy.
+dff.hall.tPatrol,Patrole
+dff.town.ptGenDead,Generał {name} z {town} poległ.
+dff.town.tabPatrol,Patrole
+dff.town.ptRkRecruit,Rekrut
+dff.town.ptRkFootman,Piechur
+dff.town.ptRkCorporal,Kapral
+dff.town.ptRkSergeant,Sierżant
+dff.town.ptRkLieutenant,Porucznik
+dff.town.ptRkGeneral,Generał
+dff.town.ptGearBack,Do plecaka wróciło {n} szt. przekazanego żołnierzom ekwipunku.
+dff.town.ptRkTop,{name} ma już najwyższy stopień.
+dff.town.ptPromoted,{name} awansuje na stopień: {rank}.
+dff.town.ptRankUp,{name} z {town} osiągnął poziom {lv} i awansował na stopień: {rank}!
+dff.town.ptLevelUp,{name} z {town} osiągnął poziom {lv} ({rank}).
+dff.town.ptNoPack,Twój plecak jest tu niedostępny.
+dff.town.ptBadGear,"Żołnierzom można przekazywać tylko broń, tarcze i zbroje."
+dff.town.ptGearGiven,Przekazano {item} żołnierzowi {name}.
+dff.town.ptGearTakenAll,Odebrano {n} szt. ekwipunku żołnierzowi {name}.
+dff.town.ptGearTaken,Odebrano {item} żołnierzowi {name}.
+dff.town.ptNoWeap,Nie masz wolnej broni w plecaku.
+dff.town.ptNoShield,Nie masz wolnych tarcz w plecaku.
+dff.town.ptNoArmor,Nie masz wolnych elementów zbroi w plecaku.
+dff.town.ptPickWeap,Którą broń przekazać żołnierzowi {name}?
+dff.town.ptPickShield,Którą tarczę przekazać żołnierzowi {name}?
+dff.town.ptPickArmor,Który element zbroi przekazać żołnierzowi {name}?
+dff.town.ptRankLvGen,Stopień: {rank} · Poz. {lv} (oddział {n}/{max}).
+dff.town.ptRankLvMem,Stopień: {rank} · Poz. {lv} · pod generałem {gen} ({n}/{max}).
+dff.town.ptRankLvFree,Stopień: {rank} · Poz. {lv} · bez oddziału.
+dff.town.ptRecord,Służba: {k} zabitych · {m} misji.
+dff.town.ptGearList,Ekwipunek: {list}.
+dff.town.ptPromoteFee,Awansuj na {rank} ({g} złota)
+dff.town.ptPromoteFree,Awansuj na {rank}
+dff.town.ptGiveWeap,Daj broń
+dff.town.ptGiveShield,Daj tarczę
+dff.town.ptGiveArmor,Daj zbroję
+dff.town.ptTakeGear,Odbierz cały ekwipunek ({n})
+dff.town.ptGearHead,Broń i zbroja
+dff.town.ptXpLabel,PD poziomu {lv}
+dff.town.ptLvMax,MAKS
+dff.town.ptHierarchyLine,Hierarchia: {list}.
+dff.farm.cCabbage,Kapusta
+dff.farm.cCarrots,Marchew
+dff.farm.cPotatoes,Ziemniaki
+dff.farm.cCorn,Kukurydza
+dff.farm.stBuySeed,Kupuje nasiona na targu
+dff.farm.stWater,Nabiera wody
+dff.farm.stPlant,Sieje nasiona na polu
+dff.farm.stGrow,Podlewa i dogląda upraw
+dff.farm.stHarvest,Zbiera dojrzałe plony
+dff.farm.stSell,Sprzedaje plony na targu
+dff.farm.wpStage,Uprawa ({crop}): {stage}.
+dff.farm.wpStock,Nasiona: {sd} · Woda: {wt} · Grządki: {pl} · Sprzedano: {so} ({g} zł).
+dff.farm.stCropProg,Wzrost plonów ({crop})
+dff.farm.hallLine,Rolnicy: {f} · Obsiane grządki: {p} · Nasiona: {sd} · Woda: {wt} · Sprzedane plony: {so} ({g} zł).
+dff.farm.chronHarvest,Rolnicy w {town} zebrali i sprzedali na targu {n} plonów za {g} złota.
+dff.circuit.tabName,Obwody
+dff.circuit.toolAim,[{tool}] Wyceluj w węzeł obwodu lub pułapkę i użyj górnego paska.
+dff.circuit.placed,[Eterium] Postawiono {name}. Połącz kluczem tonalnym.
+dff.circuit.btnLink,Połącz
+dff.circuit.btnToggle,Otwórz/Zamknij
+dff.circuit.btnUnlink,Odłącz
+dff.circuit.btnPin,Styk A/B
+dff.circuit.btnTune,Bramka/Kanał
+dff.circuit.btnDelay,Opóźnienie
+dff.circuit.btnInspect,Zbadaj
+dff.circuit.beaconAlert,[Eterium] Twój tonalny sygnalizator dźwięczy — obwód zasilony!
+dff.circuit.arcHit,[Eterium] Dwemerski łuk porażenia trafia wroga!
+dff.circuit.steamHit,[Dwemer] Zawór parowy parzy wroga!
+dff.circuit.snareHit,[Tonal] Cewka stazy unieruchamia wroga!
+dff.circuit.pinReset,Styk B (Reset)
+dff.circuit.pinSet,Styk A (Główny/Set)
+dff.circuit.pinChanged,[Klucz tonalny] Aktywny styk przewodu: {pin}.
+dff.circuit.noTarget,[Eterium] Najpierw wyceluj w element obwodu lub pułapkę.
+dff.circuit.unlinked,[Klucz tonalny] Odłączono {count} przewód/ów od {name}.
+dff.circuit.noWires,[Klucz tonalny] {name} nie ma podłączonych przewodów.
+dff.circuit.cannotToggle,[Eterium] {name} nie można przełączyć bezpośrednio.
+dff.circuit.stateClosed,ZAMKNIĘTY (Zasilany)
+dff.circuit.stateOpen,OTWARTY (Bez zasilania)
+dff.circuit.toggled,[Przełącznik tonalny] {name}: teraz {state}.
+dff.circuit.notDelay,"[Kamerton] Wyceluj w przekaźnik opóźnienia, aby zmienić czas."
+dff.circuit.delaySet,[Kamerton] Opóźnienie {name} ustawiono na {sec}s.
+dff.circuit.inspectLine,[Sonda] {name}: {state}{extra} (Wej {inCount} / Wyj {outCount}){trap}
+dff.circuit.cannotTune,[Kamerton] {name} nie ma ustawień tonalnych.
+dff.circuit.tuned,[Kamerton] Nastrojono {name} na {val}.
+dff.circuit.notEmitter,"[Klucz tonalny] {name} tylko odbiera — wybierz źródło, czujnik lub bramkę."
+dff.circuit.linkStart,[Klucz tonalny] Przewód zaczepiony o {name}. Wyceluj w bramkę lub pułapkę.
+dff.circuit.linkCancel,[Klucz tonalny] Anulowano łączenie przewodu.
+dff.circuit.tooFar,[Klucz tonalny] Za daleko ({dist}m > {max}m). Postaw przewód eteryczny lub rezonator.
+dff.circuit.notReceiver,[Klucz tonalny] {name} nie może przyjmować przewodu.
+dff.circuit.duplicate,[Klucz tonalny] Już połączono z {name}.
+dff.circuit.wireFail,[Klucz tonalny] Nie można połączyć {name}.
+dff.circuit.wired,[Klucz tonalny] Połączono: {from} → {to} ({pin}).
+dff.circuit.tabStatus,Sieć Eterium: {nodes} węzłów ({on} aktywnych) · {wires} przewodów
+dff.circuit.toolWrench,Klucz tonalny (Połącz / Przełącz)
+dff.circuit.toolFork,Kamerton (Bramka logiczna / Kanał)
+dff.circuit.toolProbe,Sonda obwodu (Zbadaj)
+dff.circuit.quickOpen,Otwórz obwód: {name}
+dff.circuit.quickClose,Zamknij obwód: {name}
+dff.circuit.quickTune,Nastrój pobliski: {name}
+dff.circuit.noneOwned,Brak części Eterium — kup w sklepie lub konsola: circuit kit
+dff.circuit.buildRestricted,"[Budowa] Tryb budowy pozwala wyłącznie na sprzęt obozowy, pułapki i dwemerskie obwody eterium."

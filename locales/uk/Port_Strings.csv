@@ -13602,3 +13602,163 @@ dff.autonomy.estateCount,Родини в маєтку: {n} із {m}
 dff.autonomy.estateInvite,Запросити родину поселенців ({g} золота)
 dff.autonomy.estateCollect,Забрати ремісниче золото родин ({g} золота)
 dff.autonomy.estateRow,Рід {house} — {jobs}
+dff.town.ptPostN,Патрульний пост №{n}
+dff.town.ptAll,Усе місто
+dff.town.ptGates,Міські ворота
+dff.town.ptSquare,Міська площа
+dff.town.ptMarket,Ринок і крамниці
+dff.town.ptTaverns,Таверни та храми
+dff.town.ptStreets,Вулиці й перехрестя
+dff.town.ptDocks,Гавань і причали
+dff.town.ptPostFull,У поселенні {town} вже є {n} патрульних постів. Спочатку приберіть один.
+dff.town.ptStandIn,"Станьте на вулицях поселення {town}, щоб позначити патрульний пост."
+dff.town.ptNoStreet,"Вийдіть на вільну вулицю в {town}, щоб поставити патрульний пост."
+dff.town.ptPostSet,{what} встановлено в {town}. Призначте солдата або загін патрулювати його.
+dff.town.ptPostDel,Патрульний пост №{n} прибрано.
+dff.town.ptFollowsGen,{name} іде маршрутом патруля генерала {gen}.
+dff.town.ptSolSet,{name} тепер патрулює: {place}.
+dff.town.ptGenFull,У поселенні {town} вже {n} генералів. Спочатку звільніть одного.
+dff.town.ptGenNew,{name} тепер генерал поселення {town} (загін 0/{max}).
+dff.town.ptGenOff,{name} звільнено з посади генерала. Загін розформовано.
+dff.town.ptIsGen,{name} вже генерал і не може приєднатися до іншого загону.
+dff.town.ptSqFull,Загін генерала {name} заповнений ({max}/{max} солдатів).
+dff.town.ptSqAdd,{soldier} приєднується до загону генерала {gen} ({n}/{max}).
+dff.town.ptSqRem,{soldier} залишає загін генерала {gen}.
+dff.town.ptSqPlace,Загін генерала {gen} тепер патрулює: {place}.
+dff.town.ptGenProm,{name} бере командування загоном у {town}.
+dff.town.ptRoleGen,Звання: генерал (загін {n}/{max}).
+dff.town.ptRoleMem,Загін: під командуванням генерала {gen} ({n}/{max}).
+dff.town.ptRoleFree,Загін: не призначено.
+dff.town.ptPatrolAt,Місце патруля: {place}.
+dff.town.ptSetPlace,Задати місце патруля ({place})
+dff.town.ptPickSq,Де має патрулювати загін генерала {gen}?
+dff.town.ptRelieve,Звільнити з посади генерала
+dff.town.ptLeaveSq,Прибрати із загону генерала {gen}
+dff.town.ptMakeGen,Призначити генералом
+dff.town.ptPickSol,Де має патрулювати {name}?
+dff.town.ptJoinSq,Призначити до загону генерала
+dff.town.ptPickGen,До загону якого генерала призначити {name}?
+dff.town.ptHeading,Патруль і командування
+dff.town.ptTitle,Патрулі та загони солдатів
+dff.town.ptSummary,Солдатів на службі: {s}. Генералів: {g} із {gm}. Власних постів: {p} із {pm}.
+dff.town.ptExplain,"Призначте генерала з-поміж солдатів, щоб він командував загоном до {max} бійців на спільному маршруті."
+dff.town.ptPlacePost,Поставити патрульний пост тут
+dff.town.ptAppoint,Призначити генерала
+dff.town.ptChooseGen,Оберіть солдата на посаду генерала (до {max} солдатів у загоні):
+dff.town.ptGenerals,Генерали та загони
+dff.town.ptGenRow,Ген. {name}
+dff.town.ptNoGen,Генералів ще не призначено.
+dff.town.ptUnassigned,Солдати без загону ({n})
+dff.town.ptAllInSq,Усі солдати призначені до загонів.
+dff.town.ptNoSoldiers,Спочатку призначте мешканців солдатами на вкладці мешканців.
+dff.town.ptPosts,Власні патрульні пости
+dff.town.ptRemove,Прибрати
+dff.town.ptSqCard,Генерал {name}
+dff.town.ptGenSkill,Командування: {stars}
+dff.town.ptSqCount,Склад загону: {n} із {max} солдатів.
+dff.town.ptSquadWord,Загін
+dff.town.ptAddSol,Призначити солдата ({n}/{max})
+dff.town.ptPickSolForSq,Додати солдата до загону генерала {gen} ({n}/{max}):
+dff.town.ptMembers,Солдати загону ({n}/{max})
+dff.town.ptSqEmpty,До цього загону ще не призначено солдатів.
+dff.hall.tPatrol,Патрулі
+dff.town.ptGenDead,Генерал {name} із {town} поліг у бою.
+dff.town.tabPatrol,Патрулі
+dff.town.ptRkRecruit,Новобранець
+dff.town.ptRkFootman,Піхотинець
+dff.town.ptRkCorporal,Капрал
+dff.town.ptRkSergeant,Сержант
+dff.town.ptRkLieutenant,Лейтенант
+dff.town.ptRkGeneral,Генерал
+dff.town.ptGearBack,{n} од. спорядження солдатів повернено до вашого рюкзака.
+dff.town.ptRkTop,{name} вже має найвище звання.
+dff.town.ptPromoted,{name} підвищено до звання «{rank}».
+dff.town.ptRankUp,{name} із {town} досяг {lv} рівня й отримав звання «{rank}»!
+dff.town.ptLevelUp,{name} із {town} досяг {lv} рівня ({rank}).
+dff.town.ptNoPack,Ваш рюкзак зараз недоступний.
+dff.town.ptBadGear,"Солдатам можна видавати лише зброю, щити та обладунки."
+dff.town.ptGearGiven,Ви передали {item} солдату {name}.
+dff.town.ptGearTakenAll,Ви забрали у {name} {n} од. спорядження.
+dff.town.ptGearTaken,Ви забрали {item} у {name}.
+dff.town.ptNoWeap,У вашому рюкзаку немає запасної зброї.
+dff.town.ptNoShield,У вашому рюкзаку немає запасних щитів.
+dff.town.ptNoArmor,У вашому рюкзаку немає запасних обладунків.
+dff.town.ptPickWeap,Яку зброю видати солдату {name}?
+dff.town.ptPickShield,Який щит видати солдату {name}?
+dff.town.ptPickArmor,Який елемент обладунків видати солдату {name}?
+dff.town.ptRankLvGen,Звання: {rank} · Рів. {lv} (загін {n}/{max}).
+dff.town.ptRankLvMem,Звання: {rank} · Рів. {lv} · під командуванням генерала {gen} ({n}/{max}).
+dff.town.ptRankLvFree,Звання: {rank} · Рів. {lv} · без загону.
+dff.town.ptRecord,Служба: {k} вбитих · {m} завдань.
+dff.town.ptGearList,Спорядження: {list}.
+dff.town.ptPromoteFee,Підвищити до «{rank}» ({g} зол.)
+dff.town.ptPromoteFree,Підвищити до «{rank}»
+dff.town.ptGiveWeap,Видати зброю
+dff.town.ptGiveShield,Видати щит
+dff.town.ptGiveArmor,Видати обладунки
+dff.town.ptTakeGear,Забрати все спорядження ({n})
+dff.town.ptGearHead,Зброя та обладунки
+dff.town.ptXpLabel,Досвід {lv} рів.
+dff.town.ptLvMax,МАКС
+dff.town.ptHierarchyLine,Ієрархія: {list}.
+dff.farm.cCabbage,Капуста
+dff.farm.cCarrots,Морква
+dff.farm.cPotatoes,Картопля
+dff.farm.cCorn,Кукурудза
+dff.farm.stBuySeed,Купує насіння на ринку
+dff.farm.stWater,Набирає воду
+dff.farm.stPlant,Садить насіння в полі
+dff.farm.stGrow,Поливає й доглядає посіви
+dff.farm.stHarvest,Збирає стиглий урожай
+dff.farm.stSell,Продає врожай на ринку
+dff.farm.wpStage,Землеробство ({crop}): {stage}.
+dff.farm.wpStock,Насіння: {sd} · Вода: {wt} · Грядки: {pl} · Продано: {so} ({g} зол.).
+dff.farm.stCropProg,Ріст урожаю ({crop})
+dff.farm.hallLine,Фермери: {f} · Засіяні грядки: {p} · Насіння: {sd} · Вода: {wt} · Продано врожаю: {so} ({g} зол.).
+dff.farm.chronHarvest,Фермери в {town} зібрали й продали {n} од. урожаю на ринку за {g} золота.
+dff.circuit.tabName,Схеми
+dff.circuit.toolAim,[{tool}] Наведіть на вузол схеми або пастку й скористайтесь верхньою панеллю.
+dff.circuit.placed,[Етерій] Встановлено: {name}. З’єднайте тональним ключем.
+dff.circuit.btnLink,З’єднати
+dff.circuit.btnToggle,Розімк./Замк.
+dff.circuit.btnUnlink,Від’єднати
+dff.circuit.btnPin,Контакт A/B
+dff.circuit.btnTune,Вентиль/Кан.
+dff.circuit.btnDelay,Затримка
+dff.circuit.btnInspect,Огляд
+dff.circuit.beaconAlert,[Етерій] Тональний маяк дзвенить — коло під живленням!
+dff.circuit.arcHit,[Етерій] Двемерська дуга вражає ворога!
+dff.circuit.steamHit,[Двемери] Паровий клапан обпікає ворога!
+dff.circuit.snareHit,[Тон] Стазис-котушка знерухомлює ворога!
+dff.circuit.pinReset,Контакт B (Скидання)
+dff.circuit.pinSet,Контакт A (Осн./Запис)
+dff.circuit.pinChanged,[Тональний ключ] Активний контакт проводу: {pin}.
+dff.circuit.noTarget,[Етерій] Спочатку наведіть на вузол схеми або пастку.
+dff.circuit.unlinked,[Тональний ключ] Від’єднано провідників ({count}) від {name}.
+dff.circuit.noWires,[Тональний ключ] До {name} не підключено провідників.
+dff.circuit.cannotToggle,[Етерій] {name} не можна перемикати напряму.
+dff.circuit.stateClosed,ЗАМКНУТО (Живлення)
+dff.circuit.stateOpen,РОЗІМКНУТО (Без живлення)
+dff.circuit.toggled,[Тональний перемикач] {name}: тепер {state}.
+dff.circuit.notDelay,"[Камертон] Наведіть на реле затримки, щоб змінити час."
+dff.circuit.delaySet,[Камертон] Затримку {name} встановлено на {sec} с.
+dff.circuit.inspectLine,[Зонд] {name}: {state}{extra} (Вх. {inCount} / Вих. {outCount}){trap}
+dff.circuit.cannotTune,[Камертон] {name} не має тональних налаштувань.
+dff.circuit.tuned,[Камертон] Налаштовано {name} на {val}.
+dff.circuit.notEmitter,"[Тональний ключ] {name} лише приймає сигнал — оберіть джерело, датчик або вентиль."
+dff.circuit.linkStart,[Тональний ключ] Провідник закріплено на {name}. Наведіть на вентиль або пастку.
+dff.circuit.linkCancel,[Тональний ключ] Прив’язку провідника скинуто.
+dff.circuit.tooFar,[Тональний ключ] Занадто далеко ({dist}м > {max}м). Поставте провідник або резонатор.
+dff.circuit.notReceiver,[Тональний ключ] {name} не може приймати провідник.
+dff.circuit.duplicate,[Тональний ключ] Вже підключено до {name}.
+dff.circuit.wireFail,[Тональний ключ] Не вдалося підключити {name}.
+dff.circuit.wired,[Тональний ключ] З’єднано: {from} → {to} ({pin}).
+dff.circuit.tabStatus,Етерієва мережа: {nodes} вузлів ({on} актив.) · {wires} ліній
+dff.circuit.toolWrench,Тональний ключ (Зв’язок / Перем.)
+dff.circuit.toolFork,Камертон (Логічний вентиль / Кан.)
+dff.circuit.toolProbe,Етерієвий зонд (Огляд)
+dff.circuit.quickOpen,Розімкнути коло: {name}
+dff.circuit.quickClose,Замкнути коло: {name}
+dff.circuit.quickTune,Налаштувати поруч: {name}
+dff.circuit.noneOwned,Немає деталей етерію — купіть у крамниці або консоль: circuit kit
+dff.circuit.buildRestricted,"[Будівництво] Режим будівництва дозволяє лише таборове спорядження, пастки та двемерські етерієві схеми."

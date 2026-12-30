@@ -588,6 +588,7 @@ import { engineLand, hallWay } from './siegeHost.js';   // TOWN-POLITICS: the de
 import { createPerkDesk } from '../systems/perks/perkDesk.js';   // PERK TREES
 import { perksChanged, perksOn, resetPerksRuntime } from '../systems/perks/perkPowers.js';
 import { createCommandBar } from '../ui/commandBar.js';   // COMMAND: the horse and the soldiers told what to do
+import { isFood, foodStage } from '../systems/survival/food.js';
 import { createTownPolitics, TOWN_LAW_CRIME } from '../systems/politics/townPolitics.js';   // TOWN-POLITICS: every settlement's lord, soldiers, laws, votes and wars
 import { createTownHallWindow } from '../ui/enhanced/enhancedTownHall.js'; import { createCreatorDesk, isMadeKey } from '../systems/creator/creatorDesk.js'; import { createCatalogue } from '../systems/creator/creatorCatalogue.js'; import { decorScanDeps as creatorScanDeps } from '../systems/decor/decorScan.js';   // CREATOR
 import { createTownHud } from '../ui/townHud.js';
@@ -7103,6 +7104,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     breather, buildingDoors, built, chapterSheet, climates3x3, collider, cpuModels, deepWaters, destroyPixel,
     dfMeshSize, dwDecor, ecotones, ensurePersonTex, forests, gateClearSweep, getTexture, getWindmillMeshes,
     townWorkOf: (k, id) => townPolitics?.workOf(k, id) ?? null,   // TOWN-POLITICS: the work a lord gave a resident
+    townPeopled: (k) => townPolitics?.streetShare(k) ?? 1,   // THE ANNALS: the share of its people a town still has
     townAutonomyOf: (k, res, day) => townPolitics?.autonomyOf?.(k, res, day) ?? null,   // NPC-AUTONOMY: reactive needs, families & migration
     halfWidthsOf, heightAt, heightCell, holdPixel, hostBed, labGrass, landform, livingArmOf, livingAshore,
     livingBaseRate, livingCarriedOf, livingChapterOf, livingCrews, livingCycleOf, livingDeadAt, livingFlatOf,
@@ -21658,7 +21660,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     // quest topic mark its dialog-linked resources. Unset, every %hnt
     // answer printed its macros raw; it is the mill's seam, one home.
     expandQuestTokens,
-    getNewsOrRumors: (session) => { const rh = rumorHere(); return sdHost?.rumor(rh, session) ?? revenantRumor(rh, session) ?? (rh ? starfall?.rumor?.(rh.px, rh.py) : null) ?? rumorMill.getNewsOrRumors(session); },   // RVN7b (bible/12-Enhanced-AI/Feud-Arc.md 18.2): a revenant's lair near, the news may be of it; SD2c: a Super dungeon by this city first - the taverns' word of it
+    getNewsOrRumors: (session) => { const rh = rumorHere(); return sdHost?.rumor(rh, session) ?? revenantRumor(rh, session) ?? (rh ? starfall?.rumor?.(rh.px, rh.py) : null) ?? townPolitics?.rumor?.(session) ?? rumorMill.getNewsOrRumors(session); },   // RVN7b (bible/12-Enhanced-AI/Feud-Arc.md 18.2): a revenant's lair near, the news may be of it; SD2c: a Super dungeon by this city first - the taverns' word of it
     isPlayerInside: () => (modes?.mode ?? 'exterior') !== 'exterior',
     /** ROAD-B B4: GameManager.IsPlayerInsideCastle (GameManager.cs:420-423)
      *  is PlayerEnterExit.IsPlayerInsideDungeonCastle and nothing else, and
@@ -26846,7 +26848,10 @@ export async function bootWorld(canvas, renderer, params, status) {
   // TOWN-POLITICS (systems/politics/townPolitics.js): where the city events run - never on a public server
   const _townPlaces = (() => { let from = /** @type {any} */ (null), size = -1, list = /** @type {any[]} */ ([]);
     return () => { const all = keptPlaces()?.all?.() ?? []; if (all !== from || all.length !== size) { from = all; size = all.length; list = all.flatMap((p) => { if (!p?.name) return []; if (p.type >= LOCATION_TYPES.TownCity && p.type <= LOCATION_TYPES.TownVillage) return [p]; const wild = wildKind(p); return wild ? [{ name: p.name, region: p.region, px: p.px, py: p.py, type: 3, wild }] : []; }); } return list; }; })();
+  const _foods = () => (playerEntity.items ?? []).filter((it) => isFood(it) && it.equipSlot == null && !it.questItem && foodStage(it) < 3), _storyFood = { count: () => _foods().reduce((n, it) => n + Math.max(1, it.stackCount ?? 1), 0),
+    take: (n) => { let left = n; for (const it of _foods()) { if (left <= 0) break; const g = Math.min(left, Math.max(1, it.stackCount ?? 1)); left -= g; if ((it.stackCount ?? 1) > g) it.stackCount -= g; else playerEntity.items.splice(playerEntity.items.indexOf(it), 1); } return n - left; } };
   townPolitics = citySolo || privateHost ? createTownPolitics({
+    story: () => getPref('worldStory') !== false, date: (d) => dateFromClassicMinutes(d * 1440 + 720), food: _storyFood,   // THE ANNALS
     solo: citySolo, on: () => getPref('townPolitics') !== false, day: () => Math.floor(skyMinutes() / 1440), minute: () => skyMinutes() % 1440, places: _townPlaces,
     here: () => ((modes?.mode ?? 'exterior') !== 'dungeon' && playerSpawned && _musicInLocationRect() ? (({ x, y }) => ({ px: x, py: y }))(playerTravelPixel()) : null),
     outdoors: () => cityStreet() && walkMode && !wildTravelling() && !travelOptions?.isTravelActive, busy: () => townTalk.overlayActive,
@@ -26864,6 +26869,13 @@ export async function bootWorld(canvas, renderer, params, status) {
       return { list, sig: `${id}|${day}|${list.length}`, now: (/** @type {string} */ x) => { const r = of(x); return r ? pop.entryOf(r, m)?.e.kind ?? null : null; },
         day: (/** @type {string} */ x) => { const r = of(x); if (!r) return null; const out = /** @type {[number, string][]} */ ([]); for (const e of pop.planOf(r, day)) if (e.kind !== 'walk' && out[out.length - 1]?.[1] !== e.kind) out.push([(e.t0 % 1440) / 60, e.kind]); return out; } };
     },
+    patrolHere: () => {   // TOWN-POLITICS: player's current street position in town location-frame metres, for custom patrol posts
+      const at = playerTravelPixel(), b = at ? built.get(`${at.x},${at.y}`) : null;
+      if (!(b?.population instanceof LivingTown) || !b.locOrigin) return null;
+      const f = player.feetAt(), tr = state.pixelTranslation(at.x, at.y);
+      const x = f[0] - tr[0] - b.locOrigin[0], z = f[2] - tr[2] - b.locOrigin[2];
+      return Number.isFinite(x) && Number.isFinite(z) ? { x, z } : null;
+    },
     drawn: () => !weaponRig.playerWeapon.sheathed, danger: () => livingTravelEnemies() || raidDefendingHere() || exteriorFoes.foes.some((f) => !f.dead && f.ai?.isHostile && Math.hypot(f.ai.feet[0] - player.pos[0], f.ai.feet[2] - player.pos[2]) < 40),
     crime: () => playerEntity.crimeCommitted, offence: () => { if (!playerEntity.crimeCommitted) setCrimeCommitted(playerEntity, CRIMES[TOWN_LAW_CRIME]); _spawnGuards(true); },
     disgrace: (region, n) => changeLegalRep(playerEntity, region, n),
@@ -26871,6 +26883,24 @@ export async function bootWorld(canvas, renderer, params, status) {
     track: (id) => { if (questTracker.pinned == null) questTracker.pinned = id; },
     pixel: () => { const p = playerTravelPixel(); return { px: p.x, py: p.y }; }, stealth: () => skillValue(playerEntity, SKILLS.Stealth), regionAt: (px, py) => (maps.getPoliticIndex(px, py) === 64 ? -1 : maps.getRegionIndexAt(px, py)), sea: (px, py) => maps.getClimateIndex(px, py) === CLIMATES.Ocean, people: (r) => REGION_RACES[r] ?? null, worksLand: (id) => seekWorksLand(id),
     goods: { count: (g) => TOWN_GOODS[g].reduce((n, m) => n + offlineStoreCount(m.key), 0), take: (g, n) => { let left = n; for (const m of TOWN_GOODS[g]) { if (left <= 0) break; left -= spendOfflineStore(m.key, left); } return n - left; } },
+    gear: {
+      list: () => (playerEntity.items ?? []).filter((it) => it && it.equipSlot == null),
+      take: (uid) => {
+        const items = playerEntity.items ?? [];
+        const idx = items.findIndex((it) => it && (it.uid === uid || it === uid));
+        if (idx < 0) return null;
+        const [item] = items.splice(idx, 1);
+        if (item.equipSlot != null) unequipItem(playerEntity, item);
+        delete item.equipSlot;
+        computeEntityMods(playerEntity);
+        return item;
+      },
+      give: (item) => {
+        if (!item) return;
+        delete item.equipSlot;
+        addItem((playerEntity.items ??= []), item);
+      },
+    },
     reveal: (k) => { const [x, y] = k.split(',').map(Number), l = locationIndex.get(k), s = travelLocationSummaryAt(mapDict, x, y), id = s?.mapID ?? s?.mapId ?? l?.mapTableData?.mapId; if (id == null) return false; discoverLocation(id, { regionName: REGION_NAMES[maps.getRegionIndexAt(x, y)] ?? '', locationName: l?.name ?? '' }); return true; },
     engineLand, hallWay, feet: () => player.feetAt(), ahead: () => [Math.sin(cam.yaw), Math.cos(cam.yaw)], mounts: () => exteriorFoes.mountedPeers(),
     stand: (hit) => _standEncounterFoe(hit, player.feetAt()), inPool: (f) => exteriorFoes.foes.includes(f), remove: (f) => exteriorFoes.removeFoe(f), dead: () => !(playerEntity.health > 0),

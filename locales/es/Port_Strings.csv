@@ -13602,3 +13602,163 @@ dff.autonomy.estateCount,Familias residentes: {n} de {m}
 dff.autonomy.estateInvite,Invitar familia colona ({g} oro)
 dff.autonomy.estateCollect,Recoger oro artesanal de las familias ({g} oro)
 dff.autonomy.estateRow,Casa {house} — {jobs}
+dff.town.ptPostN,Puesto de patrulla #{n}
+dff.town.ptAll,Toda la ciudad
+dff.town.ptGates,Puertas de la ciudad
+dff.town.ptSquare,Plaza mayor
+dff.town.ptMarket,Mercado y tiendas
+dff.town.ptTaverns,Tabernas y templos
+dff.town.ptStreets,Calles y esquinas
+dff.town.ptDocks,Puerto y muelles
+dff.town.ptPostFull,{town} ya tiene {n} puestos de patrulla. Retira uno primero.
+dff.town.ptStandIn,Sitúate en las calles de {town} para marcar un puesto de patrulla.
+dff.town.ptNoStreet,Pisa una calle despejada dentro de {town} para fijar un puesto de patrulla.
+dff.town.ptPostSet,{what} colocado en {town}. Asigna un soldado o escuadrón para patrullarlo.
+dff.town.ptPostDel,Puesto de patrulla #{n} retirado.
+dff.town.ptFollowsGen,{name} sigue la ruta de patrulla del general {gen}.
+dff.town.ptSolSet,{name} ahora patrulla: {place}.
+dff.town.ptGenFull,{town} ya tiene {n} generales. Releva a uno primero.
+dff.town.ptGenNew,{name} es ahora general de {town} (escuadrón 0/{max}).
+dff.town.ptGenOff,{name} ha sido relevado como general. Su escuadrón se disuelve.
+dff.town.ptIsGen,{name} ya es general y no puede unirse a otro escuadrón.
+dff.town.ptSqFull,El escuadrón del general {name} está completo ({max}/{max} soldados).
+dff.town.ptSqAdd,{soldier} se une al escuadrón del general {gen} ({n}/{max}).
+dff.town.ptSqRem,{soldier} deja el escuadrón del general {gen}.
+dff.town.ptSqPlace,El escuadrón del general {gen} ahora patrulla: {place}.
+dff.town.ptGenProm,{name} toma el mando del escuadrón en {town}.
+dff.town.ptRoleGen,Rango: General (escuadrón {n}/{max}).
+dff.town.ptRoleMem,Escuadrón: bajo el general {gen} ({n}/{max}).
+dff.town.ptRoleFree,Escuadrón: sin asignar.
+dff.town.ptPatrolAt,Lugar de patrulla: {place}.
+dff.town.ptSetPlace,Fijar lugar de patrulla ({place})
+dff.town.ptPickSq,¿Dónde debe patrullar el escuadrón del general {gen}?
+dff.town.ptRelieve,Relevar como general
+dff.town.ptLeaveSq,Retirar del escuadrón del general {gen}
+dff.town.ptMakeGen,Nombrar general
+dff.town.ptPickSol,¿Dónde debe patrullar {name}?
+dff.town.ptJoinSq,Asignar al escuadrón de un general
+dff.town.ptPickGen,¿Al escuadrón de qué general asignar a {name}?
+dff.town.ptHeading,Patrulla y mando
+dff.town.ptTitle,Patrullas de soldados y escuadrones
+dff.town.ptSummary,Soldados asignados: {s}. Generales: {g} de {gm}. Puestos propios: {p} de {pm}.
+dff.town.ptExplain,Nombra general a uno de tus soldados para mandar un escuadrón de hasta {max} soldados en una ruta compartida.
+dff.town.ptPlacePost,Colocar puesto de patrulla aquí
+dff.town.ptAppoint,Nombrar general
+dff.town.ptChooseGen,Elige un soldado para nombrarlo general (manda hasta {max} soldados):
+dff.town.ptGenerals,Generales y escuadrones
+dff.town.ptGenRow,Gral. {name}
+dff.town.ptNoGen,Aún no hay generales nombrados.
+dff.town.ptUnassigned,Soldados sin escuadrón ({n})
+dff.town.ptAllInSq,Todos los soldados están en un escuadrón.
+dff.town.ptNoSoldiers,Asigna primero habitantes como soldados en la pestaña Habitantes.
+dff.town.ptPosts,Puestos de patrulla propios
+dff.town.ptRemove,Retirar
+dff.town.ptSqCard,General {name}
+dff.town.ptGenSkill,Mando: {stars}
+dff.town.ptSqCount,Fuerza del escuadrón: {n} de {max} soldados.
+dff.town.ptSquadWord,Escuadrón
+dff.town.ptAddSol,Asignar soldado ({n}/{max})
+dff.town.ptPickSolForSq,Añadir un soldado al escuadrón del general {gen} ({n}/{max}):
+dff.town.ptMembers,Soldados del escuadrón ({n}/{max})
+dff.town.ptSqEmpty,Aún no hay soldados asignados a este escuadrón.
+dff.hall.tPatrol,Patrullas
+dff.town.ptGenDead,El general {name} de {town} ha caído.
+dff.town.tabPatrol,Patrullas
+dff.town.ptRkRecruit,Recluta
+dff.town.ptRkFootman,Infante
+dff.town.ptRkCorporal,Cabo
+dff.town.ptRkSergeant,Sargento
+dff.town.ptRkLieutenant,Teniente
+dff.town.ptRkGeneral,General
+dff.town.ptGearBack,{n} piezas de equipo prestado a soldados volvieron a tu mochila.
+dff.town.ptRkTop,{name} ya ostenta el rango más alto.
+dff.town.ptPromoted,{name} asciende a {rank}.
+dff.town.ptRankUp,¡{name} de {town} alcanzó el nivel {lv} y ascendió a {rank}!
+dff.town.ptLevelUp,{name} de {town} alcanzó el nivel {lv} ({rank}).
+dff.town.ptNoPack,Tu mochila no está disponible aquí.
+dff.town.ptBadGear,"Solo se pueden entregar armas, escudos y armaduras a los soldados."
+dff.town.ptGearGiven,Entregaste {item} a {name}.
+dff.town.ptGearTakenAll,Recuperaste {n} piezas de equipo de {name}.
+dff.town.ptGearTaken,Recuperaste {item} de {name}.
+dff.town.ptNoWeap,No tienes armas de sobra en la mochila.
+dff.town.ptNoShield,No tienes escudos de sobra en la mochila.
+dff.town.ptNoArmor,No tienes armaduras de sobra en la mochila.
+dff.town.ptPickWeap,¿Qué arma entregar a {name}?
+dff.town.ptPickShield,¿Qué escudo entregar a {name}?
+dff.town.ptPickArmor,¿Qué pieza de armadura entregar a {name}?
+dff.town.ptRankLvGen,Rango: {rank} · Nv. {lv} (escuadrón {n}/{max}).
+dff.town.ptRankLvMem,Rango: {rank} · Nv. {lv} · bajo el general {gen} ({n}/{max}).
+dff.town.ptRankLvFree,Rango: {rank} · Nv. {lv} · sin asignar.
+dff.town.ptRecord,Historial: {k} bajas · {m} misiones.
+dff.town.ptGearList,Equipo: {list}.
+dff.town.ptPromoteFee,Ascender a {rank} ({g} oro)
+dff.town.ptPromoteFree,Ascender a {rank}
+dff.town.ptGiveWeap,Dar arma
+dff.town.ptGiveShield,Dar escudo
+dff.town.ptGiveArmor,Dar armadura
+dff.town.ptTakeGear,Recuperar todo el equipo ({n})
+dff.town.ptGearHead,Arma y armadura
+dff.town.ptXpLabel,EXP de nivel {lv}
+dff.town.ptLvMax,MÁX
+dff.town.ptHierarchyLine,Jerarquía: {list}.
+dff.farm.cCabbage,Col
+dff.farm.cCarrots,Zanahorias
+dff.farm.cPotatoes,Patatas
+dff.farm.cCorn,Maíz
+dff.farm.stBuySeed,Comprando semillas en el mercado
+dff.farm.stWater,Recogiendo agua
+dff.farm.stPlant,Sembrando en los campos
+dff.farm.stGrow,Regando y cuidando cultivos
+dff.farm.stHarvest,Cosechando cultivos maduros
+dff.farm.stSell,Vendiendo cosecha en el mercado
+dff.farm.wpStage,Cultivo ({crop}): {stage}.
+dff.farm.wpStock,Semillas: {sd} · Agua: {wt} · Parcelas: {pl} · Vendido: {so} ({g}o).
+dff.farm.stCropProg,Crecimiento ({crop})
+dff.farm.hallLine,Granjeros: {f} · Parcelas sembradas: {p} · Semillas: {sd} · Agua: {wt} · Cosecha vendida: {so} ({g}o).
+dff.farm.chronHarvest,Los granjeros de {town} cosecharon y vendieron {n} cultivos en el mercado por {g} de oro.
+dff.circuit.tabName,Circuitos
+dff.circuit.toolAim,[{tool}] Apunta a un nodo de circuito o trampa y usa la barra superior.
+dff.circuit.placed,[Aeterio] {name} colocado. Conéctalo con una Llave tonal.
+dff.circuit.btnLink,Conectar
+dff.circuit.btnToggle,Abrir/Cerrar
+dff.circuit.btnUnlink,Desconectar
+dff.circuit.btnPin,Pin A/B
+dff.circuit.btnTune,Puerta/Canal
+dff.circuit.btnDelay,Retardo
+dff.circuit.btnInspect,Inspeccionar
+dff.circuit.beaconAlert,[Aeterio] Tu baliza tonal resuena — ¡circuito energizado!
+dff.circuit.arcHit,[Aeterio] ¡Tu arco eléctrico dwemer golpea a un enemigo!
+dff.circuit.steamHit,[Dwemer] ¡Tu conducto de vapor abrasa a un enemigo!
+dff.circuit.snareHit,[Tonal] ¡Tu bobina de estasis inmoviliza a un enemigo!
+dff.circuit.pinReset,Pin B (Reset)
+dff.circuit.pinSet,Pin A (Princ./Set)
+dff.circuit.pinChanged,[Llave tonal] Pin activo del cable: {pin}.
+dff.circuit.noTarget,[Aeterio] Apunta primero a un dispositivo de circuito o trampa.
+dff.circuit.unlinked,[Llave tonal] Desconectados {count} conducto(s) de {name}.
+dff.circuit.noWires,[Llave tonal] {name} no tiene conductos conectados.
+dff.circuit.cannotToggle,[Aeterio] {name} no se puede conmutar directamente.
+dff.circuit.stateClosed,CERRADO (Con energía)
+dff.circuit.stateOpen,ABIERTO (Sin energía)
+dff.circuit.toggled,[Interruptor tonal] {name} ahora está {state}.
+dff.circuit.notDelay,[Diapasón] Apunta a un relé de retardo tonal para cambiar el tiempo.
+dff.circuit.delaySet,[Diapasón] Retardo de {name} fijado en {sec}s.
+dff.circuit.inspectLine,[Sonda] {name}: {state}{extra} (Ent {inCount} / Sal {outCount}){trap}
+dff.circuit.cannotTune,[Diapasón] {name} no tiene ajuste tonal.
+dff.circuit.tuned,[Diapasón] {name} ajustado a {val}.
+dff.circuit.notEmitter,"[Llave tonal] {name} solo recibe energía — elige fuente, sensor o puerta."
+dff.circuit.linkStart,[Llave tonal] Conducto anclado en {name}. Apunta a una puerta o trampa.
+dff.circuit.linkCancel,[Llave tonal] Enlace de conducto cancelado.
+dff.circuit.tooFar,[Llave tonal] Demasiado lejos ({dist}m > {max}m). Coloca un conducto o resonador entre ambos.
+dff.circuit.notReceiver,[Llave tonal] {name} no puede recibir un conducto.
+dff.circuit.duplicate,[Llave tonal] Ya conectado a {name}.
+dff.circuit.wireFail,[Llave tonal] No se pudo conectar {name}.
+dff.circuit.wired,[Llave tonal] Enlazado: {from} → {to} ({pin}).
+dff.circuit.tabStatus,Red de Aeterio: {nodes} nodos ({on} activos) · {wires} conductos
+dff.circuit.toolWrench,Llave tonal (Conectar / Alternar)
+dff.circuit.toolFork,Diapasón (Puerta lógica / Canal)
+dff.circuit.toolProbe,Sonda de circuito (Inspeccionar)
+dff.circuit.quickOpen,Abrir circuito: {name}
+dff.circuit.quickClose,Cerrar circuito: {name}
+dff.circuit.quickTune,Afinar cercano: {name}
+dff.circuit.noneOwned,Sin piezas de Aeterio — compra en tienda o consola: circuit kit
+dff.circuit.buildRestricted,"[Construcción] El modo de construcción solo permite equipo de campamento, trampas y circuitos dwemer de aeterio."

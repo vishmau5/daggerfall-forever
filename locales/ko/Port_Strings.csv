@@ -13602,3 +13602,163 @@ dff.autonomy.estateCount,거주 가족: {n} / {m}
 dff.autonomy.estateInvite,정착민 가족 초대 ({g}골드)
 dff.autonomy.estateCollect,가족 제작 수익 수령 ({g}골드)
 dff.autonomy.estateRow,{house} 가문 — {jobs}
+dff.town.ptPostN,순찰 초소 #{n}
+dff.town.ptAll,마을 전체
+dff.town.ptGates,성문
+dff.town.ptSquare,마을 광장
+dff.town.ptMarket,시장과 상점
+dff.town.ptTaverns,선술집과 신전
+dff.town.ptStreets,거리와 모퉁이
+dff.town.ptDocks,항구와 부두
+dff.town.ptPostFull,{town}에는 이미 순찰 초소가 {n}개 있습니다. 먼저 하나를 철거하세요.
+dff.town.ptStandIn,{town}의 거리에 서서 순찰 초소를 지정하세요.
+dff.town.ptNoStreet,{town} 안의 트인 거리로 이동한 뒤 순찰 초소를 설치하세요.
+dff.town.ptPostSet,{town}에 {what}을(를) 설치했습니다. 병사나 부대를 배정해 순찰시키세요.
+dff.town.ptPostDel,순찰 초소 #{n}을(를) 철거했습니다.
+dff.town.ptFollowsGen,{name}은(는) {gen} 장군의 순찰 경로를 따릅니다.
+dff.town.ptSolSet,{name}의 순찰 구역: {place}.
+dff.town.ptGenFull,{town}에는 이미 장군이 {n}명 있습니다. 먼저 한 명을 해임하세요.
+dff.town.ptGenNew,{name}이(가) {town}의 장군으로 임명되었습니다 (부대 0/{max}).
+dff.town.ptGenOff,{name}이(가) 장군에서 해임되어 부대가 해산되었습니다.
+dff.town.ptIsGen,{name}은(는) 이미 장군이므로 다른 부대에 배속할 수 없습니다.
+dff.town.ptSqFull,{name} 장군의 부대가 가득 찼습니다 ({max}/{max}명).
+dff.town.ptSqAdd,{soldier}이(가) {gen} 장군의 부대에 합류했습니다 ({n}/{max}).
+dff.town.ptSqRem,{soldier}이(가) {gen} 장군의 부대에서 제외되었습니다.
+dff.town.ptSqPlace,{gen} 장군의 부대가 이제 {place}을(를) 순찰합니다.
+dff.town.ptGenProm,{name}이(가) {town} 부대의 지휘를 이어받았습니다.
+dff.town.ptRoleGen,계급: 장군 (부대 {n}/{max}).
+dff.town.ptRoleMem,부대: {gen} 장군 휘하 ({n}/{max}).
+dff.town.ptRoleFree,부대: 미배속.
+dff.town.ptPatrolAt,순찰 구역: {place}.
+dff.town.ptSetPlace,순찰 구역 설정 ({place})
+dff.town.ptPickSq,{gen} 장군의 부대가 어디를 순찰할까요?
+dff.town.ptRelieve,장군 해임
+dff.town.ptLeaveSq,{gen} 장군의 부대에서 제외
+dff.town.ptMakeGen,장군으로 임명
+dff.town.ptPickSol,{name}이(가) 어디를 순찰할까요?
+dff.town.ptJoinSq,장군 부대에 배속
+dff.town.ptPickGen,{name}을(를) 어느 장군의 부대에 배속할까요?
+dff.town.ptHeading,순찰 및 지휘
+dff.town.ptTitle,병사 순찰 및 부대
+dff.town.ptSummary,배정된 병사: {s}명. 장군: {g}/{gm}명. 지정 초소: {p}/{pm}곳.
+dff.town.ptExplain,병사 중 장군을 임명해 최대 {max}명의 부대를 이끌고 함께 순찰 경로를 돌게 하세요.
+dff.town.ptPlacePost,여기에 순찰 초소 설치
+dff.town.ptAppoint,장군 임명
+dff.town.ptChooseGen,장군으로 임명할 병사를 선택하세요 (최대 {max}명 지휘):
+dff.town.ptGenerals,장군 및 부대
+dff.town.ptGenRow,장군 {name}
+dff.town.ptNoGen,아직 임명된 장군이 없습니다.
+dff.town.ptUnassigned,미배속 병사 ({n})
+dff.town.ptAllInSq,모든 병사가 부대에 소속되어 있습니다.
+dff.town.ptNoSoldiers,먼저 주민 탭에서 주민을 병사로 임명하세요.
+dff.town.ptPosts,지정 순찰 초소
+dff.town.ptRemove,철거
+dff.town.ptSqCard,{name} 장군
+dff.town.ptGenSkill,통솔력: {stars}
+dff.town.ptSqCount,부대 병력: {n}/{max}명.
+dff.town.ptSquadWord,부대
+dff.town.ptAddSol,병사 배속 ({n}/{max})
+dff.town.ptPickSolForSq,{gen} 장군의 부대에 병사 추가 ({n}/{max}):
+dff.town.ptMembers,부대 병사 ({n}/{max})
+dff.town.ptSqEmpty,이 부대에는 아직 배속된 병사가 없습니다.
+dff.hall.tPatrol,순찰
+dff.town.ptGenDead,{town}의 {name} 장군이 전사했습니다.
+dff.town.tabPatrol,순찰
+dff.town.ptRkRecruit,신병
+dff.town.ptRkFootman,보병
+dff.town.ptRkCorporal,상병
+dff.town.ptRkSergeant,병장
+dff.town.ptRkLieutenant,중위
+dff.town.ptRkGeneral,장군
+dff.town.ptGearBack,병사에게 맡겼던 장비 {n}개가 가방으로 돌아왔습니다.
+dff.town.ptRkTop,{name}은(는) 이미 최고 계급입니다.
+dff.town.ptPromoted,{name}이(가) {rank}(으)로 진급했습니다.
+dff.town.ptRankUp,{town}의 {name}이(가) 레벨 {lv}에 도달하여 {rank}(으)로 진급했습니다!
+dff.town.ptLevelUp,{town}의 {name}이(가) 레벨 {lv}에 도달했습니다 ({rank}).
+dff.town.ptNoPack,여기서는 가방을 열 수 없습니다.
+dff.town.ptBadGear,"병사에게는 무기, 방패, 방어구만 지급할 수 있습니다."
+dff.town.ptGearGiven,{name}에게 {item}을(를) 지급했습니다.
+dff.town.ptGearTakenAll,{name}에게서 장비 {n}개를 회수했습니다.
+dff.town.ptGearTaken,{name}에게서 {item}을(를) 회수했습니다.
+dff.town.ptNoWeap,가방에 여분의 무기가 없습니다.
+dff.town.ptNoShield,가방에 여분의 방패가 없습니다.
+dff.town.ptNoArmor,가방에 여분의 방어구가 없습니다.
+dff.town.ptPickWeap,{name}에게 어떤 무기를 지급할까요?
+dff.town.ptPickShield,{name}에게 어떤 방패를 지급할까요?
+dff.town.ptPickArmor,{name}에게 어떤 방어구를 지급할까요?
+dff.town.ptRankLvGen,계급: {rank} · Lv.{lv} (부대 {n}/{max}).
+dff.town.ptRankLvMem,계급: {rank} · Lv.{lv} · {gen} 장군 휘하 ({n}/{max}).
+dff.town.ptRankLvFree,계급: {rank} · Lv.{lv} · 미배속.
+dff.town.ptRecord,전적: 처치 {k} · 임무 {m}.
+dff.town.ptGearList,착용 장비: {list}.
+dff.town.ptPromoteFee,{rank}(으)로 진급 ({g} 골드)
+dff.town.ptPromoteFree,{rank}(으)로 진급
+dff.town.ptGiveWeap,무기 지급
+dff.town.ptGiveShield,방패 지급
+dff.town.ptGiveArmor,방어구 지급
+dff.town.ptTakeGear,모든 장비 회수 ({n})
+dff.town.ptGearHead,무기 및 방어구
+dff.town.ptXpLabel,레벨 {lv} 경험치
+dff.town.ptLvMax,최대
+dff.town.ptHierarchyLine,계급 체계: {list}.
+dff.farm.cCabbage,양배추
+dff.farm.cCarrots,당근
+dff.farm.cPotatoes,감자
+dff.farm.cCorn,옥수수
+dff.farm.stBuySeed,시장에서 씨앗 구매 중
+dff.farm.stWater,물을 길어 오는 중
+dff.farm.stPlant,밭에 씨앗을 심는 중
+dff.farm.stGrow,작물에 물 주고 가꾸는 중
+dff.farm.stHarvest,익은 작물을 수확하는 중
+dff.farm.stSell,시장에서 작물 판매 중
+dff.farm.wpStage,농사 ({crop}): {stage}.
+dff.farm.wpStock,씨앗: {sd} · 물: {wt} · 밭: {pl} · 판매: {so} ({g}G).
+dff.farm.stCropProg,작물 성장 ({crop})
+dff.farm.hallLine,농부: {f} · 경작 밭: {p} · 씨앗: {sd} · 물: {wt} · 판매 작물: {so} ({g}G).
+dff.farm.chronHarvest,{town}의 농부들이 시장에서 작물 {n}개를 수확해 판매하여 {g}골드를 벌었습니다.
+dff.circuit.tabName,회로
+dff.circuit.toolAim,[{tool}] 회로 장치나 함정을 조준한 뒤 상단 바를 사용하세요.
+dff.circuit.placed,[에테리움] {name} 배치 완료. 음률 렌치로 배선하세요.
+dff.circuit.btnLink,배선
+dff.circuit.btnToggle,개폐
+dff.circuit.btnUnlink,해제
+dff.circuit.btnPin,단자 A/B
+dff.circuit.btnTune,게이트/채널
+dff.circuit.btnDelay,지연
+dff.circuit.btnInspect,점검
+dff.circuit.beaconAlert,[에테리움] 음률 신호기가 울립니다 — 회로가 통전되었습니다!
+dff.circuit.arcHit,[에테리움] 드웨머 전격 아크가 적을 타격했습니다!
+dff.circuit.steamHit,[드웨머] 증기 분출구가 적을 덮쳤습니다!
+dff.circuit.snareHit,[음률] 정지 코일이 적을 속박했습니다!
+dff.circuit.pinReset,단자 B (리셋)
+dff.circuit.pinSet,단자 A (주/설정)
+dff.circuit.pinChanged,[음률 렌치] 활성 배선 단자: {pin}.
+dff.circuit.noTarget,[에테리움] 먼저 회로 장치나 함정을 조준하세요.
+dff.circuit.unlinked,[음률 렌치] {name}에서 도선 {count}개를 분리했습니다.
+dff.circuit.noWires,[음률 렌치] {name}에 연결된 도선이 없습니다.
+dff.circuit.cannotToggle,[에테리움] {name}은(는) 직접 전환할 수 없습니다.
+dff.circuit.stateClosed,닫힘 (통전)
+dff.circuit.stateOpen,열림 (차단)
+dff.circuit.toggled,[음률 스위치] {name} 상태: {state}.
+dff.circuit.notDelay,[소리굽쇠] 지연 시간을 바꾸려면 지연 릴레이를 조준하세요.
+dff.circuit.delaySet,[소리굽쇠] {name} 지연 시간: {sec}초.
+dff.circuit.inspectLine,[탐침] {name}: {state}{extra} (입력 {inCount} / 출력 {outCount}){trap}
+dff.circuit.cannotTune,[소리굽쇠] {name}에는 조율할 설정이 없습니다.
+dff.circuit.tuned,[소리굽쇠] {name}을(를) {val}(으)로 조율했습니다.
+dff.circuit.notEmitter,"[음률 렌치] {name}은(는) 수신 전용입니다 — 전원, 센서 또는 게이트를 먼저 선택하세요."
+dff.circuit.linkStart,[음률 렌치] {name}에 도선을 고정했습니다. 게이트나 함정을 조준하세요.
+dff.circuit.linkCancel,[음률 렌치] 배선 선택을 취소했습니다.
+dff.circuit.tooFar,[음률 렌치] 너무 멉니다 ({dist}m > {max}m). 사이에 도관이나 공명기를 두세요.
+dff.circuit.notReceiver,[음률 렌치] {name}에는 도선을 연결할 수 없습니다.
+dff.circuit.duplicate,[음률 렌치] 이미 {name}에 연결되어 있습니다.
+dff.circuit.wireFail,[음률 렌치] {name}에 배선할 수 없습니다.
+dff.circuit.wired,[음률 렌치] 연결됨: {from} → {to} ({pin}).
+dff.circuit.tabStatus,에테리움 회로망: 노드 {nodes}개 ({on} 활성) · 도선 {wires}개
+dff.circuit.toolWrench,음률 렌치 (배선 / 개폐)
+dff.circuit.toolFork,소리굽쇠 (논리 게이트 / 채널)
+dff.circuit.toolProbe,회로 탐침 (점검)
+dff.circuit.quickOpen,회로 열기: {name}
+dff.circuit.quickClose,회로 닫기: {name}
+dff.circuit.quickTune,주변 조율: {name}
+dff.circuit.noneOwned,에테리움 부품 없음 — 잡화점에서 구매하거나 콘솔: circuit kit
+dff.circuit.buildRestricted,"[건축] 건축 모드에서는 야영 장비, 함정, 드웨머 에테리움 회로만 배치할 수 있습니다."

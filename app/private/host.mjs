@@ -1,6 +1,8 @@
 // app/lib/privateHost.mjs
 import http from "node:http";
 import net from "node:net";
+import dgram from "node:dgram";
+import os from "node:os";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -293,9 +295,9 @@ function parseMessage(pattern) {
     if (type !== "select" && src.startsWith("offset:", i)) {
       i += 7;
       ws();
-      const os = i;
+      const os2 = i;
       while (i < src.length && /[0-9]/.test(src[i])) i++;
-      offset = Number(src.slice(os, i));
+      offset = Number(src.slice(os2, i));
       ws();
     }
     const options = /* @__PURE__ */ new Map();
@@ -6939,6 +6941,9 @@ var _b64url = { encode: b64urlFromBytes, decode: bytesFromB64url };
 
 // app/lib/privateHost.mjs
 var PRIVATE_PORT = 7777;
+var LAN_FIND_PORT = 7778;
+var LAN_HELLO = "DFULAN1 ";
+var LAN_ASK = "DFULAN?";
 var PLAYERS_MIN = 2;
 var PLAYERS_MAX = 10;
 var TOKEN_TTL_S = 300;
@@ -7079,8 +7084,193 @@ var listen = (server, port, host) => new Promise((resolve, reject) => {
     resolve(server.address().port);
   });
 });
+function formatLanAnnouncement({ name = "Daggerfall Ultimate", port = PRIVATE_PORT, players = 0, max = PLAYERS_MAX }) {
+  const safeName = String(name || "Daggerfall Ultimate").slice(0, 48);
+  const safePort = Number.isInteger(port) && port >= 1 && port <= 65535 ? port : PRIVATE_PORT;
+  const safePlayers = Math.max(0, Math.floor(Number(players) || 0));
+  const safeMax = Math.max(PLAYERS_MIN, Math.min(PLAYERS_MAX, Math.floor(Number(max) || PLAYERS_MAX)));
+  return LAN_HELLO + JSON.stringify({ name: safeName, port: safePort, state: { players: safePlayers, max: safeMax } });
+}
+function parseLanAnnouncement(text, remoteHost) {
+  if (typeof text !== "string" || !text.startsWith(LAN_HELLO)) return null;
+  let data = null;
+  try {
+    data = JSON.parse(text.slice(LAN_HELLO.length));
+  } catch {
+    return null;
+  }
+  if (!data || typeof data.name !== "string") return null;
+  const host = String(remoteHost ?? "").replace(/^::ffff:/, "").trim();
+  if (!host) return null;
+  const port = Number(data.port);
+  const safePort = Number.isInteger(port) && port >= 1 && port <= 65535 ? port : PRIVATE_PORT;
+  const st = data.state && typeof data.state === "object" ? data.state : data;
+  const players = Math.max(0, Math.floor(Number(st.players) || 0));
+  const max = Math.max(PLAYERS_MIN, Math.min(PLAYERS_MAX, Math.floor(Number(st.max) || PLAYERS_MAX)));
+  return { host, port: safePort, name: data.name.slice(0, 48) || host, players, max };
+}
+function ipv4Targets() {
+  const mine = /* @__PURE__ */ new Set();
+  const broadcasts = /* @__PURE__ */ new Set(["255.255.255.255"]);
+  try {
+    for (const list of Object.values(os.networkInterfaces())) {
+      for (const n of list ?? []) {
+        if (!n || n.family !== "IPv4" || n.internal) continue;
+        mine.add(n.address);
+        if (n.netmask) {
+          const a = n.address.split(".").map(Number);
+          const m = n.netmask.split(".").map(Number);
+          if (a.length === 4 && m.length === 4 && a.every(Number.isFinite) && m.every(Number.isFinite)) {
+            broadcasts.add(a.map((v, i) => v | ~m[i] & 255).join("."));
+          }
+        }
+      }
+    }
+  } catch {
+  }
+  return { mine, broadcasts: [...broadcasts] };
+}
+function startLanAnnouncer({ name, port = PRIVATE_PORT, players = () => 0, max = PLAYERS_MAX, findPort = LAN_FIND_PORT }) {
+  let closed = false;
+  let timer = null;
+  let sock = null;
+  const packet = () => Buffer.from(formatLanAnnouncement({ name, port, players: players(), max }), "utf8");
+  const shout = () => {
+    if (closed || !sock) return;
+    const buf = packet();
+    for (const dst of ipv4Targets().broadcasts) {
+      try {
+        sock.send(buf, 0, buf.length, findPort, dst);
+      } catch {
+      }
+    }
+  };
+  try {
+    sock = dgram.createSocket({ type: "udp4", reuseAddr: true });
+    sock.on("error", () => {
+    });
+    sock.on("message", (msg, rinfo) => {
+      if (closed || !sock) return;
+      if (msg.toString("utf8").startsWith(LAN_ASK)) {
+        const buf = packet();
+        try {
+          sock.send(buf, 0, buf.length, rinfo.port, rinfo.address);
+        } catch {
+        }
+      }
+    });
+    sock.bind(findPort, () => {
+      if (closed || !sock) return;
+      try {
+        sock.setBroadcast(true);
+      } catch {
+      }
+      shout();
+      timer = setInterval(shout, 1500);
+      timer.unref?.();
+    });
+  } catch {
+    sock = null;
+  }
+  return {
+    stop: () => {
+      closed = true;
+      if (timer) clearInterval(timer);
+      timer = null;
+      try {
+        sock?.close();
+      } catch {
+      }
+      sock = null;
+    }
+  };
+}
+function startLanFinder({ onChange = () => {
+}, findPort = LAN_FIND_PORT } = {}) {
+  const GONE_MS = 8e3;
+  const found = /* @__PURE__ */ new Map();
+  let closed = false;
+  let timer = null;
+  let sock = null;
+  let lastKey = "";
+  const snapshot = () => {
+    const now = Date.now();
+    const { mine } = ipv4Targets();
+    const out = [];
+    for (const [k, entry] of found) {
+      if (now - entry.at > GONE_MS || mine.has(entry.world.host)) {
+        found.delete(k);
+        continue;
+      }
+      out.push(entry.world);
+    }
+    out.sort((a, b) => a.name.localeCompare(b.name) || a.host.localeCompare(b.host));
+    return out;
+  };
+  const emit = () => {
+    const list = snapshot();
+    const key = JSON.stringify(list);
+    if (key !== lastKey) {
+      lastKey = key;
+      try {
+        onChange(list);
+      } catch {
+      }
+    }
+  };
+  const probeAll = () => {
+    if (closed || !sock) return;
+    const ask = Buffer.from(LAN_ASK, "utf8");
+    for (const dst of ipv4Targets().broadcasts) {
+      try {
+        sock.send(ask, 0, ask.length, findPort, dst);
+      } catch {
+      }
+    }
+    emit();
+  };
+  try {
+    sock = dgram.createSocket({ type: "udp4", reuseAddr: true });
+    sock.on("error", () => {
+    });
+    sock.on("message", (msg, rinfo) => {
+      if (closed) return;
+      const w = parseLanAnnouncement(msg.toString("utf8"), rinfo.address);
+      if (!w) return;
+      found.set(`${w.host}:${w.port}`, { world: w, at: Date.now() });
+      emit();
+    });
+    sock.bind(findPort, () => {
+      if (closed || !sock) return;
+      try {
+        sock.setBroadcast(true);
+      } catch {
+      }
+      probeAll();
+      timer = setInterval(probeAll, 2e3);
+      timer.unref?.();
+    });
+  } catch {
+    sock = null;
+  }
+  return {
+    list: snapshot,
+    stop: () => {
+      closed = true;
+      if (timer) clearInterval(timer);
+      timer = null;
+      found.clear();
+      try {
+        sock?.close();
+      } catch {
+      }
+      sock = null;
+    }
+  };
+}
 async function startHost({ dir, relayScript, Miniflare, compatibilityDate, port = PRIVATE_PORT, maxPlayers = PLAYERS_MAX, name, listenHost = "0.0.0.0" }) {
   const cap = Math.min(PLAYERS_MAX, Math.max(PLAYERS_MIN, Math.floor(Number(maxPlayers)) || PLAYERS_MAX));
+  const worldName = String(name || `${os.hostname?.() || "Desktop"} world`).slice(0, 48);
   const { privateKey, publicB64 } = await hostKeys(dir);
   const mf = new Miniflare({
     modules: true,
@@ -7094,22 +7284,26 @@ async function startHost({ dir, relayScript, Miniflare, compatibilityDate, port 
     port: 0
   });
   let front = null;
+  let announcer = null;
   try {
     const relayPort = Number(new URL(String(await mf.ready)).port);
-    front = frontServer({ relayPort, mint: tokenMinter(privateKey), maxPlayers: cap, name });
+    front = frontServer({ relayPort, mint: tokenMinter(privateKey), maxPlayers: cap, name: worldName });
     const bound = await listen(front.server, port, listenHost);
+    announcer = startLanAnnouncer({ name: worldName, port: bound, players: () => front.players().size, max: cap });
     return {
       url: `ws://127.0.0.1:${bound}`,
       port: bound,
       max: cap,
       players: () => front.players().size,
       stop: async () => {
+        announcer?.stop();
         front.server.close();
         front.server.closeAllConnections?.();
         await mf.dispose();
       }
     };
   } catch (e) {
+    announcer?.stop();
     front?.server.close();
     await mf.dispose().catch(() => {
     });
@@ -7157,14 +7351,21 @@ async function probe(url, ms = 4e3) {
   }
 }
 export {
+  LAN_ASK,
+  LAN_FIND_PORT,
+  LAN_HELLO,
   PLAYERS_MAX,
   PLAYERS_MIN,
   PRIVATE_PORT,
+  formatLanAnnouncement,
   frontServer,
   hostKeys,
   parseAddress,
+  parseLanAnnouncement,
   probe,
   startBridge,
   startHost,
+  startLanAnnouncer,
+  startLanFinder,
   tokenMinter
 };

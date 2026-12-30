@@ -13602,3 +13602,163 @@ dff.autonomy.estateCount,Ansässige Familien: {n} von {m}
 dff.autonomy.estateInvite,Siedlerfamilie einladen ({g} Gold)
 dff.autonomy.estateCollect,Handwerksgold der Familien einsammeln ({g} Gold)
 dff.autonomy.estateRow,Haus {house} — {jobs}
+dff.town.ptPostN,Patrouillenposten #{n}
+dff.town.ptAll,Ganze Stadt
+dff.town.ptGates,Stadttore
+dff.town.ptSquare,Stadtplatz
+dff.town.ptMarket,Markt & Läden
+dff.town.ptTaverns,Tavernen & Tempel
+dff.town.ptStreets,Straßen & Ecken
+dff.town.ptDocks,Hafen & Docks
+dff.town.ptPostFull,{town} hat bereits {n} Patrouillenposten. Entferne zuerst einen.
+dff.town.ptStandIn,"Stelle dich auf die Straßen von {town}, um einen Patrouillenposten zu setzen."
+dff.town.ptNoStreet,"Tritt auf eine freie Straße in {town}, um einen Patrouillenposten zu markieren."
+dff.town.ptPostSet,{what} in {town} gesetzt. Weise einen Soldaten oder Trupp zum Patrouillieren zu.
+dff.town.ptPostDel,Patrouillenposten #{n} entfernt.
+dff.town.ptFollowsGen,{name} folgt der Patrouillenroute von General {gen}.
+dff.town.ptSolSet,{name} patrouilliert nun: {place}.
+dff.town.ptGenFull,{town} hat bereits {n} Generäle. Entbinde zuerst einen.
+dff.town.ptGenNew,{name} ist nun General von {town} (Trupp 0/{max}).
+dff.town.ptGenOff,{name} wurde als General abberufen. Der Trupp tritt ab.
+dff.town.ptIsGen,{name} ist bereits General und kann keinem anderen Trupp beitreten.
+dff.town.ptSqFull,Der Trupp von General {name} ist voll ({max}/{max} Soldaten).
+dff.town.ptSqAdd,{soldier} tritt dem Trupp von General {gen} bei ({n}/{max}).
+dff.town.ptSqRem,{soldier} verlässt den Trupp von General {gen}.
+dff.town.ptSqPlace,Der Trupp von General {gen} patrouilliert nun: {place}.
+dff.town.ptGenProm,{name} übernimmt das Kommando über den Trupp in {town}.
+dff.town.ptRoleGen,Rang: General (Trupp {n}/{max}).
+dff.town.ptRoleMem,Trupp: unter General {gen} ({n}/{max}).
+dff.town.ptRoleFree,Trupp: nicht zugewiesen.
+dff.town.ptPatrolAt,Patrouillenort: {place}.
+dff.town.ptSetPlace,Patrouillenort wählen ({place})
+dff.town.ptPickSq,Wo soll der Trupp von General {gen} patrouillieren?
+dff.town.ptRelieve,Als General abberufen
+dff.town.ptLeaveSq,Aus dem Trupp von General {gen} entfernen
+dff.town.ptMakeGen,Zum General ernennen
+dff.town.ptPickSol,Wo soll {name} patrouillieren?
+dff.town.ptJoinSq,Einem Generalstrupp zuweisen
+dff.town.ptPickGen,Welchem Generalstrupp soll {name} zugewiesen werden?
+dff.town.ptHeading,Patrouille & Kommando
+dff.town.ptTitle,Soldatenpatrouillen & Trupps
+dff.town.ptSummary,Eingeteilte Soldaten: {s}. Generäle: {g} von {gm}. Eigene Posten: {p} von {pm}.
+dff.town.ptExplain,"Ernenne einen deiner Soldaten zum General, der einen Trupp aus bis zu {max} Soldaten auf einer gemeinsamen Route führt."
+dff.town.ptPlacePost,Patrouillenposten hier setzen
+dff.town.ptAppoint,General ernennen
+dff.town.ptChooseGen,Wähle einen Soldaten zum General (befehligt bis zu {max} Soldaten):
+dff.town.ptGenerals,Generäle & Trupps
+dff.town.ptGenRow,Gen. {name}
+dff.town.ptNoGen,Noch keine Generäle ernannt.
+dff.town.ptUnassigned,Unzugewiesene Soldaten ({n})
+dff.town.ptAllInSq,Jeder Soldat gehört einem Trupp an.
+dff.town.ptNoSoldiers,Teile zuerst Bewohner im Reiter Bewohner als Soldaten ein.
+dff.town.ptPosts,Eigene Patrouillenposten
+dff.town.ptRemove,Entfernen
+dff.town.ptSqCard,General {name}
+dff.town.ptGenSkill,Führung: {stars}
+dff.town.ptSqCount,Truppstärke: {n} von {max} Soldaten.
+dff.town.ptSquadWord,Trupp
+dff.town.ptAddSol,Soldat zuweisen ({n}/{max})
+dff.town.ptPickSolForSq,Soldat dem Trupp von General {gen} hinzufügen ({n}/{max}):
+dff.town.ptMembers,Truppsoldaten ({n}/{max})
+dff.town.ptSqEmpty,Diesem Trupp sind noch keine Soldaten zugewiesen.
+dff.hall.tPatrol,Patrouillen
+dff.town.ptGenDead,General {name} von {town} ist gefallen.
+dff.town.tabPatrol,Patrouillen
+dff.town.ptRkRecruit,Rekrut
+dff.town.ptRkFootman,Fußsoldat
+dff.town.ptRkCorporal,Korporal
+dff.town.ptRkSergeant,Feldwebel
+dff.town.ptRkLieutenant,Leutnant
+dff.town.ptRkGeneral,General
+dff.town.ptGearBack,{n} übergebene Ausrüstungsstücke wurden in dein Gepäck zurückgelegt.
+dff.town.ptRkTop,{name} bekleidet bereits den höchsten Rang.
+dff.town.ptPromoted,{name} wird zum {rank} befördert.
+dff.town.ptRankUp,{name} aus {town} erreichte Stufe {lv} und wurde zum {rank} befördert!
+dff.town.ptLevelUp,{name} aus {town} erreichte Stufe {lv} ({rank}).
+dff.town.ptNoPack,Dein Gepäck ist hier nicht verfügbar.
+dff.town.ptBadGear,"Soldaten können nur Waffen, Schilde und Rüstungen erhalten."
+dff.town.ptGearGiven,{item} an {name} übergeben.
+dff.town.ptGearTakenAll,{n} Ausrüstungsstücke von {name} zurückgenommen.
+dff.town.ptGearTaken,{item} von {name} zurückgenommen.
+dff.town.ptNoWeap,Du hast keine freien Waffen im Gepäck.
+dff.town.ptNoShield,Du hast keine freien Schilde im Gepäck.
+dff.town.ptNoArmor,Du hast keine freien Rüstungsteile im Gepäck.
+dff.town.ptPickWeap,Welche Waffe soll {name} erhalten?
+dff.town.ptPickShield,Welchen Schild soll {name} erhalten?
+dff.town.ptPickArmor,Welches Rüstungsteil soll {name} erhalten?
+dff.town.ptRankLvGen,Rang: {rank} · St. {lv} (Trupp {n}/{max}).
+dff.town.ptRankLvMem,Rang: {rank} · St. {lv} · unter General {gen} ({n}/{max}).
+dff.town.ptRankLvFree,Rang: {rank} · St. {lv} · unzugewiesen.
+dff.town.ptRecord,Bilanz: {k} Siege · {m} Aufträge.
+dff.town.ptGearList,Ausrüstung: {list}.
+dff.town.ptPromoteFee,Zum {rank} befördern ({g} Gold)
+dff.town.ptPromoteFree,Zum {rank} befördern
+dff.town.ptGiveWeap,Waffe geben
+dff.town.ptGiveShield,Schild geben
+dff.town.ptGiveArmor,Rüstung geben
+dff.town.ptTakeGear,Gesamte Ausrüstung zurücknehmen ({n})
+dff.town.ptGearHead,Waffe & Rüstung
+dff.town.ptXpLabel,Stufe {lv} EP
+dff.town.ptLvMax,MAX
+dff.town.ptHierarchyLine,Hierarchie: {list}.
+dff.farm.cCabbage,Kohl
+dff.farm.cCarrots,Karotten
+dff.farm.cPotatoes,Kartoffeln
+dff.farm.cCorn,Mais
+dff.farm.stBuySeed,Kauft Saatgut auf dem Markt
+dff.farm.stWater,Holt Wasser
+dff.farm.stPlant,Sät Samen auf dem Feld
+dff.farm.stGrow,Wässert & pflegt die Saat
+dff.farm.stHarvest,Erntet reife Feldfrüchte
+dff.farm.stSell,Verkauft Ernte auf dem Markt
+dff.farm.wpStage,Landwirtschaft ({crop}): {stage}.
+dff.farm.wpStock,Saatgut: {sd} · Wasser: {wt} · Beete: {pl} · Verkauft: {so} ({g}G).
+dff.farm.stCropProg,Wachstum ({crop})
+dff.farm.hallLine,Bauern: {f} · Bepflanzte Beete: {p} · Saatgut: {sd} · Wasser: {wt} · Verkaufte Ernte: {so} ({g}G).
+dff.farm.chronHarvest,Bauern in {town} ernteten und verkauften {n} Feldfrüchte auf dem Markt für {g} Gold.
+dff.circuit.tabName,Schaltkreise
+dff.circuit.toolAim,[{tool}] Auf einen Schaltknoten oder eine Falle zielen und die obere Leiste nutzen.
+dff.circuit.placed,[Aetherium] {name} platziert. Mit dem Tonalschlüssel verkabeln.
+dff.circuit.btnLink,Verkabeln
+dff.circuit.btnToggle,Öffnen/Schließen
+dff.circuit.btnUnlink,Trennen
+dff.circuit.btnPin,Pin A/B
+dff.circuit.btnTune,Gatter/Kanal
+dff.circuit.btnDelay,Verzögerung
+dff.circuit.btnInspect,Prüfen
+dff.circuit.beaconAlert,[Aetherium] Dein Tonal-Leuchtfeuer ertönt — Kreis unter Strom!
+dff.circuit.arcHit,[Aetherium] Dein Dwemer-Schockbogen trifft einen Feind!
+dff.circuit.steamHit,[Dwemer] Dein Dampfventil verbrüht einen Feind!
+dff.circuit.snareHit,[Tonal] Deine Stasisspule hält einen Feind fest!
+dff.circuit.pinReset,Pin B (Reset)
+dff.circuit.pinSet,Pin A (Haupt/Set)
+dff.circuit.pinChanged,[Tonalschlüssel] Aktiver Leiter-Pin: {pin}.
+dff.circuit.noTarget,[Aetherium] Zuerst auf ein Schaltgerät oder eine Falle zielen.
+dff.circuit.unlinked,[Tonalschlüssel] {count} Leitung(en) von {name} getrennt.
+dff.circuit.noWires,[Tonalschlüssel] An {name} sind keine Leitungen angeschlossen.
+dff.circuit.cannotToggle,[Aetherium] {name} lässt sich nicht direkt umschalten.
+dff.circuit.stateClosed,GESCHLOSSEN (Aktiv)
+dff.circuit.stateOpen,OFFEN (Stromlos)
+dff.circuit.toggled,[Tonalschalter] {name} ist jetzt {state}.
+dff.circuit.notDelay,[Stimmgabel] Auf ein Tonal-Verzögerungsrelais zielen.
+dff.circuit.delaySet,[Stimmgabel] Verzögerung von {name} auf {sec}s gesetzt.
+dff.circuit.inspectLine,[Sonde] {name}: {state}{extra} (Ein {inCount} / Aus {outCount}){trap}
+dff.circuit.cannotTune,[Stimmgabel] {name} hat keine Tonaleinstellung.
+dff.circuit.tuned,[Stimmgabel] {name} auf {val} abgestimmt.
+dff.circuit.notEmitter,"[Tonalschlüssel] {name} empfängt nur — zuerst Quelle, Sensor oder Gatter wählen."
+dff.circuit.linkStart,[Tonalschlüssel] Leitung an {name} verankert. Auf Gatter oder Falle zielen.
+dff.circuit.linkCancel,[Tonalschlüssel] Leitungsverknüpfung abgebrochen.
+dff.circuit.tooFar,[Tonalschlüssel] Zu weit ({dist}m > {max}m). Aetherium-Leiter oder Resonator dazwischen setzen.
+dff.circuit.notReceiver,[Tonalschlüssel] {name} kann keine Leitung empfangen.
+dff.circuit.duplicate,[Tonalschlüssel] Bereits mit {name} verbunden.
+dff.circuit.wireFail,[Tonalschlüssel] {name} konnte nicht verkabelt werden.
+dff.circuit.wired,[Tonalschlüssel] Verbunden: {from} → {to} ({pin}).
+dff.circuit.tabStatus,Aetherium-Netz: {nodes} Knoten ({on} aktiv) · {wires} Leitungen
+dff.circuit.toolWrench,Tonalschlüssel (Verkabeln / Schalten)
+dff.circuit.toolFork,Stimmgabel (Logikgatter / Kanal)
+dff.circuit.toolProbe,Schaltkreissonde (Prüfen)
+dff.circuit.quickOpen,Kreis öffnen: {name}
+dff.circuit.quickClose,Kreis schließen: {name}
+dff.circuit.quickTune,In der Nähe stimmen: {name}
+dff.circuit.noneOwned,Keine Aetherium-Teile im Gepäck — im Laden kaufen oder Konsole: circuit kit
+dff.circuit.buildRestricted,"[Bauen] Der Baumodus erlaubt nur Lagerausrüstung, Fallen und Dwemer-Aetherium-Schaltkreise."

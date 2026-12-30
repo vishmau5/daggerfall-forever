@@ -230,3 +230,5 @@ yarn-error.log*
 /traversal.mjs
 /akaviri-menu.mjs
 /akaviri-wheel.mjs
+/animals.mjs
+/hunt.mjs

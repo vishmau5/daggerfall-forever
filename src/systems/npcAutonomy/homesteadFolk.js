@@ -17,6 +17,7 @@ import { mix } from '../cityEvents/cityEventLaw.js';
 import * as W from '../politics/workerLaw.js';
 import { AUTONOMY_LIMITS } from './npcAutonomyConfig.js';
 import { ADULT_AGE } from './npcFamilies.js';
+import { createFarmerState, tickFarmerDay } from './npcFarming.js';
 
 export const ESTATE_JOBS = Object.freeze(['woodcutter', 'quarrier', 'miner', 'farmer', 'smith', 'guard']);
 
@@ -51,6 +52,15 @@ const WORK_SPOTS = Object.freeze({
   smith: Object.freeze([[3.5, 0, -4.5], [1.5, 0, -5.5]]),
   guard: Object.freeze([[-4.0, 0, -9.0], [4.0, 0, -9.0]]),
 });
+
+/** 5-stop farming circuit on homesteads & castles: seed crate -> well (water) -> garden bed -> harvest plot -> market cart. */
+const FARMER_ROUTE = Object.freeze([
+  Object.freeze({ pos: [-2.5, 0, 2.5], step: 'buy_seed' }),
+  Object.freeze({ pos: [-6.5, 0, 1.0], step: 'collect_water' }),
+  Object.freeze({ pos: [-5.0, 0, 5.5], step: 'plant' }),
+  Object.freeze({ pos: [4.5, 0, 5.5], step: 'harvest' }),
+  Object.freeze({ pos: [3.0, 0, 2.0], step: 'sell_crop' }),
+]);
 
 const HEARTH_SPOT = Object.freeze([0.0, 0, -2.5]);
 const SLEEP_SPOT = Object.freeze([-1.5, 0, -1.5]);
@@ -166,6 +176,18 @@ export function tickHomesteadFamilies(estateState, home, day, pileMax = 200) {
       stone += y.stone * scale;
       iron += y.iron * scale;
       gold += y.gold * scale;
+      if (m.job === 'farmer') {
+        m.farm ??= createFarmerState(m.seed, day - days);
+        for (let stepDay = day - days + 1; stepDay <= day; stepDay++) {
+          const fr = tickFarmerDay(m.farm, {
+            seed: m.seed,
+            day: stepDay,
+            able,
+            orchardLevel: home.garden ? 2 : 0,
+          });
+          if (fr.earnedGold > 0) gold += fr.earnedGold;
+        }
+      }
     }
     fam.mood = Math.max(40, Math.min(100, (fam.mood ?? 70) + (home.garden ? 1 : 0)));
   }
@@ -220,6 +242,26 @@ export function evaluateEstateResidentPos(member, slotIndex, minuteOfDay, isCast
     outPos[1] = 0;
     outPos[2] = (HEARTH_SPOT[2] - 1.2 + spreadZ * 0.7) * scale;
     return { pos: outPos, activity: 'hearth', indoors: false };
+  }
+
+  // Farmers walk their 5-stage estate loop (seeds -> well/water -> plant -> water/harvest -> market cart)
+  if (member.job === 'farmer') {
+    const cycleMin = (m - 360 + slotIndex * 29 + 1440) % 150;
+    const legLen = 30;
+    const leg = Math.floor(cycleMin / legLen) % FARMER_ROUTE.length;
+    const nextLeg = (leg + 1) % FARMER_ROUTE.length;
+    const frac = (cycleMin % legLen) / legLen;
+    const smooth = frac * frac * (3 - 2 * frac);
+    const a = FARMER_ROUTE[leg].pos;
+    const b = FARMER_ROUTE[nextLeg].pos;
+    outPos[0] = (a[0] + (b[0] - a[0]) * smooth + spreadX * 0.4) * scale;
+    outPos[1] = 0;
+    outPos[2] = (a[2] + (b[2] - a[2]) * smooth + spreadZ * 0.4) * scale;
+    return {
+      pos: outPos,
+      activity: /** @type {any} */ (FARMER_ROUTE[leg].step),
+      indoors: false,
+    };
   }
 
   // Workday (06:00..18:00, or 24h for guards): smoothly oscillate between two work spots
