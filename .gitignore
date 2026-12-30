@@ -239,3 +239,4 @@ yarn-error.log*
 /scenes.mjs
 /friends.mjs
 /roads.mjs
+/actions.mjs

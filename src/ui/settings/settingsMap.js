@@ -377,6 +377,8 @@ export const CATEGORIES = Object.freeze([
     sec('encounters', 'Wilderness & encounters', [
       'feat:mod-world-of-daggerfall',
       'feat:mod-fortsofdaggerfall',
+      'feat:dff-wod-expanded',
+      'feat:dff-roadside-posts',
       'port:bfWodPhoneRocks',
       'feat:wilderness-camps',
       'port:dffCityEvents',
@@ -632,6 +634,8 @@ export const CATEGORIES = Object.freeze([
     ]),
     sec('miniDungeons', () => t('settings.sec.miniDungeons', 'Mini-dungeons'), [
       'feat:mini-dungeons-enabled',
+      'feat:mini-dungeons-entrances',
+      'feat:mini-dungeons-travel-stop',
       'feat:mini-dungeons-frequency',
       'feat:mini-dungeons-loot-amount',
       'feat:mini-dungeons-loot-quality',

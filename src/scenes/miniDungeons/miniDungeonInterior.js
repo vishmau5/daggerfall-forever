@@ -250,6 +250,8 @@ export function spawnMiniDungeonInteriorFoes(site, interiorFoes, ctx, { onFoesUp
           .then((f) => {
             if (f && f.ai && f.entity) {
               f._miniDungeonId = site.id;
+              f.campId = site.id;
+              f.entity.campId = site.id;
               activeFoes.push(f);
             }
           })
@@ -260,6 +262,8 @@ export function spawnMiniDungeonInteriorFoes(site, interiorFoes, ctx, { onFoesUp
       );
     } else if (spawned && spawned.ai && spawned.entity) {
       spawned._miniDungeonId = site.id;
+      spawned.campId = site.id;
+      spawned.entity.campId = site.id;
       activeFoes.push(spawned);
     }
   }

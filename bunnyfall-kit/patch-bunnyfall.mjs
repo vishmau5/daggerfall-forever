@@ -2184,7 +2184,10 @@ copyTree('src/systems/gear');
     "  const wod = wodOn() ? openWodWorld({ online: params.has('online') }) : null;",
     "  const wod = wodOn() ? openWodWorld({ online: params.has('online') }) : null;\n  if (wod) wod.rmbBlock = (n) => { try { return blocks.getBlockByName(n); } catch { return null; } };   // KIT89: World of Daggerfall's RMB objects",
     'wod04c: blocks');
-  edit('src/scenes/pixelBuild.js', "wodAverages.filter((_, i) => !wodHeld[i]), { natureArchive })",
+  edit('src/scenes/pixelBuild.js', [
+      "wodAverages.filter((_, i) => !wodHeld[i]), { natureArchive })",
+      "wod.placements(stood, stoodAverages, { natureArchive })",
+    ],
     "      const place = wod.placements(stood, wodAverages.filter((_, i) => !wodHeld[i]));",
     "      const place = wod.placements(stood, wodAverages.filter((_, i) => !wodHeld[i]), { natureArchive });   // KIT89",
     'wod04c: nature');
