@@ -279,6 +279,7 @@ export const PSEUDO_ARCHIVES = Object.freeze([
     'Wild animals: deer, sheep, goat, chicken, rabbit, horse (IDs 330..335)',
     38705,
   ),
+  N(38710, 'systems/orchard/fruitLaw.js', 'FRUIT_ARCHIVE', 'port', 'Fruit trees: apple, orange, pear, cherry, dates, banana'),
   N(38990, 'tools/abyssLab.js', 'LAB_ARCHIVE', 'port', "the abyss lab's walls and floor"),
   N(56790, 'world/townStandIns.js', 'TOWN_CLUTTER_ARCHIVE', 'data', "the towns' clutter Daggerfall's blocks name"),
   N(112358, 'systems/handheldTorches.js', 'DROPPED_ARCHIVE', 'mod', 'Handheld Torches: a dropped torch'),

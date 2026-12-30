@@ -578,7 +578,7 @@ import { createSerpentOmen, insideSerpentRing, SERPENT_OMEN_SETTLE_MS } from '..
 import { worldSerpentSite } from '../systems/serpent/serpentSite.js';   // SERPENT1: where it rises - on a packet lane, in open sea; WW7-12: the world's lanes', or the hub's word of it
 import { createSerpentLink } from '../net/serpent/serpentLink.js'; import { readSerpentReceipt } from '../net/serpent/serpentReceipt.js';   // SERPENT1: the cell's words of its fight, folded; a receipt's day, seed and earning
 import { createSerpentHost } from './serpentHost.js';   // SERPENT1: the client's half of the fight - the `in`, the volleys, the blows on my ship, the coil and the whirl
-import { createDwemerDesk } from '../systems/dwemer/dwemerDesk.js'; import { dwemerOn } from '../systems/dwemer/dwemerFuse.js'; import { DWEMER_MOBILES, FUSIONS, giveAll as giveAllDwemer } from '../systems/dwemer/dwemerLaw.js'; import { createDwemerBar } from '../ui/dwemerBar.js'; import { createToolBelt } from '../systems/tools/toolBelt.js'; import { createAnimalHost } from './animalHost.js'; import { createWildHunt } from './wildHuntHost.js'; import { createSurvivalItem } from '../systems/survival/items.js'; import { isWildAnimal, ANIMALS as WILD_ANIMALS } from '../systems/wildAnimals/animalLaw.js'; import { seedTestMount as mintHorse } from '../systems/testRoom.js'; import { steedFoodOf } from '../systems/steedCare.js';
+import { createDwemerDesk } from '../systems/dwemer/dwemerDesk.js'; import { dwemerOn } from '../systems/dwemer/dwemerFuse.js'; import { DWEMER_MOBILES, FUSIONS, giveAll as giveAllDwemer } from '../systems/dwemer/dwemerLaw.js'; import { createDwemerBar } from '../ui/dwemerBar.js'; import { createToolBelt } from '../systems/tools/toolBelt.js'; import { createOrchard } from './orchardHost.js'; import { createAnimalHost } from './animalHost.js'; import { createWildHunt } from './wildHuntHost.js'; import { createSurvivalItem } from '../systems/survival/items.js'; import { isWildAnimal, ANIMALS as WILD_ANIMALS } from '../systems/wildAnimals/animalLaw.js'; import { seedTestMount as mintHorse } from '../systems/testRoom.js'; import { steedFoodOf } from '../systems/steedCare.js';
 import { createToolStrip } from '../ui/toolStrip.js'; import { triggerMysticGrapple, grappleCooldownLeft } from '../combat/bunnyfall/heavyGear/grapple.js'; import { glide, gliding, wingsLive } from '../combat/mysticPowers.js'; import { useToolArt, toolArtWait } from '../combat/mysticArtsRig.js'; import { mysticArtsEnabled } from '../combat/mysticArts.js'; import { playerDoor } from '../systems/playerDoor.js';
 import { createInvasionField, invasionFightHere } from './invasionField.js';   // CITY-EVENTS: an invasion on this screen
 import { createCityEvents } from '../systems/cityEvents/cityEvents.js';   // CITY-EVENTS: an invasion or a dragon attack near the player, by itself
@@ -9118,7 +9118,7 @@ export async function bootWorld(canvas, renderer, params, status) {
    *  swing and the enemies-near test read it at a frame. */
   let dragonSky = null;
   /** CITY-EVENTS: the events that come by themselves, and the invasion's fight on the street - made with the dragon's sky below. */
-  let cityEvents = null, invasionField = null, dwemerDesk = null, wildAnimals = null, wildHunt = null;
+  let cityEvents = null, invasionField = null, dwemerDesk = null, wildAnimals = null, wildHunt = null, orchard = null;
   /** SERPENT4 (2026-10-11, the players: "also let players on the ship be able to hurt it"): THE SEA SERPENT'S STAND-IN - the
    *  entity a hand's shaft and spell are computed against on this machine by the port's own formulas (the gate's
    *  bossStandIn, on the Dreugh's own mobile - the Bay's sea-thing, whose voice it has): a hide no armour turns and nothing
@@ -26989,6 +26989,14 @@ export async function bootWorld(canvas, renderer, params, status) {
     spend: (it) => { if ((it.stackCount ?? 1) > 1) it.stackCount--; else { const i = playerEntity.items.indexOf(it); if (i >= 0) playerEntity.items.splice(i, 1); } },
     keep: () => mintHorse(playerEntity, { another: true, coat: 0 }), say: (s) => townTalk.say(s, 5), show: (spec) => townTalk.showOverlay(new ChoiceWindow(spec)), neigh: (p) => audio?.play3d?.(SOUND.AnimalHorse, p, 1, { maxDistance: 40 }),
   }) : null;
+  // FRUIT TREES (scenes/orchardHost.js): the land's own trees that bear, picked with a press - offline and in private co-op
+  orchard = citySolo || privateHost ? createOrchard({
+    built, state, renderer, getTexture, uploadRecord, on: () => getPref('fruitTrees') !== false && ownWorld() && playerSpawned && (modes?.mode ?? 'exterior') === 'exterior' && !modes?.transitioning && !travelView?.active,
+    me: () => ({ feet: player.feetAt(), eye: cam.pos, dir: [Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), Math.cos(cam.yaw) * Math.cos(cam.pitch)] }), day: () => Math.floor(skyMinutes() / 1440), agility: () => liveStat(playerEntity, 'agility'),
+    rival: (dir, within) => _talkPersons().some((p) => rayPersonDistance(cam.pos, dir, p.pos) < within + 1) || exteriorFoes.foes.some((f) => { const x = f.ai.feet[0] - cam.pos[0], z = f.ai.feet[2] - cam.pos[2], l = Math.hypot(dir[0], dir[2]) || 1, a = (x * dir[0] + z * dir[2]) / l; return a > 0 && a < within + 1 && Math.abs(x * dir[2] - z * dir[0]) / l < 0.8 && (!f.dead || f.corpse); }),
+    give: (it) => addItem((playerEntity.items ??= []), it), say: (s) => townTalk.say(s, 5), sound: () => audio?.playOneShot?.(SOUND.ButtonClick, 0.6),
+  }) : null;
+  if (orchard && gatherHost) { const wood = gatherHost.press; gatherHost.press = (o = {}) => (!o.click && orchard.press()) || wood(o); }   // a tree's fruit before its wood
   // THE HUNT (scenes/wildHuntHost.js): the meat-eaters after them, and the huntsmen who sell in the towns
   const _huntTown = () => { const at = cityStreet() ? playerTravelPixel() : null, p = at ? built.get(`${at.x},${at.y}`) : null; return p?.population instanceof LivingTown && p.locOrigin ? { key: `${at.x},${at.y}`, name: _musicLoc?.name ?? '', p, at } : null; };
   const HUNT_TOWNS = [0, 1, 2];   // a city, a hamlet, a village (LOCATION_TYPES)
@@ -36747,6 +36755,7 @@ const _grassEyeScratch = new Float32Array(3);
     if (navalOn() && hccActionPressed('ShotCycle')) naval?.cycleShot?.(1);   // SHOT-KINDS: the guns' load, from its key (at a helm with guns - the host's own test)
     shipFlags.frame();   // SHIP-COLOURS: the flags flown this frame, and the pennants they replace
     if (creator && playerSpawned) { try { creator.frame(dt); } catch (e) { console.warn('[creator] frame', e?.message ?? e); } }   // CREATOR: in every mode
+    if (orchard && playerSpawned && !gamePaused()) { try { orchard.frame(dt); } catch (e) { console.warn('[fruit] frame', e?.message ?? e); } }
     if (wildAnimals && playerSpawned && !gamePaused()) { try { wildAnimals.frame(dt); wildHunt?.frame(dt); } catch (e) { console.warn('[animals] frame', e?.message ?? e); } }   // WILD ANIMALS
     if (dwemerDesk && playerSpawned) { try { _dwemerFrame(dt); } catch (e) { console.warn('[dwemer] frame', e?.message ?? e); } }   // DWEMER: in every mode
     if (townPolitics && playerSpawned) { try { townPolitics.frame(gamePaused() ? 0 : dt); _cmdFrame(dt); townHud?.draw((modes?.mode ?? 'exterior') === 'exterior' && !commandBar.up && !townTalk.overlayActive && !townTalk.hudHidden ? townPolitics.hud() : null); } catch (e) { console.warn('[town politics] frame', e?.message ?? e); } }   // TOWN-POLITICS: in every mode - its prices are asked indoors
