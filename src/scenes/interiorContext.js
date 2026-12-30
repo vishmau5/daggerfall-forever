@@ -71,6 +71,7 @@ import { THIEVES_GUILD_FACTION_ID, DARK_BROTHERHOOD_FACTION_ID } from '../system
 import { rollLootRarity, pileSource, INTERIOR_RARITY_TIER, stampWonWeapons } from '../systems/loot/lootRarity.js';   // LR1: a tavern's pile rolls at the town's tier; SIGIL1: its weapons' sigils
 import { generateItems as generateLootItems, addPileLootExtras, DUNGEON_LOOT_KEYS, DROP_ICON_ARCHIVES } from '../systems/loot/loot.js';
 import { createCoverIndex, isCoverFlat, coverProxy } from '../ai/cover.js';   // TACT1: billboards are cover
+import { addMysticPlace, isStatueFlat } from '../combat/mysticReach.js';
 import { flatBodies } from '../world/propBodies.js';   // PROP-BODIES: the solid flats' bodies, beside their cover
 // TACT1: the Enhanced AI switch is ai/cover.js's to read (createCoverIndex's default), not this host's
 
@@ -830,6 +831,7 @@ export async function buildInteriorContext(deps, dfBlock, blockIndex, recordInde
   // be taken out; every other room groups them by picture, as it always has
   const mwProps = createMwPropsLayer(renderer);
   const baseFlats = [];
+  const statues = [];   // MERIDIAN TOUCH (combat/mysticReach.js)
   for (const [fi, flat] of interior.flats.entries()) {
     if (base) {
       const t = await getTexture(flat.archive);
@@ -870,6 +872,7 @@ export async function buildInteriorContext(deps, dfBlock, blockIndex, recordInde
     }
     if (isCoverFlat(archive, record, size)) collider.cover.add('tact1:flats', centers.map((c) => coverProxy(c, size)));   // TACT1 (a furnishable room's own pieces, which can be taken out, are not)
     collider.cover.add('prop-bodies', flatBodies(t, archive, record, size, centers));   // PROP-BODIES
+    if (isStatueFlat(archive)) for (const c of centers) { const o = parentPt(0, 0, 0); statues.push({ at: [c[0], c[1], c[2]], k: [c[0] - o[0], c[1] - o[1], c[2] - o[2]], h: size.h }); }   // MERIDIAN TOUCH: `k` where it stands in the house, wherever the house is
   }
 
   // The build's stand: from this line SetActive is live (makeInteriorPersonHost), so a flip that lands while these
@@ -989,6 +992,7 @@ export async function buildInteriorContext(deps, dfBlock, blockIndex, recordInde
       || Math.abs((a.pos?.[1] ?? 0) - groundFloorY) - Math.abs((b.pos?.[1] ?? 0) - groundFloorY)
     ));
   }
+  const statuesGone = addMysticPlace({ id: `i${amapBlockName}`, statues, free: null });
   return {
     drawList,
     get staticBatch() {   // PERF6: merged and uploaded once, on the first frame that asks
@@ -1060,6 +1064,7 @@ export async function buildInteriorContext(deps, dfBlock, blockIndex, recordInde
     collider,
     drawMwProps: (eye) => mwProps.draw(eye),
     destroy() {
+      statuesGone();   // MERIDIAN TOUCH
       mwProps.destroy();
       peopleBuilt = false;   // AUDIT 68 S21-late-stand-after-destroy: a stand still loading publishes nothing, and SetActive is the flag alone
       // ROAD-C c2/S9: OnTransitionToExterior's automap half

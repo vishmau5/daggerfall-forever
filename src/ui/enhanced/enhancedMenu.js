@@ -371,11 +371,12 @@ const RAIL_TEXT = Object.freeze({
   command: () => t('menu.rail.command', 'Command Mode'),
   dwemer: () => t('menu.rail.dwemer', 'Dwemer Mode'),
   squad: () => t('menu.rail.squad', 'Squad and Roads'),
+  gambits: () => t('menu.rail.gambits', 'Gambits'),
 });
-/** The settings tabs that are pages of their own in the pause menu's System list, and so are not in its Settings strip. */
+/** The settings tabs that are pages of their own on the pause menu's Actions tab, and so are not in its Settings strip. */
 const SYSTEM_TABS = Object.freeze(['town', 'transport']);
-/** The System list's modes: a press closes the menu and starts it (scenes/world.js `dff-do`). */
-export const SYSTEM_MODES = Object.freeze({ build: 'mode:build', tactical: 'mode:tactical', command: 'command', dwemer: 'dwemer', squad: 'squad' });
+/** The modes on the Actions tab, and Build Mode in the System list: a press closes the menu and starts it (scenes/world.js `dff-do`). */
+export const SYSTEM_MODES = Object.freeze({ build: 'mode:build', tactical: 'mode:tactical', command: 'command', dwemer: 'dwemer', squad: 'squad', gambits: 'gambits' });
 const railLabel = (label) => RAIL_TEXT[idOf(label)]?.() ?? label;
 
 /** Rail entries that ACT rather than navigate. Resume has no pane to
@@ -5507,7 +5508,7 @@ let footObs = /** @type {ResizeObserver|null} */ (null);
 // GROWTH1 (2026-10-17, the owner: "give the firmament, level up page, and specializations its own tab within the pause
 // menu"): how a character grows - the Ascension, the specialisations' guide, the Firmament and the captain's stars, the
 // skies drawn in the tab (pauseGrowth, below; ui/growth/growthTab.js), after the Stats it grew out of.
-const PAUSE_TABS = Object.freeze([['quests', 'Quests'], ['stats', 'Stats'], ['growth', 'Growth'], ['bestiary', 'Bestiary'], ['holdings', 'Holdings'], ['family', 'Family'], ['apotheosis', 'Apotheosis'], ['lichdom', 'Lichdom'], ['log', 'Log'], ['tutorials', 'Tutorials'], ['system', 'System']]);
+const PAUSE_TABS = Object.freeze([['quests', 'Quests'], ['stats', 'Stats'], ['growth', 'Growth'], ['actions', 'Actions'], ['bestiary', 'Bestiary'], ['holdings', 'Holdings'], ['family', 'Family'], ['apotheosis', 'Apotheosis'], ['lichdom', 'Lichdom'], ['log', 'Log'], ['tutorials', 'Tutorials'], ['system', 'System']]);
 /** HOLDINGS: every tab a landing may name (mountEnhancedMenu's `at`). */
 export const PAUSE_TAB_IDS = Object.freeze(PAUSE_TABS.map(([id]) => id));
 /** LEGACY3: a tab drawn now - the Family tab while the game is played with Project Legacy (FAMILY-TAB: the mod on AND a
@@ -5519,6 +5520,7 @@ const PAUSE_TEXT = Object.freeze({
   quests: () => t('pause.tab.quests', 'Quests'),
   stats: () => t('pause.tab.stats', 'Stats'),
   growth: () => t('pause.tab.growth', 'Growth'),
+  actions: () => t('pause.tab.actions', 'Actions'),
   bestiary: () => t('pause.tab.bestiary', 'Bestiary'),
   holdings: () => t('pause.tab.holdings', 'Holdings'),
   family: () => t('pause.tab.family', 'Family'),
@@ -5554,7 +5556,7 @@ function pauseWindow() {
   win.append(tabs);
 
   const body = el('div', 'px-body');
-  ({ quests: pauseQuests, stats: pauseStats, growth: pauseGrowth, bestiary: (b) => drawBestiaryPane(b, { entity: playerEntity, fetchBytes: hooks.fetchBytes ?? null }), holdings: pauseHoldings, family: pauseFamily, apotheosis: (b) => drawApotheosisPane(b, { closePause: () => onAction('continue') }), lichdom: drawLichdomPane, log: drawGameLogPane, tutorials: drawTutorialsPane, system: pauseSystem })[pauseTab](body);   // TUT1 - GROWTH1
+  ({ actions: pauseActions, quests: pauseQuests, stats: pauseStats, growth: pauseGrowth, bestiary: (b) => drawBestiaryPane(b, { entity: playerEntity, fetchBytes: hooks.fetchBytes ?? null }), holdings: pauseHoldings, family: pauseFamily, apotheosis: (b) => drawApotheosisPane(b, { closePause: () => onAction('continue') }), lichdom: drawLichdomPane, log: drawGameLogPane, tutorials: drawTutorialsPane, system: pauseSystem })[pauseTab](body);   // TUT1 - GROWTH1
   if (pauseTab === 'growth') win.classList.add('px-win-growth');   // GROWTH-BOOK: one size for every page of the tab (was GROWTH3's px-win-wide, a face up only)
   win.append(body);
   return win;
@@ -5659,8 +5661,7 @@ function pauseFamily(body) {
 // the row whose absence was the bug.
 export const SYSTEM_PANES = Object.freeze([
   ['resume', 'Resume'], ['save', 'Save Game'], ['load', 'Load Game'],
-  ['town', 'Town'], ['transport', 'Transport'],   // a page each: its buttons (ui/settings/settingsActs.js), then its switches
-  ['build', 'Build Mode'], ['tactical', 'Tactical Mode'], ['command', 'Command Mode'], ['dwemer', 'Dwemer Mode'], ['squad', 'Squad and Roads'],   // each closes the menu and starts
+  ['build', 'Build Mode'],   // closes the menu and starts
   ['settings', 'Settings'],   // FT16: Controls is a category INSIDE it
   ['mods', 'Mods'],
   ['overhauls', 'Overhauls'],   // OVH1
@@ -5669,7 +5670,32 @@ export const SYSTEM_PANES = Object.freeze([
   ['about', 'About'], ['exit', 'Exit'],
 ]);
 
+/** THE ACTIONS TAB (Daggerfall Ultimate; the owner: "add them in different tab where quest stats and growth is present"): what is done in the
+ *  world, out of the System list - Town and Transport a page each (its buttons, ui/settings/settingsActs.js, then its switches), the rest a mode. */
+export const ACTION_PANES = Object.freeze([
+  ['town', 'Town'], ['transport', 'Transport'],
+  ['squad', 'Squad and Roads'], ['gambits', 'Gambits'], ['command', 'Command Mode'], ['tactical', 'Tactical Mode'], ['dwemer', 'Dwemer Mode'],   // each closes the menu and starts
+]);
+let actSec = 'town';
+/** A mode's press, on either rail. */
+const startMode = (id) => { discardControlsStaging(); window.dispatchEvent(new CustomEvent('dff-do', { cancelable: true, detail: SYSTEM_MODES[id] })); };
+function pauseActions(body) {
+  const wrap = el('div', 'px-journal'), rail = el('div', 'px-qrail');
+  if (category !== actSec) { category = actSec; pickedFeature = null; optQuery = ''; optFilter = 'all'; }   // its page is the settings' own of that name
+  for (const [id, label] of ACTION_PANES) {
+    const b = el('button', `px-qrow${id === actSec ? ' on' : ''}`);
+    b.append(el('span', 'px-c', '\u25c6'), document.createTextNode(railLabel(label)));
+    b.onclick = SYSTEM_MODES[id] ? () => startMode(id) : () => { actSec = id; confirming = null; sheetOpen = false; pickedKey = null; render(); };
+    rail.append(b);
+  }
+  const detail = el('div', 'px-qdetail px-sys px-setwrap');
+  paneSettings(detail, { pause: true, page: true });
+  wrap.append(rail, detail);
+  body.append(wrap);
+}
+
 function pauseSystem(body) {
+  if (SYSTEM_TABS.includes(category)) { category = CATEGORIES[0].id; pickedFeature = null; optQuery = ''; optFilter = 'all'; }   // back from the Actions tab
   const wrap = el('div', 'px-journal');
   const rail = el('div', 'px-qrail');
   for (const [id, label] of SYSTEM_PANES) {
@@ -5677,20 +5703,18 @@ function pauseSystem(body) {
     const b = el('button', `px-qrow${id === sysSec && !RAIL_ACTS[id] ? ' on' : ''}`);
     b.append(el('span', 'px-c', '\u25c6'), document.createTextNode(railLabel(label)));   // L10N4: the rail's own words
     b.onclick = RAIL_ACTS[id] ? () => onAction(RAIL_ACTS[id])
-      : SYSTEM_MODES[id] ? () => { discardControlsStaging(); window.dispatchEvent(new CustomEvent('dff-do', { cancelable: true, detail: SYSTEM_MODES[id] })); }
+      : SYSTEM_MODES[id] ? () => startMode(id)
       : () => {
         // FIX-F: leaving the Controls pane without CONTINUE DISCARDS -
         // that is what a staged copy is for. FT16: the bindings sit
         // inside Settings now, so every OTHER system pane is a walk away.
         if (id !== 'settings') discardControlsStaging();
-        if (SYSTEM_TABS.includes(id)) { category = id; pickedFeature = null; optQuery = ''; optFilter = 'all'; }
-        else if (id === 'settings' && SYSTEM_TABS.includes(category)) { category = CATEGORIES[0].id; pickedFeature = null; }
         sysSec = id; confirming = null; sheetOpen = false; pickedKey = null; cloudArm = null; render();   // 0927b B5
       };
     rail.append(b);
   }
   wrap.append(rail);
-  const detail = el('div', `px-qdetail px-sys${sysSec === 'settings' || SYSTEM_TABS.includes(sysSec) ? ' px-setwrap' : ''}`);
+  const detail = el('div', `px-qdetail px-sys${sysSec === 'settings' ? ' px-setwrap' : ''}`);
   if (sysSec === 'settings') {
     // PX10 (Mac): CONDENSED at pause - the keys with LIVE consumers,
     // the ones a hand mid-game actually reaches for; the full catalog
@@ -5698,8 +5722,6 @@ function pauseSystem(body) {
     // own confirm/help placement (the sheet). ORG2: the same screen as the main menu's - its tabs, its search - with
     // the rows that act in play.
     paneSettings(detail, { pause: true });
-  } else if (SYSTEM_TABS.includes(sysSec)) {
-    paneSettings(detail, { pause: true, page: true });
   } else if (confirming) {
     detail.append(confirmCard());
   } else {
@@ -7402,7 +7424,7 @@ export function mountEnhancedMenu(host, {
   resetHoldingsPages(); resetFleetPage(); resetCollectionsPage();   // ...and an act's word, an open name field, an armed press never outlive the visit
   resetGrowthTab(at);   // GROWTH1: the Growth rail on its landing's page (else the Level), the guide fresh, no face up
   statsAllSkills = false;
-  sysSec = 'save';
+  sysSec = 'save'; actSec = 'town';
   category = CATEGORIES[0].id;
   pickedKey = null;
   sheetOpen = false;

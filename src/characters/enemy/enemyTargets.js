@@ -23,6 +23,7 @@
 // the module's own sentinel, appended the way GetActiveTarget-
 // EntityBehaviours yields the player after the enemies (:748).
 
+import { steerTarget } from '../../ai/gambitSteer.js';
 import { isWildAnimal } from '../../systems/wildAnimals/animalLaw.js';
 import { canSeeTarget, SYSTEM_TIMER_UPDATES_DIVISOR, SENSES_INTERVAL_UNITS } from './enemyMotor.js';
 import { CAPSULE_HEIGHT } from '../../player/motor.js';   // REVIEW 2026-09-05: the player's transform above its feet
@@ -639,6 +640,7 @@ export function runTargetMachine(self, candidates, playerFeet, classicDt, {
       ai.targetSenses.ai.target = self;
     }
   }
+  steerTarget(self, ai);   // GAMBITS (ai/gambitSteer.js): whom one of the player's has been told to fight
   if (ai.target == null) return null;
   return isPlayerTarget(ai.target) ? (ai.target.feet ?? playerFeet) : (ai.target.ai?.feet ?? playerFeet);   // WORLD3: a peer's own feet
 }

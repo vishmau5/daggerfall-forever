@@ -96,6 +96,7 @@ export const CATEGORIES = Object.freeze([
       'feat:dff-fruit-trees',
       'feat:dff-road-gangs',
       'feat:dff-squad',
+      'feat:dff-gambits',
       'feat:dff-street-mind',
       'feat:dff-world-story',
       'feat:dff-downfall',

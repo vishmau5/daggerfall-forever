@@ -12,6 +12,7 @@
 // has gone (the window or pause it raises must not find the dial still eating keys). An action bound to nothing draws
 // no door - a drawn door that opens nothing is the lie.
 import { bindings } from '../../ui/input.js';
+import { t } from '../../systems/textManager.js';
 import { getBinding, getCombo } from '../../systems/inputActions.js';
 
 const KEY_NAMES = { Space: ' ', ShiftLeft: 'Shift', ShiftRight: 'Shift', ControlLeft: 'Control', AltLeft: 'Alt', Tab: 'Tab', Escape: 'Escape', Enter: 'Enter', Equal: '=', Minus: '-', Slash: '/', Backquote: '`' };
@@ -68,10 +69,24 @@ function style() {
 }
 
 /**
+ * PHONE-DIAL (the user: "Rem travel and map and in place of magic add rest"): on the phone the dial is Skills, Items and, where Magic
+ * stood, Rest. The map, the travel map and the spellbook are in the Tools panel. Everywhere else the host's own four stand.
+ */
+const onPhone = () => !!(/** @type {any} */ (globalThis).DffAndroid);
+/** @param {any[]} entries */
+export function phoneDial(entries) {
+  if (!onPhone()) return entries;
+  const kept = entries.filter((e) => e.dir !== 'w');   // Skills, Items and the Map stay; Rest stands where Magic was
+  if (actionCode('Rest')) kept.push({ dir: 'w', id: 'rest', label: t('dial.rest', 'Rest'), open: () => pressAction('Rest') });
+  return kept;
+}
+
+/**
  * Hangs the two doors on a mounted dial. `close(handoff)` the dial's own exit.
  * @param {HTMLElement} root the .px-dial @param {HTMLElement} rose the .px-rose @param {(handoff?: boolean) => void} close
  */
 export function addDialExtras(root, rose, close) {
+  if (onPhone()) { arrowLayout(rose); return; }   // PHONE-DIAL: its four are arms (phoneDial)
   style();
   const door = (cls, action, build) => {
     if (!actionCode(action)) return null;

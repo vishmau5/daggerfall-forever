@@ -97,8 +97,8 @@ export function createSquadDesk(o) {
     for (const f of foes) if (f.dead && !fallen.has(f)) { fallen.add(f); for (const { c, rec } of mates) if (flat(rec.ai.feet, f.ai.feet) < 25) { c.k = (c.k ?? 0) + (f.killedBy === 'player' ? 0 : 1 / mates.length); if (Q.train(c, 'fight', 0.6)) grew(c, 'fight'); } }
     for (const { c, rec } of mates) {
       const e = rec.entity, share = e.health / Math.max(1, e.maxHealth);
-      if (share < 0.3 && live.length && !(drank.get(rec) > mark)) { drank.set(rec, mark + 90); e.health = Math.min(e.maxHealth, Math.round(e.health + e.maxHealth * 0.35)); o.say(t('dff.sq.drinks', '{name} staggers back and drinks a potion.', { name: first(c) })); }
-      if (Q.bestOf(Q.known(c).x) === 'heal' || c.x.heal > 25) {   // a healer goes to whoever is worst hurt
+      if (!o.gambits?.(rec) && share < 0.3 && live.length && !(drank.get(rec) > mark)) { drank.set(rec, mark + 90); e.health = Math.min(e.maxHealth, Math.round(e.health + e.maxHealth * 0.35)); o.say(t('dff.sq.drinks', '{name} staggers back and drinks a potion.', { name: first(c) })); }
+      if (!o.gambits?.(rec) && (Q.bestOf(Q.known(c).x) === 'heal' || c.x.heal > 25)) {   // a healer goes to whoever is worst hurt
         const hurt = [{ e: me.entity, at: me.feet, you: true }, ...mates.map((/** @type {any} */ b) => ({ e: b.rec.entity, at: b.rec.ai.feet, you: false }))].filter((x) => x.e.health > 0 && x.e.health < x.e.maxHealth * 0.7 && flat(x.at, rec.ai.feet) < 14).sort((a, b) => a.e.health / a.e.maxHealth - b.e.health / b.e.maxHealth)[0];
         if (hurt && !(c._healAt > mark)) { c._healAt = mark + 5; hurt.e.health = Math.min(hurt.e.maxHealth, Math.round(hurt.e.health + Q.healOf(c))); if (hurt.you && !(c._saidAt > mark)) { c._saidAt = mark + 60; o.say(t('dff.sq.heals', '{name}: "Hold still. I have you."', { name: first(c) })); } if (Q.train(c, 'heal', 0.15)) grew(c, 'heal'); }
       }
@@ -159,6 +159,8 @@ export function createSquadDesk(o) {
     if (!win) o.say(t('dff.make.noWindow', 'The Creator needs the enhanced interface.'));
   }
   return {
+    /** GAMBITS: one of them used a skill in a fight. */
+    trained(/** @type {any} */ c, /** @type {string} */ s, /** @type {number} */ n) { if (c && Q.train(c, s, n)) grew(c, s); },
     open, hire, offers, stood, turn, arm, strip, dismiss,
     /** Each frame of play, in every mode. */
     frame(/** @type {number} */ dt) { if (!o.on() || !(dt > 0) || (clock += dt) < 0.5) return; mark += clock; clock = 0; turn(o.day()); field(0.5); },

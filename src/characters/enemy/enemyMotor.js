@@ -1756,7 +1756,7 @@ export class EnemyAI {
     }
     if (this.target == null) return true;
     const tf = this.target.ai?.feet ?? this.target.feet ?? null;
-    if (home > leash || (tf && Math.hypot(tf[0] - leader[0], tf[2] - leader[2]) > leash)) {
+    if (home > leash || (tf && Math.hypot(tf[0] - leader[0], tf[2] - leader[2]) > (this.follow.reach ?? leash))) {
       this._returning = home > leash;
       this._dropTargets();
       return true;

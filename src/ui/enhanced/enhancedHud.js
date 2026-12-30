@@ -1093,6 +1093,7 @@ function build(doc) {
     stat, quickCap: cap, quickDiamond: diamond, top,   // UI3: the status widget, the caption it stands on, the diamond it may stand beside and the top block over it (its band is measured from them)
     renown, renownBox, renownFill, renownGhost, renownNum, adv,
     breath, breathFill, grip, gripFill, gripLabel, readied, reticle, cross, centreWord, cornerWord,
+    hudBottom: bottom, renownRow: renown, vitalBars: bars, advCells: [adv.skill.cell, adv.firm.cell],   // STRIP: what the phone's one line is made of, and where it stands
     quick, quickCells: cells, quickTags: tags, hotDock, gemDock,
     spellChip: { chip: spellChip, tag: spellTag, img: spellGlyph, text: spellText, name: spellName, icon: spellIcon } };
 }
@@ -1840,7 +1841,9 @@ function drawStatus(vitals, opts, live = null) {
   const allLen = all.length;
   if (last.statCount !== allLen) { last.statCount = allLen; last.statDirty = true; }
   const metrics = last.statShort ? STAT_METRICS.short : STAT_METRICS.full;   // a phone on its side: the smaller tiles
-  const { side, rows, columns, tight, none } = statPlace({ room: last.statRoom ?? STAT_DEFAULT_ROOM, sideRoom: last.statSideRoom ?? 0, count: all.length, metrics,
+  const line = last.strip ? stripFit({ width: 600, rest: 330, ...last.stripFit, count: all.length }) : null;   // STRIP: one line, as many as it holds
+  if (line && last.stripTight !== line.tight) { last.stripTight = line.tight; parts.quick.dataset.tight = String(line.tight); }
+  const { side, rows, columns, tight, none } = line ? { side: false, rows: 1, columns: line.columns, tight: true, none: false } : statPlace({ room: last.statRoom ?? STAT_DEFAULT_ROOM, sideRoom: last.statSideRoom ?? 0, count: all.length, metrics,
     aboveWidth: last.statAboveWidth ?? Infinity, sideWidth: last.statSideWidth ?? Infinity });
   const tiles = statOverflow(all, { rows, columns });   // past the screen's middle: the last few folded into "+N"
   const tmpl = `repeat(${Math.max(1, Math.min(tiles.length, rows))}, ${metrics.tile}px)`;
@@ -2060,7 +2063,42 @@ function statTile(t, dpr, box) {
 /** UI3: the widget's band - from the caption it stands on up to the lowest of what stands above it, anywhere between
  *  its left edge and the screen's middle (STAT_ABOVE, the HUD's top block, the host's `escortBottom`) - and the
  *  diamond's own height, the room beside it (none while it is put away). */
+/** THE STRIP (Daggerfall Ultimate; the owner, of the phone's bottom-left corner: "make this horizontal ... smaller"): ON A PHONE HELD SIDEWAYS THE
+ *  CORNER IS ONE LINE over the vitals - the effects and needs, the temperature, the clock, the arrows, the mode's word and the level's tile - as
+ *  the caption is one line on a wide screen. It stands in the foot's own column (between the hotbar and the bars), so it rides its scale and
+ *  meets nothing; with the diamond on the screen, or a mouse in the hand, the corner is the block it was. */
+const STRIP_QUERY = '(max-height: 500px) and (orientation: landscape) and (pointer: coarse) and (hover: none)';
+export const STRIP = Object.freeze({ tile: 36, scale: 66, word: 74 });
+/** How many tiles the line holds and what the plate leaves off for them: its scale first, then its word. @returns {{ columns: number, tight: 0|1|2 }} */
+export function stripFit({ width, rest, count, plate = true }) {
+  let tight = 0, room = width - rest;
+  const need = Math.max(1, count) * STRIP.tile;
+  if (plate && need > room) { tight = 1; room += STRIP.scale; }
+  if (plate && need > room) { tight = 2; room += STRIP.word; }
+  return { columns: Math.max(1, Math.floor(room / STRIP.tile)), tight: /** @type {0|1|2} */ (tight) };
+}
+function setStrip(on) {
+  if (on && parts.quick.isConnected !== true) return;   // only on a live page: its nodes are moved, not copied
+  if (!!last.strip === on) return;   // never lined: nothing to put back
+  last.strip = on;
+  parts.quick.classList.toggle('hud-oneline', on);
+  parts.root.classList?.toggle('hud-lined', on);
+  if (on) { parts.hudBottom.insertBefore(parts.quick, parts.vitalBars); parts.quick.append(...parts.advCells); } else { parts.root.append(parts.quick); parts.renownRow.append(...parts.advCells); }
+}
+/** The line's own measure: the vitals' row is as wide as it may be, in the foot's pixels. */
+function measureStrip() {
+  const w = parts.vitalBars.offsetWidth || 0;
+  if (!(w > 0)) return;
+  let rest = 0, n = 0;
+  for (const c of [...parts.quickCap.children, ...parts.advCells]) { const o = c.offsetWidth || 0; if (o > 0) { rest += o + 8; n++; } }
+  const plate = (parts.quickCap.querySelector?.('.hud-temp')?.dataset?.level ?? 'ok') !== 'ok', tight = last.stripTight ?? 0;
+  if (plate) rest += (tight >= 1 ? STRIP.scale : 0) + (tight >= 2 ? STRIP.word : 0);   // as it would be whole
+  last.stripFit = { width: w, rest: n ? rest : 0, plate };
+}
+
 function measureStatBand(opts) {
+  setStrip(!!globalThis.matchMedia?.(STRIP_QUERY)?.matches && !!(last.qhotbar || last.qoff) && !(parts.gemDock?.childElementCount > 0));
+  if (last.strip) { last.statShort = true; measureStrip(); return; }
   const cap = parts.quickCap?.getBoundingClientRect?.();
   if (!cap || !(cap.height > 0)) return;   // no layout here (a stub document, a hidden block): the band stands
   const right = Math.max(cap.left + 1, (Number(globalThis.innerWidth) || 0) / 2);

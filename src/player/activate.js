@@ -16,6 +16,7 @@ import { getInteractionModeSource } from './interactionMode.js';
 import { isActionDoorObject } from '../world/actionSystem.js'; // MC-2: ActionDoorCheck's own classifier (PlayerActivate.cs:374 vs :380)
 import { noteBodyStack } from './lootStack.js'; // LOOT-STACK: the ray notes the pile of bodies its winner stands at the front of
 import { localizedText } from '../systems/textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
+import { handTargets, handMet } from '../combat/mysticReach.js'; // THE LONG HAND: an Akaviri art takes from afar what the use key would take up close
 import { crowdKinHidden } from '../net/gate/gateCrowd.js'; // RPT1026-EVENTS CROWD-KIN: a cut player's own foes are no target
 /** The pick's pardon (m): a surface met this far outside a target's box is still that target's own face (the box is
  *  the mesh's, rounded). AUDIT DELVE C8: one home - the dungeon's look round reads it (systems/dungeon/dungeonSense.js). */
@@ -527,6 +528,7 @@ export const allyYields = (foe, behind) => isCompanion(foe) && answersPress(behi
  *  law documented above). LOOT-STACK's stack walks it too, over the bodies
  *  behind the front one, so each member is found as the front one was. */
 function nearestActivatableHit(eye, dir, targets, collider) {
+  targets = handTargets(targets); // THE LONG HAND: the list itself, no art being aimed
   let bestKey = null;
   let bestDist = Infinity;
   let bestAabb = null;
@@ -672,6 +674,7 @@ function nearestActivatableHit(eye, dir, targets, collider) {
       hz <= b.max[2] + skin;
     if (!inside) return null;
   }
+  handMet({ key: bestKey, distance: bestDist }, bestAabb); // THE LONG HAND
   // PR-WAGON1: a yielding winner says so, so the race over the families'
   // picks (activationRace.js) reads the law off the hit it was handed.
   return bestYields

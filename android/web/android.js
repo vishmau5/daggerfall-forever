@@ -2157,8 +2157,8 @@
   }
   // TIP-NAMES: the game's tips say which key does a thing ("[E]", "[F5]") - a phone has none. They say the button: the one
   // on the screen, as the layout names it, else the quick dial's arm, else where it stands in the Tools panel.
-  var TIP_ROAD = { Inventory: 'Quick dial > Items', CharacterSheet: 'Quick dial > Skills', TravelMap: 'Quick dial > Map', CastSpell: 'Quick dial > Magic', Rest: 'Quick dial > Rest',
-    Transport: 'Menu > System > Transport', HorseMount: 'Menu > System > Transport', HorseSummon: 'Menu > System > Transport', LogBook: 'Menu > Quests', BoatToggleSail: 'Sail up', BoatSailUp: 'More sail', BoatSailDown: 'Less sail', BoatToggleLight: 'Light on', BoatDisembark: 'Leave helm', Escape: 'Menu', Tutorial: 'Menu > Tutorials',
+  var TIP_ROAD = { Inventory: 'Quick dial > Items', CharacterSheet: 'Quick dial > Skills', Rest: 'Quick dial > Rest',
+    Transport: 'Menu > Actions > Transport', HorseMount: 'Menu > Actions > Transport', HorseSummon: 'Menu > Actions > Transport', LogBook: 'Menu > Quests', BoatToggleSail: 'Sail up', BoatSailUp: 'More sail', BoatSailDown: 'Less sail', BoatToggleLight: 'Light on', BoatDisembark: 'Leave helm', Escape: 'Menu', Tutorial: 'Menu > Tutorials',
     ModeWheel: 'Mode', ActivateCursor: 'Chat', SocialInteract: '\u263a', Run: 'stick all the way' };
   globalThis.__dffButtonName = function (action) {
     if (padOn()) {
@@ -3803,8 +3803,7 @@
     function onScreenTargets() {
       var m = {};
       if (padOn()) {   // update 125: the rose's doors and whatever the controller presses
-        ['CharacterSheet', 'Inventory', 'AutoMap', 'CastSpell', 'Rest', 'TravelView',
-          ].forEach(function (t) { m[t] = 1; });
+        ['CharacterSheet', 'Inventory', 'Rest'].forEach(function (t) { m[t] = 1; });
         PAD_BTNS.forEach(function (d) { var t = padTarget(d[0]); if (t) m[t] = 1; });
         return m;
       }
@@ -3893,7 +3892,7 @@
     shield(fight);
     document.body.appendChild(fight);
 
-    // SETTINGS-ACTS: the Action button is gone (Menu > System > Town, Transport; the helm bar at a wheel; Minions: Tools). What those tabs press.
+    // SETTINGS-ACTS: the Action button is gone (Menu > Actions > Town, Transport; the helm bar at a wheel; Minions: Tools). What those tabs press.
     globalThis.__dffPress = function (target) {
       var code = target.indexOf('key:') === 0 ? target.slice(4) : keyFor(target);
       if (!code) return false;
@@ -4138,11 +4137,9 @@
       out.push({ tag: 'Swap', name: 'Swap weapon', act: 'QuickSwap', note: '', dim: false });
       return out;
     }
-    // update 130: the quick dial's doors on the same wheel - the compass rose's four and its six extras
+    // update 130: the quick dial's doors on the same wheel - the three of the compass rose
     function dialEntries() {
-      return [['Char', 'Character', 'CharacterSheet'], ['Items', 'Inventory', 'Inventory'], ['Map', 'Map', 'AutoMap'],
-        ['Magic', 'Spellbook', 'CastSpell'], ['Rest', 'Rest', 'Rest'], ['Travel', 'Travel view', 'TravelView'],
-        ['Log', 'Journal', 'LogBook']].map(function (d) {
+      return [['Char', 'Character', 'CharacterSheet'], ['Items', 'Inventory', 'Inventory'], ['Map', 'Map', 'TravelMap'], ['Rest', 'Rest', 'Rest']].map(function (d) {
         return { tag: d[0], name: d[1], act: d[2], note: '', dim: false, small: true };
       });
     }
@@ -5529,14 +5526,17 @@
     setInterval(refreshInGame, 300);
 
     // Magicka regeneration. The game only restores magicka by resting; this
-    // adds a steady trickle. Every 2 s it reads magicka with the console's
-    // read-only "raceaudit" command (it prints mp=current/max) and tops it up
-    // with "setmp". Half speed in combat. Paused while a menu or the Tool
+    // adds a steady trickle. Every 2 s it reads magicka and tops it up through
+    // the game's own __dffPlayerMp (systems/consoleCommands.js), never through the
+    // console: with the Developer Console switched off that refused, and the
+    // magicka stood still without a word. Half speed in combat. Paused while a menu or the Tool
     // panel is open. Rate is a share of max magicka per second.
     var REGEN_RATES = { off: 0, slow: 0.005, normal: 0.01, fast: 0.025 };
     var REGEN_NAMES = { off: 'Off', slow: 'Slow', normal: 'Normal', fast: 'Fast' };
     var regenMode = recall('dff.android.regen') || 'normal';
     if (!(regenMode in REGEN_RATES)) regenMode = 'normal';
+    // once: a refill left off comes back on (the player: "Magicka do not auto regen"); switched off after this it stays off
+    if (!recall('dff.android.regen.back')) { remember('dff.android.regen.back', '1'); if (regenMode === 'off') { regenMode = 'normal'; remember('dff.android.regen', regenMode); } }
     var regenCarry = 0, regenLast = 0;
     function regenTick() {
       if (document.hidden) return;
@@ -5546,9 +5546,9 @@
       regenLast = now;
       if (!rate || !dt || !inGame || editing || panel.classList.contains('open') ||
           document.documentElement.classList.contains('dff-menu') ||
-          typeof globalThis.__console !== 'function') { regenCarry = 0; return; }
+          typeof globalThis.__dffPlayerMp !== 'function') { regenCarry = 0; return; }
       var m = null;
-      try { m = typeof globalThis.__dffMana === 'function' ? globalThis.__dffMana() : (/mp=(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)/.exec(String(globalThis.__console('raceaudit') || '')) || []).slice(1); } catch (e) { return; }
+      try { m = globalThis.__dffPlayerMp(0); } catch (e) { return; }
       if (!m || m.length < 2) return;
       var cur = parseFloat(m[0]), max = parseFloat(m[1]);
       if (!(max > 0) || cur >= max) { regenCarry = 0; return; }
@@ -5558,7 +5558,7 @@
       var add = Math.floor(regenCarry);
       if (add < 1) return;
       regenCarry -= add;
-      try { globalThis.__console('setmp ' + Math.min(max, Math.round(cur) + add)); } catch (e) { }
+      try { globalThis.__dffPlayerMp(add); } catch (e) { }
     }
     setInterval(regenTick, 2000);
 

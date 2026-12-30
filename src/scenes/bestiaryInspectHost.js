@@ -8,6 +8,7 @@ import {
   bindTacticalPauseKeys,
   pickFoeAlongRay,
   pickFoeAtScreenPoint,
+  rayAtScreenPoint,
 } from '../player/tacticalPause.js';
 import { pinFoeTarget, foeTargetRecord } from '../ui/hud/hudFoeTarget.js';
 import { openUnitInspect, isInspectModalOpen, closeUnitInspect } from '../ui/bestiary/inspectModal.js';
@@ -33,6 +34,7 @@ export function createBestiaryInspectHost({
   getRegionIndex = () => null,
   getDay = () => 0,
   say = null,
+  onTap = null,
 } = {}) {
   const openBestiary = (mobileType = null) => {
     if (isTacticalPaused()) exitTacticalPause({ relock: false });
@@ -108,6 +110,7 @@ export function createBestiaryInspectHost({
     e.preventDefault();
     e.stopImmediatePropagation();
     const hit = pickAt(e.clientX, e.clientY);
+    if (e.button === 0 && onTap?.({ foe: hit?.foe ?? null, dir: rayAtScreenPoint(e.clientX, e.clientY, { canvas, ...getProjView(), viewportRect: getViewportRect?.() ?? null, eye: getEye?.() }) })) return;   // GAMBITS: an order for the player's own (ui/tacticsHud.js)
     if (!hit?.foe) return;
     if (e.button === 2) {
       inspectFoe(hit.foe, { returnToTacticalPause: true });
