@@ -176,7 +176,7 @@
       document.querySelector('[data-act="restart"]').hidden = !g.restart;
     }
 
-    // The Private server option - Host and Join while off, Stop while on
+    // The Cross-Platform Co-op / LAN option - Host and Join while off, Stop while on
     const pv = v.options.privateServer;
     privateOn = !!pv?.on;
     if (pv) {
@@ -185,6 +185,25 @@
       $('private-stop').hidden = !pv.on;
       for (const b of document.querySelectorAll('#private [data-act]')) b.disabled = !pv.enabled;
       $('private-address').disabled = !pv.enabled;
+      const sum = $('coop-summary');
+      if (sum) {
+        const count = Array.isArray(pv.worlds) ? pv.worlds.length : 0;
+        setText(sum, pv.on ? (pv.status === 'hosting' ? 'Hosting co-op' : 'Joined co-op') : count ? `${count} LAN world${count === 1 ? '' : 's'} found` : 'PC & Android LAN / Co-op');
+      }
+      const worldsWrap = $('private-worlds-wrap');
+      const worldsBox = $('private-worlds');
+      if (worldsWrap && worldsBox && changed('lan-worlds', pv.worlds ?? [])) {
+        const list = Array.isArray(pv.worlds) ? pv.worlds : [];
+        worldsWrap.hidden = list.length === 0;
+        worldsBox.replaceChildren(...list.map((w) => {
+          const full = w.players >= w.max;
+          const b = el('button', 'plaque small', `${w.name} (${w.host}:${w.port}) — ${full ? 'Full' : `${w.players}/${w.max}`}`);
+          b.type = 'button';
+          b.disabled = !pv.enabled || full;
+          b.addEventListener('click', () => bridge.act('private-join', `${w.host}:${w.port}`));
+          return b;
+        }));
+      }
     }
 
     // Enter takes the screen's own answer - the first run's card's, or PLAY once it can be pressed -
@@ -215,7 +234,8 @@
     into?.focus({ preventScroll: true });
   };
   $('private-open').addEventListener('click', () => show('private'));
-  for (const back of document.querySelectorAll('.private .back')) back.addEventListener('click', () => show(screen === 'private' ? 'choose' : null));
+  $('coop-open')?.addEventListener('click', () => show(screen === 'private' ? null : 'private'));
+  for (const back of document.querySelectorAll('.private .back')) back.addEventListener('click', () => show(null));
   $('update-check').addEventListener('change', (e) => bridge.act('set-update-check', e.target.checked));
   $('backend-vulkan').addEventListener('change', (e) => bridge.act('set-backend', e.target.checked ? 'vulkan' : 'default'));
   bridge.onView(render);

@@ -189,6 +189,7 @@ function initialState({
     news: { status: checkEnabled ? 'loading' : 'off', items: Array.isArray(news) ? news : [] },
     launch: null,
     priv: { status: 'off' },   // The private server this launch hosts or joins (privateView)
+    lanWorlds: [],   // Cross-platform LAN worlds discovered over UDP (Android & desktop)
     backend: backend && typeof backend === 'object'
       ? { chosen: backend.chosen === 'vulkan' ? 'vulkan' : 'default', held: !!backend.held, running: !!backend.running, once: !!backend.once, refused: false }
       : null,
@@ -221,6 +222,9 @@ function reduce(state, ev) {
     case 'private':
       // The shell's word on the private server - hosting, joined, or why not (app/main.cjs privateAct)
       s.priv = { status: 'off', ...ev.priv };
+      break;
+    case 'lan-worlds':
+      s.lanWorlds = Array.isArray(ev.worlds) ? ev.worlds : [];
       break;
     case 'check-start':
       // the player turned the check on from the launcher
@@ -614,13 +618,13 @@ function graphicsView(s) {
 function privateView(s) {
   const p = s.priv ?? { status: 'off' };
   const busy = p.status === 'starting' || p.status === 'joining';
-  const note = p.status === 'hosting' ? `Hosting on port ${p.port} - ${p.players ?? 0} of ${p.max} players. Friends join at ${(p.addresses ?? []).map((a) => `${a}:${p.port}`).join(' or ') || `this PC's address, port ${p.port}`}.`
-    : p.status === 'joined' ? `Joined ${p.address}. Load a character in the game to play on it.`
-      : p.status === 'starting' ? 'Starting the server...'
+  const note = p.status === 'hosting' ? `Hosting on port ${p.port} - ${p.players ?? 0} of ${p.max} players. PC & Android friends join on Wi-Fi or at ${(p.addresses ?? []).map((a) => `${a}:${p.port}`).join(' or ') || `this PC's address, port ${p.port}`}.`
+    : p.status === 'joined' ? `Joined ${p.address}. Press Play to load a character in co-op.`
+      : p.status === 'starting' ? 'Starting the cross-platform server...'
         : p.status === 'joining' ? `Reaching ${p.address}...`
           : p.status === 'failed' ? p.error || 'That did not work.'
-            : 'Host a game for 2-10 friends on this PC, or join a friend\'s.';
-  return { status: p.status, note, enabled: !s.launch && !busy, on: p.status === 'hosting' || p.status === 'joined' };
+            : 'Host a cross-platform game (PC & Android, 2-10 players) on Wi-Fi/LAN, or join a friend\'s.';
+  return { status: p.status, note, enabled: !s.launch && !busy, on: p.status === 'hosting' || p.status === 'joined', worlds: s.lanWorlds ?? [] };
 }
 
 /** The launcher window's whole content, from the state. */

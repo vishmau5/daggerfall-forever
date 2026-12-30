@@ -6,7 +6,17 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { createRequire } from 'node:module';
 
-import { tokenMinter, parseAddress, frontServer, PRIVATE_PORT } from '../../app/lib/privateHost.mjs';
+import {
+  tokenMinter,
+  parseAddress,
+  frontServer,
+  PRIVATE_PORT,
+  LAN_ASK,
+  formatLanAnnouncement,
+  parseLanAnnouncement,
+  startLanAnnouncer,
+} from '../../app/lib/privateHost.mjs';
+import dgram from 'node:dgram';
 import { privateServer, privateMinter, privateSubject, startPrivateRun } from '../../src/net/privateServer.js';
 import { serviceBase, PRIVATE_NO_SERVICE, DEFAULT_ACCOUNT_SERVICE } from '../../src/net/accountClient.js';
 import { verifyToken, importPublicKeyB64, _b64url } from '../../src/net/identityToken.js';
@@ -110,4 +120,39 @@ test('the launcher shows the private server: host, join, the addresses a friend 
   assert.match(v.note, /192\.168\.1\.5:7777 or 100\.64\.0\.7:7777/);
   s = L.reduce(s, { type: 'private', priv: { status: 'joining', address: 'x:1' } });
   assert.equal(L.viewOf(s).options.privateServer.enabled, false, 'no second press while it is reaching the host');
+  s = L.reduce(s, { type: 'lan-worlds', worlds: [{ host: '192.168.43.1', port: 7777, name: 'Phone World', players: 1, max: 10 }] });
+  assert.equal(L.viewOf(s).options.privateServer.worlds.length, 1);
+  assert.equal(L.viewOf(s).options.privateServer.worlds[0].name, 'Phone World');
+});
+
+test('cross-platform UDP LAN discovery matches Android LanServer DFULAN1 format and answers DFULAN? probes', async () => {
+  const pkt = formatLanAnnouncement({ name: 'Crossplay Keep', port: 7777, players: 2, max: 10 });
+  assert.ok(pkt.startsWith('DFULAN1 '));
+  const parsed = parseLanAnnouncement(pkt, '::ffff:192.168.1.42');
+  assert.deepEqual(parsed, { host: '192.168.1.42', port: 7777, name: 'Crossplay Keep', players: 2, max: 10 });
+  assert.equal(parseLanAnnouncement('NOPE', '192.168.1.42'), null);
+
+  // Spin up announcer on an ephemeral UDP port and probe it with DFULAN?
+  const probePort = 37778 + Math.floor(Math.random() * 1000);
+  const ann = startLanAnnouncer({ name: 'PC Host', port: 7777, players: () => 1, max: 10, findPort: probePort });
+  const cli = dgram.createSocket('udp4');
+  try {
+    const reply = await new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error('timeout waiting for DFULAN1 reply')), 3000);
+      cli.once('message', (msg) => {
+        clearTimeout(t);
+        resolve(msg.toString('utf8'));
+      });
+      cli.bind(0, '127.0.0.1', () => {
+        setTimeout(() => {
+          cli.send(Buffer.from(LAN_ASK, 'utf8'), probePort, '127.0.0.1');
+        }, 120);
+      });
+    });
+    const info = parseLanAnnouncement(reply, '127.0.0.1');
+    assert.deepEqual(info, { host: '127.0.0.1', port: 7777, name: 'PC Host', players: 1, max: 10 });
+  } finally {
+    ann.stop();
+    cli.close();
+  }
 });
