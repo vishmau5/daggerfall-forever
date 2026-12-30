@@ -2158,7 +2158,7 @@
   // TIP-NAMES: the game's tips say which key does a thing ("[E]", "[F5]") - a phone has none. They say the button: the one
   // on the screen, as the layout names it, else the quick dial's arm, else where it stands in the Tools panel.
   var TIP_ROAD = { Inventory: 'Quick dial > Items', CharacterSheet: 'Quick dial > Skills', TravelMap: 'Quick dial > Map', CastSpell: 'Quick dial > Magic', Rest: 'Quick dial > Rest',
-    Transport: 'Menu > System > Transport', HorseMount: 'Menu > System > Transport', HorseSummon: 'Menu > System > Transport', LogBook: 'Menu > Quests', BoatToggleSail: 'Sail up', BoatSailUp: 'More sail', BoatSailDown: 'Less sail', BoatToggleLight: 'Light on', BoatDisembark: 'Leave helm', Escape: 'Menu', Tutorial: 'Menu > Tutorials',
+    Transport: 'Menu > Actions > Transport', HorseMount: 'Menu > Actions > Transport', HorseSummon: 'Menu > Actions > Transport', LogBook: 'Menu > Quests', BoatToggleSail: 'Sail up', BoatSailUp: 'More sail', BoatSailDown: 'Less sail', BoatToggleLight: 'Light on', BoatDisembark: 'Leave helm', Escape: 'Menu', Tutorial: 'Menu > Tutorials',
     ModeWheel: 'Mode', ActivateCursor: 'Chat', SocialInteract: '\u263a', Run: 'stick all the way' };
   globalThis.__dffButtonName = function (action) {
     if (padOn()) {
@@ -3893,7 +3893,7 @@
     shield(fight);
     document.body.appendChild(fight);
 
-    // SETTINGS-ACTS: the Action button is gone (Menu > System > Town, Transport; the helm bar at a wheel; Minions: Tools). What those tabs press.
+    // SETTINGS-ACTS: the Action button is gone (Menu > Actions > Town, Transport; the helm bar at a wheel; Minions: Tools). What those tabs press.
     globalThis.__dffPress = function (target) {
       var code = target.indexOf('key:') === 0 ? target.slice(4) : keyFor(target);
       if (!code) return false;

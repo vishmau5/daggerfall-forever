@@ -154,7 +154,7 @@ export function giveAll(each = 20, scrap = 500) {
 export function lootSays(/** @type {any} */ l) {
   const parts = Object.entries(l.parts).map(([k, n]) => `${partName(k)}${n > 1 ? ` x${n}` : ''}`).join(', ');
   const got = t('dff.dw.got', 'Dwemer salvage: {parts}, {n} scrap.', { parts, n: l.scrap });
-  return l.devices.length ? `${t('dff.dw.gotDev', 'You take a Dwemer device: {d}! Open Menu, System, Dwemer Mode.', { d: l.devices.map(deviceName).join(', ') })} ${got}` : got;
+  return l.devices.length ? `${t('dff.dw.gotDev', 'You take a Dwemer device: {d}! Open Menu, Actions, Dwemer Mode.', { d: l.devices.map(deviceName).join(', ') })} ${got}` : got;
 }
 
 // ---- schematics

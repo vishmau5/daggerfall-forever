@@ -2,16 +2,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SYSTEM_PANES } from '../../../src/ui/enhanced/enhancedMenu.js';
+import { SYSTEM_PANES, ACTION_PANES, PAUSE_TAB_IDS } from '../../../src/ui/enhanced/enhancedMenu.js';
 import { CATEGORIES } from '../../../src/ui/settings/settingsMap.js';
 import { TAB_ACTS, tabActs } from '../../../src/ui/settings/settingsActs.js';
 const read = (/** @type {string} */ p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 const phone = read('android/web/android.js');
 const doc = /** @type {any} */ ({ createElement: () => ({ kids: [], append(/** @type {any} */ x) { this.kids.push(x); } }) });
 
-test('SYSTEM PAGES: the two are in the System list, each with switches and buttons of its own', () => {
-  const ids = SYSTEM_PANES.map(([id]) => id);
-  assert.deepEqual(ids.slice(3, 11), ['town', 'transport', 'build', 'tactical', 'command', 'dwemer', 'squad', 'settings']);
+test('SYSTEM PAGES: the two are on the Actions tab, each with switches and buttons of its own', () => {
+  assert.deepEqual(ACTION_PANES.map(([id]) => id), ['town', 'transport', 'squad', 'command', 'tactical', 'dwemer']);
+  assert.ok(!SYSTEM_PANES.some(([id]) => ACTION_PANES.some(([a]) => a === id)), 'out of the System list');
+  assert.deepEqual(PAUSE_TAB_IDS.slice(0, 4), ['quests', 'stats', 'growth', 'actions']);
   for (const id of ['town', 'transport']) {
     assert.ok(CATEGORIES.find((c) => c.id === id)?.sections.some((s) => s.items.length), id);
     assert.ok(/** @type {any} */ (TAB_ACTS)[id]().length, id);

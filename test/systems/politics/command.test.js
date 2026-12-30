@@ -6,7 +6,7 @@ import { createTownPolitics, _politicsForTests, POLITICS_VENDOR, ESCORT_MOST, HI
 import { restoreModSaveRecords, modSaveRecords } from '../../../src/systems/modSaveData.js';
 import { horseActs, horseSays, menActs, menSay, padOf, COMMAND_PAD, createCommandBar } from '../../../src/ui/commandBar.js';
 import { HORSE_MODE, TRANSPORT } from '../../../src/systems/horse/horseCartLaw.js';
-import { SYSTEM_PANES, SYSTEM_MODES } from '../../../src/ui/enhanced/enhancedMenu.js';
+import { SYSTEM_PANES, ACTION_PANES, SYSTEM_MODES } from '../../../src/ui/enhanced/enhancedMenu.js';
 import { MODES } from '../../../src/player/interactionMode.js';
 
 const AT = { name: 'Aford', px: 100, py: 100, type: 0, region: 17 }, K = '100,100';
@@ -82,8 +82,8 @@ test('COMMAND: with nobody along the bar offers only who may come; in a battle i
   assert.deepEqual(menActs({ ...m, offer: null, battle: { friends: 9, foes: 8 } }).map((a) => a.id), ['men:follow', 'men:hold', 'men:go', 'men:charge', 'men:back', 'men:form']);
   assert.deepEqual(menActs(null), []);
 });
-test('COMMAND: Build, Tactical and Command stand in the System list, and each starts something the world knows', () => {
-  const ids = SYSTEM_PANES.map(([id]) => id);
+test('COMMAND: Build stands in the System list and the other modes on the Actions tab, and each starts something the world knows', () => {
+  const ids = [...SYSTEM_PANES, ...ACTION_PANES].map(([id]) => id);
   for (const [id, act] of Object.entries(SYSTEM_MODES)) { assert.ok(ids.includes(id), id); if (act.startsWith('mode:')) assert.ok(MODES.includes(act.slice(5)), act); }
   const world = readFileSync(new URL('../../../src/scenes/world.js', import.meta.url), 'utf8');
   assert.match(world, /act === 'command'/); assert.match(world, /act\.startsWith\('mode:'\)\) setInteractionMode/);
