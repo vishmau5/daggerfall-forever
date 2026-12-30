@@ -240,3 +240,4 @@ yarn-error.log*
 /friends.mjs
 /roads.mjs
 /actions.mjs
+/strip.mjs

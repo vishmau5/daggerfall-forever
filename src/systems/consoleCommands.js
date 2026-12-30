@@ -1390,7 +1390,8 @@ if (typeof globalThis !== 'undefined') {
     if (!playerEntity) return null;
     const maxMp = Math.max(0, Number(playerEntity.maxMagicka) || 0);
     let curMp = Math.max(0, Number(playerEntity.magicka) || 0);
-    if (add > 0 && maxMp > 0 && curMp < maxMp) {
+    const alive = playerEntity.health == null || Number(playerEntity.health) > 0;
+    if (add > 0 && alive && maxMp > 0 && curMp < maxMp) {
       curMp = Math.min(maxMp, Math.round(curMp) + add);
       playerEntity.magicka = curMp;
       surfacePlayer?.();

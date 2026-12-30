@@ -57,7 +57,7 @@ import { setGameLogContext } from './gameLog.js';
  *  the same. With `bfRunStamina` off, the original's 11 units on exertion's scale. */
 export function jumpFatigue(entity, multiplier = 1, scale = FATIGUE_DRAIN_SCALE) {
   if (getPref('bfRunStamina') === false) return Math.trunc(FATIGUE_LOSS.Jumping * multiplier * scale);
-  const want = Math.round(FATIGUE_MULTIPLIER * multiplier), have = Number(entity?.fatigue);
+  const want = Math.round(FATIGUE_MULTIPLIER * 0.2 * multiplier), have = Number(entity?.fatigue);
   return Number.isFinite(have) ? Math.max(0, Math.min(want, Math.floor(have) - FATIGUE_MULTIPLIER)) : want;
 }
 

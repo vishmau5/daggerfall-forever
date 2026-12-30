@@ -4389,6 +4389,19 @@
         b._lrUp = function () { clearTimeout(hold); if (!fired) { slotSel = (slotSel + step + 8) % 8; paintSlots(); } };
         return true;
       }
+      if (!t && toolArrow(id) && toolsReady()) {
+        if (lrLast.id && now - lrLast.at < 400) {   // double-touch Left or Right: use the selected tool/ability
+          clearTimeout(lrPending);
+          lrLast = { id: null, at: 0 };
+          try { if (navigator.vibrate) navigator.vibrate(10); } catch (err) { }
+          globalThis.__dffTools.use();
+          return true;
+        }
+        lrLast = { id: id, at: now };
+        clearTimeout(lrPending);
+        lrPending = setTimeout(function () { lrLast = { id: null, at: 0 }; }, 400);
+        return true;
+      }
       if (lrLast.id && now - lrLast.at < 300) {   // the second tap: the box, not the action
         clearTimeout(lrPending);
         lrLast = { id: null, at: 0 };
@@ -4398,11 +4411,7 @@
         return true;
       }
       lrLast = { id: id, at: now };
-      if (!t) {   // an arrow with no work of its own: the tool last chosen, once no second tap has come
-        clearTimeout(lrPending);
-        lrPending = setTimeout(function () { lrLast = { id: null, at: 0 }; if (toolArrow(id) && toolsReady()) globalThis.__dffTools.use(); }, 300);
-        return true;
-      }
+      if (!t) return true;
       if (t.indexOf('pop:') === 0) {   // update 132: a dedicated box opens at once (a second press closes it)
         if (popKind === t.slice(4)) closePop(); else openPop(t.slice(4), b);
         return true;
@@ -4559,7 +4568,11 @@
       var code = null, lookAt = null, held = null, activePid = null;
       function startSingle(e, t, isTap) {
         held = t;
-        if (!t) return;
+        if (slotOpen && (id === 'Left' || id === 'Right') && padLR(id, b, e, t)) { held = null; return; }
+        if (!t) {
+          if ((id === 'Left' || id === 'Right') && padLR(id, b, e, t)) return;
+          return;
+        }
         if (t === 'dodge') { doDodge(); return; }
         if (t.indexOf('tab:') === 0) { if (isTap) openTab(t.slice(4)); return; }
         if (t.indexOf('pop:') === 0) { if (popKind === t.slice(4)) closePop(); else openPop(t.slice(4), b); return; }
@@ -4569,7 +4582,6 @@
           if (isTap) roseUp();
           return;
         }
-        if (slotOpen && (id === 'Left' || id === 'Right') && padLR(id, b, e, t)) { held = null; return; }
         if (t === 'ThrowItem') {
           if (!isTap) {
             try { b.setPointerCapture(e.pointerId); } catch (err) { }
@@ -4654,6 +4666,8 @@
           tool.timer = setTimeout(function () {
             tool.timer = 0;
             if (b._tool !== tool || editing) return;
+            clearTimeout(lrPending);
+            lrLast = { id: null, at: 0 };
             tool.up = !!globalThis.__dffTools.open();
             if (tool.up) { try { if (navigator.vibrate) navigator.vibrate(14); } catch (err) { } }
           }, 260);
@@ -5544,11 +5558,19 @@
       var now = Date.now();
       var dt = regenLast ? Math.min(5, (now - regenLast) / 1000) : 0;
       regenLast = now;
+      var hasMpApi = typeof globalThis.__dffPlayerMp === 'function';
+      var hasConsole = typeof globalThis.__console === 'function';
       if (!rate || !dt || !inGame || editing || panel.classList.contains('open') ||
           document.documentElement.classList.contains('dff-menu') ||
-          typeof globalThis.__console !== 'function') { regenCarry = 0; return; }
+          (!hasMpApi && !hasConsole)) { regenCarry = 0; return; }
       var m = null;
-      try { m = typeof globalThis.__dffMana === 'function' ? globalThis.__dffMana() : (/mp=(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)/.exec(String(globalThis.__console('raceaudit') || '')) || []).slice(1); } catch (e) { return; }
+      try {
+        m = hasMpApi
+          ? globalThis.__dffPlayerMp(0)
+          : (typeof globalThis.__dffMana === 'function'
+              ? globalThis.__dffMana()
+              : (/mp=(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)/.exec(String(globalThis.__console('raceaudit') || '')) || []).slice(1));
+      } catch (e) { return; }
       if (!m || m.length < 2) return;
       var cur = parseFloat(m[0]), max = parseFloat(m[1]);
       if (!(max > 0) || cur >= max) { regenCarry = 0; return; }
@@ -5558,7 +5580,10 @@
       var add = Math.floor(regenCarry);
       if (add < 1) return;
       regenCarry -= add;
-      try { globalThis.__console('setmp ' + Math.min(max, Math.round(cur) + add)); } catch (e) { }
+      try {
+        if (hasMpApi) globalThis.__dffPlayerMp(add);
+        else globalThis.__console('setmp ' + Math.min(max, Math.round(cur) + add));
+      } catch (e) { }
     }
     setInterval(regenTick, 2000);
 
