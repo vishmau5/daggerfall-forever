@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildPrisonCamp, buildTownMarks, CAMP, LOOKS, set } from '../../src/world/storyModels.js';
 import { MeshBuilder } from '../../src/world/detStandIns.js';
-import { createStoryScenes, setStoryTown, pitchPrison, standPrison, campPoint } from '../../src/scenes/storyScenesHost.js';
+import { createStoryScenes, setStoryTown, pitchPrison, standPrison, campPoint, friendPrisons } from '../../src/scenes/storyScenesHost.js';
 
 const DOORS = Array.from({ length: 120 }, (_, i) => ({ at: [(i % 12) * 14, 1.1, Math.floor(i / 12) * 14], yaw: (i % 4) * 1.5708, w: 1.2, h: 2.2, house: i % 5 !== 0, gap: 9 }));
 const sound = (m) => { assert.ok(m.positions.length && m.positions.every(Number.isFinite) && [...m.indices].every((i) => i < m.positions.length / 3)); return m.indices.length / 3; };
@@ -26,5 +26,6 @@ test('STORY SCENES, the prison: the cage has a way out toward the fire, and the 
   const c = pitchPrison(false); assert.ok(c && c.n[0] > 40); const cell = campPoint(CAMP.cell); feet[0] = cell[0]; feet[2] = cell[2]; feet[1] = 4.8;
   for (let i = 0; i < 4; i++) { h.tick(1000 * i); await new Promise((r) => setTimeout(r)); } assert.equal(col.added.size, 3); assert.ok(lifted, 'lifted onto the floor'); assert.equal(h.batches().length, 1); h.draw({}, () => { drawn++; }); assert.equal(drawn, 3);
   off = 100; feet[0] += 100; h.resync(); assert.ok(Math.abs(h.prison.parts[0].at[0] - (c.n[0] + 100)) < 1e-6, 'the world moved under it'); feet[0] += 500; h.tick(9000); assert.equal(h.prison, null); assert.equal(col.added.size, 0); standPrison(null);
+  const at = [feet[0] - off + 5, 5, 3]; friendPrisons([{ who: 'b', n: at, yaw: 90, orc: true }]); for (let i = 0; i < 3; i++) { h.tick(12000 + i * 1000); await new Promise((r) => setTimeout(r)); } assert.equal(h.theirs.size, 1); assert.equal(col.added.size, 3, 'a friend\'s cage stands here too'); friendPrisons([]); h.tick(16000); assert.equal(col.added.size, 0);
   let look = 'chief'; setStoryTown(() => (look ? { key: 'k', look, seed: 3, fresh: true, origin: () => [0, 5, 0], doors: () => DOORS } : null)); for (let i = 0; i < 3; i++) { h.tick(20000 + i * 1000); await new Promise((r) => setTimeout(r)); } assert.ok(h.marks.solid && col.added.has('story:town')); look = 'burnt'; h.tick(30000); assert.equal(h.marks.fires.length, 7); assert.ok(!col.added.has('story:town')); look = null; h.tick(40000); assert.equal(h.marks, null); setStoryTown(null);
 });
