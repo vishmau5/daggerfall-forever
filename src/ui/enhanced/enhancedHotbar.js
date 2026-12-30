@@ -1258,6 +1258,7 @@ function onKey(e) {
   // through to the diamond the hotbar replaces (1 drank the diamond's potion), and 5-0 did nothing. AUDIT FB1018f
   // L2-5: the pause at this press, the host's (keysPaused) - never the last frame's while a host can answer
   if (!bar || !hotbarMode()) return;
+  if (globalThis.document?.documentElement?.classList?.contains('dff-meridian-on')) return; // MERIDIAN TOUCH (ui/meridianView.js): 1 2 3 choose a point while its view is open
   const acts = eventActions(e);
   if (acts.includes('HotbarModifier') && !e.repeat) {
     customModHeld = true;

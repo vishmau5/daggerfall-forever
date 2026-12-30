@@ -17,6 +17,7 @@ import { bindings, neverTheFocus } from './input.js';
 import { codeForAction } from '../systems/inputActions.js';
 import { buttonText } from '../systems/controlsConfig.js';
 import { t } from '../systems/textManager.js';
+import { closeMeridian, drawMeridian, isMeridianOpen } from './meridianView.js';
 
 const STYLE_ID = 'dff-mystic-arts-style';
 const HUD_ID = 'dff-mystic-hud';
@@ -26,12 +27,8 @@ const NEAR_W = 0.05;
 const STALE_MS = 180;
 
 const art = (/** @type {string} */ id, /** @type {string} */ cls) => Object.freeze({ id, artId: id === 'celestial-seize' ? 'celestial-seize' : 'meridian-touch', acuId: id === 'celestial-seize' ? null : id, cls });
-/** THE MENU: every art used on a foe, in the order they are read - the touches, the forms, then the powers. The arts on oneself were taken out. */
-export const MENU_ARTS = Object.freeze([
-  art('immobilize', 'meridian'), art('vital-break', 'meridian'), art('calm-seal', 'meridian'),
-  art('tai-chi', 'grapple'), art('blinding-mist', 'grapple'),
-  art('force-palm', 'power'), art('axiom-force', 'power'), art('ambush', 'power'), art('blinding-flash', 'power'), art('natures-grasp', 'power'), art('stab', 'power'),
-]);
+/** THE MENU: three arts - Tai Chi, Meridian Touch (its three points are chosen in its own view, meridianView.js) and Celestial Seize. The rest were taken out. */
+export const MENU_ARTS = Object.freeze([art('tai-chi', 'grapple'), art('immobilize', 'meridian'), art('celestial-seize', 'seize')]);
 /** THE TOOL ROW'S ARTS (systems/tools/toolBelt.js): what moves the player or fetches from the world, off the held arrows and not in the menu. */
 export const TOOL_ARTS = Object.freeze([art('grapple', 'seize'), art('explosive-leap', 'power'), art('crow-wings', 'power'), art('celestial-seize', 'seize')]);
 export const mysticItemId = (/** @type {string} */ artId, /** @type {string | null | undefined} */ acupointId = 'immobilize') => (artId === 'celestial-seize' ? 'celestial-seize' : (acupointId || 'immobilize'));
@@ -306,6 +303,7 @@ const MYSTIC_CSS = `
   color: #84cbb6;
 }
 #${WHEEL_ID} .mw-node.grapple .mw-tag { color: #9ad8f5; }
+#${WHEEL_ID} .mw-node.seize .mw-tag { color: #e8c071; }
 #${WHEEL_ID} .mw-node.power .mw-tag { color: #e79a86; }
 #${WHEEL_ID} .mw-cd { position: absolute; right: 0; top: -8px; padding: 1px 4px; font-size: 11px; font-weight: 700; line-height: 1.1; color: #8fd8ff; background: #0e1116; }
 #${WHEEL_ID} .mw-cd:empty { display: none; }
@@ -493,7 +491,7 @@ export function updateMysticHud(state, hooks = {}) {
   const retro = retroScreenRect(W, H);
   const rightPx = (retro ? retro.x : 0) + 22;
 
-  const acu = acupointById(state.acupointId);
+  const acu = state.entryId ? { id: state.entryId, ...(({ title, desc }) => ({ name: title, desc }))(wheelItemCopy(mysticEntryById(state.entryId))) } : acupointById(state.acupointId);
   const cd = Math.max(0, Number(state.cd) || 0);
   const castKey = keyLabelFor(MYSTIC_ART_ACTION, 'F8');
   const wheelKeyText = keyLabelFor(MYSTIC_WHEEL_ACTION, 'RCTRL');
@@ -530,7 +528,7 @@ export function updateMysticHud(state, hooks = {}) {
   _hudNodes.wheelKey.textContent = wheelKeyText || '•••';
   _hudNodes.wheelBtn.title = t('mystic.hud.wheelTip', 'Mystic Arts Wheel');
 
-  _hudNodes.sub.textContent = `${mysticArtById('meridian-touch').shortName} · ${acu.name}`;
+  _hudNodes.sub.textContent = acu.name;
 }
 
 export function hideMysticHud() {
@@ -539,7 +537,12 @@ export function hideMysticHud() {
 }
 
 // ── 2. WWM Radial Mystic Skill Wheel ──────────────────────────────
-function wheelItemCopy(item) {
+/** A menu row's words: Meridian Touch and Celestial Seize go by the art's own name, not a point's. */
+export function wheelItemCopy(item) {
+  if (item.id === 'immobilize' || item.id === 'celestial-seize') {
+    const a = mysticArtById(item.artId);
+    return { title: a.name, tag: item.id === 'immobilize' ? t('mystic.menu.touchTag', '3 POINTS') : t('mystic.menu.seizeTag', 'PULL \u00b7 DISARM'), desc: a.summary };
+  }
   const acu = acupointById(item.acuId);
   return { title: acu.name, tag: acu.tag, desc: acu.desc };
 }
@@ -880,6 +883,33 @@ function drawMist(g, renderer, W, H, now) {
   g.restore();
 }
 
+/** TAI CHI's turning of the air: the two halves wind in to the middle of the view, then burst outward. */
+let _wave = null; // { startedMs, durationMs }
+export function triggerTaiChiWave(pullS) { _wave = { startedMs: performance.now(), durationMs: (pullS + 0.55) * 1000, pull: pullS / (pullS + 0.55) }; }
+function drawWave(g, W, H, dpr, u, reduced) {
+  const p = _wave.pull, inward = u < p, k = inward ? u / p : (u - p) / (1 - p), R = Math.min(W, H);
+  g.save(); g.translate(W / 2, H * 0.56); g.lineCap = 'round';
+  if (inward) {
+    const turn = reduced ? 0 : k * 5.5, r = R * (0.52 - 0.34 * k);
+    for (const s of [0, 1]) {
+      g.strokeStyle = s ? `rgba(24, 40, 44, ${0.75 * Math.min(1, k * 4)})` : `rgba(214, 246, 236, ${0.75 * Math.min(1, k * 4)})`; g.lineWidth = (7 + 6 * k) * dpr;
+      for (let i = 0; i < 3; i++) { const a = turn + s * Math.PI + i * 0.5; g.beginPath(); g.ellipse(0, 0, r * (1 + i * 0.28), r * (0.62 + i * 0.17), 0, a, a + 1.7 - i * 0.3); g.stroke(); }
+    }
+  } else {
+    for (let i = 0; i < 4; i++) { const q = Math.min(1, k * 1.25 + i * 0.09), r = R * (0.14 + q * 0.95); g.strokeStyle = `rgba(${i % 2 ? '120, 214, 188' : '232, 252, 244'}, ${(1 - q) * 0.8})`; g.lineWidth = (10 - i * 2) * (1 - q * 0.6) * dpr; g.beginPath(); g.ellipse(0, 0, r, r * 0.6, 0, 0, Math.PI * 2); g.stroke(); }
+  }
+  g.restore();
+}
+/** CELESTIAL SEIZE: a foe's own weapon on the wing, turning end over end. */
+function drawFlight(g, renderer, W, H, dpr, tSec, f) {
+  const at = projectPoint(renderer, W, H, f.at); if (!at) return;
+  const far = renderer?._proj?.[5] ?? 1.5, L = Math.max(16 * dpr, Math.min(H * 0.5, (f.length * far * H * 0.25) / Math.max(0.7, at[2])));
+  g.save(); g.translate(at[0], at[1]); g.rotate(tSec * 17); g.shadowColor = '#e9c26c'; g.shadowBlur = 12 * dpr;
+  g.fillStyle = '#d6dbe0'; g.beginPath(); g.moveTo(L, 0); g.lineTo(L * 0.8, -L * 0.075); g.lineTo(-L * 0.35, -L * 0.06); g.lineTo(-L * 0.35, L * 0.06); g.lineTo(L * 0.8, L * 0.075); g.closePath(); g.fill();
+  g.fillStyle = '#b98b3c'; g.fillRect(-L * 0.42, -L * 0.2, L * 0.08, L * 0.4); g.fillStyle = '#5b3a20'; g.fillRect(-L * 0.78, -L * 0.045, L * 0.36, L * 0.09);
+  g.restore();
+}
+
 /** MYSTIC-POWERS: a boulder in the air, the ward's turning energy at the screen's edge, the wings' dark feathers above. */
 function drawPowers(g, renderer, W, H, tSec, dpr, p, reduced) {
   g.save();
@@ -922,14 +952,16 @@ function drawPowers(g, renderer, W, H, tSec, dpr, p, reduced) {
 /**
  * Draw the WWM-style 3D-projected Acupoint / Celestial Seize targeting reticle & callout card.
  */
-export function drawMysticOverlay({ canvas, renderer, aiming, artId, acupointId, target, profile }) {
+export function drawMysticOverlay({ canvas, renderer, aiming, artId, acupointId, target, profile, flight = null }) {
   const now = performance.now();
   const fxActive = !!(_castFx && now - _castFx.startedMs < _castFx.durationMs);
   if (!fxActive) _castFx = null;
 
   if (_mist && now - _mist.startedMs >= _mist.durationMs) _mist = null;
   const lasting = powersShown();
-  if (!canvas || (!aiming && !fxActive && !_mist && !lasting)) {
+  const touching = isMeridianOpen() && target;
+  if (_wave && now - _wave.startedMs >= _wave.durationMs) _wave = null;
+  if (!canvas || (!aiming && !fxActive && !_mist && !lasting && !touching && !_wave && !flight)) {
     hideMysticOverlay();
     return;
   }
@@ -967,6 +999,10 @@ export function drawMysticOverlay({ canvas, renderer, aiming, artId, acupointId,
 
   if (_mist) drawMist(g, renderer, W, H, now);
   if (lasting) drawPowers(g, renderer, W, H, tSec, dpr, lasting, reduced);
+
+  if (_wave) drawWave(g, W, H, dpr, (now - _wave.startedMs) / _wave.durationMs, reduced);
+  if (flight) drawFlight(g, renderer, W, H, dpr, tSec, flight);
+  if (touching) { drawMeridian(g, W, H, dpr, (p) => projectPoint(renderer, W, H, p), target, acupointById); return; }
 
   // 1. Cast-release Qi burst / tether flash
   if (fxActive && _castFx) {
@@ -1247,12 +1283,9 @@ export function drawMysticOverlay({ canvas, renderer, aiming, artId, acupointId,
   const art = mysticArtById(artId);
   const acu = acupointById(acupointId);
   const hintText = onPhone()
-    ? t('mystic.aim.touchHint', '{art} · Let go to use', { art: isSeize ? art.name : `${art.name} (${acu.name})` })
+    ? t('mystic.aim.touchHint', '{art} · Let go to use', { art: acu.id === 'immobilize' || isSeize ? art.name : acu.name })
     : !isSeize
-    ? t('mystic.aim.meridianHint', '{art} ({acu}) · Release: Strike · Wheel / Left / Right: Acupoint · Tab: Switch · RMB: Cancel', {
-      art: art.name,
-      acu: acu.name,
-    })
+    ? t('mystic.aim.releaseHint', '{art} \u00b7 Release: use \u00b7 Wheel / Left / Right: next art \u00b7 RMB: Cancel', { art: acu.id === 'immobilize' ? art.name : acu.name })
     : t('mystic.aim.seizeHint', '{art} · Release: Seize · Tab: Switch Art · RMB / Esc: Cancel', {
       art: art.name,
     });
@@ -1283,7 +1316,7 @@ function clampScreenScale(depthW, dpr) {
 
 /** Tear down all Mystic Arts UI surfaces cleanly (scene unload / dispose). */
 export function resetMysticArtsUi() {
-  _mist = null;
+  _mist = null; _wave = null; closeMeridian();
   closeMysticWheel(false);
   unbindMysticAimListeners();
   hideMysticOverlay();

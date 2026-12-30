@@ -1,5 +1,5 @@
 // @ts-check
-// MYSTIC-FORMS (Daggerfall Ultimate): three more Akaviri Arts, after Where Winds Meet - Tai Chi (pull a foe in and throw it), Serene Breeze
+// MYSTIC-FORMS (Daggerfall Ultimate): three more Akaviri Arts, after Where Winds Meet - Tai Chi (pull all before the player in and hurl them away), Serene Breeze
 // (shake off what holds you) and Blinding Mist (a cloud no one sees you through). They need no luck: they work on any foe, and a boss takes the
 // blow alone. Each has its own wait. What a stagger, a throw and a blinding are is the game's own (ai/tactics.js, bunnyfall/kits).
 import { t } from '../systems/textManager.js';
@@ -10,12 +10,13 @@ import { computeEntityMods } from '../systems/entityMods.js';
 import { EQUIP_SLOTS, equipTableOf, unequipItem } from '../systems/equip.js';
 import { isShieldTemplate } from '../systems/armorMaterials.js';
 import { clearPlayerStagger } from '../systems/blowEffects.js';
-import { forceStaggerFoe } from '../ai/tactics.js';
+import { forceStaggerFoe, tacticsNow } from '../ai/tactics.js';
 import { vanishAround } from './bunnyfall/kits/vanish.js';
+import { postureOn, pressFoe } from './posture.js';
 import { throwFoe, groundDir, fx } from './bunnyfall/kits/kitCore.js';
 import { isSparProtected } from '../systems/living/sparSurrender.js';
 
-export const TAI_CHI = Object.freeze({ cooldown: 16, magicka: 8, fatigue: 10, pullS: 0.9, reach: 2.2, throwS: 0.25, speed: 6.35 * 3.95, crash: 3, stagger: 1.6 });
+export const TAI_CHI = Object.freeze({ cooldown: 16, magicka: 8, fatigue: 10, pullS: 0.9, reach: 2.2, range: 13, wide: 0.55, most: 8, wallS: 3, throwS: 0.45, speed: 6.35 * 3.95, crash: 3, stagger: 1.6 });
 export const BREEZE = Object.freeze({ cooldown: 25, magicka: 10, fatigue: 0, radius: 5, stagger: 0.7 });
 export const MIST = Object.freeze({ cooldown: 30, magicka: 12, fatigue: 6, radius: 5, seconds: 5, stagger: 0.9 });
 const RULES = Object.freeze({ 'tai-chi': TAI_CHI, 'serene-breeze': BREEZE, 'blinding-mist': MIST });
@@ -26,7 +27,7 @@ export const MYSTIC_FORMS = Object.freeze([
     id: 'tai-chi', form: true, bodyY: 0.55, offsetX: 0,
     get name() { return t('mystic.form.taichi.name', 'Tai Chi'); },
     get tag() { return t('mystic.form.taichi.tag', 'PULL · THROW'); },
-    get desc() { return t('mystic.form.taichi.desc', 'Draw a foe in, strip its shield, and throw it into the others.'); },
+    get desc() { return t('mystic.form.taichi.desc', 'Needs no target: everyone before you is pulled in and hurled away, shields torn off. Whoever hits a wall is stunned.'); },
   }),
   Object.freeze({
     id: 'serene-breeze', form: true, bodyY: 0.55, offsetX: 0,
@@ -78,7 +79,14 @@ const tally = (entity) => { for (const s of [SKILLS.Mysticism, SKILLS.HandToHand
 export function staggerFoe(foe, seconds) {
   if (!foe?.ai || foe.puppet || !(seconds > 0)) return;
   if (typeof foe.ai.stagger === 'function') { try { foe.ai.stagger(seconds); } catch { /* the foe's own */ } return; }
+  if ((Number(foe.ai.staggerUntil) || 0) > tacticsNow() + seconds) return;   // a guard just broken stands open longer: never cut short
   forceStaggerFoe(foe.ai, foe.entity, seconds);
+}
+
+/** What an art takes off a foe's Qi - the game's posture (posture.js): full, its guard is broken and it stands open. */
+export function pressQi(foe, share) {
+  if (!foe?.ai || foe.puppet || !(share > 0) || !postureOn()) return;
+  pressFoe(foe.ai, foe.entity, share, (ai, e, s) => forceStaggerFoe(ai, e, s, { source: 'parry' }));
 }
 
 /** Tai Chi's shield: off the arm and into the foe's pack, where its body keeps it. */
@@ -97,7 +105,7 @@ function stripShield(ent) {
  * An art done. `profile` its numbers (paid for by the caller), `foes` the foes it may touch (the caller's own test), `boss(foe)` who only takes
  * the blow. Answers as the touches do; Tai Chi's `whirl` is the pull stepWhirl carries.
  */
-export function executeForm({ entity, target, profile, foes = [], boss = () => false, door = null, playerFeet = null }) {
+export function executeForm({ entity, target, profile, foes = [], boss = () => false, door = null, playerFeet = null, yaw = 0, clear = () => true }) {
   const id = profile.acupoint.id, cooldown = profile.cooldown, foe = target?.foe ?? null;
   const me = playerFeet ?? door?.feet?.() ?? null;
   const hurt = (f, n) => { if (!(n > 0)) return; if (door?.hurtFoe) door.hurtFoe(f, n); else f.entity.health = Math.max(0, (f.entity.health ?? 0) - n); };
@@ -140,47 +148,66 @@ export function executeForm({ entity, target, profile, foes = [], boss = () => f
       message: blind ? t('mystic.msg.mist', 'Blinding Mist: {n} lose sight of you!', { n: blind }) : t('mystic.msg.mistBoss', 'Blinding Mist stings, but they still see you.') };
   }
 
-  // Tai Chi
-  anger(foe, entity, playerFeet);
-  if (foe.puppet || boss(foe)) {
-    hurt(foe, profile.damage);
-    if (!foe.puppet) staggerFoe(foe, profile.staggerS * 0.4);
-    return { ok: true, outcome: 'taichi-held', damage: profile.damage, cooldown,
-      message: t('mystic.msg.taichiHeld', 'Tai Chi strikes {target} for {dmg} damage, but it stands its ground.', { target: target.name, dmg: profile.damage }) };
+  // Tai Chi: whoever stands before the player, nobody aimed at
+  const fx0 = Math.sin(yaw), fz0 = Math.cos(yaw);
+  const caught = !me ? [] : foes.map((f) => ({ f, d: flat(f.ai.feet, me) })).filter(({ f, d }) => {
+    if (d > TAI_CHI.range) return false;
+    const g = groundDir(me, f.ai.feet);
+    return (d < 1.5 || g[0] * fx0 + g[2] * fz0 >= TAI_CHI.wide) && clear(me, f.ai.feet);
+  }).sort((a, b) => a.d - b.d).slice(0, TAI_CHI.most).map((x) => x.f);
+  const pulled = [];
+  let shields = 0;
+  for (const f of caught) {
+    anger(f, entity, playerFeet);
+    pressQi(f, 0.6);
+    if (f.puppet || boss(f)) { hurt(f, profile.damage); if (!f.puppet) staggerFoe(f, profile.staggerS * 0.4); continue; }
+    if (stripShield(f.entity)) shields++;
+    staggerFoe(f, profile.staggerS);
+    pulled.push(f);
   }
-  const shield = stripShield(foe.entity);
-  staggerFoe(foe, profile.staggerS);
-  return { ok: true, outcome: 'taichi', damage: 0, cooldown, whirl: { foe, damage: profile.damage, left: TAI_CHI.pullS, thrown: 0 },
-    message: shield ? t('mystic.msg.taichiShield', 'Tai Chi pulls {target} in and tears its shield away!', { target: target.name }) : t('mystic.msg.taichi', 'Tai Chi pulls {target} in!', { target: target.name }) };
+  if (me) fx('shock', arr(me), { r: 3 });
+  const n = caught.length;
+  return { ok: true, outcome: 'taichi', damage: 0, cooldown, struck: n, whirl: pulled.length ? { foes: pulled, dir: [fx0, 0, fz0], damage: profile.damage, left: TAI_CHI.pullS, thrown: 0, hit: new Set() } : null,
+    message: !n ? t('mystic.msg.taichiNone', 'Tai Chi: the air turns, and nobody is in it.')
+      : shields ? t('mystic.msg.taichiShields', 'Tai Chi takes hold of {n} and tears their shields away!', { n }) : t('mystic.msg.taichiMany', 'Tai Chi takes hold of {n}!', { n }) };
 }
 
 /**
- * Tai Chi's pull and throw, a frame of it: in to arm's reach (or till the pull is spent), then away, into whoever stands where it lands.
- * Answers false once it is over. `struck(foe, damage)` says each blow.
+ * Tai Chi's pull and throw, a frame of it: in to arm's reach (or till the pull is spent), then away all together. `wall(at, dir)` whether something
+ * solid stands before one thrown: it stops there, stunned. Answers false once it is over. `struck(foe, damage)` says each blow.
  */
-export function stepWhirl(w, dt, { me, foes = [], boss = () => false, hurt, struck = null }) {
-  const f = w.foe;
-  if (!me || !f?.ai?.feet || f.dead || (f.entity?.health ?? 0) <= 0) return false;
-  if (!w.thrown) {
+export function stepWhirl(w, dt, { me, boss = () => false, hurt, struck = null, wall = () => false }) {
+  w.foes = w.foes.filter((f) => f?.ai?.feet && !f.dead && (f.entity?.health ?? 0) > 0 && !boss(f));
+  if (!me || !w.foes.length) return false;
+  if (!w.flung) {
     w.left -= dt;
-    if (w.left > 0 && flat(f.ai.feet, me) > TAI_CHI.reach) { throwFoe(f, groundDir(f.ai.feet, me), TAI_CHI.speed); return true; }
-    w.dir = groundDir(me, f.ai.feet);
-    w.thrown = TAI_CHI.throwS;
-    staggerFoe(f, TAI_CHI.stagger);
-    const near = foes.filter((o) => o !== f && !o.dead && flat(o.ai.feet, f.ai.feet) <= TAI_CHI.crash);
-    fx('shock', arr(f.ai.feet), { r: TAI_CHI.crash });
-    f.ai.knockbackSpeed = 0;   // the pull's own speed goes
-    throwFoe(f, w.dir, TAI_CHI.speed * 1.6);
-    hurt(f, w.damage); struck?.(f, w.damage);
-    const half = Math.max(1, Math.round(w.damage * 0.5));
-    for (const o of near) {
-      if (!o.puppet && !boss(o)) { throwFoe(o, groundDir(f.ai.feet, o.ai.feet), TAI_CHI.speed * 0.6); staggerFoe(o, TAI_CHI.stagger * 0.5); }
-      hurt(o, half); struck?.(o, half);
-    }
+    let far = false;
+    if (w.left > 0) for (const f of w.foes) if (flat(f.ai.feet, me) > TAI_CHI.reach) { throwFoe(f, groundDir(f.ai.feet, me), TAI_CHI.speed); far = true; } else f.ai.knockbackSpeed = 0;
+    if (far) return true;
+    w.flung = true; w.thrown = TAI_CHI.throwS;
+    fx('shock', arr(me), { r: TAI_CHI.crash * 1.5 });
+    w.foes.forEach((f, i) => {   // a fan of them, so that they do not all lie in one heap
+      const a = (i - (w.foes.length - 1) / 2) * 0.16, s = Math.sin(a), c = Math.cos(a);
+      f.ai.knockbackSpeed = 0;   // the pull's own speed goes
+      w.hit.add(f);
+      f._taichi = [w.dir[0] * c + w.dir[2] * s, 0, w.dir[2] * c - w.dir[0] * s];
+      staggerFoe(f, TAI_CHI.stagger);
+      throwFoe(f, f._taichi, TAI_CHI.speed * 1.6);
+      hurt(f, w.damage); struck?.(f, w.damage);
+    });
     return true;
   }
   w.thrown -= dt;
-  if (w.thrown <= 0) return false;
-  throwFoe(f, w.dir, TAI_CHI.speed * 1.6);
-  return true;
+  const crash = Math.max(1, Math.round(w.damage * 0.5));
+  for (const f of w.foes) {
+    if (!w.hit.has(f)) continue;
+    if (wall(f.ai.feet, f._taichi)) {
+      w.hit.delete(f);
+      f.ai.knockbackSpeed = 0;
+      staggerFoe(f, TAI_CHI.wallS);
+      fx('daze-stars', arr(f.ai.feet), {}); fx('ground-crack', arr(f.ai.feet), { r: 1.2 });
+      hurt(f, crash); struck?.(f, crash);
+    } else if (w.thrown > 0.1) throwFoe(f, f._taichi, TAI_CHI.speed * 1.6);
+  }
+  return w.thrown > -0.6;   // they fly on a little after the hand lets go
 }

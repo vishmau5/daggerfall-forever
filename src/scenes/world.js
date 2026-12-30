@@ -172,7 +172,7 @@ import { troubleOf, troubledTrip } from '../systems/livingWorld/trouble.js';   /
 import { foeWord } from '../systems/livingWorld/lines.js';   // LW4: a foe's word for the town's talk and a mark
 import { berthOf, sailorAt, crewsAshore } from '../systems/livingWorld/portCrews.js';   // LW5: the Bay's sailors
 import { createLivingLanes } from './livingWorld/livingLanes.js';   // AUDIT WW F7: the lanes' books, made again when the world moves
-import { createRoadBands, roadRecord } from './roadBandsHost.js'; import { partyLabel } from './livingWorld/livingRoads.js'; import { partyAt, membersAt } from '../systems/livingWorld/trips.js'; import { enemyArmorValues } from '../combat/enemyEquipment.js'; import { createSquadDesk } from '../systems/squad/squadDesk.js'; import { createStreetMind } from '../systems/livingWorld/streetMind.js';   // THE ROADS, THE SQUAD, THE STREET'S MIND (Daggerfall Ultimate)
+import { createRoadBands, roadRecord } from './roadBandsHost.js'; import { partyLabel } from './livingWorld/livingRoads.js'; import { partyAt, membersAt } from '../systems/livingWorld/trips.js'; import { enemyArmorValues } from '../combat/enemyEquipment.js'; import { createSquadDesk } from '../systems/squad/squadDesk.js'; import { createStreetMind, touchWords } from '../systems/livingWorld/streetMind.js'; import { takeFarPress, farPressing, setMysticStreet } from '../combat/mysticReach.js';   // THE ROADS, THE SQUAD, THE STREET'S MIND (Daggerfall Ultimate)
 import { createLivingRoads } from './livingWorld/livingRoads.js';   // LW3: the parties on the road near the player
 import { createRoadTeams } from '../world/road/roadTeams.js';   // LW10: their horses and wagons
 import { createCaravanHost, travellerOf, tripOfId } from './caravanHost.js';   // LW11: the caravan's door
@@ -27052,6 +27052,12 @@ export async function bootWorld(canvas, renderer, params, status) {
   });
   // THE STREET'S MIND (systems/livingWorld/streetMind.js): the townspeople about rain, a fight, a rescue, the fallen
   let _fellMine = 0, _rallySaid = -1e9; registerPlayerKillListener('street-mind', () => { _fellMine++; });
+  // MERIDIAN TOUCH and CELESTIAL SEIZE in the street: whoever stands there may be touched, and has a purse
+  setMysticStreet({
+    list: () => ((modes?.mode ?? 'exterior') === 'exterior' && ownWorld() ? _livePersons.map((s) => ({ person: s.person, pos: s.pos, name: s.person.nameNPC ?? s.person.living?.res?.name ?? '' })) : []),
+    touched: (person, kind) => streetMind?.touched(person, kind) ?? touchWords(kind),
+    rob: (person) => townTalk.robAfar(person),
+  });
   streetMind = citySolo || privateHost ? createStreetMind({
     on: () => getPref('streetMind') !== false && ownWorld(), weather: () => weather, armed: () => walkMode && !weaponRig.playerWeapon.sheathed, yaw: () => cam.yaw, title: () => String(playerEntity.name || t('dff.mind.friend', 'friend')).split(' ')[0], won: () => _fellMine,
     bodies: (town) => exteriorFoes.foes.concat(cityGuards.guards).filter((f) => f.dead && f.corpse && !f.essential && (f.townsfolk || f.livingFrom)).map((f) => { const p = livingLocalOf(town, f.ai.feet); return p ? [p[0], p[2], f.entity?.name ?? ''] : null; }).filter(Boolean),
@@ -27201,7 +27207,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     if (what === 'gems') { for (const f of Object.values(FUSIONS)) if (f.ing != null) executeConsoleCommand('additem', [String(f.ing), '10']); return 'You have 10 of every gem and monster piece that Fuse can use.'; }
     if (what !== 'all') return 'dwemer [all | gems | attack]';
     giveAllDwemer();
-    return 'You have every Dwemer power, 20 of each part and 500 scrap. Open Menu, System, Dwemer Mode.';
+    return 'You have every Dwemer power, 20 of each part and 500 scrap. Open Menu, Actions, Dwemer Mode.';
   });
   gateConsoleCommand('dwemer', () => !!dwemerDesk && dwemerOn());   // never on a public server
   const dwemerBar = createDwemerBar({ press: (id) => { dwemerDesk?.press(id); _dwmIn = 0; }, close: () => { if (dwemerDesk) dwemerDesk.open = false; _dwmIn = 0; } });
@@ -36883,6 +36889,7 @@ const _grassEyeScratch = new Float32Array(3);
     // have made inert); next frame counts to 0, the press lifts, the
     // ray is built through the frame the finger saw, and the gate fires
     // the activation on that release. The frame after clears the ray.
+    if (takeFarPress() && !_tapArmed) { _tapPoint = null; _tapDir = null; _tapLockOnly = false; _tapArmed = 2; }   // THE LONG HAND (combat/mysticReach.js): an Akaviri art's press, down the middle of the view
     _tapClick = _tapArmed === 1 && !!_tapPoint && !_tapLockOnly;   // AUDIT PRE-MERGE 0928 U2: this frame lifts a finger's press (the gate's fire) - never the stick's lock-only tap (TS1) nor a quick-loot key's arm, which have no finger behind them
     if (_tapArmed > 0 && --_tapArmed === 0) {
       _tapDir = (_tapPoint && _lastProj) ? rayDirFromScreen(_tapPoint[0], _tapPoint[1], canvas.clientWidth, canvas.clientHeight, _lastProj, _lastView, cam.pos, worldViewportRect(canvas.clientWidth, canvas.clientHeight)) : null;
@@ -38027,6 +38034,7 @@ const _grassEyeScratch = new Float32Array(3);
         const _act = activateFrame((latch.activate ??= createActivateGate()), {
           down: _activateDown,
           hasReadySpell: magic.spellArmed() && !_tapLockOnly,   // AUDIT SPELL-HAND L4-9: the stick-half tap is the lock pick and nothing below it (TS1) - never a cast, a spell readied or not
+          ...(farPressing() ? { hasReadySpell: false } : null),   // THE LONG HAND: an art's press casts nothing
           touchSpell: magic.readied()?.rangeType === 1,   // rangeType 1 is ByTouch (spellcast.js:"ClassicTargetIndexToTargetType")
           hudBlocked: activeMouseOverLargeHUD(),
           paused: _overlayHeld,

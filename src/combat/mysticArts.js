@@ -17,7 +17,7 @@ import { isPlayerAllyFoe, isSparProtected, isSparPeaceful } from '../systems/liv
 import { sparedByPlayer } from './friendlyFire.js';
 import { hasCrimeWitness } from '../systems/witnesses.js';
 import { t } from '../systems/textManager.js';
-import { MYSTIC_FORMS, isMysticForm, formProfile, executeForm, staggerFoe } from './mysticForms.js';   // MYSTIC-FORMS
+import { MYSTIC_FORMS, isMysticForm, formProfile, executeForm, staggerFoe, pressQi } from './mysticForms.js';   // MYSTIC-FORMS
 import { MYSTIC_POWERS, isMysticPower, powerIsSelf, powerProfile, executePower, wingsLive } from './mysticPowers.js';   // MYSTIC-POWERS
 
 export const MYSTIC_ARTS_PREF_KEY = 'dffMysticArts';
@@ -43,9 +43,9 @@ export const mysticArtsEnabled = () => getPref(MYSTIC_ARTS_PREF_KEY) !== false;
 export const MYSTIC_ARTS = Object.freeze([
   Object.freeze({
     id: 'meridian-touch',
-    get name() { return t('mystic.art.meridian.name', 'Akaviri Art'); },
+    get name() { return t('mystic.art.meridian.name', 'Meridian Touch'); },
     get shortName() { return t('mystic.art.meridian.short', 'Akaviri'); },
-    get summary() { return t('mystic.art.meridian.summary', 'Strike vital acupoints to immobilize foes, shatter stance, or seal Qi.'); },
+    get summary() { return t('mystic.art.meridian.summary', 'Touch a point on a body from afar: hold it, break it, or set it laughing.'); },
     range: MERIDIAN_RANGE,
     cooldown: MERIDIAN_COOLDOWN_S,
   }),
@@ -53,7 +53,7 @@ export const MYSTIC_ARTS = Object.freeze([
     id: 'celestial-seize',
     get name() { return t('mystic.art.seize.name', 'Celestial Seize'); },
     get shortName() { return t('mystic.art.seize.short', 'Seize'); },
-    get summary() { return t('mystic.art.seize.summary', 'Pull distant loot, covertly pickpocket, or disarm enemies in combat.'); },
+    get summary() { return t('mystic.art.seize.summary', 'Pull things to you from afar: off the ground, out of a chest or a pocket, or a weapon out of a hand and back at its owner.'); },
     range: SEIZE_RANGE,
     cooldown: SEIZE_COOLDOWN_S,
   }),
@@ -65,25 +65,25 @@ export const MERIDIAN_ACUPOINTS = Object.freeze([
     id: 'immobilize',
     bodyY: 0.64,
     offsetX: 0,
-    get name() { return t('mystic.acu.immobilize.name', 'Stillpoint'); },
-    get tag() { return t('mystic.acu.immobilize.tag', 'IMMOBILIZE'); },
-    get desc() { return t('mystic.acu.immobilize.desc', 'Freezes non-boss foes in place; staggers bosses.'); },
+    get name() { return t('mystic.acu.immobilize.name', 'Immobilized'); },
+    get tag() { return t('mystic.acu.immobilize.tag', 'HOLDS STILL'); },
+    get desc() { return t('mystic.acu.immobilize.desc', 'The body locks where it stands. A boss only staggers.'); },
   }),
   Object.freeze({
     id: 'vital-break',
     bodyY: 0.44,
     offsetX: 0.14,
-    get name() { return t('mystic.acu.vital.name', 'Vital Break'); },
-    get tag() { return t('mystic.acu.vital.tag', 'STAGGER BREAK'); },
-    get desc() { return t('mystic.acu.vital.desc', 'Shatters guard rhythm for heavy damage and fatigue drain.'); },
+    get name() { return t('mystic.acu.vital.name', 'Itchy'); },
+    get tag() { return t('mystic.acu.vital.tag', 'VITAL POINT'); },
+    get desc() { return t('mystic.acu.vital.desc', 'A vital point breaks: heavy damage, and it scratches instead of fighting.'); },
   }),
   Object.freeze({
     id: 'calm-seal',
     bodyY: 0.84,
     offsetX: -0.1,
-    get name() { return t('mystic.acu.calm.name', 'Qi Seal'); },
-    get tag() { return t('mystic.acu.calm.tag', 'SILENCE / CALM'); },
-    get desc() { return t('mystic.acu.calm.desc', 'Silences spellcasting and calms susceptible foes.'); },
+    get name() { return t('mystic.acu.calm.name', 'Overjoyed'); },
+    get tag() { return t('mystic.acu.calm.tag', 'LOSES QI'); },
+    get desc() { return t('mystic.acu.calm.desc', 'It laughs till its Qi is gone, casts nothing, and may forget the quarrel.'); },
   }),
   Object.freeze({
     id: 'grapple',
@@ -305,6 +305,9 @@ export function computeSeizeProfile(entity, target = null, { witnessed = false }
   };
 }
 
+/** What a foe's own weapon thrown back takes off its Qi, by its weight: a dagger a quarter, a great sword most of it. */
+export const seizeQi = (weapon) => clamp(0.22 + (Math.max(0, unitWeightInKg(weapon) || 1)) * 0.055, 0.25, 0.85);
+
 /** Check whether entity can afford a Mystic Art's magicka + fatigue costs. */
 export function canPayMysticCost(entity, profile) {
   if (!entity || !profile) return { ok: false, reason: '' };
@@ -471,6 +474,7 @@ export function executeMeridianTouch({
   yaw = 0,
   pitch = 0,
   unaware = undefined,
+  clear = undefined,
 }) {
   if (isMysticPower(acupointId)) {   // MYSTIC-POWERS: paid for once it is done - a leap refused costs nothing; folding Crow Wings is free
     const foe = target?.foe ?? null;
@@ -487,12 +491,12 @@ export function executeMeridianTouch({
   }
   if (isMysticForm(acupointId)) {   // MYSTIC-FORMS: Serene Breeze needs no one, Blinding Mist takes whoever stands in it
     const foe = target?.foe ?? null;
-    if (!entity || (acupointId !== 'serene-breeze' && !isValidMysticFoe(foe, { shared: true }))) return { ok: false, message: t('mystic.msg.noTarget', 'No valid target in sight.') };
+    if (!entity || (acupointId !== 'serene-breeze' && acupointId !== 'tai-chi' && !isValidMysticFoe(foe, { shared: true }))) return { ok: false, message: t('mystic.msg.noTarget', 'No valid target in sight.') };
     const profile = computeMeridianProfile(entity, acupointId, foe);
     const afford = canPayMysticCost(entity, profile);
     if (!afford.ok) return { ok: false, message: afford.reason };
     payMysticCost(entity, profile, drainFatigue);
-    return executeForm({ entity, target, profile, door, playerFeet, boss: isMysticBossOrSpecial, foes: mysticCrowd(foes, foe) });
+    return executeForm({ entity, target, profile, door, playerFeet, boss: isMysticBossOrSpecial, foes: mysticCrowd(foes, foe), yaw, clear });
   }
   if (!entity || !target?.foe || !isValidMysticFoe(target.foe, { shared: true })) {
     return { ok: false, message: t('mystic.msg.noTarget', 'No valid target in sight.') };
@@ -516,12 +520,15 @@ export function executeMeridianTouch({
     else foeEnt.health = Math.max(0, (foeEnt.health ?? 0) - dmg);
   };
 
+  /** What each point takes off a foe's Qi (its posture, combat/posture.js): most from the one that laughs. */
+  if (!foe.puppet) pressQi(foe, profile.acupoint.id === 'calm-seal' ? 0.7 : profile.acupoint.id === 'vital-break' ? 0.55 : 0.3);
+
   if (foe.puppet) {   // CO-OP: the blow alone, sent to the friend's game
     const full = r100 < profile.successChance;
     const dmg = full ? profile.damage : Math.max(1, Math.round(profile.damage * 0.6));
     hurt(dmg);
     return { ok: true, outcome: full && profile.acupoint.id === 'vital-break' ? 'vital-break' : 'glancing', damage: dmg, cooldown: profile.cooldown,
-      message: t('mystic.msg.meridianFriend', 'Akaviri Art strikes {target} for {dmg} damage.', { target: foeName, dmg }) };
+      message: t('mystic.msg.meridianFriend', 'Meridian Touch strikes {target} for {dmg} damage.', { target: foeName, dmg }) };
   }
 
   // Acupoint 1: Stillpoint (Immobilize)
@@ -538,7 +545,7 @@ export function executeMeridianTouch({
         outcome: 'boss-stagger',
         damage: profile.damage,
         cooldown: profile.cooldown,
-        message: t('mystic.msg.meridianBoss', 'Akaviri Art staggers {target} for {dmg} damage (resists freeze).', {
+        message: t('mystic.msg.meridianBoss', 'Meridian Touch staggers {target} for {dmg} damage (resists freeze).', {
           target: foeName,
           dmg: profile.damage,
         }),
@@ -552,7 +559,7 @@ export function executeMeridianTouch({
         outcome: 'resisted',
         damage: resistDmg,
         cooldown: profile.cooldown,
-        message: t('mystic.msg.meridianResist', '{target} resists your Akaviri Art!', { target: foeName }),
+        message: t('mystic.msg.meridianResist', '{target} resists your touch!', { target: foeName }),
       };
     }
     const paraEffect = {
@@ -584,7 +591,7 @@ export function executeMeridianTouch({
       outcome: 'immobilized',
       damage: profile.damage,
       cooldown: profile.cooldown,
-      message: t('mystic.msg.meridianFreeze', 'Akaviri Art immobilizes {target} ({dmg} dmg)!', {
+      message: t('mystic.msg.meridianFreeze', '{target} cannot move! ({dmg} damage)', {
         target: foeName,
         dmg: profile.damage,
       }),
@@ -610,11 +617,11 @@ export function executeMeridianTouch({
       damage: dmg,
       cooldown: profile.cooldown,
       message: crit
-        ? t('mystic.msg.meridianVital', 'Vital Break shatters {target}\u2019s stance for {dmg} damage!', {
+        ? t('mystic.msg.meridianVital', 'A vital point breaks: {target} scratches wildly! ({dmg} damage)', {
           target: foeName,
           dmg,
         })
-        : t('mystic.msg.meridianGlance', 'Akaviri Art grazes {target} for {dmg} damage.', {
+        : t('mystic.msg.meridianGlance', 'Meridian Touch grazes {target} for {dmg} damage.', {
           target: foeName,
           dmg,
         }),
@@ -626,14 +633,16 @@ export function executeMeridianTouch({
     if (!isSparProtected(foe)) {
       foe.ai?.makeEnemyHostileToAttacker?.(entity, playerFeet);
     }
+    staggerFoe(foe, profile.boss ? 0.6 : profile.staggerS + 0.8);   // it laughs all the same; the quarrel stands
     return {
       ok: true,
-      outcome: 'resisted',
+      outcome: 'laughing',
       damage: 0,
       cooldown: profile.cooldown,
-      message: t('mystic.msg.meridianResist', '{target} resists your Akaviri Art!', { target: foeName }),
+      message: t('mystic.msg.meridianLaugh', '{target} doubles up laughing!', { target: foeName }),
     };
   }
+  staggerFoe(foe, profile.staggerS + 0.8);
 
   const silenceEffect = {
     type: 19,
@@ -669,8 +678,8 @@ export function executeMeridianTouch({
     damage: 0,
     cooldown: profile.cooldown,
     message: calmed
-      ? t('mystic.msg.meridianCalm', 'Qi Seal stills {target}\u2019s hostility and voice.', { target: foeName })
-      : t('mystic.msg.meridianSilence', 'Qi Seal silences {target}!', { target: foeName }),
+      ? t('mystic.msg.meridianCalm', '{target} laughs, and forgets the quarrel.', { target: foeName })
+      : t('mystic.msg.meridianSilence', '{target} laughs too hard to speak a spell!', { target: foeName }),
   };
 }
 
@@ -688,6 +697,7 @@ export function executeCelestialSeize({
   drainFatigue = null,
   witnessOpts = null,
   roll = Math.random,
+  flies = false,
 }) {
   if (!entity || !target) {
     return { ok: false, message: t('mystic.msg.noTarget', 'No valid target in sight.') };
@@ -776,15 +786,23 @@ export function executeCelestialSeize({
       try { computeEntityMods(foeEnt); } catch { /* ignore */ }
 
       // Drop the wrenched weapon near the foe (or into player pack if no lootPool)
-      if (lootPool?.dropPile && foe.ai?.feet) {
-        const pile = lootPool.dropPile([weapon], [foe.ai.feet[0], foe.ai.feet[1], foe.ai.feet[2]]);
-        if (pile && lootPool.dropPhysical) pile.physical = true;
-      } else if (Array.isArray(entity.items)) {
-        entity.items.push(weapon);
-      }
-
-      hurt(profile.damage);
+      const drop = () => {
+        if (lootPool?.dropPile && foe.ai?.feet) {
+          const pile = lootPool.dropPile([weapon], [foe.ai.feet[0], foe.ai.feet[1], foe.ai.feet[2]]);
+          if (pile && lootPool.dropPhysical) pile.physical = true;
+        } else if (Array.isArray(entity.items)) {
+          entity.items.push(weapon);
+        }
+      };
+      /** Its own blade back at it: the heavier, the harder on its Qi. */
+      const strike = () => { pressQi(foe, seizeQi(weapon)); hurt(profile.damage); staggerFoe(foe, 1.1); };
       staggerFoe(foe, 1.1);
+      if (flies) {   // on the wing: out of the hand, to the player's, and back (mysticArtsRig.js)
+        return { ok: true, outcome: 'disarmed', damage: 0, disarmedWeapon: weapon, cooldown: profile.cooldown, flight: { foe, weapon, damage: profile.damage, drop, strike },
+          message: t('mystic.msg.seizeFly', 'You tear {weapon} from {target} and send it back!', { weapon: itemLongName(weapon), target: foeName }) };
+      }
+      drop();
+      strike();
       return {
         ok: true,
         outcome: 'disarmed',
@@ -801,6 +819,7 @@ export function executeCelestialSeize({
 
     // Fallback when unarmed, boss, or disarm resisted: telekinetic yank + stagger + impact
     const yankDmg = Math.max(3, Math.round(profile.damage * (weapon ? 0.55 : 0.8)));
+    pressQi(foe, 0.3);
     hurt(yankDmg);
     staggerFoe(foe, 0.65);
     return {

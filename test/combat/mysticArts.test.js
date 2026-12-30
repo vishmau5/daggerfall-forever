@@ -131,12 +131,12 @@ test('Settings & KB1 contract: feat:dff-mystic-arts and MysticArt/MysticWheel ac
 
     // The arts used on a foe in the menu, the four that move or fetch on the tool row; the four on oneself were taken out
     assert.deepEqual(TOOL_ARTS.map((x) => x.id), ['grapple', 'explosive-leap', 'crow-wings', 'celestial-seize']);
-    const gone = ['serene-breeze', 'healing-palm', 'natures-snare', 'focus'], shown = [...MENU_ARTS, ...TOOL_ARTS].map((x) => x.id);
-    assert.equal(MENU_ARTS.length, 11);
-    assert.deepEqual([...shown, ...gone].sort(), [...MERIDIAN_ACUPOINTS.map((a) => a.id), 'celestial-seize'].sort(), 'every art is in one place, or taken out');
+    // PIN MOVED: the menu is three arts now - Tai Chi, Meridian Touch (its points are chosen in its own view) and Celestial Seize
+    assert.deepEqual(MENU_ARTS.map((x) => x.id), ['tai-chi', 'immobilize', 'celestial-seize']);
     const api = globalThis.__dffMysticArts;
-    assert.deepEqual(api.arts().map((x) => x.id), MENU_ARTS.map((x) => x.id));
-    for (const id of gone) { api.selectArt('meridian-touch', id); assert.equal(api.acupoint(), 'immobilize', `${id} cannot be taken in hand`); }
+    assert.deepEqual(api.arts().map((x) => x.name), ['Tai Chi', 'Meridian Touch', 'Celestial Seize']);
+    for (const id of ['serene-breeze', 'blinding-mist', 'ambush', 'stab', 'force-palm', 'vital-break', 'calm-seal', 'focus']) { api.selectArt('meridian-touch', id); assert.equal(api.acupoint(), 'tai-chi', `${id} cannot be taken in hand`); }
+    api.selectArt('meridian-touch', 'immobilize'); assert.equal(api.acupoint(), 'immobilize');
     assert.equal(mysticEntryById('celestial-seize').artId, 'celestial-seize');
   } finally {
     resetPrefs();
