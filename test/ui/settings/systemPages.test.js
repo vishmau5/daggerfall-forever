@@ -10,7 +10,7 @@ const phone = read('android/web/android.js');
 const doc = /** @type {any} */ ({ createElement: () => ({ kids: [], append(/** @type {any} */ x) { this.kids.push(x); } }) });
 
 test('SYSTEM PAGES: the two are on the Actions tab, each with switches and buttons of its own', () => {
-  assert.deepEqual(ACTION_PANES.map(([id]) => id), ['town', 'transport', 'squad', 'command', 'tactical', 'dwemer']);
+  assert.deepEqual(ACTION_PANES.map(([id]) => id), ['town', 'transport', 'squad', 'gambits', 'command', 'tactical', 'dwemer']);
   assert.ok(!SYSTEM_PANES.some(([id]) => ACTION_PANES.some(([a]) => a === id)), 'out of the System list');
   assert.deepEqual(PAUSE_TAB_IDS.slice(0, 4), ['quests', 'stats', 'growth', 'actions']);
   for (const id of ['town', 'transport']) {

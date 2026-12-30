@@ -580,7 +580,7 @@ export function executeMeridianTouch({
     };
     const bundle = { name: 'Akaviri Art', rangeType: 1, element: 4, effects: [paraEffect] };
     try {
-      if (door?.castOnFoe) door.castOnFoe(foe, bundle);
+      if (door?.castOnFoe) door.castOnFoe(foeEnt, bundle);
       else applySpell(bundle, entity.level ?? 1, foeEnt, { hurt }, roll, { entity, bypassChance: true });
       computeEntityMods(foeEnt);
     } catch { /* fallback below */ }
@@ -662,7 +662,7 @@ export function executeMeridianTouch({
   };
   const silBundle = { name: 'Akaviri Qi Seal', rangeType: 1, element: 4, effects: [silenceEffect] };
   try {
-    if (door?.castOnFoe) door.castOnFoe(foe, silBundle);
+    if (door?.castOnFoe) door.castOnFoe(foeEnt, silBundle);
     else applySpell(silBundle, entity.level ?? 1, foeEnt, { hurt }, roll, { entity, bypassChance: true });
     computeEntityMods(foeEnt);
   } catch { /* ignore */ }

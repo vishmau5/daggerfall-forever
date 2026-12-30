@@ -66,3 +66,10 @@ test('the hosts hear the press, and hand over the street and the statues', () =>
   assert.match(read('scenes/world.js'), /takeFarPress\(\) && !_tapArmed/); assert.match(read('scenes/world.js'), /setMysticStreet\(\{/);
   for (const p of ['scenes/dungeonContext.js', 'scenes/interiorContext.js']) { assert.match(read(p), /addMysticPlace\(\{/); assert.match(read(p), /isStatueFlat\(/); }
 });
+test('MERIDIAN TOUCH: the freeze and the silence land on the foe\'s own body, through the host\'s spell door', () => {
+  for (const [id, key] of [['immobilize', 'Paralyze'], ['calm-seal', 'Silence']]) {
+    const f = foeAt(0, 5), cast = [], door = { ...doorOf([f], []), castOnFoe: (e, b) => cast.push([e, b.effects[0].key]) };
+    executeMeridianTouch({ entity: player(), target: { foe: f, name: 'Foe', feet: f.ai.feet, pos: f.ai.feet }, acupointId: id, door, playerFeet: [0, 0, 0], roll: () => 0 });
+    assert.equal(cast[0][0], f.entity); assert.equal(cast[0][1], key);
+  }
+});

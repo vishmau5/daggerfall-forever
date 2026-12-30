@@ -33,6 +33,7 @@
 //    behind it (systems/wagon/wagonSeats.js getDownPoint), the step swept from the seat by the place's `spot` - and the
 //    parked wagon's box never stands round it (`capsules`, scenes/horseCartPool.js capsuleInBox). The seat was only ever
 //    read by the motor, so a seat that went left the body where it sat, inside the box the wagon then stood round it.
+import { steerFollow } from '../ai/gambitSteer.js';
 import { companionSlot } from '../systems/naval/crewCompanions.js';
 import { getDownPoint, GET_DOWN_REACH } from '../systems/wagon/wagonSeats.js';
 
@@ -243,7 +244,7 @@ export function createCrewAshore(deps) {
       }
       rec.shipmate = true;
       deps.onFrame?.(s.c, rec, i);
-      rec.ai.follow = deps.follow ? deps.follow(s.c, rec, i, followOf(i)) : followOf(i);
+      rec.ai.follow = steerFollow(rec, deps.follow ? deps.follow(s.c, rec, i, followOf(i)) : followOf(i)); // GAMBITS
       rec.ai.seat = deps.seat ? seatOf(i, list.length) : null; // WAGONS1
       rec.ai.seatDraw = deps.seatDraw ? seatDrawOf(i, list.length) : null; // WAGONS2: drawn in the grown wagon
       const seat = rec.ai.seat?.() ?? null;

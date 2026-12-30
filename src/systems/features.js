@@ -1241,6 +1241,15 @@ export const FEATURES = Object.freeze([
     control: Object.freeze({ store: 'prefs', key: 'squad', initial: true, online: 'player' }),
   }),
   Object.freeze({
+    id: 'dff-gambits',
+    group: 'sight',
+    get title() { return t('features.dffGambits.title', 'Gambits'); },
+    get note() { return t('features.dffGambits.note', 'Followers and soldiers fight by lists of rules you write, and take orders in Tactical Mode. Open them under Actions in the menu. Never on a public server.'); },
+    get effect() { return t('features.dffGambits.effect', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'gambits', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
     id: 'dff-street-mind',
     group: 'sight',
     get title() { return t('features.dffStreetMind.title', 'Townspeople react'); },

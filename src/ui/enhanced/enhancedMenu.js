@@ -371,11 +371,12 @@ const RAIL_TEXT = Object.freeze({
   command: () => t('menu.rail.command', 'Command Mode'),
   dwemer: () => t('menu.rail.dwemer', 'Dwemer Mode'),
   squad: () => t('menu.rail.squad', 'Squad and Roads'),
+  gambits: () => t('menu.rail.gambits', 'Gambits'),
 });
 /** The settings tabs that are pages of their own on the pause menu's Actions tab, and so are not in its Settings strip. */
 const SYSTEM_TABS = Object.freeze(['town', 'transport']);
 /** The modes on the Actions tab, and Build Mode in the System list: a press closes the menu and starts it (scenes/world.js `dff-do`). */
-export const SYSTEM_MODES = Object.freeze({ build: 'mode:build', tactical: 'mode:tactical', command: 'command', dwemer: 'dwemer', squad: 'squad' });
+export const SYSTEM_MODES = Object.freeze({ build: 'mode:build', tactical: 'mode:tactical', command: 'command', dwemer: 'dwemer', squad: 'squad', gambits: 'gambits' });
 const railLabel = (label) => RAIL_TEXT[idOf(label)]?.() ?? label;
 
 /** Rail entries that ACT rather than navigate. Resume has no pane to
@@ -5673,7 +5674,7 @@ export const SYSTEM_PANES = Object.freeze([
  *  world, out of the System list - Town and Transport a page each (its buttons, ui/settings/settingsActs.js, then its switches), the rest a mode. */
 export const ACTION_PANES = Object.freeze([
   ['town', 'Town'], ['transport', 'Transport'],
-  ['squad', 'Squad and Roads'], ['command', 'Command Mode'], ['tactical', 'Tactical Mode'], ['dwemer', 'Dwemer Mode'],   // each closes the menu and starts
+  ['squad', 'Squad and Roads'], ['gambits', 'Gambits'], ['command', 'Command Mode'], ['tactical', 'Tactical Mode'], ['dwemer', 'Dwemer Mode'],   // each closes the menu and starts
 ]);
 let actSec = 'town';
 /** A mode's press, on either rail. */
