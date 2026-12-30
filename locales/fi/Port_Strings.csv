@@ -13833,3 +13833,14 @@ merchant.wayfaring.rumor3,Myrskyt nousevat nopeasti rannikolta. Parasta löytä�
 merchant.wayfaring.rumor4,Kauppa käy vilkkaana suurten kaupunkien välillä — hyvä teräs ja alkemian yrtit tuovat kelpo kolikon.
 merchant.wayfaring.noCoin,Kauppiaalla ei ole tarpeeksi kolikoita kaikkeen tuohon tavaraan.
 frontier.door.barredTag,Salvattu
+features.dffElementalStatuses.title,Elementtiloitsujen tilavaikutukset
+features.dffElementalStatuses.note,"Antaa Tuli-, Pakkas- ja Sähköloitsuille määräaikaisia sivuvaikutuksia: Tuli sytyttää kohteet palovahingolle ja tulihaavoittuvuudelle, Pakkanen kuluttaa kestävyyttä ja hidastaa liikettä, Sähkö kuluttaa taikavoimaa ja häiritsee loitsimista."
+status.elemBurn,Palaa: kärsii {n} tulivahinkoa joka kierros ja +15% vahinkoa Tulesta.
+status.elemFreeze,"Jäätynyt: liike hidastunut, Nopeus -25, Ketteryys -15, kuluttaa kestävyyttä."
+status.elemShock,"Sähköistynyt: Tahdonvoima -20, loitsunopeus -35%, kuluttaa taikavoimaa."
+foeFx.elemBurn.name,Palaa
+foeFx.elemBurn.desc,Kärsii tulivahinkoa joka kierros ja +15% vahinkoa tuliloitsuista.
+foeFx.elemFreeze.name,Jäätynyt
+foeFx.elemFreeze.desc,"Hidastunut liike ja hyökkäykset, kuluttaa kestävyyttä joka kierros."
+foeFx.elemShock.name,Sähköistynyt
+foeFx.elemShock.desc,Häiriintynyt loitsiminen (-35% nopeus) ja kuluttaa taikavoimaa joka kierros.

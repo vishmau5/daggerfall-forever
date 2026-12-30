@@ -13833,3 +13833,14 @@ merchant.wayfaring.rumor3,Les tempêtes déferlent vite depuis la côte. Mieux v
 merchant.wayfaring.rumor4,Le négoce est vif entre les grandes cités — le bel acier et les herbes d’alchimie se vendent à bon prix.
 merchant.wayfaring.noCoin,Le marchand n’a pas assez de pièces pour toute cette marchandise.
 frontier.door.barredTag,Verrouillée
+features.dffElementalStatuses.title,Effets élémentaires des sorts
+features.dffElementalStatuses.note,"Ajoute des effets secondaires temporaires aux sorts de Feu, de Givre et de Foudre : le Feu embrase la cible et accroît sa vulnérabilité au feu, le Givre draine la vigueur et ralentit les mouvements, et la Foudre draine la magie et perturbe les incantations."
+status.elemBurn,Brûlure : subit {n} dégâts de feu par tour et +15% de dégâts de Feu.
+status.elemFreeze,"Gelé : déplacement ralenti, Rapidité -25, Agilité -15, draine la vigueur."
+status.elemShock,"Électrocuté : Volonté -20, vitesse d’incantation -35%, draine la magie."
+foeFx.elemBurn.name,Brûlure
+foeFx.elemBurn.desc,Subit des dégâts de feu chaque tour et +15% de dégâts des sorts de Feu.
+foeFx.elemFreeze.name,Gelé
+foeFx.elemFreeze.desc,"Déplacements et attaques ralentis, draine la vigueur chaque tour."
+foeFx.elemShock.name,Électrocuté
+foeFx.elemShock.desc,Incantation perturbée (-35% vitesse) et draine la magie chaque tour.

@@ -13833,3 +13833,14 @@ merchant.wayfaring.rumor3,Furtunile vin repede dinspre coastă. Cel mai bine gă
 merchant.wayfaring.rumor4,Negoțul e vioi între marile orașe — oțelul bun și ierburile alchimice aduc bani frumoși.
 merchant.wayfaring.noCoin,Negustorul nu are destule monede pentru toate acele mărfuri.
 frontier.door.barredTag,Baricadată
+features.dffElementalStatuses.title,Stări elementale ale vrăjilor
+features.dffElementalStatuses.note,"Oferă vrăjilor de Foc, Îngheț și Șoc efecte secundare temporare: Focul aprinde țintele cu daune de arsură și vulnerabilitate la foc, Înghețul scurge rezistența și încetinește mișcarea, iar Șocul scurge magicka și perturbă vrăjirea."
+status.elemBurn,Arsură: primești {n} daune de foc în fiecare rundă și +15% daune din Foc.
+status.elemFreeze,"Înghețat: mișcare încetinită, Viteză -25, Agilitate -15, scurgere de rezistență."
+status.elemShock,"Șocat: Voință -20, viteză de vrăjire -35%, scurgere de magicka."
+foeFx.elemBurn.name,Arde
+foeFx.elemBurn.desc,Primește daune de foc în fiecare rundă și +15% daune din vrăji de Foc.
+foeFx.elemFreeze.name,Înghețat
+foeFx.elemFreeze.desc,"Mișcare și atacuri încetinite, scurge rezistență în fiecare rundă."
+foeFx.elemShock.name,Șocat
+foeFx.elemShock.desc,Vrăjire perturbată (-35% viteză) și scurge magicka în fiecare rundă.

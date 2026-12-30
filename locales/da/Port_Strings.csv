@@ -13833,3 +13833,14 @@ merchant.wayfaring.rumor3,Storme trækker hurtigt ind fra kysten. Find helst en 
 merchant.wayfaring.rumor4,Handelen går livligt mellem de store byer — fint stål og alkymistiske urter indbringer god mønt.
 merchant.wayfaring.noCoin,Købmanden har ikke nok mønter til alle de varer.
 frontier.door.barredTag,Blokeret
+features.dffElementalStatuses.title,Elementære trylleformular-statusser
+features.dffElementalStatuses.note,"Giver Ild-, Frost- og Chokformularer tidsbegrænsede sekundære effekter: Ild antænder mål med brandskade og ildsårbarhed, Frost dræner udholdenhed og sænker bevægelse, og Chok dræner magicka og forstyrrer tryllekast."
+status.elemBurn,Brændende: tager {n} ildskade hver runde og +15% skade fra Ild.
+status.elemFreeze,"Frossen: langsommere bevægelse, Hastighed -25, Smidighed -15, dræner udholdenhed."
+status.elemShock,"Chokeret: Viljestyrke -20, kastehastighed -35%, dræner magicka."
+foeFx.elemBurn.name,Brændende
+foeFx.elemBurn.desc,Tager ildskade hver runde og +15% skade fra ildformularer.
+foeFx.elemFreeze.name,Frossen
+foeFx.elemFreeze.desc,"Langsommere bevægelse og angreb, dræner udholdenhed hver runde."
+foeFx.elemShock.name,Chokeret
+foeFx.elemShock.desc,Forstyrret tryllekast (-35% kastehastighed) og dræner magicka hver runde.

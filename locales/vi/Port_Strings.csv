@@ -13833,3 +13833,14 @@ merchant.wayfaring.rumor3,Bão kéo đến rất nhanh từ bờ biển. Tốt n
 merchant.wayfaring.rumor4,Buôn bán giữa các thành phố lớn đang nhộn nhịp — thép tốt và thảo dược giả kim rất được giá.
 merchant.wayfaring.noCoin,Thương nhân không có đủ tiền xu cho toàn bộ số hàng đó.
 frontier.door.barredTag,Đã cài then
+features.dffElementalStatuses.title,Trạng thái phép nguyên tố
+features.dffElementalStatuses.note,"Thêm hiệu ứng phụ có thời hạn cho phép Lửa, Băng và Sét: Lửa thiêu đốt mục tiêu và tăng sát thương lửa, Băng rút thể lực và làm chậm di chuyển, Sét rút ma lực và cản trở thi triển phép."
+status.elemBurn,Thiêu đốt: chịu {n} sát thương lửa mỗi lượt và +15% sát thương từ Lửa.
+status.elemFreeze,"Đóng băng: di chuyển chậm lại, Tốc độ -25, Nhanh nhẹn -15, rút thể lực."
+status.elemShock,"Giật sét: Ý chí -20, tốc độ niệm phép -35%, rút ma lực."
+foeFx.elemBurn.name,Thiêu đốt
+foeFx.elemBurn.desc,Chịu sát thương lửa mỗi lượt và +15% sát thương từ phép Lửa.
+foeFx.elemFreeze.name,Đóng băng
+foeFx.elemFreeze.desc,"Di chuyển và tấn công chậm lại, rút thể lực mỗi lượt."
+foeFx.elemShock.name,Giật sét
+foeFx.elemShock.desc,Cản trở thi triển phép (-35% tốc độ) và rút ma lực mỗi lượt.

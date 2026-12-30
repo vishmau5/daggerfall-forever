@@ -429,6 +429,70 @@ export const STATUS_GLYPHS = Object.freeze({
       '................',
     ],
   }),
+  // SKYRIM-ELEMENTAL: Burn / Freeze / Shock 16x16 status glyphs
+  elemBurn: Object.freeze({
+    pal: { a: '#ff6a1a', b: '#ffe26a', c: '#b81d13' },
+    rows: [
+      '.......kk.......',
+      '......kcck......',
+      '.....kcaak......',
+      '....kcaabk.kk...',
+      '....kaabbkkck...',
+      '...kcaabbbkak...',
+      '...kaabbbbaak...',
+      '..kcaabbbbaack..',
+      '..kaabbbbbbaak..',
+      '..kaabbbbbbcck..',
+      '..kcaabbbbaack..',
+      '...kcaabbaack...',
+      '...kccaaaack....',
+      '....kkcccck.....',
+      '......kkkk......',
+      '................',
+    ],
+  }),
+  elemFreeze: Object.freeze({
+    pal: { a: '#62d4ff', b: '#eefcff', c: '#236fa8' },
+    rows: [
+      '.......kk.......',
+      '......kbbk......',
+      '..kk..kaak..kk..',
+      '.kbbk.kaak.kbbk.',
+      '..kakkbaabkkak..',
+      '...kacbaabcak...',
+      '....kbaaaabk....',
+      'kk..kaabbaak..kk',
+      'kbbkaabbbbaakbbk',
+      'kk..kaabbaak..kk',
+      '....kbaaaabk....',
+      '...kacbaabcak...',
+      '..kakkbaabkkak..',
+      '.kbbk.kaak.kbbk.',
+      '..kk..kaak..kk..',
+      '.......kk.......',
+    ],
+  }),
+  elemShock: Object.freeze({
+    pal: { a: '#6da8ff', b: '#fff6a1', c: '#2b4ec4' },
+    rows: [
+      '........kkk.....',
+      '.......kbbk.....',
+      '......kbbak.....',
+      '.....kbbak......',
+      '....kbbak.......',
+      '...kbbak........',
+      '..kbbbaakkkk....',
+      '..kbbbbbbbbk....',
+      '...kkkkkabak....',
+      '.......kbbak....',
+      '......kbbak.....',
+      '.....kbbak......',
+      '....kbbak.......',
+      '...kbbck........',
+      '...kcck.........',
+      '....kk..........',
+    ],
+  }),
   // Block 3: amber/crimson impact burst for player stagger
   staggered: Object.freeze({
     pal: { a: '#ff9c3a', b: '#fff0a0', r: '#d83a2e' },
@@ -846,6 +910,15 @@ export function afflictionRows(entity) {
     } else if (!unwell && diseaseIncubating(a)) {
       unwell = true;
       out.push({ key: 'unwell', name: unwellTileText(), glyph: 'disease' });
+    } else if (a.kind === 'elemBurn' || a.kind === 'elemFreeze' || a.kind === 'elemShock') {
+      const rounds = Number.isFinite(a.roundsRemaining) ? Math.max(1, Math.ceil(a.roundsRemaining)) : 1;
+      const label =
+        a.kind === 'elemBurn'
+          ? t('foeFx.elemBurn.name', 'Burning')
+          : a.kind === 'elemFreeze'
+            ? t('foeFx.elemFreeze.name', 'Frozen')
+            : t('foeFx.elemShock.name', 'Shocked');
+      out.push({ key: a.kind, name: label, glyph: a.kind, foot: `${rounds}r`, blink: rounds < 2 });
     }
   }
   if (poisoned) out.unshift({ key: 'poison', name: 'Poisoned', glyph: 'poison' });

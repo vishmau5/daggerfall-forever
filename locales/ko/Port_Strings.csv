@@ -13833,3 +13833,14 @@ merchant.wayfaring.rumor3,해안에서 폭풍이 순식간에 몰려온다오. �
 merchant.wayfaring.rumor4,대도시 사이의 교역이 활발하오. 질 좋은 강철과 연금술 약초는 꽤 좋은 값을 받는다오.
 merchant.wayfaring.noCoin,상인에게 그 물건을 모두 살 만큼의 금화가 부족하다.
 frontier.door.barredTag,빗장 걸림
+features.dffElementalStatuses.title,원소 마법 상태 이상
+features.dffElementalStatuses.note,"화염, 냉기, 전격 마법에 시간 제한 부가 효과를 부여합니다. 화염은 화상 피해와 화염 취약, 냉기는 스태미나 소모와 이동 둔화, 전격은 매지카 소모와 시전 방해를 유발합니다."
+status.elemBurn,화상: 매 라운드 {n}의 화염 피해를 입고 화염 피해 +15%.
+status.elemFreeze,"빙결: 이동 둔화, 속도 -25, 민첩 -15, 스태미나 지속 감소."
+status.elemShock,"감전: 의지력 -20, 시전 속도 -35%, 매지카 지속 감소."
+foeFx.elemBurn.name,화상
+foeFx.elemBurn.desc,매 라운드 화염 피해를 입고 화염 마법 피해가 +15% 증가합니다.
+foeFx.elemFreeze.name,빙결
+foeFx.elemFreeze.desc,이동과 공격이 느려지며 매 라운드 스태미나가 감소합니다.
+foeFx.elemShock.name,감전
+foeFx.elemShock.desc,시전이 방해되고(시전 속도 -35%) 매 라운드 매지카가 감소합니다.

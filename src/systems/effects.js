@@ -585,8 +585,27 @@ export const isSilencedEffect = (entity) => hasActiveEffect(entity, 'silenced');
 export const entityIsParalyzed = (entity) =>
   (hasActiveEffect(entity, 'paralyze') || hasActiveEffect(entity, 'chronoStasis')) && !isImmuneToParalysis(entity);
 
-/** AI time-dilation multiplier for enemies affected by Chronomancy Slow (0.45x speed). */
-export const chronoTimeScale = (entity) => (hasActiveEffect(entity, 'chronoSlow') ? 0.45 : 1);
+/** AI time-dilation multiplier for enemies affected by Chronomancy Slow (0.45x) or Frost Freeze (0.6x). */
+export const chronoTimeScale = (entity) => {
+  let scale = 1;
+  if (hasActiveEffect(entity, 'chronoSlow')) scale = Math.min(scale, 0.45);
+  if (hasActiveEffect(entity, 'elemFreeze')) scale = Math.min(scale, 0.6);
+  return scale;
+};
+
+const _spellAppliedHooks = new Map();
+/** Register a post-applySpell hook: `fn({ spell, casterLevel, target, sinks, rolls, caster, ctx, out, flag, duelCast, allyCast, continuousHurt })`. */
+export function registerSpellAppliedHook(name, fn) {
+  if (typeof fn === 'function') _spellAppliedHooks.set(name, fn);
+  else _spellAppliedHooks.delete(name);
+}
+
+const _elementalDamageMods = new Map();
+/** Register a damage multiplier hook on instant Damage Health: `fn(amount, { spell, target, caster }) -> amount`. */
+export function registerElementalDamageMod(name, fn) {
+  if (typeof fn === 'function') _elementalDamageMods.set(name, fn);
+  else _elementalDamageMods.delete(name);
+}
 
 /** Live magnitude (0..100) of active Chronomancy Haste on an entity, or 0 if inactive. */
 export function chronoHastePower(entity) {
@@ -1324,6 +1343,16 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       if (n > 0 && !target?.isPlayer) {
         const bm = bestiaryMasteryDamageMult(caster?.entity ?? caster, target);
         if (bm !== 1) n = Math.max(1, Math.round(n * bm));
+      }
+      if (n > 0 && _elementalDamageMods.size > 0) {
+        for (const fn of _elementalDamageMods.values()) {
+          try {
+            const next = fn(n, { spell, target, caster: caster?.entity ?? null });
+            if (Number.isFinite(next) && next >= 0) n = Math.round(next);
+          } catch {
+            /* elemental modifier must not break spell damage */
+          }
+        }
       }
       out.damage += n;
       if (n > 0 && sinks.hurt) sinks.hurt(n, { element: spell.element ?? null });   // BOSS-TRAITS: the spell's element (a resistance reads it - systems/bossTraits.js)
@@ -2694,6 +2723,28 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
     if (resisted) {
       diag.shadowResisted = true;
       out.shadowResisted = true;
+    }
+  }
+  if (_spellAppliedHooks.size > 0 && (target?._sparEndedEpoch ?? 0) === sparEpoch) {
+    for (const fn of _spellAppliedHooks.values()) {
+      try {
+        fn({
+          spell,
+          casterLevel,
+          target,
+          sinks,
+          rolls,
+          caster,
+          ctx,
+          out,
+          flag,
+          duelCast,
+          allyCast,
+          canAffectElement: (el) => savingThrow(el, flag, target, 1, rolls) > 0,
+        });
+      } catch (err) {
+        console.warn('[Effects] spellAppliedHook error:', err?.message ?? err);
+      }
     }
   }
   try {

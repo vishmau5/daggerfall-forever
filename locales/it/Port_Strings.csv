@@ -13833,3 +13833,14 @@ merchant.wayfaring.rumor3,Le tempeste arrivano rapide dalla costa. Meglio trovar
 merchant.wayfaring.rumor4,Il commercio ferve tra le grandi città: buon acciaio ed erbe alchemiche fruttano buone monete.
 merchant.wayfaring.noCoin,Il mercante non ha abbastanza monete per tutta questa merce.
 frontier.door.barredTag,Sbarrata
+features.dffElementalStatuses.title,Stati elementali degli incantesimi
+features.dffElementalStatuses.note,"Conferisce agli incantesimi di Fuoco, Gelo e Fulmine effetti secondari temporanei: il Fuoco incendia il bersaglio e lo rende più vulnerabile al fuoco, il Gelo prosciuga il vigore e rallenta i movimenti, il Fulmine prosciuga la magicka e disturba il lancio."
+status.elemBurn,Ustione: subisci {n} danni da fuoco ogni turno e +15% danni dal Fuoco.
+status.elemFreeze,"Congelato: movimento rallentato, Velocità -25, Agilità -15, prosciuga il vigore."
+status.elemShock,"Folgorato: Volontà -20, velocità di lancio -35%, prosciuga la magicka."
+foeFx.elemBurn.name,In fiamme
+foeFx.elemBurn.desc,Subisce danni da fuoco ogni turno e +15% danni dagli incantesimi di Fuoco.
+foeFx.elemFreeze.name,Congelato
+foeFx.elemFreeze.desc,"Movimento e attacchi rallentati, prosciuga vigore ogni turno."
+foeFx.elemShock.name,Folgorato
+foeFx.elemShock.desc,Lancio disturbato (-35% velocità) e prosciuga magicka ogni turno.

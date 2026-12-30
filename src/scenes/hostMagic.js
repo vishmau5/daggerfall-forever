@@ -60,6 +60,7 @@ import { resolveCastPayment, spendCastPayment, refundCastPayment } from '../syst
 import { tellSpellLanded } from '../systems/spell/spellPower.js';   // SCHOOLS3: my spell landed - the paths' riders answer it
 import '../systems/arcanePowers.js';   // AUDIT SCHOOLS L2 F8: what the paths DO, registered with THE ONE CAST ENGINE every page builds - the standalone dungeon page (scenes/dungeon.js) had their price and potency and none of their powers
 import '../systems/firmamentPowers.js';   // FIRM1: what the Firmament DOES, registered with the one cast engine every page builds, as the paths' are
+import '../systems/spell/elementalStatuses.js';   // SKYRIM-ELEMENTAL: Burn / Freeze / Shock timed statuses on Fire, Frost & Shock spells
 import { applySpell, spellReflectedText, hasActiveEffect, isSoulTrapEffect, spellSways, getCustomEffectRuntime, entityIsParalyzed } from '../systems/effects.js';   // WBX7: a soul trap meets the court's boss too
 import { castCorpseExplosion } from '../systems/necromancy/necromanticSpells.js';
 import { isNecroActive } from '../systems/necromancy/necroConfig.js';

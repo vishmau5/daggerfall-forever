@@ -13833,3 +13833,14 @@ merchant.wayfaring.rumor3,Stürme ziehen rasch von der Küste herauf. Sucht am b
 merchant.wayfaring.rumor4,Zwischen den großen Städten blüht der Handel — feiner Stahl und alchemistische Kräuter bringen gute Münze.
 merchant.wayfaring.noCoin,Der Händler hat nicht genug Münzen für all diese Waren.
 frontier.door.barredTag,Verriegelt
+features.dffElementalStatuses.title,Elementar-Zauberzustände
+features.dffElementalStatuses.note,"Verleiht Feuer-, Frost- und Schockzaubern zeitlich begrenzte Nebeneffekte: Feuer entzündet Ziele für Brandschaden und Feueranfälligkeit, Frost entzieht Ausdauer und verlangsamt die Bewegung, Schock entzieht Magicka und stört das Zaubern."
+status.elemBurn,Brennend: erleidet {n} Feuerschaden pro Runde und +15% Schaden durch Feuer.
+status.elemFreeze,"Unterkühlt: Bewegung verlangsamt, Schnelligkeit -25, Geschicklichkeit -15, Ausdauerverlust."
+status.elemShock,"Geschockt: Willenskraft -20, Zaubertempo -35%, Magickaverlust."
+foeFx.elemBurn.name,Brennend
+foeFx.elemBurn.desc,Erleidet jede Runde Feuerschaden und +15% Schaden durch Feuerzauber.
+foeFx.elemFreeze.name,Unterkühlt
+foeFx.elemFreeze.desc,"Verlangsamte Bewegung und Angriffe, verliert jede Runde Ausdauer."
+foeFx.elemShock.name,Geschockt
+foeFx.elemShock.desc,Gestörtes Zaubern (-35% Zaubertempo) und verliert jede Runde Magicka.

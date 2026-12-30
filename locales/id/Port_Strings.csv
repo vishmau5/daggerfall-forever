@@ -13833,3 +13833,14 @@ merchant.wayfaring.rumor3,Badai datang cepat dari pesisir. Sebaiknya cari pengin
 merchant.wayfaring.rumor4,Perdagangan ramai di antara kota-kota besar—baja halus dan herba alkimia laku dengan koin tinggi.
 merchant.wayfaring.noCoin,Pedagang tidak memiliki cukup koin untuk semua barang itu.
 frontier.door.barredTag,Terpalang
+features.dffElementalStatuses.title,Status mantra elemental
+features.dffElementalStatuses.note,"Memberi mantra Api, Es, dan Petir efek samping sementara: Api membakar target dan menambah kerentanan api, Es menguras stamina dan memperlambat gerak, dan Petir menguras magicka serta mengganggu perapalan mantra."
+status.elemBurn,Terbakar: menerima {n} kerusakan api tiap ronde dan +15% kerusakan dari Api.
+status.elemFreeze,"Membeku: gerak melambat, Kecepatan -25, Kelincahan -15, menguras stamina."
+status.elemShock,"Tersengat: Tekad -20, kecepatan mantra -35%, menguras magicka."
+foeFx.elemBurn.name,Terbakar
+foeFx.elemBurn.desc,Menerima kerusakan api tiap ronde dan +15% kerusakan dari mantra Api.
+foeFx.elemFreeze.name,Membeku
+foeFx.elemFreeze.desc,"Gerak dan serangan melambat, menguras stamina tiap ronde."
+foeFx.elemShock.name,Tersengat
+foeFx.elemShock.desc,Perapalan terganggu (-35% kecepatan) dan menguras magicka tiap ronde.

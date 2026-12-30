@@ -13833,3 +13833,14 @@ merchant.wayfaring.rumor3,风暴从海岸席卷而来很快。天黑前最好找
 merchant.wayfaring.rumor4,各大城市间商贸兴旺——上好精钢和炼金草药都能卖出好价钱。
 merchant.wayfaring.noCoin,商人手上的金币不足以买下这些货物。
 frontier.door.barredTag,已闩锁
+features.dffElementalStatuses.title,元素法术异常状态
+features.dffElementalStatuses.note,为火焰、寒霜与闪电法术赋予限时附加效果：火焰点燃目标并使其易受火伤，寒霜吸取耐力并减缓移动，闪电吸取魔力并干扰施法。
+status.elemBurn,灼烧：每回合受到{n}点火焰伤害，且受到的火焰伤害+15%。
+status.elemFreeze,冰冻：移动减速，速度-25，敏捷-15，持续损耗耐力。
+status.elemShock,感电：意志-20，施法速度-35%，持续损耗魔力。
+foeFx.elemBurn.name,灼烧
+foeFx.elemBurn.desc,每回合受到火焰伤害，且受到火焰法术伤害+15%。
+foeFx.elemFreeze.name,冰冻
+foeFx.elemFreeze.desc,移动与攻击减速，每回合损耗耐力。
+foeFx.elemShock.name,感电
+foeFx.elemShock.desc,施法受干扰（施法速度-35%），每回合损耗魔力。

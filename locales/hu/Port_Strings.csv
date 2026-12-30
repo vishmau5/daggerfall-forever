@@ -13833,3 +13833,14 @@ merchant.wayfaring.rumor3,A part felől gyorsan betörnek a viharok. Jobb fogad�
 merchant.wayfaring.rumor4,Élénk a kereskedelem a nagyvárosok között — a finom acél és az alkímiai füvek jó pénzt hoznak.
 merchant.wayfaring.noCoin,A kereskedőnek nincs elég érméje ennyi áruhoz.
 frontier.door.barredTag,Elreteszelve
+features.dffElementalStatuses.title,Elemi varázslat-állapotok
+features.dffElementalStatuses.note,"Időszakos mellékhatásokat ad a Tűz, Fagy és Villám varázslatoknak: a Tűz meggyújtja a célpontot és növeli a tűzsebzékenységet, a Fagy elszívja az állóképességet és lassít, a Villám pedig elszívja a magickát és megzavarja a varázslást."
+status.elemBurn,Égés: körönként {n} tűzsebzést szenved el és +15% sebzést Tűztől.
+status.elemFreeze,"Megfagyva: lassított mozgás, Sebesség -25, Ügyesség -15, állóképesség-vesztés."
+status.elemShock,"Sokkhatás: Akaraterő -20, varázslási sebesség -35%, magicka-vesztés."
+foeFx.elemBurn.name,Égés
+foeFx.elemBurn.desc,Körönként tűzsebzést kap és +15% sebzést tűzvarázslatoktól.
+foeFx.elemFreeze.name,Megfagyva
+foeFx.elemFreeze.desc,"Lassított mozgás és támadások, körönként állóképességet veszít."
+foeFx.elemShock.name,Sokkhatás
+foeFx.elemShock.desc,Megzavart varázslás (-35% sebesség) és körönként magickát veszít.

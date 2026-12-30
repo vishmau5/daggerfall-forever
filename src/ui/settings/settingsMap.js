@@ -278,6 +278,7 @@ export const CATEGORIES = Object.freeze([
       'feat:modern-mouse-combat',
       'feat:tactical-consumables',
       'feat:tactical-spellcasting',
+      'feat:dff-elemental-statuses',
       'feat:fatigue-mode',
       'feat:dff-throw-items',
       'feat:dff-mystic-arts',

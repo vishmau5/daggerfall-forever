@@ -59,6 +59,7 @@ import { nativeMetrics, pointToNative } from '../native/nativePanel.js';
 import { buildRoadIntelHudChip } from '../../systems/living/travelDirector.js';
 import { buildHotspotHudChip } from '../../systems/riskHotspots.js';
 import { skyMinutes } from '../../systems/worldTick.js';
+import { t } from '../../systems/textManager.js';
 
 /** blinkInterval (:28) - four times a second. */
 export const BLINK_INTERVAL = 0.25;
@@ -194,6 +195,27 @@ export function activeSpellIcons(entity) {
       bundleId: null,
       endable: false,
     });
+  for (const a of entity?.activeEffects ?? []) {
+    if (!a || a.ended || a.bundleId != null) continue;
+    if (a.kind !== 'elemBurn' && a.kind !== 'elemFreeze' && a.kind !== 'elemShock') continue;
+    const rounds = Number.isFinite(a.roundsRemaining) ? Math.max(1, Math.ceil(a.roundsRemaining)) : 1;
+    const label =
+      a.kind === 'elemBurn'
+        ? t('foeFx.elemBurn.name', 'Burning')
+        : a.kind === 'elemFreeze'
+          ? t('foeFx.elemFreeze.name', 'Frozen')
+          : t('foeFx.elemShock.name', 'Shocked');
+    other.push({
+      iconIndex: BLEED_ICON,
+      glyph: a.kind,
+      displayName: `${label} (${rounds}r)`,
+      poolIndex: poolIndex++,
+      expiring: rounds < 2,
+      isItem: false,
+      bundleId: null,
+      endable: false,
+    });
+  }
   // WILD1 (systems/wild/wildZone.js): the open zone, on the classic row as on the enhanced widget - its own glyph, first of
   // the warnings, while the player stands in it
   if (entity === _zoneEntity) {

@@ -20,6 +20,7 @@ const HARMFUL_KINDS = new Set([
   'drainAttribute', 'transferAttribute', 'soulTrap', 'chronoSlow', 'chronoStasis',
   'dffWeakness', 'dffMarkedForDeath', 'dffDemoralized', 'dffTurnUndead',
   'planarMark', 'hemorrhage', 'bloodBoil', 'crimsonSiphon', 'poison', 'disease',
+  'elemBurn', 'elemFreeze', 'elemShock',
 ]);
 
 function classifyBundle(bundle) {
@@ -123,6 +124,31 @@ export function collectEnemyEffects(foeOrEntity, { poise = null, nowMs = Date.no
         description: a.kind === 'poison'
           ? t('foeFx.poison.desc', 'Suffering ongoing poison damage and attribute drain.')
           : t('foeFx.disease.desc', 'Afflicted by a debilitating disease.'),
+      });
+    } else if (a.kind === 'elemBurn' || a.kind === 'elemFreeze' || a.kind === 'elemShock') {
+      const rounds = Number.isFinite(a.roundsRemaining) ? Math.max(1, Math.ceil(a.roundsRemaining)) : 1;
+      const isBurn = a.kind === 'elemBurn';
+      const isFreeze = a.kind === 'elemFreeze';
+      out.push({
+        key: `raw:${a.kind}`,
+        kind: 'debuff',
+        name: isBurn
+          ? t('foeFx.elemBurn.name', 'Burning')
+          : isFreeze
+            ? t('foeFx.elemFreeze.name', 'Frozen')
+            : t('foeFx.elemShock.name', 'Shocked'),
+        iconIndex: 0,
+        glyph: a.kind,
+        foot: `${rounds}r`,
+        expiring: rounds < 2,
+        permanent: false,
+        bundleId: null,
+        sourceKind: a.kind,
+        description: isBurn
+          ? t('foeFx.elemBurn.desc', 'Taking fire damage each round and +15% damage from Fire spells.')
+          : isFreeze
+            ? t('foeFx.elemFreeze.desc', 'Slowed movement and attacks, draining fatigue each round.')
+            : t('foeFx.elemShock.desc', 'Disrupted spellcasting (-35% cast speed) and draining magicka each round.'),
       });
     }
   }

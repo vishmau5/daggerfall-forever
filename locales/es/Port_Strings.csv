@@ -13833,3 +13833,14 @@ merchant.wayfaring.rumor3,Las tormentas llegan deprisa desde la costa. Conviene 
 merchant.wayfaring.rumor4,El comercio bulle entre las grandes ciudades: el buen acero y las hierbas alquímicas alcanzan buena moneda.
 merchant.wayfaring.noCoin,El mercader no tiene suficientes monedas para toda esa mercancía.
 frontier.door.barredTag,Atrancada
+features.dffElementalStatuses.title,Estados elementales de hechizos
+features.dffElementalStatuses.note,"Otorga efectos secundarios temporales a los hechizos de Fuego, Escarcha y Rayo: Fuego prende fuego al objetivo y lo vuelve más vulnerable al fuego, Escarcha drena aguante y ralentiza el movimiento, y Rayo drena magia e interrumpe el lanzamiento."
+status.elemBurn,Ardiendo: recibes {n} de daño de fuego cada ronda y +15% de daño por Fuego.
+status.elemFreeze,"Congelado: movimiento ralentizado, Velocidad -25, Agilidad -15, drena aguante."
+status.elemShock,"Electrocutado: Voluntad -20, velocidad de lanzamiento -35%, drena magia."
+foeFx.elemBurn.name,Ardiendo
+foeFx.elemBurn.desc,Recibe daño de fuego cada ronda y +15% de daño de hechizos de Fuego.
+foeFx.elemFreeze.name,Congelado
+foeFx.elemFreeze.desc,"Movimiento y ataques ralentizados, drena aguante cada ronda."
+foeFx.elemShock.name,Electrocutado
+foeFx.elemShock.desc,Lanzamiento alterado (-35% velocidad) y drena magia cada ronda.

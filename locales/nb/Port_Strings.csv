@@ -13833,3 +13833,14 @@ merchant.wayfaring.rumor3,Stormer ruller raskt inn fra kysten. Best å finne et 
 merchant.wayfaring.rumor4,Handelen går livlig mellom de store byene — godt stål og alkymistiske urter gir god mynt.
 merchant.wayfaring.noCoin,Kjøpmannen har ikke nok mynter til alle disse varene.
 frontier.door.barredTag,Stengt med slå
+features.dffElementalStatuses.title,Elementære trylleformel-statuser
+features.dffElementalStatuses.note,"Gir Ild-, Frost- og Sjokkformler tidsbegrensede tilleggseffekter: Ild tenner på mål med brannskade og ildsårbarhet, Frost tapper utholdenhet og bremser bevegelse, og Sjokk tapper magicka og forstyrrer tryllecasting."
+status.elemBurn,Brennende: tar {n} ildskade hver runde og +15% skade fra Ild.
+status.elemFreeze,"Frossen: langsommere bevegelse, Hastighet -25, Smidighet -15, tapper utholdenhet."
+status.elemShock,"Sjokkert: Viljestyrke -20, kastehastighet -35%, tapper magicka."
+foeFx.elemBurn.name,Brennende
+foeFx.elemBurn.desc,Tar ildskade hver runde og +15% skade fra ildformler.
+foeFx.elemFreeze.name,Frossen
+foeFx.elemFreeze.desc,"Langsommere bevegelse og angrep, tapper utholdenhet hver runde."
+foeFx.elemShock.name,Sjokkert
+foeFx.elemShock.desc,Forstyrret tryllecasting (-35% kastehastighet) og tapper magicka hver runde.

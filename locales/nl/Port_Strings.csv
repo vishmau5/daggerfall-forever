@@ -13833,3 +13833,14 @@ merchant.wayfaring.rumor3,Stormen komen snel opzetten vanaf de kust. Zoek liever
 merchant.wayfaring.rumor4,De handel tussen de grote steden bloeit — goed staal en alchemistische kruiden leveren mooie munt op.
 merchant.wayfaring.noCoin,De koopman heeft niet genoeg munten voor al die goederen.
 frontier.door.barredTag,Gegrendeld
+features.dffElementalStatuses.title,Elementaire spreukstatussen
+features.dffElementalStatuses.note,"Geeft Vuur-, Vorst- en Schokspreuken tijdelijke neveneffecten: Vuur steekt doelwitten in brand met vuurkwetsbaarheid, Vorst put uithoudingsvermogen uit en vertraagt beweging, en Schok put magicka uit en verstoort spreuken."
+status.elemBurn,Brandend: neemt elke ronde {n} vuurschade en +15% schade door Vuur.
+status.elemFreeze,"Bevroren: trager bewegen, Snelheid -25, Behendigheid -15, put vermoeidheid uit."
+status.elemShock,"Geschokt: Wilskracht -20, spreuksnelheid -35%, put magicka uit."
+foeFx.elemBurn.name,Brandend
+foeFx.elemBurn.desc,Neemt elke ronde vuurschade en +15% schade door Vuurspreuken.
+foeFx.elemFreeze.name,Bevroren
+foeFx.elemFreeze.desc,"Vertraagde beweging en aanvallen, put elke ronde uithoudingsvermogen uit."
+foeFx.elemShock.name,Geschokt
+foeFx.elemShock.desc,Verstoord spreuken uitspreken (-35% snelheid) en put elke ronde magicka uit.

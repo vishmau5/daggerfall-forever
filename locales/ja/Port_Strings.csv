@@ -13833,3 +13833,14 @@ merchant.wayfaring.rumor3,海辺から嵐がすぐ押し寄せてくる。暗く
 merchant.wayfaring.rumor4,大都市同士の交易は盛んだ。上等な鋼と錬金術の薬草はいい値で売れるよ。
 merchant.wayfaring.noCoin,商人はその品すべてを買い取るだけの所持金がない。
 frontier.door.barredTag,かんぬき固定
+features.dffElementalStatuses.title,属性魔法の状態異常
+features.dffElementalStatuses.note,炎・冷気・雷撃の魔法に時間限定の副次効果を与えます。炎は燃焼ダメージと炎弱点、冷気はスタミナ減少と移動減速、雷撃はマジカ減少と詠唱阻害を引き起こします。
+status.elemBurn,燃焼：毎ラウンド{n}の炎ダメージを受け、炎ダメージ+15%。
+status.elemFreeze,凍結：移動速度低下、速度-25、敏捷性-15、スタミナ減少。
+status.elemShock,感電：意志力-20、詠唱速度-35%、マジカ減少。
+foeFx.elemBurn.name,燃焼
+foeFx.elemBurn.desc,毎ラウンド炎ダメージを受け、炎魔法からのダメージ+15%。
+foeFx.elemFreeze.name,凍結
+foeFx.elemFreeze.desc,移動と攻撃が減速し、毎ラウンドスタミナが減少する。
+foeFx.elemShock.name,感電
+foeFx.elemShock.desc,詠唱が阻害され（詠唱速度-35%）、毎ラウンドマジカが減少する。

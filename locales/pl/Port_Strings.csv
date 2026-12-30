@@ -13833,3 +13833,14 @@ merchant.wayfaring.rumor3,Sztormy szybko nadciągają znad wybrzeża. Lepiej zna
 merchant.wayfaring.rumor4,Handel między wielkimi miastami kwitnie — dobra stal i zioła alchemiczne dają niezły zarobek.
 merchant.wayfaring.noCoin,Kupiec nie ma dość monet na wszystkie te towary.
 frontier.door.barredTag,Zaryglowane
+features.dffElementalStatuses.title,Efekty żywiołów zaklęć
+features.dffElementalStatuses.note,"Nadaje zaklęciom Ognia, Mrozu i Porażenia czasowe efekty uboczne: Ogień podpala cele i zwiększa podatność na ogień, Mróz wysysa kondycję i spowalnia ruch, a Porażenie wysysa magickę i zakłóca rzucanie zaklęć."
+status.elemBurn,Podpalenie: otrzymujesz {n} obrażeń od ognia co rundę i +15% obrażeń od Ognia.
+status.elemFreeze,"Zamrożenie: spowolniony ruch, Szybkość -25, Zwinność -15, utrata kondycji."
+status.elemShock,"Porażenie: Siła woli -20, szybkość rzucania zaklęć -35%, utrata magicki."
+foeFx.elemBurn.name,Podpalenie
+foeFx.elemBurn.desc,Otrzymuje obrażenia od ognia co rundę i +15% obrażeń od zaklęć Ognia.
+foeFx.elemFreeze.name,Zamrożony
+foeFx.elemFreeze.desc,"Spowolniony ruch i ataki, utrata kondycji co rundę."
+foeFx.elemShock.name,Porażony
+foeFx.elemShock.desc,Zakłócone rzucanie zaklęć (-35% szybkości) i utrata magicki co rundę.

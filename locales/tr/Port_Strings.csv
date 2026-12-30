@@ -13833,3 +13833,14 @@ merchant.wayfaring.rumor3,Kıyıdan fırtınalar hızla kopup geliyor. Karanlık
 merchant.wayfaring.rumor4,Büyük şehirler arasında ticaret canlı — kaliteli çelik ve simya otları iyi akçe ediyor.
 merchant.wayfaring.noCoin,Tüccarın tüm bu mallar için yeterli sikkesi yok.
 frontier.door.barredTag,Sürgülü
+features.dffElementalStatuses.title,Element büyü durumları
+features.dffElementalStatuses.note,"Ateş, Buz ve Yıldırım büyülerine süreli yan etkiler ekler: Ateş hedefleri yakar ve ateşe karşı zayıflatır, Buz dayanıklılığı tüketip hareketi yavaşlatır, Yıldırım büyüyü tüketip büyü yapmayı bozar."
+status.elemBurn,Yanma: her tur {n} ateş hasarı alır ve Ateşten +15% fazla hasar görür.
+status.elemFreeze,"Donma: hareket yavaşlar, Hız -25, Çeviklik -15, dayanıklılık azalır."
+status.elemShock,"Şok: İrade -20, büyü hızı -35%, magicka azalır."
+foeFx.elemBurn.name,Yanıyor
+foeFx.elemBurn.desc,Her tur ateş hasarı alır ve Ateş büyülerinden +15% fazla hasar görür.
+foeFx.elemFreeze.name,Donmuş
+foeFx.elemFreeze.desc,"Hareket ve saldırılar yavaşlar, her tur dayanıklılık kaybeder."
+foeFx.elemShock.name,Şokta
+foeFx.elemShock.desc,Büyü yapma bozulur (-35% hız) ve her tur magicka kaybeder.

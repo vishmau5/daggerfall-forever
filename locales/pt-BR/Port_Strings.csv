@@ -13833,3 +13833,14 @@ merchant.wayfaring.rumor3,Tempestades chegam depressa da costa. Melhor achar uma
 merchant.wayfaring.rumor4,O comércio está agitado entre as grandes cidades — aço fino e ervas alquímicas rendem boas moedas.
 merchant.wayfaring.noCoin,O mercador não tem moedas suficientes para todas essas mercadorias.
 frontier.door.barredTag,Trancada
+features.dffElementalStatuses.title,Estados elementais de feitiços
+features.dffElementalStatuses.note,"Dá aos feitiços de Fogo, Gelo e Choque efeitos secundários temporários: Fogo incendeia alvos e aumenta a vulnerabilidade ao fogo, Gelo drena vigor e reduz a velocidade, e Choque drena magicka e atrapalha a conjuração."
+status.elemBurn,Queimando: sofre {n} de dano de fogo por rodada e +15% de dano de Fogo.
+status.elemFreeze,"Congelado: movimento lento, Velocidade -25, Agilidade -15, drenando vigor."
+status.elemShock,"Eletrocutado: Vontade -20, velocidade de conjuração -35%, drenando magicka."
+foeFx.elemBurn.name,Queimando
+foeFx.elemBurn.desc,Sofre dano de fogo a cada rodada e +15% de dano de feitiços de Fogo.
+foeFx.elemFreeze.name,Congelado
+foeFx.elemFreeze.desc,"Movimento e ataques lentos, drenando vigor a cada rodada."
+foeFx.elemShock.name,Eletrocutado
+foeFx.elemShock.desc,Conjuração prejudicada (-35% velocidade) e drenando magicka a cada rodada.

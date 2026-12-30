@@ -13833,3 +13833,14 @@ merchant.wayfaring.rumor3,Bouře se od pobřeží ženou rychle. Nejlépe najdi 
 merchant.wayfaring.rumor4,Obchod mezi velkými městy jen kvete — jemná ocel a alchymistické byliny vynášejí pěkný peníz.
 merchant.wayfaring.noCoin,Kupec nemá dost mincí na všechno to zboží.
 frontier.door.barredTag,Zataraseno
+features.dffElementalStatuses.title,Živelné stavy kouzel
+features.dffElementalStatuses.note,"Dodává kouzlům Ohně, Mrazu a Blesku dočasné vedlejší účinky: Oheň zapaluje cíle a zvyšuje zranitelnost ohněm, Mráz vysává výdrž a zpomaluje pohyb, Blesk vysává magicku a narušuje sesílání."
+status.elemBurn,Hoření: utrpíte {n} ohnivého poškození každé kolo a +15% poškození ohněm.
+status.elemFreeze,"Zmrazení: zpomalený pohyb, Rychlost -25, Obratnost -15, úbytek výdrže."
+status.elemShock,"Šok: Vůle -20, rychlost sesílání -35%, úbytek magicky."
+foeFx.elemBurn.name,Hoření
+foeFx.elemBurn.desc,Utrpí ohnivé poškození každé kolo a +15% poškození ohnivými kouzly.
+foeFx.elemFreeze.name,Zmrazený
+foeFx.elemFreeze.desc,"Zpomalený pohyb i útoky, úbytek výdrže každé kolo."
+foeFx.elemShock.name,V šoku
+foeFx.elemShock.desc,Narušené sesílání (-35% rychlost) a úbytek magicky každé kolo.

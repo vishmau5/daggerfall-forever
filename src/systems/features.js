@@ -1335,6 +1335,20 @@ export const FEATURES = Object.freeze([
     }),
   }),
   Object.freeze({
+    id: 'dff-elemental-statuses',
+    group: 'combat',
+    get title() { return t('features.dffElementalStatuses.title', 'Elemental spell statuses'); },
+    get note() { return t('features.dffElementalStatuses.note', 'Gives Fire, Frost, and Shock spells timed secondary effects: Fire ignites targets for burn damage and fire vulnerability, Frost drains stamina and slows movement, and Shock drains magicka and disrupts spellcasting.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({
+      store: 'prefs',
+      key: 'dffElementalStatuses',
+      initial: true,
+      online: 'player',
+    }),
+  }),
+  Object.freeze({
     id: 'fatigue-mode',
     group: 'combat',
     get title() { return t('features.fatigueMode.title', 'Fatigue & stamina model'); },
