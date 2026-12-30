@@ -635,13 +635,13 @@
 
 ---
 
-## 49. Cross-Platform Multiplayer (Windows EXE ↔ Android APK) & Windows EXE Workflow
-- **Essence & Intent:** Enable seamless cross-platform LAN/co-op multiplayer between the Windows Desktop Electron app (`app/`) and the Android APK (`LanServer.java`), and add an on-demand Windows `.exe` installer + portable build workflow on GitHub Actions (`windows-latest`).
+## 49. Cross-Platform Multiplayer (Windows/PC ↔ Android APK) & Windows EXE Workflow
+- **Essence & Intent:** Enable seamless cross-platform LAN/co-op multiplayer between the PC Desktop Electron app (`app/`) and the Android APK (`LanServer.java`), and add an on-demand Windows `.exe` installer + portable build workflow on GitHub Actions (`windows-latest`).
 - **What Changed:**
-  - **Cross-Platform UDP Discovery (`app/lib/privateHost.mjs`, `app/main.cjs`):** Added `DFULAN1` UDP broadcaster/responder (`port 7778`) inside `startHost()` and a `startLanFinder()` scanner matching Android `LanServer.java`'s exact wire format (`DFULAN1 {"name","port","state":{"players","max"}}` + `DFULAN?` probes), so Android `Play LAN` automatically discovers Windows-hosted worlds and the Windows Launcher automatically discovers Android-hosted worlds over shared Wi-Fi/hotspot alongside manual `IP:7777` joins.
-  - **Windows Launcher Co-op / LAN UI (`app/launcher/index.html`, `app/launcher/launcher.js`, `app/lib/launcherState.cjs`):** Exposed a visible **Multiplayer › Co-op / LAN** button in the launcher sidebar that opens the Host/Join panel with one-click Join buttons for discovered PC & Android LAN worlds.
-  - **Windows EXE Build Pipeline (`.github/workflows/build-windows.yml`):** Added a `workflow_dispatch` workflow on `windows-latest` building `npm run build` + `electron-builder --win --publish never` to produce both `Daggerfall-Forever-win-x64-setup.exe` (NSIS installer) and `Daggerfall-Forever-win-x64-portable.exe` as downloadable artifacts.
-- **Key Modules:** `app/lib/privateHost.mjs`, `app/lib/launcherState.cjs`, `app/main.cjs`, `app/launcher/index.html`, `app/launcher/launcher.js`, `.github/workflows/build-windows.yml`, `test/net/private_host.test.js`.
+  - **Cross-Platform UDP + TCP Discovery (`app/lib/privateHost.mjs`, `app/main.cjs`):** Added `DFULAN1` UDP broadcaster/responder (`port 7778`), `startLanFinder()` scanner matching Android `LanServer.java`'s exact wire format (`DFULAN1 {"name","port","state":{"players","max"}}` + `DFULAN?` probes), a bounded TCP `/private/info` RFC1918 subnet-sweep fallback for Wi-Fi routers/hotspots that filter UDP broadcasts, `Access-Control-Allow-Private-Network` / `no-store` headers on `frontServer()`, and automatic finder pause while hosting so Windows never drops Android UDP probes on port `7778`.
+  - **Launcher & In-Game `Play LAN` Parity (`app/main.cjs`, `app/preload.cjs`, `src/ui/pcDesktopStyle.js`, `src/ui/lanPane.js`, `src/net/privateServer.js`, `app/launcher/`):** Exposed both the Launcher's **Multiplayer › Co-op / LAN** panel and the in-game Main Menu **Play LAN** screen (`window.__dffLan` over `daggerShell.lan` IPC) so PC players can host, auto-discover PC & Android worlds, join by click or IP, or leave co-op with zero app restart.
+  - **Windows EXE Build Pipeline (`.github/workflows/build-windows.yml`):** Added a `workflow_dispatch` workflow on `windows-latest` building `npm run build` + `electron-builder --win --publish never` to produce both `Daggerfall-Forever-win-x64-setup.exe` (NSIS installer) and `Daggerfall-Forever-win-x64-portable.exe` as downloadable artifacts and a `windows-build` release.
+- **Key Modules:** `app/lib/privateHost.mjs`, `app/lib/launcherState.cjs`, `app/main.cjs`, `app/preload.cjs`, `app/launcher/index.html`, `app/launcher/launcher.js`, `src/ui/pcDesktopStyle.js`, `src/ui/lanPane.js`, `src/net/privateServer.js`, `.github/workflows/build-windows.yml`, `test/net/private_host.test.js`.
 
 ---
 

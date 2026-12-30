@@ -1534,6 +1534,8 @@ async function createWindow({ onShown = null } = {}) {
   win.on('blur', () => { gamePointerLocked = false; });
   win.on('closed', () => {
     gamePointerLocked = false;
+    lanFinderWanted.game = false;
+    syncLanFinder();
     ipcMain.removeListener('dagger:lock-state', onLockState);
   });
   win.webContents.on('did-navigate', () => { gamePointerLocked = false; });
@@ -2141,27 +2143,46 @@ ipcMain.on('dagger:gpu-trail', (e, trail) => {
 // Cloudflare's local runtime with this PC's own sign-in key (app/lib/privateHost.mjs); joining runs a bridge on
 // 127.0.0.1 to a friend's host. Either way the game page is told the address (dagger:private-server) and a local
 // character it loads plays online there - never on the main servers.
-let priv = null;   // { url, stop, timer } while hosting or joined
-let lanFinder = null;   // cross-platform UDP LAN world discovery while launcher is open
-function stopLauncherLanFinder() {
+let priv = null;   // { url, stop, timer, players } while hosting or joined
+let privState = { status: 'off', mode: null, name: '', host: '', port: 7777, max: 10, players: 0, error: '' };
+let lanFinder = null;   // cross-platform UDP + TCP subnet-sweep LAN world discovery
+let lanWorlds = [];
+const lanFinderWanted = { launcher: false, game: false };
+function stopLanFinderNow() {
   if (!lanFinder) return;
   try { lanFinder.stop(); } catch { /* ignore */ }
   lanFinder = null;
 }
-function startLauncherLanFinder() {
+function syncLanFinder() {
+  const hosting = privState.status === 'hosting' || privState.status === 'starting';
+  const want = !hosting && (lanFinderWanted.launcher || lanFinderWanted.game);
+  if (!want) {
+    stopLanFinderNow();
+    return;
+  }
   if (lanFinder) return;
   privateHost().then((host) => {
-    if (!launcher?.win || launcher.win.isDestroyed() || lanFinder) return;
+    const stillHosting = privState.status === 'hosting' || privState.status === 'starting';
+    if (stillHosting || !(lanFinderWanted.launcher || lanFinderWanted.game) || lanFinder) return;
     if (typeof host?.startLanFinder !== 'function') return;
     lanFinder = host.startLanFinder({
       onChange: (worlds) => {
+        lanWorlds = Array.isArray(worlds) ? worlds : [];
         if (launcher?.win && !launcher.win.isDestroyed()) {
-          launcherDispatch({ type: 'lan-worlds', worlds });
+          launcherDispatch({ type: 'lan-worlds', worlds: lanWorlds });
         }
       },
     });
-    launcher.win.once('closed', stopLauncherLanFinder);
   }).catch(() => { /* non-fatal if host module unavailable */ });
+}
+function stopLauncherLanFinder() {
+  lanFinderWanted.launcher = false;
+  syncLanFinder();
+}
+function startLauncherLanFinder() {
+  lanFinderWanted.launcher = true;
+  syncLanFinder();
+  launcher?.win?.once?.('closed', stopLauncherLanFinder);
 }
 let hostingStore = null;   // the pinned release's game (lib/hostingPin.cjs), opened on the first Host or Join
 let servingStore = null;   // the store dagger:// serves while a private server runs: the pin's, or null for the app's
@@ -2191,13 +2212,46 @@ const privateRelay = () => { const store = servingStore ?? gameStore; return sto
 function lanAddresses() {
   return Object.values(require('node:os').networkInterfaces()).flat().filter((n) => n && n.family === 'IPv4' && !n.internal).map((n) => n.address);
 }
-const privateTell = (p) => launcherDispatch({ type: 'private', priv: p });
+const privateTell = (p) => {
+  if (launcher?.win && !launcher.win.isDestroyed()) launcherDispatch({ type: 'private', priv: p });
+};
+function defaultWorldName() {
+  return `${require('node:os').hostname?.() || 'Desktop'} world`.slice(0, 48);
+}
+function lanStateSnapshot() {
+  const players = priv?.players ? priv.players() : (privState.players ?? 0);
+  const mode = privState.mode === 'host' && (privState.status === 'hosting' || privState.status === 'starting')
+    ? { mode: 'host', name: privState.name }
+    : privState.mode === 'join' && privState.status === 'joined'
+      ? { mode: 'join', host: privState.host, port: privState.port, name: privState.name }
+      : null;
+  return {
+    mode,
+    status: {
+      open: privState.status === 'hosting' || privState.status === 'starting',
+      ready: privState.status === 'hosting',
+      name: privState.name || defaultWorldName(),
+      port: privState.port || 7777,
+      error: privState.error || '',
+      ips: lanAddresses(),
+      state: { players, max: privState.max || 10 },
+    },
+    worlds: lanWorlds.map((w) => ({
+      host: w.host,
+      card: { name: w.name, port: w.port, state: { players: w.players, max: w.max } },
+    })),
+    serverUrl: priv ? priv.url : null,
+    hostName: require('node:os').hostname?.() || 'Desktop',
+  };
+}
 async function privateStop() {
   const p = priv;
   priv = null;
+  privState = { status: 'off', mode: null, name: '', host: '', port: 7777, max: 10, players: 0, error: '' };
   const pinned = servingStore;
   servingStore = null;
   if (p) { clearInterval(p.timer); await p.stop().catch(() => {}); }
+  syncLanFinder();
   if (pinned && gameWindow && !gameWindow.isDestroyed()) gameWindow.reload();   // back to the app's own game
 }
 async function privateAct(action, arg) {
@@ -2209,36 +2263,121 @@ async function privateAct(action, arg) {
     if (servingStore && gameWindow && !gameWindow.isDestroyed()) gameWindow.reload();
     if (action === 'private-host') {
       const relayScript = privateRelay();
-      if (!relayScript || !fs.existsSync(relayScript)) { privateTell({ status: 'failed', error: 'This version of the game has no private server in it.' }); return; }
+      if (!relayScript || !fs.existsSync(relayScript)) {
+        const error = 'This version of the game has no private server in it.';
+        privState = { status: 'failed', mode: null, name: '', host: '', port: 7777, max: 10, players: 0, error };
+        privateTell({ status: 'failed', error });
+        return;
+      }
+      const rawName = typeof arg === 'object' && arg ? arg.name : typeof arg === 'string' ? arg : '';
+      const worldName = String(rawName || defaultWorldName()).trim().slice(0, 48) || defaultWorldName();
+      privState = { status: 'starting', mode: 'host', name: worldName, host: '127.0.0.1', port: 7777, max: 10, players: 0, error: '' };
+      syncLanFinder();   // free UDP 7778 before startLanAnnouncer binds it on Windows
       privateTell({ status: 'starting' });
       // the runtime's binary cannot run from inside app.asar: electron-builder unpacks it (asarUnpack), and miniflare is told where
       if (app.isPackaged) process.env.MINIFLARE_WORKERD_PATH ??= require('workerd').default.replace(`app.asar${path.sep}`, `app.asar.unpacked${path.sep}`);
       const { Miniflare, supportedCompatibilityDate } = await import('miniflare');
-      const h = await host.startHost({ dir: path.join(app.getPath('userData'), 'Private server'), relayScript, Miniflare, compatibilityDate: supportedCompatibilityDate });
-      const tell = () => privateTell({ status: 'hosting', port: h.port, max: h.max, players: h.players(), addresses: lanAddresses() });
-      priv = { url: h.url, stop: h.stop, timer: setInterval(tell, 5000) };
+      const h = await host.startHost({ dir: path.join(app.getPath('userData'), 'Private server'), relayScript, Miniflare, compatibilityDate: supportedCompatibilityDate, name: worldName });
+      if (privState.status !== 'starting') { await h.stop().catch(() => {}); return; }   // cancelled while starting
+      privState = { status: 'hosting', mode: 'host', name: worldName, host: '127.0.0.1', port: h.port, max: h.max, players: h.players(), error: '' };
+      const tell = () => {
+        privState.players = h.players();
+        privateTell({ status: 'hosting', port: h.port, max: h.max, players: privState.players, addresses: lanAddresses() });
+      };
+      priv = { url: h.url, stop: h.stop, players: h.players, timer: setInterval(tell, 5000) };
       tell();
     } else {
-      const where = host.parseAddress(arg);
-      if (!where) { privateTell({ status: 'failed', error: 'Type the address your friend gave you, like 192.168.1.20:7777.' }); return; }
+      const addrInput = typeof arg === 'object' && arg ? `${arg.host ?? ''}:${arg.port ?? 7777}` : arg;
+      const where = host.parseAddress(addrInput);
+      if (!where) {
+        const error = 'Type the address your friend gave you, like 192.168.1.20:7777.';
+        privState = { status: 'failed', mode: null, name: '', host: '', port: 7777, max: 10, players: 0, error };
+        privateTell({ status: 'failed', error });
+        return;
+      }
       const address = `${where.host}:${where.port}`;
+      privState = { status: 'joining', mode: 'join', name: String(arg?.name || where.host), host: where.host, port: where.port, max: 10, players: 0, error: '' };
       privateTell({ status: 'joining', address });
       const b = await host.startBridge(where);
       const info = await host.probe(b.url);
-      if (!info) { await b.stop(); privateTell({ status: 'failed', error: `No private server answered at ${address}. Check the address, and that your friend is hosting.` }); return; }
-      if (info.players >= info.max) { await b.stop(); privateTell({ status: 'failed', error: `${address} is full (${info.max} players).` }); return; }
-      priv = { url: b.url, stop: b.stop, timer: null };
+      if (!info) {
+        await b.stop();
+        const error = `No private server answered at ${address}. Check the address, and that your friend is hosting.`;
+        privState = { status: 'failed', mode: null, name: '', host: '', port: 7777, max: 10, players: 0, error };
+        privateTell({ status: 'failed', error });
+        return;
+      }
+      if (info.players >= info.max) {
+        await b.stop();
+        const error = `${address} is full (${info.max} players).`;
+        privState = { status: 'failed', mode: null, name: '', host: '', port: 7777, max: 10, players: 0, error };
+        privateTell({ status: 'failed', error });
+        return;
+      }
+      privState = {
+        status: 'joined',
+        mode: 'join',
+        name: String(arg?.name || info.name || where.host).slice(0, 48),
+        host: where.host,
+        port: where.port,
+        max: Number(info.max) || 10,
+        players: Number(info.players) || 0,
+        error: '',
+      };
+      priv = { url: b.url, stop: b.stop, players: null, timer: null };
       privateTell({ status: 'joined', address });
     }
   } catch (e) {
     console.warn('[private] could not start:', e);
     await privateStop();
-    privateTell({ status: 'failed', error: e?.code === 'EADDRINUSE' ? 'Port 7777 is already in use on this PC. Is another server running?' : `Could not start: ${e?.message ?? e}` });
+    const error = e?.code === 'EADDRINUSE' ? 'Port 7777 is already in use on this PC. Is another server running?' : `Could not start: ${e?.message ?? e}`;
+    privState = { status: 'failed', mode: null, name: '', host: '', port: 7777, max: 10, players: 0, error };
+    privateTell({ status: 'failed', error });
   }
 }
-app.on('will-quit', () => { stopLauncherLanFinder(); void privateStop(); });
-// the game page asks once, as it boots (app/preload.cjs): the address its online play goes to, or null for the main servers
+app.on('will-quit', () => { stopLanFinderNow(); void privateStop(); });
+// the game page asks as it boots (app/preload.cjs) and when switching LAN worlds in-game: the address its online play goes to, or null
 ipcMain.on('dagger:private-server', (e) => { e.returnValue = priv ? { url: priv.url } : null; });
+const isGameSender = (e) => !gameWindow || gameWindow.isDestroyed() || e.sender === gameWindow.webContents;
+ipcMain.on('dagger:lan-state', (e) => { e.returnValue = isGameSender(e) ? lanStateSnapshot() : null; });
+ipcMain.on('dagger:lan-find', (e, on) => {
+  if (!isGameSender(e)) return;
+  lanFinderWanted.game = !!on;
+  syncLanFinder();
+});
+ipcMain.on('dagger:lan-host', (e, name) => {
+  if (!isGameSender(e)) { e.returnValue = { error: 'Unauthorized' }; return; }
+  const worldName = String(name || defaultWorldName()).trim().slice(0, 48) || defaultWorldName();
+  const start = async () => {
+    if (priv) await privateStop();
+    await privateAct('private-host', { name: worldName });
+  };
+  privState = { status: 'starting', mode: 'host', name: worldName, host: '127.0.0.1', port: 7777, max: 10, players: 0, error: '' };
+  syncLanFinder();
+  void start();
+  e.returnValue = lanStateSnapshot().status;
+});
+ipcMain.handle('dagger:lan-join', async (e, req) => {
+  if (!isGameSender(e)) return { ok: false, url: null, error: 'Unauthorized' };
+  if (priv) await privateStop();
+  await privateAct('private-join', { host: req?.host, port: req?.port, name: req?.name });
+  return { ok: !!priv && privState.status === 'joined', url: priv?.url ?? null, error: privState.error || '' };
+});
+ipcMain.handle('dagger:lan-ask', async (e, req) => {
+  if (!isGameSender(e)) return null;
+  try {
+    const host = await privateHost();
+    const card = await host.probeHost(req?.host, Number(req?.port) || 7777, 2000);
+    return card ? { name: card.name, port: card.port, state: { players: card.players, max: card.max } } : null;
+  } catch {
+    return null;
+  }
+});
+ipcMain.on('dagger:lan-leave', (e) => {
+  if (!isGameSender(e)) { e.returnValue = false; return; }
+  void privateAct('private-stop');
+  e.returnValue = true;
+});
 
 // The preload asks for its storage root synchronously at page boot -
 // storage must exist before the first module reads a setting.

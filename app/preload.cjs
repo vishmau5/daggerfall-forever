@@ -108,6 +108,16 @@ contextBridge.exposeInMainWorld('daggerShell', {
   // The private server the launcher hosts or joined - { url } - or null for the main servers. Read once
   // here, before any game script: a local character loaded this run plays online there (src/net/privateServer.js)
   privateServer: ipcRenderer.sendSync('dagger:private-server'),
+  // Cross-platform PC <-> Android LAN/Co-op bridge for the in-game Main Menu Play LAN screen (src/ui/lanPane.js)
+  lan: {
+    serverUrl: () => ipcRenderer.sendSync('dagger:private-server')?.url ?? null,
+    state: () => ipcRenderer.sendSync('dagger:lan-state'),
+    find: (on) => ipcRenderer.send('dagger:lan-find', !!on),
+    ask: (host, port) => ipcRenderer.invoke('dagger:lan-ask', { host, port }),
+    host: (name) => ipcRenderer.sendSync('dagger:lan-host', name),
+    join: (host, port, name) => ipcRenderer.invoke('dagger:lan-join', { host, port, name }),
+    leave: () => ipcRenderer.sendSync('dagger:lan-leave'),
+  },
   storage: {
     length: () => store.length(),
     key: (i) => store.key(i),

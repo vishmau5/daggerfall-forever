@@ -59,4 +59,4 @@ jobs:
           gh release delete windows-build -y --cleanup-tag || true
           gh release create windows-build app/release/*.exe \
             --title "Windows build" \
-            --notes "Built from ${GITHUB_SHA::7} by run ${GITHUB_RUN_NUMBER}. Includes cross-platform PC <-> Android LAN/Co-op multiplayer, Aetherium Circuits, NPC Farming, and Soldier Patrols."
+            --notes "Built from ${GITHUB_SHA::7} by run ${GITHUB_RUN_NUMBER}. Full PC Desktop build with cross-platform PC <-> Android LAN/Co-op multiplayer (Launcher & in-game Play LAN with UDP + TCP subnet discovery), Roads/Squad/Townspeople, Story Scenes & Sagas, Beaten Not Dead, Aetherium Circuits, NPC Farming, and Soldier Patrols."

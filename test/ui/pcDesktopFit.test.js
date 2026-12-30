@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 import { isTouchDevice } from '../../src/ui/touch/touchDevice.js';
 import { attachTouch } from '../../src/ui/touch/touch.js';
-import { installPcDesktopFit, PC_FIT_STYLE_ID } from '../../src/ui/pcDesktopStyle.js';
+import { installPcDesktopFit, installPcLanBridge, PC_FIT_STYLE_ID } from '../../src/ui/pcDesktopStyle.js';
 import { createCommandBar } from '../../src/ui/commandBar.js';
 import { createDwemerBar } from '../../src/ui/dwemerBar.js';
 import { createToolStrip } from '../../src/ui/toolStrip.js';
@@ -172,5 +172,60 @@ describe('PC Desktop UI & Control Fit (Touch Removal on PC Port)', () => {
     assert.equal(toolUsed, 1);
     win.dispatchKey('Escape');
     assert.equal(strip.up, false);
+  });
+
+  it('installs window.__dffLan PC cross-play bridge over daggerShell.lan only on PC, never on Android', async () => {
+    const androidWin = { DffAndroid: {}, daggerShell: { lan: {} } };
+    assert.equal(installPcLanBridge(androidWin), false);
+    assert.equal(androidWin.__dffLan, undefined);
+
+    let liveUrl = null;
+    let finding = false;
+    let currentMode = null;
+    const pcWin = {
+      daggerShell: {
+        lan: {
+          serverUrl: () => liveUrl,
+          state: () => ({
+            mode: currentMode,
+            status: { open: !!currentMode, ready: true, name: 'PC Keep', port: 7777, error: '', ips: ['192.168.1.20'], state: { players: 1, max: 10 } },
+            worlds: [{ host: '192.168.1.55', card: { name: 'Android World', port: 7777, state: { players: 1, max: 10 } } }],
+            serverUrl: liveUrl,
+            hostName: 'PC',
+          }),
+          find: (on) => { finding = on; },
+          ask: async () => ({ name: 'Android World', port: 7777, state: { players: 1, max: 10 } }),
+          host: (name) => {
+            currentMode = { mode: 'host', name };
+            liveUrl = 'ws://127.0.0.1:7777';
+            return { open: true, ready: false, name, port: 7777, error: '', ips: ['192.168.1.20'], state: { players: 0, max: 10 } };
+          },
+          join: async (host, port, name) => {
+            currentMode = { mode: 'join', host, port, name };
+            liveUrl = 'ws://127.0.0.1:54321';
+            return { ok: true, url: liveUrl };
+          },
+          leave: () => {
+            currentMode = null;
+            liveUrl = null;
+            return true;
+          },
+        },
+      },
+    };
+    assert.equal(installPcLanBridge(pcWin), true);
+    assert.ok(pcWin.__dffLan);
+    pcWin.__dffLan.find(true);
+    assert.equal(finding, true);
+    assert.equal(pcWin.__dffLan.list()[0].card.name, 'Android World');
+    pcWin.__dffLan.host('PC Keep');
+    assert.equal(pcWin.__dffPrivateServer, 'ws://127.0.0.1:7777');
+    assert.equal(pcWin.__dffLan.mode().mode, 'host');
+    const joined = await pcWin.__dffLan.join('192.168.1.55', 7777, 'Android World');
+    assert.equal(joined, true);
+    assert.equal(pcWin.__dffPrivateServer, 'ws://127.0.0.1:54321');
+    pcWin.__dffLan.leave();
+    assert.equal(pcWin.__dffPrivateServer, null);
+    assert.equal(pcWin.__dffLan.mode(), null);
   });
 });

@@ -67,7 +67,13 @@ export function tokenMinter(privateKey, { now = () => Date.now() } = {}) {
   };
 }
 
-const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Private-Network': 'true',
+  'Cache-Control': 'no-store',
+};
 const send = (res, status, body) => { res.writeHead(status, { 'Content-Type': 'application/json', ...cors }); res.end(JSON.stringify(body)); };
 const addrOf = (sock) => String(sock.remoteAddress ?? '').replace(/^::ffff:/, '');
 
@@ -237,15 +243,86 @@ export function startLanAnnouncer({ name, port = PRIVATE_PORT, players = () => 0
   };
 }
 
+/** Check whether an IPv4 string is RFC1918 site-local (matching Java InetAddress.isSiteLocalAddress). */
+function isSiteLocalIpv4(addr) {
+  const parts = String(addr ?? '').split('.').map(Number);
+  if (parts.length !== 4 || !parts.every((n) => Number.isInteger(n) && n >= 0 && n <= 255)) return false;
+  if (parts[0] === 10) return true;
+  if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true;
+  if (parts[0] === 192 && parts[1] === 168) return true;
+  return false;
+}
+
+/** Enumerate /24 site-local neighbour IPv4s on active Wi-Fi/LAN adapters (matches Android LanServer.neighbours). */
+export function subnetNeighbours(interfaces = os.networkInterfaces(), limit = 1024) {
+  const seen = new Set();
+  const mine = new Set();
+  const prefixes = [];
+  try {
+    for (const list of Object.values(interfaces ?? {})) {
+      for (const n of list ?? []) {
+        if (!n || n.family !== 'IPv4' || n.internal || !isSiteLocalIpv4(n.address)) continue;
+        mine.add(n.address);
+        const p = n.address.split('.');
+        const prefix = `${p[0]}.${p[1]}.${p[2]}`;
+        if (!seen.has(prefix)) {
+          seen.add(prefix);
+          prefixes.push(prefix);
+        }
+      }
+    }
+  } catch { /* ignore */ }
+  const out = [];
+  for (const prefix of prefixes) {
+    for (let i = 1; i < 255 && out.length < limit; i++) {
+      const ip = `${prefix}.${i}`;
+      if (!mine.has(ip)) out.push(ip);
+    }
+  }
+  return out;
+}
+
+/** Ask a specific host's /private/info over HTTP and normalize it into the cross-platform LAN world card. */
+export async function probeHost(host, port = PRIVATE_PORT, ms = 1200) {
+  const cleanHost = String(host ?? '').replace(/^::ffff:/, '').trim();
+  const safePort = Number.isInteger(port) && port >= 1 && port <= 65535 ? port : PRIVATE_PORT;
+  if (!cleanHost) return null;
+  const hostPart = cleanHost.includes(':') && !cleanHost.startsWith('[') ? `[${cleanHost}]` : cleanHost;
+  try {
+    const res = await fetch(`http://${hostPart}:${safePort}/private/info`, { signal: AbortSignal.timeout(ms) });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data || typeof data.max !== 'number') return null;
+    const players = Math.max(0, Math.floor(Number(data.players) || 0));
+    const max = Math.max(PLAYERS_MIN, Math.min(PLAYERS_MAX, Math.floor(Number(data.max) || PLAYERS_MAX)));
+    const name = typeof data.name === 'string' && data.name.trim() ? data.name.trim().slice(0, 48) : cleanHost;
+    return { host: cleanHost, port: safePort, name, players, max };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Discover open Daggerfall Ultimate worlds hosted by Android phones or desktop PCs on the local network.
- * @param {{ onChange?: (worlds: any[]) => void, findPort?: number }} [opts]
+ * Combines fast UDP broadcasts/probes (port 7778) with a bounded TCP /private/info subnet sweep fallback
+ * for routers and mobile hotspots that block UDP broadcast packets (matching Android LanServer.Finder).
+ * @param {{ onChange?: (worlds: any[]) => void, findPort?: number, sweep?: boolean, sweepPort?: number, sweepTimeoutMs?: number, sweepConcurrency?: number }} [opts]
  */
-export function startLanFinder({ onChange = () => {}, findPort = LAN_FIND_PORT } = {}) {
+export function startLanFinder({
+  onChange = () => {},
+  findPort = LAN_FIND_PORT,
+  sweep = true,
+  sweepPort = PRIVATE_PORT,
+  sweepTimeoutMs = 450,
+  sweepConcurrency = 24,
+} = {}) {
   const GONE_MS = 8000;
+  const SWEPT_GONE_MS = 25000;
   const found = new Map();
   let closed = false;
   let timer = null;
+  let sweepTimer = null;
+  let sweeping = false;
   let sock = null;
   let lastKey = '';
 
@@ -254,7 +331,8 @@ export function startLanFinder({ onChange = () => {}, findPort = LAN_FIND_PORT }
     const { mine } = ipv4Targets();
     const out = [];
     for (const [k, entry] of found) {
-      if (now - entry.at > GONE_MS || mine.has(entry.world.host)) {
+      const ttl = entry.how === 'swept' ? SWEPT_GONE_MS : GONE_MS;
+      if (now - entry.at > ttl || mine.has(entry.world.host)) {
         found.delete(k);
         continue;
       }
@@ -273,6 +351,12 @@ export function startLanFinder({ onChange = () => {}, findPort = LAN_FIND_PORT }
     }
   };
 
+  const record = (w, how) => {
+    if (!w || closed) return;
+    found.set(`${w.host}:${w.port}`, { world: w, at: Date.now(), how });
+    emit();
+  };
+
   const probeAll = () => {
     if (closed || !sock) return;
     const ask = Buffer.from(LAN_ASK, 'utf8');
@@ -284,15 +368,36 @@ export function startLanFinder({ onChange = () => {}, findPort = LAN_FIND_PORT }
     emit();
   };
 
+  const runSweep = async () => {
+    if (closed || !sweep || sweeping) return;
+    const hasSwept = [...found.values()].some((e) => e.how === 'swept');
+    if (found.size > 0 && !hasSwept) return;
+    sweeping = true;
+    try {
+      const todo = subnetNeighbours();
+      let idx = 0;
+      const workers = Math.max(1, Math.min(sweepConcurrency, todo.length));
+      await Promise.all(Array.from({ length: workers }, async () => {
+        while (!closed) {
+          const i = idx++;
+          if (i >= todo.length) return;
+          const card = await probeHost(todo[i], sweepPort, sweepTimeoutMs);
+          if (card && !closed) record(card, 'swept');
+        }
+      }));
+    } finally {
+      sweeping = false;
+      if (!closed) emit();
+    }
+  };
+
   try {
     sock = dgram.createSocket({ type: 'udp4', reuseAddr: true });
     sock.on('error', () => { /* non-fatal */ });
     sock.on('message', (msg, rinfo) => {
       if (closed) return;
       const w = parseLanAnnouncement(msg.toString('utf8'), rinfo.address);
-      if (!w) return;
-      found.set(`${w.host}:${w.port}`, { world: w, at: Date.now() });
-      emit();
+      if (w) record(w, 'heard');
     });
     sock.bind(findPort, () => {
       if (closed || !sock) return;
@@ -305,12 +410,24 @@ export function startLanFinder({ onChange = () => {}, findPort = LAN_FIND_PORT }
     sock = null;
   }
 
+  if (sweep) {
+    sweepTimer = setTimeout(() => {
+      if (closed) return;
+      void runSweep();
+      sweepTimer = setInterval(() => { void runSweep(); }, 10000);
+      sweepTimer.unref?.();
+    }, 2500);
+    sweepTimer.unref?.();
+  }
+
   return {
     list: snapshot,
     stop: () => {
       closed = true;
       if (timer) clearInterval(timer);
+      if (sweepTimer) { clearTimeout(sweepTimer); clearInterval(sweepTimer); }
       timer = null;
+      sweepTimer = null;
       found.clear();
       try { sock?.close(); } catch { /* already closed */ }
       sock = null;

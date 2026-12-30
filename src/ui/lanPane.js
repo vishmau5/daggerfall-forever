@@ -70,7 +70,20 @@ export function drawLanPane(body, { el, acts, go, render, isCurrent, saved }) {
     row.append(input, b);
     return row;
   };
-  const join = (host, port, name) => { if (!L.join(host, port, name)) said = t('menu.lan.noWay', 'Could not reach that world. Try again.'); render(); };
+  let joining = false;
+  const join = async (host, port, name) => {
+    if (joining) return;
+    joining = true;
+    try {
+      const ok = await L.join(host, port, name);
+      if (!ok) said = t('menu.lan.noWay', 'Could not reach that world. Try again.');
+    } catch {
+      said = t('menu.lan.noWay', 'Could not reach that world. Try again.');
+    } finally {
+      joining = false;
+      render();
+    }
+  };
 
   let tick = () => {};
   if (now) {
@@ -107,12 +120,16 @@ export function drawLanPane(body, { el, acts, go, render, isCurrent, saved }) {
     }));
     const j = el('div', 'card'), list = el('div'), note = el('p', 'meta', '');
     j.append(el('h3', null, t('menu.lan.join', 'Join')), note, list);
-    j.append(field('', t('menu.lan.address', 'Or type an address'), t('menu.lan.join', 'Join'), (text) => {
-      const m = /^(?:wss?:\/\/)?([A-Za-z0-9.-]+)(?::(\d{1,5}))?\/?$/.exec(text);
+    j.append(field('', t('menu.lan.address', 'Or type an address'), t('menu.lan.join', 'Join'), async (text) => {
+      const cleaned = text.replace(/^(?:wss?|https?):\/\//, '').replace(/\/.*$/, '');
+      const m = /^\[([0-9a-fA-F:.]+)\](?::(\d{1,5}))?$/.exec(cleaned) ?? /^([A-Za-z0-9.-]+)(?::(\d{1,5}))?$/.exec(cleaned);
       if (!m) { say.textContent = t('menu.lan.badAddress', 'That does not look like an address, such as 192.168.43.1.'); return; }
-      const card = L.ask(m[1], Number(m[2]) || 7777);
+      const port = m[2] ? Number(m[2]) : 7777;
+      if (!(port >= 1 && port <= 65535)) { say.textContent = t('menu.lan.badAddress', 'That does not look like an address, such as 192.168.43.1.'); return; }
+      say.textContent = t('menu.lan.looking', 'Looking for worlds on this Wi-Fi...');
+      const card = await L.ask(m[1], port);
       if (!card) { say.textContent = t('menu.lan.noAnswer', 'No world answers at {ip}. Is the host\'s game open on screen, on the same Wi-Fi?', { ip: m[1] }); return; }
-      join(m[1], Number(m[2]) || 7777, card.name || m[1]);
+      await join(m[1], port, card.name || m[1]);
     }));
     two.append(j, h);
     body.append(two, say);

@@ -15,6 +15,8 @@ import {
   formatLanAnnouncement,
   parseLanAnnouncement,
   startLanAnnouncer,
+  probeHost,
+  subnetNeighbours,
 } from '../../app/lib/privateHost.mjs';
 import dgram from 'node:dgram';
 import { privateServer, privateMinter, privateSubject, startPrivateRun } from '../../src/net/privateServer.js';
@@ -155,4 +157,40 @@ test('cross-platform UDP LAN discovery matches Android LanServer DFULAN1 format 
     ann.stop();
     cli.close();
   }
+});
+
+test('cross-platform HTTP probeHost, PNA headers, subnetNeighbours, and live PC lan.serverUrl', async () => {
+  const { kp } = await keys();
+  const { server } = frontServer({ relayPort: 1, mint: tokenMinter(kp.privateKey), maxPlayers: 6, name: 'Crossplay Hall' });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/private/info`);
+    assert.equal(res.headers.get('access-control-allow-private-network'), 'true');
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    const card = await probeHost('127.0.0.1', port, 1500);
+    assert.deepEqual(card, { host: '127.0.0.1', port, name: 'Crossplay Hall', players: 0, max: 6 });
+  } finally {
+    server.close();
+  }
+
+  const ips = subnetNeighbours({
+    wlan0: [{ family: 'IPv4', internal: false, address: '192.168.43.10' }],
+    lo: [{ family: 'IPv4', internal: true, address: '127.0.0.1' }],
+    pub: [{ family: 'IPv4', internal: false, address: '8.8.8.8' }],
+  });
+  assert.equal(ips.length, 253);
+  assert.equal(ips.includes('192.168.43.1'), true);
+  assert.equal(ips.includes('192.168.43.10'), false, 'never sweeps own IP');
+  assert.equal(ips.includes('8.8.8.1'), false, 'never sweeps public IPs');
+
+  // Live lan.serverUrl overrides stale preload privateServer snapshot (including null after leaving co-op)
+  assert.deepEqual(
+    privateServer({ privateServer: null, lan: { serverUrl: () => 'ws://127.0.0.1:7777' } }),
+    { url: 'ws://127.0.0.1:7777' },
+  );
+  assert.equal(
+    privateServer({ privateServer: { url: 'ws://127.0.0.1:7777' }, lan: { serverUrl: () => null } }),
+    null,
+  );
 });
