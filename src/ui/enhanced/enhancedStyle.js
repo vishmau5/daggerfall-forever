@@ -4120,6 +4120,19 @@ ${paceControlsCss('tview')}
   .hud-stat { gap: 6px 10px; }
 }
 
+/* THE STRIP (Daggerfall Ultimate): on a phone held sideways the corner is one line over the vitals (ui/enhanced/enhancedHud.js setStrip) */
+.hud .hud-quick.hud-oneline { position: relative; left: auto; bottom: auto; transform: none; padding: 0; order: 1; flex-direction: row; align-items: center; justify-content: center;
+  gap: 8px; white-space: nowrap; }
+.hud-oneline .hud-stat { margin: 0; gap: 0 8px; }
+.hud-oneline .hst-foot { letter-spacing: 0; padding: 1px 1px 1px 2px; }
+.hud-oneline .hud-qcap { flex-wrap: nowrap; max-width: none; min-height: 28px; }
+.hud-oneline .hud-temp { gap: 5px; padding: 2px 8px 2px 5px; }
+.hud-oneline .hud-temp:not([data-level="ok"]) .hud-tempword { display: inline; }
+.hud-oneline .hud-temp:not([data-level="ok"]) .hud-tempscale { display: block; }
+.hud-oneline:not([data-tight="0"]) .hud-temp .hud-tempscale, .hud-oneline[data-tight="2"] .hud-temp .hud-tempword { display: none; }
+.hud-oneline .hud-adv { position: relative; left: auto; right: auto; top: auto; transform: none; visibility: visible; }
+.hud-lined .hud-renown:not(.on):not([data-hm-dummy]):not([data-hm-edit]) { display: none !important; }
+
 /* FONT1: THE MID-SCREEN LABEL - DaggerfallHUD's OTHER text surface
    (AUDIT 64 F34, ui/midScreenText.js): one centred line that replaces
    itself, where the mode word and every "You are too far away" is
