@@ -237,3 +237,4 @@ yarn-error.log*
 /sagas.mjs
 /beaten.mjs
 /scenes.mjs
+/friends.mjs
