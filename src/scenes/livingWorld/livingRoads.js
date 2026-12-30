@@ -89,6 +89,7 @@ export const ABREAST_EASE_N = 240;
 export function partyLabel(trip, home = '', beset = '') {
   const to = trip.to?.name ?? '';
   const n = trip.party?.length ?? 1;
+  if (trip.title) return `${trip.title.charAt(0).toUpperCase()}${trip.title.slice(1)}${to ? `, to ${to}` : ''}`;   // GANGS
   const bound = ROAD_LABELS[trip.kind]?.(n) ?? (trip.kind === 'merchant' ? 'Caravan' : trip.kind === 'pilgrim' ? (n > 1 ? 'Pilgrims' : 'Pilgrim')
     : trip.kind === 'courier' ? 'Courier' : trip.kind === 'adventurer' ? (n > 1 ? 'Adventurers' : 'Adventurer') : (n > 1 ? 'Travellers' : 'Pedlar'));
   if (trip.company) return beset ? `${trip.company.name} beset by ${beset}` : to ? `${trip.company.name}, to ${to}` : trip.company.name;   // LW13: a company by its name
@@ -341,6 +342,7 @@ export function partyPlaces(trip, at, ring = null, lane = 0) {
  *   slay?: (res: any, t: number, seen: boolean) => void,
  *   stands?: ReturnType<typeof import('../roadStands.js').createRoadStands> | null,
  *   teams?: ReturnType<typeof import('../../world/road/roadTeams.js').createRoadTeams> | null,
+ *   bands?: ReturnType<typeof import('../roadBandsHost.js').createRoadBands> | null,
  *   robbed?: (tripId: string) => (number | null), unheard?: (t: number) => any, heard?: (band: any) => any,
  * }} deps - `here` the player's native place (null: nowhere on the map - indoors, underground); `baseRate` the clock's
  *   minutes a real second at the walking pace's own rate (the rounds' and the lines' beat on the clock); `foeName` a
@@ -394,6 +396,7 @@ export function createLivingRoads(deps) {
       const rs = remainsOfTown(town, s.px, s.py, t, deps.world, o, ROADS_VIEW_PX);
       if (rs) for (const r of rs) s.remains.push(r);
     }
+    if (s.i >= s.towns.length && deps.bands) for (const p of deps.bands.near(s.px, s.py, t, ROADS_VIEW_PX)) s.parties.push(p);   // GANGS (Daggerfall Ultimate): the gangs and the armies, by the same road
     if (s.i >= s.towns.length) { parties = s.parties; remains = s.remains; readAt = [s.px, s.py]; sweep = null; }
   }
 
@@ -545,6 +548,7 @@ export function createLivingRoads(deps) {
         }
       }
       deps.stands.frame(cands, here, t, { dt, ground: !overworld });
+      deps.bands?.standing(deps.stands.stands().filter((/** @type {any} */ s) => s.rec && s.res.quiet).map((/** @type {any} */ s) => s.res.id));
     }
     if (here) {
       for (const { p, at, fight, live, allies, peerLive, places, fire, stood } of drawn) {
@@ -555,11 +559,12 @@ export function createLivingRoads(deps) {
         for (const m of places) {
           if (allies?.has(m.res.id)) continue;
           if (peerLive && m.res.cls != null) continue;
+          if (m.res.quiet && deps.bands?.elsewhere(m.res.id)) continue;   // GANGS: a friend stands this one
           if (deps.stands?.stood(m.res.id)) continue;   // LW7b: a body of the pool's now
           const distM = Math.hypot(m.x - here.x, m.z - here.z) / NATIVE_PER_M;
           if (distM > reach) continue;
           if (fight) busy.add(m.res.id);
-          list.push({ key: m.res.id, res: m.res, feet: deps.sceneOf(m.x, m.z), yaw: m.yaw, moving: m.moving, distM, striking: fight && m.res.cls != null && strikesNow(m.res.id) });
+          list.push({ key: m.res.id, res: m.res, feet: deps.sceneOf(m.x, m.z), yaw: m.yaw, moving: m.moving, distM, striking: fight && m.res.cls != null && strikesNow(m.res.id), ...(m.res.quiet ? { talk: false } : {}) });
         }
         if (fight && !live && !peerLive) {
           for (const f of foePlaces(p.trip, at, stood)) {
@@ -659,7 +664,7 @@ export function createLivingRoads(deps) {
     const walking = [];
     for (const p of parties) {
       const at = walkingAt(p.trip, t);
-      if (at) walking.push({ trip: p.trip, at });
+      if (at && !p.trip.quiet) walking.push({ trip: p.trip, at });
     }
     for (const pair of passingPairs(walking, t)) {
       const k = passingLine(pair, t, lineMin);
@@ -670,7 +675,7 @@ export function createLivingRoads(deps) {
       if (b && near(b.person) && !greetings.some((g) => g.id === who.id)) out.push({ person: b.person, text: fillLine(pair.script[k], { foe }), kind: /** @type {'talk'} */ ('talk') });
     }
     for (const p of parties) {
-      if (p.trip.party.length < 2) continue;
+      if (p.trip.party.length < 2 || p.trip.quiet) continue;
       const at = partyAt(p.trip, t);
       if ((at.phase !== 'out' && at.phase !== 'back') || at.halt) continue;   // LW4: a party beset has other things to do
       const round = Math.floor(t / roundMin);
@@ -702,7 +707,7 @@ export function createLivingRoads(deps) {
       const foes = at.fight ? p.trip.enc?.foes ?? [] : [];
       const beset = foes.length ? (p.trip.enc?.bandName ?? deps.foeName?.(foes[0], foes.length) ?? 'foes') : '';   // LW12: a band by its name   // LW4: what besets it, while it does
       out.push({ key: `party:${p.trip.id}`, at: deps.sceneOf(/** @type {number} */ (at.x), /** @type {number} */ (at.z)), label: partyLabel({ ...p.trip, party: members, robbed: deps.robbed?.(p.trip.id) != null }, '', beset),
-        kind: `${p.trip.kind === 'merchant' ? 'wayfarer caravan' : 'wayfarer'}${beset ? ' fight' : ''}`, trip: p.trip });
+        kind: `${p.trip.kind === 'merchant' || p.trip.army ? 'wayfarer caravan' : 'wayfarer'}${beset ? ' fight' : ''}`, trip: p.trip });
     }
     return out;
   }

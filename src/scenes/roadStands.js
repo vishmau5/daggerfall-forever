@@ -55,6 +55,8 @@ export const FIGHT_NEAR_M = 30;
  *   say?: (text: string) => void,
  *   door?: any,
  *   wanted?: (res: any, trip: any) => (string | null),
+ *   raider?: (res: any, trip: any, far: number) => ({ say: string } | null),
+ *   fell?: (res: any, trip: any, t: number, mine: boolean) => boolean,
  * }} deps - `ready()` whether a body can be stood now (on foot in the open world, nothing loading); `slay`/`killed`/`died` the
  *   host's hand turns (the player's, another hand's, at the player's side); `fighting()` whether a foe is on the player near; `door` the roads' handle each body carries; LW9
  *   `wanted(res, trip)` - a patrol's knight before a player wanted in its region: its halt, said as it draws (null: no)
@@ -79,7 +81,7 @@ export function createRoadStands(deps) {
   }
 
   /** Stand a member: a foe (they draw on the player) or a friend (at the player's side), where they walked. */
-  function stand(c, kind, halt = null) {
+  function stand(c, kind, halt = null, hush = false) {
     /** @type {{ res: any, trip: any, kind: 'foe'|'friend', at: { x: number, z: number }, rec: any, calm: number, failed: boolean }} */
     const s = { res: c.res, trip: c.trip, kind, at: { x: c.x, z: c.z }, rec: null, calm: 0, failed: false };
     stands.set(c.res.id, s);
@@ -117,6 +119,7 @@ export function createRoadStands(deps) {
       })
       .catch(fail);
     const first = firstNameOf(c.res.name);
+    if (hush && !halt) return;
     deps.say?.(
       halt ? `${first}: "${halt}"` : kind === 'foe' ? `${first} draws on you!` : `${first} comes to your side.`,
     );
@@ -143,6 +146,11 @@ export function createRoadStands(deps) {
           const distM = Math.hypot(c.x - here.x, c.z - here.z) / NATIVE_PER_M;
           const standing = rel.standing(c.res.id, day);
           const halt = distM <= DRAW_M ? (deps.wanted?.(c.res, c.trip) ?? null) : null; // LW9: the law beyond the walls
+          const raid = c.res.quiet ? (distM <= DRAW_M ? deps.raider?.(c.res, c.trip, distM) : null) : null; // GANGS (Daggerfall Ultimate): outlaws and an enemy's soldiers
+          if (c.res.quiet) {
+            if (raid) stand(c, 'foe', raid.say, true);
+            continue;
+          }
           if ((standing === 'hostile' || halt) && distM <= DRAW_M) stand(c, 'foe', halt);
           else if (standing === 'friend' && fight && distM <= HELP_M) stand(c, 'friend');
         }
@@ -152,6 +160,10 @@ export function createRoadStands(deps) {
         // here too, never a slaying (a crime the caravan reports) nor a death at the player's side
         if (s.rec?.dead && !killed(s.rec)) {
           stands.delete(id);
+          continue;
+        }
+        if (s.rec?.dead && deps.fell?.(s.res, s.trip, t, s.rec.killedBy === 'player')) {
+          stands.delete(id); // GANGS: nobody's murder
           continue;
         }
         if (s.rec?.dead) {

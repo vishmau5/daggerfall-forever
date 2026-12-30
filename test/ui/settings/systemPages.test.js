@@ -11,7 +11,7 @@ const doc = /** @type {any} */ ({ createElement: () => ({ kids: [], append(/** @
 
 test('SYSTEM PAGES: the two are in the System list, each with switches and buttons of its own', () => {
   const ids = SYSTEM_PANES.map(([id]) => id);
-  assert.deepEqual(ids.slice(3, 10), ['town', 'transport', 'build', 'tactical', 'command', 'dwemer', 'settings']);
+  assert.deepEqual(ids.slice(3, 11), ['town', 'transport', 'build', 'tactical', 'command', 'dwemer', 'squad', 'settings']);
   for (const id of ['town', 'transport']) {
     assert.ok(CATEGORIES.find((c) => c.id === id)?.sections.some((s) => s.items.length), id);
     assert.ok(/** @type {any} */ (TAB_ACTS)[id]().length, id);

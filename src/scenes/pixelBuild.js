@@ -1028,6 +1028,7 @@ export function createPixelBuild(host) {
           // stands empty of them, living or dead
           holderOf: (res, day) => (host.legacyHost?.holdsResident(res.id) ? null : livingPlaceOf(res, livingCycleOf(res, day)).holder), deadAt: livingDeadAt, slay: livingSlay, killed: livingKilled,   // WATCH-FIX: one of the watch another hand cut down
           legalStanding: (region) => ({ rep: legalRepOf(playerEntity, region), known: knownCriminal(playerEntity, region, { ownNow: ownMinutes(), worldNow: trustedWorldMinutes() }) }),   // WATCH-KNOWS: the watch's word by the law
+          mind: (row, town, dt) => host.streetMind?.will(row, town, dt) ?? null, mindLines: (town) => host.streetMind?.lines(town) ?? null,   // THE STREET'S MIND (Daggerfall Ultimate)
           dangers: () => host.livingDangers(px, py, locOrigin),   // WATCH-PROTECTS: the monsters its people run from
           sees: (a, b) => {
             const tr = host.state.pixelTranslation(px, py);

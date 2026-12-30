@@ -10,6 +10,7 @@ import { MOBILE_TYPES as M } from '../../characters/mobile/mobileTypes.js';
 import { COMPANION_SLOTS, companionsWithYou, registerCompanionCount, registerCompanionRoster } from '../companionSlots.js';
 import { coopHas, coopOnJoin, coopOnWord, coopSend } from '../online/coopBus.js';
 import { createCreatorBar } from '../../ui/creatorBar.js';
+import { SQUAD_SLOTS } from '../squad/squadLaw.js';
 
 export const CREW_KEY = 'made:', FOLK_KEY = 'madefolk:';
 export const isMadeKey = (/** @type {any} */ k) => typeof k === 'string' && (k.startsWith(CREW_KEY) || k.startsWith(FOLK_KEY));
@@ -117,7 +118,7 @@ export function createCreatorDesk(o) {
   function call(/** @type {any} */ c) {
     if (c.st === 'with' || c.st === 'wait') return true;
     if (c.st === 'rest') { say(t('dff.make.resting', '{name} is still recovering.', { name: c.name })); return false; }
-    if (companionsWithYou() >= COMPANION_SLOTS) { say(t('dff.make.slots', '{n} companions already walk with you. Send one home first.', { n: COMPANION_SLOTS })); return false; }
+    if (withMe().length >= SQUAD_SLOTS || companionsWithYou('made') >= COMPANION_SLOTS) { say(t('dff.make.slots', '{n} companions already walk with you. Send one home first.', { n: withMe().length || COMPANION_SLOTS })); return false; }   // THE SQUAD: five of the player's own
     c.st = 'with'; changed();
     say(t('dff.make.joins', '{name} walks with you.', { name: c.name }));
     return true;
@@ -135,7 +136,7 @@ export function createCreatorDesk(o) {
   const party = {
     get party() { return withMe().map(memberOf); },
     wake(/** @type {number} */ now) { for (const c of W().crew) if (c.st === 'rest' && now >= (c.until ?? 0)) { c.st = 'home'; delete c.until; delete c.hp; o.say(t('dff.make.recovered', '{name} has recovered and waits for your call.', { name: c.name })); } },
-    knock(/** @type {any} */ _b, /** @type {any} */ id, /** @type {number} */ now) { const c = crewOf(id); if (!c || (c.st !== 'with' && c.st !== 'wait')) return false; c.st = 'rest'; c.until = now + L.REST_MINUTES; delete c.hp; return true; },
+    knock(/** @type {any} */ _b, /** @type {any} */ id, /** @type {number} */ now) { const c = crewOf(id); if (!c || (c.st !== 'with' && c.st !== 'wait')) return false; c.st = 'rest'; c.until = now + L.REST_MINUTES / (o.healPace?.() ?? 1); delete c.hp; return true; },
     hurt(/** @type {any} */ _b, /** @type {any} */ id, /** @type {number} */ hp, /** @type {number} */ max) { const c = crewOf(id); if (!c) return; if (max > 0) c.max = Math.round(max); if (hp > 0) c.hp = Math.min(c.max ?? hp, Math.round(hp)); },
     isAshore: (/** @type {any} */ _b, /** @type {any} */ id) => { const c = crewOf(id); return !!c && (c.st === 'with' || c.st === 'wait'); },
   };
@@ -144,6 +145,7 @@ export function createCreatorDesk(o) {
     const c = m.made, e = rec.entity;
     if (!e) return;
     e.level = Math.max(1, o.level() + c.pow * 3);
+    if (o.stood) { try { o.stood(c, rec, !(c.max > 0)); } catch (x) { console.warn('[squad] stand', /** @type {any} */ (x)?.message ?? x); } }   // THE SQUAD: their mettle and their arms
     if (!(c.max > 0) && c.pow) { e.maxHealth = Math.max(5, Math.round(e.maxHealth * (c.pow > 0 ? 1.35 : 0.7))); e.health = e.maxHealth; }
   }
   /** A follower spoken to, wherever they stand. */
@@ -225,7 +227,7 @@ export function createCreatorDesk(o) {
       ...(W().crew.length ? [rows] : [])];
   }
   /** A follower changed in the body: sent off and stood anew by the layer. */
-  function restand(/** @type {any} */ c) { const st = c.st; if (st === 'with' || st === 'wait') { c.st = 'home'; setTimeout(() => { if (c.st === 'home') { c.st = st; changed(); } }, 1200); } changed(); }
+  function restand(/** @type {any} */ c) { const st = c.st; delete c.max; delete c.hp; if (st === 'with' || st === 'wait') { c.st = 'home'; setTimeout(() => { if (c.st === 'home') { c.st = st; changed(); } }, 1200); } changed(); }
   function makeFollower() {
     if (!recruit.name.trim()) rename(recruit);
     const c = L.addFollower({ ...recruit, st: 'home' });
@@ -276,6 +278,9 @@ export function createCreatorDesk(o) {
   L.onCreation((loaded) => { if (loaded) { members.clear(); tellIn = 1; const w = world(); if (w?.hand) { w.hand.was = null; w.letGo(); } } });
 
   return {
+    /** THE SQUAD (systems/squad/squadDesk.js): the followers, for the page that hires, arms and works them. */
+    squad: { crew: () => W().crew, call, changed, restand, className: nameOfClass, drop: (/** @type {number} */ i) => { L.dropThing(i); changed(); },
+      add: (/** @type {any} */ p) => { const c = L.addFollower(p); if (!c) say(t('dff.make.crewFull', 'You can keep {n} followers. Send one away for good first.', { n: L.CREW_MAX })); else changed(); return c; } },
     open, party, onStood, pressed,
     allow: (/** @type {any} */ m) => m.made?.st !== 'wait',
     follow: (/** @type {any} */ m, /** @type {any} */ _r, /** @type {number} */ _i, /** @type {any} */ go) => (m.made?.st === 'wait' ? null : go),
