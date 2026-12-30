@@ -45,12 +45,16 @@ export function createAnnals(c) {
   }
   if (!o.solo) {
     coopOnWord(WORD, (/** @type {string} */ _from, /** @type {any} */ m) => {
-      for (const e of (Array.isArray(m?.ev) ? m.ev : []).slice(0, 80)) { const y = A.cleanEvent(e); if (y) take(y); }
+      for (const e of (Array.isArray(m?.ev) ? m.ev : []).slice(0, 80)) { const y = A.cleanEvent(e); if (y && take(y)) heard(y); }
       if (m?.th) X().th = { ...X().th, ...A.cleanAnnals({ th: m.th }).th };
       for (const r of Array.isArray(m?.no) ? m.no : []) delete X().th[r];
     });
     coopOnJoin(() => { if (coopLowest() && X().ev.length) coopSend(WORD, { ev: X().ev.slice(-60), th: X().th }); });
   }
+
+  /** Something a friend's game wrote: news here too, where it is of this land. */
+  const TOLD = new Set(['hunger', 'fed', 'chief', 'freed', 'empty', 'yousettled', 'kingdead', 'crowned', 'usurped', 'executed', 'lorddead', 'sgfree', 'dfrobbed', 'sgoath', 'sgslain', 'sgspared']);
+  function heard(/** @type {any} */ e) { if (on() && TOLD.has(e.t) && today() - e.d <= 1) news(A.textOf(e), (e.r === o.region() && (!e.k || close(e.k))) || /^df|^kingdead/.test(e.t), e.d); }
 
   // ---- the years before
   const pasts = /** @type {Map<string, any>} */ (new Map());
@@ -186,18 +190,18 @@ export function createAnnals(c) {
     const w = r.ws;
     if (!w) return true;
     if (!on()) return w.s !== 'empty';
-    const p = place(k), age = d - w.d;
+    const p = place(k), age = d - w.d, sh = share(), say = !sh || sh.keep(k);   // among friends one game says what becomes of it, and the rest hear
     if (w.s === 'hunger') {
       r.v = Math.max(0, L.folkNow(p, r) - (Math.floor(L.folkOf(p) * 0.013 * age) - Math.floor(L.folkOf(p) * 0.013 * (age - 1))));
       if (r.st) r.st = { ...r.st, fruit: 0 };
       if (mine(k)) addRep(k, -0.5);
-      if (d < (w.u ?? 0)) return true;
+      if (d < (w.u ?? 0) || !say) return true;
       const dice = mix(L.seedOf(p), d) % 100, may = !r.l?.me && !r.own && S().house?.k !== k && !isSeat(k) && !S().wars.some((/** @type {any} */ y) => y.b === k || y.a === k);
       if (may && p.type === 2 && dice < 35) leave(k, d); else if (may && p.type >= 1 && dice < 60) seize(k, d); else sated(k, d);
-    } else if (w.s === 'empty') { if (d >= (w.u ?? 0) || age > 200) resettle(k, d); return false; }
+    } else if (w.s === 'empty') { if (say && (d >= (w.u ?? 0) || age > 200)) resettle(k, d); return false; }
     else if (w.s === 'chief') {
       if (!r.l?.ch) delete r.ws;
-      else if (age % 7 === 6) r.v = Math.max(3, L.folkNow(p, r) - Math.ceil(L.folkOf(p) * 0.05));   // some slip away each week
+      else if (age % 7 === 6 && say) r.v = Math.max(3, L.folkNow(p, r) - Math.ceil(L.folkOf(p) * 0.05)), sh && tell(k);   // some slip away each week
     }
     return true;
   }

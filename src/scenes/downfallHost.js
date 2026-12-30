@@ -6,6 +6,7 @@ import { t } from '../systems/textManager.js';
 import { increaseDrainMagnitude } from '../systems/statMods.js';
 import { MOBILE_TYPES } from '../characters/mobile/mobileTypes.js';
 import * as D from '../systems/downfall/downfallLaw.js';
+import { coopHas, coopNameOf, coopOnJoin, coopOnWord, coopSend } from '../systems/online/coopBus.js';
 
 const M = /** @type {Record<string, number>} */ (MOBILE_TYPES);
 const BAND = [M.Rogue, M.Thief, M.Barbarian, M.Burglar], ORCS = [M.Orc, M.OrcSergeant, M.Orc, M.Orc];
@@ -20,6 +21,31 @@ export function createDownfall(d) {
   const flat = (/** @type {number[]} */ a, /** @type {number[]} */ b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
   const write = (/** @type {string} */ kind, /** @type {any} */ x, /** @type {string|undefined} */ c = undefined) => d.write?.(kind, { foe: d.name(), ...x }, c) ?? undefined;
   const lost = (/** @type {any} */ f) => !f || !d.inPool(f);
+
+  // ---- among friends: who is held, where, so they may come for them
+  const WORD = 'dffheld', held = /** @type {Map<string, any>} */ (new Map());
+  let told = '';
+  /** What my friends are told of me: my cage, or that I am out. */
+  function tellFriends(/** @type {boolean} */ again_ = false) {
+    if (d.solo !== false) return;
+    const c = S().cap, w = c?.n3 ? { by: c.by, n: c.n3, yaw: c.yaw, orc: c.sort === 'orc', cage: !!c.cage, near: d.where?.()?.near ?? null } : null, k = JSON.stringify(w);
+    if (k === told && !again_) return;
+    if (!w && !told) return;
+    told = w ? k : ''; coopSend(WORD, w ?? { out: 1 });
+  }
+  const cages = () => d.others?.([...held].filter(([id, w]) => coopHas(id) && w.cage).map(([, w]) => w.at));
+  if (d.solo === false) {
+    coopOnWord(WORD, (/** @type {string} */ from, /** @type {any} */ m) => {
+      if (!on()) return;
+      const was = held.get(from);
+      if (!m || m.out || !Array.isArray(m.n) || m.n.length !== 3 || !m.n.every(Number.isFinite)) { if (was) { held.delete(from); cages(); d.say(t('dff.df.friendOut', '{name} is free again.', { name: coopNameOf(from) })); } return; }
+      if (was && JSON.stringify(was.at.n) === JSON.stringify(m.n)) return;
+      held.set(from, { by: String(m.by ?? '?').slice(0, 60), cage: m.cage === true, at: { who: from, n: m.n.map(Number), yaw: m.yaw === 90 ? 90 : 0, orc: m.orc === true } });
+      cages();
+      d.say(typeof m.near === 'string' ? t('dff.df.friendHeld', '{name} is held prisoner by {by}, in the wild near {town}. Kill the guards to set your friend free!', { name: coopNameOf(from), by: String(m.by ?? '?').slice(0, 60), town: m.near.slice(0, 40) }) : t('dff.df.friendHeld2', '{name} is held prisoner by {by}!', { name: coopNameOf(from), by: String(m.by ?? '?').slice(0, 60) }));
+    });
+    coopOnJoin(() => { if (S().cap) tellFriends(true); });
+  }
 
   // ---- the fall
   /** The player has fallen: what will become of them. `forced` the console's. */
@@ -44,7 +70,7 @@ export function createDownfall(d) {
     if (kind === 'taken' && !at) kind = 'robbed';   // nowhere to hold anybody
     if (kind === 'robbed' && s.thief) kind = 'wounded';
     if (kind === 'thrown') {
-      const c = s.cap; dropCamp(); s.cap = null;
+      const c = s.cap; dropCamp(); s.cap = null; tellFriends();
       hand({ n: c?.by ?? name, t: f.type }, c?.e);
       write('dfthrown', { who: c?.by ?? name }, c?.e);
       return [t('dff.df.thrown', '{who} got tired of you and had you thrown on the road. They have kept what was yours.', { who: c?.by ?? name }), whereIs()];
@@ -114,6 +140,7 @@ export function createDownfall(d) {
         made.foes.push(f);
       }
       camp = made;
+      tellFriends();
     } finally { standing = false; }
   }
   const again = () => { asked = false; quiet = 2; };
@@ -123,7 +150,7 @@ export function createDownfall(d) {
     write(how, { who: c.by }, c.e);
     dropCamp();
     if (kept) giveBack(); else hand({ n: c.by, t: M.Rogue }, c.e);
-    S().cap = null; asked = false;
+    S().cap = null; asked = false; tellFriends();
   }
   function alarm() { if (!camp || camp.alarm) return; camp.alarm = true; for (const f of camp.foes) if (!f.dead && f.ai) f.ai.isHostile = true; }
   /** Caught at it: a beating, and the third time they have had enough. */
@@ -137,7 +164,7 @@ export function createDownfall(d) {
     const c = S().cap; if (!c) return;
     const bank = d.bank(), pal = d.friend?.() ?? null, slip = D.slipChance(d.stealth(), c.tries), talk = D.talkChance(d.speech(), c.tries);
     asked = asking = true;
-    const act = (/** @type {() => void} */ f) => () => { asking = false; if (S().cap === c) f(); };
+    const act = (/** @type {() => void} */ f) => () => { asking = false; if (S().cap === c && !camp?.alarm && camp?.foes.some((x) => !x.dead)) f(); };
     const rows = /** @type {[string, () => void][]} */ ([
       [t('dff.df.mSlip', 'Wait for the dark and slip away ({n} in 100)', { n: pal ? 100 : slip }), () => {
         d.untilNight();
@@ -153,7 +180,7 @@ export function createDownfall(d) {
     if (bank >= c.ransom) rows.unshift([t('dff.df.mPay', 'Send to your bank for the ransom: {n} gold', { n: c.ransom }), () => { if (!d.payBank(c.ransom)) { again(); return; } S().gold = 0; free('dfransom'); d.say(t('dff.df.paid', 'The gold comes by evening. {who} counts it twice, cuts the rope, and gives you your pack.', { who: c.by })); }]);
     d.choose([t('dff.df.held', '{who} holds you for a ransom of {n} gold.', { who: c.by, n: c.ransom }), ...(bank < c.ransom ? [t('dff.df.noBank', 'You have {n} in the bank. It is not enough.', { n: bank })] : []), ...(pal ? [t('dff.df.palNear', 'Between the trees you think you see {who}.', { who: pal })] : [])],
       [...rows.map(([label, action], i) => ({ code: `Digit${i + 1}`, label: `${i + 1} - ${label}`, action: act(action) })),
-        { code: 'Digit0', label: `0 - ${t('dff.df.mWait', 'Look around first')}`, action: () => { asking = false; quiet = 20; d.say(t('dff.df.watch', 'They did not even lock you in. If you go far enough without being seen, you are free. Your pack stays here.')); } }]);
+        { code: 'Digit0', label: `0 - ${t('dff.df.mWait', 'Look around first')}`, action: () => { asking = false; quiet = d.solo === false && d.party?.() ? 120 : 20; d.say(t('dff.df.watch', 'They did not even lock you in. If you go far enough without being seen, you are free. Your pack stays here.')); } }]);
   }
   function prisoner(/** @type {number} */ step) {
     const c = S().cap, day = d.day();
@@ -162,7 +189,7 @@ export function createDownfall(d) {
     if (!live.length) { if (!camp.foes.length && (t0 += step) < 20) { camp = null; return; } const by = c.by; free('dfbroke'); d.say(t('dff.df.won', '{who} and the rest are down. Your pack is by the fire, and everything is in it.', { who: by })); t0 = 0; return; }
     if (off > FLED || (off > WAY && !camp.alarm)) { const by = c.by; free('dfescaped', false); d.say(t('dff.df.ran', 'Nobody is behind you any more. {who} still has your things.', { who: by })); d.say(whereIs()); return; }
     if (!camp.alarm) {
-      if (live.length < camp.foes.length || live.some((f) => f.ai.isHostile || f.entity.health < f.entity.maxHealth)) { alarm(); return; }
+      if (live.length < camp.foes.length || live.some((f) => f.ai.isHostile || f.entity.health < f.entity.maxHealth)) { alarm(); if (d.solo === false && d.party?.()) d.say(t('dff.df.friendCame', 'Shouting outside. Somebody has come for you!')); return; }
       if (off > NEAR && roll() * 100 > D.slipChance(d.stealth(), c.tries) + (d.sneaking() ? 12 : -10) + (d.night() ? 12 : 0) + 8) { alarm(); d.say(t('dff.df.seen', '"Hey! It is loose!"')); return; }
       if (off <= NEAR && (quiet -= step) <= 0 && !asked) menu();
       else if (quiet <= 0) asked = false;
@@ -202,10 +229,11 @@ export function createDownfall(d) {
   }
 
   function frame(/** @type {number} */ dt) {
-    if (loads !== D.recordLoads()) { loads = D.recordLoads(); camp = null; duel = null; asking = asked = standing = false; quiet = 0; t0 = 0; }
+    if (loads !== D.recordLoads()) { loads = D.recordLoads(); camp = null; duel = null; asking = asked = standing = false; quiet = 0; t0 = 0; if (!S().cap) tellFriends(); }
     if ((look += dt) < 0.5) return;
     const step = look; look = 0;
     const s = S();
+    if (held.size) { let gone = false; for (const id of [...held.keys()]) if (!coopHas(id)) { held.delete(id); gone = true; } if (gone) cages(); }
     if (!s.cap && !s.thief && !s.wound && !duel) return;
     if (!d.ready()) return;
     if (s.wound && d.day() >= s.wound.u) { heal(); d.say(t('dff.df.healed', 'Your wound has closed. You can move properly again.')); }
@@ -221,6 +249,6 @@ export function createDownfall(d) {
     woken: () => { if (S().cap) d.fit(); },
     /** Those the player may want to find: for the Legends page. */
     watch: () => { const f = S().thief; return f ? [{ stance: 'enemy', name: f.n, meta: f.k ? t('dff.df.wThief', 'has your things, in {town}', { town: d.townName(f.k) }) : t('dff.df.wThief2', 'has your things') }] : []; },
-    get captive() { return !!S().cap; }, get camp() { return camp; }, get duel() { return duel; }, soon: () => { const f = S().thief; if (f) f.at = d.day(); return f?.k ?? null; },
+    get held() { return held; }, get captive() { return !!S().cap; }, get camp() { return camp; }, get duel() { return duel; }, soon: () => { const f = S().thief; if (f) f.at = d.day(); return f?.k ?? null; },
   };
 }
