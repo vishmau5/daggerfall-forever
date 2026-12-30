@@ -1205,6 +1205,15 @@ export const FEATURES = Object.freeze([
     control: Object.freeze({ store: 'prefs', key: 'wildAnimals', initial: true, online: 'player' }),
   }),
   Object.freeze({
+    id: 'dff-fruit-trees',
+    group: 'sight',
+    get title() { return t('features.dffFruitTrees.title', 'Fruit trees'); },
+    get note() { return t('features.dffFruitTrees.note', 'Some trees bear fruit to pick, eat or sell at a General Store, and bear again after three days. Never on a public server.'); },
+    get effect() { return t('features.dffFruitTrees.effect', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'fruitTrees', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
     id: 'dff-air-combat',
     group: 'combat',
     get title() { return t('features.dffAirCombat.title', 'Flurry Rush and air combat'); },
