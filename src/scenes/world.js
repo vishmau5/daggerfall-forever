@@ -578,7 +578,7 @@ import { createSerpentOmen, insideSerpentRing, SERPENT_OMEN_SETTLE_MS } from '..
 import { worldSerpentSite } from '../systems/serpent/serpentSite.js';   // SERPENT1: where it rises - on a packet lane, in open sea; WW7-12: the world's lanes', or the hub's word of it
 import { createSerpentLink } from '../net/serpent/serpentLink.js'; import { readSerpentReceipt } from '../net/serpent/serpentReceipt.js';   // SERPENT1: the cell's words of its fight, folded; a receipt's day, seed and earning
 import { createSerpentHost } from './serpentHost.js';   // SERPENT1: the client's half of the fight - the `in`, the volleys, the blows on my ship, the coil and the whirl
-import { createDwemerDesk } from '../systems/dwemer/dwemerDesk.js'; import { dwemerOn } from '../systems/dwemer/dwemerFuse.js'; import { DWEMER_MOBILES, FUSIONS, giveAll as giveAllDwemer } from '../systems/dwemer/dwemerLaw.js'; import { createDwemerBar } from '../ui/dwemerBar.js'; import { createToolBelt } from '../systems/tools/toolBelt.js'; import { createOrchard } from './orchardHost.js'; import { createAnimalHost } from './animalHost.js'; import { createWildHunt } from './wildHuntHost.js'; import { createSurvivalItem } from '../systems/survival/items.js'; import { isWildAnimal, ANIMALS as WILD_ANIMALS } from '../systems/wildAnimals/animalLaw.js'; import { seedTestMount as mintHorse } from '../systems/testRoom.js'; import { steedFoodOf } from '../systems/steedCare.js';
+import { createDwemerDesk } from '../systems/dwemer/dwemerDesk.js'; import { dwemerOn } from '../systems/dwemer/dwemerFuse.js'; import { DWEMER_MOBILES, FUSIONS, giveAll as giveAllDwemer } from '../systems/dwemer/dwemerLaw.js'; import { createDwemerBar } from '../ui/dwemerBar.js'; import { createToolBelt } from '../systems/tools/toolBelt.js'; import { createDownfall } from './downfallHost.js'; import { revenantMayTake } from '../systems/revenant/revenant.js'; import { itemValueOf } from '../systems/item/itemTemplates.js'; import { WEAPONS_ENUM } from '../combat/enemyEquipment.js'; import { isCasual } from '../systems/legacy/casual.js'; import { equipItem } from '../systems/equip.js'; import { createWeapon } from '../combat/enemyEquipment.js'; import { createOrchard } from './orchardHost.js'; import { createAnimalHost } from './animalHost.js'; import { createWildHunt } from './wildHuntHost.js'; import { createSurvivalItem } from '../systems/survival/items.js'; import { isWildAnimal, ANIMALS as WILD_ANIMALS } from '../systems/wildAnimals/animalLaw.js'; import { seedTestMount as mintHorse } from '../systems/testRoom.js'; import { steedFoodOf } from '../systems/steedCare.js';
 import { createToolStrip } from '../ui/toolStrip.js'; import { triggerMysticGrapple, grappleCooldownLeft } from '../combat/bunnyfall/heavyGear/grapple.js'; import { glide, gliding, wingsLive } from '../combat/mysticPowers.js'; import { useToolArt, toolArtWait } from '../combat/mysticArtsRig.js'; import { mysticArtsEnabled } from '../combat/mysticArts.js'; import { playerDoor } from '../systems/playerDoor.js';
 import { createInvasionField, invasionFightHere } from './invasionField.js';   // CITY-EVENTS: an invasion on this screen
 import { createCityEvents } from '../systems/cityEvents/cityEvents.js';   // CITY-EVENTS: an invasion or a dragon attack near the player, by itself
@@ -9121,7 +9121,7 @@ export async function bootWorld(canvas, renderer, params, status) {
    *  swing and the enemies-near test read it at a frame. */
   let dragonSky = null;
   /** CITY-EVENTS: the events that come by themselves, and the invasion's fight on the street - made with the dragon's sky below. */
-  let cityEvents = null, invasionField = null, dwemerDesk = null, wildAnimals = null, wildHunt = null, orchard = null;
+  let cityEvents = null, invasionField = null, dwemerDesk = null, wildAnimals = null, wildHunt = null, orchard = null, downfall = null, _forcedFate = null;
   /** SERPENT4 (2026-10-11, the players: "also let players on the ship be able to hurt it"): THE SEA SERPENT'S STAND-IN - the
    *  entity a hand's shaft and spell are computed against on this machine by the port's own formulas (the gate's
    *  bossStandIn, on the Dreugh's own mobile - the Bay's sea-thing, whose voice it has): a hide no armour turns and nothing
@@ -17505,6 +17505,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     // (which leaves the player at the dungeon's own coordinates), it read those through the open world's origin - a body
     // west or south of the dungeon's corner (a negative x or z) woke on the neighbouring pixel
     const px = ohReturn?.pixel ?? playerTravelPixel();
+    let fate = downfall?.begin() ?? null;   // BEATEN, NOT DEAD: what becomes of the fallen
     const courtGate = modes?.gateArenaGate?.() ?? null;   // WB3b: a death in the Burning Court is CAST OUT - before its gate, not at a temple
     Promise.resolve().then(async () => {
       if (courtGate) {
@@ -17536,7 +17537,10 @@ export async function bootWorld(canvas, renderer, params, status) {
       // WILD1: a death in the open zone - the nearest town or temple OUTSIDE it, a dungeon's death too (its door is in
       // the mountains, and the mountains' own towns are the next fight)
       const wildSite = wildRise ? wildRiseSite(px, wasInDungeon, wildKilled) : null;   // AUDIT FOE-KEEPS E1: a foe's death rises inside the zone
-      if (wildSite) { land = wildSite.mapPixel; kind = wildSite.kind; }
+      if (wildRise || ohReturn || isPrivateersHold || diedInHour || !onTheBay(px.x, px.y)) fate = null;
+      const held = fate ? downfall.land(fate, px) : null;
+      if (held) { land = held; kind = 'city'; }
+      else if (wildSite) { land = wildSite.mapPixel; kind = wildSite.kind; }
       else if (wasInDungeon && !isPrivateersHold) kind = 'dungeon';   // the door out: the pixel already under the player
       else if (etherSea && inEther(px.x, px.y)) {
         // AUDIT CAPTAIN'S SEA P4: past the Veil, the nearest port isle's town - the region's search read Betony's rows, and
@@ -17569,7 +17573,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       if (wildRise) hccRuntimeOn()?.forceNextFastTravel?.();   // WILD1: this journey's pair is a forced one
       hccRuntimeOn()?.handlePreFastTravel();
       try {
-        if (ohReturn) { await ohTeleportToWorld(ohReturn.worldX, ohReturn.worldZ); await ohAbyss.standAtPit(ohReturn); }   // AUDIT OH-F B5
+        if (ohReturn) { await ohTeleportToWorld(ohReturn.worldX, ohReturn.worldZ); await ohAbyss.standAtPit(ohReturn); } else if (held) await _teleportToPixel(land.x, land.y, null, { grounded: true });   // AUDIT OH-F B5   // BEATEN, NOT DEAD: open land, no marker
         else await _teleportToPixel(land.x, land.y, null, { reposition: REPOSITION.RandomStartMarker });
       } finally { hccRuntimeOn()?.handlePostFastTravel(); }   // AUDIT HCC (branch audit): a teleport that threw still lifts the following team's suspension
       // WILD1: stood clear of the others and of the walls the team stands against - before the team is placed (the post
@@ -17583,6 +17587,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       if (!(playerEntity.health > 0)) { reviveForPlay(playerEntity); surfacePlayer(); }
       ohAbyss?.onRespawnerComplete();   // OH-D: the port's own respawn - a respawn anywhere but the bound abyss clears it, as the respawner's does
       if (diedInHour) { gateVeil?.flash('hourCast'); kind = 'hour'; }   // AUDIT SD II (L6 F4): the Hour's veil, and its own words; SD-LOOK: its face shattered
+      const fateLines = fate ? downfall.wake(fate, held) : null;
       let timeLine = '';
       if (!sharedClockOn()) {
         const hoursPassed = rollOfflineRespawnHours();
@@ -17590,9 +17595,10 @@ export async function bootWorld(canvas, renderer, params, status) {
         playerTicker.advance(hoursPassed * 60);
         _lastEncMinutes = Math.floor(playerTicker.ownMinutes);
         timeLine = timePassedText(hoursPassed);
+        if (fateLines) downfall.woken();
         try { worldQuickSave?.('AutoSave', { quiet: true }); } catch { /* quiet autosave */ }
       }
-      townTalk.showOverlay(new ActionTextBox([respawnFlavorText(kind), deathPenaltyText(goldLost), timeLine, took?.line].filter(Boolean)));   // DEATH-PENALTY: and what the fall cost; RVN8: and what it took; OFFLINE-RESPAWN: time passed
+      townTalk.showOverlay(fateLines ? new ActionTextBox([...fateLines, timeLine, took?.line].filter(Boolean)) : new ActionTextBox([respawnFlavorText(kind), deathPenaltyText(goldLost), timeLine, took?.line].filter(Boolean)));   // DEATH-PENALTY: and what the fall cost; RVN8: and what it took; OFFLINE-RESPAWN: time passed
     }).catch((e) => {
       // RISE-STUCK: A RISE THAT THREW STILL RISES. The heal ran first
       // (MAC-D3), so the player is alive; a screen left up here has its
@@ -26858,7 +26864,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   const _foods = () => (playerEntity.items ?? []).filter((it) => isFood(it) && it.equipSlot == null && !it.questItem && foodStage(it) < 3), _storyFood = { count: () => _foods().reduce((n, it) => n + Math.max(1, it.stackCount ?? 1), 0),
     take: (n) => { let left = n; for (const it of _foods()) { if (left <= 0) break; const g = Math.min(left, Math.max(1, it.stackCount ?? 1)); left -= g; if ((it.stackCount ?? 1) > g) it.stackCount -= g; else playerEntity.items.splice(playerEntity.items.indexOf(it), 1); } return n - left; } };
   townPolitics = citySolo || privateHost ? createTownPolitics({
-    sagas: () => getPref('worldStory') !== false, story: () => getPref('worldStory') !== false, date: (d) => dateFromClassicMinutes(d * 1440 + 720), food: _storyFood,   // THE ANNALS
+    watch: () => downfall?.watch() ?? [], sagas: () => getPref('worldStory') !== false, story: () => getPref('worldStory') !== false, date: (d) => dateFromClassicMinutes(d * 1440 + 720), food: _storyFood,   // THE ANNALS
     solo: citySolo, on: () => getPref('townPolitics') !== false, day: () => Math.floor(skyMinutes() / 1440), minute: () => skyMinutes() % 1440, places: _townPlaces,
     here: () => ((modes?.mode ?? 'exterior') !== 'dungeon' && playerSpawned && _musicInLocationRect() ? (({ x, y }) => ({ px: x, py: y }))(playerTravelPixel()) : null),
     outdoors: () => cityStreet() && walkMode && !wildTravelling() && !travelOptions?.isTravelActive, busy: () => townTalk.overlayActive,
@@ -27001,6 +27007,35 @@ export async function bootWorld(canvas, renderer, params, status) {
     spend: (it) => { if ((it.stackCount ?? 1) > 1) it.stackCount--; else { const i = playerEntity.items.indexOf(it); if (i >= 0) playerEntity.items.splice(i, 1); } },
     keep: () => mintHorse(playerEntity, { another: true, coat: 0 }), say: (s) => townTalk.say(s, 5), show: (spec) => townTalk.showOverlay(new ChoiceWindow(spec)), neigh: (p) => audio?.play3d?.(SOUND.AnimalHorse, p, 1, { maxDistance: 40 }),
   }) : null;
+  // BEATEN, NOT DEAD (scenes/downfallHost.js): robbed, taken, or left for dead - offline and in private co-op, with the offline respawn on
+  const _dfFit = () => { playerEntity.health = Math.max(playerEntity.health, Math.ceil(playerEntity.maxHealth * 0.6)); };
+  const _dfMode = () => modes?.mode ?? 'exterior', _dfPass = (h) => { if (sharedClockOn()) return; const was = playerEntity.health; for (let n = h; n > 0; n -= 12) { reviveForPlay(playerEntity, { force: true }); setSyntheticTimeIncrease(true); playerTicker.advance(Math.min(12, n) * 60); } _lastEncMinutes = Math.floor(playerTicker.ownMinutes); reviveForPlay(playerEntity, { force: true }); playerEntity.health = Math.max(was, Math.ceil(playerEntity.maxHealth * 0.5)); };
+  downfall = citySolo || privateHost ? createDownfall({
+    on: () => getPref('downfall') !== false && ownWorld() && offlineRespawnOn() && !isCasual(playerEntity) && !duelMgr?.duel && legacyHost?.deathOutcome?.()?.kind !== 'fall',
+    fit: _dfFit, ready: () => playerSpawned && !modes?.transitioning && playerEntity.health > 0 && !_respawning && !modes?.deathUp?.(), outside: () => _dfMode() === 'exterior', busy: () => townTalk.overlayActive,
+    killer: () => { const at = player.feetAt(), pool = [_dfMode() === 'exterior' ? exteriorFoes : _dfMode() === 'interior' ? modes?.interiorPool?.() : _dungeonPool()].flatMap((p) => p?.foes ?? []); let best = null, r = 16;
+      for (const f of [...pool, ...(cityGuards?.guards ?? [])]) { if (!f || f.dead || !f.ai?.feet || f.ai.isHostile === false || f.entity?.team === 'PlayerAlly') continue; const l = Math.hypot(f.ai.feet[0] - at[0], f.ai.feet[2] - at[2]); if (l < r) { r = l; best = f; } }
+      return best && { type: best.mobileType, name: townPolitics?.sagas?.fighting ? best.entity?.displayNameOverride ?? null : null }; },
+    felledBy: () => townPolitics?.sagas?.done(), friend: () => (townPolitics?.sagas?.on() ? townPolitics.sagas.friend() : null), lair: () => townPolitics?.haunt(Math.floor(Math.random() * 1e6)) ?? null, townName: (k) => townPolitics?.townName(k) ?? '?', fiefs: () => townPolitics?.fiefs() ?? 0,
+    street: (k) => (k && townPolitics ? townPolitics.inStreet(k) : _dfMode() === 'exterior' && walkMode), write: (kind, x, c) => townPolitics?.annals?.write(kind, x, { r: Math.max(0, _questRegionIndex() ?? 0), c }),
+    day: () => Math.floor(skyMinutes() / 1440), night: () => { const m = skyMinutes() % 1440; return m < 300 || m > 1260; }, name: () => playerEntity.name || t('dff.town.nameless', 'Adventurer'), level: () => effectiveLevel(playerEntity), entity: () => playerEntity, person: (seed) => residentName(seed, getNameBankOfRegion(Math.max(0, _questRegionIndex() ?? 0)), seed & 1),
+    stealth: () => skillValue(playerEntity, SKILLS.Stealth), speech: () => Math.max(skillValue(playerEntity, SKILLS.Etiquette), skillValue(playerEntity, SKILLS.Streetwise)), sneaking: () => !!(player.isSneaking || player.isCrouching), feet: () => player.feetAt(),
+    pack: (arms = false) => (playerEntity.items ?? []).filter((it) => revenantMayTake(it) && (it.equipSlot == null || (arms && it.group === 'Weapons'))), worth: (it) => itemValueOf(it) * Math.max(1, it.stackCount ?? 1), label: (it) => itemLongName(it),
+    remove: (l) => { for (const it of l) { if (it.equipSlot != null) unequipItem(playerEntity, it); const i = playerEntity.items.indexOf(it); if (i >= 0) playerEntity.items.splice(i, 1); } computeEntityMods(playerEntity); }, give: (l, gold) => { for (const it of l) addItem((playerEntity.items ??= []), it); if (gold > 0) addGoldPieces(playerEntity, gold); },
+    takeGold: (share) => { const n = Math.floor((playerEntity.goldPieces ?? 0) * share); if (n > 0) deductGoldPieces(playerEntity, n); return n; }, pay: (n) => { if (totalGoldAmount(playerEntity) < n) return false; deductGold(playerEntity, n); return true; },
+    bank: () => (playerEntity.bankAccounts ?? []).reduce((n, a) => n + Math.max(0, a?.accountGold ?? 0), 0), payBank: (n) => { let left = n; const l = (playerEntity.bankAccounts ?? []).filter((a) => a?.accountGold > 0); if (l.reduce((m, a) => m + a.accountGold, 0) < n) return false; for (const a of l) { const g = Math.min(left, a.accountGold); a.accountGold -= g; left -= g; } return true; },
+    arm: () => { const it = createWeapon(WEAPONS_ENUM.Dagger, 0); it.group ??= 'Weapons'; addItem((playerEntity.items ??= []), it); equipItem(playerEntity, it); computeEntityMods(playerEntity); }, untilNight: () => { const m = skyMinutes() % 1440; _dfPass(Math.max(1, Math.ceil(((m < 1380 ? 1380 : 1380 + 1440) - m) / 60))); }, pass: _dfPass,
+    wilds: (p) => { for (let r = 1; r < 4; r++) for (let i = 0; i < 12; i++) { const x = p.x + Math.floor(Math.random() * (2 * r + 1)) - r, y = p.y + Math.floor(Math.random() * (2 * r + 1)) - r; if (!locationIndex.get(`${x},${y}`) && !travelLocationSummaryAt(mapDict, x, y) && maps.getClimateIndex(x, y) !== 223 && maps.getPoliticIndex(x, y) !== 64) return { x, y }; } return null; },
+    stand: (hit) => _standEncounterFoe(hit, player.feetAt()), inPool: (f) => exteriorFoes.foes.includes(f), remove_: (f) => exteriorFoes.removeFoe(f), danger: () => exteriorFoes.foes.some((f) => !f.dead && f.ai?.isHostile && Math.hypot(f.ai.feet[0] - player.pos[0], f.ai.feet[2] - player.pos[2]) < 40),
+    say: (s) => { if (s) townTalk.say(s, 7); }, choose: (lines, options) => townTalk.showOverlay(new ChoiceWindow({ lines, options })),
+  }) : null;
+  registerCommand('downfall', 'Strikes you down as if somebody had: robbed, taken or wounded; thief: brings the one who has your things', 'downfall robbed | taken | wounded | thief', (args) => {
+    const k = String(args?.[0] ?? 'taken');
+    if (k === 'thief') return downfall?.soon() ?? 'Nobody has your things.';
+    if (!['robbed', 'taken', 'wounded'].includes(k)) return 'robbed, taken, wounded or thief';
+    _forcedFate = k; forcePlayerDeath(playerEntity); return k;
+  });
+  gateConsoleCommand('downfall', () => !!downfall && ownWorld());   // never on a public server
   // FRUIT TREES (scenes/orchardHost.js): the land's own trees that bear, picked with a press - offline and in private co-op
   orchard = citySolo || privateHost ? createOrchard({
     built, state, renderer, getTexture, uploadRecord, on: () => getPref('fruitTrees') !== false && ownWorld() && playerSpawned && (modes?.mode ?? 'exterior') === 'exterior' && !modes?.transitioning && !travelView?.active,
@@ -30110,6 +30145,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // AUDIT LEGACY A1/B3: the death decided AT THE DOOR - every host's one damage door hears it before any screen rises
   // (characters/playerEntity.js setDeathListener), so an F11 or a closed tab under the screen undoes no permadeath
   setDeathListener('projectLegacy', () => legacyHost?.onDeath());
+  setDeathListener('downfall', () => { const f = _forcedFate; _forcedFate = null; downfall?.fell(f); });   // BEATEN, NOT DEAD: after Legacy, whose permadeath stands
   setFamilyProvider({
     on: () => legacyOn(),
     family: () => {
@@ -36767,6 +36803,7 @@ const _grassEyeScratch = new Float32Array(3);
     if (navalOn() && hccActionPressed('ShotCycle')) naval?.cycleShot?.(1);   // SHOT-KINDS: the guns' load, from its key (at a helm with guns - the host's own test)
     shipFlags.frame();   // SHIP-COLOURS: the flags flown this frame, and the pennants they replace
     if (creator && playerSpawned) { try { creator.frame(dt); } catch (e) { console.warn('[creator] frame', e?.message ?? e); } }   // CREATOR: in every mode
+    if (downfall && playerSpawned && !gamePaused()) { try { downfall.frame(dt); } catch (e) { console.warn('[downfall] frame', e?.message ?? e); } }
     if (orchard && playerSpawned && !gamePaused()) { try { orchard.frame(dt); } catch (e) { console.warn('[fruit] frame', e?.message ?? e); } }
     if (wildAnimals && playerSpawned && !gamePaused()) { try { wildAnimals.frame(dt); wildHunt?.frame(dt); } catch (e) { console.warn('[animals] frame', e?.message ?? e); } }   // WILD ANIMALS
     if (dwemerDesk && playerSpawned) { try { _dwemerFrame(dt); } catch (e) { console.warn('[dwemer] frame', e?.message ?? e); } }   // DWEMER: in every mode

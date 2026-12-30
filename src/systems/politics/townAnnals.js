@@ -259,7 +259,7 @@ export function createAnnals(c) {
 
   // ---- the Legends page
   let leaf = 'now', land_ = -1;
-  const when = (/** @type {any} */ e) => { if (e.y != null) return `3E ${e.y}`; const n = today() - e.d; return n <= 0 ? t('dff.town.todayCap', 'Today') : n < 400 ? t('dff.town.ago', '{d} days ago', { d: n }) : `3E ${yearOf(e)}`; };
+  const when = (/** @type {any} */ e) => { if (e.y != null) return `3E ${e.y}`; const n = today() - e.d; return n <= 0 ? t('dff.town.todayCap', 'Today') : n === 1 ? t('dff.an.yesterday', 'Yesterday') : n < 400 ? t('dff.town.ago', '{d} days ago', { d: n }) : `3E ${yearOf(e)}`; };
   /** An event, all that led to it and what came of it. */
   function told(/** @type {any} */ e) {
     const back = /** @type {any[]} */ ([]), seen = new Set([e.id]);
