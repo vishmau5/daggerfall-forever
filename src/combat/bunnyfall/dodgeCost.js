@@ -36,7 +36,7 @@ export const dodgeWait = () => Math.max(0, DODGE_COOLDOWN_MS - (nowMs() - _lastM
 // KIT92 (the user: "Running and sprint reduce fatigue more"): RUNNING DRAINS AS IT GOES - RUN_POINTS_PER_S points a second
 // while the player runs (the motor's isRunning and not standing), never taking the last point, on top of the game's own
 // per-minute run drain; and no refill while running. Under pref bfRunStamina (on).
-export const RUN_POINTS_PER_S = 0.1;   // KIT107: 1/s - KIT110: 0.25/s - KIT112: 0.5/s - reduced 5x to 0.1/s
+export const RUN_POINTS_PER_S = 0.5;   // KIT107: a sprint costs 1 point a second - KIT110: a quarter - KIT112: half a point
 // KIT105 (the user: "sprint takes less, running 50% less than sprint, walk 50% less"): the motor hands a tier - 3 sprint
 // (the Run key, a full stick), 2 run (most of the stick), 1 walk, 0 still - and each tier drains half the one above.
 export const MOVE_TIER_SHARE = Object.freeze([0, 0, 0, 1]);   /* KIT108: only a sprint drains */   // KIT106: walking drains nothing - it refills; KIT107: a run keeps kit 106's 0.006 a second
