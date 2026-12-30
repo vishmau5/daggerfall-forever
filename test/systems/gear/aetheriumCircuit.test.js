@@ -45,6 +45,7 @@ import {
 } from '../../../src/systems/gear/placeGear.js';
 import { setInteractionMode } from '../../../src/player/interactionMode.js';
 import { customTemplateCollisions } from '../../../src/systems/item/itemTemplates.js';
+import '../../../src/systems/orchard/fruitLaw.js';
 import { modSaveRecords, restoreModSaveRecords } from '../../../src/systems/modSaveData.js';
 
 function makeNode(id, t, n = [0, 0, 0]) {
@@ -93,13 +94,13 @@ describe('Aetherium Circuit & Dwemer Tonal Engineering', () => {
   });
 
   it('evaluates AND, OR, NOT, XOR, NAND gates to open and close circuits accurately', () => {
-    const sw1 = makeNode('sw1', 5921, [0, 0, 0]);
-    const sw2 = makeNode('sw2', 5921, [1, 0, 0]);
-    const gAnd = makeNode('gAnd', 5925, [2, 0, 0]);
-    const gOr = makeNode('gOr', 5926, [2, 0, 1]);
-    const gNot = makeNode('gNot', 5927, [2, 0, 2]);
-    const gXor = makeNode('gXor', 5928, [2, 0, 3]);
-    const gNand = makeNode('gNand', 5929, [2, 0, 4]);
+    const sw1 = makeNode('sw1', 5961, [0, 0, 0]);
+    const sw2 = makeNode('sw2', 5961, [1, 0, 0]);
+    const gAnd = makeNode('gAnd', 5965, [2, 0, 0]);
+    const gOr = makeNode('gOr', 5966, [2, 0, 1]);
+    const gNot = makeNode('gNot', 5967, [2, 0, 2]);
+    const gXor = makeNode('gXor', 5968, [2, 0, 3]);
+    const gNand = makeNode('gNand', 5969, [2, 0, 4]);
     const nodes = [sw1, sw2, gAnd, gOr, gNot, gXor, gNand];
     const wires = [];
 
@@ -143,10 +144,10 @@ describe('Aetherium Circuit & Dwemer Tonal Engineering', () => {
   });
 
   it('evaluates RS Latch (Pin A Set / Pin B Reset) and Tonal Delay Relay over time', () => {
-    const setSw = makeNode('set', 5921, [0, 0, 0]);
-    const rstSw = makeNode('rst', 5921, [1, 0, 0]);
-    const latch = makeNode('latch', 5930, [2, 0, 0]);
-    const delay = makeNode('delay', 5931, [4, 0, 0]);
+    const setSw = makeNode('set', 5961, [0, 0, 0]);
+    const rstSw = makeNode('rst', 5961, [1, 0, 0]);
+    const latch = makeNode('latch', 5970, [2, 0, 0]);
+    const delay = makeNode('delay', 5971, [4, 0, 0]);
     const nodes = [setSw, rstSw, latch, delay];
     const wires = [];
 
@@ -183,16 +184,16 @@ describe('Aetherium Circuit & Dwemer Tonal Engineering', () => {
   });
 
   it('supports Tonal Oscillator clock pulses, wireless Tonal Resonator channels, and cycle safety', () => {
-    const clk = makeNode('clk', 5923, [0, 0, 0]); // 4000ms period -> 2s HIGH, 2s LOW
-    const resTx = makeNode('tx', 5933, [2, 0, 0]);
-    const resRxSame = makeNode('rx1', 5933, [40, 0, 0]); // 38m away (< 64m), Ch.1
-    const resRxDiff = makeNode('rx2', 5933, [42, 0, 0]); // Ch.2
-    const resRxFar = makeNode('rx3', 5933, [120, 0, 0]); // 118m away (> 64m), Ch.1
+    const clk = makeNode('clk', 5963, [0, 0, 0]); // 4000ms period -> 2s HIGH, 2s LOW
+    const resTx = makeNode('tx', 5973, [2, 0, 0]);
+    const resRxSame = makeNode('rx1', 5973, [40, 0, 0]); // 38m away (< 64m), Ch.1
+    const resRxDiff = makeNode('rx2', 5973, [42, 0, 0]); // Ch.2
+    const resRxFar = makeNode('rx3', 5973, [120, 0, 0]); // 118m away (> 64m), Ch.1
     tuneCircuitNode(resRxDiff); // Ch.1 -> Ch.2
 
     // Feedback NOT loop (must terminate cleanly without infinite recursion)
-    const invA = makeNode('invA', 5927, [10, 0, 0]);
-    const invB = makeNode('invB', 5927, [12, 0, 0]);
+    const invA = makeNode('invA', 5967, [10, 0, 0]);
+    const invB = makeNode('invB', 5967, [12, 0, 0]);
 
     const nodes = [clk, resTx, resRxSame, resRxDiff, resRxFar, invA, invB];
     const wires = [];
@@ -213,13 +214,13 @@ describe('Aetherium Circuit & Dwemer Tonal Engineering', () => {
   });
 
   it('validates wire span, drives powered Dwemer traps via foe sensors, and gates classic traps', () => {
-    const core = makeNode('core', 5920, [0, 0, 0]); // defaultClosed = true
-    const plate = makeNode('plate', 5922, [3, 0, 0]);
-    const gateAnd = makeNode('gate', 5925, [5, 0, 0]);
-    const arcTrap = makeNode('arc', 5934, [7, 0, 0]);
-    const beacon = makeNode('beacon', 5937, [8, 0, 0]);
+    const core = makeNode('core', 5960, [0, 0, 0]); // defaultClosed = true
+    const plate = makeNode('plate', 5962, [3, 0, 0]);
+    const gateAnd = makeNode('gate', 5965, [5, 0, 0]);
+    const arcTrap = makeNode('arc', 5974, [7, 0, 0]);
+    const beacon = makeNode('beacon', 5977, [8, 0, 0]);
     const bearTrap = makeClassicTrap('bear', 'bear', [6, 0, 0]);
-    const farNode = makeNode('far', 5934, [CIRCUIT_MAX_SPAN + 5, 0, 0]);
+    const farNode = makeNode('far', 5974, [CIRCUIT_MAX_SPAN + 5, 0, 0]);
 
     assert.equal(canWireNodes(core, farNode, []).reason, 'too_far');
     assert.equal(canWireNodes(arcTrap, core, []).reason, 'not_emitter');
@@ -282,8 +283,8 @@ describe('Aetherium Circuit & Dwemer Tonal Engineering', () => {
   });
 
   it('operates Tonal Wrench, Tuning Fork, Circuit Probe, Build tab rows, and save/load persistence', () => {
-    const sw = makeNode('sw', 5921, [0, 0, 0]);
-    const gate = makeNode('gt', 5925, [2, 0, 0]);
+    const sw = makeNode('sw', 5961, [0, 0, 0]);
+    const gate = makeNode('gt', 5965, [2, 0, 0]);
     const trap = makeClassicTrap('tr', 'spikes', [4, 0, 0]);
     const entries = [sw, gate, trap];
     const logs = [];
@@ -336,8 +337,8 @@ describe('Aetherium Circuit & Dwemer Tonal Engineering', () => {
     assert.ok(rows.some((r) => r.text.includes('Open Circuit')));
 
     // Save/Load round-trip via modSaveData (using live placeGear registry too)
-    const e1 = addGearAt(5921, [10, 0, 10]);
-    const e2 = addGearAt(5934, [12, 0, 10]);
+    const e1 = addGearAt(5961, [10, 0, 10]);
+    const e2 = addGearAt(5974, [12, 0, 10]);
     assert.ok(e1 && e2);
     toggleCircuitNode(e1);
     addCircuitWire(circuitWires(), e1, e2, 'a');
@@ -390,7 +391,7 @@ describe('Aetherium Circuit & Dwemer Tonal Engineering', () => {
       probe: () => 0,
       place: () => ({}),
       say: (m) => msgs.push(m),
-      entity: { items: [createGearItem(5880, 1), createGearItem(5896, 1), createGearItem(5921, 1), createGearItem(5900, 1)] },
+      entity: { items: [createGearItem(5880, 1), createGearItem(5896, 1), createGearItem(5961, 1), createGearItem(5900, 1)] },
     };
     try {
       setGearBuildContext(ctx);
@@ -413,7 +414,7 @@ describe('Aetherium Circuit & Dwemer Tonal Engineering', () => {
       gearCancel();
       assert.equal(beginGearPlacement(createGearItem(5896, 1), ctx.entity.items, ctx), true);
       gearCancel();
-      assert.equal(beginGearPlacement(createGearItem(5921, 1), ctx.entity.items, ctx), true);
+      assert.equal(beginGearPlacement(createGearItem(5961, 1), ctx.entity.items, ctx), true);
       gearCancel();
     } finally {
       setInteractionMode('grab', { source: 'test-cleanup' });

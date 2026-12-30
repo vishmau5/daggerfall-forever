@@ -153,7 +153,7 @@ const edge = (side, px) => `${side}:calc(${px}px + env(safe-area-inset-${side}, 
 // TI3: the law lives in ui/touch/touchDevice.js (a finger as the PRIMARY
 // pointer, the sniff as the fallback, `?touch=` the door); this is the
 // name every caller imports.
-import { isTouchDevice } from './touchDevice.js';
+import { isTouchDevice, touchDoor } from './touchDevice.js';
 export { isTouchDevice };
 import { touchButtonSlots, layoutTouchCorner, attackStroke } from './touchButtons.js';
 import { setTouchHeld, clearTouchHeld } from './touchHeld.js';   // AUDIT TECH-FEEDBACK II F6: a hold button's action, held   // TOUCH-BUTTONS: the corner is the player's
@@ -216,6 +216,8 @@ const codesOf = (code) => (code == null ? [] : (getCombo(code) ?? [code]));
  */
 export function attachTouch(canvas, hooks = {}) {
   noteHostInput(hooks);   // AUDIT FB1018f L2-5: the host's pause, for the hotbar's keys too - before the refusal below
+  // PC desktop port: hard-remove in-game touch controls unless explicitly forced via ?touch=on
+  if (globalThis.daggerShell && touchDoor(globalThis.location?.search) !== true) return null;
   if (!isTouchDevice()) return null;
 
   const ui = document.createElement('div');

@@ -27,6 +27,7 @@ test('TI3: a phone is a touch device, a touchscreen laptop is not - the primary 
   assert.equal(isTouchDevice(win({ media: IPAD_TRACKPAD })), false, 'an iPad with a trackpad is desktop here (the door puts the layer back)');
   assert.equal(isTouchDevice(win({ touch: false, media: PHONE })), false, 'no touch at all: never, whatever the queries say');
   assert.equal(isTouchDevice(win({ media: { '(pointer: coarse)': true, '(hover: hover)': true } })), false, 'coarse but hovering (a stylus tablet with a mouse): not a finger');
+  assert.equal(isTouchDevice({ ...win({ media: PHONE }), daggerShell: { platform: 'win32' } }), false, 'PC desktop port never mounts touch controls even on a coarse touchscreen');
 });
 
 test('TI3: the fallbacks - no matchMedia or an unknown query keeps the sniff; a throwing matchMedia too; no window is never', () => {

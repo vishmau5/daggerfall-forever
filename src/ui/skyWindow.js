@@ -138,7 +138,7 @@ export function mountSkyWindow(host, sky, { changed = () => {}, onExit = () => {
   if ((globalThis.innerWidth ?? 1280) < 760) side.classList.add('shut');
   const tip = el('div', 'fmt-tip');
   tip.setAttribute('data-grim', 'ink');
-  const coarse = !!globalThis.matchMedia?.('(pointer: coarse)')?.matches;
+  const coarse = !globalThis.daggerShell && !!globalThis.matchMedia?.('(pointer: coarse)')?.matches;
   const hint = el('div', 'fmt-hint', coarse ? W.hintTouch : W.hint);
   hint.setAttribute('data-grim', 'ink');
   const sayBox = el('div', 'fmt-say');

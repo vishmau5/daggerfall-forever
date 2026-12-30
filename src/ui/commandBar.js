@@ -4,6 +4,7 @@
 import { t } from '../systems/textManager.js';
 import { HORSE_MODE, TRANSPORT } from '../systems/horse/horseCartLaw.js';
 import { PIXEL_STACK } from './pixelifyFive.js';
+import { isTouchDevice } from './touch/touchDevice.js';
 
 const CSS = `
 .cmdbar { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); z-index: 21; width: min(340px, calc(100vw - 24px)); box-sizing: border-box; padding: 3px 4px 4px; font-family: ${PIXEL_STACK}; -webkit-font-smoothing: none;
@@ -78,18 +79,49 @@ export function createCommandBar({ press, close, padded = () => !!(/** @type {an
   /** The phone's buttons told what they are now (null: themselves again). */
   const tellPad = (/** @type {any} */ x) => { /** @type {any} */ (globalThis).__dffCmd = x; globalThis.dispatchEvent?.(new Event('dff-cmd-pad')); };
   let box = /** @type {any} */ (null), page = 'horse', last = '', seen = /** @type {any} */ (null);
-  const button = (/** @type {any} */ a, /** @type {() => void} */ run) => {
+  let shownActs = /** @type {any[]} */ ([]);
+  let keyBound = false;
+  const onPcKey = (/** @type {KeyboardEvent} */ e) => {
+    if (!box || box.hidden || padded() || isTouchDevice()) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+      return;
+    }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      e.stopPropagation();
+      page = page === 'horse' ? 'men' : 'horse';
+      paint();
+      return;
+    }
+    const idx = Number(e.key) - 1;
+    if (Number.isInteger(idx) && idx >= 0 && idx < shownActs.length) {
+      const a = shownActs[idx];
+      if (a && !a.off) {
+        e.preventDefault();
+        e.stopPropagation();
+        press(a.id);
+      }
+    }
+  };
+  const button = (/** @type {any} */ a, /** @type {() => void} */ run, /** @type {string} */ keyHint = '') => {
     const b = doc.createElement('button');
-    b.type = 'button'; b.textContent = a.label; b.disabled = !!a.off; b.className = a.on ? 'on' : '';
+    b.type = 'button';
+    b.textContent = keyHint ? `[${keyHint}] ${a.label}` : a.label;
+    b.disabled = !!a.off;
+    b.className = a.on ? 'on' : '';
     if (a.id) b.dataset.act = a.id;
     b.addEventListener('click', (e) => { e.stopPropagation(); b.blur(); run(); });
     return b;
   };
   function paint() {
     const v = seen, acts = page === 'horse' ? horseActs(v.horse) : menActs(v.men), says = page === 'horse' ? horseSays(v.horse) : menSay(v.men);
-    const slim = padded(), sig = JSON.stringify([page, says, acts, slim]);
+    const slim = padded(), pc = !slim && !isTouchDevice(), sig = JSON.stringify([page, says, acts, slim, pc]);
     if (sig === last) return;
     last = sig;
+    shownActs = acts;
     pad = padOf(acts);
     tellPad(slim ? { acts: pad, press: (/** @type {string} */ b) => hit(b) } : null);
     if (!box) {
@@ -97,15 +129,23 @@ export function createCommandBar({ press, close, padded = () => !!(/** @type {an
       box = doc.createElement('div'); box.className = 'cmdbar';
       for (const e of ['pointerdown', 'mousedown', 'touchstart', 'wheel']) box.addEventListener(e, (/** @type {Event} */ x) => x.stopPropagation(), { passive: true });
       doc.body.append(box);
+      if (!keyBound && doc.defaultView?.addEventListener) {
+        doc.defaultView.addEventListener('keydown', onPcKey, true);
+        keyBound = true;
+      }
     }
     const head = doc.createElement('div'), line = doc.createElement('div'), grid = doc.createElement('div');
     head.className = 'cmdbar-head'; line.className = 'cmdbar-say'; grid.className = 'cmdbar-acts';
     const turn = (/** @type {string} */ p) => () => { page = p; paint(); };
-    head.append(button({ label: t('dff.cmd.horse', 'Horse'), on: page === 'horse' }, turn('horse')), button({ label: t('dff.cmd.soldiers', 'Soldiers'), on: page === 'men' }, turn('men')), button({ id: 'close', label: '\u2715' }, close));
+    head.append(
+      button({ label: t('dff.cmd.horse', 'Horse'), on: page === 'horse' }, turn('horse')),
+      button({ label: t('dff.cmd.soldiers', 'Soldiers'), on: page === 'men' }, turn('men')),
+      button({ id: 'close', label: pc ? 'Esc' : '\u2715' }, close),
+    );
     line.textContent = says;
     const cols = acts.length > 6 ? 4 : acts.length < 3 ? Math.max(1, acts.length) : 3;
     grid.style.setProperty('--cb-cols', String(cols));
-    grid.append(...acts.map((a) => button(a, () => press(a.id))));
+    grid.append(...acts.map((a, i) => button(a, () => press(a.id), pc && i < 9 ? String(i + 1) : '')));
     box.replaceChildren(head, line, ...(slim ? [] : [grid]));
     doc.documentElement.style.setProperty('--dff-helm-h', `${60 + (slim ? 0 : 39 * Math.ceil(acts.length / cols))}px`);   // the phone's messages stand under it (android/web/android.js)
   }

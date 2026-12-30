@@ -33,6 +33,7 @@ import { survivalOn, survivalRules } from '../survival/switch.js';
 import { SURVIVAL_RULES } from '../survival/difficulty.js';
 import { worldMinutes } from '../worldTick.js';
 import { getInteractionMode, setInteractionMode, onInteractionModeChange } from '../../player/interactionMode.js';
+import { isTouchDevice } from '../../ui/touch/touchDevice.js';
 import { t as tr } from '../textManager.js';
 import { CIRCUIT_PIECES, createCircuitNodeState, cleanCircuitNodeState } from './aetheriumCircuitLaw.js';
 import {
@@ -184,7 +185,7 @@ export function gearShelfStock(rolls = Math.random, n = 5) {
       const cPick = circuits[Math.floor(rolls() * circuits.length)];
       items.push(createGearItem(cPick.t, 1 + Math.floor(rolls() * 2)));
     }
-    if (rolls() < 0.5) items.push(createGearItem(5938));
+    if (rolls() < 0.5) items.push(createGearItem(5978));
   }
   return items;
 }
@@ -523,6 +524,7 @@ function endSession(say = true) {
   try { if (s.ghost) s.ctx.host?.pool?.()?.removePile(s.ghost); } catch { /* gone with the scene */ }
   try { s.bar?.remove(); } catch { /* no DOM */ }
   try { removeEventListener('keydown', onKey, true); } catch { /* no DOM */ }
+  try { removeEventListener('wheel', onPlaceWheel, true); } catch { /* no DOM */ }
   if (say) s.ctx.say?.(TEXT.cancelled);
   if (getInteractionMode() === 'build') refreshBuildBar();
 }
@@ -716,19 +718,66 @@ function nudge(what) {
   else if (what === 'style') { s.style = (s.style + 1) % GEAR_STYLES.length; paintBar(s); }
 }
 
+function onPlaceWheel(e) {
+  if (!session || isTouchDevice()) return;
+  if (!Number.isFinite(e.deltaY) || e.deltaY === 0) return;
+  e.preventDefault();
+  e.stopPropagation();
+  nudge(e.deltaY < 0 ? 'farther' : 'closer');
+}
+
 function onKey(e) {
   if (!session) return;
-  const map = { Enter: placeNow, Backspace: () => endSession(true), '[': () => nudge('closer'), ']': () => nudge('farther'), '=': () => nudge('up'), '+': () => nudge('up'), '-': () => nudge('down'), ',': () => nudge('turn'), '.': () => nudge('turn'), s: () => nudge('style') };
-  const f = map[e.key];
-  if (!f) return;
-  e.preventDefault(); e.stopPropagation();
-  f();
+  const k = e.key;
+  const lower = typeof k === 'string' ? k.toLowerCase() : '';
+  const isCtool = session.piece.kind === 'ctool';
+  let fn = null;
+  if (k === 'Enter') fn = placeNow;
+  else if (k === 'Backspace' || k === 'Escape') fn = () => endSession(session.piece.kind !== 'tool' && !isCtool);
+  else if (k === '[') fn = () => nudge('closer');
+  else if (k === ']') fn = () => nudge('farther');
+  else if (k === '=' || k === '+') fn = () => nudge('up');
+  else if (k === '-') fn = () => nudge('down');
+  else if (k === ',' || k === '.') fn = () => nudge('turn');
+  else if (lower === 's' && session.piece.kind === 'build') fn = () => nudge('style');
+  else if (isCtool && session.piece.tool === 'wrench' && lower === 't') {
+    fn = () => {
+      runCircuitToolAction('wrench', 'toggle', hammerTarget(session), entries, session.ctx.say);
+      syncAt = -Infinity;
+      paintBar(session);
+    };
+  } else if (isCtool && session.piece.tool === 'wrench' && lower === 'x') {
+    fn = () => {
+      runCircuitToolAction('wrench', 'unlink', hammerTarget(session), entries, session.ctx.say);
+      syncAt = -Infinity;
+      paintBar(session);
+    };
+  } else if (isCtool && session.piece.tool === 'wrench' && lower === 'p') {
+    fn = () => {
+      runCircuitToolAction('wrench', 'pin', null, entries, session.ctx.say);
+      paintBar(session);
+    };
+  } else if (isCtool && session.piece.tool === 'fork' && lower === 'd') {
+    fn = () => {
+      runCircuitToolAction('fork', 'delay', hammerTarget(session), entries, session.ctx.say);
+      paintBar(session);
+    };
+  }
+  if (!fn) return;
+  e.preventDefault();
+  e.stopPropagation();
+  fn();
 }
 
 function makeBar(s) {
   const doc = globalThis.document;
   if (!doc?.createElement) return null;
+  const pc = !isTouchDevice();
+  const hint = (label, key) => (pc && key ? `${label} [${key}]` : label);
   addEventListener('keydown', onKey, true);
+  if (pc) {
+    try { addEventListener('wheel', onPlaceWheel, { capture: true, passive: false }); } catch { /* stub */ }
+  }
   const bar = doc.createElement('div');
   bar.id = 'dff-place-bar';
   bar.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:2147483040;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;align-items:center;max-width:96vw;'
@@ -745,52 +794,52 @@ function makeBar(s) {
     const b = doc.createElement('button');
     b.type = 'button';
     b.textContent = text;
-    b.style.cssText = `min-width:44px;min-height:36px;padding:4px 8px;border-radius:4px;border:1px solid ${gold ? '#c08a3e' : '#6b6b6b'};`
-      + `background:${gold ? 'rgba(192,138,62,.8)' : 'rgba(60,60,60,.8)'};color:${gold ? '#0e1013' : '#e5d5ab'};font:inherit`;
+    b.style.cssText = `min-width:${pc ? '36px' : '44px'};min-height:${pc ? '30px' : '36px'};padding:4px 8px;border-radius:4px;border:1px solid ${gold ? '#c08a3e' : '#6b6b6b'};`
+      + `background:${gold ? 'rgba(192,138,62,.8)' : 'rgba(60,60,60,.8)'};color:${gold ? '#0e1013' : '#e5d5ab'};font:inherit;cursor:pointer`;
     b.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); fn(); });
     bar.append(b);
   };
   if (s.piece.kind !== 'tool' && s.piece.kind !== 'ctool') {
-    btn('Closer', () => nudge('closer'));
-    btn('Farther', () => nudge('farther'));
-    btn('Up', () => nudge('up'));
-    btn('Down', () => nudge('down'));
-    if (s.piece.kind === 'build') { btn('Turn', () => nudge('turn')); btn('Style', () => nudge('style')); }
-    btn('Place', placeNow, true);
+    btn(hint('Closer', '['), () => nudge('closer'));
+    btn(hint('Farther', ']'), () => nudge('farther'));
+    btn(hint('Up', '='), () => nudge('up'));
+    btn(hint('Down', '-'), () => nudge('down'));
+    if (s.piece.kind === 'build') { btn(hint('Turn', ','), () => nudge('turn')); btn(hint('Style', 'S'), () => nudge('style')); }
+    btn(hint('Place', 'Enter'), placeNow, true);
   } else if (s.piece.kind === 'ctool') {
-    btn('Closer', () => nudge('closer'));
-    btn('Farther', () => nudge('farther'));
+    btn(hint('Closer', '['), () => nudge('closer'));
+    btn(hint('Farther', ']'), () => nudge('farther'));
     if (s.piece.tool === 'wrench') {
-      btn(tr('dff.circuit.btnLink', 'Wire'), placeNow, true);
-      btn(tr('dff.circuit.btnToggle', 'Open/Close'), () => {
+      btn(hint(tr('dff.circuit.btnLink', 'Wire'), 'Enter'), placeNow, true);
+      btn(hint(tr('dff.circuit.btnToggle', 'Open/Close'), 'T'), () => {
         runCircuitToolAction('wrench', 'toggle', hammerTarget(s), entries, s.ctx.say);
         syncAt = -Infinity;
         paintBar(s);
       });
-      btn(tr('dff.circuit.btnUnlink', 'Unwire'), () => {
+      btn(hint(tr('dff.circuit.btnUnlink', 'Unwire'), 'X'), () => {
         runCircuitToolAction('wrench', 'unlink', hammerTarget(s), entries, s.ctx.say);
         syncAt = -Infinity;
         paintBar(s);
       });
-      btn(tr('dff.circuit.btnPin', 'Pin A/B'), () => {
+      btn(hint(tr('dff.circuit.btnPin', 'Pin A/B'), 'P'), () => {
         runCircuitToolAction('wrench', 'pin', null, entries, s.ctx.say);
         paintBar(s);
       });
     } else if (s.piece.tool === 'fork') {
-      btn(tr('dff.circuit.btnTune', 'Tune Gate/Ch'), placeNow, true);
-      btn(tr('dff.circuit.btnDelay', 'Delay'), () => {
+      btn(hint(tr('dff.circuit.btnTune', 'Tune Gate/Ch'), 'Enter'), placeNow, true);
+      btn(hint(tr('dff.circuit.btnDelay', 'Delay'), 'D'), () => {
         runCircuitToolAction('fork', 'delay', hammerTarget(s), entries, s.ctx.say);
         paintBar(s);
       });
     } else {
-      btn(tr('dff.circuit.btnInspect', 'Inspect'), placeNow, true);
+      btn(hint(tr('dff.circuit.btnInspect', 'Inspect'), 'Enter'), placeNow, true);
     }
   } else {
-    btn('Closer', () => nudge('closer'));
-    btn('Farther', () => nudge('farther'));
-    btn('Pack up', placeNow, true);
+    btn(hint('Closer', '['), () => nudge('closer'));
+    btn(hint('Farther', ']'), () => nudge('farther'));
+    btn(hint('Pack up', 'Enter'), placeNow, true);
   }
-  btn((s.piece.kind === 'tool' || s.piece.kind === 'ctool') ? 'Done' : 'Cancel', () => endSession(s.piece.kind !== 'tool' && s.piece.kind !== 'ctool'));
+  btn(hint((s.piece.kind === 'tool' || s.piece.kind === 'ctool') ? 'Done' : 'Cancel', 'Esc'), () => endSession(s.piece.kind !== 'tool' && s.piece.kind !== 'ctool'));
   doc.body.append(bar);
   s.bar = bar;
   paintBar(s);
@@ -1073,8 +1122,18 @@ export function clearGearBuildContext(ctx) {
   }
 }
 
+function onBuildBarKey(e) {
+  if (!buildBar || session || getInteractionMode() !== 'build') return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    setInteractionMode('grab', { source: 'build-esc' });
+  }
+}
+
 function hideBuildBar() {
   if (buildBar) {
+    try { removeEventListener('keydown', onBuildBarKey, true); } catch { /* no DOM */ }
     try { buildBar.remove(); } catch { /* no DOM */ }
     buildBar = null;
   }
@@ -1231,6 +1290,7 @@ function refreshBuildBar() {
   bar.append(row);
   doc.body.append(bar);
   buildBar = bar;
+  try { addEventListener('keydown', onBuildBarKey, true); } catch { /* no DOM */ }
 }
 
 onInteractionModeChange(({ mode }) => {

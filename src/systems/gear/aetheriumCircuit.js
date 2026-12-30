@@ -630,16 +630,16 @@ export function buildCircuitTabRows({ ctx, entries, startPlacement, startTool, c
   rows.push({
     text: t('dff.circuit.toolWrench', 'Tonal Wrench (Wire / Toggle)'),
     gold: true,
-    run: () => startTool(5938),
+    run: () => startTool(5978),
   });
   rows.push({
     text: t('dff.circuit.toolFork', 'Tuning Fork (Cycle Logic Gate / Ch)'),
     gold: true,
-    run: () => startTool(5939),
+    run: () => startTool(5979),
   });
   rows.push({
     text: t('dff.circuit.toolProbe', 'Circuit Probe (Inspect)'),
-    run: () => startTool(5940),
+    run: () => startTool(5980),
   });
 
   // Quick nearby circuit controls right from Build Mode
