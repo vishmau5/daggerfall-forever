@@ -145,7 +145,7 @@ test('AUDIT CC-A6 (major): the bars come down under a dungeon window - the overl
 });
 
 test('AUDIT CC-A7: companions take none of the street\'s (or a building\'s) encounter slots', () => {
-  assert.match(rd('src/scenes/exteriorFoes.js'), /const activeCount = \(\) => foes\.filter\(\(f\) => !f\.dead && !f\.puppet && !f\.placed && f\.companion == null\)\.length;/);
+  assert.match(rd('src/scenes/exteriorFoes.js'), /const activeCount = \(\) => foes\.filter\(\(f\) => !f\.dead && !f\.puppet && !f\.placed && f\.companion == null && !isWildAnimal\(f\) && !f\.huntsman\)\.length;/);
 });
 
 test('AUDIT CC-A8: a quickload lifts the party first (a dungeon\'s save patches foes by number - a companion in the list took another\'s record)', () => {

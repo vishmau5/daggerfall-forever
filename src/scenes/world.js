@@ -578,7 +578,7 @@ import { createSerpentOmen, insideSerpentRing, SERPENT_OMEN_SETTLE_MS } from '..
 import { worldSerpentSite } from '../systems/serpent/serpentSite.js';   // SERPENT1: where it rises - on a packet lane, in open sea; WW7-12: the world's lanes', or the hub's word of it
 import { createSerpentLink } from '../net/serpent/serpentLink.js'; import { readSerpentReceipt } from '../net/serpent/serpentReceipt.js';   // SERPENT1: the cell's words of its fight, folded; a receipt's day, seed and earning
 import { createSerpentHost } from './serpentHost.js';   // SERPENT1: the client's half of the fight - the `in`, the volleys, the blows on my ship, the coil and the whirl
-import { createDwemerDesk } from '../systems/dwemer/dwemerDesk.js'; import { dwemerOn } from '../systems/dwemer/dwemerFuse.js'; import { DWEMER_MOBILES, FUSIONS, giveAll as giveAllDwemer } from '../systems/dwemer/dwemerLaw.js'; import { createDwemerBar } from '../ui/dwemerBar.js'; import { createToolBelt } from '../systems/tools/toolBelt.js'; import { createAnimalHost } from './animalHost.js'; import { isWildAnimal, ANIMALS as WILD_ANIMALS } from '../systems/wildAnimals/animalLaw.js'; import { seedTestMount as mintHorse } from '../systems/testRoom.js'; import { steedFoodOf } from '../systems/steedCare.js';
+import { createDwemerDesk } from '../systems/dwemer/dwemerDesk.js'; import { dwemerOn } from '../systems/dwemer/dwemerFuse.js'; import { DWEMER_MOBILES, FUSIONS, giveAll as giveAllDwemer } from '../systems/dwemer/dwemerLaw.js'; import { createDwemerBar } from '../ui/dwemerBar.js'; import { createToolBelt } from '../systems/tools/toolBelt.js'; import { createAnimalHost } from './animalHost.js'; import { createWildHunt } from './wildHuntHost.js'; import { createSurvivalItem } from '../systems/survival/items.js'; import { isWildAnimal, ANIMALS as WILD_ANIMALS } from '../systems/wildAnimals/animalLaw.js'; import { seedTestMount as mintHorse } from '../systems/testRoom.js'; import { steedFoodOf } from '../systems/steedCare.js';
 import { createToolStrip } from '../ui/toolStrip.js'; import { triggerMysticGrapple, grappleCooldownLeft } from '../combat/bunnyfall/heavyGear/grapple.js'; import { glide, gliding, wingsLive } from '../combat/mysticPowers.js'; import { useToolArt, toolArtWait } from '../combat/mysticArtsRig.js'; import { mysticArtsEnabled } from '../combat/mysticArts.js'; import { playerDoor } from '../systems/playerDoor.js';
 import { createInvasionField, invasionFightHere } from './invasionField.js';   // CITY-EVENTS: an invasion on this screen
 import { createCityEvents } from '../systems/cityEvents/cityEvents.js';   // CITY-EVENTS: an invasion or a dragon attack near the player, by itself
@@ -4858,6 +4858,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       playerFeet = null,
     } = {},
   ) {
+    if (wildHunt && rec.huntsman && wildHunt.press(rec, distance)) return true;
     if (wildAnimals && isWildAnimal(rec)) return wildAnimals.press(rec, distance);   // WILD ANIMALS (Daggerfall Ultimate)
     if (!parleyEnabled()) return false;
     const regionIndex = _musicLoc?.regionIndex ?? _questRegionIndex() ?? 0;
@@ -9117,7 +9118,7 @@ export async function bootWorld(canvas, renderer, params, status) {
    *  swing and the enemies-near test read it at a frame. */
   let dragonSky = null;
   /** CITY-EVENTS: the events that come by themselves, and the invasion's fight on the street - made with the dragon's sky below. */
-  let cityEvents = null, invasionField = null, dwemerDesk = null, wildAnimals = null;
+  let cityEvents = null, invasionField = null, dwemerDesk = null, wildAnimals = null, wildHunt = null;
   /** SERPENT4 (2026-10-11, the players: "also let players on the ship be able to hurt it"): THE SEA SERPENT'S STAND-IN - the
    *  entity a hand's shaft and spell are computed against on this machine by the port's own formulas (the gate's
    *  bossStandIn, on the Dreugh's own mobile - the Bay's sea-thing, whose voice it has): a hide no armour turns and nothing
@@ -26955,6 +26956,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // WILD ANIMALS (scenes/animalHost.js): deer, sheep, goats, chickens, rabbits and horses in the open country - offline and in private co-op
   const _wildGround = streamedWorld(heightAt, tvSeaY, groundSampleAt, collider, built, state);
   wildAnimals = citySolo || privateHost ? createAnimalHost({
+    hunters: () => exteriorFoes.foes.filter((f) => !f.dead && f.huntsman), stood: (herd) => { wildHunt?.follow(herd)?.catch?.(() => {}); },
     pool: exteriorFoes, on: () => getPref('wildAnimals') !== false && ownWorld(), may: () => walkMode && playerSpawned && (modes?.mode ?? 'exterior') === 'exterior' && !modes?.transitioning && !travelView?.active && !playerAfloat(),
     me: () => ({ feet: player.feetAt(), yaw: cam.yaw, sneaking: !!(player.isSneaking || player.isCrouching), riding: isRiding(player.transportMode) }), others: () => peersNear() ?? [],
     climate: () => { const p = playerTravelPixel(); return maps.getClimateIndex(p.x, p.y); }, wet: _wildGround.wet, ground: _wildGround.ground, wild: (p) => !_inAnyLocationRect(p),
@@ -26962,10 +26964,42 @@ export async function bootWorld(canvas, renderer, params, status) {
     spend: (it) => { if ((it.stackCount ?? 1) > 1) it.stackCount--; else { const i = playerEntity.items.indexOf(it); if (i >= 0) playerEntity.items.splice(i, 1); } },
     keep: () => mintHorse(playerEntity, { another: true, coat: 0 }), say: (s) => townTalk.say(s, 5), show: (spec) => townTalk.showOverlay(new ChoiceWindow(spec)), neigh: (p) => audio?.play3d?.(SOUND.AnimalHorse, p, 1, { maxDistance: 40 }),
   }) : null;
-  registerCommand('animal', 'Stands a small herd ahead of you: deer, sheep, goat, chicken, rabbit or horse', 'animal [kind] [number]', (args) => {
+  // THE HUNT (scenes/wildHuntHost.js): the meat-eaters after them, and the huntsmen who sell in the towns
+  const _huntTown = () => { const at = cityStreet() ? playerTravelPixel() : null, p = at ? built.get(`${at.x},${at.y}`) : null; return p?.population instanceof LivingTown && p.locOrigin ? { key: `${at.x},${at.y}`, name: _musicLoc?.name ?? '', p, at } : null; };
+  const HUNT_TOWNS = [0, 1, 2];   // a city, a hamlet, a village (LOCATION_TYPES)
+  const _shopKinds = [TALK_BUILDING_TYPES.GeneralStore, TALK_BUILDING_TYPES.Tavern];
+  wildHunt = wildAnimals ? createWildHunt({
+    pool: exteriorFoes, rows: ENEMY_BASICS, on: () => getPref('wildAnimals') !== false && ownWorld(), may: () => walkMode && playerSpawned && (modes?.mode ?? 'exterior') === 'exterior' && !modes?.transitioning && !travelView?.active && !playerAfloat(),
+    me: () => ({ feet: player.feetAt(), yaw: cam.yaw }), animals: () => wildAnimals.list(), bolt: (f, from) => wildAnimals.bolt(f, from), climate: () => { const p = playerTravelPixel(); return maps.getClimateIndex(p.x, p.y); },
+    level: () => effectiveLevel(playerEntity), minute: () => skyMinutes(), wet: _wildGround.wet, ground: _wildGround.ground, wild: (p) => !_inAnyLocationRect(p),
+    town: (p) => {   // the nearest settlement's edge
+      const wc = state.worldCoords(p), q = worldCoordToMapPixel(wc.x, wc.z); let best = null;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const loc = locationIndex.get(`${q.x + dx},${q.y + dy}`), type = loc?.mapTableData?.locationType ?? -1;
+        if (!loc?.exterior?.exteriorData || !HUNT_TOWNS.includes(type)) continue;
+        const r = locationWorldRect(loc, q.x + dx, q.y + dy), x = Math.max(r.minX, Math.min(r.maxX, wc.x)), z = Math.max(r.minZ, Math.min(r.maxZ, wc.z)), far = Math.hypot(x - wc.x, z - wc.z) / SCENE_MAP_RATIO;
+        if (!best || far < best.far) { const s = campFromNatives([x, 0, z]); best = { key: `${q.x + dx},${q.y + dy}`, name: loc.name ?? '', edge: [s[0], p[1], s[2]], far }; }
+      }
+      return best;
+    },
+    inTown: () => { const x = _huntTown(); return x ? { key: x.key, name: x.name } : null; },
+    shop: (feet) => {   // the shop nearest the player: where one stands before its door, and a way it may be come to
+      const x = _huntTown(); if (!x) return null;
+      const tr = state.pixelTranslation(x.at.x, x.at.y, [0, 0, 0]), o = x.p.locOrigin, places = x.p.population.places; let best = null, b = 85;
+      for (const kind of _shopKinds) { for (const [k, s] of places.doors) { if (places.types.get(k) !== kind) continue; const px = s.x + o[0] + tr[0], pz = s.z + o[2] + tr[2], r = Math.hypot(px - feet[0], pz - feet[2]); if (r < b && r > 5) { b = r; best = { at: [px, _wildGround.ground(px, pz), pz], out: [Math.sin(s.yaw ?? 0), 0, Math.cos(s.yaw ?? 0)], name: kind === TALK_BUILDING_TYPES.Tavern ? t('dff.hunt.tavern', 'the tavern') : t('dff.hunt.store', 'the general store') }; } } if (best) break; }
+      return best && Number.isFinite(best.at[1]) ? best : null;
+    },
+    clear: (a, b) => { const v = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...v); if (l < 1) return true; const h = collider.raycastHit([a[0], a[1] + 1, a[2]], [v[0] / l, v[1] / l, v[2] / l], l - 0.6); return !Number.isFinite(h?.dist) || h.dist >= l - 0.7; },
+    sold: (k, meat, gold) => townPolitics?.huntIn?.(k, meat, gold), player: () => playerEntity, pay: (n) => { if (totalGoldAmount(playerEntity) < n) return false; deductGold(playerEntity, n); return true; }, give: (it) => { playerEntity.items.push(it); }, meat: () => createSurvivalItem(538),
+    say: (s) => townTalk.say(s, 6), show: (spec) => townTalk.showOverlay(new ChoiceWindow(spec)), coin: () => audio?.playOneShot?.(SOUND.GoldPieces, 0.6),
+  }) : null;
+  registerCommand('animal', 'Stands a small herd ahead of you: deer, sheep, goat, chicken, rabbit or horse; or a predator, a huntsman, or one come to market', 'animal [kind | predator | huntsman | market] [number]', (args) => {
     const kind = String(args?.[0] ?? 'horse').toLowerCase(), n = Math.max(1, Math.min(6, Number(args?.[1]) || 1));
-    if (!WILD_ANIMALS.some((a) => a.key === kind)) return `animal [${WILD_ANIMALS.map((a) => a.key).join(' | ')}] [number]`;
     if ((modes?.mode ?? 'exterior') !== 'exterior') return 'Go outside first.';
+    if (kind === 'predator') { const f = player.feetAt(); wildHunt.prowl([f[0] + Math.sin(cam.yaw) * 14, f[1], f[2] + Math.cos(cam.yaw) * 14]); return 'Something is prowling ahead of you.'; }
+    if (kind === 'huntsman') { wildHunt.ride(true); return 'A huntsman is near.'; }
+    if (kind === 'market') { const x = _huntTown(); if (!x) return 'Stand in a town street first.'; wildHunt.market(x, true); return 'A huntsman is on his way to the nearest shop.'; }
+    if (!WILD_ANIMALS.some((a) => a.key === kind)) return `animal [${WILD_ANIMALS.map((a) => a.key).join(' | ')} | predator | huntsman | market] [number]`;
     wildAnimals.call(kind, n); return `${n} ${kind}: just ahead of you. Move slowly.`;
   });
   gateConsoleCommand('animal', () => !!wildAnimals && ownWorld());   // never on a public server
@@ -36688,7 +36722,7 @@ const _grassEyeScratch = new Float32Array(3);
     if (navalOn() && hccActionPressed('ShotCycle')) naval?.cycleShot?.(1);   // SHOT-KINDS: the guns' load, from its key (at a helm with guns - the host's own test)
     shipFlags.frame();   // SHIP-COLOURS: the flags flown this frame, and the pennants they replace
     if (creator && playerSpawned) { try { creator.frame(dt); } catch (e) { console.warn('[creator] frame', e?.message ?? e); } }   // CREATOR: in every mode
-    if (wildAnimals && playerSpawned && !gamePaused()) { try { wildAnimals.frame(dt); } catch (e) { console.warn('[animals] frame', e?.message ?? e); } }   // WILD ANIMALS
+    if (wildAnimals && playerSpawned && !gamePaused()) { try { wildAnimals.frame(dt); wildHunt?.frame(dt); } catch (e) { console.warn('[animals] frame', e?.message ?? e); } }   // WILD ANIMALS
     if (dwemerDesk && playerSpawned) { try { _dwemerFrame(dt); } catch (e) { console.warn('[dwemer] frame', e?.message ?? e); } }   // DWEMER: in every mode
     if (townPolitics && playerSpawned) { try { townPolitics.frame(gamePaused() ? 0 : dt); _cmdFrame(dt); townHud?.draw((modes?.mode ?? 'exterior') === 'exterior' && !commandBar.up && !townTalk.overlayActive && !townTalk.hudHidden ? townPolitics.hud() : null); } catch (e) { console.warn('[town politics] frame', e?.message ?? e); } }   // TOWN-POLITICS: in every mode - its prices are asked indoors
     if (redMoon && playerSpawned) redMoon.frame(gamePaused() ? 0 : dt);   // RED-MOON: in every mode - its day turns indoors too

@@ -5,21 +5,21 @@
 import { t } from '../systems/textManager.js';
 import { ANIMALS, TRUST, alarmRange, animalOf, animalName, court, isWildAnimal, rollHerd, strokeChance } from '../systems/wildAnimals/animalLaw.js';
 
-export const HERDS = Object.freeze({ most: 9, first: 3, wait: 22, retry: 4, near: 42, far: 78, calm: 25, reach: 4 });
+export const HERDS = Object.freeze({ most: 16, first: 2, wait: 9, retry: 4, wind: 6, near: 42, far: 84, calm: 25, reach: 4 });
 const flat = (/** @type {ArrayLike<number>} */ a, /** @type {ArrayLike<number>} */ b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
 
 /** @param {{ pool: any, on: () => boolean, may: () => boolean, me: () => { feet: number[], yaw: number, sneaking: boolean, riding: boolean }, others: () => any[], climate: () => number, wet: (x: number, z: number) => boolean,
- *  ground: (x: number, z: number) => number, wild: (p: number[]) => boolean, player: () => any, foodFor: (items: any[]) => any, spend: (item: any) => void, keep: () => void, say: (s: string) => void, show: (spec: any) => void, neigh?: (p: number[]) => void, rnd?: () => number }} d */
+ *  hunters?: () => any[], stood?: (herd: any[]) => void, ground: (x: number, z: number) => number, wild: (p: number[]) => boolean, player: () => any, foodFor: (items: any[]) => any, spend: (item: any) => void, keep: () => void, say: (s: string) => void, show: (spec: any) => void, neigh?: (p: number[]) => void, rnd?: () => number }} d */
 export function createAnimalHost(d) {
   const rnd = d.rnd ?? Math.random;
   let wait = HERDS.first, herd = 0, was = /** @type {number[] | null} */ (null), speed = 0, standing = false;
   const mine = () => d.pool.foes.filter((/** @type {any} */ f) => isWildAnimal(f) && !f.dead);
-  const mindOf = (/** @type {any} */ f) => (f._wild ??= { herd: 0, drift: 1 + rnd() * 6, hp: f.entity?.health ?? 0, trust: 0, calm: 0 });
+  const mindOf = (/** @type {any} */ f) => (f._wild ??= { herd: 0, drift: 1 + rnd() * 6, wind: HERDS.wind, hp: f.entity?.health ?? 0, trust: 0, calm: 0 });
 
   function bolt(/** @type {any} */ f, /** @type {number[]} */ from, together = true) {
     const m = mindOf(f), a = animalOf(f.mobileType);
     if (!a || f.puppet) return;
-    if (!(f.ai.fleeLeft > 1.5) || m.slow) f.ai.flee(from, 5 + rnd() * 3, a.flee);
+    if (!(f.ai.fleeLeft > 1.5) || m.slow) f.ai.flee(from, 4 + rnd() * 2.5, m.wind > 0 ? a.flee : a.flee * 0.5);
     m.slow = false; m.calm = 0; m.drift = 3 + rnd() * 5;
     if (together && m.herd) for (const o of mine()) if (o !== f && mindOf(o).herd === m.herd) bolt(o, from, false);
   }
@@ -50,7 +50,7 @@ export function createAnimalHost(d) {
     const list = mine(), me = d.me();
     if (was) { const v = flat(me.feet, was) / dt; if (v < 60) speed += (v - speed) * Math.min(1, dt * 4); }
     was = [me.feet[0], me.feet[1], me.feet[2]];
-    const men = list.length ? [{ feet: me.feet, speed, sneaking: me.sneaking, riding: me.riding, mine: true }, ...(d.others() ?? []).map((p) => ({ feet: p.feet, speed: 2, sneaking: false, riding: false, mine: false }))] : [];
+    const hunters = list.length ? d.hunters?.() ?? [] : [], men = list.length ? [{ feet: me.feet, speed, sneaking: me.sneaking, riding: me.riding, mine: true }, ...(d.others() ?? []).map((p) => ({ feet: p.feet, speed: 2, sneaking: false, riding: false, mine: false })), ...hunters.map((/** @type {any} */ h) => ({ feet: h.ai.feet, speed: 2, sneaking: true, riding: false, mine: false }))] : [];
     for (const f of list) {
       const ai = f.ai;
       ai.isHostile = false; ai.target = null; ai.secondaryTarget = null;   // struck or not, it never fights
@@ -60,6 +60,7 @@ export function createAnimalHost(d) {
       m.calm = Math.max(0, m.calm - dt);
       if (hp < m.hp) { m.hp = hp; m.trust = 0; bolt(f, me.feet); continue; }
       m.hp = hp;
+      if (ai.fleeLeft > 0 && !m.slow) { const had = m.wind; m.wind -= dt; if (had > 0 && m.wind <= 0) ai.fleePace = a.flee * 0.5; } else m.wind = Math.min(HERDS.wind, m.wind + dt * 0.5);   // it runs itself out
       const near = men.find((p) => flat(p.feet, ai.feet) < alarmRange(a, { speed: p.speed, sneaking: p.sneaking, riding: p.riding, calm: p.mine && m.calm > 0 }));
       if (near) { bolt(f, near.feet); continue; }
       if (ai.fleeLeft > 0) continue;
@@ -72,10 +73,10 @@ export function createAnimalHost(d) {
     }
     if (standing || (wait -= dt) > 0) return;
     if (!d.on() || !d.may() || !d.wild(me.feet)) { wait = HERDS.retry; return; }
-    const own = list.filter((/** @type {any} */ f) => !f.puppet).length, roll = own < HERDS.most - 2 ? rollHerd(d.climate(), rnd) : null;
+    const own = list.filter((/** @type {any} */ f) => !f.puppet).length, roll = own < HERDS.most - 1 ? rollHerd(d.climate(), rnd) : null;
     if (!roll) { wait = HERDS.retry * 2; return; }
     standing = true;
-    stand(roll.animal, Math.min(roll.n, HERDS.most - own)).then((l) => { wait = l.length ? HERDS.wait * (0.6 + rnd()) : HERDS.retry; }).catch((e) => { wait = 30; console.warn('[animals] stand', e?.message ?? e); }).finally(() => { standing = false; });
+    stand(roll.animal, Math.min(roll.n + 1, HERDS.most - own)).then((l) => { if (l.length) d.stood?.(l); wait = l.length ? HERDS.wait * (0.6 + rnd()) : HERDS.retry; }).catch((e) => { wait = 30; console.warn('[animals] stand', e?.message ?? e); }).finally(() => { standing = false; });
   }
 
   /** A press on one. True: it was answered here. */
@@ -118,5 +119,5 @@ export function createAnimalHost(d) {
     const x = me.feet[0] + Math.sin(me.yaw) * 16, z = me.feet[2] + Math.cos(me.yaw) * 16;
     return (await stand(a, n, [x, d.ground(x, z), z])).length;
   }
-  return { frame, press, call, list: mine, trustOf: (/** @type {any} */ f) => mindOf(f).trust, won: TRUST.won };
+  return { frame, press, call, bolt, list: mine, trustOf: (/** @type {any} */ f) => mindOf(f).trust, won: TRUST.won };
 }

@@ -1199,7 +1199,7 @@ export const FEATURES = Object.freeze([
     id: 'dff-wild-animals',
     group: 'sight',
     get title() { return t('features.dffWildAnimals.title', 'Wild animals'); },
-    get note() { return t('features.dffWildAnimals.note', 'Deer, sheep, goats, chickens and rabbits roam the wild to hunt for meat, and wild horses can be tamed. Never on a public server.'); },
+    get note() { return t('features.dffWildAnimals.note', 'Deer, sheep, goats, chickens and rabbits roam the wild, wild horses can be tamed, and predators and huntsmen hunt the herds. Never on a public server.'); },
     get effect() { return t('features.dffWildAnimals.effect', 'Takes effect at the next herd.'); },
     kinds: Object.freeze(['enhanced', 'classic']),
     control: Object.freeze({ store: 'prefs', key: 'wildAnimals', initial: true, online: 'player' }),

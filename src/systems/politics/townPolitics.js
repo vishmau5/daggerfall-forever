@@ -1556,6 +1556,14 @@ export function createTownPolitics(o) {
         workerRec: r?.wk?.[res.id] ?? null,
       });
     },
+    /** THE HUNT (scenes/wildHuntHost.js): a huntsman's meat into a town's store, and the lord's tenth of its price. */
+    huntIn(/** @type {string} */ k, /** @type {number} */ meat, /** @type {number} */ gold) {
+      const r = rec(k), p = place(k);
+      if (!o.on() || !r || !p) return;
+      if (r.st && meat > 0) r.st = { ...r.st, fruit: Math.min(Math.max(r.st.fruit ?? 0, V.storeMost(goodLevel(r, 'fruit'), L.folkNow(p, r))), (r.st.fruit ?? 0) + meat) };
+      if (gold > 0) r.g = (r.g ?? 0) + Math.round(gold / 10);
+      tell(k);
+    },
     /** Note a slain town resident for autonomous family succession. */
     noteAutonomyDeath(/** @type {string} */ k, /** @type {any} */ res) {
       const p = place(k);
