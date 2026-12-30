@@ -238,6 +238,7 @@ const NO_PERSON = Object.freeze({
   'src/scenes/spoilsPool.js': 'a boss\'s spoils',
   'src/scenes/treeHost.js': 'felled trees',
   'src/scenes/orchardHost.js': 'the fruit on a tree',
+  'src/scenes/storyScenesHost.js': 'fires, at a burnt door and a prison camp',
   'src/scenes/yardNature.js': 'a yard\'s trees and plants',
   'src/systems/living/livingWorldSpawner.js': 'living world wildlife and wanderers',
   'src/tools/floraPlayground.js': 'the Skyrim flora playground - Lands nature flats and a catalog overlay, never a person',
