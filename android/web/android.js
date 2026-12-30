@@ -4139,7 +4139,7 @@
     }
     // update 130: the quick dial's doors on the same wheel - the three of the compass rose
     function dialEntries() {
-      return [['Char', 'Character', 'CharacterSheet'], ['Items', 'Inventory', 'Inventory'], ['Rest', 'Rest', 'Rest']].map(function (d) {
+      return [['Char', 'Character', 'CharacterSheet'], ['Items', 'Inventory', 'Inventory'], ['Map', 'Map', 'TravelMap'], ['Rest', 'Rest', 'Rest']].map(function (d) {
         return { tag: d[0], name: d[1], act: d[2], note: '', dim: false, small: true };
       });
     }

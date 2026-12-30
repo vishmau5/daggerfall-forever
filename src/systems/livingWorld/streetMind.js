@@ -25,6 +25,13 @@ export function eavesOf(/** @type {Iterable<any>} */ doors, /** @type {number} *
 /** Whether `foe` stands behind one at `at` looking along `yaw`. */
 export const behind = (/** @type {number[]} */ at, /** @type {number} */ yaw, /** @type {number[]} */ foe) => (foe[0] - at[0]) * Math.sin(yaw) + (foe[1] - at[1]) * Math.cos(yaw) < 0;
 
+/** What one says who was touched on a point (MERIDIAN TOUCH, combat/mysticArtsRig.js). */
+export function touchWords(/** @type {string} */ kind) {
+  if (kind === 'immobilize') return t('dff.mind.held', 'I... cannot... move!');
+  return kind === 'calm-seal' ? t('dff.mind.laugh', 'Ha! Ha ha! Stop, stop, I cannot breathe!') : t('dff.mind.itch', 'Fleas? No, ants! They are all over me!');
+}
+const TOUCHED = Object.freeze({ immobilize: 7, 'calm-seal': 5, 'vital-break': 5 });
+
 /**
  * `weather()`; `armed()` the player's blade is out; `yaw()` where they look; `title()` how the street calls them; `won()` how many foes have fallen by the player's hand;
  * `bodies(town)` the fallen of the town in its frame [[x, z, name]]; `rally(row, town)` stands one as a fighter, true if it may; `fighters()` how many of the street stand so;
@@ -116,7 +123,17 @@ export function createStreetMind(d) {
     let m = towns.get(town);
     if (!m) towns.set(town, m = { now: 0, at: -1, think: 0, want: new Map(), lines: [], rallied: new Set(), mourned: new Set(), dry: new Map(), fought: 0, cheer: 0, won: d.won(), warnAt: 0, easyAt: 0, rainAt: 0, giftDay: -1 });
     if (town._realNow !== m.at) { m.at = town._realNow; m.now += dt; if (m.now >= m.think) { m.think = m.now + MIND.tick; think(town, m); } }
+    const h = m.held?.get(row.res.id);   // MERIDIAN TOUCH: held where they stand, or beside themselves
+    if (h) { if (m.now < h.until) return { x: h.x, z: h.z, yaw: h.kind === 'immobilize' ? h.yaw : h.yaw + Math.sin(m.now * 11) * 0.5, run: false }; m.held.delete(row.res.id); }
     return m.want.get(row.res.id) ?? null;
   }
-  return { will, lines: (/** @type {any} */ town) => (d.on() ? towns.get(town)?.lines ?? [] : []), of: (/** @type {any} */ town) => towns.get(town) ?? null };
+  /** One of the street touched on a point: held a while, laughing or scratching. Their words are over their head, so the answer is empty; null for a body the living world does not walk. */
+  function touched(/** @type {any} */ person, /** @type {string} */ kind) {
+    const town = person?.living?.town, id = person?.living?.res?.id, m = town && towns.get(town), row = m && id != null ? town.pool.find((/** @type {any} */ r) => r.active && r.person === person) : null;
+    if (!row || !d.on()) return null;
+    (m.held ??= new Map()).set(id, { kind, x: person.pos[0], z: person.pos[2], yaw: person.facingYaw ?? person.yaw ?? 0, until: m.now + (/** @type {any} */ (TOUCHED)[kind] ?? 5) });
+    say(m, row, touchWords(kind), true, 4.5);
+    return '';
+  }
+  return { will, touched, lines: (/** @type {any} */ town) => (d.on() ? towns.get(town)?.lines ?? [] : []), of: (/** @type {any} */ town) => towns.get(town) ?? null };
 }

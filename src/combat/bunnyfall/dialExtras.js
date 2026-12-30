@@ -76,7 +76,7 @@ const onPhone = () => !!(/** @type {any} */ (globalThis).DffAndroid);
 /** @param {any[]} entries */
 export function phoneDial(entries) {
   if (!onPhone()) return entries;
-  const kept = entries.filter((e) => e.dir === 'n' || e.dir === 'e');
+  const kept = entries.filter((e) => e.dir !== 'w');   // Skills, Items and the Map stay; Rest stands where Magic was
   if (actionCode('Rest')) kept.push({ dir: 'w', id: 'rest', label: t('dial.rest', 'Rest'), open: () => pressAction('Rest') });
   return kept;
 }
@@ -86,7 +86,7 @@ export function phoneDial(entries) {
  * @param {HTMLElement} root the .px-dial @param {HTMLElement} rose the .px-rose @param {(handoff?: boolean) => void} close
  */
 export function addDialExtras(root, rose, close) {
-  if (onPhone()) { arrowLayout(rose); return; }   // PHONE-DIAL: its three are arms (phoneDial)
+  if (onPhone()) { arrowLayout(rose); return; }   // PHONE-DIAL: its four are arms (phoneDial)
   style();
   const door = (cls, action, build) => {
     if (!actionCode(action)) return null;

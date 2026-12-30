@@ -402,6 +402,8 @@ import { rollLootRarity, pileSource, dungeonRarityTier, dungeonFamily, stampWonW
 import { foeHitFlash, setBatchHitFlash, puppetHurtStep, setBatchGlint, prefersReducedMotion } from '../systems/hitFlash.js';   // HITFLASH1; TELL2: a wind-up's glint
 import { localizedText, getLocalizedLocationName, getLocalizedRegionName, t } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language; L10N3e: and the place names shown
 import { createCoverIndex, isCoverFlat, coverProxy } from '../ai/cover.js';   // TACT1: billboards are cover
+import { MOBILE_TYPES } from '../characters/mobile/mobileTypes.js';
+import { addMysticPlace, isStatueFlat } from '../combat/mysticReach.js';
 import { flatBodies } from '../world/propBodies.js';   // PROP-BODIES: the solid flats' bodies, beside their cover
 import { blowConnects, blowScaled } from '../ai/foeBlows.js';   // TACT4
 import { foeGlint, tacticsNow, beginRoar } from '../ai/tactics.js';   // TELL2: a wind-up's glint (bible/12-Enhanced-AI/Feud-Arc.md section 4.2); TELL8: the record's wind-up on the foes' clock; RVN4: a last stand's roar
@@ -1945,6 +1947,9 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
    *  Entity.Team from that copy, so BOTH per-instance fields turn and
    *  the shared frozen basics row does not - getting that wrong would
    *  ally every foe of the type. */
+  /** MERIDIAN TOUCH: this place's statues off the arts' list, and where one let out of the stone stands: a step before it, toward the player. */
+  let _statuesGone = /** @type {(() => void)|null} */ (null);
+  const freeSpot = (at) => { const p = lastPlayerFeet ?? at, d = Math.hypot(p[0] - at[0], p[2] - at[2]) || 1, k = Math.min(1.3, d * 0.6) / d; return [at[0] + (p[0] - at[0]) * k, at[1] + 0.2, at[2] + (p[2] - at[2]) * k]; };
   async function spawnLooseFoe(mobileType, position, { gender = null, yawRad = null, kitSeed = null, allied = false, questSpawn = false, loadID = null, level = null, bout = null, eliteFoe = false, revenant = null, lairStand = false, turned = false, delve = false, shadowBoss = false, feetGiven = false } = {}) {   // RVN7d: a revenant (its record), found in its lair; DLV3: an encounter's foe asks its own kind online
     // AUDIT OH-F C3/C4: the alliance and the quest mark ride the build's record - DFU sets both before OnEnemySpawn
     // is raised (GameObjectHelper.cs:1286-1294's QuestSpawn, SetupDemoEnemy.cs:85-86's team), and a rebuild keeps them
@@ -4450,6 +4455,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     onSpawn: (b) => billboardBatches.push(b),
     onRetire: (b) => { const i = billboardBatches.indexOf(b); if (i >= 0) billboardBatches.splice(i, 1); },
   });
+  const statues = [];   // MERIDIAN TOUCH (combat/mysticReach.js): the statues here, and who may be let out of one
   const coverItems = [];   // TACT1: the solid flats' proxies, stood once the batches are
   for (const [key, centers] of flatGroups) {
     const [bornArchive, bornRecord] = key.split('_').map(Number);
@@ -4480,6 +4486,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     }
     coverItems.push(...flatBodies(t, archive, record, size, based));   // PROP-BODIES (a person's none: its noCover)
     if (isCoverFlat(archive, record, size)) for (const c of based) coverItems.push(coverProxy(c, size));
+    if (isStatueFlat(bornArchive)) for (const c of based) statues.push({ at: [c[0], c[1], c[2]], h: size.h });   // MERIDIAN TOUCH
   }
   collider.cover.add('tact1:flats', coverItems);
   // MWNPC8b: each person's own batch, minted as a group's is - the pivot base-centred off the BORN sprite, the picture
@@ -11734,9 +11741,11 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // ...and this context's OWN popup column (AUDIT FONT F1) - EVERY
       // ALLOCATION HAS AN OWNER, and a torn-down context's DOM column
       // would otherwise outlive it on the page.
+      _statuesGone?.(); _statuesGone = null;   // MERIDIAN TOUCH
       hudText.dispose(); placeHold?.release();   // FIELD BUGS 2026-10-04d PLACE-LRU: LAST, its own GL objects gone - its blocks, flats and foes' frames are kept a couple of dungeons' worth, then freed unless another place holds them
     },
-  }; placeHold?.settle();   // FIELD BUGS 2026-10-04d PLACE-LRU: built - the keep of this dungeon's last visit goes
+  }; placeHold?.settle();
+  _statuesGone = addMysticPlace({ id: `d${dfLocation?.mapTableData?.mapId ?? dfLocation?.name ?? ''}`, statues, free: (at) => spawnLooseFoe([MOBILE_TYPES.Knight, MOBILE_TYPES.Warrior, MOBILE_TYPES.Ranger, MOBILE_TYPES.Healer][Math.floor(Math.random() * 4)], freeSpot(at), { allied: true, level: effectiveLevel(playerEntity) }) });   // FIELD BUGS 2026-10-04d PLACE-LRU: built - the keep of this dungeon's last visit goes
   // AUDIT SD IV (S1): the end stood as the level is built - every door shut, every platform home - before a save's state
   // or the room's (applyWorld, a peer's act) can open one: where the Rift, the Return and the landing back stand is the
   // layout's alone, the same on every client, whatever window held the first frame back
