@@ -1549,6 +1549,7 @@ export function ensureAudio(fetch = fetchBytes) {
   const replacements = storedMusicNames()
     .then((names) => { if (setSoundReplacements(names, loadMusicFile)) audio.preloadReplacements?.(); return setMusicReplacements(names, loadMusicFile); })   // SNDREP1: a sound pack rides the music store
     .catch(() => 0);
+  import('../systems/ownMusic.js').then((m) => m.registerOwnMusic()).catch(() => 0);   // THE PLAYER'S OWN MUSIC BY PLACE
   // M-TEX: textures register on the SAME seam, for the same reason.
   // Registration is a name list and a loader - no PNG is read until an
   // archive that has replacements is actually loaded.
@@ -2571,7 +2572,7 @@ export function createMusicDirector({ fm = null, play = null, stop = null, playi
       if (typeof window !== 'undefined') {
         window.__musicCtx = { environment, overlay: overlay !== null };
       }
-      if (!customPlay && tickModMusicFrame({ inCombat: Boolean(merged.inCombat), environment })) {
+      if (!customPlay && tickModMusicFrame({ inCombat: Boolean(merged.inCombat), environment, night: Boolean(merged.night) })) {
         return null;
       }
       if (!customPlay && tickMwMusicFrame({ regionIndex: merged.regionIndex ?? null, inCombat: Boolean(merged.inCombat) })) {

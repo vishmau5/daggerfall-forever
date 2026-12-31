@@ -222,7 +222,9 @@ test('DW1 spellings: the worker is spelled the way the bundler reads, imports on
   assert.match(client, /if \(isBlob\) opened = await ask\(\{ t: 'open', blob: bytes, maxTextureSize, knownTextures \}\);/, 'a Blob crosses whole, never read here');
   const worker = rd('src/formats/unity/unityBundleWorker.js');
   const imports = [...worker.matchAll(/^import .* from '([^']+)';/gm)].map((m) => m[1]);
-  assert.deepEqual(imports, ['./unityBundle.js'], 'the worker\'s whole import graph is the reader');
+  assert.deepEqual(imports, ['./unityBundle.js', './unityPrefabs.js'], 'the worker\'s whole import graph is the reader and the pieces\' baker');
+  assert.deepEqual([...rd('src/formats/unity/unityPrefabs.js').matchAll(/^import .* from '([^']+)';/gm)].map((m) => m[1]), ['./unityMesh.js']);
+  assert.doesNotMatch(rd('src/formats/unity/unityMesh.js'), /^import /m);
   assert.match(worker, /globalThis\.onmessage = \(ev\) => handle\(ev\.data \?\? \{\}, /);
   const door = rd('src/combat/diverseWeapons/diverseWeaponsAssets.js');
   assert.match(door, /import \{ openUnityBundle \} from '\.\.\/\.\.\/formats\/unity\/unityBundleClient\.js';/);

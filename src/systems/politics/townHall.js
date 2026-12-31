@@ -69,7 +69,15 @@ export function createTownHall(c) {
     const p = place(key), r = rec(key), by = workers.trades(key), total = by.reduce((/** @type {number} */ a, /** @type {any} */ x) => a + x.n, 0);
     return [{ type: 'stats', h: t('dff.hall.hWork', 'Who does what'), items: by.map((/** @type {any} */ x) => ({ label: x.name, value: x.n, max: Math.max(1, total), ink: x.none ? '#e24040' : '#5c86b0' })) },
       { type: 'group', items: [{ type: 'text', h: t('dff.hall.hHands', 'The town\'s hands'), lines: [t('dff.hall.folk', 'Villagers: {n} of {m}.', { n: L.folkNow(p, r), m: L.folkOf(p) }), t('dff.hall.men', 'Soldiers: {n}.', { n: men(key) }), ...(r?.j ? [t('dff.hall.hands', 'At the works: {w} for wood, {f} for food, {o} for ore.', { w: r.j.wood ?? 0, f: r.j.fruit ?? 0, o: r.j.ore ?? 0 })] : [])] },
-        ...(by.find((/** @type {any} */ x) => x.none) ? [{ type: 'text', lines: [t('dff.hall.idle', 'People out of work are poor, and their lord is blamed for it.')] }] : [])] }];
+        ...(by.find((/** @type {any} */ x) => x.none) ? [{ type: 'text', lines: [t('dff.hall.idle', 'People out of work are poor, and their lord is blamed for it.')] }] : []), ...coin(key)] }];
+  }
+  /** THE TOWN'S COIN (npcAutonomy/npcPurse.js): what yesterday came to, for those whose purses are kept. */
+  function coin(/** @type {string} */ key) {
+    const x = c.coinOf?.(key);
+    if (!x || !(x.people > 0)) return [];
+    return [{ type: 'text', h: t('dff.coin.hall', 'The people\'s coin'), lines: [t('dff.coin.hallHold', '{n} people hold {g} gold, about {a} each.', { n: x.people, g: Math.round(x.coin), a: Math.round(x.coin / x.people) }),
+      t('dff.coin.hallDay', 'Yesterday: earned {w}, paid {x} in tax, bought {m} meals.', { w: Math.round(x.wages), x: x.tax.toFixed(1), m: x.meals }), t('dff.coin.hallHungry', 'Hungry: {n}.', { n: x.hungry }),
+      ...(x.stolen > 0 || x.caught > 0 ? [t('dff.coin.hallTheft', 'Stolen in the night: {g} gold. Thieves caught: {n}.', { g: Math.round(x.stolen), n: x.caught })] : [])] }];
   }
   function goods(/** @type {string} */ key) {
     const p = place(key), r = rec(key), built = B.WORKS_IDS.filter((id) => B.levelOf(r, id)), makes = c.makes(key);

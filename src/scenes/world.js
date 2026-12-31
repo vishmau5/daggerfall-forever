@@ -166,7 +166,7 @@ import { characterRelations } from '../systems/livingWorld/regardClock.js';   //
 import { friendCards } from '../systems/livingWorld/friendWord.js';   // AUDIT FB1021d RO-4: a friend made, named for the HUD
 import { firstNameOf } from '../systems/livingWorld/lines.js';
 import { mintResident } from '../systems/livingWorld/census.js';   // LW4: a newcomer to a place the road emptied (LW3's travellers: scenes/livingWorld/livingTrips.js)
-import { roomMs } from '../systems/frameRoom.js';   // FRAME-ROOM
+import { roomMs, meadowReach } from '../systems/frameRoom.js';   // FRAME-ROOM
 import { townTrips, townTripsSteps, visitorsOf as tripVisitorsOf, awayOf as tripAwayOf, placeCycle, setsOut, newsOf, paceScale, NEWS_DAYS, diversAt, cycleOf, handsOn, divesIn, TRIP_REACH_PX } from '../systems/livingWorld/trips.js';   // LW3: the roads, pure; LW4: the places' cycles, the town's news; LW7: a townsperson's cycle, a trip's hand deaths
 import { placeAt, turnKey } from '../systems/livingWorld/lives.js';   // LW4: who holds a traveller's place
 import { peoplePage, residentOfId, regardBadge } from '../systems/livingWorld/people.js';   // LW7c: the chronicle's People page; AUDIT FB1010 C1: a betrothed as the census mints them
@@ -174,7 +174,7 @@ import { troubleOf, troubledTrip } from '../systems/livingWorld/trouble.js';   /
 import { foeWord } from '../systems/livingWorld/lines.js';   // LW4: a foe's word for the town's talk and a mark
 import { berthOf, sailorAt, crewsAshore } from '../systems/livingWorld/portCrews.js';   // LW5: the Bay's sailors
 import { createLivingLanes } from './livingWorld/livingLanes.js';   // AUDIT WW F7: the lanes' books, made again when the world moves
-import { createRoadBands, roadRecord } from './roadBandsHost.js'; import { partyLabel } from './livingWorld/livingRoads.js'; import { partyAt, membersAt } from '../systems/livingWorld/trips.js'; import { enemyArmorValues } from '../combat/enemyEquipment.js'; import { createSquadDesk } from '../systems/squad/squadDesk.js'; import { known as squadKnown } from '../systems/squad/squadLaw.js'; import { createGambitBrain } from '../systems/squad/gambitBrain.js'; import { createGambitDesk, keep as keepGambits, leaderKey, profileOf as gambitsOf, rankWord, RANKS as GAMBIT_RANKS } from '../systems/squad/gambitDesk.js'; import { createTacticsHud } from '../ui/tacticsHud.js'; import { foeTargetRecord as targetedFoe } from '../ui/hud/hudFoeTarget.js'; import { fx as kitFx } from '../combat/bunnyfall/kits/kitCore.js'; import { createStreetMind, touchWords } from '../systems/livingWorld/streetMind.js'; import { takeFarPress, farPressing, setMysticStreet } from '../combat/mysticReach.js';   // THE ROADS, THE SQUAD, THE STREET'S MIND (Daggerfall Ultimate)
+import { createArmyColours } from './armyColours.js'; import { bannerKeyOf } from './hallBanners.js'; import { createRoadBands, roadRecord } from './roadBandsHost.js'; import { partyLabel } from './livingWorld/livingRoads.js'; import { partyAt, membersAt } from '../systems/livingWorld/trips.js'; import { enemyArmorValues } from '../combat/enemyEquipment.js'; import { createSquadDesk } from '../systems/squad/squadDesk.js'; import { known as squadKnown } from '../systems/squad/squadLaw.js'; import { createGambitBrain } from '../systems/squad/gambitBrain.js'; import { createGambitDesk, keep as keepGambits, leaderKey, profileOf as gambitsOf, rankWord, RANKS as GAMBIT_RANKS } from '../systems/squad/gambitDesk.js'; import { createTacticsHud } from '../ui/tacticsHud.js'; import { foeTargetRecord as targetedFoe } from '../ui/hud/hudFoeTarget.js'; import { fx as kitFx } from '../combat/bunnyfall/kits/kitCore.js'; import { createStreetMind, touchWords } from '../systems/livingWorld/streetMind.js'; import { takeFarPress, farPressing, setMysticStreet } from '../combat/mysticReach.js';   // THE ROADS, THE SQUAD, THE STREET'S MIND (Daggerfall Ultimate)
 import { createLivingRoads } from './livingWorld/livingRoads.js';   // LW3: the parties on the road near the player
 import { createRoadTeams } from '../world/road/roadTeams.js';   // LW10: their horses and wagons
 import { createCaravanHost, travellerOf, tripOfId } from './caravanHost.js';   // LW11: the caravan's door
@@ -5371,11 +5371,11 @@ export async function bootWorld(canvas, renderer, params, status) {
     on: () => getPref('roadGangs') !== false && ownWorld(), solo: citySolo, clock: skyMinutes, world: livingTripWorld, bandAt: (h, m) => outlawBandAt(h, m, livingRouts()), towns: _hideTowns, pace: () => (PERSON_MOVE_SPEED / livingBaseRate()) * 40,
     hideouts: (x, z, r) => { const px = Math.floor(x / 32768), py = 499 - Math.floor(z / 32768); return [...new Set(livingTripWorld.townsNear(px, py, r).map((q) => q.area | 0))].flatMap((a) => livingHideoutsOf(a)); },
     name: (seed, female) => residentName(seed, getNameBankOfRegion(Math.max(0, _questRegionIndex() ?? 0)), female ? 1 : 0),
-    wars: () => (getPref('townPolitics') !== false ? townPolitics?.roads.wars() ?? [] : []).map((w) => ({ ...w, from: livingTownAt(w.pa.x, w.pa.y), to: livingTownAt(w.pb.x, w.pb.y) })),
+    wars: () => (getPref('townPolitics') !== false ? townPolitics?.roads.wars() ?? [] : []).map((w) => ({ ...w, from: livingTownAt(w.pa.px, w.pa.py), to: livingTownAt(w.pb.px, w.pb.py) })),
     level: () => effectiveLevel(playerEntity), gold: () => totalGoldAmount(playerEntity), pay: (n) => { if (totalGoldAmount(playerEntity) < n) return false; deductGold(playerEntity, n); return true; }, give: (n) => addGoldPieces(playerEntity, n),
     speech: () => Math.max(skillValue(playerEntity, SKILLS.Streetwise), skillValue(playerEntity, SKILLS.Etiquette)), sneaking: () => !!(player.isSneaking || player.isCrouching), busy: () => townTalk.overlayActive || !!modes?.overlayHeld,
     choose: (lines, options) => townTalk.showOverlay(new ChoiceWindow({ lines, options })), say: (s) => townTalk.say(s, 6),
-    beaten: (trip) => townPolitics?.roads.beaten(trip.title, [trip.from, trip.to].map((q) => `${q.px},${q.py}`)), armyHit: (a) => townPolitics?.roads.hit(a) ?? 0,
+    beaten: (trip) => townPolitics?.roads.beaten(trip.title, [trip.from, trip.to].map((q) => `${q.px},${q.py}`)), armyHit: (a, byMe) => townPolitics?.roads.hit(a, byMe) ?? 0, armyMeet: (a) => townPolitics?.roads.meet(a) ?? null, armyJoin: (a) => !!townPolitics?.roads.join(a),
   })) : null);
   const livingRoadsOf = () => (livingRoads ??= createLivingRoads({
     world: livingTripWorld, mpm: PERSON_MOVE_SPEED / livingBaseRate(), clock: skyMinutes, baseRate: livingBaseRate,
@@ -15298,12 +15298,14 @@ export async function bootWorld(canvas, renderer, params, status) {
   const _hung = [];
   let _hungEye = null;
   const _hungByEye = (x, y) => Math.hypot(x.top[0] - _hungEye[0], x.top[2] - _hungEye[2]) - Math.hypot(y.top[0] - _hungEye[0], y.top[2] - _hungEye[2]);
+  const armyColours = createArmyColours({ roads: () => (livingWorldOn() ? livingRoads : null), key: bannerKeyOf });
   const bannersHung = () => {
     const all = _hung;
     all.length = 0;
     for (const b of hallBanners?.list() ?? []) all.push(b);
     for (const b of seatBanners?.list() ?? []) all.push(b);
     for (const b of chapterBanners?.list() ?? []) all.push(b);   // CHAP7b
+    if (_mode() === 'exterior') for (const b of armyColours.list()) all.push(b);   // THE KINGS' COURTS: the armies on the road under their banners
     if (all.length <= BANNERS_MAX) return all;
     _hungEye = cam.pos;
     all.sort(_hungByEye);
@@ -27022,7 +27024,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     return () => { const all = keptPlaces()?.all?.() ?? []; if (all !== from || all.length !== size) { from = all; size = all.length; list = all.flatMap((p) => { if (!p?.name) return []; if (p.type >= LOCATION_TYPES.TownCity && p.type <= LOCATION_TYPES.TownVillage) return [p]; const wild = wildKind(p); return wild ? [{ name: p.name, region: p.region, px: p.px, py: p.py, type: 3, wild }] : []; }); } return list; }; })();
   const _foods = () => (playerEntity.items ?? []).filter((it) => isFood(it) && it.equipSlot == null && !it.questItem && foodStage(it) < 3), _storyFood = { count: () => _foods().reduce((n, it) => n + Math.max(1, it.stackCount ?? 1), 0),
     take: (n) => { let left = n; for (const it of _foods()) { if (left <= 0) break; const g = Math.min(left, Math.max(1, it.stackCount ?? 1)); left -= g; if ((it.stackCount ?? 1) > g) it.stackCount -= g; else playerEntity.items.splice(playerEntity.items.indexOf(it), 1); } return n - left; } };
-  townPolitics = citySolo || privateHost ? createTownPolitics({
+  townPolitics = citySolo || privateHost ? createTownPolitics({ courts: () => getPref('kingCourts') !== false,
     watch: () => downfall?.watch() ?? [], sagas: () => getPref('worldStory') !== false, story: () => getPref('worldStory') !== false, date: (d) => dateFromClassicMinutes(d * 1440 + 720), food: _storyFood,   // THE ANNALS
     guards: () => (getPref('squad') !== false ? squadDesk?.guards() ?? 0 : 0), solo: citySolo, on: () => getPref('townPolitics') !== false, day: () => Math.floor(skyMinutes() / 1440), minute: () => skyMinutes() % 1440, places: _townPlaces,
     here: () => ((modes?.mode ?? 'exterior') !== 'dungeon' && playerSpawned && _musicInLocationRect() ? (({ x, y }) => ({ px: x, py: y }))(playerTravelPixel()) : null),
@@ -27031,6 +27033,8 @@ export async function bootWorld(canvas, renderer, params, status) {
     who: () => soloSub(characterIdOf(playerEntity)), name: () => playerEntity.name || t('dff.town.nameless', 'Adventurer'), level: () => effectiveLevel(playerEntity), personality: () => liveStat(playerEntity, 'personality'),
     speech: () => Math.max(skillValue(playerEntity, SKILLS.Etiquette), skillValue(playerEntity, SKILLS.Streetwise)),
     pay: (n) => { if (totalGoldAmount(playerEntity) < n) return false; deductGold(playerEntity, n); return true; }, give: (n) => addGoldPieces(playerEntity, n),
+    raid: () => { if (!raidingPartiesOn()) return null; const p = playerTravelPixel(), now = worldMinutes(), r = raidState().raids.find((x) => x.px === p.x && x.py === p.y && !x.cleansed && now >= x.startMinute - 30 && now < x.endMinute); return r ? { on: now >= r.startMinute } : null; },   // the ringer's watch: raiders here, or half an hour off
+    bell: (n, fast) => { for (let i = 0; i < n; i++) setTimeout(() => { if (cityStreet()) audio.playOneShot(SD_HALL_SOUNDS.toll, 0.35); }, i * (fast ? 700 : 1700)); },   // the town's ringer
     say: (text) => { townTalk.say(text, 7); }, choose: (lines, options) => townTalk.showOverlay(new ChoiceWindow({ lines, options })),
     person: (seed, region) => residentName(seed, getNameBankOfRegion(region), seed & 1),
     residents: () => {   // the living town's own people where the player stands: who they are, what they do now, their day
@@ -27095,6 +27099,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // CREATOR (systems/creator/): the player's own buildings, people and followers - where the world is theirs, never on a public server
   const _creatorShow = (win) => ((modes?.mode ?? 'exterior') === 'exterior' ? townTalk.showOverlay(win) : modes?.replaceWindow?.(win));
   creator = citySolo || privateHost ? createCreatorDesk({
+    room: () => modes?.roomEditState?.() ?? null, editRoom: (on) => modes?.editRoom?.(on) ?? false,   // EDIT A ROOM
     on: () => getPref('creator') !== false, outside: () => (modes?.mode ?? 'exterior') === 'exterior' && playerSpawned && walkMode && !csaRuntime?.isSailing?.(), busy: () => gamePaused() || !!townTalk.overlayActive,
     window: (ctrl) => { if (!isEnhanced()) return null; const w = createTownHallWindow(ctrl); return _creatorShow(w) === false ? null : w; },
     choose: (lines, options) => _creatorShow(new ChoiceWindow({ lines, options: options.map((x, i) => ({ code: i === options.length - 1 ? 'Escape' : `Digit${i + 1}`, label: x.label, action: x.onPick })) })),
@@ -27241,6 +27246,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       townFight.rally({ person: row.person, pos: [q[0] + b.locOrigin[0] + tr[0], q[1] + tr[1], q[2] + b.locOrigin[2] + tr[2]], yaw: row.person.facingYaw ?? row.person.yaw ?? 0 }).then((f) => { if (f && performance.now() - _rallySaid > 20000) { _rallySaid = performance.now(); townTalk.say(t('dff.mind.rally', '{name}: "Not in my town!"', { name: f.entity.name }), 4); } }).catch((x) => console.warn('[street] rally', x?.message ?? x));
       return true;
     },
+    plea: (res, town) => { const q = town.o.town; return q ? townPolitics?.pleaOf?.(`${q.px},${q.py}`, res) ?? null : null; },   // THE TOWN'S COIN
     liked: (town) => { const q = town.o.town; return q ? townPolitics?.standing?.(`${q.px},${q.py}`) ?? 0 : 0; },
     gift: () => { const it = createSurvivalItem([535, 536, 537][Math.floor(Math.random() * 3)]); if (!it) return null; playerEntity.items.push(it); return itemLongName(it); },
   }) : null;
@@ -33198,6 +33204,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     holdRealmDeed: onlineHomes ? (d) => holdGrantedDeed(d) : null,   // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: an order's house, held by the service
     marks: marksBook,   // MARKS1: the Bank of the Empire's Marks, online
     saveSoon: () => saveSoon.changed(),   // PROF-SAVE: a Marks sale's gold in the Bank's account saved soon
+    roomEdits: () => (citySolo || privateHost) && getPref('creator') !== false,   // EDIT A ROOM (systems/creator/roomEdit.js): a building's inside is the player's to furnish, in their own world
     homeDecor,   // DECOR1c: an online home's placed pieces (null offline - the house's and the ship's are the save's)
     decorCharacter: () => characterIdOf(playerEntity),   // DECOR1d: the character an online home's placements are written as
     // REALM P2.2b: a realm character's home and decor acts move its record's gold on the service, in the act's own batch
@@ -40197,9 +40204,10 @@ const _grassEyeScratch = new Float32Array(3);
       meterFor(renderer.gl)?.mark('grass');   // GRASS2
       const _grassEye = _grassEyeScratch;
       _grassEye[0] = cam.pos[0]; _grassEye[1] = cam.pos[1]; _grassEye[2] = cam.pos[2];
-      const _grassVis = !labGrass.prepareVisible || labGrass.prepareVisible(proj, view, _grassEye, LAB_GRASS.range);
+      const _meadow = meadowReach(dt);   // BALANCED-30: the meadow draws in while the phone is behind
+      const _grassVis = !labGrass.prepareVisible || labGrass.prepareVisible(proj, view, _grassEye, _meadow * LAB_GRASS.range);
       const _jungleR = jungleFloor?.renderer ?? null;
-      const _jungleVis = !!(_jungleR && (!_jungleR.prepareVisible || _jungleR.prepareVisible(proj, view, _grassEye, LAB_GRASS.range)));
+      const _jungleVis = !!(_jungleR && (!_jungleR.prepareVisible || _jungleR.prepareVisible(proj, view, _grassEye, _meadow * LAB_GRASS.range)));
       if (_grassVis || _jungleVis) {
         renderer.snapshotAoDepth();   // GRASS-LIT: the AO reads the world without the field (render/airPass.js snapshotAoDepth)
         labGrass.draw(proj, view, _grassEye, windClock,
@@ -40221,7 +40229,7 @@ const _grassEyeScratch = new Float32Array(3);
           // grass decodes them under the lane, as the rest)
           points: renderer._pointLights, pointColors: renderer._pointColorData(renderer._pointLights.length >> 2, true) },
         { dir: wd.dir, speed: wd.slider * wd.gust, windV: wd.windV, sway: floraSwayOn() && wd.on },   // AUDIT MEADOW1: the trees' sway switch - the meadow sways while they do
-        LAB_GRASS.range, getPref('grassStyle'));   // GRASS-PX: the row's word, read live - the style is a uniform, so it flips without a reload
+        _meadow * LAB_GRASS.range, getPref('grassStyle'));   // GRASS-PX: the row's word, read live - the style is a uniform, so it flips without a reload
         jungleFloor?.drawBeside(labGrass);   // BANTHA2: the jungle's floor, under the meadow's light and wind
       }
       // GRASS2: the field had been inside the WORLD's span, which is the
@@ -40237,7 +40245,7 @@ const _grassEyeScratch = new Float32Array(3);
     // bodies, the duel walls and the gate's fire - an opaque pass that writes depth drawn after them painted over every
     // glow in front of it. AUDIT GUILD1d R1: the wind's own 0..1 (`strength01`), never the lab's 0..200 slider
     const frameBanners = () => {   // PERF-V8
-    if (hallBanners || seatBanners || chapterBanners) {
+    if (bannerPass && (hallBanners || seatBanners || chapterBanners || livingRoads)) {
       const hung = bannersHung();   // SEAT1a: the seats' banners with the halls'
       if (hung.length && bannerPass.draw(hung, proj, view, wxEye32, now / 1000, {
         light: { sunDir: renderer._lightDir, amb: renderer._ambient, sunCol: renderer._sunColor, sunScale: renderer._sunScale, moonDir: renderer._moonDir, moonScale: renderer._moonScale, moonCol: renderer._moonColor },   // AUDIT GUILD1d R9: and the moon, as the grass takes it
