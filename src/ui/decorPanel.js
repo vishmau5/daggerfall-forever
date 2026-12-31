@@ -363,7 +363,7 @@ export const decorBackTo = (piece) => (piece?.item?.g === DECOR_FURNITURE_GROUP 
 /** What one placed piece's row says under its name. DECOR2a: one's own item says so - it cost nothing and goes back
  *  to the pack (DECOR2b: or, furniture, to "Your things"). */
 export function decorPlacedSub({ piece, holds }) {
-  const first = piece.item ? `yours, back to ${decorBackTo(piece)} when taken down` : `placed for ${piece.paid} gold`;
+  const first = piece.item ? `yours, back to ${decorBackTo(piece)} when taken down` : piece.paid > 0 ? `placed for ${piece.paid} gold` : t('decor.panel.placed', 'placed');
   return [first, piece.storage ? (holds ? 'holds things (not empty)' : 'holds things') : null, piece.light ? 'gives light' : null,
     piece.station ? DECOR_STATION_NAMES[piece.station].toLowerCase() : null]   // HOME-STATIONS
     .filter(Boolean).join(' - ');
@@ -1334,7 +1334,7 @@ export function createDecorPanel({
     if (!view) return;
     const c = `${view.count} of ${view.cap} pieces placed`;
     if (footCount.textContent !== c) footCount.textContent = c;
-    const g = `${view.gold} gold to spend (purse and bank)`;
+    const g = view.free ? t('decor.panel.free', 'Nothing costs gold here') : `${view.gold} gold to spend (purse and bank)`;   // EDIT A ROOM
     if (footGold.textContent !== g) footGold.textContent = g;
     const s = view.ready ? '' : `Reading the catalog - ${Math.floor((view.progress ?? 0) * 100)}%`;
     if (footStatus.textContent !== s) footStatus.textContent = s;

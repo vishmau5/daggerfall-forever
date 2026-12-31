@@ -450,7 +450,7 @@ const DECOR_STATION_NOT_READY = 'The station is not ready yet. Try again in a mo
 const DECOR_STATION_REFUSED = 'You cannot use the station right now.';
 import { createDecorRoom, decorIdOfKey, askDecorList, offerDecorFigures, primeDecorList, primedDecorList, decorListKey } from './decor/decorRoom.js';   // MWNPC18: a placed figure in its body; the door's list starts when the player goes in
 // DECOR1d: the decorator itself - the button, the panel, the free camera - and what its catalogue scan reads
-import { createDecorTool } from './decor/decorTool.js';
+import { createDecorTool } from './decor/decorTool.js'; import { ROOM_PIECES, editedState } from '../systems/creator/roomEdit.js';   // EDIT A ROOM
 import { decorScanDeps } from '../systems/decor/decorScan.js';   // DECOR-DUNGEON: the scan's deps, one constructor for both hosts
 import { GLOBAL_SCALE } from '../world/meshReader.js';
 import { loadIcon } from '../ui/textureCanvas.js';
@@ -5102,6 +5102,7 @@ let _lastInteriorNecroAlertMs = 0;
     const name = currentInteriorScene();
     if (!name) return;
     let state = currentSceneState();
+    state = editedState(state, !!interiorHome || !!_seatHallVisit || decorOwnerHere());   // EDIT A ROOM
     if (isCaravanRoom(interiorCabin)) state = turnCaravanScene(state, interiorCabin.turn);   // WAGONS2: the caravan's room keeps its things unturned - parked another way round, they stand where they stood in it
     // WD3: the layout of the town this building stood in when the visit began (AUDIT WD3 R4: a pin landing mid-visit
     // moves the town, not this room), where the host can place the town (systems/layoutPins.js)
@@ -5124,7 +5125,7 @@ let _lastInteriorNecroAlertMs = 0;
   function restoreInteriorScene() {
     _keptHidden = [];   // BASE-HIDE: this visit's
     arrivalSetDown.reset();   // AUDIT SHIP-REFIT: nothing held from another room
-    _sceneHeldForLayout = null;
+    _sceneHeldForLayout = null; _roomEdit = false;   // EDIT A ROOM: asked for again in each building
     // WAGONS2 (AUDIT): a PRIVATE ROOM THAT TRAVELS - a ship's cabin, a caravan - is no town's: its room is the same in
     // every layout, so the town it stands in this visit neither stamps its scene nor holds it back (a ship furnished in
     // one town and boarded in a town laid out by another mod kept her own decor from her)
@@ -5138,6 +5139,13 @@ let _lastInteriorNecroAlertMs = 0;
     let data = restoreCachedScene(sceneCache(), name);
     if (!data) return;
     if (isCaravanRoom(interiorCabin)) data = turnCaravanScene(data, -interiorCabin.turn);   // WAGONS2: the save's, unturned, turned with the caravan as it stands
+    // EDIT A ROOM: what the player made of a room in another layout of its town waits for that layout, as a house does
+    if (townKey != null && data.edited && !containsPermanentScene(sceneCache(), name) && !layoutsMatch(data.layout, _visitLayout)) {
+      cacheScene(sceneCache(), name, data);
+      _sceneHeldForLayout = name;
+      data = restoreCachedScene(sceneCache(), layoutSceneName(name, _visitLayout));
+      if (!data) return;
+    }
     // WD3: A SCENE CACHED IN ANOTHER LAYOUT OF THIS TOWN was another building's - its shelves, chests and floor are
     // never laid into this one. An ordinary scene goes (the world moving on would take it anyway); a permanent one (a
     // house, a rented room) is kept, unrestored, for the layout it belongs to - which a save's pins hold its town in -
@@ -5221,6 +5229,13 @@ let _lastInteriorNecroAlertMs = 0;
   const visitLayoutNow = () => layoutStampOfVisit(questSceneCtx?.()?.mapId ?? 0, host.currentLocation?.());
   let _visitLayout = null;   // WD3 (AUDIT WD3 R4): the town's layout when this visit began - its scene is stamped with it
 
+  /** EDIT A ROOM (Daggerfall Ultimate, systems/creator/roomEdit.js): a building of the player's own world - nobody's online
+   *  home, no visit, no cabin and no den of foes - furnished with the decorator once the Creator's window asks for it. */
+  let _roomEdit = false;
+  function roomEditable() {
+    return mode === 'interior' && !!interiorBuilding?.buildingKey && !privateVisitRoom && !interiorHome && !_seatHallVisit && !interiorSeatHall && !interiorCabin && !interiorMiniDungeon
+      && !interiorCultSanctuary && interiorBuilding.buildingType !== BUILDING_TYPES.Ship && !!host.roomEdits?.();
+  }
   /** DECOR1c: WHO OWNS THE ROOM'S PLACED PIECES - the character whose online home it is; else (offline, or a building
    *  no online home names) the owner of Daggerfall's own house, or of the ship. GUILD1d: a guild's hall is nobody's own -
    *  its keepers furnish it (decorKeeperHere). */
@@ -5265,6 +5280,7 @@ let _lastInteriorNecroAlertMs = 0;
     if (piece?.station) { useDecorStation(piece); return; }   // HOME-STATIONS
     if (piece?.storage && caravanGuestHere()) { say(homeBelongsLine({ owner: privateVisitOwner })); return; }   // WAGONS2-VISIT: a caravan's storage is its owner's, as a home's cupboards are - shut to its visitor, in its owner's name
     if (hallPiecePress(piece, isHallBoard(piece), openHallBoard, openHallChest, !!(interiorHome?.hall && interiorHome.member), say)) return;   // GUILD1e: the board in a guild's hall; GUILD-SHOP: its banker, the vault (scenes/guildHallPress.js)
+    if (piece?.storage && roomEditable()) { interiorOverlay = interiorInventory({ loot: { items: () => interiorDecor.itemsOf(id), storage: true } }) ?? interiorOverlay; return; }   // EDIT A ROOM: a chest the player stood is theirs, in any room
     if (!piece?.storage) return;
     if ((interiorHome?.hall && interiorHome.member) || interiorSeatHall?.member) { (interiorHome?.hall ? openSharedChest(piece.id) : openHallChest()); return; } else if (interiorSeatHall && !interiorHome) { say(CROWN_HALL_TEXT.chestShut(interiorSeatHall.name)); return; }   // AUDIT SEATS-2 C6: a visitor told whose it is   // GUILD1d: a placed chest is that piece's bin; the cupboards stay the Stores. SEAT-HALL: a palace's too
     if (decorIsShared(piece.id) || !decorOwnerHere()) {
@@ -5524,6 +5540,7 @@ let _lastInteriorNecroAlertMs = 0;
    *  guild's hall its keeper stands in. */
   function decorRoomHere() {
     const b = interiorBuilding;
+    if (_roomEdit && roomEditable() && !decorOwnerHere()) return { kind: 'house', free: true, where: t('dff.room.where', 'This building'), cap: ROOM_PIECES };   // EDIT A ROOM
     if (mode !== 'interior' || !b || !(decorOwnerHere() || decorKeeperHere())) return null;
     // DECOR-SHELL: an online home is decorated once its list has stood - the list stands the room WHOLE
     // (interiorDecor.set), so a piece placed before it landed was taken down again, its item sent back to the pack;
@@ -5632,6 +5649,7 @@ let _lastInteriorNecroAlertMs = 0;
   /** DECOR1d: what a placement is paid with - the purse, then the region's bank account (HOME1's homes' own order);
    *  DECOR1e: and what a removal or a shrink gives back, into the purse. */
   function decorWallet() {
+    if (_roomEdit && !decorOwnerHere() && roomEditable()) return { gold: 999999999, pay: () => () => {}, credit: () => {} };   // EDIT A ROOM: nothing is paid, nothing comes back
     const purse = bankPurse();
     const account = homeAccount(interiorBuilding?.regionIndex ?? buildingDirectory?.()?.regionIndex ?? 0);
     return {
@@ -8898,7 +8916,7 @@ let _lastInteriorNecroAlertMs = 0;
       const houseOwned = !!restore?.privateRoom || !!hit.sailingCabin || (!!building && (home ? home.own : houseOwnedAt(building, building.buildingKey)));
       // BASE-HIDE: a room its owner may furnish stands its own furniture piece by piece (scenes/decor/decorBase.js) - an online
       // home, anyone's (the room its owner cleared is the room every visitor walks into), or the player's house or ship
-      const baseEditable = !!home || houseOwned || (building?.buildingType === BUILDING_TYPES.Ship && ownsShip(playerEntity));
+      const baseEditable = !!home || houseOwned || (!!building && !!host.roomEdits?.()) || (building?.buildingType === BUILDING_TYPES.Ship && ownsShip(playerEntity));
       // P8: parent the interior at the entered building's world matrix
       // (verbatim ownerPosition + buildingMatrix) - context coordinates
       // come back world-frame, landings run in one frame, and the walk
@@ -14643,6 +14661,9 @@ let _lastInteriorNecroAlertMs = 0;
     attackInput(dx, dy, held) { if (held && decorTool.flying()) return; modalAttackSink()?.(dx, dy, held); },
     /** DECOR1e: the decorator's camera flies - the hosts' finger taps activate nothing under it. */
     decorFlying: () => decorTool.flying(),
+    /** EDIT A ROOM (systems/creator/): null where there is none to edit, else whether it is being edited; and its switch. */
+    roomEditState: () => (roomEditable() && !decorOwnerHere() ? { on: _roomEdit } : null),
+    editRoom: (on) => { if (!roomEditable()) return false; _roomEdit = !!on; if (on) decorTool.openPanel(); else decorTool.close(); return true; },
     musicBoxHere: (id) => mode === 'interior' && interiorDecor.pieceOf(id)?.station === MUSIC_STATION,   // MUSIC-BOX: a box in this room, for the world host's music chain (systems/musicBox.js createMusicBoxScore)
     /** CARDS-TOUCH (Tavern-Cards section 31): the player sits at a card table - the hosts' touch layer stands its look,
      *  swing and tap down (ui/touch/touch.js `cardTable`): the table's own listeners read the finger. */

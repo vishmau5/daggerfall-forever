@@ -162,6 +162,7 @@ import { DEFAULT_SERVER } from '../../net/online.js';   // ONLINE1: the relay th
 import { GATE_CROWD_TIERS } from '../../net/gate/gateCrowd.js';   // GATE-CROWD: how many other players are drawn at once (CROWD-WIDE: everywhere, not a gate's court alone)
 import { PEER_RANGE_TIERS, peerRangeOf } from '../../net/peer/peerRange.js';
 import { YARD_RANGE_TIERS, yardRangeOf } from '../../net/yardRange.js';   // YARD-RANGE: how far other players' yards are drawn   // PEER-RANGE: how far out other players are drawn, and the distance a stored value stands for
+import { MUSIC_PLACES, addOwnMusic, ownMusicCount, placeName, registerOwnMusic, removeOwnMusic } from '../../systems/ownMusic.js';   // THE PLAYER'S OWN MUSIC BY PLACE
 import { replacementCount } from '../../systems/musicReplacement.js';   // M-EXT: the packs card reports what the pick covers
 import { midiOutSupported, midiOutDenied, midiOutName, midiOutputs, setMidiOut, nextMidiOut, MIDI_OUT_PREF } from '../../systems/midiOut.js';   // MIDI-OUT1: the Audio tab's device row
 import { brandMark } from '../brandMark.js';   // INTRO2: Mac's supplied logo, shared with the final splash
@@ -2111,6 +2112,7 @@ function itemNodes(item, ctx) {
   if (item === 'mods-index') return modsIndexRows();
   if (item === 'bindings') { const box = el('div', 'opt-bindings'); paneControls(box, { render }); return [box]; }
   if (item.startsWith('card:')) {
+    if (item === 'card:packs') return [ownMusicCard(), packsCard()];   // THE PLAYER'S OWN MUSIC BY PLACE
     const make = { morrowind: () => morrowindCard(), packs: () => packsCard(), peerSprites: () => peerSpritesCard(), nightSounds: () => nightSoundsCard() }[item.slice(5)];
     return make ? [make()] : [];
   }
@@ -4007,6 +4009,31 @@ let _storeWait = null;
 function waitForTextureStore() {
   if (textureStoreSettled() || _storeWait) return;
   _storeWait = textureStoreRegistered().catch(() => 0).finally(() => { _storeWait = null; render(); });
+}
+
+/** THE PLAYER'S OWN MUSIC BY PLACE (systems/ownMusic.js): a button for each kind of place, which takes any number of songs. */
+let _ownMusicRead = false, _ownMusicSaid = '';
+function ownMusicCard() {
+  const c = el('div', 'card'), total = ownMusicCount();
+  if (!_ownMusicRead) { _ownMusicRead = true; registerOwnMusic().then((n) => { if (n !== total) render(); }).catch((err) => console.warn('[music] own:', err?.message ?? err)); }
+  c.append(el('h3', null, t('ownMusic.title', 'My music by place')));
+  c.append(el('p', 'meta', t('ownMusic.blurb', 'Press a place and pick songs from your device. They play there at random; a place without songs keeps the game\u2019s music. The files stay on this device.')));
+  const pick = el('input'); pick.type = 'file'; pick.accept = 'audio/*,.ogg,.mp3,.m4a,.flac,.wav,.opus'; pick.multiple = true; pick.style.display = 'none';
+  let place = 'explore';
+  const line = el('p', 'meta', _ownMusicSaid);
+  pick.addEventListener('change', async () => {
+    const files = [...(pick.files ?? [])];
+    if (!files.length) return;
+    line.textContent = t('ownMusic.adding', 'Adding {n}...', { n: files.length });
+    try {
+      const got = await addOwnMusic(place, files);
+      _ownMusicSaid = t('ownMusic.added', '{place}: {n} added.', { place: placeName(place), n: got.added }) + (got.refused.length ? ` ${t('ownMusic.refused', 'Not added: {names}', { names: got.refused.slice(0, 5).join(', ') })}` : '');
+    } catch (err) { console.warn('[music] own:', err?.message ?? err); _ownMusicSaid = t('ownMusic.storage', 'This device would not store them.'); }
+    render();
+  });
+  c.append(pick, acts(MUSIC_PLACES.map((id) => ({ label: `${placeName(id)} \u00b7 ${ownMusicCount(id)}`, primary: ownMusicCount(id) > 0, onClick: () => { place = id; pick.value = ''; pick.click(); } }))), line);
+  if (total) c.append(acts(MUSIC_PLACES.filter((id) => ownMusicCount(id)).map((id) => ({ label: t('ownMusic.remove', 'Remove: {place}', { place: placeName(id) }), onClick: () => ask(t('ownMusic.removeTitle', 'Remove these songs'), t('ownMusic.removeBody', 'The songs for "{place}" leave the game. The files on your device are kept.', { place: placeName(id) }), t('menu.packs.removeYes', 'Remove'), async () => { try { await removeOwnMusic(id); _ownMusicSaid = ''; } catch (err) { console.warn('[music] own:', err?.message ?? err); } render(); }) }))));
+  return c;
 }
 
 /** M-EXT: the replacement packs - music and textures - attach here.
