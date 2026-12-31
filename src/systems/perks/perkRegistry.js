@@ -119,10 +119,12 @@ export function getPerkBackstabBonus(entity) {
 }
 
 // PERK TREES (Daggerfall Ultimate): what perkPowers.js answers of the trees, where a number is read here and not through a fold.
-const NO_READERS = Object.freeze({ health: (_e) => 0, gold: (_e) => 1, trade: (_e, _selling) => 1 });
+const NO_READERS = Object.freeze({ health: (_e) => 0, gold: (_e) => 1, trade: (_e, _selling) => 1, wear: (_e) => 0 });
 let _readers = NO_READERS;
 /** @param {Partial<typeof NO_READERS> | null} r */
 export function setPerkReaders(r) { _readers = r ? { ...NO_READERS, ...r } : NO_READERS; }
+/** The chance that a blow does not wear what this one wears or wields. */
+export const perkSparesWear = (entity, roll = Math.random) => { if (!entity?.isPlayer) return false; const n = Number(_readers.wear(entity)); return n > 0 && roll() < n; };
 /** The multiplier on a shop's price: what it asks, or (`selling`) what it pays. */
 export const perkTrade = (entity, selling) => { const k = Number(_readers.trade(entity, selling)); return k > 0 ? k : 1; };
 

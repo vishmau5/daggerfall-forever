@@ -9,6 +9,7 @@ import { eventMeans, isTextEntryTarget } from '../ui/input.js';
 import { rayDirFromScreen } from './tapRay.js';
 import { liveFoeTargets, liveFoeFor, pickActivatableHit } from './activate.js';
 import { getInteractionMode, setInteractionMode, onInteractionModeChange } from './interactionMode.js';
+import { menusRunning } from '../systems/menusRun.js';   // MENUS RUN
 
 let _active = false;
 let _inspectOpen = false;
@@ -27,7 +28,7 @@ let _remoteHold = false, _resumeWish = false;
 /** @type {any} */ let _menu = null;
 let _win = false, _winOver = false;   // a window of mine is up; a friend pressed on under it
 export function setWindowHold(up) { _win = !!up; if (!_win) _winOver = false; }
-const menuHeld = () => coopGame() && !_winOver && (_win || (!!_menu && !_menu.done));
+const menuHeld = () => coopGame() && !_winOver && (_win || (!!_menu && !_menu.done && !menusRunning()));
 export function setRemotePauseHold(on) { _remoteHold = !!on; }
 export function noteMenuPause(win) { _menu = win; }
 /** My tactical pause is a friend's, shown here too: theirs to hold, either's to end. */

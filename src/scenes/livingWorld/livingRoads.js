@@ -52,6 +52,10 @@ export const ROADS_JUMP_PX = 2;
 /** A party in file: each this far behind the one before (native - 1.8 m) and this far to a side (native - 0.55 m). */
 export const FILE_GAP_N = 72;
 export const FILE_SIDE_N = 22;
+/** An army's banner is drawn within this (m). */
+export const COLOURS_M = 160;
+/** How far each of an army's two files walks from its middle. */
+export const ARMY_SIDE_N = 34;
 /** A camped party's ring about its fire (native - 2.25 m). */
 export const CAMP_RING_N = 90;
 /** How near the player passes a traveller for a word (m), and a traveller's word's rest (minutes of the clock). */
@@ -316,6 +320,14 @@ export function partyPlaces(trip, at, ring = null, lane = 0) {
     return out;
   }
   const back = at.phase === 'back';
+  if (trip.army) {   // AN ARMY (Daggerfall Ultimate): its captain before, its banner after, and the rest two and two
+    for (let i = 0; i < n; i++) {
+      const row = trip.party[i].slot < 2 ? trip.party[i].slot : 2 + ((trip.party[i].slot - 2) >> 1), side = trip.party[i].slot < 2 ? 0 : (trip.party[i].slot % 2 ? 1 : -1) * ARMY_SIDE_N;
+      const s = /** @type {number} */ (at.s) + (back ? 1 : -1) * row * FILE_GAP_N, q = laneAt(trip.way, s, (back ? -1 : 1) * lane + side);
+      out.push({ res: trip.party[i], x: q.x, z: q.z, yaw: back ? q.yaw + Math.PI : q.yaw, moving: true });
+    }
+    return out;
+  }
   const file = trip.company ? byRole(trip.party) : trip.party;   // LW13: a company in file by role - warriors before, thieves between, mages behind
   for (let i = 0; i < n; i++) {
     const s = /** @type {number} */ (at.s) + (back ? 1 : -1) * i * FILE_GAP_N;   // behind the leader, the way they walk
@@ -550,6 +562,8 @@ export function createLivingRoads(deps) {
       deps.stands.frame(cands, here, t, { dt, ground: !overworld });
       deps.bands?.standing(deps.stands.stands().filter((/** @type {any} */ s) => s.rec && s.res.quiet).map((/** @type {any} */ s) => s.res.id));
     }
+    colours = [];
+    if (here && !overworld) for (const d of drawn) if (d.p.trip.army?.r != null) { const m = d.places.find((x) => x.res.slot === 1) ?? d.places[0]; if (m && Math.hypot(m.x - here.x, m.z - here.z) / NATIVE_PER_M <= COLOURS_M) colours.push({ id: d.p.trip.id, r: d.p.trip.army.r, x: m.x, z: m.z, yaw: m.yaw }); }
     if (here) {
       for (const { p, at, fight, live, allies, peerLive, places, fire, stood } of drawn) {
         if (fire) {
@@ -593,6 +607,9 @@ export function createLivingRoads(deps) {
     deps.sprites.sync(list, { dt, eye, grow: overworld?.grow ?? 1, fade: overworld?.blend ?? 1, ground: !overworld });
     if (!overworld && dt > 0) greet(t);
   }
+
+  /** The armies' banners this frame (Daggerfall Ultimate). */
+  let colours = /** @type {{ id: string, r: number, x: number, z: number, yaw: number }[]} */ ([]);
 
   /** LW13: the company a traveller walks with at `t` - its name and its head (the highest level walking) - or null. @param {string} id @param {number} t */
   function companyAt(id, t) {
@@ -716,6 +733,8 @@ export function createLivingRoads(deps) {
     frame,
     speech,
     marks,
+    /** The banners the armies near carry, this frame: whose land's, and where the bearer walks (scene feet). */
+    colours: () => colours.map((c) => ({ id: c.id, r: c.r, feet: deps.sceneOf(c.x, c.z), yaw: c.yaw })),
     /** The bodies on the ground as talk targets (the street's own shape). */
     talkSeats: () => deps.sprites.persons(),
     /** This frame's drawn bodies (the exterior's billboard pass) - LW10: and the teams' horses. */

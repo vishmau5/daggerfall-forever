@@ -4,15 +4,20 @@
 import { t } from '../textManager.js';
 import { registerModSaveData } from '../modSaveData.js';
 import * as G from './gambitLaw.js';
+import * as W from './battlePlan.js';
 
 export const GAMBIT_VENDOR = 'dff-gambits', LIB_MAX = 12;
 const KEY = /^[\w:.~-]{1,60}$/;
-const clean = (/** @type {any} */ d) => ({ p: Object.fromEntries(Object.entries(d?.p && typeof d.p === 'object' ? d.p : {}).filter(([k]) => KEY.test(k) && k !== '__proto__').slice(0, 60).map(([k, v]) => [k, G.cleanProfile(v)]).filter((x) => x[1])), lead: typeof d?.lead === 'string' && KEY.test(d.lead) ? d.lead : null,
+const clean = (/** @type {any} */ d) => ({ p: Object.fromEntries(Object.entries(d?.p && typeof d.p === 'object' ? d.p : {}).filter(([k]) => KEY.test(k) && k !== '__proto__').slice(0, 60).map(([k, v]) => [k, G.cleanProfile(v)]).filter((x) => x[1])), lead: typeof d?.lead === 'string' && KEY.test(d.lead) ? d.lead : null, ...(d?.still ? { still: 1 } : {}),
   lib: (Array.isArray(d?.lib) ? d.lib : []).slice(0, LIB_MAX).map((/** @type {any} */ l) => G.cleanProfile({ l: [l] })?.l[0]).filter((/** @type {any} */ l) => l?.r.length) });
 let _s = /** @type {any} */ (clean(null)), born = /** @type {Map<string, any>} */ (new Map());
 registerModSaveData(GAMBIT_VENDOR, { newSaveData: () => clean(null), getSaveData: () => JSON.parse(JSON.stringify(_s)), restoreSaveData: (/** @type {any} */ d) => { _s = clean(d); born = new Map(); } });
 export const gambitRecord = () => _s;
 export const leaderKey = () => _s.lead;
+/** Whether followers walk in their places on the battle plan. */
+export const marching = () => !_s.still;
+/** The place and the orders of a rank of soldiers, or null for one that was given none. */
+export const planOfRank = (/** @type {string} */ r) => { const p = _s.p[`rank:${r}`]; return p?.on ? p.w ?? null : null; };
 /** Whose list: the one written, or the one they were born with until it is touched. */
 export function profileOf(/** @type {string} */ key, /** @type {any} */ who) {
   const kept = _s.p[key]; if (kept) return kept;
@@ -98,6 +103,59 @@ export function createGambitDesk(o) {
       { type: 'fields', items: [{ label: t('dff.gb.name', "This list's name"), value: l.n, max: 24, set: (/** @type {string} */ v) => { l.n = v.replace(/[<>]/g, ''); touch(); } },
         { label: t('dff.gb.paste', "Paste a friend's code here"), value: '', max: 6000, set: (/** @type {string} */ v) => { const g = G.fromCode(v); if (g) { p.l[p.s] = g; touch(); say(t('dff.gb.pasted', 'The list is in place.')); } } }] }] }];
   }
+  // ---- THE BATTLE PLAN: the field, the opening rounds, the main order
+  const isMen = (/** @type {any} */ x) => x.key.startsWith('rank:');
+  const rowFor = (/** @type {any} */ x) => G.rowOf(profileOf(x.key, x.who), x.who);
+  /** One's plan as it is, or as it would be if it were begun now. */
+  function planFor(/** @type {any} */ x) {
+    const w = profileOf(x.key, x.who).w; if (w) return w;
+    if (isMen(x)) return W.firstRankPlace(x.key.slice(5));
+    const row = rowFor(x), l = o.people().filter((/** @type {any} */ y) => rowFor(y) === row);
+    return /** @type {any} */ (W.firstPlace(Math.max(0, l.findIndex((/** @type {any} */ y) => y.key === x.key)), l.length, row));
+  }
+  function edit(/** @type {any} */ x, /** @type {(w: any) => void} */ fn) { const p = profileOf(x.key, x.who), w = { ...planFor(x), o: [...planFor(x).o] }; fn(w); p.w = W.cleanPlan(w); keep(x.key, p); if (x.unit) o.brain.calm(x.unit); }
+  const short = (/** @type {any} */ x) => (isMen(x) ? x.name.slice(0, 2) : String(x.name).split(' ').map((s) => s[0]).join('').slice(0, 2)).toUpperCase();
+  function fieldView(/** @type {string|null} */ picked) {
+    const l = all(), one = l.find((x) => `w${x.key}` === picked) ?? null, seen = o.brain.seen?.() ?? null;
+    if (!l.length) return [{ type: 'text', wide: true, lines: [t('dff.gb.nobody', 'You have no followers yet. Hire some in a town from Squad and Roads.')] }];
+    const board = { type: 'field', size: W.FIELD, me: seen?.me ?? { x: 0, z: 0 }, foes: seen?.foes ?? [], words: { own: t('dff.bp.own', 'Your side'), foe: t('dff.bp.foe', 'Enemy'), me: t('dff.bp.me', 'You') },
+      items: l.map((x) => { const p = profileOf(x.key, x.who), w = planFor(x); return { key: `w${x.key}`, name: x.name, short: short(x), x: w.x, z: w.z, set: !!p.w, men: isMen(x), row: rowFor(x), on: x === one, dots: isMen(x) ? [...Array(8).keys()].map((i) => W.groupSlot(w.f, i, 8)) : [] }; }),
+      move: (/** @type {string} */ k, /** @type {number} */ nx, /** @type {number} */ nz) => { const x = l.find((y) => `w${y.key}` === k); if (x) edit(x, (w) => { w.x = nx; w.z = nz; }); } };
+    if (!one) {
+      const tale = o.brain.log ?? [];
+      return [board, { type: 'stick', items: [
+        { type: 'text', h: t('dff.bp.title', 'Battle plan'), lines: [t('dff.bp.how', 'Drag each one to their place, or tap one and then the ground. Tap one to give orders.')] },
+        { type: 'acts', h: t('dff.bp.layouts', 'Place everyone'), items: W.LAYOUTS.map((k) => act(W.layoutWord(k), () => { const at_ = W.layOut(k, o.people().map((/** @type {any} */ x) => ({ key: x.key, row: rowFor(x) }))); for (const x of o.people()) edit(x, (w) => { Object.assign(w, at_[x.key]); }); })) },
+        { type: 'acts', items: [act(_s.still ? t('dff.bp.marchOff', 'Walk in formation: off') : t('dff.bp.marchOn', 'Walk in formation: on'), () => { if (_s.still) delete _s.still; else _s.still = 1; }, _s.still ? '' : 'main'),
+          ...(l.some((x) => profileOf(x.key, x.who).w) ? [act(t('dff.bp.clearAll', 'Clear the whole plan'), () => ask(t('dff.bp.clearSure', 'Take away every place and battle order? The gambits stay.'), [[t('dff.bp.clearYes', 'Yes, clear it'), () => { for (const x of l) { const p = profileOf(x.key, x.who); if (p.w) { delete p.w; keep(x.key, p); } } }]]), 'danger')] : [])] },
+        ...(tale.length ? [{ type: 'text', h: t('dff.bp.tale', 'The last fight'), lines: tale.slice(-16).map((/** @type {any} */ e) => t('dff.bp.roundLine', 'Round {n}. {what}', { n: e.round, what: e.text })) }] : [])] }];
+    }
+    const w = planFor(one), p = profileOf(one.key, one.who), pickOpen = (/** @type {number} */ i) => {
+      const put = (/** @type {string} */ d) => edit(one, (x) => { x.o[i] = d; }), shelves = ['spell', 'fight', 'help'].map((g) => [g, W.openingDeeds(one.who).filter((d) => G.DEEDS[d].g === g)]).filter((x) => x[1].length);
+      ask(t('dff.bp.askOpen', 'Round {n}: what should {name} do?', { n: i + 1, name: one.name }), [...W.OPENERS.filter((d) => d !== 'cast' || W.WAR_SPELLS.some((s) => G.canDo(one.who, s))).map((d) => /** @type {[string, () => void]} */ ([W.openWord(d), () => put(d)])),
+        ...shelves.map(([g, ds]) => /** @type {[string, () => void]} */ ([`${G.shelfWord(/** @type {string} */ (g))}...`, () => ask(G.shelfWord(/** @type {string} */ (g)), /** @type {string[]} */ (ds).map((d) => [G.deedWord(d), () => put(`do:${d}`)]))])),
+        ...(i < w.o.length ? [/** @type {[string, () => void]} */ ([t('dff.bp.noRound', 'Take this round away'), () => edit(one, (x) => { x.o.splice(i, 1); })])] : [])]);
+    };
+    const aims = !['none', 'behind', 'hold', 'guardme', 'retreat'].includes(w.m) || w.o.some((/** @type {string} */ d) => d !== 'hold' && d !== 'guardme');
+    return [board, { type: 'stick', items: [
+      { type: 'acts', items: [act(`\u2039 ${t('dff.bp.whole', 'Whole army')}`, () => win?.pick(null)), act(t('dff.bp.toRules', 'Gambits'), () => { at = one.key; win?.go(isMen(one) ? 'men' : 'people'); })] },
+      ...(p.on ? [] : [{ type: 'text', lines: [t('dff.bp.isOff', 'Gambits are off for {name}, so this plan is not used.', { name: one.name })] }]),
+      { type: 'laws', one: true, h: one.name, items: [
+        ...(isMen(one) ? [{ label: t('dff.bp.form', 'Formation'), value: W.groupFormWord(w.f), act: () => ask(t('dff.bp.askForm', 'How should they stand?'), W.GROUP_FORMS.map((f) => [W.groupFormWord(f), () => edit(one, (x) => { x.f = f; })])) }] : []),
+        ...w.o.map((/** @type {string} */ d, /** @type {number} */ i) => ({ label: t('dff.bp.round', 'Round {n}', { n: i + 1 }), value: W.openWord(d), act: () => pickOpen(i) })),
+        ...(w.o.length < W.OPENING_MOST ? [{ label: t('dff.bp.round', 'Round {n}', { n: w.o.length + 1 }), value: t('dff.bp.addRound', '+ order for one round'), act: () => pickOpen(w.o.length) }] : []),
+        { label: t('dff.bp.main', 'Then'), value: W.mainWord(w.m), act: () => ask(t('dff.bp.askMain', 'And after the first rounds?'), W.MAINS.filter((m) => !['cast', 'castadv'].includes(m) || W.WAR_SPELLS.some((s) => G.canDo(one.who, s))).map((m) => [`${W.mainWord(m)}: ${W.mainHelp(m)}`, () => edit(one, (x) => { x.m = m; })])) },
+        ...(aims ? [{ label: t('dff.bp.aim', 'Target'), value: W.aimWord(w.a), act: () => ask(t('dff.bp.askAim', 'Whom first?'), W.AIMS.map((a) => [W.aimWord(a), () => edit(one, (x) => { x.a = a; })])) }] : []),
+        ...(W.WAR_SPELLS.some((s) => G.canDo(one.who, s)) ? [{ label: t('dff.bp.spare', 'Magicka'), value: w.g ? t('dff.bp.spareOn', 'keep half for strong foes') : t('dff.bp.spareOff', 'spend it freely'), act: () => edit(one, (x) => { x.g = x.g ? 0 : 1; }) }] : [])] },
+      { type: 'acts', items: [act(t('dff.bp.give', 'Same orders for...'), () => { const others = l.filter((y) => y !== one), hand = (/** @type {any} */ y) => edit(y, (x) => { x.o = w.o.filter((/** @type {string} */ d) => !d.startsWith('do:') || G.canDo(y.who, d.slice(3))); x.m = w.m; x.a = w.a; x.g = w.g; });
+        ask(t('dff.bp.askGive', 'Who else gets these orders? Places stay.'), [[t('dff.gb.toAll', 'Everyone'), () => { others.forEach(hand); say(t('dff.gb.given', 'Done.')); }], ...others.map((y) => /** @type {[string, () => void]} */ ([y.name, () => { hand(y); say(t('dff.gb.given', 'Done.')); }]))]); }),
+        ...(p.w ? [act(t('dff.bp.out', 'Take out of the plan'), () => { delete p.w; keep(one.key, p); }, 'danger')] : [])] }] }];
+  }
+  /** Everybody's place and orders, a line each. */
+  function armyView() {
+    const line_ = (/** @type {any} */ x) => { const p = profileOf(x.key, x.who); return { long: true, name: x.name, meta: p.w ? W.planWord(p.w) : t('dff.bp.noPlan', 'no plan, by the gambits'), stance: p.w && p.on ? 'mine' : 'neutral', act: () => { win?.go('field', `w${x.key}`); } }; }, men = o.ranks(), folk = o.people();
+    return [...(folk.length ? [{ type: 'rows', wide: true, h: t('dff.gb.hPeople', 'Your followers'), items: folk.map(line_) }] : []), ...(men.length ? [{ type: 'rows', wide: true, h: t('dff.gb.hMen', 'Your soldiers, by rank'), items: men.map(line_) }] : [])];
+  }
   function giveTo(/** @type {any} */ y, /** @type {any} */ l) { const q = profileOf(y.key, y.who); q.l[q.s] = JSON.parse(JSON.stringify(l)); keep(y.key, q); }
 
   const list = (/** @type {any[]} */ l, /** @type {string} */ h) => ({ type: 'rows', wide: true, h, items: l.map((x) => { const p = profileOf(x.key, x.who), now = x.unit ? o.brain.doing(x.unit)?.text : ''; return { name: x.name, meta: now || (p.on ? `${p.l[p.s].n || t('dff.gb.listN', 'List {n}', { n: p.s + 1 })}, ${G.behaveWord(p.l[p.s].b)}` : t('dff.gb.offW', 'off')), stance: p.on ? 'mine' : 'neutral', act: () => { at = x.key; win?.pick(null); } }; }) });
@@ -106,7 +164,9 @@ export function createGambitDesk(o) {
   function view(/** @type {string} */ tab, /** @type {string|null} */ picked) {
     const x = find(at), blocks = () => {
       if (tab === 'lists') return [{ type: 'text', wide: true, lines: [t('dff.gb.libHelp', 'Lists you kept. Use one on anybody with "Begin from a ready list".')] }, ...(_s.lib.length ? [{ type: 'rows', wide: true, items: _s.lib.map((/** @type {any} */ q, /** @type {number} */ k) => ({ name: q.n || t('dff.gb.mineList', 'My list'), meta: t('dff.gb.nRules', '{n} rules', { n: q.r.length }), act: () => ask(q.n || t('dff.gb.mineList', 'My list'), [[t('dff.gb.share', 'Copy as a code'), () => { o.copy(G.toCode(q)); say(t('dff.gb.copied', 'The code is on your clipboard. A friend can paste it.')); }], [t('dff.gb.delete', 'Delete'), () => { _s.lib.splice(k, 1); }]]) })) }] : [])];
-      if (tab === 'help') return [{ type: 'text', wide: true, h: t('dff.gb.howH', 'How gambits work'), lines: [t('dff.gb.how1', 'Each fighter reads their list from the top a few times a second and does the first rule that fits.'), t('dff.gb.how2', 'Put what matters most at the top: first staying alive, then helping, then attacking.'), t('dff.gb.how3', 'A rule can have three conditions. All must be true. "Not" turns one round.'), t('dff.gb.how4', 'When no rule fits, their behaviour decides.'), t('dff.gb.how5', 'In Tactical Mode, tap a fighter, then an order, then the target. Your order comes before their list.'), t('dff.gb.how7', 'Orders marked \u25c6 cost points. Action points come back every {a} s, passive points every {b} s.', { a: G.AP.every, b: G.PP.every }), t('dff.gb.how8', 'A passive answers what happens, such as "When I am hit", without taking a turn.'), t('dff.gb.how9', 'The front row fights hand to hand and hits harder. The back row keeps its distance. A leader helps everyone, each calling in its own way.'), t('dff.gb.how10', 'Enemies you fell give valor. Spend it in Tactical Mode on a battle cry, healing, dread, arrows or raising the fallen.'), t('dff.gb.how6', 'Heavy blows, stabs and aimed shots hurt far more when the enemy is held, stunned or its guard is broken. Let one hold and another strike.')] }];
+      if (tab === 'help') return [{ type: 'text', wide: true, h: t('dff.gb.howH', 'How gambits work'), lines: [t('dff.gb.how1', 'Each fighter reads their list from the top a few times a second and does the first rule that fits.'), t('dff.gb.how2', 'Put what matters most at the top: first staying alive, then helping, then attacking.'), t('dff.gb.how3', 'A rule can have three conditions. All must be true. "Not" turns one round.'), t('dff.bp.help1', 'Position is the battle plan: where each one stands, up to five orders for the first rounds of 4 seconds, and a main order with a target. The main order takes the place of "attack anybody" in the list.'), t('dff.gb.how4', 'When no rule fits, their behaviour decides.'), t('dff.gb.how5', 'In Tactical Mode, tap a fighter, then an order, then the target. Your order comes before their list.'), t('dff.gb.how7', 'Orders marked \u25c6 cost points. Action points come back every {a} s, passive points every {b} s.', { a: G.AP.every, b: G.PP.every }), t('dff.gb.how8', 'A passive answers what happens, such as "When I am hit", without taking a turn.'), t('dff.gb.how9', 'The front row fights hand to hand and hits harder. The back row keeps its distance. A leader helps everyone, each calling in its own way.'), t('dff.gb.how10', 'Enemies you fell give valor. Spend it in Tactical Mode on a battle cry, healing, dread, arrows or raising the fallen.'), t('dff.gb.how6', 'Heavy blows, stabs and aimed shots hurt far more when the enemy is held, stunned or its guard is broken. Let one hold and another strike.')] }];
+      if (tab === 'field') return fieldView(picked);
+      if (tab === 'army') return armyView();
       const l = tab === 'men' ? o.ranks() : o.people();
       if (x && l.some((/** @type {any} */ y) => y.key === x.key)) return page(x, picked);
       if (!l.length) return [{ type: 'text', wide: true, lines: [t('dff.gb.nobody', 'You have no followers yet. Hire some in a town from Squad and Roads.')] }];
@@ -118,7 +178,7 @@ export function createGambitDesk(o) {
     open(/** @type {string|null} */ key = null) {
       if (!o.on()) { o.say(t('dff.gb.isOff', 'Gambits are off. Turn them on in Settings, under World.')); return; }
       at = key;
-      win = o.window({ tab: key?.startsWith('rank:') || (!key && !o.people().length && o.ranks().length) ? 'men' : 'people', tabs: () => [{ id: 'people', label: t('dff.gb.tabPeople', 'Followers') }, { id: 'men', label: t('dff.gb.tabMen', 'Soldiers') }, { id: 'lists', label: t('dff.gb.tabLists', 'Lists') }, { id: 'help', label: t('dff.gb.tabHelp', 'Help') }], name: t('dff.gb.title', 'Gambits'), closed: () => { win = null; }, view });
+      win = o.window({ tab: key?.startsWith('rank:') || (!key && !o.people().length && o.ranks().length) ? 'men' : 'people', tabs: () => [{ id: 'people', label: t('dff.gb.tabPeople', 'Followers') }, { id: 'men', label: t('dff.gb.tabMen', 'Soldiers') }, { id: 'field', label: t('dff.bp.tabField', 'Position') }, { id: 'army', label: t('dff.bp.tabArmy', 'Army') }, { id: 'lists', label: t('dff.gb.tabLists', 'Lists') }, { id: 'help', label: t('dff.gb.tabHelp', 'Help') }], name: t('dff.gb.title', 'Gambits'), closed: () => { win = null; }, view });
       if (!win) o.say(t('dff.make.noWindow', 'The Creator needs the enhanced interface.'));
     },
     get window() { return win; }, view,

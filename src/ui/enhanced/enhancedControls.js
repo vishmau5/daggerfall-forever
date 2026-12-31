@@ -81,7 +81,8 @@ import {
   bindingHolders, replaceKeybindPromptRows, stageReplace, stagedDefaults,
   canShareKey, stageShare, keySharers, SHARE_KEY_LABEL, unsavedEdits,
 } from '../../systems/controlsConfig.js';
-import { localizedText } from '../../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
+import { chooseLayout, layoutOf, onPc } from '../../systems/pcLayout.js';
+import { localizedText, t } from '../../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
 import { gameSettingsText } from '../../systems/textDatabases.js';   // L10N3f: DFU's GameSettings text database, a pack's in its language
 
 /** The shell's own `el`, three lines, kept LOCAL on purpose:
@@ -535,6 +536,18 @@ function group(body, heading, rows) {
  * repaints the whole screen rather than this module reaching into a
  * node it built.
  */
+/** PC CONTROLS (systems/pcLayout.js): the two ready layouts. One press lays it and keeps it. */
+function layoutRow() {
+  const now = layoutOf(bindings()), row = el('div', 'acts ctl-layouts');
+  for (const [id, label, tip] of [['action', t('dff.pc.layAction', 'Action keys'), t('dff.pc.layActionTip', 'Left click attacks, right click blocks, Alt dodges, R G X are your abilities.')], ['classic', t('dff.pc.layClassic', 'Original keys'), t('dff.pc.layClassicTip', 'The keys and mouse buttons the game shipped with.')]]) {
+    const b = el('button', `act${now === id ? ' primary' : ''}`, label);
+    b.title = tip; b.setAttribute('aria-pressed', String(now === id));
+    b.onclick = act(() => { chooseLayout(bindings(), id); discardControlsStaging(); stage(); notice = t('dff.pc.layDone', '{name}: in use now.', { name: label }); repaint(); });
+    row.append(b);
+  }
+  return row;
+}
+
 export function paneControls(body, { render = () => {} } = {}) {
   repaint = render;
   stage();
@@ -577,6 +590,7 @@ export function paneControls(body, { render = () => {} } = {}) {
     cont.onclick = act(applyAndSave);
     acts.append(which, defaults, cont);
     head.append(acts);
+    if (onPc()) head.append(layoutRow());   // PC CONTROLS
 
     // L10N3d: the refusal shown in the player's language (DaggerfallControlsWindow.cs:262); `notice` keeps the
     // English, which is what the line is told apart by
