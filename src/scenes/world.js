@@ -590,6 +590,7 @@ import { createCityEvents } from '../systems/cityEvents/cityEvents.js';   // CIT
 import { crownRulerFactionId } from '../systems/crownHall.js';   // TOWN-POLITICS: the thrones' own rulers
 import { essentialOn, REST_MS } from '../systems/essentialFolk.js';   // ESSENTIAL
 import { engineLand, hallWay } from './siegeHost.js';   // TOWN-POLITICS: the defences
+import { setClassScene } from '../combat/classArts/classArts.js';   // CLASS ARTS
 import { createPerkDesk } from '../systems/perks/perkDesk.js';   // PERK TREES
 import { perksChanged, perksOn, resetPerksRuntime } from '../systems/perks/perkPowers.js';
 import { createCommandBar } from '../ui/commandBar.js';   // COMMAND: the horse and the soldiers told what to do
@@ -27177,6 +27178,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       if (outside()) for (const f of exteriorFoes.foes) if (f.townPost && !f.dead && !f.puppet && f.ai?.feet) out.push({ key: `rank:${f.townPost.rank}`, id: `man:${(f._gambitId ??= ++ids)}`, men: true, rec: f, name: f.townPost.who?.name ?? rankWord(f.townPost.rank), group: rankWord(f.townPost.rank), who: skilled(f.mobileType ?? 144, lvl(f)) });
       return (kept = out);
     };
+    setClassScene({ allies: () => units().map((u) => u.rec), inside: () => !outside(), night: () => ((m) => m < 360 || m >= 1140)(skyMinutes() % 1440) });   // CLASS ARTS: whose side is with me, and how dark it is
     const foes = () => (outside() ? exteriorFoes.foes : modes?.dungeonCtx?.foes ?? modes?.liveFoes?.() ?? []), me = () => (playerSpawned ? { feet: player.feetAt(), entity: playerEntity } : null);
     const say = (s) => townTalk.say(s, 5), SFX = { fire: SOUND.CastSpell1, frost: SOUND.CastSpell2, shock: SOUND.CastSpell4 };
     const fallen = () => (outside() || (modes?.mode === 'dungeon') ? (creator?.squad.crew() ?? []).filter((c) => c.st === 'rest') : []);

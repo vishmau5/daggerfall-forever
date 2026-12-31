@@ -29,6 +29,10 @@ const FAMILY_OF = new Map([['bare', 30]]);
 for (const t of Object.values(BF_ABILITY_TECHNIQUES)) if (t.bf.combo) for (const tpl of t.bf.templates) FAMILY_OF.set(tpl, t.bf.family);
 
 export const bfAbilitiesOn = () => getPref('bfAbilities') !== false;
+// CLASS ARTS (combat/classArts/classArts.js): where the character's class gives its own three, they stand on Ability 1-3 in the weapon's place
+let _class = /** @type {any} */ (null);
+export function bindClassAbilities(/** @type {any} */ c) { _class = c; }
+const classGives = (/** @type {any} */ entity) => !!_class?.on(entity);
 
 /** The template an ability is read from: the weapon in the hand that swings, or 'bare'; null under the beast's claws. */
 function templateInHand(/** @type {any} */ pw) {
@@ -54,6 +58,7 @@ export function bfAbilityFor(/** @type {number} */ slot, /** @type {any} */ pw, 
 
 /** The runner's hand for slot 1-4 - { id, value, tech, item, known, signature } - when it is learned and the switch on. */
 export function bfAbilityHand(/** @type {number} */ slot, /** @type {any} */ entity, /** @type {any} */ pw) {
+  if (slot <= 4 && classGives(entity)) return _class.hand(slot, entity, pw);
   if (!bfAbilitiesOn()) return null;
   const a = bfAbilityFor(slot, pw, entity);
   if (!a || !bfAbilityLearned(entity, a.tech)) return null;
@@ -73,6 +78,7 @@ export function bfAbilityHand(/** @type {number} */ slot, /** @type {any} */ ent
 
 /** Why slot 1-4 has no hand - the line the runner says. */
 export function bfAbilityRefusalText(/** @type {number} */ slot, /** @type {any} */ entity, /** @type {any} */ pw) {
+  if (slot <= 4 && classGives(entity)) return _class.refusal(slot, entity, pw);
   if (!bfAbilitiesOn()) return 'Bunnyfall weapon abilities are turned off (Settings > Controls).';
   if (slot === 7) return bfRacialRefusalText(entity, pw);   // BF-RACE1
   if (slot >= 5) return bfComboRefusalText(slot, entity, pw);   // BF-ABIL5
@@ -101,7 +107,7 @@ registerSkillRaisedListener('bf-abilities', (entity, skillId, value) => {
   const names = Object.values(BF_ABILITY_TECHNIQUES)
     .filter((t) => !t.bf.combo && t.bf.rank === Number(value) && t.bf.skills.includes(Number(skillId)) && bfAbilityLearned(entity, t))
     .map((t) => t.name);
-  if (names.length) try { _say?.(`New ability: ${names.join(', ')}. Ability ${BF_ABILITY_RANKS.indexOf(Number(value)) + 1} uses it.`); } catch { /* a line is not the raise's problem */ }
+  if (names.length && !classGives(entity)) try { _say?.(`New ability: ${names.join(', ')}. Ability ${BF_ABILITY_RANKS.indexOf(Number(value)) + 1} uses it.`); } catch { /* a line is not the raise's problem */ }
   // BF-ABIL5: a combination opens when the second of its two skills reaches its rank
   const combos = [...new Set(Object.values(BF_ABILITY_TECHNIQUES)
     .filter((t) => t.bf.combo && t.bf.rank === Number(value) && t.bf.skills.includes(Number(skillId)) && bfAbilityLearned(entity, t))
@@ -245,7 +251,8 @@ globalThis.__dffAbilities = () => {
   const racial = ra ? { name: ra.tech.name, description: ra.tech.bf.description, wait: Math.ceil(_wait(ra.id)), cooldown: ra.tech.cooldown,
     fatigue: ra.tech.fatigue, fits: bfRacialFits(ra.tech, _view.pw), equipment: ra.tech.bf.equipment, stance: Math.ceil(bfStanceLeft(_view.entity)),
     trait: BF_RACIAL_TRAITS[/** @type {keyof typeof BF_RACIAL_TRAITS} */ (ra.tech.bf.race)]?.text ?? '' } : null;
-  return { weapon: w ? (w.shortName ?? w.name ?? 'Weapon') : 'Bare hands', list, combos, mark: bfComboMark(), racial, afterimages: afterimagesLeft(_view.entity), on: bfAbilitiesOn() };
+  const own = _class?.list(_view.entity, _wait) ?? null;
+  return { weapon: w ? (w.shortName ?? w.name ?? 'Weapon') : 'Bare hands', cls: own ? _class.about(_view.entity) : null, list: own ?? list, combos, mark: bfComboMark(), racial, afterimages: afterimagesLeft(_view.entity), on: bfAbilitiesOn() || !!own };
 };
 
 // ---- BF-ABIL5: Bunnyfall's combinations (combinations.js, combinationLadders.js) on Ability 5 (rank 75) and 6 (100) ----

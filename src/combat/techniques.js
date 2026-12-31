@@ -42,6 +42,7 @@ import {
 import { signatureFor, signatureById, SIGNATURE_IDS, SIGNATURE_TECHNIQUES } from '../systems/martialPaths.js'; // MARTIAL3: a martial path's signature - the key's answer when the weapon carries no line
 import { techniqueLineOf, lootRarityOn, rarityKnown } from '../systems/loot/lootRarity.js';
 import { BF_ABILITY_IDS } from './bunnyfall/abilities/bfAbilityTechniques.js';   // BF-ABIL1
+import { CLASS_TECH_IDS, CLASS_TECHNIQUES } from './classArts/classArtsLaw.js';   // CLASS ARTS: each strike its own cooldown, after the abilities'
 import { bfAbilityHand, bfAbilityRefusalText } from './bunnyfall/abilities/bfAbilities.js';
 import { bfBeatBlow, bfNextBeat } from './bunnyfall/abilities/bfAbilities.js';   // BF-ABIL2
 import { bfStageHand } from './bunnyfall/abilities/bfAbilities.js';   // BF-ABIL3
@@ -109,14 +110,15 @@ const TECH_IDS = Object.freeze([...Object.keys(TECHNIQUES), ...SIGNATURE_PATHS.m
 const TECH_INDEX = Object.freeze(
   Object.fromEntries([
     ...TECH_IDS.map((id, i) => [id, i]),
+    ...CLASS_TECH_IDS.map((id, i) => [id, TECH_IDS.length + i]),
     ...SIGNATURE_IDS.map((id) => [id, TECH_IDS.indexOf(`sig:${SIGNATURE_TECHNIQUES[id].path}`)]),
   ]),
 );
 /** A technique by id - the roster's, or (MARTIAL3) a signature's form. */
-const techOf = (id) => techniqueById(id) ?? signatureById(id);
+const techOf = (id) => techniqueById(id) ?? signatureById(id) ?? CLASS_TECHNIQUES[id] ?? null;   // CLASS ARTS: or a class's own strike
 const fresh = () => ({
   /** seconds of play left on each technique's cooldown, by TECH_INDEX */
-  wait: new Float64Array(TECH_IDS.length),
+  wait: new Float64Array(TECH_IDS.length + CLASS_TECH_IDS.length),
   /** the key held while an aiming technique waits for its release: { hand, t, target } */
   aim: null,
   /** the technique in flight: a swing, a leap, a dash, a shot waiting for its loose, a volley falling */

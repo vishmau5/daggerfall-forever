@@ -97,6 +97,8 @@ export const CATEGORIES = Object.freeze([
       'feat:dff-road-gangs',
       'feat:dff-squad',
       'feat:dff-gambits',
+      'feat:dff-class-arts',
+      'feat:dff-own-class',
       'feat:dff-street-mind',
       'feat:dff-world-story',
       'feat:dff-downfall',

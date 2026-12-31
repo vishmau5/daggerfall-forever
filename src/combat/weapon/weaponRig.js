@@ -27,6 +27,7 @@ import { stepGrappleRig as bfStepGrappleRig, cancelGrapple as bfCancelGrapple } 
 import { BF_ABILITY_ACTIONS, bindBfAbilitySay } from '../bunnyfall/abilities/bfAbilities.js';   // BF-ABIL1
 import { bindBfAbilityView } from '../bunnyfall/abilities/bfAbilities.js';   // BF-ABIL4
 import { bindBfRaceView } from '../bunnyfall/abilities/bfRacial.js';   // BF-RACE1
+import { stepClassArts } from '../classArts/classArts.js';   // CLASS ARTS
 import { stepBfUtility } from '../bunnyfall/abilities/bfUtility.js';   // BF-UTIL1
 import { stepPerks } from '../../systems/perks/perkPowers.js';   // PERK TREES
 import { stepBfKits } from '../bunnyfall/kits/bfKits.js';   // BF-KIT1
@@ -2136,6 +2137,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       tc.collider = collider?.() ?? null;
       tc.held = !!actionDown?.(TECHNIQUE_ACTION);
       tc.bfHeld = BF_ABILITY_ACTIONS.map((a) => !!actionDown?.(a) || touchHeld(a));   // BF-ABIL1: Ability 1-4
+      try { tc.bfHeld = stepClassArts({ dt, entity, pw: playerWeapon, held: tc.bfHeld, cam: tc.cam, collider: tc.collider, motor: technique?.motor?.() ?? null, door: technique, paralyzed, blocked: !!technique?.blocked?.() || sheetWindowUp() }); } catch (e) { console.warn('[class]', e); }   // CLASS ARTS: the class's three on Ability 1-3
       bindBfAbilitySay(say);
       bindBfAbilityView(entity, playerWeapon);   // BF-ABIL4: the Android Abilities tab reads the weapon in hand
       bindBfRaceView(entity, playerWeapon, () => technique?.motor?.() ?? null, () => readiedSpell?.() ?? null);   // BF-RACE1: the racial conditions

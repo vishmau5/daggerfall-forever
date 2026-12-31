@@ -30,6 +30,7 @@ import { HP_MIN, HP_MAX, HP_DEFAULT, DIFFICULTY_MIN, DIFFICULTY_MAX, FREE_EDIT_M
 import { damageModifier, maxEncumbrance, magicResist, toHitModifier, hitPointsModifier, healingRateModifier } from '../combat/formulas.js';   // U10: the derived block
 import { tagEffect, biographySkillBonuses, digestRepChanges } from '../systems/biography.js';   // S3e
 import { GENDERS } from '../characters/nameHelper.js';
+import { getPref } from '../systems/uiPrefs.js';
 import { raceFullName } from '../characters/personNames.js';   // U15
 import { srand } from '../formats/dfRandom.js';   // AUDIT 17j F1: the name screen's reseed
 import { buildBackstory, repBoxRows, bonusPointsRows } from './chargenArt.js';   // U13 / U16
@@ -227,6 +228,7 @@ export class ChargenFlow {
     // state (null until entered); customCareer survives it - the
     // built DFCareer the career getter serves once the builder exits.
     this.custom = null;
+    this.ownClass = getPref('ownClass') === true;   // the eighteen classes alone, unless Settings offers a class of one's own
     this.customCareer = null;
     // AUDIT 18: the QUESTIONS path's career. CreateCharClassQuestions_
     // OnClose (:335-343) constructs `new ClassFile(files[0])` and takes
@@ -501,7 +503,7 @@ export class ChargenFlow {
    *  :66-67 appends it after the eighteen CLASS*.CFG rows). L10N3d: a
    *  class row reads its own name as its key, through the grammar
    *  (:60-61), and Custom its key (:65). */
-  classRowCount() { return this.careers.length + 1; }
+  classRowCount() { return this.careers.length + (this.ownClass ? 1 : 0); }   // OWN CLASS: the row is there only where the setting asks for it
   classRowName(i) {
     const name = this.careers[i]?.name;
     if (name == null) return localizedText('Custom', 'Custom');
