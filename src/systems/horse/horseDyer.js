@@ -45,7 +45,14 @@ export function createHorseDyer(open = openWorker) {
       return new Promise((done, no) => {
         if (failed) return no(new Error('the dyer stopped'));
         try {
-          if (!worker) { worker = open(); worker.onmessage = hear; worker.onerror = (/** @type {any} */ e) => { e?.preventDefault?.(); fail(e); }; }
+          if (!worker) {
+            worker = open();
+            worker.onmessage = hear;
+            worker.onerror = (/** @type {any} */ e) => {
+              e?.preventDefault?.();
+              fail(e);
+            };
+          }
           /** @type {any} */ const m = { id: nextId++, look, opts };
           const had = sent.get(image.colors);
           if (had) m.picture = had;
@@ -56,9 +63,17 @@ export function createHorseDyer(open = openWorker) {
           }
           waiting.set(m.id, { image, done, no });
           worker.postMessage(m, m.image ? [m.image.colors.buffer] : []);
-        } catch (e) { no(e); fail(e); }
+        } catch (e) {
+          no(e);
+          fail(e);
+        }
       });
     },
-    dispose() { failed = true; waiting.clear(); worker?.terminate?.(); worker = null; },
+    dispose() {
+      failed = true;
+      waiting.clear();
+      worker?.terminate?.();
+      worker = null;
+    },
   };
 }

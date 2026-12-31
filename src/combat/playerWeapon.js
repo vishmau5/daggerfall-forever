@@ -990,7 +990,10 @@ export class PlayerWeapon {
         }
         if (!held) this._bowPressPending = false;   // KIT113 (Bunnyfall F2): a press the recovering bow refuses is kept while held
         if ((rise || this._bowPressPending) && m.state !== 'StrikeUp') {
-          if (machineAttack(m, 'StrikeUp')) { this._bowPressPending = false; return 'StrikeUp'; }
+          if (machineAttack(m, 'StrikeUp')) {
+            this._bowPressPending = false;
+            return 'StrikeUp';
+          }
           if (rise) this._bowPressPending = true;
         }
         return null;

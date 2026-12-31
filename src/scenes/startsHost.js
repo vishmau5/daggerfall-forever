@@ -238,7 +238,10 @@ export function createStartsHost(host) {
    *  it (storyLegacy) and is left alone. Answers true: the game's start is the save's now (world.js _questStarted). */
   function restored() {
     const questMachine = machine?.();
-    if (storyOff()) { putStoryAway(questMachine); return true; }   // STORY-OFF: an older save's story goes, and none is handed
+    if (storyOff()) {
+      putStoryAway(questMachine);
+      return true;
+    }   // STORY-OFF: an older save's story goes, and none is handed
     const storyQuests = [MAIN_QUEST_OPENER, SPINE, SPINE_CURSE];
     const begun =
       !questMachine ||

@@ -122,7 +122,12 @@ function bakeOne(get, rootPtr, picture, resource) {
 export function bakePrefabs(bundle, wanted, { maxSize = 256 } = {}) {
   const models = [], textures = [], chunks = [];
   let size = 0;
-  const put = (arr) => { const b = new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength), at = size; chunks.push([at, b]); size += (b.length + 3) & ~3; return at; }; // prettier-ignore
+  const put = (arr) => {
+    const b = new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength), at = size;
+    chunks.push([at, b]);
+    size += (b.length + 3) & ~3;
+    return at;
+  };
   const texOf = new Map(bundle.textures.map((t) => [t.name, t]));
   for (const asset of bundle.assets) {
     const get = sceneOf(asset), looks = new Map(), prefabs = new Map();
@@ -145,7 +150,13 @@ export function bakePrefabs(bundle, wanted, { maxSize = 256 } = {}) {
       let img = src ? src.rgba({ maxSize }) : { width: 4, height: 4, data: new Uint8Array(64).fill(255) };
       const tint = [col.r, col.g, col.b].map((x) => Math.min(1, Math.max(0, Number(x))));
       const { width: w, height: h } = img, out = new Uint8Array(w * h * 4); // top row first, as the texture door takes it
-      for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { const a = ((h - 1 - y) * w + i) * 4, b = (y * w + i) * 4; for (let c = 0; c < 3; c++) out[b + c] = Math.round(img.data[a + c] * tint[c]); out[b + 3] = cutout ? img.data[a + 3] : 255; } // prettier-ignore
+      for (let y = 0; y < h; y++) {
+        for (let i = 0; i < w; i++) {
+          const a = ((h - 1 - y) * w + i) * 4, b = (y * w + i) * 4;
+          for (let c = 0; c < 3; c++) out[b + c] = Math.round(img.data[a + c] * tint[c]);
+          out[b + 3] = cutout ? img.data[a + 3] : 255;
+        }
+      }
       const look = { tex: textures.length, st: env ? [env.m_Scale?.x ?? 1, env.m_Scale?.y ?? 1, env.m_Offset?.x ?? 0, env.m_Offset?.y ?? 0] : [1, 1, 0, 0] };
       textures.push({ w, h, cutout, at: put(out) });
       img = null;

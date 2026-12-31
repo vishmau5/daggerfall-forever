@@ -958,7 +958,10 @@ export function createPixelBuild(host) {
             dfLocation, locLocal, groundAt: () => 0, climate: townClimateBase, unionBox, addFlat, getTexture,
             addStatic: (cpu, M, own) => { if (own) bfOwn.push(cpu); addStatic(cpu, M, own); },
             collide: (P, I, M) => late.add(key, P, I, M, bfFloat),
-            loadModel: async (id) => (await getGpuMesh(id, () => breather.breathe()), cpuModels.get(id) ?? null),
+            loadModel: async (id) => {
+              await getGpuMesh(id, () => breather.breathe());
+              return cpuModels.get(id) ?? null;
+            },
             addDoor: (door) => { host.doorGeneration += 1; (key === pkey ? buildingDoors : (made.doors ??= [])).push({ door, pixelKey: key, dfBlock: bfFort.block.dfBlock, blockX: bfFort.block.x, blockY: bfFort.block.y, recordIndex: 0, climateBase: townClimateBase, season: INTERIOR_SEASON }); },
             addDungeonDoor: (d) => pixelDungeonDoors.push(d),
           });

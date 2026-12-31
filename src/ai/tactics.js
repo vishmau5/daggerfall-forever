@@ -1089,12 +1089,21 @@ function windupTurn(ai, s, now, skipped) {
     if (tf) {
       const y = Math.atan2(tf[0] - b0.origin[0], tf[2] - b0.origin[2]);
       b0.ahead = Math.hypot(tf[0] - b0.origin[0], tf[2] - b0.origin[2]);
-      if (Math.abs(y - b0.yaw) > 0.02) { b0.yaw = ai.yaw = y; fitBlowToGround(b0, ai.collider); }
+      if (Math.abs(y - b0.yaw) > 0.02) {
+        b0.yaw = ai.yaw = y;
+        fitBlowToGround(b0, ai.collider);
+      }
     }
-    ai._tacStrike = false; ai._tacShoot = false; ai.moving = false;
+    ai._tacStrike = false;
+    ai._tacShoot = false;
+    ai.moving = false;
     if (now < b0.land) return true;
-    ai._blowLandedAt = now; s.landed = { blow: b0, at: now }; b0.castAt = now;
-    s.blowReady = cooled; s.state = 'engage'; s.blow = null;
+    ai._blowLandedAt = now;
+    s.landed = { blow: b0, at: now };
+    b0.castAt = now;
+    s.blowReady = cooled;
+    s.state = 'engage';
+    s.blow = null;
     return false;
   }
   if (b0.kind === 'leap' && now >= b0.jumpAt && now < b0.land) return leapStep(ai, b0); // The jump
@@ -1219,7 +1228,13 @@ function resolveLanding(ai, s, b, verdict, now, cooled, atMe = true, judged = at
     beginOverreach(ai, s, b, now, b.lateIn === true && !(tfo && inBlow(b, tfo[0], tfo[2])), atMe);
     return true;
   } // AUDIT TELL O5: a peer's perfect dodge is the peer's to see
-  if (afterBlow(s, ai.vitals?.(), now, TACT)) { handOn(ai, s, now); ai._tacStrike = false; ai._tacShoot = false; ai.moving = false; return true; }   // KIT113
+  if (afterBlow(s, ai.vitals?.(), now, TACT)) {
+    handOn(ai, s, now);
+    ai._tacStrike = false;
+    ai._tacShoot = false;
+    ai.moving = false;
+    return true;
+  }   // KIT113
   s.state = 'engage';
   ai._tacStrike = true;
   return false;

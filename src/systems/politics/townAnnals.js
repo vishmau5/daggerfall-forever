@@ -201,7 +201,7 @@ export function createAnnals(c) {
     } else if (w.s === 'empty') { if (say && (d >= (w.u ?? 0) || age > 200)) resettle(k, d); return false; }
     else if (w.s === 'chief') {
       if (!r.l?.ch) delete r.ws;
-      else if (age % 7 === 6 && say) r.v = Math.max(3, L.folkNow(p, r) - Math.ceil(L.folkOf(p) * 0.05)), sh && tell(k);   // some slip away each week
+      else if (age % 7 === 6 && say) { r.v = Math.max(3, L.folkNow(p, r) - Math.ceil(L.folkOf(p) * 0.05)); if (sh) tell(k); }   // some slip away each week
     }
     return true;
   }

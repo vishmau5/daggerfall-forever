@@ -79,6 +79,8 @@ export default [
         // workerd; the codec asks for it before it packs.
         CompressionStream: 'readonly',
         KeyboardEvent: 'readonly', Touch: 'readonly', TouchEvent: 'readonly', innerWidth: 'readonly',
+        Event: 'readonly', CustomEvent: 'readonly', File: 'readonly',
+        queueMicrotask: 'readonly', btoa: 'readonly', atob: 'readonly',
         // RA1: the road bake's module Worker. `new Worker(new URL(...))`
         // must stay in exactly that spelling - Vite's static analysis
         // matches the bare constructor to bundle the worker entry, so

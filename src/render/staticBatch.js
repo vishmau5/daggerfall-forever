@@ -319,7 +319,12 @@ export class StaticBatchBuilder {
     let at = 0;
     let cells = null;
     if (this.drawCells) {
-      for (const runs of this.groups.values()) for (const run of runs) { indices.set(run, at); at += run.length; }
+      for (const runs of this.groups.values()) {
+        for (const run of runs) {
+          indices.set(run, at);
+          at += run.length;
+        }
+      }
       at = 0;
       cells = cellsOf(positions, indices);
       yield;

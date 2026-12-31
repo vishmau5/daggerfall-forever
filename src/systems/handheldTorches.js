@@ -63,7 +63,9 @@ import { noteFirstUse } from './tutorials.js'; // TUT1: the first touch of a sys
 export const HANDHELD_TORCHES_VENDOR = 'handheld-torches';
 let _suppressTorchThrow = false;
 /** THROW-ITEMS: yield TorchThrow on KeyX while weighted item throwing owns KeyX. */
-export function setSuppressTorchThrow(v) { _suppressTorchThrow = !!v; }
+export function setSuppressTorchThrow(v) {
+  _suppressTorchThrow = !!v;
+}
 export const isTorchThrowSuppressed = () => _suppressTorchThrow;
 export const HANDHELD_TORCHES_MOD = Object.freeze({
   guid: '5922796c-9fa0-4e2f-8aaa-7c9702015813',

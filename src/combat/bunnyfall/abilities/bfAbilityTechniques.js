@@ -11,7 +11,6 @@
 // BF-RACE1: and the racial abilities (racialProfiles.js) of the eight races here; 'self' a stance with no strike.
 // Not here: Bunnyfall's crossbow (Daggerfall Forever has none) and the tanto's two self-blessings (Edge Ritual, Shared
 // Resolve), which need its buff system.
-/* eslint-disable */
 export const BF_ABILITY_TECHNIQUES = Object.freeze({
  "weapon.dagger.veil-cut": {
   "name": "Veil Cut",

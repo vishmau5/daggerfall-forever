@@ -161,7 +161,7 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
     } else if (b.type === 'rows') {
       const list = el(doc, 'div', 'th-list');
       for (const r of b.items) {
-        const live = r.key || r.act, row = live ? button(`th-row${r.long ? ' th-long' : ''}`, '', () => (r.key ? ((picked = r.key), (said = ''), paint(false)) : press(r.act))) : el(doc, 'div', 'th-row');
+        const live = r.key || r.act, row = live ? button(`th-row${r.long ? ' th-long' : ''}`, '', () => { if (r.key) { picked = r.key; said = ''; paint(false); } else press(r.act); }) : el(doc, 'div', 'th-row');
         if (r.stance) { const p = el(doc, 'span', 'th-pip'); p.style.background = /** @type {any} */ (TOWN_INK)[r.stance]; row.append(p); }
         row.append(el(doc, 'span', 'th-n', r.name), el(doc, 'span', 'th-m', r.meta ?? ''));
         if (r.key) row.setAttribute('aria-pressed', String(!!r.on));

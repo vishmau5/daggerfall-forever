@@ -959,10 +959,13 @@ export function createTownPolitics(o) {
   }
 
   // ---- the windows
-  const list = (/** @type {string[]} */ lines, /** @type {[string, () => void][]} */ rows) => (catching ? void (catching.lines = lines, catching.rows = rows) : hall ? hall.ask(lines, rows) : o.choose(lines, [
-    ...rows.slice(0, 9).map(([label, action], i) => ({ code: `Digit${i + 1}`, label: `${i + 1} - ${label}`, action })),
-    { code: 'Digit0', label: `0 - ${t('dff.town.close', 'Close')}`, action: () => {} },
-  ]));
+  const list = (/** @type {string[]} */ lines, /** @type {[string, () => void][]} */ rows) => {
+    if (catching) { catching.lines = lines; catching.rows = rows; return; }
+    return hall ? hall.ask(lines, rows) : o.choose(lines, [
+      ...rows.slice(0, 9).map(([label, action], i) => ({ code: `Digit${i + 1}`, label: `${i + 1} - ${label}`, action })),
+      { code: 'Digit0', label: `0 - ${t('dff.town.close', 'Close')}`, action: () => {} },
+    ]);
+  };
   const poor = () => o.say(t('dff.town.poor', 'You do not have the gold.'));
   const once = (/** @type {string} */ k, /** @type {string} */ what) => {
     if (S().did[`${what} ${k}`] === today()) { o.say(t('dff.town.once', 'You have done what you can here today. Come back tomorrow.')); return false; }
