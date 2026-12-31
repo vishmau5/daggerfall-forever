@@ -337,6 +337,23 @@ const MYSTIC_CSS = `
 }
 #${WHEEL_ID} .mw-core-desc { font-size: 11px; line-height: 1.2; color: #c4bba6; }
 #${WHEEL_ID} .mw-hint { font-size: 11px; line-height: 1.1; color: #e6b865; }
+/* seen through, so that the fight behind it is never hidden; the words keep a dark edge instead of a box */
+#${WHEEL_ID} .mw-ring { background: radial-gradient(circle at center, rgba(12, 15, 20, 0.3) 0%, rgba(12, 15, 20, 0.2) 100%); border: 1px solid rgba(233, 188, 104, 0.45); box-shadow: none; }
+#${WHEEL_ID} .mw-ring::before { inset: 6px; border-color: rgba(233, 188, 104, 0.16); }
+#${WHEEL_ID} .mw-core { background: rgba(12, 15, 20, 0.28); border: 1px solid rgba(233, 188, 104, 0.4); }
+#${WHEEL_ID} .mw-node { background: rgba(14, 17, 23, 0.36); border-color: rgba(233, 188, 104, 0.28); border-radius: 8px; }
+#${WHEEL_ID} .mw-node:hover, #${WHEEL_ID} .mw-node.sel { background: rgba(64, 50, 22, 0.5); border-color: rgba(233, 188, 104, 0.85); box-shadow: none; }
+#${WHEEL_ID} .mw-node, #${WHEEL_ID} .mw-core { text-shadow: 0 0 3px #000, 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.8); }
+#${WHEEL_ID} .mw-core-desc { color: #e4dcc8; }
+/* on a phone: about half as wide, and the middle says only which one and how to close it */
+@media (max-height: 560px), (max-width: 560px) {
+  #${WHEEL_ID} .mw-ring { --nw: 106px; --rx: min(136px, 50vw - 57px); --ry: min(88px, 50vh - 30px); width: calc(var(--ry) * 2); }
+  #${WHEEL_ID} .mw-core { width: 96px; height: 96px; padding: 6px; }
+  #${WHEEL_ID} .mw-core-name { font-size: 13px; }
+  #${WHEEL_ID} .mw-core-desc { display: none; }
+  #${WHEEL_ID} .mw-node { min-height: 42px; }
+  #${WHEEL_ID} .mw-node .mw-title { font-size: 13px !important; }
+}
 `;
 
 // ── Module UI State ────────────────────────────────────────────────
