@@ -1386,6 +1386,8 @@ async function registerTextureStoreNow({ warm }) {
   setDiverseWeaponsSources(names, loadTextureFile);   // DW1: Diverse Weapons' bundle, a sprite set per weapon
   const seasons = setSeasonsSources(names, loadTextureFile);   // SIB1: the mod's own files (its bundle counts one)
   const mods = await setDfmodSources(names, loadTextureFile, { saveIndex: saveTextureJson, loadBlob: loadTextureBlob, warm });   // DFMOD1: every other bundle; DFMOD2: by range, warmed at a host's boot
+  const { dfmodEnabled } = await import('../systems/dfmodTextures.js');
+  await (await import('../world/townPieces.js')).registerTownPieces(names, loadTextureFile, dfmodEnabled);   // the towns' borrowed pieces, from the player's own mods
   return n + seasons + mods;
 }
 /** DFMOD1: a small JSON beside the bundles (a bundle's name index), as a Blob in the texture store. */
@@ -1415,6 +1417,7 @@ export async function storeDfmodFiles(files, progress = null) {
       try {
         const index = await indexDfmodBytes(f);   // DFMOD2: the File is a Blob - read by range in the worker, never whole
         await saveTextureJson(dfmodIndexKey(key), JSON.stringify(index));
+        await storeTownPieces(f, key, index);
         noteDfmodAttached(key, index);   // AUDIT VE R3: on - and over a shipped mod (its name or its Title), that mod's switch with it
       } catch (e) {
         await deleteAssets(TEXTURE_STORE, [key]);   // a bundle this reader cannot open is not kept
@@ -1424,6 +1427,20 @@ export async function storeDfmodFiles(files, progress = null) {
     kept++;
   }
   return kept;
+}
+
+/** THE TOWNS' BORROWED PIECES (world/townPieces.js): the numbered models a picked mod carries, baked once and kept beside it.
+ *  A mod without any costs one more open; a failure costs the pieces, never the mod. */
+async function storeTownPieces(file, key, index) {
+  try {
+    const { TOWN_PIECE_IDS, piecesKey } = await import('../world/townPieces.js');
+    const { openUnityBundle } = await import('../formats/unity/unityBundleClient.js');
+    const bundle = await openUnityBundle(file, { knownTextures: index?.textures ?? null });
+    let packed = null;
+    try { packed = await bundle.prefabs(TOWN_PIECE_IDS, 256); } finally { bundle.close?.(); }
+    if (packed) await storeAssets(TEXTURE_STORE, [new File([packed], 'pieces')], () => true, () => piecesKey(key));
+    else await deleteAssets(TEXTURE_STORE, [piecesKey(key)]);
+  } catch (e) { console.warn('[pieces]', key, e?.message ?? e); }
 }
 
 /** IIL3: the packs card's "Attach lighting mod" - the same store as the texture mods, one file, and it must BE the
@@ -1479,13 +1496,14 @@ export async function pickDfmodFiles() {
 /** DFMOD1: remove one attached bundle (and its index). */
 export async function removeStoredDfmod(key) {
   const { dfmodIndexKey, forgetDfmodOff } = await import('../systems/dfmodTextures.js');
+  await deleteAssets(TEXTURE_STORE, [(await import('../world/townPieces.js')).piecesKey(key)]);
   await deleteAssets(TEXTURE_STORE, [key, dfmodIndexKey(key)]);
   forgetDfmodOff(key);   // VE3: a removed mod is not remembered switched off
   return registerTextureStore();
 }
 /** DFMOD1: remove every attached bundle, the loose texture pack beside them stays. */
 export async function clearStoredDfmods() {
-  const names = (await storedTextureNames()).filter((n) => n.startsWith('dfmod/') || n.startsWith('dfmod-index/'));
+  const names = (await storedTextureNames()).filter((n) => n.startsWith('dfmod/') || n.startsWith('dfmod-index/') || n.startsWith('dfmod-pieces/'));
   await deleteAssets(TEXTURE_STORE, names);
   (await import('../systems/dfmodTextures.js')).forgetDfmodOff(names);   // VE3
   await registerTextureStore();
@@ -1494,7 +1512,7 @@ export async function clearStoredDfmods() {
 /** DFMOD1: REMOVE THE TEXTURE PACK - the loose files a folder pick stored (DFU-named PNGs, a mod's Textures
  *  folders); the attached .dfmod bundles stay (they have their own removal). */
 export async function clearStoredTexturePack() {
-  const names = (await storedTextureNames()).filter((n) => !n.startsWith('dfmod/') && !n.startsWith('dfmod-index/'));
+  const names = (await storedTextureNames()).filter((n) => !n.startsWith('dfmod/') && !n.startsWith('dfmod-index/') && !n.startsWith('dfmod-pieces/'));
   await deleteAssets(TEXTURE_STORE, names);
   await registerTextureStore();
   return names.length;

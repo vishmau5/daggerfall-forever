@@ -42,7 +42,7 @@ export function createCreatorDesk(o) {
   const nameThing = (/** @type {any} */ p) => p.name ?? cat.nameOf(p) ?? (p.m != null ? t('dff.make.piece', 'Piece {id}', { id: p.m }) : t('dff.make.picture', 'Picture'));
   const say = (/** @type {string} */ text) => { if (win && !win.done) win.say(text); else o.say(text); };
   const close = () => { const w = win; win = null; w?.close?.(); };
-  const outside = () => { if (o.outside() && world()) return true; say(t('dff.make.outside', 'Go outside first. In your own house the home decorator does this.')); return false; };
+  const outside = () => { if (o.outside() && world()) return true; say(t('dff.make.outside', 'Go outside first. In here, the Build page edits the room.')); return false; };
   const changed = () => { L.touched(); tellIn = 1.2; };
 
   // ---- the hand
@@ -165,7 +165,17 @@ export function createCreatorDesk(o) {
   function pickClass(/** @type {any} */ p) { win?.ask([t('dff.make.whichClass', 'What are they?')], classes().map((c) => [nameOfClass(c), () => { p.c = c; }])); }
   const rename = (/** @type {any} */ p) => { p.name = o.randomName(seed(), p.g === 1) || p.name; };
 
+  /** EDIT A ROOM: inside a building the Creator hands the player the home decorator's tools (scenes/worldModes.js). */
+  function roomView() {
+    const r = o.room?.();
+    if (!r) return null;
+    return [{ type: 'text', wide: true, lines: [t('dff.room.help', 'Furnish this building as you like: place furniture, lights and people, take out what stands here, and move or turn what you placed. It costs nothing and stays in your save.')] },
+      { type: 'acts', wide: true, items: [act(r.on ? t('dff.room.more', 'Open the decorator') : t('dff.room.edit', 'Edit this room'), () => { close(); later(() => o.editRoom(true)); }, 'main'),
+        ...(r.on ? [act(t('dff.room.stop', 'Stop editing'), () => { o.editRoom(false); say(t('dff.room.kept', 'The room stays as you made it.')); })] : [])] }];
+  }
   function buildView() {
+    const room = roomView();
+    if (room) return room;
     if (!cat.read(refresh)) return [{ type: 'text', wide: true, lines: [t('dff.make.reading', 'Reading every building and piece in your game files: {n}%', { n: Math.round(cat.share() * 100) })] }];
     const groups = cat.groups(), g = groups.find((/** @type {any} */ x) => x.id === kind);
     if (g) return [

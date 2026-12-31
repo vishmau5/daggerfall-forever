@@ -94,6 +94,7 @@ export const CATEGORIES = Object.freeze([
       'feat:wildlife',
       'feat:dff-wild-animals',
       'feat:dff-fruit-trees',
+      'feat:dff-king-courts',
       'feat:dff-road-gangs',
       'feat:dff-squad',
       'feat:dff-gambits',
