@@ -126,13 +126,14 @@ export function createTownHall(c) {
   }
   const ledger = {
     closed() { c.window(null); },
-    tabs: () => [{ id: 'folk', label: t('dff.hall.tFolk', 'People') }, { id: 'patrol', label: t('dff.hall.tPatrol', 'Patrols') }, { id: 'work', label: t('dff.hall.tWork', 'Work') }, { id: 'goods', label: t('dff.hall.tGoods', 'Resources') }, { id: 'defence', label: t('dff.hall.tDef', 'Defences') }],
+    tabs: () => [{ id: 'folk', label: t('dff.hall.tFolk', 'People') }, { id: 'patrol', label: t('dff.hall.tPatrol', 'Patrols') }, { id: 'work', label: t('dff.hall.tWork', 'Work') }, { id: 'goods', label: t('dff.hall.tGoods', 'Resources') }, { id: 'defence', label: t('dff.hall.tDef', 'Defences') }, ...(c.home && k && mine(k) ? [{ id: 'home', label: t('dff.home.tab', 'Your home') }] : [])],
     view(/** @type {string} */ tab, /** @type {string|null} */ picked) {
       const key = /** @type {string} */ (k), p = place(key), head = { title: t('dff.hall.title', '{town} town hall', { town: p.name }), sub: `${KIND(p)}, ${t('dff.hall.lord', 'lord: {name}', { name: c.lordWord(key) })}`, picked: /** @type {string|null} */ (null) };
       if (tab === 'patrol') { const x = workers.patrolView(key, picked); return { ...head, picked: x.picked, blocks: x.blocks }; }
       if (tab === 'work') return { ...head, blocks: work(key) };
       if (tab === 'goods') return { ...head, blocks: goods(key) };
       if (tab === 'defence') return { ...head, blocks: defence(key) };
+      if (tab === 'home' && c.home && mine(key)) return { ...head, blocks: c.home.view(key) };
       const x = people(key, picked); return { ...head, picked: x.picked, blocks: x.blocks };
     },
   };

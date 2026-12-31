@@ -17,6 +17,7 @@ import { SCORE, cleanCrown, freshCrown } from './crownLaw.js';
 import { createCrown } from './townCrown.js';
 import { createGrowth } from './townGrowth.js';
 import { createWorkers } from './townWorkers.js';
+import { createTownHome } from './townHome.js';
 import { createTownHall } from './townHall.js';
 import * as SG from './siegeLaw.js';
 import * as L from './townLaw.js';
@@ -683,7 +684,7 @@ export function createTownPolitics(o) {
     hall?.close();
     const foes = L.total(b.them), friends = L.total(b.us);
     const foeKey = b.war && b.defend ? b.war.a : b.k;
-    battle.run = createTownBattle({ foes, friends, rogues: L.total(b.us.filter((x) => dip.isBand(x.k))), stand: o.stand, inPool: o.inPool, remove: o.remove, level: o.level, dead: o.dead, feet: o.feet, ahead: o.ahead, form: () => S().form, order: () => S().order, goal: () => goal, friendsUp: () => Math.max(2, 6 - (esc?.standing().friends ?? 0)), edge: house.warEdge() + house.eyesEdge(foeKey) + ownMean(b.us, (x) => B.skillEdge(B.skillOf(rec(x))) + (rec(x)?.cp?.k ?? 0) * V.CAPTAIN_EDGE), horse: L.total(b.us) ? b.us.reduce((s, x) => s + (lorded(x.k) ? horseShare(x.k) * x.n : 0), 0) / L.total(b.us) : 0, who: muster(b.us), fell: fallen, kill: (/** @type {any} */ killer, /** @type {any} */ info) => { if (killer?.k && killer.id) workers.recordKill(killer.k, killer.id, info?.count ?? 1); }, foeKinds: wildKinds(b.defend && b.war ? b.war.a : b.k),
+    battle.run = createTownBattle({ foes, friends, rogues: L.total(b.us.filter((x) => dip.isBand(x.k))), stand: o.stand, inPool: o.inPool, remove: o.remove, level: o.level, dead: o.dead, feet: o.feet, ahead: o.ahead, form: () => S().form, order: () => S().order, plan: o.plan, goal: () => goal, friendsUp: () => Math.max(2, 6 - (esc?.standing().friends ?? 0)), edge: house.warEdge() + house.eyesEdge(foeKey) + ownMean(b.us, (x) => B.skillEdge(B.skillOf(rec(x))) + (rec(x)?.cp?.k ?? 0) * V.CAPTAIN_EDGE), horse: L.total(b.us) ? b.us.reduce((s, x) => s + (lorded(x.k) ? horseShare(x.k) * x.n : 0), 0) / L.total(b.us) : 0, who: muster(b.us), fell: fallen, kill: (/** @type {any} */ killer, /** @type {any} */ info) => { if (killer?.k && killer.id) workers.recordKill(killer.k, killer.id, info?.count ?? 1); }, foeKinds: wildKinds(b.defend && b.war ? b.war.a : b.k),
       army: () => ({ us: S().army, them: place(foeKey) ? armyAt(foeKey) : C.ARMY }),
       ...taughtOf(b.us), foeElite: foeElite(foeKey),
       foeSide: share ? (/** @type {string} */ id) => { const f = share.friends().find((x) => x.id === id); return !!f && !!battle && (battle.defend ? !!battle.war?.by && battle.war.by === f.who : rec(battle.k)?.l?.me === f.who); } : null,
@@ -699,7 +700,7 @@ export function createTownPolitics(o) {
   function raise() {
     const e = /** @type {{ k: string|null, n: number }} */ (S().esc), own = e.k != null && place(e.k) != null && lorded(e.k), us = own ? [{ k: /** @type {string} */ (e.k), n: e.n }] : [];
     esc = createTownBattle({ escort: true, foes: 0, friends: e.n, stand: o.stand, inPool: o.inPool, remove: o.remove, level: o.level, dead: o.dead, feet: () => (o.outdoors() ? o.feet() : null), ahead: o.ahead,
-      form: () => S().form, order: () => S().order, goal: () => goal, there: () => o.outdoors(), army: () => ({ us: S().army }), edge: own ? B.skillEdge(B.skillOf(rec(us[0].k))) : 0, horse: own ? horseShare(us[0].k) : 0,
+      form: () => S().form, order: () => S().order, plan: o.plan, goal: () => goal, there: () => o.outdoors(), army: () => ({ us: S().army }), edge: own ? B.skillEdge(B.skillOf(rec(us[0].k))) : 0, horse: own ? horseShare(us[0].k) : 0,
       who: own ? muster(us) : undefined, fell: fallen, ...(own ? taughtOf(us) : {}),
       done: (/** @type {any} */ out) => { const was = S().esc; esc = null; S().esc = null; if (out.friends > 0) { if (was?.k) { home(was.k, out.friends); tell(was.k); } } else o.say(t('dff.cmd.allFell', 'All the soldiers who came with you have fallen.')); } });
   }
@@ -1016,7 +1017,8 @@ export function createTownPolitics(o) {
   /** The settlement whose land the player stands on: the town itself, or beside it, where its hall is. */
   let beside = /** @type {string|null} */ (null);   // the town whose hall or walls the player is still by, over its own land's edge
   const spot = () => { if (at) return at; const q = o.pixel?.(), k = q ? `${q.px},${q.py}` : null; return k && place(k) ? k : beside; };
-  const townHall = createTownHall({ o, place, rec, open_, mine, men, today, tell, poor: () => poor(), workers, isWild, spot, window: (/** @type {any} */ w) => { hall = w; }, goodLevel: (/** @type {any} */ r, /** @type {string} */ g) => goodLevel(r, g), goodName: (/** @type {string} */ g) => GOOD_NAME(g),
+  const lordHome = o.home ? createTownHome({ at: () => (street() ? at : null), mine: (/** @type {string} */ k) => mine(k) && !isWild(k), nameOf, o: { ...o.home, on: () => o.on() && !battle && !S().born, say: o.say } }) : null;   // THE LORD'S OWN HOME
+  const townHall = createTownHall({ home: lordHome, o, place, rec, open_, mine, men, today, tell, poor: () => poor(), workers, isWild, spot, window: (/** @type {any} */ w) => { hall = w; }, goodLevel: (/** @type {any} */ r, /** @type {string} */ g) => goodLevel(r, g), goodName: (/** @type {string} */ g) => GOOD_NAME(g),
     worksName: (/** @type {string} */ id, /** @type {string} */ k) => WORKS_NAME(id, k), lordWord: (/** @type {string} */ k) => (mine(k) ? o.name() : lordName(lord(k), /** @type {any} */ (place(k)).region)),
     coinOf: (/** @type {string} */ k) => (isNpcAutonomyOn({ online: !o.solo && !!share }) ? getTownCoin(k) : null),
     supplyOf: (/** @type {string} */ k) => {
@@ -1635,6 +1637,7 @@ export function createTownPolitics(o) {
       lastCrime = crime;
       enforce(step);
       bells();
+      lordHome?.frame(step);
       if (at && street()) arrived();
       if (!S().born && !battle && street() && crown.waiting()) crown.ask();
       else if (!S().born && !battle && !sagas.fighting && street() && courts.waiting() && !share?.field(at ?? '') && !S().wars.some((x) => x.b === at && x.day <= today())) courts.ask();   // a king's letter, or his knife
@@ -1661,6 +1664,8 @@ export function createTownPolitics(o) {
     },
     /** THE SAGAS (townSagas.js): what one of the town says of the player before anything else. */
     memory: (/** @type {number} */ seed, /** @type {string|null} */ home) => (o.on() && at ? sagas.word(at, seed, home) : null), get sagas() { return sagas; },
+    /** The door of the player's home in the town they stand in, [east, north] of them, or null. */
+    homeMark: () => (o.on() ? lordHome?.mark() ?? null : null),
     /** STORY SCENES (scenes/storyScenesHost.js): how a settlement looks for the state it is in: { look, seed, fresh }, or null. */
     look: (/** @type {string} */ k) => {
       if (!o.on() || !annals?.on() || !place(k) || isWild(k)) return null;

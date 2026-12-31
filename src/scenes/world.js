@@ -174,7 +174,7 @@ import { troubleOf, troubledTrip } from '../systems/livingWorld/trouble.js';   /
 import { foeWord } from '../systems/livingWorld/lines.js';   // LW4: a foe's word for the town's talk and a mark
 import { berthOf, sailorAt, crewsAshore } from '../systems/livingWorld/portCrews.js';   // LW5: the Bay's sailors
 import { createLivingLanes } from './livingWorld/livingLanes.js';   // AUDIT WW F7: the lanes' books, made again when the world moves
-import { createArmyColours } from './armyColours.js'; import { bannerKeyOf } from './hallBanners.js'; import { createRoadBands, roadRecord } from './roadBandsHost.js'; import { partyLabel } from './livingWorld/livingRoads.js'; import { partyAt, membersAt } from '../systems/livingWorld/trips.js'; import { enemyArmorValues } from '../combat/enemyEquipment.js'; import { createSquadDesk } from '../systems/squad/squadDesk.js'; import { known as squadKnown } from '../systems/squad/squadLaw.js'; import { createGambitBrain } from '../systems/squad/gambitBrain.js'; import { createGambitDesk, keep as keepGambits, leaderKey, profileOf as gambitsOf, rankWord, RANKS as GAMBIT_RANKS } from '../systems/squad/gambitDesk.js'; import { createTacticsHud } from '../ui/tacticsHud.js'; import { foeTargetRecord as targetedFoe } from '../ui/hud/hudFoeTarget.js'; import { fx as kitFx } from '../combat/bunnyfall/kits/kitCore.js'; import { createStreetMind, touchWords } from '../systems/livingWorld/streetMind.js'; import { takeFarPress, farPressing, setMysticStreet } from '../combat/mysticReach.js';   // THE ROADS, THE SQUAD, THE STREET'S MIND (Daggerfall Ultimate)
+import { createArmyColours } from './armyColours.js'; import { bannerKeyOf } from './hallBanners.js'; import { createRoadBands, roadRecord } from './roadBandsHost.js'; import { partyLabel } from './livingWorld/livingRoads.js'; import { partyAt, membersAt } from '../systems/livingWorld/trips.js'; import { enemyArmorValues } from '../combat/enemyEquipment.js'; import { createSquadDesk } from '../systems/squad/squadDesk.js'; import { known as squadKnown } from '../systems/squad/squadLaw.js'; import { createGambitBrain } from '../systems/squad/gambitBrain.js'; import { createGambitDesk, keep as keepGambits, leaderKey, marching, planOfRank, profileOf as gambitsOf, rankWord, RANKS as GAMBIT_RANKS } from '../systems/squad/gambitDesk.js'; import { createTacticsHud } from '../ui/tacticsHud.js'; import { foeTargetRecord as targetedFoe } from '../ui/hud/hudFoeTarget.js'; import { fx as kitFx } from '../combat/bunnyfall/kits/kitCore.js'; import { createStreetMind, touchWords } from '../systems/livingWorld/streetMind.js'; import { takeFarPress, farPressing, setMysticStreet } from '../combat/mysticReach.js';   // THE ROADS, THE SQUAD, THE STREET'S MIND (Daggerfall Ultimate)
 import { createLivingRoads } from './livingWorld/livingRoads.js';   // LW3: the parties on the road near the player
 import { createRoadTeams } from '../world/road/roadTeams.js';   // LW10: their horses and wagons
 import { createCaravanHost, travellerOf, tripOfId } from './caravanHost.js';   // LW11: the caravan's door
@@ -592,7 +592,7 @@ import { essentialOn, REST_MS } from '../systems/essentialFolk.js';   // ESSENTI
 import { engineLand, hallWay } from './siegeHost.js';   // TOWN-POLITICS: the defences
 import { setClassScene } from '../combat/classArts/classArts.js';   // CLASS ARTS
 import { createPerkDesk } from '../systems/perks/perkDesk.js';   // PERK TREES
-import { perksChanged, perksOn, resetPerksRuntime } from '../systems/perks/perkPowers.js';
+import { perksChanged, perksOn, resetPerksRuntime, setPerkWorld } from '../systems/perks/perkPowers.js';
 import { createCommandBar } from '../ui/commandBar.js';   // COMMAND: the horse and the soldiers told what to do
 import { isFood, foodStage } from '../systems/survival/food.js';
 import { createTownPolitics, TOWN_LAW_CRIME } from '../systems/politics/townPolitics.js';   // TOWN-POLITICS: every settlement's lord, soldiers, laws, votes and wars
@@ -1157,6 +1157,7 @@ import { createTownSeatBook, parseSeatCommand, parseSiegeCommand } from '../net/
 import { seatArrivalLine, boardTithePct } from '../net/townSeatLaw.js';   // SEAT1a: the seat's arrival line; AUDIT SEATS-3 D3: a board's Tithe (SEAT-HALL's and CROWN-HALL's halls: scenes/seatHallHost.js)
 import { createSeatHallHost } from './seatHallHost.js';   // DOMAIN2 (HOST-SPLIT): a seat's halls and the guild's castle
 import { createOnlineHomes, moveArenaHomes, homeSceneName, homeTownBlocks, homeClaimLayout, checkpointLanded, HOME_RETRY_MS } from '../systems/online/onlineHomes.js';   // HOME1: the account service's homes, one town at a time; ARENA4b: the ones the arena displaced, moved; HOME-PRICE: a town's size; FIELD BUGS 2026-10-04d KNIGHT-HOUSE: a deed the realm gave, held
+import { homePurchasable } from '../systems/online/onlineHomes.js';   // THE LORD'S OWN HOME
 import { createOfflineHomes, createOfflineDecor, isOfflineHouseOwned, allOfflineHomes, offlineHomesInRegion, inheritOfflineHome, rescueOfflineHomeChests } from '../systems/offlineHomes.js';
 import { isOfflineHousingActive } from '../systems/uiPrefs.js';
 import { createHomesBoot } from './homesBootHost.js';   // KNIGHT-HOUSE's deed holds and ACCOUNT-HOMES' sweep, once a boot
@@ -27027,6 +27028,24 @@ export async function bootWorld(canvas, renderer, params, status) {
     return () => { const all = keptPlaces()?.all?.() ?? []; if (all !== from || all.length !== size) { from = all; size = all.length; list = all.flatMap((p) => { if (!p?.name) return []; if (p.type >= LOCATION_TYPES.TownCity && p.type <= LOCATION_TYPES.TownVillage) return [p]; const wild = wildKind(p); return wild ? [{ name: p.name, region: p.region, px: p.px, py: p.py, type: 3, wild }] : []; }); } return list; }; })();
   const _foods = () => (playerEntity.items ?? []).filter((it) => isFood(it) && it.equipSlot == null && !it.questItem && foodStage(it) < 3), _storyFood = { count: () => _foods().reduce((n, it) => n + Math.max(1, it.stackCount ?? 1), 0),
     take: (n) => { let left = n; for (const it of _foods()) { if (left <= 0) break; const g = Math.min(left, Math.max(1, it.stackCount ?? 1)); left -= g; if ((it.stackCount ?? 1) > g) it.stackCount -= g; else playerEntity.items.splice(playerEntity.items.indexOf(it), 1); } return n - left; } };
+  // THE LORD'S OWN HOME (systems/politics/townHome.js): a house in the town they rule, handed over as an heir's is (legacyInheritHouse)
+  const _lordHome = {
+    houses: () => {
+      const loc = _questLoc(), p = playerTravelPixel(), px = built.get(`${p.x},${p.y}`); if (!loc || !px?.locBlocks) return [];
+      const map = loc.mapTableData?.mapId ?? 0, region = loc.regionIndex ?? 0, doors = new Set(buildingDoors.filter((e) => e.pixelKey === `${p.x},${p.y}` && e.blockX != null).map((e) => makeBuildingKey(e.blockX, e.blockY, e.recordIndex)));
+      return locationBuildings(loc.exterior?.buildings ?? [], px.locBlocks, { locationIndex: loc.locationIndex ?? 0 }).filter((b) => homePurchasable(b, { mapId: map, isActiveQuestBuilding: (x) => !!questBridge?.machine?.isActiveQuestBuilding?.(map, x.buildingKey, x.buildingType) }) && !activeHomes?.homeAt?.(map, b.buildingKey) && !_lordHome.owned(map, b.buildingKey))
+        .map((b) => ({ key: b.buildingKey, map, region, location: loc.name ?? '', empty: b.buildingType === TALK_BUILDING_TYPES.HouseForSale, size: modes?.houseSize?.(b) ?? 0, door: doors.has(b.buildingKey) }));
+    },
+    give: (h) => { const r = legacyInheritHouse({ mapId: h.map, buildingKey: h.key, regionIndex: h.region, location: h.location }, null); if (r === 'given') { const loc = _questLoc(); if (loc) discoverBuilding(townBookId(h.region, h.location, h.map), { buildingKey: h.key, buildingType: TALK_BUILDING_TYPES.House1 }, t('dff.home.plate', '{name}: my home', { name: playerEntity.name || t('dff.town.nameless', 'Adventurer') })); homesLearned(); legacyHost?.syncHouses?.(); } return r; },
+    owned: (map, key) => (isOfflineHousingActive() ? isOfflineHouseOwned(map, key) : (playerEntity.houses ?? []).some((d) => [d, ...(d?.more ?? [])].some((x) => x?.buildingKey === key && (x.mapId >>> 0) === (map >>> 0)))),
+    door: (key) => {
+      const p = playerTravelPixel(), k = `${p.x},${p.y}`;
+      if (_lordDoor?.k !== k || _lordDoor.key !== key || _lordDoor.gen !== doorGeneration) _lordDoor = { k, key, gen: doorGeneration, e: buildingDoors.find((e) => e.pixelKey === k && e.blockX != null && makeBuildingKey(e.blockX, e.blockY, e.recordIndex) === key) ?? null };
+      if (!_lordDoor.e) return null;
+      const d = doorWorldPosition(shiftedDoor(_lordDoor.e)); return [d[0] - player.pos[0], d[2] - player.pos[2]];
+    },
+  };
+  let _lordDoor = null;
   townPolitics = citySolo || privateHost ? createTownPolitics({ courts: () => getPref('kingCourts') !== false,
     watch: () => downfall?.watch() ?? [], sagas: () => getPref('worldStory') !== false, story: () => getPref('worldStory') !== false, date: (d) => dateFromClassicMinutes(d * 1440 + 720), food: _storyFood,   // THE ANNALS
     guards: () => (getPref('squad') !== false ? squadDesk?.guards() ?? 0 : 0), solo: citySolo, on: () => getPref('townPolitics') !== false, day: () => Math.floor(skyMinutes() / 1440), minute: () => skyMinutes() % 1440, places: _townPlaces,
@@ -27081,7 +27100,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       },
     },
     reveal: (k) => { const [x, y] = k.split(',').map(Number), l = locationIndex.get(k), s = travelLocationSummaryAt(mapDict, x, y), id = s?.mapID ?? s?.mapId ?? l?.mapTableData?.mapId; if (id == null) return false; discoverLocation(id, { regionName: REGION_NAMES[maps.getRegionIndexAt(x, y)] ?? '', locationName: l?.name ?? '' }); return true; },
-    engineLand, hallWay, feet: () => player.feetAt(), ahead: () => [Math.sin(cam.yaw), Math.cos(cam.yaw)], mounts: () => exteriorFoes.mountedPeers(),
+    home: _lordHome, plan: planOfRank, engineLand, hallWay, feet: () => player.feetAt(), ahead: () => [Math.sin(cam.yaw), Math.cos(cam.yaw)], mounts: () => exteriorFoes.mountedPeers(),
     stand: (hit) => _standEncounterFoe(hit, player.feetAt()), inPool: (f) => exteriorFoes.foes.includes(f), remove: (f) => exteriorFoes.removeFoe(f), dead: () => !(playerEntity.health > 0),
   }) : null;
   if (townPolitics && !citySolo) exteriorFoes.setTownSide((from, seq) => townPolitics?.side(from, seq) ?? null);   // TOWN-POLITICS: a friend's soldiers are friends
@@ -27154,6 +27173,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   const perkDesk = createPerkDesk({ me: () => playerEntity, on: perksOn, changed: perksChanged, tell: (text) => townTalk.say(text, 6), say: (text) => perkDesk.say(text),
     pay: (n) => { if (totalGoldAmount(playerEntity) < n) return false; deductGold(playerEntity, n); return true; },
     window: (ctrl) => { if (!isEnhanced()) return null; const w = createTownHallWindow(ctrl); return _creatorShow(w) === false ? null : w; } });
+  setPerkWorld(() => ({ riding: !!player.riding, speed: player.moveSpeed || 0, crouched: !!player.crouching, get led() { const f = player.feetAt(), l = (modes?.mode ?? 'exterior') === 'exterior' ? exteriorFoes.foes : modes?.dungeonCtx?.foes ?? []; return l.some((x) => !x.dead && x.entity?.team === 'PlayerAlly' && x.ai?.feet && Math.hypot(x.ai.feet[0] - f[0], x.ai.feet[2] - f[2]) < 15); } }));
   const openPerks = () => { if (playerSpawned && !townTalk.overlayActive && !modes?.overlayHeld) perkDesk.open(); };
   window.addEventListener('keydown', (e) => { if (e.code === 'Perks' && !e.repeat) openPerks(); });
   window.addEventListener('dff-perks', (e) => { if (!playerSpawned) return; e.preventDefault(); if ((modes?.mode ?? 'exterior') === 'exterior') townTalk.closeOverlay(); else modes?.closeWindow?.(modes?.topWindow?.()); setTimeout(openPerks, 60); });   // the settings' and the character page's own button
@@ -27191,7 +27211,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     const foes = () => (outside() ? exteriorFoes.foes : modes?.dungeonCtx?.foes ?? modes?.liveFoes?.() ?? []), me = () => (playerSpawned ? { feet: player.feetAt(), entity: playerEntity } : null);
     const say = (s) => townTalk.say(s, 5), SFX = { fire: SOUND.CastSpell1, frost: SOUND.CastSpell2, shock: SOUND.CastSpell4 };
     const fallen = () => (outside() || (modes?.mode === 'dungeon') ? (creator?.squad.crew() ?? []).filter((c) => c.st === 'rest') : []);
-    const brain = createGambitBrain({ units, foes, me, say, leader: leaderKey, raise: () => { const c = fallen()[0]; if (!c) return false; c.st = 'home'; delete c.until; delete c.hp; return !!creator?.squad.call(c); }, fx: kitFx, profile: gambitsOf, mine: targetedFoe, sfx: (name, at) => { const id = SFX[name] ?? SOUND.CastSpell5; if (id != null) audio.play3d?.(id, at, 0.8, { maxDistance: 24 }); },
+    const brain = createGambitBrain({ marching, ahead: () => [Math.sin(cam.yaw), Math.cos(cam.yaw)], units, foes, me, say, leader: leaderKey, raise: () => { const c = fallen()[0]; if (!c) return false; c.st = 'home'; delete c.until; delete c.hp; return !!creator?.squad.call(c); }, fx: kitFx, profile: gambitsOf, mine: targetedFoe, sfx: (name, at) => { const id = SFX[name] ?? SOUND.CastSpell5; if (id != null) audio.play3d?.(id, at, 0.8, { maxDistance: 24 }); },
       trained: (u, s, n) => { if (u.crew) squadDesk?.trained(u.crew, s, n); }, facts: () => ({ sneaking: !!player.crouching, sheathed: !!weaponRig.playerWeapon.sheathed, inside: !outside(), night: ((m) => m < 360 || m >= 1200)(skyMinutes() % 1440) }) });
     const rankWho = (r) => { const u = units().find((x) => x.key === `rank:${r}`); return u?.who ?? skilled({ archer: 141, rogue: 136, shock: 143, knight: 145, horse: 145 }[r] ?? 144, effectiveLevel(playerEntity)); };
     const desk = createGambitDesk({ on, brain, say, people: () => { const l = units().filter((u) => !u.men), seen = new Set(l.map((u) => u.key)); return [...l.map((u) => ({ key: u.key, name: u.name, who: u.who, meta: creator?.squad.className(u.who.c) ?? '', unit: u })), ...(creator?.squad.crew() ?? []).filter((c) => !seen.has(`made:${c.i}`)).map((c) => ({ key: `made:${c.i}`, name: c.name, who: { c: c.c, x: squadKnown(c).x }, meta: creator?.squad.className(c.c) ?? '' }))]; },
@@ -29177,6 +29197,7 @@ export async function bootWorld(canvas, renderer, params, status) {
    *  translation, as gateSceneXZ reads it). Out of a party, none. */
   /** THE ROADS: the group the player tracks, on the compass beside the party. */
   let _trackAt = 0, _trackGone = 0;
+  const _homePoint = (points) => { const d = _mode() === 'exterior' ? townPolitics?.homeMark?.() : null; return d ? [...(points ?? []), [player.pos[0] + d[0], player.pos[2] + d[1]]] : points; };   // THE LORD'S OWN HOME
   const _trackPoint = (points) => {
     const id = roadRecord().track;
     if (!id || _mode() !== 'exterior' || !livingRoads) return points;
@@ -40742,7 +40763,7 @@ const _grassEyeScratch = new Float32Array(3);
           sd: sdCompassMark(),   // SD2c: a found Super dungeon on the compass, while the player stands within SD_COMPASS_M of it
           quest: vendorCompassMark() ?? townQuestCompassMark() ?? questCompassMark(),   // GUIDE5: the tracker's quest's place on the compass, on the street; HOME-VENDOR: a trader's waypoint first, while it is set; GUIDE8: the Town tier's building, in its town
           party: partyCompass(),   // COMPASS-PARTY: the party's marks - the bodies drawn here, the rest where their poses say
-          ...(roadRecord().track ? { party: _trackPoint(partyCompass()) } : {}),   // THE ROADS: and the group the player tracks
+          ...(roadRecord().track || townPolitics?.homeMark?.() ? { party: _homePoint(_trackPoint(partyCompass())) } : {}),   // THE ROADS: and the group the player tracks
           ships: navalOn() && _mode() === 'exterior' ? naval?.compassShips() ?? null : null, boats: csaRuntime && _mode() === 'exterior' ? boatCompassPoints(csaRuntime.AllBoats, csaBoatUnderMe(), enchantFeet(), state, TERRAIN_SIZE) : null,   // AUDIT NAV1 (the helm): the sea's ships on the compass; BOAT-MARK: my own boats, from anywhere on the street (under the travel view too), the one at my helm left out
           nodes: professionMarks(),   // NODE-MARKS: every profession's nodes near (PROF2: a Prospector's veins within 500 m since MINE-PERKS, PROF0 3.3); PROF7: a Tracker's animals within 100 m
           extraNodes: _mode() === 'exterior'
