@@ -1904,6 +1904,27 @@ export const FEATURES = Object.freeze([
   // consults: the loader's list is built once per world.
   modFeature('world-of-daggerfall', () => t('features.effect.worldLoads', 'Takes effect when the world next loads.'), 'world'),
   Object.freeze({
+    id: 'dff-wod-mountains',
+    group: 'world',
+    get title() { return t('features.dffWodMountains.title', 'Wilderness mountains'); },
+    get note() { return t('features.dffWodMountains.note', 'How many of World of Daggerfall\u2019s mountains stand. Fewer keeps a quarter in the ranges and an eighth elsewhere.'); },
+    get effect() { return t('features.effect.worldLoads', 'Takes effect when the world next loads.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({
+      store: 'prefs',
+      key: 'wodMountains',
+      initial: 'less',
+      classic: 'all',
+      online: 'player',
+      tiers: Object.freeze([
+        tier('none', () => t('features.dffWodMountains.none', 'None')),
+        tier('few', () => t('features.dffWodMountains.few', 'Very few')),
+        tier('less', () => t('features.dffWodMountains.less', 'Fewer')),
+        tier('all', () => t('features.dffWodMountains.all', 'All')),
+      ]),
+    }),
+  }),
+  Object.freeze({
     id: 'dff-wod-expanded',
     group: 'world',
     get title() { return t('features.dffWodExpanded.title', 'Tamriel frontier landmarks & watchtowers'); },

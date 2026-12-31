@@ -368,7 +368,7 @@ export function createPixelBuild(host) {
         const picks = wod.picksFor({
           mapPixelX: px, mapPixelY: py, hasLocation: !!groundLocation,   // GROUND-AGREE
           worldHeight: host.woods.getHeightMapValue(px, py),
-          regionIndex: maps.getRegionIndexAt(px, py),   // WOD-SEA-TEST: the PIXEL's region (the sea's 31), never the location's
+          climateIndex: maps.getClimateIndex(px, py), regionIndex: maps.getRegionIndexAt(px, py),   // WOD-SEA-TEST: the PIXEL's region (the sea's 31), never the location's
         }, wodPathsPoint, (name, prefab, rect) => wodSiteClear(terrainGen.roads(), px, py, name, prefab, rect));   // ROADS-CLEAR: a camp, fort, shrine or ruin whose pieces reach a road is not stood (world/road/roadClearance.js)
         if (picks.length && onTheBay(px, py)) { wodPicks = picks; wodHeld = picks.map((p) => !gateSite(p.prefabName, p.prefab, p.rect)); }   // TAMRIEL2: the mod's sites are the Bay's
       } catch (e) {

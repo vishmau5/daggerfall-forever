@@ -384,6 +384,7 @@ export const CATEGORIES = Object.freeze([
       'feat:mod-fortsofdaggerfall',
       'feat:dff-wod-expanded',
       'feat:dff-roadside-posts',
+      'feat:dff-wod-mountains',
       'port:bfWodPhoneRocks',
       'feat:wilderness-camps',
       'port:dffCityEvents',
