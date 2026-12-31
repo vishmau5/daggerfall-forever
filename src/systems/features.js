@@ -1223,6 +1223,15 @@ export const FEATURES = Object.freeze([
     control: Object.freeze({ store: 'prefs', key: 'worldStory', initial: true, online: 'player' }),
   }),
   Object.freeze({
+    id: 'dff-king-courts',
+    group: 'sight',
+    get title() { return t('features.dffKingCourts.title', 'Kings who scheme'); },
+    get note() { return t('features.dffKingCourts.note', 'Kings swear pacts, betray each other and answer what you do, with letters, gifts, armies or a knife. Never on a public server.'); },
+    get effect() { return t('features.dffKingCourts.effect', 'Takes effect on the next day.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'kingCourts', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
     id: 'dff-road-gangs',
     group: 'sight',
     get title() { return t('features.dffRoadGangs.title', 'Gangs and armies on the roads'); },

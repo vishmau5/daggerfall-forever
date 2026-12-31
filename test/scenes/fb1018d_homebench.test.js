@@ -84,7 +84,7 @@ function room(home, { privateVisitRoom = null } = {}) {
     useDecorPiece, interiorCamps: { activate: () => log.opened.push(['fire']) }, getInteractionMode: () => 'steal', restFromInteriorBed: () => log.opened.push(['bed']),   // DECOR-USE: a placed bed's and fire's own press, ahead of the stations
     // DECOR-ACCESS: the service's grants, none heard - the gate's own law decides, as before the room's list arrives
     decorMayStorage, decorMayStation, decorIsShared, decorStationShut, openSharedChest: () => log.opened.push(['shared chest']),
-    openOwnChest,
+    openOwnChest, roomEditable: () => false,   // EDIT A ROOM: an account's home is never one
   };
   // HOME-SHARE-WAIT (FIELD BUGS 2026-10-25d): the owner's chest opens once the room's grants are heard - a room with no
   // grants door, which shares none of its chests
