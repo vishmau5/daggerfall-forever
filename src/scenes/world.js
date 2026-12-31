@@ -27033,6 +27033,8 @@ export async function bootWorld(canvas, renderer, params, status) {
     who: () => soloSub(characterIdOf(playerEntity)), name: () => playerEntity.name || t('dff.town.nameless', 'Adventurer'), level: () => effectiveLevel(playerEntity), personality: () => liveStat(playerEntity, 'personality'),
     speech: () => Math.max(skillValue(playerEntity, SKILLS.Etiquette), skillValue(playerEntity, SKILLS.Streetwise)),
     pay: (n) => { if (totalGoldAmount(playerEntity) < n) return false; deductGold(playerEntity, n); return true; }, give: (n) => addGoldPieces(playerEntity, n),
+    raid: () => { if (!raidingPartiesOn()) return null; const p = playerTravelPixel(), now = worldMinutes(), r = raidState().raids.find((x) => x.px === p.x && x.py === p.y && !x.cleansed && now >= x.startMinute - 30 && now < x.endMinute); return r ? { on: now >= r.startMinute } : null; },   // the ringer's watch: raiders here, or half an hour off
+    bell: (n, fast) => { for (let i = 0; i < n; i++) setTimeout(() => { if (cityStreet()) audio.playOneShot(SD_HALL_SOUNDS.toll, 0.35); }, i * (fast ? 700 : 1700)); },   // the town's ringer
     say: (text) => { townTalk.say(text, 7); }, choose: (lines, options) => townTalk.showOverlay(new ChoiceWindow({ lines, options })),
     person: (seed, region) => residentName(seed, getNameBankOfRegion(region), seed & 1),
     residents: () => {   // the living town's own people where the player stands: who they are, what they do now, their day
@@ -27244,6 +27246,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       townFight.rally({ person: row.person, pos: [q[0] + b.locOrigin[0] + tr[0], q[1] + tr[1], q[2] + b.locOrigin[2] + tr[2]], yaw: row.person.facingYaw ?? row.person.yaw ?? 0 }).then((f) => { if (f && performance.now() - _rallySaid > 20000) { _rallySaid = performance.now(); townTalk.say(t('dff.mind.rally', '{name}: "Not in my town!"', { name: f.entity.name }), 4); } }).catch((x) => console.warn('[street] rally', x?.message ?? x));
       return true;
     },
+    plea: (res, town) => { const q = town.o.town; return q ? townPolitics?.pleaOf?.(`${q.px},${q.py}`, res) ?? null : null; },   // THE TOWN'S COIN
     liked: (town) => { const q = town.o.town; return q ? townPolitics?.standing?.(`${q.px},${q.py}`) ?? 0 : 0; },
     gift: () => { const it = createSurvivalItem([535, 536, 537][Math.floor(Math.random() * 3)]); if (!it) return null; playerEntity.items.push(it); return itemLongName(it); },
   }) : null;

@@ -3616,7 +3616,7 @@ export const FEATURES = Object.freeze([
     id: 'dff-npc-autonomy',
     group: 'world',
     get title() { return t('features.dffNpcAutonomy.title', 'Autonomous NPC Society'); },
-    get note() { return t('features.dffNpcAutonomy.note', 'Townspeople pursue needs and migration, marry and raise heirs who inherit trades, run town buy-orders and supply caravans, and can settle as working families on your homesteads and castles.'); },
+    get note() { return t('features.dffNpcAutonomy.note', 'Townspeople keep a purse, earn wages, pay tax, buy bread and go hungry without it; they work as fishermen, farmers, traders, guards, messengers, bell ringers and horse trainers, and some steal. They pursue needs and migration, marry and raise heirs who inherit trades, run town buy-orders and supply caravans, and can settle as working families on your homesteads and castles.'); },
     get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
     kinds: Object.freeze(['enhanced', 'classic']),
     control: Object.freeze({ store: 'prefs', key: 'npcAutonomy', initial: true, online: 'player' }),

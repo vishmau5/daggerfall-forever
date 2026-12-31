@@ -33,7 +33,7 @@ import { MOBILE_TYPES } from '../../characters/mobile/mobileTypes.js';
 import { getRegionState } from '../living/regionState.js';
 import { regionRiskTierOf } from '../regionRisk.js';
 import { isNpcAutonomyOn } from '../npcAutonomy/npcAutonomyConfig.js';
-import {
+import { almsTo, getPurse, getTownCoin,
   tickAutonomyDay,
   getResidentAutonomyPlan,
   getTownSupplyPriceFactor,
@@ -287,7 +287,7 @@ export function createTownPolitics(o) {
   /** What a garrison of the player's is worth beside raw men on foot, of 100: its drill, its horse, its own people, its captain. */
   function worth(/** @type {string} */ k, /** @type {boolean} */ attacking, foot = 40) {
     const r = rec(k), cp = r?.cp, tg = taughtAt(k);
-    return (attacking || !mine(k) ? 0 : o.guards?.() ?? 0) + growth.edge(k, attacking) + growth.gives(k).edge + tg.edge + (attacking ? 0 : tg.hold) + tg.ride * horseShare(k) + U.eliteEdge(eliteShare(k)) + B.skillEdge(B.skillOf(r)) + V.horseEdge(horseShare(k), attacking, foot) + (men(k) > 0 ? V.artsEdge(crowd(k, 'men').tally, attacking) + workers.edge(k) : 0) + (cp ? cp.k * V.CAPTAIN_EDGE : 0);
+    return (attacking || !mine(k) ? 0 : o.guards?.() ?? 0) + growth.edge(k, attacking) + growth.gives(k).edge + tg.edge + (attacking ? 0 : tg.hold) + tg.ride * horseShare(k) + U.eliteEdge(eliteShare(k)) + B.skillEdge(B.skillOf(r)) + V.horseEdge(horseShare(k), attacking, foot) + (men(k) > 0 ? V.artsEdge(crowd(k, 'men').tally, attacking) + workers.edge(k) + workers.helps(k, attacking, horseShare(k)) : 0) + (cp ? cp.k * V.CAPTAIN_EDGE : 0);
   }
   // ---- war
   /** THE ROADS (scenes/roadBandsHost.js): the wars still walking, a soldier lost on the way, and a gang the player put an end to. */
@@ -533,6 +533,7 @@ export function createTownPolitics(o) {
           name: p.name,
           region: p.region,
           souls: workers.soulsOf(k).slice(0, 24),
+          ...(k === at || mine(k) ? { coinSouls: workers.soulsOf(k), guards: men(k) } : {}),   // THE TOWN'S COIN (npcAutonomy/npcPurse.js)
           workerMap: r?.wk ?? {},
           stock,
           caps,
@@ -593,6 +594,13 @@ export function createTownPolitics(o) {
           }
         },
         onNews: (key, fallback, params) => news(t(key, fallback, params), false, d),
+        onCoin: (/** @type {string} */ k, /** @type {any} */ got) => {   // the bread came out of the store, and a lord is blamed for hunger
+          const r = rec(k);
+          if (!r || !mine(k)) return;
+          if (got.people > 0) addRep(k, -0.4 * got.hungry / got.people);
+          if (r.st && got.meals > 0) r.st = { ...r.st, fruit: Math.max(Math.min(Number(r.st.fruit) || 0, 10), (Number(r.st.fruit) || 0) - got.meals * 0.02) };   // never the last of it
+          if (d % 5 === 0 && got.hungry >= 4 && got.hungry > got.people * 0.15) news(t('dff.coin.evHungry', '{n} people of {town} go hungry. Lower the tax, give work, or fill the store.', { n: got.hungry, town: nameOf(k) }), false, d);
+        },
       });
     }
     // the wild lands' own raids, on the player's towns near them
@@ -670,6 +678,7 @@ export function createTownPolitics(o) {
   /** `us`, `them` the parts each side is made of; `defend` the player holds the town, `forTown` it is taken for another town. */
   function fight(/** @type {{ k: string, us: { k: string, n: number }[], them: { k: string, n: number }[], war?: any, defend?: boolean, forTown?: string }} */ b) {
     battle = { ...b };
+    if (b.defend && b.k === at && rung(b.k)) o.bell?.(8, true);   // the alarm
     goal = null;
     hall?.close();
     const foes = L.total(b.them), friends = L.total(b.us);
@@ -979,6 +988,29 @@ export function createTownPolitics(o) {
 
   const growth = createGrowth({ o, place, nameOf, today, mine, myTowns, men, rec, open_, laws, addRep, tell, news, poor, once, doing, spend, home, days_: (/** @type {number} */ d) => days_(d), raw: (/** @type {string} */ k, /** @type {number} */ n) => raw(k, n),
     votes(/** @type {string} */ k, /** @type {number} */ n) { const p = /** @type {L.Place} */ (place(k)), r = rec(k), c = r?.c?.term === L.termOf(L.seedOf(p), today()) ? r.c.me?.[me()] : null; if (c) { c.pts += n; tell(k); } } });
+  /** One of `k` who has gone hungry, as a soul; else null. */
+  const needy = (/** @type {string} */ k, /** @type {string} */ id) => (isNpcAutonomyOn({ online: !o.solo && !!share }) && (getPurse(k, id)?.hunger ?? 0) > 0 ? workers.known(k, id) : null);
+  /** The ringer's hours, heard in the street of a town that has one. */
+  let hourWas = -1;
+  const BELLS = /** @type {Record<number, number>} */ ({ 6: 3, 12: 4, 18: 3, 21: 2 });
+  /** Whether a bell hangs and somebody rings it: always in a city or a town, in a village where somebody is the ringer. */
+  const rung = (/** @type {string} */ k) => !isWild(k) && rec(k)?.ws?.s !== 'empty' && isNpcAutonomyOn({ online: !o.solo && !!share }) && ((place(k)?.type ?? 3) <= 1 || workers.ringer(k));
+  /** THE ALARM: raiders seen from the tower, half an hour before they come. The people go indoors while it lasts. */
+  let alarmAt = /** @type {string|null} */ (null), alarmOn = false;
+  function alarm() {
+    const x = at && !battle ? o.raid?.() ?? null : null;
+    if (!x || !at) { alarmAt = null; alarmOn = false; return; }
+    if (!rung(at) || !o.outdoors()) return;
+    if (alarmAt !== at) { alarmAt = at; alarmOn = !!x.on; o.bell?.(8, true); o.say(x.on ? t('dff.coin.raidOn', 'The bell of {town} rings the alarm. Raiders are in the streets!', { town: nameOf(at) }) : t('dff.coin.raidSoon', 'The bell of {town} rings the alarm. Raiders are coming, half an hour away at most!', { town: nameOf(at) })); }
+    else if (x.on && !alarmOn) { alarmOn = true; o.bell?.(8, true); }
+  }
+  function bells() {
+    alarm();
+    const h = Math.floor(o.minute() / 60), was = hourWas;
+    hourWas = h;
+    if (was < 0 || h === was || !BELLS[h] || !at || battle || alarmAt || !o.outdoors() || !rung(at)) return;
+    o.bell?.(BELLS[h], false);
+  }
   const workers = createWorkers({ o, list, go: (/** @type {string} */ tab) => hall?.go?.(tab), place, today, mine, men, rec, open_, laws, addRep, tell, news, poor, crowd, stars: (/** @type {number} */ n) => stars(n), goodLevel: (/** @type {any} */ r, /** @type {string} */ g) => goodLevel(r, g), here: () => spot(), raw: (/** @type {string} */ k, /** @type {number} */ n) => raw(k, n),
     spoiled: growth.spoiled, spoiledLine: growth.spoiledLine, days_: (/** @type {number} */ d) => days_(d) });
   /** The settlement whose land the player stands on: the town itself, or beside it, where its hall is. */
@@ -986,6 +1018,7 @@ export function createTownPolitics(o) {
   const spot = () => { if (at) return at; const q = o.pixel?.(), k = q ? `${q.px},${q.py}` : null; return k && place(k) ? k : beside; };
   const townHall = createTownHall({ o, place, rec, open_, mine, men, today, tell, poor: () => poor(), workers, isWild, spot, window: (/** @type {any} */ w) => { hall = w; }, goodLevel: (/** @type {any} */ r, /** @type {string} */ g) => goodLevel(r, g), goodName: (/** @type {string} */ g) => GOOD_NAME(g),
     worksName: (/** @type {string} */ id, /** @type {string} */ k) => WORKS_NAME(id, k), lordWord: (/** @type {string} */ k) => (mine(k) ? o.name() : lordName(lord(k), /** @type {any} */ (place(k)).region)),
+    coinOf: (/** @type {string} */ k) => (isNpcAutonomyOn({ online: !o.solo && !!share }) ? getTownCoin(k) : null),
     supplyOf: (/** @type {string} */ k) => {
       if (!isNpcAutonomyOn() || !place(k)) return null;
       const p = /** @type {L.Place} */ (place(k)), r = rec(k), folk = L.folkNow(p, r);
@@ -1174,7 +1207,7 @@ export function createTownPolitics(o) {
     o.say(got.length ? t('dff.town.brought', 'You bring {what} to the store of {town}.', { what: got.join(', '), town: nameOf(k) }) : t('dff.town.broughtNone', 'You have no logs or ore of your own in store, or there is no room here.'));
   }
   /** What a horseman costs here: the grooms' help, and gold for what the store lacks. */
-  const horseGold = (/** @type {string} */ k) => Math.round(V.HORSE_GOLD * (1 - Math.min(0.3, crowd(k, 'folk').tally.of('groom') * 0.6)));
+  const horseGold = (/** @type {string} */ k) => Math.round(V.HORSE_GOLD * (1 - Math.min(0.3, crowd(k, 'folk').tally.of('groom') * 0.6)) * (1 - workers.horseSaves(k)));
   function trainHorse(/** @type {string} */ k) {
     const r = open_(k), all = men(k), now = horsemen(k), most = Math.floor(all * V.horseMost(B.levelOf(r, 'stable'))) - now;
     if (most <= 0) { o.say(t('dff.town.horseFull', 'The stables hold no more horses for a garrison this size. Raise them, or find more soldiers.')); return; }
@@ -1601,6 +1634,7 @@ export function createTownPolitics(o) {
       if (at && crime && !lastCrime && !battle) addRep(at, -4);
       lastCrime = crime;
       enforce(step);
+      bells();
       if (at && street()) arrived();
       if (!S().born && !battle && street() && crown.waiting()) crown.ask();
       else if (!S().born && !battle && !sagas.fighting && street() && courts.waiting() && !share?.field(at ?? '') && !S().wars.some((x) => x.b === at && x.day <= today())) courts.ask();   // a king's letter, or his knife
@@ -1690,9 +1724,26 @@ export function createTownPolitics(o) {
     /** A resident met in the street of the player's own town: talk, or the page on them. */
     meet(/** @type {any} */ person, /** @type {() => void} */ talk) {
       const id = person?.living?.res?.id, w = o.on() && at && mine(at) && !battle && !S().born && id ? workers.known(at, id) : null;
+      const poor_ = o.on() && at && !battle && id ? needy(at, id) : null;   // THE TOWN'S COIN: one who goes hungry may be given something, in any town
+      if (poor_) {
+        const rows = /** @type {any[]} */ ([[t('dff.town.meetTalk', 'Talk'), talk], [t('dff.coin.give', 'Give {n} gold for bread', { n: 5 }), () => {
+          if (!o.pay(5)) { poor(); return; }
+          almsTo(/** @type {string} */ (at), poor_, 5, today()); addRep(/** @type {string} */ (at), 1);
+          o.say(t('dff.coin.thanks', '{name}: "Bless you. We will eat tonight."', { name: poor_.name }));
+        }]]);
+        if (w) rows.push([t('dff.town.meetWork', 'Give them work or an errand'), () => { open(); hall?.go?.('folk', id); }]);
+        list([t('dff.coin.meet', '{name} looks thin and tired.', { name: poor_.name })], rows);
+        return true;
+      }
       if (!w) return false;
       list([t('dff.town.meet', 'What do you want of {name}?', { name: w.name })], [[t('dff.town.meetTalk', 'Talk'), talk], [t('dff.town.meetWork', 'Give them work or an errand'), () => { open(); hall?.go?.('folk', id); }]]);
       return true;
+    },
+    /** THE STREET'S MIND: what one of `k` calls to the player, or null. */
+    pleaOf(/** @type {string} */ k, /** @type {any} */ res) {
+      if (!o.on() || !needy(k, res?.id)) return null;
+      const lines = [t('dff.coin.plea1', 'A coin, please? I have not eaten.'), t('dff.coin.plea2', 'Is there any work going? I would do anything.'), t('dff.coin.plea3', 'The tax took the last of it.')];
+      return lines[Math.floor(roll() * lines.length) % lines.length];
     },
     /** livingTown.js `workOf`: the day of a resident given work by their lord. */
     workOf: (/** @type {string} */ k, /** @type {string} */ id) => (rec(k)?.wk ? workers.planOf(k, id) : null),
@@ -1708,7 +1759,7 @@ export function createTownPolitics(o) {
       return getResidentAutonomyPlan(k, res, day, {
         foodRatio,
         crisisType: regState?.crisisType ?? 'PEACE',
-        underSiege: S().wars.some((w) => w.b === k),
+        underSiege: S().wars.some((w) => w.b === k) || alarmAt === k,
         taxRate: V.taxRate(laws(k)),
         workerRec: r?.wk?.[res.id] ?? null,
       });
