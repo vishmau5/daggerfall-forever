@@ -10,16 +10,8 @@ import { modSetting } from '../../systems/modSettings.js';
 const HAMMERFELL = new Set(["Alik'r Desert", 'Dragontail Mountains', "Dak'fron", 'Lainlyn', 'Tigonus', 'Ephesus', 'Santaki']);
 let _region = 17;
 /** PlayerGPS.CurrentRegionName's index, told by the loader at every region change (WodWorld.noteRegion). */
-export const setWodRegion = (r) => {
-  if (Number.isInteger(r)) _region = r;
-};
-export const wodBiomesOn = () => {
-  try {
-    return !!modSetting('world-of-daggerfall', 'Enabled');
-  } catch {
-    return false;
-  }
-};
+export const setWodRegion = (r) => { if (Number.isInteger(r)) _region = r; };
+export const wodBiomesOn = () => { try { return !!modSetting('world-of-daggerfall', 'Enabled'); } catch { return false; } };
 
 /** The mod's ground archive for a climate and season, or null to leave the game's own. */
 export function wodTerrainGround(cs, season, region = _region) {
