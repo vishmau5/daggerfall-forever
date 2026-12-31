@@ -6,6 +6,7 @@
 // A settlement's record carries the state the world has put it in, `ws`: { s: 'hunger'|'chief'|'empty', d since, u until, n food still wanted, e its event }.
 import { t } from '../textManager.js';
 import { mix } from '../cityEvents/cityEventLaw.js';
+import { AGE_KINDS, cleanSettings } from './agesLaw.js';
 
 export const EVENTS_MOST = 260, PAST_YEARS = 100;
 export const HUNGER_DAYS = 30, EMPTY_DAYS = 45, THRONE_DAYS = 30;
@@ -23,7 +24,8 @@ export function cleanState(/** @type {any} */ w) {
   return { s: w.s, d: w.d, ...(Number.isInteger(w.u) ? { u: w.u } : {}), ...(w.n > 0 ? { n: Math.min(500, Math.ceil(w.n)) } : {}), ...(typeof w.e === 'string' ? { e: w.e.slice(0, 40) } : {}) };
 }
 /** ev what happened   th { region: { d, u until the seat is filled, e } } crowns nobody wears   sd the past's number */
-export const freshAnnals = () => ({ ev: /** @type {any[]} */ ([]), th: /** @type {Record<string, any>} */ ({}), sd: 0 });
+/** w how the ages are made   rl { work: { s: 'found' | 'kept', k } } what has become of the great works since */
+export const freshAnnals = () => /** @type {any} */ ({ ev: /** @type {any[]} */ ([]), th: /** @type {Record<string, any>} */ ({}), sd: 0 });
 export function cleanEvent(/** @type {any} */ e) {
   if (!isObj(e) || typeof e.id !== 'string' || !(e.t in KINDS()) || !Number.isInteger(e.d)) return null;
   const x = Object.fromEntries(Object.entries(isObj(e.x) ? e.x : {}).slice(0, 8).map(([k, v]) => [String(k).slice(0, 8), typeof v === 'number' ? v : String(v ?? '').slice(0, 60)]));
@@ -33,6 +35,8 @@ export function cleanAnnals(/** @type {any} */ v) {
   const a = freshAnnals();
   if (!isObj(v)) return a;
   if (Number.isInteger(v.sd)) a.sd = v.sd;
+  if (isObj(v.w)) a.w = cleanSettings(v.w);
+  if (isObj(v.rl)) { const rl = Object.fromEntries(Object.entries(v.rl).filter(([k, x]) => /^\d{1,2}$/.test(k) && isObj(x) && (x.s === 'found' || (x.s === 'kept' && typeof x.k === 'string'))).map(([k, x]) => [k, x.s === 'found' ? { s: 'found' } : { s: 'kept', k: x.k.slice(0, 12) }])); if (Object.keys(rl).length) a.rl = rl; }
   if (Array.isArray(v.ev)) a.ev = v.ev.map(cleanEvent).filter(Boolean).slice(-EVENTS_MOST);
   for (const [r, x] of Object.entries(v.th ?? {})) if (/^\d+$/.test(r) && isObj(x) && Number.isInteger(x.d) && Number.isInteger(x.u)) a.th[r] = { d: x.d, u: x.u, ...(typeof x.e === 'string' ? { e: x.e.slice(0, 40) } : {}) };
   return a;
@@ -42,6 +46,7 @@ export function cleanAnnals(/** @type {any} */ v) {
 /** @type {Record<string, [string, string]>|null} */ let kinds = null;
 export function KINDS() {
   return (kinds ??= {
+    .../** @type {any} */ (AGE_KINDS),   // the ages before (agesLaw.js), and its great works found again
     // in play
     fell: ['Fall of {town}', '{by} conquered {town}. {now} rules it in place of {was}.'], youtook: ['{by} takes {town}', '{by} took {town} by force, and {was} lost the seat.'], sack: ['Sack of {town}', '{who} from {by} sacked {town} and left {n} dead.'],
     hunger: ['Famine in {town}', 'The stores of {town} ran empty, and its people began to starve.'], fed: ['{by} feeds {town}', '{by} brought food to {town} and ended the famine there.'], hungerend: ['Bread in {town}', 'The famine in {town} came to an end by itself, after many had died or left.'],

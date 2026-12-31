@@ -589,7 +589,7 @@ import { createInvasionField, invasionFightHere } from './invasionField.js';   /
 import { createCityEvents } from '../systems/cityEvents/cityEvents.js';   // CITY-EVENTS: an invasion or a dragon attack near the player, by itself
 import { crownRulerFactionId } from '../systems/crownHall.js';   // TOWN-POLITICS: the thrones' own rulers
 import { essentialOn, REST_MS } from '../systems/essentialFolk.js';   // ESSENTIAL
-import { engineLand, hallWay } from './siegeHost.js';   // TOWN-POLITICS: the defences
+import { engineLand, fortLand, hallWay, siegeCamp } from './siegeHost.js'; import { CELL as LAND_CELL, makeLand, shovel } from '../systems/politics/landLaw.js'; import { POWERS } from '../systems/politics/agesLaw.js';   // TOWN-POLITICS: the defences
 import { setClassScene } from '../combat/classArts/classArts.js';   // CLASS ARTS
 import { createPerkDesk } from '../systems/perks/perkDesk.js';   // PERK TREES
 import { perksChanged, perksOn, resetPerksRuntime, setPerkWorld } from '../systems/perks/perkPowers.js';
@@ -27028,6 +27028,23 @@ export async function bootWorld(canvas, renderer, params, status) {
     return () => { const all = keptPlaces()?.all?.() ?? []; if (all !== from || all.length !== size) { from = all; size = all.length; list = all.flatMap((p) => { if (!p?.name) return []; if (p.type >= LOCATION_TYPES.TownCity && p.type <= LOCATION_TYPES.TownVillage) return [p]; const wild = wildKind(p); return wild ? [{ name: p.name, region: p.region, px: p.px, py: p.py, type: 3, wild }] : []; }); } return list; }; })();
   const _foods = () => (playerEntity.items ?? []).filter((it) => isFood(it) && it.equipSlot == null && !it.questItem && foodStage(it) < 3), _storyFood = { count: () => _foods().reduce((n, it) => n + Math.max(1, it.stackCount ?? 1), 0),
     take: (n) => { let left = n; for (const it of _foods()) { if (left <= 0) break; const g = Math.min(left, Math.max(1, it.stackCount ?? 1)); left -= g; if ((it.stackCount ?? 1) > g) it.stackCount -= g; else playerEntity.items.splice(playerEntity.items.indexOf(it), 1); } return n - left; } };
+  /** SIEGES: one of an army laying siege, stood where it gathers (systems/politics/siegePlay.js). */
+  const _standAtCamp = (hit) => {
+    if ((exteriorFoes.encounterRoom?.() ?? Infinity) <= -6) return null;   // the player's own soldiers fill the street's places: an army has five of its own, and no more
+    const a = Math.random() * Math.PI * 2, r = 1 + Math.random() * 4, x = hit.at[0] + Math.sin(a) * r, z = hit.at[2] + Math.cos(a) * r, y = collider.heightAt?.(x, z), f = player.feetAt();
+    return exteriorFoes.spawnFoe(hit.mobileType, [x, (Number.isFinite(y) ? y : hit.at[1]) + 0.3, z], { yaw: Math.atan2(f[0] - x, f[2] - z), grantKind: 'enc', loose: true, ...(hit.spawn ?? {}) });
+  };
+  // THE LAND AND THE AGES (systems/politics/landLaw.js, agesLaw.js): rain, rivers, rock and water worked out of the maps' own bytes, once, when first asked
+  let _landMade = null, _atlasMade = null;
+  const _land = () => (_landMade ??= makeLand({ seed: 0x1a4d, w: MAP_WIDTH, h: MAP_HEIGHT, height: (x, y) => woods.getHeightMapValue(x, y), climate: (x, y) => maps.getClimateIndex(x, y) }));
+  const _soilHere = () => { try { const p = playerTravelPixel(); return p ? shovel(_land().at(p.x, p.y)) : null; } catch (e) { console.warn('[land]', e?.message ?? e); return null; } };
+  const _atlas = () => { if (_atlasMade) return _atlasMade; const l = _land(), region = new Int16Array(l.W * l.H); for (let y = 0; y < l.H; y++) for (let x = 0; x < l.W; x++) region[y * l.W + x] = maps.getRegionIndexAt(Math.min(MAP_WIDTH - 1, x * LAND_CELL + 2), Math.min(MAP_HEIGHT - 1, y * LAND_CELL + 2)); return (_atlasMade = { W: l.W, H: l.H, cell: LAND_CELL, sea: l.sea, high: l.high, rain: l.rain, worn: l.worn, region }); };
+  /** A great work of the old days, found: made of better metal the stronger its finder. */
+  const _greatWork = (w) => {
+    const n = effectiveLevel(playerEntity), it = createWeapon(w.tpl, n < 6 ? 3 : n < 11 ? 5 : n < 16 ? 7 : n < 21 ? 8 : 9);
+    Object.assign(it, { name: w.name, magic: true, legendary: true, isIdentified: true, greatWork: w.id, enchantments: [{ type: POWERS[w.power].e[0], param: POWERS[w.power].e[1] }], value: 5000 + n * 400 });
+    it.maxCondition = it.currentCondition = Math.max(1, Math.round((it.maxCondition || 1000) * 2)); addItem((playerEntity.items ??= []), it); surfacePlayer(); return true;
+  };
   // THE LORD'S OWN HOME (systems/politics/townHome.js): a house in the town they rule, handed over as an heir's is (legacyInheritHouse)
   const _lordHome = {
     houses: () => {
@@ -27100,8 +27117,8 @@ export async function bootWorld(canvas, renderer, params, status) {
       },
     },
     reveal: (k) => { const [x, y] = k.split(',').map(Number), l = locationIndex.get(k), s = travelLocationSummaryAt(mapDict, x, y), id = s?.mapID ?? s?.mapId ?? l?.mapTableData?.mapId; if (id == null) return false; discoverLocation(id, { regionName: REGION_NAMES[maps.getRegionIndexAt(x, y)] ?? '', locationName: l?.name ?? '' }); return true; },
-    home: _lordHome, plan: planOfRank, engineLand, hallWay, feet: () => player.feetAt(), ahead: () => [Math.sin(cam.yaw), Math.cos(cam.yaw)], mounts: () => exteriorFoes.mountedPeers(),
-    stand: (hit) => _standEncounterFoe(hit, player.feetAt()), inPool: (f) => exteriorFoes.foes.includes(f), remove: (f) => exteriorFoes.removeFoe(f), dead: () => !(playerEntity.health > 0),
+    home: _lordHome, plan: planOfRank, engineLand, fortLand, siegeCamp, soil: _soilHere, land: (x, y) => { try { return _land().at(x, y); } catch { return null; } }, atlas: _atlas, greatWork: _greatWork, hallWay, feet: () => player.feetAt(), ahead: () => [Math.sin(cam.yaw), Math.cos(cam.yaw)], mounts: () => exteriorFoes.mountedPeers(),
+    stand: (hit) => (hit.at ? _standAtCamp(hit) : _standEncounterFoe(hit, player.feetAt())), inPool: (f) => exteriorFoes.foes.includes(f), remove: (f) => exteriorFoes.removeFoe(f), dead: () => !(playerEntity.health > 0),
   }) : null;
   if (townPolitics && !citySolo) exteriorFoes.setTownSide((from, seq) => townPolitics?.side(from, seq) ?? null);   // TOWN-POLITICS: a friend's soldiers are friends
   setTownWorks(townPolitics ? townPolitics.works : null);
@@ -27113,6 +27130,8 @@ export async function bootWorld(canvas, renderer, params, status) {
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const loc = locationIndex.get(`${q.x + dx},${q.y + dy}`); if (!loc?.exterior?.exteriorData) continue; const b = locationWorldRect(loc, q.x + dx, q.y + dy); if (wc.x > b.minX - 80 && wc.x < b.maxX + 80 && wc.z > b.minZ - 80 && wc.z < b.maxZ + 80) return false; }
       return true; }, minute: () => skyMinutes() % 1440, paused: () => gamePaused() || townTalk.overlayActive, say: (text) => townTalk.say(text),
     open: (k) => { if (!townTalk.overlayActive) townPolitics?.townHall.open(k); }, touch: (k, i, e) => townPolitics?.townHall.touch(k, i, e),
+    harm: (k, i, h) => townPolitics?.townHall.harm(k, i, h), wetAt: (x, z) => _inExteriorWater(x, z, 2), boom: (p) => audio.play3d?.(SOUND.PlayerDoorBash, [p[0], player.pos[1], p[1]], 1, { maxDistance: 60 }),
+    walkers: (at, m) => _livePersons.some((s) => s.pos && Math.hypot(s.pos[0] - at[0], s.pos[2] - at[2]) < m),
     hurt: (n) => { if (playerEntity.health > 0) { hurtPlayer(playerEntity, n); surfacePlayer(); flashPlayerDamage(n); } },
     rect: () => { const q = playerTravelPixel(); if (!_musicLoc?.exterior?.exteriorData) return null; const r = locationWorldRect(_musicLoc, q.x, q.y), a = campFromNatives([r.minX, 0, r.minZ]), b = campFromNatives([r.maxX, 0, r.maxZ]);
       return { x0: Math.min(a[0], b[0]), x1: Math.max(a[0], b[0]), z0: Math.min(a[2], b[2]), z1: Math.max(a[2], b[2]) }; } } : null); setTownRiders(townPolitics ? townPolitics.riders : null);

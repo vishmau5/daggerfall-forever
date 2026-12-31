@@ -85,7 +85,7 @@ function clean(/** @type {any} */ v) {
   if (C.ORDERS.includes(v.order)) s.order = v.order;
   if (isObj(v.esc) && Number.isInteger(v.esc.n) && v.esc.n > 0 && (v.esc.k === null || KEY.test(String(v.esc.k)))) s.esc = { k: v.esc.k, n: Math.min(v.esc.n, ESCORT_MOST) };
   if (v.born) s.born = 1;
-  s.cq = cleanQuests(v.cq); s.cr = cleanCrown(v.cr); s.an = cleanAnnals(v.an); s.sg = cleanSaga(v.sg);
+  s.cq = cleanQuests(v.cq); s.cr = cleanCrown(v.cr); s.an = cleanAnnals(v.an); if (v.sr) s.sr = SG.cleanRules(v.sr); s.sg = cleanSaga(v.sg);
   if (Array.isArray(v.news)) s.news = v.news.filter(isObj).slice(-NEWS);
   for (const [k, n] of Object.entries(v.did ?? {})) if (Number.isInteger(n)) s.did[k] = Number(n);
   if (Array.isArray(v.over)) s.over = v.over.filter((/** @type {any} */ x) => typeof x === 'string').slice(-40);
@@ -655,7 +655,7 @@ export function createTownPolitics(o) {
   function workDay(/** @type {string} */ k, /** @type {L.Place} */ p, /** @type {any} */ r, /** @type {number} */ d) {
     const folk = L.folkNow(p, r), at_ = V.jobsNow(r.j, folk), tl = crowd(k, 'folk').tally, st = (r.j || r.st || r.wk) ? { wood: Number(r.st?.wood) || 0, fruit: Number(r.st?.fruit) || 0, ore: Number(r.st?.ore) || 0 } : null;
     if (st) {
-      for (const g of V.GOODS) st[/** @type {'wood'} */ (g)] = Math.min(Math.max(st[/** @type {'wood'} */ (g)], V.storeMost(goodLevel(r, g), L.folkNow(/** @type {L.Place} */ (place(k)), r))), st[/** @type {'wood'} */ (g)] + (1 + growth.does(k, 'goods') + growth.gives(k).goods) * V.dayOf(g, at_[g], goodLevel(r, g), L.seedOf(p), tl.by[/** @type {any} */ (V.GOOD)[g].skill] ?? [], leadOf(r, g)));
+      for (const g of V.GOODS) st[/** @type {'wood'} */ (g)] = Math.min(Math.max(st[/** @type {'wood'} */ (g)], V.storeMost(goodLevel(r, g), L.folkNow(/** @type {L.Place} */ (place(k)), r))), st[/** @type {'wood'} */ (g)] + (1 + growth.does(k, 'goods') + growth.gives(k).goods) * (g === 'wood' ? 1 : o.land?.(p.px, p.py)?.[g === 'ore' ? 'mine' : 'field'] ?? 1) * V.dayOf(g, at_[g], goodLevel(r, g), L.seedOf(p), tl.by[/** @type {any} */ (V.GOOD)[g].skill] ?? [], leadOf(r, g)));
       workers.day(k, p, r, st, (g) => V.storeMost(goodLevel(r, g), L.folkNow(p, r)), d, 1 + growth.does(k, 'goods') + growth.gives(k).goods);
       const eat = men(k) * 0.05 * (1 - Math.min(0.6, tl.of('hunter') * 1.2));   // the hunters feed some of them
       if (eat > 0 && st.fruit >= eat) { st.fruit -= eat; if (r.v != null) r.v += Math.ceil(L.folkOf(p) * 0.01 * (1 + Math.min(1, tl.of('healer') * 2))); if (mine(k)) addRep(k, 0.1); }   // fed well: more settle, and nobody grumbles
@@ -664,6 +664,7 @@ export function createTownPolitics(o) {
     }
     if (men(k) > 0 && B.skillOf(r) < B.skillMost(r)) r.q = Math.min(B.skillMost(r), B.skillOf(r) + crowd(k, 'men').tally.of('master') * 1.5 + taughtAt(k).learn);
     if (mine(k)) addRep(k, Math.min(0.3, tl.of('singer')) + workers.grumble(k));
+    if (r.tr) townHall.mendDay(k, r);
   }
   const goodLevel = (/** @type {any} */ r, /** @type {string} */ g) => B.levelOf(r, /** @type {any} */ (V.GOOD)[g].works);
   const leadOf = (/** @type {any} */ r, /** @type {string} */ g) => { const f = r?.fm?.[g]; return f ? f.k * 0.06 * (f.a === /** @type {any} */ (V.GOOD)[g].skill ? 2 : 1) : 0; };
@@ -684,7 +685,7 @@ export function createTownPolitics(o) {
     hall?.close();
     const foes = L.total(b.them), friends = L.total(b.us);
     const foeKey = b.war && b.defend ? b.war.a : b.k;
-    battle.run = createTownBattle({ foes, friends, rogues: L.total(b.us.filter((x) => dip.isBand(x.k))), stand: o.stand, inPool: o.inPool, remove: o.remove, level: o.level, dead: o.dead, feet: o.feet, ahead: o.ahead, form: () => S().form, order: () => S().order, plan: o.plan, goal: () => goal, friendsUp: () => Math.max(2, 6 - (esc?.standing().friends ?? 0)), edge: house.warEdge() + house.eyesEdge(foeKey) + ownMean(b.us, (x) => B.skillEdge(B.skillOf(rec(x))) + (rec(x)?.cp?.k ?? 0) * V.CAPTAIN_EDGE), horse: L.total(b.us) ? b.us.reduce((s, x) => s + (lorded(x.k) ? horseShare(x.k) * x.n : 0), 0) / L.total(b.us) : 0, who: muster(b.us), fell: fallen, kill: (/** @type {any} */ killer, /** @type {any} */ info) => { if (killer?.k && killer.id) workers.recordKill(killer.k, killer.id, info?.count ?? 1); }, foeKinds: wildKinds(b.defend && b.war ? b.war.a : b.k),
+    battle.run = createTownBattle({ foes, friends, rogues: L.total(b.us.filter((x) => dip.isBand(x.k))), stand: o.stand, inPool: o.inPool, remove: o.remove, level: o.level, dead: o.dead, feet: o.feet, ahead: o.ahead, camp: b.defend ? o.siegeCamp : null, form: () => S().form, order: () => S().order, plan: o.plan, goal: () => goal, friendsUp: () => Math.max(2, 6 - (esc?.standing().friends ?? 0)), edge: house.warEdge() + house.eyesEdge(foeKey) + ownMean(b.us, (x) => B.skillEdge(B.skillOf(rec(x))) + (rec(x)?.cp?.k ?? 0) * V.CAPTAIN_EDGE), horse: L.total(b.us) ? b.us.reduce((s, x) => s + (lorded(x.k) ? horseShare(x.k) * x.n : 0), 0) / L.total(b.us) : 0, who: b.practice ? undefined : muster(b.us), fell: b.practice ? undefined : fallen, kill: b.practice ? undefined : (/** @type {any} */ killer, /** @type {any} */ info) => { if (killer?.k && killer.id) workers.recordKill(killer.k, killer.id, info?.count ?? 1); }, foeKinds: wildKinds(b.defend && b.war ? b.war.a : b.k),
       army: () => ({ us: S().army, them: place(foeKey) ? armyAt(foeKey) : C.ARMY }),
       ...taughtOf(b.us), foeElite: foeElite(foeKey),
       foeSide: share ? (/** @type {string} */ id) => { const f = share.friends().find((x) => x.id === id); return !!f && !!battle && (battle.defend ? !!battle.war?.by && battle.war.by === f.who : rec(battle.k)?.l?.me === f.who); } : null,
@@ -806,6 +807,7 @@ export function createTownPolitics(o) {
   function fought(/** @type {{ how: string, foes: number, friends: number }} */ out) {
     const b = battle;
     battle = null;
+    if (b.practice) { o.say(out.how === 'won' ? t('dff.sj.drillWon', 'The practice is over. Your walls held.') : t('dff.sj.drillLost', 'The practice is over. They would have taken the town.')); return; }
     if (!share) { resolve(b, out); return; }
     const heldNow = b.defend && out.how === 'won', failed = !b.defend && out.how !== 'won';
     resolve(b, out);
@@ -1018,7 +1020,20 @@ export function createTownPolitics(o) {
   let beside = /** @type {string|null} */ (null);   // the town whose hall or walls the player is still by, over its own land's edge
   const spot = () => { if (at) return at; const q = o.pixel?.(), k = q ? `${q.px},${q.py}` : null; return k && place(k) ? k : beside; };
   const lordHome = o.home ? createTownHome({ at: () => (street() ? at : null), mine: (/** @type {string} */ k) => mine(k) && !isWild(k), nameOf, o: { ...o.home, on: () => o.on() && !battle && !S().born, say: o.say } }) : null;   // THE LORD'S OWN HOME
-  const townHall = createTownHall({ home: lordHome, o, place, rec, open_, mine, men, today, tell, poor: () => poor(), workers, isWild, spot, window: (/** @type {any} */ w) => { hall = w; }, goodLevel: (/** @type {any} */ r, /** @type {string} */ g) => goodLevel(r, g), goodName: (/** @type {string} */ g) => GOOD_NAME(g),
+  // SIEGES (siegePlay.js): the rules the player has set, what their enemies have learnt, and a battle for practice
+  const siegeRules = () => S().sr ?? SG.RULES, setRule = (/** @type {any} */ id, /** @type {number} */ n) => { S().sr = SG.cleanRules({ ...siegeRules(), [id]: n }); };
+  function learnt(/** @type {string} */ k, /** @type {any} */ x) {
+    if (battle?.practice) return; const r = open_(k), l = SG.cleanLore(r.sl) ?? { t: [], w: {} };
+    if (Number.isInteger(x.t) && !l.t.includes(x.t)) l.t.push(x.t);
+    if (x.w) { const [n, m] = l.w[x.w[0]] ?? [0, 0]; l.w[x.w[0]] = [n + 1, m + (x.w[1] ? 1 : 0)]; }
+    const y = SG.cleanLore(l); if (y) r.sl = y;
+  }
+  function wargame(/** @type {string} */ k, /** @type {number} */ n) {
+    if (battle || at !== k || !mine(k) || S().born || S().wars.some((w) => w.b === k && w.day <= today())) { o.say(t('dff.sj.notNow', 'Stand in the streets of your town, in peace, to practise.')); return false; }
+    fight({ k, us: [{ k, n: Math.max(4, Math.min(men(k), n)) }], them: [{ k, n }], defend: true, practice: true });
+    return true;
+  }
+  const townHall = createTownHall({ rules: siegeRules, setRule, drill: wargame, practice: () => !!battle?.practice, shut: () => hall?.close?.(), home: lordHome, o, place, rec, open_, mine, men, today, tell, poor: () => poor(), workers, isWild, spot, window: (/** @type {any} */ w) => { hall = w; }, goodLevel: (/** @type {any} */ r, /** @type {string} */ g) => goodLevel(r, g), goodName: (/** @type {string} */ g) => GOOD_NAME(g),
     worksName: (/** @type {string} */ id, /** @type {string} */ k) => WORKS_NAME(id, k), lordWord: (/** @type {string} */ k) => (mine(k) ? o.name() : lordName(lord(k), /** @type {any} */ (place(k)).region)),
     coinOf: (/** @type {string} */ k) => (isNpcAutonomyOn({ online: !o.solo && !!share }) ? getTownCoin(k) : null),
     supplyOf: (/** @type {string} */ k) => {
@@ -1061,7 +1076,7 @@ export function createTownPolitics(o) {
       tell(k); if (!gift) quests.did('take', k);
       news(t('dff.town.ceded', '{town} is yours now, by seal and paper.', { town: nameOf(k) }), true);
   }
-  annals = createAnnals({ born: (/** @type {any} */ e) => sagas?.born(e), lives: () => [...(o.watch?.() ?? []), ...(sagas?.on() ? sagas.lives() : [])], o, S, place, nameOf, today, rep, addRep, mine, men, rec, open_, tell, news, list, lord, lordName, isWild, inRegion, regions: () => { atlas(); return [...byRegion.keys()].filter((r) => r >= 0).sort((a, b) => a - b); }, me, roll, fall, spend, home, addWar, acts, poor, crown: () => crown, share: () => share, cede });
+  annals = createAnnals({ born: (/** @type {any} */ e) => sagas?.born(e), lives: () => [...(o.watch?.() ?? []), ...(sagas?.on() ? sagas.lives() : [])], o, S, place, nameOf, today, rep, addRep, mine, men, rec, open_, tell, news, list, lord, lordName, isWild, inRegion, wildsIn, regions: () => { atlas(); return [...byRegion.keys()].filter((r) => r >= 0).sort((a, b) => a - b); }, me, roll, fall, spend, home, addWar, acts, poor, crown: () => crown, share: () => share, cede });
   sagas = createSagas({ o, S, place, nameOf, today, rep, addRep, mine, men, rec, open_, tell, news, lord, lordName, isWild, inRegion, roll, fall, poor, street, spend, addWar, annals: () => annals, share: () => share });
   const quests = createConquestQuests({ o, S, place, nameOf, today, men, mine, myTowns, rec, addRep, news, lord, lordName, isWild, inRegion, wildsIn, wildWord, rank: () => house.rank(), ally: (/** @type {string} */ k) => dip.ally(k),
     bestIn: (/** @type {string} */ k) => horsemen(k) + Math.round(eliteShare(k) * men(k)), room: (/** @type {string} */ k) => L.menMost(/** @type {L.Place} */ (place(k)), laws(k), rec(k)) - men(k) });
@@ -1622,7 +1637,7 @@ export function createTownPolitics(o) {
       if (!o.on()) { if (battle) battle.run.end('fled'); at = null; return; }
       battle?.run.frame(dt);
       escortFrame(dt);
-      if (share && battle && (fieldIn -= dt) <= 0) { fieldIn = 1; tellField(); }
+      if (share && battle && !battle.practice && (fieldIn -= dt) <= 0) { fieldIn = 1; tellField(); }
       if (!(dt > 0) || (look += dt) < 0.5) return;
       const step = look;
       look = 0;
@@ -1643,6 +1658,7 @@ export function createTownPolitics(o) {
       else if (!S().born && !battle && !sagas.fighting && street() && courts.waiting() && !share?.field(at ?? '') && !S().wars.some((x) => x.b === at && x.day <= today())) courts.ask();   // a king's letter, or his knife
       if (!S().born && !battle && !o.busy()) quests.look();
       if (!battle && !S().born) sagas.frame(step, true);
+      annals.nearWorks(step, street() ? at : null, !battle && !S().born && !o.busy());
       courts.frame(step);
       const d = today(), did = S().did;   // yesterday's errands are nobody's
       if (Object.keys(did).length > 60) {
@@ -1724,7 +1740,9 @@ export function createTownPolitics(o) {
       if (!k || !p || isWild(k) || p.type > 2) return null;
       const own = mine(k), storm = !!battle && !battle.defend && battle.k === k;
       const lorded_ = !!rec(k)?.l?.me;   // the player's, or a friend's
-      return { k, own, war: storm, seed: L.seedOf(p), set: lorded_ ? townHall.engines(k) : null, theirs: lorded_ ? [] : SG.lordsEngines(p, men(k)) };
+      const b = battle, run = b?.defend && b.k === k && own ? b.run : null;   // an army has come for a town of the player's
+      return { k, own, war: storm, seed: L.seedOf(p), shut: !!siegeRules().shut, siege: run ? { of: run, foes: () => run.fighters().filter((/** @type {any} */ x) => x.them).map((/** @type {any} */ x) => x.f), men: () => run.left().foes, rules: siegeRules, lore: () => SG.cleanLore(rec(k)?.sl), learn: (/** @type {any} */ x) => learnt(k, x), soil: () => o.soil?.() ?? null, night: () => { const m = o.minute(); return m < 330 || m >= 1200; } } : null,
+        set: lorded_ ? townHall.engines(k) : null, theirs: lorded_ ? [] : SG.lordsEngines(p, men(k)) };
     },
     /** A resident met in the street of the player's own town: talk, or the page on them. */
     meet(/** @type {any} */ person, /** @type {() => void} */ talk) {

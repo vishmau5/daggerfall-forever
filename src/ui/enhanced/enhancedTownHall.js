@@ -60,6 +60,8 @@ div.th-row { min-height: 34px; padding: 4px 10px; box-sizing: border-box; backgr
 .th-tree { position: relative; min-width: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--ink, #35507a) 34%, transparent), transparent 70%), #0a0d16; } .th-tree svg, .th-fig svg { display: block; width: 100%; } .th-tree svg { position: absolute; inset: 0; height: 100%; } .th-tree line { stroke: rgba(170,180,205,.34); stroke-width: 1.5; } .th-tree line.way { stroke: #b9a261; } .th-tree line.on { stroke: #ffd96a; stroke-width: 3; } circle.far { fill: rgba(220,228,255,.5); }
 .th-sky { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; } #enhanced-townhall .th-fig { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 4px 4px 6px; font-size: 14px; line-height: 1.15; text-align: center; border: 1px solid rgba(125,116,96,.55); background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--ink, #35507a) 42%, transparent), transparent 72%), #0a0d16; } .th-fig b { font-weight: 400; color: #f1ead0; } .th-fig > span { font-size: 12px; color: #c9bf9f; } .th-fig line { stroke: rgba(170,180,205,.4); stroke-width: .7; } .th-fig line.on { stroke: #ffd96a; stroke-width: 1.4; } circle.dim { fill: #aeb7cf; } circle.lit { fill: #ffd96a; }
 .th-body:has(> .th-tree) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .th-body:has(> .th-field-map) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.th-atlasw { position: relative; } .th-atlas canvas { display: block; width: 100%; image-rendering: pixelated; background: #1c2c42; } .th-here { position: absolute; width: 9px; height: 9px; transform: translate(-50%, -50%); border: 2px solid #fff; border-radius: 50%; background: #d63c2e; } .th-atlas .th-legend { margin-top: 5px; }
+.th-strata { border: 1px solid rgba(125,116,96,.7); padding: 0 !important; } .th-bed { position: relative; display: flex; align-items: center; padding: 0 8px; overflow: hidden; font-size: 13px; } .th-bed span { position: relative; color: #fff; text-shadow: 0 0 3px #000, 0 1px 2px #000; } .th-water { position: absolute; left: 0; right: 0; bottom: 0; border-top: 2px dashed #9fd8ff; background: rgba(60,140,220,.38); }
 .th-field-map { min-width: 0; padding: 0; position: sticky; top: 0; align-self: start; } .th-board { position: relative; width: 100%; aspect-ratio: 42 / 30; max-height: calc(100vh - 120px); overflow: hidden; background: #3f5a2c; touch-action: none; user-select: none; -webkit-user-select: none; } .th-foeland { position: absolute; top: 0; bottom: 0; right: 0; background: rgba(12,18,10,.62); border-left: 2px solid rgba(255,255,255,.35); } .th-range { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(240,255,220,.13); }
 .th-side-own, .th-side-foe { position: absolute; top: 3px; font-size: 12px; color: #e8f0d6; text-shadow: 0 1px 2px #000; pointer-events: none; } .th-side-own { left: 6px; } .th-side-foe { right: 6px; }
 #enhanced-townhall .th-tok { position: absolute; transform: translate(-50%, -50%); width: 38px; height: 38px; min-height: 0; padding: 0; text-align: center; font-size: 14px; line-height: 1; color: #fff; background: #2f5f9e; border: 2px solid #cfe0f5; border-radius: 50%; touch-action: none; cursor: grab; z-index: 2; overflow: visible; } #enhanced-townhall .th-tok.th-rear { background: #6b4a93; } #enhanced-townhall .th-tok.th-men { border-radius: 4px; background: rgba(150,100,30,.82); } #enhanced-townhall .th-tok.th-unset { border-style: dashed; opacity: .72; } #enhanced-townhall .th-tok[aria-pressed=true] { box-shadow: 0 0 0 3px rgb(243,239,44); z-index: 4; opacity: 1; }
@@ -149,6 +151,29 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
     }
     return box;
   }
+  /** THE LAND from above, a cell of the maps a dot: whose it was, how high, how wet, how worn. */
+  function atlasBlock(/** @type {any} */ b) {
+    const box = el(doc, 'section', 'th-b th-atlas'), { W, H, sea, high, rain, worn, region } = b.land, cv = /** @type {HTMLCanvasElement} */ (el(doc, 'canvas')), g = /** @type {any} */ ((cv.width = W, cv.height = H, cv.getContext?.('2d')));
+    const rgb = (/** @type {string} */ h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), inks = Object.fromEntries(Object.entries(b.ink).map(([k, v]) => [k, rgb(/** @type {string} */ (v))])), blend = (/** @type {number[]} */ p, /** @type {number[]} */ q, /** @type {number} */ u) => p.map((v, i) => v + (q[i] - v) * Math.max(0, Math.min(1, u)));
+    if (g?.createImageData) {
+      const im = g.createImageData(W, H);
+      for (let i = 0; i < W * H; i++) {
+        const lit = 0.72 + Math.min(0.5, Math.max(-0.3, (high[i] - high[Math.max(0, i - 1)]) / 30)) + Math.min(0.2, high[i] / 600); let c = [28, 44, 66];
+        if (!sea[i]) c = b.mode === 'peoples' ? inks[b.own[region[i]]] ?? [92, 88, 78] : b.mode === 'rain' ? blend([196, 168, 104], [40, 96, 150], rain[i] / 1500) : b.mode === 'worn' ? blend([74, 72, 66], [110, 190, 230], worn[i] / 90) : blend([84, 116, 62], [226, 220, 208], high[i] / 160);
+        im.data[i * 4] = c[0] * (sea[i] ? 1 : lit); im.data[i * 4 + 1] = c[1] * (sea[i] ? 1 : lit); im.data[i * 4 + 2] = c[2] * (sea[i] ? 1 : lit); im.data[i * 4 + 3] = 255;
+      }
+      g.putImageData(im, 0, 0);
+    }
+    const wrap = el(doc, 'div', 'th-atlasw'); wrap.append(cv); if (b.me) { const m = el(doc, 'i', 'th-here'); m.style.left = `${b.me.px / (W * b.land.cell) * 100}%`; m.style.top = `${b.me.py / (H * b.land.cell) * 100}%`; wrap.append(m); } box.append(wrap);
+    if (b.legend.length) { const l = el(doc, 'div', 'th-legend'); for (const x of b.legend) { const s = el(doc, 'span', '', x.name); s.style.setProperty('--ink', x.ink); l.append(s); } box.append(l); }
+    return box;
+  }
+  /** The beds of rock under one's feet, each as thick as its root, and where the water stands. */
+  function strataBlock(/** @type {any} */ b) {
+    const box = el(doc, 'section', 'th-b th-strata'), size = (/** @type {number} */ m) => Math.sqrt(Math.max(0, m)) * 13; let deep = 0;
+    for (const x of b.beds) { const h = Math.max(20, size(x.to) - size(x.from)), r = el(doc, 'div', 'th-bed'); r.style.height = `${h}px`; r.style.background = x.ink; r.append(el(doc, 'span', '', `${x.name}, ${x.from}\u2013${x.to} m`)); if (b.water != null && b.water >= x.from && b.water < x.to) { const w = el(doc, 'i', 'th-water'); w.style.top = `${(size(b.water) - size(x.from)) / Math.max(1, size(x.to) - size(x.from)) * 100}%`; w.title = b.word; r.append(w); } box.append(r); deep += h; }
+    return box;
+  }
   /** THE BATTLE PLAN: the field from above, the enemy to the right. A token is dragged to its place, or tapped and the ground after it. */
   function fieldBlock(/** @type {any} */ b) {
     const { x: wide, back, front, foes: beyond } = b.size, long = back + front + beyond, box = el(doc, 'section', 'th-b th-field-map'), board = el(doc, 'div', 'th-board'), pc = (/** @type {any} */ p) => [Math.max(0, Math.min(100, (p.z + back) / long * 100)), Math.max(0, Math.min(100, (p.x + wide) / (wide * 2) * 100))];
@@ -194,6 +219,8 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
     if (b.type === 'tree') return treeBlock(b);
     if (b.type === 'sky') return skyBlock(b);
     if (b.type === 'field') return fieldBlock(b);
+    if (b.type === 'atlas') return atlasBlock(b);
+    if (b.type === 'strata') return strataBlock(b);
     const box = el(doc, 'section', `th-b${b.wide ? ' th-wide' : ''}${b.type === 'stick' ? ' th-stick' : ''}`);
     if (b.type === 'group' || b.type === 'stick') { box.append(...b.items.map(block)); return box; }
     if (b.h) box.append(el(doc, 'h3', 'th-h', b.h));

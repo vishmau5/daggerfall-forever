@@ -1217,7 +1217,7 @@ export const FEATURES = Object.freeze([
     id: 'dff-world-story',
     group: 'sight',
     get title() { return t('features.dffWorldStory.title', 'World history and world states'); },
-    get note() { return t('features.dffWorldStory.note', 'Towns starve, fall to outlaws or empty, crowns change heads, and the Legends page of the town window keeps it all. Needs Town politics, and never runs on a public server.'); },
+    get note() { return t('features.dffWorldStory.note', 'Towns starve, fall to outlaws or empty, crowns change heads, and the Legends page of the town window keeps it all, with the centuries before the game, its gods, its great works and its land. Needs Town politics, and never runs on a public server.'); },
     get effect() { return t('features.dffWorldStory.effect', 'Takes effect at once.'); },
     kinds: Object.freeze(['enhanced', 'classic']),
     control: Object.freeze({ store: 'prefs', key: 'worldStory', initial: true, online: 'player' }),

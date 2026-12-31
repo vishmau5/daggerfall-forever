@@ -187,7 +187,7 @@ export function createTownBattle(o) {
       const at = epoch;
       s.asked++;
       const next = rankOf(s);
-      Promise.resolve(o.stand({ mobileType: next.type, minDistance: s === us ? 4 : 11, maxDistance: s === us ? 14 : 26, lineOfSightCheck: false,
+      Promise.resolve(o.stand({ mobileType: next.type, ...(s === them && o.camp?.() ? { at: o.camp() } : {}), minDistance: s === us ? 4 : 11, maxDistance: s === us ? 14 : 26, lineOfSightCheck: false,
         spawn: { level: Math.max(1, o.level() + (s.sent % 3) - 1), champion: null, eliteFoe: false, traits: false, transient: true, ...spawn } }))
         .catch(() => null).then((f) => {
           if (at !== epoch) { if (f) o.remove(f); return; }
