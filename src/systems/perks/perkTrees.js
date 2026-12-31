@@ -3,11 +3,14 @@
 // what each perk does written as data - perkPowers.js plays it and `says` words it, so no perk can promise what it does not do. Pure.
 // What a character has taken is their own `unlockedPerks` (save.js keeps it already): 'pt.<tree>.<perk>', once for every rank.
 import { t } from '../textManager.js';
+import { BRANCHES, LATER } from './perkBranches.js';
 
 export const PERK = 'pt.';
 export const POINTS_A_LEVEL = 2, POINTS_FIRST = 1, RANK_STEP = 20;
 /** By row of a tree, the skill a perk asks for; each further rank asks RANK_STEP more. */
-export const ROW_SKILL = Object.freeze([15, 30, 45, 60, 80]);
+export const ROW_SKILL = Object.freeze([15, 30, 45, 60, 80, 90, 100]);
+/** The width of a tree: its first column and its last. */
+export const COLS = Object.freeze([-1, 3]);
 
 /**
  * An effect: [what, n, more]. `if` a state it waits for (WHEN), `w` the weapon's family, `s` seconds, `k` a skill, a school or an element.
@@ -16,6 +19,7 @@ export const ROW_SKILL = Object.freeze([15, 30, 45, 60, 80]);
  *   guard % less damage    dodge  chance a blow misses    skill, stat, resist  points of `k`    armor  points    carry, run, fall, tire  %
  *   health, magicka  points more    regen  % each round of `k`    kill  % of `k` for each kill    wind  % healed under a fifth, once in `s`
  *   last  once in `s` seconds a deadly blow leaves you alive    power  % spell damage    cost  % cheaper of school `k`    cast  % quicker
+ *   mates  % more damage from who follows you    shelter  % less damage to them    wear  % of blows that wear your arms    mend  % of their condition back a round
  *   pierce  points off a foe's saving throw    refund  chance a landed spell costs nothing    drain  % of spell damage as `k`    buy, sell, gold  %
  * @typedef {[string, number, { if?: string, w?: string, s?: number, k?: any }?]} Effect
  * @typedef {{ id: string, tree: string, name: string, col: number, row: number, needs: string[], ranks: number, does: Effect[] }} Perk
@@ -202,7 +206,7 @@ const RAW = /** @type {[string, string, number[], any[][]][]} */ ([
     ['h', 'Surgeon-General', 1, 4, 'f g', 1, ['health', 30], ['kill', 6, { k: 'health' }]]]],
 ]);
 
-export const TREES = /** @type {readonly Tree[]} */ (Object.freeze(RAW.map(([id, name, skills, perks]) => Object.freeze({ id, name, skills: Object.freeze(skills), perks: Object.freeze(perks.map(([p, pn, col, row, needs, ranks, ...does]) =>
+export const TREES = /** @type {readonly Tree[]} */ (Object.freeze([...RAW, ...LATER].map(([id, name, skills, perks]) => Object.freeze({ id, name, skills: Object.freeze(skills), perks: Object.freeze([...perks, ...(BRANCHES[id] ?? [])].map(([p, pn, col, row, needs, ranks, ...does]) =>
   Object.freeze({ id: `${PERK}${id}.${p}`, tree: id, name: pn, col, row, needs: Object.freeze(needs.split(' ').filter(Boolean).map((/** @type {string} */ x) => `${PERK}${id}.${x}`)), ranks, does: Object.freeze(does) }))) }))));
 const BY_ID = new Map(TREES.flatMap((x) => x.perks.map((p) => [p.id, p])));
 export const perkById = (/** @type {string} */ id) => BY_ID.get(id) ?? null;
@@ -244,7 +248,10 @@ const SKILL_WORD = /** @type {Record<number, string>} */ (Object.fromEntries(Obj
 const WHEN = (/** @type {string} */ x) => /** @type {any} */ ({ duel: t('dff.perk.wDuel', 'against a lone foe'), crowd: t('dff.perk.wCrowd', 'with three or more foes near'), same: t('dff.perk.wSame', 'striking the same foe again'), fresh: t('dff.perk.wFresh', 'against an unhurt foe'), weak: t('dff.perk.wWeak', 'against a foe under 30% health'), low: t('dff.perk.wLow', 'while under 35% health'), full: t('dff.perk.wFull', 'while over 90% health'),
   hurt: t('dff.perk.wHurt', 'for 4 seconds after you are hit'), killed: t('dff.perk.wKilled', 'for 6 seconds after a kill'), cast: t('dff.perk.wCast', 'for 6 seconds after a spell lands'), unseen: t('dff.perk.wUnseen', 'against a foe that has not noticed you'), night: t('dff.perk.wNight', 'at night'), still: t('dff.perk.wStill', 'while standing still'), moving: t('dff.perk.wMoving', 'while moving'),
   far: t('dff.perk.wFar', 'at more than 15 metres'), near: t('dff.perk.wNear', 'at less than 6 metres'), shield: t('dff.perk.wShield', 'with a shield'), bare: t('dff.perk.wBare', 'without body armour'), undead: t('dff.perk.wUndead', 'against the undead'), beast: t('dff.perk.wBeast', 'against animals'), daedra: t('dff.perk.wDaedra', 'against daedra'), human: t('dff.perk.wHuman', 'against people'),
-  manaHigh: t('dff.perk.wManaHigh', 'while over 70% magicka'), manaLow: t('dff.perk.wManaLow', 'while under 25% magicka'), blunt: t('dff.perk.wBlunt', 'with a blunt weapon in hand') })[x] ?? '';
+  manaHigh: t('dff.perk.wManaHigh', 'while over 70% magicka'), manaLow: t('dff.perk.wManaLow', 'while under 25% magicka'), blunt: t('dff.perk.wBlunt', 'with a blunt weapon in hand'),
+  parried: t('dff.perk.wParried', 'for 5 seconds after you parry'), dodged: t('dff.perk.wDodged', 'for 4 seconds after you avoid a blow'), held: t('dff.perk.wHeld', 'against a staggered foe'), bleeding: t('dff.perk.wBleeding', 'against a foe bleeding from your blows'), greater: t('dff.perk.wGreater', 'against a foe of a higher level'), crouched: t('dff.perk.wCrouched', 'while crouching'),
+  rested: t('dff.perk.wRested', 'while over 80% fatigue'), twohand: t('dff.perk.wTwohand', 'with a weapon held in both hands'), plated: t('dff.perk.wPlated', 'in plate body armour'), leather: t('dff.perk.wLeather', 'in leather or chain body armour'), riding: t('dff.perk.wRiding', 'while riding'), charging: t('dff.perk.wCharging', 'while riding at speed'),
+  led: t('dff.perk.wLed', 'with a follower within 15 metres'), cursed: t('dff.perk.wCursed', 'as a vampire or a werebeast') })[x] ?? '';
 const WITH = (/** @type {string} */ x) => /** @type {any} */ ({ long: t('dff.perk.fLong', 'with long blades'), short: t('dff.perk.fShort', 'with short blades'), axe: t('dff.perk.fAxe', 'with axes'), blunt: t('dff.perk.fBlunt', 'with blunt weapons'), fist: t('dff.perk.fFist', 'with bare hands'), bow: t('dff.perk.fBow', 'with bows') })[x] ?? '';
 const POOL = (/** @type {string} */ x) => /** @type {any} */ ({ health: t('dff.perk.pHealth', 'health'), fatigue: t('dff.perk.pFatigue', 'fatigue'), magicka: t('dff.perk.pMagicka', 'magicka') })[x];
 const many = (/** @type {string[]} */ x) => (x.length < 2 ? x.join('') : `${x.slice(0, -1).join(', ')} ${t('dff.perk.and', 'and')} ${x[x.length - 1]}`);
@@ -260,11 +267,15 @@ export function saysEffect(/** @type {Effect} */ [what, each, x = {}], r = 1) {
     health: () => t('dff.perk.eHealth', '+{n} health', { n }), magicka: () => t('dff.perk.eMagicka', '+{n} magicka', { n }), regen: () => t('dff.perk.eRegen', 'Get back {n}% {what} every round', { n, what: POOL(x.k) }), kill: () => t('dff.perk.eKill', 'Each kill gives back {n}% {what}', { n, what: POOL(x.k) }),
     wind: () => t('dff.perk.eWind', 'Falling under 20% health heals {n}%, once in {m} minutes', { n, m: s / 60 }), last: () => t('dff.perk.eLast', 'A deadly blow leaves you alive, once in {m} minutes', { m: mins }), power: () => t('dff.perk.ePower', '+{n}% spell damage', { n }), cost: () => (x.k == null ? t('dff.perk.eCostAll', 'All spells cost {n}% less', { n }) : t('dff.perk.eCost', '{what} spells cost {n}% less', { n, what: SKILL_WORD[x.k] })),
     cast: () => t('dff.perk.eCast', '+{n}% casting speed', { n }), pierce: () => t('dff.perk.ePierce', 'Foes resist your spells {n}% less', { n }), refund: () => t('dff.perk.eRefund', '{n}% chance that a spell that lands gives its magicka back', { n }), drain: () => t('dff.perk.eDrain', '{n}% of spell damage comes back as {what}', { n, what: POOL(x.k) }),
-    buy: () => t('dff.perk.eBuy', 'Shops ask {n}% less', { n }), sell: () => t('dff.perk.eSell', 'Shops pay {n}% more', { n }), gold: () => t('dff.perk.eGold', '+{n}% gold found', { n }) })[what]();
+    buy: () => t('dff.perk.eBuy', 'Shops ask {n}% less', { n }), sell: () => t('dff.perk.eSell', 'Shops pay {n}% more', { n }), gold: () => t('dff.perk.eGold', '+{n}% gold found', { n }),
+    mates: () => t('dff.perk.eMates', 'Your followers and soldiers do {n}% more damage', { n }), shelter: () => t('dff.perk.eShelter', 'Your followers and soldiers take {n}% less damage', { n }), wear: () => t('dff.perk.eWear', '{n}% of blows do not wear your weapon and armour', { n }), mend: () => t('dff.perk.eMend', 'What you wear and wield mends {n}% every hour', { n }) })[what]();
   return [line, x.w ? WITH(x.w) : '', x.if ? WHEN(x.if) : ''].filter(Boolean).join(' ') + '.';
 }
 export const says = (/** @type {Perk} */ p, r = 1) => p.does.map((e) => saysEffect(e, r));
 /** The states and the doings the trees use, for the engine's own test. */
 export const usedStates = () => [...new Set(TREES.flatMap((x) => x.perks.flatMap((p) => p.does.map((e) => e[2]?.if).filter(Boolean))))];
 export const usedDoings = () => [...new Set(TREES.flatMap((x) => x.perks.flatMap((p) => p.does.map((e) => e[0]))))];
+/** What stands on the character waits for one of these alone: they change when something is put on or taken off, and the folds are read then. */
+export const WORN_STATES = Object.freeze(['plated', 'leather', 'bare', 'shield', 'twohand', 'cursed']);
+export const FOLDED = Object.freeze(['stat', 'skill', 'resist', 'armor', 'carry', 'fall', 'tire', 'magicka', 'health']);
 export const _wordOfState = WHEN;

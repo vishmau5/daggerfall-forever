@@ -569,7 +569,7 @@ export class LivingTown {
     if (e && e.day !== day) { const o = swapDay(e, day); if (o) this._plans.set(res.id, e = o); }   // LW-DAWN: the other day, kept
     const crew = this._crewOf.get(res.id) ?? null, wk = crew ? null : this.o.workOf?.(res) ?? null;   // TOWN-POLITICS: the work their lord gave them (politics/townWorkers.js planOf)
     const auto = crew ? null : this.o.autonomyOf?.(res, day) ?? null;   // NPC-AUTONOMY: reactive needs, goals, marriages & migration
-    const autoSig = auto ? `${auto.goal}|${auto.planOverride ?? ''}|${auto.homeOverride ?? ''}|${auto.migratedAway ? 1 : 0}|${auto.deceased ? 1 : 0}|${auto.farm?.stage ?? ''}` : '';
+    const autoSig = auto ? `${auto.goal}|${auto.planOverride ?? ''}|${auto.homeOverride ?? ''}|${auto.migratedAway ? 1 : 0}|${auto.deceased ? 1 : 0}|${auto.farm?.stage ?? ''}|${auto.selfPlan ?? ''}` : '';
     const effHome = auto?.homeOverride ?? res.home;
     // AUDIT LEGACY II B3: a resident whose HOME changed (Project Legacy's line moved into a house bought, or to the home
     // the player marked) is planned again at once - kept by the day alone, they slept the rest of it in the old house
@@ -606,7 +606,7 @@ export class LivingTown {
         const homeDoor = effHome != null ? this.places.doors.get(effHome) ?? null : null;
         const P = this._placesFor(homeDoor);   // IC-GRAND: its home's quarter's
         const away = (roads?.away.get(res.id) ?? []).map((w) => ({ t0: w.t0, t1: w.t1, exit: w.dock ? (this.dockSpot() ?? exitToward(P, w.yaw)) : exitToward(P, w.yaw), armed: w.armed }));   // LW5b: a passage leaves by the dock
-        const resPlanned = wk ? this._atWork(res, wk) : (auto?.selfJob ? { ...res, job: auto.selfJob } : res);
+        const resPlanned = wk ? this._atWork(res, wk) : (auto?.selfJob ? { ...res, job: auto.selfPlan ?? auto.selfJob } : res);
         const patrol = wk?.as === 'soldier' ? this._patrolOpt(wk, P) : null;
         plan = dayPlan(resPlanned, P, day, { mpm: this.o.mpm, away, home: homeDoor, watch: this._watchSize, bandOf: this._bandOf, autonomy: auto, patrol, ...this._patronsFor(res, day, P) });   // LW15: a patron's errand, a browser's
         signed = this._patronSign(res, day);   // AUDIT LW-II-2 W5: what it read of the patrons' word

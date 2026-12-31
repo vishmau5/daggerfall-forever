@@ -1034,7 +1034,7 @@ export function readUnityBundle(bytes, { maxTextureSize = Infinity, knownTexture
         rgba: (opts) => decodeCapped(o.read(), resource, opts?.maxSize ?? maxTextureSize),
       });
     }
-    return { ...fs, assets, textures, textAssets, arrays };
+    return { ...fs, assets, textures, textAssets, arrays, resource };
   }
   for (const a of assets) {
     for (const o of a.objects) {
@@ -1072,5 +1072,5 @@ export function readUnityBundle(bytes, { maxTextureSize = Infinity, knownTexture
       }
     }
   }
-  return { ...fs, assets, textures, textAssets, arrays };
+  return { ...fs, assets, textures, textAssets, arrays, resource };
 }

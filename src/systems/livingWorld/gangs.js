@@ -13,7 +13,7 @@ import { MOBILE_TYPES } from '../../characters/mobile/mobileTypes.js';
 /** A band rides out every so many days, this likely, this many of them, at this pace (native a minute at a walk of 1). */
 export const GANG_DAYS = 5, GANG_CHANCE = 0.85, GANG_SIZE = Object.freeze([3, 5]), GANG_PACE = 1.05, GANG_REST_DAYS = 1;
 /** How many of an army are seen walking; each of them stands for its share of the rest. */
-export const ARMY_SEEN = 9;
+export const ARMY_SEEN = 12;
 export const GANG = 0x67616e67, ARMY = 0x61726d79;
 
 /** @param {any} band @param {number} k @param {(seed: number, female: boolean) => string} name */
@@ -74,7 +74,7 @@ export function armyOf(w, o, world) {
   if (!(walk > 0) || !(mins > 0)) return null;
   const id = `army:${w.a}>${w.b}@${w.day}`, seen = Math.min(ARMY_SEEN, Math.max(2, Math.ceil(w.n / 8))), rng = lwRng(textSeed(id), ARMY), party = [];
   for (let i = 0; i < seen; i++) { const female = rng() < 0.2; party.push({ id: `${id}.${i}`, name: o.name(lwSeed(textSeed(id), i, ARMY), female), cls: i ? pickOf(rng, [MOBILE_TYPES.Warrior, MOBILE_TYPES.Archer, MOBILE_TYPES.Warrior]) : MOBILE_TYPES.Knight, level: i ? 4 + (i % 3) : 9, sex: female ? 'female' : 'male', job: 'soldier', slot: i, quiet: true }); }
-  return { id, kind: 'army', title: o.named, leader: party[0], party, from: o.from, to: o.to, way, pace: walk / mins, trim0, trim1, outT0, outT1, backT0: outT1, backT1: outT1 + 1, quiet: true, army: { a: w.a, b: w.b, day: w.day, n: w.n, each: w.n / seen, foe: o.foe } };
+  return { id, kind: 'army', title: o.named, leader: party[0], party, from: o.from, to: o.to, way, pace: walk / mins, trim0, trim1, outT0, outT1, backT0: outT1, backT1: outT1 + 1, quiet: true, army: { a: w.a, b: w.b, day: w.day, n: w.n, each: w.n / seen, foe: o.foe, ...(/** @type {any} */ (o).r != null ? { r: /** @type {any} */ (o).r } : {}) } };
 }
 
 /** Where one is now, if it is on the road within `rPx` map squares of a place. @param {any} trip @param {number} px @param {number} py @param {number} t */
