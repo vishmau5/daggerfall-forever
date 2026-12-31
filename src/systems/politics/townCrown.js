@@ -54,6 +54,8 @@ export function createCrown(c) {
     return /** @type {Map<number, any[]>} */ (borders.get(all));
   }
   const beside = (/** @type {number} */ r) => [...border(r).keys()].sort((a, b) => a - b);
+  /** The town of `r` that stands nearest the crown `q`: where a king shows his soldiers. */
+  const facing = (/** @type {number} */ r, /** @type {number} */ q) => { const k = seat(r), x = border(r).get(q)?.find(([p]) => !p.wild && L.keyOf(p) !== k && !mine(L.keyOf(p))); return x ? L.keyOf(x[0]) : null; };
   const amKing = (/** @type {number} */ r) => { const k = seat(r); return (!!k && mine(k)) || !!o.rulesRegion(r); };
   /** The king, as a person: the seat's conqueror, else the one born to it. */
   const kingP = (/** @type {number} */ r) => { const k = seat(r), l = k ? rec(k)?.l : null; return l?.p ?? mix(L.seedOf(/** @type {any} */ (place(k ?? '') ?? { px: r, py: r })), 0x619); };
@@ -111,7 +113,7 @@ export function createCrown(c) {
     if (isWild(k) || mine(k) || rec(k)?.l?.ch) return;
     const x = X(), top = root(k), why = cause(k), d = today();
     if (truced(k)) {
-      delete x.truce[k]; delete x.truce[top];
+      delete x.truce[k]; delete x.truce[top]; c.courts?.()?.did('broke', place(k).region);
       for (const y of new Set([k, top, ...Object.keys(S().ties)])) if (place(y)) earn(lordP(y), 0, y === k || y === top ? -40 : -15);
       x.ae[place(k).region] = Math.min(K.AE_MOST, (x.ae[place(k).region] ?? 0) + 12); addRep(k, -15);
       news(t('dff.town.truceBroke', 'You have broken your truce with {town}. Every lord hears that your word is worth nothing.', { town: nameOf(top) }), true);
@@ -128,7 +130,7 @@ export function createCrown(c) {
   /** Land taken by the player's hand: the war's count, and the fear of it. `why` as it was before the town fell. */
   function took(/** @type {string} */ k, /** @type {K.Cause} */ why) {
     const x = X(), p = /** @type {L.Place} */ (place(k)), had = x.ae[p.region] ?? 0;
-    delete x.lost[k]; delete x.vd[k];
+    delete x.lost[k]; delete x.vd[k]; c.courts?.()?.did('took', p.region);
     blow(k, K.SCORE.town + C.landWorth(p) * K.SCORE.land);
     x.ae[p.region] = Math.min(K.AE_MOST, had + K.fearOf(p, why));
     if (had < K.AE_FEARED && x.ae[p.region] >= K.AE_FEARED) news(t('dff.town.aeFeared', 'You have taken much, and fast. The lords of {region} are afraid, and talk of marching together.', { region: region(p.region) }), true);
@@ -137,7 +139,7 @@ export function createCrown(c) {
   const feared = (/** @type {number} */ r) => (X().ae[r] ?? 0) >= K.AE_FEARED;
   const fear = (/** @type {number} */ r) => Math.round(X().ae[r] ?? 0);
   /** Somebody marches: whom the player may strike back at. */
-  function struck(/** @type {any} */ w) { const kw = w.kw && X().kw.find((x) => x.id === w.kw); if (kw?.side) mark(kw, w); if (mine(w.b) && !w.kw && place(w.a) && !isWild(w.a)) { X().gr[w.a] = today(); X().gr[root(w.a)] = today(); } }
+  function struck(/** @type {any} */ w) { c.courts?.()?.struck(w); const kw = w.kw && X().kw.find((x) => x.id === w.kw); if (kw?.side) mark(kw, w); if (mine(w.b) && !w.kw && place(w.a) && !isWild(w.a)) { X().gr[w.a] = today(); X().gr[root(w.a)] = today(); } }
 
   // ---- the table
   function makePeace(/** @type {string} */ top) {
@@ -173,7 +175,7 @@ export function createCrown(c) {
   const bare = (/** @type {any} */ w) => { const x = { ...w }; delete x.side; delete x.ct; delete x.no; delete x.lv; return x; };
   const tellKing = (/** @type {any} */ w) => { w.v = (w.v ?? 0) + 1; share()?.king(bare(w)); };
   const foeOf = (/** @type {any} */ w) => (w.side === 'a' ? w.b : w.a), ourOf = (/** @type {any} */ w) => (w.side === 'a' ? w.a : w.b);
-  const KCAUSE = () => ({ claim: t('dff.town.kcClaim', 'an old claim to the crown'), border: t('dff.town.kcBorder', 'villages on the border'), insult: t('dff.town.kcInsult', 'an insult at court'), reconquest: t('dff.town.kcRe', 'land lost by a grandfather') });
+  const KCAUSE = () => ({ claim: t('dff.town.kcClaim', 'an old claim to the crown'), border: t('dff.town.kcBorder', 'villages on the border'), insult: t('dff.town.kcInsult', 'an insult at court'), reconquest: t('dff.town.kcRe', 'land lost by a grandfather'), betrayal: t('dff.town.kcBetray', 'a broken oath') });
   const warName = (/** @type {any} */ w) => t('dff.town.kwName', '{a} against {b}', { a: region(w.a), b: region(w.b) });
   const busyKing = (/** @type {number} */ r) => X().kw.some((w) => w.a === r || w.b === r);
   /** Which side of a war the player would be called to, or null. */
@@ -199,7 +201,7 @@ export function createCrown(c) {
     if (!X().kw.includes(w) || w.side) return;
     w.side = side; delete w.no;
     if (send) w.lv = 1;
-    earn(kingP(ourOf(w)), 5, 5);
+    earn(kingP(ourOf(w)), 5, 5); c.courts?.()?.did('against', foeOf(w));
     for (const y of S().wars) if (y.kw === w.id) mark(w, y);
     levy(w);
     news(t('dff.town.kwJoined', 'You answer the banner of {king}. The marches are written under Army and news: be there, and lead.', { king: king(ourOf(w)) }), true);
@@ -208,7 +210,7 @@ export function createCrown(c) {
     const r = side === 'a' ? w.a : w.b;
     w.no = 1;
     if (!landsIn(r).length) return;
-    earn(kingP(r), 0, -15); house().opinionAdd(kingP(r), -10);
+    earn(kingP(r), 0, -15); house().opinionAdd(kingP(r), -10); c.courts?.()?.did('stayed', r);
     o.say(t('dff.town.kwRefused', 'You hold land of {king}, and stay at home. It will be remembered.', { king: king(r) }));
   }
   /** A king's march is the player's to lead, where they ride with him. */
@@ -241,6 +243,7 @@ export function createCrown(c) {
       const y = { a: from, b, day: d + K.KING_MARCH_DAYS, n, kw: w.id };
       if (!c.addWar(y)) continue;
       c.spend(from, n); tell(from); mark(w, y); levy(w);
+      c.courts?.()?.aid(y, by, 'h', on); c.courts?.()?.aid(y, on, 'g', by);   // THE KINGS' COURTS: who is sworn to either comes too
       if (w.side) news(t(place(from).region === ourOf(w) ? 'dff.town.kwMarch' : 'dff.town.kwComes', place(from).region === ourOf(w) ? '{king} marches on {town} and looks for you there {when}.' : 'The enemy of {king} marches on {town}. Hold it {when}.', { king: king(ourOf(w)), town: q.name, when: days_(K.KING_MARCH_DAYS) }), true);
       break;
     }
@@ -260,6 +263,7 @@ export function createCrown(c) {
   function deed(/** @type {any} */ y, /** @type {boolean} */ win) {
     const w = X().kw.find((x) => x.id === y.kw), p = place(y.b);
     if (!w?.side || !p || win !== (place(y.a)?.region === ourOf(w))) return;
+    c.courts?.()?.did('aided', ourOf(w));
     w.ct = (w.ct ?? 0) + 1; earn(kingP(ourOf(w)), 12, 6); addRep(seat(ourOf(w)) ?? y.b, 5);
     news(t('dff.town.kwDeed', '{king} hears who won the day at {town}. The crown owes you for it.', { king: king(ourOf(w)), town: p.name }), true);
   }
@@ -302,6 +306,7 @@ export function createCrown(c) {
   }
   /** A king's war heard from a friend. */
   function heard(/** @type {any} */ m) {
+    if (m?.court) { c.courts?.()?.heard(m.court); return; }
     const w = K.cleanKingWar(m), x = X();
     if (!w) return;
     const have = x.kw.find((y) => y.id === w.id);
@@ -335,9 +340,10 @@ export function createCrown(c) {
     for (const r of from) {
       if (r < 0 || !seat(r) || busyKing(r) || (sh ? !sh.rolls(r) || lord(/** @type {string} */ (seat(r))).me : amKing(r))) continue;
       const w = K.kingWarOf(r, beside(r).filter((q) => seat(q)), d);
-      if (!w || !(near.has(w.a) || near.has(w.b)) || busyKing(w.b) || (x.kt[`${Math.min(w.a, w.b)}-${Math.max(w.a, w.b)}`] ?? 0) > d) continue;
+      if (!w || !(near.has(w.a) || near.has(w.b)) || busyKing(w.b) || c.courts?.()?.bound(w.a, w.b, d) || (x.kt[`${Math.min(w.a, w.b)}-${Math.max(w.a, w.b)}`] ?? 0) > d) continue;
       begin(w);
     }
+    c.courts?.()?.day(d, regions);
     for (const w of [...x.kw]) {
       levy(w);
       if (sh && !sh.rolls(w.a)) { if (d - w.d > K.KING_WAR_DAYS + 20) end(w, false); continue; }
@@ -444,6 +450,7 @@ export function createCrown(c) {
         { type: 'text', lines: [t('dff.town.kwOver', 'Over {why}. Day {d} of {m}.', { why: /** @type {any} */ (KCAUSE())[w.cb], d: Math.max(1, d - w.d), m: K.KING_WAR_DAYS }), ...(w.side ? [t('dff.town.kwYours', 'You ride with {king}. Battles won there: {n}.', { king: king(ourOf(w)), n: w.ct ?? 0 })] : []), ...(y ? [t('dff.town.kwNow', '{n} soldiers of {a} reach {b} {when}.', { n: y.n + L.total(y.h), a: nameOf(y.a), b: nameOf(y.b), when: days_(y.day - d) })] : [t('dff.town.kwQuiet', 'No army is on the road now.')])] },
         ...(!w.side && side ? [{ type: 'acts', items: [{ label: t('dff.town.kwAnswer', 'Ride with {king}', { king: king(side === 'a' ? w.a : w.b) }), kind: 'main', act: () => join(w, side) }] }] : [])];
     }) : [{ type: 'text', h: t('dff.town.hKwars', 'Wars of the crowns'), lines: [t('dff.town.kwNone', 'The kings are at peace here. When one calls the banners, you are asked.')] }] });
+    blocks.push(...(c.courts?.()?.view() ?? []));   // THE KINGS' COURTS
     const mineWars = Object.entries(x.dw);
     blocks.push({ type: 'group', items: [{ type: 'stats', h: t('dff.town.hMyWars', 'Your own wars'), items: mineWars.map(([top, w]) => ({ label: nameOf(top), value: (w.n + 100) / 2, max: 100, text: `${w.n > 0 ? '+' : ''}${Math.round(w.n)}`, ink: w.n >= 0 ? '#46b85c' : '#e24040' })) },
       mineWars.length ? { type: 'acts', items: mineWars.map(([top]) => ({ label: t('dff.town.tableWith', 'Peace table with {town}', { town: nameOf(top) }), act: () => peacePage(top) })) } : { type: 'text', lines: [t('dff.town.noMyWars', 'None. To attack a town is to go to war with it and with the lord it serves.')] }] });
@@ -462,6 +469,6 @@ export function createCrown(c) {
     return blocks;
   }
   const dot = () => X().kw.some((w) => !w.side && w.no !== undefined && called(w)) || Object.keys(X().dw).length > 0;
-  return { busy: () => Object.keys(X().dw).length > 0, tellAll: () => { for (const w of X().kw) share()?.king(bare(w)); }, X, seat, king, kingP, kingLikes, amKing, beside, trust, favors, earn, trustWord, root, atWar, truced, cause, just, warLines, declare, blow, took, lost, feared, fear, struck, makePeace, peacePage, begin, join, march, fought, deed, rides, end, ask, heard, day, chafes, subjectPage, kindOf, favorPage, rowsFor, linesFor, banners, view, dot,
+  return { facing, busy: () => Object.keys(X().dw).length > 0, tellAll: () => { for (const w of X().kw) share()?.king(bare(w)); c.courts?.()?.tellAll(); }, X, seat, king, kingP, kingLikes, amKing, beside, trust, favors, earn, trustWord, root, atWar, truced, cause, just, warLines, declare, blow, took, lost, feared, fear, struck, makePeace, peacePage, begin, join, march, fought, deed, rides, end, ask, heard, day, chafes, subjectPage, kindOf, favorPage, rowsFor, linesFor, banners, view, dot,
     called, waiting: () => gift.length > 0 || X().kw.some((w) => !w.side && !w.no && called(w)) };
 }

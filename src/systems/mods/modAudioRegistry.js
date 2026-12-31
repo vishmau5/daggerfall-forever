@@ -10,6 +10,7 @@
 
 import { SOUND } from '../soundClips.js';
 import { trackGain } from '../song/songPlayer.js';
+import { stepCombatMusicState } from '../../formats/morrowind/mwMusicMap.js';
 
 /** Runtime audio/music bridge late-bound by modPluginApi.js (or lazy import for data-only mods).
  *  Breaks the static cycle: itemTemplates -> modDataSync -> modAudioRegistry -> audio -> equip -> survival/items -> itemTemplates. */
@@ -74,6 +75,9 @@ export const MOD_MUSIC_CATEGORIES = Object.freeze([
   'dungeon',
   'tavern',
   'interior',
+  'temple',
+  'town',
+  'night',
   'title',
   'death',
   'triumph',
@@ -655,6 +659,7 @@ async function playCategoryTrack(entry, track, { fadeInS = MOD_MUSIC_FADE_IN_S, 
   }
   if (seq !== _playSeq) return false;
   if (!blob) {
+    _failedTracks.add(track.id);
     _currentTrackId = null;
     _currentCategory = null;
     _isSpecialPlaying = false;
@@ -688,13 +693,18 @@ async function playCategoryTrack(entry, track, { fadeInS = MOD_MUSIC_FADE_IN_S, 
       _currentCategory = null;
       return;
     }
-    const nextEntry = pickMusicCategoryEntry(entry.category);
-    if (nextEntry && nextEntry.tracks.length > 0) {
-      const next = nextEntry.tracks[Math.floor(Math.random() * nextEntry.tracks.length)];
+    const nextEntry = pickMusicCategoryEntry(entry.category), next = pickTrack(nextEntry, track.id);
+    if (nextEntry && next) {
       void playCategoryTrack(nextEntry, next, { fadeInS: 0.5 });
     } else {
       _currentCategory = null;
     }
+  };
+
+  el.onerror = () => {   // a file the phone cannot play: the next one, or the game's own music
+    if (seq !== _playSeq) return;
+    _failedTracks.add(track.id);
+    stopModMusic();
   };
 
   try {
@@ -709,26 +719,37 @@ async function playCategoryTrack(entry, track, { fadeInS = MOD_MUSIC_FADE_IN_S, 
   return true;
 }
 
+let _combat = /** @type {{ mode: string, lastCombatAt: number }} */ ({ mode: 'explore', lastCombatAt: -Infinity });
+/** Tracks that would not load or play: never asked for again in this session, so a bad file cannot be retried every frame. */
+const _failedTracks = new Set();
+const playableTracks = (/** @type {any} */ entry) => (entry?.tracks ?? []).filter((/** @type {any} */ t) => !_failedTracks.has(t.id));
+const playable = (/** @type {string} */ category) => playableTracks(pickMusicCategoryEntry(category)).length > 0;
+/** One of a category's tracks, not the one just heard when there is another. */
+function pickTrack(/** @type {any} */ entry, /** @type {string|null} */ last = null) {
+  const all = playableTracks(entry), others = all.length > 1 ? all.filter((/** @type {any} */ t) => t.id !== last) : all;
+  return others[Math.floor(Math.random() * others.length)] ?? null;
+}
+/** The categories a place asks for, first to last (song/songManager.js MUSIC_ENV; the capitalised names are the Mod API's own). */
+export function categoriesHere(/** @type {string|null} */ environment, night = false) {
+  const e = String(environment ?? '').toLowerCase();
+  if (e === 'dungeon' || e === 'dungeoninterior') return ['dungeon', 'explore'];
+  if (e === 'tavern') return ['tavern', 'interior', 'explore'];
+  if (e.startsWith('temple')) return ['temple', 'interior', 'explore'];
+  if (['interior', 'shop', 'palace', 'magesguild', 'fightertrainers', 'castle'].includes(e)) return ['interior', 'explore'];
+  return [...(night ? ['night'] : []), ...(e === 'city' ? ['town'] : []), 'explore'];
+}
+
 /**
  * Called every frame from `createMusicDirector` before `tickMwMusicFrame`.
  * Fast-path returns `false` immediately when no mod registers category music.
  */
-export function tickModMusicFrame({ inCombat = false, environment = null } = {}) {
+export function tickModMusicFrame({ inCombat = false, environment = null, night = false, nowMs = null } = {}) {
   if (_musicCategories.size === 0) return false;
   if (_isSpecialPlaying) return true;
 
-  let want = null;
-  if (inCombat && pickMusicCategoryEntry('battle')) {
-    want = 'battle';
-  } else if (environment === 'Dungeon' && pickMusicCategoryEntry('dungeon')) {
-    want = 'dungeon';
-  } else if (environment === 'Tavern' && pickMusicCategoryEntry('tavern')) {
-    want = 'tavern';
-  } else if ((environment === 'Interior' || environment === 'Shop') && pickMusicCategoryEntry('interior')) {
-    want = 'interior';
-  } else if (pickMusicCategoryEntry('explore')) {
-    want = 'explore';
-  }
+  // the battle's music holds a little after the last blow, as Morrowind's does, so it never flickers
+  _combat = stepCombatMusicState(_combat, { inCombat, nowMs: nowMs ?? (typeof performance !== 'undefined' ? performance.now() : Date.now()) });
+  const want = [_combat.mode === 'battle' ? 'battle' : null, ...categoriesHere(environment, night)].find((c) => c && playable(c)) ?? null;
 
   if (!want) {
     if (isModMusicPlaying()) fadeOutModMusic(0.6);
@@ -738,7 +759,8 @@ export function tickModMusicFrame({ inCombat = false, environment = null } = {})
   if (!_currentTrackId || _currentCategory !== want) {
     const entry = pickMusicCategoryEntry(want);
     if (!entry || entry.tracks.length === 0) return false;
-    const track = entry.tracks[Math.floor(Math.random() * entry.tracks.length)];
+    const track = pickTrack(entry);
+    if (!track) return false;
     void playCategoryTrack(entry, track, { fadeInS: MOD_MUSIC_FADE_IN_S });
   }
   return true;
@@ -851,6 +873,8 @@ export function _resetModAudioRegistry() {
   _decodedCache.clear();
   _inFlight.clear();
   _failedKeys.clear();
+  _failedTracks.clear();
+  _combat = { mode: 'explore', lastCombatAt: -Infinity };
   _batchDepth = 0;
   stopModMusic();
   syncAudioHooks();

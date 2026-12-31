@@ -265,6 +265,7 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
     get open() { return root != null; },
     input(/** @type {string} */ code) {
       if (done) return;
+      if (ctrl.key?.(code)) return;   // the page's own key puts it away
       if (/** @type {any} */ (doc.activeElement)?.tagName === 'INPUT' && /** @type {any} */ (doc.activeElement).type === 'text' && root?.contains(doc.activeElement) && code !== 'Escape' && code !== 'back') return;   // typing
       if (code === 'Escape' || code === 'back' || code === 'TownHall' || code === 'Creator' || code === 'Perks') { if (sheet && code !== 'TownHall' && code !== 'Creator' && code !== 'Perks') { sheet = null; paint(); } else close(); }
       else if (code === 'ArrowDown' || code === 'ArrowRight') walk(1);

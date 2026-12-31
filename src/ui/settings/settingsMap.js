@@ -94,6 +94,7 @@ export const CATEGORIES = Object.freeze([
       'feat:wildlife',
       'feat:dff-wild-animals',
       'feat:dff-fruit-trees',
+      'feat:dff-king-courts',
       'feat:dff-road-gangs',
       'feat:dff-squad',
       'feat:dff-gambits',
@@ -179,6 +180,7 @@ export const CATEGORIES = Object.freeze([
   ]),
   tab('gameplay', 'Gameplay', [
     sec('general', 'General', [
+      'feat:menus-pause',
       'Enhancements/LoiterLimitInHours',
       'Controls/InstantRepairs',
       'Controls/AllowMagicRepairs',
@@ -383,6 +385,7 @@ export const CATEGORIES = Object.freeze([
       'feat:mod-fortsofdaggerfall',
       'feat:dff-wod-expanded',
       'feat:dff-roadside-posts',
+      'feat:dff-wod-mountains',
       'port:bfWodPhoneRocks',
       'feat:wilderness-camps',
       'port:dffCityEvents',

@@ -43,6 +43,8 @@
 //    disappears when the world moves on while the chest beside it does
 //    not. DFU's own comment on the line says "sans corpses".
 
+import { editedKept } from './creator/roomEdit.js';
+
 /** DaggerfallInterior.GetSceneName (:79-82) and
  *  StreamingWorld.GetSceneName (:133-136), verbatim - the exact
  *  strings are the cache KEY, so a reformatting is a silent cache
@@ -152,6 +154,7 @@ const copySceneEntry = (d) => ({
   // WD3: the layout of the town an interior was cached in (systems/layoutPins.js) - only where a layout mod changed the
   // town; an entry without one was cached in Daggerfall's own
   ...(typeof d.layout === 'string' && d.layout ? { layout: d.layout } : {}),
+  ...(d.edited === true ? { edited: true } : {}), // EDIT A ROOM (systems/creator/roomEdit.js)
 });
 
 /** CacheScene (:84-98). DFU caches exactly TWO kinds of thing for a
@@ -275,6 +278,11 @@ export function clearSceneCache(cache, { start = true } = {}) {
       // survive the world moving on, though the chest beside it does
       lootContainers: data.lootContainers.filter((c) => c.containerType !== LOOT_CONTAINER_TYPES.CorpseMarker),
     });
+  }
+  // EDIT A ROOM: an ordinary room the player furnished keeps that, and that alone (systems/creator/roomEdit.js)
+  for (const [name, data] of cache.scenes) {
+    const own = kept.has(name) ? null : editedKept(data);
+    if (own) kept.set(name, own);
   }
   cache.scenes = kept;
 }
