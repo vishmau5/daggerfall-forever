@@ -131,7 +131,7 @@ import { COMBAT_FEEL_PRESETS, COMBAT_FEEL_PRESET_ROWS, combatFeelPresetNow } fro
 import { widgetFor, blockedReason, formatValue, stepValue, COLOUR_KEYS, ENUM_LAW, enumWords } from '../settings/settingsLaw.js';   // FT14: the enum's own values are the bar's segments
 import { labelOf, helpOf, INSTEAD, TIER_TEXT } from '../settings/settingsCopy.js';
 import {
-  effectiveSettings, setValue, saveSettings, resetToDefaults, tierOf, DEFAULTS, defaultOf,
+  effectiveSettings, getBool, setValue, saveSettings, resetToDefaults, tierOf, DEFAULTS, defaultOf,
 } from '../../systems/settings/settings.js';
 import { mostRecentRestorable, restorableSaves, firstRestorable, deleteSave, QUICK_SAVE_NAME, loadSlot, saveSlot } from '../../systems/save/saveSlots.js';
 import { savedVitalsOf } from '../../systems/save/save.js';
@@ -163,6 +163,7 @@ import { GATE_CROWD_TIERS } from '../../net/gate/gateCrowd.js';   // GATE-CROWD:
 import { PEER_RANGE_TIERS, peerRangeOf } from '../../net/peer/peerRange.js';
 import { YARD_RANGE_TIERS, yardRangeOf } from '../../net/yardRange.js';   // YARD-RANGE: how far other players' yards are drawn   // PEER-RANGE: how far out other players are drawn, and the distance a stored value stands for
 import { MUSIC_PLACES, addOwnMusic, ownMusicCount, placeName, registerOwnMusic, removeOwnMusic } from '../../systems/ownMusic.js';   // THE PLAYER'S OWN MUSIC BY PLACE
+import { TOWN_PIECE_IDS, townPiecesInUse } from '../../world/townPieces.js';   // the towns' borrowed pieces, from the player's own mods
 import { replacementCount } from '../../systems/musicReplacement.js';   // M-EXT: the packs card reports what the pick covers
 import { midiOutSupported, midiOutDenied, midiOutName, midiOutputs, setMidiOut, nextMidiOut, MIDI_OUT_PREF } from '../../systems/midiOut.js';   // MIDI-OUT1: the Audio tab's device row
 import { brandMark } from '../brandMark.js';   // INTRO2: Mac's supplied logo, shared with the final splash
@@ -2112,7 +2113,7 @@ function itemNodes(item, ctx) {
   if (item === 'mods-index') return modsIndexRows();
   if (item === 'bindings') { const box = el('div', 'opt-bindings'); paneControls(box, { render }); return [box]; }
   if (item.startsWith('card:')) {
-    if (item === 'card:packs') return [ownMusicCard(), packsCard()];   // THE PLAYER'S OWN MUSIC BY PLACE
+    if (item === 'card:packs') return [fullTownsCard(), ownMusicCard(), packsCard()];   // THE PLAYER'S OWN MUSIC BY PLACE
     const make = { morrowind: () => morrowindCard(), packs: () => packsCard(), peerSprites: () => peerSpritesCard(), nightSounds: () => nightSoundsCard() }[item.slice(5)];
     return make ? [make()] : [];
   }
@@ -4009,6 +4010,25 @@ let _storeWait = null;
 function waitForTextureStore() {
   if (textureStoreSettled() || _storeWait) return;
   _storeWait = textureStoreRegistered().catch(() => 0).finally(() => { _storeWait = null; render(); });
+}
+
+/** THE FULL TOWNS AND WILDERNESS: whether the three world mods are all on, with one press to turn them on; and the pieces the
+ *  towns borrow from other authors' mods, real ones once the player adds those files (world/townPieces.js). */
+const FULL_WORLD = Object.freeze([['world-of-daggerfall', 'Enabled'], ['world-of-daggerfall', 'Terrain'], ['beautiful-villages', 'Enabled'], ['beautiful-cities', 'Enabled']]);
+let _fullSaid = '';
+function fullTownsCard() {
+  const c = el('div', 'card'), on = FULL_WORLD.every(([v, k]) => modSetting(v, k) === true) && getBool('Enhancements', 'AssetInjection');
+  c.append(el('h3', null, t('fullTowns.title', 'Full towns and wilderness')));
+  c.append(el('p', 'meta', on
+    ? t('fullTowns.on', 'World of Daggerfall, Beautiful Cities and Beautiful Villages are all on, with every place they add.')
+    : t('fullTowns.off', 'Part of World of Daggerfall, Beautiful Cities or Beautiful Villages is switched off.')));
+  c.append(el('p', 'meta', t('fullTowns.pieces', 'Original pieces in use: {n} of {most}. The towns borrow stalls, docks, paintings and more from other authors\u2019 mods; the game stands its own in their place. Download RMB Resource Pack, DET (Expanded Textures), Rosy\u2019s Resources, New Paintings and DET Harvestable Crops from Nexus and add their .dfmod files here to see the real ones.', { n: townPiecesInUse(), most: TOWN_PIECE_IDS.length })));
+  if (_fullSaid) c.append(el('p', 'meta', _fullSaid));
+  c.append(acts([
+    ...(on ? [] : [{ label: t('fullTowns.turnOn', 'Turn all of it on'), primary: true, onClick: () => { for (const [v, k] of FULL_WORLD) setModSetting(v, k, true); setValue('Enhancements', 'AssetInjection', true); saveSettings(); _fullSaid = t('fullTowns.restart', 'Close the game and open it again to see it.'); render(); } }]),
+    { label: t('fullTowns.add', 'Add the mod files'), primary: on && !townPiecesInUse(), onClick: async () => { const was = townPiecesInUse(), ds = await import('../../scenes/dataSource.js'); await ds.pickDfmodFiles(); if (townPiecesInUse() !== was) _fullSaid = t('fullTowns.restart', 'Close the game and open it again to see it.'); render(); } },
+  ]));
+  return c;
 }
 
 /** THE PLAYER'S OWN MUSIC BY PLACE (systems/ownMusic.js): a button for each kind of place, which takes any number of songs. */

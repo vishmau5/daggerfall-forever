@@ -31,6 +31,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { readUnityBundle } from './unityBundle.js';
+import { bakePrefabs } from './unityPrefabs.js';
 
 const utf8 = (b) => new TextDecoder('utf-8').decode(b);
 
@@ -74,6 +75,7 @@ export function openBundleHere(bytes, { maxTextureSize = Infinity, knownTextures
       const a = bundle.arrays?.find((x) => x.name === name);
       return a ? a.layers() : null;
     },
+    prefabs: async (ids, maxSize) => bakePrefabs(bundle, new Set(ids), { maxSize }),
     close() {
       byName.clear();
     },
@@ -165,6 +167,7 @@ export async function openUnityBundle(
       rgba: async (name, opts) => (await ask({ t: 'rgba', name, maxSize: opts?.maxSize })).image ?? null,
       arrays: opened.arrays ?? [], // GROUND1
       layers: async (name) => (await ask({ t: 'layers', name })).images ?? null,
+      prefabs: async (ids, maxSize) => (await ask({ t: 'prefabs', ids: [...ids], maxSize })).packed ?? null,
       close() {
         try {
           w.postMessage({ t: 'close' });
