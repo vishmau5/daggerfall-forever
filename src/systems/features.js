@@ -1223,6 +1223,15 @@ export const FEATURES = Object.freeze([
     control: Object.freeze({ store: 'prefs', key: 'worldStory', initial: true, online: 'player' }),
   }),
   Object.freeze({
+    id: 'dff-king-courts',
+    group: 'sight',
+    get title() { return t('features.dffKingCourts.title', 'Kings who scheme'); },
+    get note() { return t('features.dffKingCourts.note', 'Kings swear pacts, betray each other and answer what you do, with letters, gifts, armies or a knife. Never on a public server.'); },
+    get effect() { return t('features.dffKingCourts.effect', 'Takes effect on the next day.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'kingCourts', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
     id: 'dff-road-gangs',
     group: 'sight',
     get title() { return t('features.dffRoadGangs.title', 'Gangs and armies on the roads'); },
@@ -1894,6 +1903,27 @@ export const FEATURES = Object.freeze([
   // wilderness itself. Read at the world's mount, like the roads it
   // consults: the loader's list is built once per world.
   modFeature('world-of-daggerfall', () => t('features.effect.worldLoads', 'Takes effect when the world next loads.'), 'world'),
+  Object.freeze({
+    id: 'dff-wod-mountains',
+    group: 'world',
+    get title() { return t('features.dffWodMountains.title', 'Wilderness mountains'); },
+    get note() { return t('features.dffWodMountains.note', 'How many of World of Daggerfall\u2019s mountains stand. Fewer keeps a quarter in the ranges and an eighth elsewhere.'); },
+    get effect() { return t('features.effect.worldLoads', 'Takes effect when the world next loads.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({
+      store: 'prefs',
+      key: 'wodMountains',
+      initial: 'less',
+      classic: 'all',
+      online: 'player',
+      tiers: Object.freeze([
+        tier('none', () => t('features.dffWodMountains.none', 'None')),
+        tier('few', () => t('features.dffWodMountains.few', 'Very few')),
+        tier('less', () => t('features.dffWodMountains.less', 'Fewer')),
+        tier('all', () => t('features.dffWodMountains.all', 'All')),
+      ]),
+    }),
+  }),
   Object.freeze({
     id: 'dff-wod-expanded',
     group: 'world',
