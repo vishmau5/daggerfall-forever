@@ -9,7 +9,12 @@ export const MOUNTAIN_CHOICES = Object.freeze(['all', 'less', 'few', 'none']);
 const ONE_IN = Object.freeze({ all: [1, 1], less: [4, 8], few: [12, 24], none: [0, 0] });
 
 /** A site's number spread evenly, whatever run it was dealt from. */
-const spread = (/** @type {number} */ id) => { let h = id >>> 0; h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0; h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0; return (h ^ (h >>> 16)) >>> 0; };
+const spread = (/** @type {number} */ id) => {
+  let h = id >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0;
+  return (h ^ (h >>> 16)) >>> 0;
+};
 /** Whether this pick stands. @param {{ prefabName?: string, locationID?: number }} pick @param {unknown} choice @param {boolean} range on mountain land */
 export function mountainStands(pick, choice, range = false) {
   if (!WOD_MOUNTAIN_SITE.test(pick?.prefabName ?? '')) return true;

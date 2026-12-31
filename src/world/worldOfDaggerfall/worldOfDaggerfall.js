@@ -52,7 +52,8 @@ import { llClassify } from './wodLL.js';   // KIT87
 import { loadWodModels } from './wodModels.js';   // KIT88
 import { llExpandRmb } from './wodLL.js';   // KIT89
 import { setWodRegion } from './wodBiomes.js';   // KIT90
-import { mountainStands } from './wodMountains.js'; import { ownWorld } from '../../systems/online/ownWorld.js';   // how mountainous the wilderness is
+import { mountainStands } from './wodMountains.js';
+import { ownWorld } from '../../systems/online/ownWorld.js';   // how mountainous the wilderness is
 import { getPref as kit93Pref } from '../../systems/uiPrefs.js';   // KIT93
 import { layoutRmbBlock } from '../rmbLayout.js';
 import { collectBlockFlats } from '../rmbFlats.js';
@@ -429,7 +430,10 @@ export function placeWodPicks(picks, averages, ctx = {}) {
   picks.forEach((pick, i) => {
     if (out.stopped) return;
     for (const { obj, pos } of placeObjects(pick, averages[i], validateValue)) {
-      if (obj.type === 5) { if (pick.ll) llExpandRmb(ctx.rmbBlock?.(obj.name), obj, pos, i, out, ctx.natureArchive ?? 504, { layoutRmbBlock, collectBlockFlats, objectMatrix, multiply: mat4Multiply }); continue; }   // KIT89
+      if (obj.type === 5) {
+        if (pick.ll) llExpandRmb(ctx.rmbBlock?.(obj.name), obj, pos, i, out, ctx.natureArchive ?? 504, { layoutRmbBlock, collectBlockFlats, objectMatrix, multiply: mat4Multiply });
+        continue;
+      }   // KIT89
       const c = pick.ll ? llClassify(obj, classifyObject, WOD_SPAWN_TYPE) : classifyObject(obj);   // KIT87
       if (c.kind === 'model') {
         if (c.modelId == null) {
@@ -494,7 +498,11 @@ let _world = null;
 /** The page's one loader (LocationModLoader's GameObject), made on the
  *  first world that mounts with the mod on and kept for the page. */
 export function openWodWorld({ online = false, sources = browserWodSources, mountains = wodMountainsOn() } = {}) {
-  try { installDetStandIns(() => wodOn()); } catch (e) { console.warn('[wod] DET stand-ins', e); }   // KIT87
+  try {
+    installDetStandIns(() => wodOn());
+  } catch (e) {
+    console.warn('[wod] DET stand-ins', e);
+  }   // KIT87
   if (!_world || _world.online !== online || _world.mountains !== !!mountains)
     _world = new WodWorld(sources, { online, mountains }); // WOD-PEAKS: a flip of the Mountains switch is a new list's world
   return _world;

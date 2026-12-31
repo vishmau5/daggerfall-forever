@@ -1260,7 +1260,10 @@ export function paintInkMarks(ctx, model, view, opts) {
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.globalAlpha = 0.42;
-    for (const l of opts.land()) { const [lx, ly] = toPaper(view, l.x0, l.y0); ctx.drawImage(l.canvas, lx, ly, l.w * view.scale, l.h * view.scale); }
+    for (const l of opts.land()) {
+      const [lx, ly] = toPaper(view, l.x0, l.y0);
+      ctx.drawImage(l.canvas, lx, ly, l.w * view.scale, l.h * view.scale);
+    }
     ctx.restore();
   }
   // REGION-LINES (2026-10-25, the owner: "daggerfall's clustered icons need to be fixed amd standardized across tamriel"):

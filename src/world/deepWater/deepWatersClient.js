@@ -175,7 +175,9 @@ export function openDeepWaters({
   };
 
   /** COOL-BAKE: whether the sea's floor is being worked out, for the phone's Perf report. */
-  const baking = (/** @type {boolean} */ on) => { /** @type {any} */ (globalThis).__dffSeaBake = on; };
+  const baking = (/** @type {boolean} */ on) => {
+    /** @type {any} */ (globalThis).__dffSeaBake = on;
+  };
   const ready = (async () => {
     let record = null;
     baking(true);

@@ -181,7 +181,10 @@ export function midTextTopPx(canvas, y) {
   const dpr = canvas.clientWidth > 0 ? canvas.width / canvas.clientWidth : 1;
   const top = (m.oy + y * m.s) / dpr;
   if (key !== null && canvas.clientWidth > 0) {
-    if (_midCanvas !== canvas || _midTops.size > 40) { _midTops.clear(); _midCanvas = canvas; }
+    if (_midCanvas !== canvas || _midTops.size > 40) {
+      _midTops.clear();
+      _midCanvas = canvas;
+    }
     _midTops.set(key, top);
   }
   return top;

@@ -74,25 +74,44 @@ function met(id, now, name = null, run = null) {
   _parts.delete(id);   // come, or come back by a reload before they were missed: they know nothing yet
   _hiAt = -Infinity;   // so they hear of me at once
   for (const fn of _joins) {
-    try { fn(id); } catch (e) { console.warn('[coop] join', e?.message ?? e); }
+    try {
+      fn(id);
+    } catch (e) {
+      console.warn('[coop] join', e?.message ?? e);
+    }
   }
 }
 function word(id, text) {
   let m = null;
-  try { m = JSON.parse(text); } catch { return; }
+  try {
+    m = JSON.parse(text);
+  } catch {
+    return;
+  }
   const fn = _on.get(m?.k);
   if (!fn) return;
-  try { fn(id, m.d); } catch (e) { console.warn('[coop]', m.k, e?.message ?? e); }
+  try {
+    fn(id, m.d);
+  } catch (e) {
+    console.warn('[coop]', m.k, e?.message ?? e);
+  }
 }
 export function coopHear(id, d, now = performance.now()) {
   if (typeof id !== 'string' || !id || id === _id || !d || typeof d.w !== 'string') return;
   let hi = null;
   if (d.m == null && d.w.startsWith('{"k":"hi"')) {
-    try { hi = JSON.parse(d.w).d; } catch { return; }
+    try {
+      hi = JSON.parse(d.w).d;
+    } catch {
+      return;
+    }
   }
   met(id, now, typeof hi?.n === 'string' ? hi.n.slice(0, 40) : null, typeof hi?.r === 'string' ? hi.r.slice(0, 16) : null);
   if (hi) return;
-  if (d.m == null) { word(id, d.w); return; }
+  if (d.m == null) {
+    word(id, d.w);
+    return;
+  }
   const { m, i, n } = d;
   if (![m, i, n].every(Number.isSafeInteger) || n < 2 || n > PIECES_MAX || i < 0 || i >= n) return;
   let mine = _parts.get(id);
@@ -117,16 +136,35 @@ export function coopAttach(link, { id, name = '' }) {
 }
 /** Each frame: the hello, the queue, and who has gone. */
 export function coopPump(now = performance.now()) {
-  if (!coopOn()) { _upAt = null; _queue.length = _now.length = 0; return; }
+  if (!coopOn()) {
+    _upAt = null;
+    _queue.length = _now.length = 0;
+    return;
+  }
   _upAt ??= now;
-  for (const [id, p] of _peers) if (now - p.at > GONE_MS) { _peers.delete(id); _parts.delete(id); }
-  if (now - _hiAt >= HI_MS) { _hiAt = now; coopSendNow('hi', { n: _name, r: _run }); }
+  for (const [id, p] of _peers) {
+    if (now - p.at > GONE_MS) {
+      _peers.delete(id);
+      _parts.delete(id);
+    }
+  }
+  if (now - _hiAt >= HI_MS) {
+    _hiAt = now;
+    coopSendNow('hi', { n: _name, r: _run });
+  }
   const q = _now.length ? _now : _queue;
   if (!q.length || now - _sentAt < GAP_MS) return;
   _sentAt = now;
   if (_link.sendCoop(q[0])) q.shift();
 }
 export function _resetCoopBusForTests() {
-  _link = null; _id = ''; _upAt = null; _hiAt = _sentAt = -Infinity;
-  _queue.length = _now.length = 0; _on.clear(); _joins.clear(); _peers.clear(); _parts.clear();
+  _link = null;
+  _id = '';
+  _upAt = null;
+  _hiAt = _sentAt = -Infinity;
+  _queue.length = _now.length = 0;
+  _on.clear();
+  _joins.clear();
+  _peers.clear();
+  _parts.clear();
 }

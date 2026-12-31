@@ -28,7 +28,10 @@ export function createCoopPlay({ say = () => {}, room = () => null, homesChanged
   const pressOn = (tacOnly = false) => {
     const ends = [...holds].filter(([, h]) => !tacOnly || h.tac).map(([id]) => id);
     if (!ends.length) return;
-    for (const id of ends) { passed.add(id); holds.delete(id); }
+    for (const id of ends) {
+      passed.add(id);
+      holds.delete(id);
+    }
     coopSendNow('pause', { go: 1, ...(tacOnly ? { t: 1 } : {}) });
     letGo();
   };
@@ -37,7 +40,10 @@ export function createCoopPlay({ say = () => {}, room = () => null, homesChanged
       if (d.t) releaseTactical();
       else if (localPauseHeld()) releaseLocalPause();
       const ends = [...holds].filter(([, h]) => !d.t || h.tac).map(([h]) => h);
-      for (const h of ends) { if (h !== id) passed.add(h); holds.delete(h); }
+      for (const h of ends) {
+        if (h !== id) passed.add(h);
+        holds.delete(h);
+      }
       if (ends.length) letGo();
       return;
     }
@@ -49,7 +55,10 @@ export function createCoopPlay({ say = () => {}, room = () => null, homesChanged
     if (passed.has(id)) return;
     const fresh = !holds.has(id);
     const tac = !!d.t;
-    if (holds.get(id)?.tac && !tac) { holds.delete(id); letGo(); }   // out of the tactical pause into their menu
+    if (holds.get(id)?.tac && !tac) {
+      holds.delete(id);
+      letGo();
+    }   // out of the tactical pause into their menu
     holds.set(id, { at: performance.now(), tac });
     setRemotePauseHold(true);
     if (!fresh) return;
@@ -63,14 +72,25 @@ export function createCoopPlay({ say = () => {}, room = () => null, homesChanged
     if (!coopStale()) staleAt = null;
     else {
       staleAt ??= now;
-      if (now - staleAt > (STALE_MS[warned] ?? Infinity)) { warned++; say('The host has an older version of the game than yours. Update the game on the host phone.'); }
+      if (now - staleAt > (STALE_MS[warned] ?? Infinity)) {
+        warned++;
+        say('The host has an older version of the game than yours. Update the game on the host phone.');
+      }
     }
     const on = coopOn();
     let lapsed = false;
-    for (const [id, h] of holds) if (!on || !coopHas(id) || now - h.at > PAUSE_LAPSE_MS) { holds.delete(id); lapsed = true; }
+    for (const [id, h] of holds) {
+      if (!on || !coopHas(id) || now - h.at > PAUSE_LAPSE_MS) {
+        holds.delete(id);
+        lapsed = true;
+      }
+    }
     for (const id of passed) if (!coopHas(id)) passed.delete(id);
     if (lapsed) letGo();
-    if (!on) { mineWas = false; return; }
+    if (!on) {
+      mineWas = false;
+      return;
+    }
     if (takeResumeWish()) pressOn();
     // a friend's tactical pause is mine to use as well: the same bar, the same enemies to mark and look over
     if (!mineWas && !isTacticalPaused() && !localPauseHeld() && !windowUp() && [...holds.values()].some((h) => h.tac)) enterTacticalPause({ mirror: true });
@@ -89,21 +109,35 @@ export function createCoopPlay({ say = () => {}, room = () => null, homesChanged
   }
 
   // ── the slowed moment ──
-  onSlowMo((s) => { if (coopOn() && room()) coopSendNow('slow', { ...s, r: room() }); });
-  coopOnWord('slow', (_id, s) => { if (s?.r && s.r === room()) applySharedSlowMo(s); });
+  onSlowMo((s) => {
+    if (coopOn() && room()) coopSendNow('slow', { ...s, r: room() });
+  });
+  coopOnWord('slow', (_id, s) => {
+    if (s?.r && s.r === room()) applySharedSlowMo(s);
+  });
 
   // ── the homes ──
   let homesAt = -Infinity, listWas = '';
   const said = new Map();
-  coopOnJoin(() => { said.clear(); listWas = ''; });
-  coopOnWord('home', (id, h) => { if (takeFriendHome(id, h)) homesChanged(); });
-  coopOnWord('homes', (id, keys) => { if (Array.isArray(keys) && dropFriendHomesBut(id, keys)) homesChanged(); });
+  coopOnJoin(() => {
+    said.clear();
+    listWas = '';
+  });
+  coopOnWord('home', (id, h) => {
+    if (takeFriendHome(id, h)) homesChanged();
+  });
+  coopOnWord('homes', (id, keys) => {
+    if (Array.isArray(keys) && dropFriendHomesBut(id, keys)) homesChanged();
+  });
   function homesFrame(now) {
     if (!coopOn() || now - homesAt < HOMES_MS || !coopPeers().length) return;
     homesAt = now;
     const mine = sharedHomes();
     const list = mine.map((h) => `${h.mapId}:${h.buildingKey}`);
-    if (list.join() !== listWas) { listWas = list.join(); coopSend('homes', list); }
+    if (list.join() !== listWas) {
+      listWas = list.join();
+      coopSend('homes', list);
+    }
     for (const h of mine) {
       const key = `${h.mapId}:${h.buildingKey}`;
       const text = JSON.stringify(h);

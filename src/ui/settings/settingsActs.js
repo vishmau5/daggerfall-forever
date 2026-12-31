@@ -16,8 +16,13 @@ export function tabActs(/** @type {string} */ id, doc = document, press = send) 
   box.className = 'opt-acts';
   for (const [act, label] of acts) {
     const b = doc.createElement('button');
-    b.type = 'button'; b.className = 'act'; b.textContent = label;
-    b.onclick = (/** @type {Event} */ e) => { e.stopPropagation(); if (!press(act)) b.textContent = t('dff.make.loadFirst', 'Load a game first'); };
+    b.type = 'button';
+    b.className = 'act';
+    b.textContent = label;
+    b.onclick = (/** @type {Event} */ e) => {
+      e.stopPropagation();
+      if (!press(act)) b.textContent = t('dff.make.loadFirst', 'Load a game first');
+    };
     box.append(b);
   }
   return box;
