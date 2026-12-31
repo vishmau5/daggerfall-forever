@@ -166,7 +166,7 @@ import { characterRelations } from '../systems/livingWorld/regardClock.js';   //
 import { friendCards } from '../systems/livingWorld/friendWord.js';   // AUDIT FB1021d RO-4: a friend made, named for the HUD
 import { firstNameOf } from '../systems/livingWorld/lines.js';
 import { mintResident } from '../systems/livingWorld/census.js';   // LW4: a newcomer to a place the road emptied (LW3's travellers: scenes/livingWorld/livingTrips.js)
-import { roomMs } from '../systems/frameRoom.js';   // FRAME-ROOM
+import { roomMs, meadowReach } from '../systems/frameRoom.js';   // FRAME-ROOM
 import { townTrips, townTripsSteps, visitorsOf as tripVisitorsOf, awayOf as tripAwayOf, placeCycle, setsOut, newsOf, paceScale, NEWS_DAYS, diversAt, cycleOf, handsOn, divesIn, TRIP_REACH_PX } from '../systems/livingWorld/trips.js';   // LW3: the roads, pure; LW4: the places' cycles, the town's news; LW7: a townsperson's cycle, a trip's hand deaths
 import { placeAt, turnKey } from '../systems/livingWorld/lives.js';   // LW4: who holds a traveller's place
 import { peoplePage, residentOfId, regardBadge } from '../systems/livingWorld/people.js';   // LW7c: the chronicle's People page; AUDIT FB1010 C1: a betrothed as the census mints them
@@ -40201,9 +40201,10 @@ const _grassEyeScratch = new Float32Array(3);
       meterFor(renderer.gl)?.mark('grass');   // GRASS2
       const _grassEye = _grassEyeScratch;
       _grassEye[0] = cam.pos[0]; _grassEye[1] = cam.pos[1]; _grassEye[2] = cam.pos[2];
-      const _grassVis = !labGrass.prepareVisible || labGrass.prepareVisible(proj, view, _grassEye, LAB_GRASS.range);
+      const _meadow = meadowReach(dt);   // BALANCED-30: the meadow draws in while the phone is behind
+      const _grassVis = !labGrass.prepareVisible || labGrass.prepareVisible(proj, view, _grassEye, _meadow * LAB_GRASS.range);
       const _jungleR = jungleFloor?.renderer ?? null;
-      const _jungleVis = !!(_jungleR && (!_jungleR.prepareVisible || _jungleR.prepareVisible(proj, view, _grassEye, LAB_GRASS.range)));
+      const _jungleVis = !!(_jungleR && (!_jungleR.prepareVisible || _jungleR.prepareVisible(proj, view, _grassEye, _meadow * LAB_GRASS.range)));
       if (_grassVis || _jungleVis) {
         renderer.snapshotAoDepth();   // GRASS-LIT: the AO reads the world without the field (render/airPass.js snapshotAoDepth)
         labGrass.draw(proj, view, _grassEye, windClock,
@@ -40225,7 +40226,7 @@ const _grassEyeScratch = new Float32Array(3);
           // grass decodes them under the lane, as the rest)
           points: renderer._pointLights, pointColors: renderer._pointColorData(renderer._pointLights.length >> 2, true) },
         { dir: wd.dir, speed: wd.slider * wd.gust, windV: wd.windV, sway: floraSwayOn() && wd.on },   // AUDIT MEADOW1: the trees' sway switch - the meadow sways while they do
-        LAB_GRASS.range, getPref('grassStyle'));   // GRASS-PX: the row's word, read live - the style is a uniform, so it flips without a reload
+        _meadow * LAB_GRASS.range, getPref('grassStyle'));   // GRASS-PX: the row's word, read live - the style is a uniform, so it flips without a reload
         jungleFloor?.drawBeside(labGrass);   // BANTHA2: the jungle's floor, under the meadow's light and wind
       }
       // GRASS2: the field had been inside the WORLD's span, which is the
