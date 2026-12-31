@@ -3427,7 +3427,7 @@ function portRowsControls() {
   out.push(prefRow('padCursorAssist', 'Controller cursor assist',
     'Eases the controller\u2019s menu cursor onto buttons.'));
   out.push(prefRow('dodgeTap', 'Double-tap to dodge',   // BF-DODGE
-    'Tapping a direction twice quickly makes a short dodge. Off stops dodges.'));
+    'Tapping a direction twice quickly makes a short dodge. Off leaves dodging to its own key or button.'));
   out.push(prefRow('bodyWeight', 'Weighted bodies',   // BODY-WEIGHT
     'Enemies flinch, stagger and are knocked down by the weight of your blow, and kneel before they die. Running or falling into a blow hits harder. Needs Combat feel on.'));
   out.push(prefRow('bfDeathFall', 'Enemies fall when slain',   // BF-COMBAT1

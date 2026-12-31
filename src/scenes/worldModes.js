@@ -542,6 +542,7 @@ import { adoptLight } from '../render/lightId.js';   // LIGHT-ID: a tinted copy 
 import { createQuestClickFirst, clickHeardByQuest } from './quest/questClickFirst.js';   // QUEST-WORDS-FIRST: a quest's words and reward before the NPC's door
 import { ownerFoes } from './ownerCatchUp.js';   // HOST-CLOCK: a building's two pools through the page's one catch-up (OWNER-CLOCK's parity)
 import { windowHoldsDungeon } from './windowWorld.js';   // RPT1026-FIGHTS (WINDOW-ONLINE): online a window holds no dungeon while I live under it
+import { menusRunning } from '../systems/menusRun.js';   // MENUS RUN
 import { getTempleServiceAccessibility, isSoulGemPurchaseAllowed, evaluateHousePurchaseReputation } from '../systems/living/reputationConsequences.js';
 let _charT0 = (typeof performance !== 'undefined' ? performance.now() : 0);
 let _charAnimMode = 'idle'; // in-engine character animation: idle | walk | off (window.__anim)
@@ -11150,6 +11151,7 @@ let _lastInteriorNecroAlertMs = 0;
     const overlayHeld = !!host.staffTeleportHeld?.() || isTacticalSimPaused() || !!townTalk?.overlayActive ||
       (mode === 'interior' && interiorPaused()) ||
       (mode === 'dungeon' && !!dungeonCtx?.uiOverlayActive);
+    const clockHeld = overlayHeld && !(menusRunning() && playerEntity.health > 0 && !isTacticalSimPaused() && !host.staffTeleportHeld?.());   // MENUS RUN
     // QUEST-POPUP-PAUSE (2026-09-26, Mac: "Pause them offline"): the interior pools keep WINFOE1's clock under a
     // window - except, offline, under a quest box on top (the host's own read, world.js _questBoxHoldsFoes).
     const foeDt = ((host.questBoxHoldsFoes?.() || isTacticalSimPaused()) ? 0 : dt) * combatSimScale();
@@ -11380,6 +11382,8 @@ let _lastInteriorNecroAlertMs = 0;
       // AUDIT 18: and the interior owed the same world clock the exterior
       // and dungeon hosts run - inside a building, effects, diseases,
       // poisons, fatigue and skill advancement had all stopped.
+      const menuDt = clockHeld ? 0 : dt;
+      if (overlayHeld && !clockHeld) interiorTicker.tick(menuDt, { standing: true });   // MENUS RUN
       if (!overlayHeld) interiorTicker.tick(dt, {
         running: player.isRunning && !player.standing,   // AUDIT 23 (entity-2)
         standing: !!player.standing,   // FATIGUE-IDLE: standing still on the ground pays no minute's band (worldTick.js)
@@ -11443,13 +11447,13 @@ let _lastInteriorNecroAlertMs = 0;
       : null;
     if (gambitLeanNow) cam.pos = gambitLeanNow.eye;
     const lookFwd = gambitLeanNow?.fwd ?? fwd;
-    stepCombatTime(dt, { paused: overlayHeld });
+    stepCombatTime(dt, { paused: clockHeld });
     stepCombatStamina(dt, {
       entity: playerEntity,
-      paused: overlayHeld || !!playerEntity.isResting || !!playerEntity.isLoitering,
+      paused: clockHeld || !!playerEntity.isResting || !!playerEntity.isLoitering,
       inCombat: (mode === 'dungeon' ? !!dungeonCtx?.enemiesNearby?.() : interiorEnemiesNearby()) || playerHarmedWithin(TACTICAL_CONSUME_HARM_TAIL_MS),
       blocking: isPlayerBlocking(),
-      sprinting: !!player.isRunning && !player.riding && !player.standing,
+      sprinting: !overlayHeld && !!player.isRunning && !player.riding && !player.standing,
       standing: !!player.standing,
       climbing: !!player.climb?.isClimbing,
       swimming: !!(player?.swimming || player?.isPlayerSwimming),
@@ -11457,7 +11461,7 @@ let _lastInteriorNecroAlertMs = 0;
       riding: !!player.riding,
       isWerewolf: isEntityTransformedWerecreature(playerEntity),
       timeScale: 1,
-      nowMin: worldMinutes(),
+      nowMin: ownMinutes(),   // LAN STAMINA: hunger, thirst and sleep are on the character's own clock, never the host's
       onSwimExhausted: () => (mode === 'dungeon' ? dungeonCtx?.onSwimExhausted?.() : onExhaustedInterior()),
     });
     stepTacticalConsume(dt, {
@@ -11866,7 +11870,7 @@ let _lastInteriorNecroAlertMs = 0;
     // world.js's, sourced from this host's own motor and pool.
     // (#64): and the fifth is the PLAYER's shaft, which no non-dungeon
     // host resolved at all.
-    const interiorSimDt = (overlayHeld || isTacticalSimPaused()) ? 0 : dt * combatSimScale();
+    const interiorSimDt = (clockHeld || isTacticalSimPaused()) ? 0 : dt * combatSimScale();
     interiorArrows.update(interiorSimDt, {
       playerFeet: player.pos,
       playerHeight: player.height,   // ROAD-H tail (review): the contact is the LIVE capsule (crouch 0.9, ride 2.6) - the THIRD ArrowFlight host, which the lane's outdoor pair got and this one did not
@@ -12083,7 +12087,7 @@ let _lastInteriorNecroAlertMs = 0;
       // M2: the armed click's cast + missile flight, on the interior's
       // own collider (the engine's mode-aware raycast reads it).
       magic.firePending([...cam.pos], eyeDir(), overlayHeld);   // AUDIT SPELL-HAND L4-6: a kept press never leaves under a window
-      magic.update(overlayHeld ? 0 : dt * combatSimScale(), player.pos, eyeDir(), player.height, player.feetAt());   // X11: the candle hangs off the look direction; DISC13-A off the render feet
+      magic.update(clockHeld ? 0 : dt * combatSimScale(), player.pos, eyeDir(), player.height, player.feetAt());   // X11: the candle hangs off the look direction; DISC13-A off the render feet
       if (magic.batches().length) renderer.drawBillboards(magic.batches(), camRight, UP_Y);
     }
     // LM1: the transformed move-sound loop, in this host's INTERIOR

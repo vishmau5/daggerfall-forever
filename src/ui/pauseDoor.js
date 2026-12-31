@@ -51,6 +51,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { noteMenuPause } from '../player/tacticalPause.js';   // CO-OP
+import { noteRunningMenu } from '../systems/menusRun.js';   // MENUS RUN
 import { isEnhanced } from '../systems/uiSkin.js';
 import { mountEnhancedChunk } from './enhanced/enhancedChunk.js';   // MENU1: the one lazy-chunk door
 import { growthPageAt } from './growth/growthPages.js';   // GROWTH1: the Growth tab's pages, on either skin (a leaf: the tab is the menu chunk's)
@@ -208,7 +209,7 @@ let _pauseShown = null;
 export const pauseFlowShowing = () => !!_pauseShown && !_pauseShown.done;
 /** AUDIT TUT1: every pause window this door raises is the one shown - the classic window's Controls detour to the
  *  enhanced Settings and its Resume back to a fresh classic window open theirs without passing openPauseFlow. */
-const shown = (win) => { if (win) _pauseShown = win; return win; };
+const shown = (win) => { if (win) { _pauseShown = win; noteRunningMenu(win); } return win; };
 /** AUDIT TUT1: the classic window, kept wherever it is opened from - the door, and the fresh one the Settings detour's
  *  Resume opens again (classicPauseWithSettings's `again`). */
 const openClassicPauseFlow = (show, hooks) => shown(openClassicPauseWindow(show, hooks));

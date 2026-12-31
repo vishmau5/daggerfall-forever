@@ -1323,6 +1323,20 @@ export const FEATURES = Object.freeze([
     }),
   }),
   Object.freeze({
+    id: 'menus-pause',
+    group: 'interface',
+    get title() { return t('features.menusPause.title', 'Menus stop the game'); },
+    get note() { return t('features.menusPause.note', 'Off: time, hunger, stamina and enemies go on while the menu, the settings or a page from the quick dial is open, alone and on a LAN. On: they stop, and on a LAN one player\'s menu stops it for everyone. Talking, shops and quests always stop it.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({
+      store: 'prefs',
+      key: 'menusPause',
+      initial: false,
+      online: 'player',
+    }),
+  }),
+  Object.freeze({
     id: 'modern-mouse-combat',
     group: 'combat',
     get title() { return t('features.modernMouseCombat.title', 'Modern mouse combat'); },

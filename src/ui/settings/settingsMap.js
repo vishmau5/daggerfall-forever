@@ -180,6 +180,7 @@ export const CATEGORIES = Object.freeze([
   ]),
   tab('gameplay', 'Gameplay', [
     sec('general', 'General', [
+      'feat:menus-pause',
       'Enhancements/LoiterLimitInHours',
       'Controls/InstantRepairs',
       'Controls/AllowMagicRepairs',

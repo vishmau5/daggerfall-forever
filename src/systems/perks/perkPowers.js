@@ -225,7 +225,7 @@ export function stepPerks(/** @type {any} */ e, /** @type {any} */ pw, /** @type
   stepBleeds();
   if (!localPlayer(e) || !perksOn()) return;
   const level = Number(e.level) || 0;
-  if (_s.level && level > _s.level) { const n = pointsLeft(e); if (n) hudText(t('dff.perk.new', 'You have {n} perk points. Open Perks from the Tools menu.', { n })); }
+  if (_s.level && level > _s.level) { const n = pointsLeft(e); if (n) hudText(globalThis.document?.documentElement?.classList?.contains('dff-pcplay') ? t('dff.perk.newPc', 'You have {n} perk points. Open Perks from the action menu.', { n }) : t('dff.perk.new', 'You have {n} perk points. Open Perks from the Tools menu.', { n })); }
   _s.level = level;
 }
 /** Clear transient runtime combat references (lastFoe, bleeds, cooldowns) on save load / quick-load. */
