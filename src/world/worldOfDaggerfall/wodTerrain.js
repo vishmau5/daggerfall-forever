@@ -10,11 +10,7 @@ import { modSetting } from '../../systems/modSettings.js';
 const IN_BROWSER = typeof window !== 'undefined';
 const HEIGHTS_URL = IN_BROWSER ? Object.values(import.meta.glob('../../../vendor/wod-terrain/woods-heights.bin', { eager: true, query: '?url', import: 'default' }))[0] : null;
 export const wodTerrainOn = () => {
-  try {
-    return !!modSetting('world-of-daggerfall', 'Enabled') && modSetting('world-of-daggerfall', 'Terrain') !== false;
-  } catch {
-    return false;
-  }
+  try { return !!modSetting('world-of-daggerfall', 'Enabled') && modSetting('world-of-daggerfall', 'Terrain') !== false; } catch { return false; }
 };
 
 /** Lay the map over a WoodsFile's heightmap (pure over the bytes; the tests hand them in). Answers whether it did. */

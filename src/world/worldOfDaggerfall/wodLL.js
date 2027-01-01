@@ -15,10 +15,7 @@ export const LL_ENEMY_BASE = 1000;
 export function llRect(tx, ty, prefab, rotDeg, scale, overflow = false) {
   const r = (rotDeg * Math.PI) / 180;
   let c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r));
-  if (c < 0.01) c = 0;
-  if (s < 0.01) s = 0;
-  if (Math.abs(c - 1) < 0.01) c = 1;
-  if (Math.abs(s - 1) < 0.01) s = 1;
+  if (c < 0.01) c = 0; if (s < 0.01) s = 0; if (Math.abs(c - 1) < 0.01) c = 1; if (Math.abs(s - 1) < 0.01) s = 1;
   const w = Math.ceil(c * scale * prefab.width + s * scale * prefab.height);
   const h = Math.ceil(s * scale * prefab.width + c * scale * prefab.height);
   const hw = (w + 1) >> 1, hh = (h + 1) >> 1;
@@ -32,10 +29,7 @@ export function llRect(tx, ty, prefab, rotDeg, scale, overflow = false) {
 }
 
 /** Quaternion.Euler(0, deg, 0). */
-export const quatY = (deg) => {
-  const h = (deg * Math.PI) / 360;
-  return { x: 0, y: Math.sin(h), z: 0, w: Math.cos(h) };
-};
+export const quatY = (deg) => { const h = (deg * Math.PI) / 360; return { x: 0, y: Math.sin(h), z: 0, w: Math.cos(h) }; };
 const qmul = (a, b) => ({
   w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z,
   x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
@@ -91,11 +85,7 @@ export function llClassify(obj, classifyObject, spawnTypes) {
 export function llGroundAverage(samples, rect, sink, hDim = 129) {
   let n = 0, sum = 0, lo = Infinity;
   for (let x = rect.x; x <= rect.x + rect.width; x++) for (let y = rect.y; y <= rect.y + rect.height; y++) {
-    const v = samples[x * hDim + y];
-    if (!Number.isFinite(v)) continue;
-    sum += v;
-    n++;
-    if (v < lo) lo = v;
+    const v = samples[x * hDim + y]; if (!Number.isFinite(v)) continue; sum += v; n++; if (v < lo) lo = v;
   }
   if (!n) return 0;
   const mean = sum / n;
@@ -107,12 +97,7 @@ export function llGroundAverage(samples, rect, sink, hDim = 129) {
  *  mat4.js). No ground plane, no doors: a block out here is scenery, as Location Loader's is. */
 export function llExpandRmb(block, obj, pos, pickIndex, out, natureArchive, deps) {
   if (!block?.rmbBlock) return;
-  let lay;
-  try {
-    lay = deps.layoutRmbBlock(block, { enhanced: true, windmills: false });
-  } catch {
-    return;
-  }
+  let lay; try { lay = deps.layoutRmbBlock(block, { enhanced: true, windmills: false }); } catch { return; }
   const M = deps.objectMatrix(pos, obj.rot, obj.scale);
   for (const m of lay.models) {
     const id = Number(m.modelIdNum ?? m.modelId);
@@ -120,11 +105,7 @@ export function llExpandRmb(block, obj, pos, pickIndex, out, natureArchive, deps
     out.models.push({ modelId: id, matrix: deps.multiply(M, m.matrix), normalMatrix: null, objectID: obj.objectID, pick: pickIndex });
   }
   let flats = [];
-  try {
-    flats = deps.collectBlockFlats(block, natureArchive);
-  } catch {
-    flats = [];
-  }
+  try { flats = deps.collectBlockFlats(block, natureArchive); } catch { flats = []; }
   for (const f of flats) {
     if (f.editor || f.archive === 199) continue;
     const p = rotate(obj.rot, [f.x * obj.scale.x, f.y * obj.scale.y, f.z * obj.scale.z]);
