@@ -82,10 +82,14 @@ test('COMMAND: with nobody along the bar offers only who may come; in a battle i
   assert.deepEqual(menActs({ ...m, offer: null, battle: { friends: 9, foes: 8 } }).map((a) => a.id), ['men:follow', 'men:hold', 'men:go', 'men:charge', 'men:back', 'men:form']);
   assert.deepEqual(menActs(null), []);
 });
-test('COMMAND: Build stands in the System list and the other modes on the Actions tab, and each starts something the world knows', () => {
-  const ids = [...SYSTEM_PANES, ...ACTION_PANES].map(([id]) => id);
-  for (const [id, act] of Object.entries(SYSTEM_MODES)) { assert.ok(ids.includes(id), id); if (act.startsWith('mode:')) assert.ok(MODES.includes(act.slice(5)), act); }
+test('COMMAND: Build stands in the System list, squad and gambits on the Town tab, the other modes on the Mode button, and each starts something the world knows', () => {
+  for (const act of Object.values(SYSTEM_MODES)) { if (act.startsWith('mode:')) assert.ok(MODES.includes(act.slice(5)), act); }
   const world = readFileSync(new URL('../../../src/scenes/world.js', import.meta.url), 'utf8');
+  const at = world.indexOf('const ringMode = () => {'); assert.ok(at > 0);
+  const ring = [...(/ring = \[([^\]]*)\]/.exec(world.slice(at, at + 900))?.[1] ?? '').matchAll(/'(\w+)'/g)].map((m) => m[1]);
+  assert.deepEqual(ring, ['tactical', 'command', 'dwemer']); assert.match(world, /cycleMode: \(\) => ringMode\(\)/);
+  const ids = [...SYSTEM_PANES, ...ACTION_PANES].map(([id]) => id);
+  for (const id of Object.keys(SYSTEM_MODES)) assert.equal(ids.filter((x) => x === id).length + ring.filter((x) => x === id).length, 1, `${id}: one place, and only one`);
   assert.match(world, /act === 'command'/); assert.match(world, /act\.startsWith\('mode:'\)\) setInteractionMode/);
 });
 test('COMMAND: on the arrows and A X B Y, one command a button; the rest keep their own work', () => {
