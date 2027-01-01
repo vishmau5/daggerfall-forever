@@ -589,6 +589,17 @@ public class MainActivity extends Activity {
             } catch (RuntimeException e) { return 0; }
         }
 
+        /** Android's forecast of its own throttling in ten seconds: 1 is severe. -1 before Android 11, or not known. */
+        @JavascriptInterface
+        public float thermalHeadroom() {
+            if (Build.VERSION.SDK_INT < 30) return -1f;
+            try {
+                android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+                float h = pm == null ? -1f : pm.getThermalHeadroom(10);
+                return Float.isNaN(h) ? -1f : h;
+            } catch (RuntimeException e) { return -1f; }
+        }
+
         @JavascriptInterface
         public boolean charging() {
             Intent i = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));

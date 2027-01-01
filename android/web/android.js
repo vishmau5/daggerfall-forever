@@ -218,7 +218,7 @@
   var COOL_PREFS = {
     renderScale: 0.75, landViewDistance: 2, grassDensity: null, grassStyle: null,
     waterQuality: 'simple', wetWorld: 'off', waterCaustics: false,
-    coloredAo: false, playerLightShadows: 'off', sunContactShadows: true,
+    coloredAo: false, playerLightShadows: 'off', sunContactShadows: false,
     dualKawaseBloom: false, filmicGrading: true, fxaa: false,
     casSharpening: true, atmosphericFog: 'sun', foliageBacklight: true,
     moddedLighting: 'off', cloudQuality: 'lo', realWindows: 'rooms',
@@ -328,7 +328,7 @@
   if (getItem('dff.android.px101') !== '1') {
     var on = currentPreset();
     if (on === 'cool' || on === 'balanced') {
-      var p1 = load(PREFS); p1.characterShading = true; p1.sunContactShadows = true;
+      var p1 = load(PREFS); p1.characterShading = true;   // EVEN-COOL: no contact shadows here - this step put back on what Cool leaves off
       if (on === 'balanced' && parseFloat(getItem('dff.android.dpr')) === 1.25) p1.renderScale = 1;
       save(PREFS, p1); setItem('dff.android.dpr', '1');
     }
@@ -336,6 +336,11 @@
   }
   // BALANCED-30: a phone already on Balanced takes the new one once.
   if (getItem('dff.android.balanced30') !== '1') { if (currentPreset() === 'balanced') applyPreset('balanced'); setItem('dff.android.balanced30', '1'); }
+  // EVEN-COOL: a phone already on Cool had them switched on by the step above; off once (the game's own switch stands after).
+  if (getItem('dff.android.evenCool') !== '1') {
+    if (currentPreset() === 'cool') { var pc = load(PREFS); pc.sunContactShadows = false; save(PREFS, pc); }
+    setItem('dff.android.evenCool', '1');
+  }
   // STEADY-30: a fixed 30 frames a second, set once over whatever stood before (the settings and the Heat panel still change it).
   if (getItem('dff.android.steady30') !== '1') {
     var s30 = load(SETTINGS); s30.Video = s30.Video || {}; s30.Video.TargetFrameRate = '30'; save(SETTINGS, s30);
@@ -410,7 +415,12 @@
   // AUTO-SMOOTH: in steps. Warm (37 C) draws a smaller picture at the full frame rate; only hot (40 C, or Android's own word that
   // the phone is being held back) lowers the frame rate, and very hot (43 C) lowers it again.
   // STEADY-30 (you asked for a fixed 30): a hot phone keeps its 30 frames a second and draws a smaller picture instead (governor.floor, below).
-  var WARM_C = 37, HOT_C = 40, HOT_FPS = 25, VERY_HOT_C = 43, VERY_HOT_FPS = 20, COOLED_C = 38;
+  // EVEN-COOL: 25 frames do not divide a 60 Hz screen - they came 33 and 50 ms apart by turns, which the eye takes for stutter. Hot
+  // is an even 30 with effects and picture given up (reliefNow, governor.floor); very hot, from 42 C, an even 20.
+  var WARM_C = 37, HOT_C = 40, HOT_FPS = 30, VERY_HOT_C = 42, VERY_HOT_FPS = 20, COOLED_C = 38;
+  // Android 11's forecast of its own throttling, ten seconds ahead (1: held back hard; -1: not known). The battery warms minutes
+  // after the chip, so this gives effects up before the frames go.
+  var WARM_ROOM = 0.85, HOT_ROOM = 0.95, headroom = -1;
   var warm = false;
   var veryHot = false;
   if (getItem('dff.android.autocoolV93') !== '1') { setItem('dff.android.autocool', '1'); setItem('dff.android.autocoolV93', '1'); }   // update 93: switched back on once
@@ -425,9 +435,11 @@
     if (!b) return;
     try { tempC = Number(b.batteryTemp()); charging = !!b.charging(); } catch (e) { return; }
     var held = 0; try { held = typeof b.thermalStatus === 'function' ? Number(b.thermalStatus()) || 0 : 0; } catch (e) { }   // Android 10: 2 moderate, 3 severe
-    if (!(tempC > 0) && !held) return;
-    warm = warm ? tempC > WARM_C - 2 || held >= 1 : tempC >= WARM_C || held >= 1;
-    hot = hot ? tempC > COOLED_C || held >= 2 : tempC >= HOT_C || held >= 2;
+    headroom = -1; try { if (typeof b.thermalHeadroom === 'function') headroom = Number(b.thermalHeadroom()); } catch (e) { }
+    if (!(headroom >= 0)) headroom = -1;
+    if (!(tempC > 0) && !held && headroom < 0) return;
+    warm = warm ? tempC > WARM_C - 2 || held >= 1 || headroom > WARM_ROOM - 0.05 : tempC >= WARM_C || held >= 1 || headroom >= WARM_ROOM;
+    hot = hot ? tempC > COOLED_C || held >= 2 || headroom > HOT_ROOM - 0.05 : tempC >= HOT_C || held >= 2 || headroom >= HOT_ROOM;
     veryHot = veryHot ? tempC > HOT_C || held >= 3 : tempC >= VERY_HOT_C || held >= 3;
     tooHot = held30 && (tooHot ? tempC > VERY_HOT_C || held >= 4 : tempC >= TOO_HOT_C || held >= 4);   // Android 10: 4 critical
   }
@@ -447,7 +459,7 @@
     if (androidCap > 0) c = c > 0 ? Math.min(c, androidCap) : androidCap;
     if (autoCool && hot && !held30) c = c > 0 ? Math.min(c, HOT_FPS) : HOT_FPS;
     if (autoCool && veryHot && !held30) c = c > 0 ? Math.min(c, VERY_HOT_FPS) : VERY_HOT_FPS;
-    if (tooHot) c = c > 0 ? Math.min(c, HOT_FPS) : HOT_FPS;   // BALANCED-30: the phone's own safety, whatever is held
+    if (tooHot) c = c > 0 ? Math.min(c, VERY_HOT_FPS) : VERY_HOT_FPS;   // BALANCED-30: the phone's own safety, whatever is held
     if (isMenuIdle(now)) c = c > 0 ? Math.min(c, MENU_IDLE_FPS) : MENU_IDLE_FPS;
     return c;
   }
@@ -694,7 +706,8 @@
     };
   }
   var relief = makeRelief();
-  function reliefNow() { return held30 ? relief.step(!autoCool ? 0 : veryHot ? 3 : hot ? 2 : warm ? 1 : 0) : 0; }
+  // EVEN-COOL: warmth takes effects in every preset; late frames only in Balanced (the others draw a smaller picture for those).
+  function reliefNow() { var heat = !autoCool ? 0 : veryHot ? 3 : hot ? 2 : warm ? 1 : 0; return held30 ? relief.step(heat) : heat; }
   var autoSmooth = getItem('dff.android.autosmooth') !== '0';
   var governor = makeGovernor();
   var gov = { t: 0, frames: 0, worst: 0, cpu: 0 };
@@ -713,7 +726,7 @@
     globalThis.__dffRelief = reliefNow();
     if (held30) { globalThis.__dffAutoScale = 1; globalThis.__dffBusy = globalThis.__dffRelief >= 2; return; }   // BALANCED-30: the picture stays whole
     globalThis.__dffAutoScale = autoSmooth ? governor.scale() : autoCool && hot ? PICTURE_STEPS[1] : 1;
-    globalThis.__dffBusy = autoSmooth && governor.busy();
+    globalThis.__dffBusy = (autoSmooth && governor.busy()) || globalThis.__dffRelief >= 2;
   }
   function governFrame(now, gap, work) {
     if (!inGameNow || menuUpNow) { gov.t = 0; return; }
@@ -721,7 +734,7 @@
     gov.frames++; gov.cpu += work; if (gap > gov.worst) gov.worst = gap;
     if (now - gov.t < 1500) return;
     var secs = (now - gov.t) / 1000, target = effectiveCap(now) || 60;
-    governor.floor(autoCool && hot ? 1 : 0);   // one small step, and only from 40 C: the picture at 88%
+    governor.floor(!autoCool ? 0 : veryHot ? 2 : hot ? 1 : 0);   // from 40 C the picture at 88%, from 42 C at 76%
     if (gov.worst < 400 && gov.frames / secs < target * 0.75) easeTill = now + 60000;   // EASE: the contact shadows rest a minute when frames run long
     globalThis.__dffEase = now < easeTill;
     if (gov.worst < 400 && held30) relief.window(gov.frames / secs, target);
@@ -739,6 +752,19 @@
   var pendingTimer = null;
   var last = 0, cameAt = 0;   // the slot the last frame is counted from, and when it came
   var framesThisSecond = 0, secondStart = 0, measuredFps = 0;
+  // ONE-CLOCK: the shell's own looks at the game (buttons, menus, the charge bar) ran on five timers, 28 wakings a second between
+  // the frames, so the processor never slept one out. They follow a drawn frame now; where none is drawn one slow timer asks.
+  var looks = [], LOOK_IDLE_MS = 300;
+  function everyMs(ms, fn) { looks.push({ ms: ms, fn: fn, at: 0 }); }
+  function runLooks(now) {
+    for (var i = 0; i < looks.length; i++) {
+      var l = looks[i];
+      if (now - l.at < l.ms - 4) continue;
+      l.at = now;
+      try { l.fn(); } catch (e) { setTimeout(function (err) { throw err; }, 0, e); }
+    }
+  }
+  setInterval(function () { var n = performance.now(); if (!document.hidden && n - cameAt >= LOOK_IDLE_MS) runLooks(n); }, LOOK_IDLE_MS);
 
   function armRaf() {
     pendingTimer = null;
@@ -815,6 +841,7 @@
     roomFrame(now, pdt);
     governFrame(now, sinceLast, pdt);
     if (glProbeOn) glProbeFrames++;
+    runLooks(now);
   }
   window.requestAnimationFrame = function (cb) {
     var id = nextId++;
@@ -828,7 +855,7 @@
     var idle = isMenuIdle();
     var parts = [measuredFps + ' fps' + (idle ? ' (menu idle)' : '')];
     if (tempC > 0) parts.push(tempC.toFixed(1) + ' C' + (hot && autoCool ? ' (cooling down)' : ''));
-    if (held30 && inGameNow && globalThis.__dffRelief) parts.push('effects step ' + globalThis.__dffRelief + ' of 3');
+    if (inGameNow && globalThis.__dffRelief) parts.push('effects step ' + globalThis.__dffRelief + ' of 3');
     if (autoSmooth && !held30 && inGameNow && governor.scale() < 1) parts.push('picture ' + Math.round(governor.scale() * 100) + '%');
     parts.push('pixels x' + (Math.round(usedDpr * 100) / 100));
     if (charging) parts.push('charging');
@@ -1594,6 +1621,11 @@
     '#dff-custom button.dff-walk{border-color:#7fa7c9;color:#cfe3f5}',
     '#dff-panel.open~#dff-custom{display:none}',
     'html.dff-zoomui #enhanced-menu,html.dff-zoomui #enhanced-pause{zoom:var(--dff-menu-z,1)}',
+    // WINDOW-FIT: drawn at their size, and given the height that frees: more rows at once (a length in a zoomed box is divided back)
+    '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui :is(.talk-shell .talk-panel,:is(.trade-shell,.sb-shell,.cr-shell,.tavern-shell,.merchant-shell,.rest-shell,.lvl-shell) .px-win){zoom:var(--dff-win-z,1)}' +
+    'html.dff-zoomui .talk-shell .talk-panel{width:min(1080px,calc(96vw / var(--dff-win-z,1)));height:calc((100dvh - 12px) / var(--dff-win-z,1))}' +
+    'html.dff-zoomui :is(.trade-shell,.sb-shell,.cr-shell) .px-win{width:min(960px,calc(96vw / var(--dff-win-z,1)));height:min(640px,calc(94dvh / var(--dff-win-z,1)))}' +
+    'html.dff-zoomui :is(.tavern-shell,.merchant-shell,.rest-shell,.lvl-shell) .px-win{max-height:calc(94dvh / var(--dff-win-z,1))}}',
     '#touch-ui .dftouch-btn.dff-modebtn{left:calc(env(safe-area-inset-left,0px) + 16px)!important;right:auto!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 16px)!important;font-size:12px!important;white-space:nowrap;overflow:hidden}',
     'html.dff-zoomui #enhanced-menu .px-home.px-title>.px-stage:not(.px-acctstage){padding-top:calc(var(--intro-doors-top,62dvh) / var(--dff-menu-z,1) + 6px)}',
     // DFF-HOME> the title screen on a phone: name on one line, the games in one row, the rest in a smaller row under
@@ -2207,7 +2239,13 @@
     return v >= 0.5 && v <= 1.2 ? v : null;
   }
   function menuSizeAuto() { return Math.max(0.6, Math.min(1, (window.innerHeight || 390) / 520)); }
+  // WINDOW-FIT: the windows of play - talk, trade, rest, tavern, spells, chronicle, level-up - kept a desk's size on a phone, as Menu
+  // size is the pause menu's alone. Auto: 85% on a phone 360 high, whole from 424; or the size set in Tools > Layout.
+  var WIN_SIZE_KEY = 'dff.android.winSize';
+  function winSizeSaved() { var v = parseFloat(localStorage.getItem(WIN_SIZE_KEY) || ''); return v >= 0.6 && v <= 1.3 ? v : null; }
+  function winSizeAuto() { return Math.max(0.85, Math.min(1, (window.innerHeight || 390) / 424)); }
   function applyMenuSize() {
+    document.documentElement.style.setProperty('--dff-win-z', String(Math.round((winSizeSaved() || winSizeAuto()) * 100) / 100));
     var z = menuSizeSaved() || menuSizeAuto();
     document.documentElement.style.setProperty('--dff-menu-z', String(Math.round(z * 100) / 100));
     document.documentElement.classList.add('dff-zoomui');
@@ -2867,7 +2905,7 @@
       toggleButton('Small textures', 'on: a quarter of the memory', 'off: restart to apply',
         function () { return getItem('dff.android.squeeze') !== '0'; },
         function () { remember('dff.android.squeeze', getItem('dff.android.squeeze') === '0' ? '1' : '0'); });
-      toggleButton('Auto cool-down', held30 ? 'on: fewer effects from ' + WARM_C + ' C' : 'on: picture at 88% from ' + HOT_C + ' C', 'off',
+      toggleButton('Auto cool-down', 'on: fewer effects from ' + WARM_C + ' C', 'off',
         function () { return autoCool; },
         function () { autoCool = !autoCool; remember('dff.android.autocool', autoCool ? '1' : '0'); });
       toggleButton('Show fps & temp', 'on screen', 'hidden',
@@ -3565,11 +3603,15 @@
         try { localStorage.setItem(MENU_SIZE_KEY, String(v)); } catch (e) { }
         applyMenuSize();
       });
+      slider('Windows', 0.6, 1.3, 0.05, winSizeSaved() || winSizeAuto(), pct, function (v) {
+        try { localStorage.setItem(WIN_SIZE_KEY, String(v)); } catch (e) { }
+        applyMenuSize();
+      });
       var autoBtn = document.createElement('button');
       autoBtn.type = 'button';
-      autoBtn.innerHTML = 'Menu size: auto<small>fit the screen</small>';
+      autoBtn.innerHTML = 'Menus & windows: auto<small>fit the screen</small>';
       autoBtn.addEventListener('click', function () {
-        try { localStorage.removeItem(MENU_SIZE_KEY); } catch (e) { }
+        try { localStorage.removeItem(MENU_SIZE_KEY); localStorage.removeItem(WIN_SIZE_KEY); } catch (e) { }
         applyMenuSize(); show('layout');
       });
       grid.appendChild(autoBtn);
@@ -5585,7 +5627,7 @@
     }
     applyIcons();
     refreshInGame();
-    setInterval(refreshInGame, 300);
+    everyMs(300, refreshInGame);
 
     // Magicka regeneration. The game only restores magicka by resting; this
     // adds a steady trickle. Every 2 s it reads magicka and tops it up through
@@ -5681,7 +5723,7 @@
         if (!show) Object.keys(held).forEach(function (c) { if (/^(Mouse.*|F14|F1[7-9]|F2[0-5])$/.test(c)) up(c); });
       }
     }
-    setInterval(refreshFight, 200);
+    everyMs(200, refreshFight);
 
     // Update 57: the weapon kit meter (Edge, Fury, Daze, Focus, Momentum, Seals) under the crosshair. Read 3 times a
     // second and written only when it changes, so it costs nothing while it shows nothing.
@@ -5690,7 +5732,7 @@
       'font:bold 12px sans-serif;color:#f0d890;text-shadow:0 0 3px #000,0 0 2px #000;white-space:nowrap;display:none';
     document.body.appendChild(kitStrip);
     var kitLast = '';
-    setInterval(function () {
+    everyMs(330, function () {
       if (document.hidden) return;
       var t = '';
       try { t = inGame && typeof window.__dffKitLine === 'function' ? window.__dffKitLine() || '' : ''; } catch (e) { t = ''; }
@@ -5698,7 +5740,7 @@
       kitLast = t;
       kitStrip.textContent = t;
       kitStrip.style.display = t ? '' : 'none';
-    }, 330);
+    });
 
     // Bunnyfall #33 live Android feedback: heavy-swing charge bar under crosshair, button glow,
     // dodge i-frame shimmer, and crisp haptic ticks at charge ready / full / dodge evade.
@@ -5717,7 +5759,7 @@
       PAD_BTNS.forEach(function (d) { if (padTarget(d[0]) === target && padEls[d[0]]) out.push(padEls[d[0]].b); });
       return out;
     }
-    setInterval(function () {
+    everyMs(60, function () {
       if (document.hidden || !inGame || menuUpNow) {
         if (bf33WasShown) { bf33WasShown = false; bf33LastCharge = ''; chargeEl.style.display = 'none'; }
         if (bf33PrevReady || bf33PrevFull) {
@@ -5768,7 +5810,7 @@
         try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) { }
       }
       bf33PrevEvaded = st.evaded;
-    }, 60);
+    });
   }
 
   if (document.readyState === 'loading') {

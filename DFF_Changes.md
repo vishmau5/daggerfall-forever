@@ -437,6 +437,9 @@
   - **No blur behind windows and buttons:** The Android layer drops `backdrop-filter` (the Spire fall's drain aside), which the phone redrew over the live 3D picture each frame. Darker grounds stand in for it.
   - **Card tables & lockpicking:** Every on-screen control, the move stick and the chat buttons hide while a card game or the lock window is up, and a finger on the table never moves the player (a step stood them up and gave up the stake). Lockpicking is no longer slowed to a menu's frame rate. On a phone held sideways, the Hold'em, Rummy and Iliac Hand panels use the screen's width and keep their buttons at the foot.
   - **Touch targets:** Tool tabs, layout bar, pop-up boxes and the Mystic Arts close button are 40-44 px tall.
+  - **Even cool-down (`EVEN-COOL`):** Warmth takes effects in every preset (meadow reach, leaf glow, sharpening, far shadows, new enemies), not in Balanced alone. Other presets hold an even 30 fps when hot (40 C) and 20 when very hot (42 C), never 25, which a 60 Hz screen shows unevenly; Balanced keeps its 30 until 46 C. Android 11+'s own throttling forecast (`getThermalHeadroom`) starts it before the battery is warm.
+  - **One clock (`ONE-CLOCK`):** The shell's polling follows drawn frames instead of five timers, so the processor can sleep between them.
+  - **Window size (`WINDOW-FIT`):** Talk, trade, rest, tavern, spells, chronicle and level-up windows are fitted to a phone's height; `Tools > Layout > Windows` sets it from 60% to 130%.
 - **Key Modules:** `android/web/android.js`, `src/ui/card/cardPanelKit.js`, `src/ui/card/cardTableHud.js`, `src/ui/iliacTableHud.js`, `src/ui/rummyTableHud.js`.
 
 ---
