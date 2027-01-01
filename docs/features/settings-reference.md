@@ -147,6 +147,8 @@ See [Combat Balance & Difficulty](/balance/) for full formulas, preset tables, a
 | **Player Housing (Offline)** | `port:offlineHousing` (`offlineHousing`) | `On` | Enables buying/selling DFO-style houses at the front door with chest storage, decor, and exterior customization; `Off` restores classic DFU bank housing. |
 | **Unified Bank** | `port:unifiedBank` (`unifiedBank`) | `On` | Unifies bank accounts across all 71 regions into a single global Empire bank account (syncs live if toggled mid-game). |
 | **24/7 City Infrastructure** | `port:city247` (`city247`) | `On` | Keeps city gates, shops, guild halls, banks, and libraries open 24/7. |
+| **Talk in your own words (AI)** | `feat:dff-ai-talk` (`dffAiTalk`) | `Off` | Type to townspeople and an AI answers in their voice. What you type goes to the service you choose; an AI on this computer keeps it all here. |
+| **AI service, address, model, key** | `port:aiTalkServer`, `port:aiTalkAddress`, `port:aiTalkModel`, `port:aiTalkKey` | `OpenRouter`, the rest empty | Who answers: OpenRouter, OpenAI, Ollama, LM Studio, or an address of your own that speaks the chat-completions form. The key is kept on this computer only. An AI on this computer must let the game's page in: `OLLAMA_ORIGINS=dagger://*` for Ollama with the desktop app (`https://appassets.androidplatform.net` with the Android app), the CORS switch in LM Studio's server settings. |
 
 ---
 

@@ -2961,7 +2961,7 @@ codex.setHint.oath,"掉落于人类要塞、废墟城堡及骑士系敌人（12�
 codex.setHint.orcsbane,"掉落于兽人要塞及精英兽人（12级+）。"
 codex.setHint.panoply,"掉落于火山洞窟和亵渎神庙，或在女巫集会以余烬购买。"
 codex.setHint.ruhn,"掉落于火山洞窟、亵渎神庙以及魔族或高阶不死族（12级+）。"
-codex.setHint.starspun,"掉落于女巫集会，或在集会掮客处用星陨玻璃织成（12级+）。"
+codex.setHint.starspun,掉落于坠落之星和女巫集会，或在集会印记掮客处用星陨玻璃织成（12级+）。
 codex.setHint.thieftaker,"掉落于监狱、蛮族要塞及盗贼或刺客（12级+）。"
 codex.setHint.wyrd,"掉落于女巫集会，或在集会掮客处用星陨玻璃织成（12级+）。"
 coll.acct.busy,"正在查询你的账号…"
@@ -4447,11 +4447,11 @@ features.npcMarks.note,"开启“Morrowind People”后，值得寻找的人头�
 features.npcMarks.title,"Morrowind 人物标记"
 features.offlineFirmament.note,"在离线游玩时启用苍穹星座被动技能树与威望进阶。"
 features.offlineFirmament.title,"苍穹星相（离线）"
-features.offlineHousing.note,"就像 Daggerfall Ultimate 一样，可在所有城镇和村落的正门处买卖房屋（Project Legacy家族成员也会居住其中）。“关”将恢复经典的银行购房。"
+features.offlineHousing.note,就像 Daggerfall Ultimate 一样，可在所有城镇和村落的正门处买卖房屋。“关”将恢复经典的银行购房。
 features.offlineHousing.title,"玩家住宅（离线）"
 features.offlineProfessions.note,"在离线模式下启用采集节点（采矿、草药、伐木、狩猎、钓鱼）与制造专业。"
 features.offlineProfessions.title,"专业与采集（离线）"
-features.offlineRespawn.note,"在单人游戏中死亡时，你将在最近的安全地点（神庙、城镇、墓地或地牢入口）以半血复活并损失十分之一的金币，而不会结束游戏。"
+features.offlineRespawn.note,在单人游戏中死亡时，你将在最近的安全地点以半血复活并损失十分之一的金币，而不会结束游戏。
 features.offlineRespawn.title,"在线风格复活"
 features.offlineStarfall.frequent,"Frequent"
 features.offlineStarfall.normal,"Normal"
@@ -6149,7 +6149,7 @@ living.event.EVT_WITCH_HUNT_SIEGE.name,"Inquisition Siege of Witch Coven"
 living.event.joinedF1,"You sided with [{f1}]! Defend the order!"
 living.event.joinedF2,"You sided with [{f2}]! Overthrow the guards!"
 living.event.joinedRebels,"You joined the Insurgents! Overthrow the guards!"
-living.event.joinedWatch,"You joined the City Watch! Defend the town against the rebels!"
+living.event.joinedWatch,你加入了城市守卫！保卫城镇，抵御叛军！
 living.event.neutral,"You chose not to intervene. The skirmish runs its course."
 living.event.peaceResolved,"[{f1}]与[{f2}]之间的争端已和平解决。双方均放下了武器。"
 living.event.resolvedHeader,"事件已完成：{name}"
@@ -6245,7 +6245,7 @@ living.merchant.buy,"[购买] 查看商品并采购补给"
 living.merchant.sell,"[出售] 出售战利品换取金币"
 living.naval.battleNotice,"A naval skirmish rages between patrol ships and pirates!"
 living.naval.choiceLaw,"支持王室舰队！（+地区声望，与海盗交战）"
-living.naval.choiceNeutral,"Remain neutral and observe."
+living.naval.choiceNeutral,保持中立，静观其变。（不干预）
 living.naval.choicePirates,"加入海盗一方！（+海盗盟友，-地区声望）"
 living.naval.scavenged,"You salvage {gold}g worth of floating cargo from the naval wreckage."
 living.nemesis.approach,"A grim hunter confronts you, holding a contract with your name."
@@ -6362,7 +6362,7 @@ living.roadAdv.replaceConfirm,"确认：用 {newName} 替换 {oldName}（{days} 
 living.roadAdv.replaceWarn,"当前同伴 {oldName}（剩余 {hours} 小时）将被遣散且不退款。"
 living.roadAdv.skirmish,"{name} wipes blood from their blade: ""Well met! These beasts nearly had the drop on me!"""
 living.roadAdv.spoils,"{name} guards a heavy chest of dungeon spoils: ""Cleared the crypt ahead. A profitable day for bold steel!"""
-living.roadAdv.traveling,"{name} nods along the highway: ""Bound for the next delve. Keep your steel sharp on these roads."""
+living.roadAdv.traveling,{name}在大道上向你点头：“我正要去下一座地下城。走这些路，刀剑要磨利些。”
 living.roadIntel.hudAria,"道路情报（{left}）：伏击风险减半，侦测伏击潜行+15。"
 living.roadIntel.hudAriaRegion,"道路情报（{region}，{left}）：伏击风险减半，侦测伏击潜行+15。"
 living.roadIntel.hudFoot,"剩余 {left}"
@@ -7367,7 +7367,7 @@ menu.realm.families,"没有在世角色的家族：{n, number}"
 menu.realm.familiesHide,"隐藏"
 menu.realm.familiesShow,"显示"
 menu.realm.familyRemoved,"{name}家族已移除。"
-menu.realm.familyRow,"{name}家族（{model, select, bloodline {Bloodline} other {Enduring}}）"
+menu.realm.familyRow,"{name}家族（{model, select, bloodline {血脉} dynasty {王朝} other {长存}}）"
 menu.realm.familyUnnamed,"无名"
 menu.realm.heading,"Your online characters"
 menu.realm.neverSaved,"Never saved"
@@ -12027,7 +12027,7 @@ wild.legend.offline,"蛮荒而凶险的省份。请谨慎旅行。"
 wild.legend.travel,"No fast travel and no carriage reaches {zone} or runs inside it: walk or ride, on the Overworld map."
 wild.map.chipTipOffline,"{zone}：蛮荒而凶险的省份。"
 wild.map.door,"Open the {zone} map"
-wild.map.doorOffline,"打开{zone}地图"
+wild.map.doorOffline,打开{zone}地图，显示四个环带
 wild.safe.chip,"安全区"
 wild.safe.enter,"你身处城市、城镇或村庄的街道：安全区。其他玩家无法在这里攻击你。你可以攻击恶人。"
 wild.safe.leave,"你离开了安全的街道。其他玩家可以再次攻击你。"
@@ -13844,3 +13844,56 @@ foeFx.elemFreeze.name,冰冻
 foeFx.elemFreeze.desc,移动与攻击减速，每回合损耗耐力。
 foeFx.elemShock.name,感电
 foeFx.elemShock.desc,施法受干扰（施法速度-35%），每回合损耗魔力。
+features.dffWorldFigures.title,历史人物
+features.dffWorldFigures.note,有名有姓、有家族、有漫长记忆的人们在世界各地生活、成婚、争斗、死去，追寻失落的伟大杰作，你也可能在城镇中遇见他们。需要“世界历史”。仅限单人游戏。
+dff.ws.knight,骑士
+dff.ws.seeker,寻宝者
+dff.ws.healer,医者
+dff.ws.trader,商人
+dff.ws.scholar,学者
+dff.ws.outlaw,亡命之徒
+dff.an.t.fgdied,{who}之死
+dff.an.x.fgdied,{town}的{who}去世，享年{n}岁。
+dff.an.t.fgduel,{by}杀死{who}
+dff.an.x.fgduel,{by}与{who}在{town}附近拔刀相向。{who}再也没有站起来。
+dff.an.t.fgwed,{who}与{by}的婚礼
+dff.an.x.fgwed,{who}与{by}在{town}成婚。
+dff.an.t.fgfound,{who}找到{work}
+dff.an.x.fgfound,{town}的{who}从地下掘出{work}，如今随身携带。
+dff.ws.siege,一支军队正驻扎在{town}城前。
+dff.ws.thriving,{town}一片繁荣。
+dff.ws.here,今日在此：{who}。
+dff.ws.word,我是{town}的{who}，{role}。
+dff.ws.held,{who}带着{work}。
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,{who}的子女。
+dff.ws.wedTo,与{who}成婚。
+dff.ws.nowAt,现在{town}。
+dff.ws.onRoad,正在路途中的某处。
+dff.ws.span,铭记年数：{n}年
+features.dffAiTalk.title,用自己的话交谈（AI）
+features.dffAiTalk.note,向镇民输入文字，AI会以他们的口吻回答。需要在线服务和你自己的密钥，或这台电脑上的AI。你输入的内容会发送到该服务。
+talk.ai.setup,请先在选项中选择AI服务、模型和你的密钥。
+talk.ai.local,由这台电脑上的AI回答。
+talk.ai.goes,你输入的内容会发送到{host}。
+talk.ai.failed,AI没有回答（{why}）。你仍然可以询问各个话题。
+talk.ai.say,说点什么…
+talk.ai.send,说
+talk.ai.wait,{name}正在思考…
+menu.aiTalk.local,{app}（这台电脑上）
+menu.aiTalk.server,AI服务
+menu.aiTalk.serverNote,由谁回答。这台电脑上的AI不会向外发送任何内容。
+menu.aiTalk.own,其他地址
+menu.aiTalk.address,服务地址
+menu.aiTalk.model,AI模型
+menu.aiTalk.modelNote,模型的名称，须与服务所写完全一致。
+menu.aiTalk.key,你的密钥
+menu.aiTalk.keyNote,只保存在这台电脑上，绝不写入存档或日志。这台电脑上的AI不需要密钥。
+look.portrait,与肖像相同
+look.needs,在选项中添加Morrowind的文件后，还可以为你的3D身体选择头部和头发。
+look.height,身高
+look.build,体型
+look.head,头部
+look.hair,头发
+look.title,你的外貌
+look.done,完成

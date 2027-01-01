@@ -52,6 +52,8 @@ import { llClassify } from './wodLL.js';   // KIT87
 import { loadWodModels } from './wodModels.js';   // KIT88
 import { llExpandRmb } from './wodLL.js';   // KIT89
 import { setWodRegion } from './wodBiomes.js';   // KIT90
+import { mountainStands } from './wodMountains.js';
+import { ownWorld } from '../../systems/online/ownWorld.js';   // how mountainous the wilderness is
 import { getPref as kit93Pref } from '../../systems/uiPrefs.js';   // KIT93
 import { layoutRmbBlock } from '../rmbLayout.js';
 import { collectBlockFlats } from '../rmbFlats.js';
@@ -372,6 +374,7 @@ export class WodWorld {
     // WOD6: a late landing swaps the list whole, and a build awaits between its pick and its placements - the
     // instance's identity is read here, from the list the pick came from, never through its index into a newer one
     const session = this.session;
+    const mountains = ownWorld() ? kit93Pref('wodMountains') ?? 'less' : 'all', range = tile.climateIndex === 226 || tile.climateIndex === 230;   // the map's Mountain and Mountain Woods
     // WOD-PEAKS: with the Mountains layouts off, one is no prefab at all - the pick refuses it as a missing file, so it
     // neither levels the ground nor stands a piece, and the instance's pixel takes the rest of its list as it would
     const prefabOf = this.mountains
@@ -382,7 +385,7 @@ export class WodWorld {
       locationID: session.locationID[pick.index],
       name: session.name[pick.index],
       prefabName: session.prefab[pick.index],
-    })).filter((p) => !((p.name === 'Rocks' || p.name === 'Foothills') && kit93Pref('bfWodPhoneRocks') !== false && (((p.locationID >>> 0) % (globalThis.DffAndroid ? 12 : 10)) !== 0)) && !(globalThis.DffAndroid && /^WOD_Farm/.test(p.name ?? '') && kit93Pref('bfWodPhoneRocks') !== false && ((p.locationID >>> 0) % 2) !== 0)); // KIT93 KIT95: small amount of rock fields on phone   // FOREST1: and its prefab's name - a site or a rock field   // PROF2: the instance's name - its Rocks and Mountains pieces anchor Mining's nodes
+    })).filter((p) => mountainStands(p, mountains, range)).filter((p) => !((p.name === 'Rocks' || p.name === 'Foothills') && kit93Pref('bfWodPhoneRocks') !== false && (((p.locationID >>> 0) % (globalThis.DffAndroid ? 12 : 10)) !== 0)) && !(globalThis.DffAndroid && /^WOD_Farm/.test(p.name ?? '') && kit93Pref('bfWodPhoneRocks') !== false && ((p.locationID >>> 0) % 2) !== 0)); // KIT93 KIT95: small amount of rock fields on phone   // FOREST1: and its prefab's name - a site or a rock field   // PROF2: the instance's name - its Rocks and Mountains pieces anchor Mining's nodes
   }
 
   /**
@@ -427,7 +430,10 @@ export function placeWodPicks(picks, averages, ctx = {}) {
   picks.forEach((pick, i) => {
     if (out.stopped) return;
     for (const { obj, pos } of placeObjects(pick, averages[i], validateValue)) {
-      if (obj.type === 5) { if (pick.ll) llExpandRmb(ctx.rmbBlock?.(obj.name), obj, pos, i, out, ctx.natureArchive ?? 504, { layoutRmbBlock, collectBlockFlats, objectMatrix, multiply: mat4Multiply }); continue; }   // KIT89
+      if (obj.type === 5) {
+        if (pick.ll) llExpandRmb(ctx.rmbBlock?.(obj.name), obj, pos, i, out, ctx.natureArchive ?? 504, { layoutRmbBlock, collectBlockFlats, objectMatrix, multiply: mat4Multiply });
+        continue;
+      }   // KIT89
       const c = pick.ll ? llClassify(obj, classifyObject, WOD_SPAWN_TYPE) : classifyObject(obj);   // KIT87
       if (c.kind === 'model') {
         if (c.modelId == null) {
@@ -492,7 +498,11 @@ let _world = null;
 /** The page's one loader (LocationModLoader's GameObject), made on the
  *  first world that mounts with the mod on and kept for the page. */
 export function openWodWorld({ online = false, sources = browserWodSources, mountains = wodMountainsOn() } = {}) {
-  try { installDetStandIns(() => wodOn()); } catch (e) { console.warn('[wod] DET stand-ins', e); }   // KIT87
+  try {
+    installDetStandIns(() => wodOn());
+  } catch (e) {
+    console.warn('[wod] DET stand-ins', e);
+  }   // KIT87
   if (!_world || _world.online !== online || _world.mountains !== !!mountains)
     _world = new WodWorld(sources, { online, mountains }); // WOD-PEAKS: a flip of the Mountains switch is a new list's world
   return _world;

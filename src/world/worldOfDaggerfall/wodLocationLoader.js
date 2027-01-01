@@ -115,7 +115,10 @@ export class LocationSession {
     this.terrainY = new Int32Array(0);
     this.type = new Int32Array(0);
     this.locationID = new Int32Array(0);
-    this.rotY = new Int32Array(0); this.scale = new Int32Array(0); this.sink = new Int32Array(0); this.ll = new Int32Array(0);   // KIT87
+    this.rotY = new Int32Array(0);
+    this.scale = new Int32Array(0);
+    this.sink = new Int32Array(0);
+    this.ll = new Int32Array(0);   // KIT87
     this.name = []; // string per instance
     this.prefab = []; // string per instance
     this.regions = []; // folder order, as loaded
@@ -178,7 +181,10 @@ export class LocationSession {
       this.terrainY[o + i] = cols.terrainY[i];
       this.type[o + i] = cols.type[i];
       this.locationID[o + i] = cols.locationID[i];
-      this.rotY[o + i] = cols.rotY ? cols.rotY[i] : 0; this.scale[o + i] = cols.scale ? cols.scale[i] : 1000; this.sink[o + i] = cols.sink ? cols.sink[i] : 0; this.ll[o + i] = cols.ll ? cols.ll[i] : 0;   // KIT87
+      this.rotY[o + i] = cols.rotY ? cols.rotY[i] : 0;
+      this.scale[o + i] = cols.scale ? cols.scale[i] : 1000;
+      this.sink[o + i] = cols.sink ? cols.sink[i] : 0;
+      this.ll[o + i] = cols.ll ? cols.ll[i] : 0;   // KIT87
       this.name.push(cols.name[i]);
       this.prefab.push(cols.prefab[i]);
     }

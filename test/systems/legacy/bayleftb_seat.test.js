@@ -108,7 +108,7 @@ test('BAY-LEFT-B B1: farStartOf - a start past the Bay is a kept map id or a pro
 });
 
 test('BAY-LEFT-B B1: countryPixelOfId reads a country place\'s map id back to its pixel (countryPlaceId x countryOrdinal\'s inverse), and no other lane; etherPlacePixelOfId an isle\'s to its centre (mutants: the lane bound; the grid\'s width; the cell\'s row)', () => {
-  for (const [x, y] of [[1700, -398], [-862, -975], [5137, 2774], [0, 0], [-1024, -1024], [7167, 3071]]) assert.deepEqual(countryPixelOfId(countryPlaceId(countryOrdinal(x, y))), { x, y });
+  for (const [x, y] of [[1700, -398], [-862, -975], [5137, 2774], [0, 0], [-1024, -1280], [7167, 2815]]) assert.deepEqual(countryPixelOfId(countryPlaceId(countryOrdinal(x, y))), { x, y });
   assert.equal(countryPixelOfId(capitalPlaceId(1, 0)), null, 'a capital\'s');
   assert.equal(countryPixelOfId(((LAIR_LANE << 20) | 0x80000 | 5) >>> 0), null, 'a lair\'s');
   assert.equal(countryPixelOfId(7707), null, 'a Bay place\'s');

@@ -12,7 +12,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { headPortrait, headFrame, headPortraitModel, headBounds, NIF_TO_PASS, tpSkeletonPath } from '../../src/combat/fpArm.js';
+import { headPortrait, headFrame, headPortraitModel, headBounds, NIF_TO_PASS, tpSkeletonPath, facePoolSizes } from '../../src/combat/fpArm.js';
 import { armBuildOptsOf, armIdentityOf } from '../../src/combat/weapon/weaponRig.js';
 import { facePools, bodyParts, MW_UNITS_PER_METER } from '../../src/formats/morrowind/mwFirstPerson.js';
 import { bodyRec } from '../fixtures/mw/bodyRec.mjs';
@@ -65,6 +65,7 @@ function countingRenderer({ answer = true } = {}) {
       });
       return answer ? { width: w, height: h, data: new Uint8Array(w * h * 4) } : null;
     },
+    renderCharacterSpriteImageLater(_later, ...a) { return this.renderCharacterSpriteImage(...a); },   // PIN MOVED: the picture is collected on a later frame (dd1124d86)
   };
 }
 let gen = 100;
@@ -128,6 +129,17 @@ test('PORTRAIT3D: headPortrait draws the head and hair the body wears, assembled
   assert.equal(r.c.texturesFreed, r.c.textures, 'and every texture it held');
   const pools = facePools([], 'breton', false, { has: archive.has, own: true });
   assert.ok(pools.heads.some((h) => h.id === 'breton_m_head_h0423'));
+});
+
+test('BODY-LOOK: a head chosen is the head drawn, with the portrait\'s hair where none was chosen; and the list chosen from is the body\'s own', async () => {
+  const archive = ownArchive(), deps = depsOf(archive, ++gen);
+  const { heads, hairs } = await facePoolSizes({ race: 'breton', female: false, deps });
+  const own = facePools([], 'breton', false, { has: archive.has, own: true });
+  assert.deepEqual([heads, hairs], [own.heads.length, own.hairs.length]); assert.ok(heads > 1);
+  const drawn = async (npcFace) => { const r = countingRenderer(); await headPortrait({ renderer: r, race: 'breton', ownHeads: true, faceIndex: 6, npcFace, px: 64, deps }); return r.c.shots[0]?.textures ?? null; };
+  const pictures = new Set(); for (let i = 0; i < heads; i++) pictures.add(String(await drawn({ head: i, hair: -1 })));
+  assert.equal(pictures.size, heads, 'each head its own picture');
+  for (const p of pictures) assert.ok(p.includes('breton_m_hair_01.dds') || p === 'null', p);
 });
 
 test('PORTRAIT3D: the helm worn is on the portrait - composed as the body composes it: the steel helm closed hides the hair and the head it covers, open it shows the face; the ebony helm its own; a cuirass or a cloak is no head\'s', async () => {
@@ -289,7 +301,7 @@ test('PORTRAIT3D: the talk window - the NPC\'s head takes the record\'s place un
 
 test('PORTRAIT3D: the player\'s faces - the one home (ui/facePortrait.js) draws each face as its head, the record\'s own shape, the record where none is drawn; the large HUD\'s Morrowind head first, the curse\'s too, reloaded as the data and the helm change; the classic chargen\'s ten, upgraded in place', () => {
   const face = src('src/ui/facePortrait.js');
-  assert.match(face, /if \(!\(morrowindDataCount\(\) > 0\) \|\| !portraitRenderer\(\) \|\| !globalThis\.document\) return classic;/);
+  assert.match(face, /if \(!playerBodyOn\(\) \|\| !\(morrowindDataCount\(\) > 0\) \|\| !portraitRenderer\(\) \|\| !globalThis\.document\) return classic;/);
   assert.match(face, /const img = await playerHeadImage\(\{ race: raceKey, gender, faceIndex: i \}, \{ px: w \* 2, ph: h \* 2 \}\);/);
   assert.match(face, /if \(canvas\) heads\.set\(key, \{ canvas \}\); else heads\.delete\(key\);/, 'a face with no head is not kept');
   assert.match(face, /const face = await headFace\(raceKey, gender, scale, set\[i\] \? i : 0, art\);/);

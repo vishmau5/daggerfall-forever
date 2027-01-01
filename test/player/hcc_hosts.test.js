@@ -128,7 +128,7 @@ test('HCC hosts: world.js - the frame, the draw, the origin, the ray, the plaque
     /isQualifyingThreatState\(true, !!f\.ai\.isHostile, f\.entity\?\.team === 'PlayerAlly', isLocalPlayerTarget\(f\.ai\.target\), !!f\.ai\.detected\)/,
     // AUDIT HCC H1: LateUpdate ONCE a frame, in every mode - the modal branch, and the exterior frame before the world pass
     /hcc\.setEnabled\(hccOn\(\)\); if \(hcc\.enabled\) hccPollSettings\(nowMs\); hcc\.frame\(dt, cam\.pos, gamePaused\(\) \? 0 : dt \* (?:worldTimeScale|hccTimeScale)\(\)\);/,   // AUDIT HCC (branch audit): the runtime's Time.deltaTime - held by the pause, scaled with the world
-    /hccTick\(dt, now\);[^\n]*\n\s+townTalk\.frame\(dt\);\n\s+renderer\.resolveFrame\(\);[^\n]*\n\s+capturePendingScreenshot\(canvas\);/,   // AUDIT RETRO1 E5: the frame shown before its shot
+    /hccTick\(dt, now\);[^\n]*\n\s+townTalk\.frame\(dt\);\n\s+renderer\.resolveFrame\(\);[^\n]*\n(?:\s*renderer\.endUiRun\?\.\(\);\n)?\s+capturePendingScreenshot\(canvas\);/,   // AUDIT RETRO1 E5: the frame shown before its shot
     // PIN MOVED (WAGONS3): before the camera, which sits on the bench of the wagon it just stood - and so before the world pass
     /hccTick\(dt, now\);\n(?:\s+\/\/[^\n]*\n)*\s+_driverSeat = walkMode && playerSpawned && player\.transportMode === TRANSPORT_MODES\.Cart && [^\n]*hcc\.driverSeat\(\) : null;\n\s+if \(_driverSeat\) cam\.pos = /,
     /if \(hcc\.enabled && _mode\(\) === 'exterior'\) livePersonBatches\.push\(\.\.\.hcc\.batches\(\)\);/,
@@ -138,12 +138,12 @@ test('HCC hosts: world.js - the frame, the draw, the origin, the ray, the plaque
     // AUDIT HCC U6: the mod's HUD label, where the plaque is not already naming the horse
     /horseNameTooltip\.set\(tipOn \? hcc\.tooltipText\(cam\.pos, /,
     // PIN MOVED (PERF-WAGON): the tents asked the street's view test too
-    /camps\.draw\(renderer, null, yardCull\);[^\n]*\n\s+hcc\.draw\(renderer, null, tvf \? \{ selfGrow: tvf\.grow, grow: peerGrow \} : undefined, yardCull\);/, /camps\.offsetAll\(r\.offset\);[^\n]*\n\s+hcc\.offsetAll\(r\.offset\);/,
+    /camps\.draw\(renderer, null, yardCull\);[^\n]*\n\s+hcc\.draw\(renderer, null, tvf \? \{ selfGrow: tvf\.grow, grow: peerGrow \} : undefined, yardCull\);/, /camps\.offsetAll\(r\.offset\);[^\n]*\n(?:\s*_livingSceneHost\?\.offsetAll\(r\.offset\);[^\n]*\n\s*offsetCorpses\(r\.offset\);\n)?\s+hcc\.offsetAll\(r\.offset\);/,
     /const _hccPick = pickActivatableHit\(cam\.pos, useFwd, hcc\.targets\(\), collider\);/, /horseCart: _hccPick,/,
     /else if \(_race\.horseCartWins\) \{ hcc\.activate\(_hccPick\.key, _hccPick\.distance, \(l\) => townTalk\.say\(l\), \(\) => setMidScreenText\(tooFarAwayText\(\)\), plaqueActionFor\(_hccPick\.key\)\); \}/,   // ACT-MENU: and the verb the plaque lit
-    /\(key\) => hcc\.hoverName\(key\),/, /horseCart: pickActivatableHit\(cam\.pos, _hd, hcc\.targets\(\), collider\),/,
+    /\(key\) => hcc\.hoverName\(key\),/, /const _hccT = hcc\.targets\(\);/, /horseCart: _hccT\.length \? pickActivatableHit\(cam\.pos, _hd, _hccT, _hc\) : null,/,
     // AUDIT HCC H3: DFU's per-mod slot on every save; OnStartLoad before any await, RestoreSaveData once the place stands
-    /modData: \{ \[HCC_VENDOR\]: hccRuntime\.getSaveData\(\), \.\.\.modSaveRecords\(\) \},/,   // WA1: every registered mod's record beside it
+    /const md = \{ \[HCC_VENDOR\]: hccRuntime\.getSaveData\(\), \.\.\.modSaveRecords\(\) \};/,   // WA1: every registered mod's record beside it
     /autoBuildArms\(playerEntity\);[^\n]*\n\s+hccRuntime\.handleStartLoad\(\);/,
     /const hccRecord = extras\.modData\?\.\[HCC_VENDOR\] \?\? null;\n\s+if \(hccRecord\) hccRuntime\.restoreSaveData\(hccRecord, \{ elsewhere: csaElsewhere \}\);/,   // PIN MOVED (HORSE-WAKE): and the landing's word
     /horseCartSave: \(\) => hccRuntime\.getSaveData\(\),/, /horseCartLoad: \(rec\) => \{ hccRuntime\.handleStartLoad\(\); upkeep\.reset\(\); if \(rec\) hccRuntime\.restoreSaveData\(rec\); \},/,

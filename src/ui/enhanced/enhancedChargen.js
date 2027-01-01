@@ -40,6 +40,7 @@
 // province you can see.
 // ═══════════════════════════════════════════════════════════════════
 
+import { lookControls } from './lookPanel.js';
 import { RACE_TEMPLATES } from '../../systems/races.js';
 import { CLASS_DESCRIPTION_TEXT_ID, SUMMARY_BONUS_TEXT_ID, PLAYER_REFLEXES, repBoxRowsFrom } from '../chargenArt.js';   // ONE DFU MEMBER, ONE EXPORT
 import { generateBackstory } from '../../systems/biography.js';
@@ -1261,6 +1262,9 @@ function faceStage() {
     grid.append(b);
   }
   wrap.append(grid);
+  // BODY-LOOK: a head, hair, height and build of their own; another race or sex starts plain again
+  if (lookFor !== identityKey()) { if (lookFor) flow.bodyLook = null; lookFor = identityKey(); }
+  wrap.append(lookControls({ who: { race: flow.race.key, gender: flow.gender, faceIndex: flow.facePick }, look: flow.bodyLook, onChange: (l) => { flow.bodyLook = l; } }));
 
   const a = el('div', 'acts');
   const ok = el('button', 'act primary', 'This one');
@@ -1271,6 +1275,8 @@ function faceStage() {
   return pane;
 }
 
+/** The identity the look was chosen for. */
+let lookFor = '';
 /** The identity the heads are loaded for: race and sex. */
 const identityKey = () => `${flow.race.key}|${flow.gender}`;
 
@@ -1939,6 +1945,7 @@ export function mountEnhancedChargen(hostEl, {
   flow = muteConstellation(f);
   onExit = exit;
   loadFaces = faceLoader;
+  lookFor = '';
   faces = null;
   hover = null;
   try {

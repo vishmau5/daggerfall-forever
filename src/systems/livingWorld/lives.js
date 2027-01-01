@@ -170,7 +170,12 @@ function placeByDice(res, k) {
     return true;
   };
   let last = null;
-  for (let j = k - 1; j >= 0; j--) if (counted(j)) { last = j; break; }
+  for (let j = k - 1; j >= 0; j--) {
+    if (counted(j)) {
+      last = j;
+      break;
+    }
+  }
   if (last != null && k - last <= VACANT_CYCLES) return { vacant: true, holder: null, dies: false, diced: false, since: last, hand: null };
   const dies = counted(k);
   return { vacant: false, holder: last, dies, diced: dies, since: last, hand: null };

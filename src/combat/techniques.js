@@ -224,7 +224,12 @@ export const techniqueName = (hand) =>
 /** Seconds left on a technique's cooldown (0 ready). */
 export const techniqueWait = (id) => Math.max(0, _s.wait[TECH_INDEX[id]] ?? 0);
 bindBfAbilityWait(techniqueWait);   // BF-ABIL4: the ability list reads each ability's cooldown
-setKitWaitCutter((ids, s) => { for (const id of ids) { const i = TECH_INDEX[id]; if (i != null && _s.wait[i] > 0) _s.wait[i] = Math.max(0, _s.wait[i] - s); } });   // BF-KIT1: Bloodrush
+setKitWaitCutter((ids, s) => {
+  for (const id of ids) {
+    const i = TECH_INDEX[id];
+    if (i != null && _s.wait[i] > 0) _s.wait[i] = Math.max(0, _s.wait[i] - s);
+  }
+});   // BF-KIT1: Bloodrush
 /** The fatigue a technique costs, in the entity's own units (the sheet's points x FATIGUE_MULTIPLIER). A technique is a
  *  burst bought on purpose, so BALANCE1's drain scale is not on it (statMods.js FATIGUE_DRAIN_SCALE's own exception). */
 export const techniqueFatigue = (tech, entity = null) =>
@@ -871,7 +876,10 @@ function stepAct(dt, ctx) {
       if (nx?.stage) {   // BF-ABIL3: a later stage that moves - a second dash or hop - flies, then strikes
         const h2 = bfStageHand(a.hand, nx);
         const tg = aimFor(h2.tech, ctx.cam, ctx.collider);
-        if (tg?.ok) { execute(h2, ctx, tg); return; }
+        if (tg?.ok) {
+          execute(h2, ctx, tg);
+          return;
+        }
       }
       if (nx) {
         const blow = bfBeatBlow(a.hand, swingBlow(a.hand.id, a.hand.value, ctx.cam, { use: a.use, backs: backsAt(ctx.cam?.feet) }), nx.beat);

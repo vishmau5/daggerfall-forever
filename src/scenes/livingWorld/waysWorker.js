@@ -18,7 +18,7 @@ export function createWaysServer() {
     } catch (e) { return { id: m.id, error: String(/** @type {any} */ (e)?.message ?? e) }; }
   };
 }
-if (typeof self !== 'undefined' && typeof document === 'undefined' && typeof self.postMessage === 'function') {
+if (typeof globalThis !== 'undefined' && typeof document === 'undefined' && typeof globalThis.postMessage === 'function') {
   const serve = createWaysServer();
-  self.onmessage = (e) => { const out = serve(e.data); if (out) self.postMessage(out); };
+  globalThis.onmessage = (e) => { const out = serve(e.data); if (out) globalThis.postMessage(out); };
 }

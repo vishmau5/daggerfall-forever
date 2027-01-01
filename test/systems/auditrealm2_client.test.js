@@ -382,7 +382,7 @@ function csaBoot(runtime, playerEntity) {
     playerEntity, assignShipToPlayer, SHIP_TYPES, removePermanentScene, _sceneCache: () => cache,
     shipPermanentScenes: (s) => { for (const n of TEMPORARY_SHIP_SCENES) if (s === SHIP_TYPES.Small) addPermanentScene(cache, n); },
     // the mod-on arm's own calls, answered and ignored
-    csa: { preload() {}, models: null }, registerCommand() {}, CSA_CONSOLE: comeSailAway.CONSOLE, registerItemUseHandler() {}, csaOn: () => true,
+    landFirst: { whenLandStands: () => Promise.resolve() }, csa: { preload() {}, models: null }, registerCommand() {}, CSA_CONSOLE: comeSailAway.CONSOLE, registerItemUseHandler() {}, csaOn: () => true,
     playerTicker: { subscribe() {} }, csaCall: (f) => f(), WEATHER_TYPES: [],
   });
   return cache;

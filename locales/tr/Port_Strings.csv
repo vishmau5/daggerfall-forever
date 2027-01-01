@@ -2961,7 +2961,7 @@ codex.setHint.oath,"İnsan Kaleleri, Harabe Şatolar ve şövalyelerden düşer 
 codex.setHint.orcsbane,"Ork Kalelerinde ve elit Orklardan düşer (Sv. 12+)."
 codex.setHint.panoply,"Volkanik Mağaralar ve Kirletilmiş Tapınaklarda düşer veya Meclislerde Kor ile alınır."
 codex.setHint.ruhn,"Volkanik Mağaralar, Kirletilmiş Tapınaklar, Daedralar ve yüksek hortlaklardan düşer (Sv. 12+)."
-codex.setHint.starspun,"Cadı Meclislerinde düşer veya Mühür Simsarlarında Camdan dokunur (Sv. 12+)."
+codex.setHint.starspun,Düşmüş yıldızlardan ve Cadı Meclislerinden düşer veya Mühür Simsarlarında Yıldız Yağmuru Camından dokunur (Sv. 12+).
 codex.setHint.thieftaker,"Hapishaneler, Barbar Kaleleri, hırsız ve suikastçılardan düşer (Sv. 12+)."
 codex.setHint.wyrd,"Cadı Meclislerinde düşer veya Mühür Simsarlarında Camdan dokunur (Sv. 12+)."
 coll.acct.busy,"Hesabınız sorgulanıyor…"
@@ -4447,11 +4447,11 @@ features.npcMarks.note,"""Morrowind People"" açıkken, bulmaya değer kişileri
 features.npcMarks.title,"Morrowind İnsanlarının Üzerindeki İşaretler"
 features.offlineFirmament.note,"Çevrim dışı oynarken Gökkubbe takımyıldızı pasif ağacını ve Şöhret ilerlemesini etkinleştirir."
 features.offlineFirmament.title,"Gökkubbe (Çevrim Dışı)"
-features.offlineHousing.note,"Daggerfall Ultimate'te olduğu gibi tüm şehir ve kasabalarda evleri kapısından alıp satın (Project Legacy aileleri de bu evlerde yaşar). Kapalı, klasik banka konutlarını geri getirir."
+features.offlineHousing.note,"Daggerfall Ultimate'te olduğu gibi tüm şehir ve kasabalarda evleri kapısından alıp satın. Kapalı, klasik banka konutlarını geri getirir."
 features.offlineHousing.title,"Oyuncu Evleri (Çevrim Dışı)"
 features.offlineProfessions.note,"Çevrim dışıyken kaynak toplama noktalarını (madencilik, bitkiler, odunculuk, avcılık, balıkçılık) ve zanaat mesleklerini etkinleştirir."
 features.offlineProfessions.title,"Meslekler ve Toplayıcılık (Çevrim Dışı)"
-features.offlineRespawn.note,"Tek oyunculu modda öldüğünüzde, oyunu sonlandırmak yerine yarı canla en yakın güvenli yerde (tapınak, kasaba, mezarlık veya zindan girişi) uyanırsınız ve altınınızın onda birini kaybedersiniz."
+features.offlineRespawn.note,"Tek oyunculu modda öldüğünüzde, oyunu sonlandırmak yerine yarı canla en yakın güvenli yerde uyanırsınız ve altınınızın onda birini kaybedersiniz."
 features.offlineRespawn.title,"Çevrim İçi Tarzı Yeniden Doğuş"
 features.offlineStarfall.frequent,"Frequent"
 features.offlineStarfall.normal,"Normal"
@@ -6149,7 +6149,7 @@ living.event.EVT_WITCH_HUNT_SIEGE.name,"Inquisition Siege of Witch Coven"
 living.event.joinedF1,"You sided with [{f1}]! Defend the order!"
 living.event.joinedF2,"You sided with [{f2}]! Overthrow the guards!"
 living.event.joinedRebels,"You joined the Insurgents! Overthrow the guards!"
-living.event.joinedWatch,"You joined the City Watch! Defend the town against the rebels!"
+living.event.joinedWatch,Şehir muhafızlarına katıldın! Şehri isyancılara karşı savun!
 living.event.neutral,"You chose not to intervene. The skirmish runs its course."
 living.event.peaceResolved,"[{f1}] ile [{f2}] arasındaki anlaşmazlık barışçıl bir şekilde çözüldü. İki taraf da silahlarını indiriyor."
 living.event.resolvedHeader,"OLAY TAMAMLANDI: {name}"
@@ -6245,7 +6245,7 @@ living.merchant.buy,"[Satın Al] Malları incele ve erzak satın al"
 living.merchant.sell,"[Sat] Ganimetleri altın karşılığı sat"
 living.naval.battleNotice,"A naval skirmish rages between patrol ships and pirates!"
 living.naval.choiceLaw,"Kraliyet donanmasının yanında dur! (+Bölgesel itibar, korsanlarla savaş)"
-living.naval.choiceNeutral,"Remain neutral and observe."
+living.naval.choiceNeutral,Tarafsız kal ve izle. (Müdahale yok)
 living.naval.choicePirates,"Korsanlara katıl! (+Korsan müttefik, -Bölgesel itibar)"
 living.naval.scavenged,"You salvage {gold}g worth of floating cargo from the naval wreckage."
 living.nemesis.approach,"A grim hunter confronts you, holding a contract with your name."
@@ -6362,7 +6362,7 @@ living.roadAdv.replaceConfirm,"Onayla: {oldName} yerine {newName} ({days}g, {gol
 living.roadAdv.replaceWarn,"Mevcut yoldaş {oldName} ({hours}s kaldı) ücret iadesi olmadan ayrılacak."
 living.roadAdv.skirmish,"{name} wipes blood from their blade: ""Well met! These beasts nearly had the drop on me!"""
 living.roadAdv.spoils,"{name} guards a heavy chest of dungeon spoils: ""Cleared the crypt ahead. A profitable day for bold steel!"""
-living.roadAdv.traveling,"{name} nods along the highway: ""Bound for the next delve. Keep your steel sharp on these roads."""
+living.roadAdv.traveling,"{name} yolda sana başıyla selam veriyor: ""Bir sonraki zindana gidiyorum. Bu yollarda çeliğini keskin tut."""
 living.roadIntel.hudAria,"Yol Bilgisi ({left}): pusu riskini yarıya indirir, pusulara karşı +15 Gizlilik."
 living.roadIntel.hudAriaRegion,"Yol Bilgisi ({region}, {left}): pusu riskini yarıya indirir, pusulara karşı +15 Gizlilik."
 living.roadIntel.hudFoot,"{left} kaldı"
@@ -7367,7 +7367,7 @@ menu.realm.families,"Yaşayan karakteri olmayan aileler: {n, number}"
 menu.realm.familiesHide,"Gizle"
 menu.realm.familiesShow,"Göster"
 menu.realm.familyRemoved,"{name} ailesi kaldırıldı."
-menu.realm.familyRow,"{name} ailesi ({model, select, bloodline {Bloodline} other {Enduring}})"
+menu.realm.familyRow,"{name} ailesi ({model, select, bloodline {Kan Bağı} dynasty {Hanedan} other {Kalıcı}})"
 menu.realm.familyUnnamed,"Adsız"
 menu.realm.heading,"Your online characters"
 menu.realm.neverSaved,"Never saved"
@@ -12027,7 +12027,7 @@ wild.legend.offline,"Vahşi ve tehlikeli bir bölge. Dikkatli seyahat et."
 wild.legend.travel,"No fast travel and no carriage reaches {zone} or runs inside it: walk or ride, on the Overworld map."
 wild.map.chipTipOffline,"{zone}: vahşi ve tehlikeli bir bölge."
 wild.map.door,"Open the {zone} map"
-wild.map.doorOffline,"{zone} bölgesi haritasını aç"
+wild.map.doorOffline,{zone} bölgesi haritasını dört halkasıyla aç
 wild.safe.chip,"Güvenli bölge"
 wild.safe.enter,"Bir şehrin, kasabanın ya da köyün sokaklarındasın: güvenli bölge. Diğer oyuncular burada sana saldıramaz. Bir kötü adama saldırabilirsin."
 wild.safe.leave,"Güvenli sokaklardan ayrılıyorsun. Diğer oyuncular sana yeniden saldırabilir."
@@ -13844,3 +13844,56 @@ foeFx.elemFreeze.name,Donmuş
 foeFx.elemFreeze.desc,"Hareket ve saldırılar yavaşlar, her tur dayanıklılık kaybeder."
 foeFx.elemShock.name,Şokta
 foeFx.elemShock.desc,Büyü yapma bozulur (-35% hız) ve her tur magicka kaybeder.
+features.dffWorldFigures.title,Tarihî şahsiyetler
+features.dffWorldFigures.note,"Adı, ailesi ve uzun hafızası olan insanlar dünyanın dört bir yanında yaşar, evlenir, dövüşür ve ölür; kayıp büyük eserlerin peşine düşer ve şehirlerde karşına çıkabilir. Dünya tarihi gerekir. Yalnızca tek oyunculu."
+dff.ws.knight,şövalye
+dff.ws.seeker,hazine avcısı
+dff.ws.healer,şifacı
+dff.ws.trader,tüccar
+dff.ws.scholar,bilgin
+dff.ws.outlaw,kanun kaçağı
+dff.an.t.fgdied,{who} öldü
+dff.an.x.fgdied,{who} ({town}) {n} yaşında öldü.
+dff.an.t.fgduel,"{by}, {who} adlı kişiyi öldürdü"
+dff.an.x.fgduel,"{by} ile {who}, {town} yakınlarında birbirine silah çekti. {who} bir daha kalkamadı."
+dff.an.t.fgwed,{who} ile {by} evlendi
+dff.an.x.fgwed,{who} ile {by} evlendi. Yer: {town}.
+dff.an.t.fgfound,{who} buldu: {work}
+dff.an.x.fgfound,{who} ({town}) topraktan çıkardı ve artık yanında taşıyor: {work}.
+dff.ws.siege,Surların önünde bir ordu bekliyor: {town}.
+dff.ws.thriving,{town} refah içinde.
+dff.ws.here,Bugün burada: {who}.
+dff.ws.word,"Ben {who}, {role}. Memleketim: {town}."
+dff.ws.held,{who} yanında taşıyor: {work}.
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,Ebeveyni: {who}.
+dff.ws.wedTo,Eşi: {who}.
+dff.ws.nowAt,Şu anda burada: {town}.
+dff.ws.onRoad,Yollarda bir yerde.
+dff.ws.span,Hatırlanan: {n} yıl
+features.dffAiTalk.title,Kendi sözlerinle konuş (YZ)
+features.dffAiTalk.note,"Kasaba halkına yaz, bir yapay zekâ onların ağzından yanıtlasın. Çevrimiçi bir hizmet ve kendi anahtarın ya da bu bilgisayarda bir yapay zekâ gerekir. Yazdıkların o hizmete gider."
+talk.ai.setup,"Önce Seçenekler bölümünden yapay zekâ hizmetini, modelini ve anahtarını seç."
+talk.ai.local,Bu bilgisayardaki yapay zekâ yanıtlıyor.
+talk.ai.goes,Yazdıkların {host} adresine gider.
+talk.ai.failed,Yapay zekâdan yanıt gelmedi ({why}). Konuları yine de sorabilirsin.
+talk.ai.say,Bir şey söyle…
+talk.ai.send,Söyle
+talk.ai.wait,{name} düşünüyor…
+menu.aiTalk.local,"{app}, bu bilgisayarda"
+menu.aiTalk.server,Yapay zekâ hizmeti
+menu.aiTalk.serverNote,Kimin yanıtladığı. Bu bilgisayardakiler dışarıya hiçbir şey göndermez.
+menu.aiTalk.own,Başka bir adres
+menu.aiTalk.address,Hizmetin adresi
+menu.aiTalk.model,Yapay zekâ modeli
+menu.aiTalk.modelNote,"Modelin adı, tam olarak hizmetin yazdığı gibi."
+menu.aiTalk.key,Anahtarın
+menu.aiTalk.keyNote,"Yalnızca bu bilgisayarda tutulur, kayıtlara ya da günlüklere asla girmez. Bu bilgisayardaki bir yapay zekâ anahtar istemez."
+look.portrait,Portredeki gibi
+look.needs,Seçenekler bölümünden Morrowind dosyalarını eklersen 3B bedenin için baş ve saç da seçebilirsin.
+look.height,Boy
+look.build,Yapı
+look.head,Baş
+look.hair,Saç
+look.title,Görünüşün
+look.done,Tamam

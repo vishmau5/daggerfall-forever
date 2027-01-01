@@ -592,7 +592,7 @@ export function classify(x, y, mask) {
  *  TILEMAP is JobA.Idx(x, y, tDim) = x + y*tDim (TerrainHelper.cs:170,
  *  with JobHelpers.cs:19-22 Idx(r, c, dim) = r + c*dim) and the
  *  HEIGHTMAP is JobA.Idx(y, x, hDim) = y + x*hDim (TerrainSampler
- *  .cs:123) - which is what terrainSampler.js:"data[x * hDim + y]" writes and what every
+ *  .cs:123) - which is what terrainSampler.js:"data[x * hDim + y] = kernel(x, y)" writes and what every
  *  consumer in this tree reads (terrainTiles.js:"sampleHeight(heightmapData[hy + hx * hDim])" and :344,
  *  terrainSurface.js:"const at = (x, z) => heightmapData", terrainSurface.js:"const f = Math.fround".."const at = (x, z) =>" and :329, terrainNature.js:"const at = (a, b)", terrainNature.js:"const h = (a, b)", terrainNature.js:"const at = (x, y) => heightmapData[x * hDim + y] * worldHeight" and :446). The mod
  *  reads its tile at Idx(x, y, tDim) and its corner base at
@@ -611,7 +611,7 @@ export function classify(x, y, mask) {
  *  record, and the one on record here for six days was a false entry.
  *
  * @param {Float32Array} samples - 129x129 corner heights in the SAMPLER's
- *   layout, sample(x, y) = samples[x * hDim + y] (terrainSampler.js:"data[x * hDim + y]");
+ *   layout, sample(x, y) = samples[x * hDim + y] (terrainSampler.js:"data[x * hDim + y] = kernel(x, y)");
  *   mutated in place.
  * @param {Uint8Array} tilemap - 128x128 after the painter, tile(x, y) =
  *   tilemap[y * tDim + x] (terrainTiles.js:"tilemapData[xpos + ypos * WORLD_MAP_TILE_DIM]"). The two differ.

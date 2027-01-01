@@ -419,7 +419,12 @@ export class RetroPass {
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
-    this.target = { fbo, tex, depth, w: W, h: H };
+    // TILE-GPU: the same picture with no depth beside it, for the lane's resolve - a full-screen draw that tests none, under which the
+    // chip would carry this depth in and out of memory all the same
+    const flat = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, flat);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    this.target = { fbo, flat, tex, depth, w: W, h: H };
     return this.target;
   }
 
@@ -430,7 +435,7 @@ export class RetroPass {
   dropTarget() {
     const gl = this.gl, t = this.target;
     if (!t) return;
-    gl.deleteTexture(t.tex); gl.deleteTexture(t.depth); gl.deleteFramebuffer(t.fbo);
+    gl.deleteTexture(t.tex); gl.deleteTexture(t.depth); gl.deleteFramebuffer(t.fbo); gl.deleteFramebuffer(t.flat);
     this.target = null;
   }
 
@@ -452,7 +457,7 @@ export class RetroPass {
     const t = this._ensureTarget(W, H);
     this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, restoreFbo);
     this.pending = true;
-    return { fbo: t.fbo, w: W, h: H };
+    return { fbo: t.flat ?? t.fbo, w: W, h: H };
   }
 
   /** The present's program, built once (PERF-WARM's step reaches it too). */

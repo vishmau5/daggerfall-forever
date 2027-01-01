@@ -589,6 +589,17 @@ public class MainActivity extends Activity {
             } catch (RuntimeException e) { return 0; }
         }
 
+        /** Android's forecast of its own throttling in ten seconds: 1 is severe. -1 before Android 11, or not known. */
+        @JavascriptInterface
+        public float thermalHeadroom() {
+            if (Build.VERSION.SDK_INT < 30) return -1f;
+            try {
+                android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+                float h = pm == null ? -1f : pm.getThermalHeadroom(10);
+                return Float.isNaN(h) ? -1f : h;
+            } catch (RuntimeException e) { return -1f; }
+        }
+
         @JavascriptInterface
         public boolean charging() {
             Intent i = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
@@ -664,6 +675,25 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return "error: " + e.getMessage();
             }
+        }
+
+        /** THE CREATION KIT: a mod's file, put in the phone's Downloads. False before Android 10, or when it could not be written. */
+        @JavascriptInterface
+        public boolean saveText(String name, String text) {
+            if (Build.VERSION.SDK_INT < 29 || name == null || text == null) return false;
+            try {
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name.replaceAll("[^\\p{L}\\p{N} ._-]", ""));
+                v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Download");
+                Uri u = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (u == null) return false;
+                try (java.io.OutputStream o = getContentResolver().openOutputStream(u)) {
+                    if (o == null) return false;
+                    o.write(text.getBytes("UTF-8"));
+                }
+                return true;
+            } catch (Exception e) { return false; }
         }
 
         @JavascriptInterface

@@ -36,6 +36,7 @@ export const playerEntity = {
   race: 'Breton',
   raceId: 1,
   faceIndex: 0,
+  bodyLook: null, // BODY-LOOK: a head, hair, height and build of their own (characters/bodyLook.js)
   gender: 'male',
   level: 1,
   reflexes: 2,      // 0 VeryHigh .. 4 VeryLow; 2 = Average (classic default)

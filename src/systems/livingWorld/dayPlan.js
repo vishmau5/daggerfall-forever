@@ -763,6 +763,8 @@ export function dayPlan(
     if (fav.shops.length) I('shop', fav.shops[Math.floor(rng() * Math.min(3, fav.shops.length))], h(11), rollInt(rng, 25, 45));
     I('market', fav.market, h(13.5), rollInt(rng, 45, 75));
     evening(h(18));
+  } else if (goalOverride === 'jailed') {
+    // THE TOWN'S COIN: the watch holds them - nobody sees them today
   } else if (goalOverride === 'shop_upgrade') {
     // Prosperous resident visits outfitters/general shops to upgrade personal gear
     const outfitters = nearestOf(places, doorKinds(places).outfitters, home);
@@ -1091,6 +1093,44 @@ export function dayPlan(
         (MINSTREL_PLAY_H[1] - MINSTREL_PLAY_H[0]) * 60,
         lodger && job === 'minstrel-visit' ? bed - rollInt(rng, LODGE_UP_MIN[0], LODGE_UP_MIN[1]) : undefined,
       );
+      break;
+    }
+    case 'trader': {
+      // THE TOWN'S COIN: the ships' goods bought at the dock at dawn, where there is one, and sold at the market
+      if (places.dock.length) I('dock', places.dock[lwSeed(res.town, res.slot, day) % places.dock.length], h(6.5), 100, h(8.5));
+      I('stall', fav.market ?? places.square, h(9), 210, h(12.75));
+      I('tavern', fav.tavern, h(13), 45);
+      I('stall', places.square ?? fav.market, h(14), 180, h(17.25));
+      evening(h(18));
+      break;
+    }
+    case 'ringer': {
+      // THE TOWN'S COIN: the bell at six, noon, six and nine - the temple's, or the square's where there is none
+      const bell = fav.temple ?? places.square ?? fav.social[0] ?? null, kind = fav.temple ? 'temple' : 'social';
+      I(kind, bell, h(5.75), 35, h(6.5));
+      errand(h(8.5));
+      I(kind, bell, h(11.75), 35, h(12.5));
+      I('social', places.square ?? fav.social[0] ?? null, h(14), rollInt(rng, 45, 90));
+      I(kind, bell, h(17.75), 35, h(18.5));
+      I(kind, bell, h(20.75), 30, h(21.5));
+      break;
+    }
+    case 'horse-trainer': {
+      // THE TOWN'S COIN: the horses run outside the gate, morning and afternoon; feed is bought at noon
+      const field = exitNearest(places, home.cell);
+      I('fields', field, h(7), 285, h(11.75));
+      I('market', fav.market, h(12), rollInt(rng, 30, 45));
+      I('fields', field, h(13), 240, h(17));
+      evening(h(18));
+      break;
+    }
+    case 'thief': {
+      // THE TOWN'S COIN: up late, in the crowd by day, at the tavern by dusk, about the dark corners after
+      I('market', fav.market, h(10.5), rollInt(rng, 60, 110));
+      stroll(h(13));
+      I('social', places.square ?? fav.social[0] ?? null, h(15.5), rollInt(rng, 60, 100));
+      I('tavern', fav.tavern, h(18), rollInt(rng, 90, 150));
+      I('social', pickOf(rng, places.corners?.length ? places.corners : fav.social.length ? fav.social : [null]), h(21.5), rollInt(rng, 60, 120));
       break;
     }
     case 'visitor': {

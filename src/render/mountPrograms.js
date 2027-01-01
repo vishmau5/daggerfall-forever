@@ -6,7 +6,7 @@
 // it), each constructor takes its started program. Loaded behind bootPrograms.js's door: these modules are the world
 // host's graph (main.js warms it behind the menu), never the entry's. Each switch restates its host's: change one,
 // change the other. A wrong answer costs a compile, never a picture.
-import { parallelCompile, startProgramsInTurn } from './glProgram.js';
+import { canAskDone, startProgramsInTurn } from './glProgram.js';
 import { EL_LANE, enhancedLightingOn } from './enhancedLighting.js';
 import { outdoorPasses, SHADOW_PASS_VS } from './bootPrograms.js';
 import { shadowBodyPrograms } from './shadowPass.js';
@@ -64,6 +64,6 @@ export function mountPrograms(renderer, search) {
  *  the last is done). Nothing is queued without KHR_parallel_shader_compile.
  *  @param {{ gl: any, _shadowPass?: any }} renderer @param {string} search @param {() => Promise<unknown>} [wait] */
 export function startMountPrograms(renderer, search, wait = idleTurn) {
-  if (!parallelCompile(renderer.gl)) return Promise.resolve();
+  if (!canAskDone(renderer.gl)) return Promise.resolve();
   return startProgramsInTurn(renderer.gl, mountPrograms(renderer, search), wait);
 }

@@ -27,7 +27,10 @@ function hear(from, m) {
   lead = { id: from, at: t, indoors: !!m.i };
   term = m.t;
   const st = getOfflineStarfallState(), a = m.a;
-  if (!a) { st.active = null; return; }
+  if (!a) {
+    st.active = null;
+    return;
+  }
   if (![a.n, a.k, a.px, a.py].every(Number.isSafeInteger) || !a.led || typeof a.led !== 'object' || !Array.isArray(a.spot) || !a.ring || typeof a.stage !== 'string') return;
   const was = idOf(st.active) === idOf(a) ? st.active : null;
   if (was) {   // the same star: what is mine of it stays
@@ -44,7 +47,9 @@ export function bindCoopStar() {
   if (bound) return;
   bound = true;
   coopOnWord('star', hear);
-  coopOnWord('starw', (from, m) => { if (m && typeof m.s === 'string' && m.w) words.set(from, { id: from, at: performance.now(), s: m.s, w: m.w }); });
+  coopOnWord('starw', (from, m) => {
+    if (m && typeof m.s === 'string' && m.w) words.set(from, { id: from, at: performance.now(), s: m.s, w: m.w });
+  });
 }
 export const starLeadIs = () => !coopOn() || lead?.id === coopId();
 /** Whether this game keeps the star now - taking it on where nobody does. Alone, or offline, it always does. */
@@ -80,7 +85,10 @@ export function tellStar(indoors = false) {
   toldAt = t;
   const a = getOfflineStarfallState().active;
   let out = null;
-  if (a) { out = { ...a }; for (const k of KEPT) delete out[k]; }
+  if (a) {
+    out = { ...a };
+    for (const k of KEPT) delete out[k];
+  }
   coopSendNow('star', { t: term, i: indoors ? 1 : 0, a: out });
 }
 /** What I have done at the star, told. */
@@ -88,7 +96,8 @@ export function tellStarWord(active, w) {
   if (!coopOn() || !w || !coopPeers().length) return;
   const t = performance.now(), key = JSON.stringify(w);
   if (t - wordAt < (key === wordWas ? WORD_MS : 250)) return;
-  wordAt = t; wordWas = key;
+  wordAt = t;
+  wordWas = key;
   coopSendNow('starw', { s: idOf(active), w });
 }
 /** Every defender's word as one: the waves as whoever runs them says, the blows on the star summed. */
@@ -104,7 +113,10 @@ export function allStarWords(active, mine) {
   for (const w of live) {
     out.lv = Math.max(out.lv, int(w.lv));
     if (w.s === 1) out.s = 1;
-    if (w.kw === led.w) { out.kw = led.w; out.kn = Math.max(out.kn, int(w.kn)); }
+    if (w.kw === led.w) {
+      out.kw = led.w;
+      out.kn = Math.max(out.kn, int(w.kn));
+    }
     if (w.wc === led.w) out.wc = led.w;
     if (w.mf === 1) out.mf = 1;
   }
@@ -112,5 +124,10 @@ export function allStarWords(active, mine) {
   return { word: out, near: true };
 }
 export function _resetCoopStarForTests() {
-  lead = null; term = 0; toldAt = wordAt = restUntil = -Infinity; wordWas = ''; words.clear(); bound = false;
+  lead = null;
+  term = 0;
+  toldAt = wordAt = restUntil = -Infinity;
+  wordWas = '';
+  words.clear();
+  bound = false;
 }

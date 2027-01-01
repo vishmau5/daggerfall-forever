@@ -9,12 +9,12 @@ import { coopHas, coopNameOf, coopOnJoin, coopOnWord, coopSend } from '../system
 import { handsOn, membersAt } from '../systems/livingWorld/trips.js';
 import * as G from '../systems/livingWorld/gangs.js';
 
-export const ROAD_BANDS_VENDOR = 'dff-roadbands', SEEN_M = 24, CREEP_M = 9, ARMY_M = 38;
+export const ROAD_BANDS_VENDOR = 'dff-roadbands', SEEN_M = 24, CREEP_M = 9, ARMY_M = 38, HAIL_M = 11;
 const WORD = 'dffroad';
 const clean = (/** @type {any} */ d) => {
   const o = (/** @type {any} */ v, /** @type {(x: any) => any} */ f) => Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).slice(-400).map(([k, x]) => [k.slice(0, 80), f(x)]).filter((e) => e[1] != null));
   const n = (/** @type {any} */ x) => (Number.isFinite(x) ? x : null);
-  return { dead: o(d?.dead, n), gone: o(d?.gone, n), met: o(d?.met, (x) => (['paid', 'fight'].includes(x) ? x : null)), track: typeof d?.track === 'string' ? d.track.slice(0, 80) : null };
+  return { dead: o(d?.dead, n), gone: o(d?.gone, n), met: o(d?.met, (x) => (['paid', 'fight', 'hailed'].includes(x) ? x : null)), track: typeof d?.track === 'string' ? d.track.slice(0, 80) : null };
 };
 let _s = clean(null);
 registerModSaveData(ROAD_BANDS_VENDOR, { newSaveData: () => clean(null), getSaveData: () => JSON.parse(JSON.stringify(_s)), restoreSaveData: (/** @type {any} */ d) => { _s = clean(d); } });
@@ -22,7 +22,7 @@ export const roadRecord = () => _s;
 
 /** @param {{ on: () => boolean, solo: boolean, clock: () => number, world: any, hideouts: (x: number, z: number, r: number) => any[], bandAt: (h: any, t: number) => any, towns: (h: any) => [any, any] | null, pace: () => number,
  *  name: (seed: number, female: boolean) => string, wars: () => any[], level: () => number, gold: () => number, pay: (n: number) => boolean, give: (n: number) => void, speech: () => number, sneaking: () => boolean, busy: () => boolean,
- *  choose: (lines: string[], options: any[]) => void, say: (s: string) => void, beaten: (trip: any) => void, armyHit: (army: any) => number, roll?: () => number }} d */
+ *  choose: (lines: string[], options: any[]) => void, say: (s: string) => void, beaten: (trip: any) => void, armyHit: (army: any, byMe?: boolean) => number, armyMeet?: (army: any) => { say: string, join: boolean } | null, armyJoin?: (army: any) => boolean, roll?: () => number }} d */
 export function createRoadBands(d) {
   const roll = d.roll ?? Math.random, S = () => _s;
   const kept = /** @type {Map<string, { trip: any, ask: number }>} */ (new Map());
@@ -79,9 +79,29 @@ export function createRoadBands(d) {
       { code: 'Digit0', label: `0 - ${t('dff.rb.fight', 'Draw your weapon')}`, action: end('fight', t('dff.rb.drawn', 'Steel all around you!')) }]);
   }
 
+  /** An army that is not at war with the player: its captain, in passing. Asked once; walk away and it goes on. */
+  function hail(/** @type {any} */ trip) {
+    const word = d.armyMeet?.(trip.army);
+    S().met[trip.id] = 'hailed';
+    if (!word) return;
+    asking = trip.id;
+    const n = Math.max(1, Math.round(trip.army.n)), end = (/** @type {() => void} */ act) => () => { asking = null; act(); };
+    d.choose([t('dff.rb.host', '{who}, under a banner. The captain lifts a hand to you.', { who: cap(trip.title) }), word.say], [
+      ...(word.join ? [{ code: 'Digit1', label: `1 - ${t('dff.rb.join', 'March with them')}`, action: end(() => { if (d.armyJoin?.(trip.army)) later_(t('dff.rb.joined', 'You fall in beside the column.')); }) }] : []),
+      { code: 'Digit2', label: `2 - ${t('dff.rb.ambush', 'Attack them ({n} soldiers; their crown will hear of it)', { n })}`, action: end(() => { S().met[trip.id] = 'fight'; later_(t('dff.rb.drawn', 'Steel all around you!')); }) },
+      { code: 'Digit0', label: `0 - ${t('dff.rb.pass', 'Let them pass')}`, action: end(() => {}) }]);
+  }
+
   /** The roads' layer asks of each armed one near on the ground: do they draw? `say` the leader's word as they do. */
   function raider(/** @type {any} */ res, /** @type {any} */ trip, /** @type {number} */ far) {
     if (!trip.quiet || S().dead[res.id] != null || S().gone[trip.id] != null || elsewhere(res.id)) return null;   // the roads are read once a second: one down is not stood again meanwhile
+    if (trip.army && !trip.army.foe) {
+      const st = S().met[trip.id];
+      if (st === 'fight') return far <= ARMY_M ? { say: res.slot === 0 ? t('dff.rb.army2', 'Treason! Form up, form up!') : '' } : null;
+      if (st || asking || res.slot !== 0 || far > HAIL_M || d.sneaking() || d.busy()) return null;
+      hail(trip);
+      return null;
+    }
     if (trip.army) return trip.army.foe && far <= (d.sneaking() ? ARMY_M / 3 : ARMY_M) ? { say: res.slot === 0 ? t('dff.rb.army', 'An enemy of our lord! Cut them down!') : '' } : null;
     const st = S().met[trip.id];
     if (st === 'fight') return { say: res.slot === 0 ? t('dff.rb.kill', 'Leave nothing but bones!') : '' };
@@ -96,7 +116,7 @@ export function createRoadBands(d) {
     if (S().dead[res.id] == null) { S().dead[res.id] = now; if (!d.solo) coopSend(WORD, { dead: { [res.id]: now } }); }
     if (!trip) return true;
     if (S().met[trip.id] !== 'fight') S().met[trip.id] = 'fight';
-    if (trip.army) { const left = d.armyHit(trip.army); if (left > 0) d.say(t('dff.rb.armyLess', 'About {n} soldiers are left to march.', { n: left })); }
+    if (trip.army) { const left = d.armyHit(trip.army, byMe); if (left > 0) d.say(t('dff.rb.armyLess', 'About {n} soldiers are left to march.', { n: left })); }
     if (trip.party.some((/** @type {any} */ m) => S().dead[m.id] == null)) return true;
     S().gone[trip.id] = now;
     if (trip.raid) {

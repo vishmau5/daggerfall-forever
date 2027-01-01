@@ -10,7 +10,7 @@ const sound = (m) => { assert.ok(m.positions.length && m.positions.every(Number.
 test('STORY SCENES, a town: one mesh at its own doors, more of them where nobody is left, the same every time, and never too heavy for a phone', () => {
   const n = {};
   for (const look of Object.keys(LOOKS)) { const a = buildTownMarks({ look, seed: 5, doors: DOORS }), b = buildTownMarks({ look, seed: 5, doors: DOORS }); assert.deepEqual([...a.model.positions], [...b.model.positions]); const t = sound(a.model); assert.ok(t < 16000, `${look} ${t}`); assert.ok(a.marks <= LOOKS[look].most); n[look] = a.marks;
-    for (let i = 0; i < a.model.positions.length; i += 3) assert.ok(DOORS.some((d) => Math.hypot(d.at[0] - a.model.positions[i], d.at[2] - a.model.positions[i + 2]) < 7)); assert.equal(!!a.solid, look === 'chief'); }
+    for (let i = 0; i < a.model.positions.length; i += 3) assert.ok(DOORS.some((d) => Math.hypot(d.at[0] - a.model.positions[i], d.at[2] - a.model.positions[i + 2]) < 7)); assert.equal(!!a.solid, look === 'chief' || look === 'besieged'); }
   assert.ok(n.empty > n.burnt && n.burnt > n.hunger && n.hunger > 3 && n.chief > 5, JSON.stringify(n)); assert.equal(buildTownMarks({ look: 'nope', seed: 1, doors: DOORS }), null); assert.equal(buildTownMarks({ look: 'empty', seed: 1, doors: [] }), null);
 });
 test('STORY SCENES: a prop faces out of the wall it is on', () => {

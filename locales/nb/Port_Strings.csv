@@ -2961,7 +2961,7 @@ codex.setHint.oath,"Faller i Menneskefestninger, Ruinerte slott og fra riddere (
 codex.setHint.orcsbane,"Faller i Orkeborger og fra elite-orker (Nivå 12+)."
 codex.setHint.panoply,"Faller i Vulkangrotter og Vanhelligede templer, eller kjøpes for Glør i sirkler."
 codex.setHint.ruhn,"Faller i Vulkangrotter, Vanhelligede templer samt fra Daedra og høye vandøde (Nivå 12+)."
-codex.setHint.starspun,"Faller i Heksesirkler eller veves av Stjernefallglass hos Sigilmeglere (Nivå 12+)."
+codex.setHint.starspun,"Faller fra falne stjerner, i Heksesirkler eller veves av Stjernefallglass hos Sigilmeglere (Nivå 12+)."
 codex.setHint.thieftaker,"Faller i Fengsler, Barbarfestninger og fra tyver eller snikmordere (Nivå 12+)."
 codex.setHint.wyrd,"Faller i Heksesirkler eller veves av Stjernefallglass hos Sigilmeglere (Nivå 12+)."
 coll.acct.busy,"Spør kontoen din…"
@@ -4447,11 +4447,11 @@ features.npcMarks.note,"Med «Morrowind People» på gynger et lite ikon over fo
 features.npcMarks.title,"Merker over Morrowind-folk"
 features.offlineFirmament.note,"Aktiverer Hvelvingens passive stjernebildetre og progresjon i Berømmelse under offline-spill."
 features.offlineFirmament.title,"Hvelvingen (Offline)"
-features.offlineHousing.note,"Kjøp og selg boliger ved inngangsdøren i alle byer og tettsteder, som i Daggerfall Ultimate (familier fra Project Legacy bor også i dem). Av gjenoppretter klassiske bankboliger."
+features.offlineHousing.note,"Kjøp og selg boliger ved inngangsdøren i alle byer og tettsteder, som i Daggerfall Ultimate. Av gjenoppretter klassiske bankboliger."
 features.offlineHousing.title,"Spillerboliger (Offline)"
 features.offlineProfessions.note,"Aktiverer sankepunkter (gruvedrift, urter, tømmerhogst, jakt, fiske) og håndverksyrker offline."
 features.offlineProfessions.title,"Yrker og sanking (Offline)"
-features.offlineRespawn.note,"Når du dør i enspiller, våkner du på nærmeste trygge sted (tempel, by, kirkegård eller fangehullinngang) med halvparten av helsen og mister en tiendedel av gullet ditt, i stedet for at spillet avsluttes."
+features.offlineRespawn.note,"Når du dør i enspiller, våkner du på nærmeste trygge sted med halvparten av helsen og mister en tiendedel av gullet ditt, i stedet for at spillet avsluttes."
 features.offlineRespawn.title,"Gjenopplivning i onlinestil"
 features.offlineStarfall.frequent,"Frequent"
 features.offlineStarfall.normal,"Normal"
@@ -6149,7 +6149,7 @@ living.event.EVT_WITCH_HUNT_SIEGE.name,"Inquisition Siege of Witch Coven"
 living.event.joinedF1,"You sided with [{f1}]! Defend the order!"
 living.event.joinedF2,"You sided with [{f2}]! Overthrow the guards!"
 living.event.joinedRebels,"You joined the Insurgents! Overthrow the guards!"
-living.event.joinedWatch,"You joined the City Watch! Defend the town against the rebels!"
+living.event.joinedWatch,Du har sluttet deg til byvakten! Forsvar byen mot opprørerne!
 living.event.neutral,"You chose not to intervene. The skirmish runs its course."
 living.event.peaceResolved,"Konflikten mellom [{f1}] og [{f2}] er løst fredelig. Begge sider trekker seg tilbake."
 living.event.resolvedHeader,"HENDELSE FULLFØRT: {name}"
@@ -6245,7 +6245,7 @@ living.merchant.buy,"[Kjøp] Undersøk varer og kjøp forsyninger"
 living.merchant.sell,"[Selg] Selg bytte for gull"
 living.naval.battleNotice,"A naval skirmish rages between patrol ships and pirates!"
 living.naval.choiceLaw,"Stå med Kroneflåten! (+Regionalt rykte, bekjemp pirater)"
-living.naval.choiceNeutral,"Remain neutral and observe."
+living.naval.choiceNeutral,Forbli nøytral og se på. (Ingen innblanding)
 living.naval.choicePirates,"Slutt deg til piratene! (+Pirat-alliert, -Regionalt rykte)"
 living.naval.scavenged,"You salvage {gold}g worth of floating cargo from the naval wreckage."
 living.nemesis.approach,"A grim hunter confronts you, holding a contract with your name."
@@ -6362,7 +6362,7 @@ living.roadAdv.replaceConfirm,"Bekreft: erstatt {oldName} med {newName} ({days}d
 living.roadAdv.replaceWarn,"Aktiv følgesvenn {oldName} ({hours}t igjen) avskjediges uten refusjon."
 living.roadAdv.skirmish,"{name} wipes blood from their blade: ""Well met! These beasts nearly had the drop on me!"""
 living.roadAdv.spoils,"{name} guards a heavy chest of dungeon spoils: ""Cleared the crypt ahead. A profitable day for bold steel!"""
-living.roadAdv.traveling,"{name} nods along the highway: ""Bound for the next delve. Keep your steel sharp on these roads."""
+living.roadAdv.traveling,{name} nikker til deg på landeveien: «På vei til neste fangehull. Hold stålet skarpt på disse veiene.»
 living.roadIntel.hudAria,"Veivarsel ({left}): halverer bakholdsrisiko, +15 Sniking mot bakhold."
 living.roadIntel.hudAriaRegion,"Veivarsel ({region}, {left}): halverer bakholdsrisiko, +15 Sniking mot bakhold."
 living.roadIntel.hudFoot,"{left} igjen"
@@ -7367,7 +7367,7 @@ menu.realm.families,"Slekter uten en levende figur: {n, number}"
 menu.realm.familiesHide,"Skjul"
 menu.realm.familiesShow,"Vis"
 menu.realm.familyRemoved,"Slekten {name} er fjernet."
-menu.realm.familyRow,"Slekten {name} ({model, select, bloodline {Bloodline} other {Enduring}})"
+menu.realm.familyRow,"Slekten {name} ({model, select, bloodline {Blodslinje} dynasty {Dynasti} other {Varig}})"
 menu.realm.familyUnnamed,"Uten navn"
 menu.realm.heading,"Onlinekarakterene dine"
 menu.realm.neverSaved,"Aldri lagret"
@@ -13844,3 +13844,56 @@ foeFx.elemFreeze.name,Frossen
 foeFx.elemFreeze.desc,"Langsommere bevegelse og angrep, tapper utholdenhet hver runde."
 foeFx.elemShock.name,Sjokkert
 foeFx.elemShock.desc,Forstyrret tryllecasting (-35% kastehastighet) og tapper magicka hver runde.
+features.dffWorldFigures.title,Historiske skikkelser
+features.dffWorldFigures.note,"Mennesker med navn, familie og lang hukommelse lever, gifter seg, slåss og dør over hele verden, leter etter dens tapte storverk og kan møtes i byene. Krever Verdenshistorie. Bare for én spiller."
+dff.ws.knight,ridder
+dff.ws.seeker,skattejeger
+dff.ws.healer,helbreder
+dff.ws.trader,handelsreisende
+dff.ws.scholar,lærd
+dff.ws.outlaw,fredløs
+dff.an.t.fgdied,{who} er død
+dff.an.x.fgdied,{who} fra {town} døde {n} år gammel.
+dff.an.t.fgduel,{by} dreper {who}
+dff.an.x.fgduel,{by} og {who} trakk våpen mot hverandre nær {town}. {who} reiste seg ikke igjen.
+dff.an.t.fgwed,Bryllup mellom {who} og {by}
+dff.an.x.fgwed,{who} og {by} ble gift i {town}.
+dff.an.t.fgfound,{who} finner {work}
+dff.an.x.fgfound,{who} fra {town} gravde {work} opp av jorden og bærer det nå.
+dff.ws.siege,En hær står foran {town}.
+dff.ws.thriving,{town} blomstrer.
+dff.ws.here,I byen i dag: {who}.
+dff.ws.word,"Jeg er {who}, {role}, fra {town}."
+dff.ws.held,{who} bærer {work}.
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,Barn av {who}.
+dff.ws.wedTo,Gift med {who}.
+dff.ws.nowAt,Nå i {town}.
+dff.ws.onRoad,Et sted på veien.
+dff.ws.span,Husket: {n} år
+features.dffAiTalk.title,Snakk med egne ord (KI)
+features.dffAiTalk.note,"Skriv til folk i byen, så svarer en KI med stemmen deres. Krever en nettjeneste og din egen nøkkel, eller en KI på denne datamaskinen. Det du skriver, sendes til tjenesten."
+talk.ai.setup,"Velg først KI-tjenesten, modellen og nøkkelen din under Innstillinger."
+talk.ai.local,KI-en på denne datamaskinen svarer.
+talk.ai.goes,"Det du skriver, sendes til {host}."
+talk.ai.failed,Det kom ikke noe svar fra KI-en ({why}). Du kan fortsatt spørre om emnene.
+talk.ai.say,Si noe…
+talk.ai.send,Si
+talk.ai.wait,{name} tenker…
+menu.aiTalk.local,"{app}, på denne datamaskinen"
+menu.aiTalk.server,KI-tjeneste
+menu.aiTalk.serverNote,Hvem som svarer. De på denne datamaskinen sender ingenting ut.
+menu.aiTalk.own,Annen adresse
+menu.aiTalk.address,Adressen til tjenesten
+menu.aiTalk.model,KI-modell
+menu.aiTalk.modelNote,"Navnet på modellen, nøyaktig slik tjenesten skriver det."
+menu.aiTalk.key,Nøkkelen din
+menu.aiTalk.keyNote,"Lagres bare på denne datamaskinen, aldri i lagrede spill eller logger. En KI på denne datamaskinen trenger ingen."
+look.portrait,Som portrettet
+look.needs,Med Morrowinds filer lagt til under Innstillinger kan du også velge hode og hår til 3D-kroppen din.
+look.height,Høyde
+look.build,Kroppsbygning
+look.head,Hode
+look.hair,Hår
+look.title,Utseendet ditt
+look.done,Ferdig

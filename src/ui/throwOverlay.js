@@ -260,7 +260,7 @@ export function drawThrowOverlay(state) {
 
   const isBeneficialPotion = profile.bottleKind === 'beneficial';
   const isToxic = !!profile.isToxicBottle;
-  const isPoison = !!profile.isPoisonBottle;
+  const isPoison = !!profile.isPoisonBottle && !profile.arms;
   const isPotion = !!profile.isPotionBottle;
   const splashR = Number.isFinite(profile.splashRadius) && profile.splashRadius > 0 ? profile.splashRadius : 0;
 
@@ -378,6 +378,7 @@ export function drawThrowOverlay(state) {
   const titleRaw = `${state.itemName || t('throw.hud.item', 'Item')}${stackSuffix}`;
   const badgeText = profile.isLitTorch
     ? t('throw.tag.ignites', 'IGNITES')
+    : profile.arms === 'bomb' ? t('throw.tag.bomb', 'BOMB') : profile.arms === 'flask' ? t('throw.tag.flask', 'FLASK')
     : isToxic
       ? t('throw.tag.toxic', 'TOXIC')
       : isPoison
@@ -425,7 +426,7 @@ export function drawThrowOverlay(state) {
   // Row 2: Weight | Live Damage or Splash Radius | Fatigue Cost
   y += 22 * scale;
   const kgText = `${profile.kg < 1 ? profile.kg.toFixed(2) : profile.kg.toFixed(1)} kg`;
-  const midText = splashR > 0
+  const midText = profile.arms ? t('throw.hud.arms', 'DMG {dmg} · {m}m', { dmg: profile.armsDmg, m: splashR.toFixed(1) }) : splashR > 0
     ? t('throw.hud.splash', 'SPLASH {m}m', { m: splashR.toFixed(1) })
     : t('throw.hud.dmg', 'DMG {dmg}', { dmg: profile.rawDamage });
   const fatText = t('throw.hud.fat', 'FAT -{fat}', { fat: profile.fatigueCost });

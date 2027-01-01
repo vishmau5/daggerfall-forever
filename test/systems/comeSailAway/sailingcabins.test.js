@@ -243,6 +243,7 @@ test('worldModes exit caches the cabin, tears down the room, and lands at deck h
     peopleBodies: { destroy: noop },   // PIN MOVED (MWNPC8a): the room's people's Morrowind bodies leave with it
     isCaravanRoom: (room) => room?.kind === 'caravan', CARAVAN_TEXT: { notHere: 'Your caravan is not here.' },   // WAGONS1: the caravan's room shares the slot
     dropViewOut: () => actions.push('view out dropped'),   // RW1 (AUDIT): the view out goes with the building
+    closeUnitInspect: noop, exitTacticalPause: noop, clearAllCorpses: noop, interiorMiniDungeon: null, resetTacticalConsume: noop, resetTacticalCast: noop,   // PIN MOVED: the unit card shuts at the door
     interiorNav: { release: noop },   // PIN MOVED (FIELD BUGS 2026-10-16b INDOOR-WATCH): the room's navmesh leaves with it
   };
   const exit = new Function(...Object.keys(scope), `return (${functionSource('exitInteriorNow')});`)(...Object.values(scope));
@@ -270,6 +271,7 @@ test('a cabin reload takes the same interior enemy/pool restoration path and nev
   const args = { mode: 'exterior', host: { sailingCabin: r.access }, readSailingCabin,
     doorTargets: () => assert.fail('a sailing cabin is not a town door'), buildingDataForDoor: null,
     enterInteriorCore: () => assert.fail('cabin needs its template adapter'), console,
+    reattachCultInteriorGuardians: () => {}, homeTownOf: () => null, say: () => {}, worldMinutes: () => 0, playerEntity: {}, interiorBuilding: null, interiorFoes: null,   // PIN MOVED: a temple's guardians are hung back on after a load - none in a cabin
   };
   const make = new Function(...Object.keys(args), `
     let _enemyRestoreInProgress = false;

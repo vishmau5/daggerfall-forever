@@ -13844,3 +13844,56 @@ foeFx.elemFreeze.name,Frozen
 foeFx.elemFreeze.desc,"Slowed movement and attacks, draining fatigue each round."
 foeFx.elemShock.name,Shocked
 foeFx.elemShock.desc,Disrupted spellcasting (-35% cast speed) and draining magicka each round.
+features.dffWorldFigures.title,Historical figures
+features.dffWorldFigures.note,"People with names, families and long memories live, marry, fight and die across the world, hunt for its lost great works, and may be met in town. Needs World history. Single player only."
+dff.ws.knight,knight
+dff.ws.seeker,treasure seeker
+dff.ws.healer,healer
+dff.ws.trader,trader
+dff.ws.scholar,scholar
+dff.ws.outlaw,outlaw
+dff.an.t.fgdied,Death of {who}
+dff.an.x.fgdied,{who} of {town} died at the age of {n}.
+dff.an.t.fgduel,{by} kills {who}
+dff.an.x.fgduel,{by} and {who} drew on each other near {town}. {who} did not get up.
+dff.an.t.fgwed,Wedding of {who} and {by}
+dff.an.x.fgwed,{who} and {by} were married in {town}.
+dff.an.t.fgfound,{who} finds {work}
+dff.an.x.fgfound,{who} of {town} dug {work} out of the ground and carries it now.
+dff.ws.siege,An army stands before {town}.
+dff.ws.thriving,{town} is prospering.
+dff.ws.here,In town today: {who}.
+dff.ws.word,"I am {who}, {role}, of {town}."
+dff.ws.held,{who} carries {work}.
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,Child of {who}.
+dff.ws.wedTo,Married to {who}.
+dff.ws.nowAt,Now in {town}.
+dff.ws.onRoad,Somewhere on the road.
+dff.ws.span,Remembered: {n} years
+features.dffAiTalk.title,Talk in your own words (AI)
+features.dffAiTalk.note,"Type to townspeople, and an AI answers in their voice. Needs an online service and your own key, or an AI on this computer. What you type goes to that service."
+talk.ai.setup,"Choose the AI service, its model and your key in Options first."
+talk.ai.local,Answered by the AI on this computer.
+talk.ai.goes,What you type goes to {host}.
+talk.ai.failed,No answer came from the AI ({why}). You can still ask about the topics.
+talk.ai.say,Say something…
+talk.ai.send,Say
+talk.ai.wait,{name} is thinking…
+menu.aiTalk.local,"{app}, on this computer"
+menu.aiTalk.server,AI service
+menu.aiTalk.serverNote,Who answers. The ones on this computer send nothing out.
+menu.aiTalk.own,Another address
+menu.aiTalk.address,Address of the service
+menu.aiTalk.model,AI model
+menu.aiTalk.modelNote,"The model's name, exactly as the service writes it."
+menu.aiTalk.key,Your key
+menu.aiTalk.keyNote,"Kept on this computer only, never in saves or logs. An AI on this computer needs none."
+look.portrait,As the portrait
+look.needs,"With Morrowind's files added in Options, you can choose a head and hair for your 3D body too."
+look.height,Height
+look.build,Build
+look.head,Head
+look.hair,Hair
+look.title,Your look
+look.done,Done

@@ -53,9 +53,13 @@ export function bornLord(/** @type {number} */ seed, /** @type {number} */ term)
   for (let i = 0; i < 240 && !turnsOut(seed, at); i++) at--;
   return rival(seed, at, 1);
 }
+/** THE REALM SIMULATION (realmSimPorts.js): who sits in a settlement nobody has a record of, where somebody is known to; null: as its own seed has it. */
+let source = /** @type {((p: Place) => { p: number, n?: string, nt?: number }|null)|null} */ (null);
+export function setLordSource(/** @type {typeof source} */ fn) { source = fn; }
 /** Who the lord is: `{ me, name }` or `{ p }`. */
 export function lordOfTown(/** @type {Place} */ p, /** @type {any} */ rec, /** @type {number} */ day) {
   if (rec?.l) return rec.l;
+  const known = source?.(p); if (known) return known;
   const seed = seedOf(p);
   return { p: bornLord(seed, termOf(seed, day)) };
 }
@@ -161,17 +165,20 @@ export function dayOver(/** @type {Place} */ p, /** @type {any} */ rec, /** @typ
 export function holdElection(/** @type {Place} */ p, /** @type {any} */ rec, /** @type {number} */ day) {
   const seed = seedOf(p);
   if (termOf(seed, day) === termOf(seed, day - 1)) return null;
-  if (!rec.own && !rec.l?.me && inherited(seed)) {   // no vote: the old lord dead, the heir in the seat
+  if (!rec.own && !rec.l?.me && inherited(seed)) {
+    if (source?.(p)) { delete rec.c; return null; }   // whoever sits there dies when they die
+    // no vote: the old lord dead, the heir in the seat
     delete rec.c;
     if (!rec.l || rec.l.kin || !turnsOut(seed, termOf(seed, day))) return null;
     delete rec.l; delete rec.w;
     return null;
   }
   if (rec.own || lawsOf(p, rec, day - 1).vote === 0) { delete rec.c; return null; }
+  if (!rec.c && !rec.l?.me && source?.(p)) return null;   // a known lord nobody stands against keeps the seat
   const was = lordOfTown(p, rec, day - 1), list = ballot(p, rec, day - 1), won = list[0].who;
   delete rec.c;
   if (won.me) rec.l = { me: won.me, name: won.name };
-  else if (won.p === bornLord(seed, termOf(seed, day))) delete rec.l;   // as the town would have had it
+  else if (won.p === (source?.(p)?.p ?? bornLord(seed, termOf(seed, day)))) delete rec.l;   // as the town would have had it
   else rec.l = { p: won.p };
   const same = won.me ? was.me === won.me : was.p === won.p;
   if (!same) { delete rec.w; if (!won.me) delete rec.g; }

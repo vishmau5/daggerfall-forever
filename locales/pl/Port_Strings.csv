@@ -2961,7 +2961,7 @@ codex.setHint.oath,"Wypada w Ludzkich twierdzach, Zrujnowanych zamkach i z rycer
 codex.setHint.orcsbane,"Wypada w Orkowych twierdzach i z elitarnych orków (Poz. 12+)."
 codex.setHint.panoply,"Wypada w Wulkanicznych jaskiniach, Zbezczeszczonych świątyniach lub do kupienia za Żary w sabatach."
 codex.setHint.ruhn,"Wypada w Wulkanicznych jaskiniach, Zbezczeszczonych świątyniach oraz z daedr i wyższych nieumarłych (Poz. 12+)."
-codex.setHint.starspun,"Wypada w Sabatach wiedźm lub tkany ze Szkła Spadu u Pośredników w sabatach (Poz. 12+)."
+codex.setHint.starspun,Wypada z upadłych gwiazd i w Sabatach wiedźm lub jest tkany ze Szkła Spadu u Pośredników w sabatach (Poz. 12+).
 codex.setHint.thieftaker,"Wypada w Więzieniach, Twierdzach barbarzyńców oraz ze złodziei i zabójców (Poz. 12+)."
 codex.setHint.wyrd,"Wypada w Sabatach wiedźm lub tkany ze Szkła Spadu u Pośredników w sabatach (Poz. 12+)."
 coll.acct.busy,"Odpytywanie konta…"
@@ -4447,11 +4447,11 @@ features.npcMarks.note,"Przy włączonym „Morrowind People” nad ludźmi, kt�
 features.npcMarks.title,"Znaczniki nad ludźmi z Morrowinda"
 features.offlineFirmament.note,"Włącza pasywne drzewko gwiazdozbiorów Firmamentu oraz postęp Renomy podczas gry offline."
 features.offlineFirmament.title,"Firmament (Offline)"
-features.offlineHousing.note,"Kupuj i sprzedawaj domy bezpośrednio przy drzwiach wejściowych we wszystkich miastach i wioskach, tak jak w Daggerfall Ultimate (rodziny z Project Legacy również w nich mieszkają). Wyłączenie przywraca klasyczny zakup domów w banku."
+features.offlineHousing.note,"Kupuj i sprzedawaj domy bezpośrednio przy drzwiach wejściowych we wszystkich miastach i wioskach, tak jak w Daggerfall Ultimate. Wyłączenie przywraca klasyczny zakup domów w banku."
 features.offlineHousing.title,"Domy gracza (Offline)"
 features.offlineProfessions.note,"Włącza węzły surowców (górnictwo, zioła, drwalnictwo, łowiectwo, rybołówstwo) i profesje rzemieślnicze w trybie offline."
 features.offlineProfessions.title,"Profesje i zbieractwo (Offline)"
-features.offlineRespawn.note,"Gdy zginiesz w trybie dla jednego gracza, budzisz się w najbliższym bezpiecznym miejscu (świątynia, miasto, cmentarz lub wejście do lochu) z połową zdrowia i tracisz dziesiątą część złota, zamiast kończyć grę."
+features.offlineRespawn.note,"Gdy zginiesz w trybie dla jednego gracza, budzisz się w najbliższym bezpiecznym miejscu z połową zdrowia i tracisz dziesiątą część złota, zamiast kończyć grę."
 features.offlineRespawn.title,"Odrodzenie w stylu sieciowym"
 features.offlineStarfall.frequent,"Frequent"
 features.offlineStarfall.normal,"Normal"
@@ -6149,7 +6149,7 @@ living.event.EVT_WITCH_HUNT_SIEGE.name,"Inquisition Siege of Witch Coven"
 living.event.joinedF1,"You sided with [{f1}]! Defend the order!"
 living.event.joinedF2,"You sided with [{f2}]! Overthrow the guards!"
 living.event.joinedRebels,"You joined the Insurgents! Overthrow the guards!"
-living.event.joinedWatch,"You joined the City Watch! Defend the town against the rebels!"
+living.event.joinedWatch,Dołączasz do straży miejskiej! Broń miasta przed buntownikami!
 living.event.neutral,"You chose not to intervene. The skirmish runs its course."
 living.event.peaceResolved,"Spór między [{f1}] a [{f2}] został zażegnany pokojowo. Obie strony składają broń."
 living.event.resolvedHeader,"WYDARZENIE UKOŃCZONE: {name}"
@@ -6245,7 +6245,7 @@ living.merchant.buy,"[Kup] Przejrzyj towary i kup zapasy"
 living.merchant.sell,"[Sprzedaj] Sprzedaj łupy za złoto"
 living.naval.battleNotice,"A naval skirmish rages between patrol ships and pirates!"
 living.naval.choiceLaw,"Stań po stronie floty Korony! (+Reputacja regionalna, walka z piratami)"
-living.naval.choiceNeutral,"Remain neutral and observe."
+living.naval.choiceNeutral,Zachowaj neutralność i obserwuj. (Bez interwencji)
 living.naval.choicePirates,"Dołącz do piratów! (+Sojusznik pirat, -Reputacja regionalna)"
 living.naval.scavenged,"You salvage {gold}g worth of floating cargo from the naval wreckage."
 living.nemesis.approach,"A grim hunter confronts you, holding a contract with your name."
@@ -6362,7 +6362,7 @@ living.roadAdv.replaceConfirm,"Potwierdź: zastąp {oldName} przez {newName} ({d
 living.roadAdv.replaceWarn,"Obecny towarzysz {oldName} (pozostało {hours} godz.) odejdzie bez zwrotu złota."
 living.roadAdv.skirmish,"{name} wipes blood from their blade: ""Well met! These beasts nearly had the drop on me!"""
 living.roadAdv.spoils,"{name} guards a heavy chest of dungeon spoils: ""Cleared the crypt ahead. A profitable day for bold steel!"""
-living.roadAdv.traveling,"{name} nods along the highway: ""Bound for the next delve. Keep your steel sharp on these roads."""
+living.roadAdv.traveling,{name} kiwa ci głową na trakcie: „Zmierzam do następnego lochu. Miej ostrą stal na tych drogach”.
 living.roadIntel.hudAria,"Wieści z traktu ({left}): zmniejsza ryzyko zasadzki o połowę, +15 Skradania."
 living.roadIntel.hudAriaRegion,"Wieści z traktu ({region}, {left}): zmniejsza ryzyko zasadzki o połowę, +15 Skradania."
 living.roadIntel.hudFoot,"Pozostało {left}"
@@ -7367,7 +7367,7 @@ menu.realm.families,"Rody bez żywej postaci: {n, number}"
 menu.realm.familiesHide,"Ukryj"
 menu.realm.familiesShow,"Pokaż"
 menu.realm.familyRemoved,"Ród {name} został usunięty."
-menu.realm.familyRow,"Ród {name} ({model, select, bloodline {Bloodline} other {Enduring}})"
+menu.realm.familyRow,"Ród {name} ({model, select, bloodline {Linia krwi} dynasty {Dynastia} other {Trwały}})"
 menu.realm.familyUnnamed,"Bez nazwy"
 menu.realm.heading,"Twoje postacie online"
 menu.realm.neverSaved,"Nigdy nie zapisano"
@@ -12027,7 +12027,7 @@ wild.legend.offline,"Dzika i niebezpieczna prowincja. Podróżuj ostrożnie."
 wild.legend.travel,"No fast travel and no carriage reaches {zone} or runs inside it: walk or ride, on the Overworld map."
 wild.map.chipTipOffline,"{zone}: dzika i niebezpieczna prowincja."
 wild.map.door,"Open the {zone} map"
-wild.map.doorOffline,"Otwórz mapę strefy {zone}"
+wild.map.doorOffline,Otwórz mapę strefy {zone} z jej czterema kręgami
 wild.safe.chip,"Strefa bezpieczna"
 wild.safe.enter,"Jesteś na ulicach miasta, miasteczka lub wsi: w strefie bezpiecznej. Inni gracze nie mogą cię tu zaatakować. Możesz zaatakować złoczyńcę."
 wild.safe.leave,"Opuszczasz bezpieczne ulice. Inni gracze znów mogą cię zaatakować."
@@ -13844,3 +13844,56 @@ foeFx.elemFreeze.name,Zamrożony
 foeFx.elemFreeze.desc,"Spowolniony ruch i ataki, utrata kondycji co rundę."
 foeFx.elemShock.name,Porażony
 foeFx.elemShock.desc,Zakłócone rzucanie zaklęć (-35% szybkości) i utrata magicki co rundę.
+features.dffWorldFigures.title,Postacie historyczne
+features.dffWorldFigures.note,"Ludzie z imieniem, rodziną i długą pamięcią żyją, biorą śluby, walczą i umierają na całym świecie, szukają jego zaginionych wielkich dzieł i można ich spotkać w miastach. Wymaga Historii świata. Tylko dla jednego gracza."
+dff.ws.knight,rycerstwo
+dff.ws.seeker,poszukiwanie skarbów
+dff.ws.healer,uzdrawianie
+dff.ws.trader,handel
+dff.ws.scholar,uczoność
+dff.ws.outlaw,wyjęcie spod prawa
+dff.an.t.fgdied,Śmierć: {who}
+dff.an.x.fgdied,{who} ({town}) umiera w wieku {n} lat.
+dff.an.t.fgduel,{by} zabija: {who}
+dff.an.x.fgduel,{by} i {who} dobywają broni przeciw sobie. Miejsce: {town}. {who} już nie wstaje.
+dff.an.t.fgwed,Ślub: {who} i {by}
+dff.an.x.fgwed,{who} i {by} biorą ślub. Miejsce: {town}.
+dff.an.t.fgfound,{who} znajduje {work}
+dff.an.x.fgfound,{who} ({town}) wydobywa z ziemi {work} i nosi teraz przy sobie.
+dff.ws.siege,Pod murami stoi armia: {town}.
+dff.ws.thriving,{town} rozkwita.
+dff.ws.here,Dziś na miejscu: {who}.
+dff.ws.word,Nazywam się {who}. Mój dom: {town}. Moje zajęcie: {role}.
+dff.ws.held,{who} nosi przy sobie {work}.
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,Rodzic: {who}.
+dff.ws.wedTo,Małżeństwo: {who}.
+dff.ws.nowAt,Teraz tutaj: {town}.
+dff.ws.onRoad,Gdzieś w drodze.
+dff.ws.span,Pamięć: {n} lat
+features.dffAiTalk.title,Rozmawiaj własnymi słowami (AI)
+features.dffAiTalk.note,"Pisz do mieszkańców, a AI odpowie ich głosem. Wymaga usługi online i własnego klucza albo AI na tym komputerze. To, co piszesz, trafia do tej usługi."
+talk.ai.setup,"Najpierw wybierz w Opcjach usługę AI, jej model i swój klucz."
+talk.ai.local,Odpowiada AI na tym komputerze.
+talk.ai.goes,"To, co piszesz, trafia do {host}."
+talk.ai.failed,AI nie odpowiedziała ({why}). Nadal możesz pytać o tematy.
+talk.ai.say,Powiedz coś…
+talk.ai.send,Powiedz
+talk.ai.wait,{name} się zastanawia…
+menu.aiTalk.local,"{app}, na tym komputerze"
+menu.aiTalk.server,Usługa AI
+menu.aiTalk.serverNote,Kto odpowiada. Te na tym komputerze niczego nie wysyłają na zewnątrz.
+menu.aiTalk.own,Inny adres
+menu.aiTalk.address,Adres usługi
+menu.aiTalk.model,Model AI
+menu.aiTalk.modelNote,"Nazwa modelu, dokładnie tak, jak zapisuje ją usługa."
+menu.aiTalk.key,Twój klucz
+menu.aiTalk.keyNote,"Przechowywany tylko na tym komputerze, nigdy w zapisach gry ani dziennikach. AI na tym komputerze go nie potrzebuje."
+look.portrait,Jak na portrecie
+look.needs,Po dodaniu plików Morrowinda w Opcjach możesz też wybrać głowę i włosy swojego ciała 3D.
+look.height,Wzrost
+look.build,Budowa ciała
+look.head,Głowa
+look.hair,Włosy
+look.title,Twój wygląd
+look.done,Gotowe

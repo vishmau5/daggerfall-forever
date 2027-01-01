@@ -130,14 +130,14 @@ test('BR1: every surface the player reads carries the one name', () => {
 });
 
 test('BR1: the tagline is one sentence, and it is the same sentence everywhere', () => {
-  // The landing page, the manifest, the About panel and the README all
+  // The landing page, the manifest and the About panel all
   // answer "what is this" - and before BR1 they answered it four ways,
   // one of which ("a 1:1 JavaScript port of Daggerfall") named the
   // implementation language as if it were the product.
   assert.ok(read('index.html').includes(TAGLINE), 'the landing page\'s description');
   assert.ok(JSON.parse(read('public/manifest.webmanifest')).description.startsWith(TAGLINE), 'the PWA\'s');
   assert.ok(read('src/ui/enhanced/enhancedMenu.js').includes(`'${TAGLINE}.'`), 'the About panel\'s');
-  assert.ok(read('README.md').includes('A fork of DFO focused on modular single-player experience.'), 'and the README\'s');
+  // PIN MOVED (2026-12-31): the README's opening is the owner's own words
   assert.match(read('src/ui/enhanced/enhancedMenu.js'), new RegExp(`el\\('h3', null, '${NAME}'\\)`), 'the About panel names the product');
 });
 

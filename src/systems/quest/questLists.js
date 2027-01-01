@@ -82,8 +82,17 @@ export function registerQuestList(name, isOn = null) {
 export const registeredQuestLists = () => _questLists.filter((n) => _questListGates.get(n)?.() ?? true);
 // BF-FORTS4 (Bunnyfall kit): a mod may thin a giver's pool before the draw (Forts of Daggerfall: one fort quest per kind nearby)
 let _poolFilter = null;
-export function setQuestPoolFilter(fn) { _poolFilter = typeof fn === 'function' ? fn : null; }
-const thinned = (pool) => { if (!_poolFilter || !pool) return pool; try { return _poolFilter(pool); } catch { return pool; } };
+export function setQuestPoolFilter(fn) {
+  _poolFilter = typeof fn === 'function' ? fn : null;
+}
+const thinned = (pool) => {
+  if (!_poolFilter || !pool) return pool;
+  try {
+    return _poolFilter(pool);
+  } catch {
+    return pool;
+  }
+};
 export function _resetQuestLists() {
   _questLists.length = 0;
   _questListGates.clear();

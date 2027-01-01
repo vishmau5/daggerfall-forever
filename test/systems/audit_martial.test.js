@@ -91,7 +91,7 @@ function fighter(skills = [], raw = 150, c = career) {
   const p = structuredClone(playerEntity);
   createCharacter(p, c, -1, { rolls: () => 0.5 });
   p._online = true; p.level = 20; p.activeEffects = [];
-  p.health = p.maxHealth = 200; p.fatigue = 0;
+  p.health = p.maxHealth = 200; p.fatigue = maxFatigue(p);   // PIN MOVED (Combat Stamina): a spent fighter swings slower and hits softer
   for (const s of skills) { p.skills[s] = 100; assert.equal(masterSkill(p, s).ok, true, `master ${s}`); p.skills[s] = raw; }
   return p;
 }

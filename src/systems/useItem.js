@@ -54,6 +54,7 @@ import { sandPotionRefusal } from './arena/arenaKit.js';   // AUDIT ARENA-LADDER
 import { flightBottleRefusal } from './eliteGates/spireKit.js';   // POTION-CLOCK: the Spire's made-level law runs the potion clock below (its registration); AUDIT POTION-MIGHT C7: and keeps a bottle its flight ban would waste
 import { pvpPotionRefusal, pvpPotionDrunk } from '../combat/pvpPotions.js';   // PVP-POTIONS: 15 s a kind in a fight with a player; POTION-CLOCK: and in an Elite Breach
 import { tryStartTacticalConsume } from '../combat/tacticalConsume.js';
+import { readyThrow } from '../combat/throwReady.js';
 
 /** THE ARMS WHOSE DESTINATION WINDOW THE PORT HAS NOT BUILT, named so a use
  *  SAYS something rather than eating itself. Keyed by this module's own result
@@ -335,6 +336,11 @@ export function useItem(item, collection, {
   // "Try to handle use with a registered delegate" (:1703-1709): a mod's
   // handler for the template runs ahead of the ladder, and a true answer
   // RETURNS - past the ladder and past the Used-payload tail alike.
+  // ALCHEMY ARMS: a flask or bomb is not drunk, nor put on a blade - used, it is the next thing thrown
+  if (isPotion(item) && item.alch?.form) {
+    readyThrow(item);
+    return { kind: 'inspectIngredient', ok: true, text: t('alch.arms.ready', '{name} ready. Hold Throw to aim, let go to throw.', { name: item.alch.name }) };
+  }
   if (!skipTacticalConsume) {
     const noPoisonTarget = isPotion(item) && item.alch?.kind === 'poison' && !pickPoisonTargetWeapon(entity);
     const needsPoisonTargetChoice =

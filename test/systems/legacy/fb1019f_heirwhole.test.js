@@ -39,6 +39,7 @@ import { instanceRoomOf, instanceWord, instanceAdmission } from '../../../src/ne
 import { QuestMachine } from '../../../src/systems/quest/machine.js';
 import { Place, SITE_TYPES } from '../../../src/systems/quest/place.js';
 import { loadQuestTables } from '../../../src/systems/quest/tables.js';
+import { dayRollOf, sameDayRoll } from '../../../src/world/dungeon/dungeonDayRoll.js';
 {
   const dir = new URL('../../../vendor/dfu-quests/Tables/', import.meta.url);
   const sources = {};
@@ -131,9 +132,9 @@ function worldOf(w) {
   const state = { compensation: [0, 0, 0], worldCoords: (p) => ({ x: p[0] * 40, z: p[2] * 40 }), localFromWorld: (x, z) => [x / 40, z / 40] };
   const locationIndex = new Map([[`${PIXEL.x},${PIXEL.y}`, w.at]]);
   const names = ['playerTravelPixel', 'maps', 'locationIndex', 'modes', 'walkMode', 'playerSpawned', 'player', 'cam', 'REGION_NAMES', 'state', 'heightAt', 'floorLanding', 'collider',
-    'LEGACY_REMAINS_NEAR_DUNGEON', 'LEGACY_REMAINS_NEAR', 'createRemainsStand', 'droppedLoot', 'REMAINS_FLAT', 'groundFrameHeight', 'restandHeight', 'scaleOf', 'STREAMING_TERRAIN_SCALE', 'LEGACY_TEXT', 'dungeonRoomSize'];   // PIN MOVED (DELVE II, AUDIT DLV5-6 M3)
+    'LEGACY_REMAINS_NEAR_DUNGEON', 'LEGACY_REMAINS_NEAR', 'createRemainsStand', 'droppedLoot', 'REMAINS_FLAT', 'groundFrameHeight', 'restandHeight', 'scaleOf', 'STREAMING_TERRAIN_SCALE', 'LEGACY_TEXT', 'dungeonRoomSize', 'dayRollOf', 'sameDayRoll'];   // PIN MOVED (DELVE II, AUDIT DLV5-6 M3)
   const vals = [() => ({ ...PIXEL }), { getRegionIndexAt: () => 23 }, locationIndex, modes, true, true, { get pos() { return w.pos; } }, { pos: [0, 0, 0] }, REGION_NAMES, state, () => -Infinity, floorLanding, { raycast: () => Infinity },
-    NEAR_DUNGEON, 2400, createRemainsStand, groundPool(), REMAINS_FLAT, (y) => y, (y) => y, () => 1, 1, LEGACY_TEXT, dungeonRoomSize];
+    NEAR_DUNGEON, 2400, createRemainsStand, groundPool(), REMAINS_FLAT, (y) => y, (y) => y, () => 1, 1, LEGACY_TEXT, dungeonRoomSize, dayRollOf, sameDayRoll];
   return new Function(...names, `${HERE}\n${IN_DUNGEON}\n${AT_PLACE}\n${ANCHOR}\n${FEET}\n${STAND}\nreturn { legacyHere, legacyAtPlace, legacyRemainsStand };`)(...vals);
 }
 

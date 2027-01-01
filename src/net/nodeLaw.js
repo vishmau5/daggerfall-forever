@@ -80,7 +80,12 @@ export const nodeCount = (climate, kind) => NODE_COUNTS[climate]?.[kind] ?? 0;
 
 /** How many of `kind` a pixel's own tables stand: its climate's count, times its province's richness on ground the
  *  witnesses confirmed (provinceNodes.js richness - 1 on the Bay, and on ground unconfirmed). */
-const richCount = (kind, climate, region, confirmed) => nodeCount(climate, kind) * (confirmed && region !== null ? richness(region, kind) : 1);
+const richCount = (kind, climate, region, confirmed) => Math.min(99, Math.round(nodeCount(climate, kind) * (confirmed && region !== null ? richness(region, kind) : 1) * wildPlenty(kind)));
+/** WILD PLENTY (Daggerfall Ultimate): how many times over the wilderness stands a kind, in a world whose gathering is the player's own
+ *  to count (scenes/world.js sets it there alone). The account service sets none, so its count is the law's as it stands. */
+let _plenty = /** @type {null | ((kind: string) => number)} */ (null);
+export const setWildPlenty = (/** @type {null | ((kind: string) => number)} */ fn) => { _plenty = typeof fn === 'function' ? fn : null; };
+export const wildPlenty = (/** @type {string} */ kind) => { const n = _plenty ? Number(_plenty(kind)) : 1; return n >= 1 ? n : 1; };
 /** JUNGLE-WOODS' GROUND (AUDIT TESA II J5): the owner's area (banthaArea.js - the Bay's, a law both ends compute), or a
  *  pixel past the Bay the witnesses confirmed a jungle zone's (world/tamriel/tamrielBiomes.js `jungle` - Cyrodiil's,
  *  Blackwood's and Valenwood's forest): the service holds no trace to read the zones by, so the client's word is

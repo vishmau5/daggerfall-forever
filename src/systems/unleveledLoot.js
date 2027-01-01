@@ -415,7 +415,8 @@ export function installUnleveledLoot({ read: r = null } = {}) {
   registerFormulaOverride('modifyFoundLootItems', (lootItems) =>
     on() ? unleveledGoldLootPiles(lootItems) : undefined,
   ); // read nowhere, as in DFU 1.1.1
-  registerEnemyDeathHandler(UNLEVELED_LOOT_VENDOR, (entity, opts) => {
+  // the name itself, not the constant: worldTick.js installs this while a module loop may still hold the constants unset
+  registerEnemyDeathHandler('unleveledLoot', (entity, opts) => {
     if (on()) unlevelDroppedLoot(entity, { ...opts, r });
   });
   return true;

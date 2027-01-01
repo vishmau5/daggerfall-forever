@@ -286,7 +286,7 @@ test('RETRO1: RetroPass - the image and its depth texture at the target\'s size,
     assert.equal(pass.pending, true);
     assert.ok(calls.some((c) => c[0] === 'texImage2D' && c[1] === 3553 && c[4] === 320 && c[5] === 200), 'a 320x200 image');
     assert.ok(calls.some((c) => c[0] === 'texStorage2D' && c[4] === 320 && c[5] === 200), 'and a 320x200 depth texture');
-    assert.equal(calls.filter((c) => c[0] === 'framebufferTexture2D').length, 2, 'both attached');
+    assert.equal(calls.filter((c) => c[0] === 'framebufferTexture2D').length, 3, 'both attached - and the image once more, alone, for the lane (TILE-GPU)');
     assert.ok(calls.filter((c) => c[0] === 'texParameteri' && c[2] === 1 && c[3] === 9728).length >= 2 || calls.filter((c) => c[0] === 'texParameteri' && c[3] === 9728).length >= 4, 'Point');
     calls.length = 0;
     pass.beginFrameTarget(320, 200);
@@ -329,7 +329,7 @@ test('RETRO1: RetroPass - the image and its depth texture at the target\'s size,
     calls.length = 0;
     pass.beginFrameTarget(640, 308);
     assert.equal(calls.filter((c) => c[0] === 'deleteTexture').length, 2);
-    assert.equal(calls.filter((c) => c[0] === 'deleteFramebuffer').length, 1);
+    assert.equal(calls.filter((c) => c[0] === 'deleteFramebuffer').length, 2);
     assert.equal(pass.target.w, 640); assert.equal(pass.target.h, 308);
   } finally { setFrameTarget(null); }
 });
@@ -464,13 +464,13 @@ test('RETRO1: under the Enhanced Lighting lane the lane\'s frame IS the image\'s
     assert.ok(ap.frame && ap.frame.w === 320 && ap.frame.h === 154, 'the lane runs at the retro size');
     assert.equal(ap._frames.retro, ap.frame);
     assert.equal(r._frameFbo, ap.frame.fbo, 'the world draws into the lane\'s frame');
-    assert.equal(ap.resolveTo.fbo, r.retro.target.fbo, 'and the lane resolves into the image');
+    assert.equal(ap.resolveTo.fbo, r.retro.target.flat, 'and the lane resolves into the image - with no depth beside it (PIN MOVED, TILE-GPU)');
     assert.deepEqual([ap.resolveTo.w, ap.resolveTo.h], [320, 154]);
     calls.length = 0;
     r.drawScreenQuad({ id: 'ui' }, { x: 0, y: 0, w: 10, h: 10 });
     const grade = calls.findIndex((c) => c[0] === 'uniform4fv' && c[1] === 'uGrade');
     assert.ok(grade > 0, 'the lane resolved');
-    assert.equal(lastBind(calls, grade), r.retro.target.fbo, 'into the retro image');
+    assert.equal(lastBind(calls, grade), r.retro.target.flat, 'into the retro image');
     const present = calls.findIndex((c, i) => i > grade && c[0] === 'drawArrays' && c[1] === 5 && c[3] === 4 && calls.slice(grade, i).some((d) => d[1] === 'uKind'));
     assert.ok(present > grade, 'then the image presented');
     assert.equal(lastBind(calls, present), null, 'to the canvas');

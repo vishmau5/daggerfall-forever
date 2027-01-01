@@ -30,6 +30,7 @@ import { EQUIP_SLOTS, equipTableOf } from '../systems/equip.js';
 import { TEMPLATES } from '../systems/item/itemKinds.js';
 import { isToxicPoisonFlask } from '../systems/alchemy/alchemyEngine.js';
 import { touchHeld } from '../ui/touch/touchHeld.js';
+import { takeReadyThrow } from './throwReady.js';
 
 const S = {
   aiming: false,
@@ -145,12 +146,17 @@ function unbindAimListeners() {
 
 function resolveDefaultSelection(entity, list) {
   if (!list.length) return null;
+  // ALCHEMY ARMS: a flask or bomb used from the pack is the one the next throw takes
+  const ready = takeReadyThrow();
+  if (ready && list.includes(ready)) return ready;
   if (S.selectedItem && list.includes(S.selectedItem)) return S.selectedItem;
   // 1) Prefer lit torch if the player is currently holding one
   if (entity?.lightSource && entity.lightSource.templateIndex === TEMPLATES.Torch && list.includes(entity.lightSource)) {
     return entity.lightSource;
   }
   // 2) Prefer a dedicated throwable Toxic Poison Flask, then any brewed poison bottle
+  const arms = list.find((it) => it?.alch?.form);
+  if (arms) return arms;
   const toxic = list.find((it) => isToxicPoisonFlask(it));
   if (toxic) return toxic;
   const poison = list.find((it) => it?.alch?.kind === 'poison');

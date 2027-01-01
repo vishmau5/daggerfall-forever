@@ -368,7 +368,7 @@ export function createPixelBuild(host) {
         const picks = wod.picksFor({
           mapPixelX: px, mapPixelY: py, hasLocation: !!groundLocation,   // GROUND-AGREE
           worldHeight: host.woods.getHeightMapValue(px, py),
-          regionIndex: maps.getRegionIndexAt(px, py),   // WOD-SEA-TEST: the PIXEL's region (the sea's 31), never the location's
+          climateIndex: maps.getClimateIndex(px, py), regionIndex: maps.getRegionIndexAt(px, py),   // WOD-SEA-TEST: the PIXEL's region (the sea's 31), never the location's
         }, wodPathsPoint, (name, prefab, rect) => wodSiteClear(terrainGen.roads(), px, py, name, prefab, rect));   // ROADS-CLEAR: a camp, fort, shrine or ruin whose pieces reach a road is not stood (world/road/roadClearance.js)
         if (picks.length && onTheBay(px, py)) { wodPicks = picks; wodHeld = picks.map((p) => !gateSite(p.prefabName, p.prefab, p.rect)); }   // TAMRIEL2: the mod's sites are the Bay's
       } catch (e) {
@@ -958,7 +958,10 @@ export function createPixelBuild(host) {
             dfLocation, locLocal, groundAt: () => 0, climate: townClimateBase, unionBox, addFlat, getTexture,
             addStatic: (cpu, M, own) => { if (own) bfOwn.push(cpu); addStatic(cpu, M, own); },
             collide: (P, I, M) => late.add(key, P, I, M, bfFloat),
-            loadModel: async (id) => (await getGpuMesh(id, () => breather.breathe()), cpuModels.get(id) ?? null),
+            loadModel: async (id) => {
+              await getGpuMesh(id, () => breather.breathe());
+              return cpuModels.get(id) ?? null;
+            },
             addDoor: (door) => { host.doorGeneration += 1; (key === pkey ? buildingDoors : (made.doors ??= [])).push({ door, pixelKey: key, dfBlock: bfFort.block.dfBlock, blockX: bfFort.block.x, blockY: bfFort.block.y, recordIndex: 0, climateBase: townClimateBase, season: INTERIOR_SEASON }); },
             addDungeonDoor: (d) => pixelDungeonDoors.push(d),
           });
@@ -1087,7 +1090,7 @@ export function createPixelBuild(host) {
           // its hall's evenings and the town's talk of it; none offline (no sheet: the living world is today's)
           chapterOf: chapterSheet ? (faction) => livingChapterOf(faction, px, py) : undefined,   // AUDIT CHAP4 C2: this town's own pixel
           econBandOf: () => townEcon.bandOf(livingTown.mapId),   // TOWN-ECON TE3: the town's economy, as its talk tells it (none offline)
-          extraPeople: (day, town) => host.legacyHost?.residentsOf(livingTown.mapId, (seed) => town.homeFor(seed), (id) => town.residents.find((r) => r.id === id) ?? null) ?? null,   // LEGACY-HOME: Project Legacy's line, at home here (LEGACY5: a spouse, the census's own)
+          extraPeople: (day, town) => { const line = host.legacyHost?.residentsOf(livingTown.mapId, (seed) => town.homeFor(seed), (id) => town.residents.find((r) => r.id === id) ?? null) ?? null; return host.figuresWith?.(line, `${px},${py}`, town) ?? line; },   // THE WORLD'S PEOPLE (scenes/worldSimHost.js), and   // LEGACY-HOME: Project Legacy's line, at home here (LEGACY5: a spouse, the census's own)
           ashore: (res) => livingAshore(livingTown, res), crews: () => livingCrews(livingTown),   // LW5: its sailors by their ships' clock; the crews lying here
           // LW7: a townsperson's place by the lives, a hand's death, the player's, and the town's own lines of sight
           // LEGACY5: a townsperson wed into Project Legacy's line is the line's resident now (extraPeople) - the census's place

@@ -15,6 +15,7 @@
 //          pack - the giver's loss on disk before the goods leave.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { FORK_FLAGS } from '../../src/config/forkFlags.js';
 import { readFileSync } from 'node:fs';
 import { ONLINE_REFUSED_FLAGS, refuseOnlinePowerFlags, ONLINE_WHOLE_MODS, ONLINE_ROOM_MOD_KEYS, onlineWholeModKey } from '../../src/systems/online/onlineLane.js';
 import { MOD_SETTINGS, modSetting, setModSetting, onlineModSetting, _resetModSettings } from '../../src/systems/modSettings.js';
@@ -71,12 +72,12 @@ test('REALM P0.1 by source: the world host drops them beside the Test Room refus
   assert.ok(drop > w.indexOf("if (testRoomOffline) { params.delete('online'); publishBootParams(params); }"), 'after the Test Room refusal (which may take `online` itself away)');
   // PIN MOVED (HOST-SPLIT, 2026-10-19: the town probes - __addGold among them - moved verbatim to scenes/townProbes.js;
   // the host installs them, and that call is its read)
-  for (const reader of ["const regionName = params.get('region')", "const shotMode = params.has('shot');", 'if (shotMode) {\n    modes.installShotProbes();\n    installTownProbes();\n  }']) {
+  for (const reader of ["const regionName = params.get('region')", "const shotMode = params.has('shot');", 'createWorldShotProbes({']) {
     const at = w.indexOf(reader);
     assert.ok(at > drop, `${reader} reads after the drop`);
   }
   assert.ok(src('src/scenes/townProbes.js').includes('window.__addGold = (n) => addGold(playerEntity, n);'), 'the gold probe stands in the town probes, installed by that call');
-  assert.match(w, /if \(shotMode\) \{/, 'the probe seams stand only in ?shot - which an online page no longer has');
+  assert.match(src('src/scenes/worldShotProbes.js'), /if \(shotMode\) \{\n\s*modes\.installShotProbes\(\);\n\s*installTownProbes\(\);/, 'the probe seams stand only in ?shot - which an online page no longer has');
 });
 
 test('REALM P0.2: online, every key of a balance mod reads its shipped default - the room\'s own value first, its cosmetic keys still the player\'s', () => {
@@ -117,7 +118,7 @@ test('REALM P0.2: the holes the research found are closed - Iron as Daedric, the
       assert.equal(modSetting('pcaao', 'fixedStrengthDamageModifier'), true);
       assert.equal(modSetting('roleplay-realism', 'loanAmountPerLevel'), MOD_SETTINGS['roleplay-realism'].keys.loanAmountPerLevel.default, 'the loan dial EMPIRE-BANK reads');
       assert.equal(modSetting('roleplay-realism-items', 'conditionBasedPrices'), true);
-      assert.equal(modSetting('oblivion-remaster-leveling', 'attributePoints'), 12, 'the mod\'s own twelve');
+      assert.equal(modSetting('oblivion-remaster-leveling', 'attributePoints'), MOD_SETTINGS['oblivion-remaster-leveling'].keys.attributePoints.default, 'the mod\'s own default, never the player\'s sixty');
       assert.equal(modSetting('roleplay-realism', 'variantNpcs'), false, 'a cosmetic key stays the player\'s');
     });
   } finally { _resetModSettings(); }
@@ -260,6 +261,12 @@ test('REALM P0.3 by source: the join calls the debt in after the markers are ali
 
 test('REALM P0.4: online a shop pays at most half what it asks for the same piece - the buy-and-sell-back loop is shut; buying and offline selling are Daggerfall\'s', () => {
   assert.equal(ONLINE_SALE_SHARE, 0.5);
+  // PIN MOVED: the cap is behind FORK_FLAGS.ENABLE_ONLINE_SALE_CAP, off in this fork (every sale is Daggerfall's own);
+  // the law it holds is still checked, with the flag up
+  assert.equal(calculateTradePrice(1_000, 1, { mercantile: 2, personality: 50 }, true, { online: true }), 488, 'the flag down: DFU\'s offer online too');
+  const capFlag = FORK_FLAGS.ENABLE_ONLINE_SALE_CAP;
+  FORK_FLAGS.ENABLE_ONLINE_SALE_CAP = true;
+  try {
   const loop = { mercantile: 2, personality: 50 };
   const buy = calculateTradePrice(1_000, 1, loop, false, { online: false });
   assert.deepEqual([calculateTradePrice(1_000, 1, loop, true, { online: false }), buy], [488, 484], 'offline a quality-1 shop pays more than it asks');
@@ -291,6 +298,7 @@ test('REALM P0.4: online a shop pays at most half what it asks for the same piec
     }
   }
   assert.deepEqual([calculateTradePrice(1_000, 20, { mercantile: 0, personality: 10 }, true, { online: true }), calculateTradePrice(1_000, 20, { mercantile: 0, personality: 10 }, true, { online: false })], [187, 222], 'a weak seller at a dear counter: under Daggerfall\'s own offer');
+  } finally { FORK_FLAGS.ENABLE_ONLINE_SALE_CAP = capFlag; }
 });
 
 test('REALM P0.4: online a pile\'s gold is divided back by the level, every key, never under one piece; offline it is the level\'s', () => {

@@ -66,6 +66,7 @@ import {
   getPerkCritBonus,
   getPerkBackstabBonus,
   getPerkHitBonus,
+  perkSparesWear,
 } from '../systems/perks/perkRegistry.js';
 import {
   getMaterialDamageMultiplier,
@@ -661,6 +662,7 @@ export function damageEquipment(attacker, target, damage, weapon, struckBodyPart
   if (o && o(attacker, target, damage, weapon, struckBodyPart, { rolls, say }) !== undefined) return;
   if (!weapon || damage <= 0) return;
   const hit = (item, owner) => {
+    if (perkSparesWear(owner)) return;   // PERK TREES: a well kept edge
     // RR1: ApplyConditionDamageThroughPhysicalHit's own override slot (FormulaHelper.cs:1123-1128) - "Only return if override returns true"
     if (_overrides.get('applyConditionDamageThroughPhysicalHit')?.(item, owner, damage, { say, rolls }) === true) return;
     let amount = Math.trunc((10 * damage + 50) / 100);

@@ -9,6 +9,9 @@ import { coopLowest, coopOnJoin, coopOnWord, coopSend } from '../online/coopBus.
 import * as L from './townLaw.js';
 import * as C from './courtLaw.js';
 import * as A from './annalsLaw.js';
+import * as G from './agesLaw.js';
+import { ROCKS, landLines, rockWord } from './landLaw.js';
+import { MOBILE_TYPES } from '../../characters/mobile/mobileTypes.js';
 
 const FAR_LANDS = 3, WORD = 'dffannal', NEAR = 14;
 
@@ -23,6 +26,7 @@ export function createAnnals(c) {
   let index = /** @type {Map<string, any>} */ (new Map()), of = /** @type {any} */ (null), size = -1;
   const byId = (/** @type {string|undefined} */ id) => {
     if (!id) return null;
+    if (/^a\d+$/.test(id)) return ages().events.find((/** @type {any} */ e) => e.id === id) ?? null;
     if (/^p\d+\./.test(id)) return past(Number(id.slice(1).split('.')[0])).events.find((e) => e.id === id) ?? null;
     const ev = X().ev; if (of !== ev || size !== ev.length) { of = ev; size = ev.length; index = new Map(ev.map((e) => [e.id, e])); }
     return index.get(id) ?? null;
@@ -71,6 +75,55 @@ export function createAnnals(c) {
       pasts.set(key, p);
     }
     return p;
+  }
+
+  // ---- THE AGES (agesLaw.js): the centuries before that, over every land at once
+  let made = /** @type {any} */ (null), madeOf = '';
+  const settings = () => G.cleanSettings(X().w);
+  function ages() {
+    past(Math.max(0, o.region()));   // the world has its number
+    const key = `${X().sd}|${JSON.stringify(settings())}`;
+    if (made && madeOf === key) return made;
+    const all = regions().filter((/** @type {number} */ r) => inRegion(r).length);
+    const lands = all.map((/** @type {number} */ r) => { const towns = inRegion(r), g = [0, 0.3, 0.6, 0.9].map((u) => towns[Math.floor(u * towns.length)]).map((/** @type {any} */ p) => o.land?.(p.px, p.py)).filter(Boolean), mean = (/** @type {string} */ f, /** @type {number} */ d) => (g.length ? g.reduce((/** @type {number} */ n, /** @type {any} */ x) => n + x[f], 0) / g.length : d);
+      return { r, name: o.regionName(r), beside: crown().beside(r), towns: towns.slice(0, 40).map((/** @type {any} */ p) => ({ k: L.keyOf(p), name: p.name, type: p.type })), wilds: c.wildsIn(r).slice(0, 30).map((/** @type {any} */ p) => ({ k: L.keyOf(p), name: p.name })), rain: mean('rain', 700), ore: mean('mine', 1) }; });
+    madeOf = key; made = G.agesOf({ seed: X().sd, settings: settings(), lands, person: (/** @type {number} */ s) => o.person(s, lands.length ? lands[s % lands.length].r : 0) });
+    return made;
+  }
+  /** A great work as it is now: { state: 'lost' | 'kept' | 'found', k } */
+  const workNow = (/** @type {any} */ w) => { const x = X().rl?.[w.id], by = x?.s === 'held' ? c.figures?.()?.where(x.f) ?? null : null; if (by) return { state: 'held', k: by.k, f: x.f }; return x && x.s !== 'held' ? (x.s === 'found' ? { state: 'found', k: null } : { state: 'kept', k: x.k }) : { state: w.state, k: w.place.k }; };
+  const setWork = (/** @type {any} */ w, /** @type {any} */ x) => { X().rl = { ...X().rl, [w.id]: x }; };
+  // THE WORLD'S PEOPLE (worldSimPorts.js): a work in the hands of a figure, left behind by one, or taken from one
+  const workOf = (/** @type {number} */ id) => ages().works.find((/** @type {any} */ w) => w.id === id) ?? null;
+  const carry = (/** @type {number} */ id, /** @type {string} */ f) => { const w = workOf(id); if (w) setWork(w, { s: 'held', f }); };
+  const leaveWork = (/** @type {number} */ id, /** @type {string|null} */ k) => { const w = workOf(id); if (!w) return; if (k) setWork(w, { s: 'kept', k }); else { const rl = { ...X().rl }; delete rl[id]; X().rl = rl; } };
+  const takeWork = (/** @type {number} */ id, /** @type {string} */ k) => { const w = workOf(id); return !!w && got(w, 'rfound', k); };
+  const heldLine = (/** @type {any} */ w) => { const n = workNow(w), f = c.figures?.()?.get(n.f); return t('dff.ws.held', '{who} carries {work}.', { who: f ? c.figures().name(f) : '?', work: w.name }); };
+  function got(/** @type {any} */ w, /** @type {string} */ kind, /** @type {string} */ k) {
+    if (!o.greatWork?.(w)) { o.say(t('dff.ag.noRoom', 'You could not take it now.')); return false; }
+    setWork(w, { s: 'found' }); write(kind, { by: you(), work: w.name, town: nameOf(k), n: yearNow() - w.lost }, { k, c: w.story[w.story.length - 1] });
+    news(t('dff.ag.gotNews', '{work} is yours. {what}', { work: w.name, what: G.POWERS[w.power].w() }), true); return true;
+  }
+  let guard = /** @type {any} */ (null), asked = '', askIn = 0;
+  /** Beside the place where one lies: whether to wake what keeps it. */
+  function nearWorks(/** @type {number} */ dt, /** @type {string|null} */ k, /** @type {boolean} */ calm) {
+    if (guard) {
+      const f = guard.f; if (f?.dead || (f && !(f.entity?.health > 0))) { const g = guard; guard = null; got(g.w, 'rfound', g.k); } else if (f && k !== guard.k) { o.remove?.(f); guard = null; asked = ''; }
+      return;
+    }
+    if (k !== asked && !k) asked = ''; if (!on() || !k || !calm || asked === k || (askIn += dt) < 5) return; askIn = 0;
+    if (!isWild(k) && !place(k)?.wild) return;
+    const w = ages().works.find((/** @type {any} */ x) => { const n = workNow(x); return n.state === 'lost' && n.k === k; }); asked = k; if (!w) return;
+    list([t('dff.ag.wake', '{work} lies here, where {who} was last seen in {year}. Something still watches over it.', { work: w.name, who: w.hand, year: G.yearWord(w.lost) })], [[t('dff.ag.wakeYes', 'Dig for it, and face what comes'), () => {
+      const n = o.level(), type = n < 5 ? MOBILE_TYPES.SkeletalWarrior : n < 10 ? MOBILE_TYPES.Mummy : n < 16 ? MOBILE_TYPES.Wraith : MOBILE_TYPES.Lich, g = guard = { w, k, f: /** @type {any} */ (null) };
+      Promise.resolve(o.stand({ mobileType: type, minDistance: 5, maxDistance: 14, lineOfSightCheck: false, spawn: { level: n + 2, champion: null, eliteFoe: true, transient: true } })).catch(() => null).then((f) => { if (!f?.entity) { if (guard === g) guard = null; asked = ''; o.say(t('dff.ag.noFoe', 'The earth shifts, and lies still. Try again on open ground.')); return; } f.entity.name = t('dff.ag.guardian', '{who}, keeper of {work}', { who: w.hand, work: w.name }); if (guard === g) g.f = f; else o.remove?.(f); });
+    }], [t('dff.ag.wakeNo', 'Leave it in peace'), () => {}]]);
+  }
+  /** Thieves: now and then one that a lord keeps goes to another town. */
+  function worksDay(/** @type {number} */ d) {
+    if (mix(d, 0x3c1) % 60) return; const kept = ages().works.filter((/** @type {any} */ w) => workNow(w).state === 'kept'), w = kept[mix(d, 7) % Math.max(1, kept.length)]; if (!w) return;
+    const k = /** @type {string} */ (workNow(w).k), p = place(k); if (!p || mine(k)) return; const all = inRegion(p.region).filter((/** @type {any} */ q) => !q.wild && L.keyOf(q) !== k), q = all[mix(d, 11) % Math.max(1, all.length)]; if (!q) return;
+    setWork(w, { s: 'kept', k: L.keyOf(q) }); write('rstolen', { work: w.name, town: p.name, to: q.name }, { k, d, c: w.story[w.story.length - 1] }); news(t('dff.ag.stolenNews', 'Thieves have carried {work} out of {town}.', { work: w.name, town: p.name }), close(k), d);
   }
 
   // ---- what befalls a settlement
@@ -123,6 +176,15 @@ export function createAnnals(c) {
     X().th[r] = { d, u: d + A.THRONE_DAYS, e: write('kingdead', { king, land: o.regionName(r), how }, { k, d, c: from ?? undefined }) ?? undefined };
     if (share()) coopSend(WORD, { th: { [r]: X().th[r] } });
     news(t('dff.an.nKing', '{king} of {land} is dead: {how}. No one sits on the throne, and every lord is counting his soldiers.', { king, land: o.regionName(r), how }), r === o.region(), d);
+    c.strife?.()?.on() && c.strife().war.kingDead(r, d);
+  }
+  /** THE REALM IN DANGER: a crown in dispute is not filled until it is settled; `done` somebody wears it. */
+  function hold(/** @type {number} */ r, /** @type {number} */ until, done = false) {
+    const x = X().th[r];
+    if (!x) return;
+    if (!done) { x.u = until; if (share()) coopSend(WORD, { th: { [r]: x } }); return; }
+    delete X().th[r]; if (share()) coopSend(WORD, { no: [r] });
+    write('crowned', { king: crown().king(r), land: o.regionName(r) }, { k: crown().seat(r), d: until, c: x.e });
   }
   function fillThrone(/** @type {number} */ r, /** @type {number} */ d) {
     const x = X().th[r], k = crown().seat(r), land = o.regionName(r);
@@ -179,8 +241,9 @@ export function createAnnals(c) {
     for (const r of Object.keys(x.th)) if (d >= x.th[r].u && (!sh || sh.rolls(Number(r)))) fillThrone(Number(r), d);
     for (const r of near) if (!sh || sh.rolls(r)) land(r, d);
     if (sh) return;
+    worksDay(d);
     const all = regions();
-    for (const r of all) if (mix(mix(d, r + 7), 0x51d) % 600 === 0 && crown().seat(r) && !o.ruler?.(r)) { const p = crown().king(r); heir(/** @type {string} */ (crown().seat(r))); kingDies(r, p, HOW()[mix(d, r) % 5], d); }
+    for (const r of all) if (mix(mix(d, r + 7), 0x51d) % 600 === 0 && !c.realm?.()?.on() && crown().seat(r) && !o.ruler?.(r)) { const p = crown().king(r); heir(/** @type {string} */ (crown().seat(r))); kingDies(r, p, HOW()[mix(d, r) % 5], d); }
     if (S().rec && Object.keys(S().rec).length < 400) for (let i = 0; i < FAR_LANDS; i++) { const r = all[(d * FAR_LANDS + i) % all.length]; if (!near.includes(r)) hush(() => land(r, d, true)); }
   }
   /** The next in a seat, where its lord died with nobody to blame. */
@@ -201,7 +264,7 @@ export function createAnnals(c) {
     } else if (w.s === 'empty') { if (say && (d >= (w.u ?? 0) || age > 200)) resettle(k, d); return false; }
     else if (w.s === 'chief') {
       if (!r.l?.ch) delete r.ws;
-      else if (age % 7 === 6 && say) r.v = Math.max(3, L.folkNow(p, r) - Math.ceil(L.folkOf(p) * 0.05)), sh && tell(k);   // some slip away each week
+      else if (age % 7 === 6 && say) { r.v = Math.max(3, L.folkNow(p, r) - Math.ceil(L.folkOf(p) * 0.05)); if (sh) tell(k); }   // some slip away each week
     }
     return true;
   }
@@ -236,6 +299,8 @@ export function createAnnals(c) {
         resettle(k, today(), true); c.cede(k, true); addRep(k, 25);
       }]);
     }
+    const work = on() && p && !isWild(k) ? ages().works.find((/** @type {any} */ x) => { const n = workNow(x); return n.state === 'kept' && n.k === k; }) : null;
+    if (work) { const g = G.workPrice(work, o.level()); rows.push(mine(k) ? [t('dff.ag.takeOwn', 'Take {work} out of your treasury', { work: work.name }), () => { got(work, 'rbought', k); }] : [t('dff.ag.askFor', 'Ask the lord for {work} ({g} gold)', { work: work.name, g }), () => { if (rep(k) < 25) { o.say(t('dff.ag.notKnown', 'The lord will not sell {work} to somebody this town hardly knows. Be liked here first.', { work: work.name })); return; } if (!o.pay(g)) { poor(); return; } if (!got(work, 'rbought', k)) o.give(g); }]); }
     return rows;
   }
   /** A line on the state a settlement is in, or null. */
@@ -257,13 +322,19 @@ export function createAnnals(c) {
   function gossip() {
     const r = o.region(), d = today(), late = X().ev.filter((e) => e.r === r && d - e.d < 90);
     if (late.length && roll() < 0.7) return t('dff.an.rumorNew', 'Have you heard? {text}', { text: A.textOf(late[late.length - 1 - Math.floor(roll() * Math.min(5, late.length))]) });
+    if (roll() < 0.3) {   // older than anybody's grandmother
+      const g = ages(), w = g.works.filter((/** @type {any} */ x) => workNow(x).state !== 'found' && (x.place.r === r || roll() < 0.3)), x = w[Math.floor(roll() * w.length)], old_ = g.events.filter((/** @type {any} */ e) => e.r === r), e = old_[Math.floor(roll() * old_.length)];
+      if (x && workNow(x).state === 'held') return heldLine(x);
+      if (x && roll() < 0.6) return workNow(x).state === 'lost' ? t('dff.ag.rumorLost', 'They say {work} lies in {town}, in {land}, with the bones of {who}.', { work: x.name, town: x.place.name, land: o.regionName(x.place.r), who: x.hand }) : t('dff.ag.rumorKept', 'The lord of {town} keeps {work} locked away. I have never seen it.', { work: x.name, town: nameOf(/** @type {string} */ (workNow(x).k)) });
+      if (e) return t('dff.ag.rumorOld', 'It is carved on the old stones: {text}', { text: A.textOf(e) });
+    }
     const old = r >= 0 ? past(r).events : [], e = old[Math.floor(roll() * old.length)];
     return e ? t('dff.an.rumorOld', 'My grandmother used to tell it. In 3E {y}: {text}', { y: e.y, text: A.textOf(e) }) : null;
   }
 
   // ---- the Legends page
   let leaf = 'now', land_ = -1;
-  const when = (/** @type {any} */ e) => { if (e.y != null) return `3E ${e.y}`; const n = today() - e.d; return n <= 0 ? t('dff.town.todayCap', 'Today') : n === 1 ? t('dff.an.yesterday', 'Yesterday') : n < 400 ? t('dff.town.ago', '{d} days ago', { d: n }) : `3E ${yearOf(e)}`; };
+  const when = (/** @type {any} */ e) => { if (e.y != null) return G.yearWord(e.y); const n = today() - e.d; return n <= 0 ? t('dff.town.todayCap', 'Today') : n === 1 ? t('dff.an.yesterday', 'Yesterday') : n < 400 ? t('dff.town.ago', '{d} days ago', { d: n }) : `3E ${yearOf(e)}`; };
   /** An event, all that led to it and what came of it. */
   function told(/** @type {any} */ e) {
     const back = /** @type {any[]} */ ([]), seen = new Set([e.id]);
@@ -300,24 +371,67 @@ export function createAnnals(c) {
     }
     return [...by].sort((a, b) => b[1].length - a[1].length || yearOf(b[1][0]) - yearOf(a[1][0]));
   }
+  // the ages' pages
+  let theme = 'all', cent = -1, snap = -1, mapMode = 'peoples';
+  const THEMES = /** @type {Record<string, string[]>} */ ({ all: [], wars: ['awar', 'atake', 'arepel', 'apeace', 'araze', 'afall', 'asplit'], gods: ['agod', 'aheresy', 'amiracle', 'agodend'], works: ['amade', 'agift', 'astolen', 'aspoil', 'alost', 'aburied', 'akept'], beasts: ['abeast', 'aslain', 'aslainbare', 'aeaten'], peoples: ['afound', 'aspread', 'asplit', 'afall', 'afade', 'agold', 'ahunger', 'aplague'] });
+  const themeWord = (/** @type {string} */ x) => /** @type {any} */ ({ all: t('dff.ag.tAll', 'Everything'), wars: t('dff.ag.tWars', 'Wars'), gods: t('dff.ag.tGods', 'Gods'), works: t('dff.ag.tWorks', 'Great works'), beasts: t('dff.ag.tBeasts', 'Beasts'), peoples: t('dff.ag.tPeoples', 'Peoples'), here: t('dff.ag.tHere', 'This land') })[x] ?? x;
+  function agesView(/** @type {string|null} */ picked, /** @type {number} */ r) {
+    const g = ages(), span = G.AGES_END - g.from, parts = Math.ceil(span / 100); if (cent < 0 || cent >= parts) cent = 0;
+    const y0 = g.from + cent * 100, y1 = Math.min(G.AGES_END, y0 + 100), all = g.events.filter((/** @type {any} */ e) => e.y >= y0 && e.y < y1 + (cent === parts - 1 ? 1 : 0) && (theme === 'here' ? e.r === r : theme === 'all' ? !['acrown', 'arepel'].includes(e.t) : THEMES[theme].includes(e.t))), live = g.peoples.filter((/** @type {any} */ p) => p.born < y1 && p.end > y0);
+    return [{ type: 'text', wide: true, lines: [t('dff.ag.intro', '{n} years, {p} peoples, {g} gods, {b} great beasts and {w} great works, lived through one year at a time. No other world has this past.', { n: span, p: g.peoples.length, g: g.gods.length, b: g.beasts.length, w: g.works.length })] },
+      { type: 'acts', wide: true, items: [...Array(parts).keys()].map((i) => ({ label: G.yearWord(g.from + i * 100), kind: i === cent ? 'main' : '', act: () => { cent = i; } })) }, { type: 'acts', wide: true, items: ['all', 'here', 'wars', 'peoples', 'gods', 'works', 'beasts'].map((x) => ({ label: themeWord(x), kind: x === theme ? 'main' : '', act: () => { theme = x; } })) },
+      ...chronicle(all.slice(0, 90), picked, t('dff.ag.none', 'Nothing of that kind was written down in these years.'), t('dff.ag.years', '{a} to {b}: {n} peoples', { a: G.yearWord(y0), b: G.yearWord(y1), n: live.length }))];
+  }
+  function worksView(/** @type {string|null} */ picked) {
+    const g = ages(), all = g.works, w = all.find((/** @type {any} */ x) => `w${x.id}` === picked) ?? all[0]; if (!w) return [{ type: 'text', wide: true, lines: [t('dff.ag.noWorks', 'No smith of the old days made anything worth a name.')] }];
+    const now = workNow(w), WHERE = (/** @type {any} */ n, /** @type {any} */ x) => (n.state === 'found' ? t('dff.ag.yours', 'found') : n.state === 'held' ? heldLine(x) : n.state === 'lost' ? `${x.place.name}, ${o.regionName(x.place.r)}` : `${nameOf(n.k)}, ${o.regionName(place(n.k)?.region ?? x.place.r)}`);
+    return [{ type: 'rows', h: t('dff.ag.hWorks', 'Great works'), items: all.map((/** @type {any} */ x) => ({ key: `w${x.id}`, on: x === w, stance: workNow(x).state === 'found' ? 'mine' : workNow(x).state === 'lost' ? 'wild' : 'neutral', name: x.name, meta: WHERE(workNow(x), x) })) },
+      { type: 'stick', items: [{ type: 'text', h: `${w.name}, ${G.workWord(w.kind)}`, lines: [G.POWERS[w.power].w(), now.state === 'lost' ? t('dff.ag.goLost', 'It lies in {place}. Go there on foot, and face what keeps it.', { place: WHERE(now, w) }) : now.state === 'kept' ? t('dff.ag.goKept', 'The lord of {place} keeps it. Be liked there and buy it, or take the town.', { place: WHERE(now, w) }) : now.state === 'held' ? heldLine(w) : t('dff.ag.goFound', 'It has been found.')] },
+        { type: 'text', h: t('dff.ag.itsStory', 'Its story'), lines: w.story.map((/** @type {string} */ id) => byId(id)).filter(Boolean).map((/** @type {any} */ e) => `${when(e)}: ${A.textOf(e)}`) }] }];
+  }
+  function godsView(/** @type {string|null} */ picked) {
+    const g = ages(), rows = [...g.gods.map((/** @type {any} */ x) => ({ key: `g${x.id}`, name: x.name, meta: x.sphere, x, of: 'god' })), ...g.beasts.map((/** @type {any} */ x) => ({ key: `b${x.id}`, name: x.name, meta: x.end ? t('dff.ag.slain', 'slain {y}', { y: G.yearWord(x.end) }) : t('dff.ag.unslain', 'never slain'), x, of: 'beast' })), ...g.peoples.map((/** @type {any} */ x) => ({ key: `q${x.id}`, name: x.name.charAt(0).toUpperCase() + x.name.slice(1), meta: `${G.yearWord(x.born)} \u2013 ${G.yearWord(x.end ?? G.AGES_END)}`, x, of: 'people' }))], one = rows.find((x) => x.key === picked) ?? rows[0];
+    if (!one) return []; const n = one.x.name, l = g.events.filter((/** @type {any} */ e) => Object.values(e.x).includes(n)).slice(0, 40), part = (/** @type {string} */ of_, /** @type {string} */ h) => ({ type: 'rows', h, items: rows.filter((x) => x.of === of_).map((x) => ({ key: x.key, on: x === one, name: x.name, meta: x.meta })) });
+    return [{ type: 'group', items: [part('god', t('dff.ag.hGods', 'Gods')), part('people', t('dff.ag.hPeoples', 'Peoples')), part('beast', t('dff.ag.hBeasts', 'Beasts'))] }, { type: 'stick', items: [{ type: 'text', h: one.name, lines: l.map((/** @type {any} */ e) => `${when(e)}: ${A.textOf(e)}`) }] }];
+  }
+  function landView() {
+    const g = ages(), q = o.pixel?.(), here = q ? o.land?.(q.px, q.py) : null, atlas = o.atlas?.() ?? null, last = g.snaps.length - 1; if (snap < 0 || snap > last) snap = last;
+    const at_ = g.snaps[snap], ink = new Map(g.peoples.map((/** @type {any} */ p) => [p.id, p])), pages = [['peoples', t('dff.ld.mPeoples', 'Peoples')], ['high', t('dff.ld.mHigh', 'Heights')], ['rain', t('dff.ld.mRain', 'Rain')], ['worn', t('dff.ld.mWorn', 'Wear of water')]];
+    const live = at_ ? [...new Set(Object.values(at_.own))].map((id) => ink.get(id)).filter(Boolean) : [];
+    return [...(atlas ? [{ type: 'group', items: [{ type: 'acts', items: pages.map(([id, label]) => ({ label, kind: id === mapMode ? 'main' : '', act: () => { mapMode = id; } })) }, { type: 'atlas', land: atlas, mode: mapMode, own: at_?.own ?? {}, ink: Object.fromEntries(g.peoples.map((/** @type {any} */ p) => [p.id, p.ink])), me: q, legend: mapMode === 'peoples' ? live.map((/** @type {any} */ p) => ({ ink: p.ink, name: p.name })) : [] },
+      ...(mapMode === 'peoples' && at_ ? [{ type: 'acts', items: [{ label: '\u2039\u2039', act: () => { snap = Math.max(0, snap - 4); } }, { label: '\u2039', act: () => { snap = Math.max(0, snap - 1); } }, { label: G.yearWord(at_.y), kind: 'main', act: () => {} }, { label: '\u203a', act: () => { snap = Math.min(last, snap + 1); } }, { label: '\u203a\u203a', act: () => { snap = Math.min(last, snap + 4); } }] }] : [])] }] : []),
+      { type: 'stick', items: here && !here.sea ? [{ type: 'text', h: t('dff.ld.here', 'The land where you stand'), lines: landLines(here) }, { type: 'strata', beds: here.beds.map((/** @type {any} */ b) => ({ ...b, name: rockWord(b.id), ink: /** @type {any} */ (ROCKS)[b.id].ink })), water: here.water, word: t('dff.ld.waterHere', 'ground water') }] : [{ type: 'text', lines: [t('dff.ld.atSea', 'Stand on land to see what lies under it.')] }] }];
+  }
+  /** How the ages are made: the player's to set, until something of them is in their hands. */
+  function makeView() {
+    const s = settings(), fixed = !o.solo || Object.values(X().rl ?? {}).some((/** @type {any} */ x) => x.s === 'found'), W3 = [t('dff.ag.few', 'few'), t('dff.ag.some', 'some'), t('dff.ag.many', 'many')], word = (/** @type {string} */ k, /** @type {number} */ n) => (k === 'years' ? t('dff.ag.nYears', '{n} years', { n: G.YEARS[n] }) : k === 'war' ? [t('dff.ag.calm', 'calm'), t('dff.ag.asWas', 'as men are'), t('dff.ag.bloody', 'bloody')][n] : W3[n]), name = /** @type {any} */ ({ years: t('dff.ag.oYears', 'How long'), war: t('dff.ag.oWar', 'Its wars'), beasts: t('dff.ag.oBeasts', 'Great beasts'), gods: t('dff.ag.oGods', 'Gods'), works: t('dff.ag.oWorks', 'Great works') });
+    const set = (/** @type {any} */ x) => { X().w = G.cleanSettings({ ...s, ...x }); delete X().rl; c.figures?.()?.remade(); X().ev = X().ev.map((/** @type {any} */ e) => (/^a\d+$/.test(e.c ?? '') ? { ...e, c: undefined } : e)); cent = snap = -1; };
+    return [{ type: 'text', wide: true, h: t('dff.ag.hMake', 'Make the past'), lines: [fixed ? (o.solo ? t('dff.ag.fixed', 'You hold a great work of this past, so it cannot be made again.') : t('dff.ag.fixedCo', 'Friends in one game share one past. Set it in a game of your own.')) : t('dff.ag.makeHow', 'Set how the centuries before 3E 305 went, or let another past come about. The last hundred years, your towns and your wars stay as they are.')] },
+      ...(fixed ? [] : [{ type: 'laws', wide: true, items: Object.keys(G.SETTINGS).map((k) => ({ label: name[k], value: word(k, /** @type {any} */ (s)[k]), act: () => set({ [k]: (/** @type {any} */ (s)[k] + 1) % (k === 'years' ? 4 : 3) }) })) }, { type: 'acts', wide: true, items: [{ label: t('dff.ag.again', 'Another past'), kind: 'main', act: () => set({ seed: 1 + Math.floor(roll() * 9e8) }) }] }]), { type: 'text', wide: true, lines: [t('dff.ag.intro', '{n} years, {p} peoples, {g} gods, {b} great beasts and {w} great works, lived through one year at a time. No other world has this past.', { n: G.AGES_END - ages().from, p: ages().peoples.length, g: ages().gods.length, b: ages().beasts.length, w: ages().works.length })] }];
+  }
   function view(/** @type {string|null} */ k, /** @type {string|null} */ picked) {
     const r = land_ >= 0 ? land_ : Math.max(0, o.region()), page = (/** @type {string} */ id, /** @type {string} */ label) => ({ label, kind: leaf === id ? 'main' : '', act: () => { leaf = id; } });
     const other = () => list([t('dff.an.whichLand', 'Whose history?')], [r, ...regions().filter((/** @type {number} */ x) => crown().seat(x) && x !== r).sort((/** @type {number} */ a, /** @type {number} */ b) => o.regionName(a).localeCompare(o.regionName(b)))].map((x) => [o.regionName(x), () => { land_ = x; }]));
-    const blocks = /** @type {any[]} */ ([{ type: 'acts', wide: true, items: [page('now', t('dff.an.pNow', 'Now')), page('late', t('dff.an.pLate', 'Your time')), page('past', t('dff.an.pPast', 'Past')), page('folk', t('dff.an.pFolk', 'People')), ...(k ? [page('town', t('dff.an.pTown', 'This town'))] : []),
+    const blocks = /** @type {any[]} */ ([{ type: 'acts', wide: true, items: [page('now', t('dff.an.pNow', 'Now')), page('late', t('dff.an.pLate', 'Your time')), page('past', t('dff.an.pPast', 'Past')), page('ages', t('dff.ag.pAges', 'Ages')), page('works', t('dff.ag.pWorks', 'Great works')), page('gods', t('dff.ag.pGods', 'Gods and peoples')), page('land', t('dff.ld.pLand', 'Land')), page('make', t('dff.ag.pMake', 'Make the past')), page('folk', t('dff.an.pFolk', 'People')), ...(k ? [page('town', t('dff.an.pTown', 'This town'))] : []),
       ...(leaf === 'past' || leaf === 'folk' ? [{ label: t('dff.an.otherLand', 'Land: {land}', { land: o.regionName(r) }), act: other }] : [])] }]);
     if (leaf === 'town' && !k) leaf = 'now';
-    if (leaf === 'late') blocks.push(...chronicle([...X().ev].reverse().slice(0, 60), picked, t('dff.an.noLate', 'Nothing yet. What happens from now on is written here.'), t('dff.an.hLate', 'Newest first')));
+    if (leaf === 'ages') blocks.push(...agesView(picked, r)); else if (leaf === 'works') blocks.push(...worksView(picked)); else if (leaf === 'gods') blocks.push(...godsView(picked)); else if (leaf === 'land') blocks.push(...landView()); else if (leaf === 'make') blocks.push(...makeView());
+    else if (leaf === 'late') blocks.push(...chronicle([...X().ev].reverse().slice(0, 60), picked, t('dff.an.noLate', 'Nothing yet. What happens from now on is written here.'), t('dff.an.hLate', 'Newest first')));
     else if (leaf === 'past') blocks.push(...chronicle([...past(r).events].reverse(), picked, t('dff.an.noPast', 'Nobody wrote anything down here.'), o.regionName(r)));
     else if (leaf === 'town' && k) blocks.push(...chronicle([...past(place(k).region).events.filter((e) => e.k === k), ...X().ev.filter((e) => e.k === k)].reverse(), picked, t('dff.an.noTown', 'No great thing has ever happened in {town}. Its people are proud of that.', { town: nameOf(k) }), nameOf(k)));
     else if (leaf === 'folk') {
-      const all = people(r).slice(0, 40), it = all.find((x) => x[0] === picked) ?? all[0];
-      blocks.push(...(it ? [{ type: 'rows', h: o.regionName(r), items: all.map((x) => ({ key: x[0], on: x === it, name: x[0], meta: x[1][0].y != null ? `3E ${x[1][0].y}` : when(x[1][0]) })) }, { type: 'stick', items: [{ type: 'text', h: it[0], lines: it[1].map((/** @type {any} */ e) => `${when(e)}: ${A.textOf(e)}`) }] }] : [{ type: 'text', wide: true, lines: [t('dff.an.noPast', 'Nobody wrote anything down here.')] }]));
+      const figs = c.figures?.()?.page(r, when) ?? [], known = new Set(figs.map((/** @type {any} */ f) => f.name)), all = people(r).filter((x) => !known.has(x[0])).slice(0, 40), fig = figs.find((/** @type {any} */ f) => f.key === picked) ?? (all.some((x) => x[0] === picked) ? null : figs[0]), it = all.find((x) => x[0] === picked) ?? all[0];
+      if (figs.length) {
+        if (!Object.values(X().rl ?? {}).some((/** @type {any} */ x) => x.s === 'found')) blocks.push({ type: 'acts', wide: true, items: [c.figures().spanRow()] });
+        blocks.push({ type: 'rows', h: o.regionName(r), items: [...figs.map((/** @type {any} */ f) => ({ key: f.key, on: f === fig, stance: f.living ? 'friendly' : 'neutral', name: f.name, meta: f.meta })), ...all.map((x) => ({ key: x[0], on: !fig && x === it, name: x[0], meta: x[1][0].y != null ? `3E ${x[1][0].y}` : when(x[1][0]) }))] }, { type: 'stick', items: [fig ? { type: 'text', h: fig.name, lines: fig.lines() } : { type: 'text', h: it[0], lines: it[1].map((/** @type {any} */ e) => `${when(e)}: ${A.textOf(e)}`) }] });
+      } else blocks.push(...(it ? [{ type: 'rows', h: o.regionName(r), items: all.map((x) => ({ key: x[0], on: x === it, name: x[0], meta: x[1][0].y != null ? `3E ${x[1][0].y}` : when(x[1][0]) })) }, { type: 'stick', items: [{ type: 'text', h: it[0], lines: it[1].map((/** @type {any} */ e) => `${when(e)}: ${A.textOf(e)}`) }] }] : [{ type: 'text', wide: true, lines: [t('dff.an.noPast', 'Nobody wrote anything down here.')] }]));
     } else blocks.push(...nowBlocks());
     return blocks;
   }
 
   return {
-    on, state, is, free, write, day, dayOf, fell, help, line, rumor, view, throne, kingDies, past, heir, hunger, seize, leave, told,
+    byId, carry, leaveWork, takeWork, heldLine, seed: () => { past(Math.max(0, o.region())); return X().sd; },
+    ages, workNow, nearWorks, on, state, is, free, write, day, dayOf, fell, help, line, rumor, view, throne, hold, kingDies, past, heir, hunger, seize, leave, told,
     get quiet() { return quiet; },
     price: (/** @type {string} */ k) => A.statePrice(state(k)),
     share: (/** @type {string} */ k) => { const p = place(k), r = rec(k); return on() && p && r && !isWild(k) && (r.ws || r.v != null) ? A.streetShare(L.folkNow(p, r), L.folkOf(p), r.ws) : 1; },

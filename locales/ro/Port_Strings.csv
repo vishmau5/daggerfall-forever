@@ -2961,7 +2961,7 @@ codex.setHint.oath,"Cade în Bastioane Umane, Castele Ruinate și de la cavaleri
 codex.setHint.orcsbane,"Cade în Fortărețe Orce și de la orci de elită (Nv. 12+)."
 codex.setHint.panoply,"Cade în Peșteri Vulcanice, Temple Profanate sau se cumpără pe Jăratic în covene."
 codex.setHint.ruhn,"Cade în Peșteri Vulcanice, Temple Profanate și de la Daedra sau strigoi superiori (Nv. 12+)."
-codex.setHint.starspun,"Cade în Covene de Vrăjitoare sau se țese din Sticlă Căzătoare la Mijlocitori (Nv. 12+)."
+codex.setHint.starspun,"Cade din stele căzute, în Covene de Vrăjitoare sau se țese din Sticlă Căzătoare la Mijlocitori (Nv. 12+)."
 codex.setHint.thieftaker,"Cade în Închisori, Bastioane Barbare și de la hoți sau asasini (Nv. 12+)."
 codex.setHint.wyrd,"Cade în Covene de Vrăjitoare sau se țese din Sticlă Căzătoare la Mijlocitori (Nv. 12+)."
 coll.acct.busy,"Se verifică contul tău…"
@@ -4447,11 +4447,11 @@ features.npcMarks.note,"Cu „Morrowind People” pornit, o mică pictogramă pl
 features.npcMarks.title,"Semne deasupra oamenilor din Morrowind"
 features.offlineFirmament.note,"Activează arborele pasiv de constelații al Firmamentului și progresia de Renume în modul offline."
 features.offlineFirmament.title,"Firmament (Offline)"
-features.offlineHousing.note,"Cumpără și vinde case la ușa din față în toate orașele și cătunele, ca în Daggerfall Ultimate (familiile din Project Legacy locuiesc și ele în ele). Dezactivat restabilește locuințele bancare clasice."
+features.offlineHousing.note,"Cumpără și vinde case la ușa din față în toate orașele și cătunele, ca în Daggerfall Ultimate. Dezactivat restabilește locuințele bancare clasice."
 features.offlineHousing.title,"Locuințe de jucător (Offline)"
 features.offlineProfessions.note,"Activează nodurile de colectare a resurselor (minerit, ierburi, tăiere de lemne, vânătoare, pescuit) și profesiile meșteșugărești offline."
 features.offlineProfessions.title,"Profesii și cules (Offline)"
-features.offlineRespawn.note,"Când mori în modul pentru un singur jucător, te trezești în cel mai apropiat loc sigur (templu, oraș, cimitir sau intrare în temniță) cu jumătate din viață și pierzi o zecime din aur, în loc să termini jocul."
+features.offlineRespawn.note,"Când mori în modul pentru un singur jucător, te trezești în cel mai apropiat loc sigur cu jumătate din viață și pierzi o zecime din aur, în loc să termini jocul."
 features.offlineRespawn.title,"Reînviere în stil online"
 features.offlineStarfall.frequent,"Frequent"
 features.offlineStarfall.normal,"Normal"
@@ -6149,7 +6149,7 @@ living.event.EVT_WITCH_HUNT_SIEGE.name,"Inquisition Siege of Witch Coven"
 living.event.joinedF1,"You sided with [{f1}]! Defend the order!"
 living.event.joinedF2,"You sided with [{f2}]! Overthrow the guards!"
 living.event.joinedRebels,"You joined the Insurgents! Overthrow the guards!"
-living.event.joinedWatch,"You joined the City Watch! Defend the town against the rebels!"
+living.event.joinedWatch,Te-ai alăturat gărzii orașului! Apără orașul de rebeli!
 living.event.neutral,"You chose not to intervene. The skirmish runs its course."
 living.event.peaceResolved,"Disputa dintre [{f1}] și [{f2}] a fost soluționată pașnic. Ambele tabere lasă armele jos."
 living.event.resolvedHeader,"EVENIMENT FINALIZAT: {name}"
@@ -6245,7 +6245,7 @@ living.merchant.buy,"[Cumpără] Verifică mărfurile și cumpără provizii"
 living.merchant.sell,"[Vinde] Vinde prada pentru aur"
 living.naval.battleNotice,"A naval skirmish rages between patrol ships and pirates!"
 living.naval.choiceLaw,"Alătură-te flotei Coroanei! (+Reputație regională, luptă cu pirații)"
-living.naval.choiceNeutral,"Remain neutral and observe."
+living.naval.choiceNeutral,Rămâi neutru și observă. (Fără intervenție)
 living.naval.choicePirates,"Alătură-te piraților! (+Aliat pirat, -Reputație regională)"
 living.naval.scavenged,"You salvage {gold}g worth of floating cargo from the naval wreckage."
 living.nemesis.approach,"A grim hunter confronts you, holding a contract with your name."
@@ -6362,7 +6362,7 @@ living.roadAdv.replaceConfirm,"Confirmă: înlocuiește {oldName} cu {newName} (
 living.roadAdv.replaceWarn,"Însoțitorul activ {oldName} ({hours}h rămase) va pleca fără rambursare."
 living.roadAdv.skirmish,"{name} wipes blood from their blade: ""Well met! These beasts nearly had the drop on me!"""
 living.roadAdv.spoils,"{name} guards a heavy chest of dungeon spoils: ""Cleared the crypt ahead. A profitable day for bold steel!"""
-living.roadAdv.traveling,"{name} nods along the highway: ""Bound for the next delve. Keep your steel sharp on these roads."""
+living.roadAdv.traveling,{name} te salută din cap pe drum: „Mă îndrept spre următoarea temniță. Ține-ți oțelul ascuțit pe aceste drumuri.”
 living.roadIntel.hudAria,"Informații drum ({left}): înjumătățește riscul de ambuscadă, +15 Furișare."
 living.roadIntel.hudAriaRegion,"Informații drum ({region}, {left}): înjumătățește riscul de ambuscadă, +15 Furișare."
 living.roadIntel.hudFoot,"{left} rămase"
@@ -7367,7 +7367,7 @@ menu.realm.families,"Familii fără personaj în viață: {n, number}"
 menu.realm.familiesHide,"Ascunde"
 menu.realm.familiesShow,"Arată"
 menu.realm.familyRemoved,"Familia {name} a fost eliminată."
-menu.realm.familyRow,"Familia {name} ({model, select, bloodline {Bloodline} other {Enduring}})"
+menu.realm.familyRow,"Familia {name} ({model, select, bloodline {Linie de sânge} dynasty {Dinastie} other {Dăinuitoare}})"
 menu.realm.familyUnnamed,"Fără nume"
 menu.realm.heading,"Personajele tale online"
 menu.realm.neverSaved,"Niciodată salvat"
@@ -13844,3 +13844,56 @@ foeFx.elemFreeze.name,Înghețat
 foeFx.elemFreeze.desc,"Mișcare și atacuri încetinite, scurge rezistență în fiecare rundă."
 foeFx.elemShock.name,Șocat
 foeFx.elemShock.desc,Vrăjire perturbată (-35% viteză) și scurge magicka în fiecare rundă.
+features.dffWorldFigures.title,Figuri istorice
+features.dffWorldFigures.note,"Oameni cu nume, familie și memorie lungă trăiesc, se căsătoresc, luptă și mor în toată lumea, îi caută marile opere pierdute și pot fi întâlniți în orașe. Necesită Istoria lumii. Doar pentru un singur jucător."
+dff.ws.knight,cavalerism
+dff.ws.seeker,căutare de comori
+dff.ws.healer,vindecare
+dff.ws.trader,negoț
+dff.ws.scholar,erudiție
+dff.ws.outlaw,în afara legii
+dff.an.t.fgdied,Moartea lui {who}
+dff.an.x.fgdied,{who} din {town} a murit la vârsta de {n} ani.
+dff.an.t.fgduel,{by} ucide pe {who}
+dff.an.x.fgduel,{by} și {who} au scos armele unul împotriva altuia lângă {town}. {who} nu s-a mai ridicat.
+dff.an.t.fgwed,Nunta lui {who} cu {by}
+dff.an.x.fgwed,{who} și {by} s-au căsătorit în {town}.
+dff.an.t.fgfound,{who} găsește {work}
+dff.an.x.fgfound,{who} din {town} a dezgropat {work} și acum îl poartă cu sine.
+dff.ws.siege,O armată stă în fața așezării {town}.
+dff.ws.thriving,{town} prosperă.
+dff.ws.here,Astăzi în oraș: {who}.
+dff.ws.word,"Sunt {who}, din {town} ({role})."
+dff.ws.held,{who} poartă {work}.
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,Copilul lui {who}.
+dff.ws.wedTo,Căsătorie cu {who}.
+dff.ws.nowAt,Acum în {town}.
+dff.ws.onRoad,Undeva pe drum.
+dff.ws.span,Amintire: {n} ani
+features.dffAiTalk.title,Vorbește cu propriile cuvinte (IA)
+features.dffAiTalk.note,"Scrie-le localnicilor, iar o IA răspunde cu vocea lor. Necesită un serviciu online și propria cheie sau o IA pe acest computer. Ce scrii ajunge la acel serviciu."
+talk.ai.setup,"Alege mai întâi în Opțiuni serviciul de IA, modelul și cheia ta."
+talk.ai.local,Răspunde IA de pe acest computer.
+talk.ai.goes,Ce scrii ajunge la {host}.
+talk.ai.failed,IA nu a răspuns ({why}). Poți întreba în continuare despre subiecte.
+talk.ai.say,Spune ceva…
+talk.ai.send,Spune
+talk.ai.wait,{name} se gândește…
+menu.aiTalk.local,"{app}, pe acest computer"
+menu.aiTalk.server,Serviciu de IA
+menu.aiTalk.serverNote,Cine răspunde. Cele de pe acest computer nu trimit nimic în afară.
+menu.aiTalk.own,Altă adresă
+menu.aiTalk.address,Adresa serviciului
+menu.aiTalk.model,Model de IA
+menu.aiTalk.modelNote,"Numele modelului, exact așa cum îl scrie serviciul."
+menu.aiTalk.key,Cheia ta
+menu.aiTalk.keyNote,"Păstrată doar pe acest computer, niciodată în salvări sau jurnale. O IA de pe acest computer nu are nevoie de ea."
+look.portrait,Ca în portret
+look.needs,"Cu fișierele Morrowind adăugate în Opțiuni, poți alege și capul și părul corpului tău 3D."
+look.height,Înălțime
+look.build,Constituție
+look.head,Cap
+look.hair,Păr
+look.title,Înfățișarea ta
+look.done,Gata

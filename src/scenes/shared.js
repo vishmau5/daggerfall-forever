@@ -302,6 +302,7 @@ export function createSkyController(gl, params) {
   let cloudsShown = /** @type {import('../render/volumetricClouds.js').VolumetricClouds|null} */ (null);
   // The rect the sky last drew in, handed to the clouds' build to restore (the noise draws in its own targets).
   let skyViewport = /** @type {number[]|null} */ (null);
+  let marched = false;   // TILE-GPU: the clouds' stripes are this frame's already (ahead)
   const dynamicSky = dynamicOn ? new DynamicSkiesRenderer(gl) : null;
   // SKYRIM-AURORA: on the lane's sky, the port's dome or the mod's - the classic panorama stays Daggerfall's own
   const aurora = enhancedLane ? createAuroraHost(gl, params, { quality: cloudQuality }) : null;   // its march the clouds' tier's
@@ -867,6 +868,15 @@ export function createSkyController(gl, params) {
       if (extra) { extra.classicMinutes = classicMinutes; extra.skyMinutes = skyMinutes; extra.pos = null; }   // AUDIT SHIP A7: the street's feet are the player's live array - in a made level its coordinates, the clouds' field moved to them; it stays where the street left it
       this.use(lastUse.index, minuteOfDay, lastUse.night, extra);
     },
+    /** TILE-GPU (Daggerfall Ultimate): this frame's stripes of the clouds' maps, before the frame's picture is begun. Marched in the
+     *  middle of it, as `draw` does where this was not asked, each of the two little maps has a phone's chip put the whole picture and
+     *  its depth out to memory and fetch them back - twice a frame, for 768 texels. Answers whether it drew. */
+    ahead() {
+      marched = false;
+      if (!clouds || !skyViewport) return false;
+      clouds.update(skyViewport);
+      return (marched = true);
+    },
     /** VC3: `viewport` is the host's world rect [x, y, w, h] in pixels,
      *  restored after the clouds' map is marched (a render target). KETCH-LOOK KL1: a made level's door hands the clocks
      *  too (`minuteOfDay`, `classicMinutes`, `skyMinutes`) - the sky retimed to them first; the street's frame, whose
@@ -883,7 +893,8 @@ export function createSkyController(gl, params) {
       // CLOUD-COMPILE: marched from their build; the composite draws nothing until their first whole sweep. The
       // per-frame setters (dread, brass, haze, bolt) reach them from the frame after their build, before that sweep.
       skyViewport = viewport;
-      clouds?.update(viewport);
+      if (!marched || clouds?.pendingShift || clouds?.shadowFull) clouds?.update(viewport);   // TILE-GPU: marched before the frame's picture was begun (ahead), unless the land or the weather moved since
+      marched = false;
       cloudsShown?.draw(yaw, pitch, fovY, aspect);   // VC3: over the dome, under the host's marker
       if (sunbabyW > 0) sunbabySky?.draw(yaw, pitch, fovY, aspect);   // SUNBABY1: the flower sky over all of it, by the event's weight
       meter?.mark('world');
@@ -1549,6 +1560,7 @@ export function ensureAudio(fetch = fetchBytes) {
   const replacements = storedMusicNames()
     .then((names) => { if (setSoundReplacements(names, loadMusicFile)) audio.preloadReplacements?.(); return setMusicReplacements(names, loadMusicFile); })   // SNDREP1: a sound pack rides the music store
     .catch(() => 0);
+  import('../systems/ownMusic.js').then((m) => m.registerOwnMusic()).catch(() => 0);   // THE PLAYER'S OWN MUSIC BY PLACE
   // M-TEX: textures register on the SAME seam, for the same reason.
   // Registration is a name list and a loader - no PNG is read until an
   // archive that has replacements is actually loaded.
@@ -2571,7 +2583,7 @@ export function createMusicDirector({ fm = null, play = null, stop = null, playi
       if (typeof window !== 'undefined') {
         window.__musicCtx = { environment, overlay: overlay !== null };
       }
-      if (!customPlay && tickModMusicFrame({ inCombat: Boolean(merged.inCombat), environment })) {
+      if (!customPlay && tickModMusicFrame({ inCombat: Boolean(merged.inCombat), environment, night: Boolean(merged.night) })) {
         return null;
       }
       if (!customPlay && tickMwMusicFrame({ regionIndex: merged.regionIndex ?? null, inCombat: Boolean(merged.inCombat) })) {

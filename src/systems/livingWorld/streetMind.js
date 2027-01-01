@@ -87,6 +87,12 @@ export function createStreetMind(d) {
       m.want.set(id, { x: x + Math.sin(a) * 1.9, z: z + Math.cos(a) * 1.9, look: [x, z], run: true });
       if (m.grave.said <= i && dist(r.person.pos[0], r.person.pos[2], x, z) < 3 && m.now > (m.sayAt ?? 0)) { m.grave.said = i + 1; m.sayAt = m.now + 3; say(m, r, pick([t('dff.mind.mourn', 'No... not {name}.', { name: String(m.grave.at[2]).split(' ')[0] }), t('dff.mind.mourn2', 'Somebody fetch the watch!'), t('dff.mind.mourn3', 'Who would do this?'), t('dff.mind.mourn4', 'Cover the face. Give them that.')])); }
     });
+    // THE TOWN'S COIN: one who goes hungry asks, now and then
+    if (d.plea && m.now > (m.pleaAt ?? 0)) {
+      const r = free.find((/** @type {any} */ x) => near(x) < 7 && d.plea(x.res, town)), said = r ? d.plea(r.res, town) : null;
+      m.pleaAt = m.now + (said ? 45 : 4);
+      if (said) say(m, r, said, false, 4);
+    }
     // one with cause brings something, once a day
     const day = Math.floor((town._now ?? 0) / 1440);
     if (m.gift && !m.gift.done) {
@@ -115,6 +121,7 @@ export function createStreetMind(d) {
       if (at && town.entryOf?.(r.res, town._now)?.e?.kind !== 'walk') m.want.set(r.res.id, { x: at.x, z: at.z, yaw: at.yaw, run: true }); else m.dry.set(r.res.id, null);
     }
     if (!wet && m.dry.size) m.dry.clear();
+    d.radiant?.think(town, m, free, rows, (/** @type {any} */ r, /** @type {string} */ text, loud = false, secs = 3.6) => say(m, r, text, loud, secs));   // RADIANT MINDS (systems/radiant/radiantStreet.js)
   }
 
   /** livingTown.js asks, each frame, of each one on the street: where they would rather be, or null. */

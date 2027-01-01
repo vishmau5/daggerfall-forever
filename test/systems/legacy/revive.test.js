@@ -8,7 +8,7 @@
 //   - the workflow (.github/workflows/realm-revive.yml) holds the shape realm-restore.yml proved.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -25,6 +25,8 @@ import { query, playerQuery, findFallen, planRevive, summaryOf, recordEdit, REV_
 import { GUILD_RANK_MASTER } from '../../../src/net/guild/guildLaw.js';
 
 const src = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
+/** The realm's workflow is not in this fork (ab3e86c0b took the online realm's workflows out): its two pins run only where it stands. */
+const NO_WORKFLOW = existsSync(new URL('../../../.github/workflows/realm-revive.yml', import.meta.url)) ? false : 'the realm-revive workflow is not in this fork';
 const P = 'p0123456789abcdef0123456789abcde', Q = 'q0123456789abcdef0123456789abcde';
 const F = `r${'f'.repeat(20)}`, H = `r${'e'.repeat(20)}`, G = `r${'d'.repeat(20)}`;
 const LID = 'fam-abc-abcdef';
@@ -186,7 +188,7 @@ function runAsTheWorkflow(mode, vars, cwd) {
   return out.stdout;
 }
 
-test('REVIVE: the tool\'s command line as the workflow\'s lines run it - the find, then the plan (whose line carries --find too: the first run took it for a find and failed), as Mac ran it (keep_homes, apply) and as a dry run; the mode is the first word of every line (mutant: the mode any word)', async () => {
+test('REVIVE: the tool\'s command line as the workflow\'s lines run it - the find, then the plan (whose line carries --find too: the first run took it for a find and failed), as Mac ran it (keep_homes, apply) and as a dry run; the mode is the first word of every line (mutant: the mode any word)', { skip: NO_WORKFLOW }, async () => {
   const { raw, ask, facts, then } = await theDeath({ master: false });
   const dir = mkdtempSync(join(tmpdir(), 'revive-'));
   try {
@@ -318,7 +320,7 @@ test('REVIVE: the tombstone is cleared only over the death the plan read - a dea
   assert.deepEqual(findFallen(f).heirs, [H], 'a sibling played before the death was taken for her heir');
 });
 
-test('REVIVE: the workflow - by hand, a dry run by default, its inputs as environment, found before anything is held, the present ALWAYS put back, and the maintenance never lifted over a rewound database (mutants: apply by default; an input spliced; the lift over a rewind)', () => {
+test('REVIVE: the workflow - by hand, a dry run by default, its inputs as environment, found before anything is held, the present ALWAYS put back, and the maintenance never lifted over a rewound database (mutants: apply by default; an input spliced; the lift over a rewind)', { skip: NO_WORKFLOW }, () => {
   const wf = src('.github/workflows/realm-revive.yml');
   assert.match(wf, /on:\n  workflow_dispatch:/);
   assert.match(wf, /      apply:\n        description: [^\n]*\n        required: true\n        default: false/);

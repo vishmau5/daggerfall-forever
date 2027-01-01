@@ -1775,6 +1775,7 @@ export class Renderer {
     this._sceneGrade = null;   // SD-LOOK: the frame's grade, taken by its resolve (setSceneGrade)
     this._airWanted = false;
     this._frameFbo = null;   // EL4: the frame image the world pass draws into while the air is on (null = the canvas)
+    this.aheadOfFrame = /** @type {(() => boolean) | null} */ (null);   // TILE-GPU: set by a host before beginFrame
     // RETRO1: DFU's retro mode (render/retroPass.js, systems/retroMode.js). The source is a function answering the
     // frame's retro config or null - main.js hands it systems/retroMode.js's retroFrameConfig, so this file never
     // reads the settings store; it is asked once per WORLD frame
@@ -2757,9 +2758,14 @@ export class Renderer {
       this._shadows = null;
       if (this._shadowPass) { this._shadowPass.dispose?.(); this._shadowPass = null; }
     }
-    this._syncAir();
-    if (lane) this._ensureClusters();   // LC1: the grid's textures, once - a lane program's usampler must always have an integer texture under it
     this.maxPointLights = lane ? lane.maxLights : CLASSIC_MAX_LIGHTS;
+    try {
+      this._syncAir();
+    } catch (err) {
+      console.warn('[Renderer] _syncAir failed; continuing without AirPass', err);
+      this._air = null;
+    }
+    if (lane) this._ensureClusters();   // LC1: the grid's textures, once - a lane program's usampler must always have an integer texture under it
     const n = this.maxPointLights;
     if (this._flashLightScratch.length < n * 4) {
       this._flashLightScratch = lightList(n);   // LIGHT-ID
@@ -3170,6 +3176,9 @@ export class Renderer {
     this._deckOwed = null;   // VC6c: whatever was owed is drawn; this frame's deck is its host's to set
     const retro = world && !this._panelSaved ? this._retroBegin() : null;   // RETRO1: after the owed present, which reads the frame it presents
     if (world && this._perf) { this._perf.begin(); this._perf.mark('shadow'); this.stats.draws = 0; this._perfOpen = true; }   // EL8: the frame's clock starts with its passes; VC6d: and its first span
+    // TILE-GPU: the host's little maps (the clouds' stripes) here, while no frame image is bound - asked once, by the frame that set it
+    const ahead = this.aheadOfFrame; this.aheadOfFrame = null;
+    if (ahead && world && !this._panelSaved && ahead()) this.markForeignPass();
     if (this._shadows && world) this._renderPasses(proj, view, lightDir);
     // EL4: THE FRAME IMAGE - the world pass draws into it, the clear included; a panel frame keeps the canvas
     if (this._air && world && !this._panelSaved) {
@@ -7107,13 +7116,13 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     const enh = isEnhanced(search);
     this._stColoredAo = enh && !!getPref('coloredAo') && pageParam('coloredao', search) !== 'off';
     this._stCharShade = enh && !!getPref('characterShading') && pageParam('charshade', search) !== 'off';
-    this._stFoliageBacklight = enh && !!getPref('foliageBacklight') && pageParam('foliagebacklight', search) !== 'off';
+    this._stFoliageBacklight = enh && !(globalThis.__dffRelief > 0) && !!getPref('foliageBacklight') && pageParam('foliagebacklight', search) !== 'off';
     this._stFilmic = enh && !!getPref('filmicGrading') && pageParam('filmic', search) !== 'off';
     this._stSurfaceDetail = enh && !!getPref('surfaceDetail') && pageParam('surfacedetail', search) !== 'off';
     this._stDualKawase = enh && !!getPref('dualKawaseBloom') && pageParam('kawase', search) !== 'off';
     this._stSunContact = enh && !globalThis.__dffEase && !globalThis.__dffTravel && !!getPref('sunContactShadows') && pageParam('suncontact', search) !== 'off';
     this._stFxaa = enh && !!getPref('fxaa') && pageParam('fxaa', search) !== 'off';
-    this._stCas = enh && !!getPref('casSharpening') && pageParam('cas', search) !== 'off';
+    this._stCas = enh && !(globalThis.__dffRelief > 0) && !!getPref('casSharpening') && pageParam('cas', search) !== 'off';
   }
   _coloredAoOn() { return this._stColoredAo ?? (isEnhanced() && !!getPref('coloredAo') && pageParam('coloredao', globalThis.location?.search ?? '') !== 'off'); }
   _characterShadingOn() { return this._stCharShade ?? (isEnhanced() && !!getPref('characterShading') && pageParam('charshade', globalThis.location?.search ?? '') !== 'off'); }
@@ -7282,6 +7291,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
    *  LA-AUDIT C2: the arrays are KEPT, not copied, and the lane's frame blocks read them when the stamp moves (LA-COST1),
    *  so a host that writes one in place mid-frame must hand it here again - as every host does, with a fresh array. */
   setPointLights(data, color, colors = null) {
+    if (!data) return;
     const n = this.maxPointLights;   // EL1: the installed set's cap
     // MAC-T1: the carried mask is a property of the composed array, and `subarray` returns a fresh view without it -
     // so it is lifted FIRST, and cut to the same cap
@@ -7291,11 +7301,11 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     this._pointIds = ids ? ids.subarray(0, n) : null;
     const carried = data.carried ?? null;
     this._pointCarried = carried ? carried.subarray(0, n) : null;
-    this._pointLights = data.subarray ? data.subarray(0, n * 4) : data;
+    this._pointLights = data.subarray ? data.subarray(0, n * 4) : (data.length > n * 4 ? data.slice(0, n * 4) : data);
     const playerCast = data.playerCast ?? null;
     this._pointPlayerCast = playerCast ? playerCast.subarray(0, n) : null;
     if (color) this._pointColor = color;
-    this._pointColors = colors ? (colors.subarray ? colors.subarray(0, n * 3) : colors) : null;
+    this._pointColors = colors ? (colors.subarray ? colors.subarray(0, n * 3) : (colors.length > n * 3 ? colors.slice(0, n * 3) : colors)) : null;
     this._pointColorGen++;   // LA-COST1: the colours' decode is due again (the memo in _pointColorData)
     this._frameStamp++;      // LA-COST1: and every frame block carries the lights
   }
@@ -7337,7 +7347,10 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
       this._pointIds = m.subarray(0, keep + 1);
     }
     const c = this._flashColorScratch;
-    c[0] = f.color[0]; c[1] = f.color[1]; c[2] = f.color[2];
+    const fc = f.color ?? this._pointColor;
+    c[0] = Number.isFinite(fc?.[0]) ? fc[0] : 1;
+    c[1] = Number.isFinite(fc?.[1]) ? fc[1] : 1;
+    c[2] = Number.isFinite(fc?.[2]) ? fc[2] : 1;
     if (colors) {
       c.set(colors.subarray ? colors.subarray(0, keep * 3) : colors.slice(0, keep * 3), 3);
     } else {

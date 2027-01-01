@@ -2961,7 +2961,7 @@ codex.setHint.oath,"Rơi ở Pháo Đài Nhân Loại, Lâu Đài Hoang và kỵ
 codex.setHint.orcsbane,"Rơi ở Pháo Đài Orc và Orc tinh nhuệ (Cấp 12+)."
 codex.setHint.panoply,"Rơi ở Hang Núi Lửa, Đền Ô Uế hoặc mua bằng Than Hồng tại Hội Phù Thủy."
 codex.setHint.ruhn,"Rơi ở Hang Núi Lửa, Đền Ô Uế, và từ Daedra hoặc xác sống cao cấp (Cấp 12+)."
-codex.setHint.starspun,"Rơi ở Hội Phù Thủy hoặc dệt từ Thủy Tinh Sao Băng tại Người Môi Giới (Cấp 12+)."
+codex.setHint.starspun,"Rơi từ sao rơi, ở Hội Phù Thủy, hoặc dệt từ Thủy Tinh Sao Băng tại Người Môi Giới ấn chú (Cấp 12+)."
 codex.setHint.thieftaker,"Rơi ở Nhà Tù, Pháo Đài Man Di và trộm cướp hoặc sát thủ (Cấp 12+)."
 codex.setHint.wyrd,"Rơi ở Hội Phù Thủy hoặc dệt từ Thủy Tinh Sao Băng tại Người Môi Giới (Cấp 12+)."
 coll.acct.busy,"Đang hỏi tài khoản của bạn…"
@@ -4447,11 +4447,11 @@ features.npcMarks.note,"Khi bật ""Morrowind People"", một biểu tượng nh
 features.npcMarks.title,"Dấu hiệu trên người Morrowind"
 features.offlineFirmament.note,"Kích hoạt cây bị động chòm sao Vòm trời và tiến trình Danh vọng khi chơi ngoại tuyến."
 features.offlineFirmament.title,"Vòm trời (Ngoại tuyến)"
-features.offlineHousing.note,"Mua và bán nhà ngay trước cửa ra vào ở mọi thị trấn và làng mạc, giống như trong Daggerfall Ultimate (các gia đình của Project Legacy cũng sống trong đó). Tắt sẽ khôi phục mua nhà qua ngân hàng cổ điển."
+features.offlineHousing.note,"Mua và bán nhà ngay trước cửa ra vào ở mọi thị trấn và làng mạc, giống như trong Daggerfall Ultimate. Tắt sẽ khôi phục mua nhà qua ngân hàng cổ điển."
 features.offlineHousing.title,"Nhà ở của người chơi (Ngoại tuyến)"
 features.offlineProfessions.note,"Kích hoạt các điểm thu thập tài nguyên (khai thác mỏ, thảo dược, đốn gỗ, săn bắn, câu cá) và các nghề chế tác ngoại tuyến."
 features.offlineProfessions.title,"Nghề nghiệp & Thu thập (Ngoại tuyến)"
-features.offlineRespawn.note,"Khi bạn chết trong phần chơi đơn, bạn sẽ tỉnh lại ở nơi an toàn gần nhất (đền thờ, thị trấn, nghĩa địa hoặc lối vào ngục tối) với nửa lượng máu và mất một phần mười số vàng thay vì kết thúc trò chơi."
+features.offlineRespawn.note,"Khi bạn chết trong phần chơi đơn, bạn sẽ tỉnh lại ở nơi an toàn gần nhất với nửa lượng máu và mất một phần mười số vàng thay vì kết thúc trò chơi."
 features.offlineRespawn.title,"Hồi sinh theo phong cách trực tuyến"
 features.offlineStarfall.frequent,"Frequent"
 features.offlineStarfall.normal,"Normal"
@@ -6149,7 +6149,7 @@ living.event.EVT_WITCH_HUNT_SIEGE.name,"Inquisition Siege of Witch Coven"
 living.event.joinedF1,"You sided with [{f1}]! Defend the order!"
 living.event.joinedF2,"You sided with [{f2}]! Overthrow the guards!"
 living.event.joinedRebels,"You joined the Insurgents! Overthrow the guards!"
-living.event.joinedWatch,"You joined the City Watch! Defend the town against the rebels!"
+living.event.joinedWatch,Bạn đã gia nhập đội lính gác thành! Hãy bảo vệ thị trấn khỏi quân nổi loạn!
 living.event.neutral,"You chose not to intervene. The skirmish runs its course."
 living.event.peaceResolved,"Tranh chấp giữa [{f1}] và [{f2}] đã được giải quyết trong hòa bình. Cả hai bên đều hạ vũ khí."
 living.event.resolvedHeader,"HOÀN THÀNH SỰ KIỆN: {name}"
@@ -6245,7 +6245,7 @@ living.merchant.buy,"[Mua] Xem hàng hóa & mua quân nhu"
 living.merchant.sell,"[Bán] Bán chiến lợi phẩm đổi lấy vàng"
 living.naval.battleNotice,"A naval skirmish rages between patrol ships and pirates!"
 living.naval.choiceLaw,"Đứng về phía hạm đội Hoàng gia! (+Danh tiếng khu vực, chiến đấu với hải tặc)"
-living.naval.choiceNeutral,"Remain neutral and observe."
+living.naval.choiceNeutral,Giữ trung lập và quan sát. (Không can thiệp)
 living.naval.choicePirates,"Gia nhập phe hải tặc! (+Đồng minh hải tặc, -Danh tiếng khu vực)"
 living.naval.scavenged,"You salvage {gold}g worth of floating cargo from the naval wreckage."
 living.nemesis.approach,"A grim hunter confronts you, holding a contract with your name."
@@ -6362,7 +6362,7 @@ living.roadAdv.replaceConfirm,"Xác nhận: thay {oldName} bằng {newName} ({da
 living.roadAdv.replaceWarn,"Đồng hành hiện tại {oldName} (còn {hours} giờ) sẽ rời đi mà không hoàn tiền."
 living.roadAdv.skirmish,"{name} wipes blood from their blade: ""Well met! These beasts nearly had the drop on me!"""
 living.roadAdv.spoils,"{name} guards a heavy chest of dungeon spoils: ""Cleared the crypt ahead. A profitable day for bold steel!"""
-living.roadAdv.traveling,"{name} nods along the highway: ""Bound for the next delve. Keep your steel sharp on these roads."""
+living.roadAdv.traveling,"{name} gật đầu chào trên đường cái: ""Đang đi đến hầm ngục tiếp theo. Hãy giữ thép luôn sắc trên những con đường này."""
 living.roadIntel.hudAria,"Tin đường sá ({left}): giảm một nửa nguy cơ phục kích, +15 Ẩn nấp."
 living.roadIntel.hudAriaRegion,"Tin đường sá ({region}, {left}): giảm một nửa nguy cơ phục kích, +15 Ẩn nấp."
 living.roadIntel.hudFoot,"Còn {left}"
@@ -7367,7 +7367,7 @@ menu.realm.families,"Gia tộc không còn nhân vật sống: {n, number}"
 menu.realm.familiesHide,"Ẩn"
 menu.realm.familiesShow,"Hiện"
 menu.realm.familyRemoved,"Đã xóa gia tộc {name}."
-menu.realm.familyRow,"Gia tộc {name} ({model, select, bloodline {Bloodline} other {Enduring}})"
+menu.realm.familyRow,"Gia tộc {name} ({model, select, bloodline {Huyết Thống} dynasty {Triều Đại} other {Trường Tồn}})"
 menu.realm.familyUnnamed,"Không tên"
 menu.realm.heading,"Your online characters"
 menu.realm.neverSaved,"Never saved"
@@ -12027,7 +12027,7 @@ wild.legend.offline,"Một vùng đất hoang dã và hiểm trở. Hãy cẩn t
 wild.legend.travel,"No fast travel and no carriage reaches {zone} or runs inside it: walk or ride, on the Overworld map."
 wild.map.chipTipOffline,"{zone}: một vùng đất hoang dã và hiểm trở."
 wild.map.door,"Open the {zone} map"
-wild.map.doorOffline,"Mở bản đồ khu vực {zone}"
+wild.map.doorOffline,"Mở bản đồ khu vực {zone}, với bốn vòng của nó"
 wild.safe.chip,"Vùng an toàn"
 wild.safe.enter,"Bạn đang ở trên đường phố của một thành phố, thị trấn hoặc làng: một vùng an toàn. Người chơi khác không thể tấn công bạn ở đây. Bạn có thể tấn công một kẻ ác."
 wild.safe.leave,"Bạn rời khỏi những con phố an toàn. Người chơi khác lại có thể tấn công bạn."
@@ -13844,3 +13844,56 @@ foeFx.elemFreeze.name,Đóng băng
 foeFx.elemFreeze.desc,"Di chuyển và tấn công chậm lại, rút thể lực mỗi lượt."
 foeFx.elemShock.name,Giật sét
 foeFx.elemShock.desc,Cản trở thi triển phép (-35% tốc độ) và rút ma lực mỗi lượt.
+features.dffWorldFigures.title,Nhân vật lịch sử
+features.dffWorldFigures.note,"Những con người có tên tuổi, gia đình và ký ức lâu dài sống, kết hôn, chiến đấu và chết đi khắp thế giới, truy tìm những kiệt tác thất lạc và có thể gặp được trong thị trấn. Cần Lịch sử thế giới. Chỉ dành cho chơi đơn."
+dff.ws.knight,hiệp sĩ
+dff.ws.seeker,người săn kho báu
+dff.ws.healer,thầy thuốc
+dff.ws.trader,thương nhân
+dff.ws.scholar,học giả
+dff.ws.outlaw,kẻ ngoài vòng pháp luật
+dff.an.t.fgdied,Cái chết của {who}
+dff.an.x.fgdied,{who} ở {town} qua đời ở tuổi {n}.
+dff.an.t.fgduel,{by} giết {who}
+dff.an.x.fgduel,{by} và {who} rút vũ khí đánh nhau gần {town}. {who} không gượng dậy nữa.
+dff.an.t.fgwed,Đám cưới của {who} và {by}
+dff.an.x.fgwed,{who} và {by} đã kết hôn tại {town}.
+dff.an.t.fgfound,{who} tìm thấy {work}
+dff.an.x.fgfound,{who} ở {town} đã đào được {work} từ lòng đất và nay mang theo bên mình.
+dff.ws.siege,Một đạo quân đang đứng trước {town}.
+dff.ws.thriving,{town} đang thịnh vượng.
+dff.ws.here,Hôm nay có mặt: {who}.
+dff.ws.word,"Ta là {who}, {role}, người {town}."
+dff.ws.held,{who} mang theo {work}.
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,Con của {who}.
+dff.ws.wedTo,Kết hôn với {who}.
+dff.ws.nowAt,Hiện ở {town}.
+dff.ws.onRoad,Đâu đó trên đường.
+dff.ws.span,Được ghi nhớ: {n} năm
+features.dffAiTalk.title,Nói bằng lời của bạn (AI)
+features.dffAiTalk.note,"Gõ lời với dân trong thị trấn, và AI đáp lại bằng giọng của họ. Cần một dịch vụ trực tuyến và khóa của riêng bạn, hoặc AI trên máy này. Những gì bạn gõ được gửi tới dịch vụ đó."
+talk.ai.setup,"Trước hết hãy chọn dịch vụ AI, mô hình và khóa của bạn trong Tùy chọn."
+talk.ai.local,AI trên máy này trả lời.
+talk.ai.goes,Những gì bạn gõ được gửi tới {host}.
+talk.ai.failed,AI không trả lời ({why}). Bạn vẫn có thể hỏi về các chủ đề.
+talk.ai.say,Nói gì đó…
+talk.ai.send,Nói
+talk.ai.wait,{name} đang suy nghĩ…
+menu.aiTalk.local,"{app}, trên máy này"
+menu.aiTalk.server,Dịch vụ AI
+menu.aiTalk.serverNote,Ai trả lời. Những AI trên máy này không gửi gì ra ngoài.
+menu.aiTalk.own,Địa chỉ khác
+menu.aiTalk.address,Địa chỉ dịch vụ
+menu.aiTalk.model,Mô hình AI
+menu.aiTalk.modelNote,"Tên mô hình, đúng như dịch vụ ghi."
+menu.aiTalk.key,Khóa của bạn
+menu.aiTalk.keyNote,"Chỉ lưu trên máy này, không bao giờ nằm trong bản lưu hay nhật ký. AI trên máy này không cần khóa."
+look.portrait,Như chân dung
+look.needs,"Khi đã thêm tệp Morrowind trong Tùy chọn, bạn cũng có thể chọn đầu và tóc cho cơ thể 3D."
+look.height,Chiều cao
+look.build,Vóc dáng
+look.head,Đầu
+look.hair,Tóc
+look.title,Diện mạo của bạn
+look.done,Xong

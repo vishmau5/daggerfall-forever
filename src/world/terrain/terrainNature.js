@@ -26,7 +26,7 @@
 // exact corner sample because DFU's sample point x * heightmapScale *
 // (hDim - 1) / tDim lands on integer sample coordinates.
 
-import { responseByte } from '../../systems/windfall.js';
+import { responseByte } from './windfallWeights.js';   // the pure leaf: the terrain worker reads this module
 import { UMRandom } from '../../formats/umRandom.js';
 import { perlinNoise } from '../perlin.js';   // FOREST1: the forests' field rides the terrain's own noise
 import {

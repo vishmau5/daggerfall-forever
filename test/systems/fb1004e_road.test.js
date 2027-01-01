@@ -71,6 +71,9 @@ function stands(over = {}) {
     revenantToReturn: () => null, now: 0, sharedClockOn: () => false, worldMinutes: () => 0, spawns: true,
     wildHere: () => false, WILD_GIANT,   // WILD3/ZONE-GIANTS: not in the open zone here (the slice's own two names - test/systems/auditpscale1.test.js)
     wildWandererAsks: () => undefined, getPref: (k) => (k === 'roadEncounters' ? over.pref : undefined), onTheRoad: () => !!over.road, trivialOnRoad, roadCompany, wandererCount,
+    // PIN MOVED (DFF, Living Tamriel's wilderness rolls): the tick asks the journey, the road near by and the location's
+    // region too, and its own wilderness tables before DFU's - none of them answers here, so the roll is DFU's wanderer
+    travelOptions: null, _nearRoad: () => false, _musicLoc: null, _questRegionIndex: () => 0, rollLivingWildernessEncounter: () => null,
     Math: Object.create(Math, { random: { value: () => over.roll ?? 0.99 } }),
     ...over.scope,
   }, '}');

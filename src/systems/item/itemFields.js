@@ -86,6 +86,14 @@ export const validAlchEffect = (e) =>
   Number.isInteger(e.dur) &&
   (e.chance === undefined || (Number.isInteger(e.chance) && e.chance >= 1 && e.chance <= 100));
 
+/** ALCHEMY ARMS (systems/alchemy/alchemyArms.js): a flask or a bomb - what it burns with, its blow, its reach and how long it lies. */
+const validArms = (a) =>
+  (a.form === 'flask' || a.form === 'bomb') &&
+  ['fire', 'frost', 'shock', 'poison', 'force'].includes(a.el) &&
+  Number.isInteger(a.dmg) && a.dmg >= 0 && a.dmg <= 2000 &&
+  typeof a.r === 'number' && a.r > 0 && a.r <= 9 &&
+  Number.isInteger(a.pool) && a.pool >= 0 && a.pool <= 60;
+
 export const validAlchemyBottle = (a) =>
   !!a &&
   typeof a === 'object' &&
@@ -98,7 +106,8 @@ export const validAlchemyBottle = (a) =>
   a.name.length > 0 &&
   a.name.length <= ITEM_STR_MAX &&
   Array.isArray(a.effects) &&
-  a.effects.length > 0 &&
+  (a.effects.length > 0 || validArms(a)) &&
+  (a.form === undefined || validArms(a)) &&
   a.effects.length <= 8 &&
   a.effects.every(validAlchEffect) &&
   (a.durationS === undefined || (Number.isInteger(a.durationS) && a.durationS > 0)) &&
