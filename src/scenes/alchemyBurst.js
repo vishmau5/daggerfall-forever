@@ -116,6 +116,7 @@ export function createAlchemyBursts({ entity, audio, fx, collider, camera, rolls
   function tick(/** @type {number} */ dt) {
     if (!pools.length) return;
     for (const p of [...pools]) {
+      if (!pools.includes(p)) continue;
       p.flash -= dt;
       if (p.flash <= 0) { p.flash = FLASH_S; const w = rolls() * Math.PI * 2, d = Math.sqrt(rolls()) * p.r * 0.8; flash(p.el, [p.at[0] + Math.cos(w) * d, p.at[1] + 0.25, p.at[2] + Math.sin(w) * d], 0.8); }
       p.next -= dt;

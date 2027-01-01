@@ -35,7 +35,7 @@ export function createKitView({ renderer, canvas, pipeline, over, room }) {
   function wear(/** @type {any} */ m) {
     if (!table.length || m.worn === lookKey) return;
     m.worn = lookKey;
-    const climate = CLIMES[dg?.clime ?? 2].climateType;
+    const climate = (CLIMES[dg?.clime ?? 2] ?? CLIMES[2]).climateType;
     remapSubMeshes(m.cpu.subMeshes, remap, (/** @type {number} */ a) => applyTextureTable(a, table, climate), { getTexture: pipeline.getTexture, uploadRecord: pipeline.uploadRecord }).catch(() => {});
   }
   function look() {
@@ -121,7 +121,7 @@ export function createKitView({ renderer, canvas, pipeline, over, room }) {
   const middle = () => { const l = dg?.objs.filter((/** @type {any} */ x) => chosen.has(x.i)) ?? []; if (!l.length) return null; const s = [0, 0, 0]; for (const x of l) for (let i = 0; i < 3; i++) s[i] += x.at[i] / l.length; return s; };
   const armLen = (/** @type {number[]} */ p) => Math.max(0.8, Math.hypot(p[0] - eyeOf(cam).eye[0], p[1] - eyeOf(cam).eye[1], p[2] - eyeOf(cam).eye[2]) * 0.16);
   function drawOver() {
-    const r = Math.min(2, devicePixelRatio || 1), w = over.clientWidth, h = over.clientHeight;
+    const r = Math.min(2, globalThis.devicePixelRatio || 1), w = over.clientWidth, h = over.clientHeight;
     if (over.width !== Math.round(w * r) || over.height !== Math.round(h * r)) { over.width = Math.round(w * r); over.height = Math.round(h * r); }
     ctx2.setTransform(r, 0, 0, r, 0, 0); ctx2.clearRect(0, 0, w, h);
     if (solo || !dg) return;
@@ -217,7 +217,7 @@ export function createKitView({ renderer, canvas, pipeline, over, room }) {
     /** The dungeon shown; its own record, moved in place as it is pulled. */
     dungeon(/** @type {any} */ d) { const fresh = dg?.id !== d?.id; dg = d; solo = null; if (d && fresh) { cut = 1e9; this.home(); } },
     /** One thing alone: { m } or { f, tint }. */
-    solo(/** @type {any} */ x) { solo = x; dg = null; if (!x) return; cam.at = [0, x.m ? 1.5 : 0.9, 0]; cam.yaw = 0.5; cam.pitch = -0.12; cam.dist = x.m ? 9 : 4; if (x.m) { let n = 0; const fit = () => { const m = mesh(x.m); if (m && solo === x) { cam.dist = Math.max(2.5, Math.hypot(m.box[3] - m.box[0], m.box[4] - m.box[1], m.box[5] - m.box[2]) * 1.15); cam.at = [0, (m.box[4] - m.box[1]) / 2, 0]; } else if (n++ < 40 && solo === x) setTimeout(fit, 60); }; fit(); } else { let n = 0; const fit = () => { const z = picture(x.f[0], x.f[1]); if (z && solo === x) { cam.at = [0, z.h / 2, 0]; cam.dist = Math.max(1.2, Math.max(z.h, z.w) * 1.7); } else if (n++ < 40 && solo === x) setTimeout(fit, 60); }; fit(); } },
+    solo(/** @type {any} */ x) { solo = x; dg = null; if (!x) return; cam.at = [0, x.m ? 1.5 : 0.9, 0]; cam.yaw = 0.5; cam.pitch = -0.12; cam.dist = x.m ? 9 : 4; if (x.m) { let n = 0; const fit = () => { const m = mesh(x.m); if (m && solo === x) { cam.dist = Math.max(2.5, Math.hypot(m.box[3] - m.box[0], m.box[4] - m.box[1], m.box[5] - m.box[2]) * 1.15); cam.at = [0, (m.box[4] - m.box[1]) / 2, 0]; } else if (n++ < 40 && solo === x) setTimeout(fit, 60); }; fit(); } else if (x.f) { let n = 0; const fit = () => { const z = picture(x.f[0], x.f[1]); if (z && solo === x) { cam.at = [0, z.h / 2, 0]; cam.dist = Math.max(1.2, Math.max(z.h, z.w) * 1.7); } else if (n++ < 40 && solo === x) setTimeout(fit, 60); }; fit(); } },
     choose(/** @type {Set<number>} */ s) { chosen = s; }, set tool(/** @type {string} */ v) { tool = v; }, get tool() { return tool; }, set grid(/** @type {number} */ v) { grid = v; }, get grid() { return grid; }, set pull(/** @type {boolean} */ v) { pull = v; }, get pull() { return pull; },
     set cut(/** @type {number} */ v) { cut = v; }, get cut() { return cut; }, zoom, boxOf,
     /** Everything in sight. */
@@ -226,6 +226,6 @@ export function createKitView({ renderer, canvas, pipeline, over, room }) {
     focus() { const p = middle(); if (!p) return; cam.at = [...p]; const l = dg.objs.filter((/** @type {any} */ x) => chosen.has(x.i)).map(boxOf); cam.dist = Math.max(4, Math.min(60, Math.max(...l.map((/** @type {any} */ b) => Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]))) * 1.6)); },
     at: () => [...cam.at].map((v) => Math.round(snapTo(v, grid) * 1000) / 1000), known: (/** @type {number} */ id) => !meshes.get(id)?.none, drawn: () => shown, pick, onPage,
     pause(/** @type {boolean} */ v) { on = !v; },
-    end() { cancelAnimationFrame(raf); for (const b of batches.values()) renderer.destroyBillboardBatch(b.batch); batches.clear(); renderer.setClipY(null); over.remove(); },
+    end() { solo = null; cancelAnimationFrame(raf); for (const b of batches.values()) renderer.destroyBillboardBatch(b.batch); batches.clear(); renderer.setClipY(null); over.remove(); },
   };
 }

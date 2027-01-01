@@ -2757,9 +2757,14 @@ export class Renderer {
       this._shadows = null;
       if (this._shadowPass) { this._shadowPass.dispose?.(); this._shadowPass = null; }
     }
-    this._syncAir();
-    if (lane) this._ensureClusters();   // LC1: the grid's textures, once - a lane program's usampler must always have an integer texture under it
     this.maxPointLights = lane ? lane.maxLights : CLASSIC_MAX_LIGHTS;
+    try {
+      this._syncAir();
+    } catch (err) {
+      console.warn('[Renderer] _syncAir failed; continuing without AirPass', err);
+      this._air = null;
+    }
+    if (lane) this._ensureClusters();   // LC1: the grid's textures, once - a lane program's usampler must always have an integer texture under it
     const n = this.maxPointLights;
     if (this._flashLightScratch.length < n * 4) {
       this._flashLightScratch = lightList(n);   // LIGHT-ID
@@ -7282,6 +7287,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
    *  LA-AUDIT C2: the arrays are KEPT, not copied, and the lane's frame blocks read them when the stamp moves (LA-COST1),
    *  so a host that writes one in place mid-frame must hand it here again - as every host does, with a fresh array. */
   setPointLights(data, color, colors = null) {
+    if (!data) return;
     const n = this.maxPointLights;   // EL1: the installed set's cap
     // MAC-T1: the carried mask is a property of the composed array, and `subarray` returns a fresh view without it -
     // so it is lifted FIRST, and cut to the same cap
@@ -7291,11 +7297,11 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     this._pointIds = ids ? ids.subarray(0, n) : null;
     const carried = data.carried ?? null;
     this._pointCarried = carried ? carried.subarray(0, n) : null;
-    this._pointLights = data.subarray ? data.subarray(0, n * 4) : data;
+    this._pointLights = data.subarray ? data.subarray(0, n * 4) : (data.length > n * 4 ? data.slice(0, n * 4) : data);
     const playerCast = data.playerCast ?? null;
     this._pointPlayerCast = playerCast ? playerCast.subarray(0, n) : null;
     if (color) this._pointColor = color;
-    this._pointColors = colors ? (colors.subarray ? colors.subarray(0, n * 3) : colors) : null;
+    this._pointColors = colors ? (colors.subarray ? colors.subarray(0, n * 3) : (colors.length > n * 3 ? colors.slice(0, n * 3) : colors)) : null;
     this._pointColorGen++;   // LA-COST1: the colours' decode is due again (the memo in _pointColorData)
     this._frameStamp++;      // LA-COST1: and every frame block carries the lights
   }
@@ -7337,7 +7343,10 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
       this._pointIds = m.subarray(0, keep + 1);
     }
     const c = this._flashColorScratch;
-    c[0] = f.color[0]; c[1] = f.color[1]; c[2] = f.color[2];
+    const fc = f.color ?? this._pointColor;
+    c[0] = Number.isFinite(fc?.[0]) ? fc[0] : 1;
+    c[1] = Number.isFinite(fc?.[1]) ? fc[1] : 1;
+    c[2] = Number.isFinite(fc?.[2]) ? fc[2] : 1;
     if (colors) {
       c.set(colors.subarray ? colors.subarray(0, keep * 3) : colors.slice(0, keep * 3), 3);
     } else {

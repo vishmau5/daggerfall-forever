@@ -21,25 +21,30 @@ export async function bootKit(canvas, renderer, status) {
     leave: () => done(null), test: (/** @type {any} */ cfg) => { setTest(cfg); done('test:kit'); }, share: shareText,
   });
   if (import.meta.env?.DEV || globalThis.__kitProbe) /** @type {any} */ (globalThis).__kit = { editor, get view() { return view; }, get data() { return data; } };
+  let aborted = false;
   (async () => {
     const [{ fetchBytes }, { DFPalette }, { BlocksFile }, { Arch3dFile }, { MapsFile }, { createDataPipeline }, { createKitView }, { createCatalogue }, { decorScanDeps }] = await Promise.all([import('./shared.js'), import('../formats/dfPalette.js'), import('../formats/blocksFile.js'), import('../formats/arch3dFile.js'), import('../formats/mapsFile.js'), import('./dataPipeline.js'), import('./kitView.js'), import('../systems/creator/creatorCatalogue.js'), import('../systems/decor/decorScan.js')]);
+    if (aborted) return;
     const [pal, blk, arc, map, clim, pol] = await Promise.all(['ART_PAL.COL', 'BLOCKS.BSA', 'ARCH3D.BSA', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].map((n) => fetchBytes(n)));
+    if (aborted) return;
     const palette = new DFPalette(); palette.load(pal, 'ART_PAL.COL');
     blocks = new BlocksFile(); blocks.load(blk);
     const arch = new Arch3dFile(); arch.load(arc);
     const maps = new MapsFile(); maps.load(map, clim, pol);
     const pipeline = createDataPipeline({ renderer, arch, palette });
     await pipeline.loadFlats();
+    if (aborted) return;
     const scan = decorScanDeps({ blocks, arch, getTexture: pipeline.getTexture });
     data = createKitData({ blocks, maps, radius: scan.modelRadius, catalogue: createCatalogue({ blocks, radius: scan.modelRadius, caption: (/** @type {number} */ a, /** @type {number} */ r) => { const c = pipeline.flatCaption(a, r); return c ? c.charAt(0).toUpperCase() + c.slice(1) : null; } }) });
     renderer.setClearColor([0.09, 0.1, 0.12, 1]);
     view = createKitView({ renderer, canvas, pipeline, over, room: editor.room });
     view.hooks = editor.hooks;
     word = ''; let was = -1;
-    data.start(() => { const n = Math.round(data.share() * 100); word = data.parts() ? '' : t('dff.kit.readingN', 'Reading the pieces in your game files: {n}%', { n }); if (data.parts() || n >= was + 10) { was = n; editor.parts(); } });
+    data.start(() => { if (aborted) return; const n = Math.round(data.share() * 100); word = data.parts() ? '' : t('dff.kit.readingN', 'Reading the pieces in your game files: {n}%', { n }); if (data.parts() || n >= was + 10) { was = n; editor.parts(); } });
     editor.draw();
-  })().catch((e) => { console.error('[kit]', e); word = t('dff.kit.noFiles', 'Your game files could not be read, so dungeons cannot be drawn.'); editor.draw(); });
+  })().catch((e) => { if (aborted) return; console.error('[kit]', e); word = t('dff.kit.noFiles', 'Your game files could not be read, so dungeons cannot be drawn.'); editor.draw(); });
   const back = await answer;
+  aborted = true;
   editor.end(); view?.end();
   if (back === null) { status(null); try { globalThis.location.reload(); } catch { /* no page to go back to */ } return new Promise(() => {}); }
   return back;

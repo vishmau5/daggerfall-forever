@@ -148,7 +148,7 @@ export function bakePrefabs(bundle, wanted, { maxSize = 256 } = {}) {
       const cutout = mode >= 1 || /_ALPHATEST_ON/.test(String(mat.v.m_ShaderKeywords ?? ''));
       const t = env ? get(env.m_Texture) : null, src = t ? texOf.get(t.v.m_Name) : null;
       let img = src ? src.rgba({ maxSize }) : { width: 4, height: 4, data: new Uint8Array(64).fill(255) };
-      const tint = [col.r, col.g, col.b].map((x) => Math.min(1, Math.max(0, Number(x))));
+      const tint = [col.r, col.g, col.b].map((x) => (Number.isFinite(Number(x)) ? Math.min(1, Math.max(0, Number(x))) : 1));
       const { width: w, height: h } = img, out = new Uint8Array(w * h * 4); // top row first, as the texture door takes it
       for (let y = 0; y < h; y++) {
         for (let i = 0; i < w; i++) {
@@ -189,9 +189,12 @@ export function bakePrefabs(bundle, wanted, { maxSize = 256 } = {}) {
 
 /** The packed pieces opened: { models: [{ id, build(archive, first) }], textures: [{ width, height, cutout, data() }] }, or null. */
 export function readPieces(bytes) {
+  if (!bytes || bytes.byteLength < 8) return null;
   const buf = bytes.byteOffset % 4 ? bytes.slice().buffer : bytes.buffer, off = bytes.byteOffset % 4 ? 0 : bytes.byteOffset, dv = new DataView(buf, off, bytes.byteLength);
-  if (bytes.byteLength < 8 || dv.getUint32(0, true) !== 0x43455044) return null;
-  const n = dv.getUint32(4, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, off + 8, n)));
+  if (dv.getUint32(0, true) !== 0x43455044) return null;
+  const n = dv.getUint32(4, true);
+  if (8 + n > bytes.byteLength) return null;
+  const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, off + 8, n)));
   if (head.v !== 1) return null;
   const base = off + ((8 + n + 3) & ~3);
   return {

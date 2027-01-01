@@ -2977,6 +2977,13 @@ export class ShadowPass {
     if (this.cacheTex) { gl.deleteTexture?.(this.cacheTex); this.cacheTex = null; }
     if (this.loTex) { gl.deleteTexture?.(this.loTex); this.loTex = null; }
     if (this._copyVao) { gl.deleteVertexArray?.(this._copyVao); this._copyVao = null; }
+    if (this._copyProg) { gl.deleteProgram?.(this._copyProg); this._copyProg = null; }
+    if (this.programs) {
+      for (const prog of Object.values(this.programs)) {
+        if (prog?.p) gl.deleteProgram?.(prog.p);
+      }
+      this.programs = null;
+    }
   }
 
 }

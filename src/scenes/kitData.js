@@ -55,7 +55,7 @@ export function createKitData({ blocks, maps, catalogue, radius, later = setTime
     places() {
       if (towns) return towns;
       towns = [];
-      for (let r = 0; r < (maps?.regionCount ?? 0); r++) {
+      for (let r = 0; r < (maps?.regionCount ?? 0); r++) { // BAY-OWN: Creation Kit reads raw MAPS.BSA regions before worldPlaces boots
         let reg = null; try { reg = maps.getRegion(r); } catch { continue; }
         const rows = reg?.mapTable ?? [], names = reg?.mapNames ?? [];
         rows.forEach((/** @type {any} */ row, /** @type {number} */ i) => { const q = longitudeLatitudeToMapPixel(row.longitude, row.latitude); if (names[i] && q) /** @type {any[]} */ (towns).push({ name: names[i], region: reg.name ?? maps.getRegionName(r), p: [q.x, q.y], town: [0, 1, 2, 11].includes(row.locationType) ? 1 : 0 }); });

@@ -85,8 +85,11 @@ void main() {
   vec4 t = texture(uTex, vUV);
   if (t.a < 0.5) discard;   // the swallowtail's cut
   t.rgb /= t.a;   // AUDIT GUILD1d R8: uploaded premultiplied, so the cut's edge mips average to its colour, never to black
-  float face = abs(dot(normalize(uOut), normalize(uSunDir)));
-  float moon = abs(dot(normalize(uOut), normalize(uMoonDir)));
+  vec3 nOut = length(uOut) > 1e-5 ? normalize(uOut) : vec3(0.0, 0.0, 1.0);
+  vec3 nSun = length(uSunDir) > 1e-5 ? normalize(uSunDir) : vec3(0.0, 1.0, 0.0);
+  vec3 nMoon = length(uMoonDir) > 1e-5 ? normalize(uMoonDir) : vec3(0.0, 1.0, 0.0);
+  float face = abs(dot(nOut, nSun));
+  float moon = abs(dot(nOut, nMoon));
   vec3 lit = t.rgb * min(vec3(1.0), uAmb + uSunCol * uSunScale * (0.35 + 0.65 * face) + uMoonCol * uMoonScale * (0.35 + 0.65 * moon));
   vec3 c = mix(uFogColor, lit, fogFactorAt(vWorld));
   o = vec4(dwWaterFog(c, vWorld), 1.0);
@@ -189,7 +192,8 @@ export class BannerRenderer {
   draw(banners, proj, view, eye, seconds, { light = null, wind = 0, fog = null } = {}) {
     this.drawn = 0;
     this.prune(seconds);
-    const list = (Array.isArray(banners) ? banners : []).filter((b) => b && Array.isArray(b.top) && b.top.every(Number.isFinite)).slice(0, BANNERS_MAX);
+    const isVec3 = (v) => v && typeof v.length === 'number' && v.length >= 3 && Number.isFinite(v[0]) && Number.isFinite(v[1]) && Number.isFinite(v[2]);
+    const list = (Array.isArray(banners) ? banners : []).filter((b) => b && isVec3(b.top) && isVec3(b.right) && isVec3(b.out)).slice(0, BANNERS_MAX);
     if (!list.length) return false;
     const gl = this.gl, U = this.u;
     mat4Multiply(this._vp, proj, view);
@@ -238,5 +242,17 @@ export class BannerRenderer {
     // AUDIT GUILD1d R6: the program was changed whatever was drawn - the host marks the seam on this answer, and a frame
     // whose every picture failed left the renderer believing its own program still bound
     return true;
+  }
+
+  dispose() {
+    const gl = this.gl;
+    if (!gl) return;
+    for (const t of this.textures.values()) {
+      if (t?.tex) gl.deleteTexture?.(t.tex);
+    }
+    this.textures.clear();
+    if (this.vao) { gl.deleteVertexArray?.(this.vao); this.vao = null; }
+    if (this.vbo) { gl.deleteBuffer?.(this.vbo); this.vbo = null; }
+    if (this.program) { gl.deleteProgram?.(this.program); this.program = null; }
   }
 }

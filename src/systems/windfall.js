@@ -36,6 +36,7 @@ import { NetRandom } from '../formats/netRuntime.js';
 import { pageParam } from './pageQuery.js';
 import { WEATHER_TYPES } from '../world/weather.js';
 import { lerpF } from './mathf.js'; // Mathf.Lerp in float
+import { RESPONSE, RECORD_WEIGHTS, responseByte } from '../world/terrain/windfallWeights.js';
 
 export const WINDFALL_VENDOR = 'windfall';
 /** The nature archives a batch must be in for the mod to patch it (TryPatchBatch: 500..511). */
@@ -68,52 +69,9 @@ const WORD_TO_WEATHER = Object.freeze({ ...WEATHER, sandstorm: WEATHER.thunder, 
 export const windfallWeather = (w) => (typeof w === 'number' ? w : (WORD_TO_WEATHER[w] ?? 0));
 
 // ---- WindRecordWeights -------------------------------------------------------------------------------------------
-/** The three response bytes (Low, Medium, Full). */
-export const RESPONSE = Object.freeze({ low: 89, medium: 166, full: 255 });
-/** Weights[archive - 500][record], verbatim. */
-export const RECORD_WEIGHTS = Object.freeze(
-  [
-    [
-      0, 166, 89, 255, 0, 89, 89, 89, 89, 166, 166, 255, 255, 255, 255, 255, 255, 0, 255, 89, 166, 166, 166, 89, 166,
-      255, 89, 166, 0, 0, 255, 0,
-    ],
-    [
-      0, 166, 89, 0, 0, 0, 0, 89, 89, 89, 0, 255, 255, 255, 255, 255, 255, 255, 89, 0, 255, 89, 0, 0, 0, 89, 89, 89, 89,
-      89, 255, 166,
-    ],
-    [
-      0, 0, 0, 0, 0, 0, 0, 89, 89, 0, 0, 0, 255, 255, 255, 0, 255, 255, 255, 0, 166, 89, 0, 166, 0, 0, 89, 89, 89, 89,
-      0, 89,
-    ],
-    [0, 0, 0, 0, 0, 255, 0, 0, 89, 0, 0, 0, 0, 255, 0, 0, 0, 89, 0, 0, 0, 0, 0, 0, 89, 255, 89, 166, 0, 89, 0, 89],
-    [
-      0, 166, 89, 0, 0, 0, 0, 89, 89, 0, 0, 255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 89, 89, 0, 0, 255, 89, 166,
-      166, 89, 0, 0,
-    ],
-    [
-      0, 166, 89, 0, 0, 0, 0, 89, 89, 0, 0, 255, 255, 255, 255, 255, 0, 255, 255, 0, 0, 89, 89, 0, 0, 255, 89, 166, 166,
-      89, 0, 0,
-    ],
-    [
-      0, 0, 89, 0, 0, 255, 0, 89, 89, 166, 0, 255, 255, 255, 255, 255, 255, 0, 0, 0, 0, 89, 89, 89, 0, 255, 89, 166, 0,
-      89, 255, 89,
-    ],
-    [
-      0, 0, 0, 0, 0, 255, 0, 89, 89, 89, 0, 255, 255, 255, 255, 0, 255, 0, 0, 0, 0, 89, 89, 166, 0, 255, 89, 166, 0, 89,
-      89, 89,
-    ],
-    [0, 0, 89, 0, 0, 0, 0, 89, 89, 0, 0, 0, 0, 255, 89, 255, 0, 0, 0, 0, 0, 89, 0, 0, 0, 0, 89, 166, 166, 89, 0, 0],
-    [0, 0, 89, 0, 0, 0, 0, 89, 89, 0, 0, 0, 0, 0, 89, 0, 0, 0, 0, 0, 0, 89, 0, 0, 0, 0, 89, 166, 166, 89, 0, 0],
-    [
-      0, 0, 89, 0, 0, 255, 0, 89, 89, 89, 0, 255, 255, 255, 0, 255, 0, 0, 0, 0, 0, 255, 89, 89, 0, 255, 89, 0, 0, 89,
-      255, 0,
-    ],
-    [
-      0, 0, 0, 0, 0, 255, 0, 89, 89, 89, 0, 255, 0, 255, 0, 0, 0, 0, 0, 0, 0, 255, 89, 166, 0, 255, 89, 89, 0, 89, 89,
-      0,
-    ],
-  ].map((row) => Object.freeze(row)),
-);
+// The stock table and its one read stand in a leaf of their own: the terrain worker reads them, and this module would
+// bring the settings and the texts into the worker with it (world/terrain/windfallWeights.js).
+export { RESPONSE, RECORD_WEIGHTS, responseByte };
 /** The tables for Seasons of the Iliac Bay's own atlases (the mod's seasonal repaints stand other pictures at a
  *  record), verbatim. */
 const SIB_WEIGHTS = Object.freeze({
@@ -176,12 +134,6 @@ const SIB_ATLAS = Object.freeze({
 /** The name SeasonHelper gives the atlas it builds for `archive` under `prefix`, as the mod's table reads it. */
 export const seasonHelperAtlasName = (prefix, archive) => `SeasonHelper ${prefix} TEXTURE.${archive}`;
 
-/** WindRecordWeights.GetResponseByte. */
-export function responseByte(archive, record) {
-  const row = RECORD_WEIGHTS[archive - 500];
-  if (!row || record < 0 || record >= row.length) return 0;
-  return row[record];
-}
 /** WindRecordWeights.GetResponseByteForAtlas - the atlas by its name, as the mod's material reads it. */
 export function responseByteForAtlas(archive, record, atlasName) {
   const m = /^SeasonHelper ([A-Z]) TEXTURE\.(\d+)$/.exec(String(atlasName ?? ''));

@@ -40,7 +40,7 @@ export function createKitHost(o) {
     peopleChanged: () => { moved = true; for (const [k, b] of bodies) if (!wanted(k)) { b.take?.(); bodies.delete(k); } },
     fight: (/** @type {any} */ mod, /** @type {any} */ p) => { const at = placeOf(mod, p), b = bodies.get(kitKey(mod, p.id)); const feet = b?.rec?.ai?.feet ?? at; b?.take?.(); bodies.delete(kitKey(mod, p.id)); const mobile = p.look === 'class' ? p.c : 144; Promise.resolve(o.spawn(mobile, feet ? [...feet] : ahead(3), { gender: p.g ? 'female' : 'male' })).then((rec) => { if (rec?.entity) rec.entity.name = p.name; }).catch(quiet); },
     enter: (/** @type {any} */ mod, /** @type {any} */ dg) => enter(mod, dg), out: () => o.leaveDungeon(),
-    trades: (/** @type {any} */ _mod, /** @type {any} */ p) => { const n = p?.fence && p.ai.mo < CROOKED ? o.stolen?.() ?? 0 : 0; return n ? [{ label: t('dff.ai.fence', 'I have goods to sell. Ask nothing. ({n} items)', { n }), onPick: () => { const g = o.sellStolen(); o.say(t('dff.ai.fenced', 'The goods are gone, and you have {g} gold.', { g })); } }] : []; },
+    trades: (/** @type {any} */ _mod, /** @type {any} */ p) => { const n = p?.fence && (p.ai?.mo ?? 100) < CROOKED ? o.stolen?.() ?? 0 : 0; return n ? [{ label: t('dff.ai.fence', 'I have goods to sell. Ask nothing. ({n} items)', { n }), onPick: () => { const g = o.sellStolen(); o.say(t('dff.ai.fenced', 'The goods are gone, and you have {g} gold.', { g })); } }] : []; },
     at: (/** @type {any} */ mod, /** @type {any} */ p) => here(mod, p), near: (/** @type {any} */ mod, /** @type {string} */ who) => { const b = bodies.get(kitKey(mod, who)), f = o.feet(); return !!b?.rec?.ai?.feet && !!f && near(b.rec.ai.feet, f) < 20; },
     changed: () => { o.changed?.(); },
   });
@@ -60,7 +60,7 @@ export function createKitHost(o) {
     const at = creatorWorld()?.scene(p.n), f = o.feet();
     return !!at && !!f && near(at, f) < REACH_M;
   }
-  function ahead(/** @type {number} */ d, turn = 0) { const f = o.feet(), yaw = o.yaw() + turn; return [f[0] + Math.sin(yaw) * d, f[1], f[2] + Math.cos(yaw) * d]; }
+  function ahead(/** @type {number} */ d, turn = 0) { const f = o.feet(); if (!f) return [0, 0, 0]; const yaw = o.yaw() + turn; return [f[0] + Math.sin(yaw) * d, f[1], f[2] + Math.cos(yaw) * d]; }
   /** A free spot of the town for its `n`th made thing: open ground near where the player first came in, toward its middle - kept in the save, so it is
    *  the same one each time. */
   function townSpot(/** @type {any} */ town, /** @type {number} */ n, room = 1.2) {
@@ -112,7 +112,7 @@ export function createKitHost(o) {
   /** Where a package is done now, or null while there is nowhere: `away` indoors, out of sight. */
   function aimFor(/** @type {any} */ mod, /** @type {any} */ p, /** @type {any} */ k, /** @type {number[]|null} */ home) {
     const spot = k.at && !(k.at.k === 'any') ? spotOf(k.at, order(mod, p)) ?? null : home;
-    if (k.k === 'sleep' || k.k === 'eat' || k.k === 'work') { const base = spot ?? home, door = base && o.doorNear?.(base, k.k, k.at.k === 'map' && !!k.at.n); return door ? { to: door, away: true } : base ? { to: base, away: false } : null; }
+    if (k.k === 'sleep' || k.k === 'eat' || k.k === 'work') { const base = spot ?? home, door = base && o.doorNear?.(base, k.k, k.at?.k === 'map' && !!k.at?.n); return door ? { to: door, away: true } : base ? { to: base, away: false } : null; }
     if (k.k === 'find') { const q = find(mod, 'people', k.who), b = q && bodies.get(kitKey(mod, q.id)), to = b?.rec?.ai?.feet ?? (q && shown(mod, q) ? placeOf(mod, q) : null); return to ? { to, by: q } : home ? { to: home } : null; }
     return spot ? { to: spot } : null;
   }
@@ -202,7 +202,7 @@ export function createKitHost(o) {
     const there = near(feet, job.to);
     b.go = job.to; b.lead.feet = () => b.go;
     if (job.away) { if (there < 2.2) { b.take(); bodies.delete(kitKey(mod, p.id)); } return true; }   // in by the door
-    if (pack.k === 'sandbox') { if (slow > (b.turnAt ?? 0)) { const a = Math.random() * 6.28, r = Math.max(Math.min(2.4, pack.n), Math.sqrt(Math.random()) * pack.n); b.spot = [Math.cos(a) * r, Math.sin(a) * r]; b.turnAt = slow + 6 + (100 - p.ai.en) / 6 + Math.random() * 8; } b.go = [job.to[0] + b.spot[0], feet[1], job.to[2] + b.spot[1]]; chatNear(mod, p, b, me); }
+    if (pack.k === 'sandbox') { if (slow > (b.turnAt ?? 0)) { const a = Math.random() * 6.28, r = Math.max(Math.min(2.4, pack.n), Math.sqrt(Math.random()) * pack.n); b.spot = [Math.cos(a) * r, Math.sin(a) * r]; b.turnAt = slow + 6 + (100 - (p.ai?.en ?? 50)) / 6 + Math.random() * 8; } b.go = [job.to[0] + b.spot[0], feet[1], job.to[2] + b.spot[1]]; chatNear(mod, p, b, me); }
     else if (pack.k === 'find' && job.by) { if (there < 3) { b.go = [...feet]; talkPair(mod, p, job.by, b, me); } }
     else if (pack.k === 'use' && there < 2.2) useIt(pack.use, p, b, feet, me);
     return true;
@@ -238,13 +238,15 @@ export function createKitHost(o) {
   }
   /** A creature met where the mod lets it roam: one of the game's own of its kind becomes it, by its chance. */
   function roam() {
-    for (const f of o.foes() ?? []) {
+    const activeFoes = o.foes() ?? [];
+    const activeSet = new Set(activeFoes);
+    for (const f of activeFoes) {
       if (!f?.entity || f.dead || shaped.has(f) || f.companion || f.questBehaviour || f.entity.kitFoe) continue;
       for (const mod of mods) { const c = mod.creatures.find((/** @type {any} */ x) => x.wild > 0 && x.b === f.entity.mobileType); if (!c) continue; if (Math.random() * 100 < c.wild) dress(mod, c, f); break; }
       shaped.add(f);
     }
-    for (const [rec, c] of dressed) { if (rec.dead) { if (c.gold > 0 && !rec.kitPaid) { rec.kitPaid = true; } dressed.delete(rec); } else if (c.tint && rec.batch) rec.batch.tint = c.tint;
-      if (!rec.dead && c.co < 4 && rec.ai && rec.entity?.maxHealth > 0 && runs({ co: c.co }, rec.entity.health / rec.entity.maxHealth)) { const f = o.feet(); if (f) { rec.ai.fleeFrom = [...f]; if (!(rec.ai.fleeLeft > 1)) rec.ai.fleeLeft = 4; } } }
+    for (const [rec, c] of dressed) { if (rec.dead || !activeSet.has(rec)) { if (rec.dead && c.gold > 0 && !rec.kitPaid) { rec.kitPaid = true; } dressed.delete(rec); } else if (c.tint && rec.batch) rec.batch.tint = c.tint;
+      if (!rec.dead && activeSet.has(rec) && c.co < 4 && rec.ai && rec.entity?.maxHealth > 0 && runs({ co: c.co }, rec.entity.health / rec.entity.maxHealth)) { const f = o.feet(); if (f) { rec.ai.fleeFrom = [...f]; if (!(rec.ai.fleeLeft > 1)) rec.ai.fleeLeft = 4; } } }
   }
 
   // ---- dungeons
@@ -310,14 +312,14 @@ export function createKitHost(o) {
     /** The mods' street talk, for the townspeople's own mouths (systems/radiant/radiantTopics.js). */
     chatter: () => mods.flatMap((m) => m.chatter.filter((/** @type {any} */ c) => c.lines.filter(Boolean).length > 1 && run.all(m, c.if)).map((/** @type {any} */ c) => c.lines.filter(Boolean))),
     /** A shop's fresh shelf, with the mods' own goods among it. */
-    shelve(/** @type {any[]} */ items, /** @type {number} */ type) { for (const m of mods) for (const it of m.items) if (it.sold && SELLS[it.sort].includes(type) && Math.random() < 0.6) { const x = makeItem(m, it); if (x) items.push(x); } },
+    shelve(/** @type {any[]} */ items, /** @type {number} */ type) { for (const m of mods) for (const it of m.items) if (it.sold && SELLS[it.sort]?.includes(type) && Math.random() < 0.6) { const x = makeItem(m, it); if (x) items.push(x); } },
     run, reload, pressed,
     /** A body of its own, pressed: `madekit:<mod>:<person>`. */
     pressBody(/** @type {string} */ key) { const [, mid, id] = String(key).split(':'), mod = mods.find((m) => m.id === mid), p = find(mod, 'people', id); if (p) { count(); run.talkTo(mod, p); } return !!p; },
     /** A person standing in a dungeon, pressed. */
     pressSpot(/** @type {string} */ key) { if (!inside || !String(key).startsWith(SPOT_KEY)) return false; const p = find(inside.mod, 'people', String(key).slice(SPOT_KEY.length)); if (p) { count(); run.talkTo(inside.mod, p); } return !!p; },
     killed(/** @type {any} */ e) { if (!mods.length || !e) return; if (e.kitGold > 0) { o.addGold(e.kitGold); e.kitGold = 0; } run.killed({ kit: e.kitFoe ?? null, b: e.mobileType }); },
-    save: () => ({ ...run.state, spots: Object.fromEntries([...spots].slice(-400)) }), load: (/** @type {any} */ d) => { run.load(d); spots.clear(); for (const [k, n] of Object.entries(d?.spots ?? {})) if (Array.isArray(n) && n.length === 3 && n.every(Number.isFinite)) spots.set(k, /** @type {any} */ (n)); moved = true; }, fresh: emptyState, read: readState,
+    save: () => ({ ...run.state, spots: Object.fromEntries([...spots].slice(-400)) }), load: (/** @type {any} */ d) => { for (const b of bodies.values()) b.take?.(); bodies.clear(); dressed.clear(); if (inside?.on) inside.on.clear?.(); fed = ''; run.load(d); spots.clear(); for (const [k, n] of Object.entries(d?.spots ?? {})) if (Array.isArray(n) && n.length === 3 && n.every(Number.isFinite)) spots.set(k, /** @type {any} */ (n)); moved = true; }, fresh: emptyState, read: readState,
     /** Each frame the world runs, `dt` nought while it is paused. */
     frame(/** @type {number} */ dt) {
       if (!mods.length || !o.feet()) return;

@@ -37,7 +37,7 @@ export function createCourts(c) {
     if (!powers.of.has(r)) powers.of.set(r, r === K.YOU ? myTowns().reduce((/** @type {number} */ s, /** @type {string} */ k) => s + men(k), 0) : inRegion(r).filter((/** @type {any} */ p) => !p.wild).reduce((/** @type {number} */ s, /** @type {any} */ p) => { const k = L.keyOf(p); return s + (mine(k) ? 0 : men(k)); }, 0));
     return powers.of.get(r) ?? 0;
   }
-  const landBeside = (/** @type {number} */ r) => { const near = new Set([r, ...crown().beside(r)]); return myTowns().filter((/** @type {string} */ k) => near.has(place(k).region)); };
+  const landBeside = (/** @type {number} */ r) => { const near = new Set([r, ...crown().beside(r)]); return myTowns().filter((/** @type {string} */ k) => near.has(place(k)?.region)); };
   /** Whom a king is afraid of: a crown much stronger than his that he does not love, or the player grown great beside him. */
   function fears(/** @type {number} */ r) {
     const own = Math.max(1, power(r));
@@ -129,7 +129,7 @@ export function createCourts(c) {
     defied: t('dff.kc.yDefied', 'I wrote to you once, and you laughed.'), meddled: t('dff.kc.yMeddled', 'I know who has been whispering at my court.'), stayed: t('dff.kc.yStayed', 'I called my banners, and yours stayed at home.'), aided: t('dff.kc.yAided', 'I have heard who won the day for me.'), sworn: t('dff.kc.ySworn', 'You keep your word. That is rare.') });
   const mood = (/** @type {number} */ r) => crown().kingLikes(r), times = (/** @type {number} */ r) => X().tm[r]?.n ?? 0;
   /** The player's town nearest a king's seat, that he could march on. */
-  const target = (/** @type {number} */ r) => { const h = place(seat(r)); return landBeside(r).filter((/** @type {string} */ k) => !S().wars.some((/** @type {any} */ w) => w.b === k)).sort((/** @type {string} */ a, /** @type {string} */ b) => L.apart(place(a), h) - L.apart(place(b), h))[0] ?? null; };
+  const target = (/** @type {number} */ r) => { const h = place(seat(r)); if (!h) return null; return landBeside(r).filter((/** @type {string} */ k) => !S().wars.some((/** @type {any} */ w) => w.b === k)).sort((/** @type {string} */ a, /** @type {string} */ b) => L.apart(place(a), h) - L.apart(place(b), h))[0] ?? null; };
   function weigh(/** @type {any} */ y, /** @type {number} */ d) {
     const r = y.r, k = target(r);
     y.a = K.answerOf(kingP(r), { w: y.w, mood: mood(r), times: Math.max(0, times(r) - 1), strong: power(K.YOU) / Math.max(1, power(r)), reach: !!k && men(seat(r)) >= 6 && !crown().truced(seat(r)), dice: mix(d, r) });
@@ -201,7 +201,7 @@ export function createCourts(c) {
     w.t += dt;
     const x = w.one;
     if (!x) { if (w.t > 20) knife = null; return; }
-    const at = o.feet(), off = x.ai?.feet ? Math.hypot(x.ai.feet[0] - at[0], x.ai.feet[2] - at[2]) : 0;
+    const at = o.feet(), off = at && x.ai?.feet ? Math.hypot(x.ai.feet[0] - at[0], x.ai.feet[2] - at[2]) : 0;
     if (x.dead || !(x.entity?.health > 0)) {
       knife = null;
       if (!his(w.r)) return;

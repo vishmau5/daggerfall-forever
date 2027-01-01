@@ -45,8 +45,8 @@ export function decodeMesh(m, resource) {
     data = resource(m.m_StreamData.path, Number(m.m_StreamData.offset), Number(m.m_StreamData.size));
   if (m.m_MeshCompression)
     throw new Error(`${m.m_Name}: a compressed mesh (${m.m_MeshCompression}) - this reader takes raw vertex data`);
-  const chans = vd.m_Channels;
-  const streamCount = 1 + Math.max(...chans.map((c) => c.stream));
+  const chans = vd.m_Channels ?? [];
+  const streamCount = chans.length ? 1 + Math.max(...chans.map((c) => c.stream)) : 0;
   const streams = [];
   let offset = 0;
   for (let s = 0; s < streamCount; s++) {
@@ -57,8 +57,8 @@ export function decodeMesh(m, resource) {
     offset += n * stride;
     offset = (offset + 15) & ~15;
   }
-  if (offset > data.length + 15)
-    throw new Error(`${m.m_Name}: the streams need ${offset} bytes, the vertex data has ${data.length}`);
+  if (!data || offset > data.length + 15)
+    throw new Error(`${m.m_Name}: the streams need ${offset} bytes, the vertex data has ${data?.length ?? 0}`);
   const dv = new DataView(data.buffer, data.byteOffset, data.byteLength);
   const channels = {};
   chans.forEach((c, ci) => {
@@ -129,6 +129,8 @@ export function decodeMesh(m, resource) {
   }));
   for (const s of submeshes) {
     if (s.topology !== 0) throw new Error(`${m.m_Name}: submesh topology ${s.topology} (this reader takes triangles)`);
+    if (s.start < 0 || s.start + s.count > indices.length)
+      throw new Error(`${m.m_Name}: submesh index range [${s.start}, ${s.start + s.count}) exceeds ${indices.length}`);
     for (let i = s.start; i < s.start + s.count; i++)
       if (indices[i] + s.baseVertex >= n) throw new Error(`${m.m_Name}: an index past its ${n} vertices`);
   }

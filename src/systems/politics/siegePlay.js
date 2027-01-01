@@ -111,7 +111,7 @@ export function createSiege(o) {
       if (!(dt > 0)) return;
       clock += dt;
       if (ram && plan && phase === 'march' && plan.wall) {
-        const d = toward(), stop = [plan.wall.at[0] - d[0] * 2.3, plan.wall.at[1] - d[1] * 2.3], far = away(ram.at, stop), hands = o.foes().filter((/** @type {any} */ f) => !f.dead && f._siegeRole === 'crew' && away(f.ai.feet, ram.at) < RAM.near).length;
+        const d = toward(), stop = [plan.wall.at[0] - d[0] * 2.3, plan.wall.at[1] - d[1] * 2.3], far = away(ram.at, stop), hands = o.foes().filter((/** @type {any} */ f) => !f.dead && f._siegeRole === 'crew' && f.ai?.feet && away(f.ai.feet, ram.at) < RAM.near).length;
         if (far > 0.15) { const u = Math.min(far, RAM.speed * Math.min(1, hands / RAM.crew + (hands ? 0.2 : 0)) * dt); ram.at = [ram.at[0] + (stop[0] - ram.at[0]) / far * u, ram.at[1] + (stop[1] - ram.at[1]) / far * u]; ram.yaw = (Math.atan2(stop[0] - ram.at[0], stop[1] - ram.at[1]) * 180) / Math.PI; ram.hitAt = clock + 1.2; } else if (hands && clock >= ram.hitAt) { ram.hitAt = clock + RAM.every / Math.min(1, hands / RAM.crew + 0.2); ram.swung = clock; o.hit(plan.wall.key, RAM.harm); o.fx?.('shock', at3([plan.wall.at[0] - d[0], plan.wall.at[1] - d[1]]), { r: 1.6 }); o.boom?.(plan.wall.at); }
       }
       for (const f of fires) { const w = find(f.key); if (!w || w.hp <= 0) f.out = true; else o.hit(f.key, f.each * dt); }

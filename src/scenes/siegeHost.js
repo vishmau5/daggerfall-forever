@@ -131,7 +131,7 @@ export function createSiegeHost({ host, camera, renderer, picture, posOf, span, 
     if (!o.me) siege?.strike(at, x.splash || 1.2, x.harm);
     const r = x.splash || 1.3;
     if (o.me) { const f = feetOf(); if (f && Math.hypot(f[0] - at[0], f[2] - at[2]) <= Math.min(r, 3) && Math.abs(f[1] - at[1]) < 3) townGround()?.hurt?.(x.me); return; }
-    const hit = x.splash ? foesNear(at, r) : o.foe && !o.foe.dead && Math.hypot(o.foe.ai.feet[0] - at[0], o.foe.ai.feet[2] - at[2]) <= 1.6 ? [o.foe] : foesNear(at, r).slice(0, 1);
+    const hit = x.splash ? foesNear(at, r) : o.foe && !o.foe.dead && o.foe.ai?.feet && Math.hypot(o.foe.ai.feet[0] - at[0], o.foe.ai.feet[2] - at[2]) <= 1.6 ? [o.foe] : foesNear(at, r).slice(0, 1);
     for (const f of hit) { if (!localFoe(f)) continue; hurt(f, x.harm); if (x.hold) holdFoe(f, x.hold); }
   }
   function spring(/** @type {any} */ s, /** @type {any} */ x, /** @type {boolean} */ me, /** @type {number} */ now) { s.sprung = now; if (!me) siege?.sprung(s.i); strike(s.at, x, { me }); if (s.e === 'fire') flames.push({ at: [...s.at], until: now + 2, batch: null }); }
@@ -183,7 +183,7 @@ export function createSiegeHost({ host, camera, renderer, picture, posOf, span, 
     lay(g, feet, townGround()?.paused?.() ? 0 : dt);
     for (const s of shots) if (!s.done && now >= s.t0 + s.T) { s.done = true; strike(s.to, s.x, s); }
     shots = shots.filter((s) => !s.done);
-    for (const f of flames) { if (now >= f.until) { if (f.batch) renderer?.destroyBillboardBatch?.(f.batch); f.over = true; } else if (!f.batch) { const p = picture(FLAME); if (p) { f.batch = renderer.createBillboardBatch(FLAME[0], FLAME[1], p, [[0, 0, 0]]); f.batch.frame = 0; f.batch.origin = f.at; } } }
+    for (const f of flames) { if (now >= f.until) { if (f.batch) renderer?.destroyBillboardBatch?.(f.batch); f.over = true; } else if (!f.batch) { const p = picture(FLAME); if (p) { f.batch = renderer.createBillboardBatch(FLAME[0], FLAME[1], p, [[0, 0, 0]]); if (f.batch) { f.batch.frame = 0; f.batch.origin = f.at; } } } }
     for (const k of siege?.burning() ?? []) { const s = up.get(k); if (s && !flames.some((f) => f.key === k)) flames.push({ key: k, at: [s.at[0], s.at[1] + 1, s.at[2]], until: now + 2, batch: null }); }
     flames = flames.filter((f) => !f.over);
   }
@@ -244,7 +244,7 @@ export function createSiegeHost({ host, camera, renderer, picture, posOf, span, 
       for (const s of up.values()) if (isFort(s.e)) put(fortModel(s.e, s.m, s.open, s.hp <= 0), trs(s.at[0], s.at[1], s.at[2], 0, s.yaw, 0)); else if (s.hp > 0) put(modelOf(s.e, s.e === 'spikes' && time - s.sprung < 1.2), trs(s.at[0], s.at[1], s.at[2], 0, s.face ?? s.yaw, 0));
       for (const s of shots) {
         const at = (/** @type {number} */ u) => s.from.map((/** @type {number} */ v, /** @type {number} */ i) => v + (s.to[i] - v) * u + (i === 1 ? riseOf(s.e, s.far, u) : 0));
-        const u = Math.max(0, Math.min(1, (time - s.t0) / s.T)), p = at(u); if (time < s.t0) continue;
+        const u = Math.max(0, Math.min(1, (time - s.t0) / Math.max(1e-3, s.T))), p = at(u); if (time < s.t0) continue;
         put(modelOf(s.e === 'ballista' ? 'bolt' : s.e === 'launcher' || s.e === 'tower' ? 'shaft' : 'stone'), trs(p[0], p[1], p[2], 0, yawTo(s.to[0] - s.from[0], s.to[2] - s.from[2]), 0));
       }
     },
