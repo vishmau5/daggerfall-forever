@@ -7107,13 +7107,13 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     const enh = isEnhanced(search);
     this._stColoredAo = enh && !!getPref('coloredAo') && pageParam('coloredao', search) !== 'off';
     this._stCharShade = enh && !!getPref('characterShading') && pageParam('charshade', search) !== 'off';
-    this._stFoliageBacklight = enh && !!getPref('foliageBacklight') && pageParam('foliagebacklight', search) !== 'off';
+    this._stFoliageBacklight = enh && !(globalThis.__dffRelief > 0) && !!getPref('foliageBacklight') && pageParam('foliagebacklight', search) !== 'off';
     this._stFilmic = enh && !!getPref('filmicGrading') && pageParam('filmic', search) !== 'off';
     this._stSurfaceDetail = enh && !!getPref('surfaceDetail') && pageParam('surfacedetail', search) !== 'off';
     this._stDualKawase = enh && !!getPref('dualKawaseBloom') && pageParam('kawase', search) !== 'off';
     this._stSunContact = enh && !globalThis.__dffEase && !globalThis.__dffTravel && !!getPref('sunContactShadows') && pageParam('suncontact', search) !== 'off';
     this._stFxaa = enh && !!getPref('fxaa') && pageParam('fxaa', search) !== 'off';
-    this._stCas = enh && !!getPref('casSharpening') && pageParam('cas', search) !== 'off';
+    this._stCas = enh && !(globalThis.__dffRelief > 0) && !!getPref('casSharpening') && pageParam('cas', search) !== 'off';
   }
   _coloredAoOn() { return this._stColoredAo ?? (isEnhanced() && !!getPref('coloredAo') && pageParam('coloredao', globalThis.location?.search ?? '') !== 'off'); }
   _characterShadingOn() { return this._stCharShade ?? (isEnhanced() && !!getPref('characterShading') && pageParam('charshade', globalThis.location?.search ?? '') !== 'off'); }

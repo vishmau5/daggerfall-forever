@@ -6,7 +6,7 @@ import { cleanState } from './annalsLaw.js';
 import { mix } from '../cityEvents/cityEventLaw.js';
 import { cleanGrowth } from './growthLaw.js';
 import { cleanWorkers } from './workerLaw.js';
-import { cleanEngines } from './siegeLaw.js';
+import { cleanLore, cleanEngines } from './siegeLaw.js';
 import { cleanPatrolPosts, cleanSquads } from './patrolLaw.js';
 
 const clamp = (/** @type {number} */ n, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, n));
@@ -101,5 +101,6 @@ export function cleanTown(/** @type {any} */ r) {
   if (r.pp != null) { const pp = cleanPatrolPosts(r.pp); if (pp) r.pp = pp; else delete r.pp; }
   if (r.sq != null) { const sq = cleanSquads(r.sq, r.wk ?? null, r.pp ?? null); if (sq) r.sq = sq; else delete r.sq; }
   if (r.tr != null) { const tr = cleanEngines(r.tr); if (tr) r.tr = tr; else delete r.tr; }
+  if (r.sl != null) { const sl = cleanLore(r.sl); if (sl) r.sl = sl; else delete r.sl; }
   return cleanGrowth(r);
 }

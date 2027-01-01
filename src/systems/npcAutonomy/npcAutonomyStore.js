@@ -27,6 +27,8 @@ import {
   summarizeTownFarms,
   tickTownFarmsDay,
 } from './npcFarming.js';
+import { WORK } from '../politics/workerLaw.js';
+import { COIN, cleanCoin, coinTurn, giveAlms, knownThief, lockedUp, purseIn, roleOf, saidWork } from './npcPurse.js';
 import {
   createSettlerFamily,
   maxFamiliesForHome,
@@ -88,6 +90,7 @@ export function cleanAutonomyState(raw) {
         successions: Array.isArray(t.successions) ? t.successions.slice(0, AUTONOMY_LIMITS.MAX_SUCCESSIONS_PER_TOWN) : [],
         elderDead: t.elderDead && typeof t.elderDead === 'object' && !Array.isArray(t.elderDead) ? { ...t.elderDead } : {},
         farms: cleanTownFarms(t.farms),
+        ...cleanCoin(t),
       };
     }
   }
@@ -203,9 +206,11 @@ export function getResidentAutonomyPlan(townKey, res, day, env = {}) {
     pious: res.pious,
     drink: res.drink,
   };
-  const selfJob = ts?.selfJobs?.[res.id] ?? null;
+  const own = purseIn(ts, res.id);   // THE TOWN'S COIN
+  if (own) /** @type {any} */ (soul).coin = own.coin;
+  const selfJob = ts?.selfJobs?.[res.id] ?? (wk?.j ? null : roleOf(soul));
   const gearTier = ts?.gearTiers?.[res.id] ?? 0;
-  const decision = selectNpcGoal(soul, wk, day, { ...env, selfJob, gearTier });
+  const decision = selectNpcGoal(soul, wk, day, { ...env, selfJob, gearTier, ...(own ? { larder: own, lockedUp: lockedUp(ts, res.id, day) } : {}) });
   const baseDay = _state.baseDay >= 0 ? _state.baseDay : day;
   const family = familySummaryOf(ts, res.id, seed, day, baseDay);
   const migratedAway = !!ts?.migrated?.[res.id];
@@ -234,6 +239,9 @@ export function getResidentAutonomyPlan(townKey, res, day, env = {}) {
     planOverride: decision.planOverride,
     shelterIndoors: decision.shelterIndoors,
     selfJob,
+    selfPlan: selfJob ? /** @type {any} */ (WORK)[selfJob]?.plan ?? selfJob : null,   // the day that work makes (livingWorld/dayPlan.js)
+    said: saidWork(ts, soul, wk),   // what people say they do: no thief says so
+    purse: own, thief: knownThief(ts, res.id),
     gearTier,
     family,
     farm,
@@ -253,6 +261,23 @@ export function getResidentAutonomyPlan(townKey, res, day, env = {}) {
 export function getTownFarmSummary(townKey) {
   if (!isNpcAutonomyOn() || !townKey) return null;
   return summarizeTownFarms(_state.towns[townKey]);
+}
+
+/** THE TOWN'S COIN: what the last day came to in `townKey`, or null. @param {string|null|undefined} townKey */
+export function getTownCoin(townKey) {
+  if (!isNpcAutonomyOn() || !townKey) return null;
+  return _state.towns[townKey]?.coin?.last ?? null;
+}
+/** Somebody's purse as it truly is, or null where the town's coin is not kept. */
+export const getPurse = (/** @type {string} */ townKey, /** @type {string} */ id) => (isNpcAutonomyOn() ? purseIn(_state.towns[townKey], id) : null);
+export const isKnownThief = (/** @type {string} */ townKey, /** @type {string} */ id) => knownThief(_state.towns[townKey], id);
+/** The work people know somebody by, beside a lord's: none says they steal. */
+export const saidJob = (/** @type {string} */ townKey, /** @type {any} */ soul, /** @type {any} */ x) => saidWork(_state.towns[townKey], soul, x);
+/** The player's alms. */
+export function almsTo(/** @type {string} */ townKey, /** @type {any} */ soul, /** @type {number} */ gold, /** @type {number} */ day) {
+  if (!isNpcAutonomyOn()) return;
+  giveAlms(ensureTownAutonomy(townKey), soul, gold, day);
+  invalidateAutonomyPlanCache();
 }
 
 /**
@@ -399,6 +424,14 @@ export function tickAutonomyDay(ctx) {
     summaries.farmHarvested += farmRes.harvestedCrops;
     summaries.farmSold += farmRes.soldCrops;
     summaries.farmGold += farmRes.earnedGold;
+    // THE TOWN'S COIN: wages, tax, bread and theft, where the player is and rules
+    if (/** @type {any} */ (town).coinSouls) {
+      const keep = Object.keys(_state.towns).filter((k) => _state.towns[k].coin && k !== town.key).sort((a, b) => _state.towns[a].coin.d - _state.towns[b].coin.d);
+      while (keep.length >= COIN.towns) { const o = _state.towns[/** @type {string} */ (keep.shift())]; delete o.coin; delete o.purses; delete o.thieves; }
+      const got = coinTurn(ts, { day, souls: /** @type {any} */ (town).coinSouls, workerMap: town.workerMap, taxRate: town.taxRate, priceFactor: supply.priceFactor, foodRatio: supply.ratios.fruit, guards: /** @type {any} */ (town).guards ?? 0, crisisType: town.crisisType, underSiege: town.underSiege,
+        onTheft: (/** @type {any} */ thief, /** @type {any} */ victim, /** @type {number} */ n, /** @type {boolean} */ caught) => { if (caught) onChronicle('dff.coin.evCaught', '{name} of {town} was caught stealing from {who} and is locked up.', { name: thief.name, town: town.name, who: victim.name }); else pushChronicle(day, town.key, 'dff.coin.evStolen', '{who} of {town} woke to find {n} gold gone.', { who: victim.name, town: town.name, n }); } });
+      if (got) /** @type {any} */ (ctx).onCoin?.(town.key, got);
+    }
     if (farmRes.soldCrops > 0) {
       ctx.onFarmSale?.(town.key, {
         food: farmRes.townFoodDelta,

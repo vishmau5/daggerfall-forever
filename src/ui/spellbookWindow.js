@@ -126,6 +126,7 @@
 // STILL DEPARTED: DFU's double-click-to-buy on the list (the port's
 // list picks straight through, U24's own recorded departure).
 
+import { kitSpells } from '../systems/kit/kitMake.js';
 import { nativeMetrics, drawImg, drawRect, shadowText, loadImg, DEFAULT_TEXT_COLOR } from './native/nativePanel.js';
 import { layoutMessageBox, drawMessageBox, messageBoxHit, MB_BUTTONS, messageBoxArtLoaded } from './messageBox.js';
 import { noticeFrame, noticeRelease } from './enhanced/enhancedNotice.js';   // SPELLSHOP-SAID: the window's own click-anywhere box, as the enhanced panel (ENH-NOTICE2)
@@ -361,7 +362,7 @@ export class SpellbookWindow {
    *  duplicate of a spell you already know, and so does this - DFU's
    *  own note says to leave it alone. */
   loadSpellsForSale() {
-    const all = [...(this.deps.offered?.() ?? []), ...(this.deps.extraOffered?.() ?? [])];
+    const all = [...(this.deps.offered?.() ?? []), ...(this.deps.extraOffered?.() ?? []), ...kitSpells()];   // THE CREATION KIT: a mod's own, where it is on
     this.offeredSpells = all
       .filter((sp) => sp && !String(sp.name ?? '').startsWith('!'))   // the FILE's name, before the bundle is made (:302)
       .sort(byShownName);

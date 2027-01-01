@@ -39,6 +39,7 @@ import { INGREDIENT_KEYS, ingredientKeys, PLANT_GROUPS, professionName } from '.
 import { potionMakerDoor } from '../ui/professions/profPages.js';
 import { t } from '../systems/textManager.js';
 import { recordTimelineEvent } from '../systems/diagnostics/eventTimeline.js';
+import { armsOn, armsWhy, resolveArms } from '../systems/alchemy/alchemyArms.js';
 import { resolveSkyrimMix, mintAlchemyBottle, inspectIngredient, awardAlchemyProgression } from '../systems/alchemy/alchemyEngine.js';
 import { isEnchanted } from '../systems/inventory.js';
 
@@ -194,12 +195,14 @@ export function potionMakerHooks({ player, surface = () => {}, icons, onClose, d
      *  alchemy station, POTION-DOOR, the Stores' ingredients count as well. */
     stocked: () => carried().some(isIngredient) || storeItems().length > 0,
     atStation: () => !!station(),
-    mixSkyrim: (cauldron, apparatusOverrides = null) => {
+    mixSkyrim: (cauldron, apparatusOverrides = null, form = 'bottle') => {
       const atSt = !!station();
-      const res = resolveSkyrimMix(
+      const arms = (form === 'flask' || form === 'bomb') && armsOn();   // ALCHEMY ARMS
+      const res = (arms ? (ids, o) => resolveArms(ids, form, o) : resolveSkyrimMix)(
         (cauldron ?? []).map((it) => it.templateIndex),
         { playerEntity: player, atStation: atSt, apparatusOverrides },
       );
+      if (arms && res.kind !== 'mixed') return { ok: false, text: armsWhy(res.reason) };   // nothing is spent on what could never be made
       if (res.kind === 'recipe') {
         const bottle = createPotion(res.key);
         bottle.name = res.recipe.displayName || res.recipe.name;
@@ -222,7 +225,7 @@ export function potionMakerHooks({ player, surface = () => {}, icons, onClose, d
         lastBottle = mintAlchemyBottle(res);
         addItem(player.items, lastBottle);
       }
-      const mappedWritPotion = skyrimPotionWritId(lastBottle?.alch);
+      const mappedWritPotion = arms ? null : skyrimPotionWritId(lastBottle?.alch);
       if (mappedWritPotion) recordOfflineBrewCount(mappedWritPotion, res.count);
       awardAlchemyProgression(player, {
         action: 'brew',

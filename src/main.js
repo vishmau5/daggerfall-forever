@@ -194,6 +194,7 @@ async function boot() {
   // that pin classic geometry from the title on.
   let choice;
   if (params.has('begin')) choice = 'begin';
+  else if (kitTesting()) choice = 'kit';   // THE CREATION KIT: out of a test, back to the editor
   else {
     // BOOT1: THE WARM-UP. Every door out of this menu ends in bootWorld,
     // so the world host's chunks start downloading behind the cinematic and
@@ -262,6 +263,10 @@ async function boot() {
       freezeAt: freeze !== null && Number.isFinite(freeze) ? Math.max(0, freeze) : null,
     }).finally(detachMenuPad);   // PAD-DOOR: the choice is made - the door's pad stops before the scene's starts
     gfxPrep(false);
+  }
+  if (choice === 'kit') {   // THE CREATION KIT (scenes/kitScene.js): the editor of mods, before any game; its Test plays one and quitting comes back to it
+    await ensureData();
+    choice = await import('./scenes/kitScene.js').then((m) => m.bootKit(canvas, renderer, status));
   }
   if (choice !== 'begin') {
     await ensureData();
@@ -422,6 +427,9 @@ async function boot() {
   publishBootParams(params);   // MAC-N3: the same law on the classic door - the URL is what every location.search reader boots from
   return bootWorld(canvas, renderer, params, status);
 }
+
+/** THE CREATION KIT: this page was playing a mod's test before it loaded again (systems/kit/kitStore.js). */
+const kitTesting = () => { try { return !!globalThis.sessionStorage?.getItem('dff-kit-test'); } catch { return false; } };
 
 /** sessionStorage throws OUTRIGHT in some privacy modes rather than
  *  answering null, and a storage failure must never become the boot

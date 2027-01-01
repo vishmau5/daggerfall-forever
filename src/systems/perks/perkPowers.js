@@ -30,18 +30,30 @@ import { t } from '../textManager.js';
 import { foeOf, foesNear, holdFoe, hurt, kitFamily, localPlayer } from '../../combat/bunnyfall/kits/kitCore.js';
 import { sealKind } from '../../combat/bunnyfall/kits/seals.js';
 import { setPerkReaders } from './perkRegistry.js';
-import { effectsOf, perkById, perkName, pointsLeft, ranksOf } from './perkTrees.js';
+import { registerBlockParryListener } from '../../combat/activeBlock.js';
+import { registerBlowDodgedListener } from '../../ai/foeBlows.js';
+import { getItemHands, ITEM_HANDS } from '../../characters/equipTable.js';
+import { isLocalPlayerTarget } from '../../characters/enemy/enemyTargets.js';
+import { tacticsNow } from '../../ai/tacticsClock.js';
+import { WORN_STATES, effectsOf, perkById, perkName, pointsLeft, ranksOf } from './perkTrees.js';
 
 export const PERK_POWERS = 'dffPerks';
 /** What the perks may add up to, whatever is taken and whatever is awake at once. */
-export const MOST = Object.freeze({ dmg: 150, twice: 60, guard: 50, dodge: 40, pace: 50, cost: 45, power: 100, refund: 40, thorns: 75, hold: 50, run: 40, buy: 30, sell: 45 });
-export const LASTS = Object.freeze({ hurt: 4, killed: 6, cast: 6, same: 5 });
+export const MOST = Object.freeze({ dmg: 150, twice: 60, guard: 50, dodge: 40, pace: 50, cost: 45, power: 100, refund: 40, thorns: 75, hold: 50, run: 40, buy: 30, sell: 45, mates: 75, shelter: 45, wear: 75, leech: 25, cleave: 100, pierce: 40, cast: 60,
+  brew: 60, venom: 80, flask: 100, bomb: 100, blast: 60, linger: 100, toxin: 100, potent: 40, spare: 35, extra: 3, taste: 2, tools: 75, unhurt: 90 });
+/** And what one round may give back, of each. */
+export const ROUND_MOST = Object.freeze(/** @type {Record<string, number>} */ ({ health: 6, magicka: 9, fatigue: 9 }));
+export const LASTS = Object.freeze({ hurt: 4, killed: 6, cast: 6, same: 5, parried: 5, dodged: 4 });
 
 const real = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
 let _now = real, _rand = Math.random;
-const fresh = () => ({ until: /** @type {Record<string, number>} */ ({}), ready: /** @type {Record<string, number>} */ ({}), lastFoe: /** @type {any} */ (null), lastAt: -Infinity, feet: /** @type {number[]|null} */ (null), movedAt: -Infinity, night: false, bleeds: /** @type {any[]} */ ([]), level: 0, weapon: /** @type {any} */ (null), said: -Infinity, inside: false, casts: new WeakSet() });
+const fresh = () => ({ until: /** @type {Record<string, number>} */ ({}), ready: /** @type {Record<string, number>} */ ({}), lastFoe: /** @type {any} */ (null), lastAt: -Infinity, feet: /** @type {number[]|null} */ (null), movedAt: -Infinity, night: false, bleeds: /** @type {any[]} */ ([]), level: 0, hour: /** @type {number|null} */ (null), weapon: /** @type {any} */ (null), said: -Infinity, inside: false, casts: new WeakSet() });
 let _s = fresh();
 
+/** What the world alone knows: { riding, speed (m/s), crouched, led } . */
+let _world = /** @type {() => any} */ (() => null);
+export const setPerkWorld = (/** @type {any} */ fn) => { _world = typeof fn === 'function' ? fn : () => null; };
+const world = (/** @type {string} */ k) => { try { return _world()?.[k]; } catch { return undefined; } };
 export const perksOn = () => getPref('perkTrees') !== false && ownWorld() && !sigilDueling();
 const NONE = Object.freeze({});
 let _kept = { list: /** @type {any} */ (null), n: -1, fx: /** @type {Record<string, any[]>} */ (NONE) };
@@ -75,7 +87,14 @@ export const STATES = /** @type {Record<string, (e: any, x?: any, info?: any) =>
   far: (_e, x) => (away(x) ?? 0) > 15, near: (_e, x) => (away(x) ?? 99) < 6,
   shield: (e) => isShieldTemplate(slot(e, EQUIP_SLOTS.LeftHand)?.templateIndex), bare: (e) => slot(e, EQUIP_SLOTS.ChestArmor) == null,
   undead: (_e, x) => group(x) === 'undead', beast: (_e, x) => group(x) === 'animal', daedra: (_e, x) => group(x) === 'daedra', human: (_e, x) => group(x) === 'humanoid',
-  manaHigh: (e) => mana(e) > 0.7, manaLow: (e) => mana(e) < 0.25, blunt: () => familyOf(_s.weapon) === 'blunt' });
+  manaHigh: (e) => mana(e) > 0.7, manaLow: (e) => mana(e) < 0.25, blunt: () => familyOf(_s.weapon) === 'blunt',
+  parried: () => _now() < (_s.until.parried ?? 0), dodged: () => _now() < (_s.until.dodged ?? 0),
+  held: (_e, x) => (foeOf(x)?.ai?.staggerUntil ?? -Infinity) > tacticsNow(), bleeding: (_e, x) => { const f = x && _s.bleeds.length ? foeOf(x) : null; return !!f && _s.bleeds.some((b) => b.foe === f); },
+  greater: (e, x) => (x?.level ?? 0) > (e?.level ?? 0), crouched: () => !!world('crouched'), riding: () => !!world('riding'), charging: () => !!world('riding') && (world('speed') ?? 0) > 5, led: () => !!world('led'),
+  rested: (e) => { const most = maxFatigue(e); return most > 0 && (e.fatigue ?? 0) / most > 0.8; },
+  twohand: (e) => { const w = slot(e, EQUIP_SLOTS.RightHand) ?? _s.weapon; return !!w && getItemHands(w) === ITEM_HANDS.Both && familyOf(w) !== 'bow'; },
+  plated: (e) => (slot(e, EQUIP_SLOTS.ChestArmor)?.material ?? -1) >= 0x0200, leather: (e) => { const m = slot(e, EQUIP_SLOTS.ChestArmor)?.material; return m != null && m >= 0 && m < 0x0200; },
+  cursed: (e) => !!e?.racialOverride && !e.racialOverride.ended });
 /** The craft a weapon is of; null for none the trees know. */
 export const familyOf = (/** @type {any} */ w) => (w && sealKind(w) ? 'short' : kitFamily(w ?? null));
 const awake = (/** @type {any} */ f, /** @type {any} */ e, /** @type {any} */ x = null, /** @type {any} */ info = null, /** @type {any} */ fam = undefined) => {
@@ -130,12 +149,24 @@ function stepBleeds() {
 }
 registerSwingPaceMod(PERK_POWERS, (/** @type {any} */ ctx) => (mine(ctx?.entity).pace ? sum(ctx.entity, 'pace') : 0));
 
-// ---- blows at me
+// ---- blows at me, and those of my own people
+const ours = (/** @type {any} */ x) => !!x && !x.isPlayer && x.team === 'PlayerAlly';
 registerBlowTakenMod(PERK_POWERS, (/** @type {any} */ from, /** @type {any} */ me) => (!from || from === me || !mine(me).guard ? 1 : 1 - sum(me, 'guard', from) / 100));
+/** LEADERSHIP: what my followers and soldiers do and take, by my own perks. */
+registerBlowTakenMod(`${PERK_POWERS}-mates`, (/** @type {any} */ from, /** @type {any} */ x) => {
+  const a = ours(from), b = ours(x);
+  if (a === b) return 1;
+  const me = playerDoor()?.player?.(), fx = me ? mine(me) : NONE;
+  if (a) return fx.mates && !x?.isPlayer ? 1 + sum(me, 'mates') / 100 : 1;
+  return fx.shelter ? 1 - sum(me, 'shelter') / 100 : 1;
+});
+registerBlockParryListener(PERK_POWERS, (/** @type {any} */ { playerEntity: e } = {}) => { if (localPlayer(e) && mine(e) !== NONE) _s.until.parried = _now() + LASTS.parried; });
+registerBlowDodgedListener(PERK_POWERS, (/** @type {any} */ ai) => { if (!isLocalPlayerTarget(ai?.target)) return; _s.until.dodged = _now() + LASTS.dodged; });
 registerPlayerBlowEvasion(PERK_POWERS, (/** @type {any} */ me) => {
   if (!mine(me).dodge) return false;
   const p = pendingPlayerBlow();
   if (!p || !chance(sum(me, 'dodge', p.attacker))) return false;
+  _s.until.dodged = _now() + LASTS.dodged;
   word(t('dff.perk.dodged', 'You avoid the blow.'));
   return true;
 });
@@ -173,11 +204,22 @@ registerPlayerKillListener(PERK_POWERS, (/** @type {any} */ dead) => {
   _s.until.killed = _now() + LASTS.killed;
   for (const f of mine(me).kill ?? []) if (awake(f, me, dead)) GIVE[f.k](me, f.n);
 });
-registerMagicRoundHook(PERK_POWERS, (/** @type {any} */ e, /** @type {any} */ { nowMinutes = NaN } = {}) => {
+export function roundPerks(/** @type {any} */ e, /** @type {any} */ { nowMinutes = NaN } = {}) {
   if (!localPlayer(e)) return;
   if (Number.isFinite(nowMinutes)) _s.night = !isDayFromMinutes(nowMinutes);
-  for (const f of mine(e).regen ?? []) if (e.health > 0 && awake(f, e)) GIVE[f.k](e, f.k === 'health' ? regenShare(f.n, 'perk', e) : f.n);
-});
+  const hour = Math.floor(nowMinutes / 60);
+  if (Number.isFinite(hour) && mine(e).mend) { if (_s.hour != null && hour > _s.hour) mendWorn(e, sum(e, 'mend') * Math.min(24, hour - _s.hour)); _s.hour = hour; }
+  const back = /** @type {Record<string, number>} */ ({});
+  for (const f of mine(e).regen ?? []) if (e.health > 0 && awake(f, e)) back[f.k] = (back[f.k] ?? 0) + f.n;
+  for (const [k, n] of Object.entries(back)) { const m = Math.min(ROUND_MOST[k], n); GIVE[k](e, k === 'health' ? regenShare(m, 'perk', e) : m); }
+}
+registerMagicRoundHook(PERK_POWERS, roundPerks);
+
+/** SMITHING: what is worn and wielded gets a share of its condition back; a broken thing stays broken. */
+function mendWorn(/** @type {any} */ e, /** @type {number} */ pct) {
+  let slots; try { slots = equipTableOf(e); } catch { return; }
+  for (const it of new Set(Object.values(slots ?? {}))) if (it && (it.group === 'Weapons' || it.group === 'Armor') && it.maxCondition > 0 && it.currentCondition > 0 && it.currentCondition < it.maxCondition) it.currentCondition = Math.min(it.maxCondition, it.currentCondition + Math.max(1, Math.round(it.maxCondition * pct / 100)));
+}
 
 // ---- my spells
 const spellOf = (/** @type {any} */ spell, /** @type {any} */ e, /** @type {number} */ school) => (spell?.effects ?? []).some((/** @type {any} */ x) => { try { return castSchool(e, spell, x) === school; } catch { return false; } });
@@ -198,7 +240,7 @@ registerSpellLandedListener(PERK_POWERS, (/** @type {any} */ { caster, target, r
 registerEntityFold(PERK_POWERS, (/** @type {any} */ e) => {
   const fx = mine(e);
   if (fx === NONE) return null;
-  const m = /** @type {any} */ (newMods()), each = (/** @type {string} */ what, /** @type {(f: any) => void} */ fn) => { for (const f of fx[what] ?? []) if (!f.if) fn(f); };
+  const m = /** @type {any} */ (newMods()), each = (/** @type {string} */ what, /** @type {(f: any) => void} */ fn) => { for (const f of fx[what] ?? []) if (!f.if || (WORN_STATES.includes(f.if) && awake(f, e))) fn(f); };
   each('stat', (f) => { m.stats[f.k] = (m.stats[f.k] ?? 0) + f.n; });
   each('skill', (f) => { for (const k of f.k) m.skills[k] = (m.skills[k] ?? 0) + f.n; });
   each('resist', (f) => { for (const k of f.k) m.resist[k] = (m.resist[k] ?? 0) + f.n; });
@@ -214,6 +256,8 @@ setPerkReaders({
   // read for a save's snapshot too, which is no live player: by the list alone, where the trees are on
   health: (e) => (Array.isArray(e?.unlockedPerks) && e.unlockedPerks.length && !e.peer && perksOn() ? (effectsOf(ranksOf(e)).health ?? []).reduce((a, f) => a + f.n, 0) : 0),
   gold: (e) => 1 + sum(e, 'gold') / 100,
+  wear: (e) => sum(e, 'wear') / 100,
+  alchemy: (e, what) => (mine(e)[what] ? sum(e, what, null, null, null) : 0),
   trade: (e, selling) => (selling ? 1 + sum(e, 'sell') / 100 : 1 - sum(e, 'buy') / 100),
 });
 
@@ -225,7 +269,7 @@ export function stepPerks(/** @type {any} */ e, /** @type {any} */ pw, /** @type
   stepBleeds();
   if (!localPlayer(e) || !perksOn()) return;
   const level = Number(e.level) || 0;
-  if (_s.level && level > _s.level) { const n = pointsLeft(e); if (n) hudText(t('dff.perk.new', 'You have {n} perk points. Open Perks from the Tools menu.', { n })); }
+  if (_s.level && level > _s.level) { const n = pointsLeft(e); if (n) hudText(globalThis.document?.documentElement?.classList?.contains('dff-pcplay') ? t('dff.perk.newPc', 'You have {n} perk points. Open Perks from the action menu.', { n }) : t('dff.perk.new', 'You have {n} perk points. Open Perks from the Tools menu.', { n })); }
   _s.level = level;
 }
 /** Clear transient runtime combat references (lastFoe, bleeds, cooldowns) on save load / quick-load. */
