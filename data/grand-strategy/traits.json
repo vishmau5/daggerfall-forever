@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "traits": [
+    { "id": "brave", "index": 0, "name": "Brave", "martial": 2, "stressOnWar": -5 },
+    { "id": "craven", "index": 1, "name": "Craven", "martial": -2, "stressOnWar": 22 },
+    { "id": "generous", "index": 2, "name": "Generous", "diplomacy": 2, "stressOnGift": -8 },
+    { "id": "greedy", "index": 3, "name": "Greedy", "stewardship": 2, "stressOnGift": 18 },
+    { "id": "honest", "index": 4, "name": "Honest", "diplomacy": 2, "intrigue": -2, "stressOnPlot": 20 },
+    { "id": "deceitful", "index": 5, "name": "Deceitful", "intrigue": 3, "diplomacy": -1, "stressOnPlot": -5 },
+    { "id": "just", "index": 6, "name": "Just", "stewardship": 2, "stressOnExecute": 25 },
+    { "id": "arbitrary", "index": 7, "name": "Arbitrary", "dread": 10, "stressOnExecute": -5 },
+    { "id": "ambitious", "index": 10, "name": "Ambitious", "martial": 2, "intrigue": 2, "stressOnConcede": 18 },
+    { "id": "content", "index": 11, "name": "Content", "diplomacy": 1, "stressOnWar": 18 }
+  ]
+}

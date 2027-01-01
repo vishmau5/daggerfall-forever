@@ -13897,3 +13897,25 @@ look.head,Head
 look.hair,Hair
 look.title,Your look
 look.done,Done
+politics.map.keyTitle,Politics
+politics.map.modeOff,Off
+politics.map.modeRealm,Realms
+politics.map.modeOpinion,Opinion
+politics.map.modeDread,Dread
+politics.map.modeFaction,Factions
+politics.map.btnTip,Political map overlay: {mode} (Press K to cycle Off / Realms / Opinion / Dread / Factions)
+politics.map.legRealmPlayer,Your Sovereign Lands
+politics.map.legRealmOther,Sovereign Realms (by House)
+politics.map.legOpHostile,Hostile (-100)
+politics.map.legOpNeutral,Neutral (0)
+politics.map.legOpFriendly,Friendly (+100)
+politics.map.legDreadLow,Low Dread (0)
+politics.map.legDreadHigh,Terrifying Dread (100)
+politics.map.legFacCalm,Stable Realm
+politics.map.legFacBrewing,Brewing Faction
+politics.map.legFacRising,Open Rising / Revolt
+politics.map.hoverRealm,Realm: {house}
+politics.map.hoverOpinion,Ruler Opinion: {n}
+politics.map.hoverDread,Ruler Dread: {n}/100
+politics.map.hoverRising,Faction Revolt Active ({n}% power)
+politics.map.hoverFaction,Faction Strength: {n}%

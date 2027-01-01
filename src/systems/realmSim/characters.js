@@ -12,7 +12,13 @@ export const dice = (/** @type {RealmState} */ s, /** @type {number} */ seed, /*
 
 const skill = (/** @type {number} */ seed, /** @type {number} */ salt, /** @type {number} */ lean) => Math.max(1, Math.min(20, 4 + (mix(seed, salt) % 11) + Math.round(lean / 3)));
 export function skillsOf(/** @type {number} */ seed, tr = traitsOf(seed)) {
-  return { diplomacy: skill(seed, 0xd1, does(tr, 'ally')), martial: skill(seed, 0xd2, does(tr, 'war')), stewardship: skill(seed, 0xd3, does(tr, 'tax')), intrigue: skill(seed, 0xd4, does(tr, 'scheme')) };
+  return {
+    diplomacy: skill(seed, 0xd1, does(tr, 'ally')),
+    martial: skill(seed, 0xd2, does(tr, 'war')),
+    stewardship: skill(seed, 0xd3, does(tr, 'tax')),
+    intrigue: skill(seed, 0xd4, does(tr, 'scheme')),
+    learning: skill(seed, 0xd5, does(tr, 'guard')),
+  };
 }
 /** Somebody new. @param {RealmState} s @param {number} seed @param {number} age @param {Partial<Character>} [more] @returns {Character} */
 export function make(s, seed, age, more = {}) {
@@ -27,13 +33,14 @@ export const holdsAny = (/** @type {RealmState} */ s, /** @type {string} */ id) 
 export const childrenOf = (/** @type {RealmState} */ s, /** @type {string} */ id) => Object.values(s.chars).filter((c) => alive(c) && (c.father === id || c.mother === id)).sort((a, b) => a.born - b.born || (a.id < b.id ? -1 : 1));
 export const siblingsOf = (/** @type {RealmState} */ s, /** @type {Character} */ c) => Object.values(s.chars).filter((x) => x !== c && alive(x) && ((c.father && x.father === c.father) || (c.mother && x.mother === c.mother))).sort((a, b) => a.born - b.born || (a.id < b.id ? -1 : 1));
 /** In a thousand, for a month of their life. */
-export const deathOdds = (/** @type {number} */ age) => (age < 16 ? 0.3 : age < 50 ? 0.5 : age < 60 ? 2 : age < 70 ? 7 : age < 80 ? 20 : age < 90 ? 55 : 160);
+export const deathOdds = (/** @type {number} */ age, infirm = false) => (age < 16 ? 0.3 : age < 50 ? 0.5 : age < 60 ? 2 : age < 70 ? 7 : age < 80 ? 20 : age < 90 ? 55 : 160) * (infirm ? 1.35 : 1);
 /** A seed of the sex asked for. */
 export const seedOfSex = (/** @type {number} */ seed, /** @type {'m'|'f'} */ sex) => (((seed & ~1) | (sex === 'f' ? 1 : 0)) >>> 0) & 0x7fffffff;
 /** A child of two. */
 export function bear(/** @type {RealmState} */ s, /** @type {Character} */ a, /** @type {Character|null} */ b, age = 0) {
   const n = Object.keys(s.chars).length, man = a.sex === 'm' ? a : b, woman = a.sex === 'f' ? a : b;
-  return make(s, mix(mix(a.seed, s.next), n) & 0x7fffffff, age, { region: a.region, gold: 0, house: a.house ?? a.seed, ...(man ? { father: man.id } : {}), ...(woman ? { mother: woman.id } : {}) });
+  const houseId = a.houseId ?? b?.houseId;
+  return make(s, mix(mix(a.seed, s.next), n) & 0x7fffffff, age, { region: a.region, gold: 0, house: a.house ?? a.seed, ...(houseId ? { houseId } : {}), ...(man ? { father: man.id } : {}), ...(woman ? { mother: woman.id } : {}) });
 }
 export function wed(/** @type {Character} */ a, /** @type {Character} */ b) { a.spouse = b.id; b.spouse = a.id; }
 /** Who takes the seat where nobody of the blood is left: the one the towns' own law names. */
@@ -49,6 +56,10 @@ export function forget(/** @type {RealmState} */ s) {
   for (const c of Object.values(s.chars)) { if (c.father && !s.chars[c.father]) delete c.father; if (c.mother && !s.chars[c.mother]) delete c.mother; if (c.spouse && !s.chars[c.spouse]) delete c.spouse; }
   for (const k of Object.keys(s.opinions)) { const [a, b] = k.split('>'); if (gone.has(a) || gone.has(b)) delete s.opinions[k]; }
   s.hooks = s.hooks.filter((h) => !gone.has(h.on) && !gone.has(h.by));
+  if (s.secrets) s.secrets = s.secrets.filter((sc) => !gone.has(sc.owner));
+  if (s.alliances) s.alliances = s.alliances.filter((al) => !gone.has(al.a) && !gone.has(al.b));
+  if (s.ae) for (const id of gone) delete s.ae[id];
+  if (s.councils) for (const id of gone) delete s.councils[id];
   for (const t of Object.values(s.titles)) if (t.claims.length) t.claims = t.claims.filter((c) => !gone.has(c.by));
   return gone.size;
 }

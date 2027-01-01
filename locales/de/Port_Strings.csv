@@ -13897,3 +13897,25 @@ look.head,Kopf
 look.hair,Haare
 look.title,Dein Aussehen
 look.done,Fertig
+politics.map.keyTitle,Politik
+politics.map.modeOff,Aus
+politics.map.modeRealm,Reiche
+politics.map.modeOpinion,Meinung
+politics.map.modeDread,Schrecken
+politics.map.modeFaction,Fraktionen
+politics.map.btnTip,Politische Kartenansicht: {mode} (K zum Wechseln: Aus / Reiche / Meinung / Schrecken / Fraktionen)
+politics.map.legRealmPlayer,Eure souveränen Lande
+politics.map.legRealmOther,Souveräne Reiche (nach Haus)
+politics.map.legOpHostile,Feindlich (-100)
+politics.map.legOpNeutral,Neutral (0)
+politics.map.legOpFriendly,Freundlich (+100)
+politics.map.legDreadLow,Geringer Schrecken (0)
+politics.map.legDreadHigh,Furchterregender Schrecken (100)
+politics.map.legFacCalm,Stabiles Reich
+politics.map.legFacBrewing,Gärende Fraktion
+politics.map.legFacRising,Offener Aufstand
+politics.map.hoverRealm,Reich: {house}
+politics.map.hoverOpinion,Meinung des Herrschers: {n}
+politics.map.hoverDread,Schrecken des Herrschers: {n}/100
+politics.map.hoverRising,Fraktionsaufstand aktiv ({n}% Stärke)
+politics.map.hoverFaction,Fraktionsstärke: {n}%

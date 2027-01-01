@@ -13897,3 +13897,25 @@ look.head,Hlava
 look.hair,Vlasy
 look.title,Váš vzhled
 look.done,Hotovo
+politics.map.keyTitle,Politika
+politics.map.modeOff,Vypnuto
+politics.map.modeRealm,Říše
+politics.map.modeOpinion,Názor
+politics.map.modeDread,Hrůza
+politics.map.modeFaction,Frakce
+politics.map.btnTip,Politická mapa: {mode} (Klávesa K přepíná Vypnuto / Říše / Názor / Hrůza / Frakce)
+politics.map.legRealmPlayer,Vaše suverénní země
+politics.map.legRealmOther,Suverénní říše (podle rodu)
+politics.map.legOpHostile,Nepřátelský (-100)
+politics.map.legOpNeutral,Neutrální (0)
+politics.map.legOpFriendly,Přátelský (+100)
+politics.map.legDreadLow,Nízká hrůza (0)
+politics.map.legDreadHigh,Děsivá hrůza (100)
+politics.map.legFacCalm,Stabilní říše
+politics.map.legFacBrewing,Sílicí frakce
+politics.map.legFacRising,Otevřené povstání
+politics.map.hoverRealm,Říše: {house}
+politics.map.hoverOpinion,Názor vládce: {n}
+politics.map.hoverDread,Hrůza vládce: {n}/100
+politics.map.hoverRising,Probíhá povstání frakce ({n}% síly)
+politics.map.hoverFaction,Síla frakce: {n}%

@@ -13897,3 +13897,25 @@ look.head,머리
 look.hair,머리카락
 look.title,내 외모
 look.done,완료
+politics.map.keyTitle,정치
+politics.map.modeOff,끄기
+politics.map.modeRealm,영역
+politics.map.modeOpinion,우호도
+politics.map.modeDread,공포
+politics.map.modeFaction,파벌
+politics.map.btnTip,정치 지도 오버레이: {mode} (K 키로 전환: 끄기 / 영역 / 우호도 / 공포 / 파벌)
+politics.map.legRealmPlayer,내 주권 영토
+politics.map.legRealmOther,독립 영역 (가문별)
+politics.map.legOpHostile,적대 (-100)
+politics.map.legOpNeutral,중립 (0)
+politics.map.legOpFriendly,우호 (+100)
+politics.map.legDreadLow,낮은 공포 (0)
+politics.map.legDreadHigh,극심한 공포 (100)
+politics.map.legFacCalm,안정된 영역
+politics.map.legFacBrewing,세력을 키우는 파벌
+politics.map.legFacRising,공개 반란
+politics.map.hoverRealm,영역: {house}
+politics.map.hoverOpinion,영주 우호도: {n}
+politics.map.hoverDread,영주 공포: {n}/100
+politics.map.hoverRising,파벌 반란 진행 중 ({n}% 세력)
+politics.map.hoverFaction,파벌 세력: {n}%

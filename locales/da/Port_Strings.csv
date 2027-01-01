@@ -13897,3 +13897,25 @@ look.head,Hoved
 look.hair,Hår
 look.title,Dit udseende
 look.done,Færdig
+politics.map.keyTitle,Politik
+politics.map.modeOff,Fra
+politics.map.modeRealm,Riger
+politics.map.modeOpinion,Holdning
+politics.map.modeDread,Rædsel
+politics.map.modeFaction,Fraktioner
+politics.map.btnTip,Politisk kortlag: {mode} (Tryk K for at skifte Fra / Riger / Holdning / Rædsel / Fraktioner)
+politics.map.legRealmPlayer,Dine suveræne lande
+politics.map.legRealmOther,Suveræne riger (efter hus)
+politics.map.legOpHostile,Fjendtlig (-100)
+politics.map.legOpNeutral,Neutral (0)
+politics.map.legOpFriendly,Venlig (+100)
+politics.map.legDreadLow,Lav rædsel (0)
+politics.map.legDreadHigh,Skræmmende rædsel (100)
+politics.map.legFacCalm,Stabilt rige
+politics.map.legFacBrewing,Ulmende fraktion
+politics.map.legFacRising,Åbent oprør
+politics.map.hoverRealm,Rige: {house}
+politics.map.hoverOpinion,Herskerens holdning: {n}
+politics.map.hoverDread,Herskerens rædsel: {n}/100
+politics.map.hoverRising,Fraktionsoprør i gang ({n}% styrke)
+politics.map.hoverFaction,Fraktionsstyrke: {n}%

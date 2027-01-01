@@ -1,0 +1,73 @@
+// @ts-check
+// FIRST-PERSON SKIRMISH & SIEGE BRIDGE (Daggerfall Ultimate):
+// Connects strategic Field Armies & Sieges in `realmSim/armies.js` to the WebGL2 3D world.
+// When the player's current region matches an active battle or siege, offers a 'Join Battle'
+// prompt that launches a scaled first-person skirmish, and feeds the combat outcome back
+// into strategic War Score, army/siege casualties, House Prestige, and Dread.
+import { activeSkirmishAt, applyFirstPersonBattleResult } from '../realmSim/armies.js';
+
+/** Scales strategic army sizes (hundreds) into playable WebGL2 3D skirmish unit counts. */
+export function scaleSkirmishEncounter(/** @type {any} */ sk) {
+  if (!sk) return null;
+  const total = Math.max(50, Number(sk.totalMen) || 200);
+  const enemyCount = Math.max(3, Math.min(10, Math.round(3 + total / 160)));
+  const allyCount = Math.max(2, Math.min(6, Math.round(2 + total / 240)));
+  return {
+    kind: sk.kind,
+    region: sk.region,
+    enemyCount,
+    allyCount,
+    totalMen: total,
+    isSiege: sk.kind === 'siege',
+    siegeProgress: sk.siege?.progress ?? 0,
+  };
+}
+
+/**
+ * Checks if an active strategic battle/siege is happening in `region` and offers a
+ * 'Join Battle' interactive choice modal via `choose`.
+ */
+export function offerJoinBattlePrompt(/** @type {any} */ sim, /** @type {number} */ region, {
+  regionName = (/** @type {number} */ r) => `Region ${r}`,
+  choose,
+  spawnSkirmish = null,
+  onResolved = null,
+  playerId = 'P:0',
+}) {
+  const sk = activeSkirmishAt(sim, region);
+  if (!sk || typeof choose !== 'function') return null;
+  const scaled = scaleSkirmishEncounter(sk);
+  if (!scaled) return null;
+  const title = scaled.isSiege
+    ? `Active Siege in ${regionName(region)}`
+    : `Field Battle in ${regionName(region)}`;
+  const body = scaled.isSiege
+    ? `Armies clash at the walls (${scaled.totalMen} troops, siege ${scaled.siegeProgress}%). Join the 3D assault or defense (${scaled.enemyCount} foes, ${scaled.allyCount} allies)?`
+    : `Opposing armies meet on the field (${scaled.totalMen} troops). Join the 3D skirmish (${scaled.enemyCount} foes, ${scaled.allyCount} allies) to swing the war?`;
+
+  const launch = (/** @type {'attacker'|'defender'} */ side) => {
+    const started = typeof spawnSkirmish === 'function' ? spawnSkirmish({ ...scaled, side }) : null;
+    return {
+      scaled,
+      side,
+      started,
+      finish: (/** @type {{ victory: boolean, kills?: number }} */ outcome) => {
+        const res = applyFirstPersonBattleResult(sim, region, {
+          victory: !!outcome?.victory,
+          kills: outcome?.kills ?? (outcome?.victory ? scaled.enemyCount : 1),
+          side,
+          playerId,
+        });
+        onResolved?.(res);
+        return res;
+      },
+    };
+  };
+
+  choose([title, body], [
+    { label: 'Join Battle (Fight for Attackers)', act: () => launch('attacker') },
+    { label: 'Join Battle (Fight for Defenders)', act: () => launch('defender') },
+    { label: 'Watch from the ridge (Leave to commanders)', act: () => null },
+  ]);
+  return scaled;
+}

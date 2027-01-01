@@ -3,6 +3,7 @@
 // sits where. Headless: no page, no renderer, no clock. Pure.
 import { mix } from '../cityEvents/cityEventLaw.js';
 import { MONTH, alive, bear, dice, isPlayer, make, seedOfSex, strangerAfter, wed } from './characters.js';
+import { ensureHouse } from './dynasties.js';
 import { remember } from './opinions.js';
 import { CONTRACT, KINGDOMS, cId, claim, dId, index, kId, primary } from './titles.js';
 
@@ -11,7 +12,7 @@ import { CONTRACT, KINGDOMS, cId, claim, dId, index, kId, primary } from './titl
  *  @typedef {{ r: number, seat: string, people: number|null, at: [number, number], towns: { k: string, p: number }[] }} Land */
 
 const title = (/** @type {string} */ id, /** @type {Title['tier']} */ tier, /** @type {number} */ region, /** @type {string|null} */ place, /** @type {string} */ holder, /** @type {string|null} */ deJure, /** @type {string|null} */ liege) =>
-  /** @type {Title} */ ({ id, tier, region, place, holder, deJure, liege, contract: { ...(CONTRACT[tier === 'county' ? 'county' : 'duchy']) }, law: /** @type {const} */ (['partition', 'eldest', 'vote'])[mix(region + 3, id.length) % 3], claims: [] });
+  /** @type {Title} */ ({ id, tier, region, place, holder, deJure, liege, contract: { ...(CONTRACT[tier === 'county' ? 'county' : 'duchy']) }, law: /** @type {const} */ (['partition', 'primogeniture', 'vote'])[mix(region + 3, id.length) % 3], claims: [] });
 /** Which kingdom a region is of by right: one of its own people's, the nearest. */
 export function kingdomOf(/** @type {Land} */ land, /** @type {Land[]} */ kings) {
   const own = kings.filter((k) => land.people == null || k.people == null || k.people === land.people), far = (/** @type {Land} */ k) => Math.max(Math.abs(k.at[0] - land.at[0]), Math.abs(k.at[1] - land.at[1]));
@@ -23,6 +24,7 @@ export function create({ seed, day, lands }) {
   const kings = lands.filter((l) => KINGDOMS.includes(l.r));
   for (const l of lands) {
     const p = l.towns.find((t) => t.k === l.seat)?.p ?? mix(l.r, 0x619), ruler = make(s, p, 28 + (mix(p, 0x31) % 34), { region: l.r, gold: 600 + (mix(p, 0x32) % 900) });
+    ensureHouse(s, ruler, l.r);
     // the ruler's own: a husband or wife, children, and perhaps somebody who was born too late
     const mate = make(s, seedOfSex(mix(p, 0x33), ruler.sex === 'm' ? 'f' : 'm'), 24 + (mix(p, 0x34) % 24), { region: l.r }); wed(ruler, mate);
     for (let i = 0; i < 1 + (mix(p, 0x35) % 3); i++) bear(s, ruler, mate, 1 + (mix(p, 0x36 + i) % 20));

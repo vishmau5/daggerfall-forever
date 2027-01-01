@@ -13897,3 +13897,25 @@ look.head,Głowa
 look.hair,Włosy
 look.title,Twój wygląd
 look.done,Gotowe
+politics.map.keyTitle,Polityka
+politics.map.modeOff,Wył.
+politics.map.modeRealm,Królestwa
+politics.map.modeOpinion,Opinia
+politics.map.modeDread,Groza
+politics.map.modeFaction,Frakcje
+politics.map.btnTip,Nakładka polityczna: {mode} (K aby przełączać: Wył. / Królestwa / Opinia / Groza / Frakcje)
+politics.map.legRealmPlayer,Twoje suwerenne ziemie
+politics.map.legRealmOther,Suwerenne królestwa (wg rodu)
+politics.map.legOpHostile,Wrogość (-100)
+politics.map.legOpNeutral,Neutralność (0)
+politics.map.legOpFriendly,Przyjaźń (+100)
+politics.map.legDreadLow,Niska groza (0)
+politics.map.legDreadHigh,Przerażająca groza (100)
+politics.map.legFacCalm,Stabilne ziemie
+politics.map.legFacBrewing,Narastająca frakcja
+politics.map.legFacRising,Otwarty bunt
+politics.map.hoverRealm,Władztwo: {house}
+politics.map.hoverOpinion,Opinia władcy: {n}
+politics.map.hoverDread,Groza władcy: {n}/100
+politics.map.hoverRising,Trwa bunt frakcji ({n}% siły)
+politics.map.hoverFaction,Siła frakcji: {n}%

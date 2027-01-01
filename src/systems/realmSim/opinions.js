@@ -4,12 +4,13 @@
 import { mix } from '../cityEvents/cityEventLaw.js';
 import { natures } from '../politics/courtLaw.js';
 import { MONTH, alive, isPlayer } from './characters.js';
+import { COUNCIL_SEAT_BONUS, COUNCIL_SNUB_PENALTY, isExcludedPowerfulVassal, isOnCouncil } from './council.js';
 
 /** @typedef {import('./types.d.ts').RealmState} RealmState @typedef {import('./types.d.ts').Character} Character */
 export const MODS_MOST = 8;
 const clamp = (/** @type {number} */ n) => Math.max(-100, Math.min(100, Math.round(n)));
 /** How a reason wears off, points a month, where it is not said. */
-export const FADES = Object.freeze(/** @type {Record<string, number>} */ ({ gift: 2, sway: 1, plotted: 0.5, murder: 0.15, broke: 0.4, war: 1, wed: 0, crime: 1.5, quest: 1, refused: 2, freed: 0.5, kin: 0.1, seized: 0.2, talk: 3, heir: 1 }));
+export const FADES = Object.freeze(/** @type {Record<string, number>} */ ({ gift: 2, sway: 1, plotted: 0.5, murder: 0.15, broke: 0.4, war: 1, wed: 0, crime: 1.5, quest: 1, refused: 2, freed: 0.5, kin: 0.1, seized: 0.2, talk: 3, heir: 1, secret: 0.3, blackmail: 0.6, stress: 2, embargo: 1 }));
 /** What is left of a reason on a day. */
 export function worth(/** @type {import('./types.d.ts').OpinionMod} */ m, /** @type {number} */ day) {
   if (m.until != null && day >= m.until) return 0;
@@ -41,7 +42,12 @@ export function reasons(/** @type {RealmState} */ s, /** @type {string} */ a, /*
   put('dread', -dread * (A.traits.includes(14) ? 0.3 : A.traits.includes(15) ? 0 : 0.1));
   for (const t of s.by?.holds.get(a) ?? []) {
     const l = t.liege ? s.titles[t.liege] : null;
-    if (l?.holder === b) { put('liege', A.traits.includes(11) ? 12 : A.traits.includes(10) ? -10 : 3); break; }
+    if (l?.holder === b) {
+      put('liege', A.traits.includes(11) ? 12 : A.traits.includes(10) ? -10 : 3);
+      if (isOnCouncil(s, b, a)) put('council', COUNCIL_SEAT_BONUS);
+      else if (isExcludedPowerfulVassal(s, b, a)) put('council_snub', COUNCIL_SNUB_PENALTY);
+      break;
+    }
   }
   for (const m of s.opinions[`${a}>${b}`] ?? []) put(m.why, worth(m, s.day));
   return out;

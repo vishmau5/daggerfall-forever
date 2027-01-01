@@ -2,6 +2,7 @@
 // THE REALM SIMULATION, FACTIONS AND THEIR RISINGS (Daggerfall Ultimate): those who serve somebody they cannot bear find each other. A player's own lords are
 // not here: politics/realmWar.js plays them, face to face. Pure.
 import { dice, isPlayer } from './characters.js';
+import { isExcludedPowerfulVassal } from './council.js';
 import { opinion, remember } from './opinions.js';
 import { hookOn } from './schemes.js';
 import { die } from './succession.js';
@@ -24,8 +25,16 @@ export function weigh(/** @type {RealmState} */ s, /** @type {Snapshot} */ snap,
   const at = L.dread / 4;   // dread keeps them home
   if (f) { f.members = f.members.filter((m) => serve.includes(m) && opinion(s, m, liege) < LEAVES_AT - at && !hookOn(s, liege, m)); if (!f.members.length) { s.factions = s.factions.filter((x) => x !== f); f = null; } }
   for (const v of serve) {
-    if (f?.members.includes(v) || opinion(s, v, liege) >= JOINS_AT - at || hookOn(s, liege, v) || dice(s, s.chars[v].seed, 0xfa, 3)) continue;
-    if (!f) { if (s.factions.length >= FACTIONS_MOST) return; const tr = s.chars[v].traits; f = { id: s.next++, against: liege, title: top.id, aim: tr.includes(10) ? 'claim' : tr.includes(3) ? 'dues' : 'free', members: [], since: s.day }; s.factions.push(f); }
+    const snubbed = isExcludedPowerfulVassal(s, liege, v, snap);
+    if (f?.members.includes(v) || opinion(s, v, liege) >= JOINS_AT - at || hookOn(s, liege, v)) continue;
+    if (!snubbed && dice(s, s.chars[v].seed, 0xfa, 3)) continue;
+    if (!f) {
+      if (s.factions.length >= FACTIONS_MOST) return;
+      const tr = s.chars[v].traits;
+      const aim = snubbed ? (tr.includes(10) ? 'claim' : 'dues') : (tr.includes(10) ? 'claim' : tr.includes(3) ? 'dues' : 'free');
+      f = { id: s.next++, against: liege, title: top.id, aim, members: [], since: s.day };
+      s.factions.push(f);
+    }
     f.members.push(v);
   }
   if (!f) return;
@@ -34,11 +43,11 @@ export function weigh(/** @type {RealmState} */ s, /** @type {Snapshot} */ snap,
   rise(s, snap, f, out);
 }
 function rise(/** @type {RealmState} */ s, /** @type {Snapshot} */ snap, /** @type {Faction} */ f, /** @type {Event[]} */ out) {
-  const lead = [...f.members].sort((a, b) => force(s, snap, b) - force(s, snap, a))[0], t = s.titles[f.title];
+  const lead = f.claimant && f.members.includes(f.claimant) ? f.claimant : [...f.members].sort((a, b) => force(s, snap, b) - force(s, snap, a))[0], t = s.titles[f.title];
   s.factions = s.factions.filter((x) => x !== f);
   if (f.aim === 'dues') { for (const m of f.members) { const p = primary(s, m); if (p) p.contract.tax = Math.max(0.05, p.contract.tax / 2); remember(s, m, f.against, 'freed', 25); } out.push({ t: 'duesCut', day: s.day, region: t.region, liege: s.chars[f.against].seed, liegeName: s.chars[f.against].name }); return; }
   if (s.risings?.some((r) => r.liege === f.against)) return;
-  (s.risings ??= []).push({ liege: f.against, title: f.title, lead, members: f.members, aim: f.aim, due: s.day + RISING_DAYS, n: might(s, snap, f) });
+  (s.risings ??= []).push({ liege: f.against, title: f.title, lead, members: f.members, aim: f.aim, due: s.day + RISING_DAYS, n: might(s, snap, f), ...(f.claimant ? { claimant: f.claimant } : {}) });
   for (const m of f.members) remember(s, f.against, m, 'war', -40);
   out.push({ t: 'rising', day: s.day, region: t.region, aim: f.aim, seat: t.place, lead: s.chars[lead].seed, leadName: s.chars[lead].name, leadAt: primary(s, lead)?.place, liege: s.chars[f.against].seed, liegeName: s.chars[f.against].name, n: f.members.length });
 }

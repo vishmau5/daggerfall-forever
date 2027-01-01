@@ -1102,8 +1102,35 @@ registerCommand(
 registerCommand(
   'town',
   'Town politics where you stand: the town hall, who is lord, your name there, a war on it, an attack',
-  'town <open | status | lord | name <n> | war | attack <soldiers> | patrol | post | general | hierarchy | soldier_xp <n> | soldier_kill [n] | nobles [who <name> | months <n>]>',
+  'town <open | status | lord | name <n> | war | attack <soldiers> | patrol | post | general | hierarchy | soldier_xp <n> | soldier_kill [n] | nobles [who <name> | months <n> | gs [region]]>',
   (args = []) => getDebugSceneContext()?.townPolitics?.(String(args[0] ?? 'status').toLowerCase(), args[0] === 'nobles' ? args.slice(1) : args[1]) ?? 'Town politics is unavailable here (single player or private co-op, in the world).'
+);
+
+registerCommand(
+  'grandstrategy',
+  'Inspect or manage Grand Strategy: grandstrategy [regionId | save | load | reset | reload [json] | scenario | epilogue | replay | domain | fullscreen | army [raise|mercs|skirmish|<region>]]',
+  'grandstrategy [regionId | save | load | reset | reload | scenario | epilogue | replay | domain | fullscreen | army]',
+  (args = []) => {
+    const sub = args[0] != null ? String(args[0]).toLowerCase() : null;
+    if (['save', 'load', 'reset', 'reload', 'scenario', 'epilogue', 'replay', 'domain', 'fullscreen', 'army'].includes(sub ?? '')) {
+      return getDebugSceneContext()?.townPolitics?.('nobles', [sub, args.slice(1).join(' ') || null]) ?? 'Grand Strategy simulation is unavailable here (single player or private co-op, in the world).';
+    }
+    return getDebugSceneContext()?.townPolitics?.('nobles', ['gs', ...(args[0] != null ? [args[0]] : [])]) ?? 'Grand Strategy simulation is unavailable here (single player or private co-op, in the world).';
+  }
+);
+
+registerCommand(
+  'dilemma',
+  'Trigger an interactive CK3-style political dilemma modal (pauses sim clock until answered): dilemma [council|secret|guild]',
+  'dilemma [council|secret|guild]',
+  (args = []) => getDebugSceneContext()?.townPolitics?.('nobles', ['dilemma', args[0] ?? 'council']) ?? 'Political dilemma trigger is unavailable here (single player or private co-op, in the world).'
+);
+
+registerCommand(
+  'gsreload',
+  'Hot-reload Grand Strategy dilemma and balance JSON data at runtime: gsreload [optional inline JSON override]',
+  'gsreload [json]',
+  (args = []) => getDebugSceneContext()?.townPolitics?.('nobles', ['reload', args.join(' ') || null]) ?? 'Grand Strategy hot-reload is unavailable here.'
 );
 
 registerCommand(

@@ -17,6 +17,7 @@ import { ENCOUNTER_TABLES } from '../characters/encounterTables.js';
 import { encounterTable } from '../characters/encounterTableDoor.js'; // DEX3: the table a mod's write left, DFU's otherwise
 import { readPlayerGps } from '../world/playerGps.js'; // DEX3: the player's reading raises PlayerGPS's events
 import { dice100 } from '../combat/formulas.js'; // Dice100.SuccessRoll, one home
+import { getGrandStrategyMods } from './politics/grandStrategyBridge.js'; // Phase 3 Regional Control encounter scaling
 
 // AUDIT 24 (wave 23): this module used to carry its OWN copy of the
 // 45x20 table, character for character identical to the generated one
@@ -259,6 +260,7 @@ function intermittentEnemySpawnOnce(ctx, rolls) {
   // LIVED1: the cadence above is the minute the player lives (their own clock online); night and day are the SKY's -
   // `skyMinutes`, the world's clock, when the host hands it (offline the one clock, so the minute itself).
   const timeOfDay = (((Number.isFinite(ctx.skyMinutes) ? ctx.skyMinutes : ctx.gameMinutes) % 1440) + 1440) % 1440;
+  const gs = Number.isInteger(ctx.regionIndex) ? getGrandStrategyMods(ctx.regionIndex) : null;
   if (!ctx.inside) {
     if (ctx.inLocationRect) {
       if ((timeOfDay < 360 || timeOfDay > 1080) && rollLocationNight(rolls()) === 0) {
@@ -268,12 +270,22 @@ function intermittentEnemySpawnOnce(ctx, rolls) {
       return null;
     }
     const day = timeOfDay >= 360 && timeOfDay <= 1080;
-    if (day ? rollWildernessDay(rolls()) !== 0 : rollWildernessNight(rolls()) !== 0) return null;
+    const wildMult = gs ? gs.banditSpawnMult : 1;
+    const wildHit =
+      wildMult !== 1
+        ? Math.floor(rolls() * Math.max(6, Math.round((day ? 36 : 24) / wildMult))) === 0
+        : (day ? rollWildernessDay(rolls()) === 0 : rollWildernessNight(rolls()) === 0);
+    if (!wildHit) return null;
     const mobileType = chooseRandomEnemy({ ...ctx, isDay: day }, rolls);
     return mobileType === -1 ? null : { mobileType, ...SPAWNER_ARMS.wilderness };
   }
   if (ctx.inDungeon && ctx.isResting) {
-    if (rollDungeon(ctx.enemyAlertActive, rolls()) === 0) {
+    const dungMult = gs ? gs.dungeonThreatMult : 1;
+    const dungHit =
+      dungMult !== 1
+        ? (ctx.enemyAlertActive && Math.floor(rolls() * Math.max(8, Math.round(36 / dungMult))) === 0)
+        : rollDungeon(ctx.enemyAlertActive, rolls()) === 0;
+    if (dungHit) {
       const mobileType = chooseRandomEnemy(ctx, rolls);
       if (mobileType !== -1) return { mobileType, ...SPAWNER_ARMS.dungeonRest };
     }

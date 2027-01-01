@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "tradeRoutes": [
+    { "id": "df-betony", "from": 17, "to": 19, "volume": 80, "value": 45 },
+    { "id": "betony-sentinel", "from": 19, "to": 20, "volume": 75, "value": 42 },
+    { "id": "df-sentinel", "from": 17, "to": 20, "volume": 70, "value": 50 },
+    { "id": "df-wayrest", "from": 17, "to": 23, "volume": 85, "value": 58 },
+    { "id": "wayrest-sentinel", "from": 23, "to": 20, "volume": 80, "value": 54 },
+    { "id": "betony-wayrest", "from": 19, "to": 23, "volume": 65, "value": 38 }
+  ]
+}

@@ -67,6 +67,7 @@ import { racialSuppressCrime } from './lycanthropy.js';
 import { liveStat } from './statMods.js'; // DaggerfallStats.GetLiveStatValue (:155-164)
 import { getCourtReputationBias } from './living/reputationConsequences.js';
 import { getRegionalEdictBountyMultiplier } from './apotheosis/apotheosisEdictBounty.js';
+import { getGrandStrategyMods } from './politics/grandStrategyBridge.js';
 export function setCrimeCommitted(entity, crime) {
   entity.crimeCommitted = racialSuppressCrime(entity) ? 0 : crime;
   return entity.crimeCommitted;
@@ -285,7 +286,9 @@ export function setCrimeRepFactor(fn) {
  *  and was doubled for standing there (and never given back: no court tries it). */
 export function lowerRepForCrime(player, regionIndex, crime, { curfew = false } = {}) {
   const f = curfew ? Math.max(1, Math.trunc(Number(_crimeFactor()) || 1)) : 1; // SEAT1d: a Curfew's doubled cost - the legal loss alone, the People's half as DFU's
-  changeLegalRep(player, regionIndex, -REPUTATION_LOSS_PER_CRIME[crime] * f, { kind: 'crime', crime });
+  const gs = getGrandStrategyMods(regionIndex);
+  const hostilityExtra = curfew && gs.guardHostilityBias > 0 ? Math.floor(gs.guardHostilityBias / 15) : 0;
+  changeLegalRep(player, regionIndex, -(REPUTATION_LOSS_PER_CRIME[crime] * f + hostilityExtra), { kind: 'crime', crime });
   // PlayerEntity.cs:2294-2298 - the region's People faction takes HALF
   // the legal loss, propagating out to its allies and enemies. The
   // negation sits OUTSIDE the division in DFU, `-(loss / 2)`, and the
@@ -517,6 +520,11 @@ export function startCourt(player, regionIndex, crime, { rolls = Math.random, df
   const edictMult = getRegionalEdictBountyMultiplier(player, regionIndex);
   if (edictMult !== 1.0) {
     fine = Math.max(0, Math.round(fine * edictMult));
+  }
+  // Phase 2/3 CK3 Politics: ruler opinion, dread, and active wars scale court bounty fines
+  const gsBountyMult = getGrandStrategyMods(regionIndex).bountyPenaltyMult;
+  if (gsBountyMult !== 1) {
+    fine = Math.max(0, Math.round(fine * gsBountyMult));
   }
   // AUDIT 26 F178: the fine clamp is GetGoldAmount - coins PLUS
   // letters (DaggerfallCourtWindow.cs:169) - and the payment spends

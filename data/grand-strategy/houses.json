@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "houses": [
+    { "id": "H9", "region": 9, "name": "House Direnni", "motto": "By Tower and Star", "color": "#5d7ba6", "prestige": 320 },
+    { "id": "H17", "region": 17, "name": "House Gothryd", "motto": "Vengeance and Crown", "color": "#2d5f9a", "prestige": 360 },
+    { "id": "H19", "region": 19, "name": "House Bridwell", "motto": "Stone Above the Waves", "color": "#4f8072", "prestige": 180 },
+    { "id": "H20", "region": 20, "name": "House Akorithi", "motto": "Blade of the Sun", "color": "#b88424", "prestige": 350 },
+    { "id": "H21", "region": 21, "name": "House Mynisera", "motto": "Watch the High Road", "color": "#7b6399", "prestige": 210 },
+    { "id": "H22", "region": 22, "name": "House Shrike", "motto": "Swift From the Dunes", "color": "#a85d32", "prestige": 190 },
+    { "id": "H23", "region": 23, "name": "House Woodborne", "motto": "Gold Opens Every Gate", "color": "#7d3145", "prestige": 340 },
+    { "id": "H26", "region": 26, "name": "Clan Gortwog", "motto": "Iron Never Bends", "color": "#3e6e42", "prestige": 260 }
+  ]
+}

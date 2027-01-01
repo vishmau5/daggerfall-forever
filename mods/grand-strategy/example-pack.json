@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "iliac-golden-age",
+  "name": "Iliac Bay: Golden Age (Example Mod)",
+  "factions": [
+    {
+      "id": "daggerfall",
+      "startingGold": 1100,
+      "modifiers": {
+        "tradeBonus": 0.35
+      }
+    }
+  ],
+  "tradeRoutes": [
+    {
+      "id": "df-wayrest",
+      "volume": 95,
+      "value": 72
+    }
+  ]
+}

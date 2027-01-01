@@ -1762,7 +1762,7 @@ export function createTownPolitics(o) {
       addRep(at, 1);
     },
     /** What the counters here ask, against Daggerfall's price. */
-    prices: () => (o.on() && at && place(at) ? L.priceFactor(laws(at), rep(at)) * getTownSupplyPriceFactor(at) * (annals?.price(at) ?? 1) : 1),
+    prices: () => (o.on() && at && place(at) ? L.priceFactor(laws(at), rep(at)) * getTownSupplyPriceFactor(at) * (annals?.price(at) ?? 1) * realm.grandStrategyMods(place(at).region).shopPriceMult : 1),
     /** What a settlement is to the player, for the maps: 'mine', 'ally', 'enemy', 'hostile', 'neutral'; null for no settlement. */
     stance: (/** @type {number} */ px, /** @type {number} */ py) => { const k = `${px},${py}`; return o.on() && place(k) ? (isWild(k) ? 'wild' : dip.stance(k)) : null; },
     words: () => ({ ...dip.words(), wild: t('dff.town.lgWild', 'lawless') }),

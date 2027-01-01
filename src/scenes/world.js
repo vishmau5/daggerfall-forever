@@ -613,6 +613,7 @@ import { seekWorksLand } from './townWorksHost.js';
 import { offlineStoreCount, spendOfflineStore } from '../systems/offlineProfessions.js';
 import { LOGS as TOWN_LOGS, METALS as TOWN_METALS, ORES as TOWN_ORES } from '../net/professionLaw.js';
 import { setTownPrices } from '../systems/politics/townPrices.js';
+import { getGrandStrategyMods, setCurrentPoliticsRegionProvider, setGrandStrategyModsProvider } from '../systems/politics/grandStrategyBridge.js';
 import { keptPlaces } from '../net/staffPlaces.js';
 import { registerPlayerKillListener } from '../systems/playerKills.js';
 import { lordOf } from '../systems/gear/lordship.js';
@@ -13810,8 +13811,8 @@ export async function bootWorld(canvas, renderer, params, status) {
     checkWitness: (victim, feet) => checkCrimeWitness(victim, feet),
     shake: (k) => betterAmbience.weaponKick(k),   // AUDIT TELL H6: my blow that staggers a watchman kicks the camera
     raidHere: () => raidDefendingHere() || invasionFightHere() || !!(cityEvents && dragonSky?.fightHere?.()),   // RAID-GUARDS: a raid on in this town spares its defenders every blow of the player's
-    guardScale: () => (wildHere() ? ZONE_WATCH_SCALE : 1),   // ZONE-WATCH (systems/wild/wildZone.js ZONE_WATCH_SCALE): the open zone's towns post their watch ten times as strong
-    levelBonus: () => seatEdicts.guardLevelBonus(Math.floor(skyMinutes())),   // SEAT1d: a Curfew's night watch - AUDIT SEATS-3 E1: the sky's night (TIME1), the one the town sees
+    guardScale: () => (wildHere() ? ZONE_WATCH_SCALE : getGrandStrategyMods(_questRegionIndex() ?? -1).guardStrengthMult),   // ZONE-WATCH + Phase 3 Fighters/Thieves Estates guard scaling
+    levelBonus: () => seatEdicts.guardLevelBonus(Math.floor(skyMinutes())) + Math.max(0, Math.floor(getGrandStrategyMods(_questRegionIndex() ?? -1).guardHostilityBias / 15)),   // SEAT1d + CK3 ruler hostility/dread/war guard boost
     fightHere: () => fightNear([...cityGuards.guards, ...exteriorFoes.foes], player.pos),   // PROTECT-FIGHT: under the protection, a fight spares the street's walkers - AUDIT FB1025i D3: a fight near me, a peer's foes too (encounters.js fightNear)
     oneVoice: () => livingWorldOn(), windowUp: () => townTalk.overlayActive,   // HALT-ONE: the living watch calls as one, and nobody under a window (cityGuards.js)
     viewYaw: () => cam.yaw,   // WATCH-LEAVES: a defender walking off goes behind the view the street's walkers come and go behind (population.update's yaw)
@@ -19803,6 +19804,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     return createTravelMapWindow({
       maps, mapDict, woods,
       apotheosisInfluence: () => buildApotheosisMapSnapshot(playerEntity),
+      politicalMapData: (mode) => townPolitics?.realm?.politicalMapData?.(mode) ?? null,
       hotspotMapState: () => buildHotspotMapState(),
       roads: () => terrainGen.roads(),   // ROADS 7: the map draws the network
       tamrielPlacesIn: tamrielLand ? (x0, y0, x1, y1) => knownPastBayIn(x0, y0, x1, y1) : null,   // TESA13: the countryside and the lairs past the Bay, in the view - TESA15: the ones the roads' regions laid - AUDIT TAMRIEL-WIDE D2: the known ones
@@ -27160,6 +27162,8 @@ export async function bootWorld(canvas, renderer, params, status) {
     rect: () => { const q = playerTravelPixel(); if (!_musicLoc?.exterior?.exteriorData) return null; const r = locationWorldRect(_musicLoc, q.x, q.y), a = campFromNatives([r.minX, 0, r.minZ]), b = campFromNatives([r.maxX, 0, r.maxZ]);
       return { x0: Math.min(a[0], b[0]), x1: Math.max(a[0], b[0]), z0: Math.min(a[2], b[2]), z1: Math.max(a[2], b[2]) }; } } : null); setTownRiders(townPolitics ? townPolitics.riders : null);
   setTownPrices(townPolitics ? townPolitics.prices : null);
+  setGrandStrategyModsProvider(townPolitics ? (r) => townPolitics.realm.grandStrategyMods(r) : null);
+  setCurrentPoliticsRegionProvider(townPolitics ? () => (_questRegionIndex() ?? -1) : null);
   let pcPlay = null;
   const townHud = townPolitics ? createTownHud({ open: () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'TownHall' })), order: () => townPolitics?.nextOrder(), form: () => townPolitics?.nextForm() }) : null;
   // CREATOR (systems/creator/): the player's own buildings, people and followers - where the world is theirs, never on a public server

@@ -13897,3 +13897,25 @@ look.head,Baş
 look.hair,Saç
 look.title,Görünüşün
 look.done,Tamam
+politics.map.keyTitle,Siyaset
+politics.map.modeOff,Kapalı
+politics.map.modeRealm,Diyarlar
+politics.map.modeOpinion,Görüş
+politics.map.modeDread,Dehşet
+politics.map.modeFaction,Hizipler
+politics.map.btnTip,Siyasi harita katmanı: {mode} (Kapalı / Diyarlar / Görüş / Dehşet / Hizipler için K tuşuna basın)
+politics.map.legRealmPlayer,Egemen Toprakların
+politics.map.legRealmOther,Egemen Diyarlar (Haneye göre)
+politics.map.legOpHostile,Düşmanca (-100)
+politics.map.legOpNeutral,Tarafsız (0)
+politics.map.legOpFriendly,Dostça (+100)
+politics.map.legDreadLow,Düşük Dehşet (0)
+politics.map.legDreadHigh,Korkunç Dehşet (100)
+politics.map.legFacCalm,İstikrarlı Diyar
+politics.map.legFacBrewing,Büyüyen Hizip
+politics.map.legFacRising,Açık İsyan
+politics.map.hoverRealm,Diyar: {house}
+politics.map.hoverOpinion,Hükümdar Görüşü: {n}
+politics.map.hoverDread,Hükümdar Dehşeti: {n}/100
+politics.map.hoverRising,Hizip İsyanı Sürüyor (%{n} güç)
+politics.map.hoverFaction,Hizip Gücü: %{n}

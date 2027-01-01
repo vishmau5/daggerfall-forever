@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "bookmarks": [
+    {
+      "id": "3E405",
+      "name": "3E 405: The Imperial Agent",
+      "year": 405,
+      "description": "Balanced Iliac Bay baseline. King Lysandus's shade haunts Daggerfall while the great houses maneuver for supremacy.",
+      "numidiumTension": 0,
+      "crisisSpeed": 1.0,
+      "aiAggression": 1.0
+    },
+    {
+      "id": "3E417",
+      "name": "3E 417: Eve of the Warp",
+      "year": 417,
+      "description": "High tension on the brink of the Miracle of Peace. The Numidium Crisis is already awakening and old rivalries burn hot.",
+      "numidiumTension": 35,
+      "crisisSpeed": 1.75,
+      "aiAggression": 1.35
+    }
+  ],
+  "factions": [
+    {
+      "id": "daggerfall",
+      "name": "Kingdom of Daggerfall",
+      "houseId": "H17",
+      "houseName": "House Gothryd",
+      "rulerName": "King Gothryd",
+      "region": 17,
+      "difficulty": "Normal",
+      "heraldryColor": "#2d5f9a",
+      "crest": "Blue Dragon",
+      "summary": "Prosperous coastal trade hub favored by the Mages Guild, yet haunted by King Lysandus's restless ghost.",
+      "startingGold": 750,
+      "startingDread": 15,
+      "startingAE": 0,
+      "modifiers": {
+        "tradeBonus": 0.25,
+        "magesLoyalty": 75,
+        "controlPenalty": -12,
+        "lysandusHaunting": true
+      },
+      "highlights": [
+        "+25% Coastal Trade Revenue",
+        "Mages Guild Favor (75 Loyalty)",
+        "Lysandus's Ghost (-12 Regional Control)"
+      ]
+    },
+    {
+      "id": "wayrest",
+      "name": "Kingdom of Wayrest",
+      "houseId": "H23",
+      "houseName": "House Woodborne",
+      "rulerName": "King Eadwyre",
+      "region": 23,
+      "difficulty": "Hard",
+      "heraldryColor": "#7d3145",
+      "crest": "Crimson Rose",
+      "summary": "A court of daggers and whispers. Commands elite Spymasters and secret hooks, but trusted by no neighbor.",
+      "startingGold": 650,
+      "startingDread": 30,
+      "startingAE": 10,
+      "modifiers": {
+        "intrigueBonus": 5,
+        "startingHooks": 2,
+        "neighborOpinion": -20
+      },
+      "highlights": [
+        "+5 Intrigue & Spymaster Edge",
+        "Starts with 2 Secret Hooks",
+        "-20 Neighbor Trust Penalty"
+      ]
+    },
+    {
+      "id": "sentinel",
+      "name": "Kingdom of Sentinel",
+      "houseId": "H20",
+      "houseName": "House Akorithi",
+      "rulerName": "King Camaron",
+      "region": 20,
+      "difficulty": "Normal",
+      "heraldryColor": "#b88424",
+      "crest": "Golden Sun",
+      "summary": "Proud Crown Redguard martial power with strong naval control across the southern bay and fierce enmity toward Orsinium.",
+      "startingGold": 700,
+      "startingDread": 20,
+      "startingAE": 5,
+      "modifiers": {
+        "martialBonus": 5,
+        "levyBonus": 0.25,
+        "navalControl": 90,
+        "orsiniumHostility": -50
+      },
+      "highlights": [
+        "+5 Martial & +25% Levy Size",
+        "Strong Naval Control (90/100)",
+        "Hostile to Orsinium (-50 Opinion)"
+      ]
+    },
+    {
+      "id": "orsinium",
+      "name": "Orsinium",
+      "houseId": "H26",
+      "houseName": "Clan Gortwog",
+      "rulerName": "Gortwog gro-Nagorm",
+      "region": 26,
+      "difficulty": "Very Hard",
+      "heraldryColor": "#3e6e42",
+      "crest": "Iron Tusk",
+      "summary": "Forged in Wrothgar's mountains. Inspires high Dread and fields cheap levies, but begins isolated with high Aggressive Expansion.",
+      "startingGold": 480,
+      "startingDread": 65,
+      "startingAE": 38,
+      "modifiers": {
+        "levyUpkeepMult": 0.65,
+        "noInitialAlliances": true,
+        "martialBonus": 4
+      },
+      "highlights": [
+        "65 Starting Dread",
+        "-35% Levy Upkeep Cost",
+        "38 Starting AE & No Initial Alliances"
+      ]
+    },
+    {
+      "id": "adventurer",
+      "name": "Landless Adventurer",
+      "houseId": null,
+      "houseName": "Unlanded",
+      "rulerName": "The Imperial Agent",
+      "region": 17,
+      "difficulty": "Sandbox",
+      "heraldryColor": "#6e6559",
+      "crest": "Compass Rose",
+      "summary": "Begin with zero titles. Take mercenary contracts, uncover secrets to earn Hooks, and carve out your own barony.",
+      "startingGold": 250,
+      "startingDread": 0,
+      "startingAE": 0,
+      "modifiers": {
+        "landless": true,
+        "mercenaryContractBonus": 0.3,
+        "canClaimBarony": true
+      },
+      "highlights": [
+        "0 Starting Titles (True Sandbox)",
+        "+30% Mercenary Contract Payouts",
+        "Earn Hooks & Claim a Barony Later"
+      ]
+    }
+  ]
+}

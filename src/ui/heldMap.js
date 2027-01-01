@@ -256,6 +256,19 @@ import {
   apotheosisMapCultLegend,
   formatRegionInfluenceLine,
 } from './apotheosisMapOverlay.js';
+import {
+  nextPoliticalMapMode,
+  syncBayPoliticalLayer,
+  blitBayPoliticalLayer,
+  syncContinentPoliticalLayer,
+  blitContinentPoliticalLayer,
+  paintContinentPoliticalFallback,
+  politicalMapModeLabel,
+  politicalMapKeyTitle,
+  politicalMapButtonTip,
+  politicalMapLegendEntries,
+  formatRegionPoliticalLine,
+} from './politicalMapOverlay.js';
 import { paintRiskHotspotsOverlay } from './riskHotspotsMapOverlay.js';
 import { riskHotspotsMode } from '../systems/riskHotspots.js';
 
@@ -774,12 +787,18 @@ export class HeldMapWindow {
     this._washLayer = null;
     this._washCanvas = null;
     this._apoMapMode = 'off';
+    this._polMapMode = 'off';
     this._hotspotLayerOn = true;
     this._apoSnap = null;
     this._apoBayCanvas = null;
     this._apoBayLayer = null;
     this._apoContCanvas = null;
     this._apoContLayer = null;
+    this._polData = null;
+    this._polBayCanvas = null;
+    this._polBayLayer = null;
+    this._polContCanvas = null;
+    this._polContLayer = null;
     this._pois = [];   // POI-2: the approved POIs' marks - the host's `pois`, read on the same poll
     this._poisKey = '';
     this._seaSites = [];
@@ -976,6 +995,20 @@ export class HeldMapWindow {
       && (!this._sheets || this._sheet === this._sheets.get('world'))
     ) {
       if (this._cycleApotheosisMapMode()) {
+        e?.preventDefault?.();
+        return;
+      }
+    }
+    if (
+      code === 'KeyK'
+      && !this._panel
+      && !this._panelState?.confirm
+      && !this._top
+      && !this._info
+      && !this._zoneMap
+      && (!this._sheets || this._sheet === this._sheets.get('world'))
+    ) {
+      if (this._cyclePoliticalMapMode()) {
         e?.preventDefault?.();
         return;
       }
@@ -1419,10 +1452,11 @@ export class HeldMapWindow {
       // AUDIT FB1031 W2: the kept layer's key is the marks' and the witnessed ground's read - the marks' bake reads its own
       staticKey: () => {
         const apoSig = this._apoMapMode !== 'off' ? (this._readApotheosisSnap()?.sig ?? '') : '';
+        const polSig = this._polMapMode !== 'off' ? (this._readPoliticalData()?.sig ?? '') : '';
         const hsSig = !this._zoneLaws() && this._hotspotLayerOn && riskHotspotsMode() !== 'off'
           ? (this.deps.hotspotMapState?.()?.sig ?? '')
           : '';
-        return `${sheet.marksKey()}|${this._witnessKey}|${this._apoMapMode}|${apoSig}|${this._hotspotLayerOn ? 1 : 0}|${hsSig}`;
+        return `${sheet.marksKey()}|${this._witnessKey}|${this._apoMapMode}|${apoSig}|${this._polMapMode}|${polSig}|${this._hotspotLayerOn ? 1 : 0}|${hsSig}`;
       },
       marksKey: () => [
         this._marksVersion, this._portsShown() ? 1 : 0, this.markedMapId,
@@ -1511,6 +1545,7 @@ export class HeldMapWindow {
           // on the zone map whatever the switch - the zone is Cyrodiil's, on the continent
           if (continentOn) paintTamrielInk(ctx, env.view, ink, { ...tamOpts, part: 'under' });
           this._paintApotheosisWash(ctx, env, continentOn);
+          this._paintPoliticalWash(ctx, env, continentOn);
         };
         const paintOver = (ctx) => {
           // WILD1 (the owner: "the high risk area is marked with a highquality fog of war on the world map and red lines
@@ -2681,6 +2716,7 @@ export class HeldMapWindow {
       ...WAYPOINT_KINDS.map((k) => `${wpShown[k] ? 1 : 0}:${wpAll.filter((w) => w.kind === k).length}`), this.deps.wildMask?.() ? 1 : 0, this._zoneLaws() ? 1 : 0,
       (this._zoneLaws() && this.deps.witnessed?.open?.()) ? 1 : 0, this.filters.witnessed ? 1 : 0,
       this._apoMapMode, this._apoMapMode !== 'off' ? (this._readApotheosisSnap()?.sig ?? '') : '',
+      this._polMapMode, this._polMapMode !== 'off' ? (this._readPoliticalData()?.sig ?? '') : '',
       !this._zoneLaws() ? riskHotspotsMode() : '', this._hotspotLayerOn ? 1 : 0,
       (!this._zoneLaws() && riskHotspotsMode() !== 'off') ? (this.deps.hotspotMapState?.()?.sig ?? '') : ''].join('|');   // OW-WHO: and the players' row; WAYPOINTS: and theirs; WILD1: and the open zone's; AUDIT TESA II M5: and whether its laws hold; WITNESS-MAP: and the witnessed ground's switch; APOTHEOSIS 4.3: Faith overlay mode & snap; Wave 4C: Risk Hotspots
     if (sig === this._keySig) return;
@@ -2807,6 +2843,24 @@ export class HeldMapWindow {
       box.append(row);
     }
     this._renderApotheosisLegend(apoSnap);
+    // PHASE 2.5: Political Map Modes (Realm / Opinion / Dread / Factions) toggle (`K`)
+    const polAvail = this._readPoliticalData(this._polMapMode === 'off' ? 'realm' : this._polMapMode);
+    if (polAvail) {
+      const row = el('div', 'hmkeyrow');
+      row.append(el('span', 'hmkeywho', politicalMapKeyTitle()));
+      const btns = el('div', 'hmkeykinds');
+      const on = this._polMapMode !== 'off';
+      const b = el('button', `act hmkeyflt${on ? ' on' : ''}`, `${politicalMapModeLabel(this._polMapMode)} (K)`);
+      b.type = 'button'; b.tabIndex = -1;
+      b.onpointerdown = (ev) => ev.preventDefault?.();
+      b.dataset.filter = 'politics';
+      b.title = politicalMapButtonTip(this._polMapMode);
+      b.setAttribute?.('aria-pressed', on ? 'true' : 'false');
+      b.onclick = () => { if (this._top || this._info || this._phase !== 'map') return; this._cyclePoliticalMapMode(); };
+      btns.append(b);
+      row.append(btns);
+      box.append(row);
+    }
     // Wave 4C: Risk Hotspots toggle (`R`) in offline single-player
     if (!this._zoneLaws() && riskHotspotsMode() !== 'off') {
       const row = el('div', 'hmkeyrow');
@@ -2887,6 +2941,28 @@ export class HeldMapWindow {
   _cycleApotheosisMapMode() {
     if (!this._readApotheosisSnap()) return false;
     this._apoMapMode = nextApotheosisMapMode(this._apoMapMode);
+    if (this._apoMapMode !== 'off') this._polMapMode = 'off';
+    this._staticKey = '';
+    this._sheetLayersKey = '';
+    this._keySig = '';
+    this._dirty = true;
+    this._renderKey();
+    this._renderApotheosisLegend();
+    return true;
+  }
+
+  _readPoliticalData(modeOverride = undefined) {
+    const mode = modeOverride ?? this._polMapMode;
+    const data = this.deps.politicalMapData?.(mode) ?? null;
+    if (modeOverride === undefined) this._polData = data;
+    return data;
+  }
+
+  _cyclePoliticalMapMode() {
+    const next = nextPoliticalMapMode(this._polMapMode);
+    if (next !== 'off' && !this._readPoliticalData(next)) return false;
+    this._polMapMode = next;
+    if (this._polMapMode !== 'off') this._apoMapMode = 'off';
     this._staticKey = '';
     this._sheetLayersKey = '';
     this._keySig = '';
@@ -2899,8 +2975,32 @@ export class HeldMapWindow {
   _renderApotheosisLegend(snapOverride = undefined) {
     const leg = this._chrome?.apoLegend;
     if (!leg) return;
-    const snap = snapOverride !== undefined ? snapOverride : this._readApotheosisSnap();
     const onWorld = !this._slot?.live || this._slot.live === 'world';
+    if (this._polMapMode !== 'off' && onWorld && !this._zoneMap) {
+      const polData = this._readPoliticalData();
+      if (!polData) {
+        leg.classList.toggle('open', false);
+        leg.style.display = 'none';
+        return;
+      }
+      if (typeof leg.replaceChildren === 'function') leg.replaceChildren(); else leg.innerHTML = '';
+      const head = el('div', 'hmapoleg-head');
+      head.append(el('span', 'hmapoleg-title', `${politicalMapKeyTitle()}: ${politicalMapModeLabel(this._polMapMode)}`));
+      leg.append(head);
+      const grid = el('div', 'hmapoleg-grid cult');
+      for (const entry of politicalMapLegendEntries(this._polMapMode)) {
+        const item = el('div', 'hmapoleg-item');
+        const sw = el('span', 'hmapoleg-sw');
+        sw.style.background = entry.colorCss;
+        item.append(sw, el('span', 'hmapoleg-name', entry.label));
+        grid.append(item);
+      }
+      leg.append(grid);
+      leg.classList.toggle('open', true);
+      leg.style.display = '';
+      return;
+    }
+    const snap = snapOverride !== undefined ? snapOverride : this._readApotheosisSnap();
     if (!snap || this._apoMapMode === 'off' || !onWorld || this._zoneMap) {
       leg.classList.toggle('open', false);
       leg.style.display = 'none';
@@ -2975,6 +3075,42 @@ export class HeldMapWindow {
     ctx.restore();
   }
 
+  _paintPoliticalWash(ctx, env, continentOn) {
+    if (this._polMapMode === 'off') return;
+    const data = this._readPoliticalData();
+    if (!data || typeof document === 'undefined') return;
+    this._polBayCanvas ??= document.createElement('canvas');
+    this._polBayLayer = syncBayPoliticalLayer(
+      this._polBayLayer,
+      data,
+      this._polMapMode,
+      this.deps.maps,
+      this._polBayCanvas,
+    );
+    ctx.save();
+    ctx.setTransform(env.dpr, 0, 0, env.dpr, 0, 0);
+    if (this._polBayLayer) {
+      blitBayPoliticalLayer(ctx, this._polBayLayer, env.view);
+    }
+    if (continentOn && viewLeavesBay(env.view, env.paperW, env.paperH)) {
+      const trace = tamrielTrace?.() ?? null;
+      if (trace) {
+        this._polContCanvas ??= document.createElement('canvas');
+        this._polContLayer = syncContinentPoliticalLayer(
+          this._polContLayer,
+          data,
+          this._polMapMode,
+          trace,
+          this._polContCanvas,
+        );
+        if (this._polContLayer) blitContinentPoliticalLayer(ctx, this._polContLayer, env.view);
+      } else {
+        paintContinentPoliticalFallback(ctx, env.view, data, this._polMapMode);
+      }
+    }
+    ctx.restore();
+  }
+
   /** AUDIT FB1031 II T1: the wash's bitmap (up to 9 MB at 4K) and its kept image go with the sheet and the window; the
    *  read is forgotten too, so a sheet mounted again builds its wash afresh. */
   _dropWash() {
@@ -2983,6 +3119,10 @@ export class HeldMapWindow {
     if (this._apoBayCanvas) { this._apoBayCanvas.width = 0; this._apoBayCanvas.height = 0; }
     if (this._apoContCanvas) { this._apoContCanvas.width = 0; this._apoContCanvas.height = 0; }
     this._apoBayCanvas = null; this._apoBayLayer = null;
+    if (this._polBayCanvas) { this._polBayCanvas.width = 0; this._polBayCanvas.height = 0; }
+    if (this._polContCanvas) { this._polContCanvas.width = 0; this._polContCanvas.height = 0; }
+    this._polBayCanvas = null; this._polBayLayer = null;
+    this._polContCanvas = null; this._polContLayer = null;
     this._apoContCanvas = null; this._apoContLayer = null;
     this._apoSnap = null;
   }
@@ -4599,6 +4739,10 @@ export class HeldMapWindow {
     const riskLine = regionValid ? getRegionRiskLine(region, { online: this._zoneLaws() }) : null;
     if (riskLine) crisisLines.unshift(riskLine);
     const apoPlayer = this.deps.playerEntity?.() ?? getActiveApotheosisPlayer?.() ?? null;
+    if (regionValid && this._polMapMode && this._polMapMode !== 'off') {
+      const pLine = formatRegionPoliticalLine(this._readPoliticalData(), region, this._polMapMode);
+      if (pLine) crisisLines.unshift(pLine);
+    }
     if (regionValid && this._apoMapMode && this._apoMapMode !== 'off') {
       const line = formatRegionInfluenceLine(this._readApotheosisSnap(), region, this._apoMapMode);
       if (line) crisisLines.unshift(line);

@@ -13897,3 +13897,25 @@ look.head,Fej
 look.hair,Haj
 look.title,A külsőd
 look.done,Kész
+politics.map.keyTitle,Politika
+politics.map.modeOff,Ki
+politics.map.modeRealm,Birodalmak
+politics.map.modeOpinion,Vélemény
+politics.map.modeDread,Rettegés
+politics.map.modeFaction,Frakciók
+politics.map.btnTip,Politikai térképréteg: {mode} (K billentyű: Ki / Birodalmak / Vélemény / Rettegés / Frakciók)
+politics.map.legRealmPlayer,Saját uralkodói földjeid
+politics.map.legRealmOther,Független birodalmak (ház szerint)
+politics.map.legOpHostile,Ellenséges (-100)
+politics.map.legOpNeutral,Semleges (0)
+politics.map.legOpFriendly,Barátságos (+100)
+politics.map.legDreadLow,Alacsony rettegés (0)
+politics.map.legDreadHigh,Rémisztő rettegés (100)
+politics.map.legFacCalm,Stabil birodalom
+politics.map.legFacBrewing,Erősödő frakció
+politics.map.legFacRising,Nyílt lázadás
+politics.map.hoverRealm,Birodalom: {house}
+politics.map.hoverOpinion,Uralkodó véleménye: {n}
+politics.map.hoverDread,Uralkodó rettegése: {n}/100
+politics.map.hoverRising,Aktív frakciólázadás ({n}% erő)
+politics.map.hoverFaction,Frakció ereje: {n}%

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "innovations": [
+    { "id": "siege_engines", "name": "Trebuchet & Siege Engines", "era": 1, "cultures": ["breton", "redguard", "orcish", "imperial"], "effect": { "siegeBonus": 0.35 } },
+    { "id": "iliac_navigation", "name": "Iliac Naval Charts", "era": 1, "cultures": ["breton", "redguard", "imperial"], "effect": { "tradeMult": 0.25 } },
+    { "id": "mercenary_charters", "name": "Free Company Charters", "era": 1, "cultures": ["breton", "redguard", "orcish", "imperial"], "effect": { "mercCostMult": -0.25 } },
+    { "id": "wrothgar_forges", "name": "Orichalcum Forges", "era": 1, "cultures": ["orcish"], "effect": { "levyMult": 0.2, "siegeBonus": 0.2 } },
+    { "id": "primogeniture_law", "name": "Primogeniture Charter", "era": 2, "cultures": ["breton", "redguard", "imperial"], "effect": { "primogenitureUnlocked": true } },
+    { "id": "imperial_roads", "name": "Imperial Highway Network", "era": 2, "cultures": ["imperial", "breton", "redguard", "orcish"], "effect": { "taxMult": 0.15, "supplyBonus": 15 } }
+  ]
+}

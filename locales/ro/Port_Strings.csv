@@ -13897,3 +13897,25 @@ look.head,Cap
 look.hair,Păr
 look.title,Înfățișarea ta
 look.done,Gata
+politics.map.keyTitle,Politică
+politics.map.modeOff,Oprit
+politics.map.modeRealm,Regate
+politics.map.modeOpinion,Opinie
+politics.map.modeDread,Groază
+politics.map.modeFaction,Facțiuni
+politics.map.btnTip,Hartă politică: {mode} (Apasă K pentru Oprit / Regate / Opinie / Groază / Facțiuni)
+politics.map.legRealmPlayer,Pământurile tale suverane
+politics.map.legRealmOther,Regate suverane (după Casă)
+politics.map.legOpHostile,Ostil (-100)
+politics.map.legOpNeutral,Neutru (0)
+politics.map.legOpFriendly,Prietenos (+100)
+politics.map.legDreadLow,Groază scăzută (0)
+politics.map.legDreadHigh,Groază cumplită (100)
+politics.map.legFacCalm,Regat stabil
+politics.map.legFacBrewing,Facțiune în creștere
+politics.map.legFacRising,Răscoală deschisă
+politics.map.hoverRealm,Regat: {house}
+politics.map.hoverOpinion,Opinia conducătorului: {n}
+politics.map.hoverDread,Groaza conducătorului: {n}/100
+politics.map.hoverRising,Răscoală de facțiune activă ({n}% putere)
+politics.map.hoverFaction,Puterea facțiunii: {n}%

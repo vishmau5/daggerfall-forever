@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "artifacts": [
+    { "id": "chrysamere", "name": "Chrysamere, Paladin's Blade", "slot": "weapon", "rarity": "legendary", "bonuses": { "martial": 4, "prestige": 1.2, "dread": 6 } },
+    { "id": "volendrung", "name": "Volendrung, Hammer of Might", "slot": "weapon", "rarity": "daedric", "bonuses": { "martial": 5, "dread": 18, "prestige": 1.5 } },
+    { "id": "ebony_mail", "name": "Ebony Mail of Boethiah", "slot": "armor", "rarity": "daedric", "bonuses": { "martial": 3, "intrigue": 3, "dread": 12 } },
+    { "id": "skeleton_key", "name": "Skeleton Key of Nocturnal", "slot": "trinket", "rarity": "daedric", "bonuses": { "intrigue": 6, "stewardship": 2 } },
+    { "id": "oghma_infinium", "name": "Oghma Infinium", "slot": "tome", "rarity": "daedric", "bonuses": { "stewardship": 4, "intrigue": 3, "prestige": 1.4 } },
+    { "id": "signet_of_lysandus", "name": "Ancestral Signet of Lysandus", "slot": "regalia", "rarity": "masterwork", "bonuses": { "prestige": 1.0, "stewardship": 2, "martial": 1 } }
+  ]
+}

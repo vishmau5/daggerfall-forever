@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "buildings": [
+    { "id": "curtain_walls", "name": "Curtain Walls", "holdingTypes": ["castle", "city"], "maxLevel": 3, "cost": 180, "buildDays": 45, "bonuses": { "fortLevel": 2, "controlGain": 0.5 } },
+    { "id": "trade_port", "name": "Trade Port", "holdingTypes": ["city", "castle"], "maxLevel": 3, "cost": 220, "buildDays": 60, "bonuses": { "taxMult": 0.15, "supplyBonus": 10 } },
+    { "id": "granary", "name": "Granary", "holdingTypes": ["castle", "city", "temple"], "maxLevel": 3, "cost": 140, "buildDays": 35, "bonuses": { "supplyBonus": 20, "controlGain": 0.4 } },
+    { "id": "mages_conclave", "name": "Mages Conclave", "holdingTypes": ["temple", "city"], "maxLevel": 3, "cost": 260, "buildDays": 70, "bonuses": { "taxMult": 0.1, "controlGain": 0.6 } },
+    { "id": "barracks", "name": "Barracks", "holdingTypes": ["castle", "city"], "maxLevel": 3, "cost": 200, "buildDays": 50, "bonuses": { "levyMult": 0.18, "fortLevel": 1 } },
+    { "id": "guild_hall", "name": "Guild Hall", "holdingTypes": ["city", "temple"], "maxLevel": 3, "cost": 210, "buildDays": 55, "bonuses": { "taxMult": 0.14, "levyMult": 0.08 } }
+  ]
+}

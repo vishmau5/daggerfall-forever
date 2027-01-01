@@ -13897,3 +13897,25 @@ look.head,Κεφάλι
 look.hair,Μαλλιά
 look.title,Η εμφάνισή σου
 look.done,Έτοιμο
+politics.map.keyTitle,Πολιτική
+politics.map.modeOff,Κλειστό
+politics.map.modeRealm,Βασίλεια
+politics.map.modeOpinion,Γνώμη
+politics.map.modeDread,Τρόμος
+politics.map.modeFaction,Φατρίες
+politics.map.btnTip,Πολιτικός χάρτης: {mode} (Πάτησε K για εναλλαγή Κλειστό / Βασίλεια / Γνώμη / Τρόμος / Φατρίες)
+politics.map.legRealmPlayer,Οι κυρίαρχες γαίες σου
+politics.map.legRealmOther,Κυρίαρχα βασίλεια (ανά Οίκο)
+politics.map.legOpHostile,Εχθρικός (-100)
+politics.map.legOpNeutral,Ουδέτερος (0)
+politics.map.legOpFriendly,Φιλικός (+100)
+politics.map.legDreadLow,Χαμηλός τρόμος (0)
+politics.map.legDreadHigh,Τρομακτικός τρόμος (100)
+politics.map.legFacCalm,Σταθερό βασίλειο
+politics.map.legFacBrewing,Αναδυόμενη φατρία
+politics.map.legFacRising,Ανοιχτή εξέγερση
+politics.map.hoverRealm,Βασίλειο: {house}
+politics.map.hoverOpinion,Γνώμη ηγεμόνα: {n}
+politics.map.hoverDread,Τρόμος ηγεμόνα: {n}/100
+politics.map.hoverRising,Ενεργή εξέγερση φατρίας ({n}% ισχύς)
+politics.map.hoverFaction,Ισχύς φατρίας: {n}%

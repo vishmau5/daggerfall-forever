@@ -13897,3 +13897,25 @@ look.head,Testa
 look.hair,Capelli
 look.title,Il tuo aspetto
 look.done,Fatto
+politics.map.keyTitle,Politica
+politics.map.modeOff,Spento
+politics.map.modeRealm,Regni
+politics.map.modeOpinion,Opinione
+politics.map.modeDread,Terrore
+politics.map.modeFaction,Fazioni
+politics.map.btnTip,Mappa politica: {mode} (Premi K per cambiare Spento / Regni / Opinione / Terrore / Fazioni)
+politics.map.legRealmPlayer,Le tue terre sovrane
+politics.map.legRealmOther,Regni sovrani (per Casata)
+politics.map.legOpHostile,Ostile (-100)
+politics.map.legOpNeutral,Neutrale (0)
+politics.map.legOpFriendly,Amichevole (+100)
+politics.map.legDreadLow,Basso terrore (0)
+politics.map.legDreadHigh,Terrore assoluto (100)
+politics.map.legFacCalm,Regno stabile
+politics.map.legFacBrewing,Fazione in fermento
+politics.map.legFacRising,Rivolta aperta
+politics.map.hoverRealm,Regno: {house}
+politics.map.hoverOpinion,Opinione del sovrano: {n}
+politics.map.hoverDread,Terrore del sovrano: {n}/100
+politics.map.hoverRising,Rivolta di fazione attiva ({n}% forza)
+politics.map.hoverFaction,Forza della fazione: {n}%

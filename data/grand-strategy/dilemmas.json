@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "dilemmas": [
+    {
+      "id": "council_demand",
+      "title": "Council Demand",
+      "prompt": "{actor} demands the {role} seat on the realm council, threatening unrest if snubbed.",
+      "options": [
+        { "id": "grant", "label": "Grant the {role} seat (+15 Opinion, -5 Dread)" },
+        { "id": "refuse", "label": "Refuse their presumption (-25 Opinion, +10 Dread)" },
+        { "id": "bribe", "label": "Pacify them with 200 gold (+8 Opinion)" }
+      ]
+    },
+    {
+      "id": "spymaster_secret",
+      "title": "Spymaster Report",
+      "prompt": "Your Spymaster uncovered a secret ({secret}) held by {actor}. How do you act?",
+      "options": [
+        { "id": "blackmail", "label": "Blackmail them for a Hook (+8 Dread)" },
+        { "id": "expose", "label": "Expose the scandal publicly" },
+        { "id": "bury", "label": "Bury the evidence quietly (+20 Opinion)" }
+      ]
+    },
+    {
+      "id": "guild_ultimatum",
+      "title": "Guild Ultimatum",
+      "prompt": "The {estate} Estate threatens to withhold support unless their demands are heard.",
+      "options": [
+        { "id": "concede", "label": "Grant guild concessions (+18 Loyalty, +8 Influence)" },
+        { "id": "crackdown", "label": "Crack down with the watch (-18 Loyalty, -15 Influence, +12 Dread)" },
+        { "id": "negotiate", "label": "Broker a compromise charter (+8 Loyalty, +3 Control)" }
+      ]
+    }
+  ]
+}

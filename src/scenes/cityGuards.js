@@ -354,7 +354,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
       // ZONE-WATCH (2026-10-08, the owner: "Guards in the cities are 10x times as strong"): the zone's watch - its health
       // and every blow it lands (formulas.js calculateAttackDamage's damageScale) ten times
       if (mirror) mirrorOnto(entity, mirror);   // PVP-GUARDS: a hunter is the villain's mirror instead - never the zone's tenfold
-      else { const k = Number(guardScale?.() ?? 1); if (k > 1) { entity.maxHealth = Math.max(1, Math.round((entity.maxHealth || 1) * k)); entity.health = entity.maxHealth; entity.healthMult = (entity.healthMult ?? 1) * k; entity.damageScale = (Number.isFinite(entity.damageScale) && entity.damageScale > 0 ? entity.damageScale : 1) * k; entity.zoneWatch = true; } }
+      else { const k = Number(guardScale?.() ?? 1); if (Number.isFinite(k) && k > 0 && k !== 1) { entity.maxHealth = Math.max(1, Math.round((entity.maxHealth || 1) * k)); entity.health = entity.maxHealth; entity.healthMult = (entity.healthMult ?? 1) * k; entity.damageScale = (Number.isFinite(entity.damageScale) && entity.damageScale > 0 ? entity.damageScale : 1) * k; if (k >= 2) entity.zoneWatch = true; } }
       spawnEnemyLoot(entity, GUARD_MOBILE_TYPE, basics, playerEntity, { rolls: rand });
       const archive = basics.maleTexture;
       const tex = await getTexture(archive);

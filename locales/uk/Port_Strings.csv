@@ -13897,3 +13897,25 @@ look.head,Голова
 look.hair,Волосся
 look.title,Ваш вигляд
 look.done,Готово
+politics.map.keyTitle,Політика
+politics.map.modeOff,Вимк.
+politics.map.modeRealm,Володіння
+politics.map.modeOpinion,Думка
+politics.map.modeDread,Жах
+politics.map.modeFaction,Фракції
+politics.map.btnTip,Політична карта: {mode} (натисніть K: Вимк. / Володіння / Думка / Жах / Фракції)
+politics.map.legRealmPlayer,Ваші володіння
+politics.map.legRealmOther,Суверенні володіння (за домами)
+politics.map.legOpHostile,Ворожість (-100)
+politics.map.legOpNeutral,Нейтралітет (0)
+politics.map.legOpFriendly,Прихильність (+100)
+politics.map.legDreadLow,Низький жах (0)
+politics.map.legDreadHigh,Страшний жах (100)
+politics.map.legFacCalm,Спокійний край
+politics.map.legFacBrewing,Зростаюча фракція
+politics.map.legFacRising,Відкрите повстання
+politics.map.hoverRealm,Володіння: {house}
+politics.map.hoverOpinion,Думка правителя: {n}
+politics.map.hoverDread,Жах правителя: {n}/100
+politics.map.hoverRising,Триває повстання фракції ({n}% сили)
+politics.map.hoverFaction,Сила фракції: {n}%

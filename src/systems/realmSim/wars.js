@@ -1,65 +1,249 @@
 // @ts-check
-// THE REALM SIMULATION, WARS BETWEEN REGIONS (Daggerfall Ultimate): who marches, and by what right. Where the player is near, the game fights the war itself
-// and says who won; elsewhere it is decided by soldiers, captains and luck. Pure.
-import { dice, isPlayer } from './characters.js';
+// THE REALM SIMULATION, WARS BETWEEN REGIONS (Daggerfall Ultimate): who marches, defensive marriage alliances, War Score (battles, sieges, ticking),
+// War Exhaustion, and resolution into Enforced Demands, White Peace, or Surrender. Pure.
+import { alliesOf, areAllied } from './alliances.js';
+import { alive, dice, isPlayer } from './characters.js';
+import { councilBonuses } from './council.js';
 import { opinion, remember } from './opinions.js';
 import { pass } from './state.js';
+import { applyActionStress } from './stress.js';
 import { causeFor, dId, heldBy, index, levyOf, over, primary } from './titles.js';
 
-/** @typedef {import('./types.d.ts').RealmState} RealmState @typedef {import('./types.d.ts').Snapshot} Snapshot @typedef {import('./types.d.ts').Event} Event */
-export const WARS_MOST = 6, FAR_DAYS = 60, LOST_DAYS = 150, TRUCE_DAYS = 360 * 4;
+/** @typedef {import('./types.d.ts').RealmState} RealmState @typedef {import('./types.d.ts').Snapshot} Snapshot @typedef {import('./types.d.ts').Event} Event @typedef {import('./types.d.ts').War} War @typedef {import('./types.d.ts').WarOutcome} WarOutcome */
+export const WARS_MOST = 6, FAR_DAYS = 60, LOST_DAYS = 150, TRUCE_DAYS = 360 * 4, WAR_TICK_DAYS = 20, MAX_WAR_DAYS = 240;
+
 export const truce = (/** @type {RealmState} */ s, /** @type {number} */ a, /** @type {number} */ b) => (s.truces?.[`${Math.min(a, b)}-${Math.max(a, b)}`] ?? -1) > s.day;
 const regionsOf = (/** @type {RealmState} */ s, /** @type {string} */ id) => heldBy(s, id).filter((t) => t.tier === 'duchy').map((t) => t.region);
 const busy = (/** @type {RealmState} */ s, /** @type {Snapshot} */ snap, /** @type {number} */ r) => snap.busy.includes(r) || s.wars.some((w) => w.a === dId(r) || w.b === dId(r));
+
+/** Combined levy strength of a title plus any allied rulers on its side, scaled by Marshal bonus. */
+export function warStrength(/** @type {RealmState} */ s, /** @type {Snapshot} */ snap, /** @type {string} */ titleId, /** @type {string[]} */ allies = []) {
+  const holder = s.titles[titleId]?.holder;
+  let total = levyOf(s, snap.men, titleId) * (holder ? councilBonuses(s, holder).marshalLevyMult : 1);
+  for (const alId of allies) {
+    if (!alive(s.chars[alId])) continue;
+    const pt = primary(s, alId);
+    if (pt) total += levyOf(s, snap.men, pt.id) * 0.7;
+  }
+  return Math.max(1, total);
+}
+
 /** A ruler looks over the border. Answers whether they march. */
 export function consider(/** @type {RealmState} */ s, /** @type {Snapshot} */ snap, /** @type {string} */ id, /** @type {Event[]} */ out) {
-  const c = s.chars[id], rs = regionsOf(s, id); if (!c || !rs.length || s.wars.length >= WARS_MOST) return false;
-  const bold = (c.traits.includes(10) ? 30 : 0) + (c.traits.includes(0) ? 12 : 0) + (c.traits.includes(9) ? 12 : 0) - (c.traits.includes(11) ? 25 : 0) - (c.traits.includes(1) ? 20 : 0) - (c.traits.includes(8) ? 8 : 0);
+  const c = s.chars[id], rs = regionsOf(s, id);
+  if (!c || !rs.length || s.wars.length >= WARS_MOST) return false;
+  const aggr = Math.max(0.25, Math.min(2.5, Number(s.rules?.aiAggression ?? 1)));
+  // Anti-snowball balance: high AE or large realms pause expansion so no kingdom sweeps the Bay in year 2
+  const aeNow = s.ae?.[id] ?? 0;
+  const snowballPenalty = (rs.length >= 3 ? (rs.length - 2) * 14 : 0) + (aeNow >= 30 ? Math.round((aeNow - 25) * 0.6) : 0);
+  const bold = (c.traits.includes(10) ? 26 : 0) + (c.traits.includes(0) ? 10 : 0) + (c.traits.includes(9) ? 10 : 0) - (c.traits.includes(11) ? 25 : 0) - (c.traits.includes(1) ? 20 : 0) - (c.traits.includes(8) ? 8 : 0) - snowballPenalty;
   for (const r of rs) {
     if (busy(s, snap, r)) continue;
-    const mine = levyOf(s, snap.men, dId(r));
+    const mine = warStrength(s, snap, dId(r));
     for (const q of snap.beside[r] ?? []) {
-      const d = s.titles[dId(q)], foe = d?.holder; if (!d || !foe || foe === id || isPlayer(foe) || truce(s, r, q) || busy(s, snap, q) || over(s, dId(r), d.id) || over(s, d.id, dId(r)) || snap.bound.includes(`${Math.min(r, q)}-${Math.max(r, q)}`)) continue;
+      const d = s.titles[dId(q)], foe = d?.holder;
+      if (!d || !foe || foe === id || isPlayer(foe) || truce(s, r, q) || busy(s, snap, q) || over(s, dId(r), d.id) || over(s, d.id, dId(r)) || snap.bound.includes(`${Math.min(r, q)}-${Math.max(r, q)}`) || areAllied(s, id, foe)) continue;
       let cause = causeFor(s, id, foe)?.[0] ?? null;
-      const k = s.titles[dId(r)].liege; if (!cause && k && s.titles[k]?.holder === foe && opinion(s, id, foe) < -35) cause = /** @type {any} */ ('free');
+      const k = s.titles[dId(r)].liege;
+      if (!cause && k && s.titles[k]?.holder === foe && opinion(s, id, foe) < -35) cause = /** @type {any} */ ('free');
       if (!cause) continue;
-      const ratio = mine / Math.max(1, levyOf(s, snap.men, d.id)), want = 8 + bold + (ratio - 1) * 25 - opinion(s, id, foe) * 0.25;
-      if (ratio < 1.05 || dice(s, c.seed, q, 100) >= want) continue;
-      s.wars.push({ a: dId(r), b: d.id, cause, since: s.day, by: id }); remember(s, foe, id, 'war', -35);
-      out.push({ t: 'war', day: s.day, region: r, a: r, b: q, cause, by: c.seed, near: snap.near.includes(r) || snap.near.includes(q) });
+      // Call defensive allies (marriage alliances + any coalition against attacker)
+      const defAllies = collectDefensiveAllies(s, id, foe);
+      const theirPower = warStrength(s, snap, d.id, defAllies);
+      const ratio = mine / theirPower, want = (6 + bold + (ratio - 1) * 22 - opinion(s, id, foe) * 0.22) * aggr;
+      if (ratio < 1.12 || dice(s, c.seed, q, 100) >= want) continue;
+      const w = /** @type {War} */ ({
+        a: dId(r), b: d.id, cause, since: s.day, by: id,
+        score: 0, exhaustionA: 0, exhaustionB: 0, battles: 0, sieges: 0, ticking: 0,
+        ...(defAllies.length ? { alliesB: defAllies } : {}),
+        lastTick: s.day,
+      });
+      s.wars.push(w);
+      remember(s, foe, id, 'war', -35);
+      applyActionStress(s, c, 'declareWar', out);
+      for (const alId of defAllies) {
+        out.push({ t: 'allyCalled', day: s.day, region: q, warA: r, warB: q, ally: s.chars[alId]?.seed, defender: s.chars[foe]?.seed });
+      }
+      out.push({ t: 'war', day: s.day, region: r, a: r, b: q, cause, by: c.seed, allies: defAllies.length, near: snap.near.includes(r) || snap.near.includes(q) });
       return true;
     }
   }
   return false;
 }
-/** A war is over. What was fought for changes hands. */
-export function settle(/** @type {RealmState} */ s, /** @type {import('./types.d.ts').War} */ w, /** @type {'a'|'b'|null} */ won, /** @type {Event[]} */ out) {
+
+/** Collects defensive marriage allies and any active coalition members defending `defenderId` against `attackerId`. */
+export function collectDefensiveAllies(/** @type {RealmState} */ s, /** @type {string} */ attackerId, /** @type {string} */ defenderId) {
+  const set = new Set(alliesOf(s, defenderId).filter((x) => x !== attackerId && alive(s.chars[x])));
+  for (const co of s.coalitions ?? []) {
+    if (co.target === attackerId && co.members.includes(defenderId)) {
+      for (const m of co.members) if (m !== defenderId && m !== attackerId && alive(s.chars[m])) set.add(m);
+    }
+  }
+  return [...set];
+}
+
+/** A war is over. What was fought for changes hands (`outcome`: 'enforced' | 'white_peace' | 'surrender'). */
+export function settle(/** @type {RealmState} */ s, /** @type {War} */ w, /** @type {'a'|'b'|null} */ won, /** @type {Event[]} */ out, /** @type {WarOutcome|undefined} */ outcome = undefined) {
   s.wars = s.wars.filter((x) => x !== w);
-  const a = s.titles[w.a], b = s.titles[w.b], A = a?.holder, B = b?.holder; if (!a || !b || !A || !B) return;
+  const a = s.titles[w.a], b = s.titles[w.b], A = a?.holder, B = b?.holder;
+  if (!a || !b || !A || !B) return;
+  const resolvedOutcome = /** @type {WarOutcome} */ (outcome ?? (won === 'a' ? 'enforced' : won === 'b' ? 'surrender' : 'white_peace'));
   (s.truces ??= {})[`${Math.min(a.region, b.region)}-${Math.max(a.region, b.region)}`] = s.day + TRUCE_DAYS;
   for (const k of Object.keys(s.truces)) if (s.truces[k] <= s.day) delete s.truces[k];
   const seed = (/** @type {string} */ id) => s.chars[id]?.seed;
+
   if (won === 'a' && !isPlayer(A) && !isPlayer(B)) {
-    if (w.cause === 'dejure') { const k = heldBy(s, A).find((t) => t.id === b.deJure); if (k) { b.liege = k.id; remember(s, B, A, 'war', -10); } }
-    else if (w.cause === 'free') { a.liege = null; }
-    else if (!s.chars[B].kept) { pass(s, b, A, out); b.liege = primary(s, A)?.tier === 'kingdom' ? /** @type {any} */ (primary(s, A)).id : b.liege; b.claims.push({ by: B, kind: 'taken', since: s.day }); remember(s, B, A, 'seized', -70); }
-    else {   // one of the story's own is not put out of their seat: they pay, and the claim is bought off
-      const paid = Math.round(s.chars[B].gold / 2); s.chars[B].gold -= paid; s.chars[A].gold += paid;
+    if (w.cause === 'dejure') {
+      const k = heldBy(s, A).find((t) => t.id === b.deJure);
+      if (k) { b.liege = k.id; remember(s, B, A, 'war', -10); }
+    } else if (w.cause === 'free') {
+      a.liege = null;
+    } else if (!s.chars[B].kept) {
+      pass(s, b, A, out);
+      b.liege = primary(s, A)?.tier === 'kingdom' ? /** @type {any} */ (primary(s, A)).id : b.liege;
+      b.claims.push({ by: B, kind: 'taken', since: s.day });
+      remember(s, B, A, 'seized', -70);
+      applyActionStress(s, s.chars[B], 'lostTitle', out);
+    } else {
+      const paid = Math.round(s.chars[B].gold / 2);
+      s.chars[B].gold -= paid;
+      s.chars[A].gold += paid;
       for (const t of Object.values(s.titles)) if (t.region === b.region) t.claims = t.claims.filter((c) => c.by !== A);
       b.liege = heldBy(s, A).find((t) => t.tier === 'kingdom')?.id ?? b.liege;
     }
     s.chars[A].dread = Math.min(100, s.chars[A].dread + 8);
+    // Aggressive expansion gain for territorial conquest (Phase 3 hook, stored on s.ae)
+    if (w.cause === 'claim' || w.cause === 'dejure') {
+      const ae = (s.ae ??= {});
+      ae[A] = Math.min(100, (ae[A] ?? 0) + (w.cause === 'claim' ? 28 : 18));
+    }
+    // Control drop in conquered region
+    if (s.control && b.region >= 0) s.control[b.region] = Math.max(0, (s.control[b.region] ?? 80) - 25);
     index(s);
-  } else if (won === 'b' && !isPlayer(A)) for (const t of Object.values(s.titles)) if (t.region === b.region) t.claims = t.claims.filter((c) => c.by !== A);
-  out.push({ t: 'warSettled', day: s.day, region: b.region, a: a.region, b: b.region, cause: w.cause, won, by: seed(A), on: seed(B), ...(won === 'a' && w.cause !== 'dejure' && w.cause !== 'free' && s.chars[B]?.kept ? { paid: true } : {}) });
+  } else if (won === 'b' && !isPlayer(A)) {
+    for (const t of Object.values(s.titles)) if (t.region === b.region) t.claims = t.claims.filter((c) => c.by !== A);
+    if (!isPlayer(B) && s.chars[A] && s.chars[B]) {
+      const rep = Math.round(s.chars[A].gold * 0.25);
+      s.chars[A].gold -= rep;
+      s.chars[B].gold += rep;
+    }
+  }
+  out.push({
+    t: 'warSettled',
+    day: s.day,
+    region: b.region,
+    a: a.region,
+    b: b.region,
+    cause: w.cause,
+    won,
+    outcome: resolvedOutcome,
+    score: Math.round(w.score ?? 0),
+    exhaustionA: Math.round(w.exhaustionA ?? 0),
+    exhaustionB: Math.round(w.exhaustionB ?? 0),
+    by: seed(A),
+    on: seed(B),
+    ...(won === 'a' && w.cause !== 'dejure' && w.cause !== 'free' && s.chars[B]?.kept ? { paid: true } : {}),
+  });
 }
+
+/** Advances War Score (battles, sieges, ticking objective) and War Exhaustion for a war, resolving when thresholds hit. */
+export function advanceWar(/** @type {RealmState} */ s, /** @type {Snapshot} */ snap, /** @type {War} */ w, /** @type {Event[]} */ out) {
+  const ta = s.titles[w.a], tb = s.titles[w.b];
+  const A = ta?.holder ? s.chars[ta.holder] : null, B = tb?.holder ? s.chars[tb.holder] : null;
+  if (!ta || !tb || !A || !B || !alive(A) || !alive(B)) { settle(s, w, null, out, 'white_peace'); return true; }
+
+  w.score ??= 0;
+  w.exhaustionA ??= 0;
+  w.exhaustionB ??= 0;
+  w.battles ??= 0;
+  w.sieges ??= 0;
+  w.ticking ??= 0;
+
+  const strA = warStrength(s, snap, w.a, w.alliesA ?? []);
+  const strB = warStrength(s, snap, w.b, w.alliesB ?? []);
+  const skillEdge = ((A.skills.martial ?? 8) - (B.skills.martial ?? 8)) * 2 + (councilBonuses(s, A.id).courtMageArcaneEdge - councilBonuses(s, B.id).courtMageArcaneEdge);
+  const winOdds = Math.max(15, Math.min(85, 50 * (strA / Math.max(1, strB)) + skillEdge));
+
+  // 1. Battle roll
+  const battleRoll = dice(s, ta.region * 97 + tb.region + w.battles * 13, 0x3b1, 100);
+  const aWonBattle = battleRoll < winOdds;
+  const battleSwing = 14 + (dice(s, ta.region + w.battles, 0x3b2, 12));
+  w.score = Math.max(-100, Math.min(100, w.score + (aWonBattle ? battleSwing : -battleSwing)));
+  w.battles++;
+  w.exhaustionA = Math.min(100, w.exhaustionA + (aWonBattle ? 6 : 16));
+  w.exhaustionB = Math.min(100, w.exhaustionB + (aWonBattle ? 16 : 6));
+
+  // 2. Siege progress if one side holds battlefield momentum
+  if (Math.abs(w.score) >= 15) {
+    const siegeDir = w.score > 0 ? 1 : -1;
+    const siegeSwing = 12 + dice(s, tb.region + w.sieges, 0x3b3, 10);
+    w.score = Math.max(-100, Math.min(100, w.score + siegeDir * siegeSwing));
+    w.sieges++;
+    if (siegeDir > 0) w.exhaustionB = Math.min(100, w.exhaustionB + 10);
+    else w.exhaustionA = Math.min(100, w.exhaustionA + 10);
+    if (s.control) {
+      const hitReg = siegeDir > 0 ? tb.region : ta.region;
+      if (hitReg >= 0) s.control[hitReg] = Math.max(0, (s.control[hitReg] ?? 80) - 8);
+    }
+  }
+
+  // 3. Ticking warscore + base exhaustion
+  const tickDir = w.score > 0 ? 5 : w.score < 0 ? -5 : 0;
+  w.ticking += tickDir;
+  w.score = Math.max(-100, Math.min(100, w.score + tickDir));
+  w.exhaustionA = Math.min(100, w.exhaustionA + 4);
+  w.exhaustionB = Math.min(100, w.exhaustionB + 4);
+  w.lastTick = s.day;
+
+  // Resolution checks: decisive score first, then mutual exhaustion White Peace, then one-sided exhaustion collapse
+  const age = s.day - w.since;
+  if (w.score >= 100) {
+    settle(s, w, 'a', out, 'enforced');
+    return true;
+  }
+  if (w.score <= -100) {
+    settle(s, w, 'b', out, 'surrender');
+    return true;
+  }
+  if ((w.exhaustionA >= 75 && w.exhaustionB >= 75 && Math.abs(w.score) < 60) || (age >= MAX_WAR_DAYS && Math.abs(w.score) < 35)) {
+    settle(s, w, null, out, 'white_peace');
+    return true;
+  }
+  if (w.exhaustionB >= 100 && w.score >= 35) {
+    settle(s, w, 'a', out, 'enforced');
+    return true;
+  }
+  if (w.exhaustionA >= 100 && w.score <= -35) {
+    settle(s, w, 'b', out, 'surrender');
+    return true;
+  }
+  if (age >= MAX_WAR_DAYS) {
+    settle(s, w, w.score >= 0 ? 'a' : 'b', out, w.score >= 0 ? 'enforced' : 'surrender');
+    return true;
+  }
+  return false;
+}
+
 export function day(/** @type {RealmState} */ s, /** @type {Snapshot} */ snap, /** @type {Event[]} */ out) {
   for (const w of [...s.wars]) {
-    const ra = s.titles[w.a]?.region, rb = s.titles[w.b]?.region, age = s.day - w.since, played = snap.near.includes(ra) || snap.near.includes(rb);
-    if (played ? age < LOST_DAYS : age < FAR_DAYS) continue;
-    if (played) { s.wars = s.wars.filter((x) => x !== w); continue; }   // the game never said: nobody won
-    const A = s.chars[/** @type {string} */ (s.titles[w.a].holder)], B = s.chars[/** @type {string} */ (s.titles[w.b].holder)], n = levyOf(s, snap.men, w.a), m = levyOf(s, snap.men, w.b);
-    const odds = 50 * (n / Math.max(1, m)) + ((A?.skills.martial ?? 8) - (B?.skills.martial ?? 8)) * 2, roll = dice(s, ra * 97 + rb, 0x3a9, 100);
-    settle(s, w, roll < Math.min(80, odds) ? 'a' : roll > 90 ? null : 'b', out);
+    const ra = s.titles[w.a]?.region, rb = s.titles[w.b]?.region, age = s.day - w.since;
+    const played = snap.near.includes(ra) || snap.near.includes(rb);
+    if (played) {
+      if (age >= LOST_DAYS) s.wars = s.wars.filter((x) => x !== w);
+      continue;
+    }
+    const last = w.lastTick ?? w.since;
+    if (age >= FAR_DAYS && w.score === undefined) {
+      // Legacy Phase 1 war without score tracking: run one immediate resolution pass
+      advanceWar(s, snap, w, out);
+      if (s.wars.includes(w)) {
+        const won = (w.score ?? 0) > 10 ? 'a' : (w.score ?? 0) < -10 ? 'b' : null;
+        settle(s, w, won, out, won === 'a' ? 'enforced' : won === 'b' ? 'surrender' : 'white_peace');
+      }
+      continue;
+    }
+    if (s.day - last >= WAR_TICK_DAYS) {
+      advanceWar(s, snap, w, out);
+    }
   }
 }

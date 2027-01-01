@@ -13897,3 +13897,25 @@ look.head,Hode
 look.hair,Hår
 look.title,Utseendet ditt
 look.done,Ferdig
+politics.map.keyTitle,Politikk
+politics.map.modeOff,Av
+politics.map.modeRealm,Riker
+politics.map.modeOpinion,Mening
+politics.map.modeDread,Frykt
+politics.map.modeFaction,Fraksjoner
+politics.map.btnTip,Politisk kartlag: {mode} (Trykk K for å bytte Av / Riker / Mening / Frykt / Fraksjoner)
+politics.map.legRealmPlayer,Dine suverene land
+politics.map.legRealmOther,Suverene riker (etter hus)
+politics.map.legOpHostile,Fiendtlig (-100)
+politics.map.legOpNeutral,Nøytral (0)
+politics.map.legOpFriendly,Vennlig (+100)
+politics.map.legDreadLow,Lav frykt (0)
+politics.map.legDreadHigh,Skremmende frykt (100)
+politics.map.legFacCalm,Stabilt rike
+politics.map.legFacBrewing,Voksende fraksjon
+politics.map.legFacRising,Åpent opprør
+politics.map.hoverRealm,Rike: {house}
+politics.map.hoverOpinion,Herskerens mening: {n}
+politics.map.hoverDread,Herskerens frykt: {n}/100
+politics.map.hoverRising,Fraksjonsopprør pågår ({n}% styrke)
+politics.map.hoverFaction,Fraksjonsstyrke: {n}%

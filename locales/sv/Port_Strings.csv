@@ -13897,3 +13897,25 @@ look.head,Huvud
 look.hair,Hår
 look.title,Ditt utseende
 look.done,Klar
+politics.map.keyTitle,Politik
+politics.map.modeOff,Av
+politics.map.modeRealm,Riken
+politics.map.modeOpinion,Åsikt
+politics.map.modeDread,Skräck
+politics.map.modeFaction,Fraktioner
+politics.map.btnTip,Politiskt kartlager: {mode} (Tryck K för att växla Av / Riken / Åsikt / Skräck / Fraktioner)
+politics.map.legRealmPlayer,Dina suveräna länder
+politics.map.legRealmOther,Suveräna riken (per hus)
+politics.map.legOpHostile,Fientlig (-100)
+politics.map.legOpNeutral,Neutral (0)
+politics.map.legOpFriendly,Vänlig (+100)
+politics.map.legDreadLow,Låg skräck (0)
+politics.map.legDreadHigh,Förskräckande skräck (100)
+politics.map.legFacCalm,Stabilt rike
+politics.map.legFacBrewing,Växande fraktion
+politics.map.legFacRising,Öppet uppror
+politics.map.hoverRealm,Rike: {house}
+politics.map.hoverOpinion,Härskarens åsikt: {n}
+politics.map.hoverDread,Härskarens skräck: {n}/100
+politics.map.hoverRising,Fraktionsuppror pågår ({n}% styrka)
+politics.map.hoverFaction,Fraktionsstyrka: {n}%

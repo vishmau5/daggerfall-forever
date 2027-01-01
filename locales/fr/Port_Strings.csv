@@ -13897,3 +13897,25 @@ look.head,Tête
 look.hair,Cheveux
 look.title,Votre apparence
 look.done,Terminé
+politics.map.keyTitle,Politique
+politics.map.modeOff,Désactivé
+politics.map.modeRealm,Royaumes
+politics.map.modeOpinion,Opinion
+politics.map.modeDread,Effroi
+politics.map.modeFaction,Factions
+politics.map.btnTip,Carte politique : {mode} (Touche K pour alterner Désactivé / Royaumes / Opinion / Effroi / Factions)
+politics.map.legRealmPlayer,Vos terres souveraines
+politics.map.legRealmOther,Royaumes souverains (par Maison)
+politics.map.legOpHostile,Hostile (-100)
+politics.map.legOpNeutral,Neutre (0)
+politics.map.legOpFriendly,Amical (+100)
+politics.map.legDreadLow,Faible effroi (0)
+politics.map.legDreadHigh,Effroi terrifiant (100)
+politics.map.legFacCalm,Royaume stable
+politics.map.legFacBrewing,Faction montante
+politics.map.legFacRising,Révolte ouverte
+politics.map.hoverRealm,Royaume : {house}
+politics.map.hoverOpinion,Opinion du souverain : {n}
+politics.map.hoverDread,Effroi du souverain : {n}/100
+politics.map.hoverRising,Révolte de faction en cours ({n}% de force)
+politics.map.hoverFaction,Force de faction : {n}%

@@ -13897,3 +13897,25 @@ look.head,Pää
 look.hair,Hiukset
 look.title,Ulkonäkösi
 look.done,Valmis
+politics.map.keyTitle,Politiikka
+politics.map.modeOff,Pois
+politics.map.modeRealm,Valtakunnat
+politics.map.modeOpinion,Mielipide
+politics.map.modeDread,Kauhu
+politics.map.modeFaction,Ryhmittymät
+politics.map.btnTip,Poliittinen karttataso: {mode} (Paina K vaihtaaksesi Pois / Valtakunnat / Mielipide / Kauhu / Ryhmittymät)
+politics.map.legRealmPlayer,Omat hallintoalueesi
+politics.map.legRealmOther,Itsenäiset valtakunnat (suvuittain)
+politics.map.legOpHostile,Vihamielinen (-100)
+politics.map.legOpNeutral,Neutraali (0)
+politics.map.legOpFriendly,Ystävällinen (+100)
+politics.map.legDreadLow,Vähäinen kauhu (0)
+politics.map.legDreadHigh,Järkyttävä kauhu (100)
+politics.map.legFacCalm,Vakaa valtakunta
+politics.map.legFacBrewing,Kytevä ryhmittymä
+politics.map.legFacRising,Avoin kapina
+politics.map.hoverRealm,Valtakunta: {house}
+politics.map.hoverOpinion,Hallitsijan mielipide: {n}
+politics.map.hoverDread,Hallitsijan kauhu: {n}/100
+politics.map.hoverRising,Ryhmittymän kapina käynnissä ({n}% voima)
+politics.map.hoverFaction,Ryhmittymän voima: {n}%

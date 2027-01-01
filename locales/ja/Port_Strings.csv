@@ -13897,3 +13897,25 @@ look.head,頭
 look.hair,髪
 look.title,あなたの外見
 look.done,完了
+politics.map.keyTitle,政治
+politics.map.modeOff,オフ
+politics.map.modeRealm,領土
+politics.map.modeOpinion,好感度
+politics.map.modeDread,恐怖
+politics.map.modeFaction,派閥
+politics.map.btnTip,政治マップ表示：{mode}（Kキーで切替：オフ / 領土 / 好感度 / 恐怖 / 派閥）
+politics.map.legRealmPlayer,自国の主権領土
+politics.map.legRealmOther,独立領土（名家別）
+politics.map.legOpHostile,敵対 (-100)
+politics.map.legOpNeutral,中立 (0)
+politics.map.legOpFriendly,友好 (+100)
+politics.map.legDreadLow,低い恐怖 (0)
+politics.map.legDreadHigh,圧倒的な恐怖 (100)
+politics.map.legFacCalm,安定した領土
+politics.map.legFacBrewing,台頭する派閥
+politics.map.legFacRising,公然たる反乱
+politics.map.hoverRealm,領土：{house}
+politics.map.hoverOpinion,領主の好感度：{n}
+politics.map.hoverDread,領主の恐怖：{n}/100
+politics.map.hoverRising,派閥の反乱が発生中（勢力 {n}%）
+politics.map.hoverFaction,派閥勢力：{n}%

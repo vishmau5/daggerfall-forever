@@ -14,6 +14,7 @@ import { resolveLivingRoll, resolveLivingSurrender } from './livingRolls.js';
 import { REGION_NAMES } from '../../formats/mapsTables.js';
 import { getLocalizedRegionName } from '../textManager.js';
 import { LIVING_WORDS } from './livingWords.js';
+import { getGrandStrategyMods } from '../politics/grandStrategyBridge.js';
 
 export const TRAVEL_EVENT_TYPE = Object.freeze({
   PEACEFUL_CARAVAN: 'PEACEFUL_CARAVAN', // Friendly merchants, pilgrims, bards
@@ -190,7 +191,11 @@ export function evaluateTravelInterruption({
   const campMod = sleepModeInn ? 0 : 8;
   const paceMod = speedCautious ? 0 : 6;
 
+  const gsMods = !sailing && Number.isInteger(regionIndex) ? getGrandStrategyMods(regionIndex) : null;
   let netChance = Math.max(4, Math.min(65, baseDanger + tensionModifier + campMod + paceMod - luckReduction));
+  if (gsMods && gsMods.banditSpawnMult !== 1) {
+    netChance = Math.max(4, Math.min(75, Math.round(netChance * gsMods.banditSpawnMult)));
+  }
   const roadIntel = getActiveRoadIntelBuff(nowMinutes);
   if (roadIntel.active && !sailing) {
     const regionalExtra = roadIntel.regionIndex === regionIndex ? 5 : 0;
@@ -219,8 +224,9 @@ export function evaluateTravelInterruption({
   // Interruption occurs: Record timestamp
   root.subsystems.travel.lastInterruptMinute = nowMinutes;
 
-  // 3. Roll event distribution (sea vs land)
+  // 3. Roll event distribution (sea vs land); low Regional Control shifts land encounters toward bandit ambushes
   const subRoll = rng();
+  const ambushFloor = gsMods && gsMods.banditSpawnMult > 1.25 ? 0.36 : 0.48;
   /** @type {string} */
   let eventType = TRAVEL_EVENT_TYPE.PEACEFUL_CARAVAN;
   if (sailing) {
@@ -229,7 +235,7 @@ export function evaluateTravelInterruption({
     eventType = TRAVEL_EVENT_TYPE.WEATHER_HAZARD;
   } else if (subRoll >= 0.68) {
     eventType = TRAVEL_EVENT_TYPE.WILD_BEASTS;
-  } else if (subRoll >= 0.48) {
+  } else if (subRoll >= ambushFloor) {
     eventType = TRAVEL_EVENT_TYPE.AMBUSH;
   } else if (subRoll >= 0.26) {
     eventType = TRAVEL_EVENT_TYPE.ROAD_DILEMMA;

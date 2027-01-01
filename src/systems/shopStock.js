@@ -40,6 +40,7 @@
 // from being read as the bug it was.
 
 import { townPriceFactor } from './politics/townPrices.js'; // TOWN-POLITICS
+import { getCurrentGrandStrategyMods, getGrandStrategyMods } from './politics/grandStrategyBridge.js'; // Phase 3 Grand Strategy availability
 import { heavyGearShelfStock as bfHeavyGearShelfStock } from '../combat/bunnyfall/heavyGear/heavyGear.js';   // BF-GEAR1
 import { dice100 } from '../combat/formulas.js';
 import { rand } from '../formats/dfRandom.js'; // F209: StockHouseContainer's one classic-stream draw
@@ -559,9 +560,14 @@ export function stockShopShelf(
   }
   const level = playerEntity.level ?? 1;
   const female = playerEntity.gender === 'female';
+  const gsMods = Number.isInteger(playerEntity?.regionIndex)
+    ? getGrandStrategyMods(playerEntity.regionIndex)
+    : getCurrentGrandStrategyMods();
+  const availMult = gsMods.itemAvailabilityMult;
   for (let i = 0; i + 1 < pairs.length; i += 2) {
     let group = GROUP_NAMES[pairs[i]];
-    const chanceMod = pairs[i + 1];
+    const rawChanceMod = pairs[i + 1];
+    const chanceMod = availMult !== 1 ? Math.max(0, Math.round(rawChanceMod * availMult)) : rawChanceMod;
     if (!group) continue; // Maps/etc. groups outside the stocked set resolve to nothing
     if (group === 'MensClothing' && female) group = 'WomensClothing';
     if (group === 'WomensClothing' && !female) group = 'MensClothing';

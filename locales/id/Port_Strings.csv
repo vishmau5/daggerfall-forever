@@ -13897,3 +13897,25 @@ look.head,Kepala
 look.hair,Rambut
 look.title,Penampilanmu
 look.done,Selesai
+politics.map.keyTitle,Politik
+politics.map.modeOff,Mati
+politics.map.modeRealm,Kerajaan
+politics.map.modeOpinion,Opini
+politics.map.modeDread,Teror
+politics.map.modeFaction,Faksi
+politics.map.btnTip,Lapisan peta politik: {mode} (Tekan K untuk beralih Mati / Kerajaan / Opini / Teror / Faksi)
+politics.map.legRealmPlayer,Wilayah Berdaulat Anda
+politics.map.legRealmOther,Kerajaan Berdaulat (per Wangsa)
+politics.map.legOpHostile,Bermusuhan (-100)
+politics.map.legOpNeutral,Netral (0)
+politics.map.legOpFriendly,Ramah (+100)
+politics.map.legDreadLow,Teror Rendah (0)
+politics.map.legDreadHigh,Teror Mencekam (100)
+politics.map.legFacCalm,Kerajaan Stabil
+politics.map.legFacBrewing,Faksi Berkembang
+politics.map.legFacRising,Pemberontakan Terbuka
+politics.map.hoverRealm,Kerajaan: {house}
+politics.map.hoverOpinion,Opini Penguasa: {n}
+politics.map.hoverDread,Teror Penguasa: {n}/100
+politics.map.hoverRising,Pemberontakan Faksi Aktif ({n}% kekuatan)
+politics.map.hoverFaction,Kekuatan Faksi: {n}%

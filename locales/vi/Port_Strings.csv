@@ -13897,3 +13897,25 @@ look.head,Đầu
 look.hair,Tóc
 look.title,Diện mạo của bạn
 look.done,Xong
+politics.map.keyTitle,Chính trị
+politics.map.modeOff,Tắt
+politics.map.modeRealm,Vương quốc
+politics.map.modeOpinion,Quan điểm
+politics.map.modeDread,Khiếp sợ
+politics.map.modeFaction,Phe phái
+politics.map.btnTip,Lớp bản đồ chính trị: {mode} (Nhấn K để chuyển Tắt / Vương quốc / Quan điểm / Khiếp sợ / Phe phái)
+politics.map.legRealmPlayer,Lãnh thổ chủ quyền của bạn
+politics.map.legRealmOther,Vương quốc độc lập (theo Gia tộc)
+politics.map.legOpHostile,Thù địch (-100)
+politics.map.legOpNeutral,Trung lập (0)
+politics.map.legOpFriendly,Thân thiện (+100)
+politics.map.legDreadLow,Khiếp sợ thấp (0)
+politics.map.legDreadHigh,Khiếp sợ tột độ (100)
+politics.map.legFacCalm,Vương quốc ổn định
+politics.map.legFacBrewing,Phe phái đang lớn mạnh
+politics.map.legFacRising,Nổi dậy công khai
+politics.map.hoverRealm,Vương quốc: {house}
+politics.map.hoverOpinion,Quan điểm lãnh chúa: {n}
+politics.map.hoverDread,Khiếp sợ của lãnh chúa: {n}/100
+politics.map.hoverRising,Phe phái đang nổi dậy ({n}% sức mạnh)
+politics.map.hoverFaction,Sức mạnh phe phái: {n}%

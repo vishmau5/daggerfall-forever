@@ -15,6 +15,7 @@ import { localizedText, localizedStrings } from './textManager.js'; // L10N3d: t
 import { stampLayout, layoutStampOfMapId, recordStands } from './layoutPins.js'; // WD3: a room keeps the layout its inn was rented in
 import { applyTavernRoomCrisisPrice } from './living/regionEconomy.js';
 import { getTavernReputationAdjustment } from './living/reputationConsequences.js';
+import { getCurrentGrandStrategyMods } from './politics/grandStrategyBridge.js';
 import { playerEntity } from '../characters/playerEntity.js';
 
 /** The TEXT.RSC records the window speaks (:37-41). */
@@ -76,7 +77,11 @@ export const tavernMenuLines = () => Object.values(TAVERN_MENU_LINES);
 /** ESSENTIALS-HALF: the menu's rows as the player reads them - DFU's own labels offline, each row's gold the half it
  *  costs online (eatOrDrink's own essentialPrice). L10N3d: the lines are the language's (tavernMenuLines), so the
  *  price is the last number before the line's closing bracket, whatever the language calls a gold piece. */
-export const tavernMenuPrice = (index, { online } = {}) => essentialPrice(TAVERN_PRICES[index], { online });
+export const tavernMenuPrice = (index, { online } = {}) => {
+  const base = essentialPrice(TAVERN_PRICES[index], { online });
+  const mult = getCurrentGrandStrategyMods().tavernPriceMult;
+  return mult !== 1 ? Math.max(1, Math.round(base * mult)) : base;
+};
 export const tavernMenuLabels = ({ online } = {}) =>
   tavernMenuLines().map((text, i) => text.replace(/\d+(?=\D*\)\s*$)/, String(tavernMenuPrice(i, { online }))));
 
@@ -109,8 +114,11 @@ export function calculateRoomCost(daysToRent, date) {
  *  character sleeps cheaper. The first draft here reached for
  *  calculateCost (the item-shop formula) and would have charged every
  *  character the same. */
-export const roomPrice = (daysToRent, date, quality, skills, { online } = {}) =>
-  essentialPrice(calculateTradePrice(calculateRoomCost(daysToRent, date).cost, quality, skills, false), { online }); // ESSENTIALS-HALF
+export const roomPrice = (daysToRent, date, quality, skills, { online } = {}) => {
+  const base = essentialPrice(calculateTradePrice(calculateRoomCost(daysToRent, date).cost, quality, skills, false), { online }); // ESSENTIALS-HALF
+  const mult = getCurrentGrandStrategyMods().tavernPriceMult;
+  return mult !== 1 ? Math.max(1, Math.round(base * mult)) : base;
+};
 
 /** PlayerEntity.GetRemainingHours (:268-275) - the `%dwr` macro's
  *  source, and the sweep's own test. A null room answers -1, which is

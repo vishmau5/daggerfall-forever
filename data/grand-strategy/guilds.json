@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "guilds": [
+    { "id": "mages", "name": "Mages Guild", "defaultLoyalty": 55, "defaultInfluence": 50, "affects": ["shopPriceMult", "numidiumProgress"] },
+    { "id": "fighters", "name": "Fighters Guild", "defaultLoyalty": 55, "defaultInfluence": 50, "affects": ["guardStrengthMult", "levyBonus"] },
+    { "id": "thieves", "name": "Thieves Guild", "defaultLoyalty": 50, "defaultInfluence": 45, "affects": ["shopPriceMult", "guardStrengthMult", "taxYieldMult"] },
+    { "id": "temples", "name": "Temples of the Divines", "defaultLoyalty": 55, "defaultInfluence": 50, "affects": ["taxYieldMult", "controlRecovery"] }
+  ]
+}

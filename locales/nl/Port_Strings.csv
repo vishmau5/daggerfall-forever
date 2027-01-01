@@ -13897,3 +13897,25 @@ look.head,Hoofd
 look.hair,Haar
 look.title,Je uiterlijk
 look.done,Klaar
+politics.map.keyTitle,Politiek
+politics.map.modeOff,Uit
+politics.map.modeRealm,Rijken
+politics.map.modeOpinion,Mening
+politics.map.modeDread,Angst
+politics.map.modeFaction,Facties
+politics.map.btnTip,Politieke kaartlaag: {mode} (Druk op K voor Uit / Rijken / Mening / Angst / Facties)
+politics.map.legRealmPlayer,Jouw soevereine landen
+politics.map.legRealmOther,Soevereine rijken (per Huis)
+politics.map.legOpHostile,Vijandig (-100)
+politics.map.legOpNeutral,Neutraal (0)
+politics.map.legOpFriendly,Vriendelijk (+100)
+politics.map.legDreadLow,Lage angst (0)
+politics.map.legDreadHigh,Angstaanjagend (100)
+politics.map.legFacCalm,Stabiel rijk
+politics.map.legFacBrewing,Broeiende factie
+politics.map.legFacRising,Openlijke opstand
+politics.map.hoverRealm,Rijk: {house}
+politics.map.hoverOpinion,Mening van heerser: {n}
+politics.map.hoverDread,Angst van heerser: {n}/100
+politics.map.hoverRising,Factie-opstand actief ({n}% kracht)
+politics.map.hoverFaction,Factiesterkte: {n}%

@@ -13897,3 +13897,25 @@ look.head,头部
 look.hair,头发
 look.title,你的外貌
 look.done,完成
+politics.map.keyTitle,政治
+politics.map.modeOff,关闭
+politics.map.modeRealm,领地
+politics.map.modeOpinion,好感
+politics.map.modeDread,恐惧
+politics.map.modeFaction,派系
+politics.map.btnTip,政治地图模式：{mode}（按 K 切换：关闭 / 领地 / 好感 / 恐惧 / 派系）
+politics.map.legRealmPlayer,你的主权领地
+politics.map.legRealmOther,独立领地（按家族）
+politics.map.legOpHostile,敌对 (-100)
+politics.map.legOpNeutral,中立 (0)
+politics.map.legOpFriendly,友好 (+100)
+politics.map.legDreadLow,低恐惧 (0)
+politics.map.legDreadHigh,极度恐惧 (100)
+politics.map.legFacCalm,稳定领地
+politics.map.legFacBrewing,酝酿中的派系
+politics.map.legFacRising,公开叛乱
+politics.map.hoverRealm,领地：{house}
+politics.map.hoverOpinion,领主好感：{n}
+politics.map.hoverDread,领主恐惧：{n}/100
+politics.map.hoverRising,派系叛乱进行中（{n}% 实力）
+politics.map.hoverFaction,派系实力：{n}%

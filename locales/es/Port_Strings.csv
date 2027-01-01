@@ -13897,3 +13897,25 @@ look.head,Cabeza
 look.hair,Pelo
 look.title,Tu aspecto
 look.done,Listo
+politics.map.keyTitle,Política
+politics.map.modeOff,Desactivado
+politics.map.modeRealm,Reinos
+politics.map.modeOpinion,Opinión
+politics.map.modeDread,Temor
+politics.map.modeFaction,Facciones
+politics.map.btnTip,Mapa político: {mode} (Pulsa K para cambiar entre Desactivado / Reinos / Opinión / Temor / Facciones)
+politics.map.legRealmPlayer,Tus tierras soberanas
+politics.map.legRealmOther,Reinos soberanos (por Casa)
+politics.map.legOpHostile,Hostil (-100)
+politics.map.legOpNeutral,Neutral (0)
+politics.map.legOpFriendly,Amistoso (+100)
+politics.map.legDreadLow,Temor bajo (0)
+politics.map.legDreadHigh,Temor aterrador (100)
+politics.map.legFacCalm,Reino estable
+politics.map.legFacBrewing,Facción en ciernes
+politics.map.legFacRising,Revuelta abierta
+politics.map.hoverRealm,Reino: {house}
+politics.map.hoverOpinion,Opinión del gobernante: {n}
+politics.map.hoverDread,Temor del gobernante: {n}/100
+politics.map.hoverRising,Revuelta de facción activa ({n}% poder)
+politics.map.hoverFaction,Fuerza de facción: {n}%

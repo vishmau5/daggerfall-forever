@@ -13897,3 +13897,25 @@ look.head,Голова
 look.hair,Волосы
 look.title,Ваша внешность
 look.done,Готово
+politics.map.keyTitle,Политика
+politics.map.modeOff,Выкл.
+politics.map.modeRealm,Владения
+politics.map.modeOpinion,Мнение
+politics.map.modeDread,Ужас
+politics.map.modeFaction,Фракции
+politics.map.btnTip,Политическая карта: {mode} (нажмите K для переключения: Выкл. / Владения / Мнение / Ужас / Фракции)
+politics.map.legRealmPlayer,Ваши владения
+politics.map.legRealmOther,Суверенные владения (по домам)
+politics.map.legOpHostile,Враждебность (-100)
+politics.map.legOpNeutral,Нейтралитет (0)
+politics.map.legOpFriendly,Дружелюбие (+100)
+politics.map.legDreadLow,Низкий ужас (0)
+politics.map.legDreadHigh,Вселяющий ужас (100)
+politics.map.legFacCalm,Спокойные земли
+politics.map.legFacBrewing,Зреющая фракция
+politics.map.legFacRising,Открытый мятеж
+politics.map.hoverRealm,Владение: {house}
+politics.map.hoverOpinion,Мнение правителя: {n}
+politics.map.hoverDread,Ужас правителя: {n}/100
+politics.map.hoverRising,Идёт мятеж фракции (сила {n}%)
+politics.map.hoverFaction,Сила фракции: {n}%
