@@ -592,6 +592,9 @@ import { essentialOn, REST_MS } from '../systems/essentialFolk.js';   // ESSENTI
 import { engineLand, fortLand, hallWay, siegeCamp } from './siegeHost.js'; import { CELL as LAND_CELL, makeLand, shovel } from '../systems/politics/landLaw.js'; import { POWERS } from '../systems/politics/agesLaw.js';   // TOWN-POLITICS: the defences
 import { setClassScene } from '../combat/classArts/classArts.js';   // CLASS ARTS
 import { createPerkDesk } from '../systems/perks/perkDesk.js';   // PERK TREES
+import { setWildPlenty } from '../net/nodeLaw.js';
+import { plentyOf } from '../systems/wildPlenty.js';
+import { isMortarApparatus } from '../systems/alchemy/alchemyApparatus.js';
 import { perksChanged, perksOn, resetPerksRuntime, setPerkWorld } from '../systems/perks/perkPowers.js';
 import { createCommandBar } from '../ui/commandBar.js';   // COMMAND: the horse and the soldiers told what to do
 import { isFood, foodStage } from '../systems/survival/food.js';
@@ -2545,6 +2548,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       try { const r = await onlineCheckpointLanded(); return r === true || r?.ok === true; } catch { return false; }
     },
   };
+  setWildPlenty(cloudPlay ? null : plentyOf);   // WILD PLENTY: where the service counts the nodes, its count stands
   const profBook = cloudPlay
     ? createProfBook({ door: accountProf({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }), storage: appStorage(),
       character: () => characterIdOf(playerEntity), now: () => Date.now() + _sharedOffsetMs, carry: carryHands, turnMs: dayTurnMs() })   // DAY-TURN: its day's reads turn at this page's moment past midnight
@@ -27254,6 +27258,12 @@ export async function bootWorld(canvas, renderer, params, status) {
   const openPerks = () => { if (playerSpawned && !townTalk.overlayActive && !modes?.overlayHeld) perkDesk.open(); };
   window.addEventListener('keydown', (e) => { if (e.code === 'Perks' && !e.repeat) openPerks(); });
   window.addEventListener('dff-perks', (e) => { if (!playerSpawned) return; e.preventDefault(); if ((modes?.mode ?? 'exterior') === 'exterior') townTalk.closeOverlay(); else modes?.closeWindow?.(modes?.topWindow?.()); setTimeout(openPerks, 60); });   // the settings' and the character page's own button
+  // ALCHEMY: the Tools menu's own way to the kettle - a mortar carried is all it asks (systems/mortarAndPestle.js)
+  window.addEventListener('keydown', (e) => {
+    if (e.code !== 'Alchemy' || e.repeat || !playerSpawned || townTalk.overlayActive || modes?.overlayHeld) return;
+    if (![...(playerEntity.items ?? []), ...(playerEntity.wagonItems ?? [])].some((x) => isMortarApparatus(x))) { townTalk.say(t('alch.noMortar', 'You need a mortar and pestle. Alchemists and general stores sell them.'), 6); return; }
+    modes?.openPotionMaker?.();
+  });
   // THE SQUAD (systems/squad/): the followers hired, armed and set to work, and the page of who is on the roads
   const _roadList = () => {
     const here = playerSpawned ? state.worldCoords(player.pos) : null, now = skyMinutes(), out = [];

@@ -39,6 +39,9 @@ import {
   recordFailedPairs,
 } from './alchemyStore.js';
 
+import { perkAlchemy } from '../perks/perkRegistry.js';
+import { ownWorld } from '../online/ownWorld.js';
+
 export const SKYRIM_CAULDRON_LIMIT = 3;
 export const ALCHEMY_MAX_PRICE = 650;
 export const ALCHEMY_MIN_PRICE = 15;
@@ -153,8 +156,8 @@ export function getAlchemySkillContext(playerEntity) {
   const herbPurityMult = source === 'professions' ? 1 + (Math.min(100, herbRank) / 100) * 0.2 : 1.0;
   const skillPower = Math.max(0.5, (baseCurve + intBonus) * herbPurityMult);
   const purity = brewRank >= 75 || masterAlchemist;
-  const reagentSaveChance = alchemyReagentSaveChance(herbRank);
-  const inspectSlots = inspectSlotsForRank(herbRank);
+  const reagentSaveChance = Math.min(60, alchemyReagentSaveChance(herbRank) + perkAlchemy(playerEntity, 'spare'));
+  const inspectSlots = tasteSlots(playerEntity, herbRank);
 
   return {
     mode,
@@ -171,6 +174,7 @@ export function getAlchemySkillContext(playerEntity) {
     herbPurityMult,
     reagentSaveChance,
     inspectSlots,
+    perkPotent: perkAlchemy(playerEntity, 'potent'),
   };
 }
 
@@ -185,8 +189,15 @@ export function computeAlchemyPotentChance(ctx, { atStation = false, apparatus =
   const distillerBonus = ctx?.distiller ? 10 : 0;
   const herbBonus = ctx?.source === 'professions' ? Math.floor((Math.min(100, ctx.herbRank ?? 0) / 100) * 10) : 0;
   const mortarPotent = apparatus?.mortar?.potentBonus ?? 0;
-  return Math.max(0, Math.min(100, base + stationBonus + distillerBonus + herbBonus + mortarPotent));
+  return Math.max(0, Math.min(100, base + stationBonus + distillerBonus + herbBonus + mortarPotent + (ctx?.perkPotent ?? 0)));
 }
+
+/** PERKS: a perk lets the tongue go past what the skill alone tells. */
+const tasteSlots = (playerEntity, rank) => Math.min(4, inspectSlotsForRank(rank) + perkAlchemy(playerEntity, 'taste'));
+/** ALCHEMY ARMS: in the player's own world what a poison takes is half as much again. */
+const HARM_KEENER = 1.5;
+const KEEN = new Set(['damageHealth', 'lingeringPoison', 'damageFatigue', 'damageMagicka']);
+const keenOn = () => getPref('alchemyArms') !== false && ownWorld();
 
 /** Max ingredient effect slot (1..4) unlockable via Inspect at `rank`. */
 export function inspectSlotsForRank(rank) {
@@ -331,9 +342,10 @@ export function evaluateSkyrimMix(
 
   const ctx = getAlchemySkillContext(playerEntity);
   const apparatus = resolveActiveApparatus(playerEntity, { atStation, overrides: apparatusOverrides });
-  const mortarBonus = apparatus.mortar?.powerBonus ?? 0;
-  const retortBonus = apparatus.retort?.positiveBonus ?? 0;
-  const calcBonus = apparatus.calcinator?.allBonus ?? 0;
+  const toolK = 1 + perkAlchemy(playerEntity, 'tools') / 100;
+  const mortarBonus = (apparatus.mortar?.powerBonus ?? 0) * toolK;
+  const retortBonus = (apparatus.retort?.positiveBonus ?? 0) * toolK;
+  const calcBonus = (apparatus.calcinator?.allBonus ?? 0) * toolK;
   const alembicCut = apparatus.alembic?.sideEffectCut ?? 0;
   const alembicPoisonDur = apparatus.alembic?.poisonDurBonus ?? 0;
   const alembicPuritySave = ctx.purity ? (apparatus.alembic?.puritySaveBonus ?? 0) : 0;
@@ -380,7 +392,9 @@ export function evaluateSkyrimMix(
     if (isOffPolarity && alembicCut > 0) sideEffectsReduced = true;
 
     const mult = ctx.skillPower * info.maxMult * tripleMult * potentScale * appMult;
-    const mag = def.baseMag > 0 ? Math.max(1, Math.round(def.baseMag * mult)) : 0;
+    const harm = def.polarity === 'negative' && !isOffPolarity;
+    const perkMult = (1 + (perkAlchemy(playerEntity, 'brew') + (harm ? perkAlchemy(playerEntity, 'venom') : 0)) / 100) * (harm && KEEN.has(def.id) && keenOn() ? HARM_KEENER : 1);
+    const mag = def.baseMag > 0 ? Math.max(1, Math.round(def.baseMag * mult * (isOffPolarity ? 1 : perkMult))) : 0;
     const durAppMult = isOffPolarity ? Math.max(0.05, 1 - alembicCut) : appMult;
     let dur = def.baseDur > 0
       ? Math.max(1, Math.round(def.baseDur * (0.8 + Math.min(120, ctx.rank) * 0.008) * potentScale * durAppMult))
@@ -419,14 +433,14 @@ export function evaluateSkyrimMix(
     ...(Number.isInteger(e.chance) ? { chance: e.chance } : {}),
   }));
   const baseDurS = bottleKind === 'poison' ? computePoisonDurationS(ctx.rank, { brewer: ctx.brewer, potent }) : 0;
-  const durationS = bottleKind === 'poison' ? Math.round(baseDurS * (1 + alembicPoisonDur)) : 0;
+  const durationS = bottleKind === 'poison' ? Math.round(baseDurS * (1 + alembicPoisonDur * toolK) * (1 + perkAlchemy(playerEntity, 'toxin') / 100)) : 0;
   const value = computeAntiExploitPrice(compactEffects, ctx.rank, potent);
   const count =
-    ctx.source === 'csf'
+    (ctx.source === 'csf'
       ? (ctx.rank >= 75 ? 3 : 2)
-      : brewCount(ctx.rank, ctx.brewer ? 'brewer' : null, null);
+      : brewCount(ctx.rank, ctx.brewer ? 'brewer' : null, null)) + perkAlchemy(playerEntity, 'extra');
   const potentOdds = computeAlchemyPotentChance(ctx, { atStation, apparatus });
-  const reagentSaveChance = Math.min(40, ctx.reagentSaveChance + alembicPuritySave);
+  const reagentSaveChance = Math.min(Math.max(40, Math.min(60, ctx.reagentSaveChance)), ctx.reagentSaveChance + alembicPuritySave);
   const art = alchemyBottleArt(primary.def.tint);
   const name = formatBottleName(bottleKind, primary.def, compactEffects.length, potent);
   const sig = buildCompactSig(bottleKind, compactEffects, durationS, potent);
@@ -525,6 +539,8 @@ export function mintAlchemyBottle(mixResult) {
     })),
     ...(mixResult.durationS > 0 ? { durationS: Math.trunc(mixResult.durationS) } : {}),
     ...(mixResult.potent > 0 ? { potent: Math.trunc(mixResult.potent) } : {}),
+    // ALCHEMY ARMS (alchemyArms.js): bottled to be thrown - what it is, what it burns with, its blow, its reach, how long it lies
+    ...(mixResult.form ? { form: String(mixResult.form), el: String(mixResult.el), dmg: Math.trunc(mixResult.dmg), r: Number(mixResult.r), pool: Math.trunc(mixResult.pool) } : {}),
   };
 
   return mintCondition(
@@ -551,7 +567,7 @@ export function canInspectIngredient(item, playerEntity) {
   const slots = ingredientEffectsOf(item.templateIndex);
   if (!slots) return false;
   const { herbRank } = getAlchemySkillContext(playerEntity);
-  const maxSlots = inspectSlotsForRank(herbRank);
+  const maxSlots = tasteSlots(playerEntity, herbRank);
   const mask = knownMask(item.templateIndex);
   for (let i = 0; i < maxSlots; i++) {
     if ((mask & (1 << i)) === 0) return true;
@@ -583,7 +599,7 @@ export function inspectIngredient(item, collection, { playerEntity, applySelfEff
     };
   }
   const { herbRank } = getAlchemySkillContext(playerEntity);
-  const maxSlots = inspectSlotsForRank(herbRank);
+  const maxSlots = tasteSlots(playerEntity, herbRank);
   const mask = knownMask(item.templateIndex);
   let targetSlot = -1;
   for (let i = 0; i < maxSlots; i++) {

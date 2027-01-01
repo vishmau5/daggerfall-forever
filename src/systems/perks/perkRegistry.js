@@ -119,7 +119,7 @@ export function getPerkBackstabBonus(entity) {
 }
 
 // PERK TREES (Daggerfall Ultimate): what perkPowers.js answers of the trees, where a number is read here and not through a fold.
-const NO_READERS = Object.freeze({ health: (_e) => 0, gold: (_e) => 1, trade: (_e, _selling) => 1, wear: (_e) => 0 });
+const NO_READERS = Object.freeze({ health: (_e) => 0, gold: (_e) => 1, trade: (_e, _selling) => 1, wear: (_e) => 0, alchemy: (_e, _what) => 0 });
 let _readers = NO_READERS;
 /** @param {Partial<typeof NO_READERS> | null} r */
 export function setPerkReaders(r) { _readers = r ? { ...NO_READERS, ...r } : NO_READERS; }
@@ -127,6 +127,9 @@ export function setPerkReaders(r) { _readers = r ? { ...NO_READERS, ...r } : NO_
 export const perkSparesWear = (entity, roll = Math.random) => { if (!entity?.isPlayer) return false; const n = Number(_readers.wear(entity)); return n > 0 && roll() < n; };
 /** The multiplier on a shop's price: what it asks, or (`selling`) what it pays. */
 export const perkTrade = (entity, selling) => { const k = Number(_readers.trade(entity, selling)); return k > 0 ? k : 1; };
+
+/** ALCHEMY: what the trees add to one part of it ('brew', 'venom', 'flask', 'bomb', 'blast', 'linger', 'toxin', 'potent', 'spare', 'extra', 'taste', 'tools', 'unhurt'). */
+export const perkAlchemy = (entity, what) => { const n = entity ? Number(_readers.alchemy(entity, what)) : 0; return n > 0 ? n : 0; };
 
 /** Max health bonus from iron_constitution (+15 Max HP), and the trees' */
 export function getPerkHealthBonus(entity) {

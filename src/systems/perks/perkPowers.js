@@ -39,7 +39,8 @@ import { WORN_STATES, effectsOf, perkById, perkName, pointsLeft, ranksOf } from 
 
 export const PERK_POWERS = 'dffPerks';
 /** What the perks may add up to, whatever is taken and whatever is awake at once. */
-export const MOST = Object.freeze({ dmg: 150, twice: 60, guard: 50, dodge: 40, pace: 50, cost: 45, power: 100, refund: 40, thorns: 75, hold: 50, run: 40, buy: 30, sell: 45, mates: 75, shelter: 45, wear: 75, leech: 25, cleave: 100, pierce: 40, cast: 60 });
+export const MOST = Object.freeze({ dmg: 150, twice: 60, guard: 50, dodge: 40, pace: 50, cost: 45, power: 100, refund: 40, thorns: 75, hold: 50, run: 40, buy: 30, sell: 45, mates: 75, shelter: 45, wear: 75, leech: 25, cleave: 100, pierce: 40, cast: 60,
+  brew: 60, venom: 80, flask: 100, bomb: 100, blast: 60, linger: 100, toxin: 100, potent: 40, spare: 35, extra: 3, taste: 2, tools: 75, unhurt: 90 });
 /** And what one round may give back, of each. */
 export const ROUND_MOST = Object.freeze(/** @type {Record<string, number>} */ ({ health: 6, magicka: 9, fatigue: 9 }));
 export const LASTS = Object.freeze({ hurt: 4, killed: 6, cast: 6, same: 5, parried: 5, dodged: 4 });
@@ -256,6 +257,7 @@ setPerkReaders({
   health: (e) => (Array.isArray(e?.unlockedPerks) && e.unlockedPerks.length && !e.peer && perksOn() ? (effectsOf(ranksOf(e)).health ?? []).reduce((a, f) => a + f.n, 0) : 0),
   gold: (e) => 1 + sum(e, 'gold') / 100,
   wear: (e) => sum(e, 'wear') / 100,
+  alchemy: (e, what) => (mine(e)[what] ? sum(e, what, null, null, null) : 0),
   trade: (e, selling) => (selling ? 1 + sum(e, 'sell') / 100 : 1 - sum(e, 'buy') / 100),
 });
 

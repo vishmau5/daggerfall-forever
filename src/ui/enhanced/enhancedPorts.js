@@ -30,6 +30,9 @@ import { PURCHASE_RECTS, PURCHASE_PANEL_X, PURCHASE_PANEL_Y } from '../bankPurch
 import { TRANSPORT_MODES } from '../../systems/transport.js';
 import { transportDragonText } from '../transportWindow.js';   // DRAGON5: the Dragon row's words
 import { POTION_RECTS } from '../potionMakerWindow.js';
+import { FORMS, armsOn, armsWhy, elementName, evaluateArms, formName } from '../../systems/alchemy/alchemyArms.js';
+import { allAlchemyIngredientIds } from '../../systems/alchemy/alchemyIngredients.js';
+import { templateByIndex } from '../../systems/item/itemTemplates.js';
 import { ITEM_RECTS, TAB_PAGES } from '../item/itemMakerWindow.js';
 import { enchantmentName, enchantmentParams, enchantmentParamName, PARAM_NONE } from '../../systems/enchantmentCatalogue.js';
 import { makerKeepsName } from '../../systems/enchanting.js';   // GILDED-MAKER: the rename's one law, both skins
@@ -267,7 +270,7 @@ const potionMaker = {
       };
     }
 
-    const mode = w._alchemyMode === 'recipes' ? 'recipes' : 'mix';
+    const mode = w._alchemyMode === 'recipes' ? 'recipes' : w._alchemyMode === 'journal' ? 'journal' : 'mix';
     const modeChips = {
       type: 'chips',
       items: [
@@ -295,8 +298,39 @@ const potionMaker = {
             w._alchemyMode = 'recipes';
           },
         },
+        {
+          label: t('alch.ui.modeJournal', 'Journal'),
+          on: mode === 'journal',
+          act: () => {
+            w._alchemyMode = 'journal';
+          },
+        },
       ],
     };
+
+    // THE JOURNAL: every reagent there is, and what has been learned of each - what is carried first
+    const small = (globalThis.innerHeight ?? 1000) < 560;   // a phone on its side
+    if (mode === 'journal') {
+      const held = new Map();
+      for (const it of w.ingredients()) held.set(it.templateIndex, (held.get(it.templateIndex) ?? 0) + (it.stackCount ?? 1));
+      const q = (w._alchemySearch ?? '').trim().toLowerCase(), st = alchemyDiscoveryStats();
+      const rows = allAlchemyIngredientIds().map((id) => {
+        const slots = ingredientEffectsOf(id) ?? [], known = slots.filter((_e, i) => isEffectKnown(id, i)).length, n = held.get(id) ?? 0;
+        return { id, n, known, name: templateByIndex(id)?.name ?? '', sub: slots.map((eid, i) => (isEffectKnown(id, i) ? alchemyEffectName(eid) : '???')).join(' · ') };
+      }).filter((r) => r.name && (!q || `${r.name} ${r.sub}`.toLowerCase().includes(q)))
+        .sort((a, b) => (b.n > 0) - (a.n > 0) || b.known - a.known || a.name.localeCompare(b.name));
+      return {
+        title: t('alch.ui.title', 'Alchemy & Potion Maker'), sub: t('alch.ui.journalSub', 'What you have learned of each reagent'), size: 'wide',
+        blocks: [
+          ...(small ? [] : [modeChips]),
+          { type: 'stats', items: [[t('alch.ui.discovered', 'Discovered'), `${st.discoveredSlots} / ${st.totalSlots}`], [t('alch.ui.whole', 'Wholly known'), `${st.fullyKnown} / ${st.totalIngredients}`]] },
+          { type: 'search', value: w._alchemySearch ?? '', placeholder: t('alch.ui.search', 'Filter reagents or effects...'), onInput: (val) => { w._alchemySearch = val; }, onClear: () => { w._alchemySearch = ''; } },
+          { type: 'rows', key: 'journal', maxHeight: 260, empty: t('alch.ui.noneMatch', 'No reagent matches.'), items: rows.map((r) => ({ label: r.name, sub: r.sub, value: `${r.known}/4`, hint: r.n ? t('alch.ui.carried', '{n} carried', { n: r.n }) : '', muted: !r.n, act: null })) },
+          { type: 'text', rows: [{ text: t('alch.ui.journalHow', 'Taste a reagent with Inspect, or mix it: properties two reagents share are learned at once.') }] },
+        ],
+        foot: [{ label: t('alch.ui.modeMix2', 'Back to mixing'), act: () => { w._alchemyMode = 'mix'; } }, { label: t('alch.ui.exit', 'Exit'), act: at(w, POTION_RECTS.exit) }],
+      };
+    }
 
     if (mode === 'recipes') {
       const cauldron = pot.map((it, i) =>
@@ -446,12 +480,17 @@ const potionMaker = {
         })
       : [];
 
-    const preview = evaluateSkyrimMix(potIds, {
+    // ALCHEMY ARMS: bottled to drink or to coat a blade, or to be thrown
+    const arms = armsOn() && !w.cauldron.some((it) => typeof it?.stores === 'string');
+    const form = arms && FORMS.includes(w._alchemyForm) ? w._alchemyForm : 'bottle';
+    if (w._alchemyForm && w._alchemyForm !== form) w._alchemyForm = form;
+    const formChips = arms ? [{ type: 'chips', items: FORMS.map((f) => ({ label: formName(f), on: form === f, act: () => { w._alchemyForm = f; } })) }] : [];
+    const preview = form === 'bottle' ? evaluateSkyrimMix(potIds, {
       playerEntity: w.hooks.entity,
       atStation,
       onlyKnown: true,
       apparatusOverrides,
-    });
+    }) : evaluateArms(potIds, form, { playerEntity: w.hooks.entity, atStation, onlyKnown: true, apparatusOverrides });
     const effSaveChance = preview.kind === 'mixed' ? preview.reagentSaveChance : ctx.reagentSaveChance;
     const previewRows = [
       {
@@ -483,6 +522,15 @@ const potionMaker = {
       previewRows.push({ text: t('alch.ui.previewOne', 'Add 1 or 2 more reagents to find matching effects.') });
     } else if (preview.kind === 'recipe') {
       previewRows.push({ text: `${preview.recipe.displayName} (${preview.recipe.price}g)` });
+    } else if (preview.form) {
+      previewRows.push({ text: `${preview.sure ? preview.name : formName(form)} · ${preview.count}x · ${preview.value}g` });
+      previewRows.push({ text: t('alch.arms.dmg', 'Damage {n}, within {r} metres', { n: preview.dmg, r: preview.r }) });
+      previewRows.push({ text: preview.sure ? t('alch.arms.burns', 'It carries {el}.', { el: elementName(preview.el) }) : t('alch.arms.unsure', 'What it carries you will learn when you mix it.') });
+      if (preview.pool > 0) previewRows.push({ text: t('alch.arms.pool', 'Stays on the ground for {s} seconds', { s: preview.pool }) });
+      for (const e of preview.effects) previewRows.push({ text: `• ${formatAlchemyEffectLine(e)}` });
+      if (preview.potentOdds > 0) previewRows.push({ text: t('alch.ui.potentOdds', 'Potent chance: {pct}%', { pct: preview.potentOdds }) });
+    } else if (form !== 'bottle' && preview.kind === 'failed' && preview.reason === 'noVolatile') {
+      previewRows.push({ text: armsWhy(preview.reason) });
     } else if (preview.kind === 'mixed') {
       previewRows.push({ text: `${preview.name} · ${preview.count}x · ${preview.value}g` });
       for (const e of preview.effects) previewRows.push({ text: `• ${formatAlchemyEffectLine(e)}` });
@@ -515,6 +563,37 @@ const potionMaker = {
         { sub: t('alch.ui.takeOut', 'Take out') },
       ),
     );
+    // A SHORT SCREEN (a phone on its side): the reagents beside the pot first, everything else under them
+    if (small) {
+      const inspectAct = { label: t('alch.ui.inspectBtn', 'Inspect'), disabled: !inspectTarget || typeof w.hooks.inspectItem !== 'function',
+        act: () => { const res = inspectTarget ? w.hooks.inspectItem?.(inspectTarget) : null; if (res?.ok) w.reconcileCauldron?.(); if (res?.text) w.box = { rows: [{ text: res.text, center: true }] }; } };
+      return {
+        title: t('alch.ui.title', 'Alchemy & Potion Maker'), size: 'wide',
+        sub: t('alch.ui.short', 'Alchemy {skill} · {known} of {all} properties known', { skill: ctx.rank, known: dStats.discoveredSlots, all: dStats.totalSlots }),
+        blocks: [
+          { type: 'cols', template: 'minmax(0, 1fr) minmax(0, 1fr)', cols: [
+            [{ type: 'rows', key: 'ingr', maxHeight: 226, empty: t('alch.ui.noIngredients', 'You carry no ingredients.'), items: ingRows }],
+            [
+              ...formChips,
+              pot.length ? { type: 'chips', items: pot.map((it, i) => ({ label: `${itemName(it)} \u00d7`, on: true, act: () => { w._selectedInspectId = it.templateIndex; w._removeFromCauldron(i); } })) }
+                : { type: 'text', rows: [{ text: t('alch.ui.emptyPot', 'The cauldron is empty.') }] },
+              { type: 'actions', layout: 'row', items: [
+                inspectAct,
+                { label: t('alch.ui.clearBtn', 'Clear'), disabled: !pot.length, act: () => { w.cauldron = []; w.nameLabel = ''; } },
+                { label: t('alch.ui.mixBtn', 'Mix'), key: 'M', primary: true, disabled: pot.length < 2, act: at(w, POTION_RECTS.mix) },
+              ] },
+              { type: 'text', rows: previewRows.length > 1 ? previewRows.slice(1) : previewRows },
+            ],
+          ] },
+          modeChips,
+          ...(apparatusChips.length ? [{ type: 'chips', items: apparatusChips }] : []),
+          { type: 'chips', items: filterChips },
+          { type: 'search', value: w._alchemySearch ?? '', placeholder: t('alch.ui.search', 'Filter reagents or effects...'), onInput: (val) => { w._alchemySearch = val; }, onClear: () => { w._alchemySearch = ''; } },
+          { type: 'text', rows: previewRows.slice(0, 1) },
+        ],
+        foot: [{ label: t('alch.ui.modeJournal', 'Journal'), act: () => { w._alchemyMode = 'journal'; } }, { label: t('alch.ui.exit', 'Exit'), act: at(w, POTION_RECTS.exit) }],
+      };
+    }
     return {
       title: t('alch.ui.title', 'Alchemy & Potion Maker'),
       sub: atStation ? t('alch.ui.stationSub', 'Alchemy Station (+10% Potent, 100% XP)') : t('alch.ui.mortarSub', 'Portable Mortar & Pestle'),
@@ -547,6 +626,7 @@ const potionMaker = {
         },
         { type: 'chips', items: filterChips },
         ...(apparatusChips.length ? [{ type: 'chips', items: apparatusChips }] : []),
+        ...formChips,
         {
           type: 'cols',
           template: 'minmax(0, 3fr) minmax(0, 2fr)',

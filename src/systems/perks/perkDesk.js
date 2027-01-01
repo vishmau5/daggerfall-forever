@@ -3,17 +3,19 @@
 // taking of a perk. perkTrees.js holds the rules, perkPowers.js the doing.
 import { t } from '../textManager.js';
 import { permanentSkillValue, skillName } from '../skills.js';
+import { alchemyProgressionMode, getAlchemySkillContext } from '../alchemy/alchemyEngine.js';
 import { TREES, asksFor, perkById, perkName, pointsLeft, ranksOf, says, spentOf, stateOf, treeById, treeName, treeSkill, PERK } from './perkTrees.js';
 
 export const RESET_GOLD = 50;   // by level
 /** The colour of a tree's sky: arms, stealth and trade, magic, armour, and a leader's and a wanderer's. */
 const INK = /** @type {Record<string, string>} */ ({ long: '#8a3a34', short: '#8a3a34', axe: '#8a3a34', blunt: '#8a3a34', fist: '#8a3a34', bow: '#8a3a34', crit: '#8a3a34', great: '#8a3a34', fire: '#3a5f9c', heal: '#3a5f9c', mask: '#3a5f9c', ward: '#3a5f9c', soul: '#3a5f9c', thaum: '#3a5f9c',
-  shadow: '#2f7a57', thief: '#2f7a57', trade: '#2f7a57', venom: '#2f7a57', light: '#2f7a57', guard: '#8a6a2c', block: '#8a6a2c', plate: '#8a6a2c', smith: '#8a6a2c', body: '#5d6f35', med: '#5d6f35', wild: '#5d6f35', ride: '#5d6f35', lead: '#6d4590', tongue: '#6d4590', blood: '#8c1f3f' });
+  shadow: '#2f7a57', thief: '#2f7a57', trade: '#2f7a57', venom: '#2f7a57', alchemy: '#2f7a57', light: '#2f7a57', guard: '#8a6a2c', block: '#8a6a2c', plate: '#8a6a2c', smith: '#8a6a2c', body: '#5d6f35', med: '#5d6f35', wild: '#5d6f35', ride: '#5d6f35', lead: '#6d4590', tongue: '#6d4590', blood: '#8c1f3f' });
 export const treeInk = (/** @type {string} */ id) => INK[id] ?? '#35507a';
 /** `me()` the character, `on()` whether the trees work here, `pay(n)`, `say(text)`, `changed(entity)`, `window(ctrl)` (null: none), `choose(lines, options)`. @param {any} o */
 export function createPerkDesk(o) {
   let win = /** @type {any} */ (null);
-  const skill = (/** @type {number} */ id) => Math.floor(Number(permanentSkillValue(o.me(), id)) || 0);
+  // ALCHEMY: where the professions carry the craft, its rank there is the skill
+  const skill = (/** @type {number} */ id) => Math.floor(Number(typeof id === 'string' && alchemyProgressionMode() === 'professions' ? getAlchemySkillContext(o.me()).brewRank : permanentSkillValue(o.me(), id)) || 0);
   const about = (/** @type {any} */ p, ranks = ranksOf(o.me())) => stateOf(p, ranks, treeSkill(/** @type {any} */ (treeById(p.tree)), skill), pointsLeft(o.me()));
   /** Take the next rank of a perk; answers whether it was. */
   function take(/** @type {string} */ id) {

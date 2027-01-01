@@ -170,7 +170,9 @@ export const BRANCHES = Object.freeze({
     ['u', 'Not on My Table', 1, 6, 's t', 1, ['last', 1, { s: 900 }], ['shelter', 10]]],
 });
 
-/** The later crafts' trees: [id, name, skills, perks]. Skills by number (skills.js). @type {[string, string, number[], any[][]][]} */
+/** The Alchemy skill (systems/skills/builtinAlchemy.js ALCHEMY_SKILL), by its name. @type {any[]} */
+const ALCHEMY = ['dff:alchemy'];
+/** The later crafts' trees: [id, name, skills, perks]. Skills by number (skills.js). @type {[string, string, any[], any[][]][]} */
 export const LATER = [
   ['great', 'Great Weapons', [29, 31, 32], [
     ['a', 'Both Hands', 1, 0, '', 3, ['dmg', 7, { if: 'twohand' }]],
@@ -241,17 +243,34 @@ export const LATER = [
     ['k', 'It Will Outlive You', 0, 5, 'j', 1, ['wear', 30], ['mend', 2]],
     ['l', 'Arms for the Company', 2, 5, 'j', 1, ['mates', 15]],
     ['m', 'Signed on the Tang', 1, 6, 'k l', 1, ['dmg', 15], ['armor', 6]]]],
-  ['venom', 'Poisons', [0, 26, 28], [
-    ['a', 'Bitter Leaves', 1, 0, '', 3, ['bleed', 6, { s: 6 }]],
+  ['alchemy', 'Alchemy', ALCHEMY, [
+    ['a', 'Clean Hands', 1, 0, '', 3, ['brew', 6]],
+    ['b', 'A Drop on the Tongue', 0, 1, 'a', 2, ['taste', 1]],
+    ['c', 'Thick Glass', 2, 1, 'a', 2, ['flask', 15]],
+    ['d', 'Waste Nothing', -1, 2, 'b', 2, ['spare', 8]],
+    ['e', 'The Kettle Sings', 0, 2, 'b', 2, ['potent', 8]],
+    ['f', 'Sulphur and Spite', 3, 2, 'c', 2, ['bomb', 15]],
+    ['g', 'Drip by Drip', 1, 2, 'b c', 2, ['venom', 15], ['toxin', 20]],
+    ['h', 'Tools of the Trade', -1, 3, 'd e', 2, ['tools', 25]],
+    ['i', 'Spilled and Spreading', 2, 3, 'c g', 2, ['linger', 30]],
+    ['j', 'Cotton in Your Ears', 3, 3, 'f', 1, ['unhurt', 60]],
+    ['k', 'Second Pressing', 0, 4, 'e h', 1, ['extra', 1]],
+    ['l', 'Wider Than It Looks', 2, 4, 'i j', 1, ['blast', 25]],
+    ['m', 'Salt, Ash and Patience', -1, 5, 'k h', 1, ['brew', 15], ['spare', 10]],
+    ['n', 'Mother of Vipers', 1, 5, 'k l', 1, ['venom', 35], ['flask', 20]],
+    ['o', 'Stand Well Back', 3, 5, 'l', 1, ['bomb', 40], ['blast', 20]],
+    ['p', 'The Whole Cellar at Once', 1, 6, 'm n o', 1, ['extra', 1], ['brew', 20]]]],
+  ['venom', 'Poisons', [0, 26, 28, ...ALCHEMY], [
+    ['a', 'Bitter Leaves', 1, 0, '', 3, ['bleed', 6, { s: 6 }], ['venom', 5]],
     ['b', 'A Little Each Day', 0, 1, 'a', 2, ['resist', 15, { k: ['poison'] }]],
     ['c', 'Slow Limbs', 2, 1, 'a', 2, ['hold', 5, { s: 1.5 }]],
-    ['d', 'Snake Oil', -1, 2, 'b', 2, ['sell', 6]],
+    ['d', 'Snake Oil', -1, 2, 'b', 2, ['sell', 6], ['spare', 4]],
     ['e', 'Ditch Medicine', 0, 2, 'b', 1, ['regen', 1.5, { k: 'health' }]],
     ['f', 'Wasp\'s Kiss', 2, 2, 'c', 1, ['dmg', 15, { if: 'bleeding' }]],
-    ['g', 'Steady Dropper', 3, 2, 'c', 2, ['stat', 4, { k: 'agility' }]],
+    ['g', 'Steady Dropper', 3, 2, 'c', 2, ['stat', 4, { k: 'agility' }], ['toxin', 15]],
     ['h', 'Green Fire', 0, 3, 'd e', 1, ['power', 20, { if: 'bleeding' }]],
     ['i', 'Black Nightcap', 2, 3, 'f g', 1, ['bleed', 60, { s: 8, if: 'unseen' }]],
-    ['j', 'Widow\'s Cellar', 1, 4, 'h i', 1, ['bleed', 25, { s: 8 }]],
+    ['j', 'Widow\'s Cellar', 1, 4, 'h i', 1, ['bleed', 25, { s: 8 }], ['venom', 20]],
     ['k', 'Drink It Yourself', 0, 5, 'j', 1, ['regen', 3, { k: 'fatigue' }], ['stat', 8, { k: 'endurance' }]],
     ['l', 'Too Weak to Lift It', 2, 5, 'j', 1, ['guard', 15, { if: 'bleeding' }]],
     ['m', 'Nothing Was Ever Proved', 1, 6, 'k l', 1, ['dmg', 25, { if: 'bleeding' }], ['leech', 6, { if: 'bleeding' }]]]],

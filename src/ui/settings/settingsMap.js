@@ -664,6 +664,8 @@ export const CATEGORIES = Object.freeze([
       'feat:skyrim-alchemy',
       'feat:alchemy-progression',
       'feat:alchemy-apparatus',
+      'feat:dff-alchemy-arms',
+      'feat:dff-wild-gathering',
     ]),
     sec('parley', () => t('settings.sec.parley', 'Parley & Languages'), [
       'feat:dff-parley',

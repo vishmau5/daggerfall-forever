@@ -198,6 +198,12 @@ const ALCHEMY_PROGRESSION_TIERS = Object.freeze([
   tier('professions', () => t('features.alchemyProgression.professions', 'Professions (Herbalism + Provisioning)')),
 ]);
 
+const WILD_GATHERING_TIERS = Object.freeze([
+  tier('normal', () => t('features.wildGathering.normal', 'Normal')),
+  tier('more', () => t('features.wildGathering.more', 'More')),
+  tier('plenty', () => t('features.wildGathering.plenty', 'Plenty')),
+]);
+
 const CHAPTER_SEASON_LENGTH_TIERS = Object.freeze([
   tier('week', () => t('features.dffChapterSeasonLength.week', '1 week')),
   tier('month', () => t('features.dffChapterSeasonLength.month', '1 month (4 weeks)')),
@@ -3591,6 +3597,24 @@ export const FEATURES = Object.freeze([
     }),
   }),
   Object.freeze({
+    id: 'dff-alchemy-arms',
+    group: 'character',
+    get title() { return t('features.alchemyArms.title', 'Flasks, Bombs & Stronger Poisons'); },
+    get note() { return t('features.alchemyArms.note', 'Bottle a mix as a throwing flask or a bomb. Fire burns on, gas hangs and explodes in fire, frost holds, sparks leap. Poisons do half as much again. In your own game and private co-op.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'alchemyArms', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
+    id: 'dff-wild-gathering',
+    group: 'world',
+    get title() { return t('features.wildGathering.title', 'Wilderness Gathering'); },
+    get note() { return t('features.wildGathering.note', 'How much there is to gather in the wild: herbs, boulders, ore and timber. Plenty: over three times the herbs, twice the rocks and ore, and sulphur or mercury in some boulders.'); },
+    get effect() { return t('features.wildGathering.effect', 'Takes effect as you reach new ground.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'wildGathering', initial: 'plenty', online: 'player', tiers: WILD_GATHERING_TIERS }),
+  }),
+  Object.freeze({
     id: 'dff-homesteads',
     group: 'world',
     get title() { return t('features.dffHomesteads.title', 'Homesteads'); },
@@ -3657,7 +3681,7 @@ export const FEATURES = Object.freeze([
     id: 'dff-perks',
     group: 'combat',
     get title() { return t('features.dffPerks.title', 'Perk Trees'); },
-    get note() { return t('features.dffPerks.note', 'Thirty trees of perks, arms, armour, magic, trade and command. Every level gives 2 points; a perk also needs skill. Open them here or from the Tools menu. Off: perks you have taken sleep.'); },
+    get note() { return t('features.dffPerks.note', 'Thirty-one trees of perks, arms, armour, magic, alchemy, trade and command. Every level gives 2 points; a perk also needs skill. Open them here or from the Tools menu. Off: perks you have taken sleep.'); },
     get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
     kinds: Object.freeze(['enhanced', 'classic']),
     control: Object.freeze({ store: 'prefs', key: 'perkTrees', initial: true, online: 'player' }),
