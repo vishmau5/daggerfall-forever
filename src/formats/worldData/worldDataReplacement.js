@@ -291,6 +291,7 @@ export function _resetWorldDataReplacement({ assets = true } = {}) {
     _blockFamilies.length = 0;
     _locationEdits.length = 0;
     _layers.length = 0;
+    _placeMakers.length = 0;
   } // IT1: the layers with the assets
 }
 
@@ -429,7 +430,36 @@ export function getNewDFLocationIndex(regionIndex, locationName) {
 /** Adds every `locationnew-*-<region>.json` the mod ships to the port's
  *  dfRegion (mapNames, mapTable, the two lookups, locationCount) and
  *  answers true when any landed. Mutates `dfRegion` as the C# `ref`. */
-export function getDFRegionAdditionalLocationData(regionIndex, dfRegion) {
+const _placeMakers = []; // OLD PLACES: { make(regionIndex, dfRegion, maps) -> locationnew JSONs, dress(dfLocation) }
+/** OLD PLACES (Daggerfall Ultimate, world/oldPlaces/): places made for a region as it is read, after every mod's files. */
+export function registerPlaceMaker(make, dress = null) {
+  if (typeof make !== 'function') return false;
+  _placeMakers.push({ make, dress });
+  return true;
+}
+function addMadePlaces(regionIndex, dfRegion, maps) {
+  let ok = true;
+  for (const { make, dress } of _placeMakers) {
+    let list = [];
+    try {
+      list = make(regionIndex, dfRegion, maps) ?? [];
+    } catch (e) {
+      console.error(`[worlddata] places made for region ${regionIndex}: ${e?.message ?? e}`);
+    }
+    for (const json of list) {
+      try {
+        const dfLocation = locationFromJson(json, regionIndex);
+        ok = addLocationToRegion(regionIndex, dfRegion, dfLocation) && ok;
+        dress?.(dfLocation);
+      } catch (e) {
+        console.error(`[worlddata] ${json?.Name}: ${e?.message ?? e}`);
+      }
+    }
+  }
+  return ok;
+}
+
+export function getDFRegionAdditionalLocationData(regionIndex, dfRegion, maps = null) {
   if (!worldDataOn() || !dfRegion) return false;
   const cached = regions.get(regionIndex);
   if (cached !== undefined) {
@@ -456,6 +486,7 @@ export function getDFRegionAdditionalLocationData(regionIndex, dfRegion) {
       locationAssignmentSuccess = false;
     }
   }
+  if (_placeMakers.length) locationAssignmentSuccess = addMadePlaces(regionIndex, dfRegion, maps) && locationAssignmentSuccess;
   if (dfRegion.locationCount > dataLocationCount) {
     if (locationAssignmentSuccess) regions.set(regionIndex, snapshotRegion(dfRegion));
     console.log(

@@ -17,7 +17,8 @@ export const written = (/** @type {Soul} */ w) => ({ n: w.name, s: w.seed, ...(w
 export const readSoul = (/** @type {string} */ id, /** @type {any} */ x) => ({ id, seed: x.s, name: x.n, job: x.o, ...(x.v ? { temper: x.v[0], social: x.v[1], pious: x.v[2], drink: x.v[3] } : {}) });
 
 // ---- the work
-export const WORKER_JOBS = Object.freeze(['farmer', 'woodcutter', 'miner', 'soldier', 'hunter', 'smith', 'builder', 'trader', 'healer']);
+export const WORKER_JOBS = Object.freeze(['farmer', 'woodcutter', 'miner', 'soldier', 'hunter', 'smith', 'builder', 'trader', 'healer', 'fisher', 'guard', 'messenger', 'ringer', 'trainer', 'thief']);
+const BORN_FOR = 9;   // the first of them: what somebody is born for stays what it was
 /** By work: the good it brings and a day's worth of it, the pay a day, and how the living town plans their day (livingWorld/dayPlan.js). */
 export const WORK = Object.freeze({
   farmer: Object.freeze({ good: 'fruit', times: 5, pay: 4, plan: 'farmer' }),
@@ -27,21 +28,27 @@ export const WORK = Object.freeze({
   hunter: Object.freeze({ good: 'fruit', day: 0.6, pay: 4, plan: 'hunter' }),
   smith: Object.freeze({ pay: 6, plan: 'smith' }),
   builder: Object.freeze({ pay: 5, plan: 'labourer' }),
-  trader: Object.freeze({ pay: 7, plan: 'merchant' }),
+  trader: Object.freeze({ pay: 7, plan: 'trader' }),
   healer: Object.freeze({ pay: 5, plan: 'priest' }),
+  fisher: Object.freeze({ good: 'fruit', day: 0.7, pay: 4, plan: 'fisher' }),
+  guard: Object.freeze({ pay: 5, plan: 'town-soldier' }),
+  messenger: Object.freeze({ pay: 4, plan: 'courier' }),
+  ringer: Object.freeze({ pay: 3, plan: 'ringer' }),
+  trainer: Object.freeze({ pay: 6, plan: 'horse-trainer' }),
+  thief: Object.freeze({ pay: 3, plan: 'thief' }),
 });
 /** What the town's own trades earn a day (livingWorld/census.js JOBS). Whoever is not here has a middling trade. */
 const TRADE_PAY = /** @type {Record<string, number>} */ (Object.freeze({ beggar: 0, homemaker: 2, labourer: 3, farmer: 3, helper: 3, server: 3, fisher: 4, hunter: 4, crafter: 4, clerk: 5, scholar: 5, priest: 5, smith: 6, sailor: 5, guildsman: 6, innkeeper: 7, keeper: 7, merchant: 7, courtier: 9, noble: 12 }));
 /** The work that is near enough a trade's own to be known already. */
-const KNOWS = /** @type {Record<string, string>} */ (Object.freeze({ farmer: 'farmer', hunter: 'hunter', smith: 'smith', crafter: 'smith', labourer: 'builder', merchant: 'trader', keeper: 'trader', innkeeper: 'trader', priest: 'healer', mercenary: 'soldier', retainer: 'soldier', homemaker: 'healer' }));
+const KNOWS = /** @type {Record<string, string>} */ (Object.freeze({ farmer: 'farmer', hunter: 'hunter', smith: 'smith', crafter: 'smith', labourer: 'builder', merchant: 'trader', keeper: 'trader', innkeeper: 'trader', priest: 'healer', mercenary: 'soldier', retainer: 'soldier', homemaker: 'healer', fisher: 'fisher', sailor: 'fisher', courier: 'messenger', helper: 'messenger', guard: 'guard', carter: 'trainer', beggar: 'thief' }));
 export const WORKERS_MOST = 60;
 
 // ---- strengths and weaknesses: what each is good for; a weakness is the same turned about
 export const GIFTS = Object.freeze({
-  strong: Object.freeze(['woodcutter', 'miner', 'smith', 'builder', 'soldier']), nimble: Object.freeze(['hunter', 'farmer', 'soldier', 'smith']),
-  clever: Object.freeze(['trader', 'healer', 'smith', 'builder']), patient: Object.freeze(['farmer', 'healer', 'miner', 'hunter']),
-  brave: Object.freeze(['soldier', 'hunter', 'miner']), sharp: Object.freeze(['hunter', 'trader', 'soldier', 'woodcutter']),
-  hardy: Object.freeze(['miner', 'woodcutter', 'farmer', 'builder']), charming: Object.freeze(['trader', 'healer']) });
+  strong: Object.freeze(['woodcutter', 'miner', 'smith', 'builder', 'soldier', 'guard', 'ringer']), nimble: Object.freeze(['hunter', 'farmer', 'soldier', 'smith', 'thief', 'messenger']),
+  clever: Object.freeze(['trader', 'healer', 'smith', 'builder']), patient: Object.freeze(['farmer', 'healer', 'miner', 'hunter', 'fisher', 'trainer', 'ringer']),
+  brave: Object.freeze(['soldier', 'hunter', 'miner', 'guard', 'trainer']), sharp: Object.freeze(['hunter', 'trader', 'soldier', 'woodcutter', 'guard', 'thief', 'fisher']),
+  hardy: Object.freeze(['miner', 'woodcutter', 'farmer', 'builder', 'messenger', 'fisher']), charming: Object.freeze(['trader', 'healer', 'messenger']) });
 export const GIFT_IDS = /** @type {(keyof typeof GIFTS)[]} */ (Object.keys(GIFTS));
 export const GIFT_EDGE = 0.3;
 /** `work` a share more or less done, `cost` more spent a day, `mood`, `stays` never leaves the work given. */
@@ -55,7 +62,7 @@ const STREET_TRAIT_SET = new Set(['early', 'owl', 'drinker', 'pious', 'merry', '
 const EXTRA_TRAIT_KEYS = Object.freeze(ALL_TRAIT_KEYS.filter((x) => !STREET_TRAIT_SET.has(x)));
 const against = (/** @type {string} */ a, /** @type {string} */ b) => a === b || OPPOSED.some((x) => x.includes(a) && x.includes(b));
 
-/** @typedef {{ id: string, seed: number, name: string, job?: string, temper?: number, social?: number, pious?: number, drink?: number }} Soul - one of a town's people: a resident of the living town, or one worked out of the town's number */
+/** @typedef {{ id: string, seed: number, name: string, job?: string, temper?: number, social?: number, pious?: number, drink?: number, coin?: number }} Soul - one of a town's people: a resident of the living town, or one worked out of the town's number */
 /** Who somebody is, the same always. @param {Soul} w @returns {{ strength: string, weakness: string, traits: string[], skill: number, gift: string }} */
 export function natureOf(w) {
   const s = w.seed >>> 0, a = mix(s, 0x57) % GIFT_IDS.length, b = (a + 1 + (mix(s, 0x58) % (GIFT_IDS.length - 1))) % GIFT_IDS.length;
@@ -70,7 +77,7 @@ export function natureOf(w) {
   const all = w.social == null ? ALL_TRAIT_KEYS : EXTRA_TRAIT_KEYS;
   for (let i = 0; traits.length < 2 && i < 40; i++) add(all[mix(s, 0x60 + i) % all.length]);
   const r = mix(s, 0x59) % 100;
-  return { strength: GIFT_IDS[a], weakness: GIFT_IDS[b], traits, skill: r < 45 ? 1 : r < 78 ? 2 : r < 95 ? 3 : 4, gift: WORKER_JOBS[mix(s, 0x5a) % WORKER_JOBS.length] };
+  return { strength: GIFT_IDS[a], weakness: GIFT_IDS[b], traits, skill: r < 45 ? 1 : r < 78 ? 2 : r < 95 ? 3 : 4, gift: WORKER_JOBS[mix(s, 0x5a) % BORN_FOR] };
 }
 const sumOf = (/** @type {string[]} */ traits, /** @type {string} */ what) => traits.reduce((n, x) => n + (/** @type {any} */ (TRAITS)[x]?.[what] ?? 0), 0);
 /** 1..5: born skill, one more at the work they have a gift for or already do, and one for each twenty days at it. */
@@ -103,6 +110,7 @@ export function payOf(/** @type {Soul} */ w, /** @type {any} */ x, /** @type {nu
 }
 /** The gold in their purse. Those nobody gave work to spend theirs as the month goes round. */
 export function purseOf(/** @type {Soul} */ w, /** @type {any} */ x, /** @type {number} */ day) {
+  if (Number.isFinite(w.coin)) return clamp(Math.floor(/** @type {number} */ (w.coin)), 0, PURSE_MOST);   // THE TOWN'S COIN (npcAutonomy/npcPurse.js): what they truly have
   const { keeps } = payOf(w, x, day), own = mix(w.seed >>> 0, 0x5c);
   if (x) return clamp(Math.round((Number(x.g) || 0) + keeps * Math.max(0, day - x.d)), 0, PURSE_MOST);
   return keeps <= 0 ? own % 4 : clamp(Math.round((own % 30) + keeps * (((day + own) % 28) + 1)), 0, PURSE_MOST);
@@ -134,7 +142,7 @@ export function errandGives(/** @type {string} */ id, /** @type {number} */ able
 /** [hour, what] through a day: the same words the living town's own plans use. */
 export function hoursOf(/** @type {Soul} */ w, /** @type {any} */ x) {
   const n = natureOf(w), up = n.traits.includes('early') ? 5 : n.traits.includes('owl') ? 8 : 6, plan = x?.j ? /** @type {any} */ (WORK)[x.j].plan : w.job;
-  const out = ['farmer', 'hunter'].includes(plan), at = workless(w, x) ? 'social' : out ? 'fields' : plan === 'town-soldier' ? 'post' : plan === 'merchant' ? 'stall' : 'work';
+  const out = ['farmer', 'hunter'].includes(plan), at = workless(w, x) ? 'social' : out ? 'fields' : plan === 'town-soldier' ? 'post' : plan === 'merchant' || plan === 'trader' ? 'stall' : plan === 'fisher' ? 'dock' : plan === 'thief' ? 'market' : plan === 'horse-trainer' ? 'fields' : 'work';
   return /** @type {[number, string][]} */ ([[0, 'home'], [up + 1, at], [12, out ? at : 'market'], [13, at], [18, n.traits.includes('drinker') ? 'tavern' : n.traits.includes('pious') ? 'temple' : n.traits.includes('loner') ? 'home' : 'social'], [n.traits.includes('owl') ? 24 : 21, 'home']]).filter(([h]) => h < 24);
 }
 /** What is written of the workers, read back from a save or a friend. */

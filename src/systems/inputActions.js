@@ -238,6 +238,7 @@ export const ACTIONS = Object.freeze([
   'Ability8',   // BF-UTIL1: the utility ability
   'MysticArt', 'MysticWheel', 'ThrowItem',   // FIX: actions
   'Guard',   // BF-REN1: raise the shield (hold; raise it just before a blow to parry)
+  'Dodge', 'ActionMenu', 'TownHallPage', 'SquadPage', 'GambitsPage', 'PerksPage', 'CommandMode', 'BuildMode', 'DwemerMode',   // PC CONTROLS (systems/pcLayout.js): the dodge's own key, and the pages only a touch button opened
 ]);
 
 /** AUDIT SOC D3: THE PORT'S OWN ROWS, NAMED SO THE CLASSIC WINDOWS CAN YIELD THEM.
@@ -263,7 +264,9 @@ export const PORT_ACTIONS = Object.freeze(['SocialInteract', 'QuickUse1', 'Quick
   'Ability8',   // BF-UTIL1: yields
   'Ability7',   // BF-RACE1: yields
   'Ability5', 'Ability6',   // BF-ABIL5: the port's own rows yield
-  'TacticalPause', 'InspectTarget', 'GrapplingHook', 'Ability1', 'Ability2', 'Ability3', 'Ability4']);   // HOLD-FREE-MOUSE   // PARTY-PING: the party's ping   // the decorator, unbound   // SHOT-KINDS: the guns' load   // CARGO-ANYWHERE: the ship's hold   // SPYGLASS: the captain's glass   // TECH1: the weapon's technique   // LEGACY1: Project Legacy's family tree; MODE-WHEEL: the mode wheel   // KB1; TV1; PADWALK; VIEW-TOGGLE; PROF1   // QUICK-LOOT B4: the plaque's two, drawn in the enhanced pane under their own heading - the classic windows cannot draw them at all
+  'TacticalPause', 'InspectTarget', 'GrapplingHook', 'Ability1', 'Ability2', 'Ability3', 'Ability4',
+  'Dodge', 'ActionMenu', 'TownHallPage', 'SquadPage', 'GambitsPage', 'PerksPage', 'CommandMode', 'BuildMode', 'DwemerMode',
+]);   // HOLD-FREE-MOUSE   // PARTY-PING: the party's ping   // the decorator, unbound   // SHOT-KINDS: the guns' load   // CARGO-ANYWHERE: the ship's hold   // SPYGLASS: the captain's glass   // TECH1: the weapon's technique   // LEGACY1: Project Legacy's family tree; MODE-WHEEL: the mode wheel   // KB1; TV1; PADWALK; VIEW-TOGGLE; PROF1   // QUICK-LOOT B4: the plaque's two, drawn in the enhanced pane under their own heading - the classic windows cannot draw them at all
 
 const ACTION_SET = new Set(ACTIONS);
 
@@ -601,6 +604,7 @@ export const ACTION_GROUPS = Object.freeze([
     ['Sneak', 'Sneak (held, no crouch)'], ['WalkMode', 'Walk mode on / off'], ['FloatUp', 'Float up (levitate, swim)'], ['FloatDown', 'Float down (levitate, swim)'],
   ]),
   g('Combat', [
+    ['Dodge', t('input.action.dodge', 'Dodge (the way you move)')],   // PC CONTROLS
     ['ReadyWeapon', 'Ready or sheathe weapon'], ['SwingWeapon', 'Swing weapon'], ['BlockParry', t('input.action.blockParry', 'Block / Parry (hold to block, tap to parry)')], ['SwitchHand', 'Switch hand'],
     ['WeaponTechnique', 'Weapon technique (hold to aim)'],   // TECH1
     ['GrapplingHook', 'Throw the grappling hook'],   // BF-GEAR1
@@ -626,6 +630,8 @@ export const ACTION_GROUPS = Object.freeze([
     ['PartyPing', 'Ping'],   // PARTY-PING
   ]),
   g('Windows', [
+    ['ActionMenu', t('input.action.actionMenu', 'Action menu')], ['TownHallPage', t('input.action.townHall', 'Town hall')], ['SquadPage', t('input.action.squad', 'Squad')], ['GambitsPage', t('input.action.gambits', 'Gambits')],   // PC CONTROLS
+    ['PerksPage', t('input.action.perks', 'Perks')], ['CommandMode', t('input.action.command', 'Command your horse and soldiers')], ['BuildMode', t('input.action.build', 'Build mode')], ['DwemerMode', t('input.action.dwemer', 'Dwemer tools')],
     ['Escape', 'Pause menu'], ['CharacterSheet', 'Character sheet'], ['Inventory', 'Inventory'], ['Status', 'Status'],
     ['LogBook', journalKeyLabel('Quests', 'logbook')], ['NoteBook', journalKeyLabel('Notes', 'notebook')],   // FB1018D KEY-LOGBOOK
     ['AutoMap', 'Map'], ['TravelMap', 'Travel map'],

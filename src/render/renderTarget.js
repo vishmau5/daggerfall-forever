@@ -74,6 +74,14 @@ export function frameTarget() {
   return _frameTarget;
 }
 
+const COLOR = Object.freeze([0x8ce0]); // COLOR_ATTACHMENT0
+/** TILE-GPU (Daggerfall Ultimate): WHAT IS IN THE BOUND TARGET IS NOT WANTED. A phone's chip draws in tiles: a pass over an image first
+ *  copies the image out of the phone's memory into the chip's own, to draw on top of it. A pass that is about to write every pixel
+ *  says so here, and that copy is not made. Never before a pass that blends into the image, or writes a part of it. */
+export function writtenWhole(gl) {
+  gl.invalidateFramebuffer?.(gl.FRAMEBUFFER, COLOR);
+}
+
 /** DRAW PATH. Bind the target, set its viewport, run `draw`, then
  *  restore the frame target and the viewport the caller names
  *  (the host's world viewport - the caller knows it, GL is not asked). */

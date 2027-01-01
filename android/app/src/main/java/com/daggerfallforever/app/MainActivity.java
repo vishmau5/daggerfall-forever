@@ -666,6 +666,25 @@ public class MainActivity extends Activity {
             }
         }
 
+        /** THE CREATION KIT: a mod's file, put in the phone's Downloads. False before Android 10, or when it could not be written. */
+        @JavascriptInterface
+        public boolean saveText(String name, String text) {
+            if (Build.VERSION.SDK_INT < 29 || name == null || text == null) return false;
+            try {
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name.replaceAll("[^\\p{L}\\p{N} ._-]", ""));
+                v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Download");
+                Uri u = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (u == null) return false;
+                try (java.io.OutputStream o = getContentResolver().openOutputStream(u)) {
+                    if (o == null) return false;
+                    o.write(text.getBytes("UTF-8"));
+                }
+                return true;
+            } catch (Exception e) { return false; }
+        }
+
         @JavascriptInterface
         public void showKeyboard() { runOnUiThread(new Keyboard(true)); }
 

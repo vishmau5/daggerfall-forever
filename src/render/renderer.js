@@ -1775,6 +1775,7 @@ export class Renderer {
     this._sceneGrade = null;   // SD-LOOK: the frame's grade, taken by its resolve (setSceneGrade)
     this._airWanted = false;
     this._frameFbo = null;   // EL4: the frame image the world pass draws into while the air is on (null = the canvas)
+    this.aheadOfFrame = /** @type {(() => boolean) | null} */ (null);   // TILE-GPU: set by a host before beginFrame
     // RETRO1: DFU's retro mode (render/retroPass.js, systems/retroMode.js). The source is a function answering the
     // frame's retro config or null - main.js hands it systems/retroMode.js's retroFrameConfig, so this file never
     // reads the settings store; it is asked once per WORLD frame
@@ -3170,6 +3171,9 @@ export class Renderer {
     this._deckOwed = null;   // VC6c: whatever was owed is drawn; this frame's deck is its host's to set
     const retro = world && !this._panelSaved ? this._retroBegin() : null;   // RETRO1: after the owed present, which reads the frame it presents
     if (world && this._perf) { this._perf.begin(); this._perf.mark('shadow'); this.stats.draws = 0; this._perfOpen = true; }   // EL8: the frame's clock starts with its passes; VC6d: and its first span
+    // TILE-GPU: the host's little maps (the clouds' stripes) here, while no frame image is bound - asked once, by the frame that set it
+    const ahead = this.aheadOfFrame; this.aheadOfFrame = null;
+    if (ahead && world && !this._panelSaved && ahead()) this.markForeignPass();
     if (this._shadows && world) this._renderPasses(proj, view, lightDir);
     // EL4: THE FRAME IMAGE - the world pass draws into it, the clear included; a panel frame keeps the canvas
     if (this._air && world && !this._panelSaved) {
@@ -7107,13 +7111,13 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     const enh = isEnhanced(search);
     this._stColoredAo = enh && !!getPref('coloredAo') && pageParam('coloredao', search) !== 'off';
     this._stCharShade = enh && !!getPref('characterShading') && pageParam('charshade', search) !== 'off';
-    this._stFoliageBacklight = enh && !!getPref('foliageBacklight') && pageParam('foliagebacklight', search) !== 'off';
+    this._stFoliageBacklight = enh && !(globalThis.__dffRelief > 0) && !!getPref('foliageBacklight') && pageParam('foliagebacklight', search) !== 'off';
     this._stFilmic = enh && !!getPref('filmicGrading') && pageParam('filmic', search) !== 'off';
     this._stSurfaceDetail = enh && !!getPref('surfaceDetail') && pageParam('surfacedetail', search) !== 'off';
     this._stDualKawase = enh && !!getPref('dualKawaseBloom') && pageParam('kawase', search) !== 'off';
     this._stSunContact = enh && !globalThis.__dffEase && !globalThis.__dffTravel && !!getPref('sunContactShadows') && pageParam('suncontact', search) !== 'off';
     this._stFxaa = enh && !!getPref('fxaa') && pageParam('fxaa', search) !== 'off';
-    this._stCas = enh && !!getPref('casSharpening') && pageParam('cas', search) !== 'off';
+    this._stCas = enh && !(globalThis.__dffRelief > 0) && !!getPref('casSharpening') && pageParam('cas', search) !== 'off';
   }
   _coloredAoOn() { return this._stColoredAo ?? (isEnhanced() && !!getPref('coloredAo') && pageParam('coloredao', globalThis.location?.search ?? '') !== 'off'); }
   _characterShadingOn() { return this._stCharShade ?? (isEnhanced() && !!getPref('characterShading') && pageParam('charshade', globalThis.location?.search ?? '') !== 'off'); }

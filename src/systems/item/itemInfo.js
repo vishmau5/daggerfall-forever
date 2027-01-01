@@ -21,6 +21,7 @@
 // line at all. MiscItems is four special templates before its
 // default. The final `default:` arm catches potions (a filled glass
 // bottle) before falling back to the misc record.
+import { armsLines } from '../alchemy/armsWords.js';
 import { wagonItemName } from '../wagon/wagonKinds.js';   // WAGONS1: the Open Wagon's and the Caravan's names
 import { apparatusCardLines } from '../alchemy/alchemyApparatus.js';
 import { horseBornStats, bondTier, STEED_STATS, STEED_STAT_TEXT } from '../steedCare.js';   // STEED1: a horse's nature on its card
@@ -579,6 +580,7 @@ export function alchemyBottleLines(item) {
   const a = item?.alch;
   if (!a || !Array.isArray(a.effects)) return [];
   const out = [];
+  if (a.form) { out.push(...armsLines(item)); for (const e of a.effects) out.push(`• ${formatAlchemyEffectLine(e)}`); return out; }   // ALCHEMY ARMS
   const kindLabel = a.kind === 'poison'
     ? t('alch.kind.poison', 'Weapon Poison ({sec}s)', { sec: a.durationS ?? 45 })
     : t('alch.kind.potion', 'Potion');

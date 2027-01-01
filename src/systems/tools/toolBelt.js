@@ -5,19 +5,19 @@ import { t } from '../textManager.js';
 import { appStorage } from '../appStorage.js';
 import * as L from '../dwemer/dwemerLaw.js';
 
-export const TOOLS = Object.freeze(['grapple', 'glider', 'explosive-leap', 'crow-wings', 'celestial-seize', 'ultrahand', 'ascend', 'recall', 'fuse', 'autobuild', 'parts']);
+export const TOOLS = Object.freeze(['grapple', 'glider', 'explosive-leap', 'crow-wings', 'ultrahand', 'ascend', 'recall', 'fuse', 'autobuild', 'parts']);
 const NAMES = /** @type {Record<string, () => string>} */ ({
-  'explosive-leap': () => t('dff.tool.leap', 'Explosive Leap'), 'crow-wings': () => t('dff.tool.wings', 'Crow Wings'), 'celestial-seize': () => t('dff.tool.seize', 'Celestial Seize'),
+  'explosive-leap': () => t('dff.tool.leap', 'Explosive Leap'), 'crow-wings': () => t('dff.tool.wings', 'Crow Wings'),
   grapple: () => t('dff.tool.grapple', 'Grappling Hook'), glider: () => t('dff.tool.glider', 'Dwarven Glider'), parts: () => t('dff.tool.parts', 'Parts Bag'),
 });
 const SAYS = /** @type {Record<string, () => string>} */ ({
-  'explosive-leap': () => t('dff.tool.say.leap', 'Blast the ground and fly up.'), 'crow-wings': () => t('dff.tool.say.wings', 'Glide where you look. Use it again to fold them.'), 'celestial-seize': () => t('dff.tool.say.seize', 'Look at a foe or loot to seize it.'),
+  'explosive-leap': () => t('dff.tool.say.leap', 'Blast the ground and fly up.'), 'crow-wings': () => t('dff.tool.say.wings', 'Glide where you look. Use it again to fold them.'),
   grapple: () => t('dff.tool.say.grapple', 'Aim at a wall or a ledge.'), glider: () => t('dff.tool.say.glider', 'Open it in the air. Use it again to fold it.'),
   ultrahand: () => t('dff.tool.say.ultrahand', 'Lift what you look at.'), ascend: () => t('dff.tool.say.ascend', 'Rise through the ceiling.'), recall: () => t('dff.tool.say.recall', 'Send a machine or shots back.'),
   fuse: () => t('dff.tool.say.fuse', 'Add a part to your gear.'), autobuild: () => t('dff.tool.say.autobuild', 'Build a saved machine.'), parts: () => t('dff.tool.say.parts', 'Take parts out.'),
 });
 /** The Akaviri Arts among them: the art's own cost, reach and recharge. */
-const ARTS = Object.freeze(['explosive-leap', 'crow-wings', 'celestial-seize']);
+const ARTS = Object.freeze(['explosive-leap', 'crow-wings']);
 const KEY = 'dff.tool';
 /** `desk()` the Dwemer desk or null, `grapple()` thrown, `grappleWait()` s, `glide()` the glider opened or folded (a line), `gliding()`, `art(id)` an art used, `artWait(id)` s, `arts()` whether they are on, `wings()` Crow Wings up. @param {any} o */
 export function createToolBelt(o) {

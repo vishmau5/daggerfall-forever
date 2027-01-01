@@ -217,6 +217,7 @@ export class BannerRenderer {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindVertexArray(this.vao);
     gl.disable(gl.CULL_FACE);
+    let sized = false, stilled = false;
     for (const b of list) {
       const tex = this.textureOf(b.key, b.heraldry, seconds);
       if (!tex) continue;
@@ -225,6 +226,9 @@ export class BannerRenderer {
       gl.uniform3f(U.uRight, b.right[0], b.right[1], b.right[2]);
       gl.uniform3f(U.uOut, b.out[0], b.out[1], b.out[2]);
       gl.uniform1f(U.uPhase, Number(b.phase) || 0);
+      if (b.size || sized) gl.uniform2f(U.uSize, b.size?.[0] ?? BANNER_W_M, b.size?.[1] ?? BANNER_H_M);   // AN ARMY'S: a smaller cloth, and its pole
+      if (b.still || stilled) gl.uniform1f(U.uWind, b.still ? -0.24 : Math.max(0, Math.min(1, Number(wind) || 0)));   // a pole does not swing: under the sway's own floor
+      sized = !!b.size; stilled = !!b.still;
       gl.drawArrays(gl.TRIANGLES, 0, this.count);
       this.drawn++;
     }

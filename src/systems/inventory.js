@@ -408,6 +408,7 @@ export function splitStack(list, stack, numberToPick, { rolls = Math.random } = 
   // setter wrote) and the conjured expiry
   if (stack.potionRecipeKey) picked.potionRecipeKey = stack.potionRecipeKey;
   if (stack.potent) picked.potent = stack.potent;   // PROF12: and its Potent share
+  if (stack.alch) { picked.alch = { ...stack.alch, ...(Array.isArray(stack.alch.effects) ? { effects: stack.alch.effects.map((/** @type {any} */ e) => ({ ...e })) } : {}) }; if (stack.worldTextureArchive != null) picked.worldTextureArchive = stack.worldTextureArchive; }   // what was brewed into it: a bottle split off its stack held "Unknown Powers"
   if (priced && stack.worldTextureRecord != null) picked.worldTextureRecord = stack.worldTextureRecord;
   if (stack.timeForItemToDisappear) picked.timeForItemToDisappear = stack.timeForItemToDisappear;
   if (stack.locked === true) picked.locked = true;   // AUDIT MERGE-PLUS C4: the part split off keeps the stack's lock
