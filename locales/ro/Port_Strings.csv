@@ -13871,8 +13871,6 @@ dff.ws.wedTo,Căsătorie cu {who}.
 dff.ws.nowAt,Acum în {town}.
 dff.ws.onRoad,Undeva pe drum.
 dff.ws.span,Amintire: {n} ani
-features.dffNoiseMeter.title,Indicator de zgomot
-features.dffNoiseMeter.note,O undă mică de lângă busolă arată cât zgomot faci. Devine portocalie când te miști destul de repede încât inamicii să te observe mai ușor.
 features.dffAiTalk.title,Vorbește cu propriile cuvinte (IA)
 features.dffAiTalk.note,"Scrie-le localnicilor, iar o IA răspunde cu vocea lor. Necesită un serviciu online și propria cheie sau o IA pe acest computer. Ce scrii ajunge la acel serviciu."
 talk.ai.setup,"Alege mai întâi în Opțiuni serviciul de IA, modelul și cheia ta."

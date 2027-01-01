@@ -13871,8 +13871,6 @@ dff.ws.wedTo,Puoliso: {who}.
 dff.ws.nowAt,Nyt täällä: {town}.
 dff.ws.onRoad,Jossain tien päällä.
 dff.ws.span,Muistissa: {n} vuotta
-features.dffNoiseMeter.title,Melumittari
-features.dffNoiseMeter.note,"Pieni aalto kompassin vieressä näyttää, kuinka paljon ääntä pidät. Se muuttuu oranssiksi, kun liikut niin nopeasti, että viholliset huomaavat sinut helpommin."
 features.dffAiTalk.title,Puhu omin sanoin (tekoäly)
 features.dffAiTalk.note,"Kirjoita kaupunkilaisille, niin tekoäly vastaa heidän äänellään. Vaatii verkkopalvelun ja oman avaimesi tai tekoälyn tällä tietokoneella. Kirjoittamasi lähetetään palveluun."
 talk.ai.setup,"Valitse ensin Asetuksista tekoälypalvelu, sen malli ja avaimesi."

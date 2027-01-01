@@ -13871,8 +13871,6 @@ dff.ws.wedTo,Menikah dengan {who}.
 dff.ws.nowAt,Kini di {town}.
 dff.ws.onRoad,Di suatu tempat di perjalanan.
 dff.ws.span,Dikenang: {n} tahun
-features.dffNoiseMeter.title,Pengukur suara
-features.dffNoiseMeter.note,Gelombang kecil di samping kompas menunjukkan seberapa berisik kamu. Warnanya menjadi jingga saat kamu bergerak cukup cepat sehingga musuh lebih mudah menyadarimu.
 features.dffAiTalk.title,Bicara dengan kata-katamu sendiri (AI)
 features.dffAiTalk.note,"Ketik kepada warga kota, dan AI menjawab dengan suara mereka. Memerlukan layanan daring dan kuncimu sendiri, atau AI di komputer ini. Yang kamu ketik dikirim ke layanan itu."
 talk.ai.setup,"Pilih dulu layanan AI, modelnya, dan kuncimu di Opsi."

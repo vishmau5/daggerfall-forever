@@ -74,7 +74,6 @@ import { buildRoadIntelHudChip } from '../../systems/living/travelDirector.js';
 import { buildHotspotHudChip } from '../../systems/riskHotspots.js';
 import { getSanctumCommunionInfo } from '../../systems/apotheosis/apotheosisCult.js';
 import { getApotheosisApostasyInfo } from '../../systems/apotheosis/apotheosisStage2.js';
-import { createNoiseWave } from '../hud/hudNoise.js';   // THE NOISE METER, beside the compass
 import { createHeardBar } from '../hud/hudHeard.js';
 import { hudRenown } from '../hud/hudRenown.js';   // RENOWN4: my own Renown, under the vitals
 import { survivalHudChips } from '../../systems/survival/status.js';   // SURV5: the needs (UI3: tiles in the status widget)
@@ -808,8 +807,7 @@ function build(doc) {
     onInspect: () => { const rec = foeTargetRecord(); if (rec) liveOpts.onInspectTarget?.(rec); },
     onResume: () => liveOpts.onResumeTacticalPause?.(),
   }) });
-  const noise = createNoiseWave(document);
-  root.append(top, noise.el, tacPause);
+  root.append(top, tacPause);
 
   // BOTTOM: the three vitals, then the effects beneath them.
   const bottom = el('div', 'hud-bottom');
@@ -1095,7 +1093,7 @@ function build(doc) {
     clock: { el: clock, glyph: clockGlyph, time: clockTime },
     arrows: { el: arrows, text: arrowText },
     stat, quickCap: cap, quickDiamond: diamond, top,   // UI3: the status widget, the caption it stands on, the diamond it may stand beside and the top block over it (its band is measured from them)
-    noise, renown, renownBox, renownFill, renownGhost, renownNum, adv,
+    renown, renownBox, renownFill, renownGhost, renownNum, adv,
     breath, breathFill, grip, gripFill, gripLabel, readied, reticle, cross, centreWord, cornerWord,
     heard, hudBottom: bottom, renownRow: renown, vitalBars: bars, advCells: [adv.skill.cell, adv.firm.cell],   // STRIP: what the phone's one line is made of, and where it stands
     quick, quickCells: cells, quickTags: tags, hotDock, gemDock,
@@ -1450,7 +1448,6 @@ export function drawEnhancedHud(vitals, heading01, dt = 0, opts = {}) {
 
   // RENOWN4: MY RENOWN - the row while the page knows my level (online), its bar while it knows the total too.
   // RENOWN-TOGGLE: gated by showRenownBar pref (off by default).
-  parts.noise.draw(effDt);
   const rv = hudRenown();
   const showRenown = !!rv && getPref('showRenownBar') === true;
   if (last.renownOn !== showRenown) { last.renownOn = showRenown; parts.renown.classList.toggle('on', showRenown); }

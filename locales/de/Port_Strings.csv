@@ -13871,8 +13871,6 @@ dff.ws.wedTo,Verheiratet mit {who}.
 dff.ws.nowAt,Zurzeit in {town}.
 dff.ws.onRoad,Irgendwo unterwegs.
 dff.ws.span,Erinnert: {n} Jahre
-features.dffNoiseMeter.title,Geräuschanzeige
-features.dffNoiseMeter.note,"Eine kleine Welle neben dem Kompass zeigt, wie viel Lärm du machst. Sie wird orange, wenn du dich so schnell bewegst, dass Feinde dich leichter bemerken."
 features.dffAiTalk.title,In eigenen Worten reden (KI)
 features.dffAiTalk.note,"Schreib den Leuten in der Stadt, und eine KI antwortet mit ihrer Stimme. Braucht einen Onlinedienst und deinen eigenen Schlüssel oder eine KI auf diesem Computer. Was du schreibst, geht an diesen Dienst."
 talk.ai.setup,"Wähle zuerst in den Optionen den KI-Dienst, sein Modell und deinen Schlüssel."

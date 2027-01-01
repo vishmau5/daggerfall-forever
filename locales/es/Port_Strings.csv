@@ -13871,8 +13871,6 @@ dff.ws.wedTo,Cónyuge: {who}.
 dff.ws.nowAt,Ahora en {town}.
 dff.ws.onRoad,En algún lugar del camino.
 dff.ws.span,Se recuerdan: {n} años
-features.dffNoiseMeter.title,Medidor de ruido
-features.dffNoiseMeter.note,Una pequeña onda junto a la brújula muestra cuánto ruido haces. Se vuelve naranja cuando te mueves lo bastante rápido como para que los enemigos te detecten con más facilidad.
 features.dffAiTalk.title,Hablar con tus propias palabras (IA)
 features.dffAiTalk.note,"Escribe a la gente del pueblo y una IA responde con su voz. Requiere un servicio en línea y tu propia clave, o una IA en este ordenador. Lo que escribes se envía a ese servicio."
 talk.ai.setup,"Elige primero en Opciones el servicio de IA, su modelo y tu clave."

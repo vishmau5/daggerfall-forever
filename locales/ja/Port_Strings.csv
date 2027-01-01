@@ -13871,8 +13871,6 @@ dff.ws.wedTo,{who}と結婚。
 dff.ws.nowAt,今は{town}にいる。
 dff.ws.onRoad,旅の途上にある。
 dff.ws.span,記憶される年月：{n}年
-features.dffNoiseMeter.title,騒音メーター
-features.dffNoiseMeter.note,コンパスの横の小さな波が、あなたの立てる音の大きさを示します。敵に気づかれやすくなるほど速く動くと、オレンジ色に変わります。
 features.dffAiTalk.title,自分の言葉で話す（AI）
 features.dffAiTalk.note,町の人に文字で話しかけると、AIがその人の声で答えます。オンラインサービスと自分のキー、またはこのコンピューター上のAIが必要です。入力した内容はそのサービスに送られます。
 talk.ai.setup,先にオプションでAIサービス、モデル、キーを選んでください。

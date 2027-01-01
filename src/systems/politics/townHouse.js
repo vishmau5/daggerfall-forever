@@ -45,6 +45,7 @@ export function createHouse(c) {
   const { o, S, place, nameOf, today, rep, addRep, setRep, mine, myTowns, men, rec, tell, news, list, lord, poor, inRegion, roll, me } = c;
   const H = () => S().house, K = () => S().court;
   const dip = () => c.dip();
+  const st = () => { const x = c.strife?.(); return x?.on() ? x : null; };   // THE REALM IN DANGER (realmStrife.js)
   const TRAIT = () => [t('dff.town.trBrave', 'brave'), t('dff.town.trCraven', 'craven'), t('dff.town.trGenerous', 'generous'), t('dff.town.trGreedy', 'greedy'), t('dff.town.trHonest', 'honest'), t('dff.town.trDeceitful', 'deceitful'),
     t('dff.town.trJust', 'just'), t('dff.town.trArbitrary', 'arbitrary'), t('dff.town.trCalm', 'calm'), t('dff.town.trWrathful', 'wrathful'), t('dff.town.trAmbitious', 'ambitious'), t('dff.town.trContent', 'content'),
     t('dff.town.trTrusting', 'trusting'), t('dff.town.trParanoid', 'paranoid'), t('dff.town.trKind', 'kind'), t('dff.town.trCruel', 'cruel')];
@@ -67,7 +68,7 @@ export function createHouse(c) {
   const skillAt = (/** @type {any} */ x, /** @type {string} */ job) => L.clamp(6 + (mix(x.seed ?? 1, job.length * 77) % 10) + Math.round((job === 'marshal' ? C.does(x.tr, 'war') : job === 'steward' ? C.does(x.tr, 'tax') : C.does(x.tr, 'scheme')) / 3), 1, 20);
   const help = (/** @type {string} */ job) => { const x = holds(job); return x ? skillAt(x, job) : 0; };
   const power = () => L.clamp(Math.round(o.speech() * 0.5 + (o.stealth?.() ?? 20) * 0.3 + C.does(mineTraits(), 'scheme') + help('spymaster')), 0, 100);
-  const guard = () => L.clamp(15 + C.does(mineTraits(), 'guard') + help('spymaster') * 2 + (c.watch?.() ?? 0), 0, 80);
+  const guard = () => L.clamp(15 + C.does(mineTraits(), 'guard') + help('spymaster') * 2 + (c.watch?.() ?? 0) + (st()?.lords.gives('whispers') ?? 0), 0, 80);
   // ---- informants, spies and smugglers
   const eyes = (/** @type {string} */ k) => (K().eyes?.[k] ?? 0) > today();
   const eyesEdge = (/** @type {string} */ k) => (eyes(k) ? 10 : 0);
@@ -87,7 +88,7 @@ export function createHouse(c) {
   const owesLiege = (/** @type {string} */ k) => { const l = liege(k), p = l && place(l); return !!p && !mine(l) && !S().ties[l]?.v && rank() < C.seatRank(p) && !S().court.free; };
   /** What the player keeps of a settlement's income, of 1: the steward's hand, a greedy one, the lands past what one can hold, the liege and the living head of the house. */
   function keeps(/** @type {string} */ k) {
-    let n = 1 + (C.does(mineTraits(), 'tax') + help('steward')) / 100;
+    let n = 1 + (C.does(mineTraits(), 'tax') + help('steward') + (st()?.lords.gives('coin') ?? 0)) / 100;
     n *= Math.max(0.3, 1 - over() * 0.1);
     if (owesLiege(k)) n -= C.LIEGE_TAKES;
     if (H()?.k === k && head()) n *= 0.5;
@@ -113,6 +114,7 @@ export function createHouse(c) {
     put(t('dff.town.whyFear', 'Your aggressive expansion'), -c.crown().fear(place(k).region) * 0.4);
     if (dip().enemy(k)) put(t('dff.town.whyWar', 'You are enemies'), -40);
     if (rec(k)?.l?.kin) put(t('dff.town.whyKin', 'Your own blood'), 40);
+    for (const [why, n] of st()?.reasons(k) ?? []) put(why, n);
     return out;
   }
   const opinion = (/** @type {string} */ k) => L.clamp(reasons(k).reduce((s, [, n]) => s + n, 0), -100, 100);
@@ -167,7 +169,7 @@ export function createHouse(c) {
   const nextHead = () => C.inherits(H()?.law ?? 'choice', heirs());
   function headDies(/** @type {any} */ x, /** @type {string} */ how) {
     const h = H(), won = nextHead();
-    x.dead = 1; h.head = '';
+    x.dead = 1; h.head = ''; st()?.war.shaken();
     news(t('dff.town.headDead', 'Your {rel} {n} is dead{how}. The House of {name} mourns.', { rel: /** @type {any} */ (REL())[x.rel], n: x.n, how, name: h.name }), true);
     if (!mine(h.k)) return;
     if (!won || won.id === 'me') { news(t('dff.town.youInherit', '{town} is yours now, and the headship of your house.', { town: nameOf(h.k) }), true); addRep(h.k, 10); return; }
@@ -232,7 +234,7 @@ export function createHouse(c) {
   function caught(/** @type {any} */ x) {
     opinionAdd(x.p, x.kind === 'murder' ? -60 : -25);
     addRep(x.k, x.kind === 'murder' ? -30 : -8);
-    if (x.kind === 'murder') { dip().offend(x.k); o.disgrace(place(x.k).region, -10); }
+    if (x.kind === 'murder') { st()?.rule.did('murder'); dip().offend(x.k); o.disgrace(place(x.k).region, -10); }
     news(t('dff.town.plotCaught', '{town} has found out your plan: {plot}.', { town: nameOf(x.k), plot: /** @type {any} */ (PLOT())[x.kind].toLowerCase() }), true);
   }
   function day(/** @type {number} */ d) {
@@ -257,9 +259,9 @@ export function createHouse(c) {
     for (const k of Object.keys(S().ties)) {
       if (!S().ties[k].v) continue;
       if (mine(k)) { delete S().ties[k].v; continue; }
-      if (!seat || (opinion(k) <= -30 && mix(L.seedOf(place(k)), d) % 100 < 8)) { delete S().ties[k].v; news(t('dff.town.vassalOut', '{town} serves you no more.', { town: nameOf(k) }), true); continue; }
+      if (!seat || (!st() && opinion(k) <= -30 && mix(L.seedOf(place(k)), d) % 100 < 8)) { delete S().ties[k].v; news(t('dff.town.vassalOut', '{town} serves you no more.', { town: nameOf(k) }), true); continue; }
       const p = place(k), r = rec(seat);
-      r.g = (r.g ?? 0) + Math.round(L.incomeOf(p, { ...(rec(k) ?? {}), l: undefined }, d) * subjectOf(S().ties[k].v).gold);
+      r.g = (r.g ?? 0) + Math.round(L.incomeOf(p, { ...(rec(k) ?? {}), l: undefined }, d) * subjectOf(S().ties[k].v).gold * ((st()?.X().low ?? 0) > d ? 0.5 : 1));
     }
     for (const k of myTowns()) { const n = C.does(mineTraits(), 'rep') - (over() ? 0.15 : 0); if (n) addRep(k, n); }
     // the family
@@ -462,5 +464,5 @@ export function createHouse(c) {
   }
   return { found, day, keeps, opinion, reasons, person, rowsFor, houseView, plotView, traitWords, rank, rankName, vassals, liege, head, power, help, opinionAdd, plotPage, hookPage, guard, eyesEdge, spiesTax, nextHead, kinDies, unseat, bind, startPlot,
     /** What the player's traits and marshal add to an army, of 100. */
-    warEdge: () => C.does(mineTraits(), 'war') + help('marshal'), allyEdge: () => C.does(mineTraits(), 'ally') };
+    warEdge: () => C.does(mineTraits(), 'war') + help('marshal') + (st()?.lords.gives('war') ?? 0) * 0.5, allyEdge: () => C.does(mineTraits(), 'ally') };
 }

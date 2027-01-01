@@ -585,6 +585,9 @@ export function createLegacyHost(deps) {
   /** REZ-BLOODLINE AUDIT R1: THE DEATH WRITTEN, AT THE DOOR - online as offline, off the facts the door read. `hold`:
    *  online, where the realm holds the fall for a Resurrect (its tombstone asked with its hold) and the towns hear of it
    *  once the window closes (decideDeath); what recordDeath takes off the fallen is kept for a Resurrect to give back. */
+  const online_ = () => deps.online?.() === true;
+  /** The line as the politics asks it: the family, who is played, whether a fall still waits, and who else of the blood lives. */
+  const lineage = () => (family ? { fam: family.id, me: family.currentId, fallen: family.pending?.fallenId ?? null, others: successors(family).map((q) => q.given) } : null);
   function writeDeath(h, { hold = false } = {}) {
     const p = personOf(family, h.personId);
     if (h.rise) {
@@ -601,6 +604,7 @@ export function createLegacyHost(deps) {
     if (!hold) tellNews('died', fullNameOf(p.given, p.surname), h.d.place?.mapId, h.sky);
     (family.remains ??= []).push(h.remains);
     family.pending = { fallenId: p.id, at: h.d.at, estate: estateOf(h.d.gold), bequest: [] };
+    if (!online_()) deps.realmWill?.(lineage());   // THE REALM IN DANGER: what they ruled, left to who comes after
     touch(family);
     store();
     entomb({ hold });
@@ -1057,6 +1061,7 @@ export function createLegacyHost(deps) {
     const name = fullNameOf(p.given, p.surname);
     p.retired = at;
     family.pending = { fallenId: p.id, at, estate: 0, bequest: piece ? [markHeirloom(piece, { line: family.id, house: family.surname, of: p.id, from: name })] : [] };
+    if (!online_()) deps.realmWill?.(lineage());
     touch(family);
     if (!deps.saveNow()) {
       p.retired = null;
@@ -1617,6 +1622,7 @@ export function createLegacyHost(deps) {
     kinKilled,
     isFamilyHouse,
     markHome,
+    lineage,
     familySeatHere,
     moveFamilySeat,
     familyHome: () => familyHome(family),

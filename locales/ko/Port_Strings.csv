@@ -13871,8 +13871,6 @@ dff.ws.wedTo,{who}의 배우자.
 dff.ws.nowAt,지금 {town}에 있다.
 dff.ws.onRoad,길 위 어딘가에 있다.
 dff.ws.span,기억되는 세월: {n}년
-features.dffNoiseMeter.title,소음 측정기
-features.dffNoiseMeter.note,나침반 옆의 작은 물결이 당신이 내는 소리의 크기를 보여 줍니다. 적이 더 쉽게 알아챌 만큼 빠르게 움직이면 주황색으로 바뀝니다.
 features.dffAiTalk.title,자신의 말로 대화하기 (AI)
 features.dffAiTalk.note,"마을 사람들에게 글로 말을 걸면 AI가 그 사람의 목소리로 대답합니다. 온라인 서비스와 자신의 키, 또는 이 컴퓨터의 AI가 필요합니다. 입력한 내용은 그 서비스로 전송됩니다."
 talk.ai.setup,"먼저 옵션에서 AI 서비스와 모델, 키를 선택하세요."

@@ -13871,8 +13871,6 @@ dff.ws.wedTo,Marié(e) à {who}.
 dff.ws.nowAt,En ce moment à {town}.
 dff.ws.onRoad,Quelque part sur la route.
 dff.ws.span,Mémoire : {n} ans
-features.dffNoiseMeter.title,Indicateur de bruit
-features.dffNoiseMeter.note,Une petite onde à côté de la boussole montre le bruit que vous faites. Elle devient orange quand vous allez assez vite pour que les ennemis vous remarquent plus facilement.
 features.dffAiTalk.title,Parler avec vos propres mots (IA)
 features.dffAiTalk.note,"Écrivez aux habitants, et une IA répond avec leur voix. Nécessite un service en ligne et votre propre clé, ou une IA sur cet ordinateur. Ce que vous écrivez est envoyé à ce service."
 talk.ai.setup,"Choisissez d'abord le service d'IA, son modèle et votre clé dans les Options."

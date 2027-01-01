@@ -13871,8 +13871,6 @@ dff.ws.wedTo,Małżeństwo: {who}.
 dff.ws.nowAt,Teraz tutaj: {town}.
 dff.ws.onRoad,Gdzieś w drodze.
 dff.ws.span,Pamięć: {n} lat
-features.dffNoiseMeter.title,Wskaźnik hałasu
-features.dffNoiseMeter.note,"Mała fala obok kompasu pokazuje, ile hałasu robisz. Zmienia kolor na pomarańczowy, gdy poruszasz się na tyle szybko, że wrogowie łatwiej cię zauważą."
 features.dffAiTalk.title,Rozmawiaj własnymi słowami (AI)
 features.dffAiTalk.note,"Pisz do mieszkańców, a AI odpowie ich głosem. Wymaga usługi online i własnego klucza albo AI na tym komputerze. To, co piszesz, trafia do tej usługi."
 talk.ai.setup,"Najpierw wybierz w Opcjach usługę AI, jej model i swój klucz."

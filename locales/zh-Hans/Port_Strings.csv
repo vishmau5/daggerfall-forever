@@ -13871,8 +13871,6 @@ dff.ws.wedTo,与{who}成婚。
 dff.ws.nowAt,现在{town}。
 dff.ws.onRoad,正在路途中的某处。
 dff.ws.span,铭记年数：{n}年
-features.dffNoiseMeter.title,噪音计
-features.dffNoiseMeter.note,罗盘旁的小波纹显示你发出的声响有多大。当你移动得足够快、更容易被敌人察觉时，它会变成橙色。
 features.dffAiTalk.title,用自己的话交谈（AI）
 features.dffAiTalk.note,向镇民输入文字，AI会以他们的口吻回答。需要在线服务和你自己的密钥，或这台电脑上的AI。你输入的内容会发送到该服务。
 talk.ai.setup,请先在选项中选择AI服务、模型和你的密钥。

@@ -8,6 +8,7 @@ import { mix } from '../cityEvents/cityEventLaw.js';
 import * as L from './townLaw.js';
 import * as C from './courtLaw.js';
 import * as K from './crownLaw.js';
+import { fearFactor } from './strifeLaw.js';
 
 const NEAR = 10;   // map pixels: settlements of two provinces so near share a border
 
@@ -16,6 +17,7 @@ export function createCrown(c) {
   const { o, S, place, nameOf, today, rep, setRep, addRep, mine, myTowns, men, rec, tell, news, list, lord, poor, once, doing, isWild, inRegion, me, roll, acts, days_ } = c;
   const X = () => (S().cr ??= K.freshCrown());
   const dip = () => c.dip(), house = () => c.house(), share = () => c.share();
+  const st = () => { const x = c.strife?.(); return x?.on() ? x : null; };   // THE REALM IN DANGER (realmStrife.js)
   const region = o.regionName;
 
   // ---- the provinces: their seats, and who borders whom
@@ -83,7 +85,7 @@ export function createCrown(c) {
 
   // ---- realms: who answers for a settlement
   function root(/** @type {string} */ k) { let top = k; for (let i = 0; i < 3; i++) { const l = house().liege(top); if (!l || mine(l) || lord(l).me === me() || S().ties[l]?.v) break; top = l; } return top; }
-  const atWar = (/** @type {string} */ k) => !mine(k) && (!!X().dw[k] || Object.values(X().dw).some((x) => x.g === k));
+  const atWar = (/** @type {string} */ k) => !mine(k) && (!!st()?.war.rebel(k) || !!st()?.peace.sworn(k)?.war || !!X().dw[k] || Object.values(X().dw).some((x) => x.g === k));
   const enemyLand = (/** @type {number} */ r) => X().kw.some((w) => w.side && (w.side === 'a' ? w.b : w.a) === r);
   const truced = (/** @type {string} */ k) => { const n = Math.max(X().truce[k] ?? 0, X().truce[root(k)] ?? 0); return n > today() ? n : 0; };
 
@@ -98,6 +100,7 @@ export function createCrown(c) {
     if (S().court.claim[k]) return 'claim';
     if (late(x.gr[k]) || late(x.gr[root(k)])) return 'defence';
     if (enemyLand(place(k)?.region ?? -1)) return 'king';
+    if (st()?.peace.sworn(k)?.war) return 'defence';   // THE REALM IN DANGER: sworn against you, and marching
     if (r?.own && r.own !== 'sword' && place(r.own) && !r.l?.me && !mine(r.own)) return 'free';
     return 'none';
   }
@@ -106,25 +109,30 @@ export function createCrown(c) {
   function warLines(/** @type {string} */ k) {
     if (isWild(k)) return [];
     const till = truced(k);
-    return [t('dff.town.cbIs', 'Your casus belli: {why}.', { why: /** @type {any} */ (CAUSE())[cause(k)] }), ...(till ? [t('dff.town.truceWarn', 'You have a truce with them for {d} more days. To break it is to be trusted by nobody.', { d: till - today() })] : [])];
+    return [...(st()?.warnings(k) ?? []), t('dff.town.cbIs', 'Your casus belli: {why}.', { why: /** @type {any} */ (CAUSE())[cause(k)] }), ...(till ? [t('dff.town.truceWarn', 'You have a truce with them for {d} more days. To break it is to be trusted by nobody.', { d: till - today() })] : [])];
   }
   /** The player strikes a settlement: a truce broken, a war begun or carried on. */
   function declare(/** @type {string} */ k) {
     if (isWild(k) || mine(k) || rec(k)?.l?.ch) return;
     const x = X(), top = root(k), why = cause(k), d = today();
+    st()?.peace.oathBroken(k);
     if (truced(k)) {
+      st()?.rule.did('broke');
       delete x.truce[k]; delete x.truce[top]; c.courts?.()?.did('broke', place(k).region);
       for (const y of new Set([k, top, ...Object.keys(S().ties)])) if (place(y)) earn(lordP(y), 0, y === k || y === top ? -40 : -15);
       x.ae[place(k).region] = Math.min(K.AE_MOST, (x.ae[place(k).region] ?? 0) + 12); addRep(k, -15);
       news(t('dff.town.truceBroke', 'You have broken your truce with {town}. Every lord hears that your word is worth nothing.', { town: nameOf(top) }), true);
     }
+    st()?.peace.touched(k);
+    if (st()?.war.rebel(k)) return;   // one war, with all of them
     if (x.dw[top]) { x.dw[top].g = k; return; }
     x.dw[top] = { d, g: k, cb: why, n: 0, l: d };
     news(top === k ? t('dff.town.warOn', 'You are at war with {town}.', { town: nameOf(k) }) : t('dff.town.warOnTop', 'You are at war with {town}, and with {top}, which it serves.', { town: nameOf(k), top: nameOf(top) }), true);
   }
   /** A blow struck in one of the player's wars. */
   function blow(/** @type {string} */ k, /** @type {number} */ n) {
-    const x = X(), w = x.dw[root(k)] ?? x.dw[k];
+    const x = X(), w = x.dw[root(k)] ?? x.dw[k], z = st();
+    if (z) { if (n >= 10) z.lords.glory(); z.peace.blow(k, n); if (z.war.rebel(k)) { z.war.blow(n); return; } }
     if (w) { w.n = L.clamp(w.n + n, -100, 100); w.l = today(); }
   }
   /** Land taken by the player's hand: the war's count, and the fear of it. `why` as it was before the town fell. */
@@ -132,14 +140,16 @@ export function createCrown(c) {
     const x = X(), p = /** @type {L.Place} */ (place(k)), had = x.ae[p.region] ?? 0;
     delete x.lost[k]; delete x.vd[k]; c.courts?.()?.did('took', p.region);
     blow(k, K.SCORE.town + C.landWorth(p) * K.SCORE.land);
-    x.ae[p.region] = Math.min(K.AE_MOST, had + K.fearOf(p, why));
+    const fear_ = K.fearOf(p, why) * (st() ? fearFactor(st().rule.lg()) : 1);   // the right to rule: a usurper frightens more
+    st()?.rule.took(k, why);
+    x.ae[p.region] = Math.min(K.AE_MOST, had + fear_);
     if (had < K.AE_FEARED && x.ae[p.region] >= K.AE_FEARED) news(t('dff.town.aeFeared', 'You have taken much, and fast. The lords of {region} are afraid, and talk of marching together.', { region: region(p.region) }), true);
   }
   function lost(/** @type {string} */ k) { X().lost[k] = today(); blow(k, K.SCORE.lostTown); }
   const feared = (/** @type {number} */ r) => (X().ae[r] ?? 0) >= K.AE_FEARED;
   const fear = (/** @type {number} */ r) => Math.round(X().ae[r] ?? 0);
   /** Somebody marches: whom the player may strike back at. */
-  function struck(/** @type {any} */ w) { c.courts?.()?.struck(w); const kw = w.kw && X().kw.find((x) => x.id === w.kw); if (kw?.side) mark(kw, w); if (mine(w.b) && !w.kw && place(w.a) && !isWild(w.a)) { X().gr[w.a] = today(); X().gr[root(w.a)] = today(); } }
+  function struck(/** @type {any} */ w) { c.courts?.()?.struck(w); st()?.peace.struck(w); const kw = w.kw && X().kw.find((x) => x.id === w.kw); if (kw?.side) mark(kw, w); if (mine(w.b) && !w.kw && place(w.a) && !isWild(w.a)) { X().gr[w.a] = today(); X().gr[root(w.a)] = today(); } }
 
   // ---- the table
   function makePeace(/** @type {string} */ top) {
@@ -151,6 +161,7 @@ export function createCrown(c) {
     news(t('dff.town.peaceTruce', 'Peace with {town}. Neither side may march on the other for {d} days.', { town: nameOf(top), d: K.TRUCE_DAYS }), true);
   }
   function peacePage(/** @type {string} */ k) {
+    if (st()) { st().peace.table(k); return; }   // THE REALM IN DANGER: a peace of several things
     const x = X(), top = x.dw[root(k)] ? root(k) : k, w = x.dw[top];
     if (!w) return;
     const score = Math.round(w.n), g = w.g, p = /** @type {L.Place} */ (place(top)), fee = L.kindOf(p).fee, rows = /** @type {[string, () => void][]} */ ([]);
@@ -306,6 +317,7 @@ export function createCrown(c) {
   }
   /** A king's war heard from a friend. */
   function heard(/** @type {any} */ m) {
+    if (m?.su) { c.strife?.()?.war.heard(m.su); return; }
     if (m?.court) { c.courts?.()?.heard(m.court); return; }
     const w = K.cleanKingWar(m), x = X();
     if (!w) return;
@@ -319,7 +331,7 @@ export function createCrown(c) {
   function day(/** @type {number} */ d, /** @type {number[]} */ regions) {
     const x = X();
     for (const r of Object.keys(x.ae)) { x.ae[r] -= K.AE_FADE; if (x.ae[r] <= 0) delete x.ae[r]; }
-    for (const [k, n] of Object.entries(x.truce)) if (n <= d) { delete x.truce[k]; if (place(k)) news(t('dff.town.truceEnds', 'Your truce with {town} is over.', { town: nameOf(k) }), false, d); }
+    for (const [k, n] of Object.entries(x.truce)) if (n <= d) { delete x.truce[k]; if (place(k) && !mine(k)) st()?.rule.did('kept'); if (place(k)) news(t('dff.town.truceEnds', 'Your truce with {town} is over.', { town: nameOf(k) }), false, d); }
     for (const [k, n] of Object.entries(x.gr)) if (d - n >= K.GRUDGE_DAYS) delete x.gr[k];
     for (const [k, w] of Object.entries(x.dw)) {
       if (!place(k) || d - w.l >= K.WAR_COLD) { if (place(k)) makePeace(k); else delete x.dw[k]; }
@@ -330,7 +342,7 @@ export function createCrown(c) {
     const seat_ = myTowns()[0];
     for (const k of house().vassals()) {
       x.vd[k] ??= d;
-      if (!seat_ || chafes(k) < K.RISES_AT || mix(L.seedOf(place(k)), d ^ 0x5b) % 100 >= 4) continue;
+      if (!seat_ || st() || chafes(k) < K.RISES_AT || mix(L.seedOf(place(k)), d ^ 0x5b) % 100 >= 4) continue;
       delete S().ties[k].v; delete S().ties[k].a; delete x.vd[k]; x.lost[k] = d;
       news(t('dff.town.subjectRose', '{town} throws off your rule. You may march on it with every right.', { town: nameOf(k) }), true, d);
     }
@@ -400,7 +412,8 @@ export function createCrown(c) {
   /** What a lord's page has of this: rows, and the lines over them. */
   function rowsFor(/** @type {string} */ k) {
     const p = lordP(k), out = /** @type {[string, () => void][]} */ ([]);
-    if (X().dw[root(k)] || X().dw[k]) out.push([t('dff.town.rwTable', 'Go to the peace table'), () => peacePage(k)]);
+    out.push(...(c.strife?.()?.rowsFor(k) ?? []));
+    if (X().dw[root(k)] || X().dw[k] || st()?.war.rebel(k)) out.push([t('dff.town.rwTable', 'Go to the peace table'), () => peacePage(k)]);
     if (p == null) return out;
     if (S().ties[k]?.v) out.push([t('dff.town.rwSubject', 'What it owes you, and how it serves'), () => subjectPage(k)]);
     if (!atWar(k)) out.push(kindness(k));

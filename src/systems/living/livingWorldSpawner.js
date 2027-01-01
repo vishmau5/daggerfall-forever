@@ -3459,6 +3459,8 @@ export function createLivingSceneHost(deps) {
 
   function triggerSiteInteraction(s) {
     if (!s || s.interacted || !deps.openChoice) return;
+    if (deps.fighting?.()) { s.asksLater = true; return; }   // NO QUESTION IN A FIGHT: it asks when that is over (frame)
+    s.asksLater = false;
     s.interacted = true;
     const player = deps.playerEntity();
     const regIdx = s.blueprint.meta?.regionIndex ?? deps.regionIndex();
@@ -6189,6 +6191,7 @@ export function createLivingSceneHost(deps) {
       }
       if ((checkTimer -= dt) > 0) return;
       checkTimer = 1.0;
+      if (stood?.asksLater && !deps.fighting?.()) triggerSiteInteraction(stood);
 
       const feet = deps.feet();
       const isAfloat = Boolean(deps.afloat?.());

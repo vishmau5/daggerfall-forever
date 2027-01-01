@@ -13871,8 +13871,6 @@ dff.ws.wedTo,Gift med {who}.
 dff.ws.nowAt,Nu i {town}.
 dff.ws.onRoad,Någonstans på vägen.
 dff.ws.span,Ihågkomna: {n} år
-features.dffNoiseMeter.title,Ljudmätare
-features.dffNoiseMeter.note,En liten våg bredvid kompassen visar hur mycket oväsen du för. Den blir orange när du rör dig så fort att fiender lättare lägger märke till dig.
 features.dffAiTalk.title,Prata med egna ord (AI)
 features.dffAiTalk.note,"Skriv till stadsborna så svarar en AI med deras röst. Kräver en onlinetjänst och en egen nyckel, eller en AI på den här datorn. Det du skriver skickas till tjänsten."
 talk.ai.setup,"Välj först AI-tjänst, modell och nyckel under Alternativ."

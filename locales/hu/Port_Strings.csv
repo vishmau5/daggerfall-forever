@@ -13871,8 +13871,6 @@ dff.ws.wedTo,Házastársa: {who}.
 dff.ws.nowAt,Most itt van: {town}.
 dff.ws.onRoad,Valahol úton.
 dff.ws.span,Emlékezet: {n} év
-features.dffNoiseMeter.title,Zajmérő
-features.dffNoiseMeter.note,"Az iránytű melletti kis hullám mutatja, mekkora zajt csapsz. Narancssárgára vált, ha olyan gyorsan mozogsz, hogy az ellenségek könnyebben észrevesznek."
 features.dffAiTalk.title,Beszélj a saját szavaiddal (MI)
 features.dffAiTalk.note,"Írj a városlakóknak, és egy MI válaszol a hangjukon. Online szolgáltatás és saját kulcs kell hozzá, vagy egy MI ezen a gépen. Amit írsz, ahhoz a szolgáltatáshoz kerül."
 talk.ai.setup,"Előbb válaszd ki a Beállításokban az MI-szolgáltatást, a modelljét és a kulcsodat."

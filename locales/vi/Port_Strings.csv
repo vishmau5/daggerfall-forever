@@ -13871,8 +13871,6 @@ dff.ws.wedTo,Kết hôn với {who}.
 dff.ws.nowAt,Hiện ở {town}.
 dff.ws.onRoad,Đâu đó trên đường.
 dff.ws.span,Được ghi nhớ: {n} năm
-features.dffNoiseMeter.title,Thước đo tiếng ồn
-features.dffNoiseMeter.note,Một gợn sóng nhỏ cạnh la bàn cho biết bạn gây ra bao nhiêu tiếng ồn. Nó chuyển sang màu cam khi bạn di chuyển đủ nhanh khiến kẻ địch dễ phát hiện bạn hơn.
 features.dffAiTalk.title,Nói bằng lời của bạn (AI)
 features.dffAiTalk.note,"Gõ lời với dân trong thị trấn, và AI đáp lại bằng giọng của họ. Cần một dịch vụ trực tuyến và khóa của riêng bạn, hoặc AI trên máy này. Những gì bạn gõ được gửi tới dịch vụ đó."
 talk.ai.setup,"Trước hết hãy chọn dịch vụ AI, mô hình và khóa của bạn trong Tùy chọn."

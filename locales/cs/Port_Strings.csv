@@ -13871,8 +13871,6 @@ dff.ws.wedTo,Manželství: {who}.
 dff.ws.nowAt,Nyní zde: {town}.
 dff.ws.onRoad,Někde na cestách.
 dff.ws.span,Paměť: {n} let
-features.dffNoiseMeter.title,Ukazatel hluku
-features.dffNoiseMeter.note,"Malá vlna vedle kompasu ukazuje, kolik hluku děláš. Zoranžoví, když se pohybuješ tak rychle, že si tě nepřátelé snáze všimnou."
 features.dffAiTalk.title,Mluvte vlastními slovy (AI)
 features.dffAiTalk.note,"Pište obyvatelům a AI odpoví jejich hlasem. Vyžaduje online službu a vlastní klíč, nebo AI v tomto počítači. To, co napíšete, se odešle této službě."
 talk.ai.setup,"Nejprve v Možnostech zvolte službu AI, její model a svůj klíč."

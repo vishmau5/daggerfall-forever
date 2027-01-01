@@ -176,6 +176,15 @@ export function createAnnals(c) {
     X().th[r] = { d, u: d + A.THRONE_DAYS, e: write('kingdead', { king, land: o.regionName(r), how }, { k, d, c: from ?? undefined }) ?? undefined };
     if (share()) coopSend(WORD, { th: { [r]: X().th[r] } });
     news(t('dff.an.nKing', '{king} of {land} is dead: {how}. No one sits on the throne, and every lord is counting his soldiers.', { king, land: o.regionName(r), how }), r === o.region(), d);
+    c.strife?.()?.on() && c.strife().war.kingDead(r, d);
+  }
+  /** THE REALM IN DANGER: a crown in dispute is not filled until it is settled; `done` somebody wears it. */
+  function hold(/** @type {number} */ r, /** @type {number} */ until, done = false) {
+    const x = X().th[r];
+    if (!x) return;
+    if (!done) { x.u = until; if (share()) coopSend(WORD, { th: { [r]: x } }); return; }
+    delete X().th[r]; if (share()) coopSend(WORD, { no: [r] });
+    write('crowned', { king: crown().king(r), land: o.regionName(r) }, { k: crown().seat(r), d: until, c: x.e });
   }
   function fillThrone(/** @type {number} */ r, /** @type {number} */ d) {
     const x = X().th[r], k = crown().seat(r), land = o.regionName(r);
@@ -422,7 +431,7 @@ export function createAnnals(c) {
 
   return {
     byId, carry, leaveWork, takeWork, heldLine, seed: () => { past(Math.max(0, o.region())); return X().sd; },
-    ages, workNow, nearWorks, on, state, is, free, write, day, dayOf, fell, help, line, rumor, view, throne, kingDies, past, heir, hunger, seize, leave, told,
+    ages, workNow, nearWorks, on, state, is, free, write, day, dayOf, fell, help, line, rumor, view, throne, hold, kingDies, past, heir, hunger, seize, leave, told,
     get quiet() { return quiet; },
     price: (/** @type {string} */ k) => A.statePrice(state(k)),
     share: (/** @type {string} */ k) => { const p = place(k), r = rec(k); return on() && p && r && !isWild(k) && (r.ws || r.v != null) ? A.streetShare(L.folkNow(p, r), L.folkOf(p), r.ws) : 1; },

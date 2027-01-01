@@ -3657,9 +3657,6 @@ ${paceControlsCss('tview')}
   .travelpanel-junction { width: 108px; height: 108px; right: 12px; }
 }
 
-.hud-noise { position: absolute; top: 10px; left: calc(50% + min(260px, 30vw) + 14px); width: calc(76px * var(--hud-scale, 1)); height: calc(30px * var(--hud-scale, 1));
-  box-sizing: border-box; pointer-events: none; background: rgba(10,12,17,0.75); border: 2px solid; border-color: #c2b79a #3a352a #3a352a #c2b79a; border-radius: 999px; overflow: hidden; box-shadow: 0 0 0 1px #050608; }
-.hud-noise canvas { display: block; width: 100%; height: 100%; }
 .hud-compass { position: relative; width: min(520px, 60vw); height: 26px; contain: layout style;
   border-bottom: 2px solid rgba(125,116,96,0.55); }
 .hud-strip { position: absolute; inset: 0; overflow: hidden; }

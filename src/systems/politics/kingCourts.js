@@ -253,6 +253,7 @@ export function createCourts(c) {
       if (!myTowns().length) { o.say(t('dff.kc.rNoLand', '"With what soldiers? You hold no town."')); return; }
       if (m < 10 || trust < 40) { o.say(t('dff.kc.rNot', '"We do not know each other well enough." (Thinks {m} of you: needs 10. Trust {n}: needs 40.)', { m, n: trust })); return; }
       swear(r); }]);
+    rows.push(...(c.strife?.()?.on() ? c.strife().war.courtRows(r) : []));
     if (ties.length) rows.push([t('dff.kc.rSlander', 'Sow distrust between this crown and a sworn friend ({g} gold)', { g: cost }), () => list([t('dff.kc.rWith', 'Which friend shall fall under suspicion?')], ties.slice(0, 6).map((y) => { const odds = K.slanderChance(house().power(), wed(r, y.r)); return [`${region(y.r)} (${t('dff.kc.odds', '{n} in 100', { n: odds })})`, () => {
       if (d - X().sd < 7) { o.say(t('dff.kc.rSoon', 'Your whisperers need {d} more days.', { d: 7 - (d - X().sd) })); return; }
       if (!o.pay(cost)) { poor(); return; }

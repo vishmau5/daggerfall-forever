@@ -13871,8 +13871,6 @@ dff.ws.wedTo,Cônjuge: {who}.
 dff.ws.nowAt,Agora em {town}.
 dff.ws.onRoad,Em algum lugar da estrada.
 dff.ws.span,Lembrados: {n} anos
-features.dffNoiseMeter.title,Medidor de ruído
-features.dffNoiseMeter.note,Uma pequena onda ao lado da bússola mostra quanto barulho você faz. Ela fica laranja quando você se move rápido o bastante para que os inimigos o percebam com mais facilidade.
 features.dffAiTalk.title,Fale com suas próprias palavras (IA)
 features.dffAiTalk.note,"Escreva para os moradores e uma IA responde com a voz deles. Precisa de um serviço online e da sua própria chave, ou de uma IA neste computador. O que você escreve é enviado a esse serviço."
 talk.ai.setup,"Escolha primeiro nas Opções o serviço de IA, o modelo e a sua chave."

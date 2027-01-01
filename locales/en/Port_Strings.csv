@@ -13871,8 +13871,6 @@ dff.ws.wedTo,Married to {who}.
 dff.ws.nowAt,Now in {town}.
 dff.ws.onRoad,Somewhere on the road.
 dff.ws.span,Remembered: {n} years
-features.dffNoiseMeter.title,Noise meter
-features.dffNoiseMeter.note,A small wave beside the compass shows how much noise you make. It turns orange when you move fast enough for enemies to notice you more easily.
 features.dffAiTalk.title,Talk in your own words (AI)
 features.dffAiTalk.note,"Type to townspeople, and an AI answers in their voice. Needs an online service and your own key, or an AI on this computer. What you type goes to that service."
 talk.ai.setup,"Choose the AI service, its model and your key in Options first."

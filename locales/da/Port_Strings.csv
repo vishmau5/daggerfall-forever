@@ -13871,8 +13871,6 @@ dff.ws.wedTo,Gift med {who}.
 dff.ws.nowAt,Nu i {town}.
 dff.ws.onRoad,Et sted på vejen.
 dff.ws.span,Husket: {n} år
-features.dffNoiseMeter.title,Støjmåler
-features.dffNoiseMeter.note,"En lille bølge ved siden af kompasset viser, hvor meget larm du laver. Den bliver orange, når du bevæger dig så hurtigt, at fjender lettere opdager dig."
 features.dffAiTalk.title,Tal med dine egne ord (AI)
 features.dffAiTalk.note,"Skriv til byens folk, og en AI svarer med deres stemme. Kræver en onlinetjeneste og din egen nøgle eller en AI på denne computer. Det, du skriver, sendes til tjenesten."
 talk.ai.setup,"Vælg først AI-tjenesten, dens model og din nøgle under Indstillinger."

@@ -599,7 +599,6 @@ import { perksChanged, perksOn, resetPerksRuntime, setPerkWorld } from '../syste
 import { createCommandBar } from '../ui/commandBar.js';   // COMMAND: the horse and the soldiers told what to do
 import { isFood, foodStage } from '../systems/survival/food.js';
 import { registerPlayerCastListener } from '../systems/playerCasts.js';
-import { BURST, noiseBurst, setNoiseSource } from '../systems/noiseMeter.js';   // THE NOISE METER
 import { createFigureFolk, isFigureRes } from './worldSimHost.js';   // THE WORLD'S PEOPLE: historical figures in the street
 import { createAiTalkHost } from './aiTalkHost.js';
 import { openAppearance } from './appearanceHost.js';
@@ -4504,6 +4503,8 @@ export async function bootWorld(canvas, renderer, params, status) {
   /** AUDIT LW-II-2 C6/H1: the travel map's refusal of a journey (toggleTravelMap's AreEnemiesNearby, DUEL1's duel, NAV-H's
    *  hostile ship) - travelled on with a caravan refused as every journey is. */
   const livingTravelEnemies = () => duelEnemyNear() || areEnemiesNearby([...cityGuards.guards, ...exteriorFoes.foes]) || navalHostileNear();
+  /** NO QUESTION IN A FIGHT (Daggerfall Ultimate): an encounter that would ask the player something waits while somebody who sees them means them harm, and a few seconds after a blow. */
+  const fightHolds = () => areEnemiesNearby(exteriorFoePool()) || duelEnemyNear() || playerHarmedWithin(4000);
   /** LW11: the caravan host's step once a second - in the open world and (AUDIT LW-II C5b) the modal frame's too: an
    *  escort waited out indoors was never asked where its escort was, and paid at the town. */
   const caravanStep = (dt) => { if (livingWorldOn() && (_caravanT -= dt) <= 0) { _caravanT = 1; caravanHostOf().step(); } };
@@ -5229,6 +5230,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     isTownRaided: () => !onlineOn && raidingPartiesOn() && raidDefendingHere(),
     facingYaw: () => cam.yaw,
     say: (text, sec) => townTalk.say(text, sec),
+    fighting: fightHolds,
     openChoice: (spec) => {
       resetTimeScale();
       travelOptions?.messages?.pauseTravel?.();
@@ -5389,7 +5391,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     name: (seed, female) => residentName(seed, getNameBankOfRegion(Math.max(0, _questRegionIndex() ?? 0)), female ? 1 : 0),
     wars: () => (getPref('townPolitics') !== false ? townPolitics?.roads.wars() ?? [] : []).map((w) => ({ ...w, from: livingTownAt(w.pa.px, w.pa.py), to: livingTownAt(w.pb.px, w.pb.py) })),
     level: () => effectiveLevel(playerEntity), gold: () => totalGoldAmount(playerEntity), pay: (n) => { if (totalGoldAmount(playerEntity) < n) return false; deductGold(playerEntity, n); return true; }, give: (n) => addGoldPieces(playerEntity, n),
-    speech: () => Math.max(skillValue(playerEntity, SKILLS.Streetwise), skillValue(playerEntity, SKILLS.Etiquette)), sneaking: () => !!(player.isSneaking || player.isCrouching), busy: () => townTalk.overlayActive || !!modes?.overlayHeld,
+    speech: () => Math.max(skillValue(playerEntity, SKILLS.Streetwise), skillValue(playerEntity, SKILLS.Etiquette)), sneaking: () => !!(player.isSneaking || player.isCrouching), busy: () => townTalk.overlayActive || !!modes?.overlayHeld || fightHolds(),
     choose: (lines, options) => townTalk.showOverlay(new ChoiceWindow({ lines, options })), say: (s) => townTalk.say(s, 6),
     beaten: (trip) => townPolitics?.roads.beaten(trip.title, [trip.from, trip.to].map((q) => `${q.px},${q.py}`)), armyHit: (a, byMe) => townPolitics?.roads.hit(a, byMe) ?? 0, armyMeet: (a) => townPolitics?.roads.meet(a) ?? null, armyJoin: (a) => !!townPolitics?.roads.join(a),
   })) : null);
@@ -7899,8 +7901,6 @@ export async function bootWorld(canvas, renderer, params, status) {
       });
     },
   });   // AUDIT 18: the per-minute tick every host owes
-  setNoiseSource({ motor: () => player, stealth: () => skillValue(playerEntity, SKILLS.Stealth) });
-  registerPlayerSwingListener('noise-meter', () => noiseBurst(BURST.swing)); registerPlayerCastListener('noise-meter', () => noiseBurst(BURST.cast));
   // AUDIT 21 (hosts lane, F6): this host's death presenter. Guard damage,
   // fall damage and the ticker's disease/poison sink all reach the one damage
   // door in playerEntity.js; the door calls this. Registered here rather than
@@ -27081,7 +27081,11 @@ export async function bootWorld(canvas, renderer, params, status) {
     },
   };
   let _lordDoor = null;
-  townPolitics = citySolo || privateHost ? createTownPolitics({ courts: () => getPref('kingCourts') !== false,
+  const REALM_WILL = 'dff.realmWill', _readWill = () => { try { return JSON.parse(appStorage().getItem(REALM_WILL) ?? 'null'); } catch { return null; } }, _keepWill = (/** @type {any} */ w) => { try { appStorage().setItem(REALM_WILL, JSON.stringify(w)); } catch { /* no room: the realm is not left to anybody */ } };
+  townPolitics = citySolo || privateHost ? createTownPolitics({ strife: () => getPref('realmStrife') !== false, winters: () => getPref('longWinters') !== false, heirs: () => legacyHost?.lineage?.()?.others ?? [],   // THE REALM IN DANGER
+    willFor: () => { const l = legacyHost?.lineage?.(); if (!l || l.fallen != null) return undefined; const w = _readWill(); return w && w.fam === l?.fam && w.fallen !== l?.me && (!w.to || w.to === soloSub(characterIdOf(playerEntity))) ? w : null; },
+    willTaken: (w) => { _keepWill({ ...w, to: soloSub(characterIdOf(playerEntity)) }); },
+    courts: () => getPref('kingCourts') !== false,
     watch: () => downfall?.watch() ?? [], sagas: () => getPref('worldStory') !== false, story: () => getPref('worldStory') !== false, figures: () => getPref('worldFigures') !== false, date: (d) => dateFromClassicMinutes(d * 1440 + 720), food: _storyFood,   // THE ANNALS
     guards: () => (getPref('squad') !== false ? squadDesk?.guards() ?? 0 : 0), solo: citySolo, on: () => getPref('townPolitics') !== false, day: () => Math.floor(skyMinutes() / 1440), minute: () => skyMinutes() % 1440, places: _townPlaces,
     here: () => ((modes?.mode ?? 'exterior') !== 'dungeon' && playerSpawned && _musicInLocationRect() ? (({ x, y }) => ({ px: x, py: y }))(playerTravelPixel()) : null),
@@ -27414,7 +27418,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   const _dfMode = () => modes?.mode ?? 'exterior', _dfPass = (h) => { if (sharedClockOn()) return; const was = playerEntity.health; for (let n = h; n > 0; n -= 12) { reviveForPlay(playerEntity, { force: true }); setSyntheticTimeIncrease(true); playerTicker.advance(Math.min(12, n) * 60); } _lastEncMinutes = Math.floor(playerTicker.ownMinutes); reviveForPlay(playerEntity, { force: true }); playerEntity.health = Math.max(was, Math.ceil(playerEntity.maxHealth * 0.5)); };
   downfall = citySolo || privateHost ? createDownfall({
     on: () => getPref('downfall') !== false && ownWorld() && offlineRespawnOn() && !isCasual(playerEntity) && !duelMgr?.duel && legacyHost?.deathOutcome?.()?.kind !== 'fall',
-    fit: _dfFit, ready: () => playerSpawned && !modes?.transitioning && playerEntity.health > 0 && !_respawning && !modes?.deathUp?.(), outside: () => _dfMode() === 'exterior', busy: () => townTalk.overlayActive,
+    fit: _dfFit, ready: () => playerSpawned && !modes?.transitioning && playerEntity.health > 0 && !_respawning && !modes?.deathUp?.(), outside: () => _dfMode() === 'exterior', busy: () => fightHolds() || townTalk.overlayActive,
     killer: () => { const at = player.feetAt(), pool = [_dfMode() === 'exterior' ? exteriorFoes : _dfMode() === 'interior' ? modes?.interiorPool?.() : _dungeonPool()].flatMap((p) => p?.foes ?? []); let best = null, r = 16;
       for (const f of [...pool, ...(cityGuards?.guards ?? [])]) { if (!f || f.dead || !f.ai?.feet || f.ai.isHostile === false || f.entity?.team === 'PlayerAlly') continue; const l = Math.hypot(f.ai.feet[0] - at[0], f.ai.feet[2] - at[2]); if (l < r) { r = l; best = f; } }
       return best && { type: best.mobileType, name: townPolitics?.sagas?.fighting ? best.entity?.displayNameOverride ?? null : null }; },
@@ -30496,6 +30500,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     await legacyRealmRead;
   }
   legacyHost = createLegacyHost({
+    realmWill: (l) => { const w = l && citySolo ? townPolitics?.will() : null; if (w) _keepWill({ ...w, id: `${l.fam}-${l.fallen}`, fam: l.fam, fallen: l.fallen, others: l.others }); },
     entity: playerEntity,
     residentNow: (id) => residentOfId(id, livingTownOfId),   // AUDIT FB1010 C1: the betrothed as the census mints them now, for the wedding
     storage: () => appStorage(),

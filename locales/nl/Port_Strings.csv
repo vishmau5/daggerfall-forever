@@ -13871,8 +13871,6 @@ dff.ws.wedTo,Getrouwd met {who}.
 dff.ws.nowAt,Nu in {town}.
 dff.ws.onRoad,Ergens onderweg.
 dff.ws.span,Herinnerd: {n} jaar
-features.dffNoiseMeter.title,Geluidsmeter
-features.dffNoiseMeter.note,Een kleine golf naast het kompas toont hoeveel lawaai je maakt. Hij wordt oranje als je zo snel beweegt dat vijanden je makkelijker opmerken.
 features.dffAiTalk.title,Praat in je eigen woorden (AI)
 features.dffAiTalk.note,"Typ tegen stadsbewoners en een AI antwoordt met hun stem. Vereist een onlinedienst en je eigen sleutel, of een AI op deze computer. Wat je typt gaat naar die dienst."
 talk.ai.setup,"Kies eerst bij Opties de AI-dienst, het model en je sleutel."

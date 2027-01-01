@@ -13871,8 +13871,6 @@ dff.ws.wedTo,Eşi: {who}.
 dff.ws.nowAt,Şu anda burada: {town}.
 dff.ws.onRoad,Yollarda bir yerde.
 dff.ws.span,Hatırlanan: {n} yıl
-features.dffNoiseMeter.title,Gürültü göstergesi
-features.dffNoiseMeter.note,Pusulanın yanındaki küçük dalga ne kadar gürültü yaptığını gösterir. Düşmanların seni daha kolay fark edeceği kadar hızlı hareket ettiğinde turuncuya döner.
 features.dffAiTalk.title,Kendi sözlerinle konuş (YZ)
 features.dffAiTalk.note,"Kasaba halkına yaz, bir yapay zekâ onların ağzından yanıtlasın. Çevrimiçi bir hizmet ve kendi anahtarın ya da bu bilgisayarda bir yapay zekâ gerekir. Yazdıkların o hizmete gider."
 talk.ai.setup,"Önce Seçenekler bölümünden yapay zekâ hizmetini, modelini ve anahtarını seç."

@@ -13871,8 +13871,6 @@ dff.ws.wedTo,In matrimonio con {who}.
 dff.ws.nowAt,Ora a {town}.
 dff.ws.onRoad,Da qualche parte sulla strada.
 dff.ws.span,Ricordati: {n} anni
-features.dffNoiseMeter.title,Indicatore di rumore
-features.dffNoiseMeter.note,Una piccola onda accanto alla bussola mostra quanto rumore fai. Diventa arancione quando ti muovi abbastanza in fretta da farti notare più facilmente dai nemici.
 features.dffAiTalk.title,Parla con parole tue (IA)
 features.dffAiTalk.note,"Scrivi agli abitanti e un'IA risponde con la loro voce. Serve un servizio online e una tua chiave, oppure un'IA su questo computer. Ciò che scrivi viene inviato a quel servizio."
 talk.ai.setup,"Scegli prima nelle Opzioni il servizio di IA, il modello e la tua chiave."
