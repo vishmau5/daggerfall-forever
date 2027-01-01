@@ -7,6 +7,7 @@
 // The pieces keep their homes - the kit (ui/enhanced/enhancedFrame.js), the dialog (enhancedDialogStyle.js), the ported
 // windows (enhancedPortStyle.js), the Ascend (levelUpStyle.js), the motion (windowMotion.js) - and only the vitals'
 // dress, which the refresh wrote INTO the enhanced sheet, moved here whole. The kit goes LAST, as it always did.
+import { HEARD_CSS } from '../hud/hudHeard.js';
 import { FRAME_CSS, LAYOUT_CSS, PLUS_THEMES, DEFAULT_PLUS_THEME, FRAME_TONES } from './enhancedFrame.js';
 import { getPref, setPref } from '../../systems/uiPrefs.js';
 import { PIXEL_STACK, PIXEL_FONT_CSS, PIXEL_FACE_CSS } from '../pixelifyFive.js';   // PLUS7; PLUS-DRESS: the whole trio for the sheets that forgot it
@@ -2797,6 +2798,7 @@ export const MENU_CSS = `
 `;
 
 export const PLUS_CSS = `${VITALS_CSS}
+${HEARD_CSS}
 ${PLUS_FIX_CSS}
 ${TRAVEL_CSS}
 ${CURSOR_CSS}

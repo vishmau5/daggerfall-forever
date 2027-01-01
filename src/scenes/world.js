@@ -166,7 +166,7 @@ import { characterRelations } from '../systems/livingWorld/regardClock.js';   //
 import { friendCards } from '../systems/livingWorld/friendWord.js';   // AUDIT FB1021d RO-4: a friend made, named for the HUD
 import { firstNameOf } from '../systems/livingWorld/lines.js';
 import { mintResident } from '../systems/livingWorld/census.js';   // LW4: a newcomer to a place the road emptied (LW3's travellers: scenes/livingWorld/livingTrips.js)
-import { roomMs } from '../systems/frameRoom.js';   // FRAME-ROOM
+import { roomMs, meadowReach } from '../systems/frameRoom.js';   // FRAME-ROOM
 import { townTrips, townTripsSteps, visitorsOf as tripVisitorsOf, awayOf as tripAwayOf, placeCycle, setsOut, newsOf, paceScale, NEWS_DAYS, diversAt, cycleOf, handsOn, divesIn, TRIP_REACH_PX } from '../systems/livingWorld/trips.js';   // LW3: the roads, pure; LW4: the places' cycles, the town's news; LW7: a townsperson's cycle, a trip's hand deaths
 import { placeAt, turnKey } from '../systems/livingWorld/lives.js';   // LW4: who holds a traveller's place
 import { peoplePage, residentOfId, regardBadge } from '../systems/livingWorld/people.js';   // LW7c: the chronicle's People page; AUDIT FB1010 C1: a betrothed as the census mints them
@@ -174,7 +174,7 @@ import { troubleOf, troubledTrip } from '../systems/livingWorld/trouble.js';   /
 import { foeWord } from '../systems/livingWorld/lines.js';   // LW4: a foe's word for the town's talk and a mark
 import { berthOf, sailorAt, crewsAshore } from '../systems/livingWorld/portCrews.js';   // LW5: the Bay's sailors
 import { createLivingLanes } from './livingWorld/livingLanes.js';   // AUDIT WW F7: the lanes' books, made again when the world moves
-import { createRoadBands, roadRecord } from './roadBandsHost.js'; import { partyLabel } from './livingWorld/livingRoads.js'; import { partyAt, membersAt } from '../systems/livingWorld/trips.js'; import { enemyArmorValues } from '../combat/enemyEquipment.js'; import { createSquadDesk } from '../systems/squad/squadDesk.js'; import { known as squadKnown } from '../systems/squad/squadLaw.js'; import { createGambitBrain } from '../systems/squad/gambitBrain.js'; import { createGambitDesk, keep as keepGambits, leaderKey, profileOf as gambitsOf, rankWord, RANKS as GAMBIT_RANKS } from '../systems/squad/gambitDesk.js'; import { createTacticsHud } from '../ui/tacticsHud.js'; import { foeTargetRecord as targetedFoe } from '../ui/hud/hudFoeTarget.js'; import { fx as kitFx } from '../combat/bunnyfall/kits/kitCore.js'; import { createStreetMind, touchWords } from '../systems/livingWorld/streetMind.js'; import { takeFarPress, farPressing, setMysticStreet } from '../combat/mysticReach.js';   // THE ROADS, THE SQUAD, THE STREET'S MIND (Daggerfall Ultimate)
+import { createArmyColours } from './armyColours.js'; import { bannerKeyOf } from './hallBanners.js'; import { createRoadBands, roadRecord } from './roadBandsHost.js'; import { partyLabel } from './livingWorld/livingRoads.js'; import { partyAt, membersAt } from '../systems/livingWorld/trips.js'; import { enemyArmorValues } from '../combat/enemyEquipment.js'; import { createSquadDesk } from '../systems/squad/squadDesk.js'; import { known as squadKnown } from '../systems/squad/squadLaw.js'; import { createGambitBrain } from '../systems/squad/gambitBrain.js'; import { createGambitDesk, keep as keepGambits, leaderKey, marching, planOfRank, profileOf as gambitsOf, rankWord, RANKS as GAMBIT_RANKS } from '../systems/squad/gambitDesk.js'; import { createTacticsHud } from '../ui/tacticsHud.js'; import { foeTargetRecord as targetedFoe } from '../ui/hud/hudFoeTarget.js'; import { fx as kitFx } from '../combat/bunnyfall/kits/kitCore.js'; import { createStreetMind, touchWords } from '../systems/livingWorld/streetMind.js'; import { takeFarPress, farPressing, setMysticStreet } from '../combat/mysticReach.js';   // THE ROADS, THE SQUAD, THE STREET'S MIND (Daggerfall Ultimate)
 import { createLivingRoads } from './livingWorld/livingRoads.js';   // LW3: the parties on the road near the player
 import { createRoadTeams } from '../world/road/roadTeams.js';   // LW10: their horses and wagons
 import { createCaravanHost, travellerOf, tripOfId } from './caravanHost.js';   // LW11: the caravan's door
@@ -589,14 +589,19 @@ import { createInvasionField, invasionFightHere } from './invasionField.js';   /
 import { createCityEvents } from '../systems/cityEvents/cityEvents.js';   // CITY-EVENTS: an invasion or a dragon attack near the player, by itself
 import { crownRulerFactionId } from '../systems/crownHall.js';   // TOWN-POLITICS: the thrones' own rulers
 import { essentialOn, REST_MS } from '../systems/essentialFolk.js';   // ESSENTIAL
-import { engineLand, hallWay } from './siegeHost.js';   // TOWN-POLITICS: the defences
+import { engineLand, fortLand, hallWay, siegeCamp } from './siegeHost.js'; import { CELL as LAND_CELL, makeLand, shovel } from '../systems/politics/landLaw.js'; import { POWERS } from '../systems/politics/agesLaw.js';   // TOWN-POLITICS: the defences
 import { setClassScene } from '../combat/classArts/classArts.js';   // CLASS ARTS
 import { createPerkDesk } from '../systems/perks/perkDesk.js';   // PERK TREES
-import { perksChanged, perksOn, resetPerksRuntime } from '../systems/perks/perkPowers.js';
+import { setWildPlenty } from '../net/nodeLaw.js';
+import { plentyOf } from '../systems/wildPlenty.js';
+import { isMortarApparatus } from '../systems/alchemy/alchemyApparatus.js';
+import { perksChanged, perksOn, resetPerksRuntime, setPerkWorld } from '../systems/perks/perkPowers.js';
 import { createCommandBar } from '../ui/commandBar.js';   // COMMAND: the horse and the soldiers told what to do
 import { isFood, foodStage } from '../systems/survival/food.js';
 import { createTownPolitics, TOWN_LAW_CRIME } from '../systems/politics/townPolitics.js';   // TOWN-POLITICS: every settlement's lord, soldiers, laws, votes and wars
-import { createTownHallWindow } from '../ui/enhanced/enhancedTownHall.js'; import { createCreatorDesk, isMadeKey } from '../systems/creator/creatorDesk.js'; import { createCatalogue } from '../systems/creator/creatorCatalogue.js'; import { decorScanDeps as creatorScanDeps } from '../systems/decor/decorScan.js';   // CREATOR
+import { createHearingHost } from './hearingHost.js'; import { eliteSize } from '../systems/eliteFoes.js'; import { acuteHearingMultiplier } from '../characters/enemy/enemySounds.js'; import { createKitHost } from './kitHost.js'; import { createRadiantStreet } from '../systems/radiant/radiantStreet.js'; import { radiantTopics } from '../systems/radiant/radiantTopics.js'; import { reports as radiantReports, traitsOf as radiantTraits, fences as radiantFences } from '../systems/radiant/radiantLaw.js'; import { creatorWorld } from './creatorHost.js'; import { createTownHallWindow } from '../ui/enhanced/enhancedTownHall.js'; import { createCreatorDesk, isMadeKey } from '../systems/creator/creatorDesk.js'; import { createCatalogue } from '../systems/creator/creatorCatalogue.js'; import { decorScanDeps as creatorScanDeps } from '../systems/decor/decorScan.js';   // CREATOR
+import { actionMenu, createPcPlay } from '../ui/pcPlay.js';   // PC CONTROLS
+import { menusRunning, noteWindowUp } from '../systems/menusRun.js';   // MENUS RUN
 import { createTownHud } from '../ui/townHud.js';
 import { setTownWorks, setTownGround, setTownRiders } from '../systems/politics/townWorks.js';
 import { wildKind } from '../systems/politics/realmLaw.js';
@@ -805,7 +810,7 @@ import { loadHud, drawHud, hudScale, classicCompassAnchor } from '../ui/hud/hud.
 import { initEscortFaces, addEscortFace, dropEscortFace, escortQuestEnded } from '../ui/hud/hudEscortFaces.js';   // FE1: the quest escorts' portrait column
 import { largeHudOptions, routeLargeHudClick, hudLargeNextMode, hudLargePrevMode, activeMouseOverLargeHUD, trackLargeHudPointer } from '../ui/hud/hudLarge.js';   // U45: the classic bottom bar and its eleven panels; ROAD-Ar: and the guard that stops them being world clicks too
 import { trackHudPointer } from '../ui/hud/hudActiveSpells.js';   // U46: the spell-icon rows' pointer
-import { getInteractionMode, setInteractionMode, MODE_ACTIONS } from '../player/interactionMode.js';   // U45: the mode panel's cycle reads it; MODE-WHEEL: the pad's unbound mode actions
+import { getInteractionMode, setInteractionMode, MODE_ACTIONS, CYCLE_MODES } from '../player/interactionMode.js';   // U45: the mode panel's cycle reads it; MODE-WHEEL: the pad's unbound mode actions
 import { modeWheel } from '../ui/modeWheel.js';   // MODE-WHEEL: the mouse steers it while it is open
 import { randomEpitaph } from '../systems/gravestoneLore.js';   // GRAVE1: Info mode's graveyard flavour line
 import { ImgFile } from '../formats/imgFile.js';   // AUDIT 21 hosts F7: loadHud's reader
@@ -1155,6 +1160,7 @@ import { createTownSeatBook, parseSeatCommand, parseSiegeCommand } from '../net/
 import { seatArrivalLine, boardTithePct } from '../net/townSeatLaw.js';   // SEAT1a: the seat's arrival line; AUDIT SEATS-3 D3: a board's Tithe (SEAT-HALL's and CROWN-HALL's halls: scenes/seatHallHost.js)
 import { createSeatHallHost } from './seatHallHost.js';   // DOMAIN2 (HOST-SPLIT): a seat's halls and the guild's castle
 import { createOnlineHomes, moveArenaHomes, homeSceneName, homeTownBlocks, homeClaimLayout, checkpointLanded, HOME_RETRY_MS } from '../systems/online/onlineHomes.js';   // HOME1: the account service's homes, one town at a time; ARENA4b: the ones the arena displaced, moved; HOME-PRICE: a town's size; FIELD BUGS 2026-10-04d KNIGHT-HOUSE: a deed the realm gave, held
+import { homePurchasable } from '../systems/online/onlineHomes.js';   // THE LORD'S OWN HOME
 import { createOfflineHomes, createOfflineDecor, isOfflineHouseOwned, allOfflineHomes, offlineHomesInRegion, inheritOfflineHome, rescueOfflineHomeChests } from '../systems/offlineHomes.js';
 import { isOfflineHousingActive } from '../systems/uiPrefs.js';
 import { createHomesBoot } from './homesBootHost.js';   // KNIGHT-HOUSE's deed holds and ACCOUNT-HOMES' sweep, once a boot
@@ -2537,6 +2543,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       try { const r = await onlineCheckpointLanded(); return r === true || r?.ok === true; } catch { return false; }
     },
   };
+  setWildPlenty(cloudPlay ? null : plentyOf);   // WILD PLENTY: where the service counts the nodes, its count stands
   const profBook = cloudPlay
     ? createProfBook({ door: accountProf({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }), storage: appStorage(),
       character: () => characterIdOf(playerEntity), now: () => Date.now() + _sharedOffsetMs, carry: carryHands, turnMs: dayTurnMs() })   // DAY-TURN: its day's reads turn at this page's moment past midnight
@@ -3218,8 +3225,9 @@ export async function bootWorld(canvas, renderer, params, status) {
   // world's (rolled, shared on the weather map, saved) and comes back the frame the event ends. Offline nothing sets it.
   const sunbaby = createSunbaby();
   let creator = /** @type {ReturnType<typeof createCreatorDesk>|null} */ (null);   // CREATOR
+  let kitHost = /** @type {ReturnType<typeof createKitHost>|null} */ (null);   // THE CREATION KIT
   let gambits = /** @type {{ tap: (x: any) => boolean, frame: (dt: number) => void, draw: () => void, open: (k?: string|null) => void, holds: (rec: any) => boolean }|null} */ (null);   // GAMBITS
-  let squadDesk = /** @type {ReturnType<typeof createSquadDesk>|null} */ (null), streetMind = /** @type {ReturnType<typeof createStreetMind>|null} */ (null);   // THE SQUAD, THE STREET'S MIND
+  let squadDesk = /** @type {ReturnType<typeof createSquadDesk>|null} */ (null), radiantStreet = /** @type {ReturnType<typeof createRadiantStreet>|null} */ (null), streetMind = /** @type {ReturnType<typeof createStreetMind>|null} */ (null);   // THE SQUAD, THE STREET'S MIND
   let townPolitics = /** @type {ReturnType<typeof createTownPolitics>|null} */ (null);   // TOWN-POLITICS
   let redMoon = /** @type {ReturnType<typeof createRedMoon>|null} */ (null);   // RED-MOON
   const shownWeather = () => (sunbaby.on ? SUNBABY_WEATHER : redMoon?.on ? RED_MOON_WEATHER : seaStormShown() ?? currentWeather());   // SEA-EVENTS: the Aether Storm's thunder over the player at sea (scenes/seaVenturesHost.js), shown as the Sun Baby's clear day is
@@ -5371,11 +5379,11 @@ export async function bootWorld(canvas, renderer, params, status) {
     on: () => getPref('roadGangs') !== false && ownWorld(), solo: citySolo, clock: skyMinutes, world: livingTripWorld, bandAt: (h, m) => outlawBandAt(h, m, livingRouts()), towns: _hideTowns, pace: () => (PERSON_MOVE_SPEED / livingBaseRate()) * 40,
     hideouts: (x, z, r) => { const px = Math.floor(x / 32768), py = 499 - Math.floor(z / 32768); return [...new Set(livingTripWorld.townsNear(px, py, r).map((q) => q.area | 0))].flatMap((a) => livingHideoutsOf(a)); },
     name: (seed, female) => residentName(seed, getNameBankOfRegion(Math.max(0, _questRegionIndex() ?? 0)), female ? 1 : 0),
-    wars: () => (getPref('townPolitics') !== false ? townPolitics?.roads.wars() ?? [] : []).map((w) => ({ ...w, from: livingTownAt(w.pa.x, w.pa.y), to: livingTownAt(w.pb.x, w.pb.y) })),
+    wars: () => (getPref('townPolitics') !== false ? townPolitics?.roads.wars() ?? [] : []).map((w) => ({ ...w, from: livingTownAt(w.pa.px, w.pa.py), to: livingTownAt(w.pb.px, w.pb.py) })),
     level: () => effectiveLevel(playerEntity), gold: () => totalGoldAmount(playerEntity), pay: (n) => { if (totalGoldAmount(playerEntity) < n) return false; deductGold(playerEntity, n); return true; }, give: (n) => addGoldPieces(playerEntity, n),
     speech: () => Math.max(skillValue(playerEntity, SKILLS.Streetwise), skillValue(playerEntity, SKILLS.Etiquette)), sneaking: () => !!(player.isSneaking || player.isCrouching), busy: () => townTalk.overlayActive || !!modes?.overlayHeld,
     choose: (lines, options) => townTalk.showOverlay(new ChoiceWindow({ lines, options })), say: (s) => townTalk.say(s, 6),
-    beaten: (trip) => townPolitics?.roads.beaten(trip.title, [trip.from, trip.to].map((q) => `${q.px},${q.py}`)), armyHit: (a) => townPolitics?.roads.hit(a) ?? 0,
+    beaten: (trip) => townPolitics?.roads.beaten(trip.title, [trip.from, trip.to].map((q) => `${q.px},${q.py}`)), armyHit: (a, byMe) => townPolitics?.roads.hit(a, byMe) ?? 0, armyMeet: (a) => townPolitics?.roads.meet(a) ?? null, armyJoin: (a) => !!townPolitics?.roads.join(a),
   })) : null);
   const livingRoadsOf = () => (livingRoads ??= createLivingRoads({
     world: livingTripWorld, mpm: PERSON_MOVE_SPEED / livingBaseRate(), clock: skyMinutes, baseRate: livingBaseRate,
@@ -8295,9 +8303,10 @@ export async function bootWorld(canvas, renderer, params, status) {
     windowUp: () => !!townTalk.overlayActive || enhancedOverlayOpen(),
     windowHolds: () => {   // never the dead's screen, nor a rest: that passes time, and a friend's play with it
       const w = townTalk.overlay ?? modes?.topWindow?.() ?? null;
-      return windowPauses(w) && !w.done && !w.isRestWindow && !w.loadsUnder && playerEntity.health > 0;
+      return !menusRunning() && windowPauses(w) && !w.done && !w.isRestWindow && !w.loadsUnder && playerEntity.health > 0;
     },
   }) : null;
+  const menuRuns = () => menusRunning() && playerEntity.health > 0 && !staffTeleportHeld && !isTacticalSimPaused();   // MENUS RUN (systems/menusRun.js): a menu is up and the world goes on under it
   const gamePaused = () => staffTeleportHeld || isTacticalSimPaused() || townTalk.overlayActive || (modes?.overlayHeld ?? false);
   _dwOverlayUp = () => gamePaused();   // DW-E2: the Deep Waters runtime's IsPlayingGame, now that the slot exists - AUDIT DW-F: every stack over the frame (a building's or a dungeon's window too), as IsPlayingGame asks of every window
   const _deferredArt = [];
@@ -14447,7 +14456,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       playerEntity,
       playerFeet: feet,
       victim,
-      pool: _guardPool(),
+      pool: _rdOn() ? _guardPool().filter((e) => !e.person?.living?.res || radiantReports(radiantStreet?.mindOf(e.person.living.res, e.person.living.town) ?? { mo: 100 })) : _guardPool(),   // RADIANT MINDS: the crooked look away
       guards: cityGuards.guards,
       foes: exteriorFoes.foes,
       collider,
@@ -15298,12 +15307,14 @@ export async function bootWorld(canvas, renderer, params, status) {
   const _hung = [];
   let _hungEye = null;
   const _hungByEye = (x, y) => Math.hypot(x.top[0] - _hungEye[0], x.top[2] - _hungEye[2]) - Math.hypot(y.top[0] - _hungEye[0], y.top[2] - _hungEye[2]);
+  const armyColours = createArmyColours({ roads: () => (livingWorldOn() ? livingRoads : null), key: bannerKeyOf });
   const bannersHung = () => {
     const all = _hung;
     all.length = 0;
     for (const b of hallBanners?.list() ?? []) all.push(b);
     for (const b of seatBanners?.list() ?? []) all.push(b);
     for (const b of chapterBanners?.list() ?? []) all.push(b);   // CHAP7b
+    if (_mode() === 'exterior') for (const b of armyColours.list()) all.push(b);   // THE KINGS' COURTS: the armies on the road under their banners
     if (all.length <= BANNERS_MAX) return all;
     _hungEye = cam.pos;
     all.sort(_hungByEye);
@@ -21175,7 +21186,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     // location.replace), so this boot-time read is exact.
     dial: isEnhanced(),
     enhanced: isEnhanced(),   // FONT1: the layer's text in the pixel face under the enhanced skin
-    cycleMode: () => townTalk.nextMode(),   // T3-touch: the phone's F1-F4
+    cycleMode: () => ringMode(),   // T3-touch: the phone's F1-F4, and the three modes after them
     socialInteract: () => socialInteract(),   // AUDIT SOC C9: the phone's F - the host's own door (a card over the body in front, else the friends panel; false with no account, and the layer's button then does nothing)
     overlayActive: () => townTalk.overlayActive || !!travelView?.active || !!modes?.overlayHeld,   // AUDIT DEEP2 A2: under the view the pad is a cursor (its pick, orbit and zoom) - never the world's look, activation or swing. FIELD BUGS 29h (TOUCH-HELD): and a window on a building's or a dungeon's own stack is a window - the castle guard's terms box had no nav row, so no abc, no keyboard and no Return on a phone (the standalone dungeon host's hook always read its stack)
     // PAD-BINDS (FIELD BUGS 2026-10-04e): a d-pad choice whose action is on no key - the Overworld ships unbound
@@ -27022,7 +27033,42 @@ export async function bootWorld(canvas, renderer, params, status) {
     return () => { const all = keptPlaces()?.all?.() ?? []; if (all !== from || all.length !== size) { from = all; size = all.length; list = all.flatMap((p) => { if (!p?.name) return []; if (p.type >= LOCATION_TYPES.TownCity && p.type <= LOCATION_TYPES.TownVillage) return [p]; const wild = wildKind(p); return wild ? [{ name: p.name, region: p.region, px: p.px, py: p.py, type: 3, wild }] : []; }); } return list; }; })();
   const _foods = () => (playerEntity.items ?? []).filter((it) => isFood(it) && it.equipSlot == null && !it.questItem && foodStage(it) < 3), _storyFood = { count: () => _foods().reduce((n, it) => n + Math.max(1, it.stackCount ?? 1), 0),
     take: (n) => { let left = n; for (const it of _foods()) { if (left <= 0) break; const g = Math.min(left, Math.max(1, it.stackCount ?? 1)); left -= g; if ((it.stackCount ?? 1) > g) it.stackCount -= g; else playerEntity.items.splice(playerEntity.items.indexOf(it), 1); } return n - left; } };
-  townPolitics = citySolo || privateHost ? createTownPolitics({
+  /** SIEGES: one of an army laying siege, stood where it gathers (systems/politics/siegePlay.js). */
+  const _standAtCamp = (hit) => {
+    if ((exteriorFoes.encounterRoom?.() ?? Infinity) <= -6) return null;   // the player's own soldiers fill the street's places: an army has five of its own, and no more
+    const a = Math.random() * Math.PI * 2, r = 1 + Math.random() * 4, x = hit.at[0] + Math.sin(a) * r, z = hit.at[2] + Math.cos(a) * r, y = collider.heightAt?.(x, z), f = player.feetAt();
+    return exteriorFoes.spawnFoe(hit.mobileType, [x, (Number.isFinite(y) ? y : hit.at[1]) + 0.3, z], { yaw: Math.atan2(f[0] - x, f[2] - z), grantKind: 'enc', loose: true, ...(hit.spawn ?? {}) });
+  };
+  // THE LAND AND THE AGES (systems/politics/landLaw.js, agesLaw.js): rain, rivers, rock and water worked out of the maps' own bytes, once, when first asked
+  let _landMade = null, _atlasMade = null;
+  const _land = () => (_landMade ??= makeLand({ seed: 0x1a4d, w: MAP_WIDTH, h: MAP_HEIGHT, height: (x, y) => woods.getHeightMapValue(x, y), climate: (x, y) => maps.getClimateIndex(x, y) }));
+  const _soilHere = () => { try { const p = playerTravelPixel(); return p ? shovel(_land().at(p.x, p.y)) : null; } catch (e) { console.warn('[land]', e?.message ?? e); return null; } };
+  const _atlas = () => { if (_atlasMade) return _atlasMade; const l = _land(), region = new Int16Array(l.W * l.H); for (let y = 0; y < l.H; y++) for (let x = 0; x < l.W; x++) region[y * l.W + x] = maps.getRegionIndexAt(Math.min(MAP_WIDTH - 1, x * LAND_CELL + 2), Math.min(MAP_HEIGHT - 1, y * LAND_CELL + 2)); return (_atlasMade = { W: l.W, H: l.H, cell: LAND_CELL, sea: l.sea, high: l.high, rain: l.rain, worn: l.worn, region }); };
+  /** A great work of the old days, found: made of better metal the stronger its finder. */
+  const _greatWork = (w) => {
+    const n = effectiveLevel(playerEntity), it = createWeapon(w.tpl, n < 6 ? 3 : n < 11 ? 5 : n < 16 ? 7 : n < 21 ? 8 : 9);
+    Object.assign(it, { name: w.name, magic: true, legendary: true, isIdentified: true, greatWork: w.id, enchantments: [{ type: POWERS[w.power].e[0], param: POWERS[w.power].e[1] }], value: 5000 + n * 400 });
+    it.maxCondition = it.currentCondition = Math.max(1, Math.round((it.maxCondition || 1000) * 2)); addItem((playerEntity.items ??= []), it); surfacePlayer(); return true;
+  };
+  // THE LORD'S OWN HOME (systems/politics/townHome.js): a house in the town they rule, handed over as an heir's is (legacyInheritHouse)
+  const _lordHome = {
+    houses: () => {
+      const loc = _questLoc(), p = playerTravelPixel(), px = built.get(`${p.x},${p.y}`); if (!loc || !px?.locBlocks) return [];
+      const map = loc.mapTableData?.mapId ?? 0, region = loc.regionIndex ?? 0, doors = new Set(buildingDoors.filter((e) => e.pixelKey === `${p.x},${p.y}` && e.blockX != null).map((e) => makeBuildingKey(e.blockX, e.blockY, e.recordIndex)));
+      return locationBuildings(loc.exterior?.buildings ?? [], px.locBlocks, { locationIndex: loc.locationIndex ?? 0 }).filter((b) => homePurchasable(b, { mapId: map, isActiveQuestBuilding: (x) => !!questBridge?.machine?.isActiveQuestBuilding?.(map, x.buildingKey, x.buildingType) }) && !activeHomes?.homeAt?.(map, b.buildingKey) && !_lordHome.owned(map, b.buildingKey))
+        .map((b) => ({ key: b.buildingKey, map, region, location: loc.name ?? '', empty: b.buildingType === TALK_BUILDING_TYPES.HouseForSale, size: modes?.houseSize?.(b) ?? 0, door: doors.has(b.buildingKey) }));
+    },
+    give: (h) => { const r = legacyInheritHouse({ mapId: h.map, buildingKey: h.key, regionIndex: h.region, location: h.location }, null); if (r === 'given') { const loc = _questLoc(); if (loc) discoverBuilding(townBookId(h.region, h.location, h.map), { buildingKey: h.key, buildingType: TALK_BUILDING_TYPES.House1 }, t('dff.home.plate', '{name}: my home', { name: playerEntity.name || t('dff.town.nameless', 'Adventurer') })); homesLearned(); legacyHost?.syncHouses?.(); } return r; },
+    owned: (map, key) => (isOfflineHousingActive() ? isOfflineHouseOwned(map, key) : (playerEntity.houses ?? []).some((d) => [d, ...(d?.more ?? [])].some((x) => x?.buildingKey === key && (x.mapId >>> 0) === (map >>> 0)))),
+    door: (key) => {
+      const p = playerTravelPixel(), k = `${p.x},${p.y}`;
+      if (_lordDoor?.k !== k || _lordDoor.key !== key || _lordDoor.gen !== doorGeneration) _lordDoor = { k, key, gen: doorGeneration, e: buildingDoors.find((e) => e.pixelKey === k && e.blockX != null && makeBuildingKey(e.blockX, e.blockY, e.recordIndex) === key) ?? null };
+      if (!_lordDoor.e) return null;
+      const d = doorWorldPosition(shiftedDoor(_lordDoor.e)); return [d[0] - player.pos[0], d[2] - player.pos[2]];
+    },
+  };
+  let _lordDoor = null;
+  townPolitics = citySolo || privateHost ? createTownPolitics({ courts: () => getPref('kingCourts') !== false,
     watch: () => downfall?.watch() ?? [], sagas: () => getPref('worldStory') !== false, story: () => getPref('worldStory') !== false, date: (d) => dateFromClassicMinutes(d * 1440 + 720), food: _storyFood,   // THE ANNALS
     guards: () => (getPref('squad') !== false ? squadDesk?.guards() ?? 0 : 0), solo: citySolo, on: () => getPref('townPolitics') !== false, day: () => Math.floor(skyMinutes() / 1440), minute: () => skyMinutes() % 1440, places: _townPlaces,
     here: () => ((modes?.mode ?? 'exterior') !== 'dungeon' && playerSpawned && _musicInLocationRect() ? (({ x, y }) => ({ px: x, py: y }))(playerTravelPixel()) : null),
@@ -27031,6 +27077,8 @@ export async function bootWorld(canvas, renderer, params, status) {
     who: () => soloSub(characterIdOf(playerEntity)), name: () => playerEntity.name || t('dff.town.nameless', 'Adventurer'), level: () => effectiveLevel(playerEntity), personality: () => liveStat(playerEntity, 'personality'),
     speech: () => Math.max(skillValue(playerEntity, SKILLS.Etiquette), skillValue(playerEntity, SKILLS.Streetwise)),
     pay: (n) => { if (totalGoldAmount(playerEntity) < n) return false; deductGold(playerEntity, n); return true; }, give: (n) => addGoldPieces(playerEntity, n),
+    raid: () => { if (!raidingPartiesOn()) return null; const p = playerTravelPixel(), now = worldMinutes(), r = raidState().raids.find((x) => x.px === p.x && x.py === p.y && !x.cleansed && now >= x.startMinute - 30 && now < x.endMinute); return r ? { on: now >= r.startMinute } : null; },   // the ringer's watch: raiders here, or half an hour off
+    bell: (n, fast) => { for (let i = 0; i < n; i++) setTimeout(() => { if (cityStreet()) audio.playOneShot(SD_HALL_SOUNDS.toll, 0.35); }, i * (fast ? 700 : 1700)); },   // the town's ringer
     say: (text) => { townTalk.say(text, 7); }, choose: (lines, options) => townTalk.showOverlay(new ChoiceWindow({ lines, options })),
     person: (seed, region) => residentName(seed, getNameBankOfRegion(region), seed & 1),
     residents: () => {   // the living town's own people where the player stands: who they are, what they do now, their day
@@ -27074,8 +27122,8 @@ export async function bootWorld(canvas, renderer, params, status) {
       },
     },
     reveal: (k) => { const [x, y] = k.split(',').map(Number), l = locationIndex.get(k), s = travelLocationSummaryAt(mapDict, x, y), id = s?.mapID ?? s?.mapId ?? l?.mapTableData?.mapId; if (id == null) return false; discoverLocation(id, { regionName: REGION_NAMES[maps.getRegionIndexAt(x, y)] ?? '', locationName: l?.name ?? '' }); return true; },
-    engineLand, hallWay, feet: () => player.feetAt(), ahead: () => [Math.sin(cam.yaw), Math.cos(cam.yaw)], mounts: () => exteriorFoes.mountedPeers(),
-    stand: (hit) => _standEncounterFoe(hit, player.feetAt()), inPool: (f) => exteriorFoes.foes.includes(f), remove: (f) => exteriorFoes.removeFoe(f), dead: () => !(playerEntity.health > 0),
+    home: _lordHome, plan: planOfRank, engineLand, fortLand, siegeCamp, soil: _soilHere, land: (x, y) => { try { return _land().at(x, y); } catch { return null; } }, atlas: _atlas, greatWork: _greatWork, hallWay, feet: () => player.feetAt(), ahead: () => [Math.sin(cam.yaw), Math.cos(cam.yaw)], mounts: () => exteriorFoes.mountedPeers(),
+    stand: (hit) => (hit.at ? _standAtCamp(hit) : _standEncounterFoe(hit, player.feetAt())), inPool: (f) => exteriorFoes.foes.includes(f), remove: (f) => exteriorFoes.removeFoe(f), dead: () => !(playerEntity.health > 0),
   }) : null;
   if (townPolitics && !citySolo) exteriorFoes.setTownSide((from, seq) => townPolitics?.side(from, seq) ?? null);   // TOWN-POLITICS: a friend's soldiers are friends
   setTownWorks(townPolitics ? townPolitics.works : null);
@@ -27087,14 +27135,19 @@ export async function bootWorld(canvas, renderer, params, status) {
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const loc = locationIndex.get(`${q.x + dx},${q.y + dy}`); if (!loc?.exterior?.exteriorData) continue; const b = locationWorldRect(loc, q.x + dx, q.y + dy); if (wc.x > b.minX - 80 && wc.x < b.maxX + 80 && wc.z > b.minZ - 80 && wc.z < b.maxZ + 80) return false; }
       return true; }, minute: () => skyMinutes() % 1440, paused: () => gamePaused() || townTalk.overlayActive, say: (text) => townTalk.say(text),
     open: (k) => { if (!townTalk.overlayActive) townPolitics?.townHall.open(k); }, touch: (k, i, e) => townPolitics?.townHall.touch(k, i, e),
+    harm: (k, i, h) => townPolitics?.townHall.harm(k, i, h), wetAt: (x, z) => _inExteriorWater(x, z, 2), boom: (p) => audio.play3d?.(SOUND.PlayerDoorBash, [p[0], player.pos[1], p[1]], 1, { maxDistance: 60 }),
+    walkers: (at, m) => _livePersons.some((s) => s.pos && Math.hypot(s.pos[0] - at[0], s.pos[2] - at[2]) < m),
     hurt: (n) => { if (playerEntity.health > 0) { hurtPlayer(playerEntity, n); surfacePlayer(); flashPlayerDamage(n); } },
     rect: () => { const q = playerTravelPixel(); if (!_musicLoc?.exterior?.exteriorData) return null; const r = locationWorldRect(_musicLoc, q.x, q.y), a = campFromNatives([r.minX, 0, r.minZ]), b = campFromNatives([r.maxX, 0, r.maxZ]);
       return { x0: Math.min(a[0], b[0]), x1: Math.max(a[0], b[0]), z0: Math.min(a[2], b[2]), z1: Math.max(a[2], b[2]) }; } } : null); setTownRiders(townPolitics ? townPolitics.riders : null);
   setTownPrices(townPolitics ? townPolitics.prices : null);
+  let pcPlay = null;
   const townHud = townPolitics ? createTownHud({ open: () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'TownHall' })), order: () => townPolitics?.nextOrder(), form: () => townPolitics?.nextForm() }) : null;
   // CREATOR (systems/creator/): the player's own buildings, people and followers - where the world is theirs, never on a public server
   const _creatorShow = (win) => ((modes?.mode ?? 'exterior') === 'exterior' ? townTalk.showOverlay(win) : modes?.replaceWindow?.(win));
   creator = citySolo || privateHost ? createCreatorDesk({
+    kit: { pressed: (p) => kitHost?.pressed(p) ?? false, pressBody: (k) => kitHost?.pressBody(k) ?? false, blocks: (c) => kitHost?.toolBlocks(c) ?? [] },   // THE CREATION KIT
+    room: () => modes?.roomEditState?.() ?? null, editRoom: (on) => modes?.editRoom?.(on) ?? false,   // EDIT A ROOM
     on: () => getPref('creator') !== false, outside: () => (modes?.mode ?? 'exterior') === 'exterior' && playerSpawned && walkMode && !csaRuntime?.isSailing?.(), busy: () => gamePaused() || !!townTalk.overlayActive,
     window: (ctrl) => { if (!isEnhanced()) return null; const w = createTownHallWindow(ctrl); return _creatorShow(w) === false ? null : w; },
     choose: (lines, options) => _creatorShow(new ChoiceWindow({ lines, options: options.map((x, i) => ({ code: i === options.length - 1 ? 'Escape' : `Digit${i + 1}`, label: x.label, action: x.onPick })) })),
@@ -27103,6 +27156,49 @@ export async function bootWorld(canvas, renderer, params, status) {
     randomName: (seed, female) => residentName(seed, getNameBankOfRegion(_questRegionIndex() ?? 0), female ? 1 : 0),
     catalogue: createCatalogue({ blocks, radius: creatorScanDeps({ blocks, arch, getTexture }).modelRadius, caption: (a, r) => { const c = pipeline.flatsFile?.()?.caption(a, r) ?? null; return c ? c.charAt(0).toUpperCase() + c.slice(1) : null; } }),
   }) : null;
+  // HEARD STEPS (scenes/hearingHost.js): who moves near the player, heard from their own side and shown beside fatigue
+  const _hear = (f) => (f?.ai && !f.dead && f.companion == null && !f._knockedOut ? { key: f, pos: f.ai.feet, kind: f.allied || f.shipmate || f.ai.isHostile === false ? 'folk' : 'foe', big: eliteSize(f.entity), fly: ['Flying', 'Spectral'].includes(ENEMY_BASICS[f.mobileType ?? f.entity?.mobileType]?.behaviour) } : null);
+  const hearingHost = createHearingHost({
+    on: () => getPref('heardSteps') !== false && isEnhanced(), feet: () => (playerSpawned && walkMode && !modes?.transitioning ? player.feetAt() : null), eye: () => cam.pos, yaw: () => cam.yaw, ear: () => acuteHearingMultiplier(playerEntity), audio,
+    collider: () => player.collider ?? collider,
+    place: () => { const m = modes?.mode ?? 'exterior'; return { key: m, inside: m !== 'exterior', inBuilding: m === 'interior', winter: season === SEASON.Winter, climateIndex: m === 'exterior' ? maps.getClimateIndex(playerTravelPixel().x, playerTravelPixel().y) : 0 }; },
+    bodies: () => { const m = modes?.mode ?? 'exterior', out = []; for (const f of (m === 'exterior' ? exteriorFoes : m === 'dungeon' ? _dungeonPool() : modes?.interiorPool?.())?.foes ?? []) { const b = _hear(f); if (b) out.push(b); } if (m === 'exterior') for (const s of _livePersons) out.push({ key: s.person, pos: s.pos, kind: 'folk', big: 1, fly: false }); return out; },
+  });
+  // THE CREATION KIT (scenes/kitHost.js): the mods made on the main menu, in this world - alone or among friends, never on a public server
+  const _kitTownAt = (p) => { const loc = p ? locationIndex.get(`${p.x},${p.y}`) : null; return loc?.exterior?.exteriorData ? loc : null; };
+  kitHost = citySolo || privateHost ? createKitHost({
+    on: () => getPref('creationKit') !== false && ownWorld(), ready: () => playerSpawned && !gamePaused() && !townTalk.overlayActive && !modes?.overlayHeld && !modes?.transitioning, mode: () => modes?.mode ?? 'exterior', blocks: () => blocks,
+    feet: () => (playerSpawned ? player.feetAt() : null), yaw: () => cam.yaw, collider: () => collider, pixel: playerTravelPixel, townAt: (p) => !!_kitTownAt(p), where: () => { const r = _questRegionIndex() ?? 17; return { regionIndex: r, regionName: REGION_NAMES[r] ?? 'Daggerfall' }; },
+    middle: () => { const f = player.feetAt(), w = state.worldCoords(f), p = playerTravelPixel(), q = mapPixelToWorldCoords(p.x, p.y); return [f[0] + (q.x + 16384 - w.x) / UNITS_PER_METRE, f[2] + (q.z + 16384 - w.z) / UNITS_PER_METRE]; },
+    town: () => {
+      if ((modes?.mode ?? 'exterior') !== 'exterior' || !playerSpawned || !_musicInLocationRect()) return null;
+      const p = playerTravelPixel(), loc = _kitTownAt(p); if (!loc) return null;
+      const r = locationWorldRect(loc, p.x, p.y), f = player.feetAt(), w = state.worldCoords(f);
+      return { key: `${p.x},${p.y}`, px: p.x, py: p.y, name: loc.name ?? '', c: [f[0] + ((r.minX + r.maxX) / 2 - w.x) / UNITS_PER_METRE, f[2] + ((r.minZ + r.maxZ) / 2 - w.z) / UNITS_PER_METRE], hx: (r.maxX - r.minX) / 2 / UNITS_PER_METRE, hz: (r.maxZ - r.minZ) / 2 / UNITS_PER_METRE };
+    },
+    say: (s) => townTalk.say(s, 7), box: (s) => _creatorShow(new ChoiceWindow({ lines: [s], options: [{ code: 'Escape', label: t('dff.kit.ok', 'Close'), action: () => {} }] })),
+    choose: (lines, options) => _creatorShow(new ChoiceWindow({ lines, options: options.map((x, i) => ({ code: i === options.length - 1 ? 'Escape' : `Digit${i + 1}`, label: x.label, action: x.onPick })) })),
+    level: () => effectiveLevel(playerEntity), gold: () => totalGoldAmount(playerEntity), addGold: (n) => { if (n >= 0) addGold(playerEntity, n); else deductGold(playerEntity, Math.min(-n, totalGoldAmount(playerEntity))); surfacePlayer(); },
+    rep: () => playerEntity.legalRep?.[_questRegionIndex() ?? 0] ?? 0, addRep: (n) => { changeLegalRep(playerEntity, _questRegionIndex() ?? 0, n); surfacePlayer(); }, female: () => playerEntity.gender === 'female',
+    night: () => isNight(skyMinutes() % 1440), hour: () => Math.floor((skyMinutes() % 1440) / 60), minutes: () => Math.floor(playerTicker.ownMinutes),
+    heal: () => { playerEntity.health = playerEntity.maxHealth; surfacePlayer(); }, hurt: (n) => { playerEntity.health = Math.max(1, playerEntity.health - n); surfacePlayer(); },
+    pass: (h) => { if (sharedClockOn()) return; const was = playerEntity.health; setSyntheticTimeIncrease(true); playerTicker.advance(h * 60); _lastEncMinutes = Math.floor(playerTicker.ownMinutes); playerEntity.health = Math.max(1, was); }, sound: (n) => audio?.playOneShot?.(n, 1),
+    items: () => playerEntity.items, addItem: (it) => { addItem((playerEntity.items ??= []), it); surfacePlayer(); },
+    takeItems: (is, n) => { for (let i = (playerEntity.items ?? []).length - 1; i >= 0 && n > 0; i--) { const it = playerEntity.items[i]; if (!is(it)) continue; const k = Math.min(n, it.stackCount ?? 1); n -= k; if ((it.stackCount ?? 1) > k) it.stackCount -= k; else { if (isEquipped(it)) unequipItem(playerEntity, it); playerEntity.items.splice(i, 1); } } surfacePlayer(); },
+    learn: (sp) => { const l = (playerEntity.spells ??= []); if (l.some((x) => x?.index === sp.index)) return false; l.push(sp); surfacePlayer(); return true; },
+    spawn: (type, at, x = {}) => { const d = _dungeonPool(); return d ? d.spawnLooseFoe(type, at, { gender: x.gender ?? null, level: x.level ?? null }) : exteriorFoes.spawnFoe(type, at, { gender: x.gender ?? null, level: x.level ?? null, loose: true, transient: true, eliteFoe: false, champion: null }); },
+    foes: () => (_dungeonPool() ?? exteriorFoes).foes, bodies: () => companionPlace({ crew: false }),
+    enterDungeon: (made) => modes?.enterKitDungeon?.(made) ?? false, leaveDungeon: () => modes?.leaveKitDungeon?.(), dungeon: () => modes?.kitDungeon?.() ?? null,
+    hourNow: () => (skyMinutes() % 1440) / 60, dress: (rec, archive) => { const a = archive ?? 385; Promise.resolve(getTexture(a)).then((tex) => { if (tex && !rec.dead) dressTownsfolk(rec, { archive: a }, tex, null); }).catch(() => {}); },
+    doorNear: (at, what, exact) => { const own = (modes?.mode ?? 'exterior') === 'exterior' ? buildingDoors : [], want = what === 'eat' ? [BUILDING_TYPES.Tavern] : null; let best = null, b = exact ? 9 : what === 'eat' ? 160 : 45; for (const e of own) { const type = e.dfBlock?.rmbBlock?.fldHeader?.buildingDataList?.[e.recordIndex]?.buildingType; if (want && !want.includes(type)) continue; const p = doorWorldPosition(shiftedDoor(e)), d = Math.hypot(p[0] - at[0], p[2] - at[2]); if (d < b) { b = d; best = p; } } return best ? [best[0], collider.heightAt?.(best[0], best[2]) ?? at[1], best[2]] : null; },
+    shoot: (from, to) => { const d = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) || 1; if ((modes?.mode ?? 'exterior') === 'exterior') arrows.fire(from, [(to[0] - from[0]) / d, (to[1] - from[1]) / d + d * 0.004, (to[2] - from[2]) / d], { visual: true }); },
+    swing: (rec) => { const m = rec?.mobile; if (!m || m.isAttacking()) return; const u = m.update; m.update = (dt, i, ...r) => { m.update = u; return u.call(m, dt, { ...i, striking: true }, ...r); }; }, stolen: () => (playerEntity.items ?? []).filter((it) => it?.stolen === true && !isEquipped(it)).length,
+    sellStolen: () => { let g = 0; for (let i = (playerEntity.items ?? []).length - 1; i >= 0; i--) { const it = playerEntity.items[i]; if (it?.stolen !== true || isEquipped(it)) continue; g += Math.round((it.value ?? 0) * (it.stackCount ?? 1) * 0.4); playerEntity.items.splice(i, 1); } addGold(playerEntity, g); surfacePlayer(); return g; },
+    pileNear: (ctx, at) => ctx.kitPile?.(at) ?? null,
+  }) : null;
+  registerPlayerKillListener('creation-kit', kitHost ? (entity) => kitHost.killed(entity) : null);
+  registerModSaveData('dff-kit', { newSaveData: () => null, getSaveData: () => kitHost?.save() ?? null, restoreSaveData: (d) => kitHost?.load(d) });
+  questBridge?.setKitQuests?.(() => (kitHost?.run.journal() ?? []).filter((q) => q.x === 'on').map((q) => ({ id: `kit:${q.mod.id}:${q.quest.id}`, name: q.name, questName: '', clockSeconds: null, clocks: [], steps: [], ql: null, messages: [[q.about, q.log, q.most ? `${q.n} / ${q.most}` : ''].filter(Boolean).map((text) => ({ formatting: 'text', text }))] })));
   window.addEventListener('keydown', (e) => { if (e.code === 'Creator' && !e.repeat && playerSpawned && !townTalk.overlayActive && !modes?.overlayHeld) creator?.open(); });
   // the settings' Town and Transport tabs (ui/settings/settingsActs.js): the menu closes, then the action's key is pressed
   // COMMAND MODE (ui/commandBar.js): the horse and the soldiers told what to do while the game runs
@@ -27145,9 +27241,16 @@ export async function bootWorld(canvas, renderer, params, status) {
   const perkDesk = createPerkDesk({ me: () => playerEntity, on: perksOn, changed: perksChanged, tell: (text) => townTalk.say(text, 6), say: (text) => perkDesk.say(text),
     pay: (n) => { if (totalGoldAmount(playerEntity) < n) return false; deductGold(playerEntity, n); return true; },
     window: (ctrl) => { if (!isEnhanced()) return null; const w = createTownHallWindow(ctrl); return _creatorShow(w) === false ? null : w; } });
+  setPerkWorld(() => ({ riding: !!player.riding, speed: player.moveSpeed || 0, crouched: !!player.crouching, get led() { const f = player.feetAt(), l = (modes?.mode ?? 'exterior') === 'exterior' ? exteriorFoes.foes : modes?.dungeonCtx?.foes ?? []; return l.some((x) => !x.dead && x.entity?.team === 'PlayerAlly' && x.ai?.feet && Math.hypot(x.ai.feet[0] - f[0], x.ai.feet[2] - f[2]) < 15); } }));
   const openPerks = () => { if (playerSpawned && !townTalk.overlayActive && !modes?.overlayHeld) perkDesk.open(); };
   window.addEventListener('keydown', (e) => { if (e.code === 'Perks' && !e.repeat) openPerks(); });
   window.addEventListener('dff-perks', (e) => { if (!playerSpawned) return; e.preventDefault(); if ((modes?.mode ?? 'exterior') === 'exterior') townTalk.closeOverlay(); else modes?.closeWindow?.(modes?.topWindow?.()); setTimeout(openPerks, 60); });   // the settings' and the character page's own button
+  // ALCHEMY: the Tools menu's own way to the kettle - a mortar carried is all it asks (systems/mortarAndPestle.js)
+  window.addEventListener('keydown', (e) => {
+    if (e.code !== 'Alchemy' || e.repeat || !playerSpawned || townTalk.overlayActive || modes?.overlayHeld) return;
+    if (![...(playerEntity.items ?? []), ...(playerEntity.wagonItems ?? [])].some((x) => isMortarApparatus(x))) { townTalk.say(t('alch.noMortar', 'You need a mortar and pestle. Alchemists and general stores sell them.'), 6); return; }
+    modes?.openPotionMaker?.();
+  });
   // THE SQUAD (systems/squad/): the followers hired, armed and set to work, and the page of who is on the roads
   const _roadList = () => {
     const here = playerSpawned ? state.worldCoords(player.pos) : null, now = skyMinutes(), out = [];
@@ -27182,7 +27285,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     const foes = () => (outside() ? exteriorFoes.foes : modes?.dungeonCtx?.foes ?? modes?.liveFoes?.() ?? []), me = () => (playerSpawned ? { feet: player.feetAt(), entity: playerEntity } : null);
     const say = (s) => townTalk.say(s, 5), SFX = { fire: SOUND.CastSpell1, frost: SOUND.CastSpell2, shock: SOUND.CastSpell4 };
     const fallen = () => (outside() || (modes?.mode === 'dungeon') ? (creator?.squad.crew() ?? []).filter((c) => c.st === 'rest') : []);
-    const brain = createGambitBrain({ units, foes, me, say, leader: leaderKey, raise: () => { const c = fallen()[0]; if (!c) return false; c.st = 'home'; delete c.until; delete c.hp; return !!creator?.squad.call(c); }, fx: kitFx, profile: gambitsOf, mine: targetedFoe, sfx: (name, at) => { const id = SFX[name] ?? SOUND.CastSpell5; if (id != null) audio.play3d?.(id, at, 0.8, { maxDistance: 24 }); },
+    const brain = createGambitBrain({ marching, ahead: () => [Math.sin(cam.yaw), Math.cos(cam.yaw)], units, foes, me, say, leader: leaderKey, raise: () => { const c = fallen()[0]; if (!c) return false; c.st = 'home'; delete c.until; delete c.hp; return !!creator?.squad.call(c); }, fx: kitFx, profile: gambitsOf, mine: targetedFoe, sfx: (name, at) => { const id = SFX[name] ?? SOUND.CastSpell5; if (id != null) audio.play3d?.(id, at, 0.8, { maxDistance: 24 }); },
       trained: (u, s, n) => { if (u.crew) squadDesk?.trained(u.crew, s, n); }, facts: () => ({ sneaking: !!player.crouching, sheathed: !!weaponRig.playerWeapon.sheathed, inside: !outside(), night: ((m) => m < 360 || m >= 1200)(skyMinutes() % 1440) }) });
     const rankWho = (r) => { const u = units().find((x) => x.key === `rank:${r}`); return u?.who ?? skilled({ archer: 141, rogue: 136, shock: 143, knight: 145, horse: 145 }[r] ?? 144, effectiveLevel(playerEntity)); };
     const desk = createGambitDesk({ on, brain, say, people: () => { const l = units().filter((u) => !u.men), seen = new Set(l.map((u) => u.key)); return [...l.map((u) => ({ key: u.key, name: u.name, who: u.who, meta: creator?.squad.className(u.who.c) ?? '', unit: u })), ...(creator?.squad.crew() ?? []).filter((c) => !seen.has(`made:${c.i}`)).map((c) => ({ key: `made:${c.i}`, name: c.name, who: { c: c.c, x: squadKnown(c).x }, meta: creator?.squad.className(c.c) ?? '' }))]; },
@@ -27230,7 +27333,24 @@ export async function bootWorld(canvas, renderer, params, status) {
     touched: (person, kind) => streetMind?.touched(person, kind) ?? touchWords(kind),
     rob: (person) => townTalk.robAfar(person),
   });
+  // RADIANT MINDS (systems/radiant/): what the street does of its own accord - a bow and a mark, a stolen loaf, a word to the watch, talk
+  let _rdSaid = '', _rdCrime = 0, _rdCrimes = 0;
+  const _rdOn = () => getPref('radiant') !== false && ownWorld(), _rdPlace = (town) => [...built.values()].find((x) => x.population === town) ?? null, _rdKey = (town) => { const q = town.o.town; return q ? `${q.px},${q.py}` : ''; };
+  const _rdScene = (town, p) => { const b = _rdPlace(town); if (!b?.locOrigin) return null; const tr = state.pixelTranslation(b.px, b.py); return [p[0] + b.locOrigin[0] + tr[0], p[1] + tr[1], p[2] + b.locOrigin[2] + tr[2]]; };
+  radiantStreet = citySolo || privateHost ? createRadiantStreet({
+    on: _rdOn, hour: () => (skyMinutes() % 1440) / 60, dark: () => /rain|storm|snow|thunder/i.test(String(weather ?? '')),
+    lane: (town, a, b) => { const q = _rdScene(town, [a[0], town._lastPlayer?.[1] ?? 0, a[1]]), e = _rdScene(town, [b[0], 0, b[1]]); if (!q || !e) return false; const y0 = collider.heightAt?.(q[0], q[2]), y1 = collider.heightAt?.(e[0], e[2]); if (!Number.isFinite(y0) || !Number.isFinite(y1) || Math.abs(y0 - y1) > 0.8) return false; const d = Math.hypot(e[0] - q[0], e[2] - q[2]), dir = [(e[0] - q[0]) / d, 0, (e[2] - q[2]) / d]; return [0.5, 1.5].every((h) => { const hit = collider.raycastHit?.([q[0], y0 + h, q[2]], dir, d + 1.5); return !Number.isFinite(hit?.dist); }) && !Number.isFinite(collider.raycastHit?.([e[0], y1 + 20, e[2]], [0, -1, 0], 18)?.dist); },
+    shoot: (town, from, to) => { const a = _rdScene(town, from), b = _rdScene(town, to); if (!a || !b) return; const d = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1; try { arrows.fire(a, [(b[0] - a[0]) / d, (b[1] - a[1]) / d + d * 0.004, (b[2] - a[2]) / d], { visual: true }); } catch (e) { console.warn('[radiant] arrow', e?.message ?? e); } },
+    marks: (town, list) => { const w = creatorWorld(); if (!w) return; w.friend('radiant', list.length ? { folk: [], pieces: list.map(([x, z, yaw], i) => { const p = _rdScene(town, [x, 0, z]), y = p && collider.heightAt?.(p[0], p[2]); const n = Number.isFinite(y) ? w.own([p[0], y, p[2]]) : null; return n ? { i: i + 1, f: [211, 20], n, y: (yaw * 180) / Math.PI, s: 1, k: 0 } : null; }).filter(Boolean) } : null); },
+    purse: (res, town) => townPolitics?.purseFor?.(_rdKey(town), res) ?? null, fed: (res, town) => townPolitics?.feed?.(_rdKey(town), res), known: (res, town) => townPolitics?.knownThief?.(_rdKey(town), res) ?? false,
+    food: (town) => [...town.places.doors.entries()].filter(([k]) => [BUILDING_TYPES.Tavern, BUILDING_TYPES.GeneralStore].includes(town.places.types.get(k))).map(([, d]) => d),
+    liking: (res) => livingRegardOf(res, livingRegardDay()) ?? 0,
+    provoke: (row, town) => { const p = _rdScene(town, row.person.pos); if (!p || row.person.guard) return false; townFight.provoke({ person: row.person, pos: p, yaw: row.person.facingYaw ?? row.person.yaw ?? 0 }).catch((e) => console.warn('[radiant] draw', e?.message ?? e)); return true; },
+    crimes: () => { const c = playerEntity.crimeCommitted || 0; if (c && c !== _rdCrime) _rdCrimes++; _rdCrime = c; return _rdCrimes; },
+    topics: (town) => radiantTopics({ place: town.o.town?.name ?? '', weather: String(weather ?? ''), hour: (skyMinutes() % 1440) / 60, player: String(playerEntity.name ?? '').split(' ')[0], level: effectiveLevel(playerEntity), liked: townPolitics?.standing?.(_rdKey(town)) ?? 0, lord: (() => { const q = town.o.town; return q ? townPolitics?.rulerName?.(`${q.px},${q.py}`) ?? '' : ''; })(), made: kitHost?.chatter() ?? [] }),
+  }) : null;
   streetMind = citySolo || privateHost ? createStreetMind({
+    radiant: radiantStreet,
     on: () => getPref('streetMind') !== false && ownWorld(), weather: () => weather, armed: () => walkMode && !weaponRig.playerWeapon.sheathed, yaw: () => cam.yaw, title: () => String(playerEntity.name || t('dff.mind.friend', 'friend')).split(' ')[0], won: () => _fellMine,
     bodies: (town) => exteriorFoes.foes.concat(cityGuards.guards).filter((f) => f.dead && f.corpse && !f.essential && (f.townsfolk || f.livingFrom)).map((f) => { const p = livingLocalOf(town, f.ai.feet); return p ? [p[0], p[2], f.entity?.name ?? ''] : null; }).filter(Boolean),
     fighters: () => townFight.allies(),
@@ -27241,11 +27361,22 @@ export async function bootWorld(canvas, renderer, params, status) {
       townFight.rally({ person: row.person, pos: [q[0] + b.locOrigin[0] + tr[0], q[1] + tr[1], q[2] + b.locOrigin[2] + tr[2]], yaw: row.person.facingYaw ?? row.person.yaw ?? 0 }).then((f) => { if (f && performance.now() - _rallySaid > 20000) { _rallySaid = performance.now(); townTalk.say(t('dff.mind.rally', '{name}: "Not in my town!"', { name: f.entity.name }), 4); } }).catch((x) => console.warn('[street] rally', x?.message ?? x));
       return true;
     },
+    plea: (res, town) => { const q = town.o.town; return q ? townPolitics?.pleaOf?.(`${q.px},${q.py}`, res) ?? null : null; },   // THE TOWN'S COIN
     liked: (town) => { const q = town.o.town; return q ? townPolitics?.standing?.(`${q.px},${q.py}`) ?? 0 : 0; },
     gift: () => { const it = createSurvivalItem([535, 536, 537][Math.floor(Math.random() * 3)]); if (!it) return null; playerEntity.items.push(it); return itemLongName(it); },
   }) : null;
   registerPlayerKillListener('town-politics', townPolitics ? (entity) => { if (entity?.mobileType === MOBILE_TYPES.Knight_CityWatch) townPolitics?.guardSlain(); else townPolitics?.foeSlain(); } : null);
   window.addEventListener('keydown', (e) => { if (e.code === 'TownHall' && !e.repeat && playerSpawned && !townTalk.overlayActive && !modes?.overlayHeld) { if ((modes?.mode ?? 'exterior') === 'exterior') townPolitics?.open(); else townTalk.say(t('dff.town.outside', 'Go out into the street first.'), 5); } });
+  // PC CONTROLS (ui/pcPlay.js): the keys of what only touch buttons opened, the action menu and the list of skills by the Akaviri circle
+  const _pcFree = () => playerSpawned && !gamePaused() && !townTalk.overlayActive && !modes?.overlayHeld;
+  pcPlay = createPcPlay({ shown: () => _pcFree() && !townTalk.hudHidden, say: (text) => townTalk.say(text, 10) });
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Gambits' && !e.repeat && _pcFree()) gambits?.open();
+    if (e.code !== 'ActionMenu' || e.repeat || !_pcFree() || !isEnhanced()) return;
+    const out = (modes?.mode ?? 'exterior') === 'exterior', have = { TownHallPage: !!townPolitics && out, SquadPage: !!squadDesk, GambitsPage: !!gambits, CommandMode: !!townPolitics && out, BuildMode: !!creator, PerksPage: perksOn(), DwemerMode: !!dwemerDesk && dwemerOn() };
+    const w = createTownHallWindow(actionMenu({ shut: () => w.close(), page: (id) => !!have[id] }));
+    _creatorShow(w);
+  });
   // DWEMER MODE (systems/dwemer/): the devices off fallen Dwemer machines, on Command Mode's bar - never on a public server
   dwemerDesk = citySolo || privateHost ? createDwemerDesk({
     me: () => playerEntity, say: (text) => townTalk.say(text, 6), motor: () => player, collider: () => player.collider ?? collider,
@@ -27393,6 +27524,19 @@ export async function bootWorld(canvas, renderer, params, status) {
     if ((_dwmIn -= dt) > 0) return;
     _dwmIn = 0.2;
     dwemerBar.draw(dwemerDesk.view());
+  };
+  /** THE MODE BUTTON: steal, grab, info, dialogue, then Tactical, Command and Dwemer Mode where each may be, and round again. Answers the one it came to. */
+  const ringMode = () => {
+    if (!playerSpawned || townTalk.overlayActive || modes?.overlayHeld) return getInteractionMode();
+    const now = dwemerDesk?.open ? 'dwemer' : _cmdOpen ? 'command' : getInteractionMode();
+    const say = (s) => { townTalk.say(s, 2.5); }, ring = ['tactical', 'command', 'dwemer'].filter((m) => (m === 'command' ? !!townPolitics && _cmdOutside() : m === 'dwemer' ? !!dwemerDesk && dwemerOn() : !isOnlinePage() || privateHost || citySolo));
+    if (now === 'dwemer') dwemerDesk.open = false; else if (now === 'command') { _cmdOpen = false; _cmdIn = 0; }
+    if (CYCLE_MODES.includes(now) && now !== CYCLE_MODES[CYCLE_MODES.length - 1]) return townTalk.nextMode();
+    const next = CYCLE_MODES.includes(now) ? ring[0] : ring[ring.indexOf(now) + 1];
+    if (now === 'tactical') setInteractionMode('grab');
+    if (!next) { townTalk.setMode(CYCLE_MODES[0]); return CYCLE_MODES[0]; }
+    if (next === 'tactical') { setInteractionMode('tactical'); say(t('dff.mode.tactical', 'Tactical Mode')); } else if (next === 'command') { openCommand(); say(t('dff.mode.command', 'Command Mode')); } else { openDwemer(); say(t('dff.mode.dwemer', 'Dwemer Mode')); }
+    return next;
   };
   const openDwemer = () => { if (!playerSpawned || !dwemerDesk) return; if (!dwemerOn()) { townTalk.say(t('dff.dw.isOff', 'Dwemer powers are switched off, or this is a public server.'), 5); return; } _cmdOpen = false; dwemerDesk.open = !dwemerDesk.open; _dwmIn = 0; };
   window.addEventListener('keydown', (e) => { if (e.code === 'Dwemer' && !e.repeat && !townTalk.overlayActive && !modes?.overlayHeld) openDwemer(); });
@@ -29157,6 +29301,7 @@ export async function bootWorld(canvas, renderer, params, status) {
    *  translation, as gateSceneXZ reads it). Out of a party, none. */
   /** THE ROADS: the group the player tracks, on the compass beside the party. */
   let _trackAt = 0, _trackGone = 0;
+  const _homePoint = (points) => { const d = _mode() === 'exterior' ? townPolitics?.homeMark?.() : null; return d ? [...(points ?? []), [player.pos[0] + d[0], player.pos[2] + d[1]]] : points; };   // THE LORD'S OWN HOME
   const _trackPoint = (points) => {
     const id = roadRecord().track;
     if (!id || _mode() !== 'exterior' || !livingRoads) return points;
@@ -32587,6 +32732,8 @@ export async function bootWorld(canvas, renderer, params, status) {
   var modes = createWorldModes({
     climbFeel: staffFollow.indoors(climbFeel, player, cam),   // CLIMB4: the one body's climb camera - the modal frames take it after their own motor step; FOLLOW-INDOORS: and a follow's camera before it (scenes/staffFollowHost.js)
     outsideView,   // RW1: the street through a building's glass (render/realWindows.js)
+    kit: () => kitHost,   // THE CREATION KIT
+    honestTrader: (b) => { const id = `trader:${b?.name ?? ''}:${b?.buildingKey ?? ''}`, honest = _rdOn() && !radiantFences(radiantTraits({ id, job: b?.buildingType === BUILDING_TYPES.PawnShop ? 'outlaw' : 'merchant' })); if (honest && id !== _rdSaid) { _rdSaid = id; townTalk.say(t('dff.ai.noStolen', 'This trader will not touch stolen goods. Pawnshops ask fewer questions.'), 5); } return honest; },   // RADIANT MINDS: who asks where it came from
     instanceDoor,   // INSTANCES: public or an instance, at the door (scenes/instanceDoor.js)
     provinceBank: () => provinceBankHere(),   // AUDIT-TESA A2-5: past the Bay a building's people are the province's (TESA3's bank)
     grabLook: () => { setCursorActive(false); requestLook(canvas); },   // DECOR: the decorator asks this host for the look; the click delay stays armed here
@@ -33198,6 +33345,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     holdRealmDeed: onlineHomes ? (d) => holdGrantedDeed(d) : null,   // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: an order's house, held by the service
     marks: marksBook,   // MARKS1: the Bank of the Empire's Marks, online
     saveSoon: () => saveSoon.changed(),   // PROF-SAVE: a Marks sale's gold in the Bank's account saved soon
+    roomEdits: () => (citySolo || privateHost) && getPref('creator') !== false,   // EDIT A ROOM (systems/creator/roomEdit.js): a building's inside is the player's to furnish, in their own world
     homeDecor,   // DECOR1c: an online home's placed pieces (null offline - the house's and the ship's are the save's)
     decorCharacter: () => characterIdOf(playerEntity),   // DECOR1d: the character an online home's placements are written as
     // REALM P2.2b: a realm character's home and decor acts move its record's gold on the service, in the act's own batch
@@ -37146,13 +37294,16 @@ const _grassEyeScratch = new Float32Array(3);
     if (navalOn() && hccActionPressed('ShotCycle')) naval?.cycleShot?.(1);   // SHOT-KINDS: the guns' load, from its key (at a helm with guns - the host's own test)
     shipFlags.frame();   // SHIP-COLOURS: the flags flown this frame, and the pennants they replace
     if (creator && playerSpawned) { try { creator.frame(dt); } catch (e) { console.warn('[creator] frame', e?.message ?? e); } }   // CREATOR: in every mode
+    try { hearingHost.frame(gamePaused() ? 0 : dt); } catch (e) { console.warn('[heard] frame', e?.message ?? e); }   // HEARD STEPS
+    if (kitHost && playerSpawned) { try { kitHost.frame(gamePaused() ? 0 : dt); } catch (e) { console.warn('[kit] frame', e?.message ?? e); } }   // THE CREATION KIT
     if (gambits && playerSpawned) { try { gambits.draw(); if (!gamePaused()) gambits.frame(dt); } catch (e) { console.warn('[gambits] frame', e?.message ?? e); } }   // GAMBITS
     if (squadDesk && playerSpawned && !gamePaused()) { try { squadDesk.frame(dt); } catch (e) { console.warn('[squad] frame', e?.message ?? e); } }   // THE SQUAD
     if (downfall && playerSpawned && !gamePaused()) { try { downfall.frame(dt); } catch (e) { console.warn('[downfall] frame', e?.message ?? e); } }
     if (orchard && playerSpawned && !gamePaused()) { try { orchard.frame(dt); } catch (e) { console.warn('[fruit] frame', e?.message ?? e); } }
     if (wildAnimals && playerSpawned && !gamePaused()) { try { wildAnimals.frame(dt); wildHunt?.frame(dt); } catch (e) { console.warn('[animals] frame', e?.message ?? e); } }   // WILD ANIMALS
     if (dwemerDesk && playerSpawned) { try { _dwemerFrame(dt); } catch (e) { console.warn('[dwemer] frame', e?.message ?? e); } }   // DWEMER: in every mode
-    if (townPolitics && playerSpawned) { try { townPolitics.frame(gamePaused() ? 0 : dt); _cmdFrame(dt); townHud?.draw((modes?.mode ?? 'exterior') === 'exterior' && !commandBar.up && !townTalk.overlayActive && !townTalk.hudHidden ? townPolitics.hud() : null); } catch (e) { console.warn('[town politics] frame', e?.message ?? e); } }   // TOWN-POLITICS: in every mode - its prices are asked indoors
+    pcPlay?.frame();
+    if (townPolitics && playerSpawned) { try { townPolitics.frame(gamePaused() && !menuRuns() ? 0 : dt); _cmdFrame(dt); townHud?.draw((modes?.mode ?? 'exterior') === 'exterior' && !commandBar.up && !townTalk.overlayActive && !townTalk.hudHidden ? townPolitics.hud() : null); } catch (e) { console.warn('[town politics] frame', e?.message ?? e); } }   // TOWN-POLITICS: in every mode - its prices are asked indoors
     if (redMoon && playerSpawned) redMoon.frame(gamePaused() ? 0 : dt);   // RED-MOON: in every mode - its day turns indoors too
     saddleDrawPanel();   // STEED-UI: the saddle panel, as the helm's below - every mode, so a door takes it down
     csaDrawHelmPanel();   // CSA-L: the helm panel, once a frame in every mode
@@ -37187,7 +37338,8 @@ const _grassEyeScratch = new Float32Array(3);
     noteLocalPlayer(walkMode && playerSpawned ? player.pos : cam.pos, fwd, playerEntity?.reflexes);   // TACT2: where I stand and face - a foe behind me sees my back (ai/tactics.js)
     coopFrame?.();   // CO-OP
     holdOwnClock(coopFrozen());
-    tickTactics(foeFrameDt(coopFrozen() || (!onlineOn && (gamePaused() || townTalk.overlayActive)) || _questBoxHoldsFoes() || (_mode() === 'dungeon' && windowHoldsDungeon(modes?.dungeonCtx?.uiOverlayActive, playerEntity.health > 0 && !modes?.deathUp?.())) ? 0 : dt * combatSimScale()));   // AUDIT TACT D10/A3: the brain's clock is the foes' own step - held when they are; AUDIT TELL H1: a dungeon's window holds its foes, and their wind-ups with them
+    noteWindowUp(gamePaused());   // MENUS RUN
+    tickTactics(foeFrameDt(coopFrozen() || (!onlineOn && !menuRuns() && (gamePaused() || townTalk.overlayActive)) || _questBoxHoldsFoes() || (_mode() === 'dungeon' && windowHoldsDungeon(modes?.dungeonCtx?.uiOverlayActive, playerEntity.health > 0 && !modes?.deathUp?.())) ? 0 : dt * combatSimScale()));   // AUDIT TACT D10/A3: the brain's clock is the foes' own step - held when they are; AUDIT TELL H1: a dungeon's window holds its foes, and their wind-ups with them
 
     // Modal frame (worldModes.js): interior/dungeon consume the frame
     // entirely - the early return also freezes streaming (the
@@ -37837,6 +37989,9 @@ const _grassEyeScratch = new Float32Array(3);
       // need stood still behind it. Its minutes past the world's are raised on the character's own clock now, as a
       // rest's are (AUDIT LIVED1 For Mac 2, AUDIT LIVED1b For Mac 5); offline the scaled dt charges the one calendar.
       const walkRaise = sharedClockOn() && travelScale > 1 ? dt * CLASSIC_MINUTES_PER_SECOND * (travelScale - 1) : 0;
+      const _held = _overlayHeld && !(menuRuns() && !_partyArrivalPending);   // MENUS RUN: the clocks of the body go on under a menu; the motor and the hands wait
+      const _menuDt = dt * timeScaleMult;
+      if (_overlayHeld && !_held) playerTicker.tick(_menuDt, { standing: true });
       if (!_overlayHeld) playerTicker.tick(dt * timeScaleMult * travelScale, {   // TO1: ...and the calendar keeps up with the miles
         running: player.isRunning && !player.standing && upkeep.riderPaysGallop(player.transportMode),   // AUDIT 23 (entity-2): PlayerEntity.cs:408; STEED1: a gallop is the horse's breath, not the rider's fatigue
         standing: !!player.standing,   // FATIGUE-IDLE: standing still on the ground pays no minute's band (worldTick.js)
@@ -38209,13 +38364,13 @@ const _grassEyeScratch = new Float32Array(3);
         if (townTalk.overlay instanceof DeathScreen) townTalk.overlay.tiltView(cam);   // DEATH3: the enhanced fall looks up at the sky
         if (_driverSeat && player.transportMode === TRANSPORT_MODES.Cart && !(townTalk.overlay instanceof DeathScreen)) cam.pos = [_driverSeat.feet[0], _driverSeat.feet[1] + SEATED_EYE_HEIGHT, _driverSeat.feet[2]];   // WAGONS3: on my bench (last frame's seat until the wagon steps) - the picks below aim from the eye on the screen
         staffFollow.eye(player, cam);   // STAFF-PANEL5-FOLLOW: a follow's camera - the target's eyes and their facing
-        stepCombatTime(dt, { paused: _overlayHeld || _seasonHeld });
+        stepCombatTime(dt, { paused: _held || _seasonHeld });
         stepCombatStamina(dt, {
           entity: playerEntity,
-          paused: _overlayHeld || _seasonHeld || !!playerEntity.isResting || !!playerEntity.isLoitering,
+          paused: _held || _seasonHeld || !!playerEntity.isResting || !!playerEntity.isLoitering,
           inCombat: areEnemiesNearby(exteriorFoePool()) || duelEnemyNear() || playerHarmedWithin(TACTICAL_CONSUME_HARM_TAIL_MS),
           blocking: isPlayerBlocking(),
-          sprinting: !!player.isRunning && !player.riding && !player.standing,
+          sprinting: !_overlayHeld && !!player.isRunning && !player.riding && !player.standing,
           standing: !!player.standing,
           climbing: !!player.climb?.isClimbing,
           swimming: !!player.isPlayerSwimming,
@@ -38224,7 +38379,7 @@ const _grassEyeScratch = new Float32Array(3);
           isRaining: weather === 'Rain' || weather === 'Thunder',
           isWerewolf: isEntityTransformedWerecreature(playerEntity),
           timeScale: worldTimeScale(),
-          nowMin: worldMinutes(),
+          nowMin: playerTicker.ownMinutes,   // LAN STAMINA: hunger, thirst and sleep are on the character's own clock, never the host's
           onSwimExhausted: () => onExhaustedExterior(),
         });
         stepTacticalConsume(dt, {
@@ -39041,7 +39196,7 @@ const _grassEyeScratch = new Float32Array(3);
     const _wfPx = playerTravelPixel();
     const windfallLaw = windfall.frame({ dt: gamePaused() ? 0 : dt * worldTimeScale(), outside: true, weather, minutes: skyMinutes(), climate: maps.getClimateIndex(_wfPx.x, _wfPx.y), mapPixel: _wfPx,
       heading: wd.on ? wd.dir : null, feet: walkMode && playerSpawned ? player.pos : cam.pos, height: player.height });   // WINDFALL1: the mod's frame - its sounds and leaves, and the law the flora lean by (one wind: WIND1's heading); AUDIT ENVIRONS W1: WindMod.Update's Time.deltaTime, held by a pause and scaled with the world
-    if (!tvf) ambientLife.frame(gamePaused() ? 0 : dt * worldTimeScale(), walkMode && playerSpawned ? player.pos : cam.pos, minute, ambientWord, weather, maps.getClimateIndex(_wfPx.x, _wfPx.y), season === SEASON.Winter);   // AMBIENT-LIFE: the birds fly when DFU's ambience hears them (presetForExterior on the same word); none under the travel view's camera
+    if (!tvf) ambientLife.frame(gamePaused() && !menuRuns() ? 0 : dt * worldTimeScale(), walkMode && playerSpawned ? player.pos : cam.pos, minute, ambientWord, weather, maps.getClimateIndex(_wfPx.x, _wfPx.y), season === SEASON.Winter);   // AMBIENT-LIFE: the birds fly when DFU's ambience hears them (presetForExterior on the same word); none under the travel view's camera
     soundscape.frame(dt, { wd, weather: ambientWord, minute, climate: maps.getClimateIndex(_wfPx.x, _wfPx.y), winter: season === SEASON.Winter, paused: gamePaused() });   // SOUNDSCAPE: beside the wind and DFU's ambience, never inside it - its ear the listener's, set above
     meterFor(renderer.gl)?.markCpu('snow');   // PERF-SIM1: the snow layer's frame
     _snowPixels.clear();
@@ -39634,7 +39789,7 @@ const _grassEyeScratch = new Float32Array(3);
     if (merchantYards && _mode() === 'exterior') merchantYards.offerBodies(offerStreetPerson, mwv.eye, townTalk.overlayActive ? 0 : dt);   // AUDIT MW-NPC II P1: the Stables' and the Wagon Yards' keepers, standing people (their flats ride livePersonBatches)
     renderer.beginCharacterSpriteBatch();
     try {
-      streetPeople.draw(canvas, proj, view, mwv.eye, townTalk.overlayActive ? 0 : dt);   // MWNPC8b: the standing people's bodies - before the flats draw
+      streetPeople.draw(canvas, proj, view, mwv.eye, townTalk.overlayActive && !menuRuns() ? 0 : dt);   // MWNPC8b: the standing people's bodies - before the flats draw
       standingHorsesFrame(canvas, proj, view, mwv.eye, dt);   // STAND-HORSE: the standing horses in 3D, their billboards drawing nothing - before the flats draw
       siegeNpcs?.drawBodies(canvas, proj, view, mwv.eye, dt);   // MWNPC10: and the siege's fighters' (their batches ride the flats)
     } finally { renderer.flushCharacterSpriteBatch(); }
@@ -39929,29 +40084,29 @@ const _grassEyeScratch = new Float32Array(3);
     if (familyStreet) { familyStreet.end(townTalk.overlayActive ? 0 : dt, cam.pos); livePersonBatches.push(...familyStreet.batches()); }
     renderer.beginCharacterSpriteBatch();
     try {
-      folkStreet.draw(canvas, proj, view, mwv.eye, townTalk.overlayActive ? 0 : dt);   // MWNPC7: the walkers' bodies - held under a talk, as the street is
+      folkStreet.draw(canvas, proj, view, mwv.eye, townTalk.overlayActive && !menuRuns() ? 0 : dt);   // MWNPC7: the walkers' bodies - held under a talk, as the street is
       // LW3: THE ROADS - the living world's parties near, in file by day and about their fires by night (scenes/
       // livingRoads.js), on the ground and grown under the Overworld; the planner asked a few ways a frame
       livingWays.frame(); livingMemoFresh();   // LW3: a new network, new ways (AUDIT-B8: and the memo's bound)
       livingTurnsFresh();   // LW4: a turn of fate made, or a save loaded - the books made again
       if (livingWorldOn() && _mode() === 'exterior') {
-        livingRoadsOf().frame(townTalk.overlayActive ? 0 : dt, cam.pos, { overworld: tvf ? { grow: tvf.grow, blend: tvf.blend } : null });
+        livingRoadsOf().frame(townTalk.overlayActive && !menuRuns() ? 0 : dt, cam.pos, { overworld: tvf ? { grow: tvf.grow, blend: tvf.blend } : null });
         livePersonBatches.push(...livingRoads.batches());
-        livingRoads.drawBodies(canvas, proj, view, mwv.eye, townTalk.overlayActive ? 0 : dt);   // MWNPC10c: the road's people in their bodies - before the person billboards draw
+        livingRoads.drawBodies(canvas, proj, view, mwv.eye, townTalk.overlayActive && !menuRuns() ? 0 : dt);   // MWNPC10c: the road's people in their bodies - before the person billboards draw
       } else if (livingRoads) livingRoads.clear();
     } finally { renderer.flushCharacterSpriteBatch(); }
     caravanStep(dt);   // LW11: the hold-ups, the reports carried in, the escort - anywhere (a report lands, an escort ends, indoors too)
     if (livingWorldOn() && _mode() === 'exterior' && !tvf) { livingHideoutsHostOf().frame(dt); livePersonBatches.push(...livingHideoutsHostOf().batches()); }   // LW12: a band's hideout near, stood
     else _livingHideoutsHost?.clear();
     if (_mode() === 'exterior' && !tvf) {
-      const _modalActive = coopFrozen() || !onlineOn && (gamePaused() || townTalk.overlayActive || _questBoxHoldsFoes());
+      const _modalActive = coopFrozen() || !onlineOn && (!menuRuns() && (gamePaused() || townTalk.overlayActive) || _questBoxHoldsFoes());
       livingSceneHostOf().frame(_modalActive ? 0 : dt);
       livePersonBatches.push(...livingSceneHostOf().batches());
     }   // LIVING-TAMRIEL: tick active 3D site & push campfire/brazier/horse/weapon-rack billboard batches
     else if (_mode() !== 'exterior') _livingSceneHost?.clear();
     if (livingWorldOn() && _mode() === 'exterior') livingPatronsStep(Date.now() / 1000, livingPatronsRegion);   // LW15: the region's patrons, now and then (AUDIT LW-II-2 W11: while a living town stands)
     if (livingWorldOn()) livingCarriedStep(roomMs(LIVING_CARRIED_SLICE_MS));   // LW16: the word carried, worked a slice a frame
-    if (_mode() === 'exterior') townFightStep(gamePaused() || townTalk.overlayActive ? 0 : dt);   // TOWN-FIGHT
+    if (_mode() === 'exterior') townFightStep((gamePaused() || townTalk.overlayActive) && !menuRuns() ? 0 : dt);   // TOWN-FIGHT
     if (livingWorldOn()) { livingWatchStep(); livingPeerWatchStep(); }   // LW7 / WATCH-FIX: the turned watch followed, mine and a peer's
     if (livingIndoors?.size || livingIndoors?.spots().length) livingIndoors.clear();   // LW8: the street again - the room's residents freed (LW-FIX1: and an empty room's sounding)
     if (livingRemains) { livingRemains.clear(); livingRemains = null; }   // LW6b: ...and the deep's layer let go with its dungeon
@@ -39963,7 +40118,7 @@ const _grassEyeScratch = new Float32Array(3);
     // do (nobody walks away mid-talk); the player's own motor is what a
     // window holds. A rest can now be broken by a foe that walks up.
     // QUEST-POPUP-PAUSE: offline, any modal choice window, talk overlay, or quest box on top pauses enemies
-    const _modalPaused = coopFrozen() || !onlineOn && (gamePaused() || townTalk.overlayActive || _questBoxHoldsFoes());
+    const _modalPaused = coopFrozen() || !onlineOn && (!menuRuns() && (gamePaused() || townTalk.overlayActive) || _questBoxHoldsFoes());
     const foeDt = (_modalPaused ? 0 : (_questBoxHoldsFoes() ? 0 : dt)) * combatSimScale();
     livePersonBatches.push(...cityGuards.update(foeDt,
       walkMode && playerSpawned ? player.pos : cam.pos, cam.pos, _foeSenses()));
@@ -40197,9 +40352,10 @@ const _grassEyeScratch = new Float32Array(3);
       meterFor(renderer.gl)?.mark('grass');   // GRASS2
       const _grassEye = _grassEyeScratch;
       _grassEye[0] = cam.pos[0]; _grassEye[1] = cam.pos[1]; _grassEye[2] = cam.pos[2];
-      const _grassVis = !labGrass.prepareVisible || labGrass.prepareVisible(proj, view, _grassEye, LAB_GRASS.range);
+      const _meadow = meadowReach(dt);   // BALANCED-30: the meadow draws in while the phone is behind
+      const _grassVis = !labGrass.prepareVisible || labGrass.prepareVisible(proj, view, _grassEye, _meadow * LAB_GRASS.range);
       const _jungleR = jungleFloor?.renderer ?? null;
-      const _jungleVis = !!(_jungleR && (!_jungleR.prepareVisible || _jungleR.prepareVisible(proj, view, _grassEye, LAB_GRASS.range)));
+      const _jungleVis = !!(_jungleR && (!_jungleR.prepareVisible || _jungleR.prepareVisible(proj, view, _grassEye, _meadow * LAB_GRASS.range)));
       if (_grassVis || _jungleVis) {
         renderer.snapshotAoDepth();   // GRASS-LIT: the AO reads the world without the field (render/airPass.js snapshotAoDepth)
         labGrass.draw(proj, view, _grassEye, windClock,
@@ -40221,7 +40377,7 @@ const _grassEyeScratch = new Float32Array(3);
           // grass decodes them under the lane, as the rest)
           points: renderer._pointLights, pointColors: renderer._pointColorData(renderer._pointLights.length >> 2, true) },
         { dir: wd.dir, speed: wd.slider * wd.gust, windV: wd.windV, sway: floraSwayOn() && wd.on },   // AUDIT MEADOW1: the trees' sway switch - the meadow sways while they do
-        LAB_GRASS.range, getPref('grassStyle'));   // GRASS-PX: the row's word, read live - the style is a uniform, so it flips without a reload
+        _meadow * LAB_GRASS.range, getPref('grassStyle'));   // GRASS-PX: the row's word, read live - the style is a uniform, so it flips without a reload
         jungleFloor?.drawBeside(labGrass);   // BANTHA2: the jungle's floor, under the meadow's light and wind
       }
       // GRASS2: the field had been inside the WORLD's span, which is the
@@ -40237,7 +40393,7 @@ const _grassEyeScratch = new Float32Array(3);
     // bodies, the duel walls and the gate's fire - an opaque pass that writes depth drawn after them painted over every
     // glow in front of it. AUDIT GUILD1d R1: the wind's own 0..1 (`strength01`), never the lab's 0..200 slider
     const frameBanners = () => {   // PERF-V8
-    if (hallBanners || seatBanners || chapterBanners) {
+    if (bannerPass && (hallBanners || seatBanners || chapterBanners || livingRoads)) {
       const hung = bannersHung();   // SEAT1a: the seats' banners with the halls'
       if (hung.length && bannerPass.draw(hung, proj, view, wxEye32, now / 1000, {
         light: { sunDir: renderer._lightDir, amb: renderer._ambient, sunCol: renderer._sunColor, sunScale: renderer._sunScale, moonDir: renderer._moonDir, moonScale: renderer._moonScale, moonCol: renderer._moonColor },   // AUDIT GUILD1d R9: and the moon, as the grass takes it
@@ -40449,7 +40605,7 @@ const _grassEyeScratch = new Float32Array(3);
       if ((modes?.mode ?? 'exterior') === 'exterior') {
         const _mfwd = [Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), Math.cos(cam.yaw) * Math.cos(cam.pitch)];
         magic.firePending([...cam.pos], _mfwd, gamePaused());   // AUDIT SPELL-HAND L4-6: a kept press never leaves under a window
-        magic.update(gamePaused() ? 0 : dt * combatSimScale(), player.pos, _mfwd, player.height, player.feetAt());   // X11: the candle hangs off the look direction; DISC13-A off the render feet
+        magic.update(gamePaused() && !menuRuns() ? 0 : dt * combatSimScale(), player.pos, _mfwd, player.height, player.feetAt());   // X11: the candle hangs off the look direction; DISC13-A off the render feet
         { const mv = lycanthropeMoveSound(playerEntity, dt); if (mv != null) audio.playOneShot(mv, 1); }   // LM1: the beast's own noise while transformed (real time)
       }
       // U8h/AUDIT 17e F17: the worn-weapon bind moved INTO createWeaponRig
@@ -40715,7 +40871,7 @@ const _grassEyeScratch = new Float32Array(3);
           sd: sdCompassMark(),   // SD2c: a found Super dungeon on the compass, while the player stands within SD_COMPASS_M of it
           quest: vendorCompassMark() ?? townQuestCompassMark() ?? questCompassMark(),   // GUIDE5: the tracker's quest's place on the compass, on the street; HOME-VENDOR: a trader's waypoint first, while it is set; GUIDE8: the Town tier's building, in its town
           party: partyCompass(),   // COMPASS-PARTY: the party's marks - the bodies drawn here, the rest where their poses say
-          ...(roadRecord().track ? { party: _trackPoint(partyCompass()) } : {}),   // THE ROADS: and the group the player tracks
+          ...(roadRecord().track || townPolitics?.homeMark?.() ? { party: _homePoint(_trackPoint(partyCompass())) } : {}),   // THE ROADS: and the group the player tracks
           ships: navalOn() && _mode() === 'exterior' ? naval?.compassShips() ?? null : null, boats: csaRuntime && _mode() === 'exterior' ? boatCompassPoints(csaRuntime.AllBoats, csaBoatUnderMe(), enchantFeet(), state, TERRAIN_SIZE) : null,   // AUDIT NAV1 (the helm): the sea's ships on the compass; BOAT-MARK: my own boats, from anywhere on the street (under the travel view too), the one at my helm left out
           nodes: professionMarks(),   // NODE-MARKS: every profession's nodes near (PROF2: a Prospector's veins within 500 m since MINE-PERKS, PROF0 3.3); PROF7: a Tracker's animals within 100 m
           extraNodes: _mode() === 'exterior'

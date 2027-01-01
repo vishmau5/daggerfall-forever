@@ -334,7 +334,7 @@ export class PotionMakerWindow {
     if (this.cauldron.length === 0 || this._brewing) return;
     if (this._skyrimMixMode() && !this.cauldron.some((it) => typeof it?.stores === 'string')) {
       if (this.cauldron.length < 2) return;
-      const sRes = this.hooks.mixSkyrim(this.cauldron, this._apparatusOverrides);
+      const sRes = this.hooks.mixSkyrim(this.cauldron, this._apparatusOverrides, this._alchemyForm);
       if (sRes?.ok) {
         notifyApotheosisEvent('magicCraft', {
           entity: this.hooks?.player ?? this.hooks?.entity ?? getActiveApotheosisPlayer(),
@@ -343,7 +343,7 @@ export class PotionMakerWindow {
         this.box = this._mixedBox(sRes.text ?? '');
         audio.playOneShot(SOUND.MakePotion, 1);
       } else {
-        this.box = this._failedBox();
+        this.box = sRes?.text ? { rows: [{ text: sRes.text, center: true }] } : this._failedBox();
       }
       if (sRes?.ok || sRes?.failed === true) {
         const toSpend =

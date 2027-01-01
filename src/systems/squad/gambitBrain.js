@@ -14,6 +14,7 @@ import { cureAllOfKind, applySpell } from '../effects.js';
 import { computeEntityMods } from '../entityMods.js';
 import { tacticsNow } from '../../ai/tacticsClock.js';
 import { t } from '../textManager.js';
+import { ROUND_S, SPARE, WAR_SPELLS, aimed, groupSlot, inWorld, isPlainAttack, onField, openWord } from './battlePlan.js';
 
 export const THINK = 0.35, THINK_MEN = 0.6, SIGHT = 45;
 const kinds = (/** @type {any} */ e) => new Set((e?.activeEffects ?? []).filter((/** @type {any} */ x) => !x.ended).map((/** @type {any} */ x) => x.kind));
@@ -47,7 +48,7 @@ export function createGambitBrain(o) {
     u.kind = groups[enemyEntityGroup(f.entity.careerIndex ?? f.mobileType)] ?? (Number(f.mobileType) >= 128 ? 'human' : '');
     u.boss = !!(f.elite || f.entity.eliteFoe || f.entity.bossTraits?.length || f.entity.revenant || f.entity.raidLeader || f.entity.pacifyImmune);
     const av = f.entity.armorValues; u.armor = Array.isArray(av) || av?.length ? (100 - Array.from(av).reduce((/** @type {number} */ a, /** @type {any} */ x) => a + Number(x), 0) / av.length) / 5 : 10 - (b.armorValue ?? 10);
-    u.row = u.type === 'melee' ? 1 : 2;
+    u.row = u.type === 'melee' ? 1 : 2; u.flies = b.behaviour === 'Flying' || b.behaviour === 'Spectral'; u.mine = o.mine?.() === f;
     u.winding = f.ai._tac?.state === 'windup'; u.open = foeOpen(f.entity); u.posture = foePosture(f.entity);
     return u;
   }
@@ -241,6 +242,81 @@ export function createGambitBrain(o) {
     return { win: down <= fall, us: Math.round(Math.min(us, net * Math.min(down, fall)) / most(w.friends) * 100), them: Math.round(Math.min(them, ours * Math.min(down, fall)) / most(w.foes) * 100), secs: Math.round(Math.min(down, fall)) };
   }
 
+  // ---- THE BATTLE PLAN (battlePlan.js): the places, the first rounds, the main order
+  let field = /** @type {{ at: number[], face: number[] }|null} */ (null), walk = /** @type {{ at: number[], face: number[], seen: number[] }|null} */ (null), log = /** @type {{ round: number, text: string }[]} */ ([]);
+  const round = () => (began < 0 ? 0 : Math.floor((clock - began) / ROUND_S) + 1);
+  /** The ground the plan lies on: in a fight where it began, facing the enemy; else about the player as they walk. The world is laid out again under a long walk: what is kept moves with it. */
+  function ground(/** @type {any} */ w) {
+    const at = w.me.at;
+    if (walk) { const jx = at[0] - walk.seen[0], jz = at[2] - walk.seen[2]; if (Math.hypot(jx, jz) > 60) for (const p of [walk.at, field?.at]) if (p) { p[0] += jx; p[2] += jz; } walk.seen = arr(at); } else walk = { at: arr(at), seen: arr(at), face: o.ahead?.() ?? [0, 1] };
+    const dx = at[0] - walk.at[0], dz = at[2] - walk.at[2], d = Math.hypot(dx, dz);
+    if (d > 2.5) { walk.face = [dx / d, dz / d]; walk.at = arr(at); }   // they turn when the player walks, not with every look
+    if (!w.foes.length) { if (began < 0) field = null; return; }
+    if (field) return;
+    const m = w.foes.reduce((/** @type {number[]} */ a, /** @type {any} */ f) => [a[0] + (f.at[0] - at[0]) / w.foes.length, a[1] + (f.at[2] - at[2]) / w.foes.length], [0, 0]), l = Math.hypot(m[0], m[1]);
+    field = { at: arr(at), face: l > 1 ? [m[0] / l, m[1] / l] : walk.face };
+    log = [];
+  }
+  /** One's own place: a follower's, or a soldier's in the formation of their rank. */
+  function placed(/** @type {any} */ u, /** @type {any} */ c, /** @type {any} */ w) {
+    const g = c.foes.length && field ? field : { at: c.me.at, face: walk?.face ?? [0, 1] };
+    let x = w.x, z = w.z;
+    if (u.unit.men) { const l = c.mates.filter((/** @type {any} */ m) => m.unit.key === u.unit.key), [a, b] = groupSlot(w.f, Math.max(0, l.indexOf(u)), l.length); x += a; z += b; }
+    const p = inWorld(g.at, g.face, x, z); p[1] = u.at[1];
+    return p;
+  }
+  /** A spell of theirs that can be cast now at `f`: its deed, or null. */
+  const readySpell = (/** @type {any} */ u, /** @type {any} */ f, /** @type {any} */ w) => WAR_SPELLS.find((d) => canDo(u.unit.who, d) && !(u.s.wait[d] > clock) && costOf(d) <= u.s.ap && u.s.mana >= (DEEDS[d].mp ?? 0) / 100 + (w.g && !f.boss ? SPARE : 0) && apart(f.at, u.at) <= (DEEDS[d].r ?? 24) && !(d === 'hush' && (f.type !== 'caster' || f.silent)) && !(d === 'hold' && f.held)) ?? null;
+  const spend = (/** @type {any} */ u, /** @type {string} */ d) => { u.s.wait[d] = clock + DEEDS[d].wait; u.s.ap = Math.max(0, u.s.ap - costOf(d)); };
+  const stand = (/** @type {any} */ u, /** @type {number[]} */ p, /** @type {any} */ more = { calm: true }) => tell(u.rec, { go: () => p, stop: 0.8, leash: 40, ...more });
+  const did_ = (/** @type {any} */ u, /** @type {string} */ d, /** @type {any} */ to) => { u.s.last = { i: -1, d, n: 0, at: clock, to: to?.name ?? to?.e?.name ?? '', plan: true }; };
+  /** One round of the opening. */
+  function opening(/** @type {any} */ u, /** @type {any} */ c, /** @type {any} */ w, /** @type {number} */ n) {
+    const x = w.o[n], s = u.s, f = aimed(c.foes, w.a), p = placed(u, c, w), done = s.opened === n;
+    if (x === 'hold' || !f) { stand(u, p, { ...(f && apart(f.at, u.at) < 3 ? { foe: f.rec } : { calm: true }), leash: f && apart(f.at, u.at) < 3 ? 3 : 40 }); did_(u, 'hold', null); s.last.word = openWord('hold'); return; }
+    if (x === 'advance') { const g = field ?? { at: c.me.at, face: walk?.face ?? [0, 1] }, up = w.o.slice(0, n + 1).filter((/** @type {string} */ y) => y === 'advance').length * 4, q = [p[0] + g.face[0] * up, p[1], p[2] + g.face[1] * up]; stand(u, q, { foe: f.rec, leash: 3, stop: 1 }); did_(u, 'go', null); s.last.word = openWord('advance'); return; }
+    if (x === 'attack') { deed(u, 'attack', f, c); did_(u, 'attack', f); return; }
+    if (x === 'guardme') { deed(u, 'guard', c.me, c); did_(u, 'guard', c.me); return; }
+    if (!done) {
+      const d = x === 'cast' ? readySpell(u, f, { g: 0 }) : x.slice(3), D = d ? DEEDS[d] : null;
+      if (D && canDo(u.unit.who, d) && !(s.wait[d] > clock) && (D.mp ?? 0) / 100 <= s.mana) {   // told beforehand, it waits for no points
+        const to = D.on === 'foe' ? f : D.on === 'friend' ? c.friends.filter((/** @type {any} */ y) => apart(y.at, u.at) <= (D.r ?? 14)).sort((/** @type {any} */ a, /** @type {any} */ b) => a.e.health / a.e.maxHealth - b.e.health / b.e.maxHealth)[0] ?? u : u;
+        if (D.on === 'foe' && (D.r ?? 0) > 5 && apart(to.at, u.at) > /** @type {number} */ (D.r)) { tell(u.rec, { foe: to.rec, leash: 45, reach: 45 }); did_(u, d, to); return; }
+        if (deed(u, d, to, c)) { spend(u, d); s.opened = n; }
+        did_(u, d, to); return;
+      }
+    }
+    stand(u, p, { ...(f.d < 4 ? { foe: f.rec } : { calm: true }), leash: f.d < 4 ? 4 : 40 });
+  }
+  /** What holds when the list says no more: whether the order said anything. */
+  function mainOrder(/** @type {any} */ u, /** @type {any} */ c, /** @type {any} */ w) {
+    const f = aimed(c.foes, w.a), p = placed(u, c, w); if (!f || w.m === 'none') return false;
+    const close = c.foes.reduce((/** @type {any} */ a, /** @type {any} */ b) => (a && a.d <= b.d ? a : b), null);
+    if (w.m === 'attack') { tell(u.rec, { foe: f.rec, leash: 45, reach: 45, ...seek(u, f) }); did_(u, 'attack', f); return true; }
+    if (w.m === 'guardme') { deed(u, 'guard', c.me, c); did_(u, 'guard', c.me); return true; }
+    if (w.m === 'retreat') { deed(u, 'run', close, c); did_(u, 'run', null); return true; }
+    if (w.m === 'hold') { stand(u, p, close.d < 6 && apart(u.at, p) < 6 ? { foe: close.rec, leash: 6 } : { calm: true }); did_(u, 'stay', null); return true; }
+    if (w.m === 'shoot') { u.s.hand = close.d < 4 ? 'melee' : 'shoot'; arm(u.rec, u.s.hand); stand(u, p, close.d < 4 ? { foe: close.rec, leash: 5 } : { foe: f.rec, leash: 3, reach: 32 }); did_(u, close.d < 4 ? 'attack' : 'shoot', close.d < 4 ? close : f); return true; }
+    if (w.m === 'behind') {
+      const others = c.mates.filter((/** @type {any} */ m) => m !== u && (o.profile(m.unit.key, m.unit.who)?.w?.m ?? '') !== 'behind'), l = [c.me, ...others], g = [0, 1].map((k) => l.reduce((n, m) => n + m.at[k * 2], 0) / l.length), dx = g[0] - close.at[0], dz = g[1] - close.at[2], d = Math.hypot(dx, dz) || 1, q = [g[0] + dx / d * 6, u.at[1], g[1] + dz / d * 6];
+      stand(u, q, close.d < 3.5 ? { foe: close.rec, leash: 4 } : { foe: f.rec, leash: 3, reach: 32 }); did_(u, 'stay', null); u.s.last.word = t('dff.bp.behindNow', 'Behind the others'); return true;
+    }
+    // cast, castadv
+    const d = readySpell(u, f, w) ?? readySpell(u, close, w), to = d && apart(f.at, u.at) <= (DEEDS[d].r ?? 24) ? f : close;
+    if (d) { if (deed(u, d, to, c)) spend(u, d); did_(u, d, to); }
+    if (w.m === 'castadv' && f.d > 12) tell(u.rec, { foe: f.rec, go: () => arr(f.rec.ai.feet), stop: 11, leash: 45, reach: 45 });
+    else stand(u, w.m === 'cast' ? p : arr(u.at), close.d < 3.5 ? { foe: close.rec, leash: 5 } : { foe: f.rec, leash: 3, reach: 32 });
+    if (!d) did_(u, 'stay', null);
+    return true;
+  }
+  /** No fight: at their places about the player as they walk. Soldiers keep the order they are under. */
+  function march(/** @type {any} */ u, /** @type {any} */ c, /** @type {any} */ w) {
+    if (!w || u.unit.men || c.inside || o.marching?.() === false || apart(u.at, c.me.at) > 30) return false;
+    const p = placed(u, c, w);
+    tell(u.rec, { go: () => { const m = o.me()?.feet; return m ? [p[0] + m[0] - c.me.at[0], m[1], p[2] + m[2] - c.me.at[2]] : p; }, stop: 1 });
+    return true;
+  }
+
   /** One of them thinks. */
   function think(/** @type {any} */ u, /** @type {any} */ base) {
     const p = o.profile(u.unit.key, u.unit.who), s = u.s, q = queue.get(u.unit.id ?? u.unit.key);
@@ -248,7 +324,7 @@ export function createGambitBrain(o) {
     for (const x of c.friends) x.d = apart(x.at, u.at);
     u.d_ = (/** @type {any} */ x) => apart(x.at, u.at);
     s.kept = false; if (!q?.length && p?.on) passives(u, c, p.l[p.s]); u.home = u.unit.men ? u.at : c.me.at;
-    const l = p?.l[p.s] ?? null; u.b = s.b ?? l?.b ?? 'normal';
+    const l = p?.l[p.s] ?? null, plan = p?.w ?? null; u.b = s.b ?? l?.b ?? 'normal';
     arm(u.rec, p?.on || q?.length ? handOf(u) : null);
     /** An order that leaves them their skill: this foe with all they know, or this ground with their own list. */
     const told = q?.length ? /** @type {any} */ (byHand(u, c, q)) : false;
@@ -257,8 +333,10 @@ export function createGambitBrain(o) {
     if (told?.spot) { u.home = told.spot; c.foes = c.foes.filter((/** @type {any} */ f) => apart(f.at, told.spot) < 14); }
     if (q && !told) queue.delete(u.unit.id ?? u.unit.key);
     if (!p?.on) { untell(u.rec); s.last = null; return; }
-    if (!c.foes.length && !l.r.some((/** @type {string} */ r) => /(?:self|me|ally|fight)\./.test(r))) { untell(u.rec); return; }
-    const got = decide(l.r, c, { who: u.unit.who, roll, afford: (/** @type {string} */ d) => s.ap >= costOf(d), ready: (/** @type {string} */ d, /** @type {number} */ i, /** @type {number} */ wait) => !(s.wait[d] > clock) && !(wait > 0 && s.rule[`${p.s}.${i}`] > clock) });
+    if (!c.foes.length && !l.r.some((/** @type {string} */ r) => /(?:self|me|ally|fight)\./.test(r))) { if (!march(u, c, plan)) untell(u.rec); return; }
+    if (plan?.o.length && !told && c.foes.length && round() > 0 && round() <= plan.o.length) { opening(u, c, plan, round() - 1); return; }
+    const book = plan && plan.m !== 'none' && c.foes.length ? l.r.map((/** @type {string} */ r) => (isPlainAttack(r) ? `!${r}` : r)) : l.r;   // "attack anybody" is the main order's to say
+    const got = decide(book, c, { who: u.unit.who, roll, afford: (/** @type {string} */ d) => s.ap >= costOf(d), ready: (/** @type {string} */ d, /** @type {number} */ i, /** @type {number} */ wait) => !(s.wait[d] > clock) && !(wait > 0 && s.rule[`${p.s}.${i}`] > clock) });
     s.why = got.why; s.whyAt = clock;
     let ended = false;
     for (const a of got.acts) {
@@ -276,11 +354,26 @@ export function createGambitBrain(o) {
     }
     if (told) { if (told.foe) tell(u.rec, { foe: told.foe.rec, leash: 45, reach: 45, ...seek(u, told.foe) }); else if (!ended) { const f = c.foes.reduce((/** @type {any} */ a, /** @type {any} */ b) => (a && u.d_(a) <= u.d_(b) ? a : b), null); tell(u.rec, { ...(f ? { foe: f.rec } : {}), go: () => told.spot, stop: 1, leash: 9, reach: 24 }); } return; }
     if (!s.kept) s.spot = null;
-    if (!ended) { if (c.foes.length) manner(u, c); else untell(u.rec); }
-    if (!got.acts.length) s.last = null;
+    let main = false;
+    if (!ended) { if (c.foes.length) { if (plan && !told) main = mainOrder(u, c, plan); if (!main) manner(u, c); } else if (!march(u, c, plan)) untell(u.rec); }
+    if (!got.acts.length && !main) s.last = null;
+  }
+
+  /** What each has done, as it changes, a line for each: the last fight's tale. */
+  function note(/** @type {any} */ u) {
+    const l = u.s.last; if (!l || began < 0 || !l.d) return;
+    const k = `${l.d} ${l.to ?? ''}`; if (u.s.told === k && !(DEEDS[l.d]?.wait > 0 && l.at === clock)) return;
+    if (u.unit.men && !(DEEDS[l.d]?.wait > 0)) return;
+    u.s.told = k; const text = `${first(u.unit)}: ${l.word ?? (l.d === 'go' ? openWord('advance') : deedWord(l.d, l.n || null))}${l.to ? `, ${l.to}` : ''}`;
+    if (log.length && log[log.length - 1].text === text) return;
+    log.push({ round: round(), text }); if (log.length > 60) log.shift();
   }
 
   return {
+    /** The round of the fight now, 0 with none; the tale of this fight or the last. */
+    get round() { return round(); }, get log() { return log; },
+    /** The foes and the player on the plan's own field, [{ x, z, type, name }], while there is a fight. */
+    seen() { const w = field ? look() : null; return w && field ? { me: onField(field.at, field.face, w.me.at), foes: w.foes.map((/** @type {any} */ f) => ({ ...onField(/** @type {any} */ (field).at, /** @type {any} */ (field).face, f.at), type: f.type, name: f.e?.name ?? '' })) } : null; },
     /** Each frame of play. */
     frame(/** @type {number} */ dt) {
       if (!(dt > 0)) return;
@@ -289,7 +382,8 @@ export function createGambitBrain(o) {
       const units = o.units(); if (!units.length) return;
       if (!units.some((/** @type {any} */ u) => stateOf(u.men ? u.id : u.key).next <= clock)) return;
       const w = look(); if (!w) return;
-      if (w.foes.length) { if (began < 0) began = clock; quiet = 0; } else if ((quiet += THINK) > 4) { began = -1; marked = null; before = null; events.length = 0; for (const s of st.values()) { s.b = null; s.hand = null; } }
+      if (w.foes.length) { if (began < 0) began = clock; quiet = 0; } else if ((quiet += THINK) > 4) { began = -1; field = null; marked = null; before = null; events.length = 0; for (const s of st.values()) { s.b = null; s.hand = null; s.opened = -1; } }
+      ground(w);
       if (marked && !w.foes.some((/** @type {any} */ f) => f.id === marked)) marked = null;
       if ((seenAt -= dt) <= 0 || clock - lookedAt > 0.3) { lookedAt = clock; seenAt = 0.3; const lead = o.leader?.() ?? null, l = lead ? w.mates.find((/** @type {any} */ m) => m.unit.key === lead) ?? null : null; leader = l ? { u: l, gift: leadOf(l.unit.who) } : null; happen(w); gift(w); }
       const base = { ...w, lasted: began < 0 ? 0 : clock - began, ...(o.facts?.() ?? {}) };
@@ -300,12 +394,12 @@ export function createGambitBrain(o) {
         const quick = leader?.gift === 'points' ? 1.34 : 1;
         s.ap = Math.min(AP.most, s.ap + step / AP.every * quick); s.pp = Math.min(PP.most, s.pp + step / PP.every * quick);
         s.next = clock + step * (0.85 + roll() * 0.3);
-        try { think(u, base); } catch (e) { console.warn('[gambits]', first(u.unit), /** @type {any} */ (e)?.message ?? e); }
+        try { think(u, base); note(u); } catch (e) { console.warn('[gambits]', first(u.unit), /** @type {any} */ (e)?.message ?? e); }
       }
       if (st.size > 200) { const live = new Set(units.map((/** @type {any} */ u) => (u.men ? u.id : u.key))); for (const k of st.keys()) if (!live.has(k)) st.delete(k); }
     },
     /** What each is doing now: the word, and which rule said it. */
-    doing(/** @type {any} */ u) { const s = st.get(u.men ? u.id : u.key), l = s?.last; return !l || clock - l.at > 3 ? null : { i: l.hand ? -1 : l.i, hand: !!l.hand, text: `${l.d === 'go' ? t('dff.gb.going', 'Going there') : deedWord(l.d, l.n || null)}${l.to ? `: ${l.to}` : ''}` }; },
+    doing(/** @type {any} */ u) { const s = st.get(u.men ? u.id : u.key), l = s?.last; return !l || clock - l.at > 3 ? null : { i: l.hand ? -1 : l.i, hand: !!l.hand, text: l.word ?? `${l.d === 'go' ? t('dff.gb.going', 'Going there') : deedWord(l.d, l.n || null)}${l.to ? `: ${l.to}` : ''}` }; },
     /** Points now: { ap, pp }, whole ones. */
     pointsOf: (/** @type {any} */ u) => { const s = st.get(u.men ? u.id : u.key); return { ap: Math.floor(s?.ap ?? 2), pp: Math.floor(s?.pp ?? PP.most) }; },
     /** The passive last answered with, while it is fresh. */

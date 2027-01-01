@@ -5,6 +5,7 @@
 import { mix } from '../cityEvents/cityEventLaw.js';
 import * as L from './townLaw.js';
 import * as C from './courtLaw.js';
+import { cleanCourts } from './courtsLaw.js';
 
 // ---- kings
 /** A province's seat: the city of its own name, else its greatest settlement. */
@@ -69,12 +70,13 @@ export const freshCrown = () => ({ kw: /** @type {any[]} */ ([]), kt: /** @type 
 const KEY = /^\d+,\d+$/, isObj = (/** @type {any} */ v) => !!v && typeof v === 'object' && !Array.isArray(v), num = (/** @type {any} */ v, a = -100, b = 100) => L.clamp(Number(v) || 0, a, b);
 export function cleanKingWar(/** @type {any} */ w) {
   if (!isObj(w) || typeof w.id !== 'string' || !/^\d+-\d+@\d+$/.test(w.id) || ![w.a, w.b, w.d, w.nx].every(Number.isInteger) || w.id !== `${w.a}-${w.b}@${w.d}`) return null;
-  return { id: w.id, a: w.a, b: w.b, d: w.d, n: num(w.n), cb: KING_CAUSES.includes(w.cb) ? w.cb : 'border', nx: w.nx, v: num(w.v, 0, 1e6), ...(w.side === 'a' || w.side === 'b' ? { side: w.side } : {}), ...(w.ct > 0 ? { ct: num(w.ct, 0, 99) } : {}), ...(w.no ? { no: 1 } : {}), ...(w.lv ? { lv: 1 } : {}) };
+  return { id: w.id, a: w.a, b: w.b, d: w.d, n: num(w.n), cb: KING_CAUSES.includes(w.cb) || w.cb === 'betrayal' ? w.cb : 'border', nx: w.nx, v: num(w.v, 0, 1e6), ...(w.side === 'a' || w.side === 'b' ? { side: w.side } : {}), ...(w.ct > 0 ? { ct: num(w.ct, 0, 99) } : {}), ...(w.no ? { no: 1 } : {}), ...(w.lv ? { lv: 1 } : {}) };
 }
 export function cleanCrown(/** @type {any} */ v) {
   const c = freshCrown();
   if (!isObj(v)) return c;
   if (Number.isInteger(v.bn)) /** @type {any} */ (c).bn = v.bn;
+  if (isObj(v.ks)) /** @type {any} */ (c).ks = cleanCourts(v.ks);   // THE KINGS' COURTS (kingCourts.js)
   if (Array.isArray(v.kw)) c.kw = v.kw.map(cleanKingWar).filter(Boolean).slice(0, 12);
   for (const [k, n] of Object.entries(isObj(v.kt) ? v.kt : {})) if (/^\d+-\d+$/.test(k) && Number.isInteger(n)) c.kt[k] = Number(n);
   for (const f of /** @type {const} */ (['truce', 'lost', 'gr', 'vd'])) for (const [k, n] of Object.entries(isObj(v[f]) ? v[f] : {})) if (KEY.test(k) && Number.isInteger(n)) c[f][k] = Number(n);

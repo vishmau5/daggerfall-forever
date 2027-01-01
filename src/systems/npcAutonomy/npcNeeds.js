@@ -12,8 +12,9 @@
 import { mix } from '../cityEvents/cityEventLaw.js';
 import * as W from '../politics/workerLaw.js';
 import { AUTONOMY_LIMITS } from './npcAutonomyConfig.js';
+import { purseIn, roleOf } from './npcPurse.js';
 
-/** @typedef {'work'|'forage_food'|'shop_upgrade'|'seek_work'|'shelter'|'socialize'|'migrate'} NpcGoal */
+/** @typedef {'jailed'|'work'|'forage_food'|'shop_upgrade'|'seek_work'|'shelter'|'socialize'|'migrate'} NpcGoal */
 
 export const NPC_GOALS = Object.freeze({
   work: 'work',
@@ -27,6 +28,9 @@ export const NPC_GOALS = Object.freeze({
 
 /** Autonomous trades an unemployed resident may adopt without player intervention. */
 export const SELF_JOBS = Object.freeze(['farmer', 'woodcutter', 'miner', 'hunter', 'trader', 'builder', 'smith']);
+
+/** And the town's own smaller works, for one in three of them. */
+export const TOWN_JOBS = Object.freeze(['fisher', 'messenger', 'trainer', 'guard', 'trader']);
 
 const clamp = (/** @type {number} */ n, /** @type {number} */ a, /** @type {number} */ b) =>
   Math.max(a, Math.min(b, n));
@@ -45,6 +49,8 @@ const clamp = (/** @type {number} */ n, /** @type {number} */ a, /** @type {numb
  *   taxRate?: number,
  *   selfJob?: string | null,
  *   gearTier?: number,
+ *   larder?: { coin: number, food: number, hunger: number },
+ *   lockedUp?: boolean,
  * }} [env]
  * @returns {{ sustenance: number, safety: number, wealth: number, morale: number, purse: number, workless: boolean }}
  */
@@ -61,6 +67,7 @@ export function evaluateNpcNeeds(soul, workerRec, day, env = {}) {
   let sustenance = Math.round(35 + foodRatio * 45 + Math.min(20, purse * 0.4));
   if (crisis === 'FAMINE') sustenance -= 32;
   if (idle && purse < 6) sustenance -= 22;
+  if (env.larder) sustenance = Math.round(62 + Math.min(4, env.larder.food) * 7 - env.larder.hunger * 22 + foodRatio * 10 - (crisis === 'FAMINE' ? 8 : 0));   // THE TOWN'S COIN: what is truly on their table
   sustenance = clamp(sustenance, 0, 100);
 
   let safety = 85;
@@ -98,6 +105,8 @@ export function evaluateNpcNeeds(soul, workerRec, day, env = {}) {
  *   taxRate?: number,
  *   selfJob?: string | null,
  *   gearTier?: number,
+ *   larder?: { coin: number, food: number, hunger: number },
+ *   lockedUp?: boolean,
  * }} [env]
  * @returns {{
  *   goal: NpcGoal,
@@ -125,6 +134,9 @@ export function selectNpcGoal(soul, workerRec, day, env = {}) {
       wantsMigration,
     };
   }
+
+  // THE TOWN'S COIN: one the watch holds stays where they are; a thief has their own hours
+  if (env.lockedUp) return { goal: 'jailed', needs, planOverride: 'jailed', shelterIndoors: true, wantsUpgrade: false, wantsMigration: false };
 
   // Priority 2: Hunger / scarce food -> forage fields or hurry to market/tavern
   if (needs.sustenance <= 38) {
@@ -231,24 +243,26 @@ export function tickTownNeedsDay(townState, ctx) {
   const start = souls.length > 0 ? (mix(day, 0x6e656564) % souls.length) : 0;
 
   for (let i = 0; i < cap; i++) {
-    const soul = souls[(start + i) % souls.length];
-    if (!soul || migratedIds[soul.id]) continue;
+    const soul = { ...souls[(start + i) % souls.length] };
+    if (!soul.id || migratedIds[soul.id]) continue;
     const wk = workerMap[soul.id] ?? null;
     const currentSelf = selfJobs[soul.id] ?? null;
     const gearTier = gearTiers[soul.id] ?? 0;
-    const decision = selectNpcGoal(soul, wk, day, { ...env, selfJob: currentSelf, gearTier });
+    const own = purseIn(townState, soul.id);
+    if (own) soul.coin = own.coin;
+    const decision = selectNpcGoal(soul, wk, day, { ...env, selfJob: currentSelf ?? (own ? roleOf(soul) : null), gearTier, ...(own ? { larder: own } : {}) });
     const dice = mix(mix(soul.seed >>> 0, day), 0x616374) % 100;
 
     // 1. Workless resident autonomously adopts a trade matching their natural gift
     if (decision.goal === 'seek_work' && !wk && !currentSelf && dice < 18 && Object.keys(selfJobs).length < AUTONOMY_LIMITS.MAX_TRADE_SWITCHES_PER_TOWN) {
       const nature = W.natureOf(soul);
       const chosen = SELF_JOBS.includes(/** @type {any} */ (nature.gift)) ? nature.gift : 'farmer';
-      selfJobs[soul.id] = chosen;
+      selfJobs[soul.id] = dice % 3 === 0 ? TOWN_JOBS[mix(soul.seed >>> 0, 0x746a) % TOWN_JOBS.length] : chosen;
       switched++;
       onChronicle?.(
         'dff.autonomy.evSelfJob',
         '{name} of {town} took up work as a {job}.',
-        { name: soul.name, town: townName, job: chosen },
+        { name: soul.name, town: townName, job: selfJobs[soul.id] },
       );
       continue;
     }
@@ -257,6 +271,8 @@ export function tickTownNeedsDay(townState, ctx) {
     if (decision.wantsUpgrade && dice < 28) {
       gearTiers[soul.id] = Math.min(4, gearTier + 1);
       upgraded++;
+      const own = townState.purses?.[soul.id];   // THE TOWN'S COIN: it is paid for
+      if (own) own[0] = Math.max(0, own[0] - 65 - gearTier * 55);
       continue;
     }
 

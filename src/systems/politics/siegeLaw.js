@@ -27,13 +27,54 @@ export function lordsEngines(/** @type {L.Place} */ p, /** @type {number} */ men
 }
 /** Half the gold comes back for one taken down. */
 export const backFor = (/** @type {string} */ e) => Math.floor((/** @type {any} */ (ENGINES)[e]?.gold ?? 0) / 2);
+// ---- THE FORT: walls, gates and towers the lord raises where they like, of what they like
+/** `wide`, `tall`, `deep` m; `hp` by material; a tower shoots as an engine does. */
+export const FORTS = Object.freeze({
+  wall: Object.freeze({ gold: 40, wood: 5, ore: 0, wide: 4, tall: 3.2, deep: 0.6, hp: 1 }),
+  gate: Object.freeze({ gold: 90, wood: 8, ore: 1, wide: 4, tall: 3.6, deep: 0.6, hp: 0.8 }),
+  tower: Object.freeze({ gold: 220, wood: 12, ore: 2, wide: 3, tall: 5.6, deep: 3, hp: 1.6, reach: 42, every: 3.5, harm: 14, me: 5, splash: 0, speed: 38, volley: 1 }),
+});
+export const FORT_IDS = /** @type {(keyof typeof FORTS)[]} */ (Object.keys(FORTS));
+export const isFort = (/** @type {string} */ e) => Object.hasOwn(FORTS, e);
+/** What a thing is made of: its strength, its price beside timber, the seconds two sappers need to dig through 4 metres of it, whether it burns. */
+export const MATS = Object.freeze([
+  Object.freeze({ id: 'timber', hp: 260, cost: 1, ore: 0, dig: 14, burns: true }), Object.freeze({ id: 'clay', hp: 380, cost: 1.4, ore: 0, dig: 12, burns: false }),
+  Object.freeze({ id: 'stone', hp: 700, cost: 2.4, ore: 2, dig: 30, burns: false }), Object.freeze({ id: 'iron', hp: 1150, cost: 4, ore: 6, dig: 48, burns: false })]);
+export const matOf = (/** @type {any} */ x) => MATS[Number.isInteger(x?.m) && MATS[x.m] ? x.m : 0];
+export const fortsMost = (/** @type {L.Place|null} */ p) => [72, 52, 36][p?.type ?? 2] ?? 36;
+export const fortHp = (/** @type {any} */ x) => Math.round(matOf(x).hp * (/** @type {any} */ (FORTS)[x.e]?.hp ?? 1));
+export const ENGINE_HP = 160;
+export const fortCost = (/** @type {string} */ e, /** @type {number} */ m) => { const f = /** @type {any} */ (FORTS)[e], x = MATS[m] ?? MATS[0]; return { gold: Math.round(f.gold * x.cost), wood: Math.round(f.wood * (x.burns ? 1 : 0.4)), ore: Math.round(f.ore + x.ore) }; };
+/** What a repair of `h` (0..100 of harm) asks, beside the whole price. */
+export const mendCost = (/** @type {any} */ x) => Math.max(1, Math.round(fortCost(x.e, x.m ?? 0).gold * 0.6 * Math.min(100, x.h ?? 0) / 100));
+/** Whole works laid out at a touch, each [what, right m, ahead m, quarter turns] of the player. */
+export const LAYOUTS = Object.freeze(/** @type {Record<string, [keyof typeof FORTS, number, number, number][]>} */ ({
+  row: [-2, -1, 0, 1, 2].map((i) => ['wall', i * 4, 4, 0]),
+  gatehouse: [['tower', -4.2, 4, 0], ['gate', 0, 4, 0], ['tower', 4.2, 4, 0]],
+  fort: [...[-1, 0, 1].flatMap((i) => /** @type {any[]} */ ([[i ? 'wall' : 'gate', i * 4, 8, 0], ['wall', i * 4, -8, 0], ['wall', 8, i * 4, 1], ['wall', -8, i * 4, 1]])), .../** @type {any[]} */ ([['tower', -7.6, 7.6, 0], ['tower', 7.6, 7.6, 0], ['wall', -6.5, -8, 0], ['wall', 6.5, -8, 0]])],
+}));
 /** What is written of them, read back from a save or a friend. */
 export function cleanEngines(/** @type {any} */ tr) {
   if (!Array.isArray(tr)) return null;
-  const seen = new Set(), out = tr.slice(0, 16).filter((x) => x && Object.hasOwn(ENGINES, x.e) && Array.isArray(x.n) && x.n.length === 3 && x.n.every(Number.isFinite) && Number.isInteger(x.i) && !seen.has(x.i) && !!seen.add(x.i))
-    .map((x) => ({ e: x.e, n: [...x.n], yaw: Number.isFinite(x.yaw) ? x.yaw : 0, i: x.i }));
+  const seen = new Set(); let engines = 0, forts = 0;
+  const out = tr.slice(0, 100).filter((x) => x && typeof x.e === 'string' && (Object.hasOwn(ENGINES, x.e) || isFort(x.e)) && Array.isArray(x.n) && x.n.length === 3 && x.n.every(Number.isFinite) && Number.isInteger(x.i) && !seen.has(x.i) && !!seen.add(x.i) && (isFort(x.e) ? ++forts <= 72 : ++engines <= 16))
+    .map((x) => ({ e: x.e, n: [...x.n], yaw: Number.isFinite(x.yaw) ? x.yaw : 0, i: x.i, ...(isFort(x.e) ? { m: MATS[x.m] ? x.m : 0 } : {}), ...(x.h > 0 ? { h: Math.min(100, Math.round(x.h)) } : {}) }));
   return out.length ? out : null;
 }
+
+// ---- THE RULES OF A SIEGE, the player's to set
+/** `wits` 0 they come straight on, 1 they plan, 2 they plan, remember and change their minds; the rest what they may bring, and what the town does. */
+export const RULES = Object.freeze({ wits: 2, ram: 1, dig: 1, ladder: 1, fire: 1, learn: 1, mend: 1, shut: 0, dark: 1 });
+export const RULE_IDS = /** @type {(keyof typeof RULES)[]} */ (Object.keys(RULES));
+export function cleanRules(/** @type {any} */ r) { const out = /** @type {any} */ ({ ...RULES }); for (const k of RULE_IDS) if (Number.isInteger(r?.[k])) out[k] = Math.max(0, Math.min(k === 'wits' ? 2 : 1, r[k])); return out; }
+/** What a town's enemies know of it: the traps they have met, by their number, and how each way in went: { t: [i], w: { way: [tried, got in] } }. */
+export function cleanLore(/** @type {any} */ v) {
+  const t = [...new Set((Array.isArray(v?.t) ? v.t : []).filter(Number.isInteger))].slice(-24), w = /** @type {Record<string, number[]>} */ ({});
+  for (const k of WAYS) { const x = v?.w?.[k]; if (Array.isArray(x) && x.every(Number.isFinite) && x[0] > 0) w[k] = [Math.min(99, Math.floor(x[0])), Math.max(0, Math.min(99, Math.floor(x[1] ?? 0)))]; }
+  return t.length || Object.keys(w).length ? { t, w } : null;
+}
+export const WAYS = Object.freeze(['open', 'ram', 'dig', 'ladder', 'burn', 'storm']);
+
 /** Seconds a shot takes, and how high a stone goes over the straight line at share `u` of its way. */
 export const flightOf = (/** @type {string} */ e, /** @type {number} */ far) => Math.max(0.15, far / (/** @type {any} */ (ENGINES)[e]?.speed ?? 30));
 export const riseOf = (/** @type {string} */ e, /** @type {number} */ far, /** @type {number} */ u) => (e === 'catapult' ? far * 0.25 : far * 0.02) * 4 * u * (1 - u);
