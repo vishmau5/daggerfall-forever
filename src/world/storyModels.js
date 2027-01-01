@@ -39,6 +39,11 @@ function rags(/** @type {any} */ mb, /** @type {number} */ w, /** @type {number}
   for (let i = 0; i < 4; i++) { const u = x - 0.36 + i * 0.19, l = 0.7 + r() * 0.7; box(mb, i % 2 ? A.terracotta : A.cloth, u, u + 0.17, foot + 2.7 - l, foot + 2.7, 0.39, 0.41); }
 }
 function black(/** @type {any} */ mb, /** @type {number} */ w, /** @type {number} */ h) { set(mb, [0, h * 0.18, 0.05], 0, () => box(mb, A.dark, -w * 0.32, w * 0.32, -h * 0.2, h * 0.2, 0, 0.015)); set(mb, [0, h * 0.4, 0.05], 0, () => box(mb, A.dark, -w * 0.6, w * 0.6, -0.05, 0.05, 0, 0.03)); }
+/** A string of coloured cloths over the door of a town that does well. */
+function garland(/** @type {any} */ mb, /** @type {number} */ w, /** @type {number} */ h, /** @type {() => number} */ r) {
+  const n = Math.max(4, Math.round(w / 0.26)), top = h / 2 + 0.3, span = w * 1.35, inks = [A.terracotta, A.cloth, A.bronze];
+  for (let i = 0; i < n; i++) { const u = (i / (n - 1) - 0.5) * span, y = top - 0.16 * (1 - (2 * u / span) ** 2), l = 0.18 + r() * 0.08; box(mb, LOG, u - span / n / 2, u + span / n / 2, y, y + 0.025, 0.08, 0.1); box(mb, inks[i % 3], u - 0.08, u + 0.08, y - l, y, 0.085, 0.095); }
+}
 /** Sharpened stakes across a way, as wide as `w`. */
 function stakes(/** @type {any} */ mb, /** @type {number} */ w) {
   box(mb, LOG, -w / 2, w / 2, 0.42, 0.56, -0.07, 0.07);
@@ -47,7 +52,7 @@ function stakes(/** @type {any} */ mb, /** @type {number} */ w) {
 }
 
 /** Which looks there are, the share of its doors each marks: houses, and the rest (a shop, a temple, a tavern). */
-export const LOOKS = Object.freeze(/** @type {Record<string, { house: number, other: number, most: number }>} */ ({ empty: { house: 0.9, other: 0.45, most: 90 }, burnt: { house: 0.4, other: 0.25, most: 46 }, chief: { house: 0.14, other: 0.3, most: 26 }, hunger: { house: 0.22, other: 0, most: 40 } }));
+export const LOOKS = Object.freeze(/** @type {Record<string, { house: number, other: number, most: number }>} */ ({ empty: { house: 0.9, other: 0.45, most: 90 }, burnt: { house: 0.4, other: 0.25, most: 46 }, chief: { house: 0.14, other: 0.3, most: 26 }, hunger: { house: 0.22, other: 0, most: 40 }, besieged: { house: 0.3, other: 0.4, most: 40 }, thriving: { house: 0.3, other: 0.7, most: 44 } }));
 /**
  * A town's marks as one mesh. `doors`: { at: [x, y, z] its middle, yaw the way out, w, h, house, gap the clear metres before it } in the town's own frame.
  * Answers { model, solid } - `solid` the stakes alone, for the collider - or null where nothing is marked.
@@ -60,8 +65,8 @@ export function buildTownMarks({ look, seed, doors }) {
     const dice = r(), own = rnd((Math.round(d.at[0] * 7) * 73856093) ^ (Math.round(d.at[2] * 7) * 19349663) ^ seed);
     if (n >= l.most || dice >= (d.house ? l.house : l.other)) continue;
     n++;
-    set(mb, d.at, d.yaw, () => { if (look === 'empty') boards(mb, d.w, d.h, own); else if (look === 'burnt') { burnt(mb, d.w, d.h, own); if (own() < 0.4) boards(mb, d.w, d.h, own); } else if (look === 'chief') rags(mb, d.w, d.h, own); else black(mb, d.w, d.h); });
-    if (look === 'chief' && walls < 6 && d.gap > 7 && own() < 0.6) {
+    set(mb, d.at, d.yaw, () => { if (look === 'empty') boards(mb, d.w, d.h, own); else if (look === 'burnt') { burnt(mb, d.w, d.h, own); if (own() < 0.4) boards(mb, d.w, d.h, own); } else if (look === 'chief') rags(mb, d.w, d.h, own); else if (look === 'besieged') boards(mb, d.w, d.h, own); else if (look === 'thriving') garland(mb, d.w, d.h, own); else black(mb, d.w, d.h); });
+    if ((look === 'chief' || look === 'besieged') && walls < 6 && d.gap > 7 && own() < 0.6) {
       walls++;
       const s = own() < 0.5 ? -1 : 1, x = s * (d.w + 2.2), at = [d.at[0] + Math.sin(d.yaw) * 3.4 + Math.cos(d.yaw) * x, d.at[1] - d.h / 2, d.at[2] + Math.cos(d.yaw) * 3.4 - Math.sin(d.yaw) * x];
       for (const b of [mb, hard]) set(b, at, d.yaw + s * 0.5, () => stakes(b, 2.6));

@@ -319,7 +319,7 @@ test('WOD-PEAKS: with the Mountains switch off (the default) a Mountains instanc
     asked.push([on, prefabOf('WOD_Mountain_01r1') != null, prefabOf('WOD_Rocks_Large_00') != null]);
   }
   assert.deepEqual(asked, [[false, false, true], [true, true, true]], 'off: the spires are no prefab, the rock fields stand; on: both');
-  assert.match(src, /export function openWodWorld\(\{ online = false, sources = browserWodSources, mountains = wodMountainsOn\(\) \} = \{\}\) \{\n[^\n]*installDetStandIns[^\n]*\n\s*if \(!_world \|\| _world\.online !== online \|\| _world\.mountains !== !!mountains\)/, 'the world is built for the switch it was opened with');
+  assert.match(src, /export function openWodWorld\(\{ online = false, sources = browserWodSources, mountains = wodMountainsOn\(\) \} = \{\}\) \{\n\s*try \{\n\s*installDetStandIns\([^\n]*\n(?:[^\n]*\n){1,3}\s*\}[^\n]*\n\s*if \(!_world \|\| _world\.online !== online \|\| _world\.mountains !== !!mountains\)/, 'the world is built for the switch it was opened with');
   const lane = readFileSync(new URL('../../../src/systems/online/onlineLane.js', import.meta.url), 'utf8');
   assert.match(lane, /'world-of-daggerfall': Object\.freeze\(\{ Enabled: true, Mountains: false, Terrain: true \}\)/, 'online the room\'s - off');
 });

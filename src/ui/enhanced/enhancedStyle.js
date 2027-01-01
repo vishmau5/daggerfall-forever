@@ -1601,6 +1601,19 @@ ${badgeCss()}
 }
 .facecell canvas { display: block; image-rendering: pixelated; }
 .facecell:hover { border-color: var(--dim); }
+.look-body { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; align-items: center; margin: 16px 0; }
+.look-picture canvas { display: block; }
+.look-rows { display: grid; gap: 8px; width: min(420px, 100%); }
+.look-row { display: grid; grid-template-columns: 90px auto 1fr auto; gap: 10px; align-items: center; min-height: 40px; }
+label.look-row { grid-template-columns: 90px 1fr 56px; }
+.look-row .look-value { text-align: center; }
+.look-row input { width: 100%; accent-color: var(--brass); }
+.look-note { margin: 0; color: var(--dim); font-size: 14px; }
+#enhanced-look { position: fixed; inset: 0; z-index: 11; display: grid; place-items: center; padding: 16px; }
+.look-panel { max-height: 100%; overflow-y: auto; max-width: 760px; padding: 20px 24px; text-align: center; }
+.row-text { font: inherit; min-width: 0; width: min(280px, 60vw); padding: 8px 10px; color: inherit; background: rgba(0,0,0,0.3); border: 1px solid var(--dim); }
+.row-text:focus-visible { outline: none; border-color: var(--brass); }
+.row-text:disabled { opacity: 0.5; }
 .facecell.on { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
 .facenum { color: #4a4740; font-size: 15px; }
 
@@ -2059,6 +2072,7 @@ ${badgeCss()}
 .px-qrow:hover, .px-qrow:focus-visible { outline: none; color: rgb(243,239,44);
   text-shadow: 2px 2px 0 rgb(93,77,12); }
 .px-qrow.on { color: rgb(243,239,44); text-shadow: 2px 2px 0 rgb(93,77,12); }
+.px-qrow.px-subrow { padding-left: 34px; font-size: 14px; min-height: 36px; letter-spacing: 0.05em; }   /* THE TOWN TAB: a page's own pages */
 .px-qrow.on .px-c, .px-qrow:hover .px-c, .px-qrow:focus-visible .px-c { visibility: visible; }
 .px-qrow.done { color: #9c937d; }
 .px-qrow.done.on { color: rgb(243,239,44); }
@@ -2508,6 +2522,14 @@ ${badgeCss()}
 .px-about:hover, .px-about:focus-visible { outline: none;
   color: rgb(243,239,44); border-color: var(--brass);
   text-shadow: 2px 2px 0 rgb(93,77,12); }
+
+/* a phone held sideways: a switch stands beside its name, so twice as many fit on a page */
+@media (orientation: landscape) and (max-height: 560px) {
+  .ft-tile:has(> .ft-tile-ctl > .ft-seg-switch) { grid-template-columns: minmax(0, 1fr) min(230px, 40%); row-gap: 0; padding-top: 7px; padding-bottom: 7px; align-items: center; }
+  .ft-tile > .ft-tile-ctl:has(> .ft-seg-switch) { grid-column: 2; grid-row: 1; width: 100%; margin: 0; justify-self: stretch; align-self: center; }
+}
+/* THE CREATION KIT: eight boxes in the foot stand in one row on a phone held sideways */
+@media (max-height: 480px) { .px-footright:has(.door-kit) { gap: 4px; } .px-footright:has(.door-kit) .px-about { padding: 8px 9px; letter-spacing: 0.04em; text-indent: 0.04em; font-size: 14px; } }
 
 /* ── TITLE-DOOR (2026-10-27, the owner: "we use the intro title screen as the landing pad itself") ──
    The boot door's face on the film's held title (enhancedMenu.js onTitle, ui/intro/introScreen.js land): the host is
@@ -3334,6 +3356,13 @@ html.plus-pad-prompts-visible .px-over > .px-stage.px-timersstage > .px-win { ma
   padding: 8px 14px; border-top: 2px solid rgba(125,116,96,0.55); }
 .talk-q { color: #b2cfff; font-size: 16px; min-height: 22px; line-height: 1.3; }
 .talk-q.none { color: #9c937d; }
+.talk-own { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; padding: 0 18px 12px; }
+.talk-own input { min-width: 0; font: inherit; font-size: 16px; color: #e8dfc8; background: rgba(0,0,0,0.35); border: 1px solid rgba(125,116,96,0.55); padding: 8px 10px; }
+.talk-own input:focus-visible { outline: none; border-color: var(--brass); }
+.talk-own input:disabled { opacity: 0.55; }
+.talk-own .act { font: inherit; font-size: 15px; min-height: 38px; }
+.talk-own-note { grid-column: 1 / -1; margin: 0; font-size: 13px; color: #9c937d; }
+.talk-own-note.bad { color: #e0a080; }
 @media (max-width: 720px) {
   .talk-shell .talk-panel { width: 100vw; height: min(600px, 70dvh); bottom: 0; }
   .talk-head { grid-template-columns: 1fr auto; padding: 6px 10px; }

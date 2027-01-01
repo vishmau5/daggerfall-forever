@@ -238,7 +238,7 @@ test('StandingWatch & Named Guards in guardPool: two named guards in a conversat
     worldNow: () => 1000,
     crimeResponse: () => { crimeResponses++; },
     onStreet: () => true,
-    blocked: () => true, // Even when blocked() is true (e.g. a hostile foe or minion is near)
+    blocked: () => false, // PIN MOVED (17bb00131): in a fight, or under a window, the watch waits, for a lich too
     clock: () => clockMs,
   });
 

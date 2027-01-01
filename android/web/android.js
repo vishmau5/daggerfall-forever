@@ -218,7 +218,7 @@
   var COOL_PREFS = {
     renderScale: 0.75, landViewDistance: 2, grassDensity: null, grassStyle: null,
     waterQuality: 'simple', wetWorld: 'off', waterCaustics: false,
-    coloredAo: false, playerLightShadows: 'off', sunContactShadows: true,
+    coloredAo: false, playerLightShadows: 'off', sunContactShadows: false,
     dualKawaseBloom: false, filmicGrading: true, fxaa: false,
     casSharpening: true, atmosphericFog: 'sun', foliageBacklight: true,
     moddedLighting: 'off', cloudQuality: 'lo', realWindows: 'rooms',
@@ -248,19 +248,21 @@
       prefs: COOL_PREFS
     },
     balanced: {
-      label: 'Balanced', note: '30 fps, default grass & forests, pixels x1, people as on Ultra', fps: '30', afps: 0, dpr: 1,
+      // BALANCED-30: 30 frames and pixels x1, both held. When the phone falls behind or warms, effects give way in steps (relief,
+      // below) - never the picture's size, never the frame rate.
+      label: 'Balanced', note: 'fixed 30 fps, pixels x1, effects step down when warm', fps: '30', afps: 0, dpr: 1, held: true,
       prefs: {
         renderScale: 1,   // pixels x1, all of them the game's: the 3D picture is as fine as 0.8 of x1.25 was, with no second stretch
-        landViewDistance: 3, grassDensity: null, grassStyle: null,
-        waterQuality: 'simple', wetWorld: 'wet', waterCaustics: false,
-        coloredAo: false, playerLightShadows: 'off', sunContactShadows: true,
+        landViewDistance: 2, grassDensity: 0.25, grassStyle: null,
+        waterQuality: 'simple', wetWorld: 'off', waterCaustics: false,
+        coloredAo: false, playerLightShadows: 'off', sunContactShadows: false,
         dualKawaseBloom: false, filmicGrading: true, fxaa: false,
         casSharpening: true, atmosphericFog: 'sun', foliageBacklight: true,
-        moddedLighting: 'on', cloudQuality: 'lo', realWindows: 'rooms',
-        surfaceDetail: true, floraSway: true, enhancedLighting: true,
+        moddedLighting: 'on', cloudQuality: 'lo', realWindows: 'off',
+        surfaceDetail: false, floraSway: true, enhancedLighting: true,
         steadyShadows: false, characterShading: true,
         realForests: null, banthaJungle: null, windWisps: false,
-        bfWodPhoneRocks: true
+        bfWodPhoneRocks: true, wodMountains: 'few', dffWodExpanded: 'sparse'
       }
     },
     full: {
@@ -283,6 +285,7 @@
   // Update 99: update 98 removed. Its Living Tamriel and wildlife settings go back to the game's own, in every preset.
   ['livingAdventurers', 'livingRoadAdventurers', 'livingWilderness', 'livingCamps', 'livingNaval', 'livingUrban', 'livingTravel', 'ambientLife']
     .forEach(function (k) { PRESET_ORDER.forEach(function (n) { PRESETS[n].prefs[k] = null; }); });
+  ['saver', 'cool', 'full'].forEach(function (n) { PRESETS[n].prefs.wodMountains = null; PRESETS[n].prefs.dffWodExpanded = null; });   // Balanced's own
   ['balanced', 'full'].forEach(function (n) { NEW_KEYS.forEach(function (k) { if (!(k in PRESETS[n].prefs)) PRESETS[n].prefs[k] = null; }); });
 
   function setItem(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { } }
@@ -306,6 +309,7 @@
   }
 
   function currentPreset() { return getItem(MARK) || ''; }
+  function heldPreset() { var p = PRESETS[currentPreset()]; return !!(p && p.held); }
 
   // A preset picked in the Fn panel is applied here, on the next start, before
   // the game loads its settings. (Applying it while the game runs could be
@@ -324,11 +328,18 @@
   if (getItem('dff.android.px101') !== '1') {
     var on = currentPreset();
     if (on === 'cool' || on === 'balanced') {
-      var p1 = load(PREFS); p1.characterShading = true; p1.sunContactShadows = true;
+      var p1 = load(PREFS); p1.characterShading = true;   // EVEN-COOL: no contact shadows here - this step put back on what Cool leaves off
       if (on === 'balanced' && parseFloat(getItem('dff.android.dpr')) === 1.25) p1.renderScale = 1;
       save(PREFS, p1); setItem('dff.android.dpr', '1');
     }
     setItem('dff.android.px101', '1');
+  }
+  // BALANCED-30: a phone already on Balanced takes the new one once.
+  if (getItem('dff.android.balanced30') !== '1') { if (currentPreset() === 'balanced') applyPreset('balanced'); setItem('dff.android.balanced30', '1'); }
+  // EVEN-COOL: a phone already on Cool had them switched on by the step above; off once (the game's own switch stands after).
+  if (getItem('dff.android.evenCool') !== '1') {
+    if (currentPreset() === 'cool') { var pc = load(PREFS); pc.sunContactShadows = false; save(PREFS, pc); }
+    setItem('dff.android.evenCool', '1');
   }
   // STEADY-30: a fixed 30 frames a second, set once over whatever stood before (the settings and the Heat panel still change it).
   if (getItem('dff.android.steady30') !== '1') {
@@ -404,13 +415,19 @@
   // AUTO-SMOOTH: in steps. Warm (37 C) draws a smaller picture at the full frame rate; only hot (40 C, or Android's own word that
   // the phone is being held back) lowers the frame rate, and very hot (43 C) lowers it again.
   // STEADY-30 (you asked for a fixed 30): a hot phone keeps its 30 frames a second and draws a smaller picture instead (governor.floor, below).
-  var WARM_C = 37, HOT_C = 40, HOT_FPS = 25, VERY_HOT_C = 43, VERY_HOT_FPS = 20, COOLED_C = 38;
+  // EVEN-COOL: 25 frames do not divide a 60 Hz screen - they came 33 and 50 ms apart by turns, which the eye takes for stutter. Hot
+  // is an even 30 with effects and picture given up (reliefNow, governor.floor); very hot, from 42 C, an even 20.
+  var WARM_C = 37, HOT_C = 40, HOT_FPS = 30, VERY_HOT_C = 42, VERY_HOT_FPS = 20, COOLED_C = 38;
+  // Android 11's forecast of its own throttling, ten seconds ahead (1: held back hard; -1: not known). The battery warms minutes
+  // after the chip, so this gives effects up before the frames go.
+  var WARM_ROOM = 0.85, HOT_ROOM = 0.95, headroom = -1;
   var warm = false;
   var veryHot = false;
   if (getItem('dff.android.autocoolV93') !== '1') { setItem('dff.android.autocool', '1'); setItem('dff.android.autocoolV93', '1'); }   // update 93: switched back on once
   if (getItem('dff.android.cool97') !== '1') { setItem('dff.android.autocool', '1'); setItem('dff.android.cool97', '1'); }   // asked for again ("reduce heat"): on once more; the Heat tab's switch stands after
   var autoCool = getItem('dff.android.autocool') !== '0';
   var hot = false, tempC = -1, charging = false;
+  var held30 = heldPreset(), tooHot = false, TOO_HOT_C = 46;   // BALANCED-30
   function bridge() { return window.DffAndroid || null; }
   function readTemp() {
     if (document.hidden) return;
@@ -418,10 +435,13 @@
     if (!b) return;
     try { tempC = Number(b.batteryTemp()); charging = !!b.charging(); } catch (e) { return; }
     var held = 0; try { held = typeof b.thermalStatus === 'function' ? Number(b.thermalStatus()) || 0 : 0; } catch (e) { }   // Android 10: 2 moderate, 3 severe
-    if (!(tempC > 0) && !held) return;
-    warm = warm ? tempC > WARM_C - 2 || held >= 1 : tempC >= WARM_C || held >= 1;
-    hot = hot ? tempC > COOLED_C || held >= 2 : tempC >= HOT_C || held >= 2;
+    headroom = -1; try { if (typeof b.thermalHeadroom === 'function') headroom = Number(b.thermalHeadroom()); } catch (e) { }
+    if (!(headroom >= 0)) headroom = -1;
+    if (!(tempC > 0) && !held && headroom < 0) return;
+    warm = warm ? tempC > WARM_C - 2 || held >= 1 || headroom > WARM_ROOM - 0.05 : tempC >= WARM_C || held >= 1 || headroom >= WARM_ROOM;
+    hot = hot ? tempC > COOLED_C || held >= 2 || headroom > HOT_ROOM - 0.05 : tempC >= HOT_C || held >= 2 || headroom >= HOT_ROOM;
     veryHot = veryHot ? tempC > HOT_C || held >= 3 : tempC >= VERY_HOT_C || held >= 3;
+    tooHot = held30 && (tooHot ? tempC > VERY_HOT_C || held >= 4 : tempC >= TOO_HOT_C || held >= 4);   // Android 10: 4 critical
   }
   readTemp();
   setInterval(readTemp, 10000);
@@ -437,8 +457,9 @@
     if (lagRun) return 0;   // LAG FINDER: the chip's own pace
     var c = cap;
     if (androidCap > 0) c = c > 0 ? Math.min(c, androidCap) : androidCap;
-    if (autoCool && hot) c = c > 0 ? Math.min(c, HOT_FPS) : HOT_FPS;
-    if (autoCool && veryHot) c = c > 0 ? Math.min(c, VERY_HOT_FPS) : VERY_HOT_FPS;
+    if (autoCool && hot && !held30) c = c > 0 ? Math.min(c, HOT_FPS) : HOT_FPS;
+    if (autoCool && veryHot && !held30) c = c > 0 ? Math.min(c, VERY_HOT_FPS) : VERY_HOT_FPS;
+    if (tooHot) c = c > 0 ? Math.min(c, VERY_HOT_FPS) : VERY_HOT_FPS;   // BALANCED-30: the phone's own safety, whatever is held
     if (isMenuIdle(now)) c = c > 0 ? Math.min(c, MENU_IDLE_FPS) : MENU_IDLE_FPS;
     return c;
   }
@@ -668,6 +689,25 @@
       busy: function () { return busy; }
     };
   }
+  // BALANCED-30: what gives way instead of the picture's size and the frame rate. Steps 0-3, read by the game (src/systems/frameRoom.js
+  // relief): 1 the leaves' glow and the sharpening rest and the meadow is nearer; 2 nearer still, the far shadows drawn less often,
+  // fewer new enemies; 3 nearest. The phone's warmth sets the least step; late frames add to it, and it is given back slowly.
+  function makeRelief() {
+    var late = 0, lowN = 0, okN = 0, wait = 20;
+    return {
+      window: function (fps, target) {
+        if (fps < target * 0.9) { okN = 0; if (++lowN >= 2 && late < 3) { if (wait < 160 && late < 2) wait += 20; late++; lowN = 0; } return; }
+        lowN = 0;
+        if (++okN >= wait && late > 0) { late--; okN = 0; }
+        else if (late === 0 && okN >= 200) wait = 20;
+      },
+      step: function (heat) { return Math.max(late, heat); },
+      reset: function () { late = lowN = okN = 0; wait = 20; }
+    };
+  }
+  var relief = makeRelief();
+  // EVEN-COOL: warmth takes effects in every preset; late frames only in Balanced (the others draw a smaller picture for those).
+  function reliefNow() { var heat = !autoCool ? 0 : veryHot ? 3 : hot ? 2 : warm ? 1 : 0; return held30 ? relief.step(heat) : heat; }
   var autoSmooth = getItem('dff.android.autosmooth') !== '0';
   var governor = makeGovernor();
   var gov = { t: 0, frames: 0, worst: 0, cpu: 0 };
@@ -683,8 +723,10 @@
   }
   var easeTill = 0;
   function governTell() {
+    globalThis.__dffRelief = reliefNow();
+    if (held30) { globalThis.__dffAutoScale = 1; globalThis.__dffBusy = globalThis.__dffRelief >= 2; return; }   // BALANCED-30: the picture stays whole
     globalThis.__dffAutoScale = autoSmooth ? governor.scale() : autoCool && hot ? PICTURE_STEPS[1] : 1;
-    globalThis.__dffBusy = autoSmooth && governor.busy();
+    globalThis.__dffBusy = (autoSmooth && governor.busy()) || globalThis.__dffRelief >= 2;
   }
   function governFrame(now, gap, work) {
     if (!inGameNow || menuUpNow) { gov.t = 0; return; }
@@ -692,10 +734,11 @@
     gov.frames++; gov.cpu += work; if (gap > gov.worst) gov.worst = gap;
     if (now - gov.t < 1500) return;
     var secs = (now - gov.t) / 1000, target = effectiveCap(now) || 60;
-    governor.floor(autoCool && hot ? 1 : 0);   // one small step, and only from 40 C: the picture at 88%
+    governor.floor(!autoCool ? 0 : veryHot ? 2 : hot ? 1 : 0);   // from 40 C the picture at 88%, from 42 C at 76%
     if (gov.worst < 400 && gov.frames / secs < target * 0.75) easeTill = now + 60000;   // EASE: the contact shadows rest a minute when frames run long
     globalThis.__dffEase = now < easeTill;
-    if (gov.worst < 400) governor.window(gov.frames / secs, target, gov.cpu / gov.frames);   // a load's one long frame says nothing of the rest
+    if (gov.worst < 400 && held30) relief.window(gov.frames / secs, target);
+    else if (gov.worst < 400) governor.window(gov.frames / secs, target, gov.cpu / gov.frames);   // a load's one long frame says nothing of the rest
     gov.t = now; gov.frames = 0; gov.worst = 0; gov.cpu = 0;
     governTell();
   }
@@ -709,6 +752,19 @@
   var pendingTimer = null;
   var last = 0, cameAt = 0;   // the slot the last frame is counted from, and when it came
   var framesThisSecond = 0, secondStart = 0, measuredFps = 0;
+  // ONE-CLOCK: the shell's own looks at the game (buttons, menus, the charge bar) ran on five timers, 28 wakings a second between
+  // the frames, so the processor never slept one out. They follow a drawn frame now; where none is drawn one slow timer asks.
+  var looks = [], LOOK_IDLE_MS = 300;
+  function everyMs(ms, fn) { looks.push({ ms: ms, fn: fn, at: 0 }); }
+  function runLooks(now) {
+    for (var i = 0; i < looks.length; i++) {
+      var l = looks[i];
+      if (now - l.at < l.ms - 4) continue;
+      l.at = now;
+      try { l.fn(); } catch (e) { setTimeout(function (err) { throw err; }, 0, e); }
+    }
+  }
+  setInterval(function () { var n = performance.now(); if (!document.hidden && n - cameAt >= LOOK_IDLE_MS) runLooks(n); }, LOOK_IDLE_MS);
 
   function armRaf() {
     pendingTimer = null;
@@ -785,6 +841,7 @@
     roomFrame(now, pdt);
     governFrame(now, sinceLast, pdt);
     if (glProbeOn) glProbeFrames++;
+    runLooks(now);
   }
   window.requestAnimationFrame = function (cb) {
     var id = nextId++;
@@ -798,7 +855,8 @@
     var idle = isMenuIdle();
     var parts = [measuredFps + ' fps' + (idle ? ' (menu idle)' : '')];
     if (tempC > 0) parts.push(tempC.toFixed(1) + ' C' + (hot && autoCool ? ' (cooling down)' : ''));
-    if (autoSmooth && inGameNow && governor.scale() < 1) parts.push('picture ' + Math.round(governor.scale() * 100) + '%');
+    if (inGameNow && globalThis.__dffRelief) parts.push('effects step ' + globalThis.__dffRelief + ' of 3');
+    if (autoSmooth && !held30 && inGameNow && governor.scale() < 1) parts.push('picture ' + Math.round(governor.scale() * 100) + '%');
     parts.push('pixels x' + (Math.round(usedDpr * 100) / 100));
     if (charging) parts.push('charging');
     if (perfLast) {
@@ -1075,7 +1133,7 @@
     ['menu', 'Menus', [
       ['Character', '', 'CharacterSheet'], ['Inventory', '', 'Inventory'],
       ['Status', '', 'Status'], ['Logbook', '', 'LogBook'], ['Notebook', '', 'NoteBook'],
-      ['Town hall', 'lord, laws, wars', 'key:TownHall'], ['Creator', 'build, people, followers', 'key:Creator'], ['Perks', 'perk trees', 'key:Perks'], ['Orders', 'horse, soldiers', 'key:Command'], ['Dwemer', 'lift, fuse, rise', 'key:Dwemer'], ['Map', '', 'AutoMap'], ['Travel map', '', 'TravelMap'], ['Travel view', '', 'TravelView'],
+      ['Town hall', 'lord, laws, wars', 'key:TownHall'], ['Creator', 'build, people, followers', 'key:Creator'], ['Perks', 'perk trees', 'key:Perks'], ['Alchemy', 'brew, flasks, bombs', 'key:Alchemy'], ['Orders', 'horse, soldiers', 'key:Command'], ['Dwemer', 'lift, fuse, rise', 'key:Dwemer'], ['Map', '', 'AutoMap'], ['Travel map', '', 'TravelMap'], ['Travel view', '', 'TravelView'],
       ['Quick save', '', 'QuickSave'], ['Quick load', '', 'QuickLoad'],
       ['Professions', '', 'Professions'], ['Screenshot', '', 'PrintScreen'], ['Menu', '', 'key:Escape'],
       ['HUD layout', 'move HUD pieces', 'key:AltLeft+KeyU'],
@@ -1563,15 +1621,20 @@
     '#dff-custom button.dff-walk{border-color:#7fa7c9;color:#cfe3f5}',
     '#dff-panel.open~#dff-custom{display:none}',
     'html.dff-zoomui #enhanced-menu,html.dff-zoomui #enhanced-pause{zoom:var(--dff-menu-z,1)}',
+    // WINDOW-FIT: drawn at their size, and given the height that frees: more rows at once (a length in a zoomed box is divided back)
+    '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui :is(.talk-shell .talk-panel,:is(.trade-shell,.sb-shell,.cr-shell,.tavern-shell,.merchant-shell,.rest-shell,.lvl-shell) .px-win){zoom:var(--dff-win-z,1)}' +
+    'html.dff-zoomui .talk-shell .talk-panel{width:min(1080px,calc(96vw / var(--dff-win-z,1)));height:calc((100dvh - 12px) / var(--dff-win-z,1))}' +
+    'html.dff-zoomui :is(.trade-shell,.sb-shell,.cr-shell) .px-win{width:min(960px,calc(96vw / var(--dff-win-z,1)));height:min(640px,calc(94dvh / var(--dff-win-z,1)))}' +
+    'html.dff-zoomui :is(.tavern-shell,.merchant-shell,.rest-shell,.lvl-shell) .px-win{max-height:calc(94dvh / var(--dff-win-z,1))}}',
     '#touch-ui .dftouch-btn.dff-modebtn{left:calc(env(safe-area-inset-left,0px) + 16px)!important;right:auto!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 16px)!important;font-size:12px!important;white-space:nowrap;overflow:hidden}',
     'html.dff-zoomui #enhanced-menu .px-home.px-title>.px-stage:not(.px-acctstage){padding-top:calc(var(--intro-doors-top,62dvh) / var(--dff-menu-z,1) + 6px)}',
     // DFF-HOME> the title screen on a phone: name on one line, the games in one row, the rest in a smaller row under
     // them. Sizes follow the screen, whatever Menu size is set to, so nothing wraps or is cut off.
-    '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui{--intro-title-y:27dvh;--intro-doors-top:51dvh}}/*DFF-HOME*/',
+    '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui{--intro-title-y:25.5dvh;--intro-doors-top:51dvh}}/*DFF-HOME*/',
     '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui #intro.intro-landed .intro-title{width:max-content !important;max-width:none}html.dff-zoomui #intro.intro-landed .intro-title .brand-text{white-space:nowrap;font-size:min(6.8vw,16dvh)}html.dff-zoomui #intro.intro-landed .intro-map{opacity:.3 !important}}/*DFF-HOME*/',
-    '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over)>.px-stage:not(.px-acctstage){padding-left:0;padding-right:0;padding-bottom:0;overflow:hidden}html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-menu{flex-wrap:nowrap;width:auto;gap:calc(1.4vw / var(--dff-menu-z,1))}}/*DFF-HOME*/',
-    '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-menu:not([data-level="top"]) .doorbtn{min-height:calc(14dvh / var(--dff-menu-z,1));padding:0 calc(2vw / var(--dff-menu-z,1));font-size:calc(2.15vw / var(--dff-menu-z,1));letter-spacing:.06em;text-indent:.06em;white-space:nowrap}}/*DFF-HOME*/',
-    '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-foot{flex-wrap:wrap;gap:calc(1.6dvh / var(--dff-menu-z,1)) calc(1.9vw / var(--dff-menu-z,1));padding:0 0 calc(1.6dvh / var(--dff-menu-z,1))}html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-foot .px-about{margin:0;min-height:calc(11.5dvh / var(--dff-menu-z,1));padding:0 calc(1.35vw / var(--dff-menu-z,1));font-size:calc(1.5vw / var(--dff-menu-z,1));letter-spacing:.05em;text-indent:.05em;white-space:nowrap}html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-profile{zoom:min(1,calc(.95 / var(--dff-menu-z,1)))}html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-profiletext{padding-left:10px}html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-foot .px-build{font-size:calc(1.15vw / var(--dff-menu-z,1));opacity:.7}}/*DFF-HOME*/',
+    '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over)>.px-stage:not(.px-acctstage){padding-left:0;padding-right:0;padding-bottom:0;overflow:hidden}html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-menu{flex-wrap:nowrap;width:auto;gap:calc(1.7dvh / var(--dff-menu-z,1)) calc(1.4vw / var(--dff-menu-z,1))}}/*DFF-HOME*/',
+    '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-menu:not([data-level="top"]) .doorbtn{min-height:calc(11.5dvh / var(--dff-menu-z,1));padding:0 calc(2vw / var(--dff-menu-z,1));font-size:calc(2.15vw / var(--dff-menu-z,1));letter-spacing:.06em;text-indent:.06em;white-space:nowrap}}/*DFF-HOME*/',
+    '@media (orientation:landscape) and (max-height:560px){html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-foot{flex-wrap:nowrap;justify-content:center;gap:calc(.55vw / var(--dff-menu-z,1));padding:0 0 calc(5dvh / var(--dff-menu-z,1))}html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-footright{flex-wrap:nowrap;gap:calc(.55vw / var(--dff-menu-z,1))}html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-foot .px-about{margin:0;min-height:calc(11dvh / var(--dff-menu-z,1));padding:0 calc(.95vw / var(--dff-menu-z,1));font-size:calc(1.4vw / var(--dff-menu-z,1));letter-spacing:.04em;text-indent:.04em;white-space:nowrap}html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-profile{zoom:min(1,calc(.95 / var(--dff-menu-z,1)))}html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-profiletext{padding-left:10px}html.dff-zoomui #enhanced-menu .px-home.px-title:not(.px-over) .px-foot .px-build{position:absolute;left:0;right:0;bottom:calc(1dvh / var(--dff-menu-z,1));text-align:center;font-size:calc(1.15vw / var(--dff-menu-z,1));opacity:.7}}/*DFF-HOME*/',
     // <DFF-HOME
     'html.dff-menu:not(.dff-editing) #dff-actbtn,',
     'html.dff-menu:not(.dff-editing) #dff-fn,',
@@ -2141,7 +2204,7 @@
   // every action the panel knows, by target: [name, target]
   function allActions() {
     var seen = {}, out = [['Dodge', 'dodge'], ['Racial ability', 'Ability7'], ['Abilities wheel', 'wheel:abil'], ['Quick dial (slide)', 'rose:dial'], ['Actions', 'pop:act'], ['Horse & boat', 'pop:ride'], ['Tools', 'pop:sys'], ['Quick dial wheel', 'wheel:dial'], ['Interaction mode', 'game:mode'],
-      ['Player menu', 'game:social'], ['Town hall', 'key:TownHall'], ['Creator', 'key:Creator'], ['Perks', 'key:Perks'], ['Console', 'key:Backquote']];
+      ['Player menu', 'game:social'], ['Town hall', 'key:TownHall'], ['Creator', 'key:Creator'], ['Perks', 'key:Perks'], ['Alchemy', 'key:Alchemy'], ['Console', 'key:Backquote']];
     out.forEach(function (o) { seen[o[1]] = 1; });
     TABS.forEach(function (tab) {
       if (!tab[2] || !tab[2].forEach) return;
@@ -2176,7 +2239,13 @@
     return v >= 0.5 && v <= 1.2 ? v : null;
   }
   function menuSizeAuto() { return Math.max(0.6, Math.min(1, (window.innerHeight || 390) / 520)); }
+  // WINDOW-FIT: the windows of play - talk, trade, rest, tavern, spells, chronicle, level-up - kept a desk's size on a phone, as Menu
+  // size is the pause menu's alone. Auto: 85% on a phone 360 high, whole from 424; or the size set in Tools > Layout.
+  var WIN_SIZE_KEY = 'dff.android.winSize';
+  function winSizeSaved() { var v = parseFloat(localStorage.getItem(WIN_SIZE_KEY) || ''); return v >= 0.6 && v <= 1.3 ? v : null; }
+  function winSizeAuto() { return Math.max(0.85, Math.min(1, (window.innerHeight || 390) / 424)); }
   function applyMenuSize() {
+    document.documentElement.style.setProperty('--dff-win-z', String(Math.round((winSizeSaved() || winSizeAuto()) * 100) / 100));
     var z = menuSizeSaved() || menuSizeAuto();
     document.documentElement.style.setProperty('--dff-menu-z', String(Math.round(z * 100) / 100));
     document.documentElement.classList.add('dff-zoomui');
@@ -2836,7 +2905,7 @@
       toggleButton('Small textures', 'on: a quarter of the memory', 'off: restart to apply',
         function () { return getItem('dff.android.squeeze') !== '0'; },
         function () { remember('dff.android.squeeze', getItem('dff.android.squeeze') === '0' ? '1' : '0'); });
-      toggleButton('Auto cool-down', 'on: picture at 88% from ' + HOT_C + ' C', 'off',
+      toggleButton('Auto cool-down', 'on: fewer effects from ' + WARM_C + ' C', 'off',
         function () { return autoCool; },
         function () { autoCool = !autoCool; remember('dff.android.autocool', autoCool ? '1' : '0'); });
       toggleButton('Show fps & temp', 'on screen', 'hidden',
@@ -3534,11 +3603,15 @@
         try { localStorage.setItem(MENU_SIZE_KEY, String(v)); } catch (e) { }
         applyMenuSize();
       });
+      slider('Windows', 0.6, 1.3, 0.05, winSizeSaved() || winSizeAuto(), pct, function (v) {
+        try { localStorage.setItem(WIN_SIZE_KEY, String(v)); } catch (e) { }
+        applyMenuSize();
+      });
       var autoBtn = document.createElement('button');
       autoBtn.type = 'button';
-      autoBtn.innerHTML = 'Menu size: auto<small>fit the screen</small>';
+      autoBtn.innerHTML = 'Menus & windows: auto<small>fit the screen</small>';
       autoBtn.addEventListener('click', function () {
-        try { localStorage.removeItem(MENU_SIZE_KEY); } catch (e) { }
+        try { localStorage.removeItem(MENU_SIZE_KEY); localStorage.removeItem(WIN_SIZE_KEY); } catch (e) { }
         applyMenuSize(); show('layout');
       });
       grid.appendChild(autoBtn);
@@ -4307,7 +4380,7 @@
     }
     function popSections(kind) {
       if (kind === 'sys') {   // update 133: the Console button's box - the tools the Tool button used to open
-        return [['Tools', [['Creator', 'build', 'key:Creator'], ['Perks', 'trees', 'key:Perks'], ['Town hall', '', 'key:TownHall'], ['Console', 'the game\'s', 'key:Backquote'], ['Commands', 'Cmd', 'tab:cmd'], ['Co-op', '', 'tab:coop'],
+        return [['Tools', [['Creator', 'build', 'key:Creator'], ['Perks', 'trees', 'key:Perks'], ['Alchemy', 'brew', 'key:Alchemy'], ['Town hall', '', 'key:TownHall'], ['Console', 'the game\'s', 'key:Backquote'], ['Commands', 'Cmd', 'tab:cmd'], ['Co-op', '', 'tab:coop'],
           ['Layout', '', 'tab:layout'], ['Heat', 'settings', 'tab:heat'], ['Controller', 'keys', 'tab:pad'], ['Saves', '', 'tab:saves'],
           ['All tools', 'every tab', 'tab:menu']]]];
       }
@@ -5554,7 +5627,7 @@
     }
     applyIcons();
     refreshInGame();
-    setInterval(refreshInGame, 300);
+    everyMs(300, refreshInGame);
 
     // Magicka regeneration. The game only restores magicka by resting; this
     // adds a steady trickle. Every 2 s it reads magicka and tops it up through
@@ -5650,7 +5723,7 @@
         if (!show) Object.keys(held).forEach(function (c) { if (/^(Mouse.*|F14|F1[7-9]|F2[0-5])$/.test(c)) up(c); });
       }
     }
-    setInterval(refreshFight, 200);
+    everyMs(200, refreshFight);
 
     // Update 57: the weapon kit meter (Edge, Fury, Daze, Focus, Momentum, Seals) under the crosshair. Read 3 times a
     // second and written only when it changes, so it costs nothing while it shows nothing.
@@ -5659,7 +5732,7 @@
       'font:bold 12px sans-serif;color:#f0d890;text-shadow:0 0 3px #000,0 0 2px #000;white-space:nowrap;display:none';
     document.body.appendChild(kitStrip);
     var kitLast = '';
-    setInterval(function () {
+    everyMs(330, function () {
       if (document.hidden) return;
       var t = '';
       try { t = inGame && typeof window.__dffKitLine === 'function' ? window.__dffKitLine() || '' : ''; } catch (e) { t = ''; }
@@ -5667,7 +5740,7 @@
       kitLast = t;
       kitStrip.textContent = t;
       kitStrip.style.display = t ? '' : 'none';
-    }, 330);
+    });
 
     // Bunnyfall #33 live Android feedback: heavy-swing charge bar under crosshair, button glow,
     // dodge i-frame shimmer, and crisp haptic ticks at charge ready / full / dodge evade.
@@ -5686,7 +5759,7 @@
       PAD_BTNS.forEach(function (d) { if (padTarget(d[0]) === target && padEls[d[0]]) out.push(padEls[d[0]].b); });
       return out;
     }
-    setInterval(function () {
+    everyMs(60, function () {
       if (document.hidden || !inGame || menuUpNow) {
         if (bf33WasShown) { bf33WasShown = false; bf33LastCharge = ''; chargeEl.style.display = 'none'; }
         if (bf33PrevReady || bf33PrevFull) {
@@ -5737,7 +5810,7 @@
         try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) { }
       }
       bf33PrevEvaded = st.evaded;
-    }, 60);
+    });
   }
 
   if (document.readyState === 'loading') {

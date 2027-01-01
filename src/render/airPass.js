@@ -93,7 +93,7 @@
 // pass takes them.
 
 import { multiply } from '../world/mat4.js';
-import { setFrameTarget } from './renderTarget.js';
+import { setFrameTarget, writtenWhole } from './renderTarget.js';
 import { CLOUD_SHADOW_GLSL } from './cloudShadow.js'; // VC6c: a covered sun throws no shafts - the same field the ground's shadow reads
 import { BAYER_GLSL, BAYER_MEAN } from './orderedDither.js'; // EL6: the port's one Bayer - the dither at the byte, the AO's rotation
 import { spherePlanes, recordVisible, subMeshVisible, batchVisible, ZERO_ORIGIN } from './bounds.js'; // EL5: the emission replay culls by the records' spheres too (a leaf's import: bounds.js touches no GL)
@@ -1747,28 +1747,52 @@ export class AirPass {
     // linear light and every reader (the gaussians, the resolve) reads it as such; the gaussians hold the sum at 1 as
     // the byte image did (GAUSS_FS). Without a float target the bytes stand, as before. The AO keeps its byte - a
     // share, not light.
-    const f16 = this.volLinear;
+    let f16 = this.volLinear;
+    const checkFloatFbo = (t) => {
+      if (!t.float || !gl.checkFramebufferStatus) return t;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo);
+      const st = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+      if (st === gl.FRAMEBUFFER_COMPLETE) return t;
+      // Fallback to RGBA8 on mobile drivers where RGBA16F attachment is incomplete.
+      gl.deleteTexture(t.tex);
+      gl.deleteFramebuffer(t.fbo);
+      f16 = false;
+      this.volLinear = false;
+      return color(t.w, t.h, false);
+    };
+    const bloom = checkFloatFbo(color(bw, bh, f16));
+    this._colorTarget = color;
     this.targets = {
       ao: color(aw, ah),
       aoBlur: color(aw, ah),
-      bloom: color(bw, bh, f16),
+      bloom,
       bloomB: color(bw, bh, f16),
-      bloomK1: color(Math.max(1, bw >> 1), Math.max(1, bh >> 1), f16),
-      bloomK1Up: color(Math.max(1, bw >> 1), Math.max(1, bh >> 1), f16),
-      bloomK2: color(Math.max(1, bw >> 2), Math.max(1, bh >> 2), f16),
+      bloomK1: null,
+      bloomK1Up: null,
+      bloomK2: null,
       shaft: color(bw, bh, f16),
       shaftRaw: color(bw, bh, f16), // VC7b: the haze march's jittered image, averaged into `shaft` by VOL1's depth-aware tile
       vol: color(bw, bh, this.volLinear),
       volB: color(bw, bh, this.volLinear), // VOL1: the glow and its blur, at the bloom's size (AUDIT VOL1: linear light in a float target where there is one)
     };
+    if (this.dualKawaseBloom) this._ensureKawaseTargets();
     this.targets.volOut = this.volLinear ? color(bw, bh) : this.targets.volB; // the byte image the eye, the bloom and the resolve read: the tone pass's, or the blurred tonemapped glow itself
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.bindTexture(gl.TEXTURE_2D, null);
+  }
+  _ensureKawaseTargets() {
+    const T = this.targets;
+    if (!T || T.bloomK2 || !this._colorTarget) return;
+    const bw = T.bloom.w, bh = T.bloom.h, f16 = this.volLinear;
+    T.bloomK1 = this._colorTarget(Math.max(1, bw >> 1), Math.max(1, bh >> 1), f16);
+    T.bloomK1Up = this._colorTarget(Math.max(1, bw >> 1), Math.max(1, bh >> 1), f16);
+    T.bloomK2 = this._colorTarget(Math.max(1, bw >> 2), Math.max(1, bh >> 2), f16);
   }
   _free() {
     const gl = this.gl,
       t = this.targets;
     for (const x of new Set(Object.values(t))) {
+      if (!x) continue;
       gl.deleteTexture(x.tex);
       gl.deleteFramebuffer(x.fbo);
     } // AUDIT VOL1: volOut may alias volB - once each
@@ -1890,6 +1914,8 @@ export class AirPass {
       F.aoFbo = gl.createFramebuffer();
       gl.bindFramebuffer(gl.FRAMEBUFFER, F.aoFbo);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, F.aoDepth, 0);
+      gl.drawBuffers?.([gl.NONE]);
+      gl.readBuffer?.(gl.NONE);
     }
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, F.fbo);
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, F.aoFbo);
@@ -2165,6 +2191,7 @@ export class AirPass {
     const vp = this._vp; // prepare's product - LA-POST6: rebased by a recentre since, as the records it replays were
     const quad = (prog, target) => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo);
+      if (target !== T.bloom || prog !== this._addsTo) writtenWhole(gl); // TILE-GPU: each of these draws covers its image - but the bright pass, which adds to the emitters'
       gl.viewport(0, 0, target.w, target.h);
       gl.useProgram(prog.p);
       gl.bindVertexArray(this.quadVao);
@@ -2572,6 +2599,7 @@ export class AirPass {
     gl.bindVertexArray(this.quadVao);
     const quad = (prog, target) => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo);
+      if (target !== T.bloom || prog !== this._addsTo) writtenWhole(gl); // TILE-GPU: each of these draws covers its image - but the bright pass, which adds to the emitters'
       gl.viewport(0, 0, target.w, target.h);
       gl.useProgram(prog.p);
     };
@@ -2594,7 +2622,7 @@ export class AirPass {
     // image reads the glow either way: sixteen taps a texel of a 32x32 image is 16,384 a frame, nothing to save.
     const glow = this.stats.vol ? 1 : 0,
       shafts = this.stats.shafts || this.stats.haze ? 1 : 0;
-    const PB = P.bright[glow],
+    const PB = (this._addsTo = P.bright[glow]),
       PR = P.resolve[glow][shafts];
     gl.disable(gl.BLEND);
     gl.bindVertexArray(this.quadVao);
@@ -2668,6 +2696,9 @@ export class AirPass {
       gl.uniform2f(PB.uBloomSize, T.bloom.w, T.bloom.h); // LA-AUDIT B3
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.disable(gl.BLEND);
+      if (this.dualKawaseBloom) {
+        this._ensureKawaseTargets();
+      }
       if (this.dualKawaseBloom && T.bloomK2) {
         quad(P.gauss, T.bloomK1);
         gl.bindTexture(gl.TEXTURE_2D, T.bloom.tex);
@@ -2720,6 +2751,7 @@ export class AirPass {
     }
     // 4. the frame to the canvas - RETRO1: or into the retro image, the frame's own size, which the renderer presents next
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.resolveTo?.fbo ?? null);
+    if (this.resolveTo) writtenWhole(gl); // TILE-GPU
     setFrameTarget(null);
     gl.viewport(0, 0, F.w, F.h);
     gl.useProgram(PR.p);
@@ -2767,9 +2799,11 @@ export class AirPass {
     if (!frameImg?.tex || !inputs?.eye || !puddleProxyOn() || !(this._wet[1] > WET_PROXY_GATE))
       return;
     if (!frameImg.puddleFbo) {
+      const pw = Math.max(1, frameImg.w >> 1);
+      const ph = Math.max(1, frameImg.h >> 1);
       const tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, frameImg.w, frameImg.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, pw, ph, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -2780,8 +2814,8 @@ export class AirPass {
       gl.bindTexture(gl.TEXTURE_2D, null);
       frameImg.puddle = tex;
       frameImg.puddleFbo = fbo;
-      frameImg.puddleW = frameImg.w;
-      frameImg.puddleH = frameImg.h;
+      frameImg.puddleW = pw;
+      frameImg.puddleH = ph;
     }
     const puddleProg = progs.puddle;
     gl.disable(gl.BLEND); // Resolve left blend off; keep the half-res out opaque writes
@@ -2899,6 +2933,12 @@ export class AirPass {
     if (this.glareBuf) {
       gl.deleteBuffer?.(this.glareBuf);
       this.glareBuf = null;
+    }
+    if (this.programs) {
+      for (const k of Object.values(this.programs)) {
+        if (k?.p) gl.deleteProgram?.(k.p);
+      }
+      this.programs = null;
     }
   }
 

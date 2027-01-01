@@ -176,8 +176,12 @@ const cleanList = (/** @type {any} */ l) => ({ n: word(l?.n), b: BEHAVE[l?.b] ? 
 export function cleanProfile(/** @type {any} */ p) {
   if (!p || typeof p !== 'object' || !Array.isArray(p.l) || !p.l.length) return null;
   const l = p.l.slice(0, LISTS).map(cleanList);
-  return { on: p.on === 0 || p.on === false ? 0 : 1, ...(p.row === 1 || p.row === 2 ? { row: p.row } : {}), s: Number.isInteger(p.s) && p.s >= 0 && p.s < l.length ? p.s : 0, l };
+  return { on: p.on === 0 || p.on === false ? 0 : 1, ...(p.row === 1 || p.row === 2 ? { row: p.row } : {}), s: Number.isInteger(p.s) && p.s >= 0 && p.s < l.length ? p.s : 0, l, ...planOf(p.w) };
 }
+/** Where they stand and the orders of the first rounds (battlePlan.js, which reads this file: its cleaner is told). */
+let _plan = /** @type {(w: any) => any} */ (() => null);
+export const setPlanCleaner = (/** @type {(w: any) => any} */ fn) => { _plan = fn; };
+const planOf = (/** @type {any} */ w) => { const x = w == null ? null : _plan(w); return x ? { w: x } : {}; };
 /** A list as a word to hand to a friend, and back: letters any chat keeps. */
 export const toCode = (/** @type {any} */ l) => `DU1.${btoa(encodeURIComponent(JSON.stringify([l.n, l.b, ...l.r, ...(l.q ?? [])])))}`;
 export function fromCode(/** @type {string} */ s) {

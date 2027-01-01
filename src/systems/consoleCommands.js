@@ -1086,6 +1086,20 @@ registerCommand(
 );
 
 registerCommand(
+  'appearance',
+  'Change your face, head, hair, height and build',
+  'appearance [reset]',
+  (args = []) => getDebugSceneContext()?.appearance?.(String(args[0] ?? '').toLowerCase()) ?? 'Your look can be changed only in the world.'
+);
+
+registerCommand(
+  'worldsim',
+  'The historical figures of the world: who lives, who is here, weeks lived at once, a siege or good times where you stand',
+  'worldsim <status | figures | here | bring | weeks <n> | find | siege | thrive>',
+  (args = []) => getDebugSceneContext()?.townPolitics?.('worldsim', args) ?? 'The world simulation is unavailable here (single player, in the world).'
+);
+
+registerCommand(
   'town',
   'Town politics where you stand: the town hall, who is lord, your name there, a war on it, an attack',
   'town <open | status | lord | name <n> | war | attack <soldiers> | patrol | post | general | hierarchy | soldier_xp <n> | soldier_kill [n]>',
@@ -6649,9 +6663,9 @@ registerCommand(
       if (!cur) return 'Vampirism: None (mortal).';
       const sunAverse = vamp.racialSunAverse(playerEntity);
       const inSun = playerInSunlight(now);
-      const mod = vamp.vampireStatMod(now, sunAverse);
+      const mod = vamp.vampireStatSign(now, sunAverse) * Math.round(vamp.VAMPIRE_STAT_SHARE * 100);
       const sat = vamp.isVampireSatiated(playerEntity, now);
-      return `Vampirism: ${clanNameOf(cur.clan)} | satiated=${sat} | inSunlight=${inSun} | sunAverse=${sunAverse} | statMod=${mod >= 0 ? `+${mod}` : mod}`;
+      return `Vampirism: ${clanNameOf(cur.clan)} | satiated=${sat} | inSunlight=${inSun} | sunAverse=${sunAverse} | statMod=${mod >= 0 ? `+${mod}` : mod}%`;
     }
 
     if (raw === 'feed') {

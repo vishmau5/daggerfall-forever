@@ -51,6 +51,7 @@ export const HUD_PIECES = Object.freeze(
     { id: 'magicka', sel: '.hud .hud-bars .hud-magicka', name: 'Magicka bar', edit: 'split', len: '--hml-b' },
     { id: 'health', sel: '.hud .hud-bars .hud-health', name: 'Health bar', edit: 'split', len: '--hml-b' },
     { id: 'fatigue', sel: '.hud .hud-bars .hud-fatigue', name: 'Fatigue bar', edit: 'split', len: '--hml-b' },
+    { id: 'heard', sel: '.hud .hud-bars .hud-heard', name: 'Sound bar', edit: 'split', len: '--hml-b' },
     {
       id: 'renown',
       sel: '.hud .hud-renown',
@@ -227,7 +228,7 @@ ${MOVED} { translate: var(--hmx, 0px) var(--hmy, 0px); scale: var(--hms, 1); }
 .hud-quick[data-hm-off]:not([data-hm-edit]) .hud-temp[data-hm]:not([data-hm-off]) { visibility: visible !important; }   /* UI-CALM: the plate's outer piece is the quick block */
 /* LENGTH (only once a piece's length is changed - the sheet's own widths, small-screen ones too, stand until then) */
 .hud .hud-bars[data-hm-len] .hud-vital .hud-track, .hud .hud-bars .hud-vital[data-hm-len] .hud-track {
-  width: calc(min(190px, 23vw) * var(--hml-g, 1) * var(--hml-b, 1)) !important; }
+  width: calc(max(74px, 10vw / var(--hud-scale, 1)) * var(--hml-g, 1) * var(--hml-b, 1)) !important; }
 .hud .hud-foe[data-hm-len] .hud-foetrack { width: calc(min(280px, 40vw) * var(--hml, 1)) !important; }
 .hud .hud-foe[data-hm-len] .hud-foeblade { width: calc(min(360px, 54vw) * var(--hml, 1)) !important; }
 .hud .hud-breath[data-hm-len] .hud-track { width: calc(min(140px, 18vw) * var(--hml, 1)) !important; }

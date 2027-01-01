@@ -13,7 +13,7 @@ import { createCreatorBar } from '../../ui/creatorBar.js';
 import { SQUAD_SLOTS } from '../squad/squadLaw.js';
 
 export const CREW_KEY = 'made:', FOLK_KEY = 'madefolk:';
-export const isMadeKey = (/** @type {any} */ k) => typeof k === 'string' && (k.startsWith(CREW_KEY) || k.startsWith(FOLK_KEY));
+export const isMadeKey = (/** @type {any} */ k) => typeof k === 'string' && (k.startsWith(CREW_KEY) || k.startsWith(FOLK_KEY) || k.startsWith('madekit:'));
 /** Who may be made: every human class, and the creatures that walk on land, each from the level its kind is met at. */
 export const CLASSES = Object.freeze([M.Warrior, M.Knight, M.Barbarian, M.Archer, M.Ranger, M.Monk, M.Rogue, M.Thief, M.Burglar, M.Acrobat, M.Assassin, M.Nightblade, M.Bard, M.Spellsword, M.Battlemage, M.Mage, M.Sorcerer, M.Healer]);
 export const BEASTS = Object.freeze([M.Rat, M.GrizzlyBear, M.SabertoothTiger, M.Spider, M.GiantScorpion, M.Orc, M.Centaur, M.SkeletalWarrior, M.Zombie, M.Mummy, M.OrcSergeant, M.OrcShaman, M.Giant, M.Gargoyle, M.FleshAtronach, M.IronAtronach, M.FireAtronach, M.IceAtronach]);
@@ -42,7 +42,7 @@ export function createCreatorDesk(o) {
   const nameThing = (/** @type {any} */ p) => p.name ?? cat.nameOf(p) ?? (p.m != null ? t('dff.make.piece', 'Piece {id}', { id: p.m }) : t('dff.make.picture', 'Picture'));
   const say = (/** @type {string} */ text) => { if (win && !win.done) win.say(text); else o.say(text); };
   const close = () => { const w = win; win = null; w?.close?.(); };
-  const outside = () => { if (o.outside() && world()) return true; say(t('dff.make.outside', 'Go outside first. In your own house the home decorator does this.')); return false; };
+  const outside = () => { if (o.outside() && world()) return true; say(t('dff.make.outside', 'Go outside first. In here, the Build page edits the room.')); return false; };
   const changed = () => { L.touched(); tellIn = 1.2; };
 
   // ---- the hand
@@ -93,6 +93,7 @@ export function createCreatorDesk(o) {
 
   // ---- the people's talk
   function pressed(/** @type {any} */ p, /** @type {boolean} */ mine, /** @type {boolean} */ editing) {
+    if (!mine && (p.kit || p.kitDoor)) { o.kit?.pressed(p); return; }   // THE CREATION KIT: a mod's own people and doors
     if (p.name == null || (editing && mine)) { open(p.name != null ? 'folk' : 'here', `x${p.i}`); return; }
     talk(p, mine);
   }
@@ -165,7 +166,17 @@ export function createCreatorDesk(o) {
   function pickClass(/** @type {any} */ p) { win?.ask([t('dff.make.whichClass', 'What are they?')], classes().map((c) => [nameOfClass(c), () => { p.c = c; }])); }
   const rename = (/** @type {any} */ p) => { p.name = o.randomName(seed(), p.g === 1) || p.name; };
 
+  /** EDIT A ROOM: inside a building the Creator hands the player the home decorator's tools (scenes/worldModes.js). */
+  function roomView() {
+    const r = o.room?.();
+    if (!r) return null;
+    return [{ type: 'text', wide: true, lines: [t('dff.room.help', 'Furnish this building as you like: place furniture, lights and people, take out what stands here, and move or turn what you placed. It costs nothing and stays in your save.')] },
+      { type: 'acts', wide: true, items: [act(r.on ? t('dff.room.more', 'Open the decorator') : t('dff.room.edit', 'Edit this room'), () => { close(); later(() => o.editRoom(true)); }, 'main'),
+        ...(r.on ? [act(t('dff.room.stop', 'Stop editing'), () => { o.editRoom(false); say(t('dff.room.kept', 'The room stays as you made it.')); })] : [])] }];
+  }
   function buildView() {
+    const room = roomView();
+    if (room) return room;
     if (!cat.read(refresh)) return [{ type: 'text', wide: true, lines: [t('dff.make.reading', 'Reading every building and piece in your game files: {n}%', { n: Math.round(cat.share() * 100) })] }];
     const groups = cat.groups(), g = groups.find((/** @type {any} */ x) => x.id === kind);
     if (g) return [
@@ -250,8 +261,10 @@ export function createCreatorDesk(o) {
   function designView() {
     const near = o.outside() && world() ? world().nearby(400).filter((/** @type {any} */ x) => !x.person) : [];
     const save = (/** @type {number} */ r) => { const ps = near.filter((/** @type {any} */ x) => x.d <= r).map((/** @type {any} */ x) => x.p); if (W().designs.length >= L.DESIGNS_MAX) { say(t('dff.make.designsFull', 'You can keep {n} designs. Remove one first.', { n: L.DESIGNS_MAX })); return; } if (ps.length > L.DESIGN_PARTS) { say(t('dff.make.designBig', 'A design holds {n} pieces. Try a smaller circle.', { n: L.DESIGN_PARTS })); return; } const d = L.designOf(t('dff.make.designName', 'Design {n}', { n: W().designs.length + 1 }), ps); if (d) { W().designs.push(d); changed(); say(t('dff.make.designKept', 'Kept as "{name}".', { name: d.name })); } };
+    const within2 = (/** @type {number} */ r) => near.filter((/** @type {any} */ x) => x.d <= r).map((/** @type {any} */ x) => x.p);
     const within = (/** @type {number} */ r) => near.filter((/** @type {any} */ x) => x.d <= r).length;
     return [
+      ...(o.kit?.blocks?.({ act, say, near: within2, drop: (/** @type {any[]} */ ps) => { L.remember(); for (const p of ps) L.dropThing(p.i); changed(); } }) ?? []),   // THE CREATION KIT: a mod's own places, set out here
       { type: 'text', wide: true, lines: [t('dff.make.designHelp', 'Keep what you built as one design, then place the whole of it again anywhere.')] },
       ...(within(60) ? [{ type: 'acts', wide: true, h: t('dff.make.designSave', 'Keep what stands around me'), items: [10, 25, 60].filter((r) => within(r)).map((r) => act(t('dff.make.within', 'Within {r} m ({n} pieces)', { r, n: within(r) }), () => save(r))) }] : []),
       ...W().designs.map((/** @type {any} */ d) => ({ type: 'group', items: [{ type: 'fields', items: [field(t('dff.make.pieces', '{n} pieces', { n: d.parts.length }), d, 'name')] }, { type: 'acts', items: [act(t('dff.make.place', 'Place'), () => begin({ design: d, name: d.name }), 'main'), act(t('dff.make.remove', 'Remove'), () => { W().designs.splice(W().designs.indexOf(d), 1); changed(); }, 'danger')] }] }))];
@@ -286,6 +299,7 @@ export function createCreatorDesk(o) {
     follow: (/** @type {any} */ m, /** @type {any} */ _r, /** @type {number} */ _i, /** @type {any} */ go) => (m.made?.st === 'wait' ? null : go),
     /** A press on a body of mine: a follower, or a made fighter. */
     pressBody(/** @type {any} */ key) {
+      if (String(key).startsWith('madekit:')) return o.kit?.pressBody(key) ?? false;   // THE CREATION KIT
       const id = Number(String(key).split(':')[1]), c = String(key).startsWith(CREW_KEY) ? L.followerOf(id) : null, p = c ? null : L.personOf(id);
       if (c) followerMenu(c); else if (p) pressed(p, true, !!world()?.editing);
       return !!(c || p);

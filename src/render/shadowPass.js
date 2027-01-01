@@ -2006,6 +2006,7 @@ export class ShadowPass {
       for (let c = 0; c < SHADOW_CASCADES.length; c++) {
         // EL8: the far cascade every other frame (its map keeps its matrix until it is drawn again); a cascade never drawn is drawn now
         if (c === last && this._sunDrawn[c] && !SHADOW_TUNING.steady && this.frameNo % SHADOW_FAR_CASCADE_EVERY !== 0) continue;
+        if (c > 0 && globalThis.__dffRelief > 1 && this._sunDrawn[c] && !SHADOW_TUNING.steady && this.frameNo % (c === last ? 6 : 2) !== (c === last ? 0 : 1)) continue;   // BALANCED-30: the street's map every other frame, the town's every sixth, never both at once
         this.sunVP[c].set(this._sunVPNew[c]);
         gl.bindFramebuffer(gl.FRAMEBUFFER, this.sunFbos[c]);
         gl.viewport(0, 0, SHADOW_SUN_SIZE, SHADOW_SUN_SIZE);
@@ -2976,6 +2977,13 @@ export class ShadowPass {
     if (this.cacheTex) { gl.deleteTexture?.(this.cacheTex); this.cacheTex = null; }
     if (this.loTex) { gl.deleteTexture?.(this.loTex); this.loTex = null; }
     if (this._copyVao) { gl.deleteVertexArray?.(this._copyVao); this._copyVao = null; }
+    if (this._copyProg) { gl.deleteProgram?.(this._copyProg); this._copyProg = null; }
+    if (this.programs) {
+      for (const prog of Object.values(this.programs)) {
+        if (prog?.p) gl.deleteProgram?.(prog.p);
+      }
+      this.programs = null;
+    }
   }
 
 }

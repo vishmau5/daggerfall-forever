@@ -23,7 +23,7 @@ const bounty = world.slice(world.indexOf('  const _standBountyPack ='), world.in
 
 export function worldStand({collider, feet, inRock=(x,y,z)=>collider.insideSolid([x,y+0.5,z]), inBuilding=()=>false, random=()=>0.5}) {
   const spawned=[];
-  const deps={collider, player:{feetAt:()=>feet}, bountyFarms:{inBuilding}, _inRock:inRock,
+  const deps={collider, player:{feetAt:()=>feet}, bountyFarms:{inBuilding}, bountyForts:null, _inRock:inRock,
     cam:{yaw:0}, fieldOfView:()=>Math.PI/2, campAnchorSpot, LOOSE_FOE_PLACE_ATTEMPTS,
     _inAnyLocationRect:()=>false, _nearRoad:()=>false, _overDeepWater:()=>false,
     CAMP_ROAD_CLEAR_M, PACK_SPACING, PACK_ALERT_RADIUS, CAMP_SIGHT_RADIUS,
@@ -111,7 +111,7 @@ test('bounty rock: trail spot retries solid obstructions and refuses an entirely
   const trail=world.slice(world.indexOf('  const _bountyTrailSpot ='),world.indexOf('  const _standBountyPack ='));
   let tries=0,allow=3;
   const dep={state:{pixelTranslation:()=>[100,0,200]},farmSpotLocal:(_id,k)=>[k*10,20],collider:new Collider(()=>0),
-    _inAnyLocationRect:()=>false,_nearRoad:()=>false,_overDeepWater:()=>false,bountyFarms:{occupied:()=>false},
+    _inAnyLocationRect:()=>false,_nearRoad:()=>false,_overDeepWater:()=>false,bountyFarms:{occupied:()=>false}, bountyForts:null,
     _inRock:()=>++tries<=allow};
   const pick=new Function(...Object.keys(dep),`${trail}\nreturn _bountyTrailSpot;`)(...Object.values(dep));
   assert.deepEqual(pick('hunt',1,1),[130,0,220]);

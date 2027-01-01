@@ -2172,7 +2172,10 @@ copyTree('src/systems/gear');
     "  placements(picks, averages) {",
     "  placements(picks, averages, ctx = {}) {   // KIT89: ctx.natureArchive for an RMB block's scenery",
     'wod04c: placements ctx');
-  edit(W, "if (obj.type === 5) { if (pick.ll) llExpandRmb(",
+  edit(W, [
+      "if (obj.type === 5) { if (pick.ll) llExpandRmb(",
+      "if (pick.ll) llExpandRmb(ctx.rmbBlock?.(obj.name),",
+    ],
     "      for (const { obj, pos } of placeObjects(pick, averages[i], validateValue)) {\n",
     "      for (const { obj, pos } of placeObjects(pick, averages[i], validateValue)) {\n        if (obj.type === 5) { if (pick.ll) llExpandRmb(this.rmbBlock?.(obj.name), obj, pos, i, out, ctx.natureArchive ?? 504, { layoutRmbBlock, collectBlockFlats, objectMatrix, multiply: mat4Multiply }); continue; }   // KIT89\n",
     'wod04c: expand rmb');

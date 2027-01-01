@@ -253,7 +253,7 @@ export function createCreatorHost({ host, camera, renderer, getTexture, uploadRe
   }
 
   const world = {
-    tick, draw,
+    tick, draw, own: toOwn, scene: sceneOf,
     batches: () => { const out = []; for (const s of stood.values()) if (s.batch) out.push(s.batch); for (const b of hand?.batches ?? []) if (b) out.push(b.batch); return out; },
     lights() {
       const feet = camera?.()?.feet;

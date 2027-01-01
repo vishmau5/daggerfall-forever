@@ -35,6 +35,9 @@ import { showFollowUp } from '../ui/hitNumbers.js';
 import { activeLootForRenderer } from './droppedLoot.js';
 import { activeHitEffectsForRenderer } from './hitEffects.js';
 import { bloodHit } from '../combat/blood/bloodDecals.js';
+import { armsOn, isArms } from '../systems/alchemy/alchemyArms.js';
+import { createAlchemyBursts } from './alchemyBurst.js';
+import { perkAlchemy } from '../systems/perks/perkRegistry.js';
 
 /** Dedicated pseudo-archive for in-flight thrown item sprites (past PI_ICON_ARCHIVE 38161). */
 export const THROW_ICON_ARCHIVE = 38162;
@@ -185,6 +188,22 @@ export function createThrownItemsHost({
     return out;
   }
 
+  /** Whoever a flask catches knows who threw it. */
+  function provoke(foe) {
+    if (foe.ai && foe.ai.isHostile === false) makeEnemiesHostile?.();
+    foe.ai?.makeEnemyHostileToAttacker?.(entity, camera?.()?.feet ?? null);
+  }
+  /** ALCHEMY ARMS: flasks and bombs, what they do and what they leave (scenes/alchemyBurst.js). */
+  const bursts = createAlchemyBursts({
+    entity, audio, fx: fxPool, collider: () => collider?.() ?? null, camera: () => camera?.() ?? null, rolls, say: (s) => say?.(s),
+    inReach: collectSplashTargets, sinksOf: buildFoeSinks, provoke, igniteFoe,
+  });
+  /** ALCHEMY ARMS: a poison thrown in the player's own world does half as much again, and what the perks add to a flask. */
+  const keen = (effects) => {
+    const k = armsOn() ? 1.5 * (1 + perkAlchemy(entity, 'flask') / 100) : 1;
+    return k === 1 ? effects : effects.map((e) => (e.type === 4 || e.type === 1 ? { ...e, magnitudeBaseLow: Math.round(e.magnitudeBaseLow * k), magnitudeBaseHigh: Math.round(e.magnitudeBaseHigh * k) } : e));
+  };
+
   /** Build a complete effect sink bag for `foe` (with safe defaults when host sinks omit a method). */
   function buildFoeSinks(foe, element = null) {
     const target = foe.entity;
@@ -283,7 +302,7 @@ export function createThrownItemsHost({
       const sinks = buildFoeSinks(foe, 2);
       const spellPayload = {
         name: bottle.bundle.name || itemLongName(p.item),
-        effects: bottle.bundle.effects,
+        effects: keen(bottle.bundle.effects),
         element: 2, // ElementTypes.Poison -> EFFECT_FLAGS.Poison
         rangeType: 1, // Touch/SingleTarget saving throw
         bundleType: 'poison',
@@ -303,6 +322,11 @@ export function createThrownItemsHost({
 
   /** Shatter a fragile bottle on impact (NPC, enemy, wall, tree, rock, or ground) with splash effects. */
   function shatterProjectile(p, point, foe = null) {
+    if (isArms(p.item) && armsOn()) {
+      retire(p);   // first: what it does may end the one who threw it
+      bursts.breakItem(p.item, [point[0], point[1], point[2]], foe, itemLongName(p.item));
+      return;
+    }
     const isBeneficial = p.profile.bottleKind === 'beneficial';
     const isToxic = p.profile.bottleKind === 'toxic';
     audio?.play3d?.(SOUND.SplashLarge, point, 0.9, { maxDistance: 20, pitch: isToxic ? 1.05 : 1.25 });
@@ -594,6 +618,7 @@ export function createThrownItemsHost({
   }
 
   function tick(dt) {
+    bursts.tick(Math.max(0, Math.min(0.25, dt)));
     if (!projectiles.length) return;
     const clampedDt = Math.max(0, Math.min(0.25, dt));
     _time += clampedDt;
@@ -617,6 +642,7 @@ export function createThrownItemsHost({
   }
 
   function offsetAll(offset) {
+    bursts.offsetAll(offset);
     if (!projectiles.length) return;
     const [dx, dy, dz] = offset;
     for (let i = 0; i < projectiles.length; i++) {
@@ -629,6 +655,7 @@ export function createThrownItemsHost({
   }
 
   function destroyAll() {
+    bursts.clear();
     for (const p of [...projectiles]) {
       // If transitioning scenes mid-flight, safely drop or return durable items instead of vanishing them
       if (!p.profile?.fragile && Array.isArray(entity?.items)) {

@@ -30,6 +30,7 @@ import { mapPixelWorldOrigin } from '../../../src/systems/travel/travelPaths.js'
 import { rectOf } from '../../../src/systems/travel/travelAutopilot.js';
 import { dragonFlightPlan } from '../../../src/systems/dragon/dragonJourney.js';
 import { TravelControlUI } from '../../../src/ui/travel/travelControlUI.js';
+import { travelWaterOf } from '../../../src/world/water/travelWater.js';
 import { planRoute, routeLegs, routeGround, joinPoint, routeDrawPoints, roadShare, crossesWater, dryLine, TV_MOUNTAIN_CLIMATE } from '../../../src/systems/travel/travelRoute.js';
 import { planJourney } from '../../../src/systems/travel/planSlices.js';   // PLAN-SLICES
 import { tvMooredDry, tvSeaAsk } from '../../../src/systems/travel/seaAsk.js';   // PLAN-SLICES: out of the host
@@ -186,6 +187,7 @@ function host({ firstPerson = true, roads = true, enhanced = true } = {}) {
     state: { worldCoords: (p) => ({ x: p[0], z: p[2] }) }, player: { get pos() { return [h.me.x, 10, h.me.z]; } },
     playerTravelPixel: () => worldCoordToMapPixel(h.me.x, h.me.z),
     terrainGen: { roads: () => NET }, maps: { getClimateIndex: climateAt }, woods: { getHeightMapValue: heightAt }, WATER_BYTE, wod: null, _locationToBuild: () => null,
+    travelWaterOf,   // PIN MOVED (PERF #1909): the map's water is world/water/travelWater.js's, the sea lanes' worker's too
     planRoute, routeGround, routeLegs, joinPoint, routeDrawPoints, roadShare, crossesWater, dryLine, TV_MOUNTAIN_CLIMATE, travelTripLine,
     travelPathUsesRoads, TRAVEL_PATH_TEXT,   // OW-PATH (main's Roads / Free switch on the Overworld's bar): the route asks it
     freePull,   // PIN MOVED (GRANT3, HOST-SPLIT): tvFreePull's pull is systems/travel/freePull.js
@@ -362,13 +364,20 @@ test('TO-ROADS, both switches both ways (the host\'s own doors over the real set
   _resetModSettings();
 });
 
-test('TO-ROADS, THE ONE CONSTRUCTION SEAM, swept in the source: the planner is asked in the Overworld\'s own three functions and nowhere else in the host, the leg walker begun by its two journeys alone, the map\'s fork plans nothing of its own; and the view\'s own doors ask who OWNS the journey, never whether it is routed', () => {
+test('TO-ROADS, THE ONE CONSTRUCTION SEAM, swept in the source: the planner is asked in the Overworld\'s own three functions and nowhere else in the host, the leg walker begun by its two journeys and the mini-dungeon\'s turn aside alone, the map\'s fork plans nothing of its own; and the view\'s own doors ask who OWNS the journey, never whether it is routed', () => {
   const spans = ['travelViewRouteTo', 'travelViewWalkTo', 'tvSeaNoWay'].map((n) => { const s = fnSource(n), a = WORLD.indexOf(s); return [n, a, a + s.length]; });
   const homeOf = (i) => spans.find(([, a, b]) => i >= a && i < b)?.[0] ?? null;
   const plans = [...WORLD.matchAll(/\bplanRoute\(/g)].map((m) => homeOf(m.index));
   assert.ok(plans.length >= 5, 'the planner\'s calls read');
   assert.deepEqual(plans.filter((n) => n === null), [], 'no second planner: every route the host plans is the Overworld\'s');
-  assert.deepEqual([...WORLD.matchAll(/\.beginTravelAlongRoute\(|\.beginTravelToPoint\(/g)].map((m) => homeOf(m.index)), ['travelViewRouteTo', 'travelViewWalkTo'], 'no second leg walker');
+  // PIN MOVED (MINI-DUNGEONS, DFF_Changes.md section 8, the 250 m first-person travel interrupt): "Head to the interesting
+  // spot" walks straight to a place already in sight and keeps the journey to resume - one leg, no route, by the plain walk
+  const walks = [...WORLD.matchAll(/\.beginTravelAlongRoute\(|\.beginTravelToPoint\(/g)];
+  const aside = walks.filter((m) => homeOf(m.index) === null);
+  assert.deepEqual(walks.map((m) => homeOf(m.index)).filter(Boolean), ['travelViewRouteTo', 'travelViewWalkTo'], 'no second leg walker');
+  assert.equal(aside.length, 1, 'the mini-dungeon\'s turn aside, and no other');
+  assert.match(WORLD.slice(aside[0].index - 700, aside[0].index), /miniDungeons\.travelInterrupt\.go[\s\S]*state\.worldCoords\(mdHit\.approachPos\)/, 'asked by the prompt\'s third answer');
+  assert.match(WORLD.slice(aside[0].index, aside[0].index + 500), /^\.beginTravelToPoint\([\s\S]*preserveResume: true/, 'the journey it left is kept');
   assert.match(fnSource('beginAcceleratedTravel'), /\n\s*if \(tvRoutesJourneys\(\)\) \{\n[\s\S]*?\n\s*return summary \? travelViewRouteTo\(summary, \{ roads: tvMapForcesRoads\(\) \}\) : false;[^\n]*\n[\s\S]*?\n\s*return travelViewWalkTo\(at, pick\.pixel, \{ roads: tvMapForcesRoads\(\) \}\);\n\s*\}\n/, 'the fork hands a place to travelViewRouteTo and a spot to travelViewWalkTo');
   for (const [what, src] of [['tvJourneyUp', fnSource('tvJourneyUp')], ['the view\'s onLower', ON_LOWER], ['travelViewGovern', fnSource('travelViewGovern')]]) {
     assert.ok(src.includes('tvOwnsJourneys()') && !src.includes('tvRoutesJourneys'), `${what} asks who owns the journey: a first-person route walks with the view left down`);

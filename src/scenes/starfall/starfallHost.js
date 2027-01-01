@@ -1407,7 +1407,9 @@ export function createStarfallHost(host) {
             });
           } else warmScan();
         }
-        if (!keeps) { if (st.active) coastStar(st.active, dtMs, classicMin); }
+        if (!keeps) {
+          if (st.active) coastStar(st.active, dtMs, classicMin);
+        }
         else if (!clockStep(st, dtMs, classicMin, px, !!host.isIndoors?.())) tellStar(false);
       } else if (!starfallStands(t)) {
         this.destroyAll();

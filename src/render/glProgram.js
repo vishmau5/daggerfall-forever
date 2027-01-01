@@ -44,6 +44,32 @@ export function parallelCompile(gl) {
   return PARALLEL.get(gl);
 }
 
+/** FENCED (Daggerfall Ultimate): WHERE THE DRIVER CANNOT SAY ITSELF. Chrome on some phones (the Adreno 830's among them) has no
+ *  KHR_parallel_shader_compile, and every program there was left to the moment it was first drawn - a hitch each, in play. A fence
+ *  put in behind the link answers as well: the chip's queue passes it once the link before it is done, and asking it waits on nothing.
+ *  A fence that has not come in this long is taken as come. */
+const FENCE_MOST_MS = 4000;
+const UNSIGNALED = 0x9118; // the one answer that is waited on: anything else (an error, a lost context) is the end of the asking
+/** Whether a program's end can be asked at all, one way or the other. */
+export const canAskDone = (gl) => !!parallelCompile(gl) || (typeof gl?.fenceSync === 'function' && typeof gl.getSyncParameter === 'function');
+function fence(gl, s) {
+  if (parallelCompile(gl) || !canAskDone(gl)) return s;
+  s.sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  s.since = clock();
+  gl.flush?.();
+  return s;
+}
+/** Whether a started program is done - asked, never waited for. @param {any} gl @param {any} s */
+function isDone(gl, s) {
+  const ext = parallelCompile(gl);
+  if (ext) return gl.getProgramParameter(s.prog, ext.COMPLETION_STATUS_KHR) === true;
+  if (!s.sync) return true;
+  if (gl.getSyncParameter(s.sync, gl.SYNC_STATUS) === UNSIGNALED && clock() - s.since < FENCE_MOST_MS) return false;
+  gl.deleteSync?.(s.sync);
+  s.sync = null;
+  return true;
+}
+
 /** The program for the sources, compiling and linking - nothing read back. */
 function link(gl, vsSrc, fsSrc) {
   const prog = gl.createProgram();
@@ -73,18 +99,15 @@ export function startPrograms(gl, pairs) {
   const startAll = () =>
     keyed.map(([k, vs, fs]) => {
       let s = started.get(k);
-      if (!s) started.set(k, (s = link(gl, vs, fs)));
+      if (!s) started.set(k, (s = fence(gl, link(gl, vs, fs))));
       else if (!s.prog) s.wanted = true; // COMPILE-QUEUE: a queued pair waits its turn, at the front
-      return s.prog;
+      return s;
     });
   startAll();
-  const ext = parallelCompile(gl);
   let done = false;
   return () => {
-    if (done || !ext || gl.isContextLost?.()) return (done = true);
-    return (done = startAll().every(
-      (p) => p !== null && gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR) === true,
-    ));
+    if (done || !canAskDone(gl) || gl.isContextLost?.()) return (done = true);
+    return (done = startAll().every((s) => !!s.prog && isDone(gl, s)));
   };
 }
 
@@ -92,11 +115,11 @@ export function startPrograms(gl, pairs) {
  *  (asked after each `wait`), so a build that reads a link waits behind one of them at most, never the whole list.
  *  Every pair is queued at once: a door that asks for one first brings it to the front, a build that wants one first
  *  takes it, and a pair a build took is never started. Resolves when the last is done, or the context is lost; at once
- *  where the context cannot say (no KHR_parallel_shader_compile), queuing nothing.
+ *  where the context cannot say (neither KHR_parallel_shader_compile nor a fence), queuing nothing.
  *  @param {any} gl @param {ReadonlyArray<readonly [string, string]>} pairs @param {() => Promise<unknown>} wait */
 export async function startProgramsInTurn(gl, pairs, wait) {
-  const ext = parallelCompile(gl);
-  if (!ext) return;
+  if (!canAskDone(gl)) return;
+  const rest = parallelCompile(gl) ? 0 : 4; // FENCED: the chip compiles between the frames here, so a few go by after each
   let started = STARTED.get(gl);
   if (!started) STARTED.set(gl, (started = new Map()));
   const keyed = pairs.map(([vs, fs]) => [`${vs}\0${fs}`, vs, fs]);
@@ -106,14 +129,15 @@ export async function startProgramsInTurn(gl, pairs, wait) {
   try {
     for (let next = turn(); next && !gl.isContextLost?.(); next = turn()) {
       const [k, vs, fs] = next,
-        s = link(gl, vs, fs);
+        s = fence(gl, link(gl, vs, fs));
       started.set(k, s);
       while (
         started.get(k) === s &&
         !gl.isContextLost?.() &&
-        gl.getProgramParameter(s.prog, ext.COMPLETION_STATUS_KHR) !== true
+        !isDone(gl, s)
       )
         await wait();
+      for (let i = 0; i < rest && !gl.isContextLost?.(); i++) await wait();
     }
   } finally {
     for (const [k] of keyed) if (started.get(k)?.prog === null) started.delete(k); // a queue that ends early strands no pair: its door starts it
@@ -125,12 +149,11 @@ export async function startProgramsInTurn(gl, pairs, wait) {
  *  A pair taken or never started counts as done; true at once where the context cannot say.
  *  @param {any} gl @param {ReadonlyArray<readonly [string, string]>} pairs @returns {boolean} */
 export function startedDone(gl, pairs) {
-  const ext = parallelCompile(gl),
-    started = STARTED.get(gl);
-  if (!ext || !started || gl.isContextLost?.()) return true;
+  const started = STARTED.get(gl);
+  if (!canAskDone(gl) || !started || gl.isContextLost?.()) return true;
   return pairs.every(([vs, fs]) => {
-    const prog = started.get(`${vs}\0${fs}`)?.prog;
-    return !prog || gl.getProgramParameter(prog, ext.COMPLETION_STATUS_KHR) === true;
+    const s = started.get(`${vs}\0${fs}`);
+    return !s?.prog || isDone(gl, s);
   });
 }
 
@@ -212,6 +235,7 @@ export function buildProgram(gl, vsSrc, fsSrc, label = '') {
   const started = STARTED.get(gl);
   const took = started?.get(key);
   if (took) started.delete(key);
+  if (took?.sync) { gl.deleteSync?.(took.sync); took.sync = null; }
   takenOf(gl).add(key);
   const { prog, vs, fs } = took?.prog ? took : link(gl, vsSrc, fsSrc); // COMPILE-QUEUE: a queued pair is compiled here, out of its turn
   let fault = /** @type {string|null} */ (null);

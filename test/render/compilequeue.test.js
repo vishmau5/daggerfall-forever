@@ -153,8 +153,9 @@ test('COMPILE-QUEUE a queue that ends early - its wait failed - strands no pair:
   assert.equal(ready(), true);
 });
 
-test('COMPILE-QUEUE without KHR_parallel_shader_compile nothing is queued: a door starts its pair at once and is answered done, a build compiles as it always did', async () => {
+test('COMPILE-QUEUE where the context can say neither way (PIN MOVED, FENCED: no KHR_parallel_shader_compile and no fences) nothing is queued: a door starts its pair at once and is answered done, a build compiles as it always did', async () => {
   const f = fakeGl({ parallel: false }), q = turner();
+  f.gl.fenceSync = null;
   await startProgramsInTurn(f.gl, PAIRS, q.wait);
   assert.deepEqual(f.made(), [], 'nothing queued, nothing started');
   assert.equal(q.turns.length, 0);

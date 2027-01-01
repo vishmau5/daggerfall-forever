@@ -2961,7 +2961,7 @@ codex.setHint.oath,"Putoaa Ihmislinnakkeista, Rauniolinnoista ja ritareilta (Tas
 codex.setHint.orcsbane,"Putoaa Örkkilinnoituksista ja eliittiörkeiltä (Taso 12+)."
 codex.setHint.panoply,"Putoaa Tulivuoriluolista ja Häväistyistä temppeleistä tai ostettavissa noitapiireistä."
 codex.setHint.ruhn,"Putoaa Tulivuoriluolista, Häväistyistä temppeleistä sekä daedroilta ja korkeilta epäkuolleilta (Taso 12+)."
-codex.setHint.starspun,"Putoaa Noitapiireistä tai kudotaan Tähdenlentolasista Sigilinvälittäjillä (Taso 12+)."
+codex.setHint.starspun,"Putoaa pudonneista tähdistä, Noitapiireistä tai kudotaan Tähdenlentolasista Sigilinvälittäjillä (Taso 12+)."
 codex.setHint.thieftaker,"Putoaa Vankiloista, Barbaarilinnoista sekä roistoilta ja salamurhaajilta (Taso 12+)."
 codex.setHint.wyrd,"Putoaa Noitapiireistä tai kudotaan Tähdenlentolasista Sigilinvälittäjillä (Taso 12+)."
 coll.acct.busy,"Kysytään tililtäsi…"
@@ -4447,11 +4447,11 @@ features.npcMarks.note,"Kun ”Morrowind People” on päällä, pieni kuvake ke
 features.npcMarks.title,"Merkit Morrowind-hahmojen yllä"
 features.offlineFirmament.note,"Ottaa käyttöön Taivaankannen passiivisten tähdistöjen puun ja Maineen edistymisen offline-tilassa pelattaessa."
 features.offlineFirmament.title,"Taivaankansi (Offline)"
-features.offlineHousing.note,"Osta ja myy koteja suoraan ulko-ovelta kaikissa kaupungeissa ja kylissä kuten Daggerfall Ultimatessa (myös Project Legacy -perheet asuvat niissä). Pois palauttaa perinteisen pankkiasumisen."
+features.offlineHousing.note,Osta ja myy koteja suoraan ulko-ovelta kaikissa kaupungeissa ja kylissä kuten Daggerfall Ultimatessa. Pois palauttaa perinteisen pankkiasumisen.
 features.offlineHousing.title,"Pelaajan asunnot (Offline)"
 features.offlineProfessions.note,"Ottaa käyttöön keräilykohteet (kaivostoiminta, yrtit, puunhakkuu, metsästys, kalastus) ja valmistusammatit offline-tilassa."
 features.offlineProfessions.title,"Ammatit ja keräily (Offline)"
-features.offlineRespawn.note,"Kun kuolet yksinpelissä, heräät lähimmässä turvallisessa paikassa (temppeli, kaupunki, hautausmaa tai tyrmän sisäänkäynti) puolella terveydellä ja menetät kymmenesosan kullastasi pelin päättymisen sijaan."
+features.offlineRespawn.note,"Kun kuolet yksinpelissä, heräät lähimmässä turvallisessa paikassa puolella terveydellä ja menetät kymmenesosan kullastasi pelin päättymisen sijaan."
 features.offlineRespawn.title,"Online-tyylinen uudelleensyntymä"
 features.offlineStarfall.frequent,"Frequent"
 features.offlineStarfall.normal,"Normal"
@@ -6149,7 +6149,7 @@ living.event.EVT_WITCH_HUNT_SIEGE.name,"Inquisition Siege of Witch Coven"
 living.event.joinedF1,"You sided with [{f1}]! Defend the order!"
 living.event.joinedF2,"You sided with [{f2}]! Overthrow the guards!"
 living.event.joinedRebels,"You joined the Insurgents! Overthrow the guards!"
-living.event.joinedWatch,"You joined the City Watch! Defend the town against the rebels!"
+living.event.joinedWatch,Liityit kaupunginvartioon! Puolusta kaupunkia kapinallisilta!
 living.event.neutral,"You chose not to intervene. The skirmish runs its course."
 living.event.peaceResolved,"Kiista osapuolten [{f1}] ja [{f2}] välillä on ratkaistu rauhanomaisesti. Molemmat osapuolet laskevat aseensa."
 living.event.resolvedHeader,"TAPAHTUMA SUORITETTU: {name}"
@@ -6245,7 +6245,7 @@ living.merchant.buy,"[Osta] Tarkastele tavaroita ja osta tarvikkeita"
 living.merchant.sell,"[Myy] Myy saaliita kultakolikoista"
 living.naval.battleNotice,"A naval skirmish rages between patrol ships and pirates!"
 living.naval.choiceLaw,"Tue Kruunun laivastoa! (+Alueellinen maine, taistele merirosvoja vastaan)"
-living.naval.choiceNeutral,"Remain neutral and observe."
+living.naval.choiceNeutral,Pysy puolueettomana ja tarkkaile. (Ei puuttumista)
 living.naval.choicePirates,"Liity merirosvoihin! (+Merirosvo liittolainen, -Alueellinen maine)"
 living.naval.scavenged,"You salvage {gold}g worth of floating cargo from the naval wreckage."
 living.nemesis.approach,"A grim hunter confronts you, holding a contract with your name."
@@ -6362,7 +6362,7 @@ living.roadAdv.replaceConfirm,"Vahvista: korvaa {oldName} kumppanilla {newName} 
 living.roadAdv.replaceWarn,"Nykyinen kumppani {oldName} ({hours}t jäljellä) vapautetaan ilman hyvitystä."
 living.roadAdv.skirmish,"{name} wipes blood from their blade: ""Well met! These beasts nearly had the drop on me!"""
 living.roadAdv.spoils,"{name} guards a heavy chest of dungeon spoils: ""Cleared the crypt ahead. A profitable day for bold steel!"""
-living.roadAdv.traveling,"{name} nods along the highway: ""Bound for the next delve. Keep your steel sharp on these roads."""
+living.roadAdv.traveling,{name} nyökkää maantiellä: ”Matkalla seuraavaan luolastoon. Pidä teräksesi terävänä näillä teillä.”
 living.roadIntel.hudAria,"Tietietous ({left}): puolittaa väijytysriskin, +15 Hiipiminen väijytyksiä vastaan."
 living.roadIntel.hudAriaRegion,"Tietietous ({region}, {left}): puolittaa väijytysriskin, +15 Hiipiminen väijytyksiä vastaan."
 living.roadIntel.hudFoot,"{left} jäljellä"
@@ -7367,7 +7367,7 @@ menu.realm.families,"Suvut ilman elävää hahmoa: {n, number}"
 menu.realm.familiesHide,"Piilota"
 menu.realm.familiesShow,"Näytä"
 menu.realm.familyRemoved,"Suku {name} on poistettu."
-menu.realm.familyRow,"Suku {name} ({model, select, bloodline {Bloodline} other {Enduring}})"
+menu.realm.familyRow,"Suku {name} ({model, select, bloodline {Verilinja} dynasty {Dynastia} other {Säilyvä}})"
 menu.realm.familyUnnamed,"Nimetön"
 menu.realm.heading,"Verkkohahmosi"
 menu.realm.neverSaved,"Ei koskaan tallennettu"
@@ -12027,7 +12027,7 @@ wild.legend.offline,"Villi ja vaarallinen maakunta. Matkusta varoen."
 wild.legend.travel,"No fast travel and no carriage reaches {zone} or runs inside it: walk or ride, on the Overworld map."
 wild.map.chipTipOffline,"{zone}: villi ja vaarallinen maakunta."
 wild.map.door,"Open the {zone} map"
-wild.map.doorOffline,"Avaa vyöhykkeen {zone} kartta"
+wild.map.doorOffline,"Avaa vyöhykkeen {zone} kartta, jossa näkyvät sen neljä kehää"
 wild.safe.chip,"Turvallinen alue"
 wild.safe.enter,"Olet kaupungin, kauppalan tai kylän kaduilla: turva-alueella. Muut pelaajat eivät voi hyökätä kimppuusi täällä. Voit hyökätä roiston kimppuun."
 wild.safe.leave,"Poistut turvallisilta kaduilta. Muut pelaajat voivat taas hyökätä kimppuusi."
@@ -13844,3 +13844,56 @@ foeFx.elemFreeze.name,Jäätynyt
 foeFx.elemFreeze.desc,"Hidastunut liike ja hyökkäykset, kuluttaa kestävyyttä joka kierros."
 foeFx.elemShock.name,Sähköistynyt
 foeFx.elemShock.desc,Häiriintynyt loitsiminen (-35% nopeus) ja kuluttaa taikavoimaa joka kierros.
+features.dffWorldFigures.title,Historian henkilöt
+features.dffWorldFigures.note,"Ihmiset, joilla on nimi, suku ja pitkä muisti, elävät, avioituvat, taistelevat ja kuolevat ympäri maailmaa, etsivät sen kadonneita suurteoksia ja voivat tulla vastaan kaupungeissa. Vaatii Maailmanhistorian. Vain yksinpelissä."
+dff.ws.knight,ritari
+dff.ws.seeker,aarteenetsijä
+dff.ws.healer,parantaja
+dff.ws.trader,kauppias
+dff.ws.scholar,oppinut
+dff.ws.outlaw,lainsuojaton
+dff.an.t.fgdied,Kuollut: {who}
+dff.an.x.fgdied,{who} kuoli {n} vuoden iässä. Kotipaikka: {town}.
+dff.an.t.fgduel,{by} surmasi: {who}
+dff.an.x.fgduel,{by} ja {who} vetivät aseensa toisiaan vastaan. Paikka: {town}. {who} ei enää noussut.
+dff.an.t.fgwed,Häät: {who} ja {by}
+dff.an.x.fgwed,{who} ja {by} vihittiin. Paikka: {town}.
+dff.an.t.fgfound,{who} löysi: {work}
+dff.an.x.fgfound,{who} kaivoi maasta aarteen ja kantaa sitä nyt: {work}. Kotipaikka: {town}.
+dff.ws.siege,Armeija seisoo muurien edessä: {town}.
+dff.ws.thriving,{town} kukoistaa.
+dff.ws.here,Tänään paikalla: {who}.
+dff.ws.word,"Olen {who}, {role}. Kotini on {town}."
+dff.ws.held,{who} kantaa mukanaan: {work}.
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,Vanhempi: {who}.
+dff.ws.wedTo,Puoliso: {who}.
+dff.ws.nowAt,Nyt täällä: {town}.
+dff.ws.onRoad,Jossain tien päällä.
+dff.ws.span,Muistissa: {n} vuotta
+features.dffAiTalk.title,Puhu omin sanoin (tekoäly)
+features.dffAiTalk.note,"Kirjoita kaupunkilaisille, niin tekoäly vastaa heidän äänellään. Vaatii verkkopalvelun ja oman avaimesi tai tekoälyn tällä tietokoneella. Kirjoittamasi lähetetään palveluun."
+talk.ai.setup,"Valitse ensin Asetuksista tekoälypalvelu, sen malli ja avaimesi."
+talk.ai.local,Tämän tietokoneen tekoäly vastaa.
+talk.ai.goes,Kirjoittamasi lähetetään osoitteeseen {host}.
+talk.ai.failed,Tekoälyltä ei tullut vastausta ({why}). Voit silti kysyä aiheista.
+talk.ai.say,Sano jotain…
+talk.ai.send,Sano
+talk.ai.wait,{name} miettii…
+menu.aiTalk.local,"{app}, tällä tietokoneella"
+menu.aiTalk.server,Tekoälypalvelu
+menu.aiTalk.serverNote,Kuka vastaa. Tällä tietokoneella olevat eivät lähetä mitään ulos.
+menu.aiTalk.own,Muu osoite
+menu.aiTalk.address,Palvelun osoite
+menu.aiTalk.model,Tekoälymalli
+menu.aiTalk.modelNote,Mallin nimi täsmälleen niin kuin palvelu sen kirjoittaa.
+menu.aiTalk.key,Avaimesi
+menu.aiTalk.keyNote,"Säilytetään vain tällä tietokoneella, ei koskaan tallennuksissa tai lokeissa. Tämän tietokoneen tekoäly ei tarvitse avainta."
+look.portrait,Kuten muotokuvassa
+look.needs,"Kun Morrowindin tiedostot on lisätty Asetuksissa, voit valita myös 3D-hahmosi pään ja hiukset."
+look.height,Pituus
+look.build,Ruumiinrakenne
+look.head,Pää
+look.hair,Hiukset
+look.title,Ulkonäkösi
+look.done,Valmis

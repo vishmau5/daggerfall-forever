@@ -777,7 +777,7 @@ export function createModApi(modId) {
               (acc, v) => acc + (Number(v) || 0),
               0,
             );
-        const rawEffectiveMaxFatigue = csActive
+        const rawEffectiveMaxFatigue = csActive && _playerRef   // no player yet (the menu, a load): the plain ceiling
           ? csEffectiveMaxFatigue(_playerRef)
           : Math.max(0, maxF - borrowedRaw);
         const effectiveMaxFatigue = Math.round(rawEffectiveMaxFatigue / scale);

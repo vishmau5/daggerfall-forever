@@ -29,6 +29,9 @@ import { EnemyAI, CLASSIC_UPDATE_INTERVAL } from '../../src/characters/enemy/ene
 import { areEnemiesNearby } from '../../src/systems/encounters.js';
 import { SWING_FATIGUE_COST } from '../../src/scenes/hostCombat.js';
 import { setLocale, patchLocaleTable, clearLocaleTables } from '../../src/systems/textManager.js';
+import { setPref } from '../../src/systems/uiPrefs.js';
+
+setPref('fatigueMode', 'classicPlus');   // PIN MOVED (Combat Stamina): the collapse is the classic fatigue's, a walk free; the default spends a stamina that only winds
 
 const { exhaustionOutcome, EXHAUSTED_SWIMMING_LINE } = REST;
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -216,13 +219,13 @@ function fnOf(src, head) {
 
 test('SPENT-ASHORE: all four hosts take the arm - a line, the share through the one door, no box, no death heard by Come Sail Away - before the box and the death hook; the dungeon asks the sand\'s fall first; no collapse is a SetHealth(0); each host\'s drains reach it', () => {
   const ARMS = {
-    'src/scenes/world.js': { head: '  function onExhaustedExterior() {', drain: ['  const drainExteriorFatigue = (n) => {', 'onExhaustedExterior();'], csa: 'csaRuntime.OnPlayerDeath()',
+    'src/scenes/world.js': { head: '  function onExhaustedExterior() {', drain: ['  const drainExteriorFatigue = (n, meta = null) => {', 'onExhaustedExterior();'], csa: 'csaRuntime.OnPlayerDeath()',
       arm: /if \(out\.kind === 'spent'\) \{ townTalk\.say\(out\.line\); hurtPlayer\(playerEntity, out\.damage, \{ bypassShield: true \}\); return; \}/ },
     'src/scenes/exterior.js': { head: '  function onExhaustedExterior() {', drain: ['  const drainExteriorFatigue = (n) => {', 'onExhaustedExterior();'], csa: null,
       arm: /if \(out\.kind === 'spent'\) \{ townTalk\.say\(out\.line\); hurtPlayer\(playerEntity, out\.damage, \{ bypassShield: true \}\); return; \}/ },
-    'src/scenes/worldModes.js': { head: '  function onExhaustedInterior() {', drain: ['  const drainInteriorFatigue = (n) => {', 'onExhaustedInterior();'], csa: 'host.csaOnPlayerDeath?.()',
+    'src/scenes/worldModes.js': { head: '  function onExhaustedInterior() {', drain: ['  const drainInteriorFatigue = (n, meta = null) => {', 'onExhaustedInterior();'], csa: 'host.csaOnPlayerDeath?.()',
       arm: /if \(out\.kind === 'spent'\) \{ say\(out\.line\); hurtPlayer\(playerEntity, out\.damage, \{ bypassShield: true \}\); return; \}/ },
-    'src/scenes/dungeonContext.js': { head: '  function onExhausted() {', drain: ['  function drainFatigue(n) {', 'onExhausted();'], csa: 'opts.csaOnPlayerDeath?.()',
+    'src/scenes/dungeonContext.js': { head: '  function onExhausted() {', drain: ['  function drainFatigue(n, meta = null) {', 'onExhausted();'], csa: 'opts.csaOnPlayerDeath?.()',
       arm: /if \(out\.kind === 'spent'\) \{ hudText\.add\(out\.line\); hurtEntity\(playerEntity, out\.damage, \{ bypassShield: true \}\); surfacePlayer\(\); return; \}/ },
   };
   for (const [file, h] of Object.entries(ARMS)) {
@@ -247,7 +250,7 @@ test('SPENT-ASHORE: all four hosts take the arm - a line, the share through the 
   for (const file of ['src/scenes/world.js', 'src/scenes/exterior.js']) {
     const src = code(rd(file));
     assert.match(src, /onExhausted: onExhaustedExterior,/, `${file}: the ticker's collapse`);
-    assert.equal((src.match(/drainExteriorFatigue\(swingFatigueCost\(weaponRig\.playerWeapon\.weapon, playerEntity\)\)/g) ?? []).length, 2, `${file}: the melee and the bow swing`);   // PIN MOVED (KIT85, Daggerfall Ultimate): the weapon's own cost
+    assert.equal((src.match(/drainExteriorFatigue\(swingFatigueCost\(weaponRig\.playerWeapon\.weapon, playerEntity(?:, \{[^}\n]*\}\), \{ combatAction: true \}|\))\)/g) ?? []).length, 2, `${file}: the melee and the bow swing`);   // PIN MOVED (KIT85, Daggerfall Ultimate): the weapon's own cost
   }
   assert.match(code(rd('src/scenes/worldModes.js')), /onExhausted: onExhaustedInterior,/, 'worldModes.js: the interior ticker\'s collapse');
   // the arena: under a bout's spare the collapse is still the bout's fall, asked before the spent arm

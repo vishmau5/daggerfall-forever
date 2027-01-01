@@ -39,6 +39,7 @@
 // looks level because ITS pitch is an animation channel, where this one
 // takes the player's pitch through the neck the reference rotates.
 
+import { lookPart, walksBoth } from '../characters/bodyLook.js';
 import { lookAt, multiply, ortho, perspective, transformPoint, trs, wrapAngle } from '../world/mat4.js';
 import { ClimbPose, POSE } from '../player/climb/climbPose.js';   // CLIMB6: the climb's limbs, in the world; TWO-HANDS: its limb law (LIMB_TAU) eases the mirror's compositions
 import { runWeightStep, runPhaseFollow, pumpTarget3D, RUN_3D, mirrorStrike, guardStep, GUARD, pairSpreadAngle, PAIR_SPREAD, easeTo } from './twoHands/handsLaw.js';   // TWO-HANDS: the run's pump, the sprite lane's stroke on the 3D body; a mirrored blow's way across the screen; the guard's weight; TWO-HANDS SPREAD: the pair's arms turned out
@@ -2486,7 +2487,7 @@ async function faceMatchOf({ race, female, faceIndex, werewolf = false, npcFace 
   let faceMatch;
   if (werewolf) {
     faceMatch = { head: null, hair: null, reasons: ['werewolf: the head is WerewolfHead'] };   // WEREWOLF1: no face to match
-  } else if (npcFace) {
+  } else if (walksBoth(npcFace)) {   // BODY-LOOK: a player's may name one half alone, and the portrait the other
     faceMatch = { head: null, hair: null, reasons: ['an NPC: its head and hair walked off its seed'] };   // MWNPC17: no portrait is its own - nothing measured
   } else if (curatedAnswersFace(pools, race, female, faceIndex)) {
     faceMatch = { head: null, hair: null, reasons: [t('body.face.curated', 'the curated table names both halves - nothing measured')] };
@@ -2707,7 +2708,7 @@ export async function headPortrait({ renderer, race, female = false, faceIndex =
   const exists = archiveHas(cat.archives);
   const raceRec = cat.races.get(String(race).toLowerCase());
   const beast = !!(raceRec && raceRec.radt && raceRec.beast);   // AUDIT MW-A F1: the race record's own bit, as the build reads it
-  const pools = werewolf || npcFace ? null : facePools(cat.parts, race, female, { has: exists, own: ownHeads });
+  const pools = werewolf || walksBoth(npcFace) ? null : facePools(cat.parts, race, female, { has: exists, own: ownHeads });
   const faceMatch = await faceMatchOf({ race, female, faceIndex, werewolf, npcFace, pools, archives: cat.archives, gen: cat.gen, d });
   const rows = (werewolf ? werewolfHeadRows(cat.parts) : playerBodyRows(cat.parts, race, female, { beast, faceIndex, faceMatch, vampire, walk: npcFace, has: exists, ownHeads }))
     .filter((r) => r.slot === 'head' || r.slot === 'hair');
@@ -2731,6 +2732,14 @@ export async function headPortrait({ renderer, race, female = false, faceIndex =
   return picture;
 }
 
+/** BODY-LOOK: how many heads and hairs a player of this race and sex may choose among (facePools, as their body is built): noughts with no data. */
+export async function facePoolSizes({ race, female = false, deps = null }) {
+  const cat = await headCatalogOf(deps || await import('../scenes/dataSource.js'));
+  if (!cat || !race) return { heads: 0, hairs: 0 };
+  const { heads, hairs } = facePools(cat.parts, race, female, { has: archiveHas(cat.archives), own: true });
+  return { heads: heads.length, hairs: hairs.length };
+}
+
 export async function buildFpArm({
   race, female = false, beast = null, faceIndex = 0, weapon = null, hasAmmo = false, armor = null, deps = null,
   torch = false,   // MW-D51: a lit Daggerfall torch in hand at the build
@@ -2743,6 +2752,7 @@ export async function buildFpArm({
   vampire = false,   // MWNPC14: a vampire's face - the race's vampire head
   flies = false,   // AUDIT MW-NPC II K5: a creature body that must fly (its CREA record's Flies flag)
   creatureScale = 1,   // Optional multiplier over the CREA record's native XSCL
+  look = null,   // BODY-LOOK: the player's own height and build, times the race's (characters/bodyLook.js); its head and hair come as `npcFace`
   npcFace = null,   // MWNPC17: an NPC's head and hair, each walked off its seed ({ head, hair } - characters/wardrobe.js npcFaceOf): no portrait to match
   ownHeads = false,   // MW-HEADS2 (the owner: "only the player Britons should recieve the new heads, not npcs"): a player's body - the local player's (weaponRig.js armBuildOptsOf) and a peer's (net/peer/peerBodies.js playerBuildOpts) - wears the port's own heads; every other the data's
   offWeapon = null,   // TWO-HANDS AUDIT 2: a pair's left-hand weapon, bound in the build on both rigs - the rig's own rebuilds hand the one it holds (setOffWeapon records it)
@@ -2868,6 +2878,7 @@ export async function buildFpArm({
         raceScale = { weight: rrec.weight[female ? 1 : 0], height: rrec.height[female ? 1 : 0] };
       }
     }
+    if (look && !werewolf) raceScale = { weight: raceScale.weight * look.build, height: raceScale.height * look.height };   // BODY-LOOK
     // MW-D14 / RULE 18: the settings name is not the final name. The
     // x-form is used only when its .kf is in the archive, which for a
     // male is never (the entry is already x-form, so the insert yields
@@ -2961,7 +2972,7 @@ export async function buildFpArm({
         ? 'werewolfrobe: Bloodmoon.esm is attached and no CLOT record here names it'
         : 'werewolfrobe: no CLOT record carries it - Bloodmoon.esm does, and it is not attached');
     }
-    const pools = werewolf || npcFace ? null : facePools(parts, race, female, { has: archiveHas(archives), own: ownHeads });
+    const pools = werewolf || walksBoth(npcFace) ? null : facePools(parts, race, female, { has: archiveHas(archives), own: ownHeads });
     const faceMatch = await faceMatchOf({ race, female, faceIndex, werewolf, npcFace, pools, archives, gen, d });   // PORTRAIT3D: one seam, the head portrait's too
 
     // WEREWOLF1: no race rows - getBodyParts answers nothing for a werewolf, in first person too
@@ -5403,7 +5414,7 @@ export function createFpArm({ allowModAnimations = false } = {}) {
      *  and `ready()` alone says only that SOME arm stands - an
      *  Argonian save loaded over a human's standing arm kept the
      *  human's body until the pack was toggled off and on. */
-    builtFor() { return built && built.ok && lastBuildOpts ? { race: lastBuildOpts.race ?? null, female: !!lastBuildOpts.female, faceIndex: lastBuildOpts.faceIndex | 0, werewolf: !!lastBuildOpts.werewolf, vampire: !!lastBuildOpts.vampire } : null; },   // WEREWOLF1: and the form; PORTRAIT3D: and the curse's face   // AUDIT MW-TORCH: null when nothing stands - an unloaded or refused rig was built for no one
+    builtFor() { return built && built.ok && lastBuildOpts ? { race: lastBuildOpts.race ?? null, female: !!lastBuildOpts.female, faceIndex: lastBuildOpts.faceIndex | 0, ...lookPart(lastBuildOpts.look), werewolf: !!lastBuildOpts.werewolf, vampire: !!lastBuildOpts.vampire } : null; },   // WEREWOLF1: and the form; PORTRAIT3D: and the curse's face   // AUDIT MW-TORCH: null when nothing stands - an unloaded or refused rig was built for no one
     /** MW-EARLY: WHO THE ARM IS BEING BUILT FOR - the identity third of
      *  the build that will stand once the queue drains (the queued one,
      *  else the one in flight), or null when no build is under way. The
@@ -5414,7 +5425,7 @@ export function createFpArm({ allowModAnimations = false } = {}) {
      *  queueing a second of the same body behind it. */
     buildingFor() {
       const o = pendingBuild ?? buildingOpts;
-      return o ? { race: o.race ?? null, female: !!o.female, faceIndex: o.faceIndex | 0, werewolf: !!o.werewolf, vampire: !!o.vampire } : null;   // WEREWOLF1 (the merge): and the form; PORTRAIT3D: and the curse's face
+      return o ? { race: o.race ?? null, female: !!o.female, faceIndex: o.faceIndex | 0, ...lookPart(o.look), werewolf: !!o.werewolf, vampire: !!o.vampire } : null;   // WEREWOLF1 (the merge): and the form; PORTRAIT3D: and the curse's face
     },
     get frames() { return frames; },
 

@@ -6,6 +6,7 @@
 // A settlement's record carries the state the world has put it in, `ws`: { s: 'hunger'|'chief'|'empty', d since, u until, n food still wanted, e its event }.
 import { t } from '../textManager.js';
 import { mix } from '../cityEvents/cityEventLaw.js';
+import { AGE_KINDS, cleanSettings } from './agesLaw.js';
 
 export const EVENTS_MOST = 260, PAST_YEARS = 100;
 export const HUNGER_DAYS = 30, EMPTY_DAYS = 45, THRONE_DAYS = 30;
@@ -23,7 +24,8 @@ export function cleanState(/** @type {any} */ w) {
   return { s: w.s, d: w.d, ...(Number.isInteger(w.u) ? { u: w.u } : {}), ...(w.n > 0 ? { n: Math.min(500, Math.ceil(w.n)) } : {}), ...(typeof w.e === 'string' ? { e: w.e.slice(0, 40) } : {}) };
 }
 /** ev what happened   th { region: { d, u until the seat is filled, e } } crowns nobody wears   sd the past's number */
-export const freshAnnals = () => ({ ev: /** @type {any[]} */ ([]), th: /** @type {Record<string, any>} */ ({}), sd: 0 });
+/** w how the ages are made   rl { work: { s: 'found' | 'kept', k } | { s: 'held', f a figure } } what has become of the great works since */
+export const freshAnnals = () => /** @type {any} */ ({ ev: /** @type {any[]} */ ([]), th: /** @type {Record<string, any>} */ ({}), sd: 0 });
 export function cleanEvent(/** @type {any} */ e) {
   if (!isObj(e) || typeof e.id !== 'string' || !(e.t in KINDS()) || !Number.isInteger(e.d)) return null;
   const x = Object.fromEntries(Object.entries(isObj(e.x) ? e.x : {}).slice(0, 8).map(([k, v]) => [String(k).slice(0, 8), typeof v === 'number' ? v : String(v ?? '').slice(0, 60)]));
@@ -33,6 +35,8 @@ export function cleanAnnals(/** @type {any} */ v) {
   const a = freshAnnals();
   if (!isObj(v)) return a;
   if (Number.isInteger(v.sd)) a.sd = v.sd;
+  if (isObj(v.w)) a.w = cleanSettings(v.w);
+  if (isObj(v.rl)) { const rl = Object.fromEntries(Object.entries(v.rl).filter(([k, x]) => /^\d{1,2}$/.test(k) && isObj(x) && (x.s === 'found' || (x.s === 'kept' && typeof x.k === 'string') || (x.s === 'held' && typeof x.f === 'string'))).map(([k, x]) => [k, x.s === 'found' ? { s: 'found' } : x.s === 'held' ? { s: 'held', f: x.f.slice(0, 12) } : { s: 'kept', k: x.k.slice(0, 12) }])); if (Object.keys(rl).length) a.rl = rl; }
   if (Array.isArray(v.ev)) a.ev = v.ev.map(cleanEvent).filter(Boolean).slice(-EVENTS_MOST);
   for (const [r, x] of Object.entries(v.th ?? {})) if (/^\d+$/.test(r) && isObj(x) && Number.isInteger(x.d) && Number.isInteger(x.u)) a.th[r] = { d: x.d, u: x.u, ...(typeof x.e === 'string' ? { e: x.e.slice(0, 40) } : {}) };
   return a;
@@ -42,6 +46,7 @@ export function cleanAnnals(/** @type {any} */ v) {
 /** @type {Record<string, [string, string]>|null} */ let kinds = null;
 export function KINDS() {
   return (kinds ??= {
+    .../** @type {any} */ (AGE_KINDS),   // the ages before (agesLaw.js), and its great works found again
     // in play
     fell: ['Fall of {town}', '{by} conquered {town}. {now} rules it in place of {was}.'], youtook: ['{by} takes {town}', '{by} took {town} by force, and {was} lost the seat.'], sack: ['Sack of {town}', '{who} from {by} sacked {town} and left {n} dead.'],
     hunger: ['Famine in {town}', 'The stores of {town} ran empty, and its people began to starve.'], fed: ['{by} feeds {town}', '{by} brought food to {town} and ended the famine there.'], hungerend: ['Bread in {town}', 'The famine in {town} came to an end by itself, after many had died or left.'],
@@ -49,7 +54,9 @@ export function KINDS() {
     empty: ['{town} is abandoned', 'The last families of {town} packed what they had and left. Only a handful stayed.'], settled: ['{town} lives again', 'Settlers came back to {town} and lit its hearths.'], yousettled: ['{by} resettles {town}', '{by} paid for settlers, and {town} lives again.'],
     kingdead: ['Death of {king}', '{king} of {land} is dead: {how}. No one sits on the throne.'], crowned: ['{king} is crowned', '{king} was crowned in {land}, and the lords bent the knee.'], usurped: ['{by} takes the crown', 'The soldiers of {by} marched into {town} and put {king} on the throne of {land}.'],
     lorddead: ['Death of {was}', '{was}, who ruled {town}, was found dead. {now} took the seat.'], executed: ['Execution of {was}', '{by} beat the soldiers of {town} and had {was} put to death in the square.'], land: ['{town} is won back', '{by} drove {who} out of {town}, and settlers followed.'],
+    civil: ['Rising against {by}', 'Lords sworn to {by} rose together for {who}, and the realm broke in two.'],   // realmWar.js
     kwar: ['{a} against {b}', 'War broke out between {a} and {b}.'], kpeace: ['Peace: {a} and {b}', 'The war of {a} against {b} came to an end. {won}'], feudwar: ['{a} marches on {b}', '{a} marched on {b} to settle an old quarrel.'], held: ['{b} holds', '{b} threw back the soldiers of {a}.'],
+    kpact: ['Pact of {a} and {b}', 'The crowns of {a} and {b} swore to stand together in war.'], kwed: ['Wedding of {a} and {b}', 'The heirs of {a} and {b} were married, and the soldiers went home.'], kbetray: ['{a} breaks its oath', 'The crown of {a} broke its sworn word and turned on {b}.'], kknife: ['A knife from {a}', 'The crown of {a} sent a killer after {foe}. The killer did not come back.'],   // the kings' courts (kingCourts.js)
     // the sagas (sagaLaw.js)
     sgkill: ['Killing of {of}', '{by} killed {of} in {town}.'], sgoath: ['Oath of {who}', '{who} of {town}, {rel} of {of}, swore to kill {foe}.'], sgtrain: ['{who} learns to fight', '{who} sold everything, bought a blade, and learned to use it on {foe}.'], sggaveup: ['{who} goes home', '{who} could not find {foe}, and went home to {town}.'],
     sgslain: ['Death of {who}', '{who} came to avenge {of}, and died at the hand of {foe}.'], sgpaid: ['Blood money for {of}', '{foe} paid {who} {n} gold for the death of {of}.'], sgforgave: ['{who} forgives', '{who} forgave {foe} for the death of {of}.'], sgmissed: ['{foe} gets away', '{foe} got away from {who}, who went to look for friends.'], sgspared: ['Mercy for {who}', '{foe} beat {who} in a fight, and put the blade away.'],
@@ -59,6 +66,8 @@ export function KINDS() {
     dfrobbed: ['{who} robs {foe}', '{who} beat {foe} and left with everything worth having.'], dftaken: ['{foe} in chains', '{who} took {foe} prisoner and asked for a ransom.'], dfthrown: ['{foe} on the road', '{who} got tired of {foe} and threw the prisoner out on the road.'], dfransom: ['Ransom of {foe}', 'The ransom was paid, and {who} let {foe} go.'],
     dfescaped: ['Escape of {foe}', '{foe} slipped away from {who} in the dark.'], dfrescue: ['Rescue of {foe}', 'A friend cut {foe} loose from the camp of {who}.'], dftalked: ['{foe} talks', '{foe} talked the way out of the camp of {who}.'], dfworked: ['{foe} at work', '{foe} cut wood for {who} and was let go.'], dfbroke: ['End of {who}', '{foe} broke loose and killed {who} and the whole band.'],
     dfback: ['{foe} gets even', '{foe} found {who} and took back what was stolen.'], dfbought: ['{foe} buys back', '{foe} paid {who} for what {who} had stolen.'], dfsold: ['{who} gets rich', '{who} sold what was stolen from {foe} and went to sea.'], sgdone: ['{who} is avenged', '{who} struck {foe} down, left the body for dead, and went home to {town}.'],
+    // the world's people (systems/worldSim/)
+    fgdied: ['Death of {who}', '{who} of {town} died at the age of {n}.'], fgduel: ['{by} kills {who}', '{by} and {who} drew on each other near {town}. {who} did not get up.'], fgwed: ['Wedding of {who} and {by}', '{who} and {by} were married in {town}.'], fgfound: ['{who} finds {work}', '{who} of {town} dug {work} out of the ground and carries it now.'],
     // the years before
     crown: ['{king} is crowned', '{king} came to the throne of {land}.'], kage: ['Death of {king}', '{king} of {land} died old, in bed.'], kbattle: ['Death of {king}', '{king} of {land} fell in battle, sword in hand.'], kbeast: ['Death of {king}', '{king} of {land} rode out to hunt and was killed by {what}.'],
     kpoison: ['Murder of {king}', '{king} of {land} was poisoned at table. {by}, lord of {town}, had paid the cook.'], avenged: ['Vengeance on {by}', '{king} took {town} and had {by} hanged from its gate for the murder of a king.'],
@@ -144,5 +153,5 @@ export function pastOf(o) {
 /** What an event at a place may have come of: the kinds that lead to it. */
 export const COMES_OF = Object.freeze(/** @type {Record<string, string[]>} */ ({
   hunger: ['sack', 'fell', 'youtook', 'empty', 'held'], chief: ['hunger', 'sack', 'fell', 'executed', 'lorddead', 'held'], empty: ['hunger', 'sack', 'chief', 'fell'], fed: ['hunger'], hungerend: ['hunger'], freed: ['chief'], freealone: ['chief', 'fell'],
-  settled: ['empty'], yousettled: ['empty'], fell: ['feudwar', 'chief', 'hunger'], youtook: ['chief', 'executed', 'empty', 'hunger'], held: ['feudwar'], sack: ['hunger', 'fell'], crowned: ['kingdead'], usurped: ['kingdead'], kpeace: ['kwar'], lorddead: ['fell'], executed: ['chief', 'fell'], kingdead: ['executed', 'usurped'],
+  settled: ['empty'], yousettled: ['empty'], fell: ['feudwar', 'chief', 'hunger'], youtook: ['chief', 'executed', 'empty', 'hunger'], held: ['feudwar'], sack: ['hunger', 'fell'], crowned: ['kingdead'], usurped: ['kingdead'], kpeace: ['kwar'], kwar: ['kbetray'], lorddead: ['fell'], executed: ['chief', 'fell'], kingdead: ['executed', 'usurped'],
 }));

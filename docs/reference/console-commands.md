@@ -90,6 +90,7 @@ This is the complete reference for all console commands currently implemented in
 | `perk` | `perks` | `perk <list \| unlock <id\|all> \| reset>` | Lists, unlocks (exact case-insensitive `id` or `all`), or resets dynamic perks. |
 | `open_perks` | - | `open_perks` | Prints hint to open Esc → Growth. |
 | `tdt` | - | `tdt` | Toggles Debug Text HUD (position, time, weather). |
+| `appearance` | - | `appearance [reset]` | Opens your look in the world: face, height and build, and with Morrowind's files the head and hair of your 3D body. `reset` puts the race's own body back. |
 
 ---
 
@@ -282,3 +283,4 @@ This is the complete reference for all console commands currently implemented in
   * `pref` (`set_pref`, `setpref`): `pref <key> [value]` - Reads or sets a `uiPrefs` key.
   * `mw2d`: `mw2d [on|off|status]` - Toggles all 5 Morrowind 2D/3D display prefs for 2D sprite and Replacements QA.
   * `bootprofile`: `bootprofile [index|init|pixel]` - Prints offline boot and quickload timing breakdown.
+  * `worldsim`: `worldsim <status | figures | here | bring | weeks <n> | find | siege | thrive>` - Inspects and drives the historical figures and town states.

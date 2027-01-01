@@ -2961,7 +2961,7 @@ codex.setHint.oath,"Пада в Човешки твердини, Разруше�
 codex.setHint.orcsbane,"Пада в Оркски крепости и от елитни орки (Н. 12+)."
 codex.setHint.panoply,"Пада във Вулканични пещери и Осквернени храмове или за Жарави в ковените."
 codex.setHint.ruhn,"Пада във Вулканични пещери, Осквернени храмове и от даедра или висша немърт (Н. 12+)."
-codex.setHint.starspun,"Пада в Ковени на вещици или изтъкано от Стъкло на звездопада при брокерите (Н. 12+)."
+codex.setHint.starspun,"Пада от паднали звезди, в Ковени на вещици или се тъче от Стъкло на звездопада при брокерите на печати (Н. 12+)."
 codex.setHint.thieftaker,"Пада в Затвори, Варварски крепости и от разбойници или убийци (Н. 12+)."
 codex.setHint.wyrd,"Пада в Ковени на вещици или изтъкано от Стъкло на звездопада при брокерите (Н. 12+)."
 coll.acct.busy,"Запитване към акаунта ви…"
@@ -4447,11 +4447,11 @@ features.npcMarks.note,"При включено „Morrowind People“ над х
 features.npcMarks.title,"Знаци над хората от Morrowind"
 features.offlineFirmament.note,"Активира пасивното дърво на съзвездията от Небосвода и прогреса на Реноме при игра офлайн."
 features.offlineFirmament.title,"Небосвод (Офлайн)"
-features.offlineHousing.note,"Купувайте и продавайте домове на входната врата във всички градове и селца, както в Daggerfall Ultimate (семействата от Project Legacy също живеят в тях). Изкл. възстановява класическото банково жилище."
+features.offlineHousing.note,"Купувайте и продавайте домове на входната врата във всички градове и селца, както в Daggerfall Ultimate. Изкл. възстановява класическото банково жилище."
 features.offlineHousing.title,"Жилища за играча (Офлайн)"
 features.offlineProfessions.note,"Активира точки за събиране на ресурси (руда, билки, сеч, лов, риболов) и занаятчийски професии офлайн."
 features.offlineProfessions.title,"Професии и събирачество (Офлайн)"
-features.offlineRespawn.note,"Когато умрете в самостоятелна игра, се събуждате на най-близкото безопасно място (храм, град, гробище или вход на подземие) с половината здраве и губите една десета от златото си, вместо играта да свърши."
+features.offlineRespawn.note,"Когато умрете в самостоятелна игра, се събуждате на най-близкото безопасно място с половината здраве и губите една десета от златото си, вместо играта да свърши."
 features.offlineRespawn.title,"Възкресяване в онлайн стил"
 features.offlineStarfall.frequent,"Frequent"
 features.offlineStarfall.normal,"Normal"
@@ -6149,7 +6149,7 @@ living.event.EVT_WITCH_HUNT_SIEGE.name,"Inquisition Siege of Witch Coven"
 living.event.joinedF1,"You sided with [{f1}]! Defend the order!"
 living.event.joinedF2,"You sided with [{f2}]! Overthrow the guards!"
 living.event.joinedRebels,"You joined the Insurgents! Overthrow the guards!"
-living.event.joinedWatch,"You joined the City Watch! Defend the town against the rebels!"
+living.event.joinedWatch,Присъединихте се към градската стража! Защитете града от бунтовниците!
 living.event.neutral,"You chose not to intervene. The skirmish runs its course."
 living.event.peaceResolved,"Спорът между [{f1}] и [{f2}] е решен мирно. И двете страни свалят оръжие."
 living.event.resolvedHeader,"СЪБИТИЕТО Е ЗАВЪРШЕНО: {name}"
@@ -6245,7 +6245,7 @@ living.merchant.buy,"[Купи] Прегледай стоките и купи п
 living.merchant.sell,"[Продай] Продай плячка за злато"
 living.naval.battleNotice,"A naval skirmish rages between patrol ships and pirates!"
 living.naval.choiceLaw,"Застанете на страната на Кралския флот! (+Регионална репутация, бой с пирати)"
-living.naval.choiceNeutral,"Remain neutral and observe."
+living.naval.choiceNeutral,Останете неутрални и наблюдавайте. (Без намеса)
 living.naval.choicePirates,"Присъединете се към пиратите! (+Пират съюзник, -Регионална репутация)"
 living.naval.scavenged,"You salvage {gold}g worth of floating cargo from the naval wreckage."
 living.nemesis.approach,"A grim hunter confronts you, holding a contract with your name."
@@ -6362,7 +6362,7 @@ living.roadAdv.replaceConfirm,"Потвърди: замени {oldName} с {newN
 living.roadAdv.replaceWarn,"Настоящият спътник {oldName} (остават {hours} ч.) ще бъде освободен без връщане."
 living.roadAdv.skirmish,"{name} wipes blood from their blade: ""Well met! These beasts nearly had the drop on me!"""
 living.roadAdv.spoils,"{name} guards a heavy chest of dungeon spoils: ""Cleared the crypt ahead. A profitable day for bold steel!"""
-living.roadAdv.traveling,"{name} nods along the highway: ""Bound for the next delve. Keep your steel sharp on these roads."""
+living.roadAdv.traveling,{name} ви кимва по пътя: „Отивам към следващото подземие. Дръжте стоманата си остра по тези пътища.“
 living.roadIntel.hudAria,"Пътни вести ({left}): наполовина по-малък риск от засада, +15 Скритост срещу засади."
 living.roadIntel.hudAriaRegion,"Пътни вести ({region}, {left}): наполовина по-малък риск от засада, +15 Скритост срещу засади."
 living.roadIntel.hudFoot,"Остават {left}"
@@ -7367,7 +7367,7 @@ menu.realm.families,"Родове без жив герой: {n, number}"
 menu.realm.familiesHide,"Скрий"
 menu.realm.familiesShow,"Покажи"
 menu.realm.familyRemoved,"Родът {name} е премахнат."
-menu.realm.familyRow,"Родът {name} ({model, select, bloodline {Bloodline} other {Enduring}})"
+menu.realm.familyRow,"Родът {name} ({model, select, bloodline {Кръвна линия} dynasty {Династия} other {Непреходен}})"
 menu.realm.familyUnnamed,"Без име"
 menu.realm.heading,"Вашите онлайн персонажи"
 menu.realm.neverSaved,"Никога не е запазван"
@@ -13844,3 +13844,56 @@ foeFx.elemFreeze.name,Замръзнал
 foeFx.elemFreeze.desc,"Забавено движение и атаки, източване на умора всеки рунд."
 foeFx.elemShock.name,Поразен от шок
 foeFx.elemShock.desc,Нарушено правене на заклинания (-35% скорост) и източване на магия всеки рунд.
+features.dffWorldFigures.title,Исторически личности
+features.dffWorldFigures.note,"Хора с имена, семейства и дълга памет живеят, женят се, бият се и умират по целия свят, търсят изгубените му велики творби и могат да бъдат срещнати в градовете. Изисква Световна история. Само за един играч."
+dff.ws.knight,рицарство
+dff.ws.seeker,търсене на съкровища
+dff.ws.healer,лечителство
+dff.ws.trader,търговия
+dff.ws.scholar,ученост
+dff.ws.outlaw,живот извън закона
+dff.an.t.fgdied,Смърт: {who}
+dff.an.x.fgdied,{who} от {town} умира на {n} години.
+dff.an.t.fgduel,{by} убива {who}
+dff.an.x.fgduel,{by} и {who} вадят оръжие един срещу друг край {town}. {who} повече не става.
+dff.an.t.fgwed,Сватба на {who} и {by}
+dff.an.x.fgwed,{who} и {by} се женят в {town}.
+dff.an.t.fgfound,{who} намира {work}
+dff.an.x.fgfound,{who} от {town} изравя {work} от земята и вече го носи със себе си.
+dff.ws.siege,Пред {town} стои войска.
+dff.ws.thriving,{town} процъфтява.
+dff.ws.here,Днес тук: {who}.
+dff.ws.word,Аз съм {who} от {town}. Занятие: {role}.
+dff.ws.held,{who} носи {work}.
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,Дете на {who}.
+dff.ws.wedTo,В брак с {who}.
+dff.ws.nowAt,Сега в {town}.
+dff.ws.onRoad,Някъде по пътя.
+dff.ws.span,Памет: {n} години
+features.dffAiTalk.title,Говори със свои думи (ИИ)
+features.dffAiTalk.note,Пиши на гражданите и ИИ отговаря с техния глас. Нужни са онлайн услуга и твой собствен ключ или ИИ на този компютър. Написаното отива при тази услуга.
+talk.ai.setup,"Първо избери в Настройки услугата за ИИ, модела ѝ и своя ключ."
+talk.ai.local,Отговаря ИИ на този компютър.
+talk.ai.goes,Написаното отива при {host}.
+talk.ai.failed,ИИ не отговори ({why}). Все още можеш да питаш за темите.
+talk.ai.say,Кажи нещо…
+talk.ai.send,Кажи
+talk.ai.wait,{name} мисли…
+menu.aiTalk.local,"{app}, на този компютър"
+menu.aiTalk.server,Услуга за ИИ
+menu.aiTalk.serverNote,Кой отговаря. Тези на този компютър не изпращат нищо навън.
+menu.aiTalk.own,Друг адрес
+menu.aiTalk.address,Адрес на услугата
+menu.aiTalk.model,Модел на ИИ
+menu.aiTalk.modelNote,"Името на модела, точно както го изписва услугата."
+menu.aiTalk.key,Твоят ключ
+menu.aiTalk.keyNote,"Пази се само на този компютър, никога в записи или дневници. ИИ на този компютър не се нуждае от ключ."
+look.portrait,Като на портрета
+look.needs,"С файловете на Morrowind, добавени в Настройки, можеш да избереш и глава и коса за своето 3D тяло."
+look.height,Височина
+look.build,Телосложение
+look.head,Глава
+look.hair,Коса
+look.title,Твоят външен вид
+look.done,Готово

@@ -36,7 +36,10 @@ export function isTouchDevice(win = globalThis.window) {
   // the phone: asked every frame by the HUD, and three media queries each time; a mouse plugged in is seen within the second
   if (win && /** @type {any} */ (win).DffAndroid && win === globalThis.window) {
     const now = performance.now();
-    if (now - _touchAt > 1000) { _touchAt = now; _touch = touchNow(win); }
+    if (now - _touchAt > 1000) {
+      _touchAt = now;
+      _touch = touchNow(win);
+    }
     return _touch;
   }
   return touchNow(win);

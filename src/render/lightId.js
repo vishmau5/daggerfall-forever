@@ -54,6 +54,7 @@ function nameLight(l, id) {
  *  named here the first time it is asked and the same for as long as the record lives.
  *  @param {any} l */
 export function lightIdOf(l) {
+  if (!l || (typeof l !== 'object' && typeof l !== 'function')) return NO_LIGHT_ID;
   let id = l[LIGHT_ID] ?? _frozen.get(l);
   if (id === undefined) { id = ++_seq; nameLight(l, id); }
   return id;
@@ -85,7 +86,7 @@ export function lightList(n) {
 }
 
 /** THE SEAM: light `l` into list `out` (a lightList) at `i` - its place, `range` (its own by default) and its identity. */
-export function packLight(out, i, l, range = l.range) {
+export function packLight(out, i, l, range = l?.range) {
   const x = l?.x, y = l?.y, z = l?.z;
   const ok = Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z) && Number.isFinite(range);
   out[i * 4] = ok ? x : 0; out[i * 4 + 1] = ok ? y : 0; out[i * 4 + 2] = ok ? z : 0; out[i * 4 + 3] = ok ? range : 0;
@@ -96,7 +97,10 @@ export function packLight(out, i, l, range = l.range) {
  *  their identities (none for an anonymous list's). Element by element: a frame's copy makes no view (sdRealm.js's
  *  Hour lines make nothing a frame). */
 export function copyLights(out, at, src, from = 0, count = (src.length >> 2) - from) {
-  for (let j = 0, a = at * 4, b = from * 4; j < count * 4; j++) out[a + j] = src[b + j];
+  for (let j = 0, a = at * 4, b = from * 4; j < count * 4; j++) {
+    const v = src[b + j];
+    out[a + j] = Number.isFinite(v) ? v : 0;
+  }
   const ids = out.ids, sids = src.ids;
   if (ids) for (let j = 0; j < count; j++) ids[at + j] = sids ? sids[from + j] : NO_LIGHT_ID;
 }

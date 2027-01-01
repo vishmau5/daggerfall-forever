@@ -4,7 +4,7 @@ import * as G from '../../../src/systems/livingWorld/gangs.js';
 import { partyAt, membersAt } from '../../../src/systems/livingWorld/trips.js';
 import { createRoadBands, roadRecord } from '../../../src/scenes/roadBandsHost.js';
 import { createRoadStands } from '../../../src/scenes/roadStands.js';
-import { partyLabel } from '../../../src/scenes/livingWorld/livingRoads.js';
+import { partyLabel, partyPlaces } from '../../../src/scenes/livingWorld/livingRoads.js';
 
 const A = { mapId: 1, name: 'Aford', px: 10, py: 10, blocks: 4 }, B = { mapId: 2, name: 'Bridge', px: 16, py: 10, blocks: 6 };
 const world = { routeOf: (a, b) => { const l = []; for (let x = Math.min(a.px, b.px); x <= Math.max(a.px, b.px); x++) l.push({ x, y: 10 }); return { pixels: a.px <= b.px ? l : l.reverse(), kinds: l.map(() => 'road') }; } };
@@ -39,4 +39,14 @@ test('STOOD: a gang draws through the roads\' own stands, and none of it is a mu
   const s = createRoadStands({ spawn: async () => { const r = { entity: {} }; recs.push(r); return r; }, remove() {}, inPool: () => true, ready: () => true, sceneOf: () => [0, 0, 0], relations: () => ({ standing: () => 'neutral', note: (...a) => slain.push(a) }), slay: (...a) => slain.push(a), killed() {}, died() {}, fighting: () => false, raider: g.b.raider, fell: g.b.fell });
   const at = partyAt(trip, t), c = trip.party.map((res) => ({ res, trip, x: at.x, z: at.z })); s.frame(c, { x: at.x, z: at.z }, t); await new Promise((r) => setTimeout(r)); assert.equal(recs.length, trip.party.length);
   recs[0].dead = true; recs[0].corpse = {}; recs[0].killedBy = 'player'; s.frame(c, { x: at.x, z: at.z }, t); assert.equal(slain.length, 0); assert.equal(Object.keys(roadRecord().dead).length, 1); s.frame(c, { x: at.x, z: at.z }, t); await new Promise((r) => setTimeout(r)); assert.equal(recs.length, trip.party.length, 'one down is not stood again'); assert.equal(membersAt(g.b.near(Math.floor(at.x / 32768), 10, t)[0].trip, t).length, trip.party.length - 1);
+});
+test('AN ARMY PASSES: a captain, the banner, then two and two; its captain hails once, may be joined, and an ambush is an ambush', () => {
+  const w = { a: '10,10', b: '16,10', n: 60, day: 20 }, a = G.armyOf(w, { from: A, to: B, days: 2, named: '60 soldiers of Aford', foe: false, r: 17, name: o.name }, world); assert.equal(a.army.r, 17); let t = 19 * 1440 + 600; while (partyAt(a, t).camp) t += 30;
+  const at = partyAt(a, t), pl = partyPlaces(a, at); assert.equal(pl.length, a.party.length); assert.ok(Math.abs(pl[2].x - pl[3].x) + Math.abs(pl[2].z - pl[3].z) > 40, 'abreast'); const back = (i) => Math.hypot(pl[i].x - pl[0].x, pl[i].z - pl[0].z); assert.ok(back(1) > 40 && back(2) > back(1) && back(4) > back(2) + 40); assert.ok(pl.every((x) => Number.isFinite(x.yaw)));
+  const joined = [], g = rig({ armyMeet: () => ({ say: 'We march.', join: true }), armyJoin: (x) => (joined.push(x), true) }); g.t = t; const lead = a.party[0];
+  assert.equal(g.b.raider(lead, a, 30), null); assert.equal(g.asked.length, 0); g.b.raider(a.party[1], a, 5); assert.equal(g.asked.length, 0, 'the captain alone'); g.b.raider(lead, a, 9); assert.equal(g.asked.length, 1); g.asked[0][0].action(); assert.equal(joined.length, 1); g.b.raider(lead, a, 9); assert.equal(g.asked.length, 1, 'once');
+  const h = rig({ armyMeet: () => ({ say: 'x', join: false }) }); h.t = t; h.b.raider(lead, a, 9); assert.equal(h.asked[0].length, 2); h.asked[0][0].action(); assert.ok(h.b.raider(lead, a, 30).say); assert.equal(h.b.raider(a.party[3], a, 30).say, '');
+});
+test('BY SOURCE: an army\'s two towns are read by the settlement\'s own px and py - by x and y none ever walked', async () => {
+  const { readFileSync } = await import('node:fs'); assert.match(readFileSync(new URL('../../../src/scenes/world.js', import.meta.url), 'utf8'), /livingTownAt\(w\.pa\.px, w\.pa\.py\), to: livingTownAt\(w\.pb\.px, w\.pb\.py\)/);
 });

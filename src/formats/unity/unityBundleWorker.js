@@ -18,6 +18,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { readUnityBundle } from './unityBundle.js';
+import { bakePrefabs } from './unityPrefabs.js';
 
 /** DFMOD2: a Blob as a byte source, read by range - FileReaderSync exists only in a worker, which is where a
  *  multi-gigabyte `.dfmod` is opened: only the header, the block directory and the blocks a picture spans are ever
@@ -102,6 +103,13 @@ export function handle(m, post) {
       const data =
         img.data.byteOffset === 0 && img.data.byteLength === img.data.buffer.byteLength ? img.data : img.data.slice();
       post({ t: 'rgba', id: m.id, image: { width: img.width, height: img.height, data } }, [data.buffer]);
+      return;
+    }
+    if (m.t === 'prefabs') {
+      // the numbered 3D pieces of a mod the player attached, packed (unityPrefabs.js)
+      const slot = slots.get(bid);
+      const packed = slot ? bakePrefabs(slot.bundle, new Set(m.ids), { maxSize: m.maxSize }) : null;
+      post({ t: 'prefabs', id: m.id, packed }, packed ? [packed.buffer] : []);
       return;
     }
     if (m.t === 'close') {

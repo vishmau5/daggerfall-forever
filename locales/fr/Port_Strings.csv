@@ -2961,7 +2961,7 @@ codex.setHint.oath,"Tombe dans les Bastions humains, Châteaux en ruines et sur 
 codex.setHint.orcsbane,"Tombe dans les Places fortes orques et sur les élites orques (Niv. 12+)."
 codex.setHint.panoply,"Tombe dans les Cavernes volcaniques et Temples profanés, ou vendu contre des Braises aux covens."
 codex.setHint.ruhn,"Tombe dans les Cavernes volcaniques, Temples profanés, sur les Daedra et grands morts-vivants (Niv. 12+)."
-codex.setHint.starspun,"Tombe dans les Covens de sorcières ou tissé au Verre d’étoile chez les Courtiers (Niv. 12+)."
+codex.setHint.starspun,"Tombe des étoiles tombées, dans les Covens de sorcières, ou se tisse au Verre d’étoile chez les Courtiers (Niv. 12+)."
 codex.setHint.thieftaker,"Tombe dans les Prisons, Bastions barbares et sur les voleurs ou assassins (Niv. 12+)."
 codex.setHint.wyrd,"Tombe dans les Covens de sorcières ou tissé au Verre d’étoile chez les Courtiers (Niv. 12+)."
 coll.acct.busy,"Consultation de votre compte…"
@@ -4447,11 +4447,11 @@ features.npcMarks.note,"Avec « Morrowind People » activé, une petite icône f
 features.npcMarks.title,"Marques au-dessus des gens de Morrowind"
 features.offlineFirmament.note,"Active l'arbre passif des constellations du Firmament et la progression de Renom en jeu hors ligne."
 features.offlineFirmament.title,"Firmament (Hors ligne)"
-features.offlineHousing.note,"Achetez et vendez des maisons à la porte d'entrée dans toutes les villes et hameaux, comme dans Daggerfall Ultimate (les familles de Project Legacy y vivent aussi). Désactivé rétablit les maisons de banque classiques."
+features.offlineHousing.note,"Achetez et vendez des maisons à la porte d'entrée dans toutes les villes et hameaux, comme dans Daggerfall Ultimate. Désactivé rétablit les maisons de banque classiques."
 features.offlineHousing.title,"Habitations du joueur (Hors ligne)"
 features.offlineProfessions.note,"Active les nœuds de récolte (minage, herbes, abattage, chasse, pêche) et les professions d'artisanat hors ligne."
 features.offlineProfessions.title,"Professions et récolte (Hors ligne)"
-features.offlineRespawn.note,"En cas de mort en solo, vous vous réveillez au lieu sûr le plus proche (temple, ville, cimetière ou entrée de donjon) à mi-santé en perdant un dixième de votre bourse, au lieu de mettre fin à la partie."
+features.offlineRespawn.note,"En cas de mort en solo, vous vous réveillez au lieu sûr le plus proche à mi-santé en perdant un dixième de votre bourse, au lieu de mettre fin à la partie."
 features.offlineRespawn.title,"Réapparition style en ligne"
 features.offlineStarfall.frequent,"Frequent"
 features.offlineStarfall.normal,"Normal"
@@ -6149,7 +6149,7 @@ living.event.EVT_WITCH_HUNT_SIEGE.name,"Inquisition Siege of Witch Coven"
 living.event.joinedF1,"Vous soutenez [{f1}] ! Défendez l'ordre !"
 living.event.joinedF2,"Vous soutenez [{f2}] ! Renversez la garde !"
 living.event.joinedRebels,"Vous rejoignez les insurgés !"
-living.event.joinedWatch,"Vous rejoignez la Garde urbaine !"
+living.event.joinedWatch,Vous avez rejoint la garde de la ville ! Défendez la ville contre les rebelles !
 living.event.neutral,"Vous décidez de ne pas intervenir. Le combat suit son cours."
 living.event.peaceResolved,"Le différend entre [{f1}] et [{f2}] est réglé pacifiquement. Les deux camps déposent les armes."
 living.event.resolvedHeader,"ÉVÉNEMENT TERMINÉ : {name}"
@@ -6245,7 +6245,7 @@ living.merchant.buy,"[Acheter] Examiner les marchandises et acheter des provisio
 living.merchant.sell,"[Vendre] Vendre du butin contre des pièces"
 living.naval.battleNotice,"A naval skirmish rages between patrol ships and pirates!"
 living.naval.choiceLaw,"Soutenir la flotte de la Couronne ! (+Réputation régionale, combattre les pirates)"
-living.naval.choiceNeutral,"Remain neutral and observe."
+living.naval.choiceNeutral,Rester neutre et observer. (Sans intervenir)
 living.naval.choicePirates,"Rejoindre les pirates ! (+Allié pirate, -Réputation régionale)"
 living.naval.scavenged,"You salvage {gold}g worth of floating cargo from the naval wreckage."
 living.nemesis.approach,"A grim hunter confronts you, holding a contract with your name."
@@ -6362,7 +6362,7 @@ living.roadAdv.replaceConfirm,"Confirmer : remplacer {oldName} par {newName} ({d
 living.roadAdv.replaceWarn,"Le compagnon actif {oldName} ({hours}h restantes) sera congédié sans remboursement."
 living.roadAdv.skirmish,"{name} wipes blood from their blade: ""Well met! These beasts nearly had the drop on me!"""
 living.roadAdv.spoils,"{name} guards a heavy chest of dungeon spoils: ""Cleared the crypt ahead. A profitable day for bold steel!"""
-living.roadAdv.traveling,"{name} nods along the highway: ""Bound for the next delve. Keep your steel sharp on these roads."""
+living.roadAdv.traveling,{name} vous salue d’un signe de tête sur la route : « En route pour le prochain donjon. Gardez votre acier affûté sur ces chemins. »
 living.roadIntel.hudAria,"Info routière ({left}) : divise par deux le risque d'embuscade, +15 Discrétion."
 living.roadIntel.hudAriaRegion,"Info routière ({region}, {left}) : divise par deux le risque d'embuscade, +15 Discrétion."
 living.roadIntel.hudFoot,"{left} restant"
@@ -7367,7 +7367,7 @@ menu.realm.families,"Familles sans personnage vivant : {n, number}"
 menu.realm.familiesHide,"Masquer"
 menu.realm.familiesShow,"Afficher"
 menu.realm.familyRemoved,"La famille {name} est retirée."
-menu.realm.familyRow,"La famille {name} ({model, select, bloodline {Bloodline} other {Enduring}})"
+menu.realm.familyRow,"La famille {name} ({model, select, bloodline {Lignée} dynasty {Dynastie} other {Perpétuelle}})"
 menu.realm.familyUnnamed,"Sans nom"
 menu.realm.heading,"Vos personnages en ligne"
 menu.realm.neverSaved,"Jamais sauvegardé"
@@ -13844,3 +13844,56 @@ foeFx.elemFreeze.name,Gelé
 foeFx.elemFreeze.desc,"Déplacements et attaques ralentis, draine la vigueur chaque tour."
 foeFx.elemShock.name,Électrocuté
 foeFx.elemShock.desc,Incantation perturbée (-35% vitesse) et draine la magie chaque tour.
+features.dffWorldFigures.title,Figures historiques
+features.dffWorldFigures.note,"Des gens dotés d'un nom, d'une famille et d'une longue mémoire vivent, se marient, se battent et meurent à travers le monde, cherchent ses grandes œuvres perdues et se croisent en ville. Nécessite l'Histoire du monde. Solo uniquement."
+dff.ws.knight,chevalerie
+dff.ws.seeker,chasse au trésor
+dff.ws.healer,guérison
+dff.ws.trader,négoce
+dff.ws.scholar,érudition
+dff.ws.outlaw,hors-la-loi
+dff.an.t.fgdied,Mort de {who}
+dff.an.x.fgdied,"{who}, de {town}, est mort à l'âge de {n} ans."
+dff.an.t.fgduel,{by} tue {who}
+dff.an.x.fgduel,{by} et {who} ont tiré l'épée près de {town}. {who} ne s'est pas relevé.
+dff.an.t.fgwed,Noces de {who} et {by}
+dff.an.x.fgwed,{who} et {by} se sont mariés à {town}.
+dff.an.t.fgfound,{who} trouve {work}
+dff.an.x.fgfound,"{who}, de {town}, a déterré {work} et ne s'en sépare plus."
+dff.ws.siege,Une armée se tient devant {town}.
+dff.ws.thriving,{town} prospère.
+dff.ws.here,En ville aujourd'hui : {who}.
+dff.ws.word,"Je suis {who}, de {town} ({role})."
+dff.ws.held,{who} porte {work}.
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,Enfant de {who}.
+dff.ws.wedTo,Marié(e) à {who}.
+dff.ws.nowAt,En ce moment à {town}.
+dff.ws.onRoad,Quelque part sur la route.
+dff.ws.span,Mémoire : {n} ans
+features.dffAiTalk.title,Parler avec vos propres mots (IA)
+features.dffAiTalk.note,"Écrivez aux habitants, et une IA répond avec leur voix. Nécessite un service en ligne et votre propre clé, ou une IA sur cet ordinateur. Ce que vous écrivez est envoyé à ce service."
+talk.ai.setup,"Choisissez d'abord le service d'IA, son modèle et votre clé dans les Options."
+talk.ai.local,C'est l'IA de cet ordinateur qui répond.
+talk.ai.goes,Ce que vous écrivez est envoyé à {host}.
+talk.ai.failed,L'IA n'a pas répondu ({why}). Vous pouvez toujours interroger sur les sujets.
+talk.ai.say,Dites quelque chose…
+talk.ai.send,Dire
+talk.ai.wait,{name} réfléchit…
+menu.aiTalk.local,"{app}, sur cet ordinateur"
+menu.aiTalk.server,Service d'IA
+menu.aiTalk.serverNote,Qui répond. Ceux de cet ordinateur n'envoient rien à l'extérieur.
+menu.aiTalk.own,Autre adresse
+menu.aiTalk.address,Adresse du service
+menu.aiTalk.model,Modèle d'IA
+menu.aiTalk.modelNote,"Le nom du modèle, exactement comme le service l'écrit."
+menu.aiTalk.key,Votre clé
+menu.aiTalk.keyNote,"Gardée sur cet ordinateur seulement, jamais dans les sauvegardes ni les journaux. Une IA sur cet ordinateur n'en a pas besoin."
+look.portrait,Comme le portrait
+look.needs,"Avec les fichiers de Morrowind ajoutés dans les Options, vous pouvez aussi choisir la tête et les cheveux de votre corps 3D."
+look.height,Taille
+look.build,Carrure
+look.head,Tête
+look.hair,Cheveux
+look.title,Votre apparence
+look.done,Terminé

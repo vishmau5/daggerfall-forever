@@ -60,6 +60,7 @@ import { layeredHands } from './layeredWeapon.js';   // LAYERED-WEAPONS: and the
 import { warmSigOf, warmFramesOf, LAYERED_WARM_A_FRAME } from './layeredWarm.js';   // ATTACK-WARM: a look's clips composed before they play
 import { loadBackPicture } from './eotbHolsterFlail.js';   // FLAIL-BACK: a flail on the back, its chain hung from the cap
 import { withoutShield, loadShieldPicture } from './layeredShield.js';   // LAYERED-SHIELD: the body's marks are read without the shield it carries
+import { cleanLook } from '../../characters/bodyLook.js';
 import { playerEntity } from '../../characters/playerEntity.js';   // WORN-ARMOUR: whose armour
 import { drawnEquipTable } from '../../systems/capeShown.js';   // WORN-ARMOUR: what they wear; CAPE-TOGGLE: as it is drawn
 import { horseLookCode, horseLookOfCode, lookSuffix } from '../../systems/horse/horseCoats.js';   // COATS1: the ridden horse's look
@@ -1207,8 +1208,10 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
         if (!paperdoll) releaseOutfits(s, lk);   // AUDIT FB1022d D4: the new outfit up - the last one goes
         const xml = paperdoll ? { scale: up.sizeArt, x: 0, y: 0 } : spriteOffset(s.archive, s.record);
         const size = spriteSize(up.w, up.h, { riding: last.riding, transformed: last.transformed, scale: cfg.scale }, xml.scale);
+        const look = last.transformed ? null : cleanLook(playerEntity?.bodyLook);   // BODY-LOOK: the height and build they chose
+        if (look) { size.w *= look.build; size.h *= look.height; }
         const arch = paperdoll ? PAPERDOLL_ARCHIVE : s.archive, rec = paperdoll ? up.rec : s.rec;
-        const key = paperdoll ? `${PAPERDOLL_ARCHIVE}:${up.rec}|${grow}|${cfg.scale}` : `${cacheKey(s)}|${grow}`;
+        const key = `${paperdoll ? `${PAPERDOLL_ARCHIVE}:${up.rec}|${grow}|${cfg.scale}` : `${cacheKey(s)}|${grow}`}${look ? `|${look.height}/${look.build}` : ''}`;
         if (!batch || batchRec !== key) {
           if (batch) renderer.destroyBillboardBatch?.(batch);
           batch = renderer.createBillboardBatch(arch, rec, grow > 1 ? { w: size.w * grow, h: size.h * grow } : size, [[0, 0, 0]]);

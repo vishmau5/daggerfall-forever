@@ -89,6 +89,7 @@
 // the pick is a zip upload.
 // ═══════════════════════════════════════════════════════════════════
 
+import { aiKey, setAiKey } from '../../systems/aiTalk/aiTalkClient.js';
 import { drawLanPane, lanDoorOn, lanDoorSub, lanDoorWord } from '../lanPane.js';   // LAN: the main menu's Play LAN page
 import { statsHunt } from '../bounty/huntRank.js';   // HUNTERS-MARK (Bounty-Boards.md 12.3)
 import { releaseLook } from '../../player/pointerLock.js';
@@ -131,7 +132,7 @@ import { COMBAT_FEEL_PRESETS, COMBAT_FEEL_PRESET_ROWS, combatFeelPresetNow } fro
 import { widgetFor, blockedReason, formatValue, stepValue, COLOUR_KEYS, ENUM_LAW, enumWords } from '../settings/settingsLaw.js';   // FT14: the enum's own values are the bar's segments
 import { labelOf, helpOf, INSTEAD, TIER_TEXT } from '../settings/settingsCopy.js';
 import {
-  effectiveSettings, setValue, saveSettings, resetToDefaults, tierOf, DEFAULTS, defaultOf,
+  effectiveSettings, getBool, setValue, saveSettings, resetToDefaults, tierOf, DEFAULTS, defaultOf,
 } from '../../systems/settings/settings.js';
 import { mostRecentRestorable, restorableSaves, firstRestorable, deleteSave, QUICK_SAVE_NAME, loadSlot, saveSlot } from '../../systems/save/saveSlots.js';
 import { savedVitalsOf } from '../../systems/save/save.js';
@@ -162,6 +163,8 @@ import { DEFAULT_SERVER } from '../../net/online.js';   // ONLINE1: the relay th
 import { GATE_CROWD_TIERS } from '../../net/gate/gateCrowd.js';   // GATE-CROWD: how many other players are drawn at once (CROWD-WIDE: everywhere, not a gate's court alone)
 import { PEER_RANGE_TIERS, peerRangeOf } from '../../net/peer/peerRange.js';
 import { YARD_RANGE_TIERS, yardRangeOf } from '../../net/yardRange.js';   // YARD-RANGE: how far other players' yards are drawn   // PEER-RANGE: how far out other players are drawn, and the distance a stored value stands for
+import { MUSIC_PLACES, addOwnMusic, ownMusicCount, placeName, registerOwnMusic, removeOwnMusic } from '../../systems/ownMusic.js';   // THE PLAYER'S OWN MUSIC BY PLACE
+import { TOWN_PIECE_IDS, townPiecesInUse } from '../../world/townPieces.js';   // the towns' borrowed pieces, from the player's own mods
 import { replacementCount } from '../../systems/musicReplacement.js';   // M-EXT: the packs card reports what the pick covers
 import { midiOutSupported, midiOutDenied, midiOutName, midiOutputs, setMidiOut, nextMidiOut, MIDI_OUT_PREF } from '../../systems/midiOut.js';   // MIDI-OUT1: the Audio tab's device row
 import { brandMark } from '../brandMark.js';   // INTRO2: Mac's supplied logo, shared with the final splash
@@ -2111,6 +2114,7 @@ function itemNodes(item, ctx) {
   if (item === 'mods-index') return modsIndexRows();
   if (item === 'bindings') { const box = el('div', 'opt-bindings'); paneControls(box, { render }); return [box]; }
   if (item.startsWith('card:')) {
+    if (item === 'card:packs') return [fullTownsCard(), ownMusicCard(), packsCard()];   // THE PLAYER'S OWN MUSIC BY PLACE
     const make = { morrowind: () => morrowindCard(), packs: () => packsCard(), peerSprites: () => peerSpritesCard(), nightSounds: () => nightSoundsCard() }[item.slice(5)];
     return make ? [make()] : [];
   }
@@ -3424,7 +3428,7 @@ function portRowsControls() {
   out.push(prefRow('padCursorAssist', 'Controller cursor assist',
     'Eases the controller\u2019s menu cursor onto buttons.'));
   out.push(prefRow('dodgeTap', 'Double-tap to dodge',   // BF-DODGE
-    'Tapping a direction twice quickly makes a short dodge. Off stops dodges.'));
+    'Tapping a direction twice quickly makes a short dodge. Off leaves dodging to its own key or button.'));
   out.push(prefRow('bodyWeight', 'Weighted bodies',   // BODY-WEIGHT
     'Enemies flinch, stagger and are knocked down by the weight of your blow, and kneel before they die. Running or falling into a blow hits harder. Needs Combat feel on.'));
   out.push(prefRow('bfDeathFall', 'Enemies fall when slain',   // BF-COMBAT1
@@ -3625,6 +3629,37 @@ export const QUEST_REPAIR_ASK = 'Restores missing quest people, items, foes and 
 const questRepairNote = () => t('menu.questRepair.note', QUEST_REPAIR_NOTE);
 const questRepairAway = () => t('menu.questRepair.away', QUEST_REPAIR_AWAY);
 const questRepairAsk = () => t('menu.questRepair.ask', QUEST_REPAIR_ASK);
+/** A row with a line to type on: `read` and `write` where the words are no pref. */
+function textRow(id, name, note, { read = () => getPref(id) || '', write = (v) => setPref(id, v), secret = false, live = true, placeholder = '' } = {}) {
+  const row = el('div', 'row');
+  row.dataset.opt = id;
+  if (!live) row.dataset.live = '0';
+  const main = el('div', 'row-main');
+  main.append(el('div', 'row-name', name));
+  if (note) main.append(el('div', 'row-note', note));
+  row.append(main);
+  const input = el('input', 'row-text');
+  input.type = secret ? 'password' : 'text';
+  input.maxLength = 300; input.autocomplete = 'off'; input.spellcheck = false; input.disabled = !live;
+  input.placeholder = placeholder; input.value = read();
+  input.setAttribute('aria-label', name);
+  input.oninput = () => write(input.value.trim());
+  const ctl = el('div', 'ctl');
+  ctl.append(input, el('span', `tier ${live ? 'live' : 'unavailable'}`));
+  row.append(ctl);
+  return row;
+}
+/** The AI townspeople answer with (systems/aiTalk/). */
+function aiTalkRows() {
+  const own = getPref('aiTalkServer') === 'own', here = (app) => t('menu.aiTalk.local', '{app}, on this computer', { app });
+  return [
+    choiceRow('aiTalkServer', t('menu.aiTalk.server', 'AI service'), t('menu.aiTalk.serverNote', 'Who answers. The ones on this computer send nothing out.'),
+      [['openrouter', 'OpenRouter'], ['openai', 'OpenAI'], ['ollama', here('Ollama')], ['lmstudio', here('LM Studio')], ['own', t('menu.aiTalk.own', 'Another address')]]),
+    textRow('aiTalkAddress', t('menu.aiTalk.address', 'Address of the service'), null, { live: own, placeholder: 'https://…/v1' }),
+    textRow('aiTalkModel', t('menu.aiTalk.model', 'AI model'), t('menu.aiTalk.modelNote', "The model's name, exactly as the service writes it.")),
+    textRow('aiTalkKey', t('menu.aiTalk.key', 'Your key'), t('menu.aiTalk.keyNote', 'Kept on this computer only, never in saves or logs. An AI on this computer needs none.'), { secret: true, read: aiKey, write: setAiKey }),
+  ];
+}
 function portRowsGame({ pause = false } = {}) {
   const can = pause && typeof hooks?.repairQuests === 'function';
   const row = el('div', 'row');
@@ -3648,6 +3683,7 @@ function portRowsGame({ pause = false } = {}) {
   ctl.append(b, el('span', `tier ${can ? 'live' : 'unavailable'}`));
   row.append(ctl);
   const rows = [row, techniqueMotionRow(), reflexesRow({ pause })];
+  rows.push(...aiTalkRows());
   rows.push(prefRow('offlineFirmament', t('features.offlineFirmament.title', 'Firmament (Offline)'),
     t('features.offlineFirmament.note', 'Enables the Firmament constellation passive tree and Renown progression while playing offline.')));
   rows.push(prefRow('offlineProfessions', t('features.offlineProfessions.title', 'Professions & Gathering (Offline)'),
@@ -4007,6 +4043,50 @@ let _storeWait = null;
 function waitForTextureStore() {
   if (textureStoreSettled() || _storeWait) return;
   _storeWait = textureStoreRegistered().catch(() => 0).finally(() => { _storeWait = null; render(); });
+}
+
+/** THE FULL TOWNS AND WILDERNESS: whether the three world mods are all on, with one press to turn them on; and the pieces the
+ *  towns borrow from other authors' mods, real ones once the player adds those files (world/townPieces.js). */
+const FULL_WORLD = Object.freeze([['world-of-daggerfall', 'Enabled'], ['world-of-daggerfall', 'Terrain'], ['beautiful-villages', 'Enabled'], ['beautiful-cities', 'Enabled']]);
+let _fullSaid = '';
+function fullTownsCard() {
+  const c = el('div', 'card'), on = FULL_WORLD.every(([v, k]) => modSetting(v, k) === true) && getBool('Enhancements', 'AssetInjection');
+  c.append(el('h3', null, t('fullTowns.title', 'Full towns and wilderness')));
+  c.append(el('p', 'meta', on
+    ? t('fullTowns.on', 'World of Daggerfall, Beautiful Cities and Beautiful Villages are all on, with every place they add.')
+    : t('fullTowns.off', 'Part of World of Daggerfall, Beautiful Cities or Beautiful Villages is switched off.')));
+  c.append(el('p', 'meta', t('fullTowns.pieces', 'Original pieces in use: {n} of {most}. The towns borrow stalls, docks, paintings and more from other authors\u2019 mods; the game stands its own in their place. Download RMB Resource Pack, DET (Expanded Textures), Rosy\u2019s Resources, New Paintings and DET Harvestable Crops from Nexus and add their .dfmod files here to see the real ones.', { n: townPiecesInUse(), most: TOWN_PIECE_IDS.length })));
+  if (_fullSaid) c.append(el('p', 'meta', _fullSaid));
+  c.append(acts([
+    ...(on ? [] : [{ label: t('fullTowns.turnOn', 'Turn all of it on'), primary: true, onClick: () => { for (const [v, k] of FULL_WORLD) setModSetting(v, k, true); setValue('Enhancements', 'AssetInjection', true); saveSettings(); _fullSaid = t('fullTowns.restart', 'Close the game and open it again to see it.'); render(); } }]),
+    { label: t('fullTowns.add', 'Add the mod files'), primary: on && !townPiecesInUse(), onClick: async () => { const was = townPiecesInUse(), ds = await import('../../scenes/dataSource.js'); await ds.pickDfmodFiles(); if (townPiecesInUse() !== was) _fullSaid = t('fullTowns.restart', 'Close the game and open it again to see it.'); render(); } },
+  ]));
+  return c;
+}
+
+/** THE PLAYER'S OWN MUSIC BY PLACE (systems/ownMusic.js): a button for each kind of place, which takes any number of songs. */
+let _ownMusicRead = false, _ownMusicSaid = '';
+function ownMusicCard() {
+  const c = el('div', 'card'), total = ownMusicCount();
+  if (!_ownMusicRead) { _ownMusicRead = true; registerOwnMusic().then((n) => { if (n !== total) render(); }).catch((err) => console.warn('[music] own:', err?.message ?? err)); }
+  c.append(el('h3', null, t('ownMusic.title', 'My music by place')));
+  c.append(el('p', 'meta', t('ownMusic.blurb', 'Press a place and pick songs from your device. They play there at random; a place without songs keeps the game\u2019s music. The files stay on this device.')));
+  const pick = el('input'); pick.type = 'file'; pick.accept = 'audio/*,.ogg,.mp3,.m4a,.flac,.wav,.opus'; pick.multiple = true; pick.style.display = 'none';
+  let place = 'explore';
+  const line = el('p', 'meta', _ownMusicSaid);
+  pick.addEventListener('change', async () => {
+    const files = [...(pick.files ?? [])];
+    if (!files.length) return;
+    line.textContent = t('ownMusic.adding', 'Adding {n}...', { n: files.length });
+    try {
+      const got = await addOwnMusic(place, files);
+      _ownMusicSaid = t('ownMusic.added', '{place}: {n} added.', { place: placeName(place), n: got.added }) + (got.refused.length ? ` ${t('ownMusic.refused', 'Not added: {names}', { names: got.refused.slice(0, 5).join(', ') })}` : '');
+    } catch (err) { console.warn('[music] own:', err?.message ?? err); _ownMusicSaid = t('ownMusic.storage', 'This device would not store them.'); }
+    render();
+  });
+  c.append(pick, acts(MUSIC_PLACES.map((id) => ({ label: `${placeName(id)} \u00b7 ${ownMusicCount(id)}`, primary: ownMusicCount(id) > 0, onClick: () => { place = id; pick.value = ''; pick.click(); } }))), line);
+  if (total) c.append(acts(MUSIC_PLACES.filter((id) => ownMusicCount(id)).map((id) => ({ label: t('ownMusic.remove', 'Remove: {place}', { place: placeName(id) }), onClick: () => ask(t('ownMusic.removeTitle', 'Remove these songs'), t('ownMusic.removeBody', 'The songs for "{place}" leave the game. The files on your device are kept.', { place: placeName(id) }), t('menu.packs.removeYes', 'Remove'), async () => { try { await removeOwnMusic(id); _ownMusicSaid = ''; } catch (err) { console.warn('[music] own:', err?.message ?? err); } render(); }) }))));
+  return c;
 }
 
 /** M-EXT: the replacement packs - music and textures - attach here.
@@ -5476,6 +5556,7 @@ function appendPxFoot(home) {
     about.remove();
     // UI-CALM: the two-question door's Settings and Overhauls, first in the box (HOME_LINKS)
     if (twoQuestionDoor()) {
+      { const b = el('button', 'px-about px-homelink door-kit', t('dff.kit.title', 'Creation Kit')); b.onclick = () => onAction('kit'); right.append(b); }   // THE CREATION KIT
       for (const label of HOME_LINKS) {
         if (idOf(label) === 'mods' && !FORK_FLAGS.ENABLE_MODS) continue;
         const b = el('button', `px-about px-homelink door-${idOf(label)}`, railLabel(label));
@@ -5508,19 +5589,19 @@ let footObs = /** @type {ResizeObserver|null} */ (null);
 // GROWTH1 (2026-10-17, the owner: "give the firmament, level up page, and specializations its own tab within the pause
 // menu"): how a character grows - the Ascension, the specialisations' guide, the Firmament and the captain's stars, the
 // skies drawn in the tab (pauseGrowth, below; ui/growth/growthTab.js), after the Stats it grew out of.
-const PAUSE_TABS = Object.freeze([['quests', 'Quests'], ['stats', 'Stats'], ['growth', 'Growth'], ['actions', 'Actions'], ['bestiary', 'Bestiary'], ['holdings', 'Holdings'], ['family', 'Family'], ['apotheosis', 'Apotheosis'], ['lichdom', 'Lichdom'], ['log', 'Log'], ['tutorials', 'Tutorials'], ['system', 'System']]);
+const PAUSE_TABS = Object.freeze([['quests', 'Quests'], ['stats', 'Stats'], ['growth', 'Growth'], ['town', 'Town'], ['bestiary', 'Bestiary'], ['holdings', 'Holdings'], ['apotheosis', 'Apotheosis'], ['lichdom', 'Lichdom'], ['log', 'Log'], ['tutorials', 'Tutorials'], ['system', 'System']]);
 /** HOLDINGS: every tab a landing may name (mountEnhancedMenu's `at`). */
 export const PAUSE_TAB_IDS = Object.freeze(PAUSE_TABS.map(([id]) => id));
 /** LEGACY3: a tab drawn now - the Family tab while the game is played with Project Legacy (FAMILY-TAB: the mod on AND a
  *  house for the game played - ui/familyPages.js familyTabShown); a landing on it otherwise lands on System. */
-const pauseTabShown = (id) => (id !== 'family' || familyTabShown()) && (id !== 'lichdom' || lichdomTabShown(playerEntity));
+const pauseTabShown = (id) => (id !== 'lichdom' || lichdomTabShown(playerEntity));
 /** L10N4: the pause window's tab and page words in the player's language, by id - the tables keep the English ids'
  *  labels; a page another module adds (the professions', the revenants', the companions') shows its own label. */
 const PAUSE_TEXT = Object.freeze({
   quests: () => t('pause.tab.quests', 'Quests'),
   stats: () => t('pause.tab.stats', 'Stats'),
   growth: () => t('pause.tab.growth', 'Growth'),
-  actions: () => t('pause.tab.actions', 'Actions'),
+  town: () => t('pause.tab.town', 'Town'),
   bestiary: () => t('pause.tab.bestiary', 'Bestiary'),
   holdings: () => t('pause.tab.holdings', 'Holdings'),
   family: () => t('pause.tab.family', 'Family'),
@@ -5556,7 +5637,7 @@ function pauseWindow() {
   win.append(tabs);
 
   const body = el('div', 'px-body');
-  ({ actions: pauseActions, quests: pauseQuests, stats: pauseStats, growth: pauseGrowth, bestiary: (b) => drawBestiaryPane(b, { entity: playerEntity, fetchBytes: hooks.fetchBytes ?? null }), holdings: pauseHoldings, family: pauseFamily, apotheosis: (b) => drawApotheosisPane(b, { closePause: () => onAction('continue') }), lichdom: drawLichdomPane, log: drawGameLogPane, tutorials: drawTutorialsPane, system: pauseSystem })[pauseTab](body);   // TUT1 - GROWTH1
+  ({ town: pauseTown, quests: pauseQuests, stats: pauseStats, growth: pauseGrowth, bestiary: (b) => drawBestiaryPane(b, { entity: playerEntity, fetchBytes: hooks.fetchBytes ?? null }), holdings: pauseHoldings, apotheosis: (b) => drawApotheosisPane(b, { closePause: () => onAction('continue') }), lichdom: drawLichdomPane, log: drawGameLogPane, tutorials: drawTutorialsPane, system: pauseSystem })[pauseTab](body);   // TUT1 - GROWTH1
   if (pauseTab === 'growth') win.classList.add('px-win-growth');   // GROWTH-BOOK: one size for every page of the tab (was GROWTH3's px-win-wide, a face up only)
   win.append(body);
   return win;
@@ -5616,18 +5697,17 @@ function pauseHoldings(body) {
 // ── LEGACY3: THE FAMILY PAGE ────────────────────────────────────
 // The journal's bones once more (PX6's rail of pages, the chosen one on the right): Project Legacy's tree, its house
 // and the Hall of Ancestors (ui/familyPages.js). Every page says why when there is no family to show.
-function pauseFamily(body) {
-  const wrap = el('div', 'px-journal');
-  const rail = el('div', 'px-qrail');
+/** The family's pages, under its own row of the Town tab's rail. */
+function familyRail(rail) {
   if (!FAMILY_PAGE_SECTIONS.some(([id]) => id === famSec)) famSec = 'tree';
   for (const [id, label] of FAMILY_PAGE_SECTIONS) {
-    const b = el('button', `px-qrow${id === famSec ? ' on' : ''}`);
+    const b = el('button', `px-qrow px-subrow${id === famSec ? ' on' : ''}`);
     b.append(el('span', 'px-c', '◆'), document.createTextNode(label));
     b.onclick = () => { famSec = id; disarmFamilyPages(); render(); };   // AUDIT LEGACY U8: an armed act never waits for the way back
     rail.append(b);
   }
-  wrap.append(rail);
-  const detail = el('div', 'px-qdetail px-sys');
+}
+function familyPage(detail) {
   // an act that takes the player out of the game (a switch's load, a birth, the mantle's Succession): the pause goes down
   // first, as the Fleet's doors do, and comes back if the act did nothing
   // AUDIT LEGACY U4: a refused act is refused on the card before the press (switchRefusal, mantleRefusal); one refused
@@ -5635,8 +5715,6 @@ function pauseFamily(body) {
   const kit = { el, divider: pxDivider, door: (fn) => handoff(fn, (r) => !!r?.ok),   // AUDIT SEASON-BOOK S3
     goto: (id) => { famSec = id; disarmFamilyPages(); render(); } };   // AUDIT PLAIN-UI U8: the tree's way to How it works
   ({ tree: drawTreePage, house: drawHousePage, hall: drawHallPage, guide: drawGuidePage })[famSec](detail, render, kit);   // PLAIN-UI: How it works
-  wrap.append(detail);
-  body.append(wrap);
 }
 
 // ── PX7: THE SYSTEM PAGE ─────────────────────────────────────────
@@ -5673,23 +5751,26 @@ export const SYSTEM_PANES = Object.freeze([
 /** THE ACTIONS TAB (Daggerfall Ultimate; the owner: "add them in different tab where quest stats and growth is present"): what is done in the
  *  world, out of the System list - Town and Transport a page each (its buttons, ui/settings/settingsActs.js, then its switches), the rest a mode. */
 export const ACTION_PANES = Object.freeze([
-  ['town', 'Town'], ['transport', 'Transport'],
-  ['squad', 'Squad and Roads'], ['gambits', 'Gambits'], ['command', 'Command Mode'], ['tactical', 'Tactical Mode'], ['dwemer', 'Dwemer Mode'],   // each closes the menu and starts
+  ['town', 'Town'], ['family', 'Family'], ['transport', 'Transport'],
+  ['squad', 'Squad and Roads'], ['gambits', 'Gambits'],   // each of these two closes the menu and opens its page; Command, Tactical and Dwemer Mode are on the Mode button (scenes/world.js ringMode)
 ]);
 let actSec = 'town';
 /** A mode's press, on either rail. */
 const startMode = (id) => { discardControlsStaging(); window.dispatchEvent(new CustomEvent('dff-do', { cancelable: true, detail: SYSTEM_MODES[id] })); };
-function pauseActions(body) {
+function pauseTown(body) {
   const wrap = el('div', 'px-journal'), rail = el('div', 'px-qrail');
-  if (category !== actSec) { category = actSec; pickedFeature = null; optQuery = ''; optFilter = 'all'; }   // its page is the settings' own of that name
+  if (actSec === 'family' && !familyTabShown()) actSec = 'town';
+  if (actSec !== 'family' && category !== actSec) { category = actSec; pickedFeature = null; optQuery = ''; optFilter = 'all'; }   // its page is the settings' own of that name
   for (const [id, label] of ACTION_PANES) {
+    if (id === 'family' && !familyTabShown()) continue;
     const b = el('button', `px-qrow${id === actSec ? ' on' : ''}`);
-    b.append(el('span', 'px-c', '\u25c6'), document.createTextNode(railLabel(label)));
-    b.onclick = SYSTEM_MODES[id] ? () => startMode(id) : () => { actSec = id; confirming = null; sheetOpen = false; pickedKey = null; render(); };
+    b.append(el('span', 'px-c', '\u25c6'), document.createTextNode(id === 'family' ? t('pause.tab.family', 'Family') : railLabel(label)));
+    b.onclick = SYSTEM_MODES[id] ? () => startMode(id) : () => { disarmFamilyPages(); actSec = id; confirming = null; sheetOpen = false; pickedKey = null; render(); };
     rail.append(b);
+    if (id === 'family' && actSec === 'family') familyRail(rail);
   }
-  const detail = el('div', 'px-qdetail px-sys px-setwrap');
-  paneSettings(detail, { pause: true, page: true });
+  const detail = el('div', `px-qdetail px-sys${actSec === 'family' ? '' : ' px-setwrap'}`);
+  if (actSec === 'family') familyPage(detail); else paneSettings(detail, { pause: true, page: true });
   wrap.append(rail, detail);
   body.append(wrap);
 }
@@ -7441,7 +7522,8 @@ export function mountEnhancedMenu(host, {
   // HOLDINGS: the Professions page is the Stats rail's, the Stores page the Holdings rail's
   if (PROF_STATS_SECTIONS.some(([id]) => id === at)) { pauseTab = 'stats'; statsSec = at; }
   else if (PROF_HOLD_SECTIONS.some(([id]) => id === at)) { pauseTab = 'holdings'; holdSec = at; }
-  else if (FAMILY_PAGE_SECTIONS.some(([id]) => id === at)) { pauseTab = 'family'; famSec = at; }   // LEGACY3: a Family page by name
+  else if (FAMILY_PAGE_SECTIONS.some(([id]) => id === at)) { pauseTab = 'town'; actSec = 'family'; famSec = at; }   // THE TOWN TAB: the family's pages are on it
+  else if (at === 'family') { pauseTab = 'town'; actSec = familyTabShown() ? 'family' : 'town'; }   // LEGACY3: a Family page by name
   else if (growthPageAt(at)) pauseTab = 'growth';   // GROWTH1: a Growth page by name (its rail set by resetGrowthTab, above)
   else if (at === 'mailbox') postOpen = true;   // SERVER-POST: the mailbox's door (/mail, either skin) - the pause face with its window open
   else if (at === 'report') { postOpen = true; postKeep = { view: 'report' }; }   // PRIVATE-REPORT: `/bug` - the mailbox's window on its report form

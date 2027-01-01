@@ -23,6 +23,7 @@
 // optional environment-attack ray (interiors: bash/Receive on action
 // objects; open exteriors have nothing in reach).
 
+import { cleanLook, lookFace, lookPart } from '../../characters/bodyLook.js';
 import { stepGrappleRig as bfStepGrappleRig, cancelGrapple as bfCancelGrapple } from '../bunnyfall/heavyGear/grapple.js';   // BF-GEAR1
 import { BF_ABILITY_ACTIONS, bindBfAbilitySay } from '../bunnyfall/abilities/bfAbilities.js';   // BF-ABIL1
 import { bindBfAbilityView } from '../bunnyfall/abilities/bfAbilities.js';   // BF-ABIL4
@@ -194,6 +195,7 @@ export function armBuildOptsOf(entity) {
     race: mwRaceId(entity.race),
     female: entity.gender === 'female',
     faceIndex: entity.faceIndex | 0,
+    look: cleanLook(entity.bodyLook), npcFace: lookFace(entity.bodyLook),   // BODY-LOOK: the head, hair, height and build the player chose
     armor: dfWornEquipment(drawnEquipTable(entity), EQUIP_SLOTS, ARMOR_ENUM),   // CAPE-TOGGLE: built as the frame tick dresses it
     weapon: worn,
     ...(offWeapon ? { offWeapon } : {}),
@@ -226,7 +228,7 @@ export function buildArmsFor(entity) {
  *  the other two thirds, and setWorn/setWeapon already follow those
  *  per frame; nothing followed these. */
 export function armIdentityOf(entity) {
-  return { race: mwRaceId(entity?.race), female: entity?.gender === 'female', faceIndex: entity?.faceIndex | 0, werewolf: isMwWerewolf(entity), vampire: !!liveVampirism(entity) };   // WEREWOLF1: and the form; PORTRAIT3D: and the curse's face
+  return { race: mwRaceId(entity?.race), female: entity?.gender === 'female', faceIndex: entity?.faceIndex | 0, ...lookPart(entity?.bodyLook), werewolf: isMwWerewolf(entity), vampire: !!liveVampirism(entity) };   // WEREWOLF1: and the form; PORTRAIT3D: and the curse's face
 }
 
 /** MWA3 (Mac, 2026-09-16: "my character who is an argonian uses a human
@@ -249,7 +251,7 @@ export function armsReady() { return fpArm.ready(); }
 
 export function armsStandFor(entity, { ready = () => fpArm.ready(), builtFor = () => fpArm.builtFor(), buildingFor = () => fpArm.buildingFor() } = {}) {
   const want = armIdentityOf(entity);
-  const same = (have) => !!have && have.race === want.race && !!have.female === want.female && (have.faceIndex | 0) === want.faceIndex
+  const same = (have) => !!have && have.race === want.race && !!have.female === want.female && (have.faceIndex | 0) === want.faceIndex && have.look === want.look
     && !!have.werewolf === want.werewolf && !!have.vampire === want.vampire;   // WEREWOLF1; PORTRAIT3D: and the curse's face
   // MW-EARLY: A BUILD UNDER WAY STANDS FOR WHOM IT IS BUILDING. The load
   // door starts the build off the save before the world is read
@@ -280,7 +282,7 @@ export function saveArmsEntity(snap) {
   if (!snap || !Array.isArray(snap.items)) return null;
   const items = snap.items.map((it) => setItemFields(it));
   const li = snap.lightSourceIndex ?? -1;
-  const e = { race: snap.race, gender: snap.gender, faceIndex: snap.faceIndex, chargenDone: snap.chargenDone, items, lightSource: li >= 0 ? (items[li] ?? null) : null };
+  const e = { race: snap.race, gender: snap.gender, faceIndex: snap.faceIndex, bodyLook: snap.bodyLook ?? null, chargenDone: snap.chargenDone, items, lightSource: li >= 0 ? (items[li] ?? null) : null };
   fillEquipTable(equipTableOf(e), items);
   return e;
 }

@@ -487,7 +487,12 @@ function paintHelm(doc, parts, last, state, hooks, holds) {
       doc.documentElement?.style?.setProperty?.('--dff-helm-h', `${28 + 44 * Math.ceil(list.length / cols)}px`);
       doc.documentElement?.classList?.add?.('dff-helm'); // the phone's messages stand under the bar (android/web/android.js)
     }
-    makeButtons(doc, parts, list, state.phone ? { ...hooks, others: () => { last.open = last.open !== true; } } : hooks, holds);
+    makeButtons(doc, parts, list, state.phone ? {
+      ...hooks,
+      others: () => {
+        last.open = last.open !== true;
+      },
+    } : hooks, holds);
   }
   for (const b of list) {
     const p = parts.buttons.get(b.act);

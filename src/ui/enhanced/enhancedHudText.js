@@ -47,7 +47,7 @@
 // online panels and the touch layer beside them. The NATIVE WINDOWS
 // are still drawn on the canvas in the 1996 bitmap face under this
 // skin, and that is a slice of its own rather than an oversight:
-// ui/deathScreen.js:"const died = t('death.title', 'YOU HAVE DIED')".."font,", ui/restWindow.js:"rows = this.endLines", ui/saveWindow.js:"font, prompt, m,"+
+// ui/deathScreen.js:"const died = this.beaten ?".."font,", ui/restWindow.js:"rows = this.endLines", ui/saveWindow.js:"font, prompt, m,"+
 // (shadowText, eight sites), ui/travel/travelPopUp.js:"font, r.text ?? r",
 // ui/quest/questJournal.js:"font, line, m.ox + (lx + 1)", ui/messageBox.js:"for (const c of r.cells)"/ui/messageBox.js:"font, r.text, m," and
 // ui/actionText.js:"drawText(renderer, font, l, x + 12 * s, ty, s, TEXT)"ui/actionText.js:"if (drawMessageBox(renderer, m, font, box, opts))" (every ActionTextBox's parchment on the
@@ -181,7 +181,10 @@ export function midTextTopPx(canvas, y) {
   const dpr = canvas.clientWidth > 0 ? canvas.width / canvas.clientWidth : 1;
   const top = (m.oy + y * m.s) / dpr;
   if (key !== null && canvas.clientWidth > 0) {
-    if (_midCanvas !== canvas || _midTops.size > 40) { _midTops.clear(); _midCanvas = canvas; }
+    if (_midCanvas !== canvas || _midTops.size > 40) {
+      _midTops.clear();
+      _midCanvas = canvas;
+    }
     _midTops.set(key, top);
   }
   return top;
