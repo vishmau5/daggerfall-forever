@@ -5556,6 +5556,7 @@ function appendPxFoot(home) {
     about.remove();
     // UI-CALM: the two-question door's Settings and Overhauls, first in the box (HOME_LINKS)
     if (twoQuestionDoor()) {
+      { const b = el('button', 'px-about px-homelink door-kit', t('dff.kit.title', 'Creation Kit')); b.onclick = () => onAction('kit'); right.append(b); }   // THE CREATION KIT
       for (const label of HOME_LINKS) {
         if (idOf(label) === 'mods' && !FORK_FLAGS.ENABLE_MODS) continue;
         const b = el('button', `px-about px-homelink door-${idOf(label)}`, railLabel(label));

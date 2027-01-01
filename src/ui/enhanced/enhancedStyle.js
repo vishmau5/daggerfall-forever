@@ -2522,6 +2522,9 @@ label.look-row { grid-template-columns: 90px 1fr 56px; }
   color: rgb(243,239,44); border-color: var(--brass);
   text-shadow: 2px 2px 0 rgb(93,77,12); }
 
+/* THE CREATION KIT: eight boxes in the foot stand in one row on a phone held sideways */
+@media (max-height: 480px) { .px-footright:has(.door-kit) { gap: 4px; } .px-footright:has(.door-kit) .px-about { padding: 8px 9px; letter-spacing: 0.04em; text-indent: 0.04em; font-size: 14px; } }
+
 /* ── TITLE-DOOR (2026-10-27, the owner: "we use the intro title screen as the landing pad itself") ──
    The boot door's face on the film's held title (enhancedMenu.js onTitle, ui/intro/introScreen.js land): the host is
    see-through there - the film stands under it at 11 - and the home has no ground of its own. The doors stand in a row in

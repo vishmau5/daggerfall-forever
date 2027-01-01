@@ -77,6 +77,7 @@ import { characterIdOf } from './characterId.js';
 import { createNewRecord as createNewProfRecord, getActiveOfflineRecord as getActiveProfRecord, saveOfflineRecord as saveProfRecord } from './offlineProfessions.js';
 import { xpForRank } from '../net/professionLaw.js';
 import { allOfflineHomes, inheritOfflineHome } from './offlineHomes.js';
+import { testing } from './kit/kitStore.js';
 import { createBankAccounts, SHIP_TYPES } from './banking.js';
 import { REGION_NAMES } from '../formats/mapsTables.js';
 import { mintChart } from './naval/treasureCharts.js';
@@ -188,8 +189,9 @@ export function testRacePresetOf(id) {
 }
 
 /** The doors that start OUTDOORS - a spawn, not a character: never the classic start's dungeon (main.js's route). */
+export const TEST_KIT = 'kit';   // THE CREATION KIT (systems/kit/kitStore.js): the mod being made, played from where its maker said
 export const testStartsOutdoors = (id) =>
-  id === TEST_RIDE.id || id === TEST_SEA.id || id === TEST_SEA_SANDBOX.id || id === TEST_GOD.id || id === TEST_ASCENSION.id || parseTestRaceId(id) !== null;
+  id === TEST_KIT || id === TEST_RIDE.id || id === TEST_SEA.id || id === TEST_SEA_SANDBOX.id || id === TEST_GOD.id || id === TEST_ASCENSION.id || parseTestRaceId(id) !== null;
 
 /** Newly ascended god preset: level 35 Nord Warrior, Portfolio of War, starting outdoors in Chesterwark. */
 export const TEST_GOD = Object.freeze({
@@ -225,6 +227,7 @@ export const TEST_ASCENSION = Object.freeze({
 });
 
 export const testStartLocation = (id) => {
+  if (id === TEST_KIT) return testing()?.start ?? { region: 'Daggerfall', loc: 'Daggerfall' };
   if (id === TEST_GOD.id) return { region: TEST_GOD.region, loc: TEST_GOD.loc };
   if (id === TEST_ASCENSION.id) return { region: TEST_ASCENSION.region, loc: TEST_ASCENSION.loc };
   if (parseTestRaceId(id)) return TEST_RACE_LOCATION;
@@ -243,6 +246,7 @@ export function enableTestSea() {
  *  battle (sea true), or null - an unknown id resolves to NOTHING so
  *  the boot falls through to the wizard, never a guess. */
 export function testEntryById(id) {
+  if (id === TEST_KIT) return { preset: testPresetById(testing()?.hero ?? '') ?? TEST_PRESETS[0], ride: false, kit: true };   // THE CREATION KIT: its Test button
   if (id === TEST_RIDE.id) return { preset: testPresetById(TEST_RIDE.preset), ride: true };
   if (id === TEST_SEA.id) return { preset: testPresetById(TEST_SEA.preset), ride: false, sea: true };
   if (id === TEST_SEA_SANDBOX.id) return { preset: testPresetById(TEST_SEA_SANDBOX.preset), ride: false, sea: true, seaSandbox: true };

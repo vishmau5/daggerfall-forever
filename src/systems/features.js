@@ -3618,6 +3618,15 @@ export const FEATURES = Object.freeze([
     control: Object.freeze({ store: 'prefs', key: 'creator', initial: true, online: 'player' }),
   }),
   Object.freeze({
+    id: 'dff-creation-kit',
+    group: 'world',
+    get title() { return t('features.dffKit.title', 'Creation Kit Mods'); },
+    get note() { return t('features.dffKit.note', 'Plays the mods you make or add in the Creation Kit on the main menu: quests, people, items, spells, creatures and dungeons.'); },
+    get effect() { return t('features.effect.nextLoad', 'Takes effect the next time you load a game.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'creationKit', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
     id: 'dff-essential',
     group: 'world',
     get title() { return t('features.dffEssential.title', 'Townspeople Cannot Die'); },

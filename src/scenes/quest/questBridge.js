@@ -720,7 +720,9 @@ export function createQuestBridge(ctx, { label = 'host' } = {}) {
   // it (restore, below), so the loaded game's quests are its baseline.
   const lens = new QuestLens({ questLog: () => bridge.questLog({ windows: false }) });   // AUDIT QUESTLINES LAW-11: a look a tick reads no line or ladder
 
+  let kitQuests = /** @type {(() => any[])|null} */ (null);   // THE CREATION KIT (scenes/kitHost.js)
   const bridge = {
+    setKitQuests(/** @type {any} */ fn) { kitQuests = fn; },
     machine, questLists, offerFlow, notebook, lens, questlines, lineOffers,
     tick,
 
@@ -827,6 +829,7 @@ export function createQuestBridge(ctx, { label = 'host' } = {}) {
       // (ui/quest/questRail.js) is what leaves them out.
       // AUDIT JOURNAL-CLEAN F3: an id hidden for a quest no longer running is dropped - whatever ended it
       notebook?.pruneHiddenQuests?.([...machine.quests.values()].filter((q) => !q.questComplete).map((q) => q.uid));
+      if (windows && kitQuests) for (const row of kitQuests()) active.push(row);   // THE CREATION KIT: a mod's own quests, in the windows alone
       return { active, finished: notebook?.getFinishedQuests() ?? [], ended, hidden: notebook?.getHiddenQuests?.() ?? [], shelved, unlogged, lines: windows && questlinesOn() ? questlines.lineRows() : [], ladders: windows && questlinesOn() ? ladderRows() : [] };   // QL12: the questlines and the guilds' ladders - none while they are off
     },
 

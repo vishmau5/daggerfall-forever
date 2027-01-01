@@ -450,7 +450,7 @@ const DECOR_STATION_NOT_READY = 'The station is not ready yet. Try again in a mo
 const DECOR_STATION_REFUSED = 'You cannot use the station right now.';
 import { createDecorRoom, decorIdOfKey, askDecorList, offerDecorFigures, primeDecorList, primedDecorList, decorListKey } from './decor/decorRoom.js';   // MWNPC18: a placed figure in its body; the door's list starts when the player goes in
 // DECOR1d: the decorator itself - the button, the panel, the free camera - and what its catalogue scan reads
-import { createDecorTool } from './decor/decorTool.js'; import { ROOM_PIECES, editedState } from '../systems/creator/roomEdit.js';   // EDIT A ROOM
+import { isKitDungeon } from '../systems/kit/kitDungeon.js'; import { createDecorTool } from './decor/decorTool.js'; import { ROOM_PIECES, editedState } from '../systems/creator/roomEdit.js';   // EDIT A ROOM
 import { decorScanDeps } from '../systems/decor/decorScan.js';   // DECOR-DUNGEON: the scan's deps, one constructor for both hosts
 import { GLOBAL_SCALE } from '../world/meshReader.js';
 import { loadIcon } from '../ui/textureCanvas.js';
@@ -3785,6 +3785,7 @@ let _lastInteriorNecroAlertMs = 0;
   /** FORAGE3: PlayerActivate.OnLootSpawned (:885) over a freshly stocked shop shelf - the one home's subscribers, RRI2's
    *  first. `b` is the interior's building (its type and quality, what DFU's subscribers read off BuildingData). */
   function shelfLootSpawned(items, b) {
+    if (Array.isArray(items)) host.kit?.()?.shelve(items, b?.buildingType);   // THE CREATION KIT: a mod's own goods, where such things are sold
     return raiseContainerLootSpawned({ containerType: LOOT_CONTAINER_TYPES.ShopShelves, items, buildingType: b?.buildingType, quality: b?.quality, luck: liveStat(playerEntity, 'luck') });
   }
   /** WHERE-ROBES (FIELD BUGS 2026-10-04c): does a shelf-set model in this building ACT? AddFurnitureAction
@@ -9891,6 +9892,13 @@ let _lastInteriorNecroAlertMs = 0;
     const hit = { dfLocation, blocksFile: arenaFloorBlocks(blocks, kind, host.arenaFloorBanners?.() ?? null), arenaFloor: kind, arenaFrom: from, climateBase: 2, season: 0, group: 'arena:floor', door: null, dfBlock: null, recordIndex: -1 };
     return tryEnterDungeon(hit, [], { preferEnterMarker: false });
   }
+  /** THE CREATION KIT (scenes/kitHost.js): into a mod's own dungeon - a level made in code, as the arena's floor is - and out by its way. */
+  async function enterKitDungeon(made) {
+    if (mode !== 'exterior' || !(playerEntity.health > 0)) return false;
+    const hit = { ...made, climateBase: 2, season: 0, group: `kit:${made.dfLocation.kit.mod}`, door: null, dfBlock: null, recordIndex: -1 };
+    return gatedTransition((live) => dungeonTransition(hit, [], false, live));
+  }
+  const leaveKitDungeon = () => { if (mode !== 'dungeon' || !isKitDungeon(dungeonLoc) || !dungeonCtx) return false; pendingDungeonExit = true; return true; };
   /** ARENA6: A PRIVATE SESSION'S FIGHTER, MOVED IN THE INSTANCE - called down from the stands to its side's mark
    *  (`kind` 'ladder' the Red's, 'rival' the Blue's) or sent back up to the terrace ('watch'): the made level's own
    *  arrival points (world/arena/arenaFloor.js ARRIVE, the start marker's place), stood as a load stands the player, facing as
@@ -10868,6 +10876,7 @@ let _lastInteriorNecroAlertMs = 0;
     if (key.startsWith('spoil')) { quickLootSpend(); host.takeSpoil?.(key); return true; }   // AUDIT WB9 (spoils F2): a P or J that armed this press is spent on it
     if (key.startsWith('records:')) { openCastleRecords(); return true; }   // AUDIT-SEATS: a crown's Hall of Records, in its castle
     if (key.startsWith('crown:')) { openCrownPiece(key); return true; }   // CROWN-HALL: the throne room's board and chest
+    if (key.startsWith('kitwho:')) return host.kit?.()?.pressSpot(key) ?? false;   // THE CREATION KIT: a mod's person, in its dungeon
     if (key.startsWith('plaque:')) { readPlaque(key); return true; }   // ARENA5: a plaque in the Hall of Champions reads its champion
     // U26: droppedLoot: is the player's own pile - the same three-way
     // arm the standalone dungeon scene carries, kept in step here.
@@ -14110,6 +14119,7 @@ let _lastInteriorNecroAlertMs = 0;
     egHallBreach: () => (mode === 'dungeon' && isEgHall(dungeonLoc) ? dungeonLoc.egBreach : null),   // EG-PLAY: the breach whose circle stands under this player
     egHallCircle: () => (mode === 'dungeon' && isEgHall(dungeonLoc) ? dungeonLoc.egCircle : null),   // EG-PLAY: and which circle it is
     enterEgHall,   // EG-PLAY: into a breach's circle (the world host steps the veil)
+    enterKitDungeon, leaveKitDungeon, kitDungeon: () => (mode === 'dungeon' && dungeonCtx && isKitDungeon(dungeonLoc) ? { ctx: dungeonCtx, loc: dungeonLoc } : null),   // THE CREATION KIT
     enterKetch,   // KETCH: up the anchor-lift onto a crew's ship (the world's client rides it)
     ktShip: () => (mode === 'dungeon' && isKetchShip(dungeonLoc) ? dungeonLoc.ketch : null),   // KETCH: the crew's ship under this player - its voyage, its captain, its room
     ktLeave: () => { if (mode !== 'dungeon' || !isKetchShip(dungeonLoc) || !dungeonCtx) return false; pendingDungeonExit = true; return true; },   // KETCH: down at the top of the next frame, to where I boarded (returnLanding's `from`)

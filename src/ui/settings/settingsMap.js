@@ -172,8 +172,7 @@ export const CATEGORIES = Object.freeze([
   ]),
   // the town and the ways to travel, each a tab of its own - in play a page of the System list (ui/settings/settingsActs.js puts what may be done now over the switches)
   tab('town', 'Town', [
-    sec('rule', 'Towns & lords', ['feat:dff-town-politics', 'feat:dff-npc-autonomy', 'feat:dff-essential', 'feat:dff-creator', 'feat:town-watch']),
-    sec('aitalk', 'Talking', ['feat:dff-ai-talk', 'port:aiTalkServer', 'port:aiTalkAddress', 'port:aiTalkModel', 'port:aiTalkKey']),
+    sec('rule', 'Towns & lords', ['feat:dff-town-politics', 'feat:dff-npc-autonomy', 'feat:dff-essential', 'feat:dff-creator', 'feat:dff-creation-kit', 'feat:town-watch']),
     sec('homes', 'Homes', ['feat:dff-homesteads', 'feat:dff-castles']),
   ]),
   tab('transport', 'Transport', [

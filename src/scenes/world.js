@@ -601,7 +601,7 @@ import { createFigureFolk, isFigureRes } from './worldSimHost.js';   // THE WORL
 import { createAiTalkHost } from './aiTalkHost.js';
 import { openAppearance } from './appearanceHost.js';
 import { createTownPolitics, TOWN_LAW_CRIME } from '../systems/politics/townPolitics.js';   // TOWN-POLITICS: every settlement's lord, soldiers, laws, votes and wars
-import { createTownHallWindow } from '../ui/enhanced/enhancedTownHall.js'; import { createCreatorDesk, isMadeKey } from '../systems/creator/creatorDesk.js'; import { createCatalogue } from '../systems/creator/creatorCatalogue.js'; import { decorScanDeps as creatorScanDeps } from '../systems/decor/decorScan.js';   // CREATOR
+import { createKitHost } from './kitHost.js'; import { createTownHallWindow } from '../ui/enhanced/enhancedTownHall.js'; import { createCreatorDesk, isMadeKey } from '../systems/creator/creatorDesk.js'; import { createCatalogue } from '../systems/creator/creatorCatalogue.js'; import { decorScanDeps as creatorScanDeps } from '../systems/decor/decorScan.js';   // CREATOR
 import { actionMenu, createPcPlay } from '../ui/pcPlay.js';   // PC CONTROLS
 import { menusRunning, noteWindowUp } from '../systems/menusRun.js';   // MENUS RUN
 import { createTownHud } from '../ui/townHud.js';
@@ -3226,6 +3226,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // world's (rolled, shared on the weather map, saved) and comes back the frame the event ends. Offline nothing sets it.
   const sunbaby = createSunbaby();
   let creator = /** @type {ReturnType<typeof createCreatorDesk>|null} */ (null);   // CREATOR
+  let kitHost = /** @type {ReturnType<typeof createKitHost>|null} */ (null);   // THE CREATION KIT
   let gambits = /** @type {{ tap: (x: any) => boolean, frame: (dt: number) => void, draw: () => void, open: (k?: string|null) => void, holds: (rec: any) => boolean }|null} */ (null);   // GAMBITS
   let squadDesk = /** @type {ReturnType<typeof createSquadDesk>|null} */ (null), streetMind = /** @type {ReturnType<typeof createStreetMind>|null} */ (null);   // THE SQUAD, THE STREET'S MIND
   const _figureFolk = createFigureFolk({ folk: (k) => townPolitics?.figureFolk(k) ?? [] });
@@ -27154,6 +27155,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // CREATOR (systems/creator/): the player's own buildings, people and followers - where the world is theirs, never on a public server
   const _creatorShow = (win) => ((modes?.mode ?? 'exterior') === 'exterior' ? townTalk.showOverlay(win) : modes?.replaceWindow?.(win));
   creator = citySolo || privateHost ? createCreatorDesk({
+    kit: { pressed: (p) => kitHost?.pressed(p) ?? false, pressBody: (k) => kitHost?.pressBody(k) ?? false, blocks: (c) => kitHost?.toolBlocks(c) ?? [] },   // THE CREATION KIT
     room: () => modes?.roomEditState?.() ?? null, editRoom: (on) => modes?.editRoom?.(on) ?? false,   // EDIT A ROOM
     on: () => getPref('creator') !== false, outside: () => (modes?.mode ?? 'exterior') === 'exterior' && playerSpawned && walkMode && !csaRuntime?.isSailing?.(), busy: () => gamePaused() || !!townTalk.overlayActive,
     window: (ctrl) => { if (!isEnhanced()) return null; const w = createTownHallWindow(ctrl); return _creatorShow(w) === false ? null : w; },
@@ -27163,6 +27165,36 @@ export async function bootWorld(canvas, renderer, params, status) {
     randomName: (seed, female) => residentName(seed, getNameBankOfRegion(_questRegionIndex() ?? 0), female ? 1 : 0),
     catalogue: createCatalogue({ blocks, radius: creatorScanDeps({ blocks, arch, getTexture }).modelRadius, caption: (a, r) => { const c = pipeline.flatsFile?.()?.caption(a, r) ?? null; return c ? c.charAt(0).toUpperCase() + c.slice(1) : null; } }),
   }) : null;
+  // THE CREATION KIT (scenes/kitHost.js): the mods made on the main menu, in this world - alone or among friends, never on a public server
+  const _kitTownAt = (p) => { const loc = p ? locationIndex.get(`${p.x},${p.y}`) : null; return loc?.exterior?.exteriorData ? loc : null; };
+  kitHost = citySolo || privateHost ? createKitHost({
+    on: () => getPref('creationKit') !== false && ownWorld(), ready: () => playerSpawned && !gamePaused() && !townTalk.overlayActive && !modes?.overlayHeld && !modes?.transitioning, mode: () => modes?.mode ?? 'exterior', blocks: () => blocks,
+    feet: () => (playerSpawned ? player.feetAt() : null), yaw: () => cam.yaw, collider: () => collider, pixel: playerTravelPixel, townAt: (p) => !!_kitTownAt(p), where: () => { const r = _questRegionIndex() ?? 17; return { regionIndex: r, regionName: REGION_NAMES[r] ?? 'Daggerfall' }; },
+    middle: () => { const f = player.feetAt(), w = state.worldCoords(f), p = playerTravelPixel(), q = mapPixelToWorldCoords(p.x, p.y); return [f[0] + (q.x + 16384 - w.x) / UNITS_PER_METRE, f[2] + (q.z + 16384 - w.z) / UNITS_PER_METRE]; },
+    town: () => {
+      if ((modes?.mode ?? 'exterior') !== 'exterior' || !playerSpawned || !_musicInLocationRect()) return null;
+      const p = playerTravelPixel(), loc = _kitTownAt(p); if (!loc) return null;
+      const r = locationWorldRect(loc, p.x, p.y), f = player.feetAt(), w = state.worldCoords(f);
+      return { key: `${p.x},${p.y}`, px: p.x, py: p.y, name: loc.name ?? '', c: [f[0] + ((r.minX + r.maxX) / 2 - w.x) / UNITS_PER_METRE, f[2] + ((r.minZ + r.maxZ) / 2 - w.z) / UNITS_PER_METRE], hx: (r.maxX - r.minX) / 2 / UNITS_PER_METRE, hz: (r.maxZ - r.minZ) / 2 / UNITS_PER_METRE };
+    },
+    say: (s) => townTalk.say(s, 7), box: (s) => _creatorShow(new ChoiceWindow({ lines: [s], options: [{ code: 'Escape', label: t('dff.kit.ok', 'Close'), action: () => {} }] })),
+    choose: (lines, options) => _creatorShow(new ChoiceWindow({ lines, options: options.map((x, i) => ({ code: i === options.length - 1 ? 'Escape' : `Digit${i + 1}`, label: x.label, action: x.onPick })) })),
+    level: () => effectiveLevel(playerEntity), gold: () => totalGoldAmount(playerEntity), addGold: (n) => { if (n >= 0) addGold(playerEntity, n); else deductGold(playerEntity, Math.min(-n, totalGoldAmount(playerEntity))); surfacePlayer(); },
+    rep: () => playerEntity.legalRep?.[_questRegionIndex() ?? 0] ?? 0, addRep: (n) => { changeLegalRep(playerEntity, _questRegionIndex() ?? 0, n); surfacePlayer(); }, female: () => playerEntity.gender === 'female',
+    night: () => isNight(skyMinutes() % 1440), hour: () => Math.floor((skyMinutes() % 1440) / 60), minutes: () => Math.floor(playerTicker.ownMinutes),
+    heal: () => { playerEntity.health = playerEntity.maxHealth; surfacePlayer(); }, hurt: (n) => { playerEntity.health = Math.max(1, playerEntity.health - n); surfacePlayer(); },
+    pass: (h) => { if (sharedClockOn()) return; const was = playerEntity.health; setSyntheticTimeIncrease(true); playerTicker.advance(h * 60); _lastEncMinutes = Math.floor(playerTicker.ownMinutes); playerEntity.health = Math.max(1, was); }, sound: (n) => audio?.playOneShot?.(n, 1),
+    items: () => playerEntity.items, addItem: (it) => { addItem((playerEntity.items ??= []), it); surfacePlayer(); },
+    takeItems: (is, n) => { for (let i = (playerEntity.items ?? []).length - 1; i >= 0 && n > 0; i--) { const it = playerEntity.items[i]; if (!is(it)) continue; const k = Math.min(n, it.stackCount ?? 1); n -= k; if ((it.stackCount ?? 1) > k) it.stackCount -= k; else { if (isEquipped(it)) unequipItem(playerEntity, it); playerEntity.items.splice(i, 1); } } surfacePlayer(); },
+    learn: (sp) => { const l = (playerEntity.spells ??= []); if (l.some((x) => x?.index === sp.index)) return false; l.push(sp); surfacePlayer(); return true; },
+    spawn: (type, at, x = {}) => { const d = _dungeonPool(); return d ? d.spawnLooseFoe(type, at, { gender: x.gender ?? null, level: x.level ?? null }) : exteriorFoes.spawnFoe(type, at, { gender: x.gender ?? null, level: x.level ?? null, loose: true, transient: true, eliteFoe: false, champion: null }); },
+    foes: () => (_dungeonPool() ?? exteriorFoes).foes, bodies: () => companionPlace({ crew: false }),
+    enterDungeon: (made) => modes?.enterKitDungeon?.(made) ?? false, leaveDungeon: () => modes?.leaveKitDungeon?.(), dungeon: () => modes?.kitDungeon?.() ?? null,
+    pileNear: (ctx, at) => ctx.kitPile?.(at) ?? null,
+  }) : null;
+  registerPlayerKillListener('creation-kit', kitHost ? (entity) => kitHost.killed(entity) : null);
+  registerModSaveData('dff-kit', { newSaveData: () => null, getSaveData: () => kitHost?.save() ?? null, restoreSaveData: (d) => kitHost?.load(d) });
+  questBridge?.setKitQuests?.(() => (kitHost?.run.journal() ?? []).filter((q) => q.x === 'on').map((q) => ({ id: `kit:${q.mod.id}:${q.quest.id}`, name: q.name, questName: '', clockSeconds: null, clocks: [], steps: [], ql: null, messages: [[q.about, q.log, q.most ? `${q.n} / ${q.most}` : ''].filter(Boolean).map((text) => ({ formatting: 'text', text }))] })));
   window.addEventListener('keydown', (e) => { if (e.code === 'Creator' && !e.repeat && playerSpawned && !townTalk.overlayActive && !modes?.overlayHeld) creator?.open(); });
   // the settings' Town and Transport tabs (ui/settings/settingsActs.js): the menu closes, then the action's key is pressed
   // COMMAND MODE (ui/commandBar.js): the horse and the soldiers told what to do while the game runs
@@ -32660,6 +32692,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   var modes = createWorldModes({
     climbFeel: staffFollow.indoors(climbFeel, player, cam),   // CLIMB4: the one body's climb camera - the modal frames take it after their own motor step; FOLLOW-INDOORS: and a follow's camera before it (scenes/staffFollowHost.js)
     outsideView,   // RW1: the street through a building's glass (render/realWindows.js)
+    kit: () => kitHost,   // THE CREATION KIT
     instanceDoor,   // INSTANCES: public or an instance, at the door (scenes/instanceDoor.js)
     provinceBank: () => provinceBankHere(),   // AUDIT-TESA A2-5: past the Bay a building's people are the province's (TESA3's bank)
     grabLook: () => { setCursorActive(false); requestLook(canvas); },   // DECOR: the decorator asks this host for the look; the click delay stays armed here
@@ -37221,6 +37254,7 @@ const _grassEyeScratch = new Float32Array(3);
     if (navalOn() && hccActionPressed('ShotCycle')) naval?.cycleShot?.(1);   // SHOT-KINDS: the guns' load, from its key (at a helm with guns - the host's own test)
     shipFlags.frame();   // SHIP-COLOURS: the flags flown this frame, and the pennants they replace
     if (creator && playerSpawned) { try { creator.frame(dt); } catch (e) { console.warn('[creator] frame', e?.message ?? e); } }   // CREATOR: in every mode
+    if (kitHost && playerSpawned) { try { kitHost.frame(gamePaused() ? 0 : dt); } catch (e) { console.warn('[kit] frame', e?.message ?? e); } }   // THE CREATION KIT
     if (gambits && playerSpawned) { try { gambits.draw(); if (!gamePaused()) gambits.frame(dt); } catch (e) { console.warn('[gambits] frame', e?.message ?? e); } }   // GAMBITS
     if (squadDesk && playerSpawned && !gamePaused()) { try { squadDesk.frame(dt); } catch (e) { console.warn('[squad] frame', e?.message ?? e); } }   // THE SQUAD
     if (downfall && playerSpawned && !gamePaused()) { try { downfall.frame(dt); } catch (e) { console.warn('[downfall] frame', e?.message ?? e); } }
