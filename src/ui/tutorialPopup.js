@@ -44,7 +44,7 @@ import {
   setTutorialHandler,
   TUTORIAL_TOUR,
 } from '../systems/tutorials.js';
-import { bindings } from './input.js';
+import { modernMouseCombatOn, bindings } from './input.js';
 import { codeForAction } from '../systems/inputActions.js';
 import { buttonText } from '../systems/controlsConfig.js';
 import { pauseFlowShowing } from './pauseDoor.js'; // a page waits while the menu stands
@@ -124,7 +124,8 @@ export function boundKeyName(action, store = null) {
   try {
     const button = /** @type {any} */ (globalThis).__dffButtonName?.(action);   // TIP-NAMES (Daggerfall Ultimate): on a phone the button that does it (android/web/android.js)
     if (button) return button;
-    const code = codeForAction(store ?? bindings(), action);
+    const modern = !store && modernMouseCombatOn() ? { SwingWeapon: 'Mouse0', BlockParry: 'Mouse1' }[action] : null;   // PC CONTROLS: the left button swings, the right one blocks
+    const code = modern ?? codeForAction(store ?? bindings(), action);
     if (!code || /^Joystick/.test(code)) return null;
     return keyWord(code);
   } catch {

@@ -378,6 +378,7 @@ export const eliteCorpseSize = (size, entity) =>
 
 /** The size a sprite is drawn at (STAFF-EVENT: a mini boss's its event's). */
 export const eliteSize = (entity) =>
+  Number.isFinite(entity?.kitSize) ? entity.kitSize :   // THE CREATION KIT: a mod's creature is as large as its maker said
   Number.isFinite(entity?.profile?.scale) && entity.profile.scale > 0
     ? entity.profile.scale
     : entity?.staffBoss

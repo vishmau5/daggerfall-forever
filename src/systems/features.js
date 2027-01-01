@@ -1217,10 +1217,19 @@ export const FEATURES = Object.freeze([
     id: 'dff-world-story',
     group: 'sight',
     get title() { return t('features.dffWorldStory.title', 'World history and world states'); },
-    get note() { return t('features.dffWorldStory.note', 'Towns starve, fall to outlaws or empty, crowns change heads, and the Legends page of the town window keeps it all. Needs Town politics, and never runs on a public server.'); },
+    get note() { return t('features.dffWorldStory.note', 'Towns starve, fall to outlaws or empty, crowns change heads, and the Legends page of the town window keeps it all, with the centuries before the game, its gods, its great works and its land. Needs Town politics, and never runs on a public server.'); },
     get effect() { return t('features.dffWorldStory.effect', 'Takes effect at once.'); },
     kinds: Object.freeze(['enhanced', 'classic']),
     control: Object.freeze({ store: 'prefs', key: 'worldStory', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
+    id: 'dff-king-courts',
+    group: 'sight',
+    get title() { return t('features.dffKingCourts.title', 'Kings who scheme'); },
+    get note() { return t('features.dffKingCourts.note', 'Kings swear pacts, betray each other and answer what you do, with letters, gifts, armies or a knife. Never on a public server.'); },
+    get effect() { return t('features.dffKingCourts.effect', 'Takes effect on the next day.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'kingCourts', initial: true, online: 'player' }),
   }),
   Object.freeze({
     id: 'dff-road-gangs',
@@ -1310,6 +1319,20 @@ export const FEATURES = Object.freeze([
       store: 'prefs',
       key: 'dwemer',
       initial: true,
+      online: 'player',
+    }),
+  }),
+  Object.freeze({
+    id: 'menus-pause',
+    group: 'interface',
+    get title() { return t('features.menusPause.title', 'Menus stop the game'); },
+    get note() { return t('features.menusPause.note', 'Off: time, hunger, stamina and enemies go on while the menu, the settings or a page from the quick dial is open, alone and on a LAN. On: they stop, and on a LAN one player\'s menu stops it for everyone. Talking, shops and quests always stop it.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({
+      store: 'prefs',
+      key: 'menusPause',
+      initial: false,
       online: 'player',
     }),
   }),
@@ -1562,6 +1585,15 @@ export const FEATURES = Object.freeze([
   // transfer cues (MAC-O6), (CLIMB4) the climb's hands and boots, and
   // (GATHER-FEEL) the gathering's acts. The kill door `?windaudio=off`
   // still silences the wind alone.
+  Object.freeze({
+    id: 'dff-heard',
+    group: 'sound',
+    get title() { return t('features.dffHeard.title', 'Heard Steps'); },
+    get note() { return t('features.dffHeard.note', 'Hear people and enemies walk near you, from their own side. The Sound bar beside fatigue shows where they are: ahead in the middle, behind at the ends, enemies in red.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'heardSteps', initial: true, online: 'player' }),
+  }),
   Object.freeze({
     id: 'enhanced-sounds',
     group: 'sound',   // FT18: was world
@@ -1894,6 +1926,27 @@ export const FEATURES = Object.freeze([
   // wilderness itself. Read at the world's mount, like the roads it
   // consults: the loader's list is built once per world.
   modFeature('world-of-daggerfall', () => t('features.effect.worldLoads', 'Takes effect when the world next loads.'), 'world'),
+  Object.freeze({
+    id: 'dff-wod-mountains',
+    group: 'world',
+    get title() { return t('features.dffWodMountains.title', 'Wilderness mountains'); },
+    get note() { return t('features.dffWodMountains.note', 'How many of World of Daggerfall\u2019s mountains stand. Fewer keeps a quarter in the ranges and an eighth elsewhere.'); },
+    get effect() { return t('features.effect.worldLoads', 'Takes effect when the world next loads.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({
+      store: 'prefs',
+      key: 'wodMountains',
+      initial: 'less',
+      classic: 'all',
+      online: 'player',
+      tiers: Object.freeze([
+        tier('none', () => t('features.dffWodMountains.none', 'None')),
+        tier('few', () => t('features.dffWodMountains.few', 'Very few')),
+        tier('less', () => t('features.dffWodMountains.less', 'Fewer')),
+        tier('all', () => t('features.dffWodMountains.all', 'All')),
+      ]),
+    }),
+  }),
   Object.freeze({
     id: 'dff-wod-expanded',
     group: 'world',
@@ -3556,6 +3609,24 @@ export const FEATURES = Object.freeze([
     control: Object.freeze({ store: 'prefs', key: 'creator', initial: true, online: 'player' }),
   }),
   Object.freeze({
+    id: 'dff-radiant',
+    group: 'world',
+    get title() { return t('features.dffRadiant.title', 'Radiant Townspeople'); },
+    get note() { return t('features.dffRadiant.note', 'Everyone has their own temper, courage and honesty. They practise archery, talk of what is going on, report crimes or look away, steal when hungry, and honest traders refuse stolen goods.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'radiant', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
+    id: 'dff-creation-kit',
+    group: 'world',
+    get title() { return t('features.dffKit.title', 'Creation Kit Mods'); },
+    get note() { return t('features.dffKit.note', 'Plays the mods you make or add in the Creation Kit on the main menu: quests, people, items, spells, creatures and dungeons.'); },
+    get effect() { return t('features.effect.nextLoad', 'Takes effect the next time you load a game.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'creationKit', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
     id: 'dff-essential',
     group: 'world',
     get title() { return t('features.dffEssential.title', 'Townspeople Cannot Die'); },
@@ -3568,7 +3639,7 @@ export const FEATURES = Object.freeze([
     id: 'dff-perks',
     group: 'combat',
     get title() { return t('features.dffPerks.title', 'Perk Trees'); },
-    get note() { return t('features.dffPerks.note', 'Nineteen trees of perks, one for each craft. Every level gives 2 points; a perk also needs skill. Open them here or from the Tools menu. Off: perks you have taken sleep.'); },
+    get note() { return t('features.dffPerks.note', 'Thirty trees of perks, arms, armour, magic, trade and command. Every level gives 2 points; a perk also needs skill. Open them here or from the Tools menu. Off: perks you have taken sleep.'); },
     get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
     kinds: Object.freeze(['enhanced', 'classic']),
     control: Object.freeze({ store: 'prefs', key: 'perkTrees', initial: true, online: 'player' }),
@@ -3586,7 +3657,7 @@ export const FEATURES = Object.freeze([
     id: 'dff-npc-autonomy',
     group: 'world',
     get title() { return t('features.dffNpcAutonomy.title', 'Autonomous NPC Society'); },
-    get note() { return t('features.dffNpcAutonomy.note', 'Townspeople pursue needs and migration, marry and raise heirs who inherit trades, run town buy-orders and supply caravans, and can settle as working families on your homesteads and castles.'); },
+    get note() { return t('features.dffNpcAutonomy.note', 'Townspeople keep a purse, earn wages, pay tax, buy bread and go hungry without it; they work as fishermen, farmers, traders, guards, messengers, bell ringers and horse trainers, and some steal. They pursue needs and migration, marry and raise heirs who inherit trades, run town buy-orders and supply caravans, and can settle as working families on your homesteads and castles.'); },
     get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
     kinds: Object.freeze(['enhanced', 'classic']),
     control: Object.freeze({ store: 'prefs', key: 'npcAutonomy', initial: true, online: 'player' }),

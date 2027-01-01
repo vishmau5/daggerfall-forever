@@ -791,7 +791,7 @@ test('FIX-F: the pane wears the skin’s own classes and adds no face of its own
   const imports = [...src.matchAll(/from '([^']+)'/g)].map((m) => m[1]);
   assert.ok(imports.includes('../../systems/controlsConfig.js'));
   assert.deepEqual(imports.sort(),
-    ['../../systems/controlsConfig.js', '../../systems/inputActions.js', '../../systems/modSettings.js', '../../systems/textDatabases.js', '../../systems/textManager.js', '../input.js'],
+    ['../../systems/controlsConfig.js', '../../systems/inputActions.js', '../../systems/modSettings.js', '../../systems/pcLayout.js', '../../systems/textDatabases.js', '../../systems/textManager.js', '../input.js'],
     'the enhanced pane drives the LAW modules and nothing else - dragging the '
     + 'classic canvas windows (controlsWindow/mouseControlsWindow/nativePanel) in '
     + 'would make the enhanced skin pay for art it never draws');

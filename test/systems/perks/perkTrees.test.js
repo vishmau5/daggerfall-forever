@@ -16,6 +16,8 @@ import { getPerkGoldModifier, getPerkHealthBonus } from '../../../src/systems/pe
 import { calculateTradePrice } from '../../../src/systems/shopStock.js';
 import { skillValue, SKILLS } from '../../../src/systems/skills.js';
 import { FEATURES, checkFeature } from '../../../src/systems/features.js';
+import { equipTableOf, EQUIP_SLOTS } from '../../../src/systems/equip.js';
+import { perkSparesWear } from '../../../src/systems/perks/perkRegistry.js';
 import { setPref } from '../../../src/systems/uiPrefs.js';
 
 const all = P.TREES.flatMap((x) => x.perks), me = playerEntity;
@@ -28,10 +30,10 @@ const stage = (list = [foe()]) => {
   setPlayerDoor({ foes: () => foes, feet: () => [0, 0, 0], hurtFoe: (f, n) => { hurts.push(n); f.entity.health -= n; }, player: () => me, castOnPlayer() {}, say() {}, isPuppet: () => false });
 };
 test('PERKS: every tree stands: one root, ways that reach every perk, none on another, ids of their own', () => {
-  assert.ok(P.TREES.length >= 18 && all.length >= 140, `${P.TREES.length} ${all.length}`); assert.equal(new Set(all.map((p) => p.id)).size, all.length); assert.equal(new Set(all.map((p) => p.name)).size, all.length, 'no two perks of one name');
+  assert.ok(P.TREES.length >= 30 && all.length >= 430, `${P.TREES.length} ${all.length}`); assert.equal(new Set(all.map((p) => p.id)).size, all.length); assert.equal(new Set(all.map((p) => p.name)).size, all.length, 'no two perks of one name');
   for (const tree of P.TREES) {
     assert.equal(tree.perks.filter((p) => !p.needs.length).length, 1); assert.equal(new Set(tree.perks.map((p) => `${p.col},${p.row}`)).size, tree.perks.length);
-    for (const p of tree.perks) { assert.ok(p.col >= 0 && p.col < 3 && p.row >= 0 && p.row < 5); for (const k of p.needs) { const q = P.perkById(k); assert.ok(q && q.tree === p.tree && q.row < p.row, p.id); } assert.ok(P.asksFor(p, p.ranks - 1) <= 100); }
+    for (const p of tree.perks) { assert.ok(p.col >= P.COLS[0] && p.col <= P.COLS[1] && p.row >= 0 && p.row < P.ROW_SKILL.length); for (const k of p.needs) { const q = P.perkById(k); assert.ok(q && q.tree === p.tree && q.row < p.row, p.id); } assert.ok(P.asksFor(p, p.ranks - 1) <= 100); }
   }
 });
 test('PERKS: each says something whole, of a state and a doing the engine knows', () => {
@@ -79,6 +81,29 @@ test('PERKS: a wound bleeds what it says, a second at a time, and stops', () => 
     const st = E._perkState(); st.bleeds.push({ foe: foes[0], each: 2.5, left: 4, next: now + 1, owed: 0 });
     for (let i = 0; i < 80; i++) { now += 0.1; E.stepPerks(me, null, [0, 0, 0]); } assert.equal(hurts.reduce((a, b) => a + b, 0), 10); assert.equal(E._perkState().bleeds.length, 0);
   });
+});
+test('PERKS: the later branches: what stands waits for worn things alone, and every perk says it once', () => {
+  for (const p of all) for (const [what, , more] of p.does) if (P.FOLDED.includes(what) && more?.if) assert.ok(what !== 'health' && P.WORN_STATES.includes(more.if), `${p.id} ${what} ${more.if}`);
+  for (const p of all) { const said = P.says(p, 1); assert.equal(new Set(said).size, said.length, p.id); }
+  for (const tree of P.TREES) assert.ok(tree.perks.length >= 12, tree.id);
+});
+test('PERKS: a parry, a dodge, a rider, a stagger and a wound each open their own', () => {
+  stage(); const x = foes[0], base = weaponBlowMods(LONG, 100, me, x.entity), blow = () => weaponBlowMods(LONG, 100, me, x.entity);
+  has('long.o'); assert.equal(blow(), base); E._perkState().until.parried = now + 5; assert.equal(blow(), Math.round(base * 1.45)); now += 6; assert.equal(blow(), base);
+  has('venom.f'); assert.equal(blow(), base); E._perkState().bleeds.push({ foe: x, each: 1, left: 4, next: now + 1, owed: 0 }); assert.equal(blow(), Math.round(base * 1.15));
+  has('crit.q'); x.entity.level = 30; assert.equal(blow(), Math.round(base * 1.25)); x.entity.level = 2; assert.equal(blow(), base);
+  has('ride.a', 'ride.f', 'ride.m'); assert.equal(blow(), base); E.setPerkWorld(() => ({ riding: true, speed: 9 })); assert.equal(blow(), Math.round(base * 1.48)); E.setPerkWorld(null); assert.equal(blow(), base);
+});
+test('PERKS: leadership reaches my own people alone, going out and coming in', () => {
+  stage(); const mate = { team: 'PlayerAlly', health: 10, maxHealth: 10 }, x = foes[0].entity; has('lead.a', 'lead.a', 'lead.b');
+  assert.ok(Math.abs(blowTakenScale(mate, x) - 1.12) < 1e-9); assert.ok(Math.abs(blowTakenScale(x, mate) - 0.94) < 1e-9); assert.equal(blowTakenScale(x, { team: 'Orcs' }), 1); assert.equal(blowTakenScale(mate, { ...mate }), 1);
+});
+test('PERKS: armour worn, wear spared, dents beaten out by the hour', () => {
+  stage(); const plate = { group: 'Armor', templateIndex: 102, material: 0x0200, maxCondition: 200, currentCondition: 100 }, slots = equipTableOf(me), had = { ...slots };
+  has('plate.a', 'smith.d', 'smith.b', 'smith.b'); assert.equal(me._mods.armorParts[0], 0); slots[EQUIP_SLOTS.ChestArmor] = plate; computeEntityMods(me); assert.equal(me._mods.armorParts[0], 3); assert.ok(E.STATES.plated(me) && !E.STATES.leather(me));
+  assert.equal(perkSparesWear(me, () => 0.29), true); assert.equal(perkSparesWear(me, () => 0.31), false); assert.equal(perkSparesWear(foes[0].entity, () => 0), false);
+  E.roundPerks(me, { nowMinutes: 59 }); E.roundPerks(me, { nowMinutes: 61 }); assert.equal(plate.currentCondition, 102); E.roundPerks(me, { nowMinutes: 62 }); assert.equal(plate.currentCondition, 102);
+  for (const k of Object.keys(slots)) delete slots[k]; Object.assign(slots, had); computeEntityMods(me);
 });
 test('PERKS: the settings row is whole', () => { checkFeature(FEATURES.find((f) => f.id === 'dff-perks')); });
 test.after(() => setPlayerDoor(null));

@@ -2059,6 +2059,7 @@ ${badgeCss()}
 .px-qrow:hover, .px-qrow:focus-visible { outline: none; color: rgb(243,239,44);
   text-shadow: 2px 2px 0 rgb(93,77,12); }
 .px-qrow.on { color: rgb(243,239,44); text-shadow: 2px 2px 0 rgb(93,77,12); }
+.px-qrow.px-subrow { padding-left: 34px; font-size: 14px; min-height: 36px; letter-spacing: 0.05em; }   /* THE TOWN TAB: a page's own pages */
 .px-qrow.on .px-c, .px-qrow:hover .px-c, .px-qrow:focus-visible .px-c { visibility: visible; }
 .px-qrow.done { color: #9c937d; }
 .px-qrow.done.on { color: rgb(243,239,44); }
@@ -2508,6 +2509,14 @@ ${badgeCss()}
 .px-about:hover, .px-about:focus-visible { outline: none;
   color: rgb(243,239,44); border-color: var(--brass);
   text-shadow: 2px 2px 0 rgb(93,77,12); }
+
+/* a phone held sideways: a switch stands beside its name, so twice as many fit on a page */
+@media (orientation: landscape) and (max-height: 560px) {
+  .ft-tile:has(> .ft-tile-ctl > .ft-seg-switch) { grid-template-columns: minmax(0, 1fr) min(230px, 40%); row-gap: 0; padding-top: 7px; padding-bottom: 7px; align-items: center; }
+  .ft-tile > .ft-tile-ctl:has(> .ft-seg-switch) { grid-column: 2; grid-row: 1; width: 100%; margin: 0; justify-self: stretch; align-self: center; }
+}
+/* THE CREATION KIT: eight boxes in the foot stand in one row on a phone held sideways */
+@media (max-height: 480px) { .px-footright:has(.door-kit) { gap: 4px; } .px-footright:has(.door-kit) .px-about { padding: 8px 9px; letter-spacing: 0.04em; text-indent: 0.04em; font-size: 14px; } }
 
 /* ── TITLE-DOOR (2026-10-27, the owner: "we use the intro title screen as the landing pad itself") ──
    The boot door's face on the film's held title (enhancedMenu.js onTitle, ui/intro/introScreen.js land): the host is
