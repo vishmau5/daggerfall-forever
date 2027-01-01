@@ -266,7 +266,7 @@ export function createRealm(c) {
     const top = d.liege ? s.titles[d.liege] : null, right = d.deJure ? s.titles[d.deJure] : null, serve = vassalsOf(s, d.holder ?? '').filter((x) => !isPlayer(x) || x !== pid()), ids = [...new Set([...(top && top.holder !== d.holder ? [top.holder] : []), d.holder, ...serve, ...crown().beside(r).map((/** @type {number} */ q) => s.titles[dId(q)]?.holder)])].filter((x) => x && !isPlayer(x)).map(String);
     const row = (/** @type {string} */ id) => { const p = primary(s, id), x = s.chars[id], n = opinion(s, id, pid(), you()) ; return { key: `sm${id}`, on: id === sel, stance: tone(n), name: nameOfId(id), meta: p ? (p.tier === 'county' ? nameOf(p.place) : `${region(p.region)}${p.tier === 'kingdom' ? `, ${t('dff.sm.crownWord', 'crown')}` : ''}`) : `${ageOf(s, x)}` }; };
     const sel = ids.find((x) => `sm${x}` === picked) ?? (picked?.startsWith('sm') && s.chars[picked.slice(2)] && alive(s.chars[picked.slice(2)]) ? picked.slice(2) : ids[0]), c_ = sel ? s.chars[sel] : null;
-    const blocks = /** @type {any[]} */ ([{ type: 'group', items: [{ type: 'text', h: t('dff.sm.hTree', 'Who {land} belongs to', { land: region(r) }), lines: [t('dff.sm.ruled', '{who} rules it{under}.', { who: nameOfId(d.holder), under: top && top.holder !== d.holder ? t('dff.sm.under', ', and serves {king}', { king: nameOfId(top.holder) }) : t('dff.sm.free', ' and serves nobody') }), ...(right && !top ? [t('dff.sm.right', 'By right it is of the crown of {king}, who may come for it.', { king: region(right.region) })] : []), ...(d.claims.length ? [t('dff.sm.claims', 'Claims on it: {who}.', { who: d.claims.map((x) => nameOfId(x.by)).join(', ') })] : [])] }, { type: 'rows', h: t('dff.sm.hWho', 'The nobles of the land and its neighbours'), items: ids.slice(0, 40).map(row) }] }]);
+    const blocks = /** @type {any[]} */ ([{ type: 'group', items: [{ type: 'text', h: t('dff.sm.hTree', 'Who {land} belongs to', { land: region(r) }), lines: [t('dff.sm.ruled', '{who} rules it{under}.', { who: nameOfId(d.holder), under: top && top.holder !== d.holder ? t('dff.sm.under', ', and serves {king}', { king: nameOfId(top.holder) }) : t('dff.sm.free', ' and serves nobody') }), ...(right && !top ? [t('dff.sm.right', 'By right it is of the crown of {king}, who may come for it.', { king: region(right.region) })] : []), ...(d.claims.length ? [t('dff.sm.claims', 'Claims on it: {who}.', { who: d.claims.map((x) => nameOfId(x.by)).join(', ') })] : [])] }, { type: 'acts', items: [{ label: 'Domain & Tech', kind: 'main', act: () => force('domain') }, { label: 'Chronicle Replay', act: () => force('replay') }, { label: 'Scenario & Mods', act: () => force('scenario') }, { label: 'Epilogue', act: () => force('epilogue') }] }, { type: 'rows', h: t('dff.sm.hWho', 'The nobles of the land and its neighbours'), items: ids.slice(0, 40).map(row) }] }]);
     if (c_ && sel) {
       const why = reasons(s, sel, pid(), you()), them = [...new Set([liegeOf(s, sel), ...vassalsOf(s, sel), ...crown().beside(c_.region).map((/** @type {number} */ q) => s.titles[dId(q)]?.holder)])].filter((x) => x && x !== sel && !isPlayer(x)).map((x) => ({ x: String(x), n: opinion(s, sel, String(x)) })).sort((a, b) => b.n - a.n), heir = heirNow(s, c_), kids = childrenOf(s, sel), held = heldBy(s, sel), k = primary(s, sel)?.place;
       const BAR = (/** @type {string} */ label, /** @type {number} */ n, max = 20) => ({ label, value: Math.round(n), max, ink: '#5c86b0' });
@@ -396,14 +396,17 @@ export function createRealm(c) {
     return buildPoliticalMapData(s, null, mode, pid());
   };
   const _gsCache = new Map();
-  let _gsCacheStamp = '';
+  let _gsDay = -1, _gsWars = -1, _gsEmb = -1;
   const grandStrategyMods = (/** @type {number} */ r) => {
     const s = on() ? state() : null;
     if (!s || !Number.isInteger(r) || r < 0) {
-      return { shopPriceMult: 1, tavernPriceMult: 1, itemAvailabilityMult: 1, taxYieldMult: 1, guardStrengthMult: 1, guardHostilityBias: 0, bountyPenaltyMult: 1, banditSpawnMult: 1, dungeonThreatMult: 1, control: 80, embargoCount: 0, atWar: false, rulerOpinion: 0, rulerDread: 0 };
+      return { shopPriceMult: 1, tavernPriceMult: 1, itemAvailabilityMult: 1, taxYieldMult: 1, guardStrengthMult: 1, guardHostilityBias: 0, bountyPenaltyMult: 1, banditSpawnMult: 1, dungeonThreatMult: 1, control: 80, embargoCount: 0, atWar: false, rulerOpinion: 0, rulerDread: 0, explanations: [] };
     }
-    const stamp = `${s.day}|${s.wars.length}|${s.trade?.embargoes?.length ?? 0}|${s.control?.[r] ?? 80}|${s.estates?.[r]?.mages?.loyalty ?? 55}`;
-    if (stamp !== _gsCacheStamp) { _gsCache.clear(); _gsCacheStamp = stamp; }
+    const embLen = s.trade?.embargoes?.length ?? 0;
+    if (s.day !== _gsDay || s.wars.length !== _gsWars || embLen !== _gsEmb) {
+      _gsCache.clear();
+      _gsDay = s.day; _gsWars = s.wars.length; _gsEmb = embLen;
+    }
     const cached = _gsCache.get(r);
     if (cached) return cached;
     const est = estateModifiers(s, r);

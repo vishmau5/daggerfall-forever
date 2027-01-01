@@ -1134,6 +1134,24 @@ registerCommand(
 );
 
 registerCommand(
+  'perfhud',
+  'Toggle the lightweight 60 FPS Perf HUD (FPS, frame time, draw calls, JS heap, DPR cap) or set Graphics Quality preset: perfhud [low|medium|high]',
+  'perfhud [low|medium|high]',
+  async (args = []) => {
+    const { togglePerfHud } = await import('../ui/perfHudOverlay.js');
+    const { setGraphicsQualityPreset } = await import('./renderScale.js');
+    const arg = args[0] ? String(args[0]).toLowerCase() : null;
+    if (arg === 'low' || arg === 'medium' || arg === 'high') {
+      const p = setGraphicsQualityPreset(arg);
+      togglePerfHud(true);
+      return `Graphics Quality set to ${p.label} (renderScale ${Math.round(p.renderScale * 100)}%, maxDpr ${p.maxDpr}x).`;
+    }
+    const on = togglePerfHud();
+    return `Perf HUD ${on ? 'shown' : 'hidden'}.`;
+  }
+);
+
+registerCommand(
   'encounter',
   'Trigger an immediate Living Tamriel encounter: encounter [random|wild|camp|merchant|adv|bandit|plea|nemesis|checkpoint|skirmish [EVT_ID]|war|naval]',
   'encounter [random|wild|camp|merchant|adv|bandit|plea|nemesis|checkpoint|skirmish [EVT_ID]|war|naval]',

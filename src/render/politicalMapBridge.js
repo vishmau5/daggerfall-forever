@@ -22,6 +22,10 @@ export function createPoliticalMapBridge(gl = null) {
   let tex = /** @type {WebGLTexture|null} */ (null);
   const rgba = new Uint8Array(REGION_COUNT * 4);
   let regions = /** @type {any[]} */ (new Array(REGION_COUNT).fill(null));
+  /** Cached uniform locations per WebGLProgram so render loops never call gl.getUniformLocation per frame. */
+  const uniformCache = new WeakMap();
+  let lastBoundUnit = -1;
+  let lastBoundTex = /** @type {WebGLTexture|null} */ (null);
 
   function ensureTexture() {
     if (!gl || tex) return tex;
@@ -85,11 +89,35 @@ export function createPoliticalMapBridge(gl = null) {
     return out;
   }
 
+  /** Binds the political LUT texture to `unit` and sets `uniformName` using cached uniform locations & GL state. */
+  function bindToProgram(/** @type {WebGLProgram} */ program, uniformName = 'uPoliticalLut', unit = 7) {
+    if (!gl || !program) return false;
+    const t = ensureTexture();
+    if (!t) return false;
+    if (lastBoundUnit !== unit || lastBoundTex !== t) {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      lastBoundUnit = unit;
+      lastBoundTex = t;
+    }
+    let map = uniformCache.get(program);
+    if (!map) { map = new Map(); uniformCache.set(program, map); }
+    let loc = map.get(uniformName);
+    if (loc === undefined) {
+      loc = gl.getUniformLocation(program, uniformName);
+      map.set(uniformName, loc);
+    }
+    if (loc !== null) gl.uniform1i(loc, unit);
+    return true;
+  }
+
   function dispose() {
     if (gl && tex) {
       gl.deleteTexture(tex);
       tex = null;
     }
+    lastBoundUnit = -1;
+    lastBoundTex = null;
     lastSig = '';
   }
 
@@ -103,6 +131,7 @@ export function createPoliticalMapBridge(gl = null) {
     setMode,
     cycleMode,
     sync,
+    bindToProgram,
     getRegionRgba,
     dispose,
   };

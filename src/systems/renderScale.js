@@ -58,12 +58,44 @@ function door() {
 /** AUTO-SMOOTH: the smallest picture the phone's own steps come down to - a player's lower tier stands as it is. */
 export const AUTO_SCALE_MIN = 0.45;
 
-/** The renderer's source: the door, else the player's tier, else 100%. */
+/** Mobile DPR cap (1.5x max on mobile viewports, 2.0x max on desktop) to prevent GPU fill-rate stalls. */
+export const MOBILE_MAX_DPR = 1.5;
+export const DESKTOP_MAX_DPR = 2.0;
+
+export const GRAPHICS_QUALITY_PRESETS = Object.freeze({
+  low: Object.freeze({ id: 'low', label: 'Low', renderScale: 0.67, maxDpr: 1.0 }),
+  medium: Object.freeze({ id: 'medium', label: 'Med', renderScale: 0.85, maxDpr: 1.5 }),
+  high: Object.freeze({ id: 'high', label: 'High', renderScale: 1.0, maxDpr: 2.0 }),
+});
+
+let _qualityPreset = /** @type {'low'|'medium'|'high'} */ ('high');
+
+/** Detects mobile/touch viewports safely (returns false in headless Node). */
+export function isMobileViewport(ua = globalThis.navigator?.userAgent ?? '', width = globalThis.innerWidth ?? 1280) {
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(String(ua)) || (Number(width) > 0 && Number(width) <= 840);
+}
+
+/** Returns the capped devicePixelRatio (capped at 1.5 on mobile and by the active Graphics Quality preset). */
+export function effectiveDevicePixelRatio(rawDpr = globalThis.devicePixelRatio ?? 1, mobile = isMobileViewport()) {
+  const dpr = Number.isFinite(Number(rawDpr)) && Number(rawDpr) > 0 ? Number(rawDpr) : 1;
+  const presetCap = GRAPHICS_QUALITY_PRESETS[_qualityPreset]?.maxDpr ?? DESKTOP_MAX_DPR;
+  const cap = mobile ? Math.min(MOBILE_MAX_DPR, presetCap) : presetCap;
+  return Math.min(dpr, cap);
+}
+
+export const getGraphicsQualityPreset = () => _qualityPreset;
+export function setGraphicsQualityPreset(/** @type {'low'|'medium'|'high'} */ preset) {
+  if (preset in GRAPHICS_QUALITY_PRESETS) _qualityPreset = preset;
+  return GRAPHICS_QUALITY_PRESETS[_qualityPreset];
+}
+
+/** The renderer's source: the door, else the player's tier, else quality preset / 100%. */
 export function renderScaleSetting() {
-  const scale = door() ?? renderScaleOf(getPref('renderScale')) ?? 1;
+  const presetScale = GRAPHICS_QUALITY_PRESETS[_qualityPreset]?.renderScale ?? 1;
+  const scale = door() ?? renderScaleOf(getPref('renderScale')) ?? presetScale;
   const auto = /** @type {any} */ (globalThis).__dffAutoScale;   // AUTO-SMOOTH: Android's own step below the player's tier (android/web/android.js)
   return auto > 0 && auto < 1 ? Math.max(Math.min(scale, AUTO_SCALE_MIN), scale * auto) : scale;
 }
 
 /** Tests only: forget the door read. */
-export function _resetRenderScaleDoor() { _door = undefined; }
+export function _resetRenderScaleDoor() { _door = undefined; _qualityPreset = 'high'; }

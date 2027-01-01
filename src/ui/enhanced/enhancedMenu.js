@@ -125,6 +125,7 @@ import { dfWornEquipment } from '../../formats/morrowind/mwItemMap.js';
 import { ARMOR_ENUM } from '../../combat/enemyEquipment.js';
 import { morrowindDataCount, morrowindDataCounted, countMorrowindArchives, morrowindMediaCounts, assetPickerOpen, textureStoreRegistered, textureStoreSettled } from '../../scenes/dataSource.js';   // MAC1: the boot door counts the store itself; AUDIT 65 XL-6: by NAME - it never reads a stored file   // MW-IMPORT: the attach door; MWFIX: and the modal it opens owns the keyboard
 import { tabActs } from '../settings/settingsActs.js';
+import { createGrandStrategyTownDeck } from '../grandStrategyTownDeck.js';
 import { CATEGORIES, keysOf, isSettingItem, optionPath, whereIs } from '../settings/settingsMap.js';   // ORG2: the one map of every option
 import { GRAPHICS_PRESETS, PRESET_ROWS, PRESET_PARTS, presetNow } from '../../systems/graphicsPresets.js';   // ORG2; MEM-AUDIT: and its parts
 import { DIFFICULTY_PRESETS, DIFFICULTY_PRESET_ROWS, difficultyPresetNow } from '../../systems/difficultyPresets.js';
@@ -5770,7 +5771,10 @@ function pauseTown(body) {
     if (id === 'family' && actSec === 'family') familyRail(rail);
   }
   const detail = el('div', `px-qdetail px-sys${actSec === 'family' ? '' : ' px-setwrap'}`);
-  if (actSec === 'family') familyPage(detail); else paneSettings(detail, { pause: true, page: true });
+  if (actSec === 'family') familyPage(detail); else {
+    paneSettings(detail, { pause: true, page: true });
+    if (actSec === 'town') detail.prepend(createGrandStrategyTownDeck());
+  }
   wrap.append(rail, detail);
   body.append(wrap);
 }
