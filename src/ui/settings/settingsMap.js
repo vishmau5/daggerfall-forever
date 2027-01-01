@@ -384,6 +384,9 @@ export const CATEGORIES = Object.freeze([
     sec('encounters', 'Wilderness & encounters', [
       'feat:mod-world-of-daggerfall',
       'feat:mod-fortsofdaggerfall',
+      'feat:dff-places-betony',
+      'feat:dff-places-old-towns',
+      'feat:dff-places-strongholds',
       'feat:dff-wod-expanded',
       'feat:dff-roadside-posts',
       'feat:dff-wod-mountains',

@@ -10,6 +10,13 @@ export const HOLD_S = 0.9, MARKS_MAX = 6;
 /** How far steps carry, by pace (m): a walk, a brisk walk, a run. */
 export const reachOf = (/** @type {number} */ speed) => (speed < 1.8 ? 13 : speed < 3.6 ? 19 : 27);
 const strideOf = (/** @type {number} */ speed) => (speed < 3.6 ? 1.5 : 2.3);
+/** HOW LOUD THE PLAYER IS: how far their own steps carry (m), as another's do - less when crouched or going softly, and less for a good
+ *  Stealth - and the same from 0 to 1 for the bar. */
+export function ownNoise(/** @type {{ speed: number, low?: boolean, stealth?: number }} */ { speed, low = false, stealth = 0 }) {
+  if (!(speed > STILL) || speed > 24) return { reach: 0, n: 0 };
+  const reach = reachOf(speed) * (low ? 0.5 : 1) * (1 - 0.5 * Math.max(0, Math.min(100, stealth)) / 100);
+  return { reach, n: Math.max(0.12, Math.min(1, reach / 27)) };
+}
 /** The side a point is on, from where the player looks: 0 ahead, a quarter turn to the right is plus. */
 export function bearing(/** @type {ArrayLike<number>} */ me, /** @type {number} */ yaw, /** @type {ArrayLike<number>} */ at) { const a = Math.atan2(at[0] - me[0], at[2] - me[2]) - yaw; return Math.atan2(Math.sin(a), Math.cos(a)); }
 /** Where a side stands along the bar, 0 to 1: ahead in the middle, left and right at the quarters, behind at either end. */

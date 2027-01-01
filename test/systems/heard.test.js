@@ -20,3 +20,10 @@ test('a wall dulls it, a run carries farther, a flyer makes no footfall, and sil
   const { h } = near(false, 1.2); assert.equal(h.marks(me, 2).length, 0);
   const many = createHeard(), crowd = Array.from({ length: 20 }, (_, i) => ({ key: i, pos: [3 + i / 5, 0, 0], kind: 'folk' })); walk(many, crowd, (b) => { b.pos[2] += 0.3; }, 4); assert.equal(many.marks(me).length, MARKS_MAX);
 });
+
+test('the player\'s own noise: none when still, more at a run, less when low or skilled', async () => {
+  const { ownNoise } = await import('../../src/systems/heard.js');
+  assert.equal(ownNoise({ speed: 0 }).n, 0); assert.equal(ownNoise({ speed: 60 }).n, 0);
+  const walk = ownNoise({ speed: 1.5 }), run = ownNoise({ speed: 6 }), low = ownNoise({ speed: 1.5, low: true }), good = ownNoise({ speed: 6, stealth: 100 });
+  assert.ok(run.reach > walk.reach && walk.reach > low.reach && good.reach < run.reach && run.n <= 1 && low.n > 0);
+});

@@ -27176,6 +27176,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     collider: () => player.collider ?? collider,
     place: () => { const m = modes?.mode ?? 'exterior'; return { key: m, inside: m !== 'exterior', inBuilding: m === 'interior', winter: season === SEASON.Winter, climateIndex: m === 'exterior' ? maps.getClimateIndex(playerTravelPixel().x, playerTravelPixel().y) : 0 }; },
     bodies: () => { const m = modes?.mode ?? 'exterior', out = []; for (const f of (m === 'exterior' ? exteriorFoes : m === 'dungeon' ? _dungeonPool() : modes?.interiorPool?.())?.foes ?? []) { const b = _hear(f); if (b) out.push(b); } if (m === 'exterior') for (const s of _livePersons) out.push({ key: s.person, pos: s.pos, kind: 'folk', big: 1, fly: false }); return out; },
+    low: () => !!(player.crouching || player.isCrouching || player.isSneaking), stealth: () => skillValue(playerEntity, SKILLS.Stealth),
   });
   // THE CREATION KIT (scenes/kitHost.js): the mods made on the main menu, in this world - alone or among friends, never on a public server
   const _kitTownAt = (p) => { const loc = p ? locationIndex.get(`${p.x},${p.y}`) : null; return loc?.exterior?.exteriorData ? loc : null; };

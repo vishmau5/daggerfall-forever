@@ -387,7 +387,7 @@ export class MapsFile {
     }
 
     // Add any additional replacement location data to the region, assigning locationIndex (MapsFile.cs:984 - RR3b: the world-data door)
-    worldDataDoor()?.getDFRegionAdditionalLocationData(region, rec.dfRegion);
+    worldDataDoor()?.getDFRegionAdditionalLocationData(region, rec.dfRegion, this);
 
     this._lastRegion = region;
     return true;
