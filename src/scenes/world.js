@@ -3056,7 +3056,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // World clock (R5) + sky controller: panorama follows the current pixel's
   // climate AND the time of day (async, frame-late at boundaries).
   _initMark('booksAndStart');
-  const sky = createSkyController(renderer.gl, params);
+  const sky = createSkyController(renderer.gl, params), skyAhead = () => sky.ahead();
   // Weather (R12 presentation; W1 makes the STATE live). ?weather
   // PINS the sky for shots/probes - the R12 contract - and without it
   // the sim (systems/weather/weatherSim.js: the Chronicles pg. 47 table, the
@@ -39507,6 +39507,7 @@ const _grassEyeScratch = new Float32Array(3);
     renderer.setFlashLight(sky.lightningLight() ?? boltFrame.flash ?? starfall?.flash() ?? null);   // STAR4: else a star's landing   // DS1: Dynamic Skies' LightningFlash, composed first on the point-light channel just stored; BOLT: else a near ground strike's own light, from where it struck
     renderer.setWorldViewport(worldViewportRect(canvas.clientWidth, canvas.clientHeight));   // E5: ViewportChanger.Update, every frame
     meterFor(renderer.gl)?.markCpu('begin');   // PERF-SIM1: the renderer's frame open
+    renderer.aheadOfFrame = skyAhead;   // TILE-GPU: the clouds' maps before the frame's picture, never in the middle of it
     renderer.beginFrame(proj, view, sunDirection(minute), WORLD_FRAME);   // AUDIT-EL F5: a WORLD frame - the lane replays its records for this one
     meterFor(renderer.gl)?.markCpu('bodies');   // PERF-ZONE2: the Morrowind bodies - the player's, every peer's - the wagon and the camps, which the renderer's own 'world' mark used to swallow
     if (deepWaters) { _dwNowMs = now; beginDeepWatersFrame(minute); }   // DW-C: the look and the distance fog - a frame's, so after the clear of both

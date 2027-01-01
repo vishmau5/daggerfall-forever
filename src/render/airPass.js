@@ -93,7 +93,7 @@
 // pass takes them.
 
 import { multiply } from '../world/mat4.js';
-import { setFrameTarget } from './renderTarget.js';
+import { setFrameTarget, writtenWhole } from './renderTarget.js';
 import { CLOUD_SHADOW_GLSL } from './cloudShadow.js'; // VC6c: a covered sun throws no shafts - the same field the ground's shadow reads
 import { BAYER_GLSL, BAYER_MEAN } from './orderedDither.js'; // EL6: the port's one Bayer - the dither at the byte, the AO's rotation
 import { spherePlanes, recordVisible, subMeshVisible, batchVisible, ZERO_ORIGIN } from './bounds.js'; // EL5: the emission replay culls by the records' spheres too (a leaf's import: bounds.js touches no GL)
@@ -2191,6 +2191,7 @@ export class AirPass {
     const vp = this._vp; // prepare's product - LA-POST6: rebased by a recentre since, as the records it replays were
     const quad = (prog, target) => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo);
+      if (target !== T.bloom || prog !== this._addsTo) writtenWhole(gl); // TILE-GPU: each of these draws covers its image - but the bright pass, which adds to the emitters'
       gl.viewport(0, 0, target.w, target.h);
       gl.useProgram(prog.p);
       gl.bindVertexArray(this.quadVao);
@@ -2598,6 +2599,7 @@ export class AirPass {
     gl.bindVertexArray(this.quadVao);
     const quad = (prog, target) => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo);
+      if (target !== T.bloom || prog !== this._addsTo) writtenWhole(gl); // TILE-GPU: each of these draws covers its image - but the bright pass, which adds to the emitters'
       gl.viewport(0, 0, target.w, target.h);
       gl.useProgram(prog.p);
     };
@@ -2620,7 +2622,7 @@ export class AirPass {
     // image reads the glow either way: sixteen taps a texel of a 32x32 image is 16,384 a frame, nothing to save.
     const glow = this.stats.vol ? 1 : 0,
       shafts = this.stats.shafts || this.stats.haze ? 1 : 0;
-    const PB = P.bright[glow],
+    const PB = (this._addsTo = P.bright[glow]),
       PR = P.resolve[glow][shafts];
     gl.disable(gl.BLEND);
     gl.bindVertexArray(this.quadVao);
@@ -2749,6 +2751,7 @@ export class AirPass {
     }
     // 4. the frame to the canvas - RETRO1: or into the retro image, the frame's own size, which the renderer presents next
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.resolveTo?.fbo ?? null);
+    if (this.resolveTo) writtenWhole(gl); // TILE-GPU
     setFrameTarget(null);
     gl.viewport(0, 0, F.w, F.h);
     gl.useProgram(PR.p);
