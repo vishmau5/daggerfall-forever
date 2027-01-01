@@ -325,6 +325,11 @@ export function getTownSupplyPriceFactor(townKey) {
  * }} ctx
  */
 export function tickAutonomyDay(ctx) {
+  const job = autonomyDay(ctx);
+  for (;;) { const x = job.next(); if (x.done) return x.value; }
+}
+/** The same day, a town at a time: whoever runs it says when it goes on. @param {any} ctx */
+export function* autonomyDay(ctx) {
   if (!isNpcAutonomyOn({ online: ctx.online })) return null;
   const { day, towns } = ctx;
   if (!Number.isInteger(day)) return null;
@@ -440,6 +445,7 @@ export function tickAutonomyDay(ctx) {
         earnedGold: farmRes.earnedGold,
       });
     }
+    yield;
   }
 
   const cRes = tickSupplyCaravansDay(_state, {

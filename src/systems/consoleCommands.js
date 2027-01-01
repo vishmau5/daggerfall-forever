@@ -1102,8 +1102,8 @@ registerCommand(
 registerCommand(
   'town',
   'Town politics where you stand: the town hall, who is lord, your name there, a war on it, an attack',
-  'town <open | status | lord | name <n> | war | attack <soldiers> | patrol | post | general | hierarchy | soldier_xp <n> | soldier_kill [n]>',
-  (args = []) => getDebugSceneContext()?.townPolitics?.(String(args[0] ?? 'status').toLowerCase(), args[1]) ?? 'Town politics is unavailable here (single player or private co-op, in the world).'
+  'town <open | status | lord | name <n> | war | attack <soldiers> | patrol | post | general | hierarchy | soldier_xp <n> | soldier_kill [n] | nobles [who <name> | months <n>]>',
+  (args = []) => getDebugSceneContext()?.townPolitics?.(String(args[0] ?? 'status').toLowerCase(), args[0] === 'nobles' ? args.slice(1) : args[1]) ?? 'Town politics is unavailable here (single player or private co-op, in the world).'
 );
 
 registerCommand(

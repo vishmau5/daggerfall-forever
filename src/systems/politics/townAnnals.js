@@ -243,7 +243,7 @@ export function createAnnals(c) {
     if (sh) return;
     worksDay(d);
     const all = regions();
-    for (const r of all) if (mix(mix(d, r + 7), 0x51d) % 600 === 0 && crown().seat(r) && !o.ruler?.(r)) { const p = crown().king(r); heir(/** @type {string} */ (crown().seat(r))); kingDies(r, p, HOW()[mix(d, r) % 5], d); }
+    for (const r of all) if (mix(mix(d, r + 7), 0x51d) % 600 === 0 && !c.realm?.()?.on() && crown().seat(r) && !o.ruler?.(r)) { const p = crown().king(r); heir(/** @type {string} */ (crown().seat(r))); kingDies(r, p, HOW()[mix(d, r) % 5], d); }
     if (S().rec && Object.keys(S().rec).length < 400) for (let i = 0; i < FAR_LANDS; i++) { const r = all[(d * FAR_LANDS + i) % all.length]; if (!near.includes(r)) hush(() => land(r, d, true)); }
   }
   /** The next in a seat, where its lord died with nobody to blame. */

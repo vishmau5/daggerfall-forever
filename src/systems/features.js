@@ -3732,6 +3732,15 @@ export const FEATURES = Object.freeze([
     control: Object.freeze({ store: 'prefs', key: 'longWinters', initial: true, online: 'player' }),
   }),
   Object.freeze({
+    id: 'dff-realm-sim',
+    group: 'world',
+    get title() { return t('features.dffRealmSim.title', 'Nobles of the Realm'); },
+    get note() { return t('features.dffRealmSim.note', 'Every ruler and great lord is a person who ages, marries, schemes, rebels and dies. They remember what you do. Needs Town Politics.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'realmSim', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
     id: 'dff-npc-autonomy',
     group: 'world',
     get title() { return t('features.dffNpcAutonomy.title', 'Autonomous NPC Society'); },

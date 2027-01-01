@@ -115,6 +115,7 @@ export function createHouse(c) {
     if (dip().enemy(k)) put(t('dff.town.whyWar', 'You are enemies'), -40);
     if (rec(k)?.l?.kin) put(t('dff.town.whyKin', 'Your own blood'), 40);
     for (const [why, n] of st()?.reasons(k) ?? []) put(why, n);
+    put(t('dff.sm.whyRecall', 'What they remember of you'), c.realm?.()?.recall(p) ?? 0);
     return out;
   }
   const opinion = (/** @type {string} */ k) => L.clamp(reasons(k).reduce((s, [, n]) => s + n, 0), -100, 100);
@@ -192,6 +193,7 @@ export function createHouse(c) {
     if (kin) kin.dead = 1;
     const was = c.lordName(lord(k), place(k).region), region = place(k).region, king = c.crown().seat(region) === k ? c.crown().king(region) : null;
     r.l = { p: C.heirOf(p) }; delete r.w;
+    c.realm?.()?.died(p, how ? 'murder' : 'gone');
     tell(k);
     if (how) { const e = c.annals()?.write('lorddead', { was, town: nameOf(k), now: c.lordName(lord(k), region) }, { k }); if (king) c.annals()?.kingDies(region, king, how, today(), e); }
   }
@@ -275,7 +277,7 @@ export function createHouse(c) {
     }
     // those who wish the player ill
     const lands = myTowns();
-    if (lands.length && mix(mix(d, 0x111), L.seedOf(place(lands[0]))) % 100 < 4) {
+    if (lands.length && !c.realm?.()?.on() && mix(mix(d, 0x111), L.seedOf(place(lands[0]))) % 100 < 4) {
       const k = lands[mix(d, 0x112) % lands.length], foe = L.reachOf(place(k), inRegion(place(k).region)).slice(0, 12).map(L.keyOf).filter((/** @type {string} */ q) => person(q) != null && !S().ties[q]?.a && opinion(q) <= -20)[0];
       if (foe) plotAgainst(k, foe);
     }
@@ -456,13 +458,13 @@ export function createHouse(c) {
   /** One lord: their nature, why they think what they do of the player, what they think of the neighbours, and what can be done. */
   function lordPage(/** @type {string} */ k) {
     const p = /** @type {number} */ (person(k)), pl = place(k);
-    const others = L.reachOf(pl, inRegion(pl.region)).slice(0, 8).map(L.keyOf).filter((/** @type {string} */ x) => person(x) != null).map((/** @type {string} */ x) => [x, C.lordsThink(p, /** @type {number} */ (person(x)))]).sort((/** @type {any} */ a, /** @type {any} */ b) => b[1] - a[1]);
+    const others = L.reachOf(pl, inRegion(pl.region)).slice(0, 8).map(L.keyOf).filter((/** @type {string} */ x) => person(x) != null).map((/** @type {string} */ x) => [x, c.realm?.()?.think(p, person(x)) ?? C.lordsThink(p, /** @type {number} */ (person(x)))]).sort((/** @type {any} */ a, /** @type {any} */ b) => b[1] - a[1]);
     list([`${c.lordName(lord(k), pl.region)}, ${nameOf(k)}: ${traitWords(C.traitsOf(p))}`,
       t('dff.town.opIs', 'Thinks of you: {n}.', { n: opinion(k) }) + ` ${reasons(k).map(([why, n]) => `${why} ${n > 0 ? '+' : ''}${n}`).join(', ')}`,
       ...(others.length ? [t('dff.town.opOthers', 'Likes best {a} ({x}), least {b} ({y}).', { a: nameOf(others[0][0]), x: others[0][1], b: nameOf(others[others.length - 1][0]), y: others[others.length - 1][1] })] : [])],
     [...rowsFor(k), [t('dff.town.rwDip', 'Diplomacy'), () => dip().talk(k)]]);
   }
-  return { found, day, keeps, opinion, reasons, person, rowsFor, houseView, plotView, traitWords, rank, rankName, vassals, liege, head, power, help, opinionAdd, plotPage, hookPage, guard, eyesEdge, spiesTax, nextHead, kinDies, unseat, bind, startPlot,
+  return { found, day, keeps, opinion, reasons, person, rowsFor, houseView, plotView, traitWords, rank, rankName, vassals, liege, head, power, help, opinionAdd, plotPage, hookPage, guard, eyesEdge, spiesTax, nextHead, kinDies, unseat, plotAgainst, bind, startPlot,
     /** What the player's traits and marshal add to an army, of 100. */
     warEdge: () => C.does(mineTraits(), 'war') + help('marshal') + (st()?.lords.gives('war') ?? 0) * 0.5, allyEdge: () => C.does(mineTraits(), 'ally') };
 }

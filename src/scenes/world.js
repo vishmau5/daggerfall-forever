@@ -8247,6 +8247,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     aiTalk: createAiTalkHost({ player: () => playerEntity, memory: (person) => townPolitics?.figureWord(person?.living?.res?.figure) ?? null, taken: (person, taste) => person?.living?.town?.toned?.(person, taste) }),
     legacyTopics: (person) => legacyTopicRows(person),   // LEGACY5: courting, the proposal, the wedding, the family
     livingTone: (person, taste) => person?.living?.town?.toned?.(person, taste),   // LW7: a question's tone, in a resident's regard - TONE-TASTE: as they took it
+    lordsEar: (taste) => { if (taste) townPolitics?.talked(taste); },   // THE REALM SIMULATION: how the player speaks to a town's people reaches its lord
     // RP1: a GETTER, not startLoc's number - see the note above. It is
     // declared below this call, so the arrow defers the read to call
     // time, which is what makes it live in the first place.
@@ -14626,7 +14627,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       || !!naval?.hostileNear?.() || !!naval?.boarding,
   });
   // REP5: a changed legal standing is said - the crime's charge, the debt paid, a penance, a contract's thanks
-  installLegalNotices({ playerEntity, say: (l) => townTalk.say(l), regionName: (r) => REGION_NAMES[r] ?? 'this region' });
+  installLegalNotices({ playerEntity, say: (l) => townTalk.say(l), regionName: (r) => REGION_NAMES[r] ?? 'this region', heard: (r, n, cause) => { if (cause?.kind === 'crime') townPolitics?.crimeHeard(r, n); } });
   const weaponRig = createWeaponRig({
     activateHeld: () => held(keys, 'ActivateCenterObject') || _tapArmed > 0,   // AUDIT 62 F8: the finger's press too (it was 'Mouse0' in the held set until the tap stopped speaking a literal code)   // AUDIT 28 W12: the drawn bow's un-draw key
     renderer, canvas, fetchBytes, palette, audio, entity: playerEntity,
@@ -22149,7 +22150,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     },
     playerRaceName: () => (playerEntity.race ? raceDisplayName(playerEntity.race) : null),   // %ra is BirthRaceTemplate.Name (MacroHelper.cs:942-945) - "Dark Elf", not the CamelCase key
     getReputation: (fid) => { const s = _questStore(); return s ? getReputation(s, fid) : 0; },
-    changeReputation: (fid, amount, propagate) => { const s = _questStore(); if (s) changeReputation(s, fid, amount, propagate); },
+    changeReputation: (fid, amount, propagate) => { const s = _questStore(); if (s) { changeReputation(s, fid, amount, propagate); townPolitics?.repute(s.dict?.get(fid), amount); } },   // THE REALM SIMULATION: whoever rules there hears of it
     changeLegalRep: (amount) => questWorld.changeLegalRep(amount),
     // AUDIT 39: PayMoney's `money` arm gates on GetGoldAmount - coins
     // PLUS letters of credit - which is what deductGold then spends.
@@ -27082,7 +27083,8 @@ export async function bootWorld(canvas, renderer, params, status) {
   };
   let _lordDoor = null;
   const REALM_WILL = 'dff.realmWill', _readWill = () => { try { return JSON.parse(appStorage().getItem(REALM_WILL) ?? 'null'); } catch { return null; } }, _keepWill = (/** @type {any} */ w) => { try { appStorage().setItem(REALM_WILL, JSON.stringify(w)); } catch { /* no room: the realm is not left to anybody */ } };
-  townPolitics = citySolo || privateHost ? createTownPolitics({ strife: () => getPref('realmStrife') !== false, winters: () => getPref('longWinters') !== false, heirs: () => legacyHost?.lineage?.()?.others ?? [],   // THE REALM IN DANGER
+  townPolitics = citySolo || privateHost ? createTownPolitics({ realm: () => getPref('realmSim') !== false, slice: () => 2,   // THE REALM SIMULATION; the political day, two milliseconds of a frame at a time
+    strife: () => getPref('realmStrife') !== false, winters: () => getPref('longWinters') !== false, heirs: () => legacyHost?.lineage?.()?.others ?? [],   // THE REALM IN DANGER
     willFor: () => { const l = legacyHost?.lineage?.(); if (!l || l.fallen != null) return undefined; const w = _readWill(); return w && w.fam === l?.fam && w.fallen !== l?.me && (!w.to || w.to === soloSub(characterIdOf(playerEntity))) ? w : null; },
     willTaken: (w) => { _keepWill({ ...w, to: soloSub(characterIdOf(playerEntity)) }); },
     courts: () => getPref('kingCourts') !== false,

@@ -60,7 +60,7 @@ export function createCrown(c) {
   const facing = (/** @type {number} */ r, /** @type {number} */ q) => { const k = seat(r), x = border(r).get(q)?.find(([p]) => !p.wild && L.keyOf(p) !== k && !mine(L.keyOf(p))); return x ? L.keyOf(x[0]) : null; };
   const amKing = (/** @type {number} */ r) => { const k = seat(r); return (!!k && mine(k)) || !!o.rulesRegion(r); };
   /** The king, as a person: the seat's conqueror, else the one born to it. */
-  const kingP = (/** @type {number} */ r) => { const k = seat(r), l = k ? rec(k)?.l : null; return l?.p ?? mix(L.seedOf(/** @type {any} */ (place(k ?? '') ?? { px: r, py: r })), 0x619); };
+  const kingP = (/** @type {number} */ r) => { const k = seat(r), l = k ? rec(k)?.l : null; return l?.p ?? c.realm?.()?.source(place(k ?? '') ?? { px: -1, py: -1 })?.p ?? mix(L.seedOf(/** @type {any} */ (place(k ?? '') ?? { px: r, py: r })), 0x619); };
   function king(/** @type {number} */ r) {
     if (amKing(r)) return t('dff.town.kgYou', 'you, {name}', { name: o.name() });
     const k = seat(r), l = k ? rec(k)?.l : null;
@@ -283,6 +283,7 @@ export function createCrown(c) {
     x.kw = x.kw.filter((y) => y !== w);
     x.kt[`${Math.min(w.a, w.b)}-${Math.max(w.a, w.b)}`] = today() + K.KING_REST;
     if (tellIt) share()?.king({ ...bare(w), over: 1 });
+    c.realm?.()?.warOver(w.a, w.b, won);
     c.annals()?.write('kpeace', { a: region(w.a), b: region(w.b), won: won ? t('dff.an.wonIt', '{a} won it.', { a: region(won === 'a' ? w.a : w.b) }) : t('dff.an.wonNone', 'Nobody won it.') }, { r: w.a, c: `${w.d}.kwar.${w.a}` });
     news(won ? t('dff.town.kwWon', 'The war of {war} is over. {king} of {region} has won it.', { war: warName(w), king: king(won === 'a' ? w.a : w.b), region: region(won === 'a' ? w.a : w.b) }) : t('dff.town.kwDrawn', 'The war of {war} is over, and neither king has won.', { war: warName(w) }), !!w.side || !!called(w));
     if (!w.side || amKing(ourOf(w))) return;
@@ -352,7 +353,7 @@ export function createCrown(c) {
     for (const r of from) {
       if (r < 0 || !seat(r) || busyKing(r) || (sh ? !sh.rolls(r) || lord(/** @type {string} */ (seat(r))).me : amKing(r))) continue;
       const w = K.kingWarOf(r, beside(r).filter((q) => seat(q)), d);
-      if (!w || !(near.has(w.a) || near.has(w.b)) || busyKing(w.b) || c.courts?.()?.bound(w.a, w.b, d) || (x.kt[`${Math.min(w.a, w.b)}-${Math.max(w.a, w.b)}`] ?? 0) > d) continue;
+      if (!w || c.realm?.()?.on() || !(near.has(w.a) || near.has(w.b)) || busyKing(w.b) || c.courts?.()?.bound(w.a, w.b, d) || (x.kt[`${Math.min(w.a, w.b)}-${Math.max(w.a, w.b)}`] ?? 0) > d) continue;
       begin(w);
     }
     c.courts?.()?.day(d, regions);

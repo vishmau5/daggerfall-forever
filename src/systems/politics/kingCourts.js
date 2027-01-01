@@ -24,12 +24,12 @@ export function createCourts(c) {
 
   // ---- how two kings stand
   const tie = (/** @type {number} */ a, /** @type {number} */ b) => X().ties[K.pairOf(a, b)] ?? null;
-  const likes = (/** @type {number} */ a, /** @type {number} */ b) => L.clamp(C.lordsThink(kingP(a), kingP(b)) + (tie(a, b)?.n ?? 0), -100, 100);
+  const likes = (/** @type {number} */ a, /** @type {number} */ b) => L.clamp((c.realm?.()?.think(kingP(a), kingP(b)) ?? C.lordsThink(kingP(a), kingP(b))) + (tie(a, b)?.n ?? 0), -100, 100);
   const pact = (/** @type {number} */ a, /** @type {number} */ b, d = today()) => (tie(a, b)?.p ?? 0) > d;
   const wed = (/** @type {number} */ a, /** @type {number} */ b, d = today()) => (tie(a, b)?.w ?? 0) > d;
   /** Two crowns that will not fight: sworn or married. */
-  const bound = (/** @type {number} */ a, /** @type {number} */ b, d = today()) => on() && (pact(a, b, d) || wed(a, b, d));
-  const sworn = (/** @type {number} */ r, d = today()) => Object.entries(X().ties).filter(([, x]) => x.p > d).map(([k, x]) => ({ k: k.split('-').map(Number), x })).filter((y) => y.k.includes(r)).map((y) => ({ r: y.k[0] === r ? y.k[1] : y.k[0], vs: y.x.vs ?? null, till: y.x.p }));
+  const bound = (/** @type {number} */ a, /** @type {number} */ b, d = today()) => (on() && (pact(a, b, d) || wed(a, b, d))) || !!c.realm?.()?.sworn(a).includes(b);
+  const sworn = (/** @type {number} */ r, d = today()) => [...Object.entries(X().ties).filter(([, x]) => x.p > d).map(([k, x]) => ({ k: k.split('-').map(Number), x })).filter((y) => y.k.includes(r)).map((y) => ({ r: y.k[0] === r ? y.k[1] : y.k[0], vs: y.x.vs ?? null, till: y.x.p })), ...(c.realm?.()?.sworn(r) ?? []).map((/** @type {number} */ q) => ({ r: q, vs: null, till: d + 360 }))];   // and those bound by service (the realm simulation)
   const powers = { d: NaN, of: /** @type {Map<number, number>} */ (new Map()) };
   /** The soldiers a crown can call on; the player's, for YOU. */
   function power(/** @type {number} */ r) {
@@ -77,7 +77,7 @@ export function createCourts(c) {
     const big = m.t === 'pact' || m.t === 'wed' || m.t === 'betray', touch = [m.r, m.q].some((r) => r === o.region() || landIn(r)) || m.vs === K.YOU;
     if (!((m.t === 'claim' || m.t === 'betray') && !here)) news(lineOf(m), m.vs === K.YOU || (big && touch), d);
     if (big) c.annals()?.write({ pact: 'kpact', wed: 'kwed', betray: 'kbetray' }[/** @type {'pact'|'wed'|'betray'} */ (m.t)], { a: region(m.r), b: region(m.q), vs: m.vs != null ? (m.vs === K.YOU ? o.name() : region(m.vs)) : '' }, { r: m.r, d });
-    if ((m.t === 'claim' || m.t === 'betray') && here) crown().begin({ id: `${m.r}-${m.q}@${d}`, a: m.r, b: m.q, d, n: 0, cb: m.t === 'betray' ? 'betrayal' : 'claim', nx: d + 2 });
+    if ((m.t === 'claim' || m.t === 'betray') && here && crown().begin({ id: `${m.r}-${m.q}@${d}`, a: m.r, b: m.q, d, n: 0, cb: m.t === 'betray' ? 'betrayal' : 'claim', nx: d + 2 })) c.realm?.()?.warBegan(m.r, m.q, 'claim');
   }
   const landIn = (/** @type {number} */ r) => myTowns().some((/** @type {string} */ k) => place(k)?.region === r);
   /** A king weighs his day. */
@@ -86,6 +86,7 @@ export function createCourts(c) {
     const near = crowns(r).map((q) => ({ r: q, likes: likes(r, q), power: power(q), pact: pact(r, q, d), wed: wed(r, q, d), busy: busyOf(q), shut: S().cr.kt[K.pairOf(r, q)] ?? 0 }));
     const m = /** @type {any} */ (K.moveOf({ r, d, goal: K.goalOf(kingP(r)), power: power(r), busy: busyOf(r), near, fear: fears(r), you: landBeside(r).length && !(X().pp[r] > d) ? crown().kingLikes(r) : null }));
     if (!m) return;
+    if ((m.t === 'claim' || m.t === 'betray') && c.realm?.()?.mayMarch(r, m.q, m.t === 'betray') === false) m.t = 'insult';   // no right to it, or a truce: words only
     if (m.t === 'muster') {
       const home = seat(r), k = crown().facing(r, m.q), n = Math.floor(men(home) * 0.4);
       if (!k || k === home || n < 4 || X().ms.some((x) => x.r === r) || S().wars.some((/** @type {any} */ w) => w.a === home)) return;

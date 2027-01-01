@@ -256,11 +256,11 @@ export function createCivil(z) {
     if (n < 2 || !great.length) return false;
     const c = [{ k: seat, p: lord(seat).p, why: 'blood', s: 0 }, ...great.slice(0, n - 1).map((/** @type {string} */ k, /** @type {number} */ i) => ({ k, p: lord(k).p, why: i ? 'old' : 'arms', s: 0 }))], sd = /** @type {Record<string, number>} */ ({});
     for (const k of inRegion(r).filter((/** @type {any} */ p) => !p.wild).map(L.keyOf).filter((/** @type {string} */ k) => !c.some((y) => y.k === k) && !lord(k).me && !S().ties[k]?.v).sort((/** @type {string} */ a, /** @type {string} */ b) => men(b) - men(a)).slice(0, 12)) {
-      const p = lord(k).p, like = c.map((y, i) => C.lordsThink(p, y.p) + (i ? 0 : shamed ? -30 : 10)), best = like.indexOf(Math.max(...like));
+      const p = lord(k).p, like = c.map((y, i) => (z.realm?.()?.think(p, y.p) ?? C.lordsThink(p, y.p)) + (i ? 0 : shamed ? -30 : 10)), best = like.indexOf(Math.max(...like));
       sd[k] = like[best] >= 12 ? best : 3;
     }
     const taken = new Set();
-    for (const y of /** @type {any[]} */ (c)) { const q = crown().beside(r).filter((/** @type {number} */ b) => courts()?.his(b) && !taken.has(b)).map((/** @type {number} */ b) => [b, C.lordsThink(crown().kingP(b), y.p)]).sort((/** @type {any} */ a, /** @type {any} */ b) => b[1] - a[1])[0]; if (q && q[1] > 5) { y.back = q[0]; taken.add(q[0]); } }
+    for (const y of /** @type {any[]} */ (c)) { const q = crown().beside(r).filter((/** @type {number} */ b) => courts()?.his(b) && !taken.has(b)).map((/** @type {number} */ b) => [b, (z.realm?.()?.think(crown().kingP(b), y.p) ?? C.lordsThink(crown().kingP(b), y.p))]).sort((/** @type {any} */ a, /** @type {any} */ b) => b[1] - a[1])[0]; if (q && q[1] > 5) { y.back = q[0]; taken.add(q[0]); } }
     x.su[r] = { d, u: d + R.KING_STRIFE_DAYS, nx: d + 2, c, sd, ...(shamed ? { bs: 1 } : {}) };
     z.annals()?.hold(r, d + R.KING_STRIFE_DAYS + 2); sayIt(r);
     news(t('dff.rs.suBegun', 'Who shall rule {land}? {names}. Houses choose their side, or wait.', { land: region(r), names: c.map((/** @type {any} */ y) => `${named(r, y)} of ${nameOf(y.k)}${y.back != null ? ` (${t('dff.rs.suWith', 'with {who}', { who: region(y.back) })})` : ''}`).join(t('dff.rs.suOr', ', or ')) }), true, d);

@@ -173,9 +173,10 @@ export function createStandingWatch({
  *  sentence's credit, a quest's `legal repute` - and a player learned their name from the watch. Every change a cause
  *  moved (court.js changeLegalRep's `cause`; the drift writes the store directly and stays silent) is said as a line on
  *  the HUD, with the band it leaves the player in. Answers the uninstall. */
-export function installLegalNotices({ playerEntity, say, regionName = () => 'this region' }) {
+export function installLegalNotices({ playerEntity, say, regionName = () => 'this region', heard = null }) {
   setLegalRepNotifier(({ player, regionIndex, after, delta, cause }) => {
     if (player !== playerEntity) return;
+    heard?.(regionIndex, delta, cause);
     say(legalNoticeLine({ name: regionName(regionIndex), after, delta, cause }));
   });
   return () => setLegalRepNotifier(null);

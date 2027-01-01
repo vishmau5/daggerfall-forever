@@ -17,6 +17,7 @@ import { SCORE, cleanCrown, freshCrown } from './crownLaw.js';
 import { createCrown } from './townCrown.js';
 import { createStrife } from './realmStrife.js';   // THE REALM IN DANGER
 import { cleanStrife } from './strifeLaw.js';
+import { createRealm, SLICE_MS } from './realmSimPorts.js';   // THE REALM SIMULATION
 import { createGrowth } from './townGrowth.js';
 import { createWorkers } from './townWorkers.js';
 import { createTownHome } from './townHome.js';
@@ -39,7 +40,7 @@ import { getRegionState } from '../living/regionState.js';
 import { regionRiskTierOf } from '../regionRisk.js';
 import { isNpcAutonomyOn } from '../npcAutonomy/npcAutonomyConfig.js';
 import { almsTo, isKnownThief, getPurse, getTownCoin,
-  tickAutonomyDay,
+  autonomyDay,
   getResidentAutonomyPlan,
   getTownSupplyPriceFactor,
   noteResidentDeathForAutonomy,
@@ -89,6 +90,7 @@ function clean(/** @type {any} */ v) {
   if (C.ORDERS.includes(v.order)) s.order = v.order;
   if (isObj(v.esc) && Number.isInteger(v.esc.n) && v.esc.n > 0 && (v.esc.k === null || KEY.test(String(v.esc.k)))) s.esc = { k: v.esc.k, n: Math.min(v.esc.n, ESCORT_MOST) };
   if (v.born) s.born = 1;
+  if (isObj(v.sim)) /** @type {any} */ (s).sim = v.sim;   // read by realmSim/save.js, whole or not at all
   if (typeof v.wl === 'string') /** @type {any} */ (s).wl = v.wl.slice(0, 80);
   if (isObj(v.rs)) /** @type {any} */ (s).rs = cleanStrife(v.rs);
   s.cq = cleanQuests(v.cq); s.cr = cleanCrown(v.cr); s.an = cleanAnnals(v.an); if (v.sr) s.sr = SG.cleanRules(v.sr); s.sg = cleanSaga(v.sg); s.fg = cleanFigures(v.fg);
@@ -99,10 +101,10 @@ function clean(/** @type {any} */ v) {
 }
 /** The world alone, and the world shared with friends: two histories, one save. @type {{ solo: ReturnType<typeof fresh>, coop: ReturnType<typeof fresh> }} */
 let kept = { solo: fresh(), coop: fresh() };
-let loads = 0;
+let loads = 0, flush = /** @type {(() => void)|null} */ (null);   // what is half lived is lived out before it is written down
 registerModSaveData(POLITICS_VENDOR, {
   newSaveData: () => ({ v: 1, solo: fresh(), coop: fresh() }),
-  getSaveData: () => JSON.parse(JSON.stringify({ v: 1, ...kept })),
+  getSaveData: () => { try { flush?.(); } catch (e) { console.error('[town politics]', e); } return JSON.parse(JSON.stringify({ v: 1, ...kept })); },
   restoreSaveData: (/** @type {any} */ d) => { kept = JSON.parse(JSON.stringify({ solo: clean(d?.solo), coop: clean(d?.coop) })); loads++; },
   newGame: () => { kept = { solo: { ...fresh(), born: 1 }, coop: { ...fresh(), born: 1 } }; loads++; },   // a new character is born to a house (townHouse.js found)
 });
@@ -121,8 +123,10 @@ const warId = (/** @type {any} */ w) => `${w.a}>${w.b}@${w.day}`;
  */
 export function createTownPolitics(o) {
   const host = o;
+  let realm = /** @type {any} */ (null);   // THE REALM SIMULATION (realmSimPorts.js)
   let hall = /** @type {any} */ (null), catching = /** @type {any} */ (null);   // the town hall's window while it stands; a menu read for it instead of shown
-  o = { ...host,
+  o = { ...host, person: (/** @type {number} */ p, /** @type {number} */ r, /** @type {any[]} */ ...more) => realm?.family(p, r) ?? host.person(p, r, ...more),   // the children of a ruling house bear its name
+   
     say: (/** @type {string} */ text) => (catching ? undefined : hall ? hall.say(text) : host.say(text)),
   };
   const roll = o.roll ?? Math.random;
@@ -175,6 +179,7 @@ export function createTownPolitics(o) {
   function lordName(/** @type {any} */ l, /** @type {number} */ region) {
     if (l.ch) return t('dff.an.chief', '{name}, an outlaw chief', { name: o.person(l.p, region) });
     if (l.me) return l.me === me() ? t('dff.town.youLord', 'you, {name}', { name: o.name() }) : String(l.name ?? '?');
+    if (l.nt && l.n) return l.n;   // named by the game's own files, title and all
     return t(l.p & 1 ? 'dff.town.lady' : 'dff.town.lord', l.p & 1 ? 'Lady {name}' : 'Lord {name}', { name: l.n ?? o.person(l.p, region) });
   }
   let annals = /** @type {any} */ (null), sagas = /** @type {any} */ (null), figures = /** @type {any} */ (null);   // THE ANNALS (townAnnals.js), THE SAGAS (townSagas.js), THE WORLD'S PEOPLE (worldSimPorts.js)
@@ -455,20 +460,23 @@ export function createTownPolitics(o) {
   }
 
   // ---- the days
-  function turn(/** @type {number} */ d) {
+  function* turn(/** @type {number} */ d) {
     const s = S();
     for (const w of [...s.wars]) if (w.day < d && battle?.war !== w && (!share || (!share.fieldWar(warId(w)) && share.judges(w)))) settle(w);
     dip.day(d);
     house.day(d);
     crown.day(d, [...new Set([o.region(), ...myTowns().map((k) => /** @type {any} */ (place(k)).region)])].filter((r) => r >= 0));
-    strife?.day(d);
+    yield; strife?.day(d); yield;
     annals?.day(d, [...new Set([o.region(), ...myTowns().map((k) => /** @type {any} */ (place(k)).region)])].filter((r) => r >= 0));
     sagas?.day(d);
     figures?.tick(d);
-    const trade = dip.trade(d);
+    yield;
+    const trade = dip.trade(d); let count = 0;
     share?.sweep();   // the player's own doings, before the days'
     for (const k of Object.keys(s.rec)) {
+      if (++count % 6 === 0) yield;
       const p = place(k), r = s.rec[k];
+      if (!r) continue;   // gone since the day began
       if (!p || (share && !share.due(k, r, d, (x) => { B.worksDay(r, x); growth.day(k, p, r, x); workDay(k, p, r, x); L.dayOver(p, r, x); }))) continue;
       if (r.ws && !annals?.dayOf(k, r, d)) continue;   // THE ANNALS: famine, outlaws, an empty town
       if (r.l?.me === me()) {
@@ -507,7 +515,7 @@ export function createTownPolitics(o) {
       if (r.l?.me === me() && r.g > had) r.g = had + (r.g - had) * house.keeps(k) * (1 + Math.min(0.25, crowd(k, 'folk').tally.of('trader') * 0.5) + taughtAt(k).trade + house.spiesTax() + growth.does(k, 'tax') + growth.gives(k).tax);   // the steward's hand, the liege's tenth, the head's half
       if (L.isPlain(r) && !(r.r > 0 && share)) delete s.rec[k];
     }
-    share?.daily();
+    yield; share?.daily();
     // new wars: where the player is, and round the player's own towns
     const regions = new Set([o.region(), ...myTowns().map((k) => /** @type {any} */ (place(k)).region)]);
     for (const r of regions) {
@@ -516,15 +524,17 @@ export function createTownPolitics(o) {
       if (w && !lorded(w.b) && rec(w.b)?.ws?.s !== 'empty' && !(o.solo && dip.ally(w.a) && dip.ally(w.b)) && addWar(w)) { spend(w.a, w.n); if (share) tell(w.a); }
     }
     for (const r of regions) covertNight(r, d);
+    yield;
     if (isNpcAutonomyOn({ online: !o.solo && !!share })) {
       const regionList = [...regions];
-      const activeKeys = new Set([...Object.keys(s.rec), ...myTowns()]);
+      const activeKeys = new Set([...Object.keys(s.rec).filter((k) => regions.has(place(k)?.region ?? -1)), ...myTowns()]);   // those near enough to be met: a far town is not lived soul by soul
       if (at && place(at)) activeKeys.add(at);
       for (const reg of regionList) {
         for (const p of inRegion(reg).slice(0, 6)) activeKeys.add(L.keyOf(p));
       }
       const townBatch = [];
       for (const k of activeKeys) {
+        if (townBatch.length % 4 === 3) yield;
         const p = place(k);
         if (!p || isWild(k) || rec(k)?.ws?.s === 'empty') continue;   // THE ANNALS: nobody there
         const r = rec(k);
@@ -560,7 +570,8 @@ export function createTownPolitics(o) {
           },
         });
       }
-      tickAutonomyDay({
+      yield;
+      yield* autonomyDay({
         day: d,
         online: !o.solo && !!share,
         towns: townBatch,
@@ -680,11 +691,20 @@ export function createTownPolitics(o) {
   const goodLevel = (/** @type {any} */ r, /** @type {string} */ g) => B.levelOf(r, /** @type {any} */ (V.GOOD)[g].works);
   const leadOf = (/** @type {any} */ r, /** @type {string} */ g) => { const f = r?.fm?.[g]; return f ? f.k * 0.06 * (f.a === /** @type {any} */ (V.GOOD)[g].skill ? 2 : 1) : 0; };
   function days() {
+    if (live) return;   // still living the last
     const s = S(), d = today();
     if (!Number.isFinite(d) || d === s.day) return;
     if (s.day < 0 || d < s.day) { s.day = d; s.wars = s.wars.filter((w) => w.day >= d && w.day <= d + 5); s.hit = Math.min(s.hit, d); figures?.tick(d); return; }   // the first day, or another calendar
-    let i = Math.max(s.day + 1, d - CATCH_UP);
-    for (; i <= d; i++) { s.day = i; turn(i); }
+    live = owed(Math.max(s.day + 1, d - CATCH_UP), d);
+  }
+  let live = /** @type {Generator|null} */ (null);
+  function* owed(/** @type {number} */ i, /** @type {number} */ d) { const s = S(); for (; i <= d && S() === s; i++) { s.day = i; yield* turn(i); yield; } }
+  /** The days owed, lived: all of them, or as many pieces as fit in `o.slice` milliseconds. */
+  function pump(all = true) {
+    if (!live) return;
+    const from = performance.now(), ms = all ? Infinity : o.slice?.() ?? Infinity, job = live;
+    while (!job.next().done) if (live !== job || performance.now() - from >= ms) return;
+    if (live === job) live = null;
   }
 
   // ---- a battle in the street
@@ -1004,7 +1024,7 @@ export function createTownPolitics(o) {
 
   const dip = createDiplomacy({ sent: (/** @type {string} */ k, /** @type {number} */ n) => quests.did('sent', k, n), o, S, place, nameOf, today, rep, setRep, addRep, mine, myTowns, men, rec, laws, spend, home, tell, news, list, lord, poor, once, doing, crown: () => crown, isWild, addWar, tellWar, callOff, inRegion, me, roll, at: () => at, edge: (/** @type {string} */ foe, /** @type {boolean} */ attacking, /** @type {string|null} */ own = null) => edge(foe, attacking, own ? worth(own, attacking) : 0), house: () => house });
   const acts = (/** @type {[string, () => void][]} */ rows) => rows.map(([label, act]) => ({ label, act }));
-  const house = createHouse({ strife: () => strife, annals: () => annals, o, S, place, nameOf, today, rep, setRep, addRep, mine, myTowns, men, rec, open_, laws, spend, home, tell, news, list, lord, lordName, poor, once, doing, crown: () => crown, callOff, inRegion, me, roll, acts, dip: () => dip, culture, addWar, sworn: (/** @type {string} */ k) => share?.sworn(k), watch: () => growth.guard() + Math.max(0, ...myTowns().map((k) => taughtAt(k).guard)) });
+  const house = createHouse({ realm: () => realm, strife: () => strife, annals: () => annals, o, S, place, nameOf, today, rep, setRep, addRep, mine, myTowns, men, rec, open_, laws, spend, home, tell, news, list, lord, lordName, poor, once, doing, crown: () => crown, callOff, inRegion, me, roll, acts, dip: () => dip, culture, addWar, sworn: (/** @type {string} */ k) => share?.sworn(k), watch: () => growth.guard() + Math.max(0, ...myTowns().map((k) => taughtAt(k).guard)) });
 
   const growth = createGrowth({ o, place, nameOf, today, mine, myTowns, men, rec, open_, laws, addRep, tell, news, poor, once, doing, spend, home, days_: (/** @type {number} */ d) => days_(d), raw: (/** @type {string} */ k, /** @type {number} */ n) => raw(k, n),
     votes(/** @type {string} */ k, /** @type {number} */ n) { const p = /** @type {L.Place} */ (place(k)), r = rec(k), c = r?.c?.term === L.termOf(L.seedOf(p), today()) ? r.c.me?.[me()] : null; if (c) { c.pts += n; tell(k); } } });
@@ -1082,9 +1102,9 @@ export function createTownPolitics(o) {
     makes: (/** @type {string} */ k) => { const p = /** @type {L.Place} */ (place(k)), r = rec(k), tl = crowd(k, 'folk').tally; return Object.fromEntries(V.GOODS.map((g) => [g, V.dayOf(g, r?.l?.me ? r.j?.[g] ?? 0 : Math.round(L.folkNow(p, r) * 0.08), goodLevel(r, g), L.seedOf(p), tl.by[/** @type {any} */ (V.GOOD)[g].skill] ?? []) + workers.brings(k, g)])); } });
   let courts = /** @type {any} */ (null);   // THE KINGS' COURTS (kingCourts.js)
   let strife = /** @type {any} */ (null);   // THE REALM IN DANGER (realmStrife.js)
-  const crown = createCrown({ strife: () => strife, annals: () => annals, courts: () => courts, o, S, place, nameOf, today, rep, setRep, addRep, mine, myTowns, men, rec, spend, home, tell, news, list, lord, lordName, poor, once, doing, isWild, addWar, tellWar, callOff, inRegion, me, roll, acts, days_: (/** @type {number} */ d) => days_(d), dip: () => dip, house: () => house, share: () => share,
+  const crown = createCrown({ realm: () => realm, strife: () => strife, annals: () => annals, courts: () => courts, o, S, place, nameOf, today, rep, setRep, addRep, mine, myTowns, men, rec, spend, home, tell, news, list, lord, lordName, poor, once, doing, isWild, addWar, tellWar, callOff, inRegion, me, roll, acts, days_: (/** @type {number} */ d) => days_(d), dip: () => dip, house: () => house, share: () => share,
     cede });
-  courts = createCourts({ strife: () => strife, o, S, place, nameOf, today, mine, myTowns, men, news, list, lord, poor, once, doing, inRegion, tell, spend, home, addWar, tellWar, roll, me, crown: () => crown, share: () => share, house: () => house, dip: () => dip, annals: () => annals });
+  courts = createCourts({ realm: () => realm, strife: () => strife, o, S, place, nameOf, today, mine, myTowns, men, news, list, lord, poor, once, doing, inRegion, tell, spend, home, addWar, tellWar, roll, me, crown: () => crown, share: () => share, house: () => house, dip: () => dip, annals: () => annals });
   /** A settlement given to the player, by a treaty or a king. `gift` no conquest. */
   function cede(/** @type {string} */ k, gift = false) {
       const r = open_(k);
@@ -1094,8 +1114,11 @@ export function createTownPolitics(o) {
       tell(k); if (!gift) quests.did('take', k);
       news(t('dff.town.ceded', '{town} is yours now, by seal and paper.', { town: nameOf(k) }), true);
   }
-  strife = createStrife({ o, S, place, nameOf, today, rep, setRep, addRep, mine, myTowns, men, rec, open_, spend, home, tell, news, list, lord, lordName, poor, once, doing, isWild, addWar, tellWar, callOff, inRegion, me, roll, cede, goodLevel: (/** @type {any} */ r, /** @type {string} */ g) => goodLevel(r, g), dip: () => dip, house: () => house, crown: () => crown, courts: () => courts, annals: () => annals, share: () => share });
-  annals = createAnnals({ strife: () => strife, figures: () => figures, born: (/** @type {any} */ e) => sagas?.born(e), lives: () => [...(o.watch?.() ?? []), ...(sagas?.on() ? sagas.lives() : [])], o, S, place, nameOf, today, rep, addRep, mine, men, rec, open_, tell, news, list, lord, lordName, isWild, inRegion, wildsIn, regions: () => { atlas(); return [...byRegion.keys()].filter((r) => r >= 0).sort((a, b) => a - b); }, me, roll, fall, spend, home, addWar, acts, poor, crown: () => crown, share: () => share, cede });
+  realm = createRealm({ o, plain: host.person, S, place, nameOf, today, rec, men, mine, myTowns, lord, lordName, news, inRegion, regions: () => { atlas(); return [...byRegion.keys()].filter((r) => r >= 0).sort((a, b) => a - b); }, tell, me, list, addWar, spend, crown: () => crown, house: () => house, courts: () => courts, annals: () => annals });
+  L.setLordSource(o.realm ? realm.source : null);
+  flush = () => { if (live) pump(); realm.run(); realm.keep(); };
+  strife = createStrife({ realm: () => realm, o, S, place, nameOf, today, rep, setRep, addRep, mine, myTowns, men, rec, open_, spend, home, tell, news, list, lord, lordName, poor, once, doing, isWild, addWar, tellWar, callOff, inRegion, me, roll, cede, goodLevel: (/** @type {any} */ r, /** @type {string} */ g) => goodLevel(r, g), dip: () => dip, house: () => house, crown: () => crown, courts: () => courts, annals: () => annals, share: () => share });
+  annals = createAnnals({ realm: () => realm, strife: () => strife, figures: () => figures, born: (/** @type {any} */ e) => sagas?.born(e), lives: () => [...(o.watch?.() ?? []), ...(sagas?.on() ? sagas.lives() : [])], o, S, place, nameOf, today, rep, addRep, mine, men, rec, open_, tell, news, list, lord, lordName, isWild, inRegion, wildsIn, regions: () => { atlas(); return [...byRegion.keys()].filter((r) => r >= 0).sort((a, b) => a - b); }, me, roll, fall, spend, home, addWar, acts, poor, crown: () => crown, share: () => share, cede });
   sagas = createSagas({ o, S, place, nameOf, today, rep, addRep, mine, men, rec, open_, tell, news, lord, lordName, isWild, inRegion, roll, fall, poor, street, spend, addWar, annals: () => annals, share: () => share });
   figures = createTownFigures({ o, S, place, nameOf, today, rec, inRegion, isWild, news, addWar, men, regions: () => { atlas(); return [...byRegion.keys()].filter((r) => r >= 0).sort((a, b) => a - b); }, annals: () => annals });
   const quests = createConquestQuests({ o, S, place, nameOf, today, men, mine, myTowns, rec, addRep, news, lord, lordName, isWild, inRegion, wildsIn, wildWord, rank: () => house.rank(), ally: (/** @type {string} */ k) => dip.ally(k),
@@ -1116,7 +1139,7 @@ export function createTownPolitics(o) {
   }
   function open() {
     if (!o.on()) { o.say(t('dff.town.off', 'Town politics is off in the settings.')); return true; }
-    days();
+    days(); pump(); realm?.run();
     if (battle) {
       if (host.window) { hall = null; hall = host.window(battle_); if (hall) return true; }
       const n = battle.run.left();
@@ -1522,7 +1545,7 @@ export function createTownPolitics(o) {
       ...(at && !rec(at)?.own && laws(at).vote ? [{ id: 'vote', label: t('dff.town.tabVote', 'Election') }] : []),
       { id: 'map', label: t('dff.town.tabMap', 'Realm map') }, ...(at && mine(at) ? [{ id: 'build', label: t('dff.town.tabBuild', 'Buildings') }, { id: 'folk', label: t('dff.town.tabFolk', 'Villagers') }, { id: 'patrol', label: t('dff.town.tabPatrol', 'Patrols') }, { id: 'work', label: t('dff.town.tabWork', 'Work and tax') }, { id: 'people', label: t('dff.town.tabPeople', 'Best people') }] : []),
       ...(annals?.on() ? [{ id: 'legends', label: t('dff.an.tab', 'Legends') }] : []),
-      { id: 'quests', label: t('dff.town.tabQuests', 'Quests') }, { id: 'crown', label: t('dff.town.tabCrown', 'Crown and wars'), dot: crown.dot() }, ...strife.tabs(), ...(at && !isWild(at) ? [{ id: 'know', label: t('dff.town.tabKnow', 'Knowledge') }, { id: 'factions', label: t('dff.town.tabFactions', 'Factions') }] : []), { id: 'near', label: t('dff.town.tabNear', 'Diplomacy') }, { id: 'house', label: t('dff.town.tabHouse', 'House') }, { id: 'plots', label: t('dff.town.tabPlots', 'Intrigue') }, { id: 'army', label: t('dff.town.tabArmy', 'Army and news'), dot: S().wars.some((w) => mine(w.b)) }],
+      { id: 'quests', label: t('dff.town.tabQuests', 'Quests') }, { id: 'crown', label: t('dff.town.tabCrown', 'Crown and wars'), dot: crown.dot() }, ...(realm.on() ? [{ id: 'nobles', label: t('dff.sm.tab', 'Nobles') }] : []), ...strife.tabs(), ...(at && !isWild(at) ? [{ id: 'know', label: t('dff.town.tabKnow', 'Knowledge') }, { id: 'factions', label: t('dff.town.tabFactions', 'Factions') }] : []), { id: 'near', label: t('dff.town.tabNear', 'Diplomacy') }, { id: 'house', label: t('dff.town.tabHouse', 'House') }, { id: 'plots', label: t('dff.town.tabPlots', 'Intrigue') }, { id: 'army', label: t('dff.town.tabArmy', 'Army and news'), dot: S().wars.some((w) => mine(w.b)) }],
     view(/** @type {string} */ tab, /** @type {string|null} */ picked) {
       const k = at, p = k ? /** @type {L.Place} */ (place(k)) : null, day = today();
       const title = p ? p.name : t('dff.town.tabLands', 'My lands');
@@ -1579,6 +1602,7 @@ export function createTownPolitics(o) {
           { type: 'rows', h: t('dff.town.hArts', 'What they can do'), items: arts.filter((a) => tl.count(a)).map((a) => ({ name: ART(a), meta: String(tl.count(a)) })) }] });
       } else if (tab === 'quests') blocks.push(...quests.view(k));
       else if (tab === 'crown') return { title: o.regionName(o.region()), sub: t('dff.town.crownSub', 'Kings, wars, truces and who serves whom'), picked, blocks: crown.view() };
+      else if (tab === 'nobles') return { title: t('dff.sm.tab', 'Nobles'), sub: t('dff.sm.sub', 'Who they are, whom they serve, and what they think'), ...realm.view(picked) };
       else if (tab === 'rule' || tab === 'lords' || tab === 'seasons') return { title: { rule: t('dff.rs.tabRule', 'Right to rule'), lords: t('dff.rs.tabLords', 'Lords and council'), seasons: t('dff.rs.tabSeasons', 'Seasons') }[tab], sub: { rule: t('dff.rs.subRule', 'Why it is yours, and what they say of you'), lords: t('dff.rs.subLords', 'Who serves you, who plots, and who comes after'), seasons: t('dff.rs.subSeasons', 'Grain, and the winter to come') }[tab], picked, blocks: strife.view(tab) };
       else if (tab === 'know' && k && p && !isWild(k)) blocks.push(...growth.techView(k));
       else if (tab === 'factions' && k && p && !isWild(k)) blocks.push(...growth.factionView(k));
@@ -1655,11 +1679,12 @@ export function createTownPolitics(o) {
     },
     /** Once a frame in every mode; `dt` real seconds, 0 while the game stands. */
     frame(/** @type {number} */ dt) {
-      if (seen !== loads) { seen = loads; const b = battle; battle = null; if (b) b.run.end = () => {}; sagas?.clear(); figures?.clear(); courts?.clear(); esc?.clear(); esc = null; goal = null; at = null; asked = ''; lastCrime = 0; curfew = arms = 0; share?.forget(); }   // another life loaded
+      if (seen !== loads) { seen = loads; const b = battle; battle = null; if (b) b.run.end = () => {}; sagas?.clear(); figures?.clear(); courts?.clear(); live = null; realm?.clear(); esc?.clear(); esc = null; goal = null; at = null; asked = ''; lastCrime = 0; curfew = arms = 0; share?.forget(); }   // another life loaded
       if (!o.on()) { if (battle) battle.run.end('fled'); at = null; return; }
       battle?.run.frame(dt);
       escortFrame(dt);
       if (share && battle && !battle.practice && (fieldIn -= dt) <= 0) { fieldIn = 1; tellField(); }
+      if (o.slice) { if (live) pump(false); else if (S().day === today() && realm?.owed) realm.run(SLICE_MS); }   // a little of each frame
       if (!(dt > 0) || (look += dt) < 0.5) return;
       const step = look;
       look = 0;
@@ -1667,7 +1692,7 @@ export function createTownPolitics(o) {
       at = k && place(k) ? k : null;
       share?.frame(step);
       if (o.solo && willSeen !== `${loads} ${me()}`) { const w = o.willFor?.(); if (w !== undefined) { willSeen = `${loads} ${me()}`; if (w && self.inherit(w)) o.willTaken?.(w); } }   // the realm of the one before
-      days();
+      days(); if (!o.slice) { pump(); realm?.run(); }
       if (S().born && o.outdoors() && house.found()) S().born = 0;   // the first sight of the sky: the family's village
       if (at && at !== was && street()) greet(at);
       const crime = Number(o.crime?.()) || 0;
@@ -1842,7 +1867,9 @@ export function createTownPolitics(o) {
       });
     },
     get workers() { return workers; },
-    get strife() { return strife; },
+    get strife() { return strife; }, get realm() { return realm; },
+    /** What the player did elsewhere that a lord would hear of (scenes/world.js): a faction's work, a crime, a word in the street. */
+    repute: (/** @type {any} */ f, /** @type {number} */ n) => { if (o.on()) realm.repute(f, n); }, crimeHeard: (/** @type {number} */ r, /** @type {number} */ n) => { if (o.on()) realm.crime(r, n); }, talked: (/** @type {number} */ n) => { if (o.on()) realm.talked(at, n); },
     /** What the player leaves, and another of their line coming after (scenes/world.js, the Succession). */
     will: () => (strife.on() && !S().born ? strife.war.will() : null),
     inherit(/** @type {any} */ w) {
@@ -1854,7 +1881,7 @@ export function createTownPolitics(o) {
         for (const [k, x] of Object.entries(s.ties)) if (/** @type {any} */ (x).v && !mine(k)) S().ties[k] = x;
       } else { s.born = s.house ? 0 : S().born; s.esc = null; kept.solo = s; }
       /** @type {any} */ (S()).wl = String(w.id ?? ''); grounds.clear();
-      strife.war.inherit(w, s); return true;
+      strife.war.inherit(w, s); realm.clear(); realm.follow(String(w.who)); return true;
     },
     get crown() { return crown; }, get courts() { return courts; }, get growth() { return growth; },
     /** The conquest quests, for the journal, the tracker and the map (conquestQuests.js). */
@@ -1887,6 +1914,7 @@ export function createTownPolitics(o) {
       else if (what === 'build') { const r = open_(at); const level = L.clamp(Number(arg) || 3, 1, 3); let n = 0; for (const id of B.WORKS_IDS) { r.b = { ...(r.b ?? {}), [id]: level }; const land = r.bs?.[id] ?? o.worksLand?.(id); if (land) { r.bs = { ...(r.bs ?? {}), [id]: land }; n++; } } return n ? `Built ${n}.` : 'No land near for them.'; }
       else if (what === 'house') { S().house = null; return house.found() ? 'Your family holds a village now.' : 'No village near.'; }
       else if (what === 'kingwar') { const r = o.region(), b = crown.beside(r).find((x) => crown.seat(x)); if (b == null) return 'No crown beside this one.'; const d = today(); return crown.begin({ id: `${r}-${b}@${d}`, a: r, b, d, n: 0, cb: 'border', nx: d + 1 }) ? 'The banners are called.' : 'The crown is at war already.'; }
+      else if (what === 'nobles') { const [a, b] = Array.isArray(arg) ? arg : [arg]; return realm.force(a ?? undefined, b); }
       else if (what === 'strife') {   // `town strife civil|coal|throne|minister|bomb`
         const x = strife.X(), kin = strife.lords.all();
         if (arg === 'civil') { if (!kin.length) return 'Nobody serves you.'; const f = { t: 'free', k: kin.slice(0, 2).map((/** @type {any} */ y) => y.k), d: today(), u: today() }; x.f = [f]; strife.queue({ t: 'ultimatum', a: 'free' }); }
