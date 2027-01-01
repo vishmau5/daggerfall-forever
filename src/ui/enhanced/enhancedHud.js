@@ -74,6 +74,7 @@ import { buildRoadIntelHudChip } from '../../systems/living/travelDirector.js';
 import { buildHotspotHudChip } from '../../systems/riskHotspots.js';
 import { getSanctumCommunionInfo } from '../../systems/apotheosis/apotheosisCult.js';
 import { getApotheosisApostasyInfo } from '../../systems/apotheosis/apotheosisStage2.js';
+import { createNoiseWave } from '../hud/hudNoise.js';   // THE NOISE METER, beside the compass
 import { createHeardBar } from '../hud/hudHeard.js';
 import { hudRenown } from '../hud/hudRenown.js';   // RENOWN4: my own Renown, under the vitals
 import { survivalHudChips } from '../../systems/survival/status.js';   // SURV5: the needs (UI3: tiles in the status widget)

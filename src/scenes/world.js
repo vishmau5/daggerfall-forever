@@ -1341,7 +1341,7 @@ import { TopicTree, QUEST_INFO_RESOURCE_TYPE, QUESTION_TYPE } from '../systems/t
 import { NPCSession } from '../systems/npcSession.js';
 import { getPeopleOfCurrentRegion, getCourtOfCurrentRegion, getReactionToPlayer, findFactions } from '../systems/talk/talk.js';   // TN1: %fl1/%fl2/%ol1's one home; CQ1: the region's court   // AUDIT 39 (#23): GetRegionFaction
 import { liveVampirism } from '../systems/racialLive.js';   // AUDIT 39 (#23): the PC's clan, off the curse entry
-import { BUILDING_TYPES as TALK_BUILDING_TYPES } from '../world/buildingNames.js';   // IH1: %cbd regenerates the current building's name
+import { BUILDING_TYPES, BUILDING_TYPES as TALK_BUILDING_TYPES } from '../world/buildingNames.js';   // IH1: %cbd regenerates the current building's name
 import { AnswerPipeline, TALK_STRINGS, specialDungeonName } from '../systems/answerPipeline.js';
 import { expandRandomTextRecord as expandTalkRecord, expandMessageBoxTokens } from '../systems/talk/talkMacros.js';   // AUDIT 63 F3: DaggerfallMessageBox's null-mcp ExpandMacros pass
 import { TOKEN_TEXT } from '../formats/textRsc.js';   // AUDIT 63 F3: TextFile.Formatting.Text, for DaggerfallMessageBox.SetText(string)'s one-token tokenization
@@ -3229,6 +3229,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   let kitHost = /** @type {ReturnType<typeof createKitHost>|null} */ (null);   // THE CREATION KIT
   let gambits = /** @type {{ tap: (x: any) => boolean, frame: (dt: number) => void, draw: () => void, open: (k?: string|null) => void, holds: (rec: any) => boolean }|null} */ (null);   // GAMBITS
   let squadDesk = /** @type {ReturnType<typeof createSquadDesk>|null} */ (null), radiantStreet = /** @type {ReturnType<typeof createRadiantStreet>|null} */ (null), streetMind = /** @type {ReturnType<typeof createStreetMind>|null} */ (null);   // THE SQUAD, THE STREET'S MIND
+  const _figureFolk = createFigureFolk({ folk: (k) => townPolitics?.figureFolk(k) ?? [] });
   let townPolitics = /** @type {ReturnType<typeof createTownPolitics>|null} */ (null);   // TOWN-POLITICS
   let redMoon = /** @type {ReturnType<typeof createRedMoon>|null} */ (null);   // RED-MOON
   const shownWeather = () => (sunbaby.on ? SUNBABY_WEATHER : redMoon?.on ? RED_MOON_WEATHER : seaStormShown() ?? currentWeather());   // SEA-EVENTS: the Aether Storm's thunder over the player at sea (scenes/seaVenturesHost.js), shown as the Sun Baby's clear day is
