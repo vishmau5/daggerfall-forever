@@ -140,7 +140,7 @@ test('AMBIENT-LIFE: THE FOUR HOSTS RULE - both exterior hosts build it on the en
   for (const h of ['src/scenes/world.js', 'src/scenes/exterior.js']) {
     const s = src(h);
     assert.match(s, /const ambientLife = createAmbientLifeHost\(\{ gl: renderer\.gl, enhanced: !!sky\.enhanced, world: /, `${h} builds it on the enhanced lane`);
-    assert.match(s, /ambientLife\.frame\(gamePaused\(\) \? 0 : dt \* \w+\(\), [^;]*ambientWord, weather, /, `${h} steps it on the game's seconds, the ear's word and the world's`);
+    assert.match(s, /ambientLife\.frame\(gamePaused\(\)(?: && !menuRuns\(\))? \? 0 : dt \* \w+\(\), [^;]*ambientWord, weather, /, `${h} steps it on the game's seconds, the ear's word and the world's`);
   }
   const world = src('src/scenes/world.js');
   assert.match(world, /if \(!tvf\) ambientLife\.frame\(/, 'the world host steps none under the travel view');

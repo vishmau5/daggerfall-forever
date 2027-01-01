@@ -25,6 +25,7 @@
 //
 // A departure from DFU's PauseGame, online alone (Port-Ledger A, ONLINE).
 import { sharedClockOn } from '../systems/worldTick.js';
+import { menusRunning } from '../systems/menusRun.js';
 
 /**
  * Does a window over the dungeon hold its frame - `up` the context's pause (dungeonContext.js uiOverlayActive: its stack's
@@ -32,4 +33,4 @@ import { sharedClockOn } from '../systems/worldTick.js';
  * pause); online, only over the dead.
  * @param {unknown} up @param {unknown} alive
  */
-export const windowHoldsDungeon = (up, alive) => !!up && !(sharedClockOn() && !!alive);
+export const windowHoldsDungeon = (up, alive) => !!up && !((sharedClockOn() || menusRunning()) && !!alive);   // MENUS RUN: alone too, under a menu that holds nothing

@@ -248,6 +248,35 @@ export function buildEngineModel({ id, up = false }) {
   } else box(mb, A.rock, -0.28, 0.28, -0.28, 0.28, -0.28, 0.28);
   return vanillaTexels(mb.build());
 }
+/** THE FORT (siegeLaw.js FORTS), of `m` 0 timber, 1 clay, 2 stone, 3 iron-bound stone, and what an army brings against it. The front on +z, 4 m wide, its foot in the ground. */
+const FORT_FOOT = -4.5;
+export function buildFortModel({ id, m = 0, open = false, broken = false }) {
+  const mb = new MeshBuilder(), body = [A.timber, A.terracotta, A.wallStone, A.wallStone][m] ?? A.timber;
+  const face = (x0, x1, y1, z0 = -0.3, z1 = 0.3) => {
+    if (m === 0) { for (let x = x0; x < x1 - 0.01; x += 0.4) { const h = y1 + (Math.round(x / 0.4) & 1 ? 0.12 : 0); box(mb, LOG, x + 0.01, x + 0.39, FORT_FOOT, h, z0 + 0.12, z1 - 0.12); box(mb, LOG, x + 0.1, x + 0.3, h, h + 0.28, -0.08, 0.08); } for (const y of [0.7, 2.2]) if (y < y1) box(mb, A.timber, x0, x1, y, y + 0.16, z0, z0 + 0.12); } else {
+      box(mb, body, x0, x1, FORT_FOOT, y1 - 0.5, z0, z1); for (let x = x0; x < x1 - 0.3; x += 1) box(mb, body, x, x + 0.55, y1 - 0.5, y1, z0, z1);
+      if (m === 1) for (const y of [0.9, 1.9]) box(mb, A.timber, x0, x1, y, y + 0.12, z0 - 0.04, z1 + 0.04); if (m === 3) { for (const y of [0.4, 1.4, 2.4]) if (y < y1 - 0.3) box(mb, A.dark, x0, x1, y, y + 0.2, z0 - 0.05, z1 + 0.05); for (let x = x0 + 0.5; x < x1; x += 1) for (const y of [0.45, 1.45, 2.45]) if (y < y1 - 0.3) box(mb, A.bronze, x, x + 0.08, y + 0.05, y + 0.13, z0 - 0.08, z1 + 0.08); }
+    }
+  };
+  if (id === 'ram') {
+    for (const x of [-0.95, 0.83]) for (const z of [-1.3, 1]) { box(mb, LOG, x, x + 0.12, 0, 0.8, z - 0.28, z + 0.28); box(mb, LOG, x + 0.01, x + 0.11, 0.12, 0.68, z - 0.4, z + 0.4); }
+    for (const x of [-0.8, 0.68]) { box(mb, A.timber, x, x + 0.12, 0.4, 2.1, -1.7, -1.55); box(mb, A.timber, x, x + 0.12, 0.4, 2.1, 1.4, 1.55); box(mb, A.timber, x, x + 0.12, 0.42, 0.58, -1.9, 1.7); }
+    box(mb, LOG, -0.2, 0.2, 0.95, 1.35, -2.2, 2.1); box(mb, A.dark, -0.26, 0.26, 0.9, 1.4, 2.1, 2.55); for (const z of [-1.2, 1]) box(mb, A.cane, -0.03, 0.03, 1.35, 2.1, z, z + 0.06);
+    for (let i = 0; i < 5; i++) for (const k of [-1, 1]) box(mb, A.bark, Math.min(k * (i * 0.22), k * (i * 0.22 + 0.26)), Math.max(k * (i * 0.22), k * (i * 0.22 + 0.26)), 2.55 - i * 0.1, 2.65 - i * 0.1, -2, 1.9);
+  } else if (id === 'ladder') { for (let i = 0; i < 12; i++) { const y = i * 0.34, z = 0.1 + i * 0.1; for (const x of [-0.36, 0.28]) box(mb, LOG, x, x + 0.08, y, y + 0.36, z, z + 0.12); box(mb, A.timber, -0.3, 0.3, y + 0.14, y + 0.2, z + 0.02, z + 0.1); }
+  } else if (id === 'mound') { for (const [r, y] of [[1.3, 0.18], [1, 0.34], [0.65, 0.5]]) { box(mb, A.bark, -r, r, -0.3, y, -r * 0.7, r * 0.7); box(mb, A.bark, -r * 0.7, r * 0.7, -0.3, y, -r, r); } box(mb, A.dark, -0.55, 0.55, 0.5, 0.52, -0.1, 0.5); box(mb, LOG, 0.9, 0.96, 0, 1.2, -0.5, -0.44);
+  } else if (broken) { const rnd = (i) => ((i * 7919) % 100) / 100, wide = id === 'tower' ? 1.6 : 2; for (let i = 0; i < 14; i++) { const x = (rnd(i + 1) * 2 - 1) * wide, z = (rnd(i + 31) - 0.5) * 2.2, h = 0.15 + rnd(i + 61) * 0.45, w = 0.2 + rnd(i + 91) * 0.3; box(mb, m ? body : LOG, x - w, x + w, -0.4, h, z - w * 0.6, z + w * 0.6); } } else if (id === 'wall') face(-2, 2, 3.2);
+  else if (id === 'gate') {
+    face(-2, -1.3, 3.6, -0.4, 0.4); face(1.3, 2, 3.6, -0.4, 0.4); box(mb, m ? body : LOG, -2, 2, 2.9, 3.4, -0.4, 0.4);
+    const leaf = (x0, x1, z0, z1) => { box(mb, A.timber, x0, x1, 0.05, 2.9, z0, z1); for (const y of [0.5, 1.5, 2.5]) box(mb, m === 3 ? A.dark : A.bronze, x0 - 0.02, x1 + 0.02, y, y + 0.12, z0 - 0.03, z1 + 0.03); };
+    if (open) { leaf(-1.3, -1.18, -1.4, -0.1); leaf(1.18, 1.3, -1.4, -0.1); } else { leaf(-1.3, -0.02, -0.08, 0.08); leaf(0.02, 1.3, -0.08, 0.08); }
+  } else if (id === 'tower') {
+    if (m === 0) { for (const x of [-1.4, 1.16]) for (const z of [-1.4, 1.16]) box(mb, LOG, x, x + 0.24, FORT_FOOT, 5.6, z, z + 0.24); for (const y of [1.4, 3]) for (const z of [-1.36, 1.24]) box(mb, A.timber, -1.4, 1.4, y, y + 0.14, z, z + 0.12); box(mb, A.timber, -1.4, 1.4, FORT_FOOT, 1.2, -1.2, 1.2); } else box(mb, body, -1.45, 1.45, FORT_FOOT, 4.4, -1.45, 1.45);
+    box(mb, A.timber, -1.6, 1.6, 4.4, 4.55, -1.6, 1.6); for (const [x0, x1, z0, z1] of [[-1.6, 1.6, -1.6, -1.45], [-1.6, 1.6, 1.45, 1.6], [-1.6, -1.45, -1.6, 1.6], [1.45, 1.6, -1.6, 1.6]]) box(mb, m ? body : A.timber, x0, x1, 4.55, 5.35, z0, z1);
+    if (m === 3) for (const y of [0.6, 2, 3.4]) box(mb, A.dark, -1.5, 1.5, y, y + 0.2, -1.5, 1.5); for (let i = 0; i < 4; i++) box(mb, A.bark, -1.7 + i * 0.42, 1.7 - i * 0.42, 6.5 + i * 0.28, 6.8 + i * 0.28, -1.7 + i * 0.42, 1.7 - i * 0.42); for (const x of [-1.5, 1.38]) for (const z of [-1.5, 1.38]) box(mb, LOG, x, x + 0.12, 5.3, 6.55, z, z + 0.12);
+  }
+  return vanillaTexels(mb.build());
+}
 const SHAPES = { hall, barracks, training, stable, lumber, orchard, mine };
 /** Not raised yet: the ground laid, the timber stacked, the frame going up. */
 function works(mb, id) {

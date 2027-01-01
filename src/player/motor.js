@@ -590,7 +590,18 @@ export function startRestGroundedCheck(grounded, feet, collider) {
  */
 // BF-DODGE2: the Android app's Dodge button asks for a dodge in a direction (globalThis.__dffDodge).
 let _dodgeAsk = null;
-export function requestDodge(dir = 'backwards') { _dodgeAsk = ['forwards', 'backwards', 'left', 'right'].includes(dir) ? dir : 'backwards'; }
+export function requestDodge(dir = 'backwards') { _dodgeAsk = ['forwards', 'backwards', 'left', 'right'].includes(dir) ? dir : 'backwards'; _dodgeHeldAsk = dir === 'held'; _dodgeAskAt = performance.now(); _dodgeSeen = false; }
+let _dodgeHeldAsk = false, _dodgeAskAt = 0, _dodgeSeen = false;
+/** How long a dodge lasts, and how far it goes: half as far again with a one-handed weapon drawn. */
+export const DODGE_S = 0.22;
+export const dodgeReach = (speed = 50, grip = 0) => (1.1 + Math.min(150, Math.max(0, speed ?? 50)) * 0.012) * (grip === 1 ? 1.5 : 1);
+/** PC CONTROLS: a press a moment too soon - in the air, before the last dodge has recovered - still counts, this long. */
+export const DODGE_BUFFER_MS = 260;
+/** The way the keys are held, as a turn off the look: eight ways, and back with none held. */
+export function heldDodgeAngle(keys) {
+  const f = (keys?.forwards ? 1 : 0) - (keys?.backwards ? 1 : 0), s = (keys?.right ? 1 : 0) - (keys?.left ? 1 : 0);
+  return f || s ? Math.atan2(s, f) : Math.PI;
+}
 try { globalThis.__dffDodge = requestDodge; } catch { }
 
 export class PlayerMotor {
@@ -1361,36 +1372,39 @@ export class PlayerMotor {
    *  do this: its FixedUpdate does not run under PauseGame's timeScale
    *  0, and CheckFallingDamage bills a landing once. */
   // BF-DODGE (Bunnyfall, Killbow/bunnyfall src/player/motor.js): tap a direction twice within 250 ms for a short dash,
-  // 0.16 s long; twice as far with a one-handed weapon drawn. Not while swimming, levitating, riding, climbing,
+  // 0.22 s long (DODGE_S); half as far again with a one-handed weapon drawn. Not while swimming, levitating, riding, climbing,
   // knocked down, paralyzed or in a parkour move.
   _captureDodge(keys, yaw) {
     const allowed = this.grounded && !this.swimming && !this.levitating && !this.riding && !this.paralyzed
-      && !this.freezeMotor && !this.isDown() && !this._wall && !this._pkMove && !this.climb?.isClimbing
-      && this.stats.dodgeTap?.() !== false;
+      && !this.freezeMotor && !this.isDown() && !this._wall && !this._pkMove && !this.climb?.isClimbing;
+    if (_dodgeAsk && _dodgeSeen && performance.now() - _dodgeAskAt > DODGE_BUFFER_MS) _dodgeAsk = null;   // PC CONTROLS: a press goes stale, but never before one frame has had it (a long frame would swallow it)
+    _dodgeSeen = true;
+    if (_dodgeAsk && !allowed && !this.grounded && !this.swimming && !this.levitating) { this._dodgeTap = null; this._dodgeHeld = keys; this._dodge = null; return; }   // ...and one made just before landing waits for the ground
     if (!allowed) _dodgeAsk = null;   // BF-DODGE2
     if (!keys || !allowed) { this._dodgeTap = null; this._dodgeHeld = keys; this._dodge = null; return; }
     const now = performance.now();
     const win = globalThis.matchMedia?.('(pointer: coarse)')?.matches ? 400 : 250;   // BF-DODGE2: a thumb on a stick is slower than a key
     if (_dodgeAsk) {   // BF-DODGE2: a requested dodge goes off at once, the way the double tap's does
-      const d = _dodgeAsk; _dodgeAsk = null;
-      if (this.stats.dodgeReady?.() === false) { this._dodgeTap = null; this._dodgeHeld = keys; return; }   // KIT79: on its cooldown, or too tired
-      const angle = yaw + { forwards: 0, backwards: Math.PI, left: -Math.PI / 2, right: Math.PI / 2 }[d];
+      const d = _dodgeAsk;
+      if (this.stats.dodgeReady?.() === false) { this._dodgeTap = null; this._dodgeHeld = keys; return; }   // KIT79: on its cooldown, or too tired: the press waits out its moment
+      _dodgeAsk = null;
+      const angle = yaw + (_dodgeHeldAsk ? heldDodgeAngle(keys) : { forwards: 0, backwards: Math.PI, left: -Math.PI / 2, right: Math.PI / 2 }[d]);
       const grip = this.stats.weaponGrip?.() ?? 0;
-      const distance = (0.6 + Math.min(150, Math.max(0, this.stats.speed ?? 50)) * 0.012) * (grip === 1 ? 2 : 1);
-      this._dodge = { x: Math.sin(angle) * distance, z: Math.cos(angle) * distance, left: 0.16 };
+      const distance = dodgeReach(this.stats.speed, grip);
+      this._dodge = { x: Math.sin(angle) * distance, z: Math.cos(angle) * distance, left: DODGE_S };
       this.stats.dodged?.(distance);
       this._dodgeTap = null;
       this._dodgeHeld = keys;
       return;
     }
-    for (const dir of ['forwards', 'backwards', 'left', 'right']) {
+    if (this.stats.dodgeTap?.() !== false) for (const dir of ['forwards', 'backwards', 'left', 'right']) {   // PC CONTROLS: the switch is the double tap's alone; the key and the button dodge either way
       if (!keys[dir] || this._dodgeHeld?.[dir]) continue;
       if (this._dodgeTap?.dir === dir && now - this._dodgeTap.time <= win && this.stats.dodgeReady?.() !== false) {   // KIT79
         if (this.stats.dodgeReady?.() === false) { this._dodgeTap = null; continue; }   // KIT79: drop tap inside cooldown
         const angle = yaw + { forwards: 0, backwards: Math.PI, left: -Math.PI / 2, right: Math.PI / 2 }[dir];
         const grip = this.stats.weaponGrip?.() ?? 0;
-        const distance = (0.6 + Math.min(150, Math.max(0, this.stats.speed ?? 50)) * 0.012) * (grip === 1 ? 2 : 1);
-        this._dodge = { x: Math.sin(angle) * distance, z: Math.cos(angle) * distance, left: 0.16 };
+        const distance = dodgeReach(this.stats.speed, grip);
+        this._dodge = { x: Math.sin(angle) * distance, z: Math.cos(angle) * distance, left: DODGE_S };
         this.stats.dodged?.(distance);
         this._dodgeTap = null;
       } else this._dodgeTap = { dir, time: now };
@@ -1401,8 +1415,8 @@ export class PlayerMotor {
   _stepDodge(dt) {
     const dodge = this._dodge;
     if (!dodge) return;
-    const step = Math.min(dt, dodge.left);
-    this.collider.move(this.pos, dodge.x * step / 0.16, 0, dodge.z * step / 0.16, this.height, this.grounded);
+    const step = Math.min(dt, dodge.left), at = (/** @type {number} */ left) => (left / DODGE_S) ** 2, share = at(dodge.left) - at(dodge.left - step);   // fast off the mark, easing out
+    this.collider.move(this.pos, dodge.x * share, 0, dodge.z * share, this.height, this.grounded);
     dodge.left -= step;
     if (dodge.left <= 0) this._dodge = null;
   }

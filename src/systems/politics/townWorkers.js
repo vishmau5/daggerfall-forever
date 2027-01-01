@@ -11,7 +11,8 @@ import * as W from './workerLaw.js';
 import * as P from './patrolLaw.js';
 import { shownItemName } from '../item/itemInfo.js';
 import { isNpcAutonomyOn } from '../npcAutonomy/npcAutonomyConfig.js';
-import { getResidentAutonomyPlan } from '../npcAutonomy/npcAutonomyStore.js';
+import { taxOn } from '../npcAutonomy/npcPurse.js';
+import { getPurse, saidJob, getResidentAutonomyPlan } from '../npcAutonomy/npcAutonomyStore.js';
 
 const SHOWN = 60;
 const PLANS = /** @type {Record<string, { job: string, as: string }>} */ (Object.fromEntries(W.WORKER_JOBS.map((as) => [as, Object.freeze({ job: /** @type {any} */ (W.WORK)[as].plan, as })])));
@@ -19,8 +20,9 @@ const PLANS = /** @type {Record<string, { job: string, as: string }>} */ (Object
 export function createWorkers(c) {
   const { o, place, today, mine, men, rec, open_, laws, addRep, tell, news, poor, stars, crowd, goodLevel } = c;
   const JOB = (/** @type {string} */ x) => /** @type {any} */ ({ farmer: t('dff.town.wjFarmer', 'Farmer'), woodcutter: t('dff.town.wjWood', 'Woodcutter'), miner: t('dff.town.wjMiner', 'Miner'), soldier: t('dff.town.wjSoldier', 'Soldier'), hunter: t('dff.town.wjHunter', 'Hunter'),
+    guard: t('dff.town.wjGuard', 'Town guard'), messenger: t('dff.town.wjMessenger', 'Messenger'), courier: t('dff.town.wjMessenger', 'Messenger'), ringer: t('dff.town.wjRinger', 'Bell ringer'), trainer: t('dff.town.wjTrainer', 'Horse trainer'), thief: t('dff.town.wjThief', 'Thief'),
     smith: t('dff.town.wjSmith', 'Smith'), builder: t('dff.town.wjBuilder', 'Builder'), trader: t('dff.town.wjTrader', 'Trader'), healer: t('dff.town.wjHealer', 'Healer'), homemaker: t('dff.town.wjHome', 'Homemaker'), keeper: t('dff.town.wjKeeper', 'Shopkeeper'), helper: t('dff.town.wjHelper', 'Shop hand'), clerk: t('dff.town.wjClerk', 'Clerk'),
-    scholar: t('dff.town.wjScholar', 'Scholar'), innkeeper: t('dff.town.wjInn', 'Innkeeper'), server: t('dff.town.wjServer', 'Server'), priest: t('dff.town.wjPriest', 'Priest'), guildsman: t('dff.town.wjGuild', 'Guild member'), courtier: t('dff.town.wjCourt', 'Courtier'), labourer: t('dff.town.wjLabour', 'Labourer'), fisher: t('dff.town.wjFisher', 'Fisher'),
+    scholar: t('dff.town.wjScholar', 'Scholar'), innkeeper: t('dff.town.wjInn', 'Innkeeper'), server: t('dff.town.wjServer', 'Server'), priest: t('dff.town.wjPriest', 'Priest'), guildsman: t('dff.town.wjGuild', 'Guild member'), courtier: t('dff.town.wjCourt', 'Courtier'), labourer: t('dff.town.wjLabour', 'Labourer'), fisher: t('dff.town.wjFisher', 'Fisherman'),
     crafter: t('dff.town.wjCrafter', 'Crafter'), beggar: t('dff.town.wjBeggar', 'Beggar'), merchant: t('dff.town.wjMerchant', 'Merchant'), sailor: t('dff.town.wjSailor', 'Sailor'), noble: t('dff.town.wjNoble', 'Noble'), carter: t('dff.town.wjCarter', 'Carter') })[x] ?? t('dff.town.wjOther', 'Townsperson');
   const GIFT = (/** @type {string} */ x, weak = false) => /** @type {any} */ (weak ? { strong: t('dff.town.gwStrong', 'Frail'), nimble: t('dff.town.gwNimble', 'Clumsy'), clever: t('dff.town.gwClever', 'Slow to learn'), patient: t('dff.town.gwPatient', 'Hot-tempered'), brave: t('dff.town.gwBrave', 'Cowardly'), sharp: t('dff.town.gwSharp', 'Poor eyes'), hardy: t('dff.town.gwHardy', 'Sickly'), charming: t('dff.town.gwCharm', 'Shy') }
     : { strong: t('dff.town.gfStrong', 'Strong'), nimble: t('dff.town.gfNimble', 'Nimble'), clever: t('dff.town.gfClever', 'Clever'), patient: t('dff.town.gfPatient', 'Patient'), brave: t('dff.town.gfBrave', 'Brave'), sharp: t('dff.town.gfSharp', 'Sharp-eyed'), hardy: t('dff.town.gfHardy', 'Hardy'), charming: t('dff.town.gfCharm', 'Charming') })[x];
@@ -55,11 +57,20 @@ export function createWorkers(c) {
   const able = (/** @type {any} */ y, /** @type {number} */ d) => W.ableAt(y.w, y.x.j, d - y.x.d);
   const sum = (/** @type {string} */ k, /** @type {string} */ job, d = today()) => working(k).filter((y) => y.x.j === job).reduce((n, y) => n + able(y, d), 0);
 
+  /** NPC OVERHAUL: the works of the town's coin, by what they do. */
+  const NEW_WORK = (/** @type {string} */ job, /** @type {number} */ a) => (job === 'guard' ? t('dff.town.woGuard', 'patrols, and catches {n} more of every 100 thieves', { n: Math.round(a * 9) }) : job === 'messenger' ? t('dff.town.woMessenger', '+{n} to your name a day', { n: (a * 0.15).toFixed(2) })
+    : job === 'ringer' ? t('dff.town.woRinger', 'warns of raids half an hour early, +{n} in defence', { n: Math.round(ringEdge(a)) }) : job === 'trainer' ? t('dff.town.woTrainer', '+{n} horsemen of every 100 soldiers a day, cheaper horses', { n: (a * 1.2).toFixed(1) }) : job === 'thief' ? t('dff.town.woThief', '+{n} gold a night from other towns, if not caught', { n: Math.round(a * 4) }) : null);
+  const ringEdge = (/** @type {number} */ a) => Math.min(6, 3 + a);
+  /** One with the coin they truly have (npcAutonomy/npcPurse.js), where the town's is kept. */
+  const coined = (/** @type {string} */ k, /** @type {W.Soul} */ w) => { const own = getPurse(k, w.id); return own ? { ...w, coin: own.coin } : w; };
+  /** The work as people know it: the lord's, or the town's own. */
+  const recOf = (/** @type {string} */ k, /** @type {W.Soul} */ w) => { const x = of(k, w.id); if (x?.j || !isNpcAutonomyOn()) return x; const j = saidJob(k, w, x); return j ? { j, d: today() - 10, g: 15, own: true } : x; };
+
   /** What a work does for the town, as a line and a day's number. */
   function doesFor(/** @type {string} */ k, /** @type {W.Soul} */ w, /** @type {string} */ job, days = 0) {
     const a = W.ableAt(w, job, days), g = /** @type {any} */ (W.WORK)[job].good, n = g ? W.bringsOf(job, a, goodLevel(rec(k), g), L.seedOf(place(k))) : 0;
     return g === 'fruit' ? t('dff.town.woFood', '+{n} food a day', { n: n.toFixed(1) }) : g === 'wood' ? t('dff.town.woWood', '+{n} wood a day', { n: n.toFixed(1) }) : g === 'ore' ? t('dff.town.woOre', '+{n} ore a day', { n: n.toFixed(1) })
-      : job === 'soldier' ? t('dff.town.woSoldier', '+1 soldier, +{n} in a fight', { n: (a * 0.4).toFixed(1) }) : job === 'smith' ? t('dff.town.woSmith', 'arms soldiers better, uses ore') : job === 'builder' ? t('dff.town.woBuilder', 'three of them build a day faster') : job === 'trader' ? t('dff.town.woTrader', '+{n} gold a day', { n: Math.round(a * 3) }) : t('dff.town.woHealer', 'more villagers settle here');
+      : job === 'soldier' ? t('dff.town.woSoldier', '+1 soldier, +{n} in a fight', { n: (a * 0.4).toFixed(1) }) : job === 'smith' ? t('dff.town.woSmith', 'arms soldiers better, uses ore') : job === 'builder' ? t('dff.town.woBuilder', 'three of them build a day faster') : job === 'trader' ? t('dff.town.woTrader', '+{n} gold a day', { n: Math.round(a * 3) }) : NEW_WORK(job, a) ?? t('dff.town.woHealer', 'more villagers settle here');
   }
   function write(/** @type {string} */ k, /** @type {W.Soul} */ w, /** @type {any} */ more) {
     const r = open_(k);
@@ -511,7 +522,7 @@ export function createWorkers(c) {
     const wk = { ...r.wk }, settle = (/** @type {number} */ n) => { if (r.v != null) { r.v += n; if (r.v >= L.folkOf(p)) delete r.v; } };
     let soldiers = men(k);
     for (const [id, x] of Object.entries(wk)) {
-      const w = W.readSoul(id, x), a = x.j ? W.ableAt(w, x.j, d - x.d) : 0;
+      const w = coined(k, W.readSoul(id, x)), a = x.j ? W.ableAt(w, x.j, d - x.d) : 0;
       if (x.t && d >= x.td) {   // home from an errand
         const g = /** @type {any} */ (W.errandGives(x.t, W.ableAt(w, /** @type {any} */ (W.ERRANDS)[x.t].as)));
         for (const m of V.GOODS) if (g[m]) put(m, g[m]);
@@ -553,6 +564,9 @@ export function createWorkers(c) {
       else if (x.j === 'trader') r.g = (r.g ?? 0) + Math.round(a * 3);
       else if (x.j === 'smith') { if (st && st.ore >= 0.2 && men(k) > 0 && B.skillOf(r) < B.skillMost(r)) { st.ore -= 0.2; r.q = Math.min(B.skillMost(r), B.skillOf(r) + 0.25 * a); } }
       else if (x.j === 'healer') { if (mix(mix(x.s, d), 0x5e) % 100 < a * 40) settle(1); }
+      if (x.j === 'messenger' && mine(k)) addRep(k, a * 0.15);
+      else if (x.j === 'trainer') { const most = Math.max(0.1, V.horseMost(B.levelOf(r, 'stable'))), hr = Number(r.hr) || 0; if (men(k) > 0 && hr < most && (!st || st.fruit >= 0.5)) { if (st) st.fruit -= 0.5; r.hr = Math.min(most, Math.round((hr + a * 0.012) * 1000) / 1000); } }
+      else if (x.j === 'thief') { if (mix(mix(x.s, d), 0x7f) % 100 < 8) { r.g = Math.max(0, (r.g ?? 0) - 15); if (mine(k)) addRep(k, -1); tellOf(t('dff.town.wkThiefCaught', '{name}, your thief of {town}, was caught in another town. 15 gold bought them back, and people talk.', { name: x.n, town: p.name })); } else r.g = (r.g ?? 0) + Math.round(a * 4); }
       if (W.leaves(w, x, d)) { delete wk[id]; tellOf(t('dff.town.wkQuit', '{name} of {town} was unhappy as a {job} and has gone back to their own work.', { name: x.n, town: p.name, job: JOB(x.j).toLowerCase() })); }
     }
     if (Object.keys(wk).length) r.wk = wk; else delete r.wk;
@@ -569,30 +583,32 @@ export function createWorkers(c) {
 
   let show = 'all';
   const only = (/** @type {string} */ id) => { show = id; c.go('folk'); };   // the first of them is looked at
-  const jobWord = (/** @type {W.Soul} */ w, /** @type {any} */ x) => (x?.j ? JOB(x.j) : W.workless(w, x) && w.job !== 'beggar' ? t('dff.town.wjNone', 'Out of work') : JOB(w.job ?? ''));
+  const jobWord = (/** @type {W.Soul} */ w, /** @type {any} */ was, /** @type {string} */ k = c.here() ?? '', x = was?.j ? was : recOf(k, w)) => (x?.j ? JOB(x.j) : W.workless(w, x) && w.job !== 'beggar' ? t('dff.town.wjNone', 'Out of work') : JOB(w.job ?? ''));
   /** The Villagers tab. @returns {{ picked: string|null, blocks: any[] }} */
   function view(/** @type {string} */ k, /** @type {string|null} */ picked) {
     const all = soulsOf(k), d = today(), wk = rec(k)?.wk ?? {}, live = living(k), blocks = /** @type {any[]} */ ([]);
-    const none = all.filter((/** @type {W.Soul} */ w) => W.workless(w, wk[w.id])), yours = all.filter((/** @type {W.Soul} */ w) => wk[w.id]);
+    const none = all.filter((/** @type {W.Soul} */ w) => W.workless(w, recOf(k, w))), yours = all.filter((/** @type {W.Soul} */ w) => wk[w.id]);
     const best_ = W.WORKER_JOBS.includes(show), best = (/** @type {string} */ job) => [...all].filter((w) => wk[w.id]?.j !== job).sort((a, b) => W.ableAt(b, job) - W.ableAt(a, job));
     const list = show === 'yours' ? yours : show === 'none' ? none : W.WORKER_JOBS.includes(show) ? [...all.filter((/** @type {W.Soul} */ w) => wk[w.id]?.j === show), ...best(show)] : [...yours, ...all.filter((/** @type {W.Soul} */ w) => !wk[w.id])];
     const sel = list.find((/** @type {W.Soul} */ w) => w.id === picked) ?? known(k, picked ?? '') ?? list[0] ?? null;
     blocks.push({ type: 'acts', wide: true, h: t('dff.town.wkCount', 'Working for you: {n}. Out of work: {m}.', { n: yours.length, m: none.length }), items: [['all', t('dff.town.wfAll', 'Everybody')], ['yours', t('dff.town.wfYours', 'Working for you')], ['none', t('dff.town.wfNone', 'Out of work')]]
       .map(([id, label]) => ({ label, kind: show === id ? 'main' : '', act: () => only(id) })).concat({ label: best_ ? t('dff.town.wfBest', 'Best {job}', { job: JOB(show).toLowerCase() }) : t('dff.town.wfFind', 'Find the best for a work'), kind: best_ ? 'main' : '',
         act: () => c.list([t('dff.town.wfWhich', 'The best for which work?')], W.WORKER_JOBS.map((j) => [JOB(j), () => only(j)])) }) });
-    blocks.push({ type: 'rows', h: list.length > SHOWN ? t('dff.town.wkFirst', 'The first {n} of {m}', { n: SHOWN, m: list.length }) : t('dff.town.hVillagers', 'The people'), items: list.length ? list.slice(0, SHOWN).map((/** @type {W.Soul} */ w) => ({ key: w.id, on: w === sel, stance: wk[w.id] ? 'mine' : W.workless(w, wk[w.id]) ? 'hostile' : undefined, name: w.name,
-      meta: W.WORKER_JOBS.includes(show) && wk[w.id]?.j !== show ? `${jobWord(w, wk[w.id])} ${stars(W.skillAt(w, show))}` : jobWord(w, wk[w.id]) })) : [{ name: t('dff.town.nobody', 'nobody') }] });
+    blocks.push({ type: 'rows', h: list.length > SHOWN ? t('dff.town.wkFirst', 'The first {n} of {m}', { n: SHOWN, m: list.length }) : t('dff.town.hVillagers', 'The people'), items: list.length ? list.slice(0, SHOWN).map((/** @type {W.Soul} */ w) => ({ key: w.id, on: w === sel, stance: wk[w.id] ? 'mine' : W.workless(w, recOf(k, w)) ? 'hostile' : undefined, name: w.name,
+      meta: W.WORKER_JOBS.includes(show) && wk[w.id]?.j !== show ? `${jobWord(w, wk[w.id], k)} ${stars(W.skillAt(w, show))}` : jobWord(w, wk[w.id], k) })) : [{ name: t('dff.town.nobody', 'nobody') }] });
     if (sel) blocks.push({ type: 'stick', items: page(k, sel, live, d) });
     return { picked: sel?.id ?? null, blocks };
   }
   /** One of them. */
-  function page(/** @type {string} */ k, /** @type {W.Soul} */ w, /** @type {any} */ live, /** @type {number} */ d) {
-    const x = of(k, w.id), n = W.natureOf(w), money = W.payOf(w, x, d), mood = W.moodOf(w, x, d), odd = (x?.j ? x.j === 'builder' : ['labourer', 'courier'].includes(w.job ?? '')), hours = live?.day(w.id) ?? W.hoursOf(w, x), min = now();
+  function page(/** @type {string} */ k, /** @type {W.Soul} */ who, /** @type {any} */ live, /** @type {number} */ d) {
+    const w = coined(k, who), own = getPurse(k, w.id), known_ = recOf(k, w);
+    const x = of(k, w.id), n = W.natureOf(w), money = W.payOf(w, known_, d), mood = W.moodOf(w, known_, d), odd = (x?.j ? x.j === 'builder' : ['labourer', 'courier'].includes(w.job ?? '')), hours = live?.day(w.id) ?? W.hoursOf(w, x), min = now();
     const at = live ? live.now(w.id) : [...hours].reverse().find((/** @type {any} */ [h]) => h * 60 <= min)?.[1], days = x?.j ? d - x.d : 0;
     const auto = isNpcAutonomyOn() ? getResidentAutonomyPlan(k, w, d, { workerRec: x, taxRate: V.taxRate(laws(k)) }) : null;
     const GOAL_WORD = (/** @type {string} */ g) => /** @type {any} */ ({
       work: t('dff.autonomy.gWork', 'Working their trade'),
       forage_food: t('dff.autonomy.gFood', 'Searching for food'),
+      jailed: t('dff.autonomy.gJailed', 'Waiting to be let out'),
       shop_upgrade: t('dff.autonomy.gShop', 'Upgrading personal gear'),
       seek_work: t('dff.autonomy.gSeek', 'Seeking employment'),
       shelter: t('dff.autonomy.gShelter', 'Sheltering from danger'),
@@ -675,10 +691,12 @@ export function createWorkers(c) {
       ];
     })() : [];
     return [
-      { type: 'text', h: w.name, lines: [x?.j ? `${JOB(x.j)} ${stars(W.skillAt(w, x.j, days))} (${doesFor(k, w, x.j, days)})` : (auto?.selfJob ? `${JOB(auto.selfJob)} (${t('dff.autonomy.selfTag', 'self-employed')})` : jobWord(w, x)), x?.t ? t('dff.town.wpErrand', 'On an errand: {what}, back {when}.', { what: ERRAND(x.t).toLowerCase(), when: c.days_(x.td - d) }) : t('dff.town.wpNow', 'Now: {what}.', { what: at_(at, W.workless(w, x), odd) }),
+      { type: 'text', h: w.name, lines: [x?.j ? `${JOB(x.j)} ${stars(W.skillAt(w, x.j, days))} (${doesFor(k, w, x.j, days)})` : (auto?.said ? `${JOB(auto.said)} (${t('dff.autonomy.selfTag', 'self-employed')})` : jobWord(w, x, k)), x?.t ? t('dff.town.wpErrand', 'On an errand: {what}, back {when}.', { what: ERRAND(x.t).toLowerCase(), when: c.days_(x.td - d) }) : t('dff.town.wpNow', 'Now: {what}.', { what: at_(at, W.workless(w, x), odd) }),
         ...solLines,
         t('dff.town.wpGift', 'Strength: {a}. Weakness: {b}.', { a: GIFT(n.strength), b: GIFT(n.weakness, true) }), t('dff.town.wpTraits', 'Traits: {x}.', { x: n.traits.map(TRAIT).join(', ') }), t('dff.town.wpBorn', 'Born for: {job}.', { job: JOB(n.gift).toLowerCase() }),
-        t('dff.town.wpGold', 'Purse: {g} gold. Earns {a} a day and keeps {b}.', { g: W.purseOf(w, x, d), a: money.pay.toFixed(1), b: money.keeps.toFixed(1) }), ...familyLines] },
+        t('dff.town.wpGold', 'Purse: {g} gold. Earns {a} a day and keeps {b}.', { g: W.purseOf(w, known_, d), a: money.pay.toFixed(1), b: (money.keeps - (own ? taxOn(money.pay, V.taxRate(laws(k)), !!x?.j) : 0)).toFixed(1) }),
+        ...(own ? [t('dff.coin.wpTax', 'Pays {n} gold tax a day.', { n: taxOn(money.pay, V.taxRate(laws(k)), !!x?.j).toFixed(1) }), own.hunger > 0 ? t('dff.coin.wpHungry', 'Days gone hungry: {n}.', { n: own.hunger }) : t('dff.coin.wpLarder', 'Meals at home: {n}.', { n: Math.floor(own.food) }),
+          ...(auto?.goal === 'jailed' ? [t('dff.coin.wpJail', 'Locked up by the watch for stealing.')] : auto?.thief ? [t('dff.coin.wpThief', 'Caught stealing before.')] : [])] : []), ...familyLines] },
       { type: 'stats', items: [
         { label: t('dff.town.wpMood', 'Mood'), value: mood, max: 100, ink: mood < W.LEAVES_AT ? '#e24040' : '#46b85c' },
         ...(x?.j === 'soldier' ? [{
@@ -707,11 +725,11 @@ export function createWorkers(c) {
       { type: 'rows', h: t('dff.town.wpDay', 'Their day'), items: hours.map((/** @type {any} */ [h, what]) => ({ name: at_(what, W.workless(w, x), odd), meta: clock(h) })) }];
   }
   /** The ledger's rows, its page without the giving, and the trades by number (townHall.js). */
-  const rows = (/** @type {string} */ k, /** @type {W.Soul[]} */ all) => { const live = living(k); return all.map((w) => ({ key: w.id, name: w.name, stance: W.workless(w, of(k, w.id)) ? 'hostile' : undefined, meta: live ? `${jobWord(w, of(k, w.id))}, ${at_(live.now(w.id), W.workless(w, of(k, w.id)))}` : jobWord(w, of(k, w.id)) })); };
+  const rows = (/** @type {string} */ k, /** @type {W.Soul[]} */ all) => { const live = living(k); return all.map((w) => ({ key: w.id, name: w.name, stance: W.workless(w, recOf(k, w)) ? 'hostile' : undefined, meta: live ? `${jobWord(w, of(k, w.id), k)}, ${at_(live.now(w.id), W.workless(w, recOf(k, w)))}` : jobWord(w, of(k, w.id), k) })); };
   const facts = (/** @type {string} */ k, /** @type {W.Soul} */ w) => page(k, w, living(k), today()).filter((x) => x.type !== 'acts');
   function trades(/** @type {string} */ k) {
     const n = /** @type {Map<string, number>} */ (new Map()), none = t('dff.town.wjNone', 'Out of work');
-    for (const w of soulsOf(k)) { const x = of(k, w.id), name = W.workless(w, x) ? none : jobWord(w, x); n.set(name, (n.get(name) ?? 0) + 1); }
+    for (const w of soulsOf(k)) { const x = recOf(k, w), name = W.workless(w, x) ? none : jobWord(w, x, k); n.set(name, (n.get(name) ?? 0) + 1); }
     return [...n].map(([name, m]) => ({ name, n: m, none: name === none })).sort((a, b) => b.n - a.n);
   }
   const brings = (/** @type {string} */ k, /** @type {string} */ g) => working(k).reduce((n, y) => n + (y.x.j && !y.x.t && /** @type {any} */ (W.WORK)[y.x.j].good === g ? W.bringsOf(y.x.j, able(y, today()), goodLevel(rec(k), g), L.seedOf(place(k))) : 0), 0);
@@ -988,6 +1006,10 @@ export function createWorkers(c) {
     /** Of 100, what the soldiers, Officers, Generals and gifted gear add to a fight. */
     edge: (/** @type {string} */ k) => Math.min(16, sum(k, 'soldier') * 0.4 + P.squadBattleEdge(rec(k), (id) => { const x = of(k, id); return x ? W.ableAt(W.readSoul(id, x), 'soldier', today() - x.d) : 1; })),
     /** How the people without work weigh on a lord's name in a day; and the poor of a town nobody looks after. */
+    ringer: (/** @type {string} */ k) => count(k, 'ringer') > 0 || soulsOf(k).some((/** @type {W.Soul} */ w) => recOf(k, w)?.j === 'ringer'),
+    /** NPC OVERHAUL: what the bell and the horse trainer are worth in a fight, of 100; and how much of a horse's price the trainers save. */
+    helps: (/** @type {string} */ k, /** @type {boolean} */ attacking, /** @type {number} */ ride) => (!attacking && count(k, 'ringer') ? ringEdge(sum(k, 'ringer')) : 0) + Math.min(8, sum(k, 'trainer') * 4) * ride * 2,
+    horseSaves: (/** @type {string} */ k) => Math.min(0.3, sum(k, 'trainer') * 0.1),
     grumble(/** @type {string} */ k) { if (!living(k)) return 0; const all = soulsOf(k), wk = rec(k)?.wk ?? {}, n = all.filter((/** @type {W.Soul} */ w) => W.workless(w, wk[w.id])).length; return all.length ? L.clamp((0.06 - n / all.length) * 3, -0.3, 0.15) : 0; } };
 }
 /** A resident's id as a number. */

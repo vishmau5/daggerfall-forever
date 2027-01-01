@@ -45,6 +45,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhanced/enhancedStyle.js';
+import { noteDialOpened } from '../systems/menusRun.js';
 import { closeTopOverlay, registerOverlay, overlayOpen } from './enhanced/enhancedOverlays.js';   // PX28; AUDIT CHAT C1: the dial is on the stack like every other enhanced overlay
 import { isEnhanced } from '../systems/uiSkin.js';
 import { requestLook, releaseLook } from '../player/pointerLock.js';   // PL3: the dial gives the pointer back when it goes
@@ -214,7 +215,7 @@ export function openPixelDial(entries) {
   const lockEl = document.pointerLockElement;
   releaseLook();
   const handle = mountPixelDial(document.body, {
-    entries,
+    entries: entries.map((e) => ({ ...e, open: () => { if (e.id !== 'rest') noteDialOpened(); return e.open(); } })),   // MENUS RUN: what the dial opens holds nothing
     onClose: (handoff = false) => { _open = null; if (!handoff && lockEl && !overlayOpen()) requestLook(lockEl); },
   });
   const inner = handle.unmount;

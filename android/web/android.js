@@ -248,19 +248,21 @@
       prefs: COOL_PREFS
     },
     balanced: {
-      label: 'Balanced', note: '30 fps, default grass & forests, pixels x1, people as on Ultra', fps: '30', afps: 0, dpr: 1,
+      // BALANCED-30: 30 frames and pixels x1, both held. When the phone falls behind or warms, effects give way in steps (relief,
+      // below) - never the picture's size, never the frame rate.
+      label: 'Balanced', note: 'fixed 30 fps, pixels x1, effects step down when warm', fps: '30', afps: 0, dpr: 1, held: true,
       prefs: {
         renderScale: 1,   // pixels x1, all of them the game's: the 3D picture is as fine as 0.8 of x1.25 was, with no second stretch
-        landViewDistance: 3, grassDensity: null, grassStyle: null,
-        waterQuality: 'simple', wetWorld: 'wet', waterCaustics: false,
-        coloredAo: false, playerLightShadows: 'off', sunContactShadows: true,
+        landViewDistance: 2, grassDensity: 0.25, grassStyle: null,
+        waterQuality: 'simple', wetWorld: 'off', waterCaustics: false,
+        coloredAo: false, playerLightShadows: 'off', sunContactShadows: false,
         dualKawaseBloom: false, filmicGrading: true, fxaa: false,
         casSharpening: true, atmosphericFog: 'sun', foliageBacklight: true,
-        moddedLighting: 'on', cloudQuality: 'lo', realWindows: 'rooms',
-        surfaceDetail: true, floraSway: true, enhancedLighting: true,
+        moddedLighting: 'on', cloudQuality: 'lo', realWindows: 'off',
+        surfaceDetail: false, floraSway: true, enhancedLighting: true,
         steadyShadows: false, characterShading: true,
         realForests: null, banthaJungle: null, windWisps: false,
-        bfWodPhoneRocks: true
+        bfWodPhoneRocks: true, wodMountains: 'few', dffWodExpanded: 'sparse'
       }
     },
     full: {
@@ -283,6 +285,7 @@
   // Update 99: update 98 removed. Its Living Tamriel and wildlife settings go back to the game's own, in every preset.
   ['livingAdventurers', 'livingRoadAdventurers', 'livingWilderness', 'livingCamps', 'livingNaval', 'livingUrban', 'livingTravel', 'ambientLife']
     .forEach(function (k) { PRESET_ORDER.forEach(function (n) { PRESETS[n].prefs[k] = null; }); });
+  ['saver', 'cool', 'full'].forEach(function (n) { PRESETS[n].prefs.wodMountains = null; PRESETS[n].prefs.dffWodExpanded = null; });   // Balanced's own
   ['balanced', 'full'].forEach(function (n) { NEW_KEYS.forEach(function (k) { if (!(k in PRESETS[n].prefs)) PRESETS[n].prefs[k] = null; }); });
 
   function setItem(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { } }
@@ -306,6 +309,7 @@
   }
 
   function currentPreset() { return getItem(MARK) || ''; }
+  function heldPreset() { var p = PRESETS[currentPreset()]; return !!(p && p.held); }
 
   // A preset picked in the Fn panel is applied here, on the next start, before
   // the game loads its settings. (Applying it while the game runs could be
@@ -330,6 +334,8 @@
     }
     setItem('dff.android.px101', '1');
   }
+  // BALANCED-30: a phone already on Balanced takes the new one once.
+  if (getItem('dff.android.balanced30') !== '1') { if (currentPreset() === 'balanced') applyPreset('balanced'); setItem('dff.android.balanced30', '1'); }
   // STEADY-30: a fixed 30 frames a second, set once over whatever stood before (the settings and the Heat panel still change it).
   if (getItem('dff.android.steady30') !== '1') {
     var s30 = load(SETTINGS); s30.Video = s30.Video || {}; s30.Video.TargetFrameRate = '30'; save(SETTINGS, s30);
@@ -411,6 +417,7 @@
   if (getItem('dff.android.cool97') !== '1') { setItem('dff.android.autocool', '1'); setItem('dff.android.cool97', '1'); }   // asked for again ("reduce heat"): on once more; the Heat tab's switch stands after
   var autoCool = getItem('dff.android.autocool') !== '0';
   var hot = false, tempC = -1, charging = false;
+  var held30 = heldPreset(), tooHot = false, TOO_HOT_C = 46;   // BALANCED-30
   function bridge() { return window.DffAndroid || null; }
   function readTemp() {
     if (document.hidden) return;
@@ -422,6 +429,7 @@
     warm = warm ? tempC > WARM_C - 2 || held >= 1 : tempC >= WARM_C || held >= 1;
     hot = hot ? tempC > COOLED_C || held >= 2 : tempC >= HOT_C || held >= 2;
     veryHot = veryHot ? tempC > HOT_C || held >= 3 : tempC >= VERY_HOT_C || held >= 3;
+    tooHot = held30 && (tooHot ? tempC > VERY_HOT_C || held >= 4 : tempC >= TOO_HOT_C || held >= 4);   // Android 10: 4 critical
   }
   readTemp();
   setInterval(readTemp, 10000);
@@ -437,8 +445,9 @@
     if (lagRun) return 0;   // LAG FINDER: the chip's own pace
     var c = cap;
     if (androidCap > 0) c = c > 0 ? Math.min(c, androidCap) : androidCap;
-    if (autoCool && hot) c = c > 0 ? Math.min(c, HOT_FPS) : HOT_FPS;
-    if (autoCool && veryHot) c = c > 0 ? Math.min(c, VERY_HOT_FPS) : VERY_HOT_FPS;
+    if (autoCool && hot && !held30) c = c > 0 ? Math.min(c, HOT_FPS) : HOT_FPS;
+    if (autoCool && veryHot && !held30) c = c > 0 ? Math.min(c, VERY_HOT_FPS) : VERY_HOT_FPS;
+    if (tooHot) c = c > 0 ? Math.min(c, HOT_FPS) : HOT_FPS;   // BALANCED-30: the phone's own safety, whatever is held
     if (isMenuIdle(now)) c = c > 0 ? Math.min(c, MENU_IDLE_FPS) : MENU_IDLE_FPS;
     return c;
   }
@@ -668,6 +677,24 @@
       busy: function () { return busy; }
     };
   }
+  // BALANCED-30: what gives way instead of the picture's size and the frame rate. Steps 0-3, read by the game (src/systems/frameRoom.js
+  // relief): 1 the leaves' glow and the sharpening rest and the meadow is nearer; 2 nearer still, the far shadows drawn less often,
+  // fewer new enemies; 3 nearest. The phone's warmth sets the least step; late frames add to it, and it is given back slowly.
+  function makeRelief() {
+    var late = 0, lowN = 0, okN = 0, wait = 20;
+    return {
+      window: function (fps, target) {
+        if (fps < target * 0.9) { okN = 0; if (++lowN >= 2 && late < 3) { if (wait < 160 && late < 2) wait += 20; late++; lowN = 0; } return; }
+        lowN = 0;
+        if (++okN >= wait && late > 0) { late--; okN = 0; }
+        else if (late === 0 && okN >= 200) wait = 20;
+      },
+      step: function (heat) { return Math.max(late, heat); },
+      reset: function () { late = lowN = okN = 0; wait = 20; }
+    };
+  }
+  var relief = makeRelief();
+  function reliefNow() { return held30 ? relief.step(!autoCool ? 0 : veryHot ? 3 : hot ? 2 : warm ? 1 : 0) : 0; }
   var autoSmooth = getItem('dff.android.autosmooth') !== '0';
   var governor = makeGovernor();
   var gov = { t: 0, frames: 0, worst: 0, cpu: 0 };
@@ -683,6 +710,8 @@
   }
   var easeTill = 0;
   function governTell() {
+    globalThis.__dffRelief = reliefNow();
+    if (held30) { globalThis.__dffAutoScale = 1; globalThis.__dffBusy = globalThis.__dffRelief >= 2; return; }   // BALANCED-30: the picture stays whole
     globalThis.__dffAutoScale = autoSmooth ? governor.scale() : autoCool && hot ? PICTURE_STEPS[1] : 1;
     globalThis.__dffBusy = autoSmooth && governor.busy();
   }
@@ -695,7 +724,8 @@
     governor.floor(autoCool && hot ? 1 : 0);   // one small step, and only from 40 C: the picture at 88%
     if (gov.worst < 400 && gov.frames / secs < target * 0.75) easeTill = now + 60000;   // EASE: the contact shadows rest a minute when frames run long
     globalThis.__dffEase = now < easeTill;
-    if (gov.worst < 400) governor.window(gov.frames / secs, target, gov.cpu / gov.frames);   // a load's one long frame says nothing of the rest
+    if (gov.worst < 400 && held30) relief.window(gov.frames / secs, target);
+    else if (gov.worst < 400) governor.window(gov.frames / secs, target, gov.cpu / gov.frames);   // a load's one long frame says nothing of the rest
     gov.t = now; gov.frames = 0; gov.worst = 0; gov.cpu = 0;
     governTell();
   }
@@ -798,7 +828,8 @@
     var idle = isMenuIdle();
     var parts = [measuredFps + ' fps' + (idle ? ' (menu idle)' : '')];
     if (tempC > 0) parts.push(tempC.toFixed(1) + ' C' + (hot && autoCool ? ' (cooling down)' : ''));
-    if (autoSmooth && inGameNow && governor.scale() < 1) parts.push('picture ' + Math.round(governor.scale() * 100) + '%');
+    if (held30 && inGameNow && globalThis.__dffRelief) parts.push('effects step ' + globalThis.__dffRelief + ' of 3');
+    if (autoSmooth && !held30 && inGameNow && governor.scale() < 1) parts.push('picture ' + Math.round(governor.scale() * 100) + '%');
     parts.push('pixels x' + (Math.round(usedDpr * 100) / 100));
     if (charging) parts.push('charging');
     if (perfLast) {
@@ -2836,7 +2867,7 @@
       toggleButton('Small textures', 'on: a quarter of the memory', 'off: restart to apply',
         function () { return getItem('dff.android.squeeze') !== '0'; },
         function () { remember('dff.android.squeeze', getItem('dff.android.squeeze') === '0' ? '1' : '0'); });
-      toggleButton('Auto cool-down', 'on: picture at 88% from ' + HOT_C + ' C', 'off',
+      toggleButton('Auto cool-down', held30 ? 'on: fewer effects from ' + WARM_C + ' C' : 'on: picture at 88% from ' + HOT_C + ' C', 'off',
         function () { return autoCool; },
         function () { autoCool = !autoCool; remember('dff.android.autocool', autoCool ? '1' : '0'); });
       toggleButton('Show fps & temp', 'on screen', 'hidden',

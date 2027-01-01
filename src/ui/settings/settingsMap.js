@@ -94,6 +94,7 @@ export const CATEGORIES = Object.freeze([
       'feat:wildlife',
       'feat:dff-wild-animals',
       'feat:dff-fruit-trees',
+      'feat:dff-king-courts',
       'feat:dff-road-gangs',
       'feat:dff-squad',
       'feat:dff-gambits',
@@ -170,7 +171,7 @@ export const CATEGORIES = Object.freeze([
   ]),
   // the town and the ways to travel, each a tab of its own - in play a page of the System list (ui/settings/settingsActs.js puts what may be done now over the switches)
   tab('town', 'Town', [
-    sec('rule', 'Towns & lords', ['feat:dff-town-politics', 'feat:dff-npc-autonomy', 'feat:dff-essential', 'feat:dff-creator', 'feat:town-watch']),
+    sec('rule', 'Towns & lords', ['feat:dff-town-politics', 'feat:dff-npc-autonomy', 'feat:dff-essential', 'feat:dff-creator', 'feat:dff-creation-kit', 'feat:town-watch']),
     sec('homes', 'Homes', ['feat:dff-homesteads', 'feat:dff-castles']),
   ]),
   tab('transport', 'Transport', [
@@ -179,6 +180,7 @@ export const CATEGORIES = Object.freeze([
   ]),
   tab('gameplay', 'Gameplay', [
     sec('general', 'General', [
+      'feat:menus-pause',
       'Enhancements/LoiterLimitInHours',
       'Controls/InstantRepairs',
       'Controls/AllowMagicRepairs',
@@ -383,6 +385,7 @@ export const CATEGORIES = Object.freeze([
       'feat:mod-fortsofdaggerfall',
       'feat:dff-wod-expanded',
       'feat:dff-roadside-posts',
+      'feat:dff-wod-mountains',
       'port:bfWodPhoneRocks',
       'feat:wilderness-camps',
       'port:dffCityEvents',
