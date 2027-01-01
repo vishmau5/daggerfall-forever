@@ -7,6 +7,7 @@ import { EQUIP_SLOTS, equipTableOf, getEquipSlot, getItemHands, ITEM_HANDS } fro
 import { itemArmorValue, SHIELD_PARTS, SHIELD_VALUES } from '../armorMaterials.js';
 import { ART_DOES } from './villageLaw.js';
 import { steerFollow } from '../../ai/gambitSteer.js';
+import { groupSlot } from '../squad/battlePlan.js';
 import { ARMY, FORM_DOES, RANKS as ARMS, rankAt, slotOf } from './courtLaw.js';
 import { cloneGearItem, gearCombatBonus, soldierCombatBonus } from './patrolLaw.js';
 
@@ -144,6 +145,8 @@ export function createTownBattle(o) {
     const at = anchor ?? o.feet?.(), i = us.up.indexOf(f);
     if (!at || i < 0) return null;
     let [right, ahead] = slotOf(form(), i, us.up.length, f.townPost.rank);
+    const plan = o.plan?.(f.townPost.rank) ?? null;   // THE BATTLE PLAN: a rank with a place of its own on the field stands there, in its own formation
+    if (plan) { const l = us.up.filter((x) => x.townPost?.rank === f.townPost.rank), [a, b] = groupSlot(plan.f, l.indexOf(f), l.length); right = -(plan.x + a); ahead = plan.z + b; }
     if (order() === 'back') ahead -= 7;
     return [at[0] + face[0] * ahead - face[1] * right, at[1], at[2] + face[1] * ahead + face[0] * right];
   };
@@ -184,7 +187,7 @@ export function createTownBattle(o) {
       const at = epoch;
       s.asked++;
       const next = rankOf(s);
-      Promise.resolve(o.stand({ mobileType: next.type, minDistance: s === us ? 4 : 11, maxDistance: s === us ? 14 : 26, lineOfSightCheck: false,
+      Promise.resolve(o.stand({ mobileType: next.type, ...(s === them && o.camp?.() ? { at: o.camp() } : {}), minDistance: s === us ? 4 : 11, maxDistance: s === us ? 14 : 26, lineOfSightCheck: false,
         spawn: { level: Math.max(1, o.level() + (s.sent % 3) - 1), champion: null, eliteFoe: false, traits: false, transient: true, ...spawn } }))
         .catch(() => null).then((f) => {
           if (at !== epoch) { if (f) o.remove(f); return; }

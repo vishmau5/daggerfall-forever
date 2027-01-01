@@ -523,7 +523,7 @@ export function createDecorTool(deps) {
   }
   function syncHot() {
     const panelOpen = !!panel?.isOpen?.();
-    const up = (!!placing?.browse && !!deps.room?.()) || panelOpen;
+    const up = (!!placing?.browse && !!deps.room?.()) || (panelOpen && !(Number(deps.win?.innerHeight) < 520));   // on a phone held sideways the bar covered the panel's own buttons
     holdCharacterBar(!!placing || panelOpen);
     if (panelOpen) coverHotbar(true);
     const dock = panelOpen ? null : coverHotbar(!!placing);
@@ -904,8 +904,9 @@ export function createDecorTool(deps) {
       ready: s.phase() === 'done',
       sized: s.lateSized(),   // AUDIT 05b A3: a piece measured since - its price, listed
       radiusOf: (e) => s.radiusOf(e),
-      priceOf: (e) => { if (e?.guild != null) return 0; const rad = s.radiusOf(e); return rad ? decorPrice(rad, 1) : null; },   // GUILD-SHOP: the guild's piece costs no gold
+      priceOf: (e) => { if (e?.guild != null || r?.free) return 0; const rad = s.radiusOf(e); return rad ? decorPrice(rad, 1) : null; },   // GUILD-SHOP: the guild's piece costs no gold
       gold: deps.wallet?.().gold ?? 0,
+      free: !!r?.free,   // EDIT A ROOM
       count: pool.size(),
       cap: capHere(r),
       doorways: freeDoorways()?.length ?? null,   // HOME-DOORS: how many doorways a door may hang in, once found
@@ -1086,7 +1087,7 @@ export function createDecorTool(deps) {
     const yard = !!deps.room?.()?.yard;   // HOME-YARD: outside, nothing is held and no piece carries a light of its own (YARD-LIGHT: a lamp lights as the town's)
     const entry0 = editing ? { ...catalogueEntry, light: editing.light ?? null, storage: !!editing.storage, station: editing.station ?? null } : catalogueEntry;   // AUDIT HOME-STATIONS S1: a moved station stays one
     const entry = yard ? decorYardEntry(entry0) : entry0;   // YARD-WALLS: a picture hung on a wall where it can be
-    const free = entry.kind === 'own' || entry.guild != null;   // DECOR2a: the player's own item - no price, whatever its size; GUILD-SHOP: nor the guild's own piece (its silver was paid)
+    const free = entry.kind === 'own' || entry.guild != null || !!deps.room?.()?.free;   // DECOR2a: the player's own item - no price, whatever its size; GUILD-SHOP: nor the guild's own piece (its silver was paid)
     // a move, and a duplicate, already paid for a size: the scan may not have reached it yet
     const priced = editing ?? (Number.isSafeInteger(pose?.paid) && pose.paid > 0 && pose.scale > 0 ? pose : null);
     const radius = free ? null : s.radiusOf(catalogueEntry) ?? (priced ? priced.paid / (DECOR_PRICE_PER_METRE * priced.scale) : null);
@@ -1785,7 +1786,7 @@ export function createDecorTool(deps) {
         deps.wallet().pay(price);
         standRound(p, piece);
       }
-      deps.say?.(`${p.entry.name} placed for ${price} gold.`);
+      deps.say?.(r.free ? t('decor.tool.stood', '{name} placed.', { name: p.entry.name }) : `${p.entry.name} placed for ${price} gold.`);
       if (p.door) forgetRooms(true);   // HOME-DOORS: a door shut in its doorway parts the rooms either side
       p.id = mintDecorId();   // the next of the same piece is a new piece
       return true;
@@ -1888,7 +1889,7 @@ export function createDecorTool(deps) {
   async function commitMove(p, r) {
     const was = p.editing;
     if (whyNotHere(p)) return false;   // HOME-YARD: off the lot; SEAT-HALL: out of the Charter Room - the bar says why
-    const price = decorEditPrice(p.radius, was, p.piece.scale);
+    const price = r.free ? { pay: 0, refund: 0, paid: 0 } : decorEditPrice(p.radius, was, p.piece.scale);   // EDIT A ROOM
     const batching = stages(r);
     if (price.pay > (deps.wallet?.().gold ?? 0) + (batching ? draftGoldNow() : 0)) return false;   // the bar says why
     p.busy = true;
@@ -1983,7 +1984,7 @@ export function createDecorTool(deps) {
       if (back > 0) deps.wallet?.().credit?.(back);
     }
     if (decorIsDoor(piece)) forgetRooms();   // HOME-DOORS: its doorway open again, the rooms either side one
-    deps.say?.(toGuild > 0 ? `${entryOf(piece).name} removed. ${toGuild} gold back to the guild's treasury.` : `${entryOf(piece).name} removed. ${back} gold back.`);
+    deps.say?.(r.free ? t('decor.tool.gone', '{name} removed.', { name: entryOf(piece).name }) : toGuild > 0 ? `${entryOf(piece).name} removed. ${toGuild} gold back to the guild's treasury.` : `${entryOf(piece).name} removed. ${back} gold back.`);
     return true;
   }
 
@@ -2151,7 +2152,7 @@ export function createDecorTool(deps) {
     const cur = roomPieces().find((p) => p.id === piece.id) ?? piece;
     if ((cur.station ?? null) === want) return false;
     const offline = deps.offline === true;
-    const fee = want ? decorStationFee(want, { offline }) : 0;
+    const fee = want && !r?.free ? decorStationFee(want, { offline }) : 0;
     const batching = stages(r);
     if (fee > (deps.wallet?.().gold ?? 0) + (batching ? draftGoldNow() : 0)) { deps.say?.(decorStationGoldLine(want)); return false; }
     if (batching) {
@@ -2396,7 +2397,7 @@ export function createDecorTool(deps) {
       renderer?.writeDecalSlot?.(p.decal, 0, decorMountFloats(quad));
     }
     const price = p.door && p.piece ? p.piece.paid : p.placer ? p.placer.price() : null;   // HOME-DOORS: a door's price is its fit's
-    const edit = p.editing && p.placer ? decorEditPrice(p.radius, p.editing, p.door && p.piece ? p.piece.scale : p.placer.state().scale) : null;
+    const edit = p.editing && p.placer && !deps.room?.()?.free ? decorEditPrice(p.radius, p.editing, p.door && p.piece ? p.piece.scale : p.placer.state().scale) : null;
     bar?.show({
       name: p.editing ? `Moving ${p.entry.name}` : p.entry.name, price, priceText: edit ? decorEditText(edit) : p.entry.guild != null ? guildStockText(p.entry, guildPieceLeft(p.entry, roomPieces())) : p.free ? 'free' : null,   // GUILD-SHOP: what is left of the guild's stock
       count: pool.size(), cap: capHere(deps.room?.()),

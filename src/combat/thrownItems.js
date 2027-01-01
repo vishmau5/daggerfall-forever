@@ -89,6 +89,8 @@ export function classifyThrownBottle(item) {
   if (item.group === 'UselessItems2' && item.templateIndex === RESTORATIVE_TONIC_TEMPLATE) {
     return { isBottle: true, bottleKind: 'beneficial', splashRadius: THROW_POTION_SPLASH_R, bundle: null, isTonic: true };
   }
+  // ALCHEMY ARMS: a flask or a bomb - its burst is scenes/alchemyBurst.js's own, and no bundle's
+  if (item.alch?.form) return { isBottle: true, bottleKind: 'harmful', splashRadius: Number(item.alch.r) || THROW_POTION_SPLASH_R, bundle: potionBundleForItem(item), isTonic: false };
   const bundle = potionBundleForItem(item);
   if (!bundle?.effects?.length) {
     return { isBottle: false, bottleKind: 'none', splashRadius: 0, bundle: null, isTonic: false };
@@ -211,6 +213,7 @@ export function computeThrowProfile(item, entity, charge01 = 1) {
     isPoisonBottle,
     isPotionBottle,
     weightClass,
+    ...(item?.alch?.form ? { arms: item.alch.form, armsDmg: Number(item.alch.dmg) || 0 } : {}),
   };
 }
 

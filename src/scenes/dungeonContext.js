@@ -27,6 +27,7 @@ import { quickslotHand } from '../ui/quickslotTags.js';   // DISC21-C: an empty 
 import { lycanthropeAttackVoice, lycanthropeMoveSound } from '../systems/lycanthropy.js';   // V4: the beast's attack voice; LM1: the 4-20s move-sound loop; DISC10-E L3: the inventory refusal moved INTO the window door
 import { layoutDungeon, isDungeonExitDoor } from '../world/dungeon/dungeonLayout.js';
 import { isGateArena } from '../world/gate/gateArena.js';   // EG-H2: the court's refusals are the made level's law's (systems/madeLevel.js)
+import { isKitDungeon } from '../systems/kit/kitDungeon.js';   // THE CREATION KIT
 import { isArenaFloor } from '../world/arena/arenaFloor.js';
 import { isArenaUndercroft } from '../world/arena/arenaCity.js';   // ARENA-FIX 4: the fighters' hall
 import { undercroftPopulation, chainTag, deepFoesOf, undercroftHallNear } from '../world/arena/arenaUndercroft.js';   // ARENA2: the arena floor's instance - what the sand will not allow
@@ -10442,6 +10443,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     reportInput(keys, pitch) { _inputState = `keys:${keys} pitch:${pitch.toFixed(2)}`; },
     quickSave(saveName = QUICK_SAVE_NAME, { quiet = false, sink = null } = {}) {   // REALM P0.5: a quiet checkpoint takes no shot and says only a failure; P1.3: a realm character's goes to the service
       // WB3b: a save made in the court would load into a place that no longer stands (the court is the day's alone)
+      if (isKitDungeon(dfLocation)) { if (!quiet) hudText.add(t('dff.kit.noSave', 'You can save again outside this dungeon.')); return false; }   // THE CREATION KIT: a mod's dungeon, which a save could not find again
       if (madeLevelRule(_made, 'save') === 'refused') { if (!quiet) hudText.add(madeLevelSays(_made, 'save')); return false; }   // SD5a, EG-PLAY: nor the Hour nor the Spire - EG-H2: the law's
       if (isArenaFloor(dfLocation)) { if (!quiet) hudText.add(ARENA_TEXT.refuse.save); return false; }   // ARENA2: a made level no save re-enters
       if (_apoOrrery) { if (!quiet) hudText.add(t('apotheosis.orrery.noSave', 'You cannot save in the Orrery.')); return false; }
@@ -11331,6 +11333,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
      * which is what stops the plaque naming something the button
      * ignores.
      */
+    kitPile: (at) => lootPiles.find((p) => Math.hypot(p.pos[0] - at[0], p.pos[2] - at[2]) < 0.6) ?? null,   // THE CREATION KIT: the pile that stands on a maker's spot
     addActivationTargets(fn) {
       if (typeof fn !== 'function') return () => {};
       _hostTargets.push(fn);

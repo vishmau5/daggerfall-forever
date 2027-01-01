@@ -31,6 +31,7 @@ import {
   parseNodeKey,
   tree,
   herbPatch,
+  wildPlenty,
   vein,
   boulder,
   dungeonVein,
@@ -466,6 +467,7 @@ export function createLocalProfDoor(playerEntity, deps) {
             },
             Math.random(),
           );
+          if (wildPlenty('herb') > 1) qty += 1;   // WILD PLENTY: a fuller hand of it too
         } else {
           tier = 1;
           const food = basketFood(climate, n.day, Math.random());
@@ -492,6 +494,7 @@ export function createLocalProfDoor(playerEntity, deps) {
         material = bRes.material;
         qty = bRes.qty;
         tier = 1;
+        if (wildPlenty('boulder') > 1 && Math.random() < 0.35) extra = Math.random() < 0.7 ? 'metal:sulphur' : 'metal:mercury';   // WILD PLENTY: what a bomb is made of, in the crust of it
       } else if (n.kind === 'dvein') {
         const found = dungeonVein({ dungeon: n.dungeon, day: n.day, slot: n.slot, climate, confirmed: true });
         material = found ? found.material : 'metal:iron';

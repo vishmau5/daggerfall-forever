@@ -284,3 +284,9 @@ test('Celestial Seize: disarms hostile enemy weapon in both equipTableOf and ite
   assert.equal(stealRes.outcome, 'stolen-gold');
   assert.ok(player.goldPieces > goldBefore);
 });
+test('TOOL ROW: the arrows bring up no Celestial Seize - it is the Mystic wheel\'s alone; a belt left on it opens on the first', async () => {
+  const { TOOLS, createToolBelt } = await import('../../src/systems/tools/toolBelt.js');
+  assert.ok(!TOOLS.includes('celestial-seize') && TOOLS.length === 10 && MENU_ARTS.some((x) => x.id === 'celestial-seize'));
+  const b = createToolBelt({ desk: () => null, arts: () => true, artWait: () => 0, grappleWait: () => 0, gliding: () => false, wings: () => false });
+  for (let i = 0; i < TOOLS.length; i++) { const v = b.view(); assert.equal(v.tools.length, 10); assert.ok(v.name && v.says); b.step(1); }
+});

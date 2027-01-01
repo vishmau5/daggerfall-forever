@@ -142,7 +142,7 @@ test('AUDIT SEATS-3 C4: the Watchtowers\' seats filtered once a list read and gu
   const hungSrc = w.slice(w.indexOf('  const _hung = [];'), w.indexOf('  const yards = homeDecor'));   // PIN MOVED (CHAP7b): a patron's banners on the same pass - none here (chapterBanners null)
   const mk = (n, x) => Array.from({ length: n }, (_, i) => ({ id: `${x}${i}`, top: [i * (x === 'h' ? 1 : 2), 0, 0] }));
   let halls = mk(2, 'h'), seatsB = mk(1, 's');
-  const run = new Function('S', `const { BANNERS_MAX, cam } = S; const hallBanners = { list: () => S.halls() }; const seatBanners = { list: () => S.seats() }; const chapterBanners = null;\n${hungSrc}\n return bannersHung;`);
+  const run = new Function('S', `const { BANNERS_MAX, cam } = S; const hallBanners = { list: () => S.halls() }; const seatBanners = { list: () => S.seats() }; const chapterBanners = null; const livingWorldOn = () => false, livingRoads = null, bannerKeyOf = null, _mode = () => 'exterior', createArmyColours = () => ({ list: () => [] });\n${hungSrc}\n return bannersHung;`);
   const hung = run({ BANNERS_MAX: 4, cam: { pos: [0, 0, 0] }, halls: () => halls, seats: () => seatsB });
   const x = hung();
   assert.deepEqual(x.map((o) => o.id), ['h0', 'h1', 's0']);

@@ -29,6 +29,7 @@ import { installCapitals } from '../world/capitalModels.js'; // TESA10: the capi
 import { installCuratedBlocks } from '../world/dungeon/curatedInstall.js'; // DELVE II (DLV5): the curated blocks
 import { installTownOutline } from '../world/townOutline.js'; // TOWN-SHAPES TS3: the open cell a town past the Bay leaves
 import { installUrbanArt } from '../world/urban/urbanArt.js'; // URBANIZER: the towns' own pictures - their streets' stone, their walls, the capitals' brick, half-timber and ashlar
+import { installOldPlaces } from '../world/oldPlaces/oldPlaces.js'; // OLD PLACES: Betony, the older maps' towns, the walled strongholds
 import '../world/tamriel/skyrimFloraArt.js'; // Skyrim plant flats on the texture door (src/assets/skyrim/flora/)
 import { installShipRefit } from '../world/shipRefit.js'; // the ships a player owns, furnished
 import { installImmersiveTravelGates } from '../world/immersiveTravelGates.js'; // IT1: the carriages, on whichever gate is served
@@ -124,6 +125,7 @@ export async function loadModWorldData() {
     const arenaMs = Math.round(performance.now() - tArena);
     installCapitals(); // TESA10: the same - the capitals' blocks and landmarks (world/capitalModels.js)
     installTownOutline(); // TOWN-SHAPES TS3: the same - the open cell of a town past the Bay (world/townOutline.js)
+    installOldPlaces(); // OLD PLACES: made of the player's own blocks as each region is read (world/oldPlaces/)
     installUrbanArt(); // URBANIZER: the same - the towns' own pictures (world/urban/urbanArt.js)
     installShipRefit(boundWorldDataBlocks()); // the ships' building files, built from your own BLOCKS.BSA (world/shipRefit.js)
     installCuratedBlocks(); // DELVE II (DLV5): the same - the curated blocks, each made of its base (world/dungeon/curatedInstall.js)
