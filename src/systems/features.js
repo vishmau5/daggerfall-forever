@@ -1595,6 +1595,15 @@ export const FEATURES = Object.freeze([
   // (GATHER-FEEL) the gathering's acts. The kill door `?windaudio=off`
   // still silences the wind alone.
   Object.freeze({
+    id: 'dff-heard',
+    group: 'sound',
+    get title() { return t('features.dffHeard.title', 'Heard Steps'); },
+    get note() { return t('features.dffHeard.note', 'Hear people and enemies walk near you, from their own side. The Sound bar beside fatigue shows where they are: ahead in the middle, behind at the ends, enemies in red.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'heardSteps', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
     id: 'enhanced-sounds',
     group: 'sound',   // FT18: was world
     get title() { return t('features.enhancedSounds.title', 'Enhanced sounds'); },
@@ -3616,6 +3625,15 @@ export const FEATURES = Object.freeze([
     get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
     kinds: Object.freeze(['enhanced', 'classic']),
     control: Object.freeze({ store: 'prefs', key: 'creator', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
+    id: 'dff-radiant',
+    group: 'world',
+    get title() { return t('features.dffRadiant.title', 'Radiant Townspeople'); },
+    get note() { return t('features.dffRadiant.note', 'Everyone has their own temper, courage and honesty. They practise archery, talk of what is going on, report crimes or look away, steal when hungry, and honest traders refuse stolen goods.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'radiant', initial: true, online: 'player' }),
   }),
   Object.freeze({
     id: 'dff-creation-kit',

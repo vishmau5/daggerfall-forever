@@ -36,7 +36,7 @@ import { MOBILE_TYPES } from '../../characters/mobile/mobileTypes.js';
 import { getRegionState } from '../living/regionState.js';
 import { regionRiskTierOf } from '../regionRisk.js';
 import { isNpcAutonomyOn } from '../npcAutonomy/npcAutonomyConfig.js';
-import { almsTo, getPurse, getTownCoin,
+import { almsTo, isKnownThief, getPurse, getTownCoin,
   tickAutonomyDay,
   getResidentAutonomyPlan,
   getTownSupplyPriceFactor,
@@ -1772,6 +1772,10 @@ export function createTownPolitics(o) {
       return true;
     },
     /** THE STREET'S MIND: what one of `k` calls to the player, or null. */
+    /** RADIANT MINDS: the coin and bread of one of the street, and something eaten. */
+    purseFor: (/** @type {string} */ k, /** @type {any} */ res) => (o.on() && isNpcAutonomyOn({ online: !o.solo && !!share }) ? getPurse(k, res?.id) : null),
+    feed(/** @type {string} */ k, /** @type {any} */ res) { const w = workers.known(k, res?.id); if (w) almsTo(k, w, 3, today()); },
+    knownThief: (/** @type {string} */ k, /** @type {any} */ res) => (getPurse(k, res?.id) && isKnownThief(k, res?.id)) ?? false,
     pleaOf(/** @type {string} */ k, /** @type {any} */ res) {
       if (!o.on() || !needy(k, res?.id)) return null;
       const lines = [t('dff.coin.plea1', 'A coin, please? I have not eaten.'), t('dff.coin.plea2', 'Is there any work going? I would do anything.'), t('dff.coin.plea3', 'The tax took the last of it.')];

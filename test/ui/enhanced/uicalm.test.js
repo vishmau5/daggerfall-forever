@@ -167,7 +167,7 @@ test('UI-CALM II the walk polished (a player: "cheap letters, overlapping, dotte
   const menu = rd('src/ui/enhanced/enhancedMenu.js');
   const doors = menu.slice(menu.indexOf('function drawDoors(menu) {'), menu.indexOf('/** PX1b: three-zone foot'));
   assert.doesNotMatch(doors, /HOME_LINKS/, 'not on the book');
-  assert.match(menu, /if \(twoQuestionDoor\(\)\) \{\n      for \(const label of HOME_LINKS\) \{/, 'in the foot');
+  assert.match(menu, /if \(twoQuestionDoor\(\)\) \{\n(?:[^\n]*THE CREATION KIT\n)?      for \(const label of HOME_LINKS\) \{/, 'in the foot');
   assert.match(menu, /right\.append\(shots, about\);/);
   // the Firmament: a read the service refused is said, never shown as "0 of 0"
   const firm = rd('src/ui/firmamentWindow.js');

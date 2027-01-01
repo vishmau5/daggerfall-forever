@@ -121,6 +121,7 @@ export function createStreetMind(d) {
       if (at && town.entryOf?.(r.res, town._now)?.e?.kind !== 'walk') m.want.set(r.res.id, { x: at.x, z: at.z, yaw: at.yaw, run: true }); else m.dry.set(r.res.id, null);
     }
     if (!wet && m.dry.size) m.dry.clear();
+    d.radiant?.think(town, m, free, rows, (/** @type {any} */ r, /** @type {string} */ text, loud = false, secs = 3.6) => say(m, r, text, loud, secs));   // RADIANT MINDS (systems/radiant/radiantStreet.js)
   }
 
   /** livingTown.js asks, each frame, of each one on the street: where they would rather be, or null. */

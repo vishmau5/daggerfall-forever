@@ -270,6 +270,7 @@ export function getTownCoin(townKey) {
 }
 /** Somebody's purse as it truly is, or null where the town's coin is not kept. */
 export const getPurse = (/** @type {string} */ townKey, /** @type {string} */ id) => (isNpcAutonomyOn() ? purseIn(_state.towns[townKey], id) : null);
+export const isKnownThief = (/** @type {string} */ townKey, /** @type {string} */ id) => knownThief(_state.towns[townKey], id);
 /** The work people know somebody by, beside a lord's: none says they steal. */
 export const saidJob = (/** @type {string} */ townKey, /** @type {any} */ soul, /** @type {any} */ x) => saidWork(_state.towns[townKey], soul, x);
 /** The player's alms. */

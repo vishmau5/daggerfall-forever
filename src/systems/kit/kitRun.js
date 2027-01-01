@@ -4,7 +4,7 @@
 import { find } from './kitLaw.js';
 import { t } from '../textManager.js';
 
-export const emptyState = () => /** @type {any} */ ({ v: {}, q: {}, e: {}, gone: {}, f: {}, got: {} });
+export const emptyState = () => /** @type {any} */ ({ v: {}, q: {}, e: {}, gone: {}, f: {}, got: {}, d: {} });
 /** A state read back from a save: whatever is not one is an empty one. */
 export function readState(/** @type {any} */ d) {
   const s = emptyState();
@@ -21,13 +21,15 @@ export function createKitRun(/** @type {any} */ h) {
   const varOf = (/** @type {any} */ m, /** @type {string} */ id) => S.v[key(m, id)] ?? find(m, 'vars', id)?.n ?? 0;
   const sameFoe = (/** @type {any} */ m, /** @type {any} */ want, /** @type {any} */ dead) => (want.c ? dead.kit === key(m, want.c) : want.b === dead.b);
 
+  /** How one of a mod's people takes the player: as their maker said, and what has passed since. */
+  const likes = (/** @type {any} */ m, /** @type {string} */ who) => Math.max(-100, Math.min(100, (find(m, 'people', who)?.like ?? 0) + (S.d[key(m, who)] ?? 0)));
   // ---- asked
   const ASK = /** @type {Record<string, (m: any, a: any) => boolean>} */ ({
     level: (_m, a) => h.level() >= a.n, have: (m, a) => h.count(key(m, a.item)) >= Math.max(1, a.n), gold: (_m, a) => h.gold() >= a.n,
     on: (m, a) => questOf(m, a.quest)?.x === 'on', stage: (m, a) => { const q = questOf(m, a.quest); return q?.x === 'on' && q.s === a.stage; },
     past: (m, a) => { const q = questOf(m, a.quest), all = find(m, 'quests', a.quest)?.stages ?? [], at = (/** @type {string} */ id) => all.findIndex((/** @type {any} */ s) => s.id === id); return !!q && (q.x === 'done' || (q.x === 'on' && at(q.s) > at(a.stage))); },
     done: (m, a) => questOf(m, a.quest)?.x === 'done', fresh: (m, a) => !questOf(m, a.quest), var: (m, a) => op(varOf(m, a.v), a.op, a.n),
-    rep: (_m, a) => h.rep() >= a.n, night: () => h.night(), sex: (_m, a) => (h.female() ? 1 : 0) === a.g, luck: (_m, a) => Math.random() * 100 < a.n,
+    rep: (_m, a) => h.rep() >= a.n, liked: (m, a) => likes(m, a.who) >= a.n, night: () => h.night(), sex: (_m, a) => (h.female() ? 1 : 0) === a.g, luck: (_m, a) => Math.random() * 100 < a.n,
   });
   const ask = (/** @type {any} */ m, /** @type {any} */ a) => { const ok = !!ASK[a.k]?.(m, a); return a.no ? !ok : ok; };
   const all = (/** @type {any} */ m, /** @type {any[]} */ l) => l.every((a) => ask(m, a));
@@ -41,6 +43,7 @@ export function createKitRun(/** @type {any} */ h) {
     spawn: (m, d) => h.spawn(m, d.foe, Math.max(1, Math.min(8, Math.round(d.n)))), talk: (m, d) => { const tk = find(m, 'talks', d.talk); if (tk) h.later(() => open(m, tk, null, null)); },
     set: (m, d) => { S.v[key(m, d.v)] = d.n; }, add: (m, d) => { S.v[key(m, d.v)] = varOf(m, d.v) + d.n; }, rep: (_m, d) => h.addRep(Math.round(d.n)), heal: () => h.heal(), hurt: (_m, d) => h.hurt(Math.max(0, Math.round(d.n))),
     follow: (m, d) => { S.f[key(m, d.who)] = 1; h.peopleChanged(); }, leave: (m, d) => { delete S.f[key(m, d.who)]; h.peopleChanged(); }, gone: (m, d) => { S.gone[key(m, d.who)] = 1; delete S.f[key(m, d.who)]; h.peopleChanged(); },
+    like: (m, d) => { S.d[key(m, d.who)] = Math.max(-200, Math.min(200, (S.d[key(m, d.who)] ?? 0) + d.n)); h.peopleChanged(); },
     fight: (m, d) => { const p = find(m, 'people', d.who); if (p) { h.fight(m, p); S.gone[key(m, d.who)] = 1; delete S.f[key(m, d.who)]; h.peopleChanged(); } },
     enter: (m, d) => { const x = find(m, 'dungeons', d.dungeon); if (x) h.enter(m, x); }, out: () => h.out(), wait: (_m, d) => h.pass(Math.max(0, Math.min(72, d.n))), sound: (_m, d) => h.sound(Math.round(d.n)),
   });
@@ -98,7 +101,7 @@ export function createKitRun(/** @type {any} */ h) {
     if (!node) return;
     act(m, node.do);
     const pick = (/** @type {any} */ o) => () => { act(m, o.do); if (o.to) h.later(() => open(m, talk, o.to, person)); };
-    const options = [...(at ? [] : gifts(m, person)), ...node.opts.filter((/** @type {any} */ o) => o.say && all(m, o.if)).map((/** @type {any} */ o) => ({ label: o.say, onPick: pick(o) }))];
+    const options = [...(at ? [] : gifts(m, person)), ...(at ? [] : h.trades?.(m, person) ?? []), ...node.opts.filter((/** @type {any} */ o) => o.say && all(m, o.if)).map((/** @type {any} */ o) => ({ label: o.say, onPick: pick(o) }))];
     if (!node.opts.some((/** @type {any} */ o) => o.say && !o.to && all(m, o.if))) options.push({ label: t('dff.make.bye', 'Goodbye.'), onPick: () => {} });
     h.choose([person?.name ?? '', node.say].filter(Boolean), options);
   }
@@ -108,7 +111,7 @@ export function createKitRun(/** @type {any} */ h) {
     .map(({ quest, s }) => ({ label: t('dff.kit.hand', 'Give {item}', { item: `${find(m, 'items', s.goal.item)?.name ?? ''}${s.goal.n > 1 ? ` x${s.goal.n}` : ''}` }), onPick: () => { h.take(key(m, s.goal.item), s.goal.n); done(m, quest, s); } }));
   function talkTo(/** @type {any} */ m, /** @type {any} */ person) {
     const talk = find(m, 'talks', person.talk);
-    if (talk) open(m, talk, null, person); else h.choose([person.name, person.say || t('dff.make.hello', 'Good day to you.')], [...gifts(m, person), { label: t('dff.make.bye', 'Goodbye.'), onPick: () => {} }]);
+    if (talk) open(m, talk, null, person); else h.choose([person.name, person.say || t('dff.make.hello', 'Good day to you.')], [...gifts(m, person), ...(h.trades?.(m, person) ?? []), { label: t('dff.make.bye', 'Goodbye.'), onPick: () => {} }]);
     for (const { quest, s } of withPerson(m, person)) if (s.goal.k === 'talk') done(m, quest, s);
   }
 
@@ -116,7 +119,7 @@ export function createKitRun(/** @type {any} */ h) {
     get mods() { return mods; }, get state() { return S; },
     setMods(/** @type {any[]} */ l) { mods = l; inside.clear(); begun = false; },
     load(/** @type {any} */ d) { S = readState(d); inside.clear(); begun = false; hour = -1; },
-    talkTo, start, act, ask, questOf,
+    talkTo, start, act, ask, all, questOf, likes,
     isGone: (/** @type {any} */ m, /** @type {any} */ p) => !!S.gone[key(m, p.id)], follows: (/** @type {any} */ m, /** @type {any} */ p) => !!S.f[key(m, p.id)] || [...live()].some((x) => x.m === m && x.s.goal.k === 'escort' && x.s.goal.who === p.id),
     /** Something died by the player's hand: `{ kit, b }`. */
     killed(/** @type {any} */ dead) {

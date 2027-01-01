@@ -450,7 +450,7 @@ const DECOR_STATION_NOT_READY = 'The station is not ready yet. Try again in a mo
 const DECOR_STATION_REFUSED = 'You cannot use the station right now.';
 import { createDecorRoom, decorIdOfKey, askDecorList, offerDecorFigures, primeDecorList, primedDecorList, decorListKey } from './decor/decorRoom.js';   // MWNPC18: a placed figure in its body; the door's list starts when the player goes in
 // DECOR1d: the decorator itself - the button, the panel, the free camera - and what its catalogue scan reads
-import { isKitDungeon } from '../systems/kit/kitDungeon.js'; import { createDecorTool } from './decor/decorTool.js'; import { ROOM_PIECES, editedState } from '../systems/creator/roomEdit.js';   // EDIT A ROOM
+import { isStolen } from '../systems/stolenGoods.js'; import { isKitDungeon } from '../systems/kit/kitDungeon.js'; import { createDecorTool } from './decor/decorTool.js'; import { ROOM_PIECES, editedState } from '../systems/creator/roomEdit.js';   // EDIT A ROOM
 import { decorScanDeps } from '../systems/decor/decorScan.js';   // DECOR-DUNGEON: the scan's deps, one constructor for both hosts
 import { GLOBAL_SCALE } from '../world/meshReader.js';
 import { loadIcon } from '../ui/textureCanvas.js';
@@ -4044,7 +4044,7 @@ let _lastInteriorNecroAlertMs = 0;
       otherItems: () => (playerEntity.otherItems ??= []),
       repairItems: () => repairJobsAt(playerEntity, b.buildingKey ?? 0, Math.floor(ownMinutes()), homeTownOf(b)),
       nowMinutes: () => Math.floor(ownMinutes()),
-      accepts: (it) => (typeof b.accepts === 'function' ? b.accepts(it) : shopBuysItem(b.buildingType, it)),   // MERCHANT-YARDS: a yard's counter says what it buys (systems/merchantYards.js yardCounter)
+      accepts: (it) => (isStolen(it) && host.honestTrader?.(b) ? false : typeof b.accepts === 'function' ? b.accepts(it) : shopBuysItem(b.buildingType, it)),   // MERCHANT-YARDS: a yard's counter says what it buys (systems/merchantYards.js yardCounter)
       enchanted: (it) => isEnchanted(it),
       isBeingRepaired: (it) => isBeingRepaired(it),
       allowMagicRepairs: getBool('Controls', 'AllowMagicRepairs'),

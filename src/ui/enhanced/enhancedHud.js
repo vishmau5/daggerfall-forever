@@ -74,7 +74,7 @@ import { buildRoadIntelHudChip } from '../../systems/living/travelDirector.js';
 import { buildHotspotHudChip } from '../../systems/riskHotspots.js';
 import { getSanctumCommunionInfo } from '../../systems/apotheosis/apotheosisCult.js';
 import { getApotheosisApostasyInfo } from '../../systems/apotheosis/apotheosisStage2.js';
-import { createNoiseWave } from '../hud/hudNoise.js';   // THE NOISE METER, beside the compass
+import { createHeardBar } from '../hud/hudHeard.js';
 import { hudRenown } from '../hud/hudRenown.js';   // RENOWN4: my own Renown, under the vitals
 import { survivalHudChips } from '../../systems/survival/status.js';   // SURV5: the needs (UI3: tiles in the status widget)
 import { statusTiles, afflictionRows, statusGlyphSrc, statRoom, statSide, statPlace, statOverflow, STAT_TILE, STAT_GAP, STAT_METRICS, STAT_SHORT_QUERY, STAT_MIDDLE_CLEAR } from '../hud/hudStatus.js';   // UI3: the status widget
@@ -876,6 +876,7 @@ function build(doc) {
   const magicka = vital('magicka', 'Magicka');
   const health = vital('health', 'Health');
   const fatigue = vital('fatigue', 'Fatigue');
+  const heard = createHeardBar(el); bars.append(heard.wrap);   // HEARD STEPS (ui/hud/hudHeard.js): who moves near, and on which side
   bottom.append(bars);
   // RENOWN4 (Mac: "why is there no way to view my renown ingame?" and "Plus XP bar"): MY RENOWN, under the vitals and
   // as wide as them - the box every name wears, the bar to the next level with what is earned and not yet answered
@@ -1095,7 +1096,7 @@ function build(doc) {
     stat, quickCap: cap, quickDiamond: diamond, top,   // UI3: the status widget, the caption it stands on, the diamond it may stand beside and the top block over it (its band is measured from them)
     noise, renown, renownBox, renownFill, renownGhost, renownNum, adv,
     breath, breathFill, grip, gripFill, gripLabel, readied, reticle, cross, centreWord, cornerWord,
-    hudBottom: bottom, renownRow: renown, vitalBars: bars, advCells: [adv.skill.cell, adv.firm.cell],   // STRIP: what the phone's one line is made of, and where it stands
+    heard, hudBottom: bottom, renownRow: renown, vitalBars: bars, advCells: [adv.skill.cell, adv.firm.cell],   // STRIP: what the phone's one line is made of, and where it stands
     quick, quickCells: cells, quickTags: tags, hotDock, gemDock,
     spellChip: { chip: spellChip, tag: spellTag, img: spellGlyph, text: spellText, name: spellName, icon: spellIcon } };
 }
@@ -1436,6 +1437,7 @@ export function drawEnhancedHud(vitals, heading01, dt = 0, opts = {}) {
   const calm = getPref(HUD_CALM_PREF) !== false && !hudArranging() && allFull && !staminaSt.lockedFlash && !parts.foe?.classList?.contains?.('on');
   last.calmFor = calm ? (last.calmFor ?? 0) + (effDt > 0 ? effDt : 0) : 0;
   const rest = calm && last.calmFor >= VITALS_REST_S;
+  parts.heard?.draw();
   if (last.vitalsRest !== rest) { last.vitalsRest = rest; parts.bars?.classList?.toggle?.('rest', rest); }
 
   // PARTY-BUFFS: a heal I took - mine, a potion's, a friend's - rises as "+N" off the reticle (hitNumbers.js); one

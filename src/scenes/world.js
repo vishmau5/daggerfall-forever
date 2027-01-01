@@ -601,7 +601,7 @@ import { createFigureFolk, isFigureRes } from './worldSimHost.js';   // THE WORL
 import { createAiTalkHost } from './aiTalkHost.js';
 import { openAppearance } from './appearanceHost.js';
 import { createTownPolitics, TOWN_LAW_CRIME } from '../systems/politics/townPolitics.js';   // TOWN-POLITICS: every settlement's lord, soldiers, laws, votes and wars
-import { createKitHost } from './kitHost.js'; import { createTownHallWindow } from '../ui/enhanced/enhancedTownHall.js'; import { createCreatorDesk, isMadeKey } from '../systems/creator/creatorDesk.js'; import { createCatalogue } from '../systems/creator/creatorCatalogue.js'; import { decorScanDeps as creatorScanDeps } from '../systems/decor/decorScan.js';   // CREATOR
+import { createHearingHost } from './hearingHost.js'; import { eliteSize } from '../systems/eliteFoes.js'; import { acuteHearingMultiplier } from '../characters/enemy/enemySounds.js'; import { createKitHost } from './kitHost.js'; import { createRadiantStreet } from '../systems/radiant/radiantStreet.js'; import { radiantTopics } from '../systems/radiant/radiantTopics.js'; import { reports as radiantReports, traitsOf as radiantTraits, fences as radiantFences } from '../systems/radiant/radiantLaw.js'; import { creatorWorld } from './creatorHost.js'; import { createTownHallWindow } from '../ui/enhanced/enhancedTownHall.js'; import { createCreatorDesk, isMadeKey } from '../systems/creator/creatorDesk.js'; import { createCatalogue } from '../systems/creator/creatorCatalogue.js'; import { decorScanDeps as creatorScanDeps } from '../systems/decor/decorScan.js';   // CREATOR
 import { actionMenu, createPcPlay } from '../ui/pcPlay.js';   // PC CONTROLS
 import { menusRunning, noteWindowUp } from '../systems/menusRun.js';   // MENUS RUN
 import { createTownHud } from '../ui/townHud.js';
@@ -812,7 +812,7 @@ import { loadHud, drawHud, hudScale, classicCompassAnchor } from '../ui/hud/hud.
 import { initEscortFaces, addEscortFace, dropEscortFace, escortQuestEnded } from '../ui/hud/hudEscortFaces.js';   // FE1: the quest escorts' portrait column
 import { largeHudOptions, routeLargeHudClick, hudLargeNextMode, hudLargePrevMode, activeMouseOverLargeHUD, trackLargeHudPointer } from '../ui/hud/hudLarge.js';   // U45: the classic bottom bar and its eleven panels; ROAD-Ar: and the guard that stops them being world clicks too
 import { trackHudPointer } from '../ui/hud/hudActiveSpells.js';   // U46: the spell-icon rows' pointer
-import { getInteractionMode, setInteractionMode, MODE_ACTIONS } from '../player/interactionMode.js';   // U45: the mode panel's cycle reads it; MODE-WHEEL: the pad's unbound mode actions
+import { getInteractionMode, setInteractionMode, MODE_ACTIONS, CYCLE_MODES } from '../player/interactionMode.js';   // U45: the mode panel's cycle reads it; MODE-WHEEL: the pad's unbound mode actions
 import { modeWheel } from '../ui/modeWheel.js';   // MODE-WHEEL: the mouse steers it while it is open
 import { randomEpitaph } from '../systems/gravestoneLore.js';   // GRAVE1: Info mode's graveyard flavour line
 import { ImgFile } from '../formats/imgFile.js';   // AUDIT 21 hosts F7: loadHud's reader
@@ -3228,8 +3228,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   let creator = /** @type {ReturnType<typeof createCreatorDesk>|null} */ (null);   // CREATOR
   let kitHost = /** @type {ReturnType<typeof createKitHost>|null} */ (null);   // THE CREATION KIT
   let gambits = /** @type {{ tap: (x: any) => boolean, frame: (dt: number) => void, draw: () => void, open: (k?: string|null) => void, holds: (rec: any) => boolean }|null} */ (null);   // GAMBITS
-  let squadDesk = /** @type {ReturnType<typeof createSquadDesk>|null} */ (null), streetMind = /** @type {ReturnType<typeof createStreetMind>|null} */ (null);   // THE SQUAD, THE STREET'S MIND
-  const _figureFolk = createFigureFolk({ folk: (k) => townPolitics?.figureFolk(k) ?? [] });
+  let squadDesk = /** @type {ReturnType<typeof createSquadDesk>|null} */ (null), radiantStreet = /** @type {ReturnType<typeof createRadiantStreet>|null} */ (null), streetMind = /** @type {ReturnType<typeof createStreetMind>|null} */ (null);   // THE SQUAD, THE STREET'S MIND
   let townPolitics = /** @type {ReturnType<typeof createTownPolitics>|null} */ (null);   // TOWN-POLITICS
   let redMoon = /** @type {ReturnType<typeof createRedMoon>|null} */ (null);   // RED-MOON
   const shownWeather = () => (sunbaby.on ? SUNBABY_WEATHER : redMoon?.on ? RED_MOON_WEATHER : seaStormShown() ?? currentWeather());   // SEA-EVENTS: the Aether Storm's thunder over the player at sea (scenes/seaVenturesHost.js), shown as the Sun Baby's clear day is
@@ -14464,7 +14463,7 @@ export async function bootWorld(canvas, renderer, params, status) {
       playerEntity,
       playerFeet: feet,
       victim,
-      pool: _guardPool(),
+      pool: _rdOn() ? _guardPool().filter((e) => !e.person?.living?.res || radiantReports(radiantStreet?.mindOf(e.person.living.res, e.person.living.town) ?? { mo: 100 })) : _guardPool(),   // RADIANT MINDS: the crooked look away
       guards: cityGuards.guards,
       foes: exteriorFoes.foes,
       collider,
@@ -21195,7 +21194,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     // location.replace), so this boot-time read is exact.
     dial: isEnhanced(),
     enhanced: isEnhanced(),   // FONT1: the layer's text in the pixel face under the enhanced skin
-    cycleMode: () => townTalk.nextMode(),   // T3-touch: the phone's F1-F4
+    cycleMode: () => ringMode(),   // T3-touch: the phone's F1-F4, and the three modes after them
     socialInteract: () => socialInteract(),   // AUDIT SOC C9: the phone's F - the host's own door (a card over the body in front, else the friends panel; false with no account, and the layer's button then does nothing)
     overlayActive: () => townTalk.overlayActive || !!travelView?.active || !!modes?.overlayHeld,   // AUDIT DEEP2 A2: under the view the pad is a cursor (its pick, orbit and zoom) - never the world's look, activation or swing. FIELD BUGS 29h (TOUCH-HELD): and a window on a building's or a dungeon's own stack is a window - the castle guard's terms box had no nav row, so no abc, no keyboard and no Return on a phone (the standalone dungeon host's hook always read its stack)
     // PAD-BINDS (FIELD BUGS 2026-10-04e): a d-pad choice whose action is on no key - the Overworld ships unbound
@@ -27165,6 +27164,14 @@ export async function bootWorld(canvas, renderer, params, status) {
     randomName: (seed, female) => residentName(seed, getNameBankOfRegion(_questRegionIndex() ?? 0), female ? 1 : 0),
     catalogue: createCatalogue({ blocks, radius: creatorScanDeps({ blocks, arch, getTexture }).modelRadius, caption: (a, r) => { const c = pipeline.flatsFile?.()?.caption(a, r) ?? null; return c ? c.charAt(0).toUpperCase() + c.slice(1) : null; } }),
   }) : null;
+  // HEARD STEPS (scenes/hearingHost.js): who moves near the player, heard from their own side and shown beside fatigue
+  const _hear = (f) => (f?.ai && !f.dead && f.companion == null && !f._knockedOut ? { key: f, pos: f.ai.feet, kind: f.allied || f.shipmate || f.ai.isHostile === false ? 'folk' : 'foe', big: eliteSize(f.entity), fly: ['Flying', 'Spectral'].includes(ENEMY_BASICS[f.mobileType ?? f.entity?.mobileType]?.behaviour) } : null);
+  const hearingHost = createHearingHost({
+    on: () => getPref('heardSteps') !== false && isEnhanced(), feet: () => (playerSpawned && walkMode && !modes?.transitioning ? player.feetAt() : null), eye: () => cam.pos, yaw: () => cam.yaw, ear: () => acuteHearingMultiplier(playerEntity), audio,
+    collider: () => player.collider ?? collider,
+    place: () => { const m = modes?.mode ?? 'exterior'; return { key: m, inside: m !== 'exterior', inBuilding: m === 'interior', winter: season === SEASON.Winter, climateIndex: m === 'exterior' ? maps.getClimateIndex(playerTravelPixel().x, playerTravelPixel().y) : 0 }; },
+    bodies: () => { const m = modes?.mode ?? 'exterior', out = []; for (const f of (m === 'exterior' ? exteriorFoes : m === 'dungeon' ? _dungeonPool() : modes?.interiorPool?.())?.foes ?? []) { const b = _hear(f); if (b) out.push(b); } if (m === 'exterior') for (const s of _livePersons) out.push({ key: s.person, pos: s.pos, kind: 'folk', big: 1, fly: false }); return out; },
+  });
   // THE CREATION KIT (scenes/kitHost.js): the mods made on the main menu, in this world - alone or among friends, never on a public server
   const _kitTownAt = (p) => { const loc = p ? locationIndex.get(`${p.x},${p.y}`) : null; return loc?.exterior?.exteriorData ? loc : null; };
   kitHost = citySolo || privateHost ? createKitHost({
@@ -27190,6 +27197,11 @@ export async function bootWorld(canvas, renderer, params, status) {
     spawn: (type, at, x = {}) => { const d = _dungeonPool(); return d ? d.spawnLooseFoe(type, at, { gender: x.gender ?? null, level: x.level ?? null }) : exteriorFoes.spawnFoe(type, at, { gender: x.gender ?? null, level: x.level ?? null, loose: true, transient: true, eliteFoe: false, champion: null }); },
     foes: () => (_dungeonPool() ?? exteriorFoes).foes, bodies: () => companionPlace({ crew: false }),
     enterDungeon: (made) => modes?.enterKitDungeon?.(made) ?? false, leaveDungeon: () => modes?.leaveKitDungeon?.(), dungeon: () => modes?.kitDungeon?.() ?? null,
+    hourNow: () => (skyMinutes() % 1440) / 60, dress: (rec, archive) => { const a = archive ?? 385; Promise.resolve(getTexture(a)).then((tex) => { if (tex && !rec.dead) dressTownsfolk(rec, { archive: a }, tex, null); }).catch(() => {}); },
+    doorNear: (at, what, exact) => { const own = (modes?.mode ?? 'exterior') === 'exterior' ? buildingDoors : [], want = what === 'eat' ? [BUILDING_TYPES.Tavern] : null; let best = null, b = exact ? 9 : what === 'eat' ? 160 : 45; for (const e of own) { const type = e.dfBlock?.rmbBlock?.fldHeader?.buildingDataList?.[e.recordIndex]?.buildingType; if (want && !want.includes(type)) continue; const p = doorWorldPosition(shiftedDoor(e)), d = Math.hypot(p[0] - at[0], p[2] - at[2]); if (d < b) { b = d; best = p; } } return best ? [best[0], collider.heightAt?.(best[0], best[2]) ?? at[1], best[2]] : null; },
+    shoot: (from, to) => { const d = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) || 1; if ((modes?.mode ?? 'exterior') === 'exterior') arrows.fire(from, [(to[0] - from[0]) / d, (to[1] - from[1]) / d + d * 0.004, (to[2] - from[2]) / d], { visual: true }); },
+    swing: (rec) => { const m = rec?.mobile; if (!m || m.isAttacking()) return; const u = m.update; m.update = (dt, i, ...r) => { m.update = u; return u.call(m, dt, { ...i, striking: true }, ...r); }; }, stolen: () => (playerEntity.items ?? []).filter((it) => it?.stolen === true && !isEquipped(it)).length,
+    sellStolen: () => { let g = 0; for (let i = (playerEntity.items ?? []).length - 1; i >= 0; i--) { const it = playerEntity.items[i]; if (it?.stolen !== true || isEquipped(it)) continue; g += Math.round((it.value ?? 0) * (it.stackCount ?? 1) * 0.4); playerEntity.items.splice(i, 1); } addGold(playerEntity, g); surfacePlayer(); return g; },
     pileNear: (ctx, at) => ctx.kitPile?.(at) ?? null,
   }) : null;
   registerPlayerKillListener('creation-kit', kitHost ? (entity) => kitHost.killed(entity) : null);
@@ -27323,7 +27335,24 @@ export async function bootWorld(canvas, renderer, params, status) {
     touched: (person, kind) => streetMind?.touched(person, kind) ?? touchWords(kind),
     rob: (person) => townTalk.robAfar(person),
   });
+  // RADIANT MINDS (systems/radiant/): what the street does of its own accord - a bow and a mark, a stolen loaf, a word to the watch, talk
+  let _rdSaid = '', _rdCrime = 0, _rdCrimes = 0;
+  const _rdOn = () => getPref('radiant') !== false && ownWorld(), _rdPlace = (town) => [...built.values()].find((x) => x.population === town) ?? null, _rdKey = (town) => { const q = town.o.town; return q ? `${q.px},${q.py}` : ''; };
+  const _rdScene = (town, p) => { const b = _rdPlace(town); if (!b?.locOrigin) return null; const tr = state.pixelTranslation(b.px, b.py); return [p[0] + b.locOrigin[0] + tr[0], p[1] + tr[1], p[2] + b.locOrigin[2] + tr[2]]; };
+  radiantStreet = citySolo || privateHost ? createRadiantStreet({
+    on: _rdOn, hour: () => (skyMinutes() % 1440) / 60, dark: () => /rain|storm|snow|thunder/i.test(String(weather ?? '')),
+    lane: (town, a, b) => { const q = _rdScene(town, [a[0], town._lastPlayer?.[1] ?? 0, a[1]]), e = _rdScene(town, [b[0], 0, b[1]]); if (!q || !e) return false; const y0 = collider.heightAt?.(q[0], q[2]), y1 = collider.heightAt?.(e[0], e[2]); if (!Number.isFinite(y0) || !Number.isFinite(y1) || Math.abs(y0 - y1) > 0.8) return false; const d = Math.hypot(e[0] - q[0], e[2] - q[2]), dir = [(e[0] - q[0]) / d, 0, (e[2] - q[2]) / d]; return [0.5, 1.5].every((h) => { const hit = collider.raycastHit?.([q[0], y0 + h, q[2]], dir, d + 1.5); return !Number.isFinite(hit?.dist); }) && !Number.isFinite(collider.raycastHit?.([e[0], y1 + 20, e[2]], [0, -1, 0], 18)?.dist); },
+    shoot: (town, from, to) => { const a = _rdScene(town, from), b = _rdScene(town, to); if (!a || !b) return; const d = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1; try { arrows.fire(a, [(b[0] - a[0]) / d, (b[1] - a[1]) / d + d * 0.004, (b[2] - a[2]) / d], { visual: true }); } catch (e) { console.warn('[radiant] arrow', e?.message ?? e); } },
+    marks: (town, list) => { const w = creatorWorld(); if (!w) return; w.friend('radiant', list.length ? { folk: [], pieces: list.map(([x, z, yaw], i) => { const p = _rdScene(town, [x, 0, z]), y = p && collider.heightAt?.(p[0], p[2]); const n = Number.isFinite(y) ? w.own([p[0], y, p[2]]) : null; return n ? { i: i + 1, f: [211, 20], n, y: (yaw * 180) / Math.PI, s: 1, k: 0 } : null; }).filter(Boolean) } : null); },
+    purse: (res, town) => townPolitics?.purseFor?.(_rdKey(town), res) ?? null, fed: (res, town) => townPolitics?.feed?.(_rdKey(town), res), known: (res, town) => townPolitics?.knownThief?.(_rdKey(town), res) ?? false,
+    food: (town) => [...town.places.doors.entries()].filter(([k]) => [BUILDING_TYPES.Tavern, BUILDING_TYPES.GeneralStore].includes(town.places.types.get(k))).map(([, d]) => d),
+    liking: (res) => livingRegardOf(res, livingRegardDay()) ?? 0,
+    provoke: (row, town) => { const p = _rdScene(town, row.person.pos); if (!p || row.person.guard) return false; townFight.provoke({ person: row.person, pos: p, yaw: row.person.facingYaw ?? row.person.yaw ?? 0 }).catch((e) => console.warn('[radiant] draw', e?.message ?? e)); return true; },
+    crimes: () => { const c = playerEntity.crimeCommitted || 0; if (c && c !== _rdCrime) _rdCrimes++; _rdCrime = c; return _rdCrimes; },
+    topics: (town) => radiantTopics({ place: town.o.town?.name ?? '', weather: String(weather ?? ''), hour: (skyMinutes() % 1440) / 60, player: String(playerEntity.name ?? '').split(' ')[0], level: effectiveLevel(playerEntity), liked: townPolitics?.standing?.(_rdKey(town)) ?? 0, lord: (() => { const q = town.o.town; return q ? townPolitics?.rulerName?.(`${q.px},${q.py}`) ?? '' : ''; })(), made: kitHost?.chatter() ?? [] }),
+  }) : null;
   streetMind = citySolo || privateHost ? createStreetMind({
+    radiant: radiantStreet,
     on: () => getPref('streetMind') !== false && ownWorld(), weather: () => weather, armed: () => walkMode && !weaponRig.playerWeapon.sheathed, yaw: () => cam.yaw, title: () => String(playerEntity.name || t('dff.mind.friend', 'friend')).split(' ')[0], won: () => _fellMine,
     bodies: (town) => exteriorFoes.foes.concat(cityGuards.guards).filter((f) => f.dead && f.corpse && !f.essential && (f.townsfolk || f.livingFrom)).map((f) => { const p = livingLocalOf(town, f.ai.feet); return p ? [p[0], p[2], f.entity?.name ?? ''] : null; }).filter(Boolean),
     fighters: () => townFight.allies(),
@@ -27497,6 +27526,19 @@ export async function bootWorld(canvas, renderer, params, status) {
     if ((_dwmIn -= dt) > 0) return;
     _dwmIn = 0.2;
     dwemerBar.draw(dwemerDesk.view());
+  };
+  /** THE MODE BUTTON: steal, grab, info, dialogue, then Tactical, Command and Dwemer Mode where each may be, and round again. Answers the one it came to. */
+  const ringMode = () => {
+    if (!playerSpawned || townTalk.overlayActive || modes?.overlayHeld) return getInteractionMode();
+    const now = dwemerDesk?.open ? 'dwemer' : _cmdOpen ? 'command' : getInteractionMode();
+    const say = (s) => { townTalk.say(s, 2.5); }, ring = ['tactical', 'command', 'dwemer'].filter((m) => (m === 'command' ? !!townPolitics && _cmdOutside() : m === 'dwemer' ? !!dwemerDesk && dwemerOn() : !isOnlinePage() || privateHost || citySolo));
+    if (now === 'dwemer') dwemerDesk.open = false; else if (now === 'command') { _cmdOpen = false; _cmdIn = 0; }
+    if (CYCLE_MODES.includes(now) && now !== CYCLE_MODES[CYCLE_MODES.length - 1]) return townTalk.nextMode();
+    const next = CYCLE_MODES.includes(now) ? ring[0] : ring[ring.indexOf(now) + 1];
+    if (now === 'tactical') setInteractionMode('grab');
+    if (!next) { townTalk.setMode(CYCLE_MODES[0]); return CYCLE_MODES[0]; }
+    if (next === 'tactical') { setInteractionMode('tactical'); say(t('dff.mode.tactical', 'Tactical Mode')); } else if (next === 'command') { openCommand(); say(t('dff.mode.command', 'Command Mode')); } else { openDwemer(); say(t('dff.mode.dwemer', 'Dwemer Mode')); }
+    return next;
   };
   const openDwemer = () => { if (!playerSpawned || !dwemerDesk) return; if (!dwemerOn()) { townTalk.say(t('dff.dw.isOff', 'Dwemer powers are switched off, or this is a public server.'), 5); return; } _cmdOpen = false; dwemerDesk.open = !dwemerDesk.open; _dwmIn = 0; };
   window.addEventListener('keydown', (e) => { if (e.code === 'Dwemer' && !e.repeat && !townTalk.overlayActive && !modes?.overlayHeld) openDwemer(); });
@@ -32693,6 +32735,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     climbFeel: staffFollow.indoors(climbFeel, player, cam),   // CLIMB4: the one body's climb camera - the modal frames take it after their own motor step; FOLLOW-INDOORS: and a follow's camera before it (scenes/staffFollowHost.js)
     outsideView,   // RW1: the street through a building's glass (render/realWindows.js)
     kit: () => kitHost,   // THE CREATION KIT
+    honestTrader: (b) => { const id = `trader:${b?.name ?? ''}:${b?.buildingKey ?? ''}`, honest = _rdOn() && !radiantFences(radiantTraits({ id, job: b?.buildingType === BUILDING_TYPES.PawnShop ? 'outlaw' : 'merchant' })); if (honest && id !== _rdSaid) { _rdSaid = id; townTalk.say(t('dff.ai.noStolen', 'This trader will not touch stolen goods. Pawnshops ask fewer questions.'), 5); } return honest; },   // RADIANT MINDS: who asks where it came from
     instanceDoor,   // INSTANCES: public or an instance, at the door (scenes/instanceDoor.js)
     provinceBank: () => provinceBankHere(),   // AUDIT-TESA A2-5: past the Bay a building's people are the province's (TESA3's bank)
     grabLook: () => { setCursorActive(false); requestLook(canvas); },   // DECOR: the decorator asks this host for the look; the click delay stays armed here
@@ -37254,6 +37297,7 @@ const _grassEyeScratch = new Float32Array(3);
     if (navalOn() && hccActionPressed('ShotCycle')) naval?.cycleShot?.(1);   // SHOT-KINDS: the guns' load, from its key (at a helm with guns - the host's own test)
     shipFlags.frame();   // SHIP-COLOURS: the flags flown this frame, and the pennants they replace
     if (creator && playerSpawned) { try { creator.frame(dt); } catch (e) { console.warn('[creator] frame', e?.message ?? e); } }   // CREATOR: in every mode
+    try { hearingHost.frame(gamePaused() ? 0 : dt); } catch (e) { console.warn('[heard] frame', e?.message ?? e); }   // HEARD STEPS
     if (kitHost && playerSpawned) { try { kitHost.frame(gamePaused() ? 0 : dt); } catch (e) { console.warn('[kit] frame', e?.message ?? e); } }   // THE CREATION KIT
     if (gambits && playerSpawned) { try { gambits.draw(); if (!gamePaused()) gambits.frame(dt); } catch (e) { console.warn('[gambits] frame', e?.message ?? e); } }   // GAMBITS
     if (squadDesk && playerSpawned && !gamePaused()) { try { squadDesk.frame(dt); } catch (e) { console.warn('[squad] frame', e?.message ?? e); } }   // THE SQUAD

@@ -8,6 +8,7 @@ import { activeMods, testing, setTest } from '../systems/kit/kitStore.js';
 import { makeItem, makeSpell, shapeFoe, kitKey } from '../systems/kit/kitMake.js';
 import { blockOf, blocksWith, locationOf, KIT_POSITION } from '../systems/kit/kitDungeon.js';
 import { creatorWorld } from './creatorHost.js';
+import { packageNow, runs, draws, aimOf, CROOKED } from '../systems/radiant/radiantLaw.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { BUILDING_TYPES as B } from '../world/buildingNames.js';
 import { setKitSpells } from '../systems/kit/kitMake.js';
@@ -17,7 +18,7 @@ import { t } from '../systems/textManager.js';
 
 const SPOT_KEY = 'kitwho:', REACH_M = 9, BODY_M = 70, BODIES_MAX = 8;
 /** The picture of a person: the flat they were given, or their class's own. */
-export const faceOf = (/** @type {any} */ p) => { if (p.look !== 'class') return p.f; const b = /** @type {any} */ (ENEMY_BASICS)[p.c]; return [p.g ? b?.femaleTexture ?? b?.maleTexture ?? 475 : b?.maleTexture ?? 475, 0]; };
+export const faceOf = (/** @type {any} */ p) => { if (p.look === 'walker') return [p.wa, 0]; if (p.look !== 'class') return p.f; const b = /** @type {any} */ (ENEMY_BASICS)[p.c]; return [p.g ? b?.femaleTexture ?? b?.maleTexture ?? 475 : b?.maleTexture ?? 475, 0]; };
 
 /** Everything the world lends it is in `o`; scenes/world.js says what each door is. @param {any} o */
 export function createKitHost(o) {
@@ -39,6 +40,7 @@ export function createKitHost(o) {
     peopleChanged: () => { moved = true; for (const [k, b] of bodies) if (!wanted(k)) { b.take?.(); bodies.delete(k); } },
     fight: (/** @type {any} */ mod, /** @type {any} */ p) => { const at = placeOf(mod, p), b = bodies.get(kitKey(mod, p.id)); const feet = b?.rec?.ai?.feet ?? at; b?.take?.(); bodies.delete(kitKey(mod, p.id)); const mobile = p.look === 'class' ? p.c : 144; Promise.resolve(o.spawn(mobile, feet ? [...feet] : ahead(3), { gender: p.g ? 'female' : 'male' })).then((rec) => { if (rec?.entity) rec.entity.name = p.name; }).catch(quiet); },
     enter: (/** @type {any} */ mod, /** @type {any} */ dg) => enter(mod, dg), out: () => o.leaveDungeon(),
+    trades: (/** @type {any} */ _mod, /** @type {any} */ p) => { const n = p?.fence && p.ai.mo < CROOKED ? o.stolen?.() ?? 0 : 0; return n ? [{ label: t('dff.ai.fence', 'I have goods to sell. Ask nothing. ({n} items)', { n }), onPick: () => { const g = o.sellStolen(); o.say(t('dff.ai.fenced', 'The goods are gone, and you have {g} gold.', { g })); } }] : []; },
     at: (/** @type {any} */ mod, /** @type {any} */ p) => here(mod, p), near: (/** @type {any} */ mod, /** @type {string} */ who) => { const b = bodies.get(kitKey(mod, who)), f = o.feet(); return !!b?.rec?.ai?.feet && !!f && near(b.rec.ai.feet, f) < 20; },
     changed: () => { o.changed?.(); },
   });
@@ -104,7 +106,16 @@ export function createKitHost(o) {
   const placeOf = (/** @type {any} */ mod, /** @type {any} */ p) => (p.at.k === 'dun' ? null : spotOf(p.at, order(mod, p)));
   const shown = (/** @type {any} */ mod, /** @type {any} */ p) => !run.isGone(mod, p) && !(p.hide && !run.follows(mod, p));
   const wanted = (/** @type {string} */ k) => { for (const m of mods) for (const p of m.people) if (kitKey(m, p.id) === k) return shown(m, p); return false; };
-  const bodily = (/** @type {any} */ mod, /** @type {any} */ p) => p.look === 'class' || run.follows(mod, p);
+  const bodily = (/** @type {any} */ mod, /** @type {any} */ p) => p.look !== 'folk' || run.follows(mod, p);
+  // ---- RADIANT MINDS: a person's own day (systems/radiant/radiantLaw.js)
+  const packOf = (/** @type {any} */ mod, /** @type {any} */ p) => (run.follows(mod, p) ? null : packageNow(p.packs, o.hourNow(), (l) => run.all(mod, l)));
+  /** Where a package is done now, or null while there is nowhere: `away` indoors, out of sight. */
+  function aimFor(/** @type {any} */ mod, /** @type {any} */ p, /** @type {any} */ k, /** @type {number[]|null} */ home) {
+    const spot = k.at && !(k.at.k === 'any') ? spotOf(k.at, order(mod, p)) ?? null : home;
+    if (k.k === 'sleep' || k.k === 'eat' || k.k === 'work') { const base = spot ?? home, door = base && o.doorNear?.(base, k.k, k.at.k === 'map' && !!k.at.n); return door ? { to: door, away: true } : base ? { to: base, away: false } : null; }
+    if (k.k === 'find') { const q = find(mod, 'people', k.who), b = q && bodies.get(kitKey(mod, q.id)), to = b?.rec?.ai?.feet ?? (q && shown(mod, q) ? placeOf(mod, q) : null); return to ? { to, by: q } : home ? { to: home } : null; }
+    return spot ? { to: spot } : null;
+  }
 
   // ---- the street: people, doors and builds, through the Creator's own world
   function feed() {
@@ -143,15 +154,19 @@ export function createKitHost(o) {
     for (const mod of mods) for (const p of mod.people) {
       const k = kitKey(mod, p.id), led = run.follows(mod, p), b = bodies.get(k);
       if (!shown(mod, p) || !bodily(mod, p)) { if (b?.rec) { place.remove(b.rec); bodies.delete(k); } continue; }
-      const at = led ? (b ? null : ahead(-2)) : placeOf(mod, p);
+      const at = led ? (b ? null : ahead(-2)) : placeOf(mod, p), pack = packOf(mod, p), job = pack && aimFor(mod, p, pack, at);
+      if (job?.away && !b) continue;   // indoors till their hours are out
       if (b) { if (b.rec?.entity) lead(mod, p, b, at); continue; }
       if (!at || near(at, f) > BODY_M || bodies.size >= BODIES_MAX) continue;
       const made = /** @type {any} */ ({ key: place.key, rec: null, home: at, turnAt: 0, spot: [0, 0] });
       made.take = () => { if (made.rec) place.remove(made.rec); else made.off = true; };
       bodies.set(k, made);
-      Promise.resolve(place.spawn(p.look === 'class' ? p.c : 144, at, { yaw: 0, gender: p.g ? 'female' : 'male', kitSeed: p.p })).then((rec) => {
+      if (pack && !job) { bodies.delete(k); continue; }
+      const from = job && !job.by ? job.to : at;
+      Promise.resolve(place.spawn(p.look === 'class' ? p.c : 144, from, { yaw: 0, gender: p.g ? 'female' : 'male', kitSeed: p.p })).then((rec) => {
         if (!rec) { bodies.delete(k); return; }
         if (made.off) { place.remove(rec); return; }
+        if (p.look !== 'class') o.dress?.(rec, p.look === 'walker' ? p.wa : null);
         made.rec = rec; rec.shipmate = true; rec.person = p.p; rec.companion = `madekit:${k}`; if (rec.entity) rec.entity.name = p.name;
       }).catch((e) => { bodies.delete(k); quiet(e); });
     }
@@ -162,9 +177,52 @@ export function createKitHost(o) {
     if (!rec.ai) return;
     if (at) b.home = at;
     if (p.act === 'walk' && slow > b.turnAt) { const a = Math.random() * 6.28, r = Math.random() * 6; b.spot = [Math.cos(a) * r, Math.sin(a) * r]; b.turnAt = slow + 8 + Math.random() * 10; }
-    b.lead ??= { feet: () => (run.follows(mod, p) ? o.feet() : b.home ? [b.home[0] + b.spot[0], rec.ai.feet[1], b.home[2] + b.spot[1]] : null), stop: 1.4, trail: () => [] };
+    b.lead ??= { feet: () => (run.follows(mod, p) ? o.feet() : b.home ? [b.home[0] + b.spot[0], rec.ai.feet[1], b.home[2] + b.spot[1]] : null), get stop() { return run.follows(mod, p) ? 1.8 : 0.9; }, trail: () => [] };
     rec.ai.follow = b.lead;
+    if (live(mod, p, b)) return;
     if (p.act !== 'guard') { rec.ai.target = null; rec.ai.secondaryTarget = null; }
+  }
+
+  /** One of them about their day: led to where it is done, and doing it there. True where nothing more is to be told them. */
+  function live(/** @type {any} */ mod, /** @type {any} */ p, /** @type {any} */ b) {
+    const rec = b.rec, f = o.feet(), feet = rec.ai.feet, me = f ? near(f, feet) : 99, led = run.follows(mod, p);
+    // courage, and what they think of the player
+    const share = rec.entity.maxHealth > 0 ? rec.entity.health / rec.entity.maxHealth : 1, hurt = share < (b.share ?? 1) - 0.01; b.share = share;
+    if (hurt) { b.scared = runs(p.ai, share) ? slow + 9 : 0; b.fight = b.scared ? 0 : slow + 14; }
+    if (!led && f && me < 9 && !b.drawn && draws(p.ai, run.likes(mod, p.id))) { b.drawn = true; o.say(t('dff.ai.draws', '{name} draws on you!', { name: p.name })); run.act(mod, [{ k: 'fight', who: p.id }]); return true; }
+    if (b.scared > slow) { const foe = rec.ai.target?.ai?.feet ?? f; if (foe) { const a = Math.atan2(feet[0] - foe[0], feet[2] - foe[2]); b.go = [feet[0] + Math.sin(a) * 12, feet[1], feet[2] + Math.cos(a) * 12]; } rec.ai.target = null; b.lead.feet = () => b.go; return true; }
+    if (b.fight > slow) return true;
+    const pack = packOf(mod, p), job = pack && aimFor(mod, p, pack, b.home);
+    if (!pack) { b.at = null; b.lead.feet = b.plain ??= () => (run.follows(mod, p) ? o.feet() : b.home ? [b.home[0] + b.spot[0], rec.ai.feet[1], b.home[2] + b.spot[1]] : null); return false; }
+    if (pack.k === 'guard') { b.home = job?.to ?? b.home; b.go = b.home; b.lead.feet = () => b.go; return true; }
+    rec.ai.target = null; rec.ai.secondaryTarget = null;
+    if (pack.k === 'follow') { b.lead.feet = () => o.feet(); return true; }
+    if (pack.k === 'flee') { if (f && me < 14) { const a = Math.atan2(feet[0] - f[0], feet[2] - f[2]); b.go = [feet[0] + Math.sin(a) * 10, feet[1], feet[2] + Math.cos(a) * 10]; } else b.go = [...feet]; b.lead.feet = () => b.go; return true; }
+    if (!job) return false;
+    const there = near(feet, job.to);
+    b.go = job.to; b.lead.feet = () => b.go;
+    if (job.away) { if (there < 2.2) { b.take(); bodies.delete(kitKey(mod, p.id)); } return true; }   // in by the door
+    if (pack.k === 'sandbox') { if (slow > (b.turnAt ?? 0)) { const a = Math.random() * 6.28, r = Math.max(Math.min(2.4, pack.n), Math.sqrt(Math.random()) * pack.n); b.spot = [Math.cos(a) * r, Math.sin(a) * r]; b.turnAt = slow + 6 + (100 - p.ai.en) / 6 + Math.random() * 8; } b.go = [job.to[0] + b.spot[0], feet[1], job.to[2] + b.spot[1]]; chatNear(mod, p, b, me); }
+    else if (pack.k === 'find' && job.by) { if (there < 3) { b.go = [...feet]; talkPair(mod, p, job.by, b, me); } }
+    else if (pack.k === 'use' && there < 2.2) useIt(pack.use, p, b, feet, me);
+    return true;
+  }
+  /** What two of them say to each other, out of the mod's own street talk. */
+  function talkPair(/** @type {any} */ mod, /** @type {any} */ a, /** @type {any} */ q, /** @type {any} */ b, /** @type {number} */ me) {
+    if (slow < (b.sayAt ?? 0)) return;
+    if (!b.talk?.length) { const l = mod.chatter.filter((/** @type {any} */ c) => c.lines.some(Boolean) && run.all(mod, c.if)); if (!l.length) { b.sayAt = slow + 20; return; } b.talk = l[Math.floor(Math.random() * l.length)].lines.filter(Boolean).map((/** @type {string} */ s, /** @type {number} */ i) => [i % 2 ? q.name : a.name, s]); }
+    const [who, line] = b.talk.shift();
+    if (me < 14) o.say(`${who}: ${line}`);
+    b.sayAt = slow + (b.talk.length ? 4 : 30);
+  }
+  function chatNear(/** @type {any} */ mod, /** @type {any} */ p, /** @type {any} */ b, /** @type {number} */ me) { if (b.talk?.length) { const q = b.withWho; if (q) talkPair(mod, p, q, b, me); return; } if (slow < (b.sayAt ?? 0)) return; for (const q of mod.people) { const x = q !== p ? bodies.get(kitKey(mod, q.id)) : null; if (x?.rec?.ai && near(x.rec.ai.feet, b.rec.ai.feet) < 5) { b.withWho = q; talkPair(mod, p, q, b, me); return; } } b.sayAt = slow + 6; }
+  /** Something used where they stand: a bow loosed at a mark as well as they can, a blade swung, a prayer, a book. */
+  function useIt(/** @type {string} */ use, /** @type {any} */ p, /** @type {any} */ b, /** @type {number[]} */ feet, /** @type {number} */ me) {
+    if (slow < (b.useAt ?? 0)) return;
+    b.useAt = slow + (use === 'bow' ? 3.4 : use === 'blade' ? 2.6 : 16);
+    if (use === 'bow') { const a = b.rec.ai.yaw ?? 0, d = 9, hit = Math.random() * 100 < aimOf({ id: p.id, level: b.rec.entity?.level ?? 3, cls: p.look === 'class' ? p.c : null }), off = hit ? 0.1 : 0.9, to = [feet[0] + Math.sin(a) * d + (Math.random() - 0.5) * off, feet[1] + 1.1 + (Math.random() - 0.5) * off, feet[2] + Math.cos(a) * d + (Math.random() - 0.5) * off]; b.mark = [feet[0] + Math.sin(a) * d, feet[2] + Math.cos(a) * d]; o.shoot?.([feet[0], feet[1] + 1.45, feet[2]], to); }
+    else if (use === 'blade') o.swing?.(b.rec);
+    else if (me < 9) o.say(`${p.name}: ${use === 'pray' ? t('dff.ai.prayer', 'Watch over us, and over those on the road.') : t('dff.ai.reading', '"...and so the tower fell." Hm. That is not how I heard it.')}`);
   }
 
   // ---- creatures
@@ -185,7 +243,8 @@ export function createKitHost(o) {
       for (const mod of mods) { const c = mod.creatures.find((/** @type {any} */ x) => x.wild > 0 && x.b === f.entity.mobileType); if (!c) continue; if (Math.random() * 100 < c.wild) dress(mod, c, f); break; }
       shaped.add(f);
     }
-    for (const [rec, c] of dressed) { if (rec.dead) { if (c.gold > 0 && !rec.kitPaid) { rec.kitPaid = true; } dressed.delete(rec); } else if (c.tint && rec.batch) rec.batch.tint = c.tint; }
+    for (const [rec, c] of dressed) { if (rec.dead) { if (c.gold > 0 && !rec.kitPaid) { rec.kitPaid = true; } dressed.delete(rec); } else if (c.tint && rec.batch) rec.batch.tint = c.tint;
+      if (!rec.dead && c.co < 4 && rec.ai && rec.entity?.maxHealth > 0 && runs({ co: c.co }, rec.entity.health / rec.entity.maxHealth)) { const f = o.feet(); if (f) { rec.ai.fleeFrom = [...f]; if (!(rec.ai.fleeLeft > 1)) rec.ai.fleeLeft = 4; } } }
   }
 
   // ---- dungeons
@@ -248,6 +307,8 @@ export function createKitHost(o) {
   reload();
   const world = {
     toolBlocks,
+    /** The mods' street talk, for the townspeople's own mouths (systems/radiant/radiantTopics.js). */
+    chatter: () => mods.flatMap((m) => m.chatter.filter((/** @type {any} */ c) => c.lines.filter(Boolean).length > 1 && run.all(m, c.if)).map((/** @type {any} */ c) => c.lines.filter(Boolean))),
     /** A shop's fresh shelf, with the mods' own goods among it. */
     shelve(/** @type {any[]} */ items, /** @type {number} */ type) { for (const m of mods) for (const it of m.items) if (it.sold && SELLS[it.sort].includes(type) && Math.random() < 0.6) { const x = makeItem(m, it); if (x) items.push(x); } },
     run, reload, pressed,

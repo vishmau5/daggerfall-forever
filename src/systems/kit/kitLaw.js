@@ -3,11 +3,13 @@
 // quests, items, spells, creatures, dungeons, builds and events. Everything that reads one (the editor, a file from a friend, the
 // running world) reads it through `cleanMod`, so a broken or hostile file can only ever be a smaller mod.
 
+import { cleanTraits, PACKAGES, USES } from '../radiant/radiantLaw.js';
+
 export const KIT_V = 1;
 /** The kinds a mod holds, in the object window's order. */
-export const KINDS = Object.freeze(['quests', 'people', 'talks', 'items', 'spells', 'creatures', 'dungeons', 'builds', 'events', 'vars']);
-export const MOST = Object.freeze({ quests: 40, people: 80, talks: 80, items: 120, spells: 60, creatures: 60, dungeons: 12, builds: 20, events: 120, vars: 60 });
-export const PIECES_MAX = 1600, NODES_MAX = 60, OPTS_MAX = 8, STAGES_MAX = 30, LIST_MAX = 12;
+export const KINDS = Object.freeze(['quests', 'people', 'talks', 'chatter', 'items', 'spells', 'creatures', 'dungeons', 'builds', 'events', 'vars']);
+export const MOST = Object.freeze({ quests: 40, people: 80, talks: 80, chatter: 80, items: 120, spells: 60, creatures: 60, dungeons: 12, builds: 20, events: 120, vars: 60 });
+export const PIECES_MAX = 1600, PACKS_MAX = 10, NODES_MAX = 60, OPTS_MAX = 8, STAGES_MAX = 30, LIST_MAX = 12;
 export const MOD_BYTES = 1_500_000;
 
 const str = (/** @type {any} */ v, max = 60) => String(v ?? '').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').slice(0, max);
@@ -38,14 +40,14 @@ export const ASKS = Object.freeze({
   level: { f: { n: 'num' } }, have: { f: { item: 'items', n: 'num' } }, gold: { f: { n: 'num' } },
   on: { f: { quest: 'quests' } }, stage: { f: { quest: 'quests', stage: 'stage' } }, past: { f: { quest: 'quests', stage: 'stage' } },
   done: { f: { quest: 'quests' } }, fresh: { f: { quest: 'quests' } }, var: { f: { v: 'vars', op: 'op', n: 'num' } },
-  rep: { f: { n: 'num' } }, night: { f: {} }, sex: { f: { g: 'sex' } }, luck: { f: { n: 'num' } },
+  rep: { f: { n: 'num' } }, liked: { f: { who: 'people', n: 'num' } }, night: { f: {} }, sex: { f: { g: 'sex' } }, luck: { f: { n: 'num' } },
 });
 export const DOES = Object.freeze({
   say: { f: { text: 'text' } }, box: { f: { text: 'text' } }, start: { f: { quest: 'quests' } }, stage: { f: { quest: 'quests', stage: 'stage' } },
   finish: { f: { quest: 'quests' } }, fail: { f: { quest: 'quests' } }, give: { f: { item: 'items', n: 'num' } }, take: { f: { item: 'items', n: 'num' } },
   gold: { f: { n: 'num' } }, spell: { f: { spell: 'spells' } }, spawn: { f: { foe: 'foe', n: 'num' } }, talk: { f: { talk: 'talks' } },
   set: { f: { v: 'vars', n: 'num' } }, add: { f: { v: 'vars', n: 'num' } }, rep: { f: { n: 'num' } }, heal: { f: {} }, hurt: { f: { n: 'num' } },
-  follow: { f: { who: 'people' } }, leave: { f: { who: 'people' } }, gone: { f: { who: 'people' } }, fight: { f: { who: 'people' } },
+  follow: { f: { who: 'people' } }, leave: { f: { who: 'people' } }, gone: { f: { who: 'people' } }, like: { f: { who: 'people', n: 'num' } }, fight: { f: { who: 'people' } },
   enter: { f: { dungeon: 'dungeons' } }, out: { f: {} }, wait: { f: { n: 'num' } }, sound: { f: { n: 'num' } },
 });
 export const OPS = Object.freeze(['is', 'least', 'most', 'not']);
@@ -95,9 +97,12 @@ export const ELEMENTS = 5, RANGES = 5;
 const CLEAN = /** @type {Record<string, (x: any) => any>} */ ({
   vars: (x) => ({ n: num(x.n, -1e6, 1e6, 0) }),
   people: (x) => ({
-    look: x.look === 'class' ? 'class' : 'folk', f: pair(x.f) ?? [182, 0], c: int(x.c, 0, 255, 144), g: x.g ? 1 : 0, p: int(x.p, 0, 2 ** 30, 1),
+    look: ['class', 'walker'].includes(x.look) ? x.look : 'folk', wa: int(x.wa, 0, 999, 385), f: pair(x.f) ?? [182, 0], c: int(x.c, 0, 255, 144), g: x.g ? 1 : 0, p: int(x.p, 0, 2 ** 30, 1),
     at: cleanPlace(x.at), say: str(x.say, 300), talk: ref(x.talk), act: ['stand', 'walk', 'guard'].includes(x.act) ? x.act : 'stand', hide: x.hide ? 1 : 0,
+    ai: cleanTraits(x.ai), like: int(x.like, -100, 100, 0), fence: x.fence ? 1 : 0,
+    packs: list(x.packs, PACKS_MAX).map((p) => { const def = Object.hasOwn(PACKAGES, String(p?.k)) ? /** @type {any} */ (PACKAGES)[p.k] : null; if (!def) return null; const out = /** @type {any} */ ({ k: p.k, h: [int(p.h?.[0], 0, 23, 0), int(p.h?.[1], 0, 23, 0)], if: asks(p.if) }); for (const [f, kind] of Object.entries(def)) out[f] = kind === 'place' ? cleanPlace(p[f]) : kind === 'use' ? (USES.includes(p[f]) ? p[f] : 'bow') : kind === 'num' ? int(p[f], 2, 60, 10) : ref(p[f]); return out; }).filter(Boolean),
   }),
+  chatter: (x) => ({ lines: list(x.lines, 8).map((l) => str(l, 200)), if: asks(x.if) }),
   talks: (x) => {
     const nodes = list(x.nodes, NODES_MAX).filter((n) => idOk(n?.id)).map((n) => ({
       id: n.id, say: str(n.say, 800), if: asks(n.if), do: dos(n.do), x: int(n.x, -4000, 4000, 0), y: int(n.y, -4000, 4000, 0),
@@ -121,7 +126,7 @@ const CLEAN = /** @type {Record<string, (x: any) => any>} */ ({
   creatures: (x) => ({
     b: int(x.b, 0, 255, 0), lvl: int(x.lvl, 0, 60, 0), hp: num(x.hp, 0.1, 20, 1), dmg: num(x.dmg, 0.1, 10, 1), size: num(x.size, 0.4, 4, 1), g: x.g ? 1 : 0,
     tint: list(x.tint, 3).length === 3 && x.tint.every(Number.isFinite) ? x.tint.map((/** @type {number} */ v) => Math.round(Math.max(0.2, Math.min(1.6, v)) * 100) / 100) : null,
-    act: ['hunt', 'calm', 'flee'].includes(x.act) ? x.act : 'hunt', loot: list(x.loot, 6).map((l) => ({ item: ref(l?.item), ch: int(l?.ch, 1, 100, 100) })).filter((l) => l.item),
+    act: ['hunt', 'calm', 'flee'].includes(x.act) ? x.act : 'hunt', co: int(x.co, 0, 4, 4), loot: list(x.loot, 6).map((l) => ({ item: ref(l?.item), ch: int(l?.ch, 1, 100, 100) })).filter((l) => l.item),
     gold: int(x.gold, 0, 1e5, 0), wild: int(x.wild, 0, 100, 0),
   }),
   builds: (x) => ({
@@ -205,6 +210,8 @@ export function checkMod(/** @type {any} */ mod) {
     if (!begun) say(true, 'quests', q, 'noStart');
   }
   for (const p of mod.people) { if (p.talk && !has('talks', p.talk)) say(true, 'people', p, 'missing', { what: 'talks' }); if (!p.talk && !p.say) say(false, 'people', p, 'mute'); if (p.at.k === 'dun' && !has('dungeons', p.at.d)) say(true, 'people', p, 'missing', { what: 'dungeons' }); }
+  for (const p of mod.people) { for (const k of p.packs) { word('people', p, PACKAGES, k); for (const c of k.if) word('people', p, ASKS, c); } if (p.packs.length && p.look === 'folk') say(false, 'people', p, 'still'); }
+  for (const c of mod.chatter) { if (c.lines.filter(Boolean).length < 2) say(false, 'chatter', c, 'short'); for (const a of c.if) word('chatter', c, ASKS, a); }
   for (const tk of mod.talks) {
     if (!mod.people.some((/** @type {any} */ p) => p.talk === tk.id) && !JSON.stringify([mod.events, mod.quests]).includes(`"talk":"${tk.id}"`)) say(false, 'talks', tk, 'unused');
     for (const n of tk.nodes) { if (!n.say) say(false, 'talks', tk, 'emptyLine'); for (const c of n.if) word('talks', tk, ASKS, c); for (const d of n.do) word('talks', tk, DOES, d); for (const o of n.opts) { for (const c of o.if) word('talks', tk, ASKS, c); for (const d of o.do) word('talks', tk, DOES, d); if (o.to && !tk.nodes.some((/** @type {any} */ y) => y.id === o.to)) say(true, 'talks', tk, 'noLine'); } }
