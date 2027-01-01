@@ -175,7 +175,7 @@ test('FB1001-WODROCK: the streaming host re-maps each WoD piece as it reads its 
   // the piece's model is read through it, before its box, its batch and its collider: the batch draws the new UVs,
   // and the box and the collider read the same positions and indices (a dfMeshToModel pebble's own arrays - below)
   assert.match(w, /for \(const m of place\.models\) \{\n\s*const gpu = await getGpuMesh\(m\.modelId\);\n[^\n]*\n\s*const cpu = isWodModel\(m\.modelId\) \? cpuModels\.get\(m\.modelId\) : wodRockUvs\(cpuModels\.get\(m\.modelId\), m\.matrix, m\.modelId\);/);   // PIN MOVED (KIT88, Daggerfall Ultimate): the Project's own models are laid out by their maker
-  assert.equal(w.split('wodRockUvs(').length - 1, 1, 'the WoD pieces alone - never a town\'s models or the Hold\'s');
+  assert.equal(w.split('wodRockUvs(').length - 1, 2, 'the WoD pieces, and the frontier pack\'s own in the same way (PIN MOVED: Tamriel Frontier Pack), alone - never a town\'s models or the Hold\'s');
   const loop = w.slice(w.indexOf('for (const m of place.models) {'), w.indexOf('for (const f of place.flats) {'));
   assert.match(loop, /addStatic\(cpu, m\.matrix, false, m\.normalMatrix\);/);
   assert.match(loop, /late\.add\(key, cpu\.positions, cpu\.indices, m\.matrix, \{ translation: wodBucket \}\);/);   // PIN MOVED (ROCK-CLEAR): the pixel's solids through the world collider's gate (player/lateSolid.js; test/scenes/fb1019f_rockclear.test.js)

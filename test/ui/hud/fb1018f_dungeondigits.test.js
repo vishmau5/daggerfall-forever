@@ -181,10 +181,10 @@ test('DUNGEON-DIGITS WHY OUTSIDE WORKED: the street\'s and a building\'s frames 
   assert.match(hud('src/scenes/world.js'), /cursorActive: gamePaused\(\),/, 'world.js');
   assert.match(hud('src/scenes/exterior.js'), /cursorActive: gamePaused\(\),/, 'exterior.js');
   assert.match(hud('src/scenes/worldModes.js'), /cursorActive: overlayHeld,/, 'worldModes.js, the interior arm');
-  assert.match(hud('src/scenes/dungeonContext.js'), /cursorActive: !!activeOverlay,/, 'dungeonContext.js, drawFoes\' own');
+  assert.match(hud('src/scenes/dungeonContext.js'), /cursorActive: !!activeOverlay \|\| isTacticalPaused\(\),/, 'dungeonContext.js, drawFoes\' own');
   // PIN MOVED (RPT1026-FIGHTS WINDOW-ONLINE): the arm's window test is windowHoldsDungeon's - a window holds the dungeon offline, or over a death online (scenes/windowWorld.js)
-  assert.match(rd('src/scenes/worldModes.js'), /if \(windowHoldsDungeon\(dungeonCtx\.uiOverlayActive, aliveUnder\(\)\)\) \{ dungeonCtx\.hideHudText\?\.\(\); hideWorldPlaque\(\); dungeonCtx\.tickOverlay\(dt\);/, 'worldModes.js, the dungeon arm\'s window branch');
-  assert.match(rd('src/scenes/dungeon.js'), /if \(ctx\.uiOverlayActive\) \{\n\s+ctx\.hideHudText\?\.\(\); hideWorldPlaque\(\); ctx\.tickOverlay\(dt\); ctx\.drawOverlay\(canvas\);/, 'dungeon.js');
+  assert.match(rd('src/scenes/worldModes.js'), /if \(windowHoldsDungeon\(dungeonCtx\.hasModalWindow, aliveUnder\(\)\)\) \{ dungeonCtx\.hideHudText\?\.\(\); hideWorldPlaque\(\); dungeonCtx\.tickOverlay\(dt\);/, 'worldModes.js, the dungeon arm\'s window branch');
+  assert.match(rd('src/scenes/dungeon.js'), /if \(ctx\.hasModalWindow \?\? ctx\.uiOverlayActive\) \{\n\s+ctx\.hideHudText\?\.\(\); hideWorldPlaque\(\); ctx\.tickOverlay\(dt\); ctx\.drawOverlay\(canvas\);/, 'dungeon.js');
   assert.match(rd('src/scenes/dungeonContext.js'), /hideHudText: \(\) => hideHudTextSurfaces\(hudText\),/, 'the context\'s door is hud.js\'s');
   assert.match(rd('src/scenes/dungeonContext.js'), /get overlayIsNative\(\) \{ return !!activeOverlay\?\.isChoiceWindow; \},/, 'the slot this test stands for: a native window is handed the raw code');
 }));
@@ -261,5 +261,5 @@ test('AUDIT FB1018f L2-6 A WINDOW NO DUNGEON FRAME SEES: over ?world\'s dungeon 
     assert.ok(hooks.includes(`\n    ${paused}`), `${f}: ${paused}`);
     assert.match(hooks, /const touch = attachTouch\(canvas, inputHooks\);\s*$/, `${f}: and to the finger`);
   }
-  assert.match(rd('src/scenes/world.js'), /const gamePaused = \(\) => staffTeleportHeld \|\| townTalk\.overlayActive \|\| \(modes\?\.overlayHeld \?\? false\);/, 'the world host\'s pause: the street\'s slot and the modes\' stacks');
+  assert.match(rd('src/scenes/world.js'), /const gamePaused = \(\) => staffTeleportHeld \|\| isTacticalSimPaused\(\) \|\| townTalk\.overlayActive \|\| \(modes\?\.overlayHeld \?\? false\);/, 'the world host\'s pause: the street\'s slot and the modes\' stacks');
 }));

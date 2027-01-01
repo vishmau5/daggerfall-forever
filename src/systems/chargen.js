@@ -7,6 +7,7 @@ import {
   getCustomSkillIds,
   getSkillDef,
 } from './skills.js';
+import { cleanLook } from '../characters/bodyLook.js';
 import { spellPointsFor } from '../combat/formulas.js'; // U10
 import { mintCharacterId } from './characterId.js'; // CHARID1
 import { CLASSIC_GAME_START_TIME } from './gameDate.js'; // AUDIT 23: the skill-check anchor
@@ -296,7 +297,7 @@ export function applyCharacter(
   playerEntity,
   career,
   careerIndex,
-  { name = career.name, gender, race, raceId, faceIndex, stats, skills, customSkills = null, rolls = Math.random } = {},
+  { name = career.name, gender, race, raceId, faceIndex, bodyLook = null, stats, skills, customSkills = null, rolls = Math.random } = {},
 ) {
   const maxHealth = rollMaxHealthLevel1(career);
   const maxMagicka = spellPoints(
@@ -315,6 +316,7 @@ export function applyCharacter(
     race: race ?? playerEntity.race ?? 'Breton',
     raceId: raceId ?? playerEntity.raceId ?? 1,
     faceIndex: faceIndex ?? playerEntity.faceIndex ?? 0,
+    bodyLook: cleanLook(bodyLook), // a new character never wears the last one's
     career,
     careerIndex,
     level: 1,

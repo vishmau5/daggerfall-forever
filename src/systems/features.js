@@ -1223,6 +1223,15 @@ export const FEATURES = Object.freeze([
     control: Object.freeze({ store: 'prefs', key: 'worldStory', initial: true, online: 'player' }),
   }),
   Object.freeze({
+    id: 'dff-world-figures',
+    group: 'sight',
+    get title() { return t('features.dffWorldFigures.title', 'Historical figures'); },
+    get note() { return t('features.dffWorldFigures.note', 'People with names, families and long memories live, marry, fight and die across the world, hunt for its lost great works, and may be met in town. Needs World history. Single player only.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'worldFigures', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
     id: 'dff-king-courts',
     group: 'sight',
     get title() { return t('features.dffKingCourts.title', 'Kings who scheme'); },
@@ -2526,6 +2535,15 @@ export const FEATURES = Object.freeze([
     control: Object.freeze({ store: 'prefs', key: 'dffHudClock', initial: true, online: 'player' }),
   }),
   Object.freeze({
+    id: 'dff-noise-meter',
+    group: 'interface',
+    get title() { return t('features.dffNoiseMeter.title', 'Noise meter'); },
+    get note() { return t('features.dffNoiseMeter.note', 'A small wave beside the compass shows how much noise you make. It turns orange when you move fast enough for enemies to notice you more easily.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'dffNoiseMeter', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
     id: 'dff-foe-effect-icons',
     group: 'interface',
     get title() { return t('features.dffFoeEffectIcons.title', 'Enemy Effect Icons'); },
@@ -3634,6 +3652,15 @@ export const FEATURES = Object.freeze([
     get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
     kinds: Object.freeze(['enhanced', 'classic']),
     control: Object.freeze({ store: 'prefs', key: 'npcAutonomy', initial: true, online: 'player' }),
+  }),
+  Object.freeze({
+    id: 'dff-ai-talk',
+    group: 'world',
+    get title() { return t('features.dffAiTalk.title', 'Talk in your own words (AI)'); },
+    get note() { return t('features.dffAiTalk.note', 'Type to townspeople, and an AI answers in their voice. Needs an online service and your own key, or an AI on this computer. What you type goes to that service.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'dffAiTalk', initial: false, online: 'player' }),
   }),
   Object.freeze({
     id: 'dff-two-lands',

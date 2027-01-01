@@ -147,6 +147,8 @@ See [Combat Balance & Difficulty](/balance/) for full formulas, preset tables, a
 | **Player Housing (Offline)** | `port:offlineHousing` (`offlineHousing`) | `On` | Enables buying/selling DFO-style houses at the front door with chest storage, decor, and exterior customization; `Off` restores classic DFU bank housing. |
 | **Unified Bank** | `port:unifiedBank` (`unifiedBank`) | `On` | Unifies bank accounts across all 71 regions into a single global Empire bank account (syncs live if toggled mid-game). |
 | **24/7 City Infrastructure** | `port:city247` (`city247`) | `On` | Keeps city gates, shops, guild halls, banks, and libraries open 24/7. |
+| **Talk in your own words (AI)** | `feat:dff-ai-talk` (`dffAiTalk`) | `Off` | Type to townspeople and an AI answers in their voice. What you type goes to the service you choose; an AI on this computer keeps it all here. |
+| **AI service, address, model, key** | `port:aiTalkServer`, `port:aiTalkAddress`, `port:aiTalkModel`, `port:aiTalkKey` | `OpenRouter`, the rest empty | Who answers: OpenRouter, OpenAI, Ollama, LM Studio, or an address of your own that speaks the chat-completions form. The key is kept on this computer only. An AI on this computer must let the game's page in: `OLLAMA_ORIGINS=dagger://*` for Ollama with the desktop app (`https://appassets.androidplatform.net` with the Android app), the CORS switch in LM Studio's server settings. |
 
 ---
 
@@ -156,6 +158,7 @@ See [Combat Balance & Difficulty](/balance/) for full formulas, preset tables, a
 | :--- | :--- | :---: | :--- |
 | **Status bars display** | `port:hudVitalsMode` (`hudVitalsMode`) | `Percentage` | 3-tier selector (`Percentage` \| `Current / Max` \| `Combo`) for Health, Magicka, and Fatigue on the enhanced HUD. |
 | **HUD Clock** | `feat:dff-hud-clock` (`dffHudClock`) | `On` | Shows a compact in-game time readout with a day/night icon on the HUD, full Tamriel date tooltip on free-cursor hover, and drag repositioning in HUD Layout (`Alt+U`). |
+| **Noise meter** | `feat:dff-noise-meter` (`dffNoiseMeter`) | `On` | A small wave beside the compass: flat while you stand still, tall while you run, fight, cast or land. Orange while you move at more than half speed, when enemies roll to notice you every minute instead of every other. Movable in HUD Layout (`Alt+U`). |
 | **Enemy Effect Icons** | `feat:dff-foe-effect-icons` (`dffFoeEffectIcons`) | `On` | Shows active spell, bleed, poison, stagger, and boss status icons with hover tooltips beneath the target enemy health bar. |
 | **Hotbar bars** | `feat:dff-hotbar-bars` (`hotbarBars`) | `2 bars` | 4-tier selector (`1 bar` \| `2 bars` \| `3 bars` \| `4 bars`). Controls how many 10-slot hotbars are available (switch with `CapsLock` or `-` / `=`). |
 | **Multi-hotbar layout** | `feat:dff-hotbar-layout` (`hotbarLayout`) | `2 rows stacked` | 2-tier selector (`2 rows stacked` \| `1 row (paged)`). Shows two hotbars stacked above vitals or one active bar with page tabs. |

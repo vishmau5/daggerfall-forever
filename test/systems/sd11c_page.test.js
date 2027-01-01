@@ -155,7 +155,7 @@ test('SD11c THE CAST-OUT CLOSES THE WINDOW (L1 F1): the Hollow\'s end casts out 
   const ctx = { overlayWindow: () => rest, deathUp: () => false, destroy() { log.push('destroyed'); }, camps: { packOwnFires: () => 0 } };
   const env = {
     ctx, playerEntity, unleveledLootPreTransition: () => {}, returnLanding: () => ({ pos: [0, 0, 0], normal: [0, 0, 1] }), dungeonPose: () => null,
-    host: {}, teardownDungeonQuestFlats: () => {}, say: () => {}, CAMP_TEXT: {}, destroyWorldPlaque: () => {},
+    host: {}, teardownDungeonQuestFlats: () => {}, say: () => {}, CAMP_TEXT: {}, destroyWorldPlaque: () => {}, closeUnitInspect: () => {}, exitTacticalPause: () => {}, clearAllCorpses: () => {}, isApotheosisOrrery: () => false, resetTacticalConsume: () => {}, resetTacticalCast: () => {},   // PIN MOVED: the unit card shuts at the door
     rrDouseOnDungeonExit: () => null, isDayFromMinutes: () => true, skyMinutes: () => 0, townTalk: null, ActionTextBox: class {}, expandItemMacro: () => '', USE_TEXT: {},
     mwViewTransition: () => {}, immersiveFootsteps: { onTransitionExterior() {} }, betterAmbience: { onTransition() {} }, questBridge: null, npcSession: null,
     player: { spawn() {}, collider: null, eyeAt: () => [0, 0, 0] }, baseCollider: () => ({ heightAt: () => 0 }), repositionFeetY: (h, y) => y, dungeonExitFeet: (c, l) => l.pos[1], cam: {},
@@ -621,7 +621,7 @@ test('SD11c A DEATH IN THE HOUR IS THE HOUR\'S, AND THE FLOOR\'S LAST WORDS GO T
   const go = w.indexOf('Promise.resolve().then(async () => {', at);
   const out = w.indexOf('if (mode !== \'exterior\') modes?.forceExitToExterior();', go);
   assert.ok(at > 0 && go > at && out > go, 'read before the exit');
-  assert.match(w.slice(out, out + 4000), /if \(diedInHour\) \{ gateVeil\?\.flash\('hourCast'\); kind = 'hour'; \}[^\n]*\n\s*townTalk\.showOverlay\(new ActionTextBox\(\[respawnFlavorText\(kind\), deathPenaltyText\(goldLost\), took\?\.line\]\.filter\(Boolean\)\)\);/);
+  assert.match(w.slice(out, out + 4000), /if \(diedInHour\) \{ gateVeil\?\.flash\('hourCast'\); kind = 'hour'; \}[^\n]*\n(?:[^\n]*\n){1,16}?\s*townTalk\.showOverlay\([^\n]*new ActionTextBox\(\[respawnFlavorText\(kind\), deathPenaltyText\(goldLost\), timeLine, took\?\.line\]\.filter\(Boolean\)\)\);/);
   assert.equal(respawnFlavorText('hour', () => 0), SD_REALM_TEXT.died, 'the Hour\'s own kind of waking');
   assert.equal(respawnFlavorText('hour', () => 0.999), SD_REALM_TEXT.died);
   // the Hour's pool's voice, from its own text

@@ -18,6 +18,7 @@ import { portraitRenderer } from '../render/portraitRenderer.js';
 import { EQUIP_SLOTS, equipTableOf } from '../systems/equip.js';
 import { drawnPiece } from '../net/appearanceLaw.js'; // APPEARANCES: a worn helm's look
 import { getPref } from '../systems/uiPrefs.js';
+import { lookFace, lookKey } from './bodyLook.js';
 
 /** The shape a door that draws a head at its record's own size draws it at (the party's plate, the family's and the
  *  succession's cards, the escorts' column): the widest of FACE##I0.CIF's heads is 31 x 32 (ui/partyPanel.js
@@ -52,7 +53,8 @@ export function playerHeadKey(entity) {
   const stamp = headDataStamp();
   if (!stamp) return '0';
   const helm = drawnPiece(entity?.equip ? (equipTableOf(entity)?.[EQUIP_SLOTS.Head] ?? null) : null); // APPEARANCES: the helm as it is drawn - a look worn over it is a new face
-  return `${stamp}|${helm ? `${helm.templateIndex}/${helm.material ?? 0}/${getPref('mwSteelHelm')}/${getPref('mwBeastHelm')}` : '-'}`;
+  const look = lookKey(entity?.bodyLook); // BODY-LOOK: the head and hair they chose
+  return `${stamp}|${helm ? `${helm.templateIndex}/${helm.material ?? 0}/${getPref('mwSteelHelm')}/${getPref('mwBeastHelm')}` : '-'}${look ? `|${look}` : ''}`;
 }
 
 /** The data gate the player's face reads - the same count the player's body stands on. */
@@ -67,7 +69,7 @@ async function dataAttached() {
  *  the transformed wereboar keeps Daggerfall's picture, as its body does (Morrowind has no wereboar). An identity alone (a
  *  save's envelope, a chargen portrait) is its bare face. A player's face wears the port's own heads where the race has
  *  them, as the player's body does (MW-HEADS2); `npc` - a portrait's face that is an NPC's (an escort) - the data's.
- *  @param {{ race?: string, gender?: string, faceIndex?: number, equip?: any, npc?: boolean }} who  Daggerfall's race key ('DarkElf'), 'female'/'male'
+ *  @param {{ race?: string, gender?: string, faceIndex?: number, bodyLook?: any, equip?: any, npc?: boolean }} who  Daggerfall's race key ('DarkElf'), 'female'/'male'
  *  @param {{ px?: number, ph?: number, renderer?: any }} [opts] */
 export async function playerHeadImage(who, { px = 128, ph = px, renderer = portraitRenderer() } = {}) {
   if (!who || !renderer || !(await dataAttached())) return null;
@@ -87,6 +89,7 @@ export async function playerHeadImage(who, { px = 128, ph = px, renderer = portr
       race: o.race,
       female: o.female,
       faceIndex: o.faceIndex,
+      npcFace: o.npcFace,
       armor: o.armor,
       vampire: o.vampire,
       werewolf: o.werewolf,
@@ -100,6 +103,7 @@ export async function playerHeadImage(who, { px = 128, ph = px, renderer = portr
     renderer,
     race: mwRaceId(who.race ?? 'Breton'),
     female: who.gender === 'female',
+    npcFace: lookFace(who.bodyLook), // BODY-LOOK: the head and hair being chosen
     faceIndex: Number.isInteger(who.faceIndex) ? who.faceIndex : 0,
     ownHeads: !who.npc,
     px,

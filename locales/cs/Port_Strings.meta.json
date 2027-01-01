@@ -5000,8 +5000,8 @@
   "by": "claude-in-session"
  },
  "apotheosis.aurbis.previewLacks": {
-  "en": "007624d3bd3a",
-  "tr": "bfd7c05ab767",
+  "en": "44b8508ccdcd",
+  "tr": "06917a81a379",
   "by": "claude-in-session"
  },
  "apotheosis.aurbis.previewOk": {
@@ -6845,8 +6845,8 @@
   "by": "claude-in-session"
  },
  "apotheosis.lock.inMantellanCrux": {
-  "en": "5d3ef98edbb8",
-  "tr": "6a6a651b0b3b",
+  "en": "471a033d25f4",
+  "tr": "cb4ed15a7963",
   "by": "claude-in-session"
  },
  "apotheosis.lock.mantellaChosen": {
@@ -7070,8 +7070,8 @@
   "by": "claude-in-session"
  },
  "apotheosis.overview.trackerHidden": {
-  "en": "58ed91cc2483",
-  "tr": "d990c0dfe3fb",
+  "en": "2bb0a98dba6c",
+  "tr": "e79f7e9a7a3a",
   "by": "claude-in-session"
  },
  "apotheosis.pantheon.actAlly": {
@@ -7580,8 +7580,8 @@
   "by": "human"
  },
  "apotheosis.quest.completedNotice": {
-  "en": "e797eaade391",
-  "tr": "acae53e74414",
+  "en": "27ed2ad6211d",
+  "tr": "c4440ac50368",
   "by": "claude-in-session"
  },
  "apotheosis.quest.log.artifacts": {
@@ -13595,8 +13595,8 @@
   "by": "claude-in-session"
  },
  "codex.setHint.starspun": {
-  "en": "53f16240bdbf",
-  "tr": "dad54f11c260",
+  "en": "66ca6932b49d",
+  "tr": "fd7065f4649d",
   "by": "claude-in-session"
  },
  "codex.setHint.thieftaker": {
@@ -18700,8 +18700,8 @@
   "by": "human"
  },
  "features.mwItemIcons.note": {
-  "en": "d77f230c301c",
-  "tr": "d77f230c301c",
+  "en": "9cc6f9a36822",
+  "tr": "c1bc4d68a451",
   "by": "claude-in-session"
  },
  "features.mwItemIcons.title": {
@@ -18870,8 +18870,8 @@
   "by": "claude-in-session"
  },
  "features.offlineHousing.note": {
-  "en": "92399607463a",
-  "tr": "d1c2b4deaf79",
+  "en": "c6665446303f",
+  "tr": "e7642ec7d4fb",
   "by": "claude-in-session"
  },
  "features.offlineHousing.title": {
@@ -18890,8 +18890,8 @@
   "by": "claude-in-session"
  },
  "features.offlineRespawn.note": {
-  "en": "2dbd116cb9a7",
-  "tr": "dd6e5f11ed44",
+  "en": "7040dba87012",
+  "tr": "dacb6fa6292a",
   "by": "claude-in-session"
  },
  "features.offlineRespawn.title": {
@@ -27190,8 +27190,8 @@
   "by": "human"
  },
  "living.event.joinedWatch": {
-  "en": "2fdf839030d4",
-  "tr": "2fdf839030d4",
+  "en": "2f366bc2fa48",
+  "tr": "f07a4806a189",
   "by": "claude-in-session"
  },
  "living.event.neutral": {
@@ -27275,8 +27275,8 @@
   "by": "human"
  },
  "living.naval.choiceNeutral": {
-  "en": "197a6044ab43",
-  "tr": "197a6044ab43",
+  "en": "c6def9b2a58c",
+  "tr": "4317b7b8e95a",
   "by": "claude-in-session"
  },
  "living.naval.choicePirates": {
@@ -27845,8 +27845,8 @@
   "by": "claude-in-session"
  },
  "living.roadAdv.traveling": {
-  "en": "d9f2bda5f62b",
-  "tr": "d9f2bda5f62b",
+  "en": "b0478be2408b",
+  "tr": "95071013e962",
   "by": "claude-in-session"
  },
  "living.roadIntel.hudAria": {
@@ -30895,8 +30895,8 @@
   "by": "claude-in-session"
  },
  "menu.brand.alt": {
-  "en": "741cf928f50b",
-  "tr": "741cf928f50b",
+  "en": "5d99843eccad",
+  "tr": "5d99843eccad",
   "by": "claude-in-session"
  },
  "menu.chat.colours": {
@@ -31335,8 +31335,8 @@
   "by": "claude-in-session"
  },
  "menu.home.homeAria": {
-  "en": "4d2657442e71",
-  "tr": "c9d7a46dfce6",
+  "en": "0c2bb983547b",
+  "tr": "f668fa8eb376",
   "by": "claude-in-session"
  },
  "menu.home.mainServers": {
@@ -31565,8 +31565,8 @@
   "by": "human"
  },
  "menu.intro.aria": {
-  "en": "a3245bb450a0",
-  "tr": "50bc5858fe86",
+  "en": "1c4e0bf3b779",
+  "tr": "807a21c33092",
   "by": "claude-in-session"
  },
  "menu.intro.begin": {
@@ -32780,8 +32780,8 @@
   "by": "claude-in-session"
  },
  "menu.realm.familyRow": {
-  "en": "5e293ce32dbd",
-  "tr": "e8ccb5cd30d6",
+  "en": "7a957b3ed310",
+  "tr": "c62f86ee631e",
   "by": "claude-in-session"
  },
  "menu.realm.familyUnnamed": {
@@ -33040,8 +33040,8 @@
   "by": "claude-in-session"
  },
  "menu.settings.preset.note": {
-  "en": "0c4c08544bbb",
-  "tr": "0c4c08544bbb",
+  "en": "73f1658acad4",
+  "tr": "4fa88ce513ef",
   "by": "claude-in-session"
  },
  "menu.settings.preset.ultra": {
@@ -43610,13 +43610,13 @@
   "by": "claude-in-session"
  },
  "prof.page.how.miningGround": {
-  "en": "09e5de515a92",
-  "tr": "0cb3efc76bbc",
+  "en": "45c04075e435",
+  "tr": "86e7e75737f2",
   "by": "claude-in-session"
  },
  "prof.page.how.miningSurveyor": {
-  "en": "b17579406f62",
-  "tr": "984baf64cfb5",
+  "en": "31fe29d328c2",
+  "tr": "c797d5b11d92",
   "by": "claude-in-session"
  },
  "prof.page.how.outfitting": {
@@ -44440,8 +44440,8 @@
   "by": "claude-in-session"
  },
  "prof.page.unlocks.fishing1": {
-  "en": "5eea4f9ab418",
-  "tr": "38cf397f0eea",
+  "en": "682d7b305b14",
+  "tr": "ad3aee31d8bc",
   "by": "claude-in-session"
  },
  "prof.page.unlocks.herbalism1": {
@@ -47395,8 +47395,8 @@
   "by": "claude-in-session"
  },
  "report.build.name": {
-  "en": "741cf928f50b",
-  "tr": "741cf928f50b",
+  "en": "5d99843eccad",
+  "tr": "5d99843eccad",
   "by": "claude-in-session"
  },
  "report.build.unknown": {
@@ -47405,8 +47405,8 @@
   "by": "claude-in-session"
  },
  "report.build.update": {
-  "en": "2c08b8ff7629",
-  "tr": "2c08b8ff7629",
+  "en": "cf050d86ff07",
+  "tr": "cf050d86ff07",
   "by": "claude-in-session"
  },
  "report.closedAs": {
@@ -55470,12 +55470,12 @@
   "by": "claude-in-session"
  },
  "wild.map.door": {
-  "en": "0aa5eacfacec",
+  "en": "46f97a21af87",
   "tr": "96576385af08",
   "by": "claude-in-session"
  },
  "wild.map.doorOffline": {
-  "en": "0aa5eacfacec",
+  "en": "d53b777a6cbf",
   "tr": "0da3a8fcd763",
   "by": "claude-in-session"
  },

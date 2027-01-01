@@ -176,6 +176,8 @@ function restoreFatiguePoints(entity, points, full = false) {
 export function effectiveMagicResist(entity) {
   if (!entity) return 0;
   if (savingChance(4, EFFECT_FLAGS.Magic, entity).immune) return 100;
+  // a class immune to magic: savingChance adds its immunity to a save now, and answers `immune` for the whole-harm kinds alone
+  if (entity.career && careerTolerance(entity.career, EFFECT_FLAGS.Magic) === 'Immune') return 100;
   let mr = (entity._mods?.resist?.magic ?? 0) + elementalResistanceChance(entity, 4);
   const rt = entity.raceTemplate ?? effectiveRaceTemplate(entity) ?? raceById(entity.raceId) ?? raceByKey(entity.race) ?? null;
   if (rt && ((rt.resistanceFlags ?? 0) & EFFECT_FLAGS.Magic)) mr += 30;

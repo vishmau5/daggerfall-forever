@@ -217,7 +217,7 @@ test('ET1 panel: a bottom rectangle over the world, the pixel frame, no art, and
   const src = read('src/ui/enhanced/enhancedTalk.js');
   // paint and bones: the imports are the style and the portrait pixels, nothing that reads ARENA2
   const imports = [...src.matchAll(/^import .* from '([^']+)';/gm)].map((m) => m[1]).sort();
-  assert.deepEqual(imports, ['../native/nativeTalk.js', './enhancedOverlays.js', './enhancedStyle.js'], 'the style, the portrait pixels, and OT1\'s outside-tap helper');
+  assert.deepEqual(imports, ['../../systems/textManager.js', '../native/nativeTalk.js', './enhancedOverlays.js', './enhancedStyle.js'], 'the style, the portrait pixels, and OT1\'s outside-tap helper - PIN MOVED: and the typed line\'s words (systems/aiTalk/)');
   assert.match(src, /import \{ npcPortraitPixels, npcPortraitKey \} from '\.\.\/native\/nativeTalk\.js';/);
   assert.doesNotMatch(src, /_pickIndex|_setListboxTopics|_openFlat|_setTone|_close\(/, 'the panel presses named buttons; it reaches no private arm');
   for (const name of ['tonePolite', 'toneNormal', 'toneBlunt', 'goodbye', 'tellMeAbout', 'whereIs', 'okay', 'logbook', 'categoryLocation']) {

@@ -12,6 +12,7 @@
 // mid-flight Move-door tween fields (Ledger C) and cross-location
 // travel-on-load. Versioned envelope; a mismatch refuses loudly.
 
+import { cleanLook } from '../../characters/bodyLook.js';
 import { readBankCabinLink } from '../../net/boatIdentity.js';
 import { clampLegalReputations } from '../court.js';   // AUDIT 23 (C4)
 import { releaseCapLatch } from '../levelCap.js';   // AUDIT FB1026d C1: a level a save owes past the cap let go at the load
@@ -172,6 +173,7 @@ export const QUICKSAVE_KEY = 'dagger.quicksave';   // the retired single-key qui
 
 const ENTITY_FIELDS = [
   'name', 'gender', 'race', 'raceId', 'faceIndex',   // S3c/U9: the identity rides the save
+  'bodyLook',   // BODY-LOOK: and the head, hair, height and build they chose
   'characterId',   // CHARID1: and the id that IS the identity - minted at chargen, adopted onto a legacy character at its load
   'careerIndex', 'level', 'reflexes',
   'health', 'maxHealth', 'magicka', 'maxMagicka', 'fatigue',
@@ -1112,6 +1114,7 @@ export function restorePlayer(entity, snap, spellsByIndex = null, { dryRun = fal
   entity.isHooded = false;
   entity.phylacteryAnchor = null;
   for (const k of ENTITY_FIELDS) entity[k] = snap[k];
+  entity.bodyLook = cleanLook(snap.bodyLook);   // BODY-LOOK: null on a save from before it, and never a size out of bounds
   if (snap.NecroGrimoireRead || snap.necroGrimoireRead) {
     entity.NecroGrimoireRead = true;
     entity.necroGrimoireRead = true;

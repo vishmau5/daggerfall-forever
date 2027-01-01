@@ -2961,7 +2961,7 @@ codex.setHint.oath,"Jatuh di Benteng Manusia, Kastil Runtuh, dan kesatria (Lv 12
 codex.setHint.orcsbane,"Jatuh di Benteng Orc dan Orc elit (Lv 12+)."
 codex.setHint.panoply,"Jatuh di Gua Vulkanik, Kuil Ternoda, atau dibeli dengan Bara di Pialang Coven."
 codex.setHint.ruhn,"Jatuh di Gua Vulkanik, Kuil Ternoda, serta dari Daedra atau mayat hidup tinggi (Lv 12+)."
-codex.setHint.starspun,"Jatuh di Coven Penyihir atau ditenun dari Kaca Bintang di Pialang Coven (Lv 12+)."
+codex.setHint.starspun,"Jatuh dari Bintang Jatuh, di Coven Penyihir, atau ditenun dari Kaca Bintang di Pialang Coven (Lv 12+)."
 codex.setHint.thieftaker,"Jatuh di Penjara, Benteng Barbar, serta pencuri atau pembunuh (Lv 12+)."
 codex.setHint.wyrd,"Jatuh di Coven Penyihir atau ditenun dari Kaca Bintang di Pialang Coven (Lv 12+)."
 coll.acct.busy,"Menanyakan akunmu…"
@@ -4447,11 +4447,11 @@ features.npcMarks.note,"Dengan ""Morrowind People"" aktif, ikon kecil melayang d
 features.npcMarks.title,"Tanda di Atas Orang Morrowind"
 features.offlineFirmament.note,"Mengaktifkan pohon pasif rasi bintang Firmamen dan kemajuan Renown saat bermain offline."
 features.offlineFirmament.title,"Firmamen (Offline)"
-features.offlineHousing.note,"Beli dan jual rumah di pintu depan di semua kota dan dusun, seperti di Daggerfall Ultimate (keluarga Project Legacy juga tinggal di dalamnya). Nonaktif memulihkan perumahan bank klasik."
+features.offlineHousing.note,"Beli dan jual rumah di pintu depan di semua kota dan dusun, seperti di Daggerfall Ultimate. Nonaktif memulihkan perumahan bank klasik."
 features.offlineHousing.title,"Perumahan Pemain (Offline)"
 features.offlineProfessions.note,"Mengaktifkan titik pengumpulan sumber daya (penambangan, herba, penebangan, berburu, memancing) dan profesi kerajinan secara offline."
 features.offlineProfessions.title,"Profesi & Pengumpulan (Offline)"
-features.offlineRespawn.note,"Saat Anda mati dalam mode pemain tunggal, Anda akan bangun di tempat aman terdekat (kuil, kota, kuburan, atau pintu masuk ruang bawah tanah) dengan setengah kesehatan dan kehilangan sepersepuluh emas, alih-alih mengakhiri permainan."
+features.offlineRespawn.note,"Saat Anda mati dalam mode pemain tunggal, Anda akan bangun di tempat aman terdekat dengan setengah kesehatan dan kehilangan sepersepuluh emas, alih-alih mengakhiri permainan."
 features.offlineRespawn.title,"Kebangkitan Bergaya Online"
 features.offlineStarfall.frequent,"Frequent"
 features.offlineStarfall.normal,"Normal"
@@ -6149,7 +6149,7 @@ living.event.EVT_WITCH_HUNT_SIEGE.name,"Inquisition Siege of Witch Coven"
 living.event.joinedF1,"You sided with [{f1}]! Defend the order!"
 living.event.joinedF2,"You sided with [{f2}]! Overthrow the guards!"
 living.event.joinedRebels,"You joined the Insurgents! Overthrow the guards!"
-living.event.joinedWatch,"You joined the City Watch! Defend the town against the rebels!"
+living.event.joinedWatch,Kamu bergabung dengan Penjaga Kota! Pertahankan kota dari para pemberontak!
 living.event.neutral,"You chose not to intervene. The skirmish runs its course."
 living.event.peaceResolved,"Perselisihan antara [{f1}] dan [{f2}] diselesaikan secara damai. Kedua belah pihak mundur."
 living.event.resolvedHeader,"PERISTIWA SELESAI: {name}"
@@ -6245,7 +6245,7 @@ living.merchant.buy,"[Beli] Periksa barang dagangan & beli persediaan"
 living.merchant.sell,"[Jual] Jual jarahan demi koin emas"
 living.naval.battleNotice,"A naval skirmish rages between patrol ships and pirates!"
 living.naval.choiceLaw,"Bela armada Kerajaan! (+Reputasi daerah, lawan bajak laut)"
-living.naval.choiceNeutral,"Remain neutral and observe."
+living.naval.choiceNeutral,Tetap netral dan amati. (Tanpa campur tangan)
 living.naval.choicePirates,"Bergabung dengan bajak laut! (+Sekutu bajak laut, -Reputasi daerah)"
 living.naval.scavenged,"You salvage {gold}g worth of floating cargo from the naval wreckage."
 living.nemesis.approach,"A grim hunter confronts you, holding a contract with your name."
@@ -6362,7 +6362,7 @@ living.roadAdv.replaceConfirm,"Konfirmasi: ganti {oldName} dengan {newName} ({da
 living.roadAdv.replaceWarn,"Rekan aktif {oldName} (tersisa {hours}j) akan diberhentikan tanpa pengembalian."
 living.roadAdv.skirmish,"{name} wipes blood from their blade: ""Well met! These beasts nearly had the drop on me!"""
 living.roadAdv.spoils,"{name} guards a heavy chest of dungeon spoils: ""Cleared the crypt ahead. A profitable day for bold steel!"""
-living.roadAdv.traveling,"{name} nods along the highway: ""Bound for the next delve. Keep your steel sharp on these roads."""
+living.roadAdv.traveling,"{name} mengangguk di jalan raya: ""Menuju ruang bawah tanah berikutnya. Jaga bajamu tetap tajam di jalan-jalan ini."""
 living.roadIntel.hudAria,"Info Jalan ({left}): kurangi separuh risiko penyergapan, +15 Mengendap."
 living.roadIntel.hudAriaRegion,"Info Jalan ({region}, {left}): kurangi separuh risiko penyergapan, +15 Mengendap."
 living.roadIntel.hudFoot,"Tersisa {left}"
@@ -7367,7 +7367,7 @@ menu.realm.families,"Keluarga tanpa karakter hidup: {n, number}"
 menu.realm.familiesHide,"Sembunyikan"
 menu.realm.familiesShow,"Tampilkan"
 menu.realm.familyRemoved,"Keluarga {name} sudah dihapus."
-menu.realm.familyRow,"Keluarga {name} ({model, select, bloodline {Bloodline} other {Enduring}})"
+menu.realm.familyRow,"Keluarga {name} ({model, select, bloodline {Garis Darah} dynasty {Dinasti} other {Abadi}})"
 menu.realm.familyUnnamed,"Tanpa nama"
 menu.realm.heading,"Karakter daringmu"
 menu.realm.neverSaved,"Belum pernah disimpan"
@@ -13844,3 +13844,58 @@ foeFx.elemFreeze.name,Membeku
 foeFx.elemFreeze.desc,"Gerak dan serangan melambat, menguras stamina tiap ronde."
 foeFx.elemShock.name,Tersengat
 foeFx.elemShock.desc,Perapalan terganggu (-35% kecepatan) dan menguras magicka tiap ronde.
+features.dffWorldFigures.title,Tokoh sejarah
+features.dffWorldFigures.note,"Orang-orang dengan nama, keluarga, dan ingatan panjang hidup, menikah, bertarung, dan mati di seluruh dunia, memburu mahakaryanya yang hilang, dan dapat ditemui di kota. Memerlukan Sejarah dunia. Hanya untuk pemain tunggal."
+dff.ws.knight,kesatria
+dff.ws.seeker,pemburu harta
+dff.ws.healer,penyembuh
+dff.ws.trader,pedagang
+dff.ws.scholar,cendekiawan
+dff.ws.outlaw,buronan
+dff.an.t.fgdied,Kematian {who}
+dff.an.x.fgdied,{who} dari {town} meninggal pada usia {n} tahun.
+dff.an.t.fgduel,{by} membunuh {who}
+dff.an.x.fgduel,{by} dan {who} saling menghunus senjata di dekat {town}. {who} tidak bangkit lagi.
+dff.an.t.fgwed,Pernikahan {who} dan {by}
+dff.an.x.fgwed,{who} dan {by} menikah di {town}.
+dff.an.t.fgfound,{who} menemukan {work}
+dff.an.x.fgfound,{who} dari {town} menggali {work} dari dalam tanah dan kini membawanya.
+dff.ws.siege,Sepasukan tentara berdiri di depan {town}.
+dff.ws.thriving,{town} sedang makmur.
+dff.ws.here,Di kota hari ini: {who}.
+dff.ws.word,"Aku {who}, {role}, dari {town}."
+dff.ws.held,{who} membawa {work}.
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,Anak dari {who}.
+dff.ws.wedTo,Menikah dengan {who}.
+dff.ws.nowAt,Kini di {town}.
+dff.ws.onRoad,Di suatu tempat di perjalanan.
+dff.ws.span,Dikenang: {n} tahun
+features.dffNoiseMeter.title,Pengukur suara
+features.dffNoiseMeter.note,Gelombang kecil di samping kompas menunjukkan seberapa berisik kamu. Warnanya menjadi jingga saat kamu bergerak cukup cepat sehingga musuh lebih mudah menyadarimu.
+features.dffAiTalk.title,Bicara dengan kata-katamu sendiri (AI)
+features.dffAiTalk.note,"Ketik kepada warga kota, dan AI menjawab dengan suara mereka. Memerlukan layanan daring dan kuncimu sendiri, atau AI di komputer ini. Yang kamu ketik dikirim ke layanan itu."
+talk.ai.setup,"Pilih dulu layanan AI, modelnya, dan kuncimu di Opsi."
+talk.ai.local,Dijawab oleh AI di komputer ini.
+talk.ai.goes,Yang kamu ketik dikirim ke {host}.
+talk.ai.failed,Tidak ada jawaban dari AI ({why}). Kamu masih bisa bertanya tentang topik yang ada.
+talk.ai.say,Katakan sesuatu…
+talk.ai.send,Katakan
+talk.ai.wait,{name} sedang berpikir…
+menu.aiTalk.local,"{app}, di komputer ini"
+menu.aiTalk.server,Layanan AI
+menu.aiTalk.serverNote,Siapa yang menjawab. Yang ada di komputer ini tidak mengirim apa pun keluar.
+menu.aiTalk.own,Alamat lain
+menu.aiTalk.address,Alamat layanan
+menu.aiTalk.model,Model AI
+menu.aiTalk.modelNote,"Nama model, persis seperti yang ditulis layanan."
+menu.aiTalk.key,Kuncimu
+menu.aiTalk.keyNote,"Disimpan hanya di komputer ini, tidak pernah di simpanan atau log. AI di komputer ini tidak membutuhkannya."
+look.portrait,Seperti potret
+look.needs,"Dengan berkas Morrowind ditambahkan di Opsi, kamu juga bisa memilih kepala dan rambut untuk tubuh 3D-mu."
+look.height,Tinggi
+look.build,Perawakan
+look.head,Kepala
+look.hair,Rambut
+look.title,Penampilanmu
+look.done,Selesai

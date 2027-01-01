@@ -2961,7 +2961,7 @@ codex.setHint.oath,"Valt in Mensenvesten, Ruïnekastelen en van ridders (Niv. 12
 codex.setHint.orcsbane,"Valt in Orkvestingen en van elite-orks (Niv. 12+)."
 codex.setHint.panoply,"Valt in Vulkaangrotten, Ontwijde Tempels of te koop voor Sintels bij kringen."
 codex.setHint.ruhn,"Valt in Vulkaangrotten, Ontwijde Tempels en van Daedra of hoge ondoden (Niv. 12+)."
-codex.setHint.starspun,"Valt in Heksenkringen of geweven uit Sterrenvalglas bij Zegelmakelaars (Niv. 12+)."
+codex.setHint.starspun,"Valt uit gevallen sterren, in Heksenkringen of wordt geweven uit Sterrenvalglas bij Zegelmakelaars (Niv. 12+)."
 codex.setHint.thieftaker,"Valt in Gevangenissen, Barbaarvesten en van dieven of sluipmoordenaars (Niv. 12+)."
 codex.setHint.wyrd,"Valt in Heksenkringen of geweven uit Sterrenvalglas bij Zegelmakelaars (Niv. 12+)."
 coll.acct.busy,"Je account wordt bevraagd…"
@@ -4447,11 +4447,11 @@ features.npcMarks.note,"Met „Morrowind People” aan zweeft er een klein picto
 features.npcMarks.title,"Markeringen boven Morrowind-mensen"
 features.offlineFirmament.note,"Schakelt de passieve sterrenbeeldboom van het Firmament en de voortgang van Faam in tijdens offline spelen."
 features.offlineFirmament.title,"Firmament (Offline)"
-features.offlineHousing.note,"Koop en verkoop huizen aan de voordeur in alle steden en dorpen, net als in Daggerfall Ultimate (families van Project Legacy wonen er ook in). Uit herstelt de klassieke huisaankoop via de bank."
+features.offlineHousing.note,"Koop en verkoop huizen aan de voordeur in alle steden en dorpen, net als in Daggerfall Ultimate. Uit herstelt de klassieke huisaankoop via de bank."
 features.offlineHousing.title,"Spelerswoningen (Offline)"
 features.offlineProfessions.note,"Schakelt verzamelpunten (mijnbouw, kruiden, houthakken, jagen, vissen) en ambachten offline in."
 features.offlineProfessions.title,"Beroepen en verzamelen (Offline)"
-features.offlineRespawn.note,"Als je sterft in singleplayer, ontwaak je op de dichtstbijzijnde veilige plek (tempel, stad, begraafplaats of kerkeringang) met de helft van je gezondheid en verlies je een tiende van je goud, in plaats van dat het spel eindigt."
+features.offlineRespawn.note,"Als je sterft in singleplayer, ontwaak je op de dichtstbijzijnde veilige plek met de helft van je gezondheid en verlies je een tiende van je goud, in plaats van dat het spel eindigt."
 features.offlineRespawn.title,"Wedergeboorte in online-stijl"
 features.offlineStarfall.frequent,"Frequent"
 features.offlineStarfall.normal,"Normal"
@@ -6149,7 +6149,7 @@ living.event.EVT_WITCH_HUNT_SIEGE.name,"Inquisition Siege of Witch Coven"
 living.event.joinedF1,"You sided with [{f1}]! Defend the order!"
 living.event.joinedF2,"You sided with [{f2}]! Overthrow the guards!"
 living.event.joinedRebels,"You joined the Insurgents! Overthrow the guards!"
-living.event.joinedWatch,"You joined the City Watch! Defend the town against the rebels!"
+living.event.joinedWatch,Je hebt je bij de stadswacht aangesloten! Verdedig de stad tegen de rebellen!
 living.event.neutral,"You chose not to intervene. The skirmish runs its course."
 living.event.peaceResolved,"Het geschil tussen [{f1}] en [{f2}] is vreedzaam opgelost. Beide partijen leggen de wapens neer."
 living.event.resolvedHeader,"EVENEMENT VOLTOOID: {name}"
@@ -6245,7 +6245,7 @@ living.merchant.buy,"[Kopen] Bekijk waren & koop voorraden"
 living.merchant.sell,"[Verkopen] Verkoop buit voor goud"
 living.naval.battleNotice,"A naval skirmish rages between patrol ships and pirates!"
 living.naval.choiceLaw,"Kies de kant van de Kroonvloot! (+Regionale reputatie, vecht tegen piraten)"
-living.naval.choiceNeutral,"Remain neutral and observe."
+living.naval.choiceNeutral,Blijf neutraal en kijk toe. (Niet ingrijpen)
 living.naval.choicePirates,"Sluit je aan bij de piraten! (+Piraat-bondgenoot, -Regionale reputatie)"
 living.naval.scavenged,"You salvage {gold}g worth of floating cargo from the naval wreckage."
 living.nemesis.approach,"A grim hunter confronts you, holding a contract with your name."
@@ -6362,7 +6362,7 @@ living.roadAdv.replaceConfirm,"Bevestig: vervang {oldName} door {newName} ({days
 living.roadAdv.replaceWarn,"Huidige metgezel {oldName} ({hours}u over) wordt zonder restitutie ontslagen."
 living.roadAdv.skirmish,"{name} wipes blood from their blade: ""Well met! These beasts nearly had the drop on me!"""
 living.roadAdv.spoils,"{name} guards a heavy chest of dungeon spoils: ""Cleared the crypt ahead. A profitable day for bold steel!"""
-living.roadAdv.traveling,"{name} nods along the highway: ""Bound for the next delve. Keep your steel sharp on these roads."""
+living.roadAdv.traveling,"{name} knikt je toe op de weg: ""Op weg naar de volgende kerker. Houd je staal scherp op deze wegen."""
 living.roadIntel.hudAria,"Weginfo ({left}): halveert hinderlaagrisico, +15 Sluipen tegen hinderlagen."
 living.roadIntel.hudAriaRegion,"Weginfo ({region}, {left}): halveert hinderlaagrisico, +15 Sluipen tegen hinderlagen."
 living.roadIntel.hudFoot,"{left} over"
@@ -7367,7 +7367,7 @@ menu.realm.families,"Families zonder levend personage: {n, number}"
 menu.realm.familiesHide,"Verbergen"
 menu.realm.familiesShow,"Tonen"
 menu.realm.familyRemoved,"De familie {name} is verwijderd."
-menu.realm.familyRow,"De familie {name} ({model, select, bloodline {Bloodline} other {Enduring}})"
+menu.realm.familyRow,"De familie {name} ({model, select, bloodline {Bloedlijn} dynasty {Dynastie} other {Blijvend}})"
 menu.realm.familyUnnamed,"Naamloos"
 menu.realm.heading,"Je online personages"
 menu.realm.neverSaved,"Nooit opgeslagen"
@@ -12027,7 +12027,7 @@ wild.legend.offline,"Een wilde en gevaarlijke provincie. Reis voorzichtig."
 wild.legend.travel,"No fast travel and no carriage reaches {zone} or runs inside it: walk or ride, on the Overworld map."
 wild.map.chipTipOffline,"{zone}: een wilde en gevaarlijke provincie."
 wild.map.door,"Open the {zone} map"
-wild.map.doorOffline,"Open de kaart van {zone}"
+wild.map.doorOffline,"Open de kaart van {zone}, met de vier ringen"
 wild.safe.chip,"Veilige zone"
 wild.safe.enter,"Je bent in de straten van een stad, een stadje of een dorp: een veilige zone. Andere spelers kunnen je hier niet aanvallen. Je kunt een schurk aanvallen."
 wild.safe.leave,"Je verlaat de veilige straten. Andere spelers kunnen je weer aanvallen."
@@ -13844,3 +13844,58 @@ foeFx.elemFreeze.name,Bevroren
 foeFx.elemFreeze.desc,"Vertraagde beweging en aanvallen, put elke ronde uithoudingsvermogen uit."
 foeFx.elemShock.name,Geschokt
 foeFx.elemShock.desc,Verstoord spreuken uitspreken (-35% snelheid) en put elke ronde magicka uit.
+features.dffWorldFigures.title,Historische figuren
+features.dffWorldFigures.note,"Mensen met een naam, een familie en een lang geheugen leven, trouwen, vechten en sterven overal ter wereld, zoeken naar haar verloren meesterwerken en zijn in de stad te ontmoeten. Vereist Wereldgeschiedenis. Alleen voor één speler."
+dff.ws.knight,ridder
+dff.ws.seeker,schatzoeker
+dff.ws.healer,genezer
+dff.ws.trader,handelaar
+dff.ws.scholar,geleerde
+dff.ws.outlaw,vogelvrije
+dff.an.t.fgdied,Dood van {who}
+dff.an.x.fgdied,{who} uit {town} stierf op de leeftijd van {n} jaar.
+dff.an.t.fgduel,{by} doodt {who}
+dff.an.x.fgduel,{by} en {who} trokken bij {town} het zwaard tegen elkaar. {who} stond niet meer op.
+dff.an.t.fgwed,Bruiloft van {who} en {by}
+dff.an.x.fgwed,{who} en {by} zijn in {town} getrouwd.
+dff.an.t.fgfound,{who} vindt {work}
+dff.an.x.fgfound,{who} uit {town} groef {work} op en draagt het nu bij zich.
+dff.ws.siege,Er staat een leger voor {town}.
+dff.ws.thriving,{town} bloeit.
+dff.ws.here,Vandaag in de stad: {who}.
+dff.ws.word,"Ik ben {who}, {role}, uit {town}."
+dff.ws.held,{who} draagt {work} bij zich.
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,Kind van {who}.
+dff.ws.wedTo,Getrouwd met {who}.
+dff.ws.nowAt,Nu in {town}.
+dff.ws.onRoad,Ergens onderweg.
+dff.ws.span,Herinnerd: {n} jaar
+features.dffNoiseMeter.title,Geluidsmeter
+features.dffNoiseMeter.note,Een kleine golf naast het kompas toont hoeveel lawaai je maakt. Hij wordt oranje als je zo snel beweegt dat vijanden je makkelijker opmerken.
+features.dffAiTalk.title,Praat in je eigen woorden (AI)
+features.dffAiTalk.note,"Typ tegen stadsbewoners en een AI antwoordt met hun stem. Vereist een onlinedienst en je eigen sleutel, of een AI op deze computer. Wat je typt gaat naar die dienst."
+talk.ai.setup,"Kies eerst bij Opties de AI-dienst, het model en je sleutel."
+talk.ai.local,De AI op deze computer antwoordt.
+talk.ai.goes,Wat je typt gaat naar {host}.
+talk.ai.failed,Er kwam geen antwoord van de AI ({why}). Je kunt nog steeds naar de onderwerpen vragen.
+talk.ai.say,Zeg iets…
+talk.ai.send,Zeg
+talk.ai.wait,{name} denkt na…
+menu.aiTalk.local,"{app}, op deze computer"
+menu.aiTalk.server,AI-dienst
+menu.aiTalk.serverNote,Wie antwoordt. Die op deze computer sturen niets naar buiten.
+menu.aiTalk.own,Ander adres
+menu.aiTalk.address,Adres van de dienst
+menu.aiTalk.model,AI-model
+menu.aiTalk.modelNote,"De naam van het model, precies zoals de dienst hem schrijft."
+menu.aiTalk.key,Je sleutel
+menu.aiTalk.keyNote,"Blijft alleen op deze computer, nooit in opgeslagen spellen of logboeken. Een AI op deze computer heeft er geen nodig."
+look.portrait,Zoals het portret
+look.needs,Met de bestanden van Morrowind toegevoegd bij Opties kun je ook een hoofd en haar voor je 3D-lichaam kiezen.
+look.height,Lengte
+look.build,Postuur
+look.head,Hoofd
+look.hair,Haar
+look.title,Je uiterlijk
+look.done,Klaar

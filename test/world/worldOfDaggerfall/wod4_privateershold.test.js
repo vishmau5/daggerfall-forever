@@ -141,8 +141,8 @@ test('WOD4: an unload takes the camp\'s foes; a rebuild the reference never make
   assert.match(w, /if \(collectLoose && p\.privateersHold\) \{ p\.privateersHold\.state\.gone = true; for \(const f of p\.privateersHold\.state\.foes\) exteriorFoes\.removeFoe\(f\); \}/, 'an unload takes the camp\'s foes');
   // PIN MOVED (IC-SWAP-BEHIND): the rebuild's carry is taken first - alone at the swap's mark (the view standing), never again
   // at its teardown (`carried`)
-  assert.match(w, /if \(!collectLoose && !carried && \(p\.wodSpawners \|\| p\.privateersHold\)\) carryWodSite\(p, key, \{ hold: p\.privateersHold\?\.state \?\? null \}\);[^\n]*\n\s*if \(carryOnly\) return;/, 'a rebuild carries the markers and the camp');
-  assert.match(w, /wodCarry\.set\(key, \{ spawners, hold, piles, life: p\.wodLife \}\);/);
+  assert.match(w, /if \(!collectLoose && !carried && \(p\.wodSpawners \|\| p\.frontierSpawners \|\| p\.privateersHold\)\) carryWodSite\(p, key, \{ hold: p\.privateersHold\?\.state \?\? null \}\);[^\n]*\n\s*if \(carryOnly\) return;/, 'a rebuild carries the markers and the camp');
+  assert.match(w, /wodCarry\.set\(key, \{ spawners, frontierSpawners, hold, piles, life: p\.wodLife \}\);/);
   assert.match(w, /const carried = wodCarry\.get\(key\) \?\? null;[^\n]*\n\s*wodCarry\.delete\(key\);/);
   assert.match(w, /state: \{ rolled: false, foes: \[\], gone: false \} \};[^\n]*\n/, 'a fresh roll...');
   assert.match(w, /if \(privateersHold && carried\.hold\) privateersHold\.state = carried\.hold;/, '...which a carried one replaces at publish (AUDIT BRANCH (WoD) m4)');
@@ -157,7 +157,7 @@ test('WOD4: the probe host stands the same camp in its fixed frame, lights it at
   assert.match(x, /collider\.addMesh\('world', cpu\.positions, cpu\.indices, matrix\);   \/\/ CreateDaggerfallMeshGameObject's MeshCollider/);
   assert.match(x, /flatGroups\.get\(k\)\.push\(centredBase\(\[origin\[12\] \+ hf\.pos\[0\], origin\[13\] \+ hf\.pos\[1\], origin\[14\] \+ hf\.pos\[2\]\], billboardSize\(t, hf\.record\)\)\);/);
   assert.match(x, /const lit = withPlayerLights\(holdSel \? holdSel\.data : lightsOn/);
-  assert.match(x, /holdSel \? wodLightColors\(lit\.length \/ 4, lit\.length \/ 4 - holdSel\.data\.length \/ 4, holdSel\.colors, CITY_LIGHT_COLOR_F32\) : null\);/);
+  assert.match(x, /holdSel \? wodLightColors\(lit\.length \/ 4, lit\.length \/ 4 - holdSel\.data\.length \/ 4, holdSel\.colors, CITY_LIGHT_COLOR_F32\) : null;/);
   assert.match(x, /if \(!lanternsOn\) return nearestLights\(holdLights, eye, renderer\.maxPointLights, _holdOnlyRanges, \(l\) => l\.color\);/, 'the fires by day, the lanterns only at night');
   assert.match(x, /tickHold\(\);   \/\/ WOD4[^\n]*\n\s*tickCityGates\(minute\);/);
   assert.match(x, /if \(holdRolled \|\| !holdBlocks\.length\) return;\n\s*holdRolled = true;/, 'once');

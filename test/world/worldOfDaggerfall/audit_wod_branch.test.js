@@ -245,7 +245,7 @@ test('AUDIT BRANCH (WoD) M2: a region heard before Awake waits for region 17; a 
   assert.deepEqual(w.session.regions, [17, 16], 'Awake\'s folder first, as the C# event cannot fire before Awake');
   assert.equal(w.prefabs.get('WOD_Rocks_Small_01'), null, 'a null text reads as a layout that failed');
   assert.ok(w.prefabs.get('WOD_Rocks_Small_02'), 'and the rest read');
-  assert.match(rd('src/world/worldOfDaggerfall/worldOfDaggerfall.js'), /out\.set\(baseName\(p\)\.replace\(\/\\\.txt\$\/, ''\), await load\(\)\.catch\(\(\) => null\)\);/, 'the browser source catches per file');
+  assert.match(rd('src/world/worldOfDaggerfall/worldOfDaggerfall.js'), /const \{ WOD_PREFAB_TEXTS \} = await import\('\.\/wodPrefabTexts\.js'\);[\s\S]{0,240}?\} catch \(e\) \{\n\s*console\.warn\([^\n]*\n\s*return new Map\(\);/, 'the browser source reads one bundled module now, and a failed one stands no layout (PIN MOVED)');
 });
 
 test('WOD6: a region whose pack failed is tried again off the chain and lands in its own place - the list built again in the order the events came, the host told which pixels it names', async () => {
@@ -359,7 +359,7 @@ function sliceWorld() {
   const dpStart = WORLD.indexOf('  function destroyPixel(px, py, { collectLoose = true, carried = false, carryOnly = false } = {}) {');   // PIN MOVED (IC-SWAP-BEHIND): its carry's two doors
   const dpEnd = WORLD.indexOf('\n  }\n', dpStart) + 4;
   // PIN MOVED (IC-SWAP-BEHIND): under the pixel's own key (`pkey`; `key` the build's, behind a standing view)
-  const pubA = WORLD.match(/    const wodKept = adoptWodCarry\(pkey, wodSpawners, privateersHold\);\n    const wodLife = wodKept\.life \?\? \{\};/);
+  const pubA = WORLD.match(/    const wodKept = adoptWodCarry\(pkey, wodSpawners, privateersHold, frontierSpawners\);\n    const wodLife = wodKept\.life \?\? \{\};/);
   const pubB = WORLD.match(/    for \(const pile of wodKept\.piles \?\? \[\]\) standWodPile\(pkey, wodLife, pile\);/);
   assert.ok(pubA && pubB, 'the publish lines stand where the rig reads them');
   return { wodCode, dpCode: WORLD.slice(dpStart, dpEnd), pubA: pubA[0], pubB: pubB[0] };
@@ -391,12 +391,13 @@ function host({ online = null, removeSiteFoes = () => {} } = {}) {
     oceanHoles: null,   // OH-B: and its pit to There's a Hole in the Bottom of the Ocean's host - none in this rig
     gatherHost: null,   // PROF1/PROF2: destroyPixel tells the gathering host its pixel's nodes went - none in this rig
     trees: { released: () => {} },   // LPT1 / BANTHA1: and the trees' host its far pictures' handles - none in this rig
+    frontierHost: null,   // PIN MOVED: Tamriel Frontier Pack's host is told its pixel went - none in this rig
     seatEdicts: { bountyAt: () => false },   // SEAT1d: a Bounty's camp yields double - none in this rig
   };
   const names = Object.keys(env);
   const body = `${SLICE.wodCode}\n${SLICE.dpCode}\n
     function publish(px, py, centres, { wodSite = null } = {}) {
-      const key = px + ',' + py, pkey = key;   // built as ever: under the pixel's own key
+      const key = px + ',' + py, pkey = key; const frontierSpawners = null;   // built as ever: under the pixel's own key
       const wodSpawners = centres.map((centre, i) => ({ spawner: new __WodSpawner({ spawnType: __LOOT }), centre, flat: null, restand: false, oid: i + 1 }));
       const privateersHold = null;
 ${SLICE.pubA}
@@ -538,7 +539,7 @@ test('WOD6: a load raises OnLoad last - every started marker within 300 of the l
   h.player.pos = worldAt(h, 100, 100, [100, 49.1, 100]);
   h.tick();
   assert.deepEqual([b.wodSpawners[0].spawner.started, b.wodSpawners[0].spawner.active], [true, false], 'its Start ran from the origin, then it heard OnLoad');
-  assert.match(WORLD, /cityGuards\.restoreWorld\(restandRows\(w\.guards\)[^\n]*\n[^\n]*OnLoad[^\n]*\n        \{ const s = walkMode && playerSpawned; const f = s \? player\.pos : cam\.pos; wodOnLoad\(/, 'the quickload raises it after the pools are back');
+  assert.match(WORLD, /cityGuards\.restoreWorld\(restandRows\(w\.guards\)[^\n]*\n(?:        if \(!inside && w\.livingSite\) \{\n(?:          [^\n]*\n)+        \}\n)?[^\n]*OnLoad[^\n]*\n        \{ const s = walkMode && playerSpawned; const f = s \? player\.pos : cam\.pos; wodOnLoad\(/, 'the quickload raises it after the pools are back');
   assert.match(WORLD, /wodOnLoad\(walkMode \? \[lx, ly \+ player\.height \/ 2, lz\] : cam\.pos\);   \/\/ WOD6: StartFromClassicSave raises OnLoad too/, 'and the classic import');
   // the C#'s own boundary, `dist <= 300f`: at 300 it deactivates; nothing else moves
   const at = new WodSpawner({ spawnType: 2 }); at.onLoad(300);
@@ -595,8 +596,8 @@ test('WOD6 (dungeon loads): an arrival that lands INSIDE runs no marker - DFU\'s
   assert.match(WORLD, /if \(modes\.frame\(dt, now\)\) \{\n      if \(_wodInside\) \{ _wodInside = false; _wodArrival = wodArrivalOf\(\[\]\); \}/);
   assert.match(WORLD, /if \(!wod \|\| _wodInside\) return;/);
   assert.match(WORLD, /_wodInside = plan\.arrive === 'dungeon' \|\| plan\.arrive === 'building';[^\n]*\n      await _teleportToPixel\(a\.pixel\.x, a\.pixel\.y\);/, 'a recall inside');
-  assert.match(WORLD, /_wodInside = !!extras\.interior;[^\n]*\n        await _teleportToPixel\(w\.pixel\.x, w\.pixel\.y/, 'a load inside a building');
-  assert.match(WORLD, /_wodInside = true;[^\n]*\n          await _teleportToPixel\(pixel\.x, pixel\.y, null, \{ modEvent: 'load' \}\);/, 'a load inside a dungeon');
+  assert.match(WORLD, /_wodInside = !!extras\.interior;[^\n]*\n(?:        const _qlTpAt = [^\n]*\n)?        await _teleportToPixel\(w\.pixel\.x, w\.pixel\.y/, 'a load inside a building');
+  assert.match(WORLD, /_wodInside = true;[^\n]*\n(?:          if \(lairCellOfId\([^\n]*\n[^\n]*\n          \}\n)?(?:          const _qlTpAt = [^\n]*\n)?          await _teleportToPixel\(pixel\.x, pixel\.y, null, \{ modEvent: 'load' \}\);/, 'a load inside a dungeon');
   assert.match(WORLD, /_wodInside = true;[^\n]*\n      await _teleportToPixel\(pos\.x, pos\.y\);/, 'the vampire\'s crypt');
   assert.equal((WORLD.match(/_wodInside = false;/g) ?? []).length, 7, 'the declaration, frame, four existing arrivals and failed exact-player interior travel');
 });
@@ -668,7 +669,7 @@ test('AUDIT BRANCH (WoD) m4: a sweep while a rebuild is in flight is heard - the
   assert.doesNotMatch(WORLD, /const carried = wodCarry\.get\(key\) \?\? null;   \/\/ WOD3\/WOD4: what a rebuild/, 'no build reads the carry at its start');
   // PIN MOVED (MID-RING, found at IC-GRAND's merge of the streams' head): the pixel's fade stamped between, as synchronous
   // PIN MOVED (IC-SWAP-BEHIND): the carry under the pixel's own key, the fade a fresh pixel's alone, published through the swap
-  assert.match(WORLD, /    const wodKept = adoptWodCarry\(pkey, wodSpawners, privateersHold\);\n    const wodLife = wodKept\.life \?\? \{\};[^\n]*\n    if \(!wodKept\.life\) wodForgetPeerSites\(pkey\);[^\n]*\n(?:    if \(key === pkey && isEnhanced\(\) && !midRingDisabled\(\)\) stampPixelFade\([^\n]*\n)?    if \(_building\.get\(key\) === made\) _building\.delete\(key\);[^\n]*\n    swap\.publish\(px, py, key, made, \{/, 'nothing awaited between the adoption and built.set (BUILD-FAIL1\'s hand-over, WOD7\'s forget and MID-RING\'s fade are the lines between)');
+  assert.match(WORLD, /    const wodKept = adoptWodCarry\(pkey, wodSpawners, privateersHold, frontierSpawners\);\n    const wodLife = wodKept\.life \?\? \{\};[^\n]*\n    if \(!wodKept\.life\) wodForgetPeerSites\(pkey\);[^\n]*\n(?:    if \(key === pkey && isEnhanced\(\) && !midRingDisabled\(\)\) stampPixelFade\([^\n]*\n)?    if \(_building\.get\(key\) === made\) _building\.delete\(key\);[^\n]*\n    swap\.publish\(px, py, key, made, \{/, 'nothing awaited between the adoption and built.set (BUILD-FAIL1\'s hand-over, WOD7\'s forget and MID-RING\'s fade are the lines between)');
 });
 
 test('AUDIT BRANCH (WoD) m2: a rebuild of a pixel that had a site re-reads its grass - Basic Roads can forbid a site stood before its data landed', () => {

@@ -27,6 +27,9 @@ import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second
 const src = (p) => hostText(p);
 const noWait = () => Promise.resolve();
 const memStorage = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
+// PIN MOVED: the crafter's limit is the online service's law alone (ui/professions/profPages.js craftPayOf)
+globalThis.location = { search: '?online' };
+
 const NOON = utcDay(T0) * 86_400 + 12 * 3600;
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };

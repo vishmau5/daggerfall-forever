@@ -36,6 +36,7 @@ import {
   resetActiveBlock,
   isPlayerBlocking,
 } from '../../src/combat/activeBlock.js';
+import { resetCombatStamina } from '../../src/combat/combatStamina.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
 import { playerStaggerLocked, clearPlayerStagger } from '../../src/systems/blowEffects.js';
 import { executeConsoleLine } from '../../src/systems/consoleCommands.js';
@@ -238,6 +239,7 @@ test('performShove pushes & staggers frontal foes only and drawBlockHud renders 
   const prevBlock = getPref('activeBlock');
   setPref('activeBlock', true);
   resetActiveBlock();
+  resetCombatStamina();   // the guard break of the test before left the player winded
   clearPlayerStagger();
   try {
     const entity = makeEntity(6400);

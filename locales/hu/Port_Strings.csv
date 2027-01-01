@@ -2961,7 +2961,7 @@ codex.setHint.oath,"Emberi erődökben, Romos várakban és lovagoktól esik (Sz
 codex.setHint.orcsbane,"Ork erődökben és elit orkoktól esik (Sz. 12+)."
 codex.setHint.panoply,"Vulkáni barlangokban és templomokban esik, vagy Parázsért vehető a köröknél."
 codex.setHint.ruhn,"Vulkáni barlangokban, Megszentségtelenített templomokban, daedráktól és fő élőhalottaktól esik (Sz. 12+)."
-codex.setHint.starspun,"Boszorkánykörökben esik, vagy Csillaghullás-üvegből szőhető az alkuszoknál (Sz. 12+)."
+codex.setHint.starspun,"Lehullott csillagokból és boszorkánykörökben esik, vagy Csillaghullás-üvegből szőhető a pecsétalkuszoknál (Sz. 12+)."
 codex.setHint.thieftaker,"Börtönökben, Barbár erődökben, tolvajoktól és orgyilkosoktól esik (Sz. 12+)."
 codex.setHint.wyrd,"Boszorkánykörökben esik, vagy Csillaghullás-üvegből szőhető az alkuszoknál (Sz. 12+)."
 coll.acct.busy,"Fiók lekérdezése…"
@@ -4447,11 +4447,11 @@ features.npcMarks.note,"Bekapcsolt „Morrowind People” mellett egy kis ikon l
 features.npcMarks.title,"Jelek a Morrowind-emberek felett"
 features.offlineFirmament.note,"Engedélyezi az Égbolt passzív csillagképeinek fáját és a Hírnév-előrehaladást offline játék során."
 features.offlineFirmament.title,"Égbolt (Offline)"
-features.offlineHousing.note,"Vásárolj és adj el otthonokat közvetlenül a bejárati ajtónál minden városban és faluban, akárcsak a Daggerfall Ultimate-ben (a Project Legacy családjai is ezekben élnek). Kikapcsolva visszaállítja a klasszikus banki házvásárlást."
+features.offlineHousing.note,"Vásárolj és adj el otthonokat közvetlenül a bejárati ajtónál minden városban és faluban, akárcsak a Daggerfall Ultimate-ben. Kikapcsolva visszaállítja a klasszikus banki házvásárlást."
 features.offlineHousing.title,"Játékoslakások (Offline)"
 features.offlineProfessions.note,"Engedélyezi a gyűjtögetési pontokat (bányászat, gyógynövények, favágás, vadászat, halászat) és a kézműves szakmákat offline."
 features.offlineProfessions.title,"Szakmák és gyűjtögetés (Offline)"
-features.offlineRespawn.note,"Ha meghalsz az egyjátékos módban, a legközelebbi biztonságos helyen ébredsz (templom, város, temető vagy kazamata bejárata) fele életerővel, és elveszíted az aranyad tizedét ahelyett, hogy véget érne a játék."
+features.offlineRespawn.note,"Ha meghalsz az egyjátékos módban, a legközelebbi biztonságos helyen ébredsz fele életerővel, és elveszíted az aranyad tizedét ahelyett, hogy véget érne a játék."
 features.offlineRespawn.title,"Online stílusú újraéledés"
 features.offlineStarfall.frequent,"Frequent"
 features.offlineStarfall.normal,"Normal"
@@ -6149,7 +6149,7 @@ living.event.EVT_WITCH_HUNT_SIEGE.name,"Inquisition Siege of Witch Coven"
 living.event.joinedF1,"You sided with [{f1}]! Defend the order!"
 living.event.joinedF2,"You sided with [{f2}]! Overthrow the guards!"
 living.event.joinedRebels,"You joined the Insurgents! Overthrow the guards!"
-living.event.joinedWatch,"You joined the City Watch! Defend the town against the rebels!"
+living.event.joinedWatch,Csatlakoztál a városi őrséghez! Védd meg a várost a lázadóktól!
 living.event.neutral,"You chose not to intervene. The skirmish runs its course."
 living.event.peaceResolved,"A(z) [{f1}] és [{f2}] közötti vita békésen rendeződött. Mindkét fél leteszi a fegyvert."
 living.event.resolvedHeader,"ESEMÉNY TELJESÍTVE: {name}"
@@ -6245,7 +6245,7 @@ living.merchant.buy,"[Vásárlás] Áruk megtekintése és készletek vásárlá
 living.merchant.sell,"[Eladás] Zsákmány eladása aranyért"
 living.naval.battleNotice,"A naval skirmish rages between patrol ships and pirates!"
 living.naval.choiceLaw,"Állj ki a Korona flottája mellett! (+Regionális hírnév, kalózok elleni harc)"
-living.naval.choiceNeutral,"Remain neutral and observe."
+living.naval.choiceNeutral,"Maradj semleges, és figyelj. (Nincs beavatkozás)"
 living.naval.choicePirates,"Csatlakozz a kalózokhoz! (+Kalóz szövetséges, -Regionális hírnév)"
 living.naval.scavenged,"You salvage {gold}g worth of floating cargo from the naval wreckage."
 living.nemesis.approach,"A grim hunter confronts you, holding a contract with your name."
@@ -6362,7 +6362,7 @@ living.roadAdv.replaceConfirm,"Megerősítés: {oldName} cseréje erre: {newName
 living.roadAdv.replaceWarn,"Az aktív társ ({oldName}, még {hours}ó) visszatérítés nélkül távozik."
 living.roadAdv.skirmish,"{name} wipes blood from their blade: ""Well met! These beasts nearly had the drop on me!"""
 living.roadAdv.spoils,"{name} guards a heavy chest of dungeon spoils: ""Cleared the crypt ahead. A profitable day for bold steel!"""
-living.roadAdv.traveling,"{name} nods along the highway: ""Bound for the next delve. Keep your steel sharp on these roads."""
+living.roadAdv.traveling,{name} biccent az országúton: „A következő kazamatába tartok. Tartsd élesen az acélodat ezeken az utakon.”
 living.roadIntel.hudAria,"Úti hírszerzés ({left}): felére csökkenti a rajtaütés veszélyét, +15 Lopakodás."
 living.roadIntel.hudAriaRegion,"Úti hírszerzés ({region}, {left}): felére csökkenti a rajtaütés veszélyét, +15 Lopakodás."
 living.roadIntel.hudFoot,"{left} van hátra"
@@ -7367,7 +7367,7 @@ menu.realm.families,"Családok élő karakter nélkül: {n, number}"
 menu.realm.familiesHide,"Elrejtés"
 menu.realm.familiesShow,"Megjelenítés"
 menu.realm.familyRemoved,"A(z) {name} család eltávolítva."
-menu.realm.familyRow,"A(z) {name} család ({model, select, bloodline {Bloodline} other {Enduring}})"
+menu.realm.familyRow,"A(z) {name} család ({model, select, bloodline {Vérvonal} dynasty {Dinasztia} other {Fennmaradó}})"
 menu.realm.familyUnnamed,"Névtelen"
 menu.realm.heading,"Online karaktereid"
 menu.realm.neverSaved,"Sosem mentve"
@@ -12027,7 +12027,7 @@ wild.legend.offline,"Vad és veszélyes tartomány. Utazz óvatosan."
 wild.legend.travel,"No fast travel and no carriage reaches {zone} or runs inside it: walk or ride, on the Overworld map."
 wild.map.chipTipOffline,"{zone}: vad és veszélyes tartomány."
 wild.map.door,"Open the {zone} map"
-wild.map.doorOffline,"{zone} zóna térképének megnyitása"
+wild.map.doorOffline,{zone} zóna térképének megnyitása a négy gyűrűjével
 wild.safe.chip,"Biztonságos zóna"
 wild.safe.enter,"Egy város, mezőváros vagy falu utcáin vagy: biztonságos zónában. Más játékosok itt nem támadhatnak meg. Megtámadhatsz egy gazembert."
 wild.safe.leave,"Elhagyod a biztonságos utcákat. A többi játékos ismét megtámadhat."
@@ -13844,3 +13844,58 @@ foeFx.elemFreeze.name,Megfagyva
 foeFx.elemFreeze.desc,"Lassított mozgás és támadások, körönként állóképességet veszít."
 foeFx.elemShock.name,Sokkhatás
 foeFx.elemShock.desc,Megzavart varázslás (-35% sebesség) és körönként magickát veszít.
+features.dffWorldFigures.title,Történelmi alakok
+features.dffWorldFigures.note,"Névvel, családdal és hosszú emlékezettel bíró emberek élnek, házasodnak, harcolnak és halnak meg szerte a világban, keresik elveszett nagy műveit, és a városokban is összefuthatsz velük. A Világtörténelem szükséges hozzá. Csak egyjátékos módban."
+dff.ws.knight,lovag
+dff.ws.seeker,kincskereső
+dff.ws.healer,gyógyító
+dff.ws.trader,kereskedő
+dff.ws.scholar,tudós
+dff.ws.outlaw,törvényen kívüli
+dff.an.t.fgdied,{who} halála
+dff.an.x.fgdied,{who} ({town}) {n} éves korában meghalt.
+dff.an.t.fgduel,{by} megölte: {who}
+dff.an.x.fgduel,{by} és {who} fegyvert rántott egymásra {town} közelében. {who} nem kelt fel többé.
+dff.an.t.fgwed,{who} és {by} esküvője
+dff.an.x.fgwed,{who} és {by} összeházasodott. Helyszín: {town}.
+dff.an.t.fgfound,{who} megtalálta: {work}
+dff.an.x.fgfound,"{who} ({town}) kiásta a földből, és most magánál hordja: {work}."
+dff.ws.siege,Sereg áll a falak előtt: {town}.
+dff.ws.thriving,{town} virágzik.
+dff.ws.here,Ma itt van: {who}.
+dff.ws.word,"{who} vagyok, {role}. Otthonom: {town}."
+dff.ws.held,{who} magánál hordja: {work}.
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,Szülője: {who}.
+dff.ws.wedTo,Házastársa: {who}.
+dff.ws.nowAt,Most itt van: {town}.
+dff.ws.onRoad,Valahol úton.
+dff.ws.span,Emlékezet: {n} év
+features.dffNoiseMeter.title,Zajmérő
+features.dffNoiseMeter.note,"Az iránytű melletti kis hullám mutatja, mekkora zajt csapsz. Narancssárgára vált, ha olyan gyorsan mozogsz, hogy az ellenségek könnyebben észrevesznek."
+features.dffAiTalk.title,Beszélj a saját szavaiddal (MI)
+features.dffAiTalk.note,"Írj a városlakóknak, és egy MI válaszol a hangjukon. Online szolgáltatás és saját kulcs kell hozzá, vagy egy MI ezen a gépen. Amit írsz, ahhoz a szolgáltatáshoz kerül."
+talk.ai.setup,"Előbb válaszd ki a Beállításokban az MI-szolgáltatást, a modelljét és a kulcsodat."
+talk.ai.local,Az ezen a gépen futó MI válaszol.
+talk.ai.goes,"Amit írsz, ide kerül: {host}."
+talk.ai.failed,Nem jött válasz az MI-től ({why}). A témákról továbbra is kérdezhetsz.
+talk.ai.say,Mondj valamit…
+talk.ai.send,Mondom
+talk.ai.wait,{name} gondolkodik…
+menu.aiTalk.local,"{app}, ezen a gépen"
+menu.aiTalk.server,MI-szolgáltatás
+menu.aiTalk.serverNote,Ki válaszol. Az ezen a gépen futók semmit sem küldenek ki.
+menu.aiTalk.own,Más cím
+menu.aiTalk.address,A szolgáltatás címe
+menu.aiTalk.model,MI-modell
+menu.aiTalk.modelNote,"A modell neve, pontosan úgy, ahogy a szolgáltatás írja."
+menu.aiTalk.key,A kulcsod
+menu.aiTalk.keyNote,"Csak ezen a gépen marad, mentésekbe és naplókba sosem kerül. Az ezen a gépen futó MI-hez nem kell."
+look.portrait,Mint a portrén
+look.needs,"Ha a Beállításokban hozzáadod a Morrowind fájljait, a 3D-s tested fejét és haját is kiválaszthatod."
+look.height,Magasság
+look.build,Testalkat
+look.head,Fej
+look.hair,Haj
+look.title,A külsőd
+look.done,Kész

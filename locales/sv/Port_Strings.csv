@@ -2961,7 +2961,7 @@ codex.setHint.oath,"Faller i Människofästen, Förstörda slott och från ridda
 codex.setHint.orcsbane,"Faller i Orkfästen och från elitorcher (Nivå 12+)."
 codex.setHint.panoply,"Faller i Vulkangrottor och Skändade tempel eller köps för Glöd hos kretsar."
 codex.setHint.ruhn,"Faller i Vulkangrottor, Skändade tempel samt från Daedra och hög odöd (Nivå 12+)."
-codex.setHint.starspun,"Faller i Häxkretsar eller vävs av Stjärnfallsglas hos Sigillmäklare (Nivå 12+)."
+codex.setHint.starspun,"Faller från fallna stjärnor, i Häxkretsar eller vävs av Stjärnfallsglas hos Sigillmäklare (Nivå 12+)."
 codex.setHint.thieftaker,"Faller i Fängelser, Barbarfästen samt från tjuvar och lönnmördare (Nivå 12+)."
 codex.setHint.wyrd,"Faller i Häxkretsar eller vävs av Stjärnfallsglas hos Sigillmäklare (Nivå 12+)."
 coll.acct.busy,"Frågar ditt konto…"
@@ -4447,11 +4447,11 @@ features.npcMarks.note,"Med ”Morrowind People” på gungar en liten ikon öve
 features.npcMarks.title,"Märken över Morrowind-folk"
 features.offlineFirmament.note,"Aktiverar Firmamentets passiva stjärnbildsträd och Berömmelse-framsteg vid offlinespel."
 features.offlineFirmament.title,"Firmamentet (Offline)"
-features.offlineHousing.note,"Köp och sälj hem vid ytterdörren i alla städer och byar, precis som i Daggerfall Ultimate (familjer från Project Legacy bor också i dem). Av återställer klassiska bankköp av hus."
+features.offlineHousing.note,"Köp och sälj hem vid ytterdörren i alla städer och byar, precis som i Daggerfall Ultimate. Av återställer klassiska bankköp av hus."
 features.offlineHousing.title,"Spelarbostäder (Offline)"
 features.offlineProfessions.note,"Aktiverar insamlingspunkter (gruvbrytning, örter, skogshuggning, jakt, fiske) och hantverksyrken offline."
 features.offlineProfessions.title,"Yrken och insamling (Offline)"
-features.offlineRespawn.note,"När du dör i enspelarläget vaknar du på närmaste säkra plats (tempel, stad, kyrkogård eller fängelsehåleingång) med halva hälsan och förlorar en tiondel av ditt guld, i stället för att spelet slutar."
+features.offlineRespawn.note,"När du dör i enspelarläget vaknar du på närmaste säkra plats med halva hälsan och förlorar en tiondel av ditt guld, i stället för att spelet slutar."
 features.offlineRespawn.title,"Återupplivning i onlinestil"
 features.offlineStarfall.frequent,"Frequent"
 features.offlineStarfall.normal,"Normal"
@@ -6149,7 +6149,7 @@ living.event.EVT_WITCH_HUNT_SIEGE.name,"Inquisition Siege of Witch Coven"
 living.event.joinedF1,"You sided with [{f1}]! Defend the order!"
 living.event.joinedF2,"You sided with [{f2}]! Overthrow the guards!"
 living.event.joinedRebels,"You joined the Insurgents! Overthrow the guards!"
-living.event.joinedWatch,"You joined the City Watch! Defend the town against the rebels!"
+living.event.joinedWatch,Du har gått med i stadsvakten! Försvara staden mot rebellerna!
 living.event.neutral,"You chose not to intervene. The skirmish runs its course."
 living.event.peaceResolved,"Konflikten mellan [{f1}] och [{f2}] har lösts fredligt. Båda sidor lägger ner vapnen."
 living.event.resolvedHeader,"HÄNDELSE SLUTFÖRD: {name}"
@@ -6245,7 +6245,7 @@ living.merchant.buy,"[Köp] Inspektera varor & köp förnödenheter"
 living.merchant.sell,"[Sälj] Sälj byte för guld"
 living.naval.battleNotice,"A naval skirmish rages between patrol ships and pirates!"
 living.naval.choiceLaw,"Stå på Kronflottans sida! (+Regionalt rykte, bekämpa pirater)"
-living.naval.choiceNeutral,"Remain neutral and observe."
+living.naval.choiceNeutral,Förbli neutral och iaktta. (Inget ingripande)
 living.naval.choicePirates,"Slå följe med piraterna! (+Piratallierad, -Regionalt rykte)"
 living.naval.scavenged,"You salvage {gold}g worth of floating cargo from the naval wreckage."
 living.nemesis.approach,"A grim hunter confronts you, holding a contract with your name."
@@ -6362,7 +6362,7 @@ living.roadAdv.replaceConfirm,"Bekräfta: ersätt {oldName} med {newName} ({days
 living.roadAdv.replaceWarn,"Aktiv följeslagare {oldName} ({hours}t kvar) avskedas utan återbetalning."
 living.roadAdv.skirmish,"{name} wipes blood from their blade: ""Well met! These beasts nearly had the drop on me!"""
 living.roadAdv.spoils,"{name} guards a heavy chest of dungeon spoils: ""Cleared the crypt ahead. A profitable day for bold steel!"""
-living.roadAdv.traveling,"{name} nods along the highway: ""Bound for the next delve. Keep your steel sharp on these roads."""
+living.roadAdv.traveling,{name} nickar mot dig på landsvägen: ”På väg till nästa grotta. Håll stålet vasst på de här vägarna.”
 living.roadIntel.hudAria,"Väginfo ({left}): halverar bakhållsrisken, +15 Smyga mot bakhåll."
 living.roadIntel.hudAriaRegion,"Väginfo ({region}, {left}): halverar bakhållsrisken, +15 Smyga mot bakhåll."
 living.roadIntel.hudFoot,"{left} kvar"
@@ -7367,7 +7367,7 @@ menu.realm.families,"Släkter utan levande karaktär: {n, number}"
 menu.realm.familiesHide,"Dölj"
 menu.realm.familiesShow,"Visa"
 menu.realm.familyRemoved,"Släkten {name} är borttagen."
-menu.realm.familyRow,"Släkten {name} ({model, select, bloodline {Bloodline} other {Enduring}})"
+menu.realm.familyRow,"Släkten {name} ({model, select, bloodline {Blodslinje} dynasty {Dynasti} other {Bestående}})"
 menu.realm.familyUnnamed,"Namnlös"
 menu.realm.heading,"Dina onlinerollfigurer"
 menu.realm.neverSaved,"Aldrig sparad"
@@ -12027,7 +12027,7 @@ wild.legend.offline,"En vild och farlig provins. Res försiktigt."
 wild.legend.travel,"No fast travel and no carriage reaches {zone} or runs inside it: walk or ride, on the Overworld map."
 wild.map.chipTipOffline,"{zone}: en vild och farlig provins."
 wild.map.door,"Open the {zone} map"
-wild.map.doorOffline,"Öppna kartan över {zone}"
+wild.map.doorOffline,"Öppna kartan över {zone}, med dess fyra ringar"
 wild.safe.chip,"Säker zon"
 wild.safe.enter,"Du är på gatorna i en stad, köping eller by: en säker zon. Andra spelare kan inte anfalla dig här. Du kan anfalla en skurk."
 wild.safe.leave,"Du lämnar de säkra gatorna. Andra spelare kan anfalla dig igen."
@@ -13844,3 +13844,58 @@ foeFx.elemFreeze.name,Frusen
 foeFx.elemFreeze.desc,"Långsammare rörelse och attacker, dränerar uthållighet varje runda."
 foeFx.elemShock.name,Chockad
 foeFx.elemShock.desc,Störd besvärjelsekastning (-35% hastighet) och dränerar magicka varje runda.
+features.dffWorldFigures.title,Historiska gestalter
+features.dffWorldFigures.note,"Människor med namn, familjer och långa minnen lever, gifter sig, slåss och dör över hela världen, letar efter dess förlorade storverk och kan mötas i städerna. Kräver Världshistoria. Endast för en spelare."
+dff.ws.knight,riddare
+dff.ws.seeker,skattsökare
+dff.ws.healer,läkekunnig
+dff.ws.trader,handlare
+dff.ws.scholar,lärd
+dff.ws.outlaw,fredlös
+dff.an.t.fgdied,{who} är död
+dff.an.x.fgdied,{who} från {town} dog vid {n} års ålder.
+dff.an.t.fgduel,{by} dödar {who}
+dff.an.x.fgduel,{by} och {who} drog vapen mot varandra nära {town}. {who} reste sig aldrig igen.
+dff.an.t.fgwed,Bröllop mellan {who} och {by}
+dff.an.x.fgwed,{who} och {by} vigdes i {town}.
+dff.an.t.fgfound,{who} finner {work}
+dff.an.x.fgfound,{who} från {town} grävde upp {work} ur jorden och bär det nu.
+dff.ws.siege,En här står framför {town}.
+dff.ws.thriving,{town} blomstrar.
+dff.ws.here,I staden i dag: {who}.
+dff.ws.word,"Jag är {who}, {role}, från {town}."
+dff.ws.held,{who} bär {work}.
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,Barn till {who}.
+dff.ws.wedTo,Gift med {who}.
+dff.ws.nowAt,Nu i {town}.
+dff.ws.onRoad,Någonstans på vägen.
+dff.ws.span,Ihågkomna: {n} år
+features.dffNoiseMeter.title,Ljudmätare
+features.dffNoiseMeter.note,En liten våg bredvid kompassen visar hur mycket oväsen du för. Den blir orange när du rör dig så fort att fiender lättare lägger märke till dig.
+features.dffAiTalk.title,Prata med egna ord (AI)
+features.dffAiTalk.note,"Skriv till stadsborna så svarar en AI med deras röst. Kräver en onlinetjänst och en egen nyckel, eller en AI på den här datorn. Det du skriver skickas till tjänsten."
+talk.ai.setup,"Välj först AI-tjänst, modell och nyckel under Alternativ."
+talk.ai.local,AI:n på den här datorn svarar.
+talk.ai.goes,Det du skriver skickas till {host}.
+talk.ai.failed,Inget svar kom från AI:n ({why}). Du kan fortfarande fråga om ämnena.
+talk.ai.say,Säg något…
+talk.ai.send,Säg
+talk.ai.wait,{name} funderar…
+menu.aiTalk.local,"{app}, på den här datorn"
+menu.aiTalk.server,AI-tjänst
+menu.aiTalk.serverNote,Vem som svarar. De på den här datorn skickar inget utåt.
+menu.aiTalk.own,Annan adress
+menu.aiTalk.address,Tjänstens adress
+menu.aiTalk.model,AI-modell
+menu.aiTalk.modelNote,"Modellens namn, precis som tjänsten skriver det."
+menu.aiTalk.key,Din nyckel
+menu.aiTalk.keyNote,"Sparas bara på den här datorn, aldrig i sparfiler eller loggar. En AI på den här datorn behöver ingen."
+look.portrait,Som porträttet
+look.needs,Med Morrowinds filer tillagda under Alternativ kan du också välja huvud och hår till din 3D-kropp.
+look.height,Längd
+look.build,Kroppsbyggnad
+look.head,Huvud
+look.hair,Hår
+look.title,Ditt utseende
+look.done,Klar

@@ -16,7 +16,9 @@ const RMB_URLS = IN_BROWSER ? import.meta.glob('../../../vendor/wod-rmb/*.json',
 export const WOD_RMB_INDEX = 950000;
 export function registerWodBlocks(entries) {
   let n = 0;
-  [...entries].sort((a, b) => (a[0] < b[0] ? -1 : 1)).forEach(([name, json], k) => { if (registerPortBlock(name, json, WOD_RMB_INDEX + k)) n++; });
+  [...entries].sort((a, b) => (a[0] < b[0] ? -1 : 1)).forEach(([name, json], k) => {
+    if (registerPortBlock(name, json, WOD_RMB_INDEX + k)) n++;
+  });
   return n;
 }
 const TEX_URLS = IN_BROWSER ? import.meta.glob('../../../vendor/wod-models/tex/*.png', { eager: true, query: '?url', import: 'default' }) : {};
@@ -29,7 +31,11 @@ export function registerWodModels(json, bin, isOn = () => true) {
   for (const m of json.models) {
     const nv = m.verts, ni = m.tris * 3;
     let o = m.off;
-    const take = (Ctor, n) => { const a = new Ctor(buf, o, n); o += n * Ctor.BYTES_PER_ELEMENT; return a; };
+    const take = (Ctor, n) => {
+      const a = new Ctor(buf, o, n);
+      o += n * Ctor.BYTES_PER_ELEMENT;
+      return a;
+    };
     const positions = take(Float32Array, nv * 3), normals = take(Float32Array, nv * 3), uvs = take(Float32Array, nv * 2), indices = take(Uint32Array, ni);
     registerCustomModel(m.id, () => ({
       positions: new Float32Array(positions), normals: new Float32Array(normals), uvs: new Float32Array(uvs), indices: new Uint32Array(indices),
@@ -47,16 +53,25 @@ export function loadWodModels(isOn = () => true) {
     addVendorTextures(MODELS_JSON.textures.map((t) => {
       const url = Object.entries(TEX_URLS).find(([p]) => p.endsWith('/' + t.file))?.[1];
       return { archive: t.archive, record: t.record, frame: 0, fileName: t.file, standIn: true, gate: isOn,
-        load: async () => { const r = await fetch(url); if (!r.ok) throw new Error(`${t.file}: ${r.status}`); return new Uint8Array(await r.arrayBuffer()); } };
+        load: async () => {
+          const r = await fetch(url);
+          if (!r.ok) throw new Error(`${t.file}: ${r.status}`);
+          return new Uint8Array(await r.arrayBuffer());
+        } };
     }));
     const blocks = await Promise.all(Object.entries(RMB_URLS).map(async ([p, url]) => {
-      const r = await fetch(url); if (!r.ok) throw new Error(`${p}: ${r.status}`);
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`${p}: ${r.status}`);
       return [p.split('/').pop().replace(/\.json$/, ''), await r.json()];
     }));
     registerWodBlocks(blocks);
     const r = await fetch(BIN_URL);
     if (!r.ok) throw new Error(`wod models: ${r.status}`);
     return registerWodModels(MODELS_JSON, new Uint8Array(await r.arrayBuffer()), isOn);
-  })().catch((e) => { console.warn('[wod] models did not load', e); _loading = null; return 0; });
+  })().catch((e) => {
+    console.warn('[wod] models did not load', e);
+    _loading = null;
+    return 0;
+  });
   return _loading;
 }

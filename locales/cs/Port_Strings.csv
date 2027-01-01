@@ -2961,7 +2961,7 @@ codex.setHint.oath,"Padá v Lidských pevnostech, Rozbořených hradech a z ryt�
 codex.setHint.orcsbane,"Padá v Orckých pevnostech a z elitních orků (Úr. 12+)."
 codex.setHint.panoply,"Padá v Sopečných jeskyních a Znesvěcených chrámech, nebo za Uhlíky v covenech."
 codex.setHint.ruhn,"Padá v Sopečných jeskyních, Znesvěcených chrámech a z daeder či vyšších nemrtvých (Úr. 12+)."
-codex.setHint.starspun,"Padá v Covenech čarodějnic nebo utkáno ze Skla Hvězdopádu u makléřů (Úr. 12+)."
+codex.setHint.starspun,"Padá z padlých hvězd, v Covenech čarodějnic, nebo se tká ze Skla Hvězdopádu u makléřů pečetí (Úr. 12+)."
 codex.setHint.thieftaker,"Padá ve Vězeních, Barbarských pevnostech a z tuláků či vrahů (Úr. 12+)."
 codex.setHint.wyrd,"Padá v Covenech čarodějnic nebo utkáno ze Skla Hvězdopádu u makléřů (Úr. 12+)."
 coll.acct.busy,"Dotaz na tvůj účet…"
@@ -4447,11 +4447,11 @@ features.npcMarks.note,"Se zapnutým „Morrowind People“ se nad lidmi, které
 features.npcMarks.title,"Značky nad lidmi z Morrowindu"
 features.offlineFirmament.note,"Povoluje strom pasivních souhvězdí Nebes a postup Renomé při hraní offline."
 features.offlineFirmament.title,"Nebesa (Offline)"
-features.offlineHousing.note,"Kupujte a prodávejte domy přímo u vchodových dveří ve všech městech a vesnicích, stejně jako v Daggerfall Ultimate (rodiny z Project Legacy v nich také žijí). Vypnuto obnovuje klasické bankovní domy."
+features.offlineHousing.note,"Kupujte a prodávejte domy přímo u vchodových dveří ve všech městech a vesnicích, stejně jako v Daggerfall Ultimate. Vypnuto obnovuje klasické bankovní domy."
 features.offlineHousing.title,"Bydlení hráče (Offline)"
 features.offlineProfessions.note,"Povoluje uzly sběru surovin (těžba rudy, byliny, těžba dřeva, lov, rybolov) a řemeslné profese v offline režimu."
 features.offlineProfessions.title,"Profese a sběr (Offline)"
-features.offlineRespawn.note,"Když zemřete v režimu pro jednoho hráče, probudíte se na nejbližším bezpečném místě (chrám, město, hřbitov nebo vchod do sklepení) s polovinou zdraví a ztratíte desetinu zlata, místo konce hry."
+features.offlineRespawn.note,"Když zemřete v režimu pro jednoho hráče, probudíte se na nejbližším bezpečném místě s polovinou zdraví a ztratíte desetinu zlata, místo konce hry."
 features.offlineRespawn.title,"Oživení v online stylu"
 features.offlineStarfall.frequent,"Frequent"
 features.offlineStarfall.normal,"Normal"
@@ -6149,7 +6149,7 @@ living.event.EVT_WITCH_HUNT_SIEGE.name,"Inquisition Siege of Witch Coven"
 living.event.joinedF1,"You sided with [{f1}]! Defend the order!"
 living.event.joinedF2,"You sided with [{f2}]! Overthrow the guards!"
 living.event.joinedRebels,"You joined the Insurgents! Overthrow the guards!"
-living.event.joinedWatch,"You joined the City Watch! Defend the town against the rebels!"
+living.event.joinedWatch,Přidali jste se k městské stráži! Braňte město před vzbouřenci!
 living.event.neutral,"You chose not to intervene. The skirmish runs its course."
 living.event.peaceResolved,"Spor mezi [{f1}] a [{f2}] byl vyřešen smírně. Obě strany skládají zbraně."
 living.event.resolvedHeader,"UDÁLOST DOKONČENA: {name}"
@@ -6245,7 +6245,7 @@ living.merchant.buy,"[Koupit] Prohlédnout zboží a koupit zásoby"
 living.merchant.sell,"[Prodat] Prodat kořist za mince"
 living.naval.battleNotice,"A naval skirmish rages between patrol ships and pirates!"
 living.naval.choiceLaw,"Postavte se za Královskou flotilu! (+Regionální reputace, boj s piráty)"
-living.naval.choiceNeutral,"Remain neutral and observe."
+living.naval.choiceNeutral,Zůstat neutrální a pozorovat. (Bez zásahu)
 living.naval.choicePirates,"Přidejte se k pirátům! (+Pirátský spojenec, -Regionální reputace)"
 living.naval.scavenged,"You salvage {gold}g worth of floating cargo from the naval wreckage."
 living.nemesis.approach,"A grim hunter confronts you, holding a contract with your name."
@@ -6362,7 +6362,7 @@ living.roadAdv.replaceConfirm,"Potvrdit: nahradit {oldName} za {newName} ({days}
 living.roadAdv.replaceWarn,"Současný společník {oldName} (zbývá {hours} h) bude propuštěn bez náhrady."
 living.roadAdv.skirmish,"{name} wipes blood from their blade: ""Well met! These beasts nearly had the drop on me!"""
 living.roadAdv.spoils,"{name} guards a heavy chest of dungeon spoils: ""Cleared the crypt ahead. A profitable day for bold steel!"""
-living.roadAdv.traveling,"{name} nods along the highway: ""Bound for the next delve. Keep your steel sharp on these roads."""
+living.roadAdv.traveling,{name} vám na cestě pokyne: „Mířím do dalšího podzemí. Na těchhle cestách mějte ocel ostrou.“
 living.roadIntel.hudAria,"Zprávy z cest ({left}): poloviční riziko přepadení, +15 Plížení proti přepadením."
 living.roadIntel.hudAriaRegion,"Zprávy z cest ({region}, {left}): poloviční riziko přepadení, +15 Plížení proti přepadením."
 living.roadIntel.hudFoot,"Zbývá {left}"
@@ -7367,7 +7367,7 @@ menu.realm.families,"Rody bez žijící postavy: {n, number}"
 menu.realm.familiesHide,"Skrýt"
 menu.realm.familiesShow,"Zobrazit"
 menu.realm.familyRemoved,"Rod {name} je odebrán."
-menu.realm.familyRow,"Rod {name} ({model, select, bloodline {Bloodline} other {Enduring}})"
+menu.realm.familyRow,"Rod {name} ({model, select, bloodline {Pokrevní linie} dynasty {Dynastie} other {Přetrvávající}})"
 menu.realm.familyUnnamed,"Bez jména"
 menu.realm.heading,"Tvé online postavy"
 menu.realm.neverSaved,"Nikdy neuloženo"
@@ -13844,3 +13844,58 @@ foeFx.elemFreeze.name,Zmrazený
 foeFx.elemFreeze.desc,"Zpomalený pohyb i útoky, úbytek výdrže každé kolo."
 foeFx.elemShock.name,V šoku
 foeFx.elemShock.desc,Narušené sesílání (-35% rychlost) a úbytek magicky každé kolo.
+features.dffWorldFigures.title,Historické postavy
+features.dffWorldFigures.note,"Lidé se jménem, rodinou a dlouhou pamětí žijí, uzavírají sňatky, bojují a umírají po celém světě, hledají jeho ztracená velká díla a lze je potkat ve městech. Vyžaduje Dějiny světa. Pouze pro jednoho hráče."
+dff.ws.knight,rytířství
+dff.ws.seeker,hledání pokladů
+dff.ws.healer,léčitelství
+dff.ws.trader,obchod
+dff.ws.scholar,učenost
+dff.ws.outlaw,život mimo zákon
+dff.an.t.fgdied,Úmrtí: {who}
+dff.an.x.fgdied,{who} ({town}) umírá ve věku {n} let.
+dff.an.t.fgduel,{by} zabíjí: {who}
+dff.an.x.fgduel,{by} a {who} proti sobě tasí zbraně. Místo: {town}. {who} už nevstane.
+dff.an.t.fgwed,Svatba: {who} a {by}
+dff.an.x.fgwed,{who} a {by} uzavírají sňatek. Místo: {town}.
+dff.an.t.fgfound,{who} nachází {work}
+dff.an.x.fgfound,{who} ({town}) vykopává ze země {work} a nosí to nyní u sebe.
+dff.ws.siege,Před hradbami stojí vojsko: {town}.
+dff.ws.thriving,{town} vzkvétá.
+dff.ws.here,Dnes zde: {who}.
+dff.ws.word,Jmenuji se {who}. Můj domov: {town}. Mé povolání: {role}.
+dff.ws.held,{who} má u sebe {work}.
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,Rodič: {who}.
+dff.ws.wedTo,Manželství: {who}.
+dff.ws.nowAt,Nyní zde: {town}.
+dff.ws.onRoad,Někde na cestách.
+dff.ws.span,Paměť: {n} let
+features.dffNoiseMeter.title,Ukazatel hluku
+features.dffNoiseMeter.note,"Malá vlna vedle kompasu ukazuje, kolik hluku děláš. Zoranžoví, když se pohybuješ tak rychle, že si tě nepřátelé snáze všimnou."
+features.dffAiTalk.title,Mluvte vlastními slovy (AI)
+features.dffAiTalk.note,"Pište obyvatelům a AI odpoví jejich hlasem. Vyžaduje online službu a vlastní klíč, nebo AI v tomto počítači. To, co napíšete, se odešle této službě."
+talk.ai.setup,"Nejprve v Možnostech zvolte službu AI, její model a svůj klíč."
+talk.ai.local,Odpovídá AI v tomto počítači.
+talk.ai.goes,"To, co napíšete, se odešle na {host}."
+talk.ai.failed,Od AI nepřišla odpověď ({why}). Na témata se můžete ptát dál.
+talk.ai.say,Řekněte něco…
+talk.ai.send,Říct
+talk.ai.wait,{name} přemýšlí…
+menu.aiTalk.local,"{app}, v tomto počítači"
+menu.aiTalk.server,Služba AI
+menu.aiTalk.serverNote,Kdo odpovídá. Ty v tomto počítači nic ven neposílají.
+menu.aiTalk.own,Jiná adresa
+menu.aiTalk.address,Adresa služby
+menu.aiTalk.model,Model AI
+menu.aiTalk.modelNote,"Název modelu přesně tak, jak ho píše služba."
+menu.aiTalk.key,Váš klíč
+menu.aiTalk.keyNote,"Uložen jen v tomto počítači, nikdy v uložených hrách ani záznamech. AI v tomto počítači žádný nepotřebuje."
+look.portrait,Podle portrétu
+look.needs,"Když v Možnostech přidáte soubory Morrowindu, můžete zvolit i hlavu a vlasy svého 3D těla."
+look.height,Výška
+look.build,Postava
+look.head,Hlava
+look.hair,Vlasy
+look.title,Váš vzhled
+look.done,Hotovo

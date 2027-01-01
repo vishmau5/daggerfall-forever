@@ -2961,7 +2961,7 @@ codex.setHint.oath,"Випадає у Людських фортецях, Зру�
 codex.setHint.orcsbane,"Випадає у Твердинях орків та з елітних орків (Рів. 12+)."
 codex.setHint.panoply,"Випадає у Вулканічних печерах, Осквернених храмах або купується за вугілля у ковенах."
 codex.setHint.ruhn,"Випадає у Вулканічних печерах, Осквернених храмах, з даедра та вищої нежиті (Рів. 12+)."
-codex.setHint.starspun,"Випадає у Ковенах відьом або тчеться зі Скла Зорепаду у брокерів ковену (Рів. 12+)."
+codex.setHint.starspun,"Випадає з упалих зірок, у Ковенах відьом або тчеться зі Скла Зорепаду у брокерів печаток ковену (Рів. 12+)."
 codex.setHint.thieftaker,"Випадає у В’язницях, Варварських твердинях, з розбійників та асасинів (Рів. 12+)."
 codex.setHint.wyrd,"Випадає у Ковенах відьом або тчеться зі Скла Зорепаду у брокерів ковену (Рів. 12+)."
 coll.acct.busy,"Запит до облікового запису…"
@@ -4447,11 +4447,11 @@ features.npcMarks.note,"Коли «Morrowind People» увімкнено, над
 features.npcMarks.title,"Позначки над людьми Morrowind"
 features.offlineFirmament.note,"Вмикає пасивне дерево сузір'їв Небосхилу та прогресію Слави під час гри в офлайні."
 features.offlineFirmament.title,"Небосхил (Офлайн)"
-features.offlineHousing.note,"Купуйте та продавайте будинки прямо біля вхідних дверей у всіх містах і селах, як у Daggerfall Ultimate (родини моду Legacy також мешкають у них). «Вимк.» повертає купівлю будинків через банк."
+features.offlineHousing.note,"Купуйте та продавайте будинки прямо біля вхідних дверей у всіх містах і селах, як у Daggerfall Ultimate. «Вимк.» повертає купівлю будинків через банк."
 features.offlineHousing.title,"Будинки гравця (Офлайн)"
 features.offlineProfessions.note,"Вмикає точки збору ресурсів (руда, трави, лісозаготівля, полювання, рибальство) та ремісничі професії в офлайн-режимі."
 features.offlineProfessions.title,"Професії та збиральництво (Офлайн)"
-features.offlineRespawn.note,"У разі загибелі в одиночній грі ви прокинетеся в найближчому безпечному місці (храм, місто, цвинтар або вхід до підземелля) з половиною здоров'я та втратите десяту частину золота замість закінчення гри."
+features.offlineRespawn.note,У разі загибелі в одиночній грі ви прокинетеся в найближчому безпечному місці з половиною здоров'я та втратите десяту частину золота замість закінчення гри.
 features.offlineRespawn.title,"Відродження в стилі онлайн"
 features.offlineStarfall.frequent,"Frequent"
 features.offlineStarfall.normal,"Normal"
@@ -6149,7 +6149,7 @@ living.event.EVT_WITCH_HUNT_SIEGE.name,"Inquisition Siege of Witch Coven"
 living.event.joinedF1,"You sided with [{f1}]! Defend the order!"
 living.event.joinedF2,"You sided with [{f2}]! Overthrow the guards!"
 living.event.joinedRebels,"You joined the Insurgents! Overthrow the guards!"
-living.event.joinedWatch,"You joined the City Watch! Defend the town against the rebels!"
+living.event.joinedWatch,Ви приєдналися до міської варти! Захистіть місто від бунтівників!
 living.event.neutral,"You chose not to intervene. The skirmish runs its course."
 living.event.peaceResolved,"Конфлікт між [{f1}] та [{f2}] вирішено мирним шляхом. Обидві сторони склали зброю."
 living.event.resolvedHeader,"ПОДІЮ ЗАВЕРШЕНО: {name}"
@@ -6245,7 +6245,7 @@ living.merchant.buy,"[Купити] Оглянути товари та купи�
 living.merchant.sell,"[Продати] Продати здобич за золото"
 living.naval.battleNotice,"A naval skirmish rages between patrol ships and pirates!"
 living.naval.choiceLaw,"Стати на бік королівського флоту! (+Регіональна репутація, бій з піратами)"
-living.naval.choiceNeutral,"Remain neutral and observe."
+living.naval.choiceNeutral,Зберігати нейтралітет і спостерігати. (Без втручання)
 living.naval.choicePirates,"Приєднатися до піратів! (+Пірати союзники, -Регіональна репутація)"
 living.naval.scavenged,"You salvage {gold}g worth of floating cargo from the naval wreckage."
 living.nemesis.approach,"A grim hunter confronts you, holding a contract with your name."
@@ -6362,7 +6362,7 @@ living.roadAdv.replaceConfirm,"Підтвердити: замінити {oldName
 living.roadAdv.replaceWarn,"Поточного супутника {oldName} (лишилося {hours} год.) буде відпущено без повернення."
 living.roadAdv.skirmish,"{name} wipes blood from their blade: ""Well met! These beasts nearly had the drop on me!"""
 living.roadAdv.spoils,"{name} guards a heavy chest of dungeon spoils: ""Cleared the crypt ahead. A profitable day for bold steel!"""
-living.roadAdv.traveling,"{name} nods along the highway: ""Bound for the next delve. Keep your steel sharp on these roads."""
+living.roadAdv.traveling,{name} киває вам на дорозі: «Прямую до наступного підземелля. Тримайте сталь гострою на цих шляхах».
 living.roadIntel.hudAria,"Дорожні вісті ({left}): ризик засідок удвічі нижчий, +15 Скритності проти засідок."
 living.roadIntel.hudAriaRegion,"Дорожні вісті ({region}, {left}): ризик засідок удвічі нижчий, +15 Скритності проти засідок."
 living.roadIntel.hudFoot,"Залишилось {left}"
@@ -7367,7 +7367,7 @@ menu.realm.families,"Роди без живого персонажа: {n, number
 menu.realm.familiesHide,"Сховати"
 menu.realm.familiesShow,"Показати"
 menu.realm.familyRemoved,"Рід {name} вилучено."
-menu.realm.familyRow,"Рід {name} ({model, select, bloodline {Bloodline} other {Enduring}})"
+menu.realm.familyRow,"Рід {name} ({model, select, bloodline {Кровна лінія} dynasty {Династія} other {Незгасний}})"
 menu.realm.familyUnnamed,"Без імені"
 menu.realm.heading,"Your online characters"
 menu.realm.neverSaved,"Never saved"
@@ -12027,7 +12027,7 @@ wild.legend.offline,"Дика й небезпечна провінція. Под
 wild.legend.travel,"No fast travel and no carriage reaches {zone} or runs inside it: walk or ride, on the Overworld map."
 wild.map.chipTipOffline,"{zone}: дика й небезпечна провінція."
 wild.map.door,"Open the {zone} map"
-wild.map.doorOffline,"Відкрити карту зони {zone}"
+wild.map.doorOffline,Відкрити карту зони {zone} з її чотирма кільцями
 wild.safe.chip,"Безпечна зона"
 wild.safe.enter,"Ви на вулицях міста, містечка чи села: у безпечній зоні. Інші гравці не можуть напасти на вас тут. Ви можете напасти на лиходія."
 wild.safe.leave,"Ви залишаєте безпечні вулиці. Інші гравці знову можуть напасти на вас."
@@ -13844,3 +13844,58 @@ foeFx.elemFreeze.name,Замороження
 foeFx.elemFreeze.desc,"Сповільнений рух і атаки, втрата витривалості щораунду."
 foeFx.elemShock.name,Шок
 foeFx.elemShock.desc,Порушене творення заклять (-35% швидкості) та втрата магії щораунду.
+features.dffWorldFigures.title,Історичні постаті
+features.dffWorldFigures.note,"Люди з іменами, родинами й довгою пам'яттю живуть, одружуються, б'ються та помирають по всьому світу, шукають його втрачені великі витвори й трапляються в містах. Потрібна «Історія світу». Лише для одиночної гри."
+dff.ws.knight,лицарство
+dff.ws.seeker,пошук скарбів
+dff.ws.healer,цілительство
+dff.ws.trader,торгівля
+dff.ws.scholar,вченість
+dff.ws.outlaw,життя поза законом
+dff.an.t.fgdied,Смерть: {who}
+dff.an.x.fgdied,{who} ({town}) помирає у віці {n} років.
+dff.an.t.fgduel,{by} вбиває: {who}
+dff.an.x.fgduel,{by} і {who} оголюють зброю одне проти одного. Місце: {town}. {who} більше не встає.
+dff.an.t.fgwed,Весілля: {who} і {by}
+dff.an.x.fgwed,{who} і {by} беруть шлюб. Місце: {town}.
+dff.an.t.fgfound,{who} знаходить {work}
+dff.an.x.fgfound,{who} ({town}) викопує {work} із землі й тепер носить із собою.
+dff.ws.siege,Під мурами стоїть військо: {town}.
+dff.ws.thriving,{town} процвітає.
+dff.ws.here,Сьогодні тут: {who}.
+dff.ws.word,Мене звуть {who}. Мій дім: {town}. Моє заняття: {role}.
+dff.ws.held,{who} носить із собою {work}.
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,Дитина. Батько чи мати: {who}.
+dff.ws.wedTo,У шлюбі: {who}.
+dff.ws.nowAt,Зараз тут: {town}.
+dff.ws.onRoad,Десь у дорозі.
+dff.ws.span,Пам'ять: {n} років
+features.dffNoiseMeter.title,Індикатор шуму
+features.dffNoiseMeter.note,"Невелика хвиля поруч із компасом показує, скільки шуму ви створюєте. Вона стає помаранчевою, коли ви рухаєтеся так швидко, що вороги легше вас помічають."
+features.dffAiTalk.title,Говоріть своїми словами (ШІ)
+features.dffAiTalk.note,"Пишіть містянам, і ШІ відповість їхнім голосом. Потрібен онлайн-сервіс і ваш власний ключ або ШІ на цьому комп'ютері. Написане надсилається до цього сервісу."
+talk.ai.setup,"Спершу виберіть у Налаштуваннях сервіс ШІ, його модель і свій ключ."
+talk.ai.local,Відповідає ШІ на цьому комп'ютері.
+talk.ai.goes,Написане надсилається до {host}.
+talk.ai.failed,ШІ не відповів ({why}). Про теми все ще можна запитувати.
+talk.ai.say,Скажіть щось…
+talk.ai.send,Сказати
+talk.ai.wait,{name} думає…
+menu.aiTalk.local,"{app}, на цьому комп’ютері"
+menu.aiTalk.server,Сервіс ШІ
+menu.aiTalk.serverNote,"Хто відповідає. Ті, що на цьому комп'ютері, нічого не надсилають назовні."
+menu.aiTalk.own,Інша адреса
+menu.aiTalk.address,Адреса сервісу
+menu.aiTalk.model,Модель ШІ
+menu.aiTalk.modelNote,"Назва моделі точно так, як її пише сервіс."
+menu.aiTalk.key,Ваш ключ
+menu.aiTalk.keyNote,"Зберігається лише на цьому комп'ютері, ніколи у збереженнях чи журналах. ШІ на цьому комп'ютері він не потрібен."
+look.portrait,Як на портреті
+look.needs,"Додавши файли Morrowind у Налаштуваннях, ви зможете вибрати й голову та волосся для свого 3D-тіла."
+look.height,Зріст
+look.build,Статура
+look.head,Голова
+look.hair,Волосся
+look.title,Ваш вигляд
+look.done,Готово

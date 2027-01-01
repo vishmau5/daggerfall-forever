@@ -275,7 +275,7 @@ test('VB1 wiring: drawHud runs the rig on BOTH branches and hudLarge draws throu
   assert.match(hud, /const rig = updateHudVitals\(!!largeHud\?\.art, cur, dt, cursorActive\);/,
     'one detector call, and the large HUD is the OTHER instance');
   assert.equal((hud.match(/updateHudVitals\(/g) || []).length, 1, 'called ONCE, not once per branch');
-  assert.match(hud, /drawVitalsBars\(renderer, rig, skin, rects, indicators\)/);
+  assert.match(hud, /drawVitalsBars\(renderer, rig, skin, rects, indicators, \{ stamina: classicStamina \}\)/);
   const large = src('ui/hud/hudLarge.js');
   assert.match(large, /drawVitalsBars\(renderer, vitalsBars\.rig, vitalsBars\.skin, \{/,
     'the large HUD draws its vitals through the shared nine-bar law');

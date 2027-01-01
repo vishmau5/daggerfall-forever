@@ -178,6 +178,7 @@ export class ChargenFlow {
     this.name = '';
     this.gender = 'male';
     this.raceIndex = 0;      // RACE_TEMPLATES order (Breton first)
+    this.bodyLook = null;    // BODY-LOOK: the head, hair, height and build chosen with the face (characters/bodyLook.js) - one race and sex's own
     this.faceIndex = 0;      // characterDocument.faceIndex - 0..9 within the race/gender FACE CIF
     // AUDIT 18: the FACE SCREEN's own picker value, which DFU keeps
     // separately from the document. SetFaceSelectWindow calls
@@ -2281,7 +2282,7 @@ export class ChargenFlow {
   get done() { return this.state === 'done'; }
   result() {
     const customSkills = this.customSkills && Object.keys(this.customSkills).length ? { ...this.customSkills } : undefined;
-    return { name: this.name, gender: this.gender, race: this.race.key, raceId: this.race.id, faceIndex: this.faceIndex, careerIndex: this.classIndex, career: this.career, stats: this.stats, skills: this.skills, ...(customSkills ? { customSkills } : {}), biographyEffects: this.biographyEffects, reflexes: this.reflexes, backStory: this.backStory,
+    return { name: this.name, gender: this.gender, race: this.race.key, raceId: this.race.id, faceIndex: this.faceIndex, bodyLook: this.bodyLook, careerIndex: this.classIndex, career: this.career, stats: this.stats, skills: this.skills, ...(customSkills ? { customSkills } : {}), biographyEffects: this.biographyEffects, reflexes: this.reflexes, backStory: this.backStory,
       // U20a: the custom document halves - isCustom drives the
       // starting kit + the Spellsword spell rule, customReps the
       // sGroupReputations seed (PlayerEntity.AssignCharacter :844-848)

@@ -52,13 +52,13 @@ test('AUDIT 39 F125: choosing an arm leaves through the SAME exit the scrim does
   // onClose nor the wrapper openPixelDial installs on the returned
   // handle - so `_open` kept pointing at a torn-down dial and the next
   // Tab was spent raising nothing.
-  const commit = dial.slice(dial.indexOf('function commit(dir)'), dial.indexOf('function close()'));
-  assert.match(commit, /close\(\);/, 'commit closes through close()');
+  const commit = dial.slice(dial.indexOf('function commit(dir)'), dial.indexOf('function close('));
+  assert.match(commit, /close\(true\);/, 'commit closes through close()');
   assert.doesNotMatch(commit, /\bunmount\(\);/, 'never the bare teardown');
-  assert.ok(commit.indexOf('close()') < commit.indexOf('entry.open()'),
+  assert.ok(commit.indexOf('close(true)') < commit.indexOf('entry.open()'),
     'the dial still leaves BEFORE the window it opens takes the keys');
-  assert.match(dial, /function close\(\) \{ unmount\(\); onClose\(\); \}/);
-  assert.match(dial, /onClose: \(\) => \{ _open = null; if \(lockEl\) requestLook\(lockEl\); \},/, 'and onClose is what clears the singleton (PL3: and gives the pointer back)');
+  assert.match(dial, /function close\(handoff = false\) \{ unmount\(\); onClose\(handoff\); \}/);
+  assert.match(dial, /onClose: \(handoff = false\) => \{ _open = null; if \(!handoff && lockEl && !overlayOpen\(\)\) requestLook\(lockEl\); \},/, 'and onClose is what clears the singleton (PL3: and gives the pointer back)');
 });
 
 // ---------------------------------------------------------------
@@ -295,7 +295,7 @@ test('AUDIT 39 F133: the Detect markers reach the skin that replaces the classic
   // included - one home for it, not a second copy here.
   assert.match(en, /compassMarkerLerp\(list\[i\], playerXZ, heading01\)/);
   assert.match(en, /Math\.min\(1, Math\.max\(0, compassMarkerLerp/);
-  assert.match(en, /import \{ compassScroll, breathShortThreshold, compassMarkerLerp, DETECT_MARKER_RGB \}/);
+  assert.match(en, /import \{ compassScroll, breathShortThreshold, compassMarkerLerp, DETECT_MARKER_RGB\b[^}]*\}/);
 });
 
 // ---------------------------------------------------------------

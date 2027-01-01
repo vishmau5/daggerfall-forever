@@ -1090,7 +1090,7 @@ export function createPixelBuild(host) {
           // its hall's evenings and the town's talk of it; none offline (no sheet: the living world is today's)
           chapterOf: chapterSheet ? (faction) => livingChapterOf(faction, px, py) : undefined,   // AUDIT CHAP4 C2: this town's own pixel
           econBandOf: () => townEcon.bandOf(livingTown.mapId),   // TOWN-ECON TE3: the town's economy, as its talk tells it (none offline)
-          extraPeople: (day, town) => host.legacyHost?.residentsOf(livingTown.mapId, (seed) => town.homeFor(seed), (id) => town.residents.find((r) => r.id === id) ?? null) ?? null,   // LEGACY-HOME: Project Legacy's line, at home here (LEGACY5: a spouse, the census's own)
+          extraPeople: (day, town) => { const line = host.legacyHost?.residentsOf(livingTown.mapId, (seed) => town.homeFor(seed), (id) => town.residents.find((r) => r.id === id) ?? null) ?? null; return host.figuresWith?.(line, `${px},${py}`, town) ?? line; },   // THE WORLD'S PEOPLE (scenes/worldSimHost.js), and   // LEGACY-HOME: Project Legacy's line, at home here (LEGACY5: a spouse, the census's own)
           ashore: (res) => livingAshore(livingTown, res), crews: () => livingCrews(livingTown),   // LW5: its sailors by their ships' clock; the crews lying here
           // LW7: a townsperson's place by the lives, a hand's death, the player's, and the town's own lines of sight
           // LEGACY5: a townsperson wed into Project Legacy's line is the line's resident now (extraPeople) - the census's place

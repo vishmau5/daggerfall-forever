@@ -63,6 +63,7 @@
 
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhancedStyle.js';
 import { closeOnOutsideTap } from './enhancedOverlays.js'; // OT1
+import { t } from '../../systems/textManager.js';
 import { npcPortraitPixels, npcPortraitKey } from '../native/nativeTalk.js';
 
 const el = (tag, cls, text) => {
@@ -156,6 +157,60 @@ let listEl = null;
 let lastLogCount = -1;
 let lastTopicsKey = null;
 let regardOpen = false; // PLAIN-UI: the regard badge's words shown (a press on the badge)
+/** The player's own words (systems/aiTalk/): the field is one element, kept over every repaint with what is typed in it.
+ *  @type {HTMLInputElement | null} */
+let ownWords = null;
+let ownFailed = ''; // why the last answer never came
+
+async function sayOwnWords() {
+  const talk = model?.hooks.typed,
+    m = model,
+    field = ownWords;
+  if (!talk || !field || talk.busy || !field.value.trim()) return;
+  ownFailed = '';
+  const going = talk.say(field.value);
+  render(); // the wait, shown
+  const got = await going;
+  if (model !== m || !host || m.done) return; // the window closed, or another one stands
+  if (got?.text) {
+    m.conversation.push({ text: got.said, kind: 'question' }, { text: got.text, kind: 'answer' });
+    m.conversationSelected = m.conversation.length - 1;
+    field.value = '';
+  } else ownFailed = got?.failed ?? ''; // the words stay in the field, to be sent again
+  render();
+}
+
+/** The line to type on, under the topics' own. */
+function ownWordsRow(talk, name) {
+  const row = el('form', 'talk-own');
+  if (!ownWords) {
+    ownWords = el('input');
+    ownWords.type = 'text';
+    ownWords.maxLength = 300;
+    ownWords.autocomplete = 'off';
+    // typed text is nobody's shortcut: the host reads keys off the window, and none of these reach it
+    for (const type of ['keydown', 'keyup', 'keypress'])
+      ownWords.addEventListener(type, (e) => {
+        if (e.key === 'Escape') ownWords?.blur();
+        if (e.key !== 'Tab') e.stopPropagation();
+      });
+  }
+  ownWords.placeholder = t('talk.ai.say', 'Say something…');
+  ownWords.setAttribute('aria-label', ownWords.placeholder);
+  ownWords.disabled = !talk.ready();
+  ownWords.readOnly = talk.busy;
+  const go = el('button', 'act', t('talk.ai.send', 'Say'));
+  go.type = 'submit';
+  go.disabled = talk.busy || !talk.ready();
+  row.onsubmit = (e) => {
+    e.preventDefault();
+    sayOwnWords();
+  };
+  const note = el('p', `talk-own-note${ownFailed ? ' bad' : ''}`, talk.busy ? t('talk.ai.wait', '{name} is thinking…', { name }) : ownFailed || talk.note());
+  note.setAttribute('role', 'status');
+  row.append(ownWords, go, note);
+  return row;
+}
 
 /** Every press: through the model, then a fresh picture; and when the
  *  press was Goodbye, the exit - INSIDE the gesture, so the host's
@@ -196,6 +251,7 @@ function paintFace() {
 function render() {
   if (!host || !model) return;
   const m = talkPanelModel(model);
+  const typing = !!ownWords && document.activeElement === ownWords;
   // the scroll positions a rebuild would lose
   const logTop = logEl?.scrollTop ?? 0;
   const listTop = listEl?.scrollTop ?? 0;
@@ -319,9 +375,11 @@ function render() {
   ask.onclick = () => act(() => model.press('okay'));
   foot.append(ask);
   panel.append(foot);
+  if (model.hooks.typed) panel.append(ownWordsRow(model.hooks.typed, m.npcName));
 
   shell.append(panel);
   host.append(shell);
+  if (typing) ownWords?.focus();
   // OT1 (Mac: "tapping outside of any UI closes the UI"): a tap on the
   // world beside the panel is Goodbye - through the model, so the
   // note is filed - and the relock rides the tap (act).
@@ -384,6 +442,8 @@ export function mountEnhancedTalk(hostEl, d = {}) {
   lastLogCount = -1;
   lastTopicsKey = null;
   regardOpen = false;
+  ownWords = null;
+  ownFailed = '';
   render();
   return {
     render,
@@ -396,6 +456,8 @@ export function mountEnhancedTalk(hostEl, d = {}) {
       act(() => talkKey(code, model, e));
     },
     destroy() {
+      model?.hooks.typed?.close();
+      ownWords = null;
       host = null;
       model = null;
       onExit = () => {};

@@ -84,5 +84,5 @@ test('LL-SITES: trees and plants grow on a square a mountain stands on - it is n
   assert.ok(bare > 1000, 'the square\'s own');
   assert.equal(grown('LL_WOD_Mountain_05', square), bare, 'as many with the mountain on it');
   assert.ok(grown('LL_WOD_Farmba01', square) < bare / 10, 'where a farm that size clears its ground');
-  assert.match(hostText('src/scenes/world.js'), /flatten: p\.flatten, rect: p\.rect, hide: !wodPiecewise\(p\.prefabName\)/, 'the build asks the same');
+  assert.match(hostText('src/scenes/world.js'), /flatten: p\.flatten, [^\n]*?rect: p\.rect, hide: !wodPiecewise\(p\.prefabName\)/, 'the build asks the same');
 });

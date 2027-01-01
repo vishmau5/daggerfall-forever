@@ -2961,7 +2961,7 @@ codex.setHint.oath,"人間の砦、廃城、騎士系の敵からドロップ (L
 codex.setHint.orcsbane,"オークの要塞や精鋭オークからドロップ (Lv 12+)。"
 codex.setHint.panoply,"火山洞窟、汚された神殿で入手、または集会の仲買人で熾火と交換。"
 codex.setHint.ruhn,"火山洞窟、汚された神殿、デイドラや上位アンデッドからドロップ (Lv 12+)。"
-codex.setHint.starspun,"魔女の集会所で入手、または仲買人で星屑ガラスから織成 (Lv 12+)。"
+codex.setHint.starspun,落ちた星や魔女の集会所で入手、または集会所の印章仲買人で星屑ガラスから織成 (Lv 12+)。
 codex.setHint.thieftaker,"監獄、蛮族の砦、盗賊や暗殺者からドロップ (Lv 12+)。"
 codex.setHint.wyrd,"魔女の集会所で入手、または仲買人で星屑ガラスから織成 (Lv 12+)。"
 coll.acct.busy,"アカウントに問い合わせています…"
@@ -4447,11 +4447,11 @@ features.npcMarks.note,"「Morrowind People」がオンのとき、探す価値�
 features.npcMarks.title,"Morrowind の人々のマーク"
 features.offlineFirmament.note,"オフラインプレイ中に天球の星座パッシブツリーと名声進行を有効にします。"
 features.offlineFirmament.title,"星霜の天球（オフライン）"
-features.offlineHousing.note,"Daggerfall Ultimateのように、すべての町や村の玄関先で家を売買できます（Project Legacyの家族もその家に住みます）。オフにすると従来の銀行での住宅購入に戻ります。"
+features.offlineHousing.note,Daggerfall Ultimateのように、すべての町や村の玄関先で家を売買できます。オフにすると従来の銀行での住宅購入に戻ります。
 features.offlineHousing.title,"プレイヤーの住宅（オフライン）"
 features.offlineProfessions.note,"オフラインで採集ポイント（採掘、薬草、伐採、狩猟、釣り）と製作職業を有効にします。"
 features.offlineProfessions.title,"職業と採集（オフライン）"
-features.offlineRespawn.note,"シングルプレイで死亡した際、ゲームオーバーになる代わりに最寄りの安全な場所（寺院、町、墓地、ダンジョン入口）で体力半分で目覚め、所持金の1割を失います。"
+features.offlineRespawn.note,シングルプレイで死亡した際、ゲームオーバーになる代わりに最寄りの安全な場所で体力半分で目覚め、所持金の1割を失います。
 features.offlineRespawn.title,"オンライン風リスポーン"
 features.offlineStarfall.frequent,"Frequent"
 features.offlineStarfall.normal,"Normal"
@@ -6149,7 +6149,7 @@ living.event.EVT_WITCH_HUNT_SIEGE.name,"Inquisition Siege of Witch Coven"
 living.event.joinedF1,"You sided with [{f1}]! Defend the order!"
 living.event.joinedF2,"You sided with [{f2}]! Overthrow the guards!"
 living.event.joinedRebels,"You joined the Insurgents! Overthrow the guards!"
-living.event.joinedWatch,"You joined the City Watch! Defend the town against the rebels!"
+living.event.joinedWatch,あなたは街の衛兵に加わった！反乱者から街を守れ！
 living.event.neutral,"You chose not to intervene. The skirmish runs its course."
 living.event.peaceResolved,"[{f1}]と[{f2}]の間の争いは平和的に解決された。双方が武器を収める。"
 living.event.resolvedHeader,"イベント完了: {name}"
@@ -6245,7 +6245,7 @@ living.merchant.buy,"[購入] 商品を確認して補給品を買う"
 living.merchant.sell,"[売却] 戦利品を売って金を稼ぐ"
 living.naval.battleNotice,"A naval skirmish rages between patrol ships and pirates!"
 living.naval.choiceLaw,"王国艦隊の側に立つ！（+地域の名声、海賊と戦闘）"
-living.naval.choiceNeutral,"Remain neutral and observe."
+living.naval.choiceNeutral,中立を保ち、見守る。（介入しない）
 living.naval.choicePirates,"海賊に加担する！（+海賊と同盟、-地域の名声）"
 living.naval.scavenged,"You salvage {gold}g worth of floating cargo from the naval wreckage."
 living.nemesis.approach,"A grim hunter confronts you, holding a contract with your name."
@@ -6362,7 +6362,7 @@ living.roadAdv.replaceConfirm,"確認：{oldName}を{newName}に入れ替える�
 living.roadAdv.replaceWarn,"現在の仲間{oldName}（残り{hours}時間）は返金なしで解散となります。"
 living.roadAdv.skirmish,"{name} wipes blood from their blade: ""Well met! These beasts nearly had the drop on me!"""
 living.roadAdv.spoils,"{name} guards a heavy chest of dungeon spoils: ""Cleared the crypt ahead. A profitable day for bold steel!"""
-living.roadAdv.traveling,"{name} nods along the highway: ""Bound for the next delve. Keep your steel sharp on these roads."""
+living.roadAdv.traveling,{name}が街道でうなずいた。「次のダンジョンへ向かうところだ。この道では剣を研いでおけよ。」
 living.roadIntel.hudAria,"街道情報 ({left}): 待ち伏せの危険半減、待ち伏せ察知の隠密+15。"
 living.roadIntel.hudAriaRegion,"街道情報 ({region}、{left}): 待ち伏せの危険半減、待ち伏せ察知の隠密+15。"
 living.roadIntel.hudFoot,"残り {left}"
@@ -7367,7 +7367,7 @@ menu.realm.families,"生きているキャラクターのいない一族: {n, nu
 menu.realm.familiesHide,"隠す"
 menu.realm.familiesShow,"表示"
 menu.realm.familyRemoved,"{name}家を削除しました。"
-menu.realm.familyRow,"{name}家（{model, select, bloodline {Bloodline} other {Enduring}}）"
+menu.realm.familyRow,"{name}家（{model, select, bloodline {血統} dynasty {王朝} other {永続}}）"
 menu.realm.familyUnnamed,"名前なし"
 menu.realm.heading,"オンラインのキャラクター"
 menu.realm.neverSaved,"未セーブ"
@@ -12027,7 +12027,7 @@ wild.legend.offline,"過酷で危険な地域。旅には十分注意してく�
 wild.legend.travel,"No fast travel and no carriage reaches {zone} or runs inside it: walk or ride, on the Overworld map."
 wild.map.chipTipOffline,"{zone}：過酷で危険な地域。"
 wild.map.door,"Open the {zone} map"
-wild.map.doorOffline,"{zone}のマップを開く"
+wild.map.doorOffline,{zone}のマップを開く（4つの環を表示）
 wild.safe.chip,"安全地帯"
 wild.safe.enter,"都市、町、村の通りにいます。ここは安全地帯です。ここでは他のプレイヤーはあなたを攻撃できません。悪党を攻撃することはできます。"
 wild.safe.leave,"安全な通りを離れました。他のプレイヤーから再び攻撃される可能性があります。"
@@ -13844,3 +13844,58 @@ foeFx.elemFreeze.name,凍結
 foeFx.elemFreeze.desc,移動と攻撃が減速し、毎ラウンドスタミナが減少する。
 foeFx.elemShock.name,感電
 foeFx.elemShock.desc,詠唱が阻害され（詠唱速度-35%）、毎ラウンドマジカが減少する。
+features.dffWorldFigures.title,歴史上の人物
+features.dffWorldFigures.note,名と家族と長い記憶を持つ人々が世界中で生き、結ばれ、戦い、死んでいきます。失われた大いなる作品を探し求め、町で出会うこともあります。「世界の歴史」が必要です。シングルプレイ専用。
+dff.ws.knight,騎士
+dff.ws.seeker,宝探し
+dff.ws.healer,癒し手
+dff.ws.trader,商人
+dff.ws.scholar,学者
+dff.ws.outlaw,無法者
+dff.an.t.fgdied,{who}の死
+dff.an.x.fgdied,{town}の{who}が{n}歳で世を去った。
+dff.an.t.fgduel,{by}、{who}を討つ
+dff.an.x.fgduel,{by}と{who}が{town}の近くで剣を抜き合った。{who}は二度と立ち上がらなかった。
+dff.an.t.fgwed,{who}と{by}の婚礼
+dff.an.x.fgwed,{who}と{by}が{town}で結ばれた。
+dff.an.t.fgfound,{who}、{work}を発見
+dff.an.x.fgfound,{town}の{who}が{work}を土の中から掘り出し、今も身につけている。
+dff.ws.siege,{town}の前に軍勢が陣取っている。
+dff.ws.thriving,{town}は栄えている。
+dff.ws.here,今日町にいる者：{who}。
+dff.ws.word,私は{town}の{who}、{role}だ。
+dff.ws.held,{who}が{work}を持っている。
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,{who}の子。
+dff.ws.wedTo,{who}と結婚。
+dff.ws.nowAt,今は{town}にいる。
+dff.ws.onRoad,旅の途上にある。
+dff.ws.span,記憶される年月：{n}年
+features.dffNoiseMeter.title,騒音メーター
+features.dffNoiseMeter.note,コンパスの横の小さな波が、あなたの立てる音の大きさを示します。敵に気づかれやすくなるほど速く動くと、オレンジ色に変わります。
+features.dffAiTalk.title,自分の言葉で話す（AI）
+features.dffAiTalk.note,町の人に文字で話しかけると、AIがその人の声で答えます。オンラインサービスと自分のキー、またはこのコンピューター上のAIが必要です。入力した内容はそのサービスに送られます。
+talk.ai.setup,先にオプションでAIサービス、モデル、キーを選んでください。
+talk.ai.local,このコンピューター上のAIが答えます。
+talk.ai.goes,入力した内容は{host}に送られます。
+talk.ai.failed,AIから返事がありませんでした（{why}）。話題については引き続き尋ねられます。
+talk.ai.say,何か話す…
+talk.ai.send,話す
+talk.ai.wait,{name}は考えています…
+menu.aiTalk.local,{app}（このコンピューター上）
+menu.aiTalk.server,AIサービス
+menu.aiTalk.serverNote,答える相手です。このコンピューター上のものは外部に何も送りません。
+menu.aiTalk.own,別のアドレス
+menu.aiTalk.address,サービスのアドレス
+menu.aiTalk.model,AIモデル
+menu.aiTalk.modelNote,モデルの名前。サービスの表記どおりに入力します。
+menu.aiTalk.key,あなたのキー
+menu.aiTalk.keyNote,このコンピューターにだけ保存され、セーブやログには残りません。このコンピューター上のAIには不要です。
+look.portrait,肖像のとおり
+look.needs,オプションでMorrowindのファイルを追加すると、3Dの体の頭と髪も選べます。
+look.height,身長
+look.build,体格
+look.head,頭
+look.hair,髪
+look.title,あなたの外見
+look.done,完了

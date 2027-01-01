@@ -89,6 +89,7 @@
 // the pick is a zip upload.
 // ═══════════════════════════════════════════════════════════════════
 
+import { aiKey, setAiKey } from '../../systems/aiTalk/aiTalkClient.js';
 import { drawLanPane, lanDoorOn, lanDoorSub, lanDoorWord } from '../lanPane.js';   // LAN: the main menu's Play LAN page
 import { statsHunt } from '../bounty/huntRank.js';   // HUNTERS-MARK (Bounty-Boards.md 12.3)
 import { releaseLook } from '../../player/pointerLock.js';
@@ -3628,6 +3629,37 @@ export const QUEST_REPAIR_ASK = 'Restores missing quest people, items, foes and 
 const questRepairNote = () => t('menu.questRepair.note', QUEST_REPAIR_NOTE);
 const questRepairAway = () => t('menu.questRepair.away', QUEST_REPAIR_AWAY);
 const questRepairAsk = () => t('menu.questRepair.ask', QUEST_REPAIR_ASK);
+/** A row with a line to type on: `read` and `write` where the words are no pref. */
+function textRow(id, name, note, { read = () => getPref(id) || '', write = (v) => setPref(id, v), secret = false, live = true, placeholder = '' } = {}) {
+  const row = el('div', 'row');
+  row.dataset.opt = id;
+  if (!live) row.dataset.live = '0';
+  const main = el('div', 'row-main');
+  main.append(el('div', 'row-name', name));
+  if (note) main.append(el('div', 'row-note', note));
+  row.append(main);
+  const input = el('input', 'row-text');
+  input.type = secret ? 'password' : 'text';
+  input.maxLength = 300; input.autocomplete = 'off'; input.spellcheck = false; input.disabled = !live;
+  input.placeholder = placeholder; input.value = read();
+  input.setAttribute('aria-label', name);
+  input.oninput = () => write(input.value.trim());
+  const ctl = el('div', 'ctl');
+  ctl.append(input, el('span', `tier ${live ? 'live' : 'unavailable'}`));
+  row.append(ctl);
+  return row;
+}
+/** The AI townspeople answer with (systems/aiTalk/). */
+function aiTalkRows() {
+  const own = getPref('aiTalkServer') === 'own', here = (app) => t('menu.aiTalk.local', '{app}, on this computer', { app });
+  return [
+    choiceRow('aiTalkServer', t('menu.aiTalk.server', 'AI service'), t('menu.aiTalk.serverNote', 'Who answers. The ones on this computer send nothing out.'),
+      [['openrouter', 'OpenRouter'], ['openai', 'OpenAI'], ['ollama', here('Ollama')], ['lmstudio', here('LM Studio')], ['own', t('menu.aiTalk.own', 'Another address')]]),
+    textRow('aiTalkAddress', t('menu.aiTalk.address', 'Address of the service'), null, { live: own, placeholder: 'https://…/v1' }),
+    textRow('aiTalkModel', t('menu.aiTalk.model', 'AI model'), t('menu.aiTalk.modelNote', "The model's name, exactly as the service writes it.")),
+    textRow('aiTalkKey', t('menu.aiTalk.key', 'Your key'), t('menu.aiTalk.keyNote', 'Kept on this computer only, never in saves or logs. An AI on this computer needs none.'), { secret: true, read: aiKey, write: setAiKey }),
+  ];
+}
 function portRowsGame({ pause = false } = {}) {
   const can = pause && typeof hooks?.repairQuests === 'function';
   const row = el('div', 'row');
@@ -3651,6 +3683,7 @@ function portRowsGame({ pause = false } = {}) {
   ctl.append(b, el('span', `tier ${can ? 'live' : 'unavailable'}`));
   row.append(ctl);
   const rows = [row, techniqueMotionRow(), reflexesRow({ pause })];
+  rows.push(...aiTalkRows());
   rows.push(prefRow('offlineFirmament', t('features.offlineFirmament.title', 'Firmament (Offline)'),
     t('features.offlineFirmament.note', 'Enables the Firmament constellation passive tree and Renown progression while playing offline.')));
   rows.push(prefRow('offlineProfessions', t('features.offlineProfessions.title', 'Professions & Gathering (Offline)'),

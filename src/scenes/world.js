@@ -595,6 +595,11 @@ import { createPerkDesk } from '../systems/perks/perkDesk.js';   // PERK TREES
 import { perksChanged, perksOn, resetPerksRuntime, setPerkWorld } from '../systems/perks/perkPowers.js';
 import { createCommandBar } from '../ui/commandBar.js';   // COMMAND: the horse and the soldiers told what to do
 import { isFood, foodStage } from '../systems/survival/food.js';
+import { registerPlayerCastListener } from '../systems/playerCasts.js';
+import { BURST, noiseBurst, setNoiseSource } from '../systems/noiseMeter.js';   // THE NOISE METER
+import { createFigureFolk, isFigureRes } from './worldSimHost.js';   // THE WORLD'S PEOPLE: historical figures in the street
+import { createAiTalkHost } from './aiTalkHost.js';
+import { openAppearance } from './appearanceHost.js';
 import { createTownPolitics, TOWN_LAW_CRIME } from '../systems/politics/townPolitics.js';   // TOWN-POLITICS: every settlement's lord, soldiers, laws, votes and wars
 import { createTownHallWindow } from '../ui/enhanced/enhancedTownHall.js'; import { createCreatorDesk, isMadeKey } from '../systems/creator/creatorDesk.js'; import { createCatalogue } from '../systems/creator/creatorCatalogue.js'; import { decorScanDeps as creatorScanDeps } from '../systems/decor/decorScan.js';   // CREATOR
 import { actionMenu, createPcPlay } from '../ui/pcPlay.js';   // PC CONTROLS
@@ -3223,6 +3228,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   let creator = /** @type {ReturnType<typeof createCreatorDesk>|null} */ (null);   // CREATOR
   let gambits = /** @type {{ tap: (x: any) => boolean, frame: (dt: number) => void, draw: () => void, open: (k?: string|null) => void, holds: (rec: any) => boolean }|null} */ (null);   // GAMBITS
   let squadDesk = /** @type {ReturnType<typeof createSquadDesk>|null} */ (null), streetMind = /** @type {ReturnType<typeof createStreetMind>|null} */ (null);   // THE SQUAD, THE STREET'S MIND
+  const _figureFolk = createFigureFolk({ folk: (k) => townPolitics?.figureFolk(k) ?? [] });
   let townPolitics = /** @type {ReturnType<typeof createTownPolitics>|null} */ (null);   // TOWN-POLITICS
   let redMoon = /** @type {ReturnType<typeof createRedMoon>|null} */ (null);   // RED-MOON
   const shownWeather = () => (sunbaby.on ? SUNBABY_WEATHER : redMoon?.on ? RED_MOON_WEATHER : seaStormShown() ?? currentWeather());   // SEA-EVENTS: the Aether Storm's thunder over the player at sea (scenes/seaVenturesHost.js), shown as the Sun Baby's clear day is
@@ -3885,6 +3891,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   /** LW7: THE HAND DEATHS (lives.js handDeath) - whether a hand took a resident by minute `t`, and the player striking one
    *  down at `t` (the turn at their place and cycle, with whether it was seen and the name they bore). */
   const livingDeadAt = (res, t) => {
+    if (isFigureRes(res)) return false;   // THE WORLD'S PEOPLE: nor one of note - their own record keeps it
     if (isFamilyRes(res)) return false;   // LEGACY-HOME: one of the line dies in the family's record, and stands no more
     const turns = livingRelations.turns();
     if (!turns.slain.size && !turns.died.size && !turns.killed.size) return false;   // WATCH-FIX: and one of the watch another hand killed
@@ -3892,12 +3899,13 @@ export async function bootWorld(canvas, renderer, params, status) {
     return h != null && h <= t;
   };
   const livingSlay = (res, t, seen) => {
+    if (isFigureRes(res)) { townPolitics?.figureSlain(res.figure, true); return; }
     if (isFamilyRes(res)) { legacyHost?.kinSlain(res); return; }   // LEGACY-HOME: kin struck down - the family's record keeps the death
     legacyHost?.residentDied(res.id);   // LEGACY5: a courtship of theirs ends
     livingRelations.turn('slain', turnKey(res, livingCycleOf(res, Math.floor((t - 240) / 1440))), { t, seen, who: res.name });
   };
   const livingDied = (res, t) => { legacyHost?.residentDied(res.id); livingRelations.turn('died', turnKey(res, livingCycleOf(res, Math.floor((t - 240) / 1440))), { t, who: res.name }); };   // LW7b: at the player's side
-  const livingKilled = (res, t) => {   // WATCH-FIX: by another hand, in the player's town
+  const livingKilled = (res, t) => { if (isFigureRes(res)) { townPolitics?.figureSlain(res.figure); return; }   // WATCH-FIX: by another hand, in the player's town
     // PROJECT LEGACY'S MERGE OF WATCH-PROTECTS: one of the line a beast cut down in the street dies in the family's record.
     // They were never the census's: a turn of the lives' named a census place not theirs, and the record, alive still,
     // stood them again with the next day's people
@@ -7174,6 +7182,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     breather, buildingDoors, built, chapterSheet, climates3x3, collider, cpuModels, deepWaters, destroyPixel,
     dfMeshSize, dwDecor, ecotones, ensurePersonTex, forests, gateClearSweep, getTexture, getWindmillMeshes,
     townWorkOf: (k, id) => townPolitics?.workOf(k, id) ?? null,   // TOWN-POLITICS: the work a lord gave a resident
+    figuresWith: (list, k, town) => _figureFolk.with(list, k, town),   // THE WORLD'S PEOPLE
     townPeopled: (k) => townPolitics?.streetShare(k) ?? 1,   // THE ANNALS: the share of its people a town still has
     townAutonomyOf: (k, res, day) => townPolitics?.autonomyOf?.(k, res, day) ?? null,   // NPC-AUTONOMY: reactive needs, families & migration
     halfWidthsOf, heightAt, heightCell, holdPixel, hostBed, labGrass, landform, livingArmOf, livingAshore,
@@ -7885,6 +7894,8 @@ export async function bootWorld(canvas, renderer, params, status) {
       });
     },
   });   // AUDIT 18: the per-minute tick every host owes
+  setNoiseSource({ motor: () => player, stealth: () => skillValue(playerEntity, SKILLS.Stealth) });
+  registerPlayerSwingListener('noise-meter', () => noiseBurst(BURST.swing)); registerPlayerCastListener('noise-meter', () => noiseBurst(BURST.cast));
   // AUDIT 21 (hosts lane, F6): this host's death presenter. Guard damage,
   // fall damage and the ticker's disease/poison sink all reach the one damage
   // door in playerEntity.js; the door calls this. Registered here rather than
@@ -8222,12 +8233,13 @@ export async function bootWorld(canvas, renderer, params, status) {
     renderer, canvas, fetchBytes, playerEntity, palette,
     // LW2: the living world's two doors - an enemy's refusal, and a word noted in the resident's regard (the body's
     // own town answers both: systems/livingWorld/livingTown.js)
-    townMemory: (seed, person) => townPolitics?.memory?.(seed, person?.living?.res?.home == null ? null : String(person.living.res.home)) ?? null,   // THE SAGAS
+    townMemory: (seed, person) => townPolitics?.figureWord(person?.living?.res?.figure) ?? townPolitics?.memory?.(seed, person?.living?.res?.home == null ? null : String(person.living.res.home)) ?? null,   // THE SAGAS
     livingTalk: { refuses: (person) => person?.living?.town?.refuses(person) ?? null, talked: (person) => person?.living?.town?.talked(person), caught: (person) => person?.living?.town?.caught?.(person),
       regard: (person) => regardBadge(person?.living?.town?.regardCard?.(person) ?? null),   // PLAIN-UI: the talk panel's regard badge
       friendsMade: () => friendCards(livingRelations.friendsMade(), livingTownOfId, legacyTopicRows),   // REGARD-OWN, AUDIT FB1021d RO-1/RO-4: the friends made, said once the HUD is clear
       kin: (person, talk) => legacyMeetKin(person, talk),   // LEGACY-HOME: one of the player's line, met
       offers: (person, talk) => (livingWorldOn() ? caravanHostOf().offers(person, talk) || !!townPolitics?.meet(person, talk) || (_mode() === 'dungeon' && !!livingDivers?.offers(person, talk)) : false) },   // LW11: a caravan's merchant, a pedlar, a carter asks first; LW14: a company below - AUDIT LW-II-2 D4: below alone (one met there and left holding never answers the street's talk)
+    aiTalk: createAiTalkHost({ player: () => playerEntity, memory: (person) => townPolitics?.figureWord(person?.living?.res?.figure) ?? null, taken: (person, taste) => person?.living?.town?.toned?.(person, taste) }),
     legacyTopics: (person) => legacyTopicRows(person),   // LEGACY5: courting, the proposal, the wedding, the family
     livingTone: (person, taste) => person?.living?.town?.toned?.(person, taste),   // LW7: a question's tone, in a resident's regard - TONE-TASTE: as they took it
     // RP1: a GETTER, not startLoc's number - see the note above. It is
@@ -16517,6 +16529,7 @@ export async function bootWorld(canvas, renderer, params, status) {
    *  failed"). The pixel to land at instead, or null where `px`,`py` streams. */
   const _streamedLanding = (px, py) => {
     if (StreamingWorldState.streams(px, py)) return null;
+    // BAY-OWN: only a pixel this game does not stream comes here, and the Bay is the one land that always stands
     const home = inEther(px, py) ? crossingTarget('home', captainLedger.crossedFrom()) : { px: Math.max(0, Math.min(999, Math.floor(px) || 0)), py: Math.max(0, Math.min(499, Math.floor(py) || 0)) };
     console.warn(`[world] pixel ${px},${py} does not stream in this game - landed at ${home.px},${home.py}`);
     _unstreamedLanding = inEther(px, py) ? 'ether' : 'edge';
@@ -27064,7 +27077,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   };
   let _lordDoor = null;
   townPolitics = citySolo || privateHost ? createTownPolitics({ courts: () => getPref('kingCourts') !== false,
-    watch: () => downfall?.watch() ?? [], sagas: () => getPref('worldStory') !== false, story: () => getPref('worldStory') !== false, date: (d) => dateFromClassicMinutes(d * 1440 + 720), food: _storyFood,   // THE ANNALS
+    watch: () => downfall?.watch() ?? [], sagas: () => getPref('worldStory') !== false, story: () => getPref('worldStory') !== false, figures: () => getPref('worldFigures') !== false, date: (d) => dateFromClassicMinutes(d * 1440 + 720), food: _storyFood,   // THE ANNALS
     guards: () => (getPref('squad') !== false ? squadDesk?.guards() ?? 0 : 0), solo: citySolo, on: () => getPref('townPolitics') !== false, day: () => Math.floor(skyMinutes() / 1440), minute: () => skyMinutes() % 1440, places: _townPlaces,
     here: () => ((modes?.mode ?? 'exterior') !== 'dungeon' && playerSpawned && _musicInLocationRect() ? (({ x, y }) => ({ px: x, py: y }))(playerTravelPixel()) : null),
     outdoors: () => cityStreet() && walkMode && !wildTravelling() && !travelOptions?.isTravelActive, busy: () => townTalk.overlayActive,
@@ -27363,7 +27376,7 @@ export async function bootWorld(canvas, renderer, params, status) {
         const at = [m[0] * c.x + m[4] * c.y + m[8] * c.z + m[12] - o[0], m[1] * c.x + m[5] * c.y + m[9] * c.z + m[13] - o[1], m[2] * c.x + m[6] * c.y + m[10] * c.z + m[14] - o[2]], nx = m[0] * n.x + m[4] * n.y + m[8] * n.z, nz = m[2] * n.x + m[6] * n.y + m[10] * n.z, len = Math.hypot(nx, nz);
         if (!(len > 0.5) || !at.every(Number.isFinite)) continue;
         const type = types?.get(makeBuildingKey(e.blockX, e.blockY, e.recordIndex)), w = Math.min(2.4, Math.max(0.8, Math.max(z.x, z.z))), h = Math.min(3.2, Math.max(1.6, z.y));
-        const hit = l.look === 'chief' ? collider.raycastHit([base[0] + at[0] + (nx / len) * 0.8, base[1] + at[1], base[2] + at[2] + (nz / len) * 0.8], [nx / len, 0, nz / len], 9) : null;
+        const hit = l.look === 'chief' || l.look === 'besieged' ? collider.raycastHit([base[0] + at[0] + (nx / len) * 0.8, base[1] + at[1], base[2] + at[2] + (nz / len) * 0.8], [nx / len, 0, nz / len], 9) : null;
         out.push({ at, yaw: Math.atan2(nx, nz), w, h, house: type == null || (type >= 17 && type <= 22), gap: hit && Number.isFinite(hit.dist) ? hit.dist : 9 });
       }
       return out;
@@ -34169,6 +34182,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     },
     triggerWildernessEncounter: (kind, forcedEventId = null) => triggerWildernessEncounter(kind, forcedEventId),
     redMoon: (what) => redMoon?.force(what) ?? null,
+    appearance: (what) => openAppearance({ me: playerEntity, reset: what === 'reset', enhanced: isEnhanced(), show: _creatorShow, relock: () => requestLook(canvas) }),   // BODY-LOOK
     townPolitics: (what, arg) => townPolitics?.force(what, arg) ?? null,
     spawnStarfall: (opts) => starfall?.spawnDebugStar?.(opts) ?? null,
     clearStarfall: () => starfall?.clearDebugStar?.(),

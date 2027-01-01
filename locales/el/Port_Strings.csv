@@ -2961,7 +2961,7 @@ codex.setHint.oath,"Πέφτει σε Ανθρώπινα Οχυρά, Ερειπ�
 codex.setHint.orcsbane,"Πέφτει σε Οχυρά Ορκ και ελίτ Ορκ (Επ. 12+)."
 codex.setHint.panoply,"Πέφτει σε Ηφαιστειακές Σπηλιές, Βεβηλωμένους Ναούς ή αγοράζεται με Κάρβουνα σε Συνάξεις."
 codex.setHint.ruhn,"Πέφτει σε Ηφαιστειακές Σπηλιές, Βεβηλωμένους Ναούς και από Ντέιντρα ή ανώτερους απέθαντους (Επ. 12+)."
-codex.setHint.starspun,"Πέφτει σε Συνάξεις Μαγισσών ή υφαίνεται από Γυαλί Άστρων στους Μεσολαβητές (Επ. 12+)."
+codex.setHint.starspun,"Πέφτει από πεσμένα άστρα, σε Συνάξεις Μαγισσών ή υφαίνεται από Γυαλί Άστρων στους Μεσολαβητές (Επ. 12+)."
 codex.setHint.thieftaker,"Πέφτει σε Φυλακές, Βαρβαρικά Οχυρά και ληστές ή δολοφόνους (Επ. 12+)."
 codex.setHint.wyrd,"Πέφτει σε Συνάξεις Μαγισσών ή υφαίνεται από Γυαλί Άστρων στους Μεσολαβητές (Επ. 12+)."
 coll.acct.busy,"Επικοινωνία με τον λογαριασμό σας…"
@@ -4447,11 +4447,11 @@ features.npcMarks.note,"Με το «Morrowind People» ενεργό, ένα μι
 features.npcMarks.title,"Σημάδια πάνω από ανθρώπους Morrowind"
 features.offlineFirmament.note,"Ενεργοποιεί το παθητικό δέντρο αστερισμών του Στερεώματος και την πρόοδο Φήμης όταν παίζετε εκτός σύνδεσης."
 features.offlineFirmament.title,"Στερέωμα (Offline)"
-features.offlineHousing.note,"Αγοράστε και πουλήστε σπίτια στην εξώπορτα σε όλες τις πόλεις και τα χωριά, όπως στο Daggerfall Ultimate (οι οικογένειες του Project Legacy ζουν επίσης σε αυτά). Το «Ανενεργό» επαναφέρει την κλασική αγορά μέσω τράπεζας."
+features.offlineHousing.note,"Αγοράστε και πουλήστε σπίτια στην εξώπορτα σε όλες τις πόλεις και τα χωριά, όπως στο Daggerfall Ultimate. Το «Ανενεργό» επαναφέρει την κλασική αγορά μέσω τράπεζας."
 features.offlineHousing.title,"Κατοικίες παίκτη (Offline)"
 features.offlineProfessions.note,"Ενεργοποιεί σημεία συλλογής πόρων (εξόρυξη, βότανα, υλοτομία, κυνήγι, ψάρεμα) και επαγγέλματα κατασκευής εκτός σύνδεσης."
 features.offlineProfessions.title,"Επαγγέλματα & Συλλογή (Offline)"
-features.offlineRespawn.note,"Όταν πεθαίνετε στο παιχνίδι ενός παίκτη, ξυπνάτε στο πλησιέστερο ασφαλές μέρος (ναός, πόλη, νεκροταφείο ή είσοδος μπουντρουμιού) με τη μισή υγεία και χάνετε το ένα δέκατο του χρυσού σας, αντί να τελειώσει το παιχνίδι."
+features.offlineRespawn.note,"Όταν πεθαίνετε στο παιχνίδι ενός παίκτη, ξυπνάτε στο πλησιέστερο ασφαλές μέρος με τη μισή υγεία και χάνετε το ένα δέκατο του χρυσού σας, αντί να τελειώσει το παιχνίδι."
 features.offlineRespawn.title,"Αναβίωση τύπου Online"
 features.offlineStarfall.frequent,"Frequent"
 features.offlineStarfall.normal,"Normal"
@@ -6149,7 +6149,7 @@ living.event.EVT_WITCH_HUNT_SIEGE.name,"Inquisition Siege of Witch Coven"
 living.event.joinedF1,"You sided with [{f1}]! Defend the order!"
 living.event.joinedF2,"You sided with [{f2}]! Overthrow the guards!"
 living.event.joinedRebels,"You joined the Insurgents! Overthrow the guards!"
-living.event.joinedWatch,"You joined the City Watch! Defend the town against the rebels!"
+living.event.joinedWatch,Ενταχθήκατε στη φρουρά της πόλης! Υπερασπιστείτε την πόλη από τους επαναστάτες!
 living.event.neutral,"You chose not to intervene. The skirmish runs its course."
 living.event.peaceResolved,"Η διαμάχη μεταξύ [{f1}] και [{f2}] επιλύθηκε ειρηνικά. Και οι δύο πλευρές υποχωρούν."
 living.event.resolvedHeader,"ΤΟ ΓΕΓΟΝΟΣ ΟΛΟΚΛΗΡΩΘΗΚΕ: {name}"
@@ -6245,7 +6245,7 @@ living.merchant.buy,"[Αγορά] Έλεγχος εμπορευμάτων & αγ
 living.merchant.sell,"[Πώληση] Πώληση λαφύρων για χρυσό"
 living.naval.battleNotice,"A naval skirmish rages between patrol ships and pirates!"
 living.naval.choiceLaw,"Σταθείτε στο πλευρό του στόλου του Στέμματος! (+Τοπική φήμη, μάχη με πειρατές)"
-living.naval.choiceNeutral,"Remain neutral and observe."
+living.naval.choiceNeutral,Μείνετε ουδέτεροι και παρακολουθήστε. (Χωρίς παρέμβαση)
 living.naval.choicePirates,"Συμμαχήστε με τους πειρατές! (+Σύμμαχος πειρατής, -Τοπική φήμη)"
 living.naval.scavenged,"You salvage {gold}g worth of floating cargo from the naval wreckage."
 living.nemesis.approach,"A grim hunter confronts you, holding a contract with your name."
@@ -6362,7 +6362,7 @@ living.roadAdv.replaceConfirm,"Επιβεβαίωση: αντικατάστασ�
 living.roadAdv.replaceWarn,"Ο ενεργός σύντροφος {oldName} ({hours}ώ ακόμα) θα απολυθεί χωρίς επιστροφή."
 living.roadAdv.skirmish,"{name} wipes blood from their blade: ""Well met! These beasts nearly had the drop on me!"""
 living.roadAdv.spoils,"{name} guards a heavy chest of dungeon spoils: ""Cleared the crypt ahead. A profitable day for bold steel!"""
-living.roadAdv.traveling,"{name} nods along the highway: ""Bound for the next delve. Keep your steel sharp on these roads."""
+living.roadAdv.traveling,Ο ταξιδιώτης {name} γνέφει στον δρόμο: «Πηγαίνω για το επόμενο μπουντρούμι. Κράτα το ατσάλι σου κοφτερό σε αυτούς τους δρόμους.»
 living.roadIntel.hudAria,"Πληροφορίες Δρόμου ({left}): μισός κίνδυνος ενέδρας, +15 Απόκρυψη κατά ενεδρών."
 living.roadIntel.hudAriaRegion,"Πληροφορίες Δρόμου ({region}, {left}): μισός κίνδυνος ενέδρας, +15 Απόκρυψη κατά ενεδρών."
 living.roadIntel.hudFoot,"Απομένουν {left}"
@@ -7367,7 +7367,7 @@ menu.realm.families,"Οικογένειες χωρίς ζωντανό χαρακ
 menu.realm.familiesHide,"Απόκρυψη"
 menu.realm.familiesShow,"Εμφάνιση"
 menu.realm.familyRemoved,"Η οικογένεια {name} αφαιρέθηκε."
-menu.realm.familyRow,"Η οικογένεια {name} ({model, select, bloodline {Bloodline} other {Enduring}})"
+menu.realm.familyRow,"Η οικογένεια {name} ({model, select, bloodline {Γραμμή αίματος} dynasty {Δυναστεία} other {Διαρκής}})"
 menu.realm.familyUnnamed,"Χωρίς όνομα"
 menu.realm.heading,"Οι διαδικτυακοί χαρακτήρες σας"
 menu.realm.neverSaved,"Δεν αποθηκεύτηκε ποτέ"
@@ -12027,7 +12027,7 @@ wild.legend.offline,"Μια άγρια και επικίνδυνη επαρχί�
 wild.legend.travel,"No fast travel and no carriage reaches {zone} or runs inside it: walk or ride, on the Overworld map."
 wild.map.chipTipOffline,"{zone}: μια άγρια και επικίνδυνη επαρχία."
 wild.map.door,"Open the {zone} map"
-wild.map.doorOffline,"Άνοιγμα του χάρτη της περιοχής {zone}"
+wild.map.doorOffline,"Άνοιγμα του χάρτη της περιοχής {zone}, με τους τέσσερις δακτυλίους της"
 wild.safe.chip,"Ασφαλής ζώνη"
 wild.safe.enter,"Βρίσκεσαι στους δρόμους μιας πόλης, κωμόπολης ή χωριού: μια ασφαλής ζώνη. Οι άλλοι παίκτες δεν μπορούν να σου επιτεθούν εδώ. Μπορείς να επιτεθείς σε έναν κακοποιό."
 wild.safe.leave,"Φεύγεις από τους ασφαλείς δρόμους. Οι άλλοι παίκτες μπορούν ξανά να σου επιτεθούν."
@@ -13844,3 +13844,58 @@ foeFx.elemFreeze.name,Παγωμένος
 foeFx.elemFreeze.desc,"Επιβραδυνόμενη κίνηση και επιθέσεις, χάνει αντοχή κάθε γύρο."
 foeFx.elemShock.name,Σε σοκ
 foeFx.elemShock.desc,Διαταραγμένη εκτέλεση ξορκιών (-35% ταχύτητα) και απώλεια μαγικής ενέργειας κάθε γύρο.
+features.dffWorldFigures.title,Ιστορικές μορφές
+features.dffWorldFigures.note,"Άνθρωποι με όνομα, οικογένεια και μακρά μνήμη ζουν, παντρεύονται, πολεμούν και πεθαίνουν σε όλο τον κόσμο, αναζητούν τα χαμένα μεγάλα έργα του και μπορείς να τους συναντήσεις στις πόλεις. Απαιτεί την Ιστορία του κόσμου. Μόνο για έναν παίκτη."
+dff.ws.knight,ιπποσύνη
+dff.ws.seeker,κυνήγι θησαυρών
+dff.ws.healer,θεραπεία
+dff.ws.trader,εμπόριο
+dff.ws.scholar,λογιοσύνη
+dff.ws.outlaw,παρανομία
+dff.an.t.fgdied,Θάνατος: {who}
+dff.an.x.fgdied,{who} από {town} πέθανε σε ηλικία {n} ετών.
+dff.an.t.fgduel,{by} σκοτώνει: {who}
+dff.an.x.fgduel,{by} και {who} τράβηξαν όπλα κοντά στον τόπο {town}. {who} δεν ξανασηκώθηκε.
+dff.an.t.fgwed,Γάμος: {who} και {by}
+dff.an.x.fgwed,{who} και {by} παντρεύτηκαν. Τόπος: {town}.
+dff.an.t.fgfound,{who} βρίσκει: {work}
+dff.an.x.fgfound,{who} από {town} ξέθαψε και έχει πλέον στην κατοχή του: {work}.
+dff.ws.siege,Στρατός στέκεται μπροστά στα τείχη: {town}.
+dff.ws.thriving,Ο τόπος ευημερεί: {town}.
+dff.ws.here,Σήμερα εδώ: {who}.
+dff.ws.word,"Με λένε {who}, από {town}. Ασχολία: {role}."
+dff.ws.held,{who} έχει μαζί: {work}.
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,Γονέας: {who}.
+dff.ws.wedTo,Σύζυγος: {who}.
+dff.ws.nowAt,Τώρα εδώ: {town}.
+dff.ws.onRoad,Κάπου στον δρόμο.
+dff.ws.span,Μνήμη: {n} έτη
+features.dffNoiseMeter.title,Μετρητής θορύβου
+features.dffNoiseMeter.note,Ένα μικρό κύμα δίπλα στην πυξίδα δείχνει πόσο θόρυβο κάνεις. Γίνεται πορτοκαλί όταν κινείσαι τόσο γρήγορα ώστε οι εχθροί να σε αντιλαμβάνονται πιο εύκολα.
+features.dffAiTalk.title,Μίλα με δικά σου λόγια (ΤΝ)
+features.dffAiTalk.note,"Γράψε στους κατοίκους και μια ΤΝ απαντά με τη φωνή τους. Χρειάζεται διαδικτυακή υπηρεσία και δικό σου κλειδί, ή ΤΝ σε αυτόν τον υπολογιστή. Ό,τι γράφεις στέλνεται στην υπηρεσία αυτή."
+talk.ai.setup,"Διάλεξε πρώτα στις Επιλογές την υπηρεσία ΤΝ, το μοντέλο της και το κλειδί σου."
+talk.ai.local,Απαντά η ΤΝ αυτού του υπολογιστή.
+talk.ai.goes,"Ό,τι γράφεις στέλνεται στο {host}."
+talk.ai.failed,Δεν ήρθε απάντηση από την ΤΝ ({why}). Μπορείς ακόμη να ρωτήσεις για τα θέματα.
+talk.ai.say,Πες κάτι…
+talk.ai.send,Πες το
+talk.ai.wait,{name}: σκέφτεται…
+menu.aiTalk.local,"{app}, σε αυτόν τον υπολογιστή"
+menu.aiTalk.server,Υπηρεσία ΤΝ
+menu.aiTalk.serverNote,Ποιος απαντά. Όσες τρέχουν σε αυτόν τον υπολογιστή δεν στέλνουν τίποτα έξω.
+menu.aiTalk.own,Άλλη διεύθυνση
+menu.aiTalk.address,Διεύθυνση της υπηρεσίας
+menu.aiTalk.model,Μοντέλο ΤΝ
+menu.aiTalk.modelNote,"Το όνομα του μοντέλου, ακριβώς όπως το γράφει η υπηρεσία."
+menu.aiTalk.key,Το κλειδί σου
+menu.aiTalk.keyNote,"Μένει μόνο σε αυτόν τον υπολογιστή, ποτέ σε αποθηκεύσεις ή αρχεία καταγραφής. Μια ΤΝ σε αυτόν τον υπολογιστή δεν το χρειάζεται."
+look.portrait,Όπως στο πορτρέτο
+look.needs,"Με τα αρχεία του Morrowind προσθεμένα στις Επιλογές, μπορείς να διαλέξεις και κεφάλι και μαλλιά για το τρισδιάστατο σώμα σου."
+look.height,Ύψος
+look.build,Σωματότυπος
+look.head,Κεφάλι
+look.hair,Μαλλιά
+look.title,Η εμφάνισή σου
+look.done,Έτοιμο

@@ -1601,6 +1601,19 @@ ${badgeCss()}
 }
 .facecell canvas { display: block; image-rendering: pixelated; }
 .facecell:hover { border-color: var(--dim); }
+.look-body { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; align-items: center; margin: 16px 0; }
+.look-picture canvas { display: block; }
+.look-rows { display: grid; gap: 8px; width: min(420px, 100%); }
+.look-row { display: grid; grid-template-columns: 90px auto 1fr auto; gap: 10px; align-items: center; min-height: 40px; }
+label.look-row { grid-template-columns: 90px 1fr 56px; }
+.look-row .look-value { text-align: center; }
+.look-row input { width: 100%; accent-color: var(--brass); }
+.look-note { margin: 0; color: var(--dim); font-size: 14px; }
+#enhanced-look { position: fixed; inset: 0; z-index: 11; display: grid; place-items: center; padding: 16px; }
+.look-panel { max-height: 100%; overflow-y: auto; max-width: 760px; padding: 20px 24px; text-align: center; }
+.row-text { font: inherit; min-width: 0; width: min(280px, 60vw); padding: 8px 10px; color: inherit; background: rgba(0,0,0,0.3); border: 1px solid var(--dim); }
+.row-text:focus-visible { outline: none; border-color: var(--brass); }
+.row-text:disabled { opacity: 0.5; }
 .facecell.on { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
 .facenum { color: #4a4740; font-size: 15px; }
 
@@ -3334,6 +3347,13 @@ html.plus-pad-prompts-visible .px-over > .px-stage.px-timersstage > .px-win { ma
   padding: 8px 14px; border-top: 2px solid rgba(125,116,96,0.55); }
 .talk-q { color: #b2cfff; font-size: 16px; min-height: 22px; line-height: 1.3; }
 .talk-q.none { color: #9c937d; }
+.talk-own { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; padding: 0 18px 12px; }
+.talk-own input { min-width: 0; font: inherit; font-size: 16px; color: #e8dfc8; background: rgba(0,0,0,0.35); border: 1px solid rgba(125,116,96,0.55); padding: 8px 10px; }
+.talk-own input:focus-visible { outline: none; border-color: var(--brass); }
+.talk-own input:disabled { opacity: 0.55; }
+.talk-own .act { font: inherit; font-size: 15px; min-height: 38px; }
+.talk-own-note { grid-column: 1 / -1; margin: 0; font-size: 13px; color: #9c937d; }
+.talk-own-note.bad { color: #e0a080; }
 @media (max-width: 720px) {
   .talk-shell .talk-panel { width: 100vw; height: min(600px, 70dvh); bottom: 0; }
   .talk-head { grid-template-columns: 1fr auto; padding: 6px 10px; }
@@ -3628,6 +3648,9 @@ ${paceControlsCss('tview')}
   .travelpanel-junction { width: 108px; height: 108px; right: 12px; }
 }
 
+.hud-noise { position: absolute; top: 10px; left: calc(50% + min(260px, 30vw) + 14px); width: calc(76px * var(--hud-scale, 1)); height: calc(30px * var(--hud-scale, 1));
+  box-sizing: border-box; pointer-events: none; background: rgba(10,12,17,0.75); border: 2px solid; border-color: #c2b79a #3a352a #3a352a #c2b79a; border-radius: 999px; overflow: hidden; box-shadow: 0 0 0 1px #050608; }
+.hud-noise canvas { display: block; width: 100%; height: 100%; }
 .hud-compass { position: relative; width: min(520px, 60vw); height: 26px; contain: layout style;
   border-bottom: 2px solid rgba(125,116,96,0.55); }
 .hud-strip { position: absolute; inset: 0; overflow: hidden; }

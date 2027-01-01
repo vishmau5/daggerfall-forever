@@ -2961,7 +2961,7 @@ codex.setHint.oath,"Падает в Людских твердынях, Разр�
 codex.setHint.orcsbane,"Падает в Цитаделях орков и с элитных орков (Ур. 12+)."
 codex.setHint.panoply,"Падает в Вулканических пещерах и Осквернённых храмах или покупается за угли у брокеров в ковенах."
 codex.setHint.ruhn,"Падает в Вулканических пещерах, Осквернённых храмах, с даэдра и высшей нежити (Ур. 12+)."
-codex.setHint.starspun,"Падает в Ковенах ведьм или ткётся из Стекла Звездопада у брокеров в ковенах (Ур. 12+)."
+codex.setHint.starspun,"Падает с упавших звёзд, в Ковенах ведьм или ткётся из Стекла Звездопада у брокеров печатей в ковенах (Ур. 12+)."
 codex.setHint.thieftaker,"Падает в Темницах, Варварских твердынях, с воров и ассасинов (Ур. 12+)."
 codex.setHint.wyrd,"Падает в Ковенах ведьм или ткётся из Стекла Звездопада у брокеров в ковенах (Ур. 12+)."
 coll.acct.busy,"Запрос к учётной записи…"
@@ -4447,11 +4447,11 @@ features.npcMarks.note,"При включённом «Morrowind People» над 
 features.npcMarks.title,"Метки над людьми Morrowind"
 features.offlineFirmament.note,"Включает созвездия пассивных бонусов Небосвода и прогрессию Реновна при игре в офлайне."
 features.offlineFirmament.title,"Небосвод (Офлайн)"
-features.offlineHousing.note,"Покупайте и продавайте дома прямо у входной двери во всех городах и деревнях, как в Daggerfall Ultimate (семьи мода Legacy также живут в них). «Выкл.» возвращает покупку домов через банк."
+features.offlineHousing.note,"Покупайте и продавайте дома прямо у входной двери во всех городах и деревнях, как в Daggerfall Ultimate. «Выкл.» возвращает покупку домов через банк."
 features.offlineHousing.title,"Дома игрока (офлайн)"
 features.offlineProfessions.note,"Включает точки сбора ресурсов (руда, травы, лесозаготовка, охота, рыбалка) и ремесленные профессии в офлайн-режиме."
 features.offlineProfessions.title,"Профессии и собирательство (офлайн)"
-features.offlineRespawn.note,"При смерти в одиночной игре вы очнётесь в ближайшем безопасном месте (храм, город, кладбище или вход в подземелье) с половиной здоровья и потеряете десятую часть золота вместо окончания игры."
+features.offlineRespawn.note,При смерти в одиночной игре вы очнётесь в ближайшем безопасном месте с половиной здоровья и потеряете десятую часть золота вместо окончания игры.
 features.offlineRespawn.title,"Возрождение в стиле онлайн"
 features.offlineStarfall.frequent,"Часто"
 features.offlineStarfall.normal,"Обычно"
@@ -6149,7 +6149,7 @@ living.event.EVT_WITCH_HUNT_SIEGE.name,"Штурм ведьмовского ко
 living.event.joinedF1,"Вы встали на сторону [{f1}]! Защитите порядок!"
 living.event.joinedF2,"Вы встали на сторону [{f2}]! Сокрушите стражу!"
 living.event.joinedRebels,"Вы присоединились к повстанцам!"
-living.event.joinedWatch,"Вы встали на сторону Городской стражи!"
+living.event.joinedWatch,Вы вступили в городскую стражу! Защитите город от мятежников!
 living.event.neutral,"Вы решили не вмешиваться. Схватка идет своим чередом."
 living.event.peaceResolved,"Спор между [{f1}] и [{f2}] улажен миром. Обе стороны опустили оружие."
 living.event.resolvedHeader,"СОБЫТИЕ ЗАВЕРШЕНО: {name}"
@@ -6245,7 +6245,7 @@ living.merchant.buy,"[Купить] Осмотреть товары и купи�
 living.merchant.sell,"[Продать] Продать добычу за золото"
 living.naval.battleNotice,"Впереди гремит морской бой между патрульными кораблями и пиратами!"
 living.naval.choiceLaw,"Встать на сторону коронного флота! (+Репутация в регионе, бой с пиратами)"
-living.naval.choiceNeutral,"Сохранять нейтралитет и наблюдать."
+living.naval.choiceNeutral,Сохранять нейтралитет и наблюдать. (Без вмешательства)
 living.naval.choicePirates,"Примкнуть к пиратам! (+Пираты союзники, -Репутация в регионе)"
 living.naval.scavenged,"Вы вылавливаете из морских обломков ценный груз на сумму {gold} зол."
 living.nemesis.approach,"Мрачный охотник за головами преграждает путь, сжимая контракт с вашим именем."
@@ -7367,7 +7367,7 @@ menu.realm.families,"Семьи без живого персонажа: {n, numb
 menu.realm.familiesHide,"Скрыть"
 menu.realm.familiesShow,"Показать"
 menu.realm.familyRemoved,"Семья {name} удалена."
-menu.realm.familyRow,"Семья {name} ({model, select, bloodline {Bloodline} other {Enduring}})"
+menu.realm.familyRow,"Семья {name} ({model, select, bloodline {Кровная линия} dynasty {Династия} other {Непреходящая}})"
 menu.realm.familyUnnamed,"Без имени"
 menu.realm.heading,"Ваши онлайн-персонажи"
 menu.realm.neverSaved,"Ни разу не сохранялся"
@@ -12026,8 +12026,8 @@ wild.insure.soon,"Застраховано. Полис вступит в сил�
 wild.legend.offline,"Дикая и опасная провинция. Путешествуйте с осторожностью."
 wild.legend.travel,"Ни быстрое путешествие, ни карета не доходят до {zone} и не ходят внутри: идите пешком или верхом, по карте Overworld."
 wild.map.chipTipOffline,"{zone}: дикая и опасная провинция."
-wild.map.door,"Открыть карту зоны {zone}"
-wild.map.doorOffline,"Открыть карту зоны {zone}"
+wild.map.door,Открыть карту зоны {zone} с её четырьмя кольцами и их добычей
+wild.map.doorOffline,Открыть карту зоны {zone} с её четырьмя кольцами
 wild.safe.chip,"Безопасная зона"
 wild.safe.enter,"Вы на улицах города, городка или деревни: в безопасной зоне. Другие игроки не могут напасть на вас здесь. Вы можете напасть на злодея."
 wild.safe.leave,"Вы покидаете безопасные улицы. Другие игроки снова могут напасть на вас."
@@ -13844,3 +13844,58 @@ foeFx.elemFreeze.name,Обморожение
 foeFx.elemFreeze.desc,"Замедленное движение и атаки, потеря запаса сил каждый раунд."
 foeFx.elemShock.name,Шок
 foeFx.elemShock.desc,Нарушено чтение заклинаний (-35% скорости) и потеря магии каждый раунд.
+features.dffWorldFigures.title,Исторические личности
+features.dffWorldFigures.note,"Люди с именами, семьями и долгой памятью живут, женятся, сражаются и умирают по всему миру, ищут его утраченные великие творения и встречаются в городах. Нужна «История мира». Только для одиночной игры."
+dff.ws.knight,рыцарство
+dff.ws.seeker,поиск сокровищ
+dff.ws.healer,целительство
+dff.ws.trader,торговля
+dff.ws.scholar,учёность
+dff.ws.outlaw,жизнь вне закона
+dff.an.t.fgdied,Смерть: {who}
+dff.an.x.fgdied,{who} ({town}) умирает в возрасте {n} лет.
+dff.an.t.fgduel,{by} убивает: {who}
+dff.an.x.fgduel,{by} и {who} обнажают оружие друг против друга. Место: {town}. {who} больше не встаёт.
+dff.an.t.fgwed,Свадьба: {who} и {by}
+dff.an.x.fgwed,{who} и {by} вступают в брак. Место: {town}.
+dff.an.t.fgfound,{who} находит {work}
+dff.an.x.fgfound,{who} ({town}) выкапывает {work} из земли и теперь носит с собой.
+dff.ws.siege,У стен стоит войско: {town}.
+dff.ws.thriving,{town} процветает.
+dff.ws.here,Сегодня здесь: {who}.
+dff.ws.word,Меня зовут {who}. Мой дом: {town}. Моё занятие: {role}.
+dff.ws.held,{who} носит с собой {work}.
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,Родитель: {who}.
+dff.ws.wedTo,В браке: {who}.
+dff.ws.nowAt,Сейчас здесь: {town}.
+dff.ws.onRoad,Где-то в дороге.
+dff.ws.span,Память: {n} лет
+features.dffNoiseMeter.title,Индикатор шума
+features.dffNoiseMeter.note,"Небольшая волна рядом с компасом показывает, сколько шума вы производите. Она становится оранжевой, когда вы движетесь так быстро, что враги легче вас замечают."
+features.dffAiTalk.title,Говорите своими словами (ИИ)
+features.dffAiTalk.note,"Пишите горожанам, и ИИ ответит их голосом. Нужен онлайн-сервис и ваш собственный ключ или ИИ на этом компьютере. Написанное отправляется в этот сервис."
+talk.ai.setup,"Сначала выберите в Настройках сервис ИИ, его модель и свой ключ."
+talk.ai.local,Отвечает ИИ на этом компьютере.
+talk.ai.goes,Написанное отправляется на {host}.
+talk.ai.failed,ИИ не ответил ({why}). О темах по-прежнему можно спрашивать.
+talk.ai.say,Скажите что-нибудь…
+talk.ai.send,Сказать
+talk.ai.wait,{name} думает…
+menu.aiTalk.local,"{app}, на этом компьютере"
+menu.aiTalk.server,Сервис ИИ
+menu.aiTalk.serverNote,"Кто отвечает. Те, что на этом компьютере, ничего не отправляют наружу."
+menu.aiTalk.own,Другой адрес
+menu.aiTalk.address,Адрес сервиса
+menu.aiTalk.model,Модель ИИ
+menu.aiTalk.modelNote,"Название модели в точности так, как его пишет сервис."
+menu.aiTalk.key,Ваш ключ
+menu.aiTalk.keyNote,"Хранится только на этом компьютере, никогда в сохранениях или журналах. ИИ на этом компьютере он не нужен."
+look.portrait,Как на портрете
+look.needs,"Добавив файлы Morrowind в Настройках, вы сможете выбрать и голову с причёской для своего 3D-тела."
+look.height,Рост
+look.build,Телосложение
+look.head,Голова
+look.hair,Волосы
+look.title,Ваша внешность
+look.done,Готово

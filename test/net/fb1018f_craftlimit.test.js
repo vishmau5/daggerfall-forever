@@ -37,6 +37,9 @@ import { setFirmamentTree, setFirmamentOnline, _resetFirmamentLiveForTests } fro
 import { hostText } from '../hostText.mjs';
 import { layRecord } from '../realmSeat.mjs';   // AUDIT FB1018f L5-1: a seated character's record, the disenchant's piece in it
 
+// PIN MOVED: the crafter's limit is the online service's law alone (ui/professions/profPages.js craftPayOf) - offline any craft may rise
+globalThis.location = { search: '?online' };
+
 const { xpForRank, PROF_XP_MAX } = law;
 const NOON = utcDay(T0) * 86_400 + 12 * 3600;
 /** The crafter's limit's ceiling: one XP short of rank 51 - the report's "1xp off of levelling up". */

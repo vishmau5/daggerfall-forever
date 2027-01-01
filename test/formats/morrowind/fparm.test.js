@@ -2104,7 +2104,7 @@ test('MW-D35: precedence - curated over matched over the walk, and the wiring', 
   // PIN MOVED (AUDIT MW-HEADS1): the matcher is handed the build's pools - facePools over the archives' directory, the
   // ones the rows walk and the verdict's key names - where it read the race's out of `parts` again
   // PIN MOVED (MW-HEADS2): and the pools a player's body wears - the port's own heads asked for
-  assert.match(arm, /const pools = werewolf \|\| npcFace \? null : facePools\(parts, race, female, \{ has: archiveHas\(archives\), own: ownHeads \}\);/);
+  assert.match(arm, /const pools = werewolf \|\| walksBoth\(npcFace\) \? null : facePools\(parts, race, female, \{ has: archiveHas\(archives\), own: ownHeads \}\);/);
   assert.match(arm, /await matchFaceFor\(\{ race, female, faceIndex, pools, archives, deps: d \}\)/);
   assert.match(arm, /face: faceMatch,/);
   assert.match(readFileSync('src/scenes/dataSource.js', 'utf8'), /export const fetchArena2Bytes/);

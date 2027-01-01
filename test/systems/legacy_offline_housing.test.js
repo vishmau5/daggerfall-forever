@@ -272,7 +272,7 @@ test('LEGACY + OFFLINE HOUSING: localization strings format correctly in English
     );
     assert.match(
       t('features.offlineHousing.note', ''),
-      /семьи мода Legacy также живут в них/
+      /Покупайте и продавайте дома прямо у входной двери во всех городах и деревнях, как в Daggerfall Ultimate/
     );
   } finally {
     setLocale('en');

@@ -102,6 +102,7 @@ export const CATEGORIES = Object.freeze([
       'feat:dff-own-class',
       'feat:dff-street-mind',
       'feat:dff-world-story',
+      'feat:dff-world-figures',
       'feat:dff-downfall',
       'feat:mod-low-poly-trees',
       'feat:mod-seasons-iliac-bay',
@@ -172,6 +173,7 @@ export const CATEGORIES = Object.freeze([
   // the town and the ways to travel, each a tab of its own - in play a page of the System list (ui/settings/settingsActs.js puts what may be done now over the switches)
   tab('town', 'Town', [
     sec('rule', 'Towns & lords', ['feat:dff-town-politics', 'feat:dff-npc-autonomy', 'feat:dff-essential', 'feat:dff-creator', 'feat:town-watch']),
+    sec('aitalk', 'Talking', ['feat:dff-ai-talk', 'port:aiTalkServer', 'port:aiTalkAddress', 'port:aiTalkModel', 'port:aiTalkKey']),
     sec('homes', 'Homes', ['feat:dff-homesteads', 'feat:dff-castles']),
   ]),
   tab('transport', 'Transport', [
@@ -418,6 +420,7 @@ export const CATEGORIES = Object.freeze([
       'port:hudReset',
       'feat:calm-hud',
       'feat:dff-hud-clock',
+      'feat:dff-noise-meter',
       'port:foeBarStyle',
       'feat:dff-foe-effect-icons',
       'feat:quick-slots',

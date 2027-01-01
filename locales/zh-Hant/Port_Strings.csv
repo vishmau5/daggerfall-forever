@@ -2961,7 +2961,7 @@ codex.setHint.oath,"掉落於人類要塞、廢墟城堡及騎士系敵人（12�
 codex.setHint.orcsbane,"掉落於獸人要塞及菁英獸人（12級+）。"
 codex.setHint.panoply,"掉落於火山洞窟與褻瀆神廟，或在女巫集會以餘燼購買。"
 codex.setHint.ruhn,"掉落於火山洞窟、褻瀆神廟以及魔族或高階不死族（12級+）。"
-codex.setHint.starspun,"掉落於女巫集會，或在集會仲介處以星隕玻璃織成（12級+）。"
+codex.setHint.starspun,掉落於墜落之星和女巫集會，或在集會印記仲介處以星隕玻璃織成（12級+）。
 codex.setHint.thieftaker,"掉落於監獄、蠻族要塞及盜賊或刺客（12級+）。"
 codex.setHint.wyrd,"掉落於女巫集會，或在集會仲介處以星隕玻璃織成（12級+）。"
 coll.acct.busy,"正在查詢你的帳號…"
@@ -4447,11 +4447,11 @@ features.npcMarks.note,"開啟「Morrowind People」後，值得尋找的人頭�
 features.npcMarks.title,"Morrowind 人物標記"
 features.offlineFirmament.note,"在離線遊玩時啟用蒼穹星座被動技能樹與威望進階。"
 features.offlineFirmament.title,"蒼穹星相（離線）"
-features.offlineHousing.note,"就像 Daggerfall Ultimate 一樣，可在所有城鎮和村落的正門處買賣房屋（Project Legacy家族成員也會居住其中）。「關」將恢復經典的銀行購房。"
+features.offlineHousing.note,就像 Daggerfall Ultimate 一樣，可在所有城鎮和村落的正門處買賣房屋。「關」將恢復經典的銀行購房。
 features.offlineHousing.title,"玩家住宅（離線）"
 features.offlineProfessions.note,"在離線模式下啟用採集節點（採礦、草藥、伐木、狩獵、釣魚）與製造專業。"
 features.offlineProfessions.title,"專業與採集（離線）"
-features.offlineRespawn.note,"在單人遊戲中死亡時，你將在最近的安全地點（神廟、城鎮、墓地或地牢入口）以半血復活並損失十分之一的金幣，而不會結束遊戲。"
+features.offlineRespawn.note,在單人遊戲中死亡時，你將在最近的安全地點以半血復活並損失十分之一的金幣，而不會結束遊戲。
 features.offlineRespawn.title,"線上風格復活"
 features.offlineStarfall.frequent,"Frequent"
 features.offlineStarfall.normal,"Normal"
@@ -6149,7 +6149,7 @@ living.event.EVT_WITCH_HUNT_SIEGE.name,"Inquisition Siege of Witch Coven"
 living.event.joinedF1,"You sided with [{f1}]! Defend the order!"
 living.event.joinedF2,"You sided with [{f2}]! Overthrow the guards!"
 living.event.joinedRebels,"You joined the Insurgents! Overthrow the guards!"
-living.event.joinedWatch,"You joined the City Watch! Defend the town against the rebels!"
+living.event.joinedWatch,你加入了城市守衛！保衛城鎮，抵禦叛軍！
 living.event.neutral,"You chose not to intervene. The skirmish runs its course."
 living.event.peaceResolved,"[{f1}]與[{f2}]之間的爭端已和平解決。雙方皆放下了武器。"
 living.event.resolvedHeader,"事件已完成：{name}"
@@ -6245,7 +6245,7 @@ living.merchant.buy,"[購買] 查看商品並採購補給"
 living.merchant.sell,"[出售] 出售戰利品換取金幣"
 living.naval.battleNotice,"A naval skirmish rages between patrol ships and pirates!"
 living.naval.choiceLaw,"支持王室艦隊！（+地區聲望，與海盜交戰）"
-living.naval.choiceNeutral,"Remain neutral and observe."
+living.naval.choiceNeutral,保持中立，靜觀其變。（不干預）
 living.naval.choicePirates,"加入海盜一方！（+海盜盟友，-地區聲望）"
 living.naval.scavenged,"You salvage {gold}g worth of floating cargo from the naval wreckage."
 living.nemesis.approach,"A grim hunter confronts you, holding a contract with your name."
@@ -6362,7 +6362,7 @@ living.roadAdv.replaceConfirm,"確認：用 {newName} 替換 {oldName}（{days} 
 living.roadAdv.replaceWarn,"目前同伴 {oldName}（剩餘 {hours} 小時）將被遣散且不退款。"
 living.roadAdv.skirmish,"{name} wipes blood from their blade: ""Well met! These beasts nearly had the drop on me!"""
 living.roadAdv.spoils,"{name} guards a heavy chest of dungeon spoils: ""Cleared the crypt ahead. A profitable day for bold steel!"""
-living.roadAdv.traveling,"{name} nods along the highway: ""Bound for the next delve. Keep your steel sharp on these roads."""
+living.roadAdv.traveling,{name}在大道上向你點頭：「我正要去下一座地下城。走這些路，刀劍要磨利些。」
 living.roadIntel.hudAria,"道路情報（{left}）：伏擊風險減半，偵測伏擊潛行+15。"
 living.roadIntel.hudAriaRegion,"道路情報（{region}，{left}）：伏擊風險減半，偵測伏擊潛行+15。"
 living.roadIntel.hudFoot,"剩餘 {left}"
@@ -7367,7 +7367,7 @@ menu.realm.families,"沒有在世角色的家族：{n, number}"
 menu.realm.familiesHide,"隱藏"
 menu.realm.familiesShow,"顯示"
 menu.realm.familyRemoved,"{name}家族已移除。"
-menu.realm.familyRow,"{name}家族（{model, select, bloodline {Bloodline} other {Enduring}}）"
+menu.realm.familyRow,"{name}家族（{model, select, bloodline {血脈} dynasty {王朝} other {長存}}）"
 menu.realm.familyUnnamed,"無名"
 menu.realm.heading,"Your online characters"
 menu.realm.neverSaved,"Never saved"
@@ -12027,7 +12027,7 @@ wild.legend.offline,"蠻荒而凶險的省份。請謹慎旅行。"
 wild.legend.travel,"No fast travel and no carriage reaches {zone} or runs inside it: walk or ride, on the Overworld map."
 wild.map.chipTipOffline,"{zone}：蠻荒而凶險的省份。"
 wild.map.door,"Open the {zone} map"
-wild.map.doorOffline,"開啟{zone}地圖"
+wild.map.doorOffline,開啟{zone}地圖，顯示四個環帶
 wild.safe.chip,"安全區"
 wild.safe.enter,"你身處城市、城鎮或村莊的街道：安全區。其他玩家無法在這裡攻擊你。你可以攻擊惡人。"
 wild.safe.leave,"你離開了安全的街道。其他玩家可以再次攻擊你。"
@@ -13844,3 +13844,58 @@ foeFx.elemFreeze.name,冰凍
 foeFx.elemFreeze.desc,移動與攻擊減速，每回合損耗耐力。
 foeFx.elemShock.name,感電
 foeFx.elemShock.desc,施法受干擾（施法速度-35%），每回合損耗魔力。
+features.dffWorldFigures.title,歷史人物
+features.dffWorldFigures.note,有名有姓、有家族、有漫長記憶的人們在世界各地生活、成婚、爭鬥、死去，追尋失落的偉大傑作，你也可能在城鎮中遇見他們。需要「世界歷史」。僅限單人遊戲。
+dff.ws.knight,騎士
+dff.ws.seeker,尋寶者
+dff.ws.healer,醫者
+dff.ws.trader,商人
+dff.ws.scholar,學者
+dff.ws.outlaw,亡命之徒
+dff.an.t.fgdied,{who}之死
+dff.an.x.fgdied,{town}的{who}去世，享年{n}歲。
+dff.an.t.fgduel,{by}殺死{who}
+dff.an.x.fgduel,{by}與{who}在{town}附近拔刀相向。{who}再也沒有站起來。
+dff.an.t.fgwed,{who}與{by}的婚禮
+dff.an.x.fgwed,{who}與{by}在{town}成婚。
+dff.an.t.fgfound,{who}找到{work}
+dff.an.x.fgfound,{town}的{who}從地下掘出{work}，如今隨身攜帶。
+dff.ws.siege,一支軍隊正駐紮在{town}城前。
+dff.ws.thriving,{town}一片繁榮。
+dff.ws.here,今日在此：{who}。
+dff.ws.word,我是{town}的{who}，{role}。
+dff.ws.held,{who}帶著{work}。
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,{who}的子女。
+dff.ws.wedTo,與{who}成婚。
+dff.ws.nowAt,現在{town}。
+dff.ws.onRoad,正在路途中的某處。
+dff.ws.span,銘記年數：{n}年
+features.dffNoiseMeter.title,噪音計
+features.dffNoiseMeter.note,羅盤旁的小波紋顯示你發出的聲響有多大。當你移動得夠快、更容易被敵人察覺時，它會變成橙色。
+features.dffAiTalk.title,用自己的話交談（AI）
+features.dffAiTalk.note,向鎮民輸入文字，AI會以他們的口吻回答。需要線上服務和你自己的金鑰，或這台電腦上的AI。你輸入的內容會傳送到該服務。
+talk.ai.setup,請先在選項中選擇AI服務、模型和你的金鑰。
+talk.ai.local,由這台電腦上的AI回答。
+talk.ai.goes,你輸入的內容會傳送到{host}。
+talk.ai.failed,AI沒有回答（{why}）。你仍然可以詢問各個話題。
+talk.ai.say,說點什麼…
+talk.ai.send,說
+talk.ai.wait,{name}正在思考…
+menu.aiTalk.local,{app}（這台電腦上）
+menu.aiTalk.server,AI服務
+menu.aiTalk.serverNote,由誰回答。這台電腦上的AI不會向外傳送任何內容。
+menu.aiTalk.own,其他位址
+menu.aiTalk.address,服務位址
+menu.aiTalk.model,AI模型
+menu.aiTalk.modelNote,模型的名稱，須與服務所寫完全一致。
+menu.aiTalk.key,你的金鑰
+menu.aiTalk.keyNote,只保存在這台電腦上，絕不寫入存檔或記錄。這台電腦上的AI不需要金鑰。
+look.portrait,與肖像相同
+look.needs,在選項中加入Morrowind的檔案後，還可以為你的3D身體選擇頭部和頭髮。
+look.height,身高
+look.build,體型
+look.head,頭部
+look.hair,頭髮
+look.title,你的外貌
+look.done,完成

@@ -365,7 +365,7 @@ test('LW7 the streaming host: every resident\'s place by the lives (`livingCycle
   assert.match(w, /return placeCycle\(roster\.find\(\(r\) => r\.slot === res\.slot\) \?\? res, roster, day, livingScale\(\)\);/, 'a traveller\'s place cycle');
   assert.match(w, /if \(!turns\.slain\.size && !turns\.died\.size && !turns\.killed\.size\) return false;[^\n]*\n\s*const h = livingPlaceOf\(res, livingCycleOf\(res, Math\.floor\(\(t - 240\) \/ 1440\)\)\)\.hand;\n\s*return h != null && h <= t;/);
   // PIN MOVED (LEGACY-HOME): one of Project Legacy's line struck down is the family record's, never the lives' (test/systems/legacyhome.test.js)
-  assert.match(w, /const livingSlay = \(res, t, seen\) => \{\n\s*if \(isFamilyRes\(res\)\) \{ legacyHost\?\.kinSlain\(res\); return; \}[^\n]*\n(?:\s*legacyHost\?\.residentDied\(res\.id\);[^\n]*\n)?\s*livingRelations\.turn\('slain', turnKey\(res, livingCycleOf\(res, Math\.floor\(\(t - 240\) \/ 1440\)\)\), \{ t, seen, who: res\.name \}\);\n\s*\};/);
+  assert.match(w, /const livingSlay = \(res, t, seen\) => \{\n\s*if \(isFigureRes\(res\)\) \{ townPolitics\?\.figureSlain\(res\.figure, true\); return; \}\n\s*if \(isFamilyRes\(res\)\) \{ legacyHost\?\.kinSlain\(res\); return; \}[^\n]*\n(?:\s*legacyHost\?\.residentDied\(res\.id\);[^\n]*\n)?\s*livingRelations\.turn\('slain', turnKey\(res, livingCycleOf\(res, Math\.floor\(\(t - 240\) \/ 1440\)\)\), \{ t, seen, who: res\.name \}\);\n\s*\};/);   // PIN MOVED (WORLDSIM): one of note dies in their own record
   assert.match(w, /got = \{ holder, dies: !pl\.vacant && pl\.dies, hand: pl\.hand \};/);
   assert.match(w, /return pl\.dies && pl\.hand == null; \},   \/\/ LW7/);
   assert.match(w, /f = handsOn\(f, \(m\) => livingPlaceOf\(m, livingCycleOf\(m, Math\.floor\(\(trip\.outT0 - 240\) \/ 1440\)\)\)\.hand\);/);
@@ -389,7 +389,7 @@ test('LW7 the streaming host: every resident\'s place by the lives (`livingCycle
   assert.match(w, /const livingStrikeRoad = createRoadStrike\(\{ roads: \(\) => livingRoads, open: \(\) => livingWorldOn\(\) && _mode\(\) === 'exterior', collider, cityGuards, hitEffects, playerEntity \}\);/);
   assert.match(w, /r \|\|= livingStrikeRoad\(cam\.pos, lookFwd\);[^\n]*\n\s*if \(r\?\.crime \|\| r\?\.struck\) surfacePlayer\(\);/);
   const rs = rd('src/scenes/livingWorld/roadStrike.js');
-  assert.match(rs, /const near = nearestPerson\(eye, dir, layer\.talkSeats\(\)\);\n\s*if \(!near \|\| near\.distance > WEAPON_REACH\) return false;\n\s*const wall = collider\.raycast\(eye, dir, near\.distance\);\n\s*if \(Number\.isFinite\(wall\) && wall < near\.distance - 1e-3\) return false;\n\s*if \(cityGuards\.playerSparesPerson\(near\.entry\.person\)\) return ROAD_SPARED;[^\n]*\n\s*if \(!layer\.slain\(near\.entry\.person\)\) return false;/);
+  assert.match(rs, /const near = nearestPerson\(eye, dir, layer\.talkSeats\(\)\);\n\s*if \(!near \|\| near\.distance > WEAPON_REACH\) return false;\n\s*const wall = collider\.raycast\(eye, dir, near\.distance\);\n\s*if \(Number\.isFinite\(wall\) && wall < near\.distance - 1e-3\) return false;\n\s*if \(cityGuards\.playerSparesPerson\(near\.entry\.person\)\) return ROAD_SPARED;[^\n]*\n\s*if \(essentialOn\(\)\) return ROAD_SPARED;[^\n]*\n\s*if \(!layer\.slain\(near\.entry\.person\)\) return false;/);   // PIN MOVED (ESSENTIAL): townspeople who may not be killed are spared on the road too
   assert.match(rs, /tallyCrimeGuildRequirements\(playerEntity, false, 5\);\n\s*playerWeaponHitEntity\(playerEntity, \{ health: 0 \}, \{ isCivilian: true \}\);/);
   // PIN MOVED: TONE-TASTE - the seams carry the tone as taken
   assert.match(w, /livingTone: \(person, taste\) => person\?\.living\?\.town\?\.toned\?\.\(person, taste\),/);
@@ -402,5 +402,5 @@ test('LW7 the streaming host: every resident\'s place by the lives (`livingCycle
   assert.match(tt, /_toneTarget = _toneNext;   \/\/ LW7[^\n]*\n\s*_toneNext = null;/, 'the window takes the door\'s resident, and every other door leaves nobody');
   assert.match(tt, /livingTalk\?\.talked\?\.\(target\.person\);[^\n]*\n\s*_toneNext = target\.person\.living \? target\.person : null;/, 'the mobile door names its resident');
   assert.match(tt, /_toneHeard\(\);   \/\/ LW7: the question's tone/);
-  assert.match(tt, /askWork: \(\) => \{\n\s+_toneHeard\(\);\n\s+return eng\.pipeline\.getAnswerText\(workListItem\(\), \{/);
+  assert.match(tt, /askWork: \(\) => \{\n\s+_toneHeard\(\);\n\s+const workAns = eng\.pipeline\.getAnswerText\(workListItem\(\), \{[\s\S]{0,1200}?return workAns;/);   // PIN MOVED (the mod API's npcSpoke): the answer is told to the mods, then given
 });

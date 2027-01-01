@@ -136,7 +136,7 @@ test('AUDIT 28 W2d: drawn as the parent panel\'s tint UNDER the bars in both HUD
   const flick = hud.indexOf('drawNearDeathFlicker(renderer, canvas, cur, cursorActive ? 0 : dt, hudDrawn);', det);
   const fork = hud.indexOf('if (isEnhanced() && typeof document', det);
   const largeDraw = hud.indexOf('lastLargeHudBar = drawHudLarge(', det);
-  assert.ok(det > 0 && flick > det && flick - det < 3600, 'the tint right after the detector');   // AUDIT 64: the window/renderHUD gates are derived between them, in comment - and the review round's previousWindow law (DaggerfallPopupWindow.cs:76-84) is recorded there too, which is what widened the span
+  assert.ok(det > 0 && flick > det && flick - det < 3700, 'the tint right after the detector');   // AUDIT 64: the window/renderHUD gates are derived between them, in comment - and the review round's previousWindow law (DaggerfallPopupWindow.cs:76-84) is recorded there too, which is what widened the span
   assert.ok(fork > flick, 'and both above the skin fork, so the default skin runs them');
   assert.ok(hud.indexOf('if (!art) return;') > flick, '...and above the art gate, like the damage flash');
   assert.ok(largeDraw > flick, 'the bar draws over the tint');

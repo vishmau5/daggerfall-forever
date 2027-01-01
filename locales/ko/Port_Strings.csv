@@ -2961,7 +2961,7 @@ codex.setHint.oath,"인간 요새, 폐허 성채 및 기사 계열 적에게서 
 codex.setHint.orcsbane,"오크 요새 및 정예 오크에게서 획득 (Lv 12+)."
 codex.setHint.panoply,"화산 동굴, 모독된 신전에서 획득하거나 마녀 집회에서 잉걸불로 구매."
 codex.setHint.ruhn,"화산 동굴, 모독된 신전, 데이드라 및 상급 언데드에게서 획득 (Lv 12+)."
-codex.setHint.starspun,"마녀 집회에서 획득하거나 시질 중개인에게 별똥별 유리로 직조 (Lv 12+)."
+codex.setHint.starspun,떨어진 별이나 마녀 집회에서 획득하거나 시질 중개인에게 별똥별 유리로 직조 (Lv 12+).
 codex.setHint.thieftaker,"감옥, 야만인 요새, 도적 및 암살자에게서 획득 (Lv 12+)."
 codex.setHint.wyrd,"마녀 집회에서 획득하거나 시질 중개인에게 별똥별 유리로 직조 (Lv 12+)."
 coll.acct.busy,"계정을 조회하는 중…"
@@ -4447,11 +4447,11 @@ features.npcMarks.note,"""Morrowind People""을 켜면 찾아볼 만한 사람�
 features.npcMarks.title,"Morrowind 사람들 표시"
 features.offlineFirmament.note,"오프라인 플레이 시 창공 별자리 패시브 트리와 명성 진행을 활성화합니다."
 features.offlineFirmament.title,"창공 (오프라인)"
-features.offlineHousing.note,"Daggerfall Ultimate처럼 모든 도시와 마을의 정문에서 주택을 사고파세요(Project Legacy의 가족도 이 주택에서 거주합니다). 끄면 기존 은행 주택이 복원됩니다."
+features.offlineHousing.note,Daggerfall Ultimate처럼 모든 도시와 마을의 정문에서 주택을 사고파세요. 끄면 기존 은행 주택이 복원됩니다.
 features.offlineHousing.title,"플레이어 주택 (오프라인)"
 features.offlineProfessions.note,"오프라인에서 채집 지점(채광, 약초, 벌목, 사냥, 낚시)과 제작 전문 기술을 활성화합니다."
 features.offlineProfessions.title,"전문 기술 및 채집 (오프라인)"
-features.offlineRespawn.note,"싱글플레이에서 사망 시 게임 오버 대신 가장 가까운 안전한 장소(신전, 마을, 묘지, 던전 입구)에서 체력의 절반으로 깨어나며 소지금의 10분의 1을 잃습니다."
+features.offlineRespawn.note,싱글플레이에서 사망 시 게임 오버 대신 가장 가까운 안전한 장소에서 체력의 절반으로 깨어나며 소지금의 10분의 1을 잃습니다.
 features.offlineRespawn.title,"온라인 스타일 부활"
 features.offlineStarfall.frequent,"Frequent"
 features.offlineStarfall.normal,"Normal"
@@ -6149,7 +6149,7 @@ living.event.EVT_WITCH_HUNT_SIEGE.name,"Inquisition Siege of Witch Coven"
 living.event.joinedF1,"You sided with [{f1}]! Defend the order!"
 living.event.joinedF2,"You sided with [{f2}]! Overthrow the guards!"
 living.event.joinedRebels,"You joined the Insurgents! Overthrow the guards!"
-living.event.joinedWatch,"You joined the City Watch! Defend the town against the rebels!"
+living.event.joinedWatch,도시 경비대에 합류했습니다! 반란군으로부터 도시를 지키십시오!
 living.event.neutral,"You chose not to intervene. The skirmish runs its course."
 living.event.peaceResolved,"[{f1}]와(과) [{f2}] 사이의 분쟁이 평화롭게 해결되었습니다. 양측 모두 무기를 거둡니다."
 living.event.resolvedHeader,"이벤트 완료: {name}"
@@ -6245,7 +6245,7 @@ living.merchant.buy,"[구매] 물품 확인 및 보급품 구매"
 living.merchant.sell,"[판매] 전리품을 팔아 골드 획득"
 living.naval.battleNotice,"A naval skirmish rages between patrol ships and pirates!"
 living.naval.choiceLaw,"왕실 함대의 편에 선다! (+지역 평판, 해적과 전투)"
-living.naval.choiceNeutral,"Remain neutral and observe."
+living.naval.choiceNeutral,중립을 지키며 지켜본다. (개입하지 않음)
 living.naval.choicePirates,"해적에 합류한다! (+해적 동맹, -지역 평판)"
 living.naval.scavenged,"You salvage {gold}g worth of floating cargo from the naval wreckage."
 living.nemesis.approach,"A grim hunter confronts you, holding a contract with your name."
@@ -6362,7 +6362,7 @@ living.roadAdv.replaceConfirm,"확인: {oldName} 대신 {newName} 고용 ({days}
 living.roadAdv.replaceWarn,"현재 동료 {oldName}({hours}시간 남음)은(는) 환불 없이 해고됩니다."
 living.roadAdv.skirmish,"{name} wipes blood from their blade: ""Well met! These beasts nearly had the drop on me!"""
 living.roadAdv.spoils,"{name} guards a heavy chest of dungeon spoils: ""Cleared the crypt ahead. A profitable day for bold steel!"""
-living.roadAdv.traveling,"{name} nods along the highway: ""Bound for the next delve. Keep your steel sharp on these roads."""
+living.roadAdv.traveling,"{name} 님이 길에서 고개를 끄덕입니다. ""다음 던전으로 가는 길이오. 이 길에서는 칼날을 잘 벼려 두시오."""
 living.roadIntel.hudAria,"도로 정보 ({left}): 매복 위험 절반 감소, 매복 탐지 시 은신 +15."
 living.roadIntel.hudAriaRegion,"도로 정보 ({region}, {left}): 매복 위험 절반 감소, 매복 탐지 시 은신 +15."
 living.roadIntel.hudFoot,"{left} 남음"
@@ -7367,7 +7367,7 @@ menu.realm.families,"살아 있는 캐릭터가 없는 가문: {n, number}"
 menu.realm.familiesHide,"숨기기"
 menu.realm.familiesShow,"보기"
 menu.realm.familyRemoved,"{name} 가문을 제거했습니다."
-menu.realm.familyRow,"{name} 가문 ({model, select, bloodline {Bloodline} other {Enduring}})"
+menu.realm.familyRow,"{name} 가문 ({model, select, bloodline {혈통} dynasty {왕조} other {영속}})"
 menu.realm.familyUnnamed,"이름 없음"
 menu.realm.heading,"내 온라인 캐릭터"
 menu.realm.neverSaved,"저장한 적 없음"
@@ -13844,3 +13844,58 @@ foeFx.elemFreeze.name,빙결
 foeFx.elemFreeze.desc,이동과 공격이 느려지며 매 라운드 스태미나가 감소합니다.
 foeFx.elemShock.name,감전
 foeFx.elemShock.desc,시전이 방해되고(시전 속도 -35%) 매 라운드 매지카가 감소합니다.
+features.dffWorldFigures.title,역사적 인물
+features.dffWorldFigures.note,"이름과 가족, 오랜 기억을 지닌 사람들이 세계 곳곳에서 살고, 혼인하고, 싸우고, 죽습니다. 잃어버린 위대한 작품을 찾아다니며 마을에서 만날 수도 있습니다. 세계의 역사가 필요합니다. 싱글 플레이 전용."
+dff.ws.knight,기사
+dff.ws.seeker,보물 사냥꾼
+dff.ws.healer,치유사
+dff.ws.trader,상인
+dff.ws.scholar,학자
+dff.ws.outlaw,무법자
+dff.an.t.fgdied,{who}의 죽음
+dff.an.x.fgdied,"{town}의 {who}, {n}세의 나이로 숨을 거두다."
+dff.an.t.fgduel,{by}의 손에 쓰러진 {who}
+dff.an.x.fgduel,"{town} 근처에서 {by}, {who} 두 사람이 서로에게 무기를 뽑았다. {who}, 다시는 일어나지 못했다."
+dff.an.t.fgwed,"{who}, {by}의 혼례"
+dff.an.x.fgwed,"{who}, {by} 두 사람이 {town}에서 혼인했다."
+dff.an.t.fgfound,{who}의 발견: {work}
+dff.an.x.fgfound,"{town}의 {who}, 땅속에서 파낸 것을 지금 지니고 다닌다: {work}."
+dff.ws.siege,{town} 앞에 군대가 진을 치고 있다.
+dff.ws.thriving,{town}에 번영이 깃들었다.
+dff.ws.here,오늘 마을에 있는 이: {who}.
+dff.ws.word,"나는 {town}의 {who}, {role}일세."
+dff.ws.held,{who}의 소지품: {work}.
+dff.ws.life,"{who}, {role}, {town}: 3E {a} – {b}"
+dff.ws.childOf,{who}의 자녀.
+dff.ws.wedTo,{who}의 배우자.
+dff.ws.nowAt,지금 {town}에 있다.
+dff.ws.onRoad,길 위 어딘가에 있다.
+dff.ws.span,기억되는 세월: {n}년
+features.dffNoiseMeter.title,소음 측정기
+features.dffNoiseMeter.note,나침반 옆의 작은 물결이 당신이 내는 소리의 크기를 보여 줍니다. 적이 더 쉽게 알아챌 만큼 빠르게 움직이면 주황색으로 바뀝니다.
+features.dffAiTalk.title,자신의 말로 대화하기 (AI)
+features.dffAiTalk.note,"마을 사람들에게 글로 말을 걸면 AI가 그 사람의 목소리로 대답합니다. 온라인 서비스와 자신의 키, 또는 이 컴퓨터의 AI가 필요합니다. 입력한 내용은 그 서비스로 전송됩니다."
+talk.ai.setup,"먼저 옵션에서 AI 서비스와 모델, 키를 선택하세요."
+talk.ai.local,이 컴퓨터의 AI가 대답합니다.
+talk.ai.goes,입력한 내용은 {host}(으)로 전송됩니다.
+talk.ai.failed,AI가 대답하지 않았습니다({why}). 주제에 대해서는 계속 물어볼 수 있습니다.
+talk.ai.say,말을 걸어 보세요…
+talk.ai.send,말하기
+talk.ai.wait,{name} 생각 중…
+menu.aiTalk.local,"{app}, 이 컴퓨터에서"
+menu.aiTalk.server,AI 서비스
+menu.aiTalk.serverNote,누가 대답할지 정합니다. 이 컴퓨터의 AI는 외부로 아무것도 보내지 않습니다.
+menu.aiTalk.own,다른 주소
+menu.aiTalk.address,서비스 주소
+menu.aiTalk.model,AI 모델
+menu.aiTalk.modelNote,서비스에 적힌 그대로의 모델 이름입니다.
+menu.aiTalk.key,내 키
+menu.aiTalk.keyNote,이 컴퓨터에만 보관되며 저장 파일이나 로그에는 남지 않습니다. 이 컴퓨터의 AI에는 필요 없습니다.
+look.portrait,초상화대로
+look.needs,옵션에서 Morrowind 파일을 추가하면 3D 몸의 머리와 머리카락도 고를 수 있습니다.
+look.height,키
+look.build,체격
+look.head,머리
+look.hair,머리카락
+look.title,내 외모
+look.done,완료

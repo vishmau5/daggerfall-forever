@@ -672,3 +672,36 @@
   - **32 Single-Building Centerpiece Extracts (`Wave 3`):** Added 32 ARENA2-audited single-building sub-record extracts (`7 MAGE*`, `3 DARK*`, `12 KNIGHT*` with 9 identical `K*GL00#*` halls weighted `0.25`, `10 MANR*`, explicitly excluding `MANRGM00#10`/`MANRBM00#10` and stripping `#41901`/`#41902` wall signs, `<= 40m`, `skirtTiles: 5`, 4-climate `restyleSet`s `37/40/63/19`), sharing the `<= 5–7%` heavy-structure cap inside `frontierPicker.js`, unified 7-type interior builders, `frontier_tp` console navigation across all families and exact IDs, and an automated ARENA2 pre-flight gate (`test/world/frontier_preflight.test.js`) verifying all 60 structures in `< 1s`.
   - **Post-Wave-3 Hardening & Persistence:** Integrated Frontier Watchmen with `arrestFlow` (`onGuardHit` / `onWantedHalt`) so wanted players can surrender or be arrested, added spotted stronghold compass and Overworld markers (`extraNodeCompassPoints`) plus localized barred-door hover tags (`frontier.door.barredTag` across 26 locales), added Variant A active-pixel save persistence (`snapshotActive` / `restoreActive` / `adoptRestoredFoe`) with pixel-leave reset (`collectPixel`) and `exteriorFoes` metadata preservation, and clamped `baseY = Math.max(0, minY)` in both `frontierCenterpiece.js` and `frontierRmb.js` so `Beautiful Cities` sunken `#45076` chimneys stay underground without lifting buildings or breaking primary doors (`DARKAA00#0`, `KRAVAL01#18`).
 - **Key Modules:** `src/world/frontier/` (`frontierRegistry.js`, `frontierPopulation.js`, `frontierPicker.js`, `frontierSpawnLayout.js`, `frontierRmb.js`, `frontierCenterpiece.js`), `src/scenes/frontierHost.js`, `src/scenes/pixelBuild.js`, `src/scenes/world.js`, `src/scenes/exteriorFoes.js`, `src/scenes/wodDebugHost.js`, `src/world/terrain/terrainGen.js`, `src/world/worldOfDaggerfall/wodExpanded.js`, `src/world/worldOfDaggerfall/wodExpandedPrefabs.js`, `src/world/worldOfDaggerfall/wodLocationLoader.js`, `src/systems/features.js`, `src/ui/settings/settingsMap.js`, `src/systems/consoleCommands.js`, `test/world/frontier_preflight.test.js`.
+
+---
+
+## 53. WorldSim: Historical Figures over the Annals
+- **Essence & Intent:** Give the world's history people who persist. Figures have names, kin, a trade, a home and a memory; they live through the years before the game, go on living during it, and may be met in town. The settlements, the great works and the chronicle stay with Town Politics and World history: WorldSim owns the figures alone and asks for the rest, so no fact is kept twice.
+- **What Changed:**
+  - **Lives before the game (`prehistory.js`):** 3 to 5 known figures a region, lived through a year at a time for 50, 100 (default) or 200 years among the region's own chronicle: they die in its plagues and sieges, marry, leave heirs. Worked out of the world's number, one region at a time in the background, never saved.
+  - **Weekly tick (`macroTick.js`):** deaths, duels, weddings, heirs, and seekers who dig up lost great works. Every week of a long journey is lived, past the 60-day catch-up of the towns. Where somebody is on a day is derived, not simulated.
+  - **In town (`worldSimPorts.js`, `worldSimHost.js`):** up to three figures walk the street as residents, by the `extraPeople` door; a traveller's whereabouts are settled when the player arrives. Coming in names them and readies the newest events as the first rumours told. Killing one is remembered, and what they carried is the player's; otherwise it stays with their town.
+  - **Site state (`siteState.js`):** ruined, besieged, troubled, thriving or normal, derived from the town's record, marches and Living Tamriel prosperity. Besieged and thriving towns have looks of their own.
+  - **Controls:** `feat:dff-world-figures` (On by default, needs World history, single player only), the figures and the span of years on `Legends › People`, and the `worldsim` console command.
+- **Key Modules:** `src/systems/worldSim/`, `src/systems/politics/worldSimPorts.js`, `src/scenes/worldSimHost.js`, `src/systems/politics/townAnnals.js`, `src/world/storyModels.js`, `test/systems/worldSim/worldSim.test.js`.
+
+---
+
+## 54. Noise Meter
+- **Essence & Intent:** Show the player how loud they are, in a small sound wave beside the compass, so sneaking can be judged by eye.
+- **What Changed:** The wave is flat at rest and grows with the pace (crouch, slow, walk, run, ride), a landing, a blow and a spell; the Stealth skill takes off up to half. It turns from cool to orange at the senses' own half-speed line (`movingLessThanHalfSpeed`), where foes roll to notice the player every minute. It only reads: detection itself is unchanged. `feat:dff-noise-meter`, On by default, enhanced HUD, movable in HUD Layout.
+- **Key Modules:** `src/systems/noiseMeter.js`, `src/ui/hud/hudNoise.js`, `test/ui/hud/hudNoise.test.js`.
+---
+## 55. Talk in Your Own Words (AI)
+- **Essence & Intent:** Type anything to a townsperson and be answered in their voice, by an AI the player chose: an online service with their own key, or one on their own computer (fully offline). Off by default; nothing is sent anywhere until the player sets it up.
+- **What Changed:**
+  - **The talk window:** a typed line under the topics, for the living town's people (never the watch; shopkeepers, quest people and others keep to the topics). It always says where the words go. A failed or slow answer (45 s) leaves the ordinary talk as it was.
+  - **What the AI is told (`aiTalkHost.js`):** only what the game holds: name, work, home, household, purse, hunger, regard, weather, hour, the player's own deeds the town talks of, and the last few words exchanged.
+  - **What it can do:** speak. The game reads one mark from an answer, pleased or offended, and it counts as a tone of word does (one point, once a day). It can never give gold, goods or quests.
+  - **Privacy:** the key has a slot of its own (`dff.aiTalk.key`), never in the settings, a save or a log, and goes to the chosen service alone; plain http is refused past the home network, and a redirect is never followed. The save keeps the last 4 exchanges with up to 40 people.
+- **Key Modules:** `src/systems/aiTalk/`, `src/scenes/aiTalkHost.js`, `src/ui/enhanced/enhancedTalk.js`, `test/systems/aiTalk/aiTalk.test.js`, `test/ui/ownWords.test.js`.
+---
+## 56. Your Look
+- **Essence & Intent:** A character of one's own: beyond the ten portraits, a head, a hair, a height and a build, in the spirit of Daggerfall 64's creator and with none of its assets.
+- **What Changed:** The Face step of a new character has the controls with a live picture of the head; `appearance` in the console opens them again in play (`appearance reset` undoes). Head and hair are chosen among the race's own and need Morrowind's files; height (90-110%) and build (85-115%) change the 3D body and the third-person sprite. Kept as `bodyLook` with the character's identity. The size of the collision body never changes, and other players in co-op still see the plain body.
+- **Key Modules:** `src/characters/bodyLook.js`, `src/ui/enhanced/lookPanel.js`, `src/scenes/appearanceHost.js`, `src/combat/fpArm.js`, `test/characters/bodyLook.test.js`.
