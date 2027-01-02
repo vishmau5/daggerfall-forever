@@ -57,6 +57,7 @@ export function updateEnemyTelegraphHud(/** @type {{ name?: string, hp?: number,
     ensureStyles();
     _root = document.createElement('div');
     _root.className = 'dff-foe-hud';
+    _root.setAttribute('aria-live', 'polite');
     document.body.appendChild(_root);
   }
   const sig = m ? `${m.name}|${m.hpPct}|${m.posturePct}|${m.telegraph}` : '';
@@ -70,8 +71,13 @@ export function updateEnemyTelegraphHud(/** @type {{ name?: string, hp?: number,
   if (m.telegraph !== 'none' && m.telegraph !== prevTg) {
     combatHaptic(m.telegraph === 'parryable' ? 14 : [22, 18, 22]);
   }
+  const safeName = m.name
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
   _root.innerHTML =
-    `<div class="dff-foe-hud-top"><span>${m.name}</span>${m.badgeText ? `<span class="dff-foe-badge ${m.telegraph}">${m.badgeText}</span>` : ''}</div>` +
+    `<div class="dff-foe-hud-top"><span>${safeName}</span>${m.badgeText ? `<span class="dff-foe-badge ${m.telegraph}">${m.badgeText}</span>` : ''}</div>` +
     `<div class="dff-foe-bar"><div class="dff-foe-hp" style="width:${m.hpPct}%"></div></div>` +
     `<div class="dff-foe-bar" style="height:5px"><div class="dff-foe-posture" style="width:${m.posturePct}%"></div></div>`;
   _root.classList.add('show');

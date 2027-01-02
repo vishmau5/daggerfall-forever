@@ -7,6 +7,12 @@
 import { grudgeOf, recordGrudge, woundSummaryOf } from './streetGrudges.js';
 import { personalityOf, pushThought, mindOf, recordBloodFeud, buildNpcInspectSheet } from './dfNpcMind.js';
 import { activeStrangeMood, supplyStrangeMood, seedRumor } from './dfWorldEvents.js';
+import {
+  isKenshiNpcsOn,
+  kenshiStateOf,
+  treatWoundedNpc,
+  recruitDesperateIntoSquad,
+} from './kenshiNpcs.js';
 
 export const FOCUS_REACH_M = 6.5;
 export const WITNESS_REACH_M = 11.5;
@@ -67,6 +73,7 @@ export function pickFocusTarget({ playerPos, yaw, candidates }) {
  *   weaponName?: () => string,
  *   townKey?: () => string,
  *   townResidents?: () => Array<any>,
+ *   squadDesk?: () => any,
  *   rnd?: () => number,
  * }} [deps]
  */
@@ -89,7 +96,7 @@ export function createFocusInteract(deps = {}) {
   /**
    * Perform a quick interaction on the locked target.
    * @param {any} target
-   * @param {'greet'|'antagonize'|'defuse'|'rob'|'threaten'|'bribe'|'inspect'|'supply_mood'} action
+   * @param {'greet'|'antagonize'|'defuse'|'rob'|'threaten'|'bribe'|'inspect'|'supply_mood'|'bandage'|'recruit'} action
    * @param {number} [nowS]
    */
   function act(target, action, nowS = Date.now() / 1000) {
@@ -107,14 +114,67 @@ export function createFocusInteract(deps = {}) {
     const townKey = deps.townKey?.() ?? String(target.town?.key ?? 'local');
     const residents = deps.townResidents?.() ?? [];
 
-    // ---- #8 INSPECTABLE THOUGHTS & PREFERENCES SHEET ----
+    // ---- #8 INSPECTABLE THOUGHTS, PREFERENCES & KENSHI LIMB SHEET ----
     if (action === 'inspect') {
-      const sheet = buildNpcInspectSheet(target, {
+      const sheet = /** @type {any} */ (buildNpcInspectSheet(target, {
         day,
         strangeMood: activeStrangeMood(id),
         townResidents: residents,
-      });
+      }));
+      if (isKenshiNpcsOn()) {
+        const kst = kenshiStateOf(id);
+        if (kst) {
+          sheet.kenshi = {
+            conscious: kst.conscious,
+            blood: Math.round(kst.blood),
+            role: kst.role,
+            limbs: { ...kst.limbs },
+            skills: { ...kst.skills },
+            nemeses: kst.nemeses.slice(),
+          };
+        }
+      }
       return { ok: true, inspectSheet: sheet, line: '', loud: false };
+    }
+
+    // ---- KENSHI FIELD BANDAGE / FIRST AID ----
+    if (action === 'bandage') {
+      const res = treatWoundedNpc(id, { healerId: 'player', day });
+      if (!res.ok) {
+        return { ok: false, line: 'Their wounds need no binding right now.', loud: false };
+      }
+      return {
+        ok: true,
+        regardDelta: res.woke ? 18 : 12,
+        loud: false,
+        line: res.woke
+          ? 'By the Eight... you bound my wounds and brought me back. I owe you my life.'
+          : 'Thank you, traveller — those bandages stop the bleeding.',
+      };
+    }
+
+    // ---- KENSHI DESPERATE / BEATEN SQUAD RECRUITMENT ----
+    if (action === 'recruit') {
+      const res = recruitDesperateIntoSquad(
+        { id, name: target.name || 'Wanderer', role: target.guard ? 'guard' : 'townsfolk' },
+        { squadDesk: deps.squadDesk?.() ?? null, gold, personality: per, day },
+      );
+      if (!res.ok) {
+        const msg = res.reason === 'insufficient_gold'
+          ? `Not enough coin (${res.cost}g needed to recruit them).`
+          : res.reason === 'already_companion'
+            ? 'They already march with your band.'
+            : 'They are not desperate enough to abandon their life here.';
+        return { ok: false, goldDelta: 0, line: msg, loud: false };
+      }
+      return {
+        ok: true,
+        goldDelta: -res.cost,
+        regardDelta: 25,
+        recruited: res.member,
+        loud: false,
+        line: `(${res.cost}g) I have nothing left to lose — point the road and I will fight at your side.`,
+      };
     }
 
     // ---- #4 STRANGE MOOD MATERIAL SUPPLY ----

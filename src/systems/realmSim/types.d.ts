@@ -57,7 +57,7 @@ export interface Title {
   claims: Claim[];
 }
 export interface OpinionMod { why: string; value: number; since: Day; until?: Day; fade?: number }
-export interface Hook { on: CharId; by: CharId; strong: boolean; usedOn?: Day }
+export interface Hook { on: CharId; by: CharId; strong: boolean; since?: Day; usedOn?: Day }
 export interface Scheme { id: number; kind: SchemeKind; by: CharId; on: CharId; title?: TitleId; progress: number; since: Day }
 export interface Faction { id: number; against: CharId; title: TitleId; aim: 'free' | 'claim' | 'dues'; members: CharId[]; since: Day; hot?: Day; claimant?: CharId }
 export interface Rising { liege: CharId; title: TitleId; lead: CharId; members: CharId[]; aim: 'free' | 'claim'; due: Day; n: number; claimant?: CharId }
@@ -163,6 +163,7 @@ export interface RealmState {
   // Interactive CK3 dilemmas (pauses sim clock while pending)
   pendingDilemmas?: Dilemma[];
   dilemmaCooldown?: Day;
+  dilemmaFollowUps?: Array<{ day: Day; region: number; liegeId: CharId; text: string; effects: Record<string, any> }>;
   // Field Armies, Sieges, Prisoners, Victory & Game Rules
   armies?: Army[];
   sieges?: Siege[];
@@ -171,7 +172,7 @@ export interface RealmState {
   rules?: GameRules;
   chronicle?: ChronicleFrame[];
   holdings?: Record<number, HoldingState>;
-  innovations?: Record<CultureId, CultureTechState>;
+  innovations?: Partial<Record<CultureId, CultureTechState>>;
   artifacts?: CourtArtifact[];
   artifactSchemes?: ArtifactScheme[];
   // Phase 4 CK3 Deep Systems

@@ -27498,6 +27498,7 @@ export async function bootWorld(canvas, renderer, params, status) {
     weaponName: () => { const w = equipTableOf(playerEntity)?.[EQUIP_SLOTS.RightHand]; return w ? itemLongName(w) : 'fists'; },
     townKey: () => { const p = playerTravelPixel(); return `${p.x},${p.y}`; },
     grantArtifact: (art) => { const item = mintStrangeMoodItem(art); if (item) { playerEntity.items.push(item); surfacePlayer(); } },
+    squadDesk: () => squadDesk,
     gold: () => totalGoldAmount(playerEntity),
     addGold: (n) => { addGold(playerEntity, n); surfacePlayer(); },
     deductGold: (n) => { deductGold(playerEntity, Math.min(n, totalGoldAmount(playerEntity))); surfacePlayer(); },

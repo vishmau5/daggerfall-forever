@@ -26,7 +26,15 @@ import {
   listStrangeMoods,
   tickStrangeMoods,
 } from './dfWorldEvents.js';
-import { isKenshiNpcsOn, kenshiSpeedMultOf, healLimbsDaily } from './kenshiNpcs.js';
+import {
+  isKenshiNpcsOn,
+  kenshiSpeedMultOf,
+  kenshiStateOf,
+  stepKenshiStates,
+  planAllyRescue,
+  deliverToHealer,
+  healLimbsDaily,
+} from './kenshiNpcs.js';
 
 const PHYSICAL_BARKS = Object.freeze({
   bloody: Object.freeze([
@@ -235,7 +243,7 @@ export function spotForNeedKind(town, targetKind, fromPos) {
  * Create the Living Town Immersion Director.
  * @param {{
  *   grandStrategy?: (town: any) => ({ atWar?: boolean, embargoes?: number, control?: number, numidiumStage?: number, guildFeud?: boolean, rulerDread?: number, rulerOpinion?: number } | null),
- *   playerProfile?: () => ({ dread?: number, opinion?: number, armed?: boolean, artifactName?: string|null, isVampire?: boolean, isLich?: boolean, isWerewolf?: boolean, inTavern?: boolean } | null),
+ *   playerProfile?: () => ({ dread?: number, opinion?: number, armed?: boolean, artifactName?: string|null, isVampire?: boolean, isLich?: boolean, isWerewolf?: boolean, inTavern?: boolean, bloody?: boolean, masked?: boolean, staggered?: boolean, muddy?: boolean } | null),
  *   deeds?: () => Array<{ type: string, label: string, positive?: boolean }>,
  *   spawnAvenger?: (feud: any, speakerRow: any, town: any) => boolean,
  *   onTantrumBrawl?: (brawlerRow: any, victimRow: any, town: any) => void,
@@ -271,18 +279,22 @@ export function createTownImmersion(deps = {}) {
     const kind = ev?.t || ev?.type;
     if (!kind) return;
     if (kind === 'war_declared' || kind === 'war') {
-      pushProclamation('Hear ye! War has been declared across the Iliac Bay!');
-    } else if (kind === 'siege_started') {
+      pushProclamation('Hear ye! War has been declared across the realm!');
+    } else if (kind === 'siege_started' || kind === 'siegeStarted') {
       pushProclamation('Sound the alarm! Armies lay siege in the realm!');
-    } else if (kind === 'siege_ended' || kind === 'siege_complete') {
+    } else if (kind === 'siege_ended' || kind === 'siege_complete' || kind === 'siegeWon') {
       recordDeed('siege_broken', 'broke the siege', true);
       pushProclamation('Word from the front: a siege has been decided!');
     } else if (kind === 'embargo_enacted' || kind === 'trade_embargo') {
       pushProclamation('By decree of the court, a trade embargo is now in force!');
     } else if (kind === 'numidium_progress' || kind === 'numidium_stage') {
-      pushProclamation('Rumours spread of the Brass God stirring in the Bay!');
-    } else if (kind === 'dilemma_resolved') {
+      pushProclamation('Rumours spread of the Brass God stirring across Tamriel!');
+    } else if (kind === 'dilemma_resolved' || kind === 'dilemmaResolved') {
       pushProclamation('A new proclamation has been issued from the lord\'s hall!');
+    } else if (kind === 'tradeRouteRaided') {
+      pushProclamation('Outlaws struck a merchant caravan on the high road!');
+    } else if (kind === 'banditRealmFounded') {
+      pushProclamation('Word spreads: outlaws have seized a holding by force of arms!');
     }
   });
 
@@ -304,6 +316,8 @@ export function createTownImmersion(deps = {}) {
         tantrumAt: 0,
         tantrumDay: -1,
         tantrumsToday: 0,
+        lastKenshiAt: -1,
+        kenshiRescues: /** @type {Map<string, { rescuerId: string, destX: number, destZ: number, startedAt: number }>} */ (new Map()),
         needWalks: /** @type {Map<string, { x: number, z: number, need: string, targetKind: string, day: number }>} */ (new Map()),
       };
       townState.set(town, st);
@@ -337,6 +351,59 @@ export function createTownImmersion(deps = {}) {
     // ------------------------------------------------------------------
     const townReg = Number(town.o?.town?.region ?? -1);
     const dayNow = Math.floor((town._now ?? 0) / 1440);
+
+    // ------------------------------------------------------------------
+    // KENSHI NPC SURVIVAL TICK: step unconsciousness/bleedout & ally rescues (zero-alloc when idle)
+    // ------------------------------------------------------------------
+    if (isKenshiNpcsOn()) {
+      const kDt = st.lastKenshiAt >= 0 ? Math.max(0, Math.min(2.5, now - st.lastKenshiAt)) : 0.5;
+      st.lastKenshiAt = now;
+      const stepped = stepKenshiStates(kDt, dayNow);
+      if (stepped.woke.length) {
+        for (let i = 0; i < stepped.woke.length; i++) {
+          const wokeRow = rows.find((r) => String(r.res?.id ?? '') === stepped.woke[i]);
+          if (wokeRow) say(wokeRow, 'Ugh... my head... I am still breathing.', false, 3.6);
+        }
+      }
+      // Dispatch nearby healthy townsfolk to carry unconscious locals to a healer/temple
+      const healerSpot = spotForNeedKind(town, 'temple', me) ?? spotForNeedKind(town, 'square', me);
+      if (healerSpot) {
+        for (let i = 0; i < rows.length; i++) {
+          const wr = rows[i];
+          const wid = String(wr.res?.id ?? '');
+          if (!wid) continue;
+          const kst = kenshiStateOf(wid);
+          if (!kst || kst.conscious !== 'unconscious') {
+            st.kenshiRescues.delete(wid);
+            continue;
+          }
+          const active = st.kenshiRescues.get(wid);
+          if (!active && !kst.carriedBy) {
+            const allies = free
+              .filter((r) => r.res?.id != null && String(r.res.id) !== wid && !r.res?.child)
+              .map((r) => ({ id: String(r.res.id), pos: r.person.pos, faction: r.res.guard ? 'guards' : 'townsfolk' }));
+            const plan = planAllyRescue(wid, allies, healerSpot, wr.person?.pos ?? null);
+            if (plan) {
+              st.kenshiRescues.set(wid, { rescuerId: plan.rescuerId, destX: plan.destination.x, destZ: plan.destination.z, startedAt: now });
+              const resRow = rows.find((r) => String(r.res?.id ?? '') === plan.rescuerId);
+              if (resRow) {
+                m.want.set(resRow.res.id, { x: plan.destination.x, z: plan.destination.z, run: true });
+                say(resRow, `Hold on, ${wr.res.name || 'friend'} — I'm getting you to a healer!`, true, 4.0);
+              }
+            }
+          } else if (active) {
+            const resRow = rows.find((r) => String(r.res?.id ?? '') === active.rescuerId);
+            const arrived = !resRow || dist(resRow.person.pos[0], resRow.person.pos[2], active.destX, active.destZ) < 4.5 || (now - active.startedAt) > 18;
+            if (arrived) {
+              deliverToHealer(wid, dayNow);
+              st.kenshiRescues.delete(wid);
+            }
+          }
+        }
+      }
+    } else {
+      st.lastKenshiAt = -1;
+    }
     const warFront = townReg >= 0 ? warFrontTownProfile(townReg, gs ?? {}, dayNow) : null;
     const highAlert = !!(warFront?.frontline || (gs && ((gs.control ?? 80) < 50 || gs.atWar)));
     const guards = rows.filter((r) => r.res?.guard);

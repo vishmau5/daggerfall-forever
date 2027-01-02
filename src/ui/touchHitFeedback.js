@@ -50,6 +50,7 @@ function ensureStyles() {
 }
 
 let _markerEl = /** @type {HTMLElement|null} */ (null);
+let _markerPath = /** @type {Element|null} */ (null);
 let _markerTimer = /** @type {any} */ (null);
 let _dmgEl = /** @type {HTMLElement|null} */ (null);
 let _dmgTimer = /** @type {any} */ (null);
@@ -79,9 +80,11 @@ export function triggerTouchHitFeedback(/** @type {{ damage?: number, kind?: Hit
     if (!_markerEl) {
       _markerEl = document.createElement('div');
       _markerEl.className = 'dff-hitmarker';
+      _markerEl.innerHTML = '<svg viewBox="0 0 28 28" width="28" height="28"><path d="M4 4 L10 10 M24 4 L18 10 M4 24 L10 18 M24 24 L18 18" stroke="#e85d52" stroke-width="2.5" stroke-linecap="round"/></svg>';
+      _markerPath = _markerEl.querySelector('path');
       document.body.appendChild(_markerEl);
     }
-    _markerEl.innerHTML = `<svg viewBox="0 0 28 28" width="28" height="28"><path d="M4 4 L10 10 M24 4 L18 10 M4 24 L10 18 M24 24 L18 18" stroke="${color}" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+    if (_markerPath) _markerPath.setAttribute('stroke', color);
     _markerEl.classList.add('show');
     if (_markerTimer) clearTimeout(_markerTimer);
     _markerTimer = setTimeout(() => _markerEl?.classList.remove('show'), 140);

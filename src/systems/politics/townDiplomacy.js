@@ -4,6 +4,7 @@
 // the others (their own, never another player's) and the windows that change it:
 //   ties[k]  { a: 1 ally, tr: { from, x } a trade route from one of the player's towns (shut until day x), e: the day of enmity, u: the day they last sent soldiers }
 //   coal     the settlements sworn into the player's coalition         band   { n } the bandits in the player's pay
+import { BAY_REGION_COUNT } from '../../formats/mapsTables.js';
 import { t } from '../textManager.js';
 import { mix } from '../cityEvents/cityEventLaw.js';
 import * as L from './townLaw.js';
@@ -32,7 +33,7 @@ export function createDiplomacy(c) {
   const edge = (/** @type {string} */ k, /** @type {string|null} */ own = null) => c.edge(k, true, own);
   /** Of 100, whether a lord takes the player's hand. */
   const allyOdds = (/** @type {string} */ k) => L.clamp(L.allyChance(rep(k), o.speech(), !!tie(k)?.tr) + Math.round(c.house().opinion(k) / 4) + c.house().allyEdge() + Math.round((c.crown().trust(c.house().person(k)) - 40) / 3), 0, 95);
-  const near = (/** @type {string} */ a, /** @type {string} */ b, reach = L.MOVES_REACH) => { const x = place(a), y = place(b); const lim = x && x.region >= 62 ? Math.max(reach, 160) : reach; return !!x && !!y && x.region === y.region && L.apart(x, y) <= lim; };
+  const near = (/** @type {string} */ a, /** @type {string} */ b, reach = L.MOVES_REACH) => { const x = place(a), y = place(b); const lim = x && x.region >= BAY_REGION_COUNT ? Math.max(reach, 160) : reach; return !!x && !!y && x.region === y.region && L.apart(x, y) <= lim; };
   /** The player's towns that can reach a settlement, the nearest first. */
   const mineNear = (/** @type {string} */ k, reach = L.MOVES_REACH) => myTowns().filter((/** @type {string} */ x) => x !== k && near(x, k, reach)).sort((/** @type {string} */ a, /** @type {string} */ b) => L.apart(place(a), place(k)) - L.apart(place(b), place(k)));
   const part = (/** @type {string} */ k, /** @type {number} */ of) => ({ k, n: Math.floor(men(k) * of) });
