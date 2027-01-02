@@ -6,9 +6,11 @@ import { alive, dice, isPlayer } from './characters.js';
 import { chooseEnemyStrategy, evaluateCallToArms, recordAllyCall, recordAllyContribution, shouldOfferWhitePeace } from './ck3Ai.js';
 import { councilBonuses } from './council.js';
 import { opinion, remember } from './opinions.js';
+import * as Schemes from './schemes.js';
 import { pass } from './state.js';
 import { applyActionStress } from './stress.js';
 import { causeFor, dId, heldBy, index, levyOf, over, primary } from './titles.js';
+import { imposeEmbargo, isEmbargoed } from './trade.js';
 
 /** @typedef {import('./types.d.ts').RealmState} RealmState @typedef {import('./types.d.ts').Snapshot} Snapshot @typedef {import('./types.d.ts').Event} Event @typedef {import('./types.d.ts').War} War @typedef {import('./types.d.ts').WarOutcome} WarOutcome */
 export const WARS_MOST = 6, FAR_DAYS = 60, LOST_DAYS = 150, TRUCE_DAYS = 360 * 4, WAR_TICK_DAYS = 20, MAX_WAR_DAYS = 240;
@@ -48,8 +50,8 @@ export function consider(/** @type {RealmState} */ s, /** @type {Snapshot} */ sn
       const k = s.titles[dId(r)].liege;
       if (!cause && k && s.titles[k]?.holder === foe && opinion(s, id, foe) < -35) cause = /** @type {any} */ ('free');
       if (!cause) continue;
-      // CK3 Call-to-Arms acceptance check (no free automatic ally joins)
-      const cta = collectDefensiveAlliesDetailed(s, id, foe, snap, out);
+      // CK3 Call-to-Arms acceptance check (pure evaluation; refusals applied only if war is declared)
+      const cta = collectDefensiveAlliesDetailed(s, id, foe, snap);
       const defAllies = cta.joined;
       const theirPower = warStrength(s, snap, d.id, defAllies, cta.commitments);
       const ratio = mine / theirPower;
@@ -58,7 +60,15 @@ export function consider(/** @type {RealmState} */ s, /** @type {Snapshot} */ sn
       const strat = chooseEnemyStrategy({ attacker: c, ratio, targetExhaustion, opinionScore: opinion(s, id, foe) });
       if (strat.action === 'scheme') {
         if (dice(s, c.seed, q + 17, 100) < 22 * aggr) {
-          out.push({ t: 'aiScheme', day: s.day, region: q, by: c.seed, on: s.chars[foe]?.seed, kind: strat.schemeKind });
+          let started = false;
+          if (strat.schemeKind === 'murder' || strat.schemeKind === 'hook') {
+            started = Boolean(Schemes.begin(s, strat.schemeKind, id, foe, undefined, out));
+          } else if (strat.schemeKind === 'embargo' && !isEmbargoed(s, r, q)) {
+            started = imposeEmbargo(s, r, q, 360, out);
+          }
+          if (started) {
+            out.push({ t: 'aiScheme', day: s.day, region: q, by: c.seed, on: s.chars[foe]?.seed, kind: strat.schemeKind });
+          }
         }
         continue;
       }
@@ -71,6 +81,7 @@ export function consider(/** @type {RealmState} */ s, /** @type {Snapshot} */ sn
         lastTick: s.day,
       });
       s.wars.push(w);
+      applyCallToArmsRefusals(s, foe, cta, out);
       remember(s, foe, id, 'war', -35);
       applyActionStress(s, c, 'declareWar', out);
       for (const alId of defAllies) {
@@ -84,8 +95,8 @@ export function consider(/** @type {RealmState} */ s, /** @type {Snapshot} */ sn
   return false;
 }
 
-/** Evaluates defensive allies & coalition members with CK3 Call-to-Arms acceptance, commitment, and stances. */
-export function collectDefensiveAlliesDetailed(/** @type {RealmState} */ s, /** @type {string} */ attackerId, /** @type {string} */ defenderId, /** @type {Snapshot|null} */ snap = null, /** @type {Event[]|null} */ out = null) {
+/** Purely evaluates defensive allies & coalition members with CK3 Call-to-Arms acceptance, commitment, and stances. */
+export function collectDefensiveAlliesDetailed(/** @type {RealmState} */ s, /** @type {string} */ attackerId, /** @type {string} */ defenderId, /** @type {Snapshot|null} */ snap = null) {
   const candidates = new Set(alliesOf(s, defenderId).filter((x) => x !== attackerId && alive(s.chars[x])));
   const coalitionMembers = new Set();
   for (const co of s.coalitions ?? []) {
@@ -95,6 +106,7 @@ export function collectDefensiveAlliesDetailed(/** @type {RealmState} */ s, /** 
   }
   const joined = /** @type {string[]} */ ([]);
   const refused = /** @type {string[]} */ ([]);
+  const refusalDetails = /** @type {Array<{ id: string, reason: string, breakAlliance: boolean }>} */ ([]);
   const commitments = /** @type {Record<string, number>} */ ({});
   const stances = /** @type {Record<string, 'attach'|'siege'|'defend'>} */ ({});
   for (const alId of candidates) {
@@ -109,14 +121,21 @@ export function collectDefensiveAlliesDetailed(/** @type {RealmState} */ s, /** 
       stances[alId] = res.stance;
     } else {
       refused.push(alId);
-      remember(s, defenderId, alId, 'refused_cta', -25);
-      if (res.breakAlliance && s.alliances) {
-        s.alliances = s.alliances.filter((al) => !((al.a === alId && al.b === defenderId) || (al.a === defenderId && al.b === alId)));
-      }
-      out?.push({ t: 'allyRefused', day: s.day, ally: s.chars[alId]?.seed, defender: s.chars[defenderId]?.seed, reason: res.reason });
+      refusalDetails.push({ id: alId, reason: res.reason, breakAlliance: res.breakAlliance });
     }
   }
-  return { joined, refused, commitments, stances };
+  return { joined, refused, refusalDetails, commitments, stances };
+}
+
+/** Applies Call-to-Arms refusal penalties and alliance breaks after a war is actually declared. */
+export function applyCallToArmsRefusals(/** @type {RealmState} */ s, /** @type {string} */ defenderId, /** @type {ReturnType<typeof collectDefensiveAlliesDetailed>} */ cta, /** @type {Event[]|null} */ out = null) {
+  for (const ref of cta.refusalDetails ?? []) {
+    remember(s, defenderId, ref.id, 'refused_cta', -25);
+    if (ref.breakAlliance && s.alliances) {
+      s.alliances = s.alliances.filter((al) => !((al.a === ref.id && al.b === defenderId) || (al.a === defenderId && al.b === ref.id)));
+    }
+    out?.push({ t: 'allyRefused', day: s.day, ally: s.chars[ref.id]?.seed, defender: s.chars[defenderId]?.seed, reason: ref.reason });
+  }
 }
 
 /** Collects defensive marriage allies and any active coalition members defending `defenderId` against `attackerId`. */

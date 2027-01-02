@@ -24,7 +24,7 @@ const sane = (s) => {
 const live = (s, days, more) => { const g = createScheduler({ state: () => s, snapshot: (d) => snapOf(s, d, more) }); const ev = []; for (let i = 0; i < days; i += 300) { g.come(s.day + Math.min(300, days - i)); ev.push(...g.run()); } return { g, ev }; };
 
 test('headless: nothing of the page, the renderer or the game is asked for', () => {
-  for (const f of readdirSync('src/systems/realmSim').filter((x) => x.endsWith('.js'))) { const s = readFileSync(`src/systems/realmSim/${f}`, 'utf8'); for (const m of s.matchAll(/from '([^']+)'/g)) assert.ok(/^\.\/|cityEventLaw\.js$|courtLaw\.js$/.test(m[1]), `${f} asks for ${m[1]}`); assert.ok(!/\b(document|window|Math\.random|Date\.now)\b/.test(s.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '')), f); }
+  for (const f of readdirSync('src/systems/realmSim').filter((x) => x.endsWith('.js'))) { const s = readFileSync(`src/systems/realmSim/${f}`, 'utf8'); for (const m of s.matchAll(/from '([^']+)'/g)) assert.ok(/^\.\/|cityEventLaw\.js$|courtLaw\.js$|^\.\.\/\.\.\/\.\.\/data\/grand-strategy\/[^/]+\.json$/.test(m[1]), `${f} asks for ${m[1]}`); assert.ok(!/\b(document|window|Math\.random|Date\.now)\b/.test(s.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '')), f); }
 });
 test('the Bay as a tree: kingdoms by right, regions their own masters, towns under their region', () => {
   const s = world(); sane(s); assert.equal(Object.values(s.titles).filter((t) => t.tier === 'kingdom').length, 3); assert.equal(s.titles['d.17'].liege, 'k.17'); assert.equal(s.titles['d.5'].liege, null); assert.match(s.titles['d.5'].deJure, /^k\./); assert.equal(s.titles['c.5,3'].liege, 'd.5');

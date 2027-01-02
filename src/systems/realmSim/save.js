@@ -170,7 +170,7 @@ export function unpack(/** @type {any} */ v) {
   for (const [k, l] of Array.isArray(v.o) ? v.o : []) {
     const [a, b] = String(k).split('>');
     if (s.chars[a] && known(b) && Array.isArray(l)) {
-      s.opinions[k] = l.filter(Array.isArray).slice(0, 8).map((m) => ({ why: String(m[0]).slice(0, 16), value: Number(m[1]) || 0, since: Number(m[2]) || 0, ...(m[3] ? { until: Number(m[3]) } : {}) }));
+      s.opinions[k] = l.filter(Array.isArray).slice(0, 8).map((m) => ({ why: String(m[0]).slice(0, 40), value: Number(m[1]) || 0, since: Number(m[2]) || 0, ...(m[3] ? { until: Number(m[3]) } : {}) }));
     }
   }
   const arr = (/** @type {any} */ x) => (Array.isArray(x) ? x.filter(obj) : []);

@@ -16,6 +16,9 @@ const BASE_ROUTES = Object.freeze([
   { id: 'df-wayrest', from: 17, to: 23, volume: 85, value: 58 },
   { id: 'wayrest-sentinel', from: 23, to: 20, volume: 80, value: 54 },
   { id: 'betony-wayrest', from: 19, to: 23, volume: 65, value: 38 },
+]);
+
+const OUTER_ROUTES = Object.freeze([
   { id: 'highrock-skyrim', from: 62, to: 64, volume: 70, value: 48 },
   { id: 'skyrim-morrowind', from: 64, to: 65, volume: 72, value: 52 },
   { id: 'skyrim-cyrodiil', from: 64, to: 70, volume: 85, value: 60 },
@@ -27,11 +30,13 @@ const BASE_ROUTES = Object.freeze([
   { id: 'valenwood-sumurset', from: 67, to: 66, volume: 76, value: 58 },
 ]);
 
-/** Ensures the canonical Iliac Bay trade network is initialized on `s.trade`. */
+/** Ensures the canonical Iliac Bay (plus outer Tamriel when present) trade network is initialized on `s.trade`. */
 export function ensureTrade(/** @type {RealmState} */ s) {
   if (s.trade && s.trade.routes.length) return s.trade;
+  const hasOuter = Object.values(s.titles ?? {}).some((t) => t.region >= 62);
+  const defs = hasOuter ? [...BASE_ROUTES, ...OUTER_ROUTES] : BASE_ROUTES;
   s.trade = {
-    routes: BASE_ROUTES.map((r) => ({ ...r, disrupted: false })),
+    routes: defs.map((r) => ({ ...r, disrupted: false })),
     embargoes: [],
   };
   return s.trade;

@@ -191,7 +191,7 @@ export function resolveDilemma(/** @type {RealmState} */ s, /** @type {number} *
       if (actor) remember(s, actor.id, playerId, 'council_refused', -25, 720);
       if (liege) {
         liege.dread = Math.min(100, liege.dread + 10);
-        addStress(s, liege, 12, 'council_dispute', evOut);
+        addStress(s, liege, 12, evOut);
       }
       summary = 'Refused the demand for a council seat.';
     } else {

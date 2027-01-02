@@ -26,29 +26,31 @@ export function derivePersonality(char) {
   const stress = Number(char?.stress ?? 0);
   const intrigue = Number(char?.skills?.intrigue ?? 8);
 
-  // Canonical realmSim trait indices (characters.js):
-  // 0:Brave, 1:Craven, 2:Ambitious, 3:Content, 4:Greedy, 5:Generous,
-  // 6:Honest/Just, 7:Deceitful, 8:Calm/Patient, 9:Wrathful/Vengeful, 10:Aggressive/Bold, 11:Cautious
+  // Canonical TRAITS indices (politics/courtLaw.js):
+  // 0 brave, 1 craven, 2 generous, 3 greedy, 4 honest, 5 deceitful, 6 just, 7 arbitrary,
+  // 8 calm, 9 wrathful, 10 ambitious, 11 content, 12 trusting, 13 paranoid, 14 kind, 15 cruel
   const boldness = clamp(
-    (has(0) ? 35 : 0) + (has(10) ? 40 : 0) + (has(2) ? 20 : 0)
-    - (has(1) ? 45 : 0) - (has(11) ? 35 : 0) - (has(3) ? 15 : 0),
+    (has(0) ? 35 : 0) + (has(10) ? 35 : 0) + (has(9) ? 15 : 0)
+    - (has(1) ? 45 : 0) - (has(11) ? 30 : 0) - (has(13) ? 15 : 0),
     -100, 100,
   );
   const greed = clamp(
-    (has(4) ? 55 : 0) + (has(2) ? 25 : 0) - (has(5) ? 45 : 0) - (has(3) ? 20 : 0),
+    (has(3) ? 55 : 0) + (has(10) ? 20 : 0) - (has(2) ? 45 : 0) - (has(11) ? 20 : 0),
     -100, 100,
   );
   const honor = clamp(
-    (has(6) ? 50 : 0) + (has(0) ? 15 : 0) + (has(5) ? 15 : 0)
-    - (has(7) ? 55 : 0) - (has(4) ? 20 : 0),
+    (has(4) ? 45 : 0) + (has(6) ? 45 : 0) + (has(0) ? 20 : 0) + (has(2) ? 15 : 0) + (has(14) ? 10 : 0)
+    - (has(5) ? 50 : 0) - (has(7) ? 30 : 0) - (has(15) ? 25 : 0) - (has(3) ? 20 : 0),
     -100, 100,
   );
   const vengefulness = clamp(
-    (has(9) ? 55 : 0) + (has(7) ? 20 : 0) - (has(8) ? 35 : 0) - (has(5) ? 15 : 0),
+    (has(9) ? 55 : 0) + (has(15) ? 25 : 0) + (has(5) ? 20 : 0) + (has(13) ? 15 : 0)
+    - (has(8) ? 35 : 0) - (has(14) ? 25 : 0) - (has(2) ? 15 : 0) - (has(12) ? 15 : 0),
     -100, 100,
   );
   const rationality = clamp(
-    (has(8) ? 35 : 0) + (has(11) ? 25 : 0) - (has(9) ? 30 : 0) - Math.round(stress * 0.25),
+    (has(8) ? 35 : 0) + (has(11) ? 25 : 0) + (has(6) ? 15 : 0)
+    - (has(9) ? 30 : 0) - (has(7) ? 20 : 0) - Math.round(stress * 0.25),
     -100, 100,
   );
 
@@ -125,7 +127,7 @@ export function evaluateCallToArms(s, allyId, callerId, enemyId, snap = null) {
   const draggedPenalty = Math.min(45, draggedCalls * 12);
   const enemyLike = opinion(s, allyId, enemyId);
 
-  const score = Math.round(op + p.honor * 0.45 + dread * 0.25 - debtPenalty - ownWarBusy - draggedPenalty - Math.max(0, enemyLike * 0.25));
+  const score = Math.round(15 + op + p.honor * 0.45 + dread * 0.25 - debtPenalty - ownWarBusy - draggedPenalty - Math.max(0, enemyLike * 0.25));
 
   if (score < -10) {
     const breakAlliance = p.honor < 15 || score < -30;
