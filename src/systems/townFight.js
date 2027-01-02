@@ -8,6 +8,8 @@ import { equipTableOf } from './equip.js';
 import { mobileOrientation } from '../characters/mobile/mobileUnit.js';
 import { MOVE_RECORDS, MOVE_FLIPS, PERSON_MOVE_FPS } from '../characters/mobile/mobilePerson.js';
 import { standFrameOf } from '../characters/residentWalker.js';
+import { recordWound } from './livingWorld/streetGrudges.js';
+import { resolveBloodFeud } from './livingWorld/dfNpcMind.js';
 
 /** Bard, Burglar, Rogue, Acrobat, Thief: whose fists and wind they fight with (their kit and their picture are left out). */
 export const TOWN_FIGHTERS = Object.freeze([134, 135, 136, 137, 138]);
@@ -98,14 +100,14 @@ export function dressPeerTownsfolk(foes, { find, texture, look }) {
  * The host's half. `stand(mobileType, person, pos, yaw, level)` stands the foe (or null); `take(person)` the body off the
  * street; `remove(f)` a foe gone with no body; `foes()` the pool; `killed(f)` one the player cut down, told once.
  */
-export function createTownFight({ stand, take, remove, foes, killed, say, playerLevel, trouble = () => false, rand = Math.random }) {
+export function createTownFight({ stand, take, remove, foes, killed, say, playerLevel, trouble = () => false, weaponName = () => 'fists', dayNow = () => 0, rand = Math.random }) {
   const pending = new Set();
-  /** @type {{ f: any, living: any, calm: number }[]} */
+  /** @type {{ f: any, living: any, calm: number, lastHealth: number, woundRecorded: boolean }[]} */
   const standing = [];
   let eyed = null, held = 0, warned = false;
 
   /** The townsperson at `pos` turns to fight: the foe, `'pending'` while they are already turning, or null. */
-  async function provoke({ person, pos, yaw = 0 }) {
+  async function provoke({ person, pos, yaw = 0, bloodFeudVictimId = null }) {
     if (pending.has(person)) return 'pending';
     pending.add(person);
     try {
@@ -115,6 +117,7 @@ export function createTownFight({ stand, take, remove, foes, killed, say, player
       if (!f) return null;
       const name = townFighterName(person);
       f.townsfolk = true;
+      if (bloodFeudVictimId) f.bloodFeudVictimId = String(bloodFeudVictimId);
       f.entity.name = name;
       f.entity.properName = name;
       f.entity.suppressInfighting = true;   // their quarrel is with the player alone
@@ -127,7 +130,7 @@ export function createTownFight({ stand, take, remove, foes, killed, say, player
       take(person);
       living?.town?.lend?.(living.res);
       if (living?.res?.id != null) f.livingFrom = { id: living.res.id };   // CO-OP: who they are, for a friend's street
-      standing.push({ f, living, calm: 0 });
+      standing.push({ f, living, calm: 0, lastHealth: f.entity.health, woundRecorded: false });
       return f;
     } finally {
       pending.delete(person);
@@ -151,7 +154,7 @@ export function createTownFight({ stand, take, remove, foes, killed, say, player
       take(person);
       living?.town?.lend?.(living.res);
       if (living?.res?.id != null) f.livingFrom = { id: living.res.id };
-      standing.push({ f, living, calm: 0 });
+      standing.push({ f, living, calm: 0, lastHealth: f.entity.health, woundRecorded: false });
       return f;
     } finally { pending.delete(person); }
   }
@@ -160,7 +163,16 @@ export function createTownFight({ stand, take, remove, foes, killed, say, player
   function step(playerFeet) {
     const pool = foes();
     for (let i = standing.length - 1; i >= 0; i--) {
-      const { f, living } = standing[i];
+      const entry = standing[i];
+      const { f, living } = entry;
+      const curHp = Number(f.entity?.health ?? 0);
+      if (curHp < entry.lastHealth) {
+        entry.lastHealth = curHp;
+        if (!entry.woundRecorded && living?.res?.id != null) {
+          entry.woundRecorded = true;
+          recordWound(String(living.res.id), { name: f.entity?.name || living.res.name || 'Townsperson', weapon: weaponName(), day: dayNow() });
+        }
+      }
       const here = pool.includes(f);
       const beaten = f.essential && !f.dead && f.entity.health <= 1;
       if (beaten) { say(f.townAlly ? t('townfight.down', '{name} is down, and crawls to safety.', { name: f.entity.name }) : t('townfight.yield', '{name} yields. You cannot kill them.', { name: f.entity.name })); if (here) remove(f); }
@@ -174,6 +186,7 @@ export function createTownFight({ stand, take, remove, foes, killed, say, player
         remove(f);
       }
       standing.splice(i, 1);
+      if (f.bloodFeudVictimId) resolveBloodFeud(f.bloodFeudVictimId);
       if (f.dead && f.entity) dropArms(f.entity);
       if (f.dead && f.corpse && !f.essential) killed(f, living, f.killedBy === 'player');
       else living?.town?.back?.(living.res);

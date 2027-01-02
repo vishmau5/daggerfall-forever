@@ -413,6 +413,7 @@ export function estimateDailyProduction(col) {
 export function tickColonyDay(townKey, day) {
   const col = colonyOf(townKey);
   if (!col) return null;
+  if (Number.isFinite(col.lastDay) && day <= col.lastDay) return col;
   const delta = estimateDailyProduction(col);
   col.stock.food = Math.max(0, col.stock.food + delta.food);
   col.stock.wood = Math.max(0, col.stock.wood + delta.wood);

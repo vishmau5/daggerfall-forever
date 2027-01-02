@@ -14,9 +14,11 @@ import {
   compatibilityOf,
   evaluateUnmetNeed,
   pendingAvengers,
+  markAvengerSpawned,
   claimAvenger,
   tickMindDecay,
 } from './dfNpcMind.js';
+import { BUILDING_TYPES } from '../../world/buildingNames.js';
 import {
   rumorsKnownInTown,
   maybeStartStrangeMood,
@@ -162,11 +164,78 @@ const CONV_PAIRS = Object.freeze([
 ]);
 
 /**
+ * Canonical town key shared across focusInteract, townImmersion, and dfWorldEvents (`px,py`).
+ * @param {any} town
+ */
+export function townKeyOf(town) {
+  const t = town?.o?.town ?? town;
+  if (t && Number.isFinite(t.px) && Number.isFinite(t.py)) return `${t.px},${t.py}`;
+  return String(town?.key ?? 'local');
+}
+
+const NEED_BUILDING_TYPES = Object.freeze({
+  temple: Object.freeze([BUILDING_TYPES.Temple]),
+  tavern: Object.freeze([BUILDING_TYPES.Tavern]),
+  market: Object.freeze([BUILDING_TYPES.GeneralStore, BUILDING_TYPES.PawnShop, BUILDING_TYPES.ClothingStore, BUILDING_TYPES.Bookseller]),
+  forge: Object.freeze([BUILDING_TYPES.WeaponSmith, BUILDING_TYPES.Armorer]),
+});
+
+const NEED_CALM_LINES = Object.freeze({
+  grieve: 'found a moment of quiet solace for their grief',
+  pray: 'felt calmed after offering a prayer',
+  drink: 'unwound with a warm drink at the tavern',
+  socialize: 'cheered up chatting in the town square',
+  admire: 'enjoyed browsing fine craftwork at the stalls',
+  craft: 'felt focused by the heat of the forge',
+  excitement: 'found lively company in the square',
+});
+
+/**
+ * Find the nearest matching town spot `{ x, z }` for an unmet need's `targetKind`.
+ * @param {any} town
+ * @param {string} targetKind
+ * @param {number[]|Float32Array} fromPos
+ * @returns {{ x: number, z: number } | null}
+ */
+export function spotForNeedKind(town, targetKind, fromPos) {
+  const places = town?._places ?? town?.places ?? town?.o?.places ?? null;
+  if (!places) return null;
+  const fx = fromPos?.[0] ?? 0;
+  const fz = fromPos?.[2] ?? 0;
+  const wantedTypes = NEED_BUILDING_TYPES[targetKind] ?? null;
+
+  /** @type {{ x: number, z: number } | null} */
+  let best = null;
+  let bestD = Infinity;
+  const check = (/** @type {any} */ pt) => {
+    if (!pt || !Number.isFinite(pt.x) || !Number.isFinite(pt.z)) return;
+    const d = Math.hypot(pt.x - fx, pt.z - fz);
+    if (d < bestD) { bestD = d; best = { x: pt.x, z: pt.z }; }
+  };
+
+  if (wantedTypes && places.doors) {
+    const entries = places.doors instanceof Map ? [...places.doors.entries()] : Object.entries(places.doors);
+    for (const [key, door] of entries) {
+      const btype = places.types?.get ? places.types.get(key) : places.types?.[key];
+      if (wantedTypes.includes(btype)) check(door);
+    }
+  }
+  if (!best && Array.isArray(places.spots)) {
+    for (const s of places.spots) {
+      if (targetKind === 'square' || !wantedTypes || s.kind === targetKind) check(s);
+    }
+  }
+  if (!best && places.center) check(places.center);
+  return best;
+}
+
+/**
  * Create the Living Town Immersion Director.
  * @param {{
  *   grandStrategy?: (town: any) => ({ atWar?: boolean, embargoes?: number, control?: number, numidiumStage?: number, guildFeud?: boolean, rulerDread?: number, rulerOpinion?: number } | null),
  *   playerProfile?: () => ({ dread?: number, opinion?: number, armed?: boolean, artifactName?: string|null, isVampire?: boolean, isLich?: boolean, isWerewolf?: boolean, inTavern?: boolean } | null),
  *   deeds?: () => Array<{ type: string, label: string, positive?: boolean }>,
+ *   spawnAvenger?: (feud: any, speakerRow: any, town: any) => boolean,
  *   hour?: () => number,
  *   weather?: () => string|null,
  *   rnd?: () => number,
@@ -229,6 +298,7 @@ export function createTownImmersion(deps = {}) {
         tavernAt: 0,
         crierAt: 0,
         salutedHour: -1,
+        needWalks: /** @type {Map<string, { x: number, z: number, need: string, targetKind: string, day: number }>} */ (new Map()),
       };
       townState.set(town, st);
     }
@@ -368,13 +438,31 @@ export function createTownImmersion(deps = {}) {
         }
       }
 
-      // #3 Unmet Needs & Emergent Daily Goal Overrides
-      if (!m.want.has(r.res.id) && dMe < 16 && now > (st.needAt ?? 0)) {
+      // #3 Unmet Needs & Emergent Daily Goal Overrides (walk to targetKind & calm on arrival)
+      const activeWalk = st.needWalks.get(r.res.id);
+      if (activeWalk) {
+        const dGoal = dist(p.pos[0], p.pos[2], activeWalk.x, activeWalk.z);
+        if (dGoal <= 2.4) {
+          st.needWalks.delete(r.res.id);
+          m.want.delete(r.res.id);
+          const calmLabel = NEED_CALM_LINES[activeWalk.need] ?? `felt calmer after visiting the ${activeWalk.targetKind}`;
+          pushThought(r.res, { tag: 'need_fulfilled', label: calmLabel, delta: activeWalk.need === 'grieve' ? -18 : -14, day });
+          p.idlePose = 'warm_hands';
+        } else if (!m.want.has(r.res.id)) {
+          m.want.set(r.res.id, { x: activeWalk.x, z: activeWalk.z, look: [activeWalk.x, activeWalk.z], run: false });
+          p.idlePose = activeWalk.need === 'grieve' ? 'grieve' : 'need';
+        }
+      } else if (!m.want.has(r.res.id) && dMe < 16 && now > (st.needAt ?? 0)) {
         const need = evaluateUnmetNeed(r.res, { hour, day });
-        if (need && need.urgency >= 70) {
+        if (need && need.urgency >= 40) {
           st.needAt = now + 26;
           say(r, need.bark, false, 3.8);
           p.idlePose = need.need === 'grieve' ? 'grieve' : 'need';
+          const spot = spotForNeedKind(town, need.targetKind, p.pos);
+          if (spot) {
+            st.needWalks.set(r.res.id, { x: spot.x, z: spot.z, need: need.need, targetKind: need.targetKind, day });
+            m.want.set(r.res.id, { x: spot.x, z: spot.z, look: [spot.x, spot.z], run: false });
+          }
         }
       }
 
@@ -494,6 +582,7 @@ export function createTownImmersion(deps = {}) {
     }
 
     const curDay = Math.floor((town._now ?? 0) / 1440);
+    const sharedKey = townKeyOf(town);
     if (st.lastMindDay !== curDay) {
       st.lastMindDay = curDay;
       tickMindDecay(curDay);
@@ -504,28 +593,33 @@ export function createTownImmersion(deps = {}) {
         maybeStartStrangeMood({
           artisanId: artisan.res.id,
           artisanName: artisan.res.name || 'Artisan',
-          townKey: String(town.key ?? 'local'),
+          townKey: sharedKey,
           day: curDay,
           rnd,
         });
       }
     }
 
-    // #7 Blood Feud Avenger Confrontation
+    // #7 Blood Feud Avenger Confrontation (spawns a real fighter; resolved only after the meeting)
     if (now > (st.feudAt ?? 0) && free.length) {
       const due = pendingAvengers(curDay)[0];
-      const speaker = due && free.find((r) => dist(r.person.pos[0], r.person.pos[2], me[0], me[2]) < 12);
+      const speaker = due && free.find((r) => !r.res?.guard && dist(r.person.pos[0], r.person.pos[2], me[0], me[2]) < 12);
       if (due && speaker) {
         st.feudAt = now + 35;
-        claimAvenger(due.victimId);
-        m.want.set(speaker.res.id, { x: me[0], z: me[2], look: [me[0], me[2]], run: true });
         say(speaker, `House ${due.family} remembers ${due.victimName}! ${due.avengerName} sends their regards!`, true, 5.0);
+        if (deps.spawnAvenger) {
+          const spawned = deps.spawnAvenger(due, speaker, town);
+          if (spawned) markAvengerSpawned(due.victimId);
+        } else {
+          claimAvenger(due.victimId);
+          m.want.set(speaker.res.id, { x: me[0], z: me[2], look: [me[0], me[2]], run: true });
+        }
       }
     }
 
     // #4 Strange Mood cries & #5 Town-Local Propagated Rumors
     if (now > (st.rumorAt ?? 0) && free.length) {
-      const townKey = String(town.key ?? 'local');
+      const townKey = sharedKey;
       const activeMood = listStrangeMoods(townKey)[0];
       const localRumors = rumorsKnownInTown(townKey);
       const speaker = free.find((r) => dist(r.person.pos[0], r.person.pos[2], me[0], me[2]) < 11);

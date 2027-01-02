@@ -8,6 +8,7 @@
 
 import { lwSeed, textSeed } from './seed.js';
 import { grudgeOf, isGrudgeBandaged, woundsOf, woundSummaryOf } from './streetGrudges.js';
+import { surnameOf } from '../npcAutonomy/npcFamilies.js';
 
 const MAX_THOUGHTS = 8;
 const MAX_MINDS = 96;
@@ -52,6 +53,7 @@ const SURNAMES = Object.freeze(['Ashford', 'Blackwood', 'Briar', 'Crowe', 'Dunmo
  *   thoughts: NpcThought[],
  *   breakdown: BreakdownKind,
  *   lastDay: number,
+ *   lastDecayDay: number,
  * }} NpcMindState
  *
  * @typedef {{
@@ -63,6 +65,7 @@ const SURNAMES = Object.freeze(['Ashford', 'Blackwood', 'Briar', 'Crowe', 'Dunmo
  *   avengerDueDay: number,
  *   avengerName: string,
  *   avengerRole: 'spouse'|'sibling'|'guildmate'|'mercenary',
+ *   spawned?: boolean,
  *   resolved: boolean,
  * }} BloodFeud
  */
@@ -84,6 +87,14 @@ const seedPick = (/** @type {number} */ base, /** @type {number} */ salt, /** @t
 const seedFacet = (/** @type {number} */ base, /** @type {number} */ salt) =>
   lwSeed(base, salt) % 101;
 
+function realSurnameOf(/** @type {any} */ resOrId) {
+  const rawName = typeof resOrId === 'object' ? String(resOrId?.name ?? '').trim() : '';
+  const parts = rawName.split(/\s+/).filter(Boolean);
+  if (parts.length < 2) return null;
+  const candidate = surnameOf(rawName);
+  return /^[A-Za-z][A-Za-z'-]{1,}$/.test(candidate) ? candidate : null;
+}
+
 /**
  * #2 Deterministic Personality Facets, Values & Preferences (zero save cost).
  * @param {{ id?: string, name?: string, guard?: boolean, job?: string }|string} resOrId
@@ -94,6 +105,7 @@ export function personalityOf(resOrId) {
   const base = textSeed(id);
   const guard = typeof resOrId === 'object' && !!resOrId?.guard;
   const rawJob = typeof resOrId === 'object' && resOrId?.job ? String(resOrId.job) : '';
+  const explicitSurname = realSurnameOf(resOrId);
   return {
     bravery: guard ? Math.max(55, seedFacet(base, 0x11a1)) : seedFacet(base, 0x11a1),
     greed: seedFacet(base, 0x22b2),
@@ -108,7 +120,7 @@ export function personalityOf(resOrId) {
     favWeather: seedPick(base, 0xbb4b, WEATHERS),
     favDeity: seedPick(base, 0xcc5c, DEITIES),
     dislikes: seedPick(base, 0xdd6d, DISLIKES),
-    surname: seedPick(base, 0xee7e, SURNAMES),
+    surname: explicitSurname ?? seedPick(base, 0xee7e, SURNAMES),
     job: rawJob || (guard ? 'watchman' : seedPick(base, 0xff8f, JOBS)),
   };
 }
@@ -176,7 +188,7 @@ function getOrCreateMind(/** @type {string} */ id, /** @type {number} */ day) {
   if (!key) return null;
   let m = _minds.get(key);
   if (!m) {
-    m = { id: key, stress: 0, thoughts: [], breakdown: 'none', lastDay: day };
+    m = { id: key, stress: 0, thoughts: [], breakdown: 'none', lastDay: day, lastDecayDay: day };
     _minds.set(key, m);
     if (_minds.size > MAX_MINDS) {
       const oldest = _minds.keys().next().value;
@@ -229,6 +241,15 @@ export function pushThought(resOrId, { tag, label, delta, day = 0 }) {
     scaled = Math.round(scaled * 1.4);
   }
 
+  // Limit repeated weather and war stress thoughts so ambient conditions never cause endless stress spirals
+  if (tag === 'soaked_rain' || tag === 'loved_rain' || tag === 'war_fear') {
+    const cooldownDays = tag === 'war_fear' ? 2 : 1;
+    const recentAmbient = m.thoughts.find((t) => t.tag === tag && Math.abs(day - t.day) < cooldownDays);
+    if (recentAmbient) return m;
+    const ambientCount = m.thoughts.filter((t) => (t.tag === 'soaked_rain' || t.tag === 'war_fear') && t.delta > 0).length;
+    if (scaled > 0 && ambientCount >= 2) return m;
+  }
+
   // Deduplicate immediate identical tag on the same day to prevent spam
   const last = m.thoughts[m.thoughts.length - 1];
   if (last && last.tag === tag && last.day === day) {
@@ -274,16 +295,17 @@ export function moodLabelOf(stress, breakdown = 'none') {
 }
 
 /**
- * Daily decay of stress toward 0 so NPCs can recover over days.
+ * Daily decay of stress toward 0 so NPCs can recover over days, even on days they receive new thoughts.
  * @param {number} currentDay
  */
 export function tickMindDecay(currentDay) {
   for (const m of _minds.values()) {
-    const dtDays = currentDay - m.lastDay;
+    const prevDecay = Number.isFinite(m.lastDecayDay) ? m.lastDecayDay : m.lastDay;
+    const dtDays = currentDay - prevDecay;
     if (dtDays <= 0) continue;
     const ease = Math.min(Math.abs(m.stress), dtDays * 8);
     m.stress += m.stress > 0 ? -ease : ease;
-    m.lastDay = currentDay;
+    m.lastDecayDay = currentDay;
     m.breakdown = evalBreakdown(m.stress, personalityOf(m.id));
   }
 }
@@ -349,27 +371,73 @@ export function evaluateUnmetNeed(res, ctx = {}) {
 }
 
 /**
- * #7 Family Trees & Kin Web: deterministically group residents into family & guild ties.
+ * #7 Family Trees & Kin Web: uses real families from npcAutonomy/npcFamilies.js (marriages, children, households)
+ * and real surnames first, falling back to surname matching only when autonomy family state is absent.
  * @param {any} res
  * @param {Array<any>} [townResidents]
+ * @param {any} [townState]
  */
-export function kinWebOf(res, townResidents = []) {
+export function kinWebOf(res, townResidents = [], townState = null) {
   const p = personalityOf(res);
   const myId = String(res?.id ?? '');
   const family = [];
+  const seenFamily = new Set();
   const guildmates = [];
+  let surname = p.surname;
+
+  const pushFamily = (/** @type {string} */ id, /** @type {string} */ name, /** @type {string} */ relation) => {
+    if (!id || id === myId || seenFamily.has(id)) return;
+    seenFamily.add(id);
+    family.push({ id, name: name || 'Relative', relation });
+  };
+
+  // 1. Canonical marriages & children from npcAutonomy/npcFamilies.js
+  if (townState && typeof townState === 'object') {
+    const marriages = Array.isArray(townState.marriages) ? townState.marriages : [];
+    const children = Array.isArray(townState.children) ? townState.children : [];
+    const myMarriage = marriages.find((/** @type {any} */ m) => m && (String(m.a) === myId || String(m.b) === myId));
+    if (myMarriage) {
+      if (myMarriage.surname) surname = String(myMarriage.surname);
+      const isA = String(myMarriage.a) === myId;
+      pushFamily(String(isA ? myMarriage.b : myMarriage.a), String(isA ? myMarriage.bName : myMarriage.aName), 'spouse');
+    }
+    for (const c of children) {
+      if (!c) continue;
+      if (String(c.parentA) === myId || String(c.parentB) === myId) {
+        pushFamily(String(c.id), String(c.name || 'Child'), 'child');
+      } else if (String(c.id) === myId) {
+        if (c.surname) surname = String(c.surname);
+        const byId = (/** @type {string} */ pid) => townResidents.find((r) => String(r?.id) === pid)?.name || 'Parent';
+        if (c.parentA) pushFamily(String(c.parentA), byId(String(c.parentA)), 'parent');
+        if (c.parentB) pushFamily(String(c.parentB), byId(String(c.parentB)), 'parent');
+        for (const sib of children) {
+          if (sib && String(sib.id) !== myId && (sib.parentA === c.parentA || sib.parentB === c.parentB)) {
+            pushFamily(String(sib.id), String(sib.name || 'Sibling'), 'sibling');
+          }
+        }
+      }
+    }
+  }
+
+  // 2. Same household (census home) or matching surname among town residents
+  const myRealSurname = realSurnameOf(res);
+  const myHome = res?.home != null ? res.home : null;
   for (let i = 0; i < townResidents.length; i++) {
     const o = townResidents[i];
     if (!o || String(o.id) === myId) continue;
     const op = personalityOf(o);
-    if (op.surname === p.surname) {
-      const rel = (lwSeed(textSeed(myId), textSeed(String(o.id))) % 2 === 0) ? 'sibling' : 'spouse';
-      family.push({ id: String(o.id), name: String(o.name || 'Relative'), relation: rel });
+    const oRealSurname = realSurnameOf(o);
+    const sameHome = myHome != null && o.home != null && o.home === myHome;
+    const sameRealSurname = !!(myRealSurname && oRealSurname && myRealSurname === oRealSurname);
+    const sameFallbackSurname = !townState && !myRealSurname && !oRealSurname && op.surname === p.surname;
+    if (sameHome || sameRealSurname || sameFallbackSurname) {
+      const rel = sameHome ? 'household' : 'sibling';
+      pushFamily(String(o.id), String(o.name || 'Relative'), rel);
     } else if (op.job === p.job && guildmates.length < 3) {
       guildmates.push({ id: String(o.id), name: String(o.name || 'Guildmate'), relation: 'guildmate' });
     }
   }
-  return { surname: p.surname, job: p.job, family: family.slice(0, 4), guildmates };
+  return { surname, job: p.job, family: family.slice(0, 4), guildmates };
 }
 
 /**
@@ -439,21 +507,35 @@ export function feudFor(/** @type {string} */ victimIdOrSurname) {
   return null;
 }
 
-/** Return unresolved blood feuds whose avenger is due on or before `day`. */
+/** Return unresolved, unspawned blood feuds whose avenger is due on or before `day`. */
 export function pendingAvengers(/** @type {number} */ day) {
   const out = [];
   for (const f of _feuds.values()) {
-    if (!f.resolved && day >= f.avengerDueDay) out.push(f);
+    if (!f.resolved && !f.spawned && day >= f.avengerDueDay) out.push(f);
   }
   return out;
 }
 
-/** Mark a blood feud avenger confrontation as spawned/resolved. */
-export function claimAvenger(/** @type {string} */ victimId) {
+/** Mark a blood feud avenger as spawned into a live encounter (still unresolved until the meeting ends). */
+export function markAvengerSpawned(/** @type {string} */ victimId) {
   const f = _feuds.get(String(victimId));
   if (!f) return null;
+  f.spawned = true;
+  return f;
+}
+
+/** Mark a blood feud as resolved after the avenger confrontation concludes. */
+export function resolveBloodFeud(/** @type {string} */ victimId) {
+  const f = _feuds.get(String(victimId));
+  if (!f) return null;
+  f.spawned = true;
   f.resolved = true;
   return f;
+}
+
+/** Mark a blood feud avenger confrontation as spawned/resolved. */
+export function claimAvenger(/** @type {string} */ victimId) {
+  return resolveBloodFeud(victimId);
 }
 
 /**
@@ -550,12 +632,15 @@ export function restoreDfMinds(data) {
         day: Math.round(Number(t?.day) || 0),
       }))
       : [];
+    const lastDay = Math.round(Number(row.lastDay) || 0);
+    const lastDecayDay = Number.isFinite(Number(row.lastDecayDay)) ? Math.round(Number(row.lastDecayDay)) : lastDay;
     _minds.set(id, {
       id,
       stress,
       thoughts,
       breakdown: evalBreakdown(stress, personalityOf(id)),
-      lastDay: Math.round(Number(row.lastDay) || 0),
+      lastDay,
+      lastDecayDay,
     });
   }
   const feuds = Array.isArray(data?.feuds) ? data.feuds : [];

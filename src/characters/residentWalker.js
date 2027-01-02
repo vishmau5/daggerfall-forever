@@ -121,11 +121,21 @@ export class ResidentWalker extends MobilePerson {
     this._stirOf = undefined;
     /** AUDIT STAND-LIFE B5: one of a circle or an incident at their spot (livingTown.js sets it) - they never glance away */
     this.attending = false;
+    /** LIVING-IMMERSION: transient body-language & physical cues read by the renderer and movement. */
+    /** @type {string|null} */
+    this.idlePose = null;
+    this.walkSpeedMult = 1;
+    this.bandaged = false;
+    this.carryingLantern = false;
+    this.highAlert = false;
   }
 
   /** STAND-LIFE: the way the body is drawn facing - its yaw, turned by a glance while one is under way. */
   get shownYaw() {
-    return this.stir === 'glance' && !this.attending ? this.yaw + this._stirSide * IDLE_GLANCE_YAW : this.yaw;
+    const poseHoldsFocus = this.idlePose === 'converse' || this.idlePose === 'look_player'
+      || this.idlePose === 'salute' || this.idlePose === 'cower' || this.idlePose === 'withdrawn'
+      || this.idlePose === 'grieve' || this.idlePose === 'wary' || this.idlePose === 'tantrum';
+    return this.stir === 'glance' && !this.attending && !poseHoldsFocus ? this.yaw + this._stirSide * IDLE_GLANCE_YAW : this.yaw;
   }
 
   /** STAND-LIFE: the body's own next draw in [0, 1) - seeded off its talk seed once it is someone, so a resident keeps
@@ -149,7 +159,20 @@ export class ResidentWalker extends MobilePerson {
   /** STAND-LIFE: a stand's clock - the stir under way run out, and the next begun when its time comes.
    *  @param {number} dt */
   _standLife(dt) {
-    if (this._stirNext <= 0) this._stirNext = IDLE_EVERY_S[0] + this._stirDraw() * (IDLE_EVERY_S[1] - IDLE_EVERY_S[0]);
+    if (this.idlePose === 'cower' || this.idlePose === 'withdrawn' || this.idlePose === 'grieve') {
+      this.stir = null;
+      this._stirT = 0;
+      return;
+    }
+    if (this.idlePose === 'tantrum' || this.idlePose === 'converse' || this.idlePose === 'warm_hands' || this.idlePose === 'salute') {
+      this.stir = 'shift';
+      const cadence = this.idlePose === 'tantrum' ? 1.8 : 1;
+      const len = IDLE_SHIFT_FRAMES.length / IDLE_SHIFT_FPS;
+      this._stirT = (this._stirT + dt * cadence) % len;
+      return;
+    }
+    const alertScale = this.highAlert ? 0.5 : 1;
+    if (this._stirNext <= 0) this._stirNext = (IDLE_EVERY_S[0] + this._stirDraw() * (IDLE_EVERY_S[1] - IDLE_EVERY_S[0])) * alertScale;
     if (this.stir) {
       this._stirT += dt;
       const len = this.stir === 'glance' ? IDLE_GLANCE_S : IDLE_SHIFT_FRAMES.length / IDLE_SHIFT_FPS;
@@ -163,7 +186,7 @@ export class ResidentWalker extends MobilePerson {
     this._stirNext -= dt;
     if (this._stirNext > 0) return;
     // AUDIT STAND-LIFE B5: one attending a talk shifts their weight, never glances away from it
-    this.stir = this._stirDraw() < 0.5 && !this.attending ? 'glance' : 'shift';
+    this.stir = (this.highAlert || this._stirDraw() < 0.5) && !this.attending ? 'glance' : 'shift';
     this._stirSide = this._stirDraw() < 0.5 ? -1 : 1;
     this._stirT = 0;
   }
@@ -264,7 +287,10 @@ export class ResidentWalker extends MobilePerson {
       this._stirNext = 0;
     }
     if (st === 'stand') this._standLife(dt);
-    const fps = st === 'idle' ? PERSON_IDLE_FPS : PERSON_MOVE_FPS * this.pace;
+    const speedMult = Number.isFinite(this.walkSpeedMult) && this.walkSpeedMult > 0 ? this.walkSpeedMult : 1;
+    const bandagedScale = this.bandaged && this.pace >= 1 ? 0.85 : 1;
+    const effectivePace = this.pace !== 1 ? this.pace : speedMult * bandagedScale;
+    const fps = st === 'idle' ? PERSON_IDLE_FPS : Math.max(0.5, PERSON_MOVE_FPS * effectivePace);
     this._timer += dt;
     while (this._timer >= 1 / fps) {
       this._timer -= 1 / fps;

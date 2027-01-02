@@ -1236,12 +1236,13 @@ export class LivingTown {
   _run(p, fear, dt) {
     p.moving = false;
     if (!fear.run) return;
-    const away = Math.atan2(p.pos[0] - fear.at[0], p.pos[2] - fear.at[1]), stride = FLEE_SPEED * dt;
+    const spdMult = Number.isFinite(p.walkSpeedMult) && p.walkSpeedMult > 0 ? p.walkSpeedMult : 1;
+    const away = Math.atan2(p.pos[0] - fear.at[0], p.pos[2] - fear.at[1]), stride = FLEE_SPEED * spdMult * dt;
     for (const turn of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, Math.PI / 2, -Math.PI / 2]) {
       const a = away + turn, x = p.pos[0] + Math.sin(a) * stride, z = p.pos[2] + Math.cos(a) * stride;
       if (!this._street.clear(p.pos[0], p.pos[2], x, z)) continue;
       p.pos[0] = x; p.pos[2] = z; p.pos[1] = p.groundY(x, z); p.yaw = a; p.moving = true;
-      p.pace = FLEE_SPEED / PERSON_MOVE_SPEED;   // their legs at the run's cadence (residentWalker.js pace)
+      p.pace = (FLEE_SPEED * spdMult) / PERSON_MOVE_SPEED;   // their legs at the run's cadence (residentWalker.js pace)
       return;
     }
   }
@@ -1257,7 +1258,9 @@ export class LivingTown {
 
   /** THE STREET'S MIND: a frame's walk to where a will calls them, round what stands in the way; there, they face what they came for. */
   _lead(row, to, stop, dt) {
-    const p = row.person, dx = to.x - p.pos[0], dz = to.z - p.pos[2], d = Math.hypot(dx, dz), v = PERSON_MOVE_SPEED * (to.run ? FLEE_SPEED / PERSON_MOVE_SPEED : 1), stride = Math.min(d, v * dt);
+    const p = row.person, dx = to.x - p.pos[0], dz = to.z - p.pos[2], d = Math.hypot(dx, dz);
+    const spdMult = Number.isFinite(p.walkSpeedMult) && p.walkSpeedMult > 0 ? p.walkSpeedMult : 1;
+    const v = PERSON_MOVE_SPEED * (to.run ? FLEE_SPEED / PERSON_MOVE_SPEED : 1) * spdMult, stride = Math.min(d, v * dt);
     p.moving = false; row._gyValid = false;
     if (d > (to.stop ?? 0.25) && !stop) {
       const a0 = Math.atan2(dx, dz);
@@ -1662,9 +1665,10 @@ export class LivingTown {
         const prevX = p.pos[0], prevZ = p.pos[2];
         const d0 = Math.hypot(w.x - prevX, w.z - prevZ);
         const wPace = weatherPaceMult(weatherNow, res, w.e);
-        const step = (w.run ? FLEE_SPEED : PERSON_MOVE_SPEED * WALK_FAST * wPace) * dt * scale;   // LW-ANTICS + WEATHER-REACT
-        if (w.run) p.pace = FLEE_SPEED / PERSON_MOVE_SPEED;
-        else if (wPace !== 1) p.pace = wPace;
+        const spdMult = Number.isFinite(p.walkSpeedMult) && p.walkSpeedMult > 0 ? p.walkSpeedMult : 1;
+        const step = (w.run ? FLEE_SPEED : PERSON_MOVE_SPEED * WALK_FAST * wPace) * spdMult * dt * scale;   // LW-ANTICS + WEATHER-REACT
+        if (w.run) p.pace = (FLEE_SPEED * spdMult) / PERSON_MOVE_SPEED;
+        else if (wPace !== 1 || spdMult !== 1) p.pace = wPace * spdMult;
         if (!row.visible || d0 > Math.max(SNAP_M, step * 3)) { p.pos[0] = w.x; p.pos[2] = w.z; p.yaw = w.yaw; p.moving = w.moving; row.side = 0; }
         else if (stop) p.moving = false;   // held by the politeness gate: where it stands, still (DFU's walker idles on the spot) - LW-SPREAD's audit: a body trailing its walk's point walked up to it while held
         else {

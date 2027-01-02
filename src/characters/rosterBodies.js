@@ -151,12 +151,16 @@ export function residentWalkerActor(person, feet) {
   if (!k || k.res !== res || k.cls !== cls || k.guard !== guard || k.still !== still)
     k = person._mwRes = { res, look: null, cls, guard, still }; // a compare a frame, no allocation
   k.look ??= residentLook(k, res, { still, cls, guard });
+  const pose = person.idlePose ?? null;
   return rosterActor(k, {
     id: `res:${res.id}`,
     look: k.look,
     feet,
-    yaw: Number.isFinite(person.yaw) ? person.yaw : (person.facingYaw ?? 0),
+    yaw: Number.isFinite(person.shownYaw) ? person.shownYaw : (Number.isFinite(person.yaw) ? person.yaw : (person.facingYaw ?? 0)),
     moving: person.state === 'move',
-    drawn: cls != null,
+    running: person.state === 'move' && (person.pace ?? 1) >= 1.5,
+    swingKey: pose === 'tantrum' || pose === 'salute' ? pose : null,
+    hitKey: pose === 'cower' || person.bandaged ? (pose || 'bandaged') : null,
+    drawn: cls != null || (guard && !!person.highAlert),
   });
 }

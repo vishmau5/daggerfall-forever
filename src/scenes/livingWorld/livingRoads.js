@@ -24,6 +24,7 @@
 //    (online) shows no foes of the roads' own - the peer's come through the stream.
 import { roomMs } from '../../systems/frameRoom.js';   // FRAME-ROOM
 import { partiesOfTown, townTripsSteps, partyAt, wayAt, laneAt, membersAt, remainsOfTown, NATIVE_PER_M, NATIVE_PIXEL, TRIP_REACH_PX } from '../../systems/livingWorld/trips.js';
+import { syncTripRumors } from '../../systems/livingWorld/dfWorldEvents.js';
 import { ENEMY_BASICS } from '../../characters/enemy/enemyBasics.js';
 import { circleLine, lineMinutes, ROUND_S } from '../../systems/livingWorld/meetups.js';
 import { ROAD_GREETINGS, ROAD_PASS_SCRIPTS, ROAD_PASS_WARNINGS, BAND_WARNINGS, COMPANY_GREETINGS, fillLine, firstNameOf } from '../../systems/livingWorld/lines.js';
@@ -375,6 +376,8 @@ export function createLivingRoads(deps) {
   const list = [];
   /** @type {Map<string, number>} */
   const greeted = new Map();
+  /** @type {Map<string, string>} */
+  const tripRumorPhase = new Map();
   /** @type {{ id: string, text: string, until: number }[]} */
   let greetings = [];
   let realNow = 0;
@@ -454,6 +457,7 @@ export function createLivingRoads(deps) {
     // camp's teams stand one park, and a live fight's bodies rise clear of the beset party's team (`teamAt`)
     const hitchN = deps.teams?.hitchN?.();
     const ats = new Map(parties.map((p) => [p.trip.id, partyAt(p.trip, t)]));
+    syncTripRumors(parties.map((p) => p.trip), (trip) => ats.get(trip.id) ?? null, Math.floor(t / 1440), tripRumorPhase);
     /** @type {{ trip: any, at: any, members: any[] }[]} */
     const camped = [], walking = [];
     if (here) {

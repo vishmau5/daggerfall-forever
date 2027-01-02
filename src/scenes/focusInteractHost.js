@@ -31,6 +31,7 @@ import { createFocusInteractHud } from '../ui/focusInteractHud.js';
  *   provoke: (target: any) => void,
  *   say: (text: string, secs?: number) => void,
  *   crime: () => void,
+ *   grantArtifact?: (artifact: any) => void,
  *   weaponName?: () => string,
  *   townKey?: () => string,
  * }} deps
@@ -71,6 +72,7 @@ export function createFocusInteractHost(deps) {
     if (res.regardDelta) deps.noteRegard(target.id, res.regardDelta);
     if (res.goldDelta > 0) deps.addGold(res.goldDelta);
     else if (res.goldDelta < 0) deps.deductGold(-res.goldDelta);
+    if (res.artifact) deps.grantArtifact?.(res.artifact);
     if (res.clearMinorBounty) deps.clearMinorBounty();
     if (res.witnessStopped && target.town) {
       deps.stopWitness(target.town, target.id);

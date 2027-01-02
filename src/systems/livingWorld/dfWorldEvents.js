@@ -5,6 +5,9 @@
 
 import { lwSeed, textSeed } from './seed.js';
 import { pushThought, personalityOf } from './dfNpcMind.js';
+import { createWeapon } from '../../combat/enemyEquipment.js';
+import { setItemFields, templateByIndex } from '../item/itemTemplates.js';
+import { WEAPON_MATERIALS } from '../../characters/weapons.js';
 
 const MAX_STRANGE_MOODS = 8;
 const MAX_ARTIFACTS = 24;
@@ -235,6 +238,40 @@ export function forgedArtifacts() {
   return _artifacts.slice();
 }
 
+const STRANGE_MOOD_WEAPON_TEMPLATES = Object.freeze([116, 118, 120, 123, 126, 127]); // Longsword, Claymore, Broadsword, Battleaxe, Warhammer, Mace
+
+/**
+ * Mint a real canonical Daggerfall item for a forged Strange Mood artifact (using createWeapon + setItemFields).
+ * @param {CraftedArtifact|null|undefined} artifact
+ */
+export function mintStrangeMoodItem(artifact) {
+  if (!artifact?.name) return null;
+  const seed = textSeed(String(artifact.id || artifact.name));
+  const templateIndex = STRANGE_MOOD_WEAPON_TEMPLATES[seed % STRANGE_MOOD_WEAPON_TEMPLATES.length];
+  const matByLabel = /ebony/i.test(artifact.materialLabel)
+    ? WEAPON_MATERIALS.Ebony
+    : /daedr/i.test(artifact.materialLabel)
+      ? WEAPON_MATERIALS.Daedric
+      : /mithril/i.test(artifact.materialLabel)
+        ? WEAPON_MATERIALS.Mithril
+        : /dwarv/i.test(artifact.materialLabel)
+          ? WEAPON_MATERIALS.Dwarven
+          : WEAPON_MATERIALS.Adamantium;
+  const base = /** @type {any} */ (createWeapon(templateIndex, matByLabel, () => ((seed % 997) / 997)));
+  const item = /** @type {any} */ (setItemFields(base));
+  item.uid = item.uid ?? ((Date.now() * 1000 + (seed % 997)) >>> 0);
+  if (!Number.isFinite(item.weightInKg) || item.weightInKg <= 0) {
+    item.weightInKg = Number(templateByIndex(item.templateIndex)?.baseWeight) || 2.5;
+  }
+  item.customName = artifact.name;
+  item.shortName = artifact.name;
+  item.value = Math.max(Number(item.value) || 0, Math.round(Number(artifact.value) || 900));
+  item.isArtifact = true;
+  item.strangeMoodId = artifact.id;
+  item.engraving = artifact.engraving;
+  return item;
+}
+
 // =========================================================================
 // #5 RUMOR PROPAGATION & INFORMATION ASYMMETRY
 // =========================================================================
@@ -352,6 +389,49 @@ export function deliverRumorsToTown(partyId, toTownKey, day = 0) {
 /** Return rumors currently known in `townKey` (strictly local — empty if news hasn't arrived). */
 export function rumorsKnownInTown(/** @type {string} */ townKey) {
   return (_townRumors.get(String(townKey)) ?? []).slice();
+}
+
+/**
+ * Sync rumor carrying and delivery as living-world road trips leave and arrive.
+ * Pure over the passed `phaseMap` so both `livingRoads.js` and headless tests can drive it.
+ * @param {Array<{ id: string, from?: { px: number, py: number }, to?: { px: number, py: number } }>} trips
+ * @param {(trip: any) => { phase?: string } | null} atOf
+ * @param {number} day
+ * @param {Map<string, string>} phaseMap
+ * @returns {{ carried: number, delivered: number }}
+ */
+export function syncTripRumors(trips, atOf, day, phaseMap) {
+  let carried = 0;
+  let delivered = 0;
+  for (let i = 0; i < trips.length; i++) {
+    const trip = trips[i];
+    if (!trip?.id || !trip.from || !trip.to) continue;
+    const at = atOf(trip);
+    const phase = String(at?.phase ?? '');
+    if (!phase) continue;
+    const prev = phaseMap.get(trip.id);
+    if (prev === phase) continue;
+    phaseMap.set(trip.id, phase);
+    const fromKey = `${trip.from.px},${trip.from.py}`;
+    const toKey = `${trip.to.px},${trip.to.py}`;
+    if (phase === 'out') {
+      carried += carryRumorByParty(trip.id, fromKey);
+    } else if (phase === 'stay') {
+      delivered += deliverRumorsToTown(trip.id, toKey, day).length;
+      carried += carryRumorByParty(`${trip.id}:back`, toKey);
+    } else if (phase === 'back') {
+      if (prev === 'out') delivered += deliverRumorsToTown(trip.id, toKey, day).length;
+      carried += carryRumorByParty(`${trip.id}:back`, toKey);
+    } else if (phase === 'done') {
+      delivered += deliverRumorsToTown(`${trip.id}:back`, fromKey, day).length;
+    }
+  }
+  if (phaseMap.size > 256) {
+    const drop = phaseMap.size - 192;
+    let n = 0;
+    for (const k of phaseMap.keys()) { phaseMap.delete(k); if (++n >= drop) break; }
+  }
+  return { carried, delivered };
 }
 
 /** Snapshot Strange Moods, forged artifacts, and local town rumors for save persistence. */

@@ -4,7 +4,7 @@
 //   - Normal NPC: Greet, Antagonize, Defuse, Rob
 //   - Active Crime Witness: Threaten, Bribe, Defuse (before they reach a guard)
 
-import { grudgeOf, recordGrudge, recordWound, woundSummaryOf } from './streetGrudges.js';
+import { grudgeOf, recordGrudge, woundSummaryOf } from './streetGrudges.js';
 import { personalityOf, pushThought, mindOf, recordBloodFeud, buildNpcInspectSheet } from './dfNpcMind.js';
 import { activeStrangeMood, supplyStrangeMood, seedRumor } from './dfWorldEvents.js';
 
@@ -242,8 +242,6 @@ export function createFocusInteract(deps = {}) {
       pushThought(target, { tag: 'insulted', label: 'was insulted in the street by a stranger', delta: escalate ? 28 : 16, day });
       if (escalate) {
         st.antCount = 0;
-        const weapon = deps.weaponName?.() || 'fists';
-        recordWound(id, { name: target.name, weapon, day });
         seedRumor({ originTown: townKey, kind: 'duel', text: `${target.name || 'A local'} came to blows in a street brawl!`, day });
         return {
           ok: true, regardDelta: -18, provoke: true, loud: true,
