@@ -101,6 +101,7 @@ export function pack(/** @type {RealmState} */ s) {
   if (s.activities && s.activities.length) out.ac = s.activities;
   if (s.dynastyLegacies && Object.keys(s.dynastyLegacies).length) out.dg = s.dynastyLegacies;
   if (s.outlaws && Object.keys(s.outlaws).length) out.ol = s.outlaws;
+  if (/** @type {any} */ (s).dilemmaFollowUps?.length) out.df = /** @type {any} */ (s).dilemmaFollowUps;
   return out;
 }
 
@@ -286,5 +287,6 @@ export function unpack(/** @type {any} */ v) {
   if (Array.isArray(v.ac)) s.activities = arr(v.ac);
   if (obj(v.dg)) s.dynastyLegacies = v.dg;
   if (obj(v.ol)) s.outlaws = v.ol;
+  if (Array.isArray(v.df)) /** @type {any} */ (s).dilemmaFollowUps = arr(v.df);
   return index(s);
 }

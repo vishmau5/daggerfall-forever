@@ -3,6 +3,9 @@
   "dilemmas": [
     {
       "id": "council_demand",
+      "category": "council",
+      "weight": 15,
+      "trigger": { "always": true },
       "title": "Council Demand",
       "prompt": "{actor} demands the {role} seat on the realm council, threatening unrest if snubbed.",
       "options": [
@@ -13,6 +16,9 @@
     },
     {
       "id": "spymaster_secret",
+      "category": "intrigue",
+      "weight": 15,
+      "trigger": { "always": true },
       "title": "Spymaster Report",
       "prompt": "Your Spymaster uncovered a secret ({secret}) held by {actor}. How do you act?",
       "options": [
@@ -23,12 +29,375 @@
     },
     {
       "id": "guild_ultimatum",
+      "category": "guilds",
+      "weight": 15,
+      "trigger": { "always": true },
       "title": "Guild Ultimatum",
       "prompt": "The {estate} Estate threatens to withhold support unless their demands are heard.",
       "options": [
         { "id": "concede", "label": "Grant guild concessions (+18 Loyalty, +8 Influence)" },
         { "id": "crackdown", "label": "Crack down with the watch (-18 Loyalty, -15 Influence, +12 Dread)" },
         { "id": "negotiate", "label": "Broker a compromise charter (+8 Loyalty, +3 Control)" }
+      ]
+    },
+    {
+      "id": "stress_sleepless_vigil",
+      "category": "stress",
+      "weight": 12,
+      "trigger": { "minStress": 30 },
+      "title": "Sleepless Vigil",
+      "prompt": "Ledger sheets and dispatches blur by candlelight as exhaustion gnaws at your mind.",
+      "options": [
+        { "id": "rest", "label": "Retire to the gardens (-22 Stress, -40 Gold)", "effects": { "stress": -22, "gold": -40 } },
+        { "id": "push", "label": "Work through the night (+12 Stress, +5 Control)", "effects": { "stress": 12, "control": 5 }, "followUp": { "delayDays": 15, "text": "Your relentless decrees tightened order across the province.", "effects": { "control": 4 } } }
+      ]
+    },
+    {
+      "id": "stress_tavern_escape",
+      "category": "stress",
+      "weight": 10,
+      "trigger": { "minStress": 45 },
+      "title": "Unmarked Cloak at the Inn",
+      "prompt": "A night disguised among commoners at the tavern promises blessed relief from courtly whispers.",
+      "options": [
+        { "id": "drink", "label": "Share ale with the patrons (-28 Stress, -30 Gold)", "effects": { "stress": -28, "gold": -30 } },
+        { "id": "forbear", "label": "Remain in the keep (+8 Stress, +25 Prestige)", "effects": { "stress": 8, "prestige": 25 } }
+      ]
+    },
+    {
+      "id": "stress_confessor",
+      "category": "stress",
+      "weight": 10,
+      "trigger": { "minStress": 50 },
+      "title": "Counsel of the Nine",
+      "prompt": "A quiet priest of Mara offers confession and calm reflection in the chapel.",
+      "options": [
+        { "id": "confess", "label": "Speak freely (-25 Stress, +6 Temple Loyalty)", "effects": { "stress": -25, "estate": "temples", "estateLoyalty": 6 } },
+        { "id": "dismiss", "label": "Rulers confess to no one (+10 Dread, +10 Stress)", "effects": { "dread": 10, "stress": 10 } }
+      ]
+    },
+    {
+      "id": "stress_wine_cellar",
+      "category": "stress",
+      "weight": 9,
+      "trigger": { "minStress": 35 },
+      "title": "Vintage of Surilie",
+      "prompt": "Your steward presents a rare cask of Cyrodiilic vintage to ease the weight of the crown.",
+      "options": [
+        { "id": "share", "label": "Toast with the court (-18 Stress, +20 Prestige)", "effects": { "stress": -18, "prestige": 20 } },
+        { "id": "sell", "label": "Auction the cask to merchants (+90 Gold, +6 Stress)", "effects": { "gold": 90, "stress": 6 } }
+      ]
+    },
+    {
+      "id": "heir_sword_lesson",
+      "category": "heirs",
+      "weight": 12,
+      "trigger": { "always": true },
+      "title": "Heir in the Sparring Yard",
+      "prompt": "Your master-at-arms asks whether your heir should drill with steel or study statecraft.",
+      "options": [
+        { "id": "steel", "label": "Drill in arms (+30 Prestige, +10 Renown)", "effects": { "prestige": 30, "renown": 10 }, "followUp": { "delayDays": 30, "text": "Your heir's martial poise wins admiration from the knights.", "effects": { "prestige": 25 } } },
+        { "id": "ledger", "label": "Study charters and coin (+60 Gold, +4 Control)", "effects": { "gold": 60, "control": 4 } }
+      ]
+    },
+    {
+      "id": "heir_reckless_hunt",
+      "category": "heirs",
+      "weight": 10,
+      "trigger": { "always": true },
+      "title": "Reckless Wager of the Heir",
+      "prompt": "Your heir lost a steep tavern wager to visiting merchants and begs for discreet coin.",
+      "options": [
+        { "id": "pay", "label": "Settle the debt quietly (-80 Gold, +15 Renown)", "effects": { "gold": -80, "renown": 15 } },
+        { "id": "scold", "label": "Make them answer for it (+6 Control, -10 Prestige)", "effects": { "control": 6, "prestige": -10 } }
+      ]
+    },
+    {
+      "id": "heir_tutor_mage",
+      "category": "heirs",
+      "weight": 10,
+      "trigger": { "always": true },
+      "title": "Arcane Tutor for the Bloodline",
+      "prompt": "An arch-scholar of the Mages Guild offers to instruct your heir in mysticism and history.",
+      "options": [
+        { "id": "hire", "label": "Pay the tuition (-100 Gold, +10 Mages Loyalty, +15 Renown)", "effects": { "gold": -100, "estate": "mages", "estateLoyalty": 10, "renown": 15 } },
+        { "id": "decline", "label": "Keep the heir under secular stewards (+3 Control)", "effects": { "control": 3 } }
+      ]
+    },
+    {
+      "id": "heir_claimant_whisper",
+      "category": "heirs",
+      "weight": 9,
+      "trigger": { "always": true },
+      "title": "Whispers Around the Succession",
+      "prompt": "Courtiers murmur that a younger scion shows sharper wit than your designated heir.",
+      "options": [
+        { "id": "affirm", "label": "Affirm the rightful heir (+25 Prestige, +5 Control)", "effects": { "prestige": 25, "control": 5 } },
+        { "id": "silence", "label": "Silence the gossips (+12 Dread, +6 Stress)", "effects": { "dread": 12, "stress": 6 } }
+      ]
+    },
+    {
+      "id": "marriage_dowry_dispute",
+      "category": "marriages",
+      "weight": 11,
+      "trigger": { "always": true },
+      "title": "Disputed Dowry Chest",
+      "prompt": "Envoys from an allied house haggle over silver promised in a marriage contract.",
+      "options": [
+        { "id": "honor", "label": "Honor the full dowry (-110 Gold, +20 Renown)", "effects": { "gold": -110, "renown": 20 } },
+        { "id": "haggle", "label": "Hold back half the silver (+55 Gold, -15 Prestige)", "effects": { "gold": 55, "prestige": -15 } }
+      ]
+    },
+    {
+      "id": "marriage_courtyard_ball",
+      "category": "marriages",
+      "weight": 10,
+      "trigger": { "always": true },
+      "title": "Midwinter Betrothal Ball",
+      "prompt": "Noble families gather to arrange matches and display their banners in your hall.",
+      "options": [
+        { "id": "lavish", "label": "Sponsor a grand ball (-120 Gold, +35 Prestige, +15 Renown)", "effects": { "gold": -120, "prestige": 35, "renown": 15 } },
+        { "id": "modest", "label": "Host a modest reception (-30 Gold, -10 Stress)", "effects": { "gold": -30, "stress": -10 } }
+      ]
+    },
+    {
+      "id": "marriage_secret_tryst",
+      "category": "marriages",
+      "weight": 9,
+      "trigger": { "always": true },
+      "title": "Lanterns in the Orchard",
+      "prompt": "Watchmen spot a noble kinswoman slipping out to meet an envoy from a rival house.",
+      "options": [
+        { "id": "bless", "label": "Turn it into a diplomatic match (+20 Renown, -8 Stress)", "effects": { "renown": 20, "stress": -8 } },
+        { "id": "forbid", "label": "Lock the orchard gates (+8 Dread, +5 Control)", "effects": { "dread": 8, "control": 5 } }
+      ]
+    },
+    {
+      "id": "marriage_silver_anniversary",
+      "category": "marriages",
+      "weight": 8,
+      "trigger": { "always": true },
+      "title": "Vows Renewed at the Altar",
+      "prompt": "The temple offers to bless your house's union before the gathered estates.",
+      "options": [
+        { "id": "celebrate", "label": "Hold a public blessing (-60 Gold, -20 Stress, +10 Temple Loyalty)", "effects": { "gold": -60, "stress": -20, "estate": "temples", "estateLoyalty": 10 } },
+        { "id": "private", "label": "Keep the ceremony private (-12 Stress)", "effects": { "stress": -12 } }
+      ]
+    },
+    {
+      "id": "rival_border_taunt",
+      "category": "rivals",
+      "weight": 12,
+      "trigger": { "always": true },
+      "title": "Insult at the Border Post",
+      "prompt": "A rival lord's herald nails a mocking ballad to your town gate.",
+      "options": [
+        { "id": "retaliate", "label": "Send riders to burn their tollhouse (+14 Dread, -5 Control)", "effects": { "dread": 14, "control": -5 }, "followUp": { "delayDays": 20, "text": "Your swift reprisal cowed border raiders into silence.", "effects": { "prestige": 30 } } },
+        { "id": "mock", "label": "Outwit them with sharper verse (+30 Prestige, -10 Stress)", "effects": { "prestige": 30, "stress": -10 } }
+      ]
+    },
+    {
+      "id": "rival_poisoned_goblet",
+      "category": "rivals",
+      "weight": 10,
+      "trigger": { "always": true },
+      "title": "Bitter Taste in the Chalice",
+      "prompt": "Your taster collapses after sipping spiced wine gifted by a rival noble.",
+      "options": [
+        { "id": "investigate", "label": "Unleash the spymaster (-60 Gold, +10 Control, +10 Dread)", "effects": { "gold": -60, "control": 10, "dread": 10 } },
+        { "id": "parade", "label": "Survive openly and defy them (+40 Prestige, +10 Stress)", "effects": { "prestige": 40, "stress": 10 } }
+      ]
+    },
+    {
+      "id": "rival_trade_sabotage",
+      "category": "rivals",
+      "weight": 10,
+      "trigger": { "always": true },
+      "title": "Cut Axle on the King's Road",
+      "prompt": "Agents of a neighboring court paid brigands to overturn your wool wagons.",
+      "options": [
+        { "id": "escort", "label": "Hire Fighters Guild escorts (-70 Gold, +8 Fighters Loyalty, +5 Control)", "effects": { "gold": -70, "estate": "fighters", "estateLoyalty": 8, "control": 5 } },
+        { "id": "smuggle", "label": "Strike back via the Thieves Guild (+80 Gold, +8 Thieves Influence)", "effects": { "gold": 80, "estate": "thieves", "estateInfluence": 8 } }
+      ]
+    },
+    {
+      "id": "rival_duel_gauntlet",
+      "category": "rivals",
+      "weight": 9,
+      "trigger": { "always": true },
+      "title": "Gauntlet in the Audience Hall",
+      "prompt": "A rival's champion loudly questions your house's honor before the nobles.",
+      "options": [
+        { "id": "answer", "label": "Meet the challenge with steel (+45 Prestige, +15 Renown, +8 Stress)", "effects": { "prestige": 45, "renown": 15, "stress": 8 } },
+        { "id": "guards", "label": "Have the watch eject them (+10 Dread, +4 Control)", "effects": { "dread": 10, "control": 4 } }
+      ]
+    },
+    {
+      "id": "prisoner_hunger_strike",
+      "category": "prisoners",
+      "weight": 11,
+      "trigger": { "hasPrisoners": true },
+      "title": "Defiance in the Cells",
+      "prompt": "A noble captive refuses bread and shouts curses that echo into the courtyard.",
+      "options": [
+        { "id": "house_arrest", "label": "Move them to tower arrest (-8 Dread, +15 Prestige)", "effects": { "dread": -8, "prestige": 15 } },
+        { "id": "chains", "label": "Double the irons (+12 Dread, +4 Control)", "effects": { "dread": 12, "control": 4 } }
+      ]
+    },
+    {
+      "id": "prisoner_escape_tunnel",
+      "category": "prisoners",
+      "weight": 10,
+      "trigger": { "hasPrisoners": true },
+      "title": "Loose Stones Beneath the Keep",
+      "prompt": "Jailers discover a half-dug tunnel leading out of your dungeon cells.",
+      "options": [
+        { "id": "reinforce", "label": "Masonry repairs and extra watch (-75 Gold, +8 Control)", "effects": { "gold": -75, "control": 8 } },
+        { "id": "example", "label": "Flog the negligent wardens (+14 Dread, +6 Stress)", "effects": { "dread": 14, "stress": 6 } }
+      ]
+    },
+    {
+      "id": "prisoner_ransom_broker",
+      "category": "prisoners",
+      "weight": 10,
+      "trigger": { "hasPrisoners": true },
+      "title": "Ransom Broker at the Postern",
+      "prompt": "A discreet broker offers extra silver to guarantee safe passage for your captives' letters.",
+      "options": [
+        { "id": "accept", "label": "Take the broker's fee (+95 Gold, -5 Dread)", "effects": { "gold": 95, "dread": -5 } },
+        { "id": "read", "label": "Seize the letters for secrets (+15 Prestige, +5 Control)", "effects": { "prestige": 15, "control": 5 } }
+      ]
+    },
+    {
+      "id": "guild_mages_experiment",
+      "category": "guilds",
+      "weight": 11,
+      "trigger": { "always": true },
+      "title": "Arcane Flash in the Guildhall",
+      "prompt": "A conjuration misfire scorches three roofs; townsfolk blame the Mages Guild.",
+      "options": [
+        { "id": "protect_mages", "label": "Shield the mages from fines (+14 Mages Loyalty, -6 Control)", "effects": { "estate": "mages", "estateLoyalty": 14, "control": -6 } },
+        { "id": "fine_mages", "label": "Levy repair fines (+110 Gold, -10 Mages Loyalty, +6 Control)", "effects": { "gold": 110, "estate": "mages", "estateLoyalty": -10, "control": 6 } }
+      ]
+    },
+    {
+      "id": "guild_thieves_tribute",
+      "category": "guilds",
+      "weight": 11,
+      "trigger": { "always": true },
+      "title": "Cut of the Night's Take",
+      "prompt": "A shadowed courier leaves a heavy pouch of unmarked silver with a Thieves Guild sigil.",
+      "options": [
+        { "id": "pocket", "label": "Accept the tribute (+130 Gold, +10 Thieves Influence, -5 Control)", "effects": { "gold": 130, "estate": "thieves", "estateInfluence": 10, "control": -5 } },
+        { "id": "raid_den", "label": "Raid their fence house (+10 Control, -12 Thieves Loyalty)", "effects": { "control": 10, "estate": "thieves", "estateLoyalty": -12 } }
+      ]
+    },
+    {
+      "id": "guild_fighters_charter",
+      "category": "guilds",
+      "weight": 10,
+      "trigger": { "always": true },
+      "title": "Contract Dispute at the Barracks",
+      "prompt": "The Fighters Guild demands exclusive rights to guard regional caravans.",
+      "options": [
+        { "id": "grant_charter", "label": "Grant the monopoly (+15 Fighters Loyalty, +6 Control, -50 Gold)", "effects": { "estate": "fighters", "estateLoyalty": 15, "control": 6, "gold": -50 } },
+        { "id": "open_market", "label": "Keep contracts open (+70 Gold, -8 Fighters Loyalty)", "effects": { "gold": 70, "estate": "fighters", "estateLoyalty": -8 } }
+      ]
+    },
+    {
+      "id": "guild_temple_tithe",
+      "category": "guilds",
+      "weight": 10,
+      "trigger": { "always": true },
+      "title": "Alms for the Plague Ward",
+      "prompt": "Healers of the Temple petition for coin to expand their sanctuary.",
+      "options": [
+        { "id": "donate", "label": "Fund the healers (-90 Gold, +15 Temple Loyalty, +15 Renown)", "effects": { "gold": -90, "estate": "temples", "estateLoyalty": 15, "renown": 15 } },
+        { "id": "refuse_alms", "label": "The treasury cannot spare it (-10 Temple Loyalty, +40 Gold)", "effects": { "estate": "temples", "estateLoyalty": -10, "gold": 40 } }
+      ]
+    },
+    {
+      "id": "war_deserter_column",
+      "category": "war",
+      "weight": 12,
+      "trigger": { "atWar": true },
+      "title": "Deserters on the High Road",
+      "prompt": "A ragged band of levy deserters begs for mercy rather than march back into the meatgrinder.",
+      "options": [
+        { "id": "hang", "label": "Make an example of them (+15 Dread, +8 Control)", "effects": { "dread": 15, "control": 8 } },
+        { "id": "pardon_men", "label": "Rally them with silver (-60 Gold, +25 Prestige, -10 Stress)", "effects": { "gold": -60, "prestige": 25, "stress": -10 } }
+      ]
+    },
+    {
+      "id": "war_grain_requisition",
+      "category": "war",
+      "weight": 11,
+      "trigger": { "atWar": true },
+      "title": "Empty Baggage Trains",
+      "prompt": "Quartermasters demand emergency grain requisitions from border villages.",
+      "options": [
+        { "id": "seize_grain", "label": "Requisition the granaries (+100 Gold, -8 Control)", "effects": { "gold": 100, "control": -8 } },
+        { "id": "buy_grain", "label": "Pay fair market rates (-90 Gold, +8 Control)", "effects": { "gold": -90, "control": 8 } }
+      ]
+    },
+    {
+      "id": "war_mercenary_offer",
+      "category": "war",
+      "weight": 10,
+      "trigger": { "atWar": true },
+      "title": "Free Lances at the Gate",
+      "prompt": "A seasoned mercenary captain offers veteran scouts for the ongoing campaign.",
+      "options": [
+        { "id": "pay_scouts", "label": "Retain their scouts (-100 Gold, +35 Prestige, +6 Control)", "effects": { "gold": -100, "prestige": 35, "control": 6 } },
+        { "id": "decline_scouts", "label": "Rely on our own banners (+20 Gold)", "effects": { "gold": 20 } }
+      ]
+    },
+    {
+      "id": "war_refugee_wagons",
+      "category": "war",
+      "weight": 10,
+      "trigger": { "atWar": true },
+      "title": "Refugees Outside the Walls",
+      "prompt": "Displaced farmers crowd the outer gates fleeing burned border hamlets.",
+      "options": [
+        { "id": "shelter", "label": "Open the granaries (-70 Gold, +10 Temple Loyalty, +15 Renown)", "effects": { "gold": -70, "estate": "temples", "estateLoyalty": 10, "renown": 15 } },
+        { "id": "turn_away", "label": "Keep the gates barred (+6 Control, +10 Dread)", "effects": { "control": 6, "dread": 10 } }
+      ]
+    },
+    {
+      "id": "daedric_clavicus_bargain",
+      "category": "daedric_pacts",
+      "weight": 9,
+      "trigger": { "always": true },
+      "title": "A Whisper from Clavicus Vile",
+      "prompt": "A smiling stranger in a horned mask offers overflowing coffers in exchange for a future favor.",
+      "options": [
+        { "id": "accept_pact", "label": "Seal the pact (+250 Gold, +15 Dread, -12 Temple Loyalty)", "effects": { "gold": 250, "dread": 15, "estate": "temples", "estateLoyalty": -12 }, "followUp": { "delayDays": 45, "text": "Clavicus Vile's bargain twists — unrest flares in your markets.", "effects": { "control": -10, "stress": 15 } } },
+        { "id": "banish_vile", "label": "Cast the mask into the hearth (+20 Renown, +10 Temple Loyalty)", "effects": { "renown": 20, "estate": "temples", "estateLoyalty": 10 } }
+      ]
+    },
+    {
+      "id": "daedric_mephala_web",
+      "category": "daedric_pacts",
+      "weight": 8,
+      "trigger": { "always": true },
+      "title": "Webspinner's Offer",
+      "prompt": "A cultist of Mephala offers whispers of every rival's darkest plots.",
+      "options": [
+        { "id": "listen", "label": "Drink in the whispers (+18 Dread, +30 Prestige, -10 Temple Loyalty)", "effects": { "dread": 18, "prestige": 30, "estate": "temples", "estateLoyalty": -10 } },
+        { "id": "arrest_cult", "label": "Seize the cultist (+8 Control, +8 Temple Loyalty)", "effects": { "control": 8, "estate": "temples", "estateLoyalty": 8 } }
+      ]
+    },
+    {
+      "id": "daedric_hermaeus_tome",
+      "category": "daedric_pacts",
+      "weight": 8,
+      "trigger": { "always": true },
+      "title": "Black Folio of Apocrypha",
+      "prompt": "A leather-bound tome inked in shifting runes appears upon your study desk.",
+      "options": [
+        { "id": "study_tome", "label": "Read its forbidden pages (+40 Prestige, +20 Renown, +18 Stress)", "effects": { "prestige": 40, "renown": 20, "stress": 18 } },
+        { "id": "seal_tome", "label": "Hand it to the Mages Guild (+14 Mages Loyalty, -10 Stress)", "effects": { "estate": "mages", "estateLoyalty": 14, "stress": -10 } }
       ]
     }
   ]

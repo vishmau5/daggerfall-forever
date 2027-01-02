@@ -203,6 +203,18 @@ export function rebuildGrandStrategyData(/** @type {{ id: string, name: string, 
     if (d.buildings) merged.buildings = mergeById(merged.buildings, d.buildings);
     if (d.innovations) merged.innovations = mergeById(merged.innovations, d.innovations);
     if (d.artifacts) merged.artifacts = mergeById(merged.artifacts, d.artifacts);
+    if (d.lifestyles) merged.lifestyles = mergeById(merged.lifestyles, d.lifestyles);
+    if (d.maaRegiments) merged.maaRegiments = mergeById(merged.maaRegiments, d.maaRegiments);
+    if (d.activities) merged.activities = mergeById(merged.activities, d.activities);
+    if (d.legacies) merged.legacies = mergeById(merged.legacies, d.legacies);
+    if (d.outlaw && typeof d.outlaw === 'object') {
+      merged.outlaw = {
+        ...merged.outlaw,
+        ...structuredClone(d.outlaw),
+        upgrades: d.outlaw.upgrades ? mergeById(merged.outlaw.upgrades, d.outlaw.upgrades) : merged.outlaw.upgrades,
+        contracts: d.outlaw.contracts ? mergeById(merged.outlaw.contracts, d.outlaw.contracts) : merged.outlaw.contracts,
+      };
+    }
   }
   _activeData = merged;
   return { data: _activeData, errors };

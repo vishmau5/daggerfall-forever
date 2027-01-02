@@ -372,3 +372,79 @@ test('Connected RealmSim: MaA battle counters & upkeep, knight prisoner survival
   assert.equal(duelRes?.victory, true);
   assert.equal(s.pendingDuel, undefined);
 });
+
+test('CK3 Part 3: 30+ data-driven dilemmas with delayed follow-ups, mod data merge, and 25-year AI adoption simulation', async () => {
+  const { DILEMMA_CATALOG, dailyDilemmaFollowUps, resolveDilemma, triggerDilemma } = await import('../../../src/systems/realmSim/dilemmas.js');
+  const { rebuildGrandStrategyData } = await import('../../../src/systems/politics/grandStrategyData.js');
+  const { createScheduler } = await import('../../../src/systems/realmSim/scheduler.js');
+
+  // 1) 30+ dilemmas loaded (3 legacy + 30 new = 33) and delayed follow-up executes
+  assert.ok(DILEMMA_CATALOG.length >= 33, `expected >= 33 dilemmas, got ${DILEMMA_CATALOG.length}`);
+  const s0 = makeRealm();
+  const d = triggerDilemma(s0, 'daedric_clavicus_bargain', 17, [], 'P:0', null);
+  assert.ok(d);
+  const res = resolveDilemma(s0, d.id, 'accept_pact', [], 'P:0');
+  assert.equal(res.ok, true);
+  const fuOut = /** @type {any[]} */ ([]);
+  s0.day += 50;
+  dailyDilemmaFollowUps(s0, fuOut);
+  assert.ok(fuOut.some((e) => e.t === 'dilemmaFollowUp'), 'delayed dilemma follow-up fired');
+
+  // 2) rebuildGrandStrategyData merges mod lifestyles, maaRegiments, activities, legacies, outlaw
+  const merged = rebuildGrandStrategyData([{
+    id: 'test-mod',
+    name: 'Test Mod',
+    enabled: true,
+    data: {
+      lifestyles: [{ id: 'custom_track', name: 'Arcane', perks: [] }],
+      maaRegiments: [{ id: 'battle_mages', name: 'Battle Mages', size: 40, damage: 55, toughness: 18, siege: 5, hireCost: 260, upkeep: 22, counters: ['pikemen'] }],
+      activities: [{ id: 'ball', name: 'Masquerade Ball', cost: 100, durationDays: 8, stressRelief: 20, opinionBoost: 12, prestigeGain: 40, renownGain: 8, events: [] }],
+      legacies: [{ id: 'arcane', name: 'Arcane', tiers: [] }],
+      outlaw: { pardonBaseGold: 555, upgrades: [{ id: 'dark_shrine', name: 'Dark Shrine', cost: 200, maxLevel: 1, effect: '+10 Stealth', mods: { stealth: 10 } }] },
+    },
+  }]);
+  assert.ok(merged.data.lifestyles.some((x) => x.id === 'custom_track'));
+  assert.ok(merged.data.maaRegiments.some((x) => x.id === 'battle_mages'));
+  assert.ok(merged.data.activities.some((x) => x.id === 'ball'));
+  assert.ok(merged.data.legacies.some((x) => x.id === 'arcane'));
+  assert.equal(merged.data.outlaw.pardonBaseGold, 555);
+  assert.ok(merged.data.outlaw.upgrades.some((x) => x.id === 'dark_shrine'));
+  rebuildGrandStrategyData([]); // restore base
+
+  // 3) 25-year AI simulation (9,125 days) measuring AI adoption of all 6 CK3 systems
+  const s = create({
+    seed: 2525,
+    day: 1,
+    lands: [
+      { r: 17, seat: '100,200', people: 0, at: [100, 200], towns: [{ k: '100,200', p: 111 }, { k: '102,202', p: 112 }] },
+      { r: 23, seat: '140,210', people: 0, at: [140, 210], towns: [{ k: '140,210', p: 221 }, { k: '142,212', p: 222 }] },
+      { r: 20, seat: '160,230', people: 0, at: [160, 230], towns: [{ k: '160,230', p: 331 }, { k: '162,232', p: 332 }] },
+      { r: 19, seat: '115,215', people: 0, at: [115, 215], towns: [{ k: '115,215', p: 441 }, { k: '117,217', p: 442 }] },
+    ],
+  });
+  const beside = { 17: [19, 23], 19: [17, 20, 23], 20: [19, 23], 23: [17, 19, 20] };
+  const sched = createScheduler({
+    state: () => s,
+    snapshot: (day) => ({ day, holders: {}, men: { 'c.100,200': 250, 'c.140,210': 250, 'c.160,230': 250, 'c.115,215': 200 }, beside, bound: [], busy: [], near: [], served: {}, named: {} }),
+  });
+  const counts = { lifestyles: 0, perks: 0, maa: 0, activities: 0, crownAuthority: 0, legacies: 0 };
+  for (let y = 0; y < 25; y++) {
+    sched.come(s.day + 365);
+    const evs = sched.run(Infinity);
+    for (const e of evs) {
+      if (e.t === 'lifestyleChosen') counts.lifestyles++;
+      else if (e.t === 'perkUnlocked') counts.perks++;
+      else if (e.t === 'maaRecruited') counts.maa++;
+      else if (e.t === 'activityStarted') counts.activities++;
+      else if (e.t === 'crownAuthorityChanged') counts.crownAuthority++;
+      else if (e.t === 'legacyUnlocked') counts.legacies++;
+    }
+  }
+  console.log('[25-year AI CK3 report]', JSON.stringify(counts));
+  assert.ok(counts.lifestyles >= 4, 'AI rulers chose lifestyles');
+  assert.ok(counts.perks >= 4, 'AI rulers unlocked perks');
+  assert.ok(counts.maa >= 2, 'AI rulers hired MaA regiments');
+  assert.ok(counts.activities >= 2, 'AI rulers hosted activities');
+  assert.ok(counts.crownAuthority >= 1, 'AI rulers changed Crown Authority');
+  assert.ok(counts.legacies >= 1, 'AI rulers unlocked Dynasty Legacies');
+});

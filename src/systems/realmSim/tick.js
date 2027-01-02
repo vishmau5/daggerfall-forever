@@ -1,22 +1,24 @@
 // @ts-check
 // THE REALM SIMULATION, A DAY (Daggerfall Ultimate): schemes move every day; each person has one day of the month on which they age, marry and decide, so no day
 // of the month is heavier than another. A generator: it stops after every few people, and whoever runs it says how long it may go on. Pure.
-import { dailyActivities } from './activities.js';
+import { dailyActivities, startActivity } from './activities.js';
 import { formMarriageAlliance, pruneAlliances } from './alliances.js';
 import { dailyArmiesAndSieges, monthlyArmies } from './armies.js';
 import { ADULT, MONTH, YEAR, ageOf, alive, bear, childrenOf, deathOdds, dice, forget, isPlayer, KIDS_MOST, make, seedOfSex, wed } from './characters.js';
+import { derivePersonality } from './ck3Ai.js';
 import { decayAE, updateCoalitions } from './coalitions.js';
 import { recordChronicleFrame } from './chronicle.js';
 import { monthlyControl } from './control.js';
-import { CROWN_AUTHORITY_LEVELS, crownAuthorityOf } from './contracts.js';
+import { CROWN_AUTHORITY_LEVELS, crownAuthorityOf, setCrownAuthority } from './contracts.js';
 import { councilBonuses, manageCouncil } from './council.js';
-import { checkDilemmas } from './dilemmas.js';
+import { checkDilemmas, dailyDilemmaFollowUps } from './dilemmas.js';
 import { dailyDomainTick, monthlyDomainAndTech } from './domain.js';
 import { yearlyTick } from './dynasties.js';
 import { estateModifiers, monthlyEstates } from './estates.js';
 import { processCrossSystemCascades } from './eventBus.js';
-import { dynastyLegacyBonuses, monthlyDynastyRenown } from './legacies.js';
-import { lifestyleModifiers, monthlyLifestyles } from './lifestyles.js';
+import { LEGACY_TRACKS, dynastyLegacyBonuses, ensureDynastyLegacy, monthlyDynastyRenown, unlockDynastyLegacy } from './legacies.js';
+import { LIFESTYLE_TRACKS, PERK_COST_XP, chooseLifestyle, ensureLifestyle, lifestyleModifiers, monthlyLifestyles, unlockPerk } from './lifestyles.js';
+import { ensureMaa, recruitMaa } from './maaKnights.js';
 import { monthlyOutlawTick } from './outlaw.js';
 import { monthlyNumidium } from './numidium.js';
 import { opinion, remember, wear } from './opinions.js';
@@ -68,9 +70,59 @@ function month(/** @type {RealmState} */ s, /** @type {Snapshot} */ snap, /** @t
     maybeSeedSecret(s, c.id);
     spymasterSweep(s, c.id, out);
     Factions.weigh(s, snap, c.id, out);
+    aiCk3Month(s, snap, c, top, out);
     if (Wars.consider(s, snap, c.id, out)) return;
   }
   decide(s, snap, c, top.tier !== 'county', out);
+}
+
+/** Deterministic AI ruler adoption of Lifestyles, Perks, Men-at-Arms, Activities, Crown Authority & Dynasty Legacies. */
+function aiCk3Month(/** @type {RealmState} */ s, /** @type {Snapshot} */ snap, /** @type {Character} */ c, /** @type {import('./types.d.ts').Title} */ top, /** @type {Event[]} */ out) {
+  const p = derivePersonality(c);
+  // 1) Choose Lifestyle focus & unlock perks when XP >= PERK_COST_XP
+  if (!s.lifestyles?.[c.id]) {
+    const focus = p.archetype === 'conqueror' ? 'martial'
+      : p.archetype === 'schemer' ? 'intrigue'
+      : p.archetype === 'vulture' ? 'stewardship'
+      : p.archetype === 'honorable' ? 'diplomacy'
+      : 'learning';
+    chooseLifestyle(s, c.id, focus, out);
+  }
+  const lf = ensureLifestyle(s, c.id);
+  const tr = LIFESTYLE_TRACKS.find((x) => x.id === lf.focus);
+  if (tr && (lf.xp[lf.focus] ?? 0) >= PERK_COST_XP) {
+    const nextPerk = tr.perks.find((pk) => !lf.perks.includes(pk.id));
+    if (nextPerk) unlockPerk(s, c.id, nextPerk.id, out);
+  }
+  // 2) Hire Men-at-Arms regiments when wealthy
+  const regs = ensureMaa(s, c.id);
+  if (regs.length < 3 && c.gold >= 380 && dice(s, c.seed, 0xc31, 100) < (p.boldness >= 15 ? 25 : 12)) {
+    const kind = p.boldness >= 25 ? 'heavy_cav' : p.rationality >= 15 ? 'pikemen' : regs.length === 2 ? 'siege' : 'archers';
+    recruitMaa(s, c.id, kind, out);
+  }
+  // 3) Host Activities (Feast / Hunt / Tournament) when stressed or wealthy
+  const busyAct = (s.activities ?? []).some((a) => a.hostId === c.id && a.phase !== 'done');
+  if (!busyAct && ((c.stress ?? 0) >= 35 || c.gold >= 480) && dice(s, c.seed, 0xc32, 100) < ((c.stress ?? 0) >= 35 ? 30 : 10)) {
+    const kind = p.boldness >= 25 && c.gold >= 240 ? 'tournament' : p.archetype === 'honorable' ? 'feast' : 'hunt';
+    startActivity(s, c.id, kind, top.region, { originRegion: top.region, beside: snap.beside }, out);
+  }
+  // 4) Adjust Crown Authority periodically based on personality
+  if (dice(s, c.seed, 0xc33, 100) < 6) {
+    const ca = crownAuthorityOf(s, c.id);
+    if ((p.boldness >= 20 || p.greed >= 20) && ca < 4) setCrownAuthority(s, c.id, ca + 1, out);
+    else if (p.honor >= 30 && ca > 2) setCrownAuthority(s, c.id, ca - 1, out);
+  }
+  // 5) Unlock Dynasty Legacies when House Renown suffices
+  if (c.houseId) {
+    const dl = ensureDynastyLegacy(s, c.houseId);
+    const prefTrack = p.archetype === 'conqueror' ? 'warfare'
+      : p.archetype === 'schemer' || p.archetype === 'vulture' ? 'guile'
+      : p.archetype === 'honorable' ? 'law'
+      : 'blood';
+    const spec = LEGACY_TRACKS.find((t) => t.id === prefTrack) ?? LEGACY_TRACKS[0];
+    const nextTier = spec.tiers.find((t) => t.tier === (dl.tracks[spec.id] ?? 0) + 1);
+    if (nextTier && dl.renown >= nextTier.cost) unlockDynastyLegacy(s, c.houseId, spec.id, out);
+  }
 }
 
 /** Marriages (forming automatic defensive alliances) and children, in the houses that rule a region. */
@@ -135,7 +187,7 @@ export function* dayOf(s, snap, out) {
   const turn = ((s.day % MONTH) + MONTH) % MONTH; let n = 0;
   for (const c of Object.values(s.chars)) { if (!alive(c) || c.seed % MONTH !== turn) continue; month(s, snap, c, out); if (++n % EACH === 0) yield; }
   Schemes.day(s, out); yield;
-  Factions.day(s, out); Wars.day(s, snap, out); dailyArmiesAndSieges(s, snap, out); dailyDomainTick(s, out); dailyActivities(s, out); yield;
+  Factions.day(s, out); Wars.day(s, snap, out); dailyArmiesAndSieges(s, snap, out); dailyDomainTick(s, out); dailyActivities(s, out); dailyDilemmaFollowUps(s, out); yield;
   if (turn === 0) {
     wear(s);
     pruneAlliances(s);

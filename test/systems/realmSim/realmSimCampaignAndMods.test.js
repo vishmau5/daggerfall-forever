@@ -218,7 +218,7 @@ describe('D) Data-Driven JSON Schema Validator, Mod Override Layer & Hot-Reload'
     assert.equal(base.factions.length, 5);
     assert.equal(base.bookmarks.length, 2);
     assert.equal(base.houses.length, 8);
-    assert.equal(base.dilemmas.length, 3);
+    assert.ok(base.dilemmas.length >= 33);
 
     // Invalid JSON syntax reports line number
     const badSyntax = validateGrandStrategyData('{\n  "factions": [\n    { bad }\n  ]\n}', { sourceName: 'broken.json' });

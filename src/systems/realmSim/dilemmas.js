@@ -5,14 +5,18 @@
 //   2) `spymaster_secret` — your Spymaster uncovers a rival or vassal's dark secret;
 //   3) `guild_ultimatum`  — an influential, disgruntled Guild Estate issues an ultimatum.
 // Pending dilemmas pause the scheduler clock until answered. Zero DOM, zero Math.random.
+import dilemmasJson from '../../../data/grand-strategy/dilemmas.json' with { type: 'json' };
 import { alive, dice, isPlayer } from './characters.js';
 import { shiftControl } from './control.js';
 import { COUNCIL_ROLES, appoint, powerfulVassals } from './council.js';
 import { ESTATE_KINDS, ensureEstates, shiftEstate } from './estates.js';
+import { addHouseRenown } from './legacies.js';
 import { remember } from './opinions.js';
 import { addSecret, blackmailSecret, exposeSecret } from './secrets.js';
 import { addStress } from './stress.js';
 import { dId, vassalsOf } from './titles.js';
+
+export const DILEMMA_CATALOG = Object.freeze(dilemmasJson.dilemmas);
 
 /** @typedef {import('./types.d.ts').RealmState} RealmState @typedef {import('./types.d.ts').Snapshot} Snapshot @typedef {import('./types.d.ts').Event} Event @typedef {import('./types.d.ts').Dilemma} Dilemma @typedef {import('./types.d.ts').DilemmaKind} DilemmaKind @typedef {import('./types.d.ts').CouncilRole} CouncilRole @typedef {import('./types.d.ts').EstateKind} EstateKind */
 
@@ -132,6 +136,19 @@ export function triggerDilemma(/** @type {RealmState} */ s, /** @type {DilemmaKi
   if (kind === 'council_demand') d = buildCouncilDemand(s, snap, region, true);
   else if (kind === 'spymaster_secret') d = buildSpymasterSecret(s, region, playerId, true);
   else if (kind === 'guild_ultimatum') d = buildGuildUltimatum(s, region, true);
+  else {
+    const spec = DILEMMA_CATALOG.find((x) => x.id === kind);
+    if (spec) {
+      d = /** @type {any} */ ({
+        id: s.next++,
+        kind: spec.id,
+        day: s.day,
+        region,
+        liegeId: s.titles[dId(region)]?.holder ?? playerId,
+        options: spec.options.map((o) => o.id),
+      });
+    }
+  }
   if (!d) return null;
   list.push(d);
   s.dilemmaCooldown = s.day + DILEMMA_COOLDOWN_DAYS;
@@ -153,7 +170,33 @@ export function checkDilemmas(/** @type {RealmState} */ s, /** @type {Snapshot} 
   const roll = dice(s, region + 1, 0xd11e, 100);
   if (roll >= 18) return null; // ~18% monthly chance when conditions are met
   const playerId = snap.player?.id ?? 'P:0';
-  let d = buildGuildUltimatum(s, region, false);
+  // Weighted data-driven selection across all eligible dilemmas (legacy 3 + 30 catalog dilemmas)
+  const holderId = s.titles[dId(region)]?.holder ?? playerId;
+  const holder = !isPlayer(holderId) ? s.chars[holderId] : null;
+  const atWar = (s.wars ?? []).some((w) => w.a === dId(region) || w.b === dId(region));
+  const hasPrisoners = (s.prisoners ?? []).some((p) => p.captorId === holderId || p.captorId === playerId);
+  const eligible = DILEMMA_CATALOG.filter((spec) => {
+    const tr = /** @type {any} */ (spec.trigger ?? {});
+    if (tr.atWar && !atWar) return false;
+    if (tr.hasPrisoners && !hasPrisoners) return false;
+    if (tr.minStress && (holder?.stress ?? 0) < tr.minStress) return false;
+    return true;
+  });
+  let d = /** @type {Dilemma|null} */ (null);
+  if (eligible.length) {
+    const totalW = eligible.reduce((sum, x) => sum + Math.max(1, Number(x.weight ?? 10)), 0);
+    let pick = dice(s, region * 31 + s.day, 0xd11f, totalW);
+    let chosen = eligible[0];
+    for (const spec of eligible) {
+      pick -= Math.max(1, Number(spec.weight ?? 10));
+      if (pick < 0) { chosen = spec; break; }
+    }
+    if (chosen.id === 'guild_ultimatum') d = buildGuildUltimatum(s, region, false);
+    else if (chosen.id === 'council_demand') d = buildCouncilDemand(s, snap, region, false);
+    else if (chosen.id === 'spymaster_secret') d = buildSpymasterSecret(s, region, playerId, false);
+    else d = /** @type {any} */ ({ id: s.next++, kind: chosen.id, day: s.day, region, liegeId: holderId, options: chosen.options.map((o) => o.id) });
+  }
+  if (!d) d = buildGuildUltimatum(s, region, false);
   if (!d) d = buildCouncilDemand(s, snap, region, false);
   if (!d) d = buildSpymasterSecret(s, region, playerId, false);
   if (!d) return null;
@@ -231,8 +274,55 @@ export function resolveDilemma(/** @type {RealmState} */ s, /** @type {number} *
       shiftControl(s, d.region, 3, evOut);
       summary = `Brokered a compromise charter with the ${estate} estate.`;
     }
+  } else {
+    // Data-driven dilemma resolution (30 catalog dilemmas + custom mod dilemmas)
+    const spec = DILEMMA_CATALOG.find((x) => x.id === d.kind);
+    const opt = spec?.options?.find((o) => o.id === choice) ?? spec?.options?.[0];
+    const applyEffects = (/** @type {any} */ fx) => {
+      if (!fx) return;
+      if (fx.gold && liege) liege.gold = Math.max(0, Math.min(20000, liege.gold + Number(fx.gold)));
+      if (fx.stress && liege) {
+        if (fx.stress > 0) addStress(s, liege, Number(fx.stress), evOut);
+        else liege.stress = Math.max(0, (liege.stress ?? 0) + Number(fx.stress));
+      }
+      if (fx.dread && liege) liege.dread = Math.max(0, Math.min(100, liege.dread + Number(fx.dread)));
+      if (fx.control && d.region >= 0) shiftControl(s, d.region, Number(fx.control), evOut);
+      if (fx.estate && (fx.estateLoyalty || fx.estateInfluence)) {
+        shiftEstate(s, d.region, fx.estate, Number(fx.estateLoyalty ?? 0), Number(fx.estateInfluence ?? 0), evOut);
+      }
+      const house = Object.values(s.houses ?? {}).find((h) => h.region === d.region);
+      if (house && fx.prestige) house.prestige += Number(fx.prestige);
+      if (house && fx.renown) addHouseRenown(s, house.id, Number(fx.renown), evOut);
+    };
+    if (opt) {
+      applyEffects(/** @type {any} */ (opt).effects);
+      const fu = /** @type {any} */ (opt).followUp;
+      if (fu && Number(fu.delayDays) > 0) {
+        const q = (/** @type {any} */ (s).dilemmaFollowUps ??= []);
+        q.push({ day: s.day + Math.round(Number(fu.delayDays)), region: d.region, liegeId: d.liegeId ?? playerId, text: String(fu.text ?? ''), effects: fu.effects ?? {} });
+      }
+      summary = opt.label;
+    }
   }
 
   if (out) out.push({ t: 'dilemmaResolved', day: s.day, region: d.region, id: d.id, kind: d.kind, choice, summary });
   return { ok: true, summary, dilemma: d };
+}
+
+/** Daily tick processing any scheduled delayed dilemma follow-ups. */
+export function dailyDilemmaFollowUps(/** @type {RealmState} */ s, /** @type {Event[]} */ out) {
+  const list = /** @type {any[]} */ (/** @type {any} */ (s).dilemmaFollowUps);
+  if (!Array.isArray(list) || !list.length) return;
+  const keep = [];
+  for (const fu of list) {
+    if (s.day < fu.day) { keep.push(fu); continue; }
+    const fx = fu.effects ?? {};
+    const liege = fu.liegeId && !isPlayer(fu.liegeId) ? s.chars[fu.liegeId] : null;
+    if (fx.control && fu.region >= 0) shiftControl(s, fu.region, Number(fx.control), out);
+    if (fx.stress && liege) addStress(s, liege, Number(fx.stress), out);
+    const house = Object.values(s.houses ?? {}).find((h) => h.region === fu.region);
+    if (house && fx.prestige) house.prestige += Number(fx.prestige);
+    out.push({ t: 'dilemmaFollowUp', day: s.day, region: fu.region, text: fu.text });
+  }
+  /** @type {any} */ (s).dilemmaFollowUps = keep;
 }
