@@ -13,8 +13,9 @@ import { mix } from '../cityEvents/cityEventLaw.js';
 import * as W from '../politics/workerLaw.js';
 import { AUTONOMY_LIMITS } from './npcAutonomyConfig.js';
 import { purseIn, roleOf } from './npcPurse.js';
+import { mindOf, personalityOf, pushThought } from '../livingWorld/dfNpcMind.js';
 
-/** @typedef {'jailed'|'work'|'forage_food'|'shop_upgrade'|'seek_work'|'shelter'|'socialize'|'migrate'} NpcGoal */
+/** @typedef {'jailed'|'work'|'forage_food'|'shop_upgrade'|'seek_work'|'shelter'|'socialize'|'migrate'|'drink'|'pray'|'quarrel'|'crime'} NpcGoal */
 
 export const NPC_GOALS = Object.freeze({
   work: 'work',
@@ -24,6 +25,10 @@ export const NPC_GOALS = Object.freeze({
   shelter: 'shelter',
   socialize: 'socialize',
   migrate: 'migrate',
+  drink: 'drink',
+  pray: 'pray',
+  quarrel: 'quarrel',
+  crime: 'crime',
 });
 
 /** Autonomous trades an unemployed resident may adopt without player intervention. */
@@ -150,6 +155,60 @@ export function selectNpcGoal(soul, workerRec, day, env = {}) {
     };
   }
 
+  // Priority 2.5: Dwarf Fortress mind stress & personality override work (drink, pray, quarrel, crime, or leave town)
+  const mind = mindOf(soul.id);
+  if (mind && mind.stress >= 48 && soul.job !== 'guard') {
+    const p = personalityOf(soul);
+    if (mind.stress >= 76 && (needs.morale <= 50 || needs.sustenance <= 35)) {
+      return {
+        goal: 'migrate',
+        needs,
+        planOverride: 'seek_work',
+        shelterIndoors: false,
+        wantsUpgrade: false,
+        wantsMigration: true,
+      };
+    }
+    if (p.wrath >= 68 || mind.breakdown === 'tantrum' || mind.breakdown === 'berserk') {
+      return {
+        goal: 'quarrel',
+        needs,
+        planOverride: 'quarrel',
+        shelterIndoors: false,
+        wantsUpgrade: false,
+        wantsMigration: false,
+      };
+    }
+    if (p.greed >= 68 && needs.purse < 45 && p.piety < 55) {
+      return {
+        goal: 'crime',
+        needs,
+        planOverride: 'crime',
+        shelterIndoors: false,
+        wantsUpgrade: false,
+        wantsMigration: false,
+      };
+    }
+    if (p.piety >= 60) {
+      return {
+        goal: 'pray',
+        needs,
+        planOverride: 'pray',
+        shelterIndoors: false,
+        wantsUpgrade: false,
+        wantsMigration: false,
+      };
+    }
+    return {
+      goal: 'drink',
+      needs,
+      planOverride: 'drink',
+      shelterIndoors: false,
+      wantsUpgrade: false,
+      wantsMigration: false,
+    };
+  }
+
   // Priority 3: Unemployed -> actively seek work at square/hall/docks
   if (needs.workless) {
     return {
@@ -253,12 +312,23 @@ export function tickTownNeedsDay(townState, ctx) {
     const decision = selectNpcGoal(soul, wk, day, { ...env, selfJob: currentSelf ?? (own ? roleOf(soul) : null), gearTier, ...(own ? { larder: own } : {}) });
     const dice = mix(mix(soul.seed >>> 0, day), 0x616374) % 100;
 
+    // Push autonomy life thoughts into canonical dfNpcMind (paced so healthy towns stay balanced)
+    if ((decision.needs.sustenance <= 35 || (own && own.hunger > 0)) && day % 2 === 0) {
+      pushThought(soul, { tag: 'hungry', label: 'went hungry without enough food', delta: 12, day });
+    } else if (decision.needs.sustenance >= 70 && day % 3 === 0) {
+      pushThought(soul, { tag: 'well_fed', label: 'enjoyed a hearty meal at home', delta: -5, day });
+    }
+    if (decision.needs.workless && !currentSelf && day % 3 === 0) {
+      pushThought(soul, { tag: 'unemployed', label: 'worried over having no steady work', delta: 6, day });
+    }
+
     // 1. Workless resident autonomously adopts a trade matching their natural gift
     if (decision.goal === 'seek_work' && !wk && !currentSelf && dice < 18 && Object.keys(selfJobs).length < AUTONOMY_LIMITS.MAX_TRADE_SWITCHES_PER_TOWN) {
       const nature = W.natureOf(soul);
       const chosen = SELF_JOBS.includes(/** @type {any} */ (nature.gift)) ? nature.gift : 'farmer';
       selfJobs[soul.id] = dice % 3 === 0 ? TOWN_JOBS[mix(soul.seed >>> 0, 0x746a) % TOWN_JOBS.length] : chosen;
       switched++;
+      pushThought(soul, { tag: 'found_work', label: `found honest work as a ${selfJobs[soul.id]}`, delta: -12, day });
       onChronicle?.(
         'dff.autonomy.evSelfJob',
         '{name} of {town} took up work as a {job}.',
@@ -292,6 +362,7 @@ export function tickTownNeedsDay(townState, ctx) {
         migratedIds[soul.id] = { to: best.key, toName: best.name, day };
         delete selfJobs[soul.id];
         migrated++;
+        pushThought(soul, { tag: 'migrated', label: `left ${townName} for a fresh start in ${best.name}`, delta: -12, day });
         onMigrate?.(townKey, best.key, soul.name);
         onChronicle?.(
           'dff.autonomy.evMigrated',

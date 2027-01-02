@@ -17,6 +17,8 @@ import {
 } from './npcAutonomyConfig.js';
 import { evaluateNpcNeeds, selectNpcGoal, tickTownNeedsDay } from './npcNeeds.js';
 import { familySummaryOf, resolveResidentSuccession, tickTownFamiliesDay } from './npcFamilies.js';
+import { mindOf, pushThought, recordNpcMeeting, tickMindDecay } from '../livingWorld/dfNpcMind.js';
+import { mix } from '../cityEvents/cityEventLaw.js';
 import { evaluateTownSupply, tickSupplyCaravansDay } from './npcSupplyChain.js';
 import {
   FARM_CROPS,
@@ -354,7 +356,13 @@ export function* autonomyDay(ctx) {
     farmHarvested: 0,
     farmSold: 0,
     farmGold: 0,
+    deaths: 0,
+    crimes: 0,
+    tantrums: 0,
+    stressed: 0,
+    cheerful: 0,
   };
+  tickMindDecay(day);
 
   // Pre-compute town safety/food scores for migration targeting
   const neighborMeta = towns.map((town) => {
@@ -410,6 +418,38 @@ export function* autonomyDay(ctx) {
     summaries.born += fRes.born;
     summaries.grown += fRes.grown;
     summaries.succeeded += fRes.succeeded;
+    summaries.deaths += Object.values(ts.elderDead ?? {}).filter((/** @type {any} */ dRec) => dRec?.day === day).length;
+
+    // Distant-town daily DF mind simulation (bounded O(1) slice per town): meetings, tantrums, crimes, mood tally
+    const activeSouls = (town.souls ?? []).filter((s) => s && !ts.migrated?.[s.id] && !ts.elderDead?.[s.id]);
+    if (activeSouls.length >= 2) {
+      const idxA = mix(day, town.key.length + 17) % activeSouls.length;
+      const idxB = (idxA + 1 + (mix(day, 31) % (activeSouls.length - 1))) % activeSouls.length;
+      recordNpcMeeting(activeSouls[idxA], activeSouls[idxB], day);
+    }
+    let townTantrums = 0;
+    for (let i = 0; i < Math.min(activeSouls.length, 12); i++) {
+      const s = activeSouls[i];
+      const m = mindOf(s.id);
+      if (!m) continue;
+      if (m.stress >= 45) summaries.stressed++;
+      else if (m.stress <= -15) summaries.cheerful++;
+      if ((m.breakdown === 'tantrum' || m.breakdown === 'berserk') && townTantrums < 1) {
+        townTantrums++;
+        summaries.tantrums++;
+        pushThought(s, { tag: 'tantrum_brawl', label: 'erupted in a street brawl', delta: -28, day });
+      }
+      const dec = selectNpcGoal(s, town.workerMap?.[s.id] ?? null, day, {
+        foodRatio: supply.ratios.fruit,
+        crisisType: town.crisisType,
+        underSiege: town.underSiege,
+        taxRate: town.taxRate,
+      });
+      if (dec.goal === 'crime') {
+        summaries.crimes++;
+        pushThought(s, { tag: 'jailed_shame', label: 'was fined by the watch for petty theft', delta: 14, day });
+      }
+    }
 
     const farmRes = tickTownFarmsDay(ts, {
       townKey: town.key,
@@ -435,7 +475,10 @@ export function* autonomyDay(ctx) {
       while (keep.length >= COIN.towns) { const o = _state.towns[/** @type {string} */ (keep.shift())]; delete o.coin; delete o.purses; delete o.thieves; }
       const got = coinTurn(ts, { day, souls: /** @type {any} */ (town).coinSouls, workerMap: town.workerMap, taxRate: town.taxRate, priceFactor: supply.priceFactor, foodRatio: supply.ratios.fruit, guards: /** @type {any} */ (town).guards ?? 0, crisisType: town.crisisType, underSiege: town.underSiege,
         onTheft: (/** @type {any} */ thief, /** @type {any} */ victim, /** @type {number} */ n, /** @type {boolean} */ caught) => { if (caught) onChronicle('dff.coin.evCaught', '{name} of {town} was caught stealing from {who} and is locked up.', { name: thief.name, town: town.name, who: victim.name }); else pushChronicle(day, town.key, 'dff.coin.evStolen', '{who} of {town} woke to find {n} gold gone.', { who: victim.name, town: town.name, n }); } });
-      if (got) /** @type {any} */ (ctx).onCoin?.(town.key, got);
+      if (got) {
+        if (got.stolen > 0 || got.caught > 0) summaries.crimes += Math.max(1, got.caught + (got.stolen > 0 ? 1 : 0));
+        /** @type {any} */ (ctx).onCoin?.(town.key, got);
+      }
     }
     if (farmRes.soldCrops > 0) {
       ctx.onFarmSale?.(town.key, {

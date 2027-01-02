@@ -144,6 +144,15 @@ export function createFocusInteractHud({ onAction, doc = globalThis.document }) 
     const thoughtsHtml = sheet.thoughts?.length
       ? `<ul class="dff-fis-list">${sheet.thoughts.map((/** @type {any} */ t) => `<li>${t.label} (${t.delta > 0 ? `+${t.delta} stress` : `${t.delta} stress`})</li>`).join('')}</ul>`
       : `<div class="dff-fis-prose" style="opacity:.75">No strong recent thoughts.</div>`;
+    const memoriesHtml = sheet.memories?.length
+      ? `<div class="dff-fis-sec">Long-Term Memories</div><ul class="dff-fis-list">${sheet.memories.map((/** @type {any} */ mem) => `<li>Day ${mem.day}: ${mem.label}</li>`).join('')}</ul>`
+      : '';
+    const relsHtml = sheet.relations?.length
+      ? `<div class="dff-fis-sec">Relationships</div><div class="dff-fis-tags">${sheet.relations.map((/** @type {any} */ rel) => `<span class="dff-fis-tag ${rel.affinity >= 28 ? 'pos' : rel.affinity <= -28 ? 'neg' : ''}">${rel.otherName}: ${rel.kind} (${rel.affinity})</span>`).join('')}</div>`
+      : '';
+    const whyHtml = sheet.whyActing
+      ? `<div class="dff-fis-sec">Why They Feel & Act This Way</div><div class="dff-fis-prose">${sheet.whyActing}</div>`
+      : '';
     const scarsHtml = sheet.wounds?.length
       ? `<div class="dff-fis-sec">Scars & Wounds</div><div class="dff-fis-tags">${sheet.wounds.map((/** @type {any} */ w) => `<span class="dff-fis-tag neg">${w.kind} (${w.weapon})</span>`).join('')}</div>`
       : '';
@@ -157,6 +166,7 @@ export function createFocusInteractHud({ onAction, doc = globalThis.document }) 
     sheetEl.innerHTML =
       `<div class="dff-fis-hdr"><span class="dff-fis-title">${sheet.name} · House ${sheet.surname}</span><button type="button" class="dff-fis-close">Close</button></div>` +
       `<p class="dff-fis-prose">${sheet.narrative}</p>` +
+      whyHtml +
       `<div class="dff-fis-sec">Mood & Personality</div>` +
       `<div class="dff-fis-tags">` +
         `<span class="dff-fis-tag ${stressCls}">${sheet.mood} (Stress ${sheet.stress})</span>` +
@@ -167,7 +177,7 @@ export function createFocusInteractHud({ onAction, doc = globalThis.document }) 
         `<span class="dff-fis-tag">Piety ${sheet.facets.piety}</span>` +
       `</div>` +
       `<div class="dff-fis-sec">Recent Thoughts</div>${thoughtsHtml}` +
-      scarsHtml + moodHtml + feudHtml;
+      memoriesHtml + relsHtml + scarsHtml + moodHtml + feudHtml;
     const closeBtn = sheetEl.querySelector('.dff-fis-close');
     if (closeBtn) closeBtn.addEventListener('click', (e) => { e.stopPropagation(); closeSheet(); });
     sheetEl.className = 'on';

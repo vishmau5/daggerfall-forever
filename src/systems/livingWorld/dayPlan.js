@@ -788,6 +788,26 @@ export function dayPlan(
     I('market', fav.market, h(12.5), rollInt(rng, 30, 50));
     I('social', places.square ?? fav.social[0] ?? null, h(15), rollInt(rng, 45, 90));
     evening(h(18.5));
+  } else if (goalOverride === 'drink') {
+    // Stressed resident skips work to drink away their troubles at the tavern
+    if (fav.tavern) I('tavern', fav.tavern, h(10), rollInt(rng, 120, 210));
+    I('social', places.square ?? fav.social[0] ?? null, h(15), rollInt(rng, 45, 75));
+    if (fav.tavern) I('tavern', fav.tavern, h(17.5), rollInt(rng, 120, 180));
+  } else if (goalOverride === 'pray') {
+    // Pious stressed resident skips work to seek solace at the temple
+    if (fav.temple) I('temple', fav.temple, h(9), rollInt(rng, 120, 200));
+    I('social', places.square ?? fav.social[0] ?? null, h(14), rollInt(rng, 40, 70));
+    if (fav.temple) I('temple', fav.temple, h(17), rollInt(rng, 60, 110));
+  } else if (goalOverride === 'quarrel') {
+    // Wrathful stressed resident skips work to pace the square and tavern picking quarrels
+    I('social', places.square ?? fav.social[0] ?? null, h(9.5), rollInt(rng, 110, 170));
+    if (fav.tavern) I('tavern', fav.tavern, h(14), rollInt(rng, 90, 150));
+    evening(h(18.5));
+  } else if (goalOverride === 'crime') {
+    // Desperate greedy resident skips honest work to case the market and alleys
+    I('market', fav.market, h(10), rollInt(rng, 60, 110));
+    if (fav.tavern) I('tavern', fav.tavern, h(15), rollInt(rng, 60, 100));
+    I('social', places.square ?? fav.social[0] ?? null, h(20), rollInt(rng, 60, 110));
   } else switch (job) {
     case 'keeper':
     case 'smith':

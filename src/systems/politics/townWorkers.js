@@ -13,6 +13,7 @@ import { shownItemName } from '../item/itemInfo.js';
 import { isNpcAutonomyOn } from '../npcAutonomy/npcAutonomyConfig.js';
 import { taxOn } from '../npcAutonomy/npcPurse.js';
 import { getPurse, saidJob, getResidentAutonomyPlan } from '../npcAutonomy/npcAutonomyStore.js';
+import { buildNpcInspectSheet } from '../livingWorld/dfNpcMind.js';
 
 const SHOWN = 60;
 const PLANS = /** @type {Record<string, { job: string, as: string }>} */ (Object.fromEntries(W.WORKER_JOBS.map((as) => [as, Object.freeze({ job: /** @type {any} */ (W.WORK)[as].plan, as })])));
@@ -614,6 +615,10 @@ export function createWorkers(c) {
       shelter: t('dff.autonomy.gShelter', 'Sheltering from danger'),
       socialize: t('dff.autonomy.gSocial', 'Visiting neighbours'),
       migrate: t('dff.autonomy.gMigrate', 'Considering moving away'),
+      drink: t('dff.autonomy.gDrink', 'Drinking to ease stress'),
+      pray: t('dff.autonomy.gPray', 'Praying for solace'),
+      quarrel: t('dff.autonomy.gQuarrel', 'Picking a quarrel in the square'),
+      crime: t('dff.autonomy.gCrime', 'Prowling for easy coin'),
     })[g] ?? g;
     const familyLines = [];
     if (auto?.family) {
@@ -624,6 +629,10 @@ export function createWorkers(c) {
       if (f.inheritedFrom) familyLines.push(t('dff.autonomy.wpHeir', 'Inherited trade from {name}.', { name: f.inheritedFrom }));
     }
     if (auto) familyLines.push(t('dff.autonomy.wpGoal', 'Goal: {goal}.', { goal: GOAL_WORD(auto.goal) }));
+    const mindSheet = buildNpcInspectSheet(w, { day: d, goal: auto?.goal });
+    if (mindSheet?.whyActing) familyLines.push(mindSheet.whyActing);
+    if (mindSheet?.memories?.length) familyLines.push(`Memory: ${mindSheet.memories[0].label}.`);
+    if (mindSheet?.relations?.length) familyLines.push(`Ties: ${mindSheet.relations.slice(0, 2).map((r) => `${r.otherName} (${r.kind})`).join(', ')}.`);
     const CROP_WORD = (/** @type {string} */ cp) => /** @type {any} */ ({
       cabbage: t('dff.farm.cCabbage', 'Cabbage'),
       carrots: t('dff.farm.cCarrots', 'Carrots'),

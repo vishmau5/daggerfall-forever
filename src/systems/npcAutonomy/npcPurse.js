@@ -7,6 +7,7 @@
 // ts.coin { d the last day reckoned, last what that day came to }. Pure: no scene, no page.
 import { mix } from '../cityEvents/cityEventLaw.js';
 import * as W from '../politics/workerLaw.js';
+import { pushThought } from '../livingWorld/dfNpcMind.js';
 import * as V from '../politics/villageLaw.js';
 
 export const COIN = Object.freeze({ meal: 2, larder: 4, buys: 3, souls: 320, kept: 480, towns: 8, catchUp: 7, goods: 25, goodsShare: 0.08, jail: 3, hungry: 2, starved: 9, alms: 5, takes: 0.35, takesMost: 18 });
@@ -67,6 +68,8 @@ export function coinDay(ts, c) {
     else if (y.work !== 'thief') {
       const wage = idle ? 0 : W.payOf(w, x, day).pay * (p[2] >= COIN.hungry ? 0.7 : 1) * (SELLS.has(y.work) ? 0.5 : 1) * (c.underSiege ? 0.6 : 1);
       p[0] += wage; earned = wage; out.wages += wage;
+      if (wage >= 1) pushThought(w, { tag: 'paid_wages', label: 'earned an honest day\'s wage', delta: -5, day });
+      else if (idle || wage < 1) pushThought(w, { tag: 'unpaid_wages', label: 'earned scarcely a copper for their labour', delta: 7, day });
       p[1] = Math.min(COIN.larder, p[1] + (FEEDS[y.work] ?? 0) * (c.underSiege ? 0.4 : 1));
     }
     // the lord's tax
@@ -78,7 +81,7 @@ export function coinDay(ts, c) {
       if (d < 30) p[0] += 1 + (d % 3);
       if (d >= 20 && d < 20 + 25 + (n.strength === 'sharp' || n.strength === 'hardy' ? 15 : 0) + (short ? 0 : 10)) p[1]++;
     }
-    if (p[1] >= 1) { p[1]--; p[2] = Math.max(0, p[2] - 2); } else p[2] = Math.min(COIN.starved, p[2] + 1);
+    if (p[1] >= 1) { p[1]--; p[2] = Math.max(0, p[2] - 2); } else { p[2] = Math.min(COIN.starved, p[2] + 1); pushThought(w, { tag: 'hungry', label: 'went to bed on an empty stomach', delta: 12, day }); }
     // the rest: drink for a drinker, and clothes and pots for whoever has the coin
     if (n.traits.includes('drinker') && p[0] > 8) pot += pay(y, 1.5);
     if (p[0] > COIN.goods) pot += pay(y, (p[0] - COIN.goods) * COIN.goodsShare * (n.traits.includes('thrifty') ? 0.5 : 1));
@@ -94,8 +97,8 @@ export function coinDay(ts, c) {
     const rich = all.filter((z) => z !== y && z.p[0] >= 10 && z.work !== 'guard').sort((a, b) => b.p[0] - a.p[0]).slice(0, 8), z = rich[mix(mix(y.w.seed >>> 0, day), 0x6a) % (rich.length || 1)];
     if (!z) continue;
     const n = r1(Math.min(COIN.takesMost, z.p[0] * COIN.takes)), caught = y.dice(0x6b) < watch + (W.natureOf(y.w).strength === 'nimble' ? -8 : 0), was = thieves[y.w.id] ?? [0, -1, 0];
-    if (caught) { thieves[y.w.id] = [was[0], day + COIN.jail, was[2] + 1]; pay(y, 5); out.caught++; }   // what was taken goes back, and a fine
-    else { z.p[0] -= n; y.p[0] += n; out.stolen += n; thieves[y.w.id] = [r1(was[0] + n), was[1], was[2]]; if (!thief && y.p[0] >= price) y.p[1]++; }
+    if (caught) { thieves[y.w.id] = [was[0], day + COIN.jail, was[2] + 1]; pay(y, 5); out.caught++; pushThought(y.w, { tag: 'jailed_shame', label: 'was caught by the watch and thrown in a cell', delta: 26, day }); }   // what was taken goes back, and a fine
+    else { z.p[0] -= n; y.p[0] += n; out.stolen += n; thieves[y.w.id] = [r1(was[0] + n), was[1], was[2]]; if (!thief && y.p[0] >= price) y.p[1]++; pushThought(z.w, { tag: 'robbed', label: `woke to find ${Math.round(n)} gold stolen`, delta: 20, day }); }
     c.onTheft?.(y.w, z.w, Math.round(n), caught);
   }
   for (const { p } of all) { p[0] = r1(clamp(p[0], 0, W.PURSE_MOST)); p[1] = r1(p[1]); if (p[2] > 0) out.hungry++; out.coin += p[0]; }

@@ -12,6 +12,7 @@ import {
   pushThought,
   mindOf,
   compatibilityOf,
+  recordNpcMeeting,
   evaluateUnmetNeed,
   pendingAvengers,
   markAvengerSpawned,
@@ -236,6 +237,7 @@ export function spotForNeedKind(town, targetKind, fromPos) {
  *   playerProfile?: () => ({ dread?: number, opinion?: number, armed?: boolean, artifactName?: string|null, isVampire?: boolean, isLich?: boolean, isWerewolf?: boolean, inTavern?: boolean } | null),
  *   deeds?: () => Array<{ type: string, label: string, positive?: boolean }>,
  *   spawnAvenger?: (feud: any, speakerRow: any, town: any) => boolean,
+ *   onTantrumBrawl?: (brawlerRow: any, victimRow: any, town: any) => void,
  *   hour?: () => number,
  *   weather?: () => string|null,
  *   rnd?: () => number,
@@ -298,6 +300,9 @@ export function createTownImmersion(deps = {}) {
         tavernAt: 0,
         crierAt: 0,
         salutedHour: -1,
+        tantrumAt: 0,
+        tantrumDay: -1,
+        tantrumsToday: 0,
         needWalks: /** @type {Map<string, { x: number, z: number, need: string, targetKind: string, day: number }>} */ (new Map()),
       };
       townState.set(town, st);
@@ -429,7 +434,40 @@ export function createTownImmersion(deps = {}) {
         }
         if (mind.breakdown === 'tantrum' || mind.breakdown === 'berserk') {
           p.idlePose = 'tantrum';
-          if (dMe < 9 && now > (st.mindAt ?? 0)) {
+          if (st.tantrumDay !== day) { st.tantrumDay = day; st.tantrumsToday = 0; }
+          if (dMe < 18 && now > (st.tantrumAt ?? 0) && st.tantrumsToday < 2) {
+            st.tantrumAt = now + 90;
+            st.tantrumsToday += 1;
+            st.mindAt = now + 18;
+            say(r, mind.breakdown === 'berserk' ? 'EVERYONE OUT OF MY WAY — I WILL BREAK THIS WHOLE STREET!' : 'I have had it! Someone is going to pay for this miserable day!', true, 4.2);
+            // Tantrum consequence: brawl with nearest bystander, guard responds, witnesses gain thoughts (bounded to prevent spirals)
+            const victim = free.find((o) => o !== r && !o.res?.guard && dist(o.person.pos[0], o.person.pos[2], p.pos[0], p.pos[2]) < 8);
+            if (victim) {
+              m.want.set(r.res.id, { x: victim.person.pos[0], z: victim.person.pos[2], look: [victim.person.pos[0], victim.person.pos[2]], run: true });
+              pushThought(victim.res, { tag: 'tantrum_victim', label: `was dragged into a street brawl by ${r.res.name || 'a neighbour'}`, delta: 16, day });
+              recordNpcMeeting(r.res, victim.res, day, { deltaOverride: -28 });
+              deps.onTantrumBrawl?.(r, victim, town);
+            }
+            const nearGuard = guards.find((g) => dist(g.person.pos[0], g.person.pos[2], p.pos[0], p.pos[2]) < 24);
+            if (nearGuard) {
+              m.want.set(nearGuard.res.id, { x: p.pos[0], z: p.pos[2], look: [p.pos[0], p.pos[2]], run: true });
+              say(nearGuard, 'Break it up! Step back before I haul you to the cells!', true, 4.0);
+            }
+            let witCount = 0;
+            for (let w = 0; w < free.length && witCount < 4; w++) {
+              const o = free[w];
+              if (o === r || o === victim || o.res?.guard) continue;
+              if (dist(o.person.pos[0], o.person.pos[2], p.pos[0], p.pos[2]) < 12) {
+                const wm = mindOf(o.res.id);
+                if (!wm || wm.stress < 60) {
+                  pushThought(o.res, { tag: 'witnessed_tantrum', label: 'witnessed a violent street tantrum', delta: 10, day });
+                }
+                witCount++;
+              }
+            }
+            // Release stress after the outburst so the same NPC does not loop endlessly
+            pushThought(r.res, { tag: 'tantrum_brawl', label: 'lost their temper in a public brawl', delta: -28, day });
+          } else if (dMe < 9 && now > (st.mindAt ?? 0)) {
             st.mindAt = now + 18;
             say(r, mind.breakdown === 'berserk' ? 'EVERYONE OUT OF MY WAY — I WILL BREAK THIS WHOLE STREET!' : 'I have had it! Someone is going to pay for this miserable day!', true, 4.2);
           }
@@ -685,6 +723,7 @@ export function createTownImmersion(deps = {}) {
               pushThought(ra.res, { tag: 'good_company', label: `bonded over ${compat.topic}`, delta: -8, day: curDay });
               pushThought(rb.res, { tag: 'good_company', label: `bonded over ${compat.topic}`, delta: -8, day: curDay });
             }
+            recordNpcMeeting(ra.res, rb.res, curDay);
             st.activeConv = { a: ra.res.id, b: rb.res.id, until: now + 11, replyAt: now + 3.8, replied: false, pairIdx, clash: compat.clash, replyText };
             st.convAt = now + 24;
             ra.person.idlePose = 'converse';

@@ -12,6 +12,7 @@
 
 import { mix } from '../cityEvents/cityEventLaw.js';
 import { AUTONOMY_LIMITS } from './npcAutonomyConfig.js';
+import { pushThought } from '../livingWorld/dfNpcMind.js';
 
 export const ADULT_AGE = 16;
 export const MARRY_MIN_AGE = 18;
@@ -110,6 +111,20 @@ export function resolveResidentSuccession(townState, ctx) {
   const successions = (townState.successions ??= []);
   const elderDead = (townState.elderDead ??= {});
   elderDead[residentId] = { day, cause, name: residentName };
+
+  // Push grief thoughts onto surviving spouse & children
+  const marriageForGrief = marriages.find((/** @type {any} */ m) => m.a === residentId || m.b === residentId);
+  if (marriageForGrief) {
+    const spId = marriageForGrief.a === residentId ? marriageForGrief.b : marriageForGrief.a;
+    if (spId && !elderDead[spId]) {
+      pushThought(spId, { tag: 'grieved_kin', label: `mourned the passing of spouse ${residentName}`, delta: 38, day });
+    }
+  }
+  for (const c of children) {
+    if ((c.parentA === residentId || c.parentB === residentId) && !elderDead[c.id]) {
+      pushThought(c.id, { tag: 'grieved_kin', label: `mourned the death of ${residentName}`, delta: 34, day });
+    }
+  }
 
   // Prefer an adult child, else the living spouse
   const grownKid = children.find(
@@ -216,6 +231,8 @@ export function tickTownFamiliesDay(townState, ctx) {
         marriedSet.add(a.id);
         marriedSet.add(b.id);
         married++;
+        pushThought(a, { tag: 'married', label: `wed ${b.name} in ${townName}`, delta: -34, day });
+        pushThought(b, { tag: 'married', label: `wed ${a.name} in ${townName}`, delta: -34, day });
         onChronicle?.(
           'dff.autonomy.evMarriage',
           '{a} and {b} wed in {town}, founding House {house}.',
@@ -246,6 +263,8 @@ export function tickTownFamiliesDay(townState, ctx) {
           grown: false,
         });
         born++;
+        pushThought(m.a, { tag: 'child_born', label: `celebrated the birth of ${name}`, delta: -28, day });
+        pushThought(m.b, { tag: 'child_born', label: `celebrated the birth of ${name}`, delta: -28, day });
         onChronicle?.(
           'dff.autonomy.evBirth',
           'A child, {child}, was born to {a} and {b} in {town}.',

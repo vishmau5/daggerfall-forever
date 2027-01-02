@@ -11,8 +11,16 @@ import { grudgeOf, isGrudgeBandaged, woundsOf, woundSummaryOf } from './streetGr
 import { surnameOf } from '../npcAutonomy/npcFamilies.js';
 
 const MAX_THOUGHTS = 8;
+const MAX_MEMORIES = 6;
+const MAX_RELATIONS = 8;
+export const MEMORY_TTL_DAYS = 365 * 5; // 5 in-game years
 const MAX_MINDS = 96;
 const MAX_FEUDS = 32;
+
+const MILESTONE_TAGS = Object.freeze(new Set([
+  'married', 'child_born', 'grieved_kin', 'forged_artifact', 'migrated',
+  'robbed', 'jailed_shame', 'tantrum_brawl', 'became_lover', 'became_rival', 'deep_grudge',
+]));
 
 const DRINKS = Object.freeze(['spiced ale', 'flin', 'shein wine', 'honey mead', 'nordic cider', 'bitter stout']);
 const WEAPONS = Object.freeze(['steel hammers', 'longswords', 'daggers', 'war axes', 'ash bows', 'silver maces']);
@@ -45,12 +53,18 @@ const SURNAMES = Object.freeze(['Ashford', 'Blackwood', 'Briar', 'Crowe', 'Dunmo
  *
  * @typedef {{ tag: string, label: string, delta: number, day: number }} NpcThought
  *
+ * @typedef {{ tag: string, label: string, day: number, tone: 'good'|'bad' }} NpcMemory
+ *
+ * @typedef {{ otherId: string, otherName: string, affinity: number, kind: 'lover'|'friend'|'acquaintance'|'rival'|'grudge', lastDay: number }} NpcRelation
+ *
  * @typedef {'none'|'tantrum'|'withdrawal'|'catatonic'|'berserk'|'catharsis'} BreakdownKind
  *
  * @typedef {{
  *   id: string,
  *   stress: number,
  *   thoughts: NpcThought[],
+ *   memories: NpcMemory[],
+ *   relations: NpcRelation[],
  *   breakdown: BreakdownKind,
  *   lastDay: number,
  *   lastDecayDay: number,
@@ -145,6 +159,7 @@ export function describePersonality(p) {
 
 /**
  * Compare two NPCs' values and preferences to determine street clash vs. friendship.
+ * Tuned so roughly ~20% of random pairs clash and ~30% bond (balanced social graph).
  * @param {any} resA
  * @param {any} resB
  */
@@ -153,17 +168,24 @@ export function compatibilityOf(resA, resB) {
   const b = personalityOf(resB);
   let score = 0;
   let topic = '';
-  if (a.favDrink === b.favDrink) { score += 22; topic = a.favDrink; }
-  if (a.favDeity === b.favDeity) { score += 20; topic = topic || a.favDeity; }
-  if (a.favWeapon === b.favWeapon || a.favMetal === b.favMetal) { score += 15; topic = topic || a.favMetal; }
-  const wrathClash = Math.abs(a.empathy - b.empathy) + (a.wrath + b.wrath) * 0.45;
-  const pietyClash = Math.abs(a.piety - b.piety) * 0.5;
-  const greedClash = Math.abs(a.greed - b.greed) * 0.35;
-  score -= Math.round((wrathClash + pietyClash + greedClash) * 0.35);
+  if (a.favDrink === b.favDrink) { score += 18; topic = a.favDrink; }
+  if (a.favDeity === b.favDeity) { score += 18; topic = topic || a.favDeity; }
+  if (a.favWeapon === b.favWeapon || a.favMetal === b.favMetal) { score += 12; topic = topic || a.favMetal; }
+  if (a.favWeather === b.favWeather) { score += 10; topic = topic || a.favWeather; }
+  if (Math.abs(a.empathy - b.empathy) <= 22) score += 10;
+  if (Math.abs(a.piety - b.piety) <= 22) score += 8;
+  if (a.empathy >= 60 && b.empathy >= 60) score += 10;
+
+  if (a.wrath + b.wrath >= 135) score -= 22;
+  else if (a.wrath + b.wrath >= 115) score -= 12;
+  if (Math.abs(a.empathy - b.empathy) >= 48) score -= 16;
+  if (Math.abs(a.piety - b.piety) >= 52) score -= 14;
+  if (Math.abs(a.greed - b.greed) >= 55) score -= 10;
+
   return {
     score,
-    clash: score <= -24,
-    bond: score >= 14,
+    clash: score <= -14,
+    bond: score >= 18,
     topic: topic || a.favDrink,
   };
 }
@@ -188,7 +210,7 @@ function getOrCreateMind(/** @type {string} */ id, /** @type {number} */ day) {
   if (!key) return null;
   let m = _minds.get(key);
   if (!m) {
-    m = { id: key, stress: 0, thoughts: [], breakdown: 'none', lastDay: day, lastDecayDay: day };
+    m = { id: key, stress: 0, thoughts: [], memories: [], relations: [], breakdown: 'none', lastDay: day, lastDecayDay: day };
     _minds.set(key, m);
     if (_minds.size > MAX_MINDS) {
       const oldest = _minds.keys().next().value;
@@ -260,10 +282,93 @@ export function pushThought(resOrId, { tag, label, delta, day = 0 }) {
 
   m.thoughts.push({ tag, label, delta: scaled, day });
   if (m.thoughts.length > MAX_THOUGHTS) m.thoughts.shift();
+  if (MILESTONE_TAGS.has(tag)) {
+    const tone = scaled <= 0 ? 'good' : 'bad';
+    if (!m.memories.some((mem) => mem.tag === tag && mem.label === label && Math.abs(day - mem.day) < 30)) {
+      m.memories.push({ tag, label, day, tone });
+      if (m.memories.length > MAX_MEMORIES) m.memories.shift();
+    }
+  }
   m.stress = Math.max(-100, Math.min(100, m.stress + scaled));
   m.lastDay = day;
   m.breakdown = evalBreakdown(m.stress, p);
   return m;
+}
+
+function relationKindOf(/** @type {number} */ affinity, /** @type {boolean} */ romantic) {
+  if (affinity <= -60) return 'grudge';
+  if (affinity <= -28) return 'rival';
+  if (affinity >= 70 && romantic) return 'lover';
+  if (affinity >= 28) return 'friend';
+  return 'acquaintance';
+}
+
+function upsertRelation(/** @type {NpcMindState} */ m, /** @type {string} */ otherId, /** @type {string} */ otherName, /** @type {number} */ delta, /** @type {number} */ day, /** @type {boolean} */ romantic) {
+  let rel = m.relations.find((r) => r.otherId === otherId);
+  const prevKind = rel?.kind ?? 'acquaintance';
+  if (!rel) {
+    if (m.relations.length >= MAX_RELATIONS) {
+      // Evict the weakest / oldest acquaintance first
+      m.relations.sort((a, b) => Math.abs(a.affinity) - Math.abs(b.affinity) || a.lastDay - b.lastDay);
+      m.relations.shift();
+    }
+    rel = { otherId, otherName: otherName || 'Neighbour', affinity: 0, kind: 'acquaintance', lastDay: day };
+    m.relations.push(rel);
+  }
+  rel.otherName = otherName || rel.otherName;
+  rel.affinity = Math.max(-100, Math.min(100, rel.affinity + delta));
+  rel.lastDay = day;
+  rel.kind = relationKindOf(rel.affinity, romantic);
+  return { rel, prevKind };
+}
+
+/**
+ * Update bounded NPC-to-NPC relationships on a real meeting (street conversation, tavern, etc.).
+ * @param {any} resA
+ * @param {any} resB
+ * @param {number} day
+ * @param {{ deltaOverride?: number, romantic?: boolean }} [opts]
+ */
+export function recordNpcMeeting(resA, resB, day = 0, opts = {}) {
+  const idA = String(resA?.id ?? '').trim();
+  const idB = String(resB?.id ?? '').trim();
+  if (!idA || !idB || idA === idB) return null;
+  const mA = getOrCreateMind(idA, day);
+  const mB = getOrCreateMind(idB, day);
+  if (!mA || !mB) return null;
+  const compat = compatibilityOf(resA, resB);
+  const delta = Number.isFinite(opts.deltaOverride)
+    ? /** @type {number} */ (opts.deltaOverride)
+    : compat.bond ? 18 : compat.clash ? -20 : 6;
+  const romantic = opts.romantic ?? (compat.bond && (lwSeed(textSeed(idA), textSeed(idB)) % 3 === 0));
+  const nameA = String(resA?.name || 'Neighbour');
+  const nameB = String(resB?.name || 'Neighbour');
+  const aUp = upsertRelation(mA, idB, nameB, delta, day, romantic);
+  const bUp = upsertRelation(mB, idA, nameA, delta, day, romantic);
+
+  if (aUp.rel.kind !== aUp.prevKind) {
+    if (aUp.rel.kind === 'lover') pushThought(resA, { tag: 'became_lover', label: `fell in love with ${nameB}`, delta: -24, day });
+    else if (aUp.rel.kind === 'rival') pushThought(resA, { tag: 'became_rival', label: `made a bitter rival of ${nameB}`, delta: 16, day });
+    else if (aUp.rel.kind === 'grudge') pushThought(resA, { tag: 'deep_grudge', label: `swore a lasting grudge against ${nameB}`, delta: 22, day });
+  }
+  if (bUp.rel.kind !== bUp.prevKind) {
+    if (bUp.rel.kind === 'lover') pushThought(resB, { tag: 'became_lover', label: `fell in love with ${nameA}`, delta: -24, day });
+    else if (bUp.rel.kind === 'rival') pushThought(resB, { tag: 'became_rival', label: `made a bitter rival of ${nameA}`, delta: 16, day });
+    else if (bUp.rel.kind === 'grudge') pushThought(resB, { tag: 'deep_grudge', label: `swore a lasting grudge against ${nameA}`, delta: 22, day });
+  }
+  return { compat, a: aUp.rel, b: bUp.rel };
+}
+
+/** Return an NPC's bounded relationship list (<= 8). */
+export function relationsOf(/** @type {string|null|undefined} */ id) {
+  const m = mindOf(id);
+  return m ? m.relations.slice() : [];
+}
+
+/** Return an NPC's long-term milestone memories (kept for years). */
+export function memoriesOf(/** @type {string|null|undefined} */ id) {
+  const m = mindOf(id);
+  return m ? m.memories.slice() : [];
 }
 
 /**
@@ -303,9 +408,12 @@ export function tickMindDecay(currentDay) {
     const prevDecay = Number.isFinite(m.lastDecayDay) ? m.lastDecayDay : m.lastDay;
     const dtDays = currentDay - prevDecay;
     if (dtDays <= 0) continue;
-    const ease = Math.min(Math.abs(m.stress), dtDays * 8);
+    const ease = Math.min(Math.abs(m.stress), dtDays * 5);
     m.stress += m.stress > 0 ? -ease : ease;
     m.lastDecayDay = currentDay;
+    if (m.memories.length) {
+      m.memories = m.memories.filter((mem) => currentDay - mem.day <= MEMORY_TTL_DAYS);
+    }
     m.breakdown = evalBreakdown(m.stress, personalityOf(m.id));
   }
 }
@@ -560,14 +668,19 @@ export function buildNpcInspectSheet(res, ctx = {}) {
   const feud = feudFor(id) || feudFor(p.surname);
 
   const recentThoughts = m?.thoughts.slice(-5).reverse() ?? [];
+  const memories = m?.memories.slice().reverse() ?? [];
+  const relations = m?.relations.slice().sort((a, b) => Math.abs(b.affinity) - Math.abs(a.affinity)) ?? [];
   const thoughtClause = recentThoughts.length
     ? `Lately they have been ${mood.toLowerCase()} after ${recentThoughts.slice(0, 2).map((t) => t.label).join(' and ')}.`
     : `Lately they have been ${mood.toLowerCase()} and going about their daily routine.`;
   const scarClause = wounds.length ? ` Bears ${woundSummaryOf(id)}.` : '';
+  const memClause = memories.length ? ` Still remembers: ${memories[0].label}.` : '';
+  const goalText = ctx.goal ? ` Currently inclined to ${String(ctx.goal).replace(/_/g, ' ')}.` : '';
+  const whyActing = `${mood} (stress ${stress}): ${recentThoughts[0]?.label ?? memories[0]?.label ?? 'steady routine'}.${goalText}`;
 
   const narrative = `${name} of House ${p.surname} is a ${traits} ${p.job}. ` +
     `They like ${p.favWeapon}, ${p.favDrink}, and ${p.favWeather}, revere ${p.favDeity}, and dislike ${p.dislikes}. ` +
-    `${thoughtClause}${scarClause}`;
+    `${thoughtClause}${memClause}${scarClause}`;
 
   return {
     id,
@@ -596,6 +709,9 @@ export function buildNpcInspectSheet(res, ctx = {}) {
     mood,
     breakdown,
     thoughts: recentThoughts,
+    memories,
+    relations,
+    whyActing,
     wounds,
     bandaged,
     grudge,
@@ -634,10 +750,29 @@ export function restoreDfMinds(data) {
       : [];
     const lastDay = Math.round(Number(row.lastDay) || 0);
     const lastDecayDay = Number.isFinite(Number(row.lastDecayDay)) ? Math.round(Number(row.lastDecayDay)) : lastDay;
+    const memories = Array.isArray(row.memories)
+      ? row.memories.slice(-MAX_MEMORIES).map((/** @type {any} */ mem) => ({
+        tag: String(mem?.tag ?? ''),
+        label: String(mem?.label ?? ''),
+        day: Math.round(Number(mem?.day) || 0),
+        tone: mem?.tone === 'good' ? /** @type {'good'} */ ('good') : /** @type {'bad'} */ ('bad'),
+      }))
+      : [];
+    const relations = Array.isArray(row.relations)
+      ? row.relations.slice(-MAX_RELATIONS).map((/** @type {any} */ rel) => ({
+        otherId: String(rel?.otherId ?? ''),
+        otherName: String(rel?.otherName ?? 'Neighbour'),
+        affinity: Math.max(-100, Math.min(100, Math.round(Number(rel?.affinity) || 0))),
+        kind: rel?.kind === 'lover' || rel?.kind === 'friend' || rel?.kind === 'rival' || rel?.kind === 'grudge' ? rel.kind : 'acquaintance',
+        lastDay: Math.round(Number(rel?.lastDay) || 0),
+      }))
+      : [];
     _minds.set(id, {
       id,
       stress,
       thoughts,
+      memories,
+      relations,
       breakdown: evalBreakdown(stress, personalityOf(id)),
       lastDay,
       lastDecayDay,
