@@ -87,7 +87,10 @@ export function createFixedFramePacer({ targetFps = getTargetFpsCap(), maxSubSte
       accumMs -= stepMs;
       steps++;
     }
-    if (steps === 0) steps = 1;
+    if (steps === 0) {
+      steps = 1;
+      accumMs = Math.max(0, accumMs - stepMs);
+    }
     result.shouldRender = true;
     result.steps = steps;
     result.dtMs = steps * stepMs;

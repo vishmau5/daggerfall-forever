@@ -109,7 +109,7 @@ export function createGrandStrategyTownDeck() {
     const head = document.createElement('div');
     head.className = 'dff-gs-deck-head';
     const titleBox = document.createElement('div');
-    titleBox.innerHTML = `<div class="dff-gs-deck-title">Grand Strategy Command</div><div class="dff-gs-deck-sub">Iliac Bay Politics, Domain, Chronicle & Performance</div>`;
+    titleBox.innerHTML = `<div class="dff-gs-deck-title">Grand Strategy Command</div><div class="dff-gs-deck-sub">Tamriel Politics, Domain, Chronicle &amp; Performance</div>`;
 
     const stats = document.createElement('div');
     stats.className = 'dff-gs-stats';

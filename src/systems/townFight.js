@@ -12,11 +12,11 @@ import { recordWound } from './livingWorld/streetGrudges.js';
 import { resolveBloodFeud } from './livingWorld/dfNpcMind.js';
 import {
   isKenshiNpcsOn,
+  kenshiStateOf,
   combatBonusOf,
   applyLimbInjury,
   knockdownNpc,
   recordSkillUse,
-  resolvePostFightOutcome,
 } from './livingWorld/kenshiNpcs.js';
 
 /** Bard, Burglar, Rogue, Acrobat, Thief: whose fists and wind they fight with (their kit and their picture are left out). */
@@ -138,7 +138,11 @@ export function createTownFight({ stand, take, remove, foes, killed, say, player
         f.entity.damageScale *= kb.damageMult;
       }
       f.essential = essentialOn();
-      if (f.essential) lastBreath(f.entity);   // ESSENTIAL: beaten, never killed
+      const kenshiLive = isKenshiNpcsOn() && living?.res?.id != null;
+      const prevKenshi = kenshiLive ? kenshiStateOf(String(living.res.id)) : null;
+      const kenshiProtect = kenshiLive && !f.essential && prevKenshi?.conscious !== 'unconscious';
+      if (f.essential || kenshiProtect) lastBreath(f.entity);   // ESSENTIAL or KENSHI first knockdown: beaten unconscious, not instakilled
+      f.kenshiProtect = kenshiProtect;
       f.ai.isHostile = true;
       f.ai.hasEncounteredPlayer = true;   // the sight roll is not theirs: they have met
       take(person);
@@ -164,7 +168,9 @@ export function createTownFight({ stand, take, remove, foes, killed, say, player
       f.entity.name = name; f.entity.properName = name;
       f.entity.maxHealth = f.entity.health = townFighterHealth(level, rand) + 10;
       f.essential = essentialOn();
-      if (f.essential) lastBreath(f.entity);
+      const kenshiProtect = isKenshiNpcsOn() && !f.essential && living?.res?.id != null;
+      if (f.essential || kenshiProtect) lastBreath(f.entity);
+      f.kenshiProtect = kenshiProtect;
       take(person);
       living?.town?.lend?.(living.res);
       if (living?.res?.id != null) f.livingFrom = { id: living.res.id };
@@ -208,14 +214,21 @@ export function createTownFight({ stand, take, remove, foes, killed, say, player
           attackerName: 'Player',
           day: dayNow(),
         });
-        resolvePostFightOutcome({ id: 'player', faction: 'player' }, { id: String(living.res.id), name: f.entity.name, faction: living.res.guard ? 'guards' : 'townsfolk' }, dayNow());
         if (st?.conscious === 'unconscious') {
           say(t('townfight.ko', '{name} collapses unconscious.', { name: f.entity.name }));
           if (here) remove(f);
+        } else if (st?.conscious === 'dead') {
+          f.dead = true;
+          f.corpse = true;
+          f.killedBy = 'player';
         }
       }
-      const beaten = (f.essential && !f.dead && f.entity.health <= 1) || kenshiKnockdown;
-      if (beaten) { say(f.townAlly ? t('townfight.down', '{name} is down, and crawls to safety.', { name: f.entity.name }) : t('townfight.yield', '{name} yields. You cannot kill them.', { name: f.entity.name })); if (here) remove(f); }
+      const essentialBeaten = f.essential && !f.dead && f.entity.health <= 1;
+      if (essentialBeaten) {
+        say(f.townAlly ? t('townfight.down', '{name} is down, and crawls to safety.', { name: f.entity.name }) : t('townfight.yield', '{name} yields. You cannot kill them.', { name: f.entity.name }));
+        if (here) remove(f);
+      }
+      const beaten = essentialBeaten || kenshiKnockdown;
       if (here && !f.dead && !beaten && f.townAlly) {
         standing[i].calm = trouble(f) ? 0 : standing[i].calm + 1;
         if (standing[i].calm < 200) continue;

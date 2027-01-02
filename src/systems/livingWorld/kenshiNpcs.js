@@ -84,6 +84,21 @@ export function resetKenshiNpcs() {
   _clashes.length = 0;
 }
 
+/** @type {{ woke: readonly string[], died: readonly string[] }} */
+const EMPTY_STEP = Object.freeze({ woke: Object.freeze([]), died: Object.freeze([]) });
+
+/** Pick an eviction victim that is neither a companion, essential, nor actively unconscious/carried. */
+function pickEvictionKey() {
+  let fallback = null;
+  for (const [k, v] of _npcs) {
+    if (fallback === null) fallback = k;
+    if (v.role !== 'companion' && !v.essential && v.conscious !== 'unconscious' && !v.carriedBy) {
+      return k;
+    }
+  }
+  return fallback;
+}
+
 /**
  * Get or initialize bounded Kenshi state for an NPC.
  * @param {string} id
@@ -96,7 +111,7 @@ export function ensureKenshiNpc(id, meta = {}) {
   let st = _npcs.get(key);
   if (!st) {
     if (_npcs.size >= MAX_KENSHI_NPCS) {
-      const oldest = _npcs.keys().next().value;
+      const oldest = pickEvictionKey();
       if (oldest != null) _npcs.delete(oldest);
     }
     const day = Math.round(Number(meta.day) || 0);
@@ -159,7 +174,8 @@ export function knockdownNpc(id, opts = {}) {
   }
 
   st.conscious = 'unconscious';
-  st.comaSecs = Math.max(st.comaSecs, Math.min(180, Math.round(25 + dmg * 1.4 - st.skills.toughness * 0.4)));
+  const rawComa = Math.round(25 + dmg * 1.4 - st.skills.toughness * 0.4);
+  st.comaSecs = Math.max(st.comaSecs, Math.max(12, Math.min(180, rawComa)));
   st.bleedRate = st.essential ? 0 : Math.min(4.5, Math.max(0.4, dmg * 0.045));
   st.blood = Math.max(st.essential ? 25 : 12, st.blood - Math.round(dmg * 0.6));
   st.beatenDay = day;
@@ -184,26 +200,39 @@ export function knockdownNpc(id, opts = {}) {
 }
 
 /**
- * Step unconsciousness, bleedout, and wake-up timers (O(N) over active unconscious fighters, zero alloc).
+ * Step unconsciousness, bleedout, and wake-up timers (O(N) over tracked fighters, zero alloc when idle).
  * @param {number} dt
  * @param {number} [day]
- * @returns {{ woke: string[], died: string[] }}
+ * @returns {{ woke: readonly string[], died: readonly string[] }}
  */
 export function stepKenshiStates(dt, day = 0) {
-  /** @type {string[]} */
-  const woke = [];
-  /** @type {string[]} */
-  const died = [];
-  if (!(dt > 0)) return { woke, died };
+  if (!(dt > 0) || _npcs.size === 0) return EMPTY_STEP;
+  /** @type {string[]|null} */
+  let woke = null;
+  /** @type {string[]|null} */
+  let died = null;
   for (const st of _npcs.values()) {
+    if (st.conscious === 'dead') continue;
+    // Release stale carriedBy if the carrier itself is dead or unconscious
+    if (st.carriedBy) {
+      const carrier = _npcs.get(st.carriedBy);
+      if (carrier && carrier.conscious !== 'awake') st.carriedBy = null;
+    }
     if (st.conscious !== 'unconscious') continue;
-    // Being carried stabilizes bleeding
-    if (!st.carriedBy && st.bleedRate > 0 && !st.essential) {
-      st.blood = Math.max(0, st.blood - st.bleedRate * dt);
+    // Compute combined bleed rate (base trauma + untreated limb bleeding); being carried stabilizes bleeding
+    let limbBleed = 0;
+    for (let i = 0; i < LIMBS.length; i++) {
+      const l = st.limbs[LIMBS[i]];
+      if (l && !l.treated && l.bleeding > 0) limbBleed += l.bleeding * 0.08;
+    }
+    const effBleed = Math.min(5.5, st.bleedRate + limbBleed);
+    if (!st.carriedBy && effBleed > 0 && !st.essential) {
+      st.blood = Math.max(0, st.blood - effBleed * dt);
       if (st.blood <= 0) {
         st.conscious = 'dead';
         st.bleedRate = 0;
         st.comaSecs = 0;
+        if (!died) died = [];
         died.push(st.id);
         continue;
       }
@@ -214,10 +243,12 @@ export function stepKenshiStates(dt, day = 0) {
       st.bleedRate = 0;
       st.blood = Math.max(st.blood, 30);
       st.lastDay = Math.max(st.lastDay, day);
+      if (!woke) woke = [];
       woke.push(st.id);
     }
   }
-  return { woke, died };
+  if (!woke && !died) return EMPTY_STEP;
+  return { woke: woke ?? EMPTY_STEP.woke, died: died ?? EMPTY_STEP.died };
 }
 
 /** Pick up an unconscious/wounded ally (stops bleeding while carried). */
@@ -228,6 +259,41 @@ export function carryWoundedNpc(/** @type {string} */ carrierId, /** @type {stri
   st.bleedRate = 0;
   recordSkillUse(carrierId, 'athletics', 3);
   return true;
+}
+
+/** Bandage and stabilize a wounded or unconscious NPC on the spot (player or field medic). */
+export function treatWoundedNpc(/** @type {string} */ woundedId, /** @type {{ healerId?: string, day?: number }} */ opts = {}) {
+  const st = kenshiStateOf(woundedId);
+  if (!st || st.conscious === 'dead') return { ok: false, treatedLimbs: 0, woke: false };
+  const day = Math.round(Number(opts.day) || st.lastDay || 0);
+  let treatedLimbs = 0;
+  let hadTrauma = st.conscious === 'unconscious' || st.bleedRate > 0 || st.blood < 95;
+  st.bleedRate = 0;
+  st.carriedBy = null;
+  st.blood = Math.min(100, Math.max(65, st.blood + 35));
+  for (const limb of LIMBS) {
+    const l = st.limbs[limb];
+    if (l.hp < 100 || l.bleeding > 0 || !l.treated) {
+      if (l.hp < 100 || l.bleeding > 0) {
+        treatedLimbs++;
+        hadTrauma = true;
+      }
+      l.bleeding = 0;
+      l.treated = true;
+      l.lastDay = day;
+      const cap = l.permanent ? 65 : 100;
+      if (l.hp < cap) l.hp = Math.min(cap, l.hp + 12);
+    }
+  }
+  if (!hadTrauma) return { ok: false, treatedLimbs: 0, woke: false };
+  const woke = st.conscious === 'unconscious';
+  if (woke) {
+    st.conscious = 'awake';
+    st.comaSecs = 0;
+  }
+  if (opts.healerId) recordSkillUse(String(opts.healerId), 'medicine', 5);
+  pushThought({ id: st.id, name: st.name }, { tag: 'rescued', label: 'had their wounds bound in the street', delta: -16, day });
+  return { ok: true, treatedLimbs, woke };
 }
 
 /** Deliver a carried fighter to a temple/healer, treating limbs and waking them. */
@@ -371,15 +437,28 @@ export function resolvePostFightOutcome(winner, loser, day = 0) {
  * @param {string} woundedId
  * @param {Array<{ id: string, pos: number[]|Float32Array, faction?: string }>} allies
  * @param {{ x: number, z: number }} healerSpot
+ * @param {number[]|Float32Array|null} [woundedPos]
  */
-export function planAllyRescue(woundedId, allies, healerSpot) {
+export function planAllyRescue(woundedId, allies, healerSpot, woundedPos = null) {
   const st = kenshiStateOf(woundedId);
   if (!st || st.conscious !== 'unconscious' || st.carriedBy) return null;
-  const rescuer = allies.find((a) => {
-    if (!a?.id || a.id === woundedId) return false;
+  const refX = woundedPos ? woundedPos[0] : healerSpot.x;
+  const refZ = woundedPos ? woundedPos[2] : healerSpot.z;
+  let rescuer = null;
+  let bestDistSq = Infinity;
+  for (let i = 0; i < (allies?.length ?? 0); i++) {
+    const a = allies[i];
+    if (!a?.id || a.id === woundedId) continue;
     const ast = kenshiStateOf(a.id);
-    return !ast || ast.conscious === 'awake';
-  });
+    if (ast && ast.conscious !== 'awake') continue;
+    const dSq = a.pos && a.pos.length >= 3
+      ? (a.pos[0] - refX) ** 2 + (a.pos[2] - refZ) ** 2
+      : bestDistSq - 1;
+    if (dSq < bestDistSq) {
+      bestDistSq = dSq;
+      rescuer = a;
+    }
+  }
   if (!rescuer) return null;
   carryWoundedNpc(rescuer.id, woundedId);
   return { rescuerId: rescuer.id, woundedId, destination: { x: healerSpot.x, z: healerSpot.z } };
@@ -511,6 +590,7 @@ export function recordSkillUse(/** @type {string} */ id, /** @type {'melee'|'tou
 
 /** Combat power & HP bonuses for a battle-hardened survivor (and nemesis hatred check). */
 export function combatBonusOf(/** @type {string} */ id, /** @type {string|null} */ opponentId = null) {
+  if (!isKenshiNpcsOn()) return { damageMult: 1, hpBonus: 0, nemesis: false };
   const st = kenshiStateOf(id);
   if (!st) return { damageMult: 1, hpBonus: 0, nemesis: false };
   const nemesis = !!(opponentId && st.nemeses.some((n) => n.attackerId === String(opponentId)));
@@ -538,7 +618,11 @@ export function canRecruitDesperateNpc(id, ctx = {}) {
   const st = kenshiStateOf(id);
   const m = mindOf(id);
   if (st?.conscious === 'dead') return { ok: false, cost: 0, reason: 'dead' };
-  const beatenRecently = !!(st && (st.conscious === 'unconscious' || (day - st.beatenDay <= 3) || st.ransomGold > 0));
+  if (st && (st.role === 'companion' || st.faction === 'player')) {
+    return { ok: false, cost: 0, reason: 'already_companion' };
+  }
+  const beatenWindow = st && st.beatenDay >= 0 && day >= st.beatenDay && (day - st.beatenDay) <= 3;
+  const beatenRecently = !!(st && (st.conscious === 'unconscious' || beatenWindow || st.ransomGold > 0));
   const desperateMind = !!(m && m.stress >= 55);
   if (!beatenRecently && !desperateMind) {
     return { ok: false, cost: 0, reason: 'not_desperate' };
@@ -595,7 +679,45 @@ export function restoreKenshiNpcs(/** @type {any} */ data) {
   resetKenshiNpcs();
   if (Array.isArray(data?.npcs)) {
     for (const row of data.npcs.slice(-MAX_KENSHI_NPCS)) {
-      if (row?.id) _npcs.set(String(row.id), { ...row, limbs: { ...row.limbs }, skills: { ...row.skills }, nemeses: Array.isArray(row.nemeses) ? row.nemeses.slice(-4) : [] });
+      if (!row?.id) continue;
+      const day = Math.round(Number(row.lastDay) || 0);
+      const limbs = freshLimbs(day);
+      if (row.limbs && typeof row.limbs === 'object') {
+        for (const limb of LIMBS) {
+          const src = row.limbs[limb];
+          if (src && typeof src === 'object') {
+            limbs[limb] = {
+              hp: Math.max(0, Math.min(100, Number(src.hp ?? 100))),
+              permanent: !!src.permanent,
+              bleeding: Math.max(0, Math.min(10, Number(src.bleeding ?? 0))),
+              treated: !!src.treated,
+              lastDay: Math.round(Number(src.lastDay ?? day)),
+            };
+          }
+        }
+      }
+      const sk = row.skills && typeof row.skills === 'object' ? row.skills : {};
+      _npcs.set(String(row.id), {
+        ...row,
+        id: String(row.id),
+        carriedBy: row.carriedBy ? String(row.carriedBy) : null,
+        limbs,
+        skills: {
+          melee: Math.max(0, Math.min(100, Number(sk.melee ?? 10))),
+          toughness: Math.max(0, Math.min(100, Number(sk.toughness ?? 10))),
+          athletics: Math.max(0, Math.min(100, Number(sk.athletics ?? 10))),
+          medicine: Math.max(0, Math.min(100, Number(sk.medicine ?? 8))),
+          stealth: Math.max(0, Math.min(100, Number(sk.stealth ?? 8))),
+        },
+        nemeses: Array.isArray(row.nemeses) ? row.nemeses.slice(-4).map((/** @type {any} */ n) => ({ ...n })) : [],
+      });
+    }
+    // Clear any orphaned carriedBy pointing to a missing/dead carrier
+    for (const st of _npcs.values()) {
+      if (st.carriedBy) {
+        const carrier = _npcs.get(st.carriedBy);
+        if (!carrier || carrier.conscious !== 'awake') st.carriedBy = null;
+      }
     }
   }
   if (Array.isArray(data?.clashes)) {

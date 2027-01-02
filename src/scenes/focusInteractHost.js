@@ -32,6 +32,7 @@ import { createFocusInteractHud } from '../ui/focusInteractHud.js';
  *   say: (text: string, secs?: number) => void,
  *   crime: () => void,
  *   grantArtifact?: (artifact: any) => void,
+ *   squadDesk?: () => any,
  *   weaponName?: () => string,
  *   townKey?: () => string,
  * }} deps
@@ -49,6 +50,7 @@ export function createFocusInteractHost(deps) {
     weaponName: deps.weaponName,
     townKey: deps.townKey,
     townResidents: deps.candidates,
+    squadDesk: deps.squadDesk,
     bystanders: (target) => {
       const all = deps.candidates?.() ?? [];
       let count = 0;
@@ -107,13 +109,13 @@ export function createFocusInteractHost(deps) {
       ? raw.map((c) => (c.id === w.id ? { ...c, witness: true, town: w.town } : c))
       : raw;
     const target = pickFocusTarget({ playerPos, yaw: deps.yaw(), candidates: list });
-    hud.update(target, deps.day());
+    hud.update(target, deps.day(), { gold: deps.gold(), personality: deps.personality() });
   }
 
-  /** Optional Alt+1..6 quick-trigger while a target is focused. */
+  /** Optional Alt+1..8 quick-trigger while a target is focused. */
   function onKey(/** @type {KeyboardEvent} */ e) {
     if (!e.altKey || e.repeat || !deps.on() || !deps.ready()) return;
-    const m = /^Digit([1-6])$/.exec(e.code);
+    const m = /^Digit([1-8])$/.exec(e.code);
     if (!m) return;
     if (hud.triggerKey(Number(m[1]))) e.preventDefault();
   }

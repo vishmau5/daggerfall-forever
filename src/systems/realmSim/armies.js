@@ -360,7 +360,8 @@ export function monthlyArmies(/** @type {RealmState} */ s, /** @type {Snapshot} 
   for (const w of s.wars) {
     const tA = s.titles[w.a], tB = s.titles[w.b];
     if (!tA?.holder || !tB?.holder) continue;
-    for (const [owner, homeR, enemyR] of [[tA.holder, tA.region, tB.region], [tB.holder, tB.region, tA.region]]) {
+    const sides = /** @type {Array<[string, number, number]>} */ ([[tA.holder, tA.region, tB.region], [tB.holder, tB.region, tA.region]]);
+    for (const [owner, homeR, enemyR] of sides) {
       if (isPlayer(owner) || !alive(s.chars[owner])) continue;
       let army = s.armies.find((a) => a.owner === owner);
       if (!army && s.chars[owner].gold >= 60) {

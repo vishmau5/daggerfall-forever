@@ -260,12 +260,24 @@ export function createMultitouchRouter() {
     return p;
   }
 
+  /** Drops any stuck pointers older than `maxAgeMs` (e.g. lost Android system-gesture pointerup). */
+  function pruneStale(/** @type {number} */ nowMs, maxAgeMs = 8000) {
+    let pruned = 0;
+    for (const [pid, p] of active) {
+      if (nowMs - p.downAt > maxAgeMs) {
+        active.delete(pid);
+        pruned++;
+      }
+    }
+    return pruned;
+  }
+
   const isZoneHeld = (/** @type {string} */ zone) => {
     for (const p of active.values()) if (p.zone === zone) return true;
     return false;
   };
 
-  return { down, move, up, isZoneHeld, get count() { return active.size; }, clear: () => active.clear() };
+  return { down, move, up, pruneStale, isZoneHeld, get count() { return active.size; }, clear: () => active.clear() };
 }
 
 /**

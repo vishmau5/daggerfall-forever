@@ -36,6 +36,15 @@ import { isolateModalInput } from './chronicleEpilogueModal.js';
 
 const STYLE_ID = 'dff-ck3-drawer-style';
 
+function esc(/** @type {any} */ v) {
+  return String(v ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
 function ensureStyles() {
   if (typeof document === 'undefined' || document.getElementById(STYLE_ID)) return;
   const style = document.createElement('style');
@@ -48,15 +57,20 @@ function ensureStyles() {
       background: rgba(6, 7, 11, 0.8); backdrop-filter: blur(4px);
       touch-action: manipulation;
     }
+    .dff-ck3-backdrop.collapsed {
+      pointer-events: none; background: transparent; backdrop-filter: none;
+    }
     .dff-ck3-drawer {
       width: min(820px, 100%); max-height: min(90dvh, 740px);
       overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
       background: #16120e; border: 2px solid #c29a4b; border-radius: 12px 12px 8px 8px;
       color: #f0e4cd; font-family: Georgia, 'Times New Roman', serif;
       padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box;
+      pointer-events: auto; scroll-padding-bottom: 16px;
     }
     .dff-ck3-drawer.collapsed { max-height: 76px; overflow: hidden; }
     .dff-ck3-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .dff-ck3-head h2 { margin: 0; font-size: 17px; color: #fff4db; text-wrap: balance; }
     .dff-ck3-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
     .dff-ck3-btn {
       min-height: 48px; min-width: 48px; padding: 8px 12px; border-radius: 6px; cursor: pointer;
@@ -75,7 +89,7 @@ function ensureStyles() {
     .dff-ck3-fill { height: 100%; background: linear-gradient(90deg, #9f7932, #e6c273); }
     .dff-ck3-toast { padding: 7px 10px; border-radius: 6px; background: rgba(123, 90, 33, 0.35); border: 1px solid #c29a4b; color: #fff1cf; font-size: 12.5px; }
     .dff-ck3-slider { width: 100%; height: 44px; accent-color: #e0b03a; touch-action: pan-y; }
-    .dff-ck3-sub { font: 500 12px/1.35 sans-serif; color: #c7b590; }
+    .dff-ck3-sub { font: 500 12px/1.35 sans-serif; color: #c7b590; text-wrap: pretty; }
   `;
   document.head.appendChild(style);
 }
@@ -98,13 +112,25 @@ export function openCk3RealmDrawer(s, region, { playerId = 'P:0', regionName = (
   backdrop.className = 'dff-ck3-backdrop';
   backdrop.setAttribute('role', 'dialog');
   backdrop.setAttribute('aria-modal', 'true');
+  backdrop.setAttribute('aria-label', `CK3 Realm — ${regionName(region)}`);
   isolateModalInput(backdrop);
 
   const drawer = document.createElement('div');
   drawer.className = 'dff-ck3-drawer';
   backdrop.appendChild(drawer);
 
-  const close = () => { backdrop.remove(); };
+  const onEsc = (/** @type {KeyboardEvent} */ e) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      close();
+    }
+  };
+  const close = () => {
+    document.removeEventListener('keydown', onEsc);
+    backdrop.remove();
+  };
+  document.addEventListener('keydown', onEsc);
+
   const fire = (/** @type {import('../systems/realmSim/types.d.ts').Event[]} */ evs) => {
     if (evs.length) processCrossSystemCascades(s, evs);
     onChanged?.();
@@ -116,26 +142,36 @@ export function openCk3RealmDrawer(s, region, { playerId = 'P:0', regionName = (
   }
 
   function render() {
+    backdrop.className = `dff-ck3-backdrop${collapsed ? ' collapsed' : ''}`;
+    backdrop.setAttribute('aria-modal', collapsed ? 'false' : 'true');
     drawer.className = `dff-ck3-drawer${collapsed ? ' collapsed' : ''}`;
     drawer.innerHTML = '';
 
     const head = document.createElement('div');
     head.className = 'dff-ck3-head';
-    head.innerHTML = `<h2 style="margin:0;font-size:17px;color:#fff4db">♛ CK3 Realm — ${regionName(region)}</h2>`;
+    head.innerHTML = `<h2>♛ CK3 Realm — ${esc(regionName(region))}</h2>`;
     const headBtns = document.createElement('div');
     headBtns.className = 'dff-ck3-tabs';
 
     const btnFold = document.createElement('button');
     btnFold.type = 'button';
     btnFold.className = 'dff-ck3-btn';
+    btnFold.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
     btnFold.textContent = collapsed ? 'Expand ▲' : 'Collapse ▼';
-    btnFold.onclick = () => { playGrandStrategyCue('waxSeal'); collapsed = !collapsed; render(); };
+    btnFold.onclick = () => {
+      playGrandStrategyCue('waxSeal');
+      collapsed = !collapsed;
+      render();
+    };
 
     const btnClose = document.createElement('button');
     btnClose.type = 'button';
     btnClose.className = 'dff-ck3-btn danger';
     btnClose.textContent = 'Close';
-    btnClose.onclick = () => { playGrandStrategyCue('waxSeal'); close(); };
+    btnClose.onclick = () => {
+      playGrandStrategyCue('waxSeal');
+      close();
+    };
 
     headBtns.append(btnFold, btnClose);
     head.appendChild(headBtns);
@@ -299,36 +335,64 @@ export function openCk3RealmDrawer(s, region, { playerId = 'P:0', regionName = (
           const hasHook = Boolean((s.hooks ?? []).some((h) => h.by === playerId && h.on === title.holder));
           const card = document.createElement('div');
           card.className = 'dff-ck3-card';
-          card.innerHTML = `<b>${title.id} — ${vassal?.name ?? title.holder}</b><div class="dff-ck3-sub">Tax ${Math.round(title.contract.tax * 100)}% · Levy ${Math.round(title.contract.levy * 100)}%${hasHook ? ' · Hook Ready' : ''}</div>`;
+          const titleEl = document.createElement('b');
+          titleEl.textContent = `${title.id} — ${vassal?.name ?? title.holder}`;
+          const subEl = document.createElement('div');
+          subEl.className = 'dff-ck3-sub';
+          const paintSub = (/** @type {number} */ tx, /** @type {number} */ lv) => {
+            subEl.textContent = `Tax ${tx}% · Levy ${lv}%${hasHook ? ' · Hook Ready' : ''}`;
+          };
+          paintSub(Math.round(title.contract.tax * 100), Math.round(title.contract.levy * 100));
+          card.append(titleEl, subEl);
 
           const taxRange = document.createElement('input');
-          taxRange.type = 'range'; taxRange.min = '0'; taxRange.max = '50'; taxRange.step = '5';
+          taxRange.type = 'range';
+          taxRange.min = '0';
+          taxRange.max = '50';
+          taxRange.step = '5';
           taxRange.value = String(Math.round(title.contract.tax * 100));
           taxRange.className = 'dff-ck3-slider';
           taxRange.setAttribute('aria-label', 'Tax rate');
 
           const levyRange = document.createElement('input');
-          levyRange.type = 'range'; levyRange.min = '0'; levyRange.max = '75'; levyRange.step = '5';
+          levyRange.type = 'range';
+          levyRange.min = '0';
+          levyRange.max = '75';
+          levyRange.step = '5';
           levyRange.value = String(Math.round(title.contract.levy * 100));
           levyRange.className = 'dff-ck3-slider';
           levyRange.setAttribute('aria-label', 'Levy rate');
+
+          taxRange.oninput = () => { paintSub(Number(taxRange.value), Number(levyRange.value)); };
+          levyRange.oninput = () => { paintSub(Number(taxRange.value), Number(levyRange.value)); };
 
           let councilRights = clauses.councilRights;
           let titleProtection = clauses.titleProtection;
           const cRow = document.createElement('div');
           cRow.className = 'dff-ck3-tabs';
           const bCr = document.createElement('button');
-          bCr.type = 'button'; bCr.className = `dff-ck3-btn${councilRights ? ' active' : ''}`;
+          bCr.type = 'button';
+          bCr.className = `dff-ck3-btn${councilRights ? ' active' : ''}`;
           bCr.textContent = `Council Rights: ${councilRights ? 'Yes' : 'No'}`;
-          bCr.onclick = () => { councilRights = !councilRights; bCr.textContent = `Council Rights: ${councilRights ? 'Yes' : 'No'}`; bCr.className = `dff-ck3-btn${councilRights ? ' active' : ''}`; };
+          bCr.onclick = () => {
+            councilRights = !councilRights;
+            bCr.textContent = `Council Rights: ${councilRights ? 'Yes' : 'No'}`;
+            bCr.className = `dff-ck3-btn${councilRights ? ' active' : ''}`;
+          };
 
           const bTp = document.createElement('button');
-          bTp.type = 'button'; bTp.className = `dff-ck3-btn${titleProtection ? ' active' : ''}`;
+          bTp.type = 'button';
+          bTp.className = `dff-ck3-btn${titleProtection ? ' active' : ''}`;
           bTp.textContent = `Title Protection: ${titleProtection ? 'Yes' : 'No'}`;
-          bTp.onclick = () => { titleProtection = !titleProtection; bTp.textContent = `Title Protection: ${titleProtection ? 'Yes' : 'No'}`; bTp.className = `dff-ck3-btn${titleProtection ? ' active' : ''}`; };
+          bTp.onclick = () => {
+            titleProtection = !titleProtection;
+            bTp.textContent = `Title Protection: ${titleProtection ? 'Yes' : 'No'}`;
+            bTp.className = `dff-ck3-btn${titleProtection ? ' active' : ''}`;
+          };
 
           const bApply = document.createElement('button');
-          bApply.type = 'button'; bApply.className = 'dff-ck3-btn primary';
+          bApply.type = 'button';
+          bApply.className = 'dff-ck3-btn primary';
           bApply.textContent = hasHook ? 'Modify (Spend Hook)' : 'Modify (Take Tyranny)';
           bApply.onclick = () => {
             const evs = /** @type {any[]} */ ([]);
@@ -379,10 +443,17 @@ export function openCk3RealmDrawer(s, region, { playerId = 'P:0', regionName = (
       for (const r of regs) {
         const card = document.createElement('div');
         card.className = 'dff-ck3-card';
-        card.innerHTML = `<b>${r.name}</b><div class="dff-ck3-sub">${r.size}/${r.maxSize} soldiers</div>`;
+        card.innerHTML = `<b>${esc(r.name)}</b><div class="dff-ck3-sub">${r.size}/${r.maxSize} soldiers</div>`;
         const bDis = document.createElement('button');
-        bDis.type = 'button'; bDis.className = 'dff-ck3-btn danger'; bDis.textContent = 'Disband';
-        bDis.onclick = () => { disbandMaa(s, playerId, r.id); onChanged?.(); toast = `Disbanded ${r.name}.`; render(); };
+        bDis.type = 'button';
+        bDis.className = 'dff-ck3-btn danger';
+        bDis.textContent = 'Disband';
+        bDis.onclick = () => {
+          disbandMaa(s, playerId, r.id);
+          onChanged?.();
+          toast = `Disbanded ${r.name}.`;
+          render();
+        };
         card.appendChild(bDis);
         grid.appendChild(card);
       }
@@ -391,14 +462,19 @@ export function openCk3RealmDrawer(s, region, { playerId = 'P:0', regionName = (
         const p = knightProwess(s, playerId, k);
         const card = document.createElement('div');
         card.className = 'dff-ck3-card';
-        card.innerHTML = `<b>⚔ ${k.name}</b><div class="dff-ck3-sub">Prowess ${p} · Kills ${k.kills}${k.capturedBy ? ' · Captured' : ''}</div>`;
+        card.innerHTML = `<b>⚔ ${esc(k.name)}</b><div class="dff-ck3-sub">Prowess ${p} · Kills ${k.kills}${k.capturedBy ? ' · Captured' : ''}</div>`;
         const bDuel = document.createElement('button');
-        bDuel.type = 'button'; bDuel.className = 'dff-ck3-btn primary'; bDuel.textContent = 'Challenge to 3D Duel';
+        bDuel.type = 'button';
+        bDuel.className = 'dff-ck3-btn primary';
+        bDuel.textContent = 'Challenge to 3D Duel';
         bDuel.onclick = () => {
           const evs = /** @type {any[]} */ ([]);
           const res = challengeKnightDuel(s, playerId, playerId, k.id, { region, headless: false }, evs);
           fire(evs);
-          if (res.ok && onDuel?.()) { close(); return; }
+          if (res.ok && onDuel?.()) {
+            close();
+            return;
+          }
           toast = res.ok ? `3D Duel issued against ${k.name} (Prowess ${p})!` : (res.reason ?? '');
           render();
         };
@@ -406,110 +482,6 @@ export function openCk3RealmDrawer(s, region, { playerId = 'P:0', regionName = (
         grid.appendChild(card);
       }
       drawer.appendChild(grid);
-    }
-
-    // ---- 7. LAWLESS / OUTLAW CAMP ----
-    else if (tab === 'outlaw') {
-      const oc = outlawOf(s, playerId);
-      if (!oc || !oc.active) {
-        const card = document.createElement('div');
-        card.className = 'dff-ck3-card';
-        card.innerHTML = `<b>☠ Go Lawless — Found a Mobile Outlaw Camp</b><div class="dff-ck3-sub">Renounce feudal titles or start as a Landless Outlaw in ${regionName(region)}. Raid Trade Routes, take Thieves Guild / Dark Brotherhood contracts, upgrade your hidden camp, or seize a weak holding as a Bandit Realm.</div>`;
-        const bGo = document.createElement('button');
-        bGo.type = 'button'; bGo.className = 'dff-ck3-btn danger'; bGo.textContent = '☠ Go Lawless (Found Outlaw Camp)';
-        bGo.onclick = () => {
-          const evs = /** @type {any[]} */ ([]);
-          goLawless(s, playerId, { reason: 'renounce', region, campName: `Outlaw Camp (${regionName(region)})` }, evs);
-          fire(evs);
-          toast = `You are now a Landless Outlaw in ${regionName(region)}!`;
-          render();
-        };
-        card.appendChild(bGo);
-        drawer.appendChild(card);
-      } else {
-        const mods = outlawCampModifiers(s, playerId);
-        const guard = outlawGuardHostility(s, playerId, oc.region);
-        const headCard = document.createElement('div');
-        headCard.className = 'dff-ck3-card';
-        headCard.innerHTML =
-          `<div class="dff-ck3-row"><b>☠ ${oc.campName} — ${regionName(oc.region)}</b><b>Camp Gold: ${oc.gold}g</b></div>` +
-          `<div class="dff-ck3-sub">Infamy ${guard.infamy}/100 · Bounty ${guard.bounty}g · 3D Guards: ${guard.hostile ? 'HOSTILE' : guard.masked ? 'Disguised/Bribed' : 'Calm'} · Loot x${mods.lootMult.toFixed(2)} · Stealth ${mods.stealth}</div>`;
-
-        const quickRow = document.createElement('div');
-        quickRow.className = 'dff-ck3-tabs';
-        const bReloc = document.createElement('button');
-        bReloc.type = 'button'; bReloc.className = 'dff-ck3-btn'; bReloc.textContent = `Relocate to ${regionName(region)}`;
-        bReloc.onclick = () => {
-          const evs = /** @type {any[]} */ ([]);
-          const r = relocateOutlawCamp(s, playerId, region, evs);
-          fire(evs);
-          toast = r.ok ? `Relocated camp to ${regionName(region)}.` : (r.reason ?? '');
-          render();
-        };
-        const bDisg = document.createElement('button');
-        bDisg.type = 'button'; bDisg.className = 'dff-ck3-btn'; bDisg.textContent = 'Disguise (30g)';
-        bDisg.onclick = () => { const e = /** @type {any[]} */ ([]); const r = applyDisguiseOrBribe(s, playerId, oc.region, 'disguise', e); fire(e); toast = r.ok ? 'Disguise active for 15 days.' : (r.reason ?? ''); render(); };
-        const bBribe = document.createElement('button');
-        bBribe.type = 'button'; bBribe.className = 'dff-ck3-btn'; bBribe.textContent = `Bribe Watch (${OUTLAW_DATA.bribeBaseGold}g)`;
-        bBribe.onclick = () => { const e = /** @type {any[]} */ ([]); const r = applyDisguiseOrBribe(s, playerId, oc.region, 'bribe', e); fire(e); toast = r.ok ? 'Town watch bribed for 15 days.' : (r.reason ?? ''); render(); };
-        const bRaidProv = document.createElement('button');
-        bRaidProv.type = 'button'; bRaidProv.className = 'dff-ck3-btn danger'; bRaidProv.textContent = `Raid ${regionName(oc.region)}`;
-        bRaidProv.onclick = () => { const e = /** @type {any[]} */ ([]); const r = raidProvince(s, playerId, oc.region, e); fire(e); toast = r.ok ? `Raided ${regionName(oc.region)} for ${r.gold}g!` : (r.reason ?? ''); render(); };
-        const tr = ensureTrade(s);
-        const route = tr.routes.find((x) => x.from === oc.region || x.to === oc.region) ?? tr.routes[0];
-        const bRaidTrade = document.createElement('button');
-        bRaidTrade.type = 'button'; bRaidTrade.className = 'dff-ck3-btn danger'; bRaidTrade.textContent = route ? `Raid Trade (${route.id})` : 'Raid Trade Route';
-        bRaidTrade.onclick = () => { const e = /** @type {any[]} */ ([]); const r = raidTradeRoute(s, playerId, route?.id ?? '', e); fire(e); toast = r.ok ? `Plundered trade route for ${r.gold}g!` : (r.reason ?? ''); render(); };
-        quickRow.append(bReloc, bDisg, bBribe, bRaidProv, bRaidTrade);
-        headCard.appendChild(quickRow);
-        drawer.appendChild(headCard);
-
-        // Camp Upgrades
-        const upGrid = document.createElement('div');
-        upGrid.className = 'dff-ck3-grid';
-        for (const u of OUTLAW_DATA.upgrades) {
-          const lvl = oc.upgrades[u.id] ?? 0;
-          const nextCost = Math.round(u.cost * (1 + lvl * 0.5));
-          const card = document.createElement('div');
-          card.className = 'dff-ck3-card';
-          card.innerHTML = `<b>${u.name} (Lv.${lvl}/${u.maxLevel})</b><div class="dff-ck3-sub">${u.effect}</div>`;
-          if (lvl < u.maxLevel) {
-            const b = document.createElement('button');
-            b.type = 'button'; b.className = 'dff-ck3-btn primary'; b.textContent = `Build (${nextCost}g)`;
-            b.onclick = () => { const e = /** @type {any[]} */ ([]); const r = upgradeOutlawCamp(s, playerId, u.id, e); fire(e); toast = r.ok ? `Upgraded ${u.name} to Lv.${r.level}!` : (r.reason ?? ''); render(); };
-            card.appendChild(b);
-          }
-          upGrid.appendChild(card);
-        }
-        drawer.appendChild(upGrid);
-
-        // Underworld Contracts
-        const cRow = document.createElement('div');
-        cRow.className = 'dff-ck3-tabs';
-        for (const c of OUTLAW_DATA.contracts) {
-          const b = document.createElement('button');
-          b.type = 'button'; b.className = 'dff-ck3-btn';
-          b.textContent = `${c.patron}: ${c.name} (+${c.rewardGold}g)`;
-          b.onclick = () => { const e = /** @type {any[]} */ ([]); const r = takeUnderworldContract(s, playerId, /** @type {any} */ (c.id), oc.region, {}, e); fire(e); toast = r.ok ? `Completed ${c.name} (+${r.gold}g)!` : (r.reason ?? ''); render(); };
-          cRow.appendChild(b);
-        }
-        drawer.appendChild(cRow);
-
-        // Endgame Actions: Seize Holding -> Bandit Realm OR Royal Pardon
-        const endRow = document.createElement('div');
-        endRow.className = 'dff-ck3-tabs';
-        const bSeize = document.createElement('button');
-        bSeize.type = 'button'; bSeize.className = 'dff-ck3-btn danger'; bSeize.textContent = `Seize ${regionName(oc.region)} (Bandit Realm)`;
-        bSeize.onclick = () => { const e = /** @type {any[]} */ ([]); const r = seizeHoldingBanditRealm(s, playerId, oc.region, e); fire(e); toast = r.ok ? `Seized ${r.titleId} — Bandit Realm founded!` : (r.reason ?? ''); render(); };
-        const bPardon = document.createElement('button');
-        bPardon.type = 'button'; bPardon.className = 'dff-ck3-btn primary'; bPardon.textContent = 'Negotiate Royal Pardon (Gold)';
-        bPardon.onclick = () => { const e = /** @type {any[]} */ ([]); const r = negotiateRoyalPardon(s, playerId, oc.region, { useHook: false }, e); fire(e); toast = r.ok ? `Royal Pardon granted (-${r.gold}g)!` : (r.reason ?? ''); render(); };
-        const bPardonHook = document.createElement('button');
-        bPardonHook.type = 'button'; bPardonHook.className = 'dff-ck3-btn'; bPardonHook.textContent = 'Royal Pardon (Strong Hook)';
-        bPardonHook.onclick = () => { const e = /** @type {any[]} */ ([]); const r = negotiateRoyalPardon(s, playerId, oc.region, { useHook: true }, e); fire(e); toast = r.ok ? 'Royal Pardon secured via Strong Hook!' : (r.reason ?? ''); render(); };
-        endRow.append(bSeize, bPardon, bPardonHook);
-        drawer.appendChild(endRow);
-      }
     }
 
     // ---- 4. ACTIVITIES & TRAVEL ----
@@ -623,9 +595,11 @@ export function openCk3RealmDrawer(s, region, { playerId = 'P:0', regionName = (
       if (!oc || !oc.active) {
         const card = document.createElement('div');
         card.className = 'dff-ck3-card';
-        card.innerHTML = `<b>☠ Go Lawless — Found a Mobile Outlaw Camp</b><div class="dff-ck3-sub">Renounce feudal titles or start as a Landless Outlaw in ${regionName(region)}. Raid Trade Routes, take Thieves Guild / Dark Brotherhood contracts, upgrade your hidden camp, or seize a weak holding as a Bandit Realm.</div>`;
+        card.innerHTML = `<b>☠ Go Lawless — Found a Mobile Outlaw Camp</b><div class="dff-ck3-sub">Renounce feudal titles or start as a Landless Outlaw in ${esc(regionName(region))}. Raid Trade Routes, take Thieves Guild / Dark Brotherhood contracts, upgrade your hidden camp, or seize a weak holding as a Bandit Realm.</div>`;
         const bGo = document.createElement('button');
-        bGo.type = 'button'; bGo.className = 'dff-ck3-btn danger'; bGo.textContent = '☠ Go Lawless (Found Outlaw Camp)';
+        bGo.type = 'button';
+        bGo.className = 'dff-ck3-btn danger';
+        bGo.textContent = '☠ Go Lawless (Found Outlaw Camp)';
         bGo.onclick = () => {
           const evs = /** @type {any[]} */ ([]);
           goLawless(s, playerId, { reason: 'renounce', region, campName: `Outlaw Camp (${regionName(region)})` }, evs);
@@ -638,16 +612,22 @@ export function openCk3RealmDrawer(s, region, { playerId = 'P:0', regionName = (
       } else {
         const mods = outlawCampModifiers(s, playerId);
         const guard = outlawGuardHostility(s, playerId, oc.region);
+        const regCtrl = Math.round(s.control?.[oc.region] ?? 80);
+        const disgCost = Math.max(15, Math.round(30 * mods.costMult));
+        const bribeCost = Math.max(15, Math.round(OUTLAW_DATA.bribeBaseGold * mods.costMult));
+        const pardonCost = Math.max(50, Math.round((OUTLAW_DATA.pardonBaseGold + Math.round(guard.bounty * 0.5)) * mods.costMult));
         const headCard = document.createElement('div');
         headCard.className = 'dff-ck3-card';
         headCard.innerHTML =
-          `<div class="dff-ck3-row"><b>☠ ${oc.campName} — ${regionName(oc.region)}</b><b>Camp Gold: ${oc.gold}g</b></div>` +
-          `<div class="dff-ck3-sub">Infamy ${guard.infamy}/100 · Bounty ${guard.bounty}g · 3D Guards: ${guard.hostile ? 'HOSTILE' : guard.masked ? 'Disguised/Bribed' : 'Calm'} · Loot x${mods.lootMult.toFixed(2)} · Stealth ${mods.stealth}</div>`;
+          `<div class="dff-ck3-row"><b>☠ ${esc(oc.campName)} — ${esc(regionName(oc.region))}</b><b>Camp Gold: ${oc.gold}g</b></div>` +
+          `<div class="dff-ck3-sub">Infamy ${guard.infamy}/100 · Bounty ${guard.bounty}g · Control ${regCtrl}/100${regCtrl <= 55 ? ' (Seizable!)' : ''} · 3D Guards: ${guard.hostile ? 'HOSTILE' : guard.masked ? 'Disguised/Bribed' : 'Calm'} · Loot x${mods.lootMult.toFixed(2)} · Stealth ${mods.stealth}</div>`;
 
         const quickRow = document.createElement('div');
         quickRow.className = 'dff-ck3-tabs';
         const bReloc = document.createElement('button');
-        bReloc.type = 'button'; bReloc.className = 'dff-ck3-btn'; bReloc.textContent = `Relocate to ${regionName(region)}`;
+        bReloc.type = 'button';
+        bReloc.className = 'dff-ck3-btn';
+        bReloc.textContent = `Relocate to ${regionName(region)}`;
         bReloc.onclick = () => {
           const evs = /** @type {any[]} */ ([]);
           const r = relocateOutlawCamp(s, playerId, region, evs);
@@ -656,19 +636,51 @@ export function openCk3RealmDrawer(s, region, { playerId = 'P:0', regionName = (
           render();
         };
         const bDisg = document.createElement('button');
-        bDisg.type = 'button'; bDisg.className = 'dff-ck3-btn'; bDisg.textContent = 'Disguise (30g)';
-        bDisg.onclick = () => { const e = /** @type {any[]} */ ([]); const r = applyDisguiseOrBribe(s, playerId, oc.region, 'disguise', e); fire(e); toast = r.ok ? 'Disguise active for 15 days.' : (r.reason ?? ''); render(); };
+        bDisg.type = 'button';
+        bDisg.className = 'dff-ck3-btn';
+        bDisg.textContent = `Disguise (${disgCost}g)`;
+        bDisg.onclick = () => {
+          const e = /** @type {any[]} */ ([]);
+          const r = applyDisguiseOrBribe(s, playerId, oc.region, 'disguise', e);
+          fire(e);
+          toast = r.ok ? 'Disguise active for 15 days.' : (r.reason ?? '');
+          render();
+        };
         const bBribe = document.createElement('button');
-        bBribe.type = 'button'; bBribe.className = 'dff-ck3-btn'; bBribe.textContent = `Bribe Watch (${OUTLAW_DATA.bribeBaseGold}g)`;
-        bBribe.onclick = () => { const e = /** @type {any[]} */ ([]); const r = applyDisguiseOrBribe(s, playerId, oc.region, 'bribe', e); fire(e); toast = r.ok ? 'Town watch bribed for 15 days.' : (r.reason ?? ''); render(); };
+        bBribe.type = 'button';
+        bBribe.className = 'dff-ck3-btn';
+        bBribe.textContent = `Bribe Watch (${bribeCost}g)`;
+        bBribe.onclick = () => {
+          const e = /** @type {any[]} */ ([]);
+          const r = applyDisguiseOrBribe(s, playerId, oc.region, 'bribe', e);
+          fire(e);
+          toast = r.ok ? 'Town watch bribed for 15 days.' : (r.reason ?? '');
+          render();
+        };
         const bRaidProv = document.createElement('button');
-        bRaidProv.type = 'button'; bRaidProv.className = 'dff-ck3-btn danger'; bRaidProv.textContent = `Raid ${regionName(oc.region)}`;
-        bRaidProv.onclick = () => { const e = /** @type {any[]} */ ([]); const r = raidProvince(s, playerId, oc.region, e); fire(e); toast = r.ok ? `Raided ${regionName(oc.region)} for ${r.gold}g!` : (r.reason ?? ''); render(); };
+        bRaidProv.type = 'button';
+        bRaidProv.className = 'dff-ck3-btn danger';
+        bRaidProv.textContent = `Raid ${regionName(oc.region)}`;
+        bRaidProv.onclick = () => {
+          const e = /** @type {any[]} */ ([]);
+          const r = raidProvince(s, playerId, oc.region, e);
+          fire(e);
+          toast = r.ok ? `Raided ${regionName(oc.region)} for ${r.gold}g!` : (r.reason ?? '');
+          render();
+        };
         const tr = ensureTrade(s);
         const route = tr.routes.find((x) => x.from === oc.region || x.to === oc.region) ?? tr.routes[0];
         const bRaidTrade = document.createElement('button');
-        bRaidTrade.type = 'button'; bRaidTrade.className = 'dff-ck3-btn danger'; bRaidTrade.textContent = route ? `Raid Trade (${route.id})` : 'Raid Trade Route';
-        bRaidTrade.onclick = () => { const e = /** @type {any[]} */ ([]); const r = raidTradeRoute(s, playerId, route?.id ?? '', e); fire(e); toast = r.ok ? `Plundered trade route for ${r.gold}g!` : (r.reason ?? ''); render(); };
+        bRaidTrade.type = 'button';
+        bRaidTrade.className = 'dff-ck3-btn danger';
+        bRaidTrade.textContent = route ? `Raid Trade (${route.id}${route.disrupted ? ' · Disrupted' : ''})` : 'Raid Trade Route';
+        bRaidTrade.onclick = () => {
+          const e = /** @type {any[]} */ ([]);
+          const r = raidTradeRoute(s, playerId, route?.id ?? '', e);
+          fire(e);
+          toast = r.ok ? `Plundered trade route for ${r.gold}g!` : (r.reason ?? '');
+          render();
+        };
         quickRow.append(bReloc, bDisg, bBribe, bRaidProv, bRaidTrade);
         headCard.appendChild(quickRow);
         drawer.appendChild(headCard);
@@ -678,14 +690,22 @@ export function openCk3RealmDrawer(s, region, { playerId = 'P:0', regionName = (
         upGrid.className = 'dff-ck3-grid';
         for (const u of OUTLAW_DATA.upgrades) {
           const lvl = oc.upgrades[u.id] ?? 0;
-          const nextCost = Math.round(u.cost * (1 + lvl * 0.5));
+          const nextCost = Math.max(20, Math.round(u.cost * (1 + lvl * 0.5) * mods.costMult));
           const card = document.createElement('div');
           card.className = 'dff-ck3-card';
-          card.innerHTML = `<b>${u.name} (Lv.${lvl}/${u.maxLevel})</b><div class="dff-ck3-sub">${u.effect}</div>`;
+          card.innerHTML = `<b>${esc(u.name)} (Lv.${lvl}/${u.maxLevel})</b><div class="dff-ck3-sub">${esc(u.effect)}</div>`;
           if (lvl < u.maxLevel) {
             const b = document.createElement('button');
-            b.type = 'button'; b.className = 'dff-ck3-btn primary'; b.textContent = `Build (${nextCost}g)`;
-            b.onclick = () => { const e = /** @type {any[]} */ ([]); const r = upgradeOutlawCamp(s, playerId, u.id, e); fire(e); toast = r.ok ? `Upgraded ${u.name} to Lv.${r.level}!` : (r.reason ?? ''); render(); };
+            b.type = 'button';
+            b.className = 'dff-ck3-btn primary';
+            b.textContent = `Build (${nextCost}g)`;
+            b.onclick = () => {
+              const e = /** @type {any[]} */ ([]);
+              const r = upgradeOutlawCamp(s, playerId, u.id, e);
+              fire(e);
+              toast = r.ok ? `Upgraded ${u.name} to Lv.${r.level}!` : (r.reason ?? '');
+              render();
+            };
             card.appendChild(b);
           }
           upGrid.appendChild(card);
@@ -697,9 +717,17 @@ export function openCk3RealmDrawer(s, region, { playerId = 'P:0', regionName = (
         cRow.className = 'dff-ck3-tabs';
         for (const c of OUTLAW_DATA.contracts) {
           const b = document.createElement('button');
-          b.type = 'button'; b.className = 'dff-ck3-btn';
-          b.textContent = `${c.patron}: ${c.name} (+${c.rewardGold}g)`;
-          b.onclick = () => { const e = /** @type {any[]} */ ([]); const r = takeUnderworldContract(s, playerId, /** @type {any} */ (c.id), oc.region, {}, e); fire(e); toast = r.ok ? `Completed ${c.name} (+${r.gold}g)!` : (r.reason ?? ''); render(); };
+          b.type = 'button';
+          b.className = 'dff-ck3-btn';
+          const estReward = Math.round(c.rewardGold * mods.lootMult);
+          b.textContent = `${c.patron}: ${c.name} (+${estReward}g)`;
+          b.onclick = () => {
+            const e = /** @type {any[]} */ ([]);
+            const r = takeUnderworldContract(s, playerId, /** @type {any} */ (c.id), oc.region, {}, e);
+            fire(e);
+            toast = r.ok ? `Completed ${c.name} (+${r.gold}g)!` : (r.reason ?? '');
+            render();
+          };
           cRow.appendChild(b);
         }
         drawer.appendChild(cRow);
@@ -708,14 +736,40 @@ export function openCk3RealmDrawer(s, region, { playerId = 'P:0', regionName = (
         const endRow = document.createElement('div');
         endRow.className = 'dff-ck3-tabs';
         const bSeize = document.createElement('button');
-        bSeize.type = 'button'; bSeize.className = 'dff-ck3-btn danger'; bSeize.textContent = `Seize ${regionName(oc.region)} (Bandit Realm)`;
-        bSeize.onclick = () => { const e = /** @type {any[]} */ ([]); const r = seizeHoldingBanditRealm(s, playerId, oc.region, e); fire(e); toast = r.ok ? `Seized ${r.titleId} — Bandit Realm founded!` : (r.reason ?? ''); render(); };
+        bSeize.type = 'button';
+        bSeize.className = 'dff-ck3-btn danger';
+        bSeize.textContent = regCtrl <= 55
+          ? `Seize ${regionName(oc.region)} (Bandit Realm)`
+          : `Seize ${regionName(oc.region)} (Control ${regCtrl} > 55)`;
+        bSeize.onclick = () => {
+          const e = /** @type {any[]} */ ([]);
+          const r = seizeHoldingBanditRealm(s, playerId, oc.region, e);
+          fire(e);
+          toast = r.ok ? `Seized ${r.titleId} — Bandit Realm founded!` : (r.reason ?? '');
+          render();
+        };
         const bPardon = document.createElement('button');
-        bPardon.type = 'button'; bPardon.className = 'dff-ck3-btn primary'; bPardon.textContent = 'Negotiate Royal Pardon (Gold)';
-        bPardon.onclick = () => { const e = /** @type {any[]} */ ([]); const r = negotiateRoyalPardon(s, playerId, oc.region, { useHook: false }, e); fire(e); toast = r.ok ? `Royal Pardon granted (-${r.gold}g)!` : (r.reason ?? ''); render(); };
+        bPardon.type = 'button';
+        bPardon.className = 'dff-ck3-btn primary';
+        bPardon.textContent = `Royal Pardon (${pardonCost}g)`;
+        bPardon.onclick = () => {
+          const e = /** @type {any[]} */ ([]);
+          const r = negotiateRoyalPardon(s, playerId, oc.region, { useHook: false }, e);
+          fire(e);
+          toast = r.ok ? `Royal Pardon granted (-${r.gold}g)!` : (r.reason ?? '');
+          render();
+        };
         const bPardonHook = document.createElement('button');
-        bPardonHook.type = 'button'; bPardonHook.className = 'dff-ck3-btn'; bPardonHook.textContent = 'Royal Pardon (Strong Hook)';
-        bPardonHook.onclick = () => { const e = /** @type {any[]} */ ([]); const r = negotiateRoyalPardon(s, playerId, oc.region, { useHook: true }, e); fire(e); toast = r.ok ? 'Royal Pardon secured via Strong Hook!' : (r.reason ?? ''); render(); };
+        bPardonHook.type = 'button';
+        bPardonHook.className = 'dff-ck3-btn';
+        bPardonHook.textContent = 'Royal Pardon (Strong Hook)';
+        bPardonHook.onclick = () => {
+          const e = /** @type {any[]} */ ([]);
+          const r = negotiateRoyalPardon(s, playerId, oc.region, { useHook: true }, e);
+          fire(e);
+          toast = r.ok ? 'Royal Pardon secured via Strong Hook!' : (r.reason ?? '');
+          render();
+        };
         endRow.append(bSeize, bPardon, bPardonHook);
         drawer.appendChild(endRow);
       }

@@ -207,10 +207,55 @@ export function checkDilemmas(/** @type {RealmState} */ s, /** @type {Snapshot} 
 }
 
 /**
+ * Shared effect applier for both immediate dilemma choices and delayed follow-ups.
+ * Handles AI rulers (`liege`), player-ruler gold (`goldPort`), control, estates, prestige, and renown.
+ */
+function applyDilemmaEffects(
+  /** @type {RealmState} */ s,
+  /** @type {number} */ region,
+  /** @type {string|null|undefined} */ liegeId,
+  /** @type {any} */ fx,
+  /** @type {Event[]} */ evOut,
+  /** @type {{ payGold?: (n: number) => boolean, giveGold?: (n: number) => void }|null} */ goldPort = null,
+) {
+  if (!fx) return;
+  const liege = liegeId && !isPlayer(liegeId) ? s.chars[liegeId] : null;
+  const goldDelta = Number(fx.gold ?? 0);
+  if (goldDelta) {
+    if (liege) {
+      liege.gold = Math.max(0, Math.min(20000, liege.gold + goldDelta));
+    } else if (liegeId && isPlayer(liegeId) && goldPort) {
+      if (goldDelta > 0) goldPort.giveGold?.(goldDelta);
+      else goldPort.payGold?.(-goldDelta);
+    }
+  }
+  const stressDelta = Number(fx.stress ?? 0);
+  if (stressDelta && liege) {
+    if (stressDelta > 0) addStress(s, liege, stressDelta, evOut);
+    else liege.stress = Math.max(0, (liege.stress ?? 0) + stressDelta);
+  }
+  if (fx.dread && liege) liege.dread = Math.max(0, Math.min(100, liege.dread + Number(fx.dread)));
+  if (fx.control && region >= 0) shiftControl(s, region, Number(fx.control), evOut);
+  if (fx.estate && (fx.estateLoyalty || fx.estateInfluence)) {
+    shiftEstate(s, region, fx.estate, Number(fx.estateLoyalty ?? 0), Number(fx.estateInfluence ?? 0), evOut);
+  }
+  const house = Object.values(s.houses ?? {}).find((h) => h.region === region);
+  if (house && fx.prestige) house.prestige += Number(fx.prestige);
+  if (house && fx.renown) addHouseRenown(s, house.id, Number(fx.renown), evOut);
+}
+
+/**
  * Resolves a pending dilemma by `dilemmaId` and `choiceId`, mutating `RealmState` and unpausing the clock.
  * Returns `{ ok, summary, dilemma }` or `{ ok: false }` if not found.
  */
-export function resolveDilemma(/** @type {RealmState} */ s, /** @type {number} */ dilemmaId, /** @type {string} */ choiceId, /** @type {Event[]|null} */ out = null, /** @type {string} */ playerId = 'P:0') {
+export function resolveDilemma(
+  /** @type {RealmState} */ s,
+  /** @type {number} */ dilemmaId,
+  /** @type {string} */ choiceId,
+  /** @type {Event[]|null} */ out = null,
+  /** @type {string} */ playerId = 'P:0',
+  /** @type {{ goldPort?: { payGold?: (n: number) => boolean, giveGold?: (n: number) => void }|null, catalog?: readonly any[]|null }} */ opts = {},
+) {
   const list = ensureDilemmas(s);
   const idx = list.findIndex((x) => x.id === dilemmaId);
   if (idx < 0) return { ok: false, summary: '' };
@@ -221,6 +266,7 @@ export function resolveDilemma(/** @type {RealmState} */ s, /** @type {number} *
   const actor = d.actorId ? s.chars[d.actorId] : null;
   const liege = d.liegeId && !isPlayer(d.liegeId) ? s.chars[d.liegeId] : null;
   const evOut = out ?? [];
+  const goldPort = opts.goldPort ?? null;
   let summary = '';
 
   if (d.kind === 'council_demand') {
@@ -243,6 +289,7 @@ export function resolveDilemma(/** @type {RealmState} */ s, /** @type {number} *
         actor.gold = Math.min(20000, actor.gold + 200);
       }
       if (liege) liege.gold = Math.max(0, liege.gold - 200);
+      else if (d.liegeId && isPlayer(d.liegeId)) goldPort?.payGold?.(200);
       summary = 'Pacified the vassal with a purse of gold.';
     }
   } else if (d.kind === 'spymaster_secret') {
@@ -276,29 +323,14 @@ export function resolveDilemma(/** @type {RealmState} */ s, /** @type {number} *
     }
   } else {
     // Data-driven dilemma resolution (30 catalog dilemmas + custom mod dilemmas)
-    const spec = DILEMMA_CATALOG.find((x) => x.id === d.kind);
+    const catalog = Array.isArray(opts.catalog) && opts.catalog.length ? opts.catalog : DILEMMA_CATALOG;
+    const spec = catalog.find((x) => x.id === d.kind) ?? DILEMMA_CATALOG.find((x) => x.id === d.kind);
     const opt = spec?.options?.find((o) => o.id === choice) ?? spec?.options?.[0];
-    const applyEffects = (/** @type {any} */ fx) => {
-      if (!fx) return;
-      if (fx.gold && liege) liege.gold = Math.max(0, Math.min(20000, liege.gold + Number(fx.gold)));
-      if (fx.stress && liege) {
-        if (fx.stress > 0) addStress(s, liege, Number(fx.stress), evOut);
-        else liege.stress = Math.max(0, (liege.stress ?? 0) + Number(fx.stress));
-      }
-      if (fx.dread && liege) liege.dread = Math.max(0, Math.min(100, liege.dread + Number(fx.dread)));
-      if (fx.control && d.region >= 0) shiftControl(s, d.region, Number(fx.control), evOut);
-      if (fx.estate && (fx.estateLoyalty || fx.estateInfluence)) {
-        shiftEstate(s, d.region, fx.estate, Number(fx.estateLoyalty ?? 0), Number(fx.estateInfluence ?? 0), evOut);
-      }
-      const house = Object.values(s.houses ?? {}).find((h) => h.region === d.region);
-      if (house && fx.prestige) house.prestige += Number(fx.prestige);
-      if (house && fx.renown) addHouseRenown(s, house.id, Number(fx.renown), evOut);
-    };
     if (opt) {
-      applyEffects(/** @type {any} */ (opt).effects);
+      applyDilemmaEffects(s, d.region, d.liegeId, /** @type {any} */ (opt).effects, evOut, goldPort);
       const fu = /** @type {any} */ (opt).followUp;
       if (fu && Number(fu.delayDays) > 0) {
-        const q = (/** @type {any} */ (s).dilemmaFollowUps ??= []);
+        const q = (s.dilemmaFollowUps ??= []);
         q.push({ day: s.day + Math.round(Number(fu.delayDays)), region: d.region, liegeId: d.liegeId ?? playerId, text: String(fu.text ?? ''), effects: fu.effects ?? {} });
       }
       summary = opt.label;
@@ -311,18 +343,13 @@ export function resolveDilemma(/** @type {RealmState} */ s, /** @type {number} *
 
 /** Daily tick processing any scheduled delayed dilemma follow-ups. */
 export function dailyDilemmaFollowUps(/** @type {RealmState} */ s, /** @type {Event[]} */ out) {
-  const list = /** @type {any[]} */ (/** @type {any} */ (s).dilemmaFollowUps);
+  const list = s.dilemmaFollowUps;
   if (!Array.isArray(list) || !list.length) return;
   const keep = [];
   for (const fu of list) {
     if (s.day < fu.day) { keep.push(fu); continue; }
-    const fx = fu.effects ?? {};
-    const liege = fu.liegeId && !isPlayer(fu.liegeId) ? s.chars[fu.liegeId] : null;
-    if (fx.control && fu.region >= 0) shiftControl(s, fu.region, Number(fx.control), out);
-    if (fx.stress && liege) addStress(s, liege, Number(fx.stress), out);
-    const house = Object.values(s.houses ?? {}).find((h) => h.region === fu.region);
-    if (house && fx.prestige) house.prestige += Number(fx.prestige);
+    applyDilemmaEffects(s, fu.region, fu.liegeId, fu.effects, out, null);
     out.push({ t: 'dilemmaFollowUp', day: s.day, region: fu.region, text: fu.text });
   }
-  /** @type {any} */ (s).dilemmaFollowUps = keep;
+  s.dilemmaFollowUps = keep;
 }

@@ -1,6 +1,7 @@
 // @ts-check
 // THE REALM SIMULATION, PHASE 3 — ILIAC BAY TRADE ROUTES & EMBARGOES (Daggerfall Ultimate): connects Daggerfall (17), Wayrest (23),
 // Sentinel (20), and Betony (19) with volume/value tracking, war disruption, and embargoes. Pure & headless.
+import { BAY_REGION_COUNT } from '../../formats/mapsTables.js';
 import { alive } from './characters.js';
 import { remember } from './opinions.js';
 import { dId } from './titles.js';
@@ -33,7 +34,7 @@ const OUTER_ROUTES = Object.freeze([
 /** Ensures the canonical Iliac Bay (plus outer Tamriel when present) trade network is initialized on `s.trade`. */
 export function ensureTrade(/** @type {RealmState} */ s) {
   if (s.trade && s.trade.routes.length) return s.trade;
-  const hasOuter = Object.values(s.titles ?? {}).some((t) => t.region >= 62);
+  const hasOuter = Object.values(s.titles ?? {}).some((t) => t.region >= BAY_REGION_COUNT);
   const defs = hasOuter ? [...BASE_ROUTES, ...OUTER_ROUTES] : BASE_ROUTES;
   s.trade = {
     routes: defs.map((r) => ({ ...r, disrupted: false })),

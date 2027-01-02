@@ -123,7 +123,7 @@ export function relocateOutlawCamp(/** @type {RealmState} */ s, /** @type {strin
   return { ok: true, from, to: targetRegion };
 }
 
-/** 2b) Upgrade one of the 6 Hidden Camp facilities. */
+/** 2b) Upgrade one of the 6 Hidden Camp facilities (applies camp `costMult` discount). */
 export function upgradeOutlawCamp(/** @type {RealmState} */ s, /** @type {string} */ actorId, /** @type {string} */ upgradeId, /** @type {Event[]|null} */ out = null) {
   const oc = outlawOf(s, actorId);
   if (!oc || !oc.active) return { ok: false, reason: 'Not leading an active Outlaw Camp.' };
@@ -131,7 +131,8 @@ export function upgradeOutlawCamp(/** @type {RealmState} */ s, /** @type {string
   if (!def) return { ok: false, reason: 'Unknown camp upgrade.' };
   const cur = oc.upgrades[upgradeId] ?? 0;
   if (cur >= def.maxLevel) return { ok: false, reason: `${def.name} is already max level.` };
-  const cost = Math.round(def.cost * (1 + cur * 0.5));
+  const mods = outlawCampModifiers(s, actorId);
+  const cost = Math.max(20, Math.round(def.cost * (1 + cur * 0.5) * mods.costMult));
   if (oc.gold < cost) return { ok: false, reason: `Need ${cost} camp gold (have ${oc.gold}).` };
   oc.gold -= cost;
   oc.upgrades[upgradeId] = cur + 1;
@@ -158,7 +159,8 @@ export function raidTradeRoute(/** @type {RealmState} */ s, /** @type {string} *
   const route = tr.routes.find((r) => r.id === routeId) ?? tr.routes[0];
   if (!route) return { ok: false, gold: 0, reason: 'No active trade route found.' };
   const mods = outlawCampModifiers(s, actorId);
-  const loot = Math.round((route.value * 2 + route.volume * 0.6) * mods.lootMult);
+  const repeatMult = route.disrupted ? 0.35 : 1.0;
+  const loot = Math.max(10, Math.round((route.value * 2 + route.volume * 0.6) * mods.lootMult * repeatMult));
   route.disrupted = true;
   route.volume = Math.max(15, route.volume - 20);
   oc.gold += loot;
@@ -243,7 +245,10 @@ export function applyDisguiseOrBribe(
 ) {
   const oc = outlawOf(s, actorId);
   if (!oc || !oc.active) return { ok: false, reason: 'Not leading an active Outlaw Camp.' };
-  const cost = mode === 'bribe' ? OUTLAW_DATA.bribeBaseGold : 30;
+  if (!Number.isInteger(region) || region < 0 || region >= 71) return { ok: false, reason: 'Invalid region.' };
+  const mods = outlawCampModifiers(s, actorId);
+  const baseCost = mode === 'bribe' ? OUTLAW_DATA.bribeBaseGold : 30;
+  const cost = Math.max(15, Math.round(baseCost * mods.costMult));
   if (oc.gold < cost) return { ok: false, reason: `Need ${cost} camp gold.` };
   oc.gold -= cost;
   const until = s.day + OUTLAW_DATA.disguiseDurationDays;
@@ -253,12 +258,21 @@ export function applyDisguiseOrBribe(
   return { ok: true, until, cost };
 }
 
-/** 4c) Monthly Manhunt tick: high Infamy spawns AI Bounty Hunter armies in `s.armies` unless Stealth hides the camp. */
+/** 4c) Monthly Manhunt & Infamy Decay tick: cools infamy in vacated regions, retires stale hunters, and spawns Bounty Hunters at high Infamy. */
 export function monthlyOutlawTick(/** @type {RealmState} */ s, /** @type {Event[]|null} */ out = null) {
   if (!s.outlaws) return;
   const { armies } = ensureMilitary(s);
+  const activeRegions = new Set();
   for (const oc of Object.values(s.outlaws)) {
     if (!oc.active) continue;
+    activeRegions.add(oc.region);
+    // Cool infamy slowly in regions the camp has left behind
+    for (const [rKey, val] of Object.entries(oc.infamyByRegion ?? {})) {
+      const rNum = Number(rKey);
+      if (rNum !== oc.region && val > 0) {
+        oc.infamyByRegion[rNum] = Math.max(0, val - 4);
+      }
+    }
     const mods = outlawCampModifiers(s, oc.actorId);
     const infamy = oc.infamyByRegion[oc.region] ?? 0;
     if (infamy >= OUTLAW_DATA.manhuntInfamyThreshold) {
@@ -286,6 +300,13 @@ export function monthlyOutlawTick(/** @type {RealmState} */ s, /** @type {Event[
         armies.push(hunter);
         if (out) out.push({ t: 'manhuntSpawned', day: s.day, region: oc.region, actorId: oc.actorId, armyId: hunter.id, men: hunterMen, infamy });
       }
+    }
+  }
+  // Stand down stale bounty hunter detachments whose outlaw quarry already fled the region
+  for (let i = armies.length - 1; i >= 0; i--) {
+    const a = armies[i];
+    if (a.kind === 'mercenary' && a.companyId === 'bounty_hunters' && !activeRegions.has(a.region)) {
+      armies.splice(i, 1);
     }
   }
 }
@@ -331,7 +352,8 @@ export function negotiateRoyalPardon(
     method = 'hook';
   } else {
     const bty = oc.bountyByRegion[region] ?? 0;
-    paid = OUTLAW_DATA.pardonBaseGold + Math.round(bty * 0.5);
+    const mods = outlawCampModifiers(s, actorId);
+    paid = Math.max(50, Math.round((OUTLAW_DATA.pardonBaseGold + Math.round(bty * 0.5)) * mods.costMult));
     if (oc.gold < paid) return { ok: false, reason: `Need ${paid} camp gold for a Royal Pardon (have ${oc.gold}).` };
     oc.gold -= paid;
   }

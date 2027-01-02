@@ -20,7 +20,7 @@ import { controlModifiers } from '../realmSim/control.js';
 import { activeSkirmishAt, hireMercenaries, marchArmy, raiseLevy } from '../realmSim/armies.js';
 import { hasPendingDilemma, resolveDilemma, triggerDilemma } from '../realmSim/dilemmas.js';
 import { estateModifiers } from '../realmSim/estates.js';
-import { explainRegionModifiers } from '../realmSim/eventBus.js';
+import { explainRegionModifiers, processCrossSystemCascades } from '../realmSim/eventBus.js';
 import { buildPoliticalMapData, inspectGrandStrategy } from '../realmSim/mapBridge.js';
 import { tradeSummaryFor } from '../realmSim/trade.js';
 import { buildChronicleEpilogue, checkVictory } from '../realmSim/victory.js';
@@ -90,7 +90,7 @@ export function createRealm(c) {
     if (sim && of === S()) return sim;
     const s = S(), had = unpack(s.sim);
     if (!(today() >= 0)) return null;
-    if (had) sim = had; else { if (noneOn === today()) return null; const l = lands(); if (!l.length) { noneOn = today(); return null; } sim = create({ seed: 0x2ea1, day: today(), lands: l }); applyScenarioStart(sim, getGameRules()); }
+    if (had) sim = had; else { if (noneOn === today()) return null; const l = lands(); if (!l.length) { noneOn = today(); return null; } sim = create({ seed: 0x2ea1, day: today(), lands: l }); applyScenarioStart(sim, { rules: getGameRules() }); }
     of = s; bySeed = null; housesOf = -1; menAt = -99; dilemmaOpenId = null; sched.clear(); return sim;
   }
   const keep = (/** @type {string|null} */ slot = null) => {
@@ -210,6 +210,7 @@ export function createRealm(c) {
       if (n > 2 && a !== b && !mine(b) && !rec(a)?.l?.me && !rec(b)?.l?.me && addWar({ a, b, day: d + L.MARCH_DAYS + 1, n })) { spend(a, n); tell(a); }
     } else if (x.t === 'risingOver') { if (close) news(x.won ? (x.aim === 'claim' ? t('dff.sm.overClaim', '{lead} rules {land} now. {liege} was let go with one horse.', { lead: who(x.lead, x.leadName), land: region(x.region), liege: title(x.liege, x.liegeName, x.region) }) : t('dff.sm.overFree', 'The lords of {land} who rose have won. They serve nobody.', { land: region(x.region) })) : t('dff.sm.overLost', 'The rising in {land} is broken. {liege} is not in a forgiving mood.', { land: region(x.region), liege: title(x.liege, x.liegeName, x.region) }), here, d); }
     else if (x.t === 'duesCut' && here) news(t('dff.sm.dues', 'The lords of {land} have made {liege} halve their dues.', { land: region(x.region), liege: title(x.liege, x.liegeName, x.region) }), false, d);
+    else if (x.t === 'dilemmaFollowUp' && x.text && close) news(`${region(x.region)}: ${x.text}`, here, d);
   }
 
   // ---- interactive CK3 dilemma modal (pauses sim clock while pending)
@@ -230,7 +231,8 @@ export function createRealm(c) {
       .replaceAll('{secret}', secretLabel)
       .replaceAll('{estate}', estName)
       .replaceAll('{region}', regName);
-    const def = getGrandStrategyData().dilemmas.find((x) => x.id === d.kind);
+    const gsData = getGrandStrategyData();
+    const def = gsData.dilemmas.find((x) => x.id === d.kind);
     const lines = def
       ? [`${fill(def.title)} — ${regName}`, fill(def.prompt)]
       : [`Political Dilemma — ${regName}`, `${actorName} awaits your decree.`];
@@ -243,7 +245,8 @@ export function createRealm(c) {
       act: () => {
         playGrandStrategyCue('waxSeal');
         const ev = /** @type {Event[]} */ ([]);
-        const res = resolveDilemma(s, d.id, ch.choice, ev, pid());
+        const res = resolveDilemma(s, d.id, ch.choice, ev, pid(), { goldPort, catalog: gsData.dilemmas });
+        if (ev.length) processCrossSystemCascades(s, ev);
         dilemmaOpenId = null;
         if (res.ok && res.summary) news(res.summary, true, s.day);
         keep();
