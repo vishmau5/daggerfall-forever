@@ -805,6 +805,46 @@
     }
   });
 
+  // WEBGL-CONTEXT-GUARD: prevent permanent black screen on Android GPU driver reset / thermal pressure.
+  var glLostBanner = null;
+  window.addEventListener('webglcontextlost', function (e) {
+    try { e.preventDefault(); } catch (_) { }
+    if (pendingTimer !== null) { clearTimeout(pendingTimer); pendingTimer = null; }
+    if (!glLostBanner && document.body) {
+      glLostBanner = document.createElement('div');
+      glLostBanner.style.cssText = 'position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:2147483500;padding:8px 14px;border-radius:6px;background:rgba(12,10,8,0.92);border:1px solid #c9a24a;color:#f5e6c8;font:600 13px system-ui,sans-serif;pointer-events:none';
+      glLostBanner.textContent = 'Restoring graphics context...';
+      document.body.appendChild(glLostBanner);
+    }
+  }, true);
+  window.addEventListener('webglcontextrestored', function () {
+    if (glLostBanner) { glLostBanner.remove(); glLostBanner = null; }
+    last = cameAt = 0;
+    if (queue.size > 0 && !document.hidden) scheduleNext(performance.now());
+  }, true);
+
+  // OOM-TRIM: invoked by MainActivity.onTrimMemory / onLowMemory to release non-essential JS caches.
+  var trimHooks = [];
+  globalThis.__dffOnTrimMemory = function (fn) { if (typeof fn === 'function') trimHooks.push(fn); };
+  globalThis.__dffTrimMemory = function (level) {
+    for (var i = 0; i < trimHooks.length; i++) { try { trimHooks[i](level); } catch (_) { } }
+  };
+
+  // CRASH-GUARD: prevent uncaught async promise rejections (storage/audio/network) from crashing WebView.
+  window.addEventListener('unhandledrejection', function (e) {
+    try { console.warn('[android-guard] unhandledrejection:', e && e.reason ? e.reason : e); e.preventDefault(); } catch (_) { }
+  });
+
+  // MULTITOUCH: enforce touch-action:none on game canvas & touch controls so 2/3-finger chords
+  // (Move + Jump + Attack + Crouch/Stealth simultaneously) are never hijacked by Android system gestures.
+  document.addEventListener('DOMContentLoaded', function () {
+    try {
+      var st = document.createElement('style');
+      st.textContent = 'canvas, #dff-pad, #dff-pad button, .dff-touch-btn { touch-action: none !important; user-select: none; -webkit-user-select: none; }';
+      document.head.appendChild(st);
+    } catch (_) { }
+  });
+
   function tick(ts) {
     pending = null;
     if (document.hidden) return;

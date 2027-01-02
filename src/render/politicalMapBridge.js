@@ -21,6 +21,7 @@ export function createPoliticalMapBridge(gl = null) {
   let uploads = 0;
   let tex = /** @type {WebGLTexture|null} */ (null);
   const rgba = new Uint8Array(REGION_COUNT * 4);
+  const scratchRgba = new Float32Array(4);
   let regions = /** @type {any[]} */ (new Array(REGION_COUNT).fill(null));
   /** Cached uniform locations per WebGLProgram so render loops never call gl.getUniformLocation per frame. */
   const uniformCache = new WeakMap();
@@ -28,7 +29,15 @@ export function createPoliticalMapBridge(gl = null) {
   let lastBoundTex = /** @type {WebGLTexture|null} */ (null);
 
   function ensureTexture() {
-    if (!gl || tex) return tex;
+    if (!gl) return null;
+    if (typeof gl.isContextLost === 'function' && gl.isContextLost()) {
+      tex = null;
+      lastBoundUnit = -1;
+      lastBoundTex = null;
+      lastSig = '';
+      return null;
+    }
+    if (tex) return tex;
     tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
@@ -78,8 +87,8 @@ export function createPoliticalMapBridge(gl = null) {
     return true;
   }
 
-  /** Reads the cached `[r, g, b, a]` for a region index without allocating during render loops when `out` is supplied. */
-  function getRegionRgba(/** @type {number} */ region, out = [0, 0, 0, 0]) {
+  /** Reads the cached `[r, g, b, a]` for a region index using a pre-allocated Float32Array scratch pool (zero GC). */
+  function getRegionRgba(/** @type {number} */ region, out = scratchRgba) {
     if (region < 0 || region >= REGION_COUNT) { out[0] = out[1] = out[2] = out[3] = 0; return out; }
     const off = region * 4;
     out[0] = rgba[off];

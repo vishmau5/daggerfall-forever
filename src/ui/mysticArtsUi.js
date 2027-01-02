@@ -27,10 +27,10 @@ const NEAR_W = 0.05;
 const STALE_MS = 180;
 
 const art = (/** @type {string} */ id, /** @type {string} */ cls) => Object.freeze({ id, artId: id === 'celestial-seize' ? 'celestial-seize' : 'meridian-touch', acuId: id === 'celestial-seize' ? null : id, cls });
-/** THE MENU: three arts - Tai Chi, Meridian Touch (its three points are chosen in its own view, meridianView.js) and Celestial Seize. The rest were taken out. */
-export const MENU_ARTS = Object.freeze([art('tai-chi', 'grapple'), art('immobilize', 'meridian'), art('celestial-seize', 'seize')]);
-/** THE TOOL ROW'S ARTS (systems/tools/toolBelt.js): what moves the player or fetches from the world, off the held arrows and not in the menu. */
-export const TOOL_ARTS = Object.freeze([art('grapple', 'seize'), art('explosive-leap', 'power'), art('crow-wings', 'power'), art('celestial-seize', 'seize')]);
+/** THE MENU: four arts - Tai Chi, Meridian Touch (its three points are chosen in its own view, meridianView.js), Celestial Seize, and Grappling Hook. */
+export const MENU_ARTS = Object.freeze([art('tai-chi', 'grapple'), art('immobilize', 'meridian'), art('celestial-seize', 'seize'), art('grapple', 'seize')]);
+/** THE TOOL ROW'S ARTS (systems/tools/toolBelt.js): Grappling Hook moved to MENU_ARTS; Glider, Explosive Leap, and Crow Wings removed from the held-arrow tool row. */
+export const TOOL_ARTS = Object.freeze([art('celestial-seize', 'seize')]);
 export const mysticItemId = (/** @type {string} */ artId, /** @type {string | null | undefined} */ acupointId = 'immobilize') => (artId === 'celestial-seize' ? 'celestial-seize' : (acupointId || 'immobilize'));
 /** An art of the menu or the tool row; any other is the menu's first. */
 export const mysticEntryById = (/** @type {string} */ id) => MENU_ARTS.find((x) => x.id === id) ?? TOOL_ARTS.find((x) => x.id === id) ?? MENU_ARTS[0];

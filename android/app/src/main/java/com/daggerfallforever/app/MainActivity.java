@@ -446,6 +446,25 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        // Proactively flush RAM-only caches before Android's OOM-killer terminates the WebView renderer.
+        if (web != null && level >= TRIM_MEMORY_RUNNING_LOW) {
+            web.clearCache(false);
+            web.evaluateJavascript("window.__dffTrimMemory&&window.__dffTrimMemory(" + level + ")", null);
+        }
+    }
+
+    @Override
+    public void onLowMemory() {
+        super.onLowMemory();
+        if (web != null) {
+            web.clearCache(false);
+            web.evaluateJavascript("window.__dffTrimMemory&&window.__dffTrimMemory(80)", null);
+        }
+    }
+
+    @Override
     protected void onDestroy() {
         lanClose();
         if (web != null) { web.destroy(); web = null; }

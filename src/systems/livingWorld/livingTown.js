@@ -50,6 +50,7 @@ import { stepsBreathing } from '../../world/puddleMask.js';   // IC-STUTTER: OW-
 import { townCensus, quarterCensus, isHome, watchShiftSize, CROWD_FROM_BLOCKS } from './census.js';
 import { isCapitalPlaceId } from '../../world/capitalLane.js';   // IC-GRAND: a capital's slice a town of quarters
 import { dayPlan, entryAt, isOutdoor, walkMinutes, DAY_START_MIN, DAY_MIN, GUILD_DAY_OFFSETS } from './dayPlan.js';
+import { weatherBand, weatherPaceMult, weatherRemark } from './weatherReaction.js';
 import { townClassOf, stillRoleOf, stillFlatOf } from './looks.js';
 import { BUILDING_TYPES } from '../../world/buildingNames.js';
 import { DIVINES } from '../guild/guildFactions.js';   // AUDIT LW-ANTICS B7: a temple's god, for its sermon
@@ -574,10 +575,12 @@ export class LivingTown {
     // AUDIT LEGACY II B3: a resident whose HOME changed (Project Legacy's line moved into a house bought, or to the home
     // the player marked) is planned again at once - kept by the day alone, they slept the rest of it in the old house
     const sheet = this._chapterStamp();   // CHAP5b: the halls' chapters' bands - a day's plans made again when they move
+    const weatherNow = this.o.weather?.() ?? null;
+    const wBand = weatherBand(weatherNow);
     // AUDIT LW-II-2 W1/W5: the patrons' word asked of a plan that read it alone (`pb` - a crew's and a visitor's never do:
     // a crew's plan, never signed, was made again at every read of a town with any word, and the stir and the walks with
     // it), and made again only when what it read of it moved (`_patronsKept`)
-    if (!e || e.day !== day || e.home !== effHome || (e.sheet ?? '') !== sheet || (e.wk ?? null) !== wk || (e.autoSig ?? '') !== autoSig || (crew && !(Math.abs((e.inT ?? -Infinity) - crew.inT) <= CREW_REPLAN_MIN)) || (e.pb !== undefined && e.pv !== this._patronV() && !this._patronsKept(e, res, day))) {   // LW5: a crew's arrival read off two clocks: replanned only when it moved; LW15: the patrons' word changed
+    if (!e || e.day !== day || e.home !== effHome || (e.sheet ?? '') !== sheet || (e.wk ?? null) !== wk || (e.autoSig ?? '') !== autoSig || (e.wBand ?? 'fair') !== wBand || (crew && !(Math.abs((e.inT ?? -Infinity) - crew.inT) <= CREW_REPLAN_MIN)) || (e.pb !== undefined && e.pv !== this._patronV() && !this._patronsKept(e, res, day))) {   // LW5: a crew's arrival read off two clocks: replanned only when it moved; LW15: the patrons' word changed
       const other = besideDay(e, day);   // LW-DAWN
       const roads = this._roadsOf(day);
       const visit = roads?.visitorOf.get(res.id) ?? null;
@@ -591,8 +594,8 @@ export class LivingTown {
         const dock = this.dockSpot() ?? this.places.square ?? null;
         const D0 = day * DAY_MIN + DAY_START_MIN;
         const away = [{ t0: D0 - DAY_MIN, t1: crew.inT, exit: dock, armed: false }, { t0: crew.outT, t1: D0 + 2 * DAY_MIN, exit: dock, armed: false }];
-        plan = dayPlan(res, this._placesFor(this._lodging(res)), day, { mpm: this.o.mpm, visitor: true, home: this._lodging(res), away, bandOf: this._bandOf });
-        e = { day, plan, roads: true, inT: crew.inT, home: effHome, other, sheet, wk, autoSig };
+        plan = dayPlan(res, this._placesFor(this._lodging(res)), day, { mpm: this.o.mpm, visitor: true, home: this._lodging(res), away, bandOf: this._bandOf, weather: weatherNow });
+        e = { day, plan, roads: true, inT: crew.inT, home: effHome, other, sheet, wk, autoSig, wBand };
         this._planGen++;
         this._plans.set(res.id, e);
         return e.plan;
@@ -601,17 +604,17 @@ export class LivingTown {
         const D0 = day * DAY_MIN + DAY_START_MIN;
         const halt = visit.dock ? 0 : this._gateHalt(exit, visit.inT, day);   // LW-STIR: halted at a gate the watch keeps
         const away = [{ t0: D0 - DAY_MIN, t1: visit.inT, exit, armed: false, halt }, { t0: visit.outT, t1: D0 + 2 * DAY_MIN, exit, armed: false }];
-        plan = dayPlan(res, this._placesFor(this._lodging(res)), day, { mpm: this.o.mpm, visitor: true, home: this._lodging(res), away, bandOf: this._bandOf });
+        plan = dayPlan(res, this._placesFor(this._lodging(res)), day, { mpm: this.o.mpm, visitor: true, home: this._lodging(res), away, bandOf: this._bandOf, weather: weatherNow });
       } else {
         const homeDoor = effHome != null ? this.places.doors.get(effHome) ?? null : null;
         const P = this._placesFor(homeDoor);   // IC-GRAND: its home's quarter's
         const away = (roads?.away.get(res.id) ?? []).map((w) => ({ t0: w.t0, t1: w.t1, exit: w.dock ? (this.dockSpot() ?? exitToward(P, w.yaw)) : exitToward(P, w.yaw), armed: w.armed }));   // LW5b: a passage leaves by the dock
         const resPlanned = wk ? this._atWork(res, wk) : (auto?.selfJob ? { ...res, job: auto.selfPlan ?? auto.selfJob } : res);
         const patrol = wk?.as === 'soldier' ? this._patrolOpt(wk, P) : null;
-        plan = dayPlan(resPlanned, P, day, { mpm: this.o.mpm, away, home: homeDoor, watch: this._watchSize, bandOf: this._bandOf, autonomy: auto, patrol, ...this._patronsFor(res, day, P) });   // LW15: a patron's errand, a browser's
+        plan = dayPlan(resPlanned, P, day, { mpm: this.o.mpm, away, home: homeDoor, watch: this._watchSize, bandOf: this._bandOf, autonomy: auto, patrol, weather: weatherNow, ...this._patronsFor(res, day, P) });   // LW15: a patron's errand, a browser's
         signed = this._patronSign(res, day);   // AUDIT LW-II-2 W5: what it read of the patrons' word
       }
-      e = { day, plan, roads: !!roads, home: effHome, other, sheet, wk, autoSig, ...signed };
+      e = { day, plan, roads: !!roads, home: effHome, other, sheet, wk, autoSig, wBand, ...signed };
       this._planGen++;
       this._plans.set(res.id, e);
     }
@@ -1623,6 +1626,7 @@ export class LivingTown {
     const seats = this._rows;
     this._onStreet = true;   // LW-PERF: the street's own walks asked first
     const dangers = this.o.dangers?.() ?? null;   // WATCH-PROTECTS: the hostile monsters about (the host's, this frame)
+    const weatherNow = this.o.weather?.() ?? null;   // WEATHER-REACT: read once per frame (zero GC)
     for (const row of this.pool) {
       if (!row.active || !row.res) continue;
       const res = row.res, p = row.person;
@@ -1657,8 +1661,10 @@ export class LivingTown {
       else {
         const prevX = p.pos[0], prevZ = p.pos[2];
         const d0 = Math.hypot(w.x - prevX, w.z - prevZ);
-        const step = (w.run ? FLEE_SPEED : PERSON_MOVE_SPEED * WALK_FAST) * dt * scale;   // LW-ANTICS: a cutpurse's run, and the watch after them
+        const wPace = weatherPaceMult(weatherNow, res, w.e);
+        const step = (w.run ? FLEE_SPEED : PERSON_MOVE_SPEED * WALK_FAST * wPace) * dt * scale;   // LW-ANTICS + WEATHER-REACT
         if (w.run) p.pace = FLEE_SPEED / PERSON_MOVE_SPEED;
+        else if (wPace !== 1) p.pace = wPace;
         if (!row.visible || d0 > Math.max(SNAP_M, step * 3)) { p.pos[0] = w.x; p.pos[2] = w.z; p.yaw = w.yaw; p.moving = w.moving; row.side = 0; }
         else if (stop) p.moving = false;   // held by the politeness gate: where it stands, still (DFU's walker idles on the spot) - LW-SPREAD's audit: a body trailing its walk's point walked up to it while held
         else {
@@ -1832,6 +1838,14 @@ export class LivingTown {
     rel?.seen(res.id, day);
     // LW16: a stranger who has heard of the character speaks of it, now and then (carried.js heardOf)
     const deed = pool === LIVING_GREETINGS.stranger ? heardOf(this.reputeAt(t).deeds, lwSeed(textSeed(res.id), Math.floor(t / 7), 0x68656172)) : null;   // 'hear'
+    // WEATHER-REACT: in storms/rain/snow/fog, neutral passersby naturally remark on the weather
+    if (!cold && !deed && !law) {
+      const wx = this.o.weather?.() ?? null;
+      const wxLine = weatherRemark(wx, res, t);
+      if (wxLine && (weatherBand(wx) === 'severe' || (lwSeed(textSeed(res.id), Math.floor(t / 11), 0x7778) & 1) === 0)) {
+        return wxLine;
+      }
+    }
     const said = deed ? HEARD_GREETINGS[/** @type {keyof typeof HEARD_GREETINGS} */ (reputeKind(deed))] : pool;
     return fillLine(said[lwSeed(textSeed(res.id), Math.floor(t / 7)) % said.length], { player: this.o.playerName?.() ?? '', town: this.o.townName ?? '',
       ...(deed ? { who: deed.kind === 'routed' ? deed.who : firstNameOf(deed.who), foe: deed.foe, place: deed.place } : {}) });

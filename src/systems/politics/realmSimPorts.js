@@ -30,11 +30,24 @@ import { openChronicleReplay } from '../../ui/chronicleReplayModal.js';
 import { openDomainTechDrawer } from '../../ui/domainTechDrawer.js';
 import { lockLandscape, registerGrandStrategySW, toggleFullscreen } from '../../ui/pwaFullscreen.js';
 import { openScenarioSelector } from '../../ui/scenarioSelectorModal.js';
-import { applyScenarioStart, getGrandStrategyData, hotReloadGrandStrategyData } from './grandStrategyData.js';
+import { applyScenarioStart, getGameRules, getGrandStrategyData, hotReloadGrandStrategyData } from './grandStrategyData.js';
 import { deletePoliticsSlot, loadPoliticsSlot, savePoliticsSlot } from './politicsStorage.js';
 import { offerJoinBattlePrompt } from './skirmishBridge.js';
 
 export const BAY = 62, SLICE_MS = 1.5, WORD = 'realmsim', MEN_EVERY = 5;
+
+/**
+ * Thermal & Balanced-30 aware time-slice budget (ms): yields CPU immediately when Android reports
+ * thermal relief (`__dffRelief >= 2`) or tight 30 FPS frame room (`__dffRoom < 1`), and 0ms when hidden.
+ */
+export function effectiveRealmSliceMs(baseMs = SLICE_MS) {
+  if (typeof document !== 'undefined' && document.hidden) return 0;
+  const g = /** @type {any} */ (globalThis);
+  const hot = Number(g.__dffRelief ?? 0) >= 2;
+  const tight = Number(g.__dffRoom ?? 1) < 1;
+  if (hot || tight) return Math.min(baseMs, 0.6);
+  return baseMs;
+}
 /** @typedef {import('../realmSim/types.d.ts').RealmState} RealmState @typedef {import('../realmSim/types.d.ts').Event} Event */
 /** @param {any} c what townPolitics.js lends */
 export function createRealm(c) {
@@ -59,7 +72,7 @@ export function createRealm(c) {
     if (sim && of === S()) return sim;
     const s = S(), had = unpack(s.sim);
     if (!(today() >= 0)) return null;
-    if (had) sim = had; else { if (noneOn === today()) return null; const l = lands(); if (!l.length) { noneOn = today(); return null; } sim = create({ seed: 0x2ea1, day: today(), lands: l }); }
+    if (had) sim = had; else { if (noneOn === today()) return null; const l = lands(); if (!l.length) { noneOn = today(); return null; } sim = create({ seed: 0x2ea1, day: today(), lands: l }); applyScenarioStart(sim, getGameRules()); }
     of = s; bySeed = null; housesOf = -1; menAt = -99; dilemmaOpenId = null; sched.clear(); return sim;
   }
   const keep = (/** @type {string|null} */ slot = null) => {
@@ -226,11 +239,13 @@ export function createRealm(c) {
   /** `ms` how long it may take; no number: until it is done. */
   function run(/** @type {number} */ ms = Infinity) {
     if (!on() || !state()) return;
+    const budget = Number.isFinite(ms) ? effectiveRealmSliceMs(ms) : ms;
+    if (budget <= 0) return;
     const s = /** @type {RealmState} */ (sim), d = today();
     if (hasPendingDilemma(s)) { presentDilemma(); return; }
     if (!lead()) { if (d !== s.day && heardAt < 0) s.day = Math.max(s.day, d); return; }   // the other game lives it
     if (d !== s.day) sched.come(d);
-    const ev = sched.run(ms); if (ev.length || !sched.owed) bySeed = null;
+    const ev = sched.run(budget); if (ev.length || !sched.owed) bySeed = null;
     for (const e of ev) { try { hear(e); } catch (x) { console.error('[realm]', x); } }
     if (hasPendingDilemma(s)) presentDilemma();
     if (!o.solo && coopOn() && !sched.owed && Math.floor(s.day / 30) !== saidAt) { saidAt = Math.floor(s.day / 30); whole(); }
@@ -266,7 +281,7 @@ export function createRealm(c) {
     const top = d.liege ? s.titles[d.liege] : null, right = d.deJure ? s.titles[d.deJure] : null, serve = vassalsOf(s, d.holder ?? '').filter((x) => !isPlayer(x) || x !== pid()), ids = [...new Set([...(top && top.holder !== d.holder ? [top.holder] : []), d.holder, ...serve, ...crown().beside(r).map((/** @type {number} */ q) => s.titles[dId(q)]?.holder)])].filter((x) => x && !isPlayer(x)).map(String);
     const row = (/** @type {string} */ id) => { const p = primary(s, id), x = s.chars[id], n = opinion(s, id, pid(), you()) ; return { key: `sm${id}`, on: id === sel, stance: tone(n), name: nameOfId(id), meta: p ? (p.tier === 'county' ? nameOf(p.place) : `${region(p.region)}${p.tier === 'kingdom' ? `, ${t('dff.sm.crownWord', 'crown')}` : ''}`) : `${ageOf(s, x)}` }; };
     const sel = ids.find((x) => `sm${x}` === picked) ?? (picked?.startsWith('sm') && s.chars[picked.slice(2)] && alive(s.chars[picked.slice(2)]) ? picked.slice(2) : ids[0]), c_ = sel ? s.chars[sel] : null;
-    const blocks = /** @type {any[]} */ ([{ type: 'group', items: [{ type: 'text', h: t('dff.sm.hTree', 'Who {land} belongs to', { land: region(r) }), lines: [t('dff.sm.ruled', '{who} rules it{under}.', { who: nameOfId(d.holder), under: top && top.holder !== d.holder ? t('dff.sm.under', ', and serves {king}', { king: nameOfId(top.holder) }) : t('dff.sm.free', ' and serves nobody') }), ...(right && !top ? [t('dff.sm.right', 'By right it is of the crown of {king}, who may come for it.', { king: region(right.region) })] : []), ...(d.claims.length ? [t('dff.sm.claims', 'Claims on it: {who}.', { who: d.claims.map((x) => nameOfId(x.by)).join(', ') })] : [])] }, { type: 'acts', items: [{ label: 'Domain & Tech', kind: 'main', act: () => force('domain') }, { label: 'Chronicle Replay', act: () => force('replay') }, { label: 'Scenario & Mods', act: () => force('scenario') }, { label: 'Epilogue', act: () => force('epilogue') }] }, { type: 'rows', h: t('dff.sm.hWho', 'The nobles of the land and its neighbours'), items: ids.slice(0, 40).map(row) }] }]);
+    const blocks = /** @type {any[]} */ ([{ type: 'group', items: [{ type: 'text', h: t('dff.sm.hTree', 'Who {land} belongs to', { land: region(r) }), lines: [t('dff.sm.ruled', '{who} rules it{under}.', { who: nameOfId(d.holder), under: top && top.holder !== d.holder ? t('dff.sm.under', ', and serves {king}', { king: nameOfId(top.holder) }) : t('dff.sm.free', ' and serves nobody') }), ...(right && !top ? [t('dff.sm.right', 'By right it is of the crown of {king}, who may come for it.', { king: region(right.region) })] : []), ...(d.claims.length ? [t('dff.sm.claims', 'Claims on it: {who}.', { who: d.claims.map((x) => nameOfId(x.by)).join(', ') })] : [])] }, { type: 'acts', items: [{ label: 'Domain & Tech', kind: 'main', act: () => force('domain') }, { label: 'Chronicle Replay', act: () => force('replay') }, { label: 'Epilogue', act: () => force('epilogue') }] }, { type: 'rows', h: t('dff.sm.hWho', 'The nobles of the land and its neighbours'), items: ids.slice(0, 40).map(row) }] }]);
     if (c_ && sel) {
       const why = reasons(s, sel, pid(), you()), them = [...new Set([liegeOf(s, sel), ...vassalsOf(s, sel), ...crown().beside(c_.region).map((/** @type {number} */ q) => s.titles[dId(q)]?.holder)])].filter((x) => x && x !== sel && !isPlayer(x)).map((x) => ({ x: String(x), n: opinion(s, sel, String(x)) })).sort((a, b) => b.n - a.n), heir = heirNow(s, c_), kids = childrenOf(s, sel), held = heldBy(s, sel), k = primary(s, sel)?.place;
       const BAR = (/** @type {string} */ label, /** @type {number} */ n, max = 20) => ({ label, value: Math.round(n), max, ink: '#5c86b0' });
@@ -397,6 +412,7 @@ export function createRealm(c) {
   };
   const _gsCache = new Map();
   let _gsDay = -1, _gsWars = -1, _gsEmb = -1;
+  /** @type {any} */ (globalThis).__dffOnTrimMemory?.(() => { _gsCache.clear(); bySeed = null; });
   const grandStrategyMods = (/** @type {number} */ r) => {
     const s = on() ? state() : null;
     if (!s || !Number.isInteger(r) || r < 0) {

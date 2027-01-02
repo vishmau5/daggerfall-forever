@@ -1152,6 +1152,17 @@ registerCommand(
 );
 
 registerCommand(
+  'wheel',
+  'Open the 6-slot Radial Quick-Cast & Potion Wheel (0.2x tactical slow-motion while open)',
+  'wheel',
+  async () => {
+    const { openRadialQuickCastWheel } = await import('../ui/radialQuickCastWheel.js');
+    openRadialQuickCastWheel({});
+    return 'Opened Radial Quick-Cast & Potion Wheel (0.2x slow-motion active).';
+  }
+);
+
+registerCommand(
   'encounter',
   'Trigger an immediate Living Tamriel encounter: encounter [random|wild|camp|merchant|adv|bandit|plea|nemesis|checkpoint|skirmish [EVT_ID]|war|naval]',
   'encounter [random|wild|camp|merchant|adv|bandit|plea|nemesis|checkpoint|skirmish [EVT_ID]|war|naval]',

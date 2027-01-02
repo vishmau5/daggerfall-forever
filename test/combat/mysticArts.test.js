@@ -129,12 +129,11 @@ test('Settings & KB1 contract: feat:dff-mystic-arts and MysticArt/MysticWheel ac
     assert.equal(grappleProf.damage, 0);
     assert.equal(grappleProf.magickaCost, 0);
 
-    // The arts used on a foe in the menu, the four that move or fetch on the tool row; the four on oneself were taken out
-    assert.deepEqual(TOOL_ARTS.map((x) => x.id), ['grapple', 'explosive-leap', 'crow-wings', 'celestial-seize']);
-    // PIN MOVED: the menu is three arts now - Tai Chi, Meridian Touch (its points are chosen in its own view) and Celestial Seize
-    assert.deepEqual(MENU_ARTS.map((x) => x.id), ['tai-chi', 'immobilize', 'celestial-seize']);
+    // Grappling Hook moved into Mystic Arts menu alongside Tai Chi, Meridian Touch, and Celestial Seize; Glider/Explosive Leap/Crow Wings removed from tool row
+    assert.deepEqual(TOOL_ARTS.map((x) => x.id), ['celestial-seize']);
+    assert.deepEqual(MENU_ARTS.map((x) => x.id), ['tai-chi', 'immobilize', 'celestial-seize', 'grapple']);
     const api = globalThis.__dffMysticArts;
-    assert.deepEqual(api.arts().map((x) => x.name), ['Tai Chi', 'Meridian Touch', 'Celestial Seize']);
+    assert.deepEqual(api.arts().map((x) => x.name), ['Tai Chi', 'Meridian Touch', 'Celestial Seize', 'Grappling Hook']);
     for (const id of ['serene-breeze', 'blinding-mist', 'ambush', 'stab', 'force-palm', 'vital-break', 'calm-seal', 'focus']) { api.selectArt('meridian-touch', id); assert.equal(api.acupoint(), 'tai-chi', `${id} cannot be taken in hand`); }
     api.selectArt('meridian-touch', 'immobilize'); assert.equal(api.acupoint(), 'immobilize');
     assert.equal(mysticEntryById('celestial-seize').artId, 'celestial-seize');
@@ -284,9 +283,13 @@ test('Celestial Seize: disarms hostile enemy weapon in both equipTableOf and ite
   assert.equal(stealRes.outcome, 'stolen-gold');
   assert.ok(player.goldPieces > goldBefore);
 });
-test('TOOL ROW: the arrows bring up no Celestial Seize - it is the Mystic wheel\'s alone; a belt left on it opens on the first', async () => {
+test('TOOL ROW: the arrows hold only Dwemer tools (no Grapple/Glider/Explosive Leap/Crow Wings/Celestial Seize); Grapple is in Mystic Arts', async () => {
   const { TOOLS, createToolBelt } = await import('../../src/systems/tools/toolBelt.js');
-  assert.ok(!TOOLS.includes('celestial-seize') && TOOLS.length === 10 && MENU_ARTS.some((x) => x.id === 'celestial-seize'));
+  for (const removed of ['grapple', 'glider', 'explosive-leap', 'crow-wings', 'celestial-seize']) {
+    assert.ok(!TOOLS.includes(removed), `${removed} should not be in held-arrow TOOLS`);
+  }
+  assert.equal(TOOLS.length, 6);
+  assert.ok(MENU_ARTS.some((x) => x.id === 'grapple') && MENU_ARTS.some((x) => x.id === 'celestial-seize'));
   const b = createToolBelt({ desk: () => null, arts: () => true, artWait: () => 0, grappleWait: () => 0, gliding: () => false, wings: () => false });
-  for (let i = 0; i < TOOLS.length; i++) { const v = b.view(); assert.equal(v.tools.length, 10); assert.ok(v.name && v.says); b.step(1); }
+  for (let i = 0; i < TOOLS.length; i++) { const v = b.view(); assert.equal(v.tools.length, 6); assert.ok(v.name && v.says); b.step(1); }
 });

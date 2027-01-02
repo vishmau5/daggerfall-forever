@@ -4,6 +4,7 @@
 // enemies are hittable whenever the player visually reaches them. Also wires DFU's
 // `MeleeAttacks/MeleeAttackDetection` setting (0 = Classic centre check, >0 = Quality 5-point check).
 import { getInt } from '../systems/settings/settings.js';
+import { isTouchCombatActive, TOUCH_MELEE_LUNGE_M } from './touchCombat.js';
 
 export const FOE_RADIUS = 0.45;
 
@@ -68,9 +69,11 @@ export function capsuleRayDistance(eye, centre, height = 1.8, radius = FOE_RADIU
  * @returns {{ dist: number, inView: boolean, losClear: boolean }}
  */
 export function meleeSight(eye, centre, { height = 1.8, radius = FOE_RADIUS, inView = null, raycast = null, quality = meleeQuality() } = {}) {
+  const touchAssist = isTouchCombatActive();
   const h = Number.isFinite(height) && height > 0 ? height : 1.8;
-  const r = Number.isFinite(radius) && radius > 0 ? radius : FOE_RADIUS;
-  const dist = capsuleRayDistance(eye, centre, h, r);
+  const r = (Number.isFinite(radius) && radius > 0 ? radius : FOE_RADIUS) + (touchAssist ? 0.14 : 0);
+  const rawDist = capsuleRayDistance(eye, centre, h, r);
+  const dist = touchAssist ? Math.max(0, rawDist - TOUCH_MELEE_LUNGE_M * 0.5) : rawDist;
   const eyeArr = [eye[0], eye[1], eye[2]];
 
   const pointClear = (p) => {
@@ -86,7 +89,7 @@ export function meleeSight(eye, centre, { height = 1.8, radius = FOE_RADIUS, inV
   let seen = inView ? !!inView(c) : false;
   let clear = pointClear(c);
   if (seen && clear) return { dist, inView: true, losClear: true };
-  if (!quality) return { dist, inView: seen, losClear: clear };
+  if (!quality && !touchAssist) return { dist, inView: seen, losClear: clear };
 
   // Quality mode (MeleeAttackDetection > 0): test 4 additional body points (head, lower body, left/right flanks)
   const dx = c[0] - eye[0], dz = c[2] - eye[2];

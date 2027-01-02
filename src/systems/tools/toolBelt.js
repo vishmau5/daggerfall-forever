@@ -5,7 +5,7 @@ import { t } from '../textManager.js';
 import { appStorage } from '../appStorage.js';
 import * as L from '../dwemer/dwemerLaw.js';
 
-export const TOOLS = Object.freeze(['grapple', 'glider', 'explosive-leap', 'crow-wings', 'ultrahand', 'ascend', 'recall', 'fuse', 'autobuild', 'parts']);
+export const TOOLS = Object.freeze(['ultrahand', 'ascend', 'recall', 'fuse', 'autobuild', 'parts']);
 const NAMES = /** @type {Record<string, () => string>} */ ({
   'explosive-leap': () => t('dff.tool.leap', 'Explosive Leap'), 'crow-wings': () => t('dff.tool.wings', 'Crow Wings'),
   grapple: () => t('dff.tool.grapple', 'Grappling Hook'), glider: () => t('dff.tool.glider', 'Dwarven Glider'), parts: () => t('dff.tool.parts', 'Parts Bag'),

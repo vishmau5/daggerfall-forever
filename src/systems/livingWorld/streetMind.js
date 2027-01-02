@@ -122,6 +122,21 @@ export function createStreetMind(d) {
     }
     if (!wet && m.dry.size) m.dry.clear();
     d.radiant?.think(town, m, free, rows, (/** @type {any} */ r, /** @type {string} */ text, loud = false, secs = 3.6) => say(m, r, text, loud, secs));   // RADIANT MINDS (systems/radiant/radiantStreet.js)
+    d.immersion?.think(town, m, free, rows, (/** @type {any} */ r, /** @type {string} */ text, loud = false, secs = 3.6) => say(m, r, text, loud, secs));   // LIVING TOWN IMMERSION
+    if (d.atmosphere) {
+      let nearGuards = 0;
+      for (let i = 0; i < rows.length; i++) {
+        if (rows[i].res?.guard && near(rows[i]) < 14) nearGuards++;
+      }
+      d.atmosphere.update({
+        nowS: m.now,
+        crowdCount: rows.length,
+        nearGuards,
+        inTavern: !!d.inTavern?.(),
+        hour: (((town._now ?? 720) % 1440) / 60),
+        storm: wet,
+      });
+    }
   }
 
   /** livingTown.js asks, each frame, of each one on the street: where they would rather be, or null. */

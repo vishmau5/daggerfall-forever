@@ -4,6 +4,7 @@
 // Displays live regional political telemetry (Control, Shop Price, War/Embargoes, cause-and-effect
 // pills), 6 rich action cards, and 1-tap Quality / Audio / Haptics / Fullscreen controls.
 import { getAudioHapticsConfig, playGrandStrategyCue, setAudioHapticsConfig } from '../audio/grandStrategyAudio.js';
+import { getTargetFpsCap, setTargetFpsCap } from '../systems/framePacer.js';
 import { getCurrentGrandStrategyMods } from '../systems/politics/grandStrategyBridge.js';
 import { getGraphicsQualityPreset, GRAPHICS_QUALITY_PRESETS, setGraphicsQualityPreset } from '../systems/renderScale.js';
 import { t } from '../systems/textManager.js';
@@ -28,8 +29,8 @@ function ensureDeckStyles() {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
       padding-bottom: 8px; border-bottom: 1px solid rgba(206, 166, 86, 0.28);
     }
-    .dff-gs-deck-title { font-size: 15px; font-weight: 700; color: #fff1cf; letter-spacing: 0.03em; }
-    .dff-gs-deck-sub { font-size: 11px; color: #c7b590; }
+    .dff-gs-deck-title { font-size: clamp(14px, 3.6vw, 17px); font-weight: 700; color: #fff1cf; letter-spacing: 0.03em; }
+    .dff-gs-deck-sub { font-size: clamp(11px, 2.8vw, 12.5px); color: #c7b590; }
     .dff-gs-stats {
       display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
     }
@@ -69,9 +70,9 @@ function ensureDeckStyles() {
       padding-top: 8px; border-top: 1px solid rgba(206, 166, 86, 0.22);
     }
     .dff-gs-pill {
-      min-height: 36px; padding: 5px 10px; border-radius: 6px; cursor: pointer;
+      min-height: 48px; min-width: 48px; padding: 6px 12px; border-radius: 6px; cursor: pointer;
       border: 1px solid rgba(184, 147, 75, 0.45); background: #221c15; color: #e2d1b1;
-      font: 600 11.5px/1 sans-serif; touch-action: manipulation;
+      font: 600 clamp(11.5px, 3vw, 13px)/1.1 sans-serif; touch-action: manipulation;
     }
     .dff-gs-pill.active { background: #77561e; border-color: #e6c273; color: #fff; }
     @media (max-width: 520px) {
@@ -83,7 +84,6 @@ function ensureDeckStyles() {
 }
 
 const DECK_TILES = Object.freeze([
-  { act: 'gs:scenario', icon: '♛', name: 'Scenario & Mods', desc: 'House starts, 3E 405/417 & Rules' },
   { act: 'gs:domain', icon: '♜', name: 'Domain & Tech', desc: 'Holdings, Innovations & Relics' },
   { act: 'gs:replay', icon: '◷', name: 'Chronicle Replay', desc: 'Iliac Bay yearly map timelapse' },
   { act: 'gs:epilogue', icon: '✦', name: 'Campaign Epilogue', desc: 'Victory & Warp in the West' },
@@ -192,7 +192,14 @@ export function createGrandStrategyTownDeck() {
     btnFull.textContent = 'Fullscreen';
     btnFull.onclick = async (e) => { e.stopPropagation(); playGrandStrategyCue('waxSeal'); const on = await toggleFullscreen(); if (on) await lockLandscape(); };
 
-    quick.append(btnAudio, btnHap, btnFull);
+    const fpsCap = getTargetFpsCap();
+    const btnFps = document.createElement('button');
+    btnFps.type = 'button';
+    btnFps.className = `dff-gs-pill${fpsCap === 30 ? ' active' : ''}`;
+    btnFps.textContent = fpsCap === 30 ? 'Cap: 30 FPS (Cool)' : 'Cap: 60 FPS';
+    btnFps.onclick = (e) => { e.stopPropagation(); playGrandStrategyCue('waxSeal'); setTargetFpsCap(fpsCap === 30 ? 60 : 30); renderDeck(); };
+
+    quick.append(btnFps, btnAudio, btnHap, btnFull);
     deck.appendChild(quick);
   };
 

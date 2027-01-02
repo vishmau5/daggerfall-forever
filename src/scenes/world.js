@@ -174,7 +174,9 @@ import { troubleOf, troubledTrip } from '../systems/livingWorld/trouble.js';   /
 import { foeWord } from '../systems/livingWorld/lines.js';   // LW4: a foe's word for the town's talk and a mark
 import { berthOf, sailorAt, crewsAshore } from '../systems/livingWorld/portCrews.js';   // LW5: the Bay's sailors
 import { createLivingLanes } from './livingWorld/livingLanes.js';   // AUDIT WW F7: the lanes' books, made again when the world moves
-import { createArmyColours } from './armyColours.js'; import { bannerKeyOf } from './hallBanners.js'; import { createRoadBands, roadRecord } from './roadBandsHost.js'; import { partyLabel } from './livingWorld/livingRoads.js'; import { partyAt, membersAt } from '../systems/livingWorld/trips.js'; import { enemyArmorValues } from '../combat/enemyEquipment.js'; import { createSquadDesk } from '../systems/squad/squadDesk.js'; import { known as squadKnown } from '../systems/squad/squadLaw.js'; import { createGambitBrain } from '../systems/squad/gambitBrain.js'; import { createGambitDesk, keep as keepGambits, leaderKey, marching, planOfRank, profileOf as gambitsOf, rankWord, RANKS as GAMBIT_RANKS } from '../systems/squad/gambitDesk.js'; import { createTacticsHud } from '../ui/tacticsHud.js'; import { foeTargetRecord as targetedFoe } from '../ui/hud/hudFoeTarget.js'; import { fx as kitFx } from '../combat/bunnyfall/kits/kitCore.js'; import { createStreetMind, touchWords } from '../systems/livingWorld/streetMind.js'; import { takeFarPress, farPressing, setMysticStreet } from '../combat/mysticReach.js';   // THE ROADS, THE SQUAD, THE STREET'S MIND (Daggerfall Ultimate)
+import { createArmyColours } from './armyColours.js'; import { bannerKeyOf } from './hallBanners.js'; import { createRoadBands, roadRecord } from './roadBandsHost.js'; import { partyLabel } from './livingWorld/livingRoads.js'; import { partyAt, membersAt } from '../systems/livingWorld/trips.js'; import { enemyArmorValues } from '../combat/enemyEquipment.js'; import { createSquadDesk } from '../systems/squad/squadDesk.js'; import { known as squadKnown } from '../systems/squad/squadLaw.js'; import { createGambitBrain } from '../systems/squad/gambitBrain.js'; import { createGambitDesk, keep as keepGambits, leaderKey, marching, planOfRank, profileOf as gambitsOf, rankWord, RANKS as GAMBIT_RANKS } from '../systems/squad/gambitDesk.js'; import { createTacticsHud } from '../ui/tacticsHud.js'; import { foeTargetRecord as targetedFoe } from '../ui/hud/hudFoeTarget.js'; import { fx as kitFx } from '../combat/bunnyfall/kits/kitCore.js'; import { createStreetMind, touchWords } from '../systems/livingWorld/streetMind.js';
+import { createTownImmersion } from '../systems/livingWorld/townImmersion.js';
+import { createTownAtmosphereAudio } from '../audio/townAtmosphereAudio.js'; import { takeFarPress, farPressing, setMysticStreet } from '../combat/mysticReach.js';   // THE ROADS, THE SQUAD, THE STREET'S MIND (Daggerfall Ultimate)
 import { createLivingRoads } from './livingWorld/livingRoads.js';   // LW3: the parties on the road near the player
 import { createRoadTeams } from '../world/road/roadTeams.js';   // LW10: their horses and wagons
 import { createCaravanHost, travellerOf, tripOfId } from './caravanHost.js';   // LW11: the caravan's door
@@ -27373,8 +27375,30 @@ export async function bootWorld(canvas, renderer, params, status) {
     crimes: () => { const c = playerEntity.crimeCommitted || 0; if (c && c !== _rdCrime) _rdCrimes++; _rdCrime = c; return _rdCrimes; },
     topics: (town) => radiantTopics({ place: town.o.town?.name ?? '', weather: String(weather ?? ''), hour: (skyMinutes() % 1440) / 60, player: String(playerEntity.name ?? '').split(' ')[0], level: effectiveLevel(playerEntity), liked: townPolitics?.standing?.(_rdKey(town)) ?? 0, lord: (() => { const q = town.o.town; return q ? townPolitics?.rulerName?.(`${q.px},${q.py}`) ?? '' : ''; })(), made: kitHost?.chatter() ?? [] }),
   }) : null;
+  const townAtmosphere = citySolo || privateHost ? createTownAtmosphereAudio() : null;
+  const townImmersion = citySolo || privateHost ? createTownImmersion({
+    grandStrategy: (town) => { const r = town.o.town?.region; return r != null ? townPolitics?.grandStrategy?.(r) ?? null : null; },
+    playerProfile: () => {
+      const ov = String(playerEntity.racialOverride || '').toLowerCase();
+      const art = (playerEntity.items ?? []).find((/** @type {any} */ it) => it && (it.isArtifact || it.esArtifact) && it.equipSlot != null);
+      return {
+        dread: townPolitics?.grandStrategy?.(playerRegion ?? 17)?.rulerDread ?? 0,
+        armed: walkMode && !weaponRig.playerWeapon.sheathed,
+        artifactName: art ? itemLongName(art) : null,
+        isVampire: ov.includes('vamp'),
+        isLich: ov.includes('lich'),
+        isWerewolf: ov.includes('were') || ov.includes('lycan'),
+        inTavern: (modes?.mode ?? 'exterior') === 'interior',
+      };
+    },
+    hour: () => (skyMinutes() % 1440) / 60,
+    weather: () => weather,
+  }) : null;
   streetMind = citySolo || privateHost ? createStreetMind({
     radiant: radiantStreet,
+    immersion: townImmersion,
+    atmosphere: townAtmosphere,
+    inTavern: () => (modes?.mode ?? 'exterior') === 'interior',
     on: () => getPref('streetMind') !== false && ownWorld(), weather: () => weather, armed: () => walkMode && !weaponRig.playerWeapon.sheathed, yaw: () => cam.yaw, title: () => String(playerEntity.name || t('dff.mind.friend', 'friend')).split(' ')[0], won: () => _fellMine,
     bodies: (town) => exteriorFoes.foes.concat(cityGuards.guards).filter((f) => f.dead && f.corpse && !f.essential && (f.townsfolk || f.livingFrom)).map((f) => { const p = livingLocalOf(town, f.ai.feet); return p ? [p[0], p[2], f.entity?.name ?? ''] : null; }).filter(Boolean),
     fighters: () => townFight.allies(),

@@ -11,6 +11,8 @@
 
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhancedStyle.js';
 import { armDrawWatchdog, disarmDraw } from '../drawWatchdog.js';
+import { getGameRules, getGrandStrategyData } from '../../systems/politics/grandStrategyData.js';
+import { openScenarioSelector } from '../scenarioSelectorModal.js';
 
 export const START_FACE_ID = 'enhanced-start-choice';
 /** The face leaves when its draws stop (the leveling face's 400 ms). */
@@ -81,7 +83,24 @@ function buildFace(doc, owner) {
   const pick = el(doc, 'button', 'stc-pick', words.pick);
   pick.type = 'button';
   pick.onclick = () => owner.pickIndex(owner.cursor);
-  side.append(detail.title, detail.where, detail.body, pick);
+
+  const ck3Label = () => {
+    const r = getGameRules();
+    const fac = getGrandStrategyData().factions.find((f) => f.id === r.startFaction);
+    return `CK3 Scenario: ${fac?.name ?? r.startFaction} (${r.bookmark})`;
+  };
+  const ck3Btn = el(doc, 'button', 'stc-pick', ck3Label());
+  ck3Btn.type = 'button';
+  ck3Btn.style.marginTop = '8px';
+  ck3Btn.style.opacity = '0.92';
+  ck3Btn.onclick = () => {
+    openScenarioSelector({
+      onStart: () => { ck3Btn.textContent = ck3Label(); },
+      onCancel: () => { ck3Btn.textContent = ck3Label(); },
+    });
+  };
+
+  side.append(detail.title, detail.where, detail.body, pick, ck3Btn);
   grid.append(list, side);
   card.append(
     el(doc, 'div', 'lvl-eyebrow', words.eyebrow),

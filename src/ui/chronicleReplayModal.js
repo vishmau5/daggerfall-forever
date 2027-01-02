@@ -48,8 +48,8 @@ function ensureStyles() {
     }
     .dff-replay-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .dff-replay-btn {
-      min-height: 44px; min-width: 72px; padding: 8px 12px; border-radius: 6px; cursor: pointer;
-      border: 1px solid #b8934b; background: #2a2218; color: #f6ead2; font: 600 13px/1.2 Georgia, serif;
+      min-height: 48px; min-width: 72px; padding: 8px 12px; border-radius: 6px; cursor: pointer;
+      border: 1px solid #b8934b; background: #2a2218; color: #f6ead2; font: 600 clamp(12.5px, 3.2vw, 14px)/1.2 Georgia, serif;
       touch-action: manipulation;
     }
     .dff-replay-btn.primary { background: #7b5a21; color: #fff; }

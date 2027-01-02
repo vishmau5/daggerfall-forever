@@ -53,8 +53,8 @@ function ensureStyles() {
     .dff-scen-head h2 { margin: 0; font-size: clamp(17px, 4vw, 22px); color: #fff4db; }
     .dff-scen-bookmarks { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; background: #1a1612; border-bottom: 1px solid rgba(184, 147, 75, 0.25); }
     .dff-scen-tab {
-      min-height: 44px; padding: 8px 14px; border-radius: 6px; cursor: pointer;
-      border: 1px solid #6b5630; background: #262019; color: #e2d3b5; font: 600 13px/1.2 Georgia, serif;
+      min-height: 48px; min-width: 48px; padding: 8px 14px; border-radius: 6px; cursor: pointer;
+      border: 1px solid #6b5630; background: #262019; color: #e2d3b5; font: 600 clamp(12.5px, 3.2vw, 14px)/1.2 Georgia, serif;
       touch-action: manipulation;
     }
     .dff-scen-tab.active { background: #745520; border-color: #d6b164; color: #fff; }
@@ -92,8 +92,8 @@ function ensureStyles() {
       padding: 10px 16px; border-top: 1px solid rgba(184, 147, 75, 0.35); background: #1f1a14;
     }
     .dff-scen-btn {
-      min-height: 44px; min-width: 110px; padding: 9px 15px; border-radius: 6px; cursor: pointer;
-      border: 1px solid #b8934b; background: #2c241a; color: #f6ead2; font: 600 13px/1.2 Georgia, serif;
+      min-height: 48px; min-width: 110px; padding: 10px 15px; border-radius: 6px; cursor: pointer;
+      border: 1px solid #b8934b; background: #2c241a; color: #f6ead2; font: 600 clamp(12.5px, 3.2vw, 14px)/1.2 Georgia, serif;
       touch-action: manipulation;
     }
     .dff-scen-btn.primary { background: #7e5c21; color: #fff; }

@@ -110,6 +110,7 @@ export function togglePerfHud(forceState = null) {
   };
 
   const paint = () => {
+    if (typeof document !== 'undefined' && document.hidden) return;
     const s = _sharedSampler.snapshot();
     const dpr = effectiveDevicePixelRatio();
     const heap = s.heapMb != null ? `${s.heapMb} MB` : 'n/a';

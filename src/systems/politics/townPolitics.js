@@ -1531,12 +1531,76 @@ export function createTownPolitics(o) {
     const mineHere = land.keys.filter(mine).length, wildHere = land.keys.filter(isWild).length, others = [...new Set([...myTowns().map((x) => /** @type {any} */ (place(x)).region), o.region()])].filter((x) => x !== r);
     side.push({ type: 'text', lines: [t('dff.town.mapCount', 'You hold {n} of {all} places here. {w} are lawless.', { n: mineHere, all: land.keys.length, w: wildHere })] });
     if (others.length) side.push({ type: 'acts', items: others.slice(0, 5).map((x) => ({ label: o.regionName(x), act: () => { seenRegion = x === o.region() ? null : x; } })) });
+    const gsMods = realm.grandStrategyMods(r);
+    const gsState = realm.state;
+    const capKey = crown.seat(r);
+    const dayNow = S().day;
+    const regionWars = S().wars
+      .map((w) => ({ w, a: place(w.a), b: place(w.b), foe: mine(w.b) }))
+      .filter((x) => x.a?.region === r && x.b)
+      .map((x) => {
+        const span = Math.max(1, x.w.kw ? 5 : L.MARCH_DAYS);
+        const left = Math.max(0, x.w.day - dayNow);
+        const progress = Math.max(0.08, Math.min(0.95, 1 - left / span));
+        return {
+          a: [x.a?.px, x.a?.py],
+          b: [x.b?.px, x.b?.py],
+          foe: x.foe,
+          men: (x.w.n || 0) + L.total(x.w.h),
+          progress,
+          daysLeft: left,
+        };
+      });
+    const besiegedKeys = new Set(S().wars.filter((w) => w.day <= dayNow + 1).map((w) => w.b));
+    if (gsState?.sieges) {
+      for (const sg of Object.values(gsState.sieges)) {
+        if (sg && sg.region === r && sg.active !== false && capKey) besiegedKeys.add(capKey);
+      }
+    }
+    // Build lightweight regional trade routes between top cities/towns (up to 6 links)
+    const hubs = land.holds
+      .map((/** @type {any} */ p, /** @type {number} */ i) => ({ k: land.keys[i], x: p.px, y: p.py, type: p.type }))
+      .filter((h) => !isWild(h.k) && h.type <= 1)
+      .slice(0, 7);
+    const routes = /** @type {Array<{ a: [number, number], b: [number, number], embargoed: boolean }>} */ ([]);
+    for (let i = 0; i < hubs.length - 1 && routes.length < 6; i++) {
+      let bestJ = -1, bestD = Infinity;
+      for (let j = i + 1; j < hubs.length; j++) {
+        const dist = Math.hypot(hubs[j].x - hubs[i].x, hubs[j].y - hubs[i].y);
+        if (dist < bestD) { bestD = dist; bestJ = j; }
+      }
+      if (bestJ >= 0) {
+        routes.push({
+          a: [hubs[i].x, hubs[i].y],
+          b: [hubs[bestJ].x, hubs[bestJ].y],
+          embargoed: gsMods.embargoCount > 0,
+        });
+      }
+    }
+    const regionArmies = [];
+    if (gsState?.armies) {
+      for (const army of Object.values(gsState.armies)) {
+        if (!army || army.strength <= 0) continue;
+        if (army.region === r || army.targetRegion === r) {
+          const anchor = capKey ? place(capKey) : land.holds[0];
+          if (anchor) {
+            regionArmies.push({
+              x: anchor.px,
+              y: anchor.py,
+              men: Math.round(army.strength),
+              foe: !!army.hostileToPlayer,
+              name: army.name || '',
+            });
+          }
+        }
+      }
+    }
     return { type: 'map', picked: k, side, modes: [['realm', t('dff.town.mdRealm', 'Realms')], ['like', t('dff.town.mdLike', 'Opinion')], ['men', t('dff.town.mdMen', 'Soldiers')]].map(([id, label]) => ({ id, label, on: mode === id, act: () => { mode = id; } })),
       legend: mode === 'realm' ? [['mine', t('dff.town.sMine', 'yours')], ['vassal', t('dff.town.lgVassal', 'vassal')], ['ally', t('dff.town.sAlly', 'ally')], ['enemy', t('dff.town.sEnemy', 'enemy')], ['wild', t('dff.town.lgWild', 'lawless')]].map(([id, label]) => ({ label, ink: /** @type {any} */ (R.LAND_INK)[id] }))
         : mode === 'like' ? [{ label: t('dff.town.lgHate', 'hates you'), ink: R.likeInk(-60) }, { label: t('dff.town.lgLove', 'likes you'), ink: R.likeInk(60) }] : [{ label: t('dff.town.lgFew', 'few'), ink: R.mightInk(0) }, { label: t('dff.town.lgMany', 'many'), ink: R.mightInk(1) }],
-      data: { sig: `${r}|${mode}|${landSig()}`, region: r, cells: land.cells, look, holds: land.holds.map((/** @type {any} */ p, /** @type {number} */ i) => ({ k: land.keys[i], x: p.px, y: p.py, type: p.type, name: p.name, wild: isWild(land.keys[i]) })),
+      data: { sig: `${r}|${mode}|${landSig()}`, region: r, regionName: o.regionName(r), control: gsMods.control, atWar: gsMods.atWar || regionWars.length > 0, embargoes: gsMods.embargoCount, cells: land.cells, look, holds: land.holds.map((/** @type {any} */ p, /** @type {number} */ i) => ({ k: land.keys[i], x: p.px, y: p.py, type: p.type, name: p.name, wild: isWild(land.keys[i]), men: men(land.keys[i]), mine: mine(land.keys[i]), capital: land.keys[i] === capKey, besieged: besiegedKeys.has(land.keys[i]) })),
         names: R.realmNames(land.cells, look).map((n) => ({ ...n, name: realmName(n.realm) })).filter((n) => n.name), me: here ? [here.px, here.py] : null,
-        wars: S().wars.map((w) => ({ a: place(w.a), b: place(w.b), foe: mine(w.b) })).filter((w) => w.a?.region === r && w.b).map((w) => ({ a: [w.a?.px, w.a?.py], b: [w.b?.px, w.b?.py], foe: w.foe })) } };
+        wars: regionWars, routes, armies: regionArmies } };
   }
   const heard = (/** @type {number} */ day) => { const n = S().news; return n.length ? [...n].reverse().map((x) => `${day - x.d <= 0 ? t('dff.town.todayCap', 'Today') : t('dff.town.ago', '{d} days ago', { d: day - x.d })}: ${x.text}`) : [t('dff.town.noNews', 'Nothing yet. Elections, wars and treaties are written here.')]; };
   const window_ = {
@@ -1763,6 +1827,11 @@ export function createTownPolitics(o) {
     },
     /** What the counters here ask, against Daggerfall's price. */
     prices: () => (o.on() && at && place(at) ? L.priceFactor(laws(at), rep(at)) * getTownSupplyPriceFactor(at) * (annals?.price(at) ?? 1) * realm.grandStrategyMods(place(at).region).shopPriceMult : 1),
+    grandStrategy: (/** @type {number} */ r) => {
+      const m = realm.grandStrategyMods(r);
+      const st = realm.state;
+      return { ...m, numidiumStage: st?.numidium?.stage ?? 0, guildFeud: m.shopPriceMult >= 1.15 };
+    },
     /** What a settlement is to the player, for the maps: 'mine', 'ally', 'enemy', 'hostile', 'neutral'; null for no settlement. */
     stance: (/** @type {number} */ px, /** @type {number} */ py) => { const k = `${px},${py}`; return o.on() && place(k) ? (isWild(k) ? 'wild' : dip.stance(k)) : null; },
     words: () => ({ ...dip.words(), wild: t('dff.town.lgWild', 'lawless') }),

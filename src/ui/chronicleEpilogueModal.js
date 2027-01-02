@@ -47,9 +47,9 @@ function ensureStyles() {
       display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 16px;
     }
     .dff-epilogue-btn {
-      min-height: 44px; min-width: 120px; padding: 10px 16px;
+      min-height: 48px; min-width: 120px; padding: 10px 16px;
       border: 1px solid #c39e54; border-radius: 6px; cursor: pointer;
-      background: #2b2319; color: #f7ead0; font: 600 14px/1.2 Georgia, serif;
+      background: #2b2319; color: #f7ead0; font: 600 clamp(13px, 3.4vw, 15px)/1.2 Georgia, serif;
       touch-action: manipulation;
     }
     .dff-epilogue-btn.primary { background: #7f5d22; color: #fff8e8; }

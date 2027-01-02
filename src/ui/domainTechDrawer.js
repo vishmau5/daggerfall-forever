@@ -34,7 +34,7 @@ function ensureStyles() {
     }
     .dff-dom-drawer {
       width: min(760px, 100%); max-height: min(88dvh, 700px);
-      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
       background: #17130f; border: 2px solid #b8934b; border-radius: 12px 12px 8px 8px;
       color: #f0e4cd; font-family: Georgia, 'Times New Roman', serif;
       padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box;
@@ -42,8 +42,8 @@ function ensureStyles() {
     .dff-dom-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     .dff-dom-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
     .dff-dom-btn {
-      min-height: 44px; padding: 8px 12px; border-radius: 6px; cursor: pointer;
-      border: 1px solid #8a6c34; background: #292118; color: #f4e6ca; font: 600 13px/1.2 Georgia, serif;
+      min-height: 48px; min-width: 48px; padding: 8px 12px; border-radius: 6px; cursor: pointer;
+      border: 1px solid #8a6c34; background: #292118; color: #f4e6ca; font: 600 clamp(12.5px, 3.2vw, 14px)/1.2 Georgia, serif;
       touch-action: manipulation;
     }
     .dff-dom-btn.active, .dff-dom-btn.primary { background: #7b5a21; border-color: #dfbc72; color: #fff; }

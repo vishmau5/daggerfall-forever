@@ -33,6 +33,7 @@ import { exitNearest } from './places.js';
 import { MOBILE_TYPES } from '../../characters/mobile/mobileTypes.js';
 import { GUILDS } from '../guild/guilds.js';
 import { ORDERS } from '../guild/guildVariants.js';
+import { weatherBand, shouldShelterInWeather, weatherShelterSpot } from './weatherReaction.js';
 
 /** The living day turns at 04:00 (minutes after midnight). */
 export const DAY_START_MIN = 240;
@@ -664,6 +665,7 @@ export function dayPlan(
     browse = [],
     autonomy = null,
     patrol = null,
+    weather = null,
   },
 ) {
   const D0 = day * DAY_MIN + DAY_START_MIN,
@@ -699,11 +701,24 @@ export function dayPlan(
   const walkOut = shift === 3 ? morningWalk(res, places, day + 1, watchSize, mpm) : null;
   /** @type {{ kind: string, at: Spot|null, from: number, dur: number, until?: number, slack?: number, mark?: { duty?: boolean, pair?: 0|1|null } }[]} */
   const intents = [];
+  // WEATHER-REACT: civilians shift outdoor leisure indoors (tavern/temple/home) in rain/snow/storms,
+  // and retreat earlier from evening squares in thick fog — without disturbing the base RNG stream.
+  const wBand = weatherBand(weather);
+  const wShelter = shouldShelterInWeather(res, wBand, false) ? weatherShelterSpot(res, fav, home) : null;
   // LW-SPREAD: whatever takes them to the square takes them to their own point of it (squareOf) - the watch's beat aside,
   // its stops a patrol's pair's
   const I = (kind, at, from, dur, until = undefined, slack = undefined, mark = undefined) => {
-    if (at)
-      intents.push({ kind, at: at.kind === 'square' && !mark?.duty ? fav.square : at, from, dur, until, slack, mark });
+    if (!at) return;
+    if (wShelter && !mark?.duty && (kind === 'social' || kind === 'market' || kind === 'stall' || kind === 'beg')) {
+      intents.push({ kind: wShelter.kind, at: wShelter.spot, from, dur, until, slack, mark });
+      return;
+    }
+    if (wBand === 'fog' && !mark?.duty && (kind === 'social' || kind === 'market') && from >= h(17)) {
+      const fogIndoor = fav.tavern ?? home;
+      intents.push({ kind: fogIndoor === fav.tavern ? 'tavern' : 'home', at: fogIndoor, from, dur, until, slack, mark });
+      return;
+    }
+    intents.push({ kind, at: at.kind === 'square' && !mark?.duty ? fav.square : at, from, dur, until, slack, mark });
   };
   /** A stroll: two short stops at two of the town's spots - out among people, seen walking. */
   const stroll = (from) => {

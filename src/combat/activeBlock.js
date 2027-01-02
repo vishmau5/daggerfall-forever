@@ -41,6 +41,7 @@ import { guardMet } from './airCombat.js';   // AIR COMBAT: a blow met in the ai
 import { fusedGuard } from '../systems/dwemer/dwemerFuse.js';   // DWEMER: what is fused to the shield
 import { playerDoor } from '../systems/playerDoor.js';
 import * as PO from './posture.js';   // POSTURE: the guard as a duel of two bars, in a world of the player's own
+import { effectiveParryWindow } from './touchCombat.js';
 
 registerModernMouseReader(() => getPref('modernMouseCombat') === true);
 
@@ -314,7 +315,7 @@ export function stepActiveBlock(dt, {
         _state.active = true;
         _state.blockElapsed = 0;
         _state.parriedThisBlock = false;
-        _state.parryRemaining = posture ? PO.deflectWindow() : _state.parryRearmCooldown <= 0 ? profile.parryWindow : 0;
+        _state.parryRemaining = posture ? PO.deflectWindow() : _state.parryRearmCooldown <= 0 ? effectiveParryWindow(profile.parryWindow) : 0;
         if (!posture && !cs && entity && typeof entity.fatigue === 'number') {
           const raiseCost = portStamina() ? Math.max(1, Math.round(entityMaxFatigue(entity) * 0.005)) : Math.max(1, Math.round(entityMaxFatigue(entity) * 0.02));   // KIT105: raising the guard costs half
           entity.fatigue = Math.max(0, entity.fatigue - raiseCost);
