@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,Opinión del gobernante: {n}
 politics.map.hoverDread,Temor del gobernante: {n}/100
 politics.map.hoverRising,Revuelta de facción activa ({n}% poder)
 politics.map.hoverFaction,Fuerza de facción: {n}%
+features.dffKenshiNpcs.title,Supervivencia dura y heridas en extremidades
+features.dffKenshiNpcs.note,"Los combatientes caen inconscientes antes de morir, sufren heridas en extremidades que ralentizan las piernas o debilitan los brazos durante días, rescatan y llevan aliados heridos a sanadores, chocan de forma autónoma entre facciones, se fortalecen combatiendo y pueden ser reclutados en tu escuadrón si están derrotados o desesperados."
+townfight.ko,{name} cae inconsciente.

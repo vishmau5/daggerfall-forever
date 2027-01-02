@@ -10,6 +10,14 @@ import { MOVE_RECORDS, MOVE_FLIPS, PERSON_MOVE_FPS } from '../characters/mobile/
 import { standFrameOf } from '../characters/residentWalker.js';
 import { recordWound } from './livingWorld/streetGrudges.js';
 import { resolveBloodFeud } from './livingWorld/dfNpcMind.js';
+import {
+  isKenshiNpcsOn,
+  combatBonusOf,
+  applyLimbInjury,
+  knockdownNpc,
+  recordSkillUse,
+  resolvePostFightOutcome,
+} from './livingWorld/kenshiNpcs.js';
 
 /** Bard, Burglar, Rogue, Acrobat, Thief: whose fists and wind they fight with (their kit and their picture are left out). */
 export const TOWN_FIGHTERS = Object.freeze([134, 135, 136, 137, 138]);
@@ -123,6 +131,12 @@ export function createTownFight({ stand, take, remove, foes, killed, say, player
       f.entity.suppressInfighting = true;   // their quarrel is with the player alone
       f.entity.maxHealth = f.entity.health = townFighterHealth(level, rand);
       f.entity.damageScale = (f.entity.damageScale > 0 ? f.entity.damageScale : 1) * 0.6;
+      if (isKenshiNpcsOn() && living?.res?.id != null) {
+        const kb = combatBonusOf(String(living.res.id), 'player');
+        f.entity.maxHealth += kb.hpBonus;
+        f.entity.health = f.entity.maxHealth;
+        f.entity.damageScale *= kb.damageMult;
+      }
       f.essential = essentialOn();
       if (f.essential) lastBreath(f.entity);   // ESSENTIAL: beaten, never killed
       f.ai.isHostile = true;
@@ -167,14 +181,40 @@ export function createTownFight({ stand, take, remove, foes, killed, say, player
       const { f, living } = entry;
       const curHp = Number(f.entity?.health ?? 0);
       if (curHp < entry.lastHealth) {
+        const hitDmg = entry.lastHealth - curHp;
         entry.lastHealth = curHp;
-        if (!entry.woundRecorded && living?.res?.id != null) {
-          entry.woundRecorded = true;
-          recordWound(String(living.res.id), { name: f.entity?.name || living.res.name || 'Townsperson', weapon: weaponName(), day: dayNow() });
+        if (living?.res?.id != null) {
+          const rid = String(living.res.id);
+          if (!entry.woundRecorded) {
+            entry.woundRecorded = true;
+            recordWound(rid, { name: f.entity?.name || living.res.name || 'Townsperson', weapon: weaponName(), day: dayNow() });
+          }
+          if (isKenshiNpcsOn()) {
+            applyLimbInjury(rid, { severity: Math.max(12, Math.round(hitDmg * 2.2)), name: f.entity?.name || living.res.name, role: living.res.guard ? 'guard' : 'townsfolk', day: dayNow() });
+            recordSkillUse(rid, 'melee', 2);
+          }
         }
       }
       const here = pool.includes(f);
-      const beaten = f.essential && !f.dead && f.entity.health <= 1;
+      const kenshiKnockdown = isKenshiNpcsOn() && !f.dead && !f.essential && f.entity.health <= 1 && living?.res?.id != null;
+      if (kenshiKnockdown) {
+        const st = knockdownNpc(String(living.res.id), {
+          name: f.entity.name,
+          role: living.res.guard ? 'guard' : 'townsfolk',
+          faction: living.res.guard ? 'guards' : 'townsfolk',
+          essential: !!f.essential,
+          damage: 25,
+          attackerId: 'player',
+          attackerName: 'Player',
+          day: dayNow(),
+        });
+        resolvePostFightOutcome({ id: 'player', faction: 'player' }, { id: String(living.res.id), name: f.entity.name, faction: living.res.guard ? 'guards' : 'townsfolk' }, dayNow());
+        if (st?.conscious === 'unconscious') {
+          say(t('townfight.ko', '{name} collapses unconscious.', { name: f.entity.name }));
+          if (here) remove(f);
+        }
+      }
+      const beaten = (f.essential && !f.dead && f.entity.health <= 1) || kenshiKnockdown;
       if (beaten) { say(f.townAlly ? t('townfight.down', '{name} is down, and crawls to safety.', { name: f.entity.name }) : t('townfight.yield', '{name} yields. You cannot kill them.', { name: f.entity.name })); if (here) remove(f); }
       if (here && !f.dead && !beaten && f.townAlly) {
         standing[i].calm = trouble(f) ? 0 : standing[i].calm + 1;

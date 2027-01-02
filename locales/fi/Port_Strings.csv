@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,Hallitsijan mielipide: {n}
 politics.map.hoverDread,Hallitsijan kauhu: {n}/100
 politics.map.hoverRising,Ryhmittymän kapina käynnissä ({n}% voima)
 politics.map.hoverFaction,Ryhmittymän voima: {n}%
+features.dffKenshiNpcs.title,Karu selviytyminen ja raajavammat
+features.dffKenshiNpcs.note,"Taistelijat menettävät tajuntansa ennen kuolemaa, saavat jalkoja hidastavia tai käsiä heikentäviä raajavammoja päiviksi, pelastavat ja kantavat haavoittuneita liittolaisia parantajille, käyvät itsenäisiä ryhmittymien yhteenottoja, vahvistuvat taistelussa ja ovat värvättävissä ryhmääsi lyötyinä tai epätoivoisina."
+townfight.ko,{name} lyyhistyy tajuttomana.

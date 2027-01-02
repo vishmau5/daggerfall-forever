@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,Hükümdar Görüşü: {n}
 politics.map.hoverDread,Hükümdar Dehşeti: {n}/100
 politics.map.hoverRising,Hizip İsyanı Sürüyor (%{n} güç)
 politics.map.hoverFaction,Hizip Gücü: %{n}
+features.dffKenshiNpcs.title,Zorlu Hayatta Kalma ve Uzuv Yaraları
+features.dffKenshiNpcs.note,"Savaşçılar ölmeden önce bayılır, günlerce bacakları yavaşlatan veya kolları zayıflatan uzuv yaraları alır, yaralı müttefikleri şifacılara taşır, gruplar arasında özerk çatışmalara girer, dövüşerek güçlenir ve yenildiklerinde ya da çaresiz kaldıklarında birliğine katılabilirler."
+townfight.ko,{name} bilincini kaybedip yere yığılır.

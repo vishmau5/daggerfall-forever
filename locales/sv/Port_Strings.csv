@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,Härskarens åsikt: {n}
 politics.map.hoverDread,Härskarens skräck: {n}/100
 politics.map.hoverRising,Fraktionsuppror pågår ({n}% styrka)
 politics.map.hoverFaction,Fraktionsstyrka: {n}%
+features.dffKenshiNpcs.title,Hård överlevnad och lemskador
+features.dffKenshiNpcs.note,"Kämpar faller medvetslösa innan de dör, får lemskador som saktar ner ben eller försvagar armar i flera dagar, räddar och bär sårade allierade till helare, kämpar självständigt mellan fraktioner, blir starkare av strid och kan rekryteras till din trupp när de är besegrade eller desperata."
+townfight.ko,{name} faller medvetslös ihop.

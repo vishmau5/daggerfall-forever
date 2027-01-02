@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,Opinião do governante: {n}
 politics.map.hoverDread,Pavor do governante: {n}/100
 politics.map.hoverRising,Revolta de facção ativa ({n}% poder)
 politics.map.hoverFaction,Força da facção: {n}%
+features.dffKenshiNpcs.title,Sobrevivência dura e ferimentos nos membros
+features.dffKenshiNpcs.note,"Lutadores caem inconscientes antes de morrer, sofrem ferimentos nos membros que atrasam as pernas ou enfraquecem os braços por dias, resgatam e carregam aliados feridos até curandeiros, entram em confrontos autônomos entre facções, ficam mais fortes lutando e podem ser recrutados para seu esquadrão quando derrotados ou desesperados."
+townfight.ko,{name} desaba inconsciente.

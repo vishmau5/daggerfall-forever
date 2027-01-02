@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,Meinung des Herrschers: {n}
 politics.map.hoverDread,Schrecken des Herrschers: {n}/100
 politics.map.hoverRising,Fraktionsaufstand aktiv ({n}% Stärke)
 politics.map.hoverFaction,Fraktionsstärke: {n}%
+features.dffKenshiNpcs.title,Hartes Überleben & Gliedmaßenwunden
+features.dffKenshiNpcs.note,"Kämpfer fallen vor dem Tod bewusstlos zu Boden, erleiden tagelange Gliedmaßenverletzungen an Beinen oder Armen, retten und tragen verwundete Verbündete zu Heilern, fechten eigenständige Fraktionskämpfe aus, werden durch Kämpfe stärker und lassen sich besiegt oder verzweifelt für deinen Trupp anwerben."
+townfight.ko,{name} bricht bewusstlos zusammen.

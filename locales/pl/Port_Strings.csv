@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,Opinia władcy: {n}
 politics.map.hoverDread,Groza władcy: {n}/100
 politics.map.hoverRising,Trwa bunt frakcji ({n}% siły)
 politics.map.hoverFaction,Siła frakcji: {n}%
+features.dffKenshiNpcs.title,Surowe przetrwanie i rany kończyn
+features.dffKenshiNpcs.note,"Wojownicy tracą przytomność przed śmiercią, odnoszą wielodniowe rany nóg spowalniające chód lub rąk osłabiające ciosy, ratują i niosą rannych sojuszników do uzdrowicieli, toczą samodzielne starcia frakcji, wzmacniają się w walce i mogą zostać zwerbowani do oddziału, gdy są pokonani lub zdesperowani."
+townfight.ko,{name} pada nieprzytomny.

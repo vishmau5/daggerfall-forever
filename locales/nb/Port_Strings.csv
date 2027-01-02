@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,Herskerens mening: {n}
 politics.map.hoverDread,Herskerens frykt: {n}/100
 politics.map.hoverRising,Fraksjonsopprør pågår ({n}% styrke)
 politics.map.hoverFaction,Fraksjonsstyrke: {n}%
+features.dffKenshiNpcs.title,Tøff overlevelse og lemmeskader
+features.dffKenshiNpcs.note,"Krigere faller bevisstløse før de dør, får lemmeskader som bremser ben eller svekker armer i flere dager, redder og bærer sårede allierte til helbredere, kjemper selvstendig mellom fraksjoner, blir sterkere av kamp og kan rekrutteres til troppen din når de er beseiret eller desperate."
+townfight.ko,{name} faller bevisstløs om.

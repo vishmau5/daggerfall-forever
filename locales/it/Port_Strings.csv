@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,Opinione del sovrano: {n}
 politics.map.hoverDread,Terrore del sovrano: {n}/100
 politics.map.hoverRising,Rivolta di fazione attiva ({n}% forza)
 politics.map.hoverFaction,Forza della fazione: {n}%
+features.dffKenshiNpcs.title,Sopravvivenza dura e ferite agli arti
+features.dffKenshiNpcs.note,"I combattenti cadono privi di sensi prima di morire, subiscono ferite agli arti che rallentano le gambe o indeboliscono le braccia per giorni, salvano e portano gli alleati feriti dai guaritori, si scontrano autonomamente tra fazioni, diventano più forti combattendo e possono essere reclutati nella tua squadra se sconfitti o disperati."
+townfight.ko,{name} crolla privo di sensi.

@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,Mening van heerser: {n}
 politics.map.hoverDread,Angst van heerser: {n}/100
 politics.map.hoverRising,Factie-opstand actief ({n}% kracht)
 politics.map.hoverFaction,Factiesterkte: {n}%
+features.dffKenshiNpcs.title,Harde overleving en ledemaatwonden
+features.dffKenshiNpcs.note,"Vechters raken bewusteloos voor ze sterven, lopen dagenlange ledemaatwonden op die benen vertragen of armen verzwakken, redden en dragen gewonde bondgenoten naar genezers, voeren zelfstandig factiegevechten, worden sterker door strijd en kunnen verslagen of wanhopig bij je groep worden gerekruteerd."
+townfight.ko,{name} zakt bewusteloos ineen.

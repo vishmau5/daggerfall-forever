@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,領主の好感度：{n}
 politics.map.hoverDread,領主の恐怖：{n}/100
 politics.map.hoverRising,派閥の反乱が発生中（勢力 {n}%）
 politics.map.hoverFaction,派閥勢力：{n}%
+features.dffKenshiNpcs.title,過酷な生存と部位負傷
+features.dffKenshiNpcs.note,戦士は死ぬ前に気絶し、数日間脚を遅くしたり腕を弱めたりする部位負傷を負います。負傷した仲間を治療師へ運び、派閥同士が自律的に衝突し、戦闘で成長し、敗北や窮地にある者を部隊へ勧誘できます。
+townfight.ko,{name}は意識を失って倒れた。

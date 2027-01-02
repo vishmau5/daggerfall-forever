@@ -18,6 +18,7 @@ import {
 import { evaluateNpcNeeds, selectNpcGoal, tickTownNeedsDay } from './npcNeeds.js';
 import { familySummaryOf, resolveResidentSuccession, tickTownFamiliesDay } from './npcFamilies.js';
 import { mindOf, pushThought, recordNpcMeeting, tickMindDecay } from '../livingWorld/dfNpcMind.js';
+import { isKenshiNpcsOn, tickDistantClashesDay, healLimbsDaily } from '../livingWorld/kenshiNpcs.js';
 import { mix } from '../cityEvents/cityEventLaw.js';
 import { evaluateTownSupply, tickSupplyCaravansDay } from './npcSupplyChain.js';
 import {
@@ -505,6 +506,16 @@ export function* autonomyDay(ctx) {
   summaries.delivered = cRes.delivered;
   summaries.intercepted = cRes.intercepted;
   summaries.dispatched = cRes.dispatched;
+  if (isKenshiNpcsOn()) {
+    healLimbsDaily(day);
+    const clashes = tickDistantClashesDay(towns, day);
+    for (const cl of clashes) {
+      const ts = _state.towns[cl.townKey];
+      if (ts && Number.isFinite(ts.priceFactor)) {
+        ts.priceFactor = Math.max(0.8, Math.min(1.45, Math.round((ts.priceFactor + cl.priceDelta) * 100) / 100));
+      }
+    }
+  }
   invalidateAutonomyPlanCache();
 
   return summaries;

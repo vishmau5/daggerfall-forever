@@ -3750,6 +3750,15 @@ export const FEATURES = Object.freeze([
     control: Object.freeze({ store: 'prefs', key: 'npcAutonomy', initial: true, online: 'player' }),
   }),
   Object.freeze({
+    id: 'dff-kenshi-npcs',
+    group: 'world',
+    get title() { return t('features.dffKenshiNpcs.title', 'Harsh Survival & Limb Wounds'); },
+    get note() { return t('features.dffKenshiNpcs.note', 'Fighters fall unconscious before dying, suffer limb injuries that slow legs or weaken arms for days, rescue and carry wounded allies to healers, clash autonomously between factions, grow stronger from combat, and can be recruited into your squad when beaten or desperate.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced', 'classic']),
+    control: Object.freeze({ store: 'prefs', key: 'kenshiNpcs', initial: false, online: 'player' }),
+  }),
+  Object.freeze({
     id: 'dff-ai-talk',
     group: 'world',
     get title() { return t('features.dffAiTalk.title', 'Talk in your own words (AI)'); },

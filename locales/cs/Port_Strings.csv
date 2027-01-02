@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,Názor vládce: {n}
 politics.map.hoverDread,Hrůza vládce: {n}/100
 politics.map.hoverRising,Probíhá povstání frakce ({n}% síly)
 politics.map.hoverFaction,Síla frakce: {n}%
+features.dffKenshiNpcs.title,Drsné přežití a zranění končetin
+features.dffKenshiNpcs.note,"Bojovníci upadají před smrtí do bezvědomí, utrpí zranění končetin zpomalující nohy či oslabující paže na celé dny, zachraňují a nosí raněné spojence k léčitelům, svádějí samostatné střety mezi frakcemi, sílí bojem a lze je naverbovat do tvé družiny, když jsou poraženi nebo zoufalí."
+townfight.ko,{name} padá do bezvědomí.

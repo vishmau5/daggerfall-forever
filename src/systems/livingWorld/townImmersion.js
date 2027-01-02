@@ -26,6 +26,7 @@ import {
   listStrangeMoods,
   tickStrangeMoods,
 } from './dfWorldEvents.js';
+import { isKenshiNpcsOn, kenshiSpeedMultOf, healLimbsDaily } from './kenshiNpcs.js';
 
 const PHYSICAL_BARKS = Object.freeze({
   bloody: Object.freeze([
@@ -411,7 +412,7 @@ export function createTownImmersion(deps = {}) {
       const day = Math.floor((town._now ?? 0) / 1440);
       const grudge = grudgeOf(r.res.id);
       p.bandaged = isGrudgeBandaged(r.res.id, day);
-      p.walkSpeedMult = walkSpeedMultOf(r.res.id);
+      p.walkSpeedMult = walkSpeedMultOf(r.res.id) * kenshiSpeedMultOf(r.res.id);
       p.limp = p.walkSpeedMult < 1;
 
       // #1 Feed weather & warFront thoughts at low cadence (once per day per NPC)
@@ -625,6 +626,7 @@ export function createTownImmersion(deps = {}) {
       st.lastMindDay = curDay;
       tickMindDecay(curDay);
       tickStrangeMoods(curDay);
+      if (isKenshiNpcsOn()) healLimbsDaily(curDay);
       // #4 Occasionally spark a Strange Mood on a local artisan
       const artisan = free.find((r) => /smith|alchem|enchant|armor|weapon/i.test(String(r.res?.job ?? '')));
       if (artisan) {

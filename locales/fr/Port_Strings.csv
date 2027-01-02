@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,Opinion du souverain : {n}
 politics.map.hoverDread,Effroi du souverain : {n}/100
 politics.map.hoverRising,Révolte de faction en cours ({n}% de force)
 politics.map.hoverFaction,Force de faction : {n}%
+features.dffKenshiNpcs.title,Survie rude et blessures aux membres
+features.dffKenshiNpcs.note,"Les combattants tombent inconscients avant de mourir, subissent des blessures aux membres qui ralentissent les jambes ou affaiblissent les bras pendant des jours, secourent et portent leurs alliés blessés vers des guérisseurs, s’affrontent de manière autonome entre factions, se renforcent au combat et peuvent être recrutés dans votre escouade une fois vaincus ou désespérés."
+townfight.ko,{name} s’effondre inconscient.

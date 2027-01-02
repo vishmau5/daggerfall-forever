@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,領主好感：{n}
 politics.map.hoverDread,領主恐懼：{n}/100
 politics.map.hoverRising,派系叛亂進行中（{n}% 實力）
 politics.map.hoverFaction,派系實力：{n}%
+features.dffKenshiNpcs.title,嚴酷生存與肢體創傷
+features.dffKenshiNpcs.note,戰士在死亡前會先昏迷，遭受持續數日減緩移速或削弱攻擊的肢體傷勢，營救並背負傷員前往治療師，派系間會自主交鋒，在戰鬥中不斷變強，並在戰敗或絕望時可被招募進你的小隊。
+townfight.ko,{name}昏迷倒地。

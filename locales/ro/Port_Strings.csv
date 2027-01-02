@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,Opinia conducătorului: {n}
 politics.map.hoverDread,Groaza conducătorului: {n}/100
 politics.map.hoverRising,Răscoală de facțiune activă ({n}% putere)
 politics.map.hoverFaction,Puterea facțiunii: {n}%
+features.dffKenshiNpcs.title,Supraviețuire dură și răni ale membrelor
+features.dffKenshiNpcs.note,"Luptătorii cad inconștienți înainte de a muri, suferă răni ale membrelor care încetinesc picioarele sau slăbesc brațele zile întregi, salvează și poartă aliații răniți la vindecători, se ciocnesc autonom între facțiuni, devin mai puternici prin luptă și pot fi recrutați în grupa ta când sunt învinși sau disperați."
+townfight.ko,{name} se prăbușește inconștient.

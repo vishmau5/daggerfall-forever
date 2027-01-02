@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,Herskerens holdning: {n}
 politics.map.hoverDread,Herskerens rædsel: {n}/100
 politics.map.hoverRising,Fraktionsoprør i gang ({n}% styrke)
 politics.map.hoverFaction,Fraktionsstyrke: {n}%
+features.dffKenshiNpcs.title,Hård overlevelse og lemmeskader
+features.dffKenshiNpcs.note,"Kæmpere falder bevidstløse før de dør, får lemmeskader som sinker ben eller svækker arme i dagevis, redder og bærer sårede allierede til helbredere, udkæmper selvstændige sammenstød mellem fraktioner, bliver stærkere gennem kamp og kan rekrutteres til din trup, når de er besejret eller desperate."
+townfight.ko,{name} falder bevidstløs om.

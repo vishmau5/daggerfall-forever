@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,Uralkodó véleménye: {n}
 politics.map.hoverDread,Uralkodó rettegése: {n}/100
 politics.map.hoverRising,Aktív frakciólázadás ({n}% erő)
 politics.map.hoverFaction,Frakció ereje: {n}%
+features.dffKenshiNpcs.title,Kíméletlen túlélés és végtagsérülések
+features.dffKenshiNpcs.note,"A harcosok halál előtt eszméletüket vesztik, napokig tartó láb- és karsérüléseket szenvednek, megmentik és gyógyítókhoz viszik sebesült társaikat, önállóan csapnak össze a frakciók között, harccal erősödnek, és legyőzötten vagy kétségbeesetten besorozhatók az osztagodba."
+townfight.ko,{name} eszméletlenül összeesik.

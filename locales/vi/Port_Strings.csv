@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,Quan điểm lãnh chúa: {n}
 politics.map.hoverDread,Khiếp sợ của lãnh chúa: {n}/100
 politics.map.hoverRising,Phe phái đang nổi dậy ({n}% sức mạnh)
 politics.map.hoverFaction,Sức mạnh phe phái: {n}%
+features.dffKenshiNpcs.title,Sinh tồn khắc nghiệt & Chấn thương tứ chi
+features.dffKenshiNpcs.note,"Chiến binh sẽ bất tỉnh trước khi chết, chịu chấn thương tay chân làm chậm bước hoặc giảm sức đánh nhiều ngày, giải cứu và cõng đồng đội bị thương tới thầy thuốc, tự xung đột giữa các phe phái, mạnh lên qua chiến đấu và có thể chiêu mộ vào đội khi bị đánh bại hoặc tuyệt vọng."
+townfight.ko,{name} gục xuống bất tỉnh.

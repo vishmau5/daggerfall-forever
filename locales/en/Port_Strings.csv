@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,Ruler Opinion: {n}
 politics.map.hoverDread,Ruler Dread: {n}/100
 politics.map.hoverRising,Faction Revolt Active ({n}% power)
 politics.map.hoverFaction,Faction Strength: {n}%
+features.dffKenshiNpcs.title,Harsh Survival & Limb Wounds
+features.dffKenshiNpcs.note,"Fighters fall unconscious before dying, suffer limb injuries that slow legs or weaken arms for days, rescue and carry wounded allies to healers, clash autonomously between factions, grow stronger from combat, and can be recruited into your squad when beaten or desperate."
+townfight.ko,{name} collapses unconscious.

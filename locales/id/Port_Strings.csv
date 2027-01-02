@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,Opini Penguasa: {n}
 politics.map.hoverDread,Teror Penguasa: {n}/100
 politics.map.hoverRising,Pemberontakan Faksi Aktif ({n}% kekuatan)
 politics.map.hoverFaction,Kekuatan Faksi: {n}%
+features.dffKenshiNpcs.title,Bertahan Hidup Keras & Luka Anggota Tubuh
+features.dffKenshiNpcs.note,"Petarung jatuh pingsan sebelum mati, mengalami luka anggota tubuh yang memperlambat kaki atau melemahkan lengan selama berhari-hari, menyelamatkan dan menggendong sekutu terluka ke tabib, bentrok secara mandiri antar faksi, menjadi lebih kuat dari pertempuran, dan dapat direkrut ke pasukanmu saat kalah atau putus asa."
+townfight.ko,{name} roboh tak sadarkan diri.

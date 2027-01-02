@@ -13919,3 +13919,6 @@ politics.map.hoverOpinion,영주 우호도: {n}
 politics.map.hoverDread,영주 공포: {n}/100
 politics.map.hoverRising,파벌 반란 진행 중 ({n}% 세력)
 politics.map.hoverFaction,파벌 세력: {n}%
+features.dffKenshiNpcs.title,가혹한 생존과 부위 부상
+features.dffKenshiNpcs.note,"전투원은 죽기 전에 기절하며, 며칠간 다리를 느리게 하거나 팔을 약화시키는 부위 부상을 입습니다. 부상당한 동료를 치료사에게 옮기고, 세력끼리 자율적으로 충돌하며, 전투로 강해지고 패배하거나 절박할 때 분대에 영입할 수 있습니다."
+townfight.ko,{name}이(가) 의식을 잃고 쓰러졌다.
