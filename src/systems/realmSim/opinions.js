@@ -5,6 +5,9 @@ import { mix } from '../cityEvents/cityEventLaw.js';
 import { natures } from '../politics/courtLaw.js';
 import { MONTH, alive, isPlayer } from './characters.js';
 import { COUNCIL_SEAT_BONUS, COUNCIL_SNUB_PENALTY, isExcludedPowerfulVassal, isOnCouncil } from './council.js';
+import { CROWN_AUTHORITY_LEVELS, crownAuthorityOf } from './contracts.js';
+import { dynastyLegacyBonuses } from './legacies.js';
+import { lifestyleModifiers } from './lifestyles.js';
 
 /** @typedef {import('./types.d.ts').RealmState} RealmState @typedef {import('./types.d.ts').Character} Character */
 export const MODS_MOST = 8;
@@ -39,11 +42,19 @@ export function reasons(/** @type {RealmState} */ s, /** @type {string} */ a, /*
     else if (A.father === b || A.mother === b || B.father === a || B.mother === a) put('blood', 25);
     else if ((A.father && A.father === B.father) || (A.mother && A.mother === B.mother)) put('blood', 10);
   }
-  put('dread', -dread * (A.traits.includes(14) ? 0.3 : A.traits.includes(15) ? 0 : 0.1));
+  const bHouse = B?.houseId ?? null;
+  const legBonus = bHouse ? dynastyLegacyBonuses(s, bHouse) : { opinionBonus: 0, dreadBonus: 0 };
+  const lfOp = lifestyleModifiers(s, b).opinionBonus;
+  const effDread = Math.min(100, dread + (legBonus.dreadBonus ?? 0));
+  put('dread', -effDread * (A.traits.includes(14) ? 0.3 : A.traits.includes(15) ? 0 : 0.1));
+  if (lfOp) put('lifestyle', lfOp);
+  if (legBonus.opinionBonus) put('dynasty_legacy', legBonus.opinionBonus);
   for (const t of s.by?.holds.get(a) ?? []) {
     const l = t.liege ? s.titles[t.liege] : null;
     if (l?.holder === b) {
       put('liege', A.traits.includes(11) ? 12 : A.traits.includes(10) ? -10 : 3);
+      const caOp = /** @type {any} */ (CROWN_AUTHORITY_LEVELS)[crownAuthorityOf(s, b)]?.vassalOpinion ?? 0;
+      if (caOp) put('crown_authority', caOp);
       if (isOnCouncil(s, b, a)) put('council', COUNCIL_SEAT_BONUS);
       else if (isExcludedPowerfulVassal(s, b, a)) put('council_snub', COUNCIL_SNUB_PENALTY);
       break;

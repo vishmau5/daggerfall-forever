@@ -32,15 +32,19 @@ export function ensureMaa(/** @type {RealmState} */ s, /** @type {string} */ own
   return s.maa[ownerId];
 }
 
-/** Recruits a Men-at-Arms regiment (`pikemen`|`heavy_cav`|`archers`|`siege`) for `ownerId`. */
-export function recruitMaa(/** @type {RealmState} */ s, /** @type {string} */ ownerId, /** @type {string} */ kind, /** @type {Event[]|null} */ out = null) {
+/** Recruits a Men-at-Arms regiment (`pikemen`|`heavy_cav`|`archers`|`siege`) for `ownerId`. Supports canonical `goldPort` for players. */
+export function recruitMaa(/** @type {RealmState} */ s, /** @type {string} */ ownerId, /** @type {string} */ kind, /** @type {Event[]|null} */ out = null, /** @type {{ payGold?: (n: number) => boolean }|null} */ goldPort = null) {
   const def = /** @type {any} */ (MAA_DEFS)[kind];
   if (!def) return { ok: false, reason: 'Unknown regiment type.' };
   const list = ensureMaa(s, ownerId);
   if (list.length >= MAX_REGIMENTS) return { ok: false, reason: `Maximum ${MAX_REGIMENTS} Men-at-Arms regiments reached.` };
   const char = !isPlayer(ownerId) ? s.chars[ownerId] : null;
-  if (char && char.gold < def.hireCost) return { ok: false, reason: `Need ${def.hireCost} gold.` };
-  if (char) char.gold = Math.max(0, char.gold - def.hireCost);
+  if (isPlayer(ownerId) && goldPort?.payGold) {
+    if (!goldPort.payGold(def.hireCost)) return { ok: false, reason: `Need ${def.hireCost} gold.` };
+  } else if (char) {
+    if (char.gold < def.hireCost) return { ok: false, reason: `Need ${def.hireCost} gold.` };
+    char.gold = Math.max(0, char.gold - def.hireCost);
+  }
   const reg = { id: s.next++, kind: def.id, name: def.name, size: def.size, maxSize: def.size };
   list.push(reg);
   if (out) out.push({ t: 'maaRecruited', day: s.day, ownerId, kind: def.id, regimentId: reg.id, size: reg.size });
@@ -107,13 +111,24 @@ export function computeCounterMultiplier(/** @type {Array<{ kind: string, size: 
   };
 }
 
-/** Ensures named Knights exist for `ownerId` (scaled by Prowess). */
+/** Effective maximum Knight cap for `ownerId` including Dynasty Warfare Legacy bonus. */
+export function maxKnightsFor(/** @type {RealmState} */ s, /** @type {string} */ ownerId) {
+  const base = Number(MAA_DATA.knights?.maxPerRuler ?? 6);
+  const char = !isPlayer(ownerId) ? s.chars[ownerId] : null;
+  const houseId = char?.houseId ?? Object.values(s.houses ?? {}).find((h) => h.region === heldBy(s, ownerId)[0]?.region)?.id ?? null;
+  const leg = houseId ? dynastyLegacyBonuses(s, houseId) : { maxKnights: 0 };
+  return base + (leg.maxKnights ?? 0);
+}
+
+/** Ensures named Knights exist for `ownerId` (scaled by Prowess and Dynasty knight cap). */
 export function ensureKnights(/** @type {RealmState} */ s, /** @type {string} */ ownerId) {
   s.knights ??= {};
+  const cap = maxKnightsFor(s, ownerId);
   if (!Array.isArray(s.knights[ownerId]) || !s.knights[ownerId].length) {
     const seed = mix(s.seed, ownerId.split('').reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7));
     const list = [];
-    for (let i = 0; i < 4; i++) {
+    const initial = Math.min(cap, 4);
+    for (let i = 0; i < initial; i++) {
       const kSeed = mix(seed, 0x700 + i);
       list.push({
         id: `kn:${ownerId}:${i + 1}`,
@@ -162,7 +177,9 @@ export function resolveBattleMaaAndKnights(
 
   let capturedKnight = null;
   const baseCap = Number(MAA_DATA.knights?.baseCaptureChancePct ?? 18);
-  if (lKnights.length && dice(s, s.day + region, 0xcab, 100) < baseCap + 12) {
+  const wHouse = (!isPlayer(winnerId) ? s.chars[winnerId]?.houseId : null) ?? Object.values(s.houses ?? {}).find((h) => h.region === region)?.id ?? null;
+  const capBonus = wHouse ? (dynastyLegacyBonuses(s, wHouse).captureBonusPct ?? 0) : 0;
+  if (lKnights.length && dice(s, s.day + region, 0xcab, 100) < baseCap + 12 + capBonus) {
     const pick = lKnights[dice(s, s.day, 0xcac, lKnights.length)];
     pick.capturedBy = winnerId;
     capturedKnight = pick;

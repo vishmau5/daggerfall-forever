@@ -61,8 +61,8 @@ function clearKnightCapture(/** @type {RealmState} */ s, /** @type {string} */ k
   return null;
 }
 
-/** Ransoms a prisoner for Gold (boosted by Guile Dynasty Legacy) and releases them. */
-export function ransomPrisoner(/** @type {RealmState} */ s, /** @type {string} */ captorId, /** @type {string} */ charId, /** @type {Event[]|null} */ out = null) {
+/** Ransoms a prisoner for Gold (boosted by Guile Dynasty Legacy) and releases them. Credits player via `goldPort`. */
+export function ransomPrisoner(/** @type {RealmState} */ s, /** @type {string} */ captorId, /** @type {string} */ charId, /** @type {Event[]|null} */ out = null, /** @type {{ giveGold?: (n: number) => void }|null} */ goldPort = null) {
   const rec = takePrisoner(s, captorId, charId);
   if (!rec) return { ok: false, gold: 0, reason: 'Prisoner not found.' };
   const house = Object.values(s.houses ?? {}).find((h) => h.region === (heldBy(s, captorId)[0]?.region ?? rec.region));
@@ -71,7 +71,8 @@ export function ransomPrisoner(/** @type {RealmState} */ s, /** @type {string} *
   const ch = s.chars[charId];
   if (ch) ch.gold = Math.max(0, ch.gold - paid);
   const cap = !isPlayer(captorId) ? s.chars[captorId] : null;
-  if (cap) cap.gold += paid;
+  if (isPlayer(captorId) && goldPort?.giveGold) goldPort.giveGold(paid);
+  else if (cap) cap.gold += paid;
   clearKnightCapture(s, charId);
   if (out) out.push({ t: 'prisonerRansomed', day: s.day, region: rec.region, captorId, charId, gold: paid });
   return { ok: true, gold: paid };

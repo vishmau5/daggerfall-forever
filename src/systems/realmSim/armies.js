@@ -8,6 +8,9 @@ import { alive, dice, isPlayer } from './characters.js';
 import { controlModifiers, shiftControl } from './control.js';
 import { councilBonuses } from './council.js';
 import { cultureOfRegion, holdingModifiers, innovationModifiers } from './domain.js';
+import { dynastyLegacyBonuses } from './legacies.js';
+import { lifestyleModifiers } from './lifestyles.js';
+import { MAA_DEFS, computeCounterMultiplier, resolveBattleMaaAndKnights } from './maaKnights.js';
 import { remember } from './opinions.js';
 import { dId, heldBy, primary } from './titles.js';
 
@@ -77,7 +80,10 @@ export function raiseLevy(/** @type {RealmState} */ s, /** @type {string} */ own
   const hMods = holdingModifiers(s, region);
   const cMods = controlModifiers(s, region);
   const iMods = innovationModifiers(s, cultureOfRegion(region));
-  const scaledMen = menCount * hMods.levyMult * iMods.levyMult * (0.65 + 0.35 * (cMods.control / 100));
+  const lfMods = lifestyleModifiers(s, ownerId);
+  const houseId = (!isPlayer(ownerId) ? s.chars[ownerId]?.houseId : null) ?? Object.values(s.houses ?? {}).find((h) => h.region === region)?.id ?? null;
+  const legMods = houseId ? dynastyLegacyBonuses(s, houseId) : { levyMult: 1 };
+  const scaledMen = menCount * hMods.levyMult * iMods.levyMult * lfMods.levyMult * legMods.levyMult * (0.65 + 0.35 * (cMods.control / 100));
   const men = Math.max(50, Math.min(2500, Math.round(scaledMen)));
   const upkeep = Math.max(4, Math.round(men * 0.06));
   const army = /** @type {Army} */ ({
@@ -194,8 +200,8 @@ export function ransomPrisoner(/** @type {RealmState} */ s, /** @type {string} *
 export function dailyArmiesAndSieges(/** @type {RealmState} */ s, /** @type {Snapshot} */ snap, /** @type {Event[]} */ out) {
   const { armies, sieges, prisoners } = ensureMilitary(s);
 
-  // Prune dead prisoners or dead captors
-  s.prisoners = prisoners.filter((p) => alive(s.chars[p.charId]) && (isPlayer(p.captorId) || alive(s.chars[p.captorId])));
+  // Prune dead prisoners or dead captors (preserve captured knights who are not in s.chars)
+  s.prisoners = prisoners.filter((p) => (p.isKnight || alive(s.chars[p.charId])) && (isPlayer(p.captorId) || alive(s.chars[p.captorId])));
 
   // 1. Movement & Supply/Attrition
   for (const a of armies) {
@@ -236,8 +242,16 @@ export function dailyArmiesAndSieges(/** @type {RealmState} */ s, /** @type {Sna
       foughtRegions.add(a.region);
       const mA = (!isPlayer(a.owner) ? (s.chars[a.owner]?.skills.martial ?? 8) : 12) + (a.martialBonus ?? 0);
       const mB = (!isPlayer(b.owner) ? (s.chars[b.owner]?.skills.martial ?? 8) : 12) + (b.martialBonus ?? 0);
-      const pA = a.men * (0.5 + a.morale / 200) * (1 + mA * 0.03);
-      const pB = b.men * (0.5 + b.morale / 200) * (1 + mB * 0.03);
+      const regsA = s.maa?.[a.owner] ?? [];
+      const regsB = s.maa?.[b.owner] ?? [];
+      const ctrA = computeCounterMultiplier(regsA, regsB);
+      const ctrB = computeCounterMultiplier(regsB, regsA);
+      const houseA = (!isPlayer(a.owner) ? s.chars[a.owner]?.houseId : null) ?? Object.values(s.houses ?? {}).find((h) => h.region === a.region)?.id ?? null;
+      const houseB = (!isPlayer(b.owner) ? s.chars[b.owner]?.houseId : null) ?? Object.values(s.houses ?? {}).find((h) => h.region === b.region)?.id ?? null;
+      const maaMultA = ctrA.damageMult * lifestyleModifiers(s, a.owner).maaDamageMult * (houseA ? dynastyLegacyBonuses(s, houseA).maaDamageMult : 1);
+      const maaMultB = ctrB.damageMult * lifestyleModifiers(s, b.owner).maaDamageMult * (houseB ? dynastyLegacyBonuses(s, houseB).maaDamageMult : 1);
+      const pA = a.men * (0.5 + a.morale / 200) * (1 + mA * 0.03) * maaMultA;
+      const pB = b.men * (0.5 + b.morale / 200) * (1 + mB * 0.03) * maaMultB;
       const lossA = Math.max(4, Math.round(a.men * 0.08 * (pB / Math.max(1, pA))));
       const lossB = Math.max(4, Math.round(b.men * 0.08 * (pA / Math.max(1, pB))));
       a.men = Math.max(0, a.men - lossA);
@@ -255,6 +269,7 @@ export function dailyArmiesAndSieges(/** @type {RealmState} */ s, /** @type {Sna
         const loser = pA >= pB ? b : a;
         const majorSwing = (pA >= pB ? 18 : -18) * (aIsAttacker ? 1 : -1);
         w.score = Math.max(-100, Math.min(100, (w.score ?? 0) + majorSwing));
+        resolveBattleMaaAndKnights(s, winner.owner, loser.owner, a.region, out);
         out.push({ t: 'fieldBattleOver', day: s.day, region: a.region, winner: winner.owner, loser: loser.owner, warA: w.a, warB: w.b });
         // 25% deterministic chance to capture losing commander if noble
         if (!isPlayer(loser.owner) && dice(s, winner.id + loser.id, 0xca9, 4) === 0) {
@@ -280,7 +295,8 @@ export function dailyArmiesAndSieges(/** @type {RealmState} */ s, /** @type {Sna
     }
     const fort = holdingModifiers(s, a.region).fortLevel;
     const siegeTech = 1 + innovationModifiers(s, cultureOfRegion(a.region)).siegeBonus;
-    const rate = Math.max(4, Math.min(20, Math.round((7 + (a.men / Math.max(100, sg.garrison)) * 4) * siegeTech / (1 + (fort - 1) * 0.12))));
+    const siegeMaa = computeCounterMultiplier(s.maa?.[a.owner] ?? [], []).siegeBonus;
+    const rate = Math.max(4, Math.min(28, Math.round((7 + siegeMaa * 0.2 + (a.men / Math.max(100, sg.garrison)) * 4) * siegeTech / (1 + (fort - 1) * 0.12))));
     sg.progress = Math.min(100, sg.progress + rate);
     shiftControl(s, a.region, -1, null);
     if (sg.progress >= 100) {
@@ -323,6 +339,21 @@ export function monthlyArmies(/** @type {RealmState} */ s, /** @type {Snapshot} 
     // Disband idle AI levies when at peace
     const atWar = s.wars.some((w) => s.titles[w.a]?.holder === a.owner || s.titles[w.b]?.holder === a.owner || (w.alliesA ?? []).includes(a.owner) || (w.alliesB ?? []).includes(a.owner));
     if (!atWar && a.kind === 'levy') disbandArmy(s, a.id, out);
+  }
+
+  // Monthly Men-at-Arms regiment upkeep for AI rulers
+  for (const [ownerId, regs] of Object.entries(s.maa ?? {})) {
+    if (!Array.isArray(regs) || !regs.length || isPlayer(ownerId)) continue;
+    const c = s.chars[ownerId];
+    if (!c || !alive(c)) { delete s.maa[ownerId]; continue; }
+    let upkeep = 0;
+    for (const r of regs) upkeep += Number(/** @type {any} */ (MAA_DEFS)[r.kind]?.upkeep ?? 10);
+    if (c.gold >= upkeep) {
+      c.gold -= upkeep;
+    } else {
+      c.gold = 0;
+      regs.pop();
+    }
   }
 
   // AI raises a levy and marches on war targets

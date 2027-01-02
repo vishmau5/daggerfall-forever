@@ -265,3 +265,110 @@ test('6) Dynasty Renown, Permanent Legacies, Save/Load round-trip & 48px Android
   assert.match(uiSrc, /min-height:\s*48px;\s*min-width:\s*48px/);
   assert.match(uiSrc, /collapsed/);
 });
+
+test('Connected RealmSim: MaA battle counters & upkeep, knight prisoner survival, lifestyle/legacy modifiers, CA/revocation, player goldPort & 3D pendingDuel', async () => {
+  const { dailyArmiesAndSieges, monthlyArmies, raiseLevy } = await import('../../../src/systems/realmSim/armies.js');
+  const { warStrength } = await import('../../../src/systems/realmSim/wars.js');
+  const { revokeTitle } = await import('../../../src/systems/realmSim/contracts.js');
+  const { odds, begin } = await import('../../../src/systems/realmSim/schemes.js');
+  const { addStress } = await import('../../../src/systems/realmSim/stress.js');
+  const { opinion } = await import('../../../src/systems/realmSim/opinions.js');
+  const { monthlyDomainAndTech, ensureCultureTech } = await import('../../../src/systems/realmSim/domain.js');
+  const { maxKnightsFor } = await import('../../../src/systems/realmSim/maaKnights.js');
+  const { createPendingDuelController } = await import('../../../src/systems/politics/skirmishBridge.js');
+
+  const s = makeRealm();
+  const aId = /** @type {string} */ (s.titles['d.17'].holder);
+  const bId = /** @type {string} */ (s.titles['d.23'].holder);
+  const vId = /** @type {string} */ (s.titles['c.102,202'].holder);
+  const snap = /** @type {any} */ ({ day: s.day, holders: {}, men: { 'c.100,200': 200, 'c.102,202': 100, 'c.140,210': 200 }, beside: { 17: [23], 23: [17] }, bound: [], busy: [], near: [], served: {}, named: {} });
+
+  // 1) MaA increases warStrength, charges monthly upkeep, and captured knights survive dailyArmiesAndSieges cleanup
+  const strBefore = warStrength(s, snap, 'd.17');
+  recruitMaa(s, aId, 'pikemen', []);
+  assert.ok(warStrength(s, snap, 'd.17') > strBefore, 'MaA regiments raise warStrength');
+  const goldBeforeUpkeep = s.chars[aId].gold;
+  monthlyArmies(s, snap, []);
+  assert.ok(s.chars[aId].gold < goldBeforeUpkeep, 'monthlyArmies deducts MaA upkeep');
+
+  s.prisoners = [{ charId: 'kn:captured:1', captorId: 'P:hero', since: s.day, region: 17, ransom: 90, name: 'Sir Captive', isKnight: true }];
+  dailyArmiesAndSieges(s, snap, []);
+  assert.equal(s.prisoners.length, 1, 'captured knight survives daily prisoner cleanup');
+
+  // 2) Lifestyle & Dynasty Legacy modifiers change levies, scheme odds, stress gain, opinion, innovation speed & knight cap
+  const baseLevy = raiseLevy(s, aId, 17, 200, [])?.men ?? 0;
+  s.armies = [];
+  const houseA = /** @type {string} */ (s.chars[aId].houseId);
+  addHouseRenown(s, houseA, 400, []);
+  const cap0 = maxKnightsFor(s, aId);
+  unlockDynastyLegacy(s, houseA, 'warfare', []);
+  unlockDynastyLegacy(s, houseA, 'warfare', []);
+  assert.ok(maxKnightsFor(s, aId) > cap0, 'Warfare legacy raises knight cap');
+  const boostedLevy = raiseLevy(s, aId, 17, 200, [])?.men ?? 0;
+  assert.ok(boostedLevy > baseLevy, 'Warfare legacy raises levy size');
+
+  const sch = begin(s, 'hook', aId, bId);
+  assert.ok(sch);
+  const odds0 = odds(s, sch);
+  chooseLifestyle(s, aId, 'intrigue', []);
+  assert.ok(odds(s, sch) > odds0, 'Intrigue lifestyle raises scheme odds');
+
+  const op0 = opinion(s, vId, aId);
+  chooseLifestyle(s, aId, 'diplomacy', []);
+  assert.ok(opinion(s, vId, aId) > op0, 'Diplomacy lifestyle raises opinion');
+
+  chooseLifestyle(s, aId, 'learning', []);
+  const techBefore = { ...ensureCultureTech(s, 'breton').progress };
+  monthlyDomainAndTech(s, []);
+  assert.notDeepEqual(ensureCultureTech(s, 'breton').progress, techBefore, 'Learning lifestyle advances innovation progress');
+
+  s.chars[bId].stress = 0;
+  addStress(s, s.chars[bId], 20, []);
+  const sPlain = s.chars[bId].stress;
+  s.chars[bId].stress = 0;
+  chooseLifestyle(s, bId, 'learning', []);
+  addStress(s, s.chars[bId], 20, []);
+  assert.ok((s.chars[bId].stress ?? 0) < (sPlain ?? 0), 'Learning lifestyle reduces stress gain');
+
+  // 3) Crown Authority minTax & Title Revocation (canRevoke + titleProtection + tyranny)
+  setCrownAuthority(s, aId, 1, []);
+  assert.equal(revokeTitle(s, aId, 'c.102,202', []).ok, false, 'CA 1 blocks title revocation');
+  setCrownAuthority(s, aId, 3, []);
+  modifyVassalContract(s, aId, 'c.102,202', { tax: 0.05, titleProtection: true }, {}, []);
+  assert.ok(s.titles['c.102,202'].contract.tax >= 0.2, 'CA 3 enforces minTax >= 0.20');
+  assert.equal(revokeTitle(s, aId, 'c.102,202', []).ok, false, 'titleProtection blocks revocation');
+  modifyVassalContract(s, aId, 'c.102,202', { titleProtection: false }, {}, []);
+  const rev = revokeTitle(s, aId, 'c.102,202', []);
+  assert.equal(rev.ok, true, 'revokeTitle succeeds once unprotected at CA >= 2');
+  assert.equal(s.titles['c.102,202'].holder, aId);
+  assert.ok(tyrannyOf(s, aId) > 0);
+
+  // 4) Player Gold Port: refuses when too poor, charges for MaA & Activities, credits Ransom & Golden Obligations
+  let playerGold = 50;
+  const goldPort = { payGold: (n) => { if (playerGold < n) return false; playerGold -= n; return true; }, giveGold: (n) => { playerGold += n; } };
+  assert.equal(recruitMaa(s, 'P:hero', 'pikemen', [], goldPort).ok, false, 'refuses MaA when player too poor');
+  assert.equal(startActivity(s, 'P:hero', 'feast', 17, { goldPort }, []).ok, false, 'refuses Feast when player too poor');
+  playerGold = 500;
+  assert.equal(recruitMaa(s, 'P:hero', 'pikemen', [], goldPort).ok, true);
+  assert.equal(playerGold, 360);
+  assert.equal(startActivity(s, 'P:hero', 'feast', 17, { goldPort }, []).ok, true);
+  assert.equal(playerGold, 240);
+  const ran = ransomPrisoner(s, 'P:hero', 'kn:captured:1', [], goldPort);
+  assert.equal(ran.ok, true);
+  assert.ok(playerGold > 240, 'ransom credits player goldPort');
+
+  // 5) pendingDuel spawns 3D opponent and resolves back via applyFirstPersonDuelResult
+  const k = ensureKnights(s, bId)[0];
+  challengeKnightDuel(s, 'P:hero', bId, k.id, { region: 17, headless: false }, []);
+  assert.ok(s.pendingDuel);
+  const duelCtrl = createPendingDuelController();
+  const fakeFoe = { dead: false, entity: { name: '', health: 100 }, ai: { feet: [0, 0, 0] } };
+  duelCtrl.start(s, { stand: () => Promise.resolve(fakeFoe), remove: () => {}, dead: () => false, feet: () => [0, 0, 0], level: () => 5, say: () => {} });
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(fakeFoe.entity.name, k.name);
+  fakeFoe.dead = true;
+  const duelRes = duelCtrl.tick();
+  assert.equal(duelRes?.victory, true);
+  assert.equal(s.pendingDuel, undefined);
+});

@@ -33,7 +33,7 @@ import { lockLandscape, registerGrandStrategySW, toggleFullscreen } from '../../
 import { openScenarioSelector } from '../../ui/scenarioSelectorModal.js';
 import { applyScenarioStart, getGameRules, getGrandStrategyData, hotReloadGrandStrategyData } from './grandStrategyData.js';
 import { deletePoliticsSlot, loadPoliticsSlot, savePoliticsSlot } from './politicsStorage.js';
-import { offerJoinBattlePrompt } from './skirmishBridge.js';
+import { createPendingDuelController, offerJoinBattlePrompt } from './skirmishBridge.js';
 
 export const BAY = 62, SLICE_MS = 1.5, WORD = 'realmsim', MEN_EVERY = 5;
 
@@ -57,6 +57,21 @@ export function createRealm(c) {
   const on = () => o.realm?.() === true, pid = () => `P:${me()}`, region = o.regionName;
   const lead = () => o.solo || !coopOn() || coopLowest();   // whose game lives the days
   let sim = /** @type {RealmState|null} */ (null), of = /** @type {any} */ (null), menAt = -99, menOf = /** @type {Record<string, number>} */ ({}), bySeed = /** @type {Map<number, string>|null} */ (null), seedDay = -1, noneOn = -1, dilemmaOpenId = /** @type {number|null} */ (null);
+  const duelCtrl = createPendingDuelController();
+  const goldPort = { payGold: (/** @type {number} */ n) => Boolean(o.pay?.(n)), giveGold: (/** @type {number} */ n) => { o.give?.(n); } };
+  const launchPendingDuel = () => {
+    const s = state();
+    if (!s?.pendingDuel) return false;
+    return duelCtrl.start(s, {
+      stand: o.stand,
+      remove: o.remove,
+      dead: o.dead,
+      feet: o.feet,
+      level: o.level,
+      say: o.say,
+      onResolved: () => keep(),
+    });
+  };
   const slotKey = () => `${o.solo ? 'solo' : 'coop'}:${me() || 'default'}`;
 
   // ---- made once, and kept
@@ -241,6 +256,7 @@ export function createRealm(c) {
   let saidAt = -1, heardAt = -1;
   /** `ms` how long it may take; no number: until it is done. */
   function run(/** @type {number} */ ms = Infinity) {
+    duelCtrl.tick();
     if (!on() || !state()) return;
     const budget = Number.isFinite(ms) ? effectiveRealmSliceMs(ms) : ms;
     if (budget <= 0) return;
@@ -374,7 +390,7 @@ export function createRealm(c) {
     }
     if (what === 'ck3' || what === 'outlaw') {
       const r = o.region() >= 0 ? o.region() : 17;
-      openCk3RealmDrawer(s, r, { playerId: pid(), regionName: region, initialTab: what === 'outlaw' ? 'outlaw' : 'lifestyles', onChanged: () => keep() });
+      openCk3RealmDrawer(s, r, { playerId: pid(), regionName: region, initialTab: what === 'outlaw' ? 'outlaw' : 'lifestyles', goldPort, onDuel: launchPendingDuel, onChanged: () => keep() });
       return `Opened ${what === 'outlaw' ? 'Outlaw Camp' : 'CK3 Realm'} drawer for ${region(r)}.`;
     }
     if (what === 'fullscreen') {

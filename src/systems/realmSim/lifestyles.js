@@ -140,7 +140,7 @@ export function monthlyLifestyles(/** @type {RealmState} */ s, /** @type {Event[
  * Stewardship Perk Action — Golden Obligations:
  * Consume a Hook held by `actorId` on `targetId` to demand an immediate Gold payment.
  */
-export function useGoldenObligations(/** @type {RealmState} */ s, /** @type {string} */ actorId, /** @type {string} */ targetId, /** @type {Event[]|null} */ out = null) {
+export function useGoldenObligations(/** @type {RealmState} */ s, /** @type {string} */ actorId, /** @type {string} */ targetId, /** @type {Event[]|null} */ out = null, /** @type {{ giveGold?: (n: number) => void }|null} */ goldPort = null) {
   if (!hasPerk(s, actorId, 'golden_obligations')) return { ok: false, gold: 0, reason: 'Requires Golden Obligations perk.' };
   const idx = (s.hooks ?? []).findIndex((h) => h.by === actorId && h.on === targetId);
   if (idx < 0) return { ok: false, gold: 0, reason: 'No active Hook on this noble.' };
@@ -150,7 +150,8 @@ export function useGoldenObligations(/** @type {RealmState} */ s, /** @type {str
   const paid = target ? Math.max(40, Math.min(base, Math.round(target.gold * 0.6) || base)) : base;
   if (target) target.gold = Math.max(0, target.gold - paid);
   const actor = !isPlayer(actorId) ? s.chars[actorId] : null;
-  if (actor) actor.gold += paid;
+  if (isPlayer(actorId) && goldPort?.giveGold) goldPort.giveGold(paid);
+  else if (actor) actor.gold += paid;
   s.hooks.splice(idx, 1);
   if (target) remember(s, targetId, actorId, 'extorted', -15);
   if (out) out.push({ t: 'goldenObligations', day: s.day, actorId, targetId, gold: paid, strong: !!hook.strong });

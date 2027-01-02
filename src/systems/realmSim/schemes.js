@@ -3,6 +3,8 @@
 // done here: the game is told, and plays it. Pure.
 import { dice, isPlayer } from './characters.js';
 import { councilBonuses } from './council.js';
+import { dynastyLegacyBonuses } from './legacies.js';
+import { lifestyleModifiers } from './lifestyles.js';
 import { opinion, remember } from './opinions.js';
 import { addSecret } from './secrets.js';
 import { applyActionStress } from './stress.js';
@@ -29,7 +31,10 @@ export function odds(/** @type {RealmState} */ s, /** @type {Scheme} */ x) {
   const k = x.kind === 'sway' ? 'diplomacy' : 'intrigue', edge = (skill(s, x.by, k) - (x.kind === 'sway' ? 8 : skill(s, x.on, 'intrigue'))) * 3, guard = s.chars[x.on]?.traits.includes(13) ? 12 : s.chars[x.on]?.traits.includes(12) ? -8 : 0;
   const spyDef = x.kind === 'sway' ? 0 : councilBonuses(s, x.on).spymasterDefense * 0.5;
   const chanBonus = x.kind === 'sway' ? councilBonuses(s, x.by).diplomacyBonus : 0;
-  return Math.max(5, Math.min(95, KINDS[x.kind].base + edge + chanBonus - (x.kind === 'sway' ? 0 : guard + spyDef) + opinion(s, x.on, x.by) * 0.1));
+  const lfPower = x.kind === 'sway' ? 0 : lifestyleModifiers(s, x.by).schemePower;
+  const byHouse = s.chars[x.by]?.houseId;
+  const legPower = x.kind === 'sway' || !byHouse ? 0 : dynastyLegacyBonuses(s, byHouse).schemePower;
+  return Math.max(5, Math.min(95, KINDS[x.kind].base + edge + chanBonus + lfPower + legPower - (x.kind === 'sway' ? 0 : guard + spyDef) + opinion(s, x.on, x.by) * 0.1));
 }
 export function day(/** @type {RealmState} */ s, /** @type {Event[]} */ out) {
   for (const x of [...s.schemes]) {

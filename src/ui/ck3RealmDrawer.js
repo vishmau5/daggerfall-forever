@@ -84,9 +84,9 @@ function ensureStyles() {
  * Opens the collapsible Android-friendly CK3 Realm Drawer covering all 6 CK3 systems.
  * @param {import('../systems/realmSim/types.d.ts').RealmState} s
  * @param {number} region
- * @param {{ playerId?: string, regionName?: (r: number) => string, initialTab?: 'lifestyles'|'contracts'|'maa'|'activities'|'dungeon'|'legacies'|'outlaw', onChanged?: (() => void)|null }} [opts]
+ * @param {{ playerId?: string, regionName?: (r: number) => string, initialTab?: 'lifestyles'|'contracts'|'maa'|'activities'|'dungeon'|'legacies'|'outlaw', goldPort?: { payGold?: (n: number) => boolean, giveGold?: (n: number) => void }|null, onDuel?: (() => boolean)|null, onChanged?: (() => void)|null }} [opts]
  */
-export function openCk3RealmDrawer(s, region, { playerId = 'P:0', regionName = (r) => `Region ${r}`, initialTab = 'lifestyles', onChanged = null } = {}) {
+export function openCk3RealmDrawer(s, region, { playerId = 'P:0', regionName = (r) => `Region ${r}`, initialTab = 'lifestyles', goldPort = null, onDuel = null, onChanged = null } = {}) {
   if (typeof document === 'undefined' || !s) return { close: () => {} };
   ensureStyles();
 
@@ -226,7 +226,7 @@ export function openCk3RealmDrawer(s, region, { playerId = 'P:0', regionName = (
       bGold.textContent = 'Golden Obligations (Cash Hook)';
       bGold.onclick = () => {
         const evs = /** @type {any[]} */ ([]);
-        const res = firstHook ? useGoldenObligations(s, playerId, firstHook.on, evs) : { ok: false, gold: 0, reason: 'No active Hook to cash in.' };
+        const res = firstHook ? useGoldenObligations(s, playerId, firstHook.on, evs, goldPort) : { ok: false, gold: 0, reason: 'No active Hook to cash in.' };
         fire(evs);
         toast = res.ok ? `Collected ${res.gold} gold via Golden Obligations!` : (res.reason ?? 'Unavailable.');
         render();
@@ -365,7 +365,7 @@ export function openCk3RealmDrawer(s, region, { playerId = 'P:0', regionName = (
         b.textContent = `+ ${spec.name}${ctr}`;
         b.onclick = () => {
           const evs = /** @type {any[]} */ ([]);
-          const res = recruitMaa(s, playerId, spec.id, evs);
+          const res = recruitMaa(s, playerId, spec.id, evs, goldPort);
           fire(evs);
           toast = res.ok ? `Recruited ${spec.name}!` : (res.reason ?? '');
           render();
@@ -398,6 +398,7 @@ export function openCk3RealmDrawer(s, region, { playerId = 'P:0', regionName = (
           const evs = /** @type {any[]} */ ([]);
           const res = challengeKnightDuel(s, playerId, playerId, k.id, { region, headless: false }, evs);
           fire(evs);
+          if (res.ok && onDuel?.()) { close(); return; }
           toast = res.ok ? `3D Duel issued against ${k.name} (Prowess ${p})!` : (res.reason ?? '');
           render();
         };
@@ -523,7 +524,7 @@ export function openCk3RealmDrawer(s, region, { playerId = 'P:0', regionName = (
         b.type = 'button'; b.className = 'dff-ck3-btn primary'; b.textContent = `Host ${act.name}`;
         b.onclick = () => {
           const evs = /** @type {any[]} */ ([]);
-          const res = startActivity(s, playerId, /** @type {any} */ (act.id), region, { originRegion: region }, evs);
+          const res = startActivity(s, playerId, /** @type {any} */ (act.id), region, { originRegion: region, goldPort }, evs);
           fire(evs);
           toast = res.ok ? `Started ${act.name}!` : (res.reason ?? '');
           render();
@@ -564,7 +565,7 @@ export function openCk3RealmDrawer(s, region, { playerId = 'P:0', regionName = (
           const row = document.createElement('div');
           row.className = 'dff-ck3-tabs';
           for (const [lbl, cls, fn] of /** @type {const} */ ([
-            ['Ransom', 'primary', () => { const e = /** @type {any[]} */ ([]); const r = ransomPrisoner(s, playerId, p.charId, e); fire(e); toast = r.ok ? `Ransomed ${label} for ${r.gold}g.` : (r.reason ?? ''); }],
+            ['Ransom', 'primary', () => { const e = /** @type {any[]} */ ([]); const r = ransomPrisoner(s, playerId, p.charId, e, goldPort); fire(e); toast = r.ok ? `Ransomed ${label} for ${r.gold}g.` : (r.reason ?? ''); }],
             ['Hook', '', () => { const e = /** @type {any[]} */ ([]); const r = releaseForHook(s, playerId, p.charId, e); fire(e); toast = r.ok ? `Released ${label} for a Strong Hook.` : (r.reason ?? ''); }],
             ['Recruit', '', () => { const e = /** @type {any[]} */ ([]); const r = recruitPrisoner(s, playerId, p.charId, e); fire(e); toast = r.ok ? `Recruited ${label} as a Knight.` : (r.reason ?? ''); }],
             ['Execute', 'danger', () => { const e = /** @type {any[]} */ ([]); const r = executePrisoner(s, playerId, p.charId, e); fire(e); toast = r.ok ? `Executed ${label} (+${r.dreadGain} Dread, +${r.tyrannyGain} Tyranny).` : (r.reason ?? ''); }],

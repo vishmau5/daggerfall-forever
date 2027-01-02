@@ -2,6 +2,8 @@
 // THE REALM SIMULATION, RULER STRESS & MENTAL BREAKS (Daggerfall Ultimate): trait-driven stress (0..300) with 3 break thresholds (100/200/300). Pure.
 import { alive, dice } from './characters.js';
 import { councilBonuses } from './council.js';
+import { dynastyLegacyBonuses } from './legacies.js';
+import { lifestyleModifiers } from './lifestyles.js';
 import { remember } from './opinions.js';
 import { die } from './succession.js';
 import { vassalsOf } from './titles.js';
@@ -54,9 +56,15 @@ export function stressDeltaForAction(/** @type {Character} */ c, /** @type {stri
 /** Applies a stress change and triggers a mental break if crossing 100, 200, or 300. */
 export function addStress(/** @type {RealmState} */ s, /** @type {Character} */ c, /** @type {number} */ delta, /** @type {Event[]|null} */ out = null) {
   if (!alive(c) || !delta) return 0;
+  let effDelta = delta;
+  if (effDelta > 0) {
+    const lfMult = lifestyleModifiers(s, c.id).stressGainMult;
+    const legMult = c.houseId ? dynastyLegacyBonuses(s, c.houseId).stressGainMult : 1;
+    effDelta = Math.max(0.5, effDelta * lfMult * legMult);
+  }
   const prev = c.stress ?? 0;
   const prevLvl = stressLevelOf(c);
-  const next = Math.max(0, Math.min(STRESS_MAX, Math.round((prev + delta) * 10) / 10));
+  const next = Math.max(0, Math.min(STRESS_MAX, Math.round((prev + effDelta) * 10) / 10));
   if (next > 0) c.stress = next; else delete c.stress;
   const nextLvl = stressLevelOf(c);
   if (nextLvl > prevLvl) {

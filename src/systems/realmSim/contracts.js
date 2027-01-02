@@ -6,7 +6,8 @@
 import { alive, isPlayer } from './characters.js';
 import { dynastyLegacyBonuses } from './legacies.js';
 import { remember } from './opinions.js';
-import { dId, heldBy, vassalsOf } from './titles.js';
+import { pass } from './state.js';
+import { dId, heldBy, index, vassalsOf } from './titles.js';
 
 /** @typedef {import('./types.d.ts').RealmState} RealmState @typedef {import('./types.d.ts').Event} Event @typedef {import('./types.d.ts').Title} Title */
 
@@ -95,8 +96,9 @@ export function modifyVassalContract(
   const curLevy = title.contract.levy;
   const curClauses = contractClausesOf(title);
 
-  const nextTax = patch.tax != null ? Math.max(0, Math.min(0.5, Math.round(patch.tax * 100) / 100)) : curTax;
-  const nextLevy = patch.levy != null ? Math.max(0, Math.min(0.75, Math.round(patch.levy * 100) / 100)) : curLevy;
+  const caSpec = /** @type {any} */ (CROWN_AUTHORITY_LEVELS)[crownAuthorityOf(s, liegeId)] ?? CROWN_AUTHORITY_LEVELS[2];
+  const nextTax = patch.tax != null ? Math.max(caSpec.minTax, Math.min(0.5, Math.round(patch.tax * 100) / 100)) : Math.max(caSpec.minTax, curTax);
+  const nextLevy = patch.levy != null ? Math.max(caSpec.minLevy, Math.min(0.75, Math.round(patch.levy * 100) / 100)) : Math.max(caSpec.minLevy, curLevy);
   const nextClauses = {
     councilRights: patch.councilRights != null ? !!patch.councilRights : curClauses.councilRights,
     titleProtection: patch.titleProtection != null ? !!patch.titleProtection : curClauses.titleProtection,
@@ -143,6 +145,25 @@ export function modifyVassalContract(
     });
   }
   return { ok: true, spentHook, tyrannyAdded, contract: title.contract };
+}
+
+/**
+ * Revokes a vassal's title: enforces Crown Authority `canRevoke` and feudal `titleProtection`,
+ * incurs Tyranny, drops vassal opinion, and transfers the title to `liegeId`.
+ */
+export function revokeTitle(/** @type {RealmState} */ s, /** @type {string} */ liegeId, /** @type {string} */ titleId, /** @type {Event[]|null} */ out = null) {
+  const title = s.titles[titleId];
+  if (!title || !title.holder || title.holder === liegeId) return { ok: false, reason: 'Title cannot be revoked.' };
+  const ca = /** @type {any} */ (CROWN_AUTHORITY_LEVELS)[crownAuthorityOf(s, liegeId)] ?? CROWN_AUTHORITY_LEVELS[2];
+  if (!ca.canRevoke) return { ok: false, reason: 'Crown Authority Level 2+ required to revoke titles.' };
+  if (contractClausesOf(title).titleProtection) return { ok: false, reason: 'Vassal contract guarantees Title Protection.' };
+  const prevHolder = title.holder;
+  pass(s, title, liegeId, out);
+  index(s);
+  const tyrannyAdded = addTyranny(s, liegeId, 20, out);
+  if (!isPlayer(prevHolder) && alive(s.chars[prevHolder])) remember(s, prevHolder, liegeId, 'title_revoked', -60);
+  if (out) out.push({ t: 'titleRevoked', day: s.day, region: title.region, liegeId, prevHolder, titleId, tyrannyAdded });
+  return { ok: true, titleId, prevHolder, tyrannyAdded };
 }
 
 /** Lists all direct vassal titles under `liegeId` (or region `r` when liege holds none in tests). */

@@ -24,7 +24,7 @@ export function startActivity(
   /** @type {string} */ hostId,
   /** @type {'feast'|'hunt'|'tournament'} */ kind,
   /** @type {number} */ targetRegion,
-  /** @type {{ originRegion?: number, guestIds?: string[], beside?: Record<number, number[]> }} */ opts = {},
+  /** @type {{ originRegion?: number, guestIds?: string[], beside?: Record<number, number[]>, goldPort?: { payGold?: (n: number) => boolean }|null }} */ opts = {},
   /** @type {Event[]|null} */ out = null,
 ) {
   const def = /** @type {any} */ (ACTIVITY_DEFS)[kind];
@@ -34,8 +34,12 @@ export function startActivity(
     return { ok: false, reason: 'You already have an active event or journey underway.' };
   }
   const hostChar = !isPlayer(hostId) ? s.chars[hostId] : null;
-  if (hostChar && hostChar.gold < def.cost) return { ok: false, reason: `Need ${def.cost} gold.` };
-  if (hostChar) hostChar.gold = Math.max(0, hostChar.gold - def.cost);
+  if (isPlayer(hostId) && opts.goldPort?.payGold) {
+    if (!opts.goldPort.payGold(def.cost)) return { ok: false, reason: `Need ${def.cost} gold.` };
+  } else if (hostChar) {
+    if (hostChar.gold < def.cost) return { ok: false, reason: `Need ${def.cost} gold.` };
+    hostChar.gold = Math.max(0, hostChar.gold - def.cost);
+  }
 
   const origin = opts.originRegion ?? heldBy(s, hostId)[0]?.region ?? targetRegion;
   const path = origin === targetRegion ? [origin] : findRegionPath(origin, targetRegion, opts.beside ?? {});

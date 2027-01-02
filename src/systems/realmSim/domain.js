@@ -7,6 +7,7 @@
 // Zero DOM, zero window, zero Math.random.
 import { alive, dice, isPlayer } from './characters.js';
 import { councilSkill } from './council.js';
+import { lifestyleModifiers } from './lifestyles.js';
 import { remember } from './opinions.js';
 import { dId, heldBy } from './titles.js';
 
@@ -262,12 +263,12 @@ export function monthlyDomainAndTech(/** @type {RealmState} */ s, /** @type {Eve
   }
 
   // 2. Cultural Innovations passive progress (regional development + ruler Stewardship)
-  /** @type {Record<CultureId, { devSum: number, stewSum: number, count: number }>} */
+  /** @type {Record<CultureId, { devSum: number, stewSum: number, techMultSum: number, count: number }>} */
   const buckets = {
-    breton: { devSum: 0, stewSum: 0, count: 0 },
-    redguard: { devSum: 0, stewSum: 0, count: 0 },
-    orcish: { devSum: 0, stewSum: 0, count: 0 },
-    imperial: { devSum: 0, stewSum: 0, count: 0 },
+    breton: { devSum: 0, stewSum: 0, techMultSum: 0, count: 0 },
+    redguard: { devSum: 0, stewSum: 0, techMultSum: 0, count: 0 },
+    orcish: { devSum: 0, stewSum: 0, techMultSum: 0, count: 0 },
+    imperial: { devSum: 0, stewSum: 0, techMultSum: 0, count: 0 },
   };
   for (const t of Object.values(s.titles)) {
     if (t.tier !== 'duchy') continue;
@@ -276,6 +277,7 @@ export function monthlyDomainAndTech(/** @type {RealmState} */ s, /** @type {Eve
     const ruler = t.holder && !isPlayer(t.holder) ? s.chars[t.holder] : null;
     buckets[cul].devSum += (h.development ?? 15) + ((s.control?.[t.region] ?? 80) * 0.2);
     buckets[cul].stewSum += ruler ? ruler.skills.stewardship : 10;
+    buckets[cul].techMultSum += t.holder ? lifestyleModifiers(s, t.holder).innovationMult : 1;
     buckets[cul].count++;
   }
 
@@ -291,7 +293,8 @@ export function monthlyDomainAndTech(/** @type {RealmState} */ s, /** @type {Eve
     const target = eligible[0];
     const avgDev = b.devSum / b.count;
     const avgStew = b.stewSum / b.count;
-    const gain = Math.max(2, Math.round(2 + avgDev * 0.12 + avgStew * 0.35));
+    const avgMult = b.techMultSum / b.count;
+    const gain = Math.max(2, Math.round((2 + avgDev * 0.12 + avgStew * 0.35) * avgMult));
     tech.progress[target.id] = Math.min(100, (tech.progress[target.id] ?? 0) + gain);
     if (tech.progress[target.id] >= 100) {
       tech.unlocked.push(target.id);

@@ -8,14 +8,15 @@ import { ADULT, MONTH, YEAR, ageOf, alive, bear, childrenOf, deathOdds, dice, fo
 import { decayAE, updateCoalitions } from './coalitions.js';
 import { recordChronicleFrame } from './chronicle.js';
 import { monthlyControl } from './control.js';
+import { CROWN_AUTHORITY_LEVELS, crownAuthorityOf } from './contracts.js';
 import { councilBonuses, manageCouncil } from './council.js';
 import { checkDilemmas } from './dilemmas.js';
 import { dailyDomainTick, monthlyDomainAndTech } from './domain.js';
 import { yearlyTick } from './dynasties.js';
 import { estateModifiers, monthlyEstates } from './estates.js';
 import { processCrossSystemCascades } from './eventBus.js';
-import { monthlyDynastyRenown } from './legacies.js';
-import { monthlyLifestyles } from './lifestyles.js';
+import { dynastyLegacyBonuses, monthlyDynastyRenown } from './legacies.js';
+import { lifestyleModifiers, monthlyLifestyles } from './lifestyles.js';
 import { monthlyOutlawTick } from './outlaw.js';
 import { monthlyNumidium } from './numidium.js';
 import { opinion, remember, wear } from './opinions.js';
@@ -44,8 +45,24 @@ function month(/** @type {RealmState} */ s, /** @type {Snapshot} */ snap, /** @t
   life(s, c, age, top?.tier !== undefined && top.tier !== 'county', out);
   if (!top || age < ADULT) return;
   const cnBonus = councilBonuses(s, c.id);
-  const taxMult = top.region >= 0 ? estateModifiers(s, top.region).taxYieldMult * (0.25 + 0.75 * ((s.control?.[top.region] ?? 80) / 100)) : 1;
-  c.gold = Math.min(20000, c.gold + Math.round((top.tier === 'county' ? 12 : 60) * (0.6 + c.skills.stewardship / 20) * cnBonus.stewardGoldMult * taxMult));
+  const lfTax = lifestyleModifiers(s, c.id).taxMult;
+  const legTax = c.houseId ? dynastyLegacyBonuses(s, c.houseId).taxMult : 1;
+  const taxMult = (top.region >= 0 ? estateModifiers(s, top.region).taxYieldMult * (0.25 + 0.75 * ((s.control?.[top.region] ?? 80) / 100)) : 1) * lfTax * legTax;
+  const gross = Math.round((top.tier === 'county' ? 12 : 60) * (0.6 + c.skills.stewardship / 20) * cnBonus.stewardGoldMult * taxMult);
+  let net = gross;
+  // Feudal contract.tax transfer from vassal to liege (floored by liege's Crown Authority minTax)
+  const liegeTitle = top.liege ? s.titles[top.liege] : null;
+  const liegeHolder = liegeTitle?.holder;
+  if (liegeHolder && liegeHolder !== c.id && gross > 0) {
+    const caMin = /** @type {any} */ (CROWN_AUTHORITY_LEVELS)[crownAuthorityOf(s, liegeHolder)]?.minTax ?? 0.1;
+    const rate = Math.max(caMin, top.contract?.tax ?? 0.1);
+    const tribute = Math.max(0, Math.min(gross, Math.round(gross * rate)));
+    net = gross - tribute;
+    if (!isPlayer(liegeHolder) && s.chars[liegeHolder] && alive(s.chars[liegeHolder])) {
+      s.chars[liegeHolder].gold = Math.min(20000, s.chars[liegeHolder].gold + tribute);
+    }
+  }
+  c.gold = Math.min(20000, c.gold + net);
   if (top.tier !== 'county') {
     manageCouncil(s, snap, c.id, out);
     maybeSeedSecret(s, c.id);

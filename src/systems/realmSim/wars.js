@@ -4,7 +4,11 @@
 import { alliesOf, areAllied } from './alliances.js';
 import { alive, dice, isPlayer } from './characters.js';
 import { chooseEnemyStrategy, evaluateCallToArms, recordAllyCall, recordAllyContribution, shouldOfferWhitePeace } from './ck3Ai.js';
+import { CROWN_AUTHORITY_LEVELS, contractClausesOf, crownAuthorityOf } from './contracts.js';
 import { councilBonuses } from './council.js';
+import { dynastyLegacyBonuses } from './legacies.js';
+import { lifestyleModifiers } from './lifestyles.js';
+import { MAA_DEFS } from './maaKnights.js';
 import { opinion, remember } from './opinions.js';
 import * as Schemes from './schemes.js';
 import { pass } from './state.js';
@@ -19,10 +23,21 @@ export const truce = (/** @type {RealmState} */ s, /** @type {number} */ a, /** 
 const regionsOf = (/** @type {RealmState} */ s, /** @type {string} */ id) => heldBy(s, id).filter((t) => t.tier === 'duchy').map((t) => t.region);
 const busy = (/** @type {RealmState} */ s, /** @type {Snapshot} */ snap, /** @type {number} */ r) => snap.busy.includes(r) || s.wars.some((w) => w.a === dId(r) || w.b === dId(r));
 
-/** Combined levy strength of a title plus any allied rulers on its side, scaled by Marshal bonus and per-ally commitment. */
+/** Combined levy + Men-at-Arms strength of a title plus any allied rulers on its side, scaled by Marshal bonus and per-ally commitment. */
 export function warStrength(/** @type {RealmState} */ s, /** @type {Snapshot} */ snap, /** @type {string} */ titleId, /** @type {string[]} */ allies = [], /** @type {Record<string, number>|null} */ commitments = null) {
   const holder = s.titles[titleId]?.holder;
   let total = levyOf(s, snap.men, titleId) * (holder ? councilBonuses(s, holder).marshalLevyMult : 1);
+  if (holder && Array.isArray(s.maa?.[holder]) && s.maa[holder].length) {
+    const lf = lifestyleModifiers(s, holder);
+    const houseId = (!isPlayer(holder) ? s.chars[holder]?.houseId : null) ?? Object.values(s.houses ?? {}).find((h) => h.region === s.titles[titleId]?.region)?.id ?? null;
+    const leg = houseId ? dynastyLegacyBonuses(s, houseId) : { maaDamageMult: 1 };
+    let maaPower = 0;
+    for (const reg of s.maa[holder]) {
+      const def = /** @type {any} */ (MAA_DEFS)[reg.kind];
+      if (def && reg.size > 0) maaPower += (reg.size * def.damage) / 12;
+    }
+    total += maaPower * lf.maaDamageMult * leg.maaDamageMult;
+  }
   for (const alId of allies) {
     if (!alive(s.chars[alId])) continue;
     const pt = primary(s, alId);
@@ -48,6 +63,12 @@ export function consider(/** @type {RealmState} */ s, /** @type {Snapshot} */ sn
       if (!d || !foe || foe === id || isPlayer(foe) || truce(s, r, q) || busy(s, snap, q) || over(s, dId(r), d.id) || over(s, d.id, dId(r)) || snap.bound.includes(`${Math.min(r, q)}-${Math.max(r, q)}`) || areAllied(s, id, foe)) continue;
       let cause = causeFor(s, id, foe)?.[0] ?? null;
       const k = s.titles[dId(r)].liege;
+      // Enforce Crown Authority banVassalWars between vassals of the same liege unless warDeclaration clause granted
+      if (k && d.liege === k) {
+        const liegeHolder = s.titles[k]?.holder;
+        const ca = liegeHolder ? /** @type {any} */ (CROWN_AUTHORITY_LEVELS)[crownAuthorityOf(s, liegeHolder)] : null;
+        if (ca?.banVassalWars && !contractClausesOf(s.titles[dId(r)]).warDeclaration) continue;
+      }
       if (!cause && k && s.titles[k]?.holder === foe && opinion(s, id, foe) < -35) cause = /** @type {any} */ ('free');
       if (!cause) continue;
       // CK3 Call-to-Arms acceptance check (pure evaluation; refusals applied only if war is declared)
