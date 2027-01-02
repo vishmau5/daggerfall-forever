@@ -12,6 +12,11 @@ import baseDilemmas from '../../../data/grand-strategy/dilemmas.json' with { typ
 import baseBuildings from '../../../data/grand-strategy/buildings.json' with { type: 'json' };
 import baseInnovations from '../../../data/grand-strategy/innovations.json' with { type: 'json' };
 import baseArtifacts from '../../../data/grand-strategy/artifacts.json' with { type: 'json' };
+import baseLifestyles from '../../../data/grand-strategy/lifestyles.json' with { type: 'json' };
+import baseMaaAndKnights from '../../../data/grand-strategy/maaAndKnights.json' with { type: 'json' };
+import baseActivities from '../../../data/grand-strategy/activities.json' with { type: 'json' };
+import baseLegacies from '../../../data/grand-strategy/legacies.json' with { type: 'json' };
+import baseOutlaw from '../../../data/grand-strategy/outlaw.json' with { type: 'json' };
 import { appStorage } from '../appStorage.js';
 import { shiftControl } from '../realmSim/control.js';
 import { shiftEstate } from '../realmSim/estates.js';
@@ -164,6 +169,11 @@ export function getBaseGrandStrategyData() {
     buildings: structuredClone(baseBuildings.buildings),
     innovations: structuredClone(baseInnovations.innovations),
     artifacts: structuredClone(baseArtifacts.artifacts),
+    lifestyles: structuredClone(baseLifestyles.tracks),
+    maaRegiments: structuredClone(baseMaaAndKnights.regiments),
+    activities: structuredClone(baseActivities.activities),
+    legacies: structuredClone(baseLegacies.tracks),
+    outlaw: structuredClone(baseOutlaw),
   };
 }
 

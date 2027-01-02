@@ -646,6 +646,17 @@ export function renderColonyPanel(host, {
       tb.onclick = () => { tab = id; render(); };
       bot.appendChild(tb);
     }
+    if (col.type === 'bandit_camp') {
+      const ob = doc.createElement('button');
+      ob.type = 'button';
+      ob.className = 'cm-tab';
+      ob.style.borderColor = '#d95b4e';
+      ob.textContent = '☠ Outlaw Camp & Raids';
+      ob.onclick = () => {
+        window.dispatchEvent(new CustomEvent('dff-do', { cancelable: true, detail: 'gs:outlaw' }));
+      };
+      bot.appendChild(ob);
+    }
     if (onClose) {
       const closeBtn = doc.createElement('button');
       closeBtn.type = 'button';

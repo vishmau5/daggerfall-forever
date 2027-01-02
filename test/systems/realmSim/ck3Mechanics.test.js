@@ -1,0 +1,267 @@
+// @ts-check
+// HEADLESS UNIT TESTS FOR THE 6 CK3 GRAND STRATEGY MECHANICS:
+// 1) Lifestyle Skill Trees & Perks (Golden Obligations, Meritocracy, Truth is Relative)
+// 2) Feudal Vassal Contracts & Crown Authority (sliders, clauses, Hook vs Tyranny)
+// 3) Men-at-Arms Counters, Named Knights & 3D/Headless Duels
+// 4) Activities & Travel (Feast, Hunt, Tournament, stress relief, opinion, intrigue events)
+// 5) Dungeon & Prisoners (Ransom, Release for Hook, Recruit, Execute)
+// 6) Dynasty Renown & Permanent Legacies + Event Bus Cascades + Save/Load Round-Trip
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { create } from '../../../src/systems/realmSim/state.js';
+import { pack, unpack } from '../../../src/systems/realmSim/save.js';
+import { processCrossSystemCascades } from '../../../src/systems/realmSim/eventBus.js';
+import {
+  chooseLifestyle,
+  claimLiegeTitle,
+  ensureLifestyle,
+  fabricateHook,
+  hasPerk,
+  monthlyLifestyles,
+  unlockPerk,
+  useGoldenObligations,
+} from '../../../src/systems/realmSim/lifestyles.js';
+import {
+  contractClausesOf,
+  crownAuthorityOf,
+  modifyVassalContract,
+  setCrownAuthority,
+  tyrannyOf,
+} from '../../../src/systems/realmSim/contracts.js';
+import {
+  applyFirstPersonDuelResult,
+  challengeKnightDuel,
+  computeCounterMultiplier,
+  ensureKnights,
+  recruitMaa,
+  resolveBattleMaaAndKnights,
+} from '../../../src/systems/realmSim/maaKnights.js';
+import { dailyActivities, startActivity } from '../../../src/systems/realmSim/activities.js';
+import {
+  executePrisoner,
+  imprisonCharacter,
+  listPrisoners,
+  ransomPrisoner,
+  recruitPrisoner,
+  releaseForHook,
+} from '../../../src/systems/realmSim/prisoners.js';
+import {
+  addHouseRenown,
+  dynastyLegacyBonuses,
+  ensureDynastyLegacy,
+  monthlyDynastyRenown,
+  unlockDynastyLegacy,
+} from '../../../src/systems/realmSim/legacies.js';
+import { getBaseGrandStrategyData } from '../../../src/systems/politics/grandStrategyData.js';
+
+function makeRealm() {
+  return create({
+    seed: 1337,
+    day: 100,
+    lands: [
+      { r: 17, seat: '100,200', people: 0, at: [100, 200], towns: [{ k: '100,200', p: 111 }, { k: '102,202', p: 222 }] },
+      { r: 23, seat: '140,210', people: 0, at: [140, 210], towns: [{ k: '140,210', p: 333 }, { k: '144,212', p: 444 }] },
+    ],
+  });
+}
+
+test('CK3 Data-Driven JSONs load into Grand Strategy data registry', () => {
+  const data = getBaseGrandStrategyData();
+  assert.equal(data.lifestyles.length, 5);
+  assert.equal(data.maaRegiments.length, 4);
+  assert.equal(data.activities.length, 3);
+  assert.equal(data.legacies.length, 4);
+});
+
+test('1) Lifestyles & Perks: monthly XP, Golden Obligations, Meritocracy, and Truth is Relative', () => {
+  const s = makeRealm();
+  const events = /** @type {any[]} */ ([]);
+  const ruler = Object.values(s.chars).find((c) => !c.died && c.region === 17 && s.titles['d.17']?.holder === c.id);
+  const vassal = Object.values(s.chars).find((c) => !c.died && c.id !== ruler?.id && s.titles['c.102,202']?.holder === c.id);
+  assert.ok(ruler && vassal);
+
+  chooseLifestyle(s, vassal.id, 'stewardship', events);
+  for (let i = 0; i < 8; i++) monthlyLifestyles(s, events);
+  assert.ok(ensureLifestyle(s, vassal.id).xp.stewardship >= 200);
+
+  assert.equal(unlockPerk(s, vassal.id, 'golden_obligations', events).ok, true);
+  assert.equal(unlockPerk(s, vassal.id, 'meritocracy', events).ok, true);
+  assert.equal(hasPerk(s, vassal.id, 'meritocracy'), true);
+
+  // Meritocracy claims liege's primary title
+  const claimRes = claimLiegeTitle(s, vassal.id, events);
+  assert.equal(claimRes.ok, true);
+  assert.equal(claimRes.titleId, 'k.17');
+  assert.ok(s.titles['k.17'].claims.some((c) => c.by === vassal.id));
+
+  // Truth is Relative fabricates a Hook, then Golden Obligations cashes it in for Gold
+  chooseLifestyle(s, vassal.id, 'intrigue', events);
+  ensureLifestyle(s, vassal.id).xp.intrigue = 150;
+  assert.equal(unlockPerk(s, vassal.id, 'truth_is_relative', events).ok, true);
+  assert.equal(fabricateHook(s, vassal.id, ruler.id, events).ok, true);
+  const goldBefore = vassal.gold;
+  const cash = useGoldenObligations(s, vassal.id, ruler.id, events);
+  assert.equal(cash.ok, true);
+  assert.ok(cash.gold >= 40);
+  assert.equal(vassal.gold, goldBefore + cash.gold);
+});
+
+test('2) Feudal Vassal Contracts & Crown Authority: Hook vs Tyranny, sliders, clauses, and Event Bus cascade', () => {
+  const s = makeRealm();
+  const events = /** @type {any[]} */ ([]);
+  const liegeId = /** @type {string} */ (s.titles['d.17'].holder);
+  const titleId = 'c.102,202';
+  const vassalId = /** @type {string} */ (s.titles[titleId].holder);
+
+  // Raise Crown Authority Lv.2 -> Lv.3
+  const ca = setCrownAuthority(s, liegeId, 3, events);
+  assert.equal(ca.ok, true);
+  assert.equal(crownAuthorityOf(s, liegeId), 3);
+
+  // Modify contract harsher WITHOUT a Hook -> incurs Tyranny
+  const resTyr = modifyVassalContract(s, liegeId, titleId, { tax: 0.4, levy: 0.6, councilRights: false }, { useHook: false }, events);
+  assert.equal(resTyr.ok, true);
+  assert.ok(resTyr.tyrannyAdded > 0);
+  assert.ok(tyrannyOf(s, liegeId) > 0);
+
+  // Modify contract harsher WITH a Hook -> spends Hook, zero additional Tyranny
+  s.hooks.push({ by: liegeId, on: vassalId, strong: false, since: s.day });
+  const tyrBefore = tyrannyOf(s, liegeId);
+  const resHook = modifyVassalContract(s, liegeId, titleId, { tax: 0.5, levy: 0.75 }, { useHook: true }, events);
+  assert.equal(resHook.ok, true);
+  assert.equal(resHook.spentHook, true);
+  assert.equal(tyrannyOf(s, liegeId), tyrBefore);
+
+  // Grant Title Protection clause (concession -> zero Tyranny, no Hook needed)
+  const resClause = modifyVassalContract(s, liegeId, titleId, { titleProtection: true }, {}, events);
+  assert.equal(resClause.ok, true);
+  assert.equal(contractClausesOf(s.titles[titleId]).titleProtection, true);
+
+  // Event bus cascade shifts control on crownAuthorityChanged
+  s.control = { 17: 70 };
+  processCrossSystemCascades(s, events);
+  assert.ok(s.control[17] > 70);
+});
+
+test('3) Men-at-Arms Counters, Named Knights & 3D Duel handoff', () => {
+  const s = makeRealm();
+  const events = /** @type {any[]} */ ([]);
+  const aId = /** @type {string} */ (s.titles['d.17'].holder);
+  const bId = /** @type {string} */ (s.titles['d.23'].holder);
+
+  assert.equal(recruitMaa(s, aId, 'pikemen', events).ok, true);
+  assert.equal(recruitMaa(s, bId, 'heavy_cav', events).ok, true);
+
+  // Pikemen counter Heavy Cav (>1x damage), Heavy Cav is countered by Pikemen (<1x damage)
+  const pikeVsCav = computeCounterMultiplier(s.maa[aId], s.maa[bId]);
+  const cavVsPike = computeCounterMultiplier(s.maa[bId], s.maa[aId]);
+  assert.ok(pikeVsCav.damageMult > 1.2);
+  assert.ok(cavVsPike.damageMult < 0.7);
+
+  // Battle MaA & Knights
+  const impact = resolveBattleMaaAndKnights(s, aId, bId, 17, events);
+  assert.ok(impact.knightKills > 0);
+
+  // Queue a 3D Duel and resolve it back into RealmState
+  const foeKnight = ensureKnights(s, bId)[0];
+  const duel = challengeKnightDuel(s, 'P:hero', bId, foeKnight.id, { region: 17, headless: false }, events);
+  assert.equal(duel.ok, true);
+  assert.equal(duel.mode, '3d');
+  assert.ok(s.pendingDuel);
+
+  const res = applyFirstPersonDuelResult(s, { challengerId: 'P:hero', targetOwnerId: bId, knightId: foeKnight.id, victory: true, region: 17 }, events);
+  assert.equal(res.ok, true);
+  assert.equal(res.victory, true);
+  assert.ok(listPrisoners(s, 'P:hero').some((p) => p.charId === foeKnight.id));
+});
+
+test('4) Activities & Travel: Feast travel time, stress relief, opinion boost & intrigue event', () => {
+  const s = makeRealm();
+  const events = /** @type {any[]} */ ([]);
+  const hostId = /** @type {string} */ (s.titles['d.17'].holder);
+  const host = s.chars[hostId];
+  host.stress = 60;
+
+  const started = startActivity(s, hostId, 'feast', 23, { originRegion: 17, beside: { 17: [23], 23: [17] } }, events);
+  assert.equal(started.ok, true);
+  assert.equal(started.activity?.phase, 'travel');
+  assert.equal(started.activity?.travelTotal, 3);
+
+  for (let d = 0; d < 20; d++) {
+    s.day += 1;
+    dailyActivities(s, events);
+  }
+  assert.equal(started.activity?.phase, 'done');
+  assert.ok(host.stress < 60, 'Feast relieved stress');
+  assert.ok(events.some((e) => e.t === 'activityArrived'));
+  assert.ok(events.some((e) => e.t === 'activityEvent'));
+  assert.ok(events.some((e) => e.t === 'activityCompleted'));
+});
+
+test('5) Dungeon & Prisoners: Ransom, Release for Hook, Recruit, and Execute (Dread + Tyranny)', () => {
+  const s = makeRealm();
+  const events = /** @type {any[]} */ ([]);
+  const captorId = /** @type {string} */ (s.titles['d.17'].holder);
+  const others = Object.values(s.chars).filter((c) => !c.died && c.id !== captorId).slice(0, 4);
+  assert.equal(others.length, 4);
+
+  for (const ch of others) imprisonCharacter(s, captorId, ch.id, 17, events);
+  assert.equal(listPrisoners(s, captorId).length, 4);
+
+  // Ransom
+  const r1 = ransomPrisoner(s, captorId, others[0].id, events);
+  assert.equal(r1.ok, true);
+  assert.ok(r1.gold > 0);
+
+  // Release for Hook
+  const r2 = releaseForHook(s, captorId, others[1].id, events);
+  assert.equal(r2.ok, true);
+  assert.ok(s.hooks.some((h) => h.by === captorId && h.on === others[1].id && h.strong));
+
+  // Recruit as Knight
+  const r3 = recruitPrisoner(s, captorId, others[2].id, events);
+  assert.equal(r3.ok, true);
+  assert.ok(ensureKnights(s, captorId).some((k) => k.id === `kn:rec:${others[2].id}`));
+
+  // Execute -> Dread + Tyranny + Death
+  const dread0 = s.chars[captorId].dread;
+  const r4 = executePrisoner(s, captorId, others[3].id, events);
+  assert.equal(r4.ok, true);
+  assert.ok(s.chars[captorId].dread > dread0);
+  assert.ok(tyrannyOf(s, captorId) > 0);
+  assert.ok(s.chars[others[3].id].died);
+});
+
+test('6) Dynasty Renown, Permanent Legacies, Save/Load round-trip & 48px Android UI drawer contract', () => {
+  const s = makeRealm();
+  const events = /** @type {any[]} */ ([]);
+  const houseId = Object.keys(s.houses ?? {})[0];
+  assert.ok(houseId);
+
+  monthlyDynastyRenown(s, events);
+  assert.ok(ensureDynastyLegacy(s, houseId).renown > 0);
+  addHouseRenown(s, houseId, 150, events);
+
+  const u = unlockDynastyLegacy(s, houseId, 'warfare', events);
+  assert.equal(u.ok, true);
+  assert.equal(u.tier, 1);
+  assert.ok(dynastyLegacyBonuses(s, houseId).maaDamageMult > 1);
+
+  // Save & Load round-trip preserves all 6 CK3 systems
+  chooseLifestyle(s, 'P:hero', 'martial', events);
+  setCrownAuthority(s, 'P:hero', 4, events);
+  recruitMaa(s, 'P:hero', 'archers', events);
+  const packed = pack(s);
+  const restored = unpack(packed);
+  assert.ok(restored);
+  assert.equal(restored.lifestyles?.['P:hero']?.focus, 'martial');
+  assert.equal(restored.crownAuthority?.['P:hero'], 4);
+  assert.equal(restored.maa?.['P:hero']?.[0]?.kind, 'archers');
+  assert.equal(restored.dynastyLegacies?.[houseId]?.tracks.warfare, 1);
+
+  // Android 48px touch target contract on collapsible drawer
+  const uiSrc = readFileSync(new URL('../../../src/ui/ck3RealmDrawer.js', import.meta.url), 'utf8');
+  assert.match(uiSrc, /min-height:\s*48px;\s*min-width:\s*48px/);
+  assert.match(uiSrc, /collapsed/);
+});

@@ -43,6 +43,7 @@ export function pack(/** @type {RealmState} */ s) {
       t.id, t.region, t.place, t.holder, t.deJure, t.liege,
       Math.round(t.contract.tax * 100), Math.round(t.contract.levy * 100),
       t.law, t.claims.map((c) => [c.by, c.kind, c.since]),
+      ...(/** @type {any} */ (t.contract)?.clauses ? [/** @type {any} */ (t.contract).clauses] : []),
     ]),
     o: Object.entries(s.opinions).map(([k, l]) => [k, l.map((m) => [m.why, round1(m.value), m.since, m.until ?? 0])]),
     h: s.hooks,
@@ -91,6 +92,15 @@ export function pack(/** @type {RealmState} */ s) {
   if (s.innovations && Object.keys(s.innovations).length) out.iv = s.innovations;
   if (s.artifacts && s.artifacts.length) out.af = s.artifacts;
   if (s.artifactSchemes && s.artifactSchemes.length) out.as = s.artifactSchemes;
+  if (s.lifestyles && Object.keys(s.lifestyles).length) out.lf = s.lifestyles;
+  if (s.crownAuthority && Object.keys(s.crownAuthority).length) out.ca = s.crownAuthority;
+  if (s.tyranny && Object.keys(s.tyranny).length) out.ty = s.tyranny;
+  if (s.maa && Object.keys(s.maa).length) out.ma = s.maa;
+  if (s.knights && Object.keys(s.knights).length) out.kn = s.knights;
+  if (s.pendingDuel) out.pd = s.pendingDuel;
+  if (s.activities && s.activities.length) out.ac = s.activities;
+  if (s.dynastyLegacies && Object.keys(s.dynastyLegacies).length) out.dg = s.dynastyLegacies;
+  if (s.outlaws && Object.keys(s.outlaws).length) out.ol = s.outlaws;
   return out;
 }
 
@@ -147,7 +157,11 @@ export function unpack(/** @type {any} */ v) {
       holder: known(t[3]) ? t[3] : null,
       deJure: t[4] ?? null,
       liege: t[5] ?? null,
-      contract: { tax: (Number(t[6]) || 0) / 100, levy: (Number(t[7]) || 0) / 100 },
+      contract: {
+        tax: (Number(t[6]) || 0) / 100,
+        levy: (Number(t[7]) || 0) / 100,
+        ...(obj(t[10]) ? { clauses: t[10] } : {}),
+      },
       law: LAWS.includes(t[8]) ? t[8] : 'eldest',
       claims: (Array.isArray(t[9]) ? t[9] : []).filter((/** @type {any} */ c) => known(c?.[0])).map((/** @type {any} */ c) => ({ by: c[0], kind: c[1], since: Number(c[2]) || 0 })),
     });
@@ -251,7 +265,7 @@ export function unpack(/** @type {any} */ v) {
   if (ar.length) s.armies = ar;
   const sg = arr(v.sg).filter((x) => int(x.id) && int(x.armyId) && int(x.region));
   if (sg.length) s.sieges = sg;
-  const pr = arr(v.pr).filter((x) => s.chars[x.charId] && known(x.captorId));
+  const pr = arr(v.pr).filter((x) => (s.chars[x.charId] || x.isKnight) && known(x.captorId));
   if (pr.length) s.prisoners = pr;
   if (obj(v.vc) && typeof v.vc.kind === 'string') s.victory = v.vc;
   if (obj(v.rl)) s.rules = v.rl;
@@ -263,5 +277,14 @@ export function unpack(/** @type {any} */ v) {
   if (af.length) s.artifacts = af;
   const as = arr(v.as).filter((x) => int(x.id) && known(x.thiefId) && known(x.targetId));
   if (as.length) s.artifactSchemes = as;
+  if (obj(v.lf)) s.lifestyles = v.lf;
+  if (obj(v.ca)) s.crownAuthority = v.ca;
+  if (obj(v.ty)) s.tyranny = v.ty;
+  if (obj(v.ma)) s.maa = v.ma;
+  if (obj(v.kn)) s.knights = v.kn;
+  if (obj(v.pd)) s.pendingDuel = v.pd;
+  if (Array.isArray(v.ac)) s.activities = arr(v.ac);
+  if (obj(v.dg)) s.dynastyLegacies = v.dg;
+  if (obj(v.ol)) s.outlaws = v.ol;
   return index(s);
 }

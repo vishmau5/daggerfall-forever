@@ -174,6 +174,26 @@ export interface RealmState {
   innovations?: Record<CultureId, CultureTechState>;
   artifacts?: CourtArtifact[];
   artifactSchemes?: ArtifactScheme[];
+  // Phase 4 CK3 Deep Systems
+  lifestyles?: Record<CharId, { focus: string; xp: Record<string, number>; perks: string[] }>;
+  crownAuthority?: Record<CharId, number>;
+  tyranny?: Record<CharId, number>;
+  maa?: Record<CharId, Array<{ id: number; kind: string; name: string; size: number; maxSize: number }>>;
+  knights?: Record<CharId, Array<{ id: string; name: string; prowess: number; kills: number; capturedBy: CharId | null; alive: boolean }>>;
+  pendingDuel?: { challengerId: CharId; targetOwnerId: CharId; knightId: string; knightName: string; knightProwess: number; region: number; day: Day };
+  activities?: Array<{
+    id: number; hostId: CharId; kind: string; name: string; originRegion: number; region: number;
+    path: number[]; travelTotal: number; travelDone: number; durationTotal: number; durationDone: number;
+    phase: 'travel' | 'active' | 'done'; guests: CharId[]; firedEvents: string[]; startedDay: Day;
+  }>;
+  dynastyLegacies?: Record<HouseId, { renown: number; tracks: Record<string, number> }>;
+  outlaws?: Record<CharId, {
+    actorId: CharId; active: boolean; campName: string; region: number; gold: number;
+    upgrades: Record<string, number>; bountyByRegion: Record<number, number>; infamyByRegion: Record<number, number>;
+    disguiseUntil: Record<number, number>; bribedUntil: Record<number, number>;
+    completedContracts: number; raidsCount: number; foundedDay: Day; reason: string;
+    foundedBanditRealmRegion?: number;
+  }>;
   by?: { holds: Map<CharId, Title[]>; under: Map<TitleId, Title[]> }; // made again each day, never kept
 }
 export type CultureId = 'breton' | 'redguard' | 'orcish' | 'imperial';
@@ -247,6 +267,8 @@ export interface Prisoner {
   since: Day;
   region: number;
   ransom: number;
+  name?: string;
+  isKnight?: boolean;
 }
 export type VictoryKind = 'hegemony' | 'diplomatic' | 'economic' | 'numidium';
 export interface CampaignVictory {

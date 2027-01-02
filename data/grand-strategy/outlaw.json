@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "exileTyrannyThreshold": 80,
+  "exileBountyThreshold": 500,
+  "manhuntInfamyThreshold": 60,
+  "pardonBaseGold": 400,
+  "bribeBaseGold": 80,
+  "disguiseDurationDays": 15,
+  "upgrades": [
+    {
+      "id": "smugglers_stash",
+      "name": "Smuggler's Stash",
+      "cost": 120,
+      "maxLevel": 3,
+      "effect": "+20% raid loot & contract payouts per level.",
+      "mods": { "lootMult": 0.2 }
+    },
+    {
+      "id": "cutthroat_tent",
+      "name": "Cutthroat Tent",
+      "cost": 140,
+      "maxLevel": 3,
+      "effect": "+2 Outlaw Knight Prowess & +15% Outlaw Men-at-Arms damage per level.",
+      "mods": { "prowess": 2, "maaMult": 0.15 }
+    },
+    {
+      "id": "fence_network",
+      "name": "Fence Network",
+      "cost": 150,
+      "maxLevel": 3,
+      "effect": "-15% Infamy gain from raids & +15% smuggling yield per level.",
+      "mods": { "infamyReduction": 0.15, "lootMult": 0.15 }
+    },
+    {
+      "id": "black_market_armory",
+      "name": "Black-Market Armory",
+      "cost": 180,
+      "maxLevel": 3,
+      "effect": "+20% Outlaw Men-at-Arms damage & -15% recruitment cost per level.",
+      "mods": { "maaMult": 0.2, "costReduction": 0.15 }
+    },
+    {
+      "id": "lookout_watch",
+      "name": "Lookout Watch",
+      "cost": 110,
+      "maxLevel": 3,
+      "effect": "+20% Camp Stealth (reduces Bounty Hunter manhunt spawns).",
+      "mods": { "stealth": 20 }
+    },
+    {
+      "id": "shadow_stables",
+      "name": "Shadow Stables",
+      "cost": 130,
+      "maxLevel": 3,
+      "effect": "Faster camp relocation & +10% raid escape loot.",
+      "mods": { "stealth": 10, "lootMult": 0.1 }
+    }
+  ],
+  "contracts": [
+    {
+      "id": "smuggling",
+      "name": "Contraband Smuggling Run",
+      "patron": "Thieves Guild",
+      "rewardGold": 140,
+      "infamy": 10,
+      "bounty": 60,
+      "controlDrop": 5
+    },
+    {
+      "id": "jailbreak",
+      "name": "Dungeon Jailbreak",
+      "patron": "Thieves Guild",
+      "rewardGold": 190,
+      "infamy": 18,
+      "bounty": 120,
+      "controlDrop": 10
+    },
+    {
+      "id": "assassination",
+      "name": "Dark Sacrament Contract",
+      "patron": "Dark Brotherhood",
+      "rewardGold": 280,
+      "infamy": 28,
+      "bounty": 220,
+      "controlDrop": 14
+    },
+    {
+      "id": "sabotage",
+      "name": "Supply & Gate Sabotage",
+      "patron": "Rival Ruler",
+      "rewardGold": 210,
+      "infamy": 16,
+      "bounty": 110,
+      "controlDrop": 12
+    }
+  ]
+}

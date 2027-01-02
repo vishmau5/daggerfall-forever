@@ -78,7 +78,8 @@ function ensureStyles(/** @type {Document} */ doc) {
       background: rgba(206, 166, 86, 0.2); border: 1px solid rgba(206, 166, 86, 0.5);
       font: 700 10.5px/1 sans-serif; color: #ffe6a8;
     }
-    html.dff-menu #dff-focus-hud { visibility: hidden; }
+    html.dff-menu:not(.dff-editing) #dff-focus-hud { visibility: hidden; }
+    .dff-editing #dff-focus-hud { display: flex !important; visibility: visible !important; }
     @media (pointer: coarse) {
       #dff-focus-hud {
         bottom: calc(92px + env(safe-area-inset-bottom, 0px));
@@ -115,7 +116,11 @@ export function createFocusInteractHud({ onAction, doc = globalThis.document }) 
     root = doc.createElement('aside');
     root.id = 'dff-focus-hud';
     root.setAttribute('aria-live', 'polite');
-    const swallow = (/** @type {Event} */ e) => { e.stopPropagation(); };
+    root.innerHTML = '<div class="dff-fi-head"><span class="dff-fi-name">Greet HUD</span><span class="dff-fi-badge">Layout</span></div><div class="dff-fi-acts"><button type="button" class="dff-fi-btn">Greet</button><button type="button" class="dff-fi-btn">Antagonize</button></div>';
+    const swallow = (/** @type {Event} */ e) => {
+      if (doc.documentElement?.classList?.contains('dff-editing')) return;
+      e.stopPropagation();
+    };
     root.addEventListener('touchstart', swallow, { passive: true });
     root.addEventListener('pointerdown', swallow, { passive: true });
     doc.body.appendChild(root);
@@ -271,5 +276,6 @@ export function createFocusInteractHud({ onAction, doc = globalThis.document }) 
     currentTarget = null;
   }
 
+  if (doc) mount();
   return { update, showInspect, closeSheet, triggerKey, target: () => currentTarget, dispose };
 }

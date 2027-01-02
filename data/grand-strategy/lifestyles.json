@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "baseMonthlyXp": 25,
+  "perkCostXp": 100,
+  "tracks": [
+    {
+      "id": "diplomacy",
+      "name": "Diplomacy",
+      "focusBonus": { "opinionBonus": 10, "prestigeMonthly": 2 },
+      "perks": [
+        { "id": "befriend", "name": "Befriend", "tier": 1, "effect": "Improves vassal and court opinion (+12) and Feast rewards.", "mods": { "opinionBonus": 12 } },
+        { "id": "thoughtful", "name": "Thoughtful", "tier": 2, "effect": "Doubles opinion gained from gifts and diplomatic activities.", "mods": { "giftOpinionMult": 2.0 } },
+        { "id": "august", "name": "August", "tier": 3, "effect": "Grants +25% monthly Renown & Prestige from titles.", "mods": { "renownMult": 1.25, "opinionBonus": 8 } }
+      ]
+    },
+    {
+      "id": "martial",
+      "name": "Martial",
+      "focusBonus": { "levyMult": 1.1, "knightProwess": 2 },
+      "perks": [
+        { "id": "belligerent", "name": "Belligerent", "tier": 1, "effect": "Men-at-Arms deal +15% damage in field battles.", "mods": { "maaDamageMult": 1.15 } },
+        { "id": "chivalric_dominance", "name": "Chivalric Dominance", "tier": 2, "effect": "Knights gain +4 Prowess and +25% effectiveness.", "mods": { "knightProwess": 4 } },
+        { "id": "gallant", "name": "Gallant", "tier": 3, "effect": "Unlocks +20% levy reinforcement and +3 duel prowess.", "mods": { "levyMult": 1.2, "knightProwess": 3 } }
+      ]
+    },
+    {
+      "id": "stewardship",
+      "name": "Stewardship",
+      "focusBonus": { "taxMult": 1.1 },
+      "perks": [
+        { "id": "golden_obligations", "name": "Golden Obligations", "tier": 1, "effect": "Cash in Hooks on nobles for immediate Gold payments.", "mods": { "canCashHooks": true } },
+        { "id": "meritocracy", "name": "Meritocracy", "tier": 2, "effect": "Allows claiming your liege's primary title.", "mods": { "canClaimLiege": true } },
+        { "id": "architect", "name": "Architect", "tier": 3, "effect": "Domain tax +20% and holding construction cost -15%.", "mods": { "taxMult": 1.2 } }
+      ]
+    },
+    {
+      "id": "intrigue",
+      "name": "Intrigue",
+      "focusBonus": { "schemePower": 10, "dreadGain": 5 },
+      "perks": [
+        { "id": "truth_is_relative", "name": "Truth is Relative", "tier": 1, "effect": "Allows fabricating Hooks on any noble in the realm.", "mods": { "canFabricateHooks": true } },
+        { "id": "dark_insights", "name": "Dark Insights", "tier": 2, "effect": "Executing or torturing prisoners grants +15 Dread and intrigue insight.", "mods": { "dreadGain": 15, "schemePower": 10 } },
+        { "id": "schemer", "name": "Schemer", "tier": 3, "effect": "Hostile scheme power +25% and higher abduction/capture odds.", "mods": { "schemePower": 25 } }
+      ]
+    },
+    {
+      "id": "learning",
+      "name": "Learning",
+      "focusBonus": { "innovationMult": 1.15, "stressGainMult": 0.9 },
+      "perks": [
+        { "id": "whole_of_body", "name": "Whole of Body", "tier": 1, "effect": "Reduces Stress gain by 25% across all realm actions.", "mods": { "stressGainMult": 0.75 } },
+        { "id": "pedagogy", "name": "Pedagogy", "tier": 2, "effect": "Boosts monthly Lifestyle XP by +20%.", "mods": { "xpMult": 1.2 } },
+        { "id": "scholar", "name": "Scholar", "tier": 3, "effect": "Cultural innovation speed +30% and +10 clergy opinion.", "mods": { "innovationMult": 1.3, "opinionBonus": 10 } }
+      ]
+    }
+  ]
+}

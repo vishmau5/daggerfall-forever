@@ -27,6 +27,7 @@ import { buildChronicleEpilogue, checkVictory } from '../realmSim/victory.js';
 import { armFirstTapAudioUnlock, playGrandStrategyCue } from '../../audio/grandStrategyAudio.js';
 import { openChronicleEpilogue } from '../../ui/chronicleEpilogueModal.js';
 import { openChronicleReplay } from '../../ui/chronicleReplayModal.js';
+import { openCk3RealmDrawer } from '../../ui/ck3RealmDrawer.js';
 import { openDomainTechDrawer } from '../../ui/domainTechDrawer.js';
 import { lockLandscape, registerGrandStrategySW, toggleFullscreen } from '../../ui/pwaFullscreen.js';
 import { openScenarioSelector } from '../../ui/scenarioSelectorModal.js';
@@ -370,6 +371,11 @@ export function createRealm(c) {
       const r = o.region() >= 0 ? o.region() : 17;
       openDomainTechDrawer(s, r, { playerId: pid(), regionName: region, onChanged: () => keep() });
       return `Opened Domain & Tech drawer for ${region(r)}.`;
+    }
+    if (what === 'ck3' || what === 'outlaw') {
+      const r = o.region() >= 0 ? o.region() : 17;
+      openCk3RealmDrawer(s, r, { playerId: pid(), regionName: region, initialTab: what === 'outlaw' ? 'outlaw' : 'lifestyles', onChanged: () => keep() });
+      return `Opened ${what === 'outlaw' ? 'Outlaw Camp' : 'CK3 Realm'} drawer for ${region(r)}.`;
     }
     if (what === 'fullscreen') {
       armFirstTapAudioUnlock();

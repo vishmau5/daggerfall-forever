@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "travelDaysPerHop": 3,
+  "activities": [
+    {
+      "id": "feast",
+      "name": "Grand Feast",
+      "cost": 120,
+      "durationDays": 12,
+      "stressRelief": 32,
+      "opinionBoost": 15,
+      "prestigeGain": 45,
+      "renownGain": 10,
+      "events": [
+        { "id": "drunken_secret", "label": "A loose-tongued noble reveals a court secret over spiced wine.", "kind": "secret" },
+        { "id": "toast_harmony", "label": "Your eloquent toast unites rival lords in laughter.", "kind": "opinion", "value": 8 },
+        { "id": "poison_rumor", "label": "A taster catches a bitter draught — intrigue stirs in the hall.", "kind": "hook" }
+      ]
+    },
+    {
+      "id": "hunt",
+      "name": "Royal Hunt",
+      "cost": 90,
+      "durationDays": 10,
+      "stressRelief": 28,
+      "opinionBoost": 10,
+      "prestigeGain": 55,
+      "renownGain": 12,
+      "events": [
+        { "id": "great_hart", "label": "You bring down a white stag, winning awe across the hunting party.", "kind": "prestige", "value": 60 },
+        { "id": "ambush_plot", "label": "A stray arrow nearly strikes you in the brush — a rival's plot!", "kind": "hook" },
+        { "id": "knights_bond", "label": "Tracking through the timber strengthens your knights' prowess.", "kind": "prowess", "value": 2 }
+      ]
+    },
+    {
+      "id": "tournament",
+      "name": "Grand Tournament",
+      "cost": 220,
+      "durationDays": 18,
+      "stressRelief": 22,
+      "opinionBoost": 18,
+      "prestigeGain": 120,
+      "renownGain": 25,
+      "events": [
+        { "id": "joust_champion", "label": "Your house champion unhorses a rival lord before cheering crowds.", "kind": "prestige", "value": 90 },
+        { "id": "melee_rivalry", "label": "Tempers flare in the grand melee; a lord owes you a favor for mercy.", "kind": "hook" },
+        { "id": "duel_challenge", "label": "A proud knight throws down a gauntlet in the lists.", "kind": "prowess", "value": 3 }
+      ]
+    }
+  ]
+}

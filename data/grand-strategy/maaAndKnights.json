@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "maxRegiments": 5,
+  "counterPenalty": 0.45,
+  "counterBonus": 0.35,
+  "regiments": [
+    {
+      "id": "pikemen",
+      "name": "Pikemen",
+      "size": 100,
+      "damage": 22,
+      "toughness": 24,
+      "siege": 0,
+      "hireCost": 140,
+      "upkeep": 10,
+      "counters": ["heavy_cav"]
+    },
+    {
+      "id": "heavy_cav",
+      "name": "Heavy Cavalry",
+      "size": 50,
+      "damage": 48,
+      "toughness": 32,
+      "siege": 0,
+      "hireCost": 240,
+      "upkeep": 20,
+      "counters": ["archers"]
+    },
+    {
+      "id": "archers",
+      "name": "Bowmen",
+      "size": 100,
+      "damage": 26,
+      "toughness": 12,
+      "siege": 0,
+      "hireCost": 120,
+      "upkeep": 9,
+      "counters": ["pikemen"]
+    },
+    {
+      "id": "siege",
+      "name": "Onager Siege",
+      "size": 20,
+      "damage": 6,
+      "toughness": 10,
+      "siege": 25,
+      "hireCost": 180,
+      "upkeep": 14,
+      "counters": []
+    }
+  ],
+  "knights": {
+    "maxPerRuler": 6,
+    "damagePerProwess": 10,
+    "toughnessPerProwess": 2,
+    "baseCaptureChancePct": 18
+  }
+}

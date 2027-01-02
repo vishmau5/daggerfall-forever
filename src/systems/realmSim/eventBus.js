@@ -7,6 +7,7 @@ import { alive, isPlayer } from './characters.js';
 import { controlModifiers, shiftControl } from './control.js';
 import { ARTIFACT_DEFS, cultureOfRegion, ensureCultureTech, holdingModifiers, innovationModifiers, lootArtifact } from './domain.js';
 import { estateModifiers, shiftEstate } from './estates.js';
+import { addHouseRenown } from './legacies.js';
 import { ensureNumidium, NUMIDIUM_POWERS } from './numidium.js';
 import { opinion } from './opinions.js';
 import { dId, heldBy } from './titles.js';
@@ -84,6 +85,47 @@ export function processCrossSystemCascades(/** @type {RealmState} */ s, /** @typ
           nm.tension = Math.min(100, nm.tension + 5);
         }
       }
+    }
+
+    // 5. CK3 Deep Systems Cross-System Cascades
+    if (e.t === 'prisonerExecuted' && Number.isInteger(e.region) && Number(e.region) >= 0) {
+      const reg = Number(e.region);
+      shiftControl(s, reg, 5, cascaded);
+      shiftEstate(s, reg, 'temples', -6, 0, cascaded);
+    }
+    if (e.t === 'activityCompleted' && Number.isInteger(e.region) && Number(e.region) >= 0) {
+      const reg = Number(e.region);
+      shiftControl(s, reg, 4, cascaded);
+      shiftEstate(s, reg, 'temples', 4, 2, cascaded);
+    }
+    if (e.t === 'crownAuthorityChanged' && Number.isInteger(e.region) && Number(e.region) >= 0) {
+      const reg = Number(e.region);
+      const delta = Number(e.to ?? 2) > Number(e.from ?? 2) ? 6 : -4;
+      shiftControl(s, reg, delta, cascaded);
+    }
+    if (e.t === 'legacyUnlocked' && typeof e.houseId === 'string') {
+      const house = s.houses?.[e.houseId];
+      if (house) house.prestige += 80;
+    }
+    if (e.t === 'duelResolved' && e.victory && Number.isInteger(e.region) && Number(e.region) >= 0) {
+      const house = Object.values(s.houses ?? {}).find((h) => h.region === Number(e.region));
+      if (house) addHouseRenown(s, house.id, 15, cascaded);
+    }
+    // 6. Outlaw / Lawless Camp Cross-System Cascades
+    if ((e.t === 'tradeRouteRaided' || e.t === 'provinceRaided' || e.t === 'underworldContractCompleted') && Number.isInteger(e.region) && Number(e.region) >= 0) {
+      const reg = Number(e.region);
+      shiftEstate(s, reg, 'thieves', 6, 8, cascaded);
+      shiftEstate(s, reg, 'fighters', -5, 0, cascaded);
+    }
+    if (e.t === 'banditRealmFounded' && Number.isInteger(e.region) && Number(e.region) >= 0) {
+      const reg = Number(e.region);
+      shiftControl(s, reg, 15, cascaded);
+      shiftEstate(s, reg, 'thieves', 15, 15, cascaded);
+    }
+    if (e.t === 'royalPardonGranted' && Number.isInteger(e.region) && Number(e.region) >= 0) {
+      const reg = Number(e.region);
+      shiftControl(s, reg, 8, cascaded);
+      shiftEstate(s, reg, 'fighters', 6, 0, cascaded);
     }
 
     // Notify external subscribers (e.g., audio cues, HUD feed)

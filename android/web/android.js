@@ -1498,7 +1498,7 @@
     '#dff-fight button b{font-size:20px;line-height:1}',
     '#dff-fight button.hit{background:#c08a3e;color:#0e1013;opacity:1}',
     '#dff-fight button.atk{width:76px;height:76px;border-color:#b91309cc}',
-    '.dff-editing #dff-fn,.dff-editing #dff-fight button,.dff-editing #dff-actbtn,.dff-editing #dff-mysticbtn,.dff-editing #dff-mystic-hud{outline:2px dashed #c08a3e;outline-offset:3px;opacity:1 !important}',
+    '.dff-editing #dff-fn,.dff-editing #dff-fight button,.dff-editing #dff-actbtn,.dff-editing #dff-mysticbtn,.dff-editing #dff-mystic-hud,.dff-editing #dff-focus-hud{outline:2px dashed #c08a3e;outline-offset:3px;opacity:1 !important}',
     // Dedicated on-screen Mystic Arts & Action buttons: styled to match Classic/skinned touch buttons and Controller caps
     '#dff-mysticbtn,#dff-actbtn{position:fixed;z-index:2147482920;min-width:64px;height:48px;padding:0 10px;',
     'border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,16,19,.72);color:#eee;',
@@ -1569,6 +1569,8 @@
     '#dff-panel.open~#dff-mystic-hud,body:has(#dff-panel.open) #dff-mystic-hud{display:none !important}',
     '.dff-editing #dff-mystic-hud{display:flex !important;pointer-events:auto !important;touch-action:none !important}',
     '.dff-editing #dff-mystic-hud *{pointer-events:none !important}',
+    '.dff-editing #dff-focus-hud{display:flex !important;visibility:visible !important;pointer-events:auto !important;touch-action:none !important;bottom:auto !important}',
+    '.dff-editing #dff-focus-hud *{pointer-events:none !important}',
     '#dff-mystic-wheel{z-index:2147483170 !important}',
     '#dff-mystic-pop{display:none;position:fixed;left:50%;top:50%;z-index:2147483160;width:min(310px,82vw);max-height:70vh;',
     'flex-direction:column;overflow:hidden;border-radius:12px;background:rgba(12,15,20,.95);contain:layout style;',
@@ -1921,7 +1923,7 @@
   var NAMES_KEY = 'dff.android.names';   // PHONE-FIT: '0' hides the words under the buttons
   var LAYOUT_DEFAULT = {
     opacity: 0.5, size: 1,   // update 123: see-through by default (was 0.8)
-    pos: { fn: [0.072, 0.22], tech: [0.93, 0.14], atk: [0.92, 0.34], block: [0.93, 0.55], mysticbtn: [0.94, 0.26], mystichud: [0.68, 0.14],
+    pos: { fn: [0.072, 0.22], tech: [0.93, 0.14], atk: [0.92, 0.34], block: [0.93, 0.55], mysticbtn: [0.94, 0.26], mystichud: [0.68, 0.14], focushud: [0.5, 0.78],
       // update 125: the on-screen controller
       p_Y: [0.885, 0.48], p_X: [0.82, 0.62], p_B: [0.95, 0.62], p_A: [0.885, 0.76], p_RT: [0.84, 0.1], p_RB: [0.84, 0.26],
       p_LT: [0.19, 0.1], p_LB: [0.19, 0.26], p_Up: [0.2, 0.47], p_Left: [0.14, 0.59], p_Right: [0.26, 0.59],
@@ -2422,7 +2424,7 @@
       (el._dffTwins || [el]).forEach(function (t) { t.style.setProperty('position', 'fixed', 'important'); placeGame(key, t); });
       return;
     }
-    if (el && (/^g_/.test(key) || key === 'mystichud')) { if (el.isConnected) placeGame(key, el); return; }
+    if (el && (/^g_/.test(key) || key === 'mystichud' || key === 'focushud')) { if (el.isConnected) { if (key === 'focushud') el.style.bottom = 'auto'; placeGame(key, el); } return; }
     var p = posOf(key);
     if (!el || !p) return;
     el.style.left = (clamp(p[0], 0.02, 0.98) * 100) + 'vw';
@@ -5288,7 +5290,7 @@
     document.body.appendChild(editbar);
 
     var selected = null;
-    var NAMES = { fn: 'Tool', tech: 'Tech', atk: 'Attack', block: 'Block', n_chat: 'Chat', n_social: 'Social', n_here: 'Play here', mysticbtn: 'Mystic', mystichud: 'Akaviri Art' };
+    var NAMES = { fn: 'Tool', tech: 'Tech', atk: 'Attack', block: 'Block', n_chat: 'Chat', n_social: 'Social', n_here: 'Play here', mysticbtn: 'Mystic', mystichud: 'Akaviri Art', focushud: 'Greet HUD' };
     function select(key) {
       if (selected && movable[selected]) movable[selected].classList.remove('dff-sel');
       selected = key && movable[key] ? key : null;
@@ -5348,10 +5350,22 @@
       }
     }
 
+    function bindFocusHud(force) {
+      if (!force && movable.focushud && movable.focushud.isConnected) return;
+      var fh = document.getElementById('dff-focus-hud');
+      if (!fh) return;
+      if (movable.focushud !== fh) {
+        makeMovable('focushud', fh);
+        shield(fh);
+        fh.style.touchAction = 'none';
+        if (layout.pos.focushud) place('focushud');
+      }
+    }
+
     function setEditing(on) {
       editing = on;
       document.documentElement.classList.toggle('dff-editing', on);
-      if (on) { resetTrigChord(); bindMysticHud(true); toggle(false); closeMysticPop(); }
+      if (on) { resetTrigChord(); bindMysticHud(true); bindFocusHud(true); toggle(false); closeMysticPop(); }
       else { select(null); saveLayout(); probePt = null; }
       refreshFight();
     }
@@ -5643,7 +5657,7 @@
         var mt = modeBtnEl.textContent || '';
         if (mt !== lastModeTxt) { lastModeTxt = mt; setIcon(modeBtnEl, iconOf('g_mode', modeBtnEl)); }
       }
-      if (dirty || editing) bindMysticHud(false);
+      if (dirty || editing) { bindMysticHud(false); bindFocusHud(false); }
       refreshTactical();
       if (padForCoop !== !!globalThis.__dffPrivateServer) { padForCoop = !padForCoop; paintPad(); }
       var loading = document.body.classList.contains('ld-up') || (dirty && !!document.getElementById('enhanced-loading'));

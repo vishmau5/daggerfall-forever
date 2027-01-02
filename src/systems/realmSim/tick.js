@@ -1,6 +1,7 @@
 // @ts-check
 // THE REALM SIMULATION, A DAY (Daggerfall Ultimate): schemes move every day; each person has one day of the month on which they age, marry and decide, so no day
 // of the month is heavier than another. A generator: it stops after every few people, and whoever runs it says how long it may go on. Pure.
+import { dailyActivities } from './activities.js';
 import { formMarriageAlliance, pruneAlliances } from './alliances.js';
 import { dailyArmiesAndSieges, monthlyArmies } from './armies.js';
 import { ADULT, MONTH, YEAR, ageOf, alive, bear, childrenOf, deathOdds, dice, forget, isPlayer, KIDS_MOST, make, seedOfSex, wed } from './characters.js';
@@ -13,6 +14,9 @@ import { dailyDomainTick, monthlyDomainAndTech } from './domain.js';
 import { yearlyTick } from './dynasties.js';
 import { estateModifiers, monthlyEstates } from './estates.js';
 import { processCrossSystemCascades } from './eventBus.js';
+import { monthlyDynastyRenown } from './legacies.js';
+import { monthlyLifestyles } from './lifestyles.js';
+import { monthlyOutlawTick } from './outlaw.js';
 import { monthlyNumidium } from './numidium.js';
 import { opinion, remember, wear } from './opinions.js';
 import { addSecret, maybeSeedSecret, spymasterSweep } from './secrets.js';
@@ -114,7 +118,7 @@ export function* dayOf(s, snap, out) {
   const turn = ((s.day % MONTH) + MONTH) % MONTH; let n = 0;
   for (const c of Object.values(s.chars)) { if (!alive(c) || c.seed % MONTH !== turn) continue; month(s, snap, c, out); if (++n % EACH === 0) yield; }
   Schemes.day(s, out); yield;
-  Factions.day(s, out); Wars.day(s, snap, out); dailyArmiesAndSieges(s, snap, out); dailyDomainTick(s, out); yield;
+  Factions.day(s, out); Wars.day(s, snap, out); dailyArmiesAndSieges(s, snap, out); dailyDomainTick(s, out); dailyActivities(s, out); yield;
   if (turn === 0) {
     wear(s);
     pruneAlliances(s);
@@ -124,6 +128,9 @@ export function* dayOf(s, snap, out) {
     updateCoalitions(s, snap, out);
     monthlyArmies(s, snap, out);
     monthlyDomainAndTech(s, out);
+    monthlyLifestyles(s, out);
+    monthlyDynastyRenown(s, out);
+    monthlyOutlawTick(s, out);
     monthlyNumidium(s, out);
     checkDilemmas(s, snap, out);
     checkVictory(s, out);

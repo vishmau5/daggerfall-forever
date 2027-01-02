@@ -18,6 +18,7 @@ import { createCrown } from './townCrown.js';
 import { createStrife } from './realmStrife.js';   // THE REALM IN DANGER
 import { cleanStrife } from './strifeLaw.js';
 import { createRealm, SLICE_MS } from './realmSimPorts.js';   // THE REALM SIMULATION
+import { addOutlawHeat, goLawless } from '../realmSim/outlaw.js';
 import { createGrowth } from './townGrowth.js';
 import { createWorkers } from './townWorkers.js';
 import { createTownHome } from './townHome.js';
@@ -1857,6 +1858,13 @@ export function createTownPolitics(o) {
       if (land.seatKey && land.seatKey !== land.townKey && !mine(land.seatKey) && !isWild(land.seatKey)) {
         dip.offend(land.seatKey);
         addRep(land.seatKey, -25);
+      }
+      // Merge with Outlaw Camp gameplay path in RealmSim
+      const sim = realm?.state;
+      if (sim) {
+        const pid = `P:${me()}`;
+        goLawless(sim, pid, { reason: 'bandit_camp', region: land.region, campName });
+        addOutlawHeat(sim, pid, land.region, 25, 200);
       }
       const msg = t('dff.colony.banditEnemy', '{lord} of {town} has declared you an enemy for raising {camp} on their land.', {
         lord: land.lordName,

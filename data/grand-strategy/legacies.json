@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "tracks": [
+    {
+      "id": "blood",
+      "name": "Blood",
+      "tiers": [
+        { "tier": 1, "name": "Noble Veins", "cost": 100, "effect": "+2 Prowess for all house Knights and -10% Stress gain.", "mods": { "knightProwess": 2, "stressGainMult": 0.9 } },
+        { "tier": 2, "name": "Resilient Stock", "cost": 200, "effect": "Lower mortality and +15% Activity Stress relief.", "mods": { "stressGainMult": 0.82 } },
+        { "tier": 3, "name": "Arch-Bloodline", "cost": 350, "effect": "+5 Prowess for house Knights and +15 Dynasty Opinion.", "mods": { "knightProwess": 5, "opinionBonus": 15 } }
+      ]
+    },
+    {
+      "id": "warfare",
+      "name": "Warfare",
+      "tiers": [
+        { "tier": 1, "name": "House of Warriors", "cost": 100, "effect": "+10% Men-at-Arms damage and +1 max Knight.", "mods": { "maaDamageMult": 1.1, "maxKnights": 1 } },
+        { "tier": 2, "name": "Vanguard Captains", "cost": 200, "effect": "+15% Levy size and +20% battle capture odds.", "mods": { "levyMult": 1.15, "captureBonusPct": 10 } },
+        { "tier": 3, "name": "Private Army", "cost": 350, "effect": "+25% Men-at-Arms damage and +2 max Knights.", "mods": { "maaDamageMult": 1.25, "maxKnights": 2 } }
+      ]
+    },
+    {
+      "id": "law",
+      "name": "Law",
+      "tiers": [
+        { "tier": 1, "name": "Just Sovereigns", "cost": 100, "effect": "+10% Domain tax and +10 Vassal Opinion.", "mods": { "taxMult": 1.1, "opinionBonus": 10 } },
+        { "tier": 2, "name": "Chartered Estates", "cost": 200, "effect": "-25% Tyranny from contract & crown authority changes.", "mods": { "tyrannyMult": 0.75, "taxMult": 1.15 } },
+        { "tier": 3, "name": "Imperial Code", "cost": 350, "effect": "+25% Domain tax and +15% monthly Renown.", "mods": { "taxMult": 1.25, "renownMult": 1.15 } }
+      ]
+    },
+    {
+      "id": "guile",
+      "name": "Guile",
+      "tiers": [
+        { "tier": 1, "name": "Ominous Reputation", "cost": 100, "effect": "+15 natural Dread and +10 Scheme Power.", "mods": { "dreadBonus": 15, "schemePower": 10 } },
+        { "tier": 2, "name": "Long Reach", "cost": 200, "effect": "+20 Scheme Power and +25% Ransom gold from prisoners.", "mods": { "schemePower": 20, "ransomMult": 1.25 } },
+        { "tier": 3, "name": "Family Business", "cost": 350, "effect": "+35 Scheme Power and +30% Golden Obligations & Ransom yield.", "mods": { "schemePower": 35, "ransomMult": 1.3 } }
+      ]
+    }
+  ]
+}
