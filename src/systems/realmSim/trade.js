@@ -16,6 +16,15 @@ const BASE_ROUTES = Object.freeze([
   { id: 'df-wayrest', from: 17, to: 23, volume: 85, value: 58 },
   { id: 'wayrest-sentinel', from: 23, to: 20, volume: 80, value: 54 },
   { id: 'betony-wayrest', from: 19, to: 23, volume: 65, value: 38 },
+  { id: 'highrock-skyrim', from: 62, to: 64, volume: 70, value: 48 },
+  { id: 'skyrim-morrowind', from: 64, to: 65, volume: 72, value: 52 },
+  { id: 'skyrim-cyrodiil', from: 64, to: 70, volume: 85, value: 60 },
+  { id: 'hammerfell-cyrodiil', from: 63, to: 70, volume: 78, value: 56 },
+  { id: 'cyrodiil-morrowind', from: 70, to: 65, volume: 82, value: 62 },
+  { id: 'cyrodiil-elsweyr', from: 70, to: 68, volume: 74, value: 54 },
+  { id: 'cyrodiil-valenwood', from: 70, to: 67, volume: 68, value: 46 },
+  { id: 'cyrodiil-blackmarsh', from: 70, to: 69, volume: 62, value: 44 },
+  { id: 'valenwood-sumurset', from: 67, to: 66, volume: 76, value: 58 },
 ]);
 
 /** Ensures the canonical Iliac Bay trade network is initialized on `s.trade`. */

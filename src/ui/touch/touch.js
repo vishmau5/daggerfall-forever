@@ -94,7 +94,7 @@ import { lookScale } from '../lookSettings.js';               // TI2: the gyro s
 const TOUCH_LOOK_GAIN = 2.0;
 const STICK_RADIUS = 56;        // px, visual + clamp
 const RUN_THROW = 0.8;          // stick throw fraction -> ShiftLeft
-const NAV_POLL_MS = 150;        // the classic-overlay nav row's watch
+const NAV_POLL_MS = 250;        // the classic-overlay nav row's watch (250ms cuts mobile CPU wakeups)
 const FIXED_STICK_REACH = 2.5;  // TI2: a fixed stick answers a finger within this many radii of its centre
 const FIXED_STICK_INSET = 36;   // TI2: the fixed stick's edge distance from the canvas's bottom-left, px, before the safe area
 const GYRO_MAX_DT = 0.1;        // TI2: a motion sample older than this (a backgrounded tab) is not integrated
@@ -222,6 +222,12 @@ export function attachTouch(canvas, hooks = {}) {
 
   const ui = document.createElement('div');
   ui.id = 'touch-ui';
+  if (typeof document !== 'undefined' && document.head && !document.getElementById('dff-touch-menu-style')) {
+    const st = document.createElement('style');
+    st.id = 'dff-touch-menu-style';
+    st.textContent = '#touch-ui.dff-touch-menu > .dftouch-btn, #touch-ui.dff-touch-menu > .dff-stick { display: none !important; }';
+    document.head.appendChild(st);
+  }
   // FONT1 (2026-09-16, Mac: "Any enhanced UI or text must be our enhanced version"): under the enhanced skin the layer's
   // buttons, entry field and nav are in the pixel face (ui/pixelifyFive.js PIXEL_FONT_CSS - one home); the classic skin
   // keeps the system face it always drew. The skin cannot change without a reload, so the boot-time hook is exact.
@@ -262,6 +268,7 @@ export function attachTouch(canvas, hooks = {}) {
 
   // ---- virtual stick (visual) ----
   const stick = document.createElement('div');
+  stick.className = 'dff-stick';
   stick.style.cssText = `position:absolute;width:${STICK_RADIUS * 2}px;height:${STICK_RADIUS * 2}px;box-sizing:border-box;border:2px solid rgba(255,255,255,.28);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.06),rgba(255,255,255,0) 70%);display:none`;
   const nub = document.createElement('div');
   nub.style.cssText = 'position:absolute;width:44px;height:44px;margin:-22px;left:50%;top:50%;background:rgba(255,255,255,.42);border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.45)';
@@ -349,7 +356,7 @@ export function attachTouch(canvas, hooks = {}) {
     const b = document.createElement('div');
     b.className = 'dftouch-btn';   // AUDIT UI C4: the status widget measures where the presses really stand (the safe area's inset and all)
     b.textContent = label;
-    b.style.cssText = `position:absolute;${x};${y};width:${w}px;height:48px;line-height:48px;text-align:center;color:#eee;background:${BTN_REST};border:1px solid rgba(255,255,255,.22);border-radius:14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:auto;touch-action:none;transition:transform .08s,background .08s`;
+    b.style.cssText = `position:absolute;${x};${y};width:${w}px;height:48px;line-height:48px;text-align:center;color:#eee;background:${BTN_REST};border:1px solid rgba(255,255,255,.22);border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.35);contain:layout style;pointer-events:auto;touch-action:none;transition:transform .08s,background .08s`;
     const rest = () => { b.style.background = BTN_REST; b.style.transform = 'scale(1)'; };
     b.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); askFullscreen(); b.style.background = BTN_DOWN; b.style.transform = 'scale(.94)'; buzz(10); onDown(); }, { passive: false });
     b.addEventListener('touchend', (e) => { e.preventDefault(); e.stopPropagation(); rest(); onUp && onUp(); }, { passive: false });
@@ -543,11 +550,20 @@ export function attachTouch(canvas, hooks = {}) {
     const ok = button('✓', edge('right', 362), edge('top', 16), 44, () => { if (!entry) return; const t = entry.value; closeEntry(); if (t) sendText(t); });
     nav.appendChild(ok);
   }
+  // DFF-ANDROID: zero-DOM menu check so android.js does not force layout reflows every 300 ms to detect open overlays
+  const menuOpen = () => !!(hooks.overlayActive?.() || overlayOpen());
+  const syncMenuHidden = () => {
+    const inMenu = menuOpen();
+    ui.classList?.toggle?.('dff-touch-menu', inMenu);
+    if (inMenu) dot.style.display = 'none';
+  };
+  syncMenuHidden();
   const navTimer = setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
     const classicUp = !!hooks.overlayActive?.() && !overlayOpen();
     nav.style.display = classicUp ? 'block' : 'none';
     if (!classicUp) closeEntry();
-    if (hooks.overlayActive?.()) dot.style.display = 'none';
+    syncMenuHidden();
     setGyro(!!getPref('touchGyroLook'));   // TI2: the pref can flip while the layer is up (the Touch card)
     if (stickId === null && fixedStick() !== (stick.style.display === 'block')) restStick();   // ...and so can the anchor
     if (!slotHeld.size && !attacking) layoutCorner();   // TOUCH-BUTTONS: ...and the corner's slots - never under a finger
@@ -776,8 +792,6 @@ export function attachTouch(canvas, hooks = {}) {
   // DFF-ANDROID: the Android layer's X Attack button turns the camera with the finger that holds it - the same look,
   // gain and sensitivity a drag on the screen has (android.js)
   globalThis.__dffTouchLook = (dx, dy) => { if (!hooks.paused?.()) hooks.look?.(dx * TOUCH_LOOK_GAIN * lookNorm(), dy * TOUCH_LOOK_GAIN * lookNorm()); };
-  // DFF-ANDROID: zero-DOM menu check so android.js does not force layout reflows every 300 ms to detect open overlays
-  const menuOpen = () => !!(hooks.overlayActive?.() || overlayOpen());
   globalThis.__dffMenuOpen = menuOpen;
 
   return {

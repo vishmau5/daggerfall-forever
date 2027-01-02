@@ -43,9 +43,9 @@ export function createRadiantStreet(d) {
     s.crimes = crimes;
     if (s.tell) {
       const r = find(s.tell.id), g = r && rows.filter((/** @type {any} */ x) => x.res.guard).sort((/** @type {any} */ a, /** @type {any} */ b) => dist(...at(a), ...at(r)) - dist(...at(b), ...at(r)))[0];
-      if (!r || m.now > s.tell.until) s.tell = null;
-      else if (g && dist(...at(g), ...at(r)) < 2.4) { say(r, t('dff.ai.told', 'That way! It was them, I swear it.'), true); s.tell = null; }
-      else { const [x, z] = at(r), a = Math.atan2(x - me[0], z - me[2]); lead(r, g ? { x: at(g)[0], z: at(g)[1], look: at(g), run: true, stop: 1.8 } : { x: x + Math.sin(a) * 14, z: z + Math.cos(a) * 14, look: [me[0], me[2]], run: true }); }
+      if (!r || m.now > s.tell.until) { if (r) r.person.witnessing = false; s.tell = null; }
+      else if (g && dist(...at(g), ...at(r)) < 2.4) { r.person.witnessing = false; say(r, t('dff.ai.told', 'That way! It was them, I swear it.'), true); s.tell = null; d.witnessReported?.(r, town); }
+      else { r.person.witnessing = true; const [x, z] = at(r), a = Math.atan2(x - me[0], z - me[2]); lead(r, g ? { x: at(g)[0], z: at(g)[1], look: at(g), run: true, stop: 1.8 } : { x: x + Math.sin(a) * 14, z: z + Math.cos(a) * 14, look: [me[0], me[2]], run: true }); }
     }
 
     // ---- marksmen: each with a mark of their own, while the light holds
@@ -128,7 +128,26 @@ export function createRadiantStreet(d) {
       }
     }
   }
-  return { think, mindOf, of: (/** @type {any} */ town) => towns.get(town) ?? null };
+  /** Active interceptable crime witness in `town`, or null. */
+  function activeWitness(/** @type {any} */ town) {
+    const s = towns.get(town);
+    return s?.tell ? { id: s.tell.id, until: s.tell.until } : null;
+  }
+  /** Intercept and silence the active witness before they reach a guard. */
+  function stopWitness(/** @type {any} */ town, /** @type {string} */ id) {
+    const s = towns.get(town);
+    if (!s?.tell || (id && s.tell.id !== id)) return false;
+    s.tell = null;
+    return true;
+  }
+  /** Manually trigger a witness run (e.g. from a street holdup seen by a bystander). */
+  function triggerWitness(/** @type {any} */ town, /** @type {string} */ witnessId, /** @type {number} */ nowS = 0) {
+    const s = towns.get(town);
+    if (!s || !witnessId) return false;
+    s.tell = { id: witnessId, until: nowS + 22 };
+    return true;
+  }
+  return { think, mindOf, activeWitness, stopWitness, triggerWitness, of: (/** @type {any} */ town) => towns.get(town) ?? null };
 }
 /** How far point `p` is from the line `a`-`b`. */
 export function offLine(/** @type {number[]} */ a, /** @type {number[]} */ b, /** @type {number[]} */ p) {

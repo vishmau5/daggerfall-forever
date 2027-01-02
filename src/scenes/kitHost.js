@@ -15,6 +15,7 @@ import { setKitSpells } from '../systems/kit/kitMake.js';
 import { shelf, loadMod, saveMod } from '../systems/kit/kitStore.js';
 import { newThing, MOST } from '../systems/kit/kitLaw.js';
 import { t } from '../systems/textManager.js';
+import { createKitDebugBar } from '../ui/kit/kitDebugBar.js';
 
 const SPOT_KEY = 'kitwho:', REACH_M = 9, BODY_M = 70, BODIES_MAX = 8;
 /** The picture of a person: the flat they were given, or their class's own. */
@@ -306,7 +307,18 @@ export function createKitHost(o) {
       ...(mod?.people.length ? [{ type: 'acts', wide: true, h: t('dff.kit.standHere', 'Set where I stand as the place of'), items: stand(mod.people.filter((/** @type {any} */ p) => p.at.k !== 'dun'), 'at') }] : []), ...(mod?.dungeons.length ? [{ type: 'acts', wide: true, h: t('dff.kit.doorHere', 'Set where I stand as the door of'), items: stand(mod.dungeons, 'door') }] : [])];
   }
 
+  let dbgBar = /** @type {any} */ (null);
   reload();
+  if (only && mods[0] && typeof document !== 'undefined') {
+    const m0 = mods[0];
+    dbgBar = createKitDebugBar({
+      modName: m0.name,
+      vars: () => (m0.vars ?? []).map((/** @type {any} */ v) => ({ id: v.id, name: v.name || v.id, value: run.state.v?.[`${m0.id}:${v.id}`] ?? v.n ?? 0 })),
+      setVar: (id, val) => { (run.state.v ??= {})[`${m0.id}:${id}`] = val; dbgBar?.trace(`var ${id} = ${val}`); },
+      quests: () => (m0.quests ?? []).map((/** @type {any} */ q) => ({ id: q.id, name: q.name || q.id, state: run.state.q?.[`${m0.id}:${q.id}`]?.x ?? 'fresh' })),
+      onReturn: () => { try { globalThis.location.reload(); } catch { /* headless */ } },
+    });
+  }
   const world = {
     toolBlocks,
     /** The mods' street talk, for the townspeople's own mouths (systems/radiant/radiantTopics.js). */
@@ -322,6 +334,7 @@ export function createKitHost(o) {
     save: () => ({ ...run.state, spots: Object.fromEntries([...spots].slice(-400)) }), load: (/** @type {any} */ d) => { for (const b of bodies.values()) b.take?.(); bodies.clear(); dressed.clear(); if (inside?.on) inside.on.clear?.(); fed = ''; run.load(d); spots.clear(); for (const [k, n] of Object.entries(d?.spots ?? {})) if (Array.isArray(n) && n.length === 3 && n.every(Number.isFinite)) spots.set(k, /** @type {any} */ (n)); moved = true; }, fresh: emptyState, read: readState,
     /** Each frame the world runs, `dt` nought while it is paused. */
     frame(/** @type {number} */ dt) {
+      if (!testDone && only?.creator && o.ready()) { testDone = true; o.openCreator?.(); }
       if (!mods.length || !o.feet()) return;
       watchDungeon();
       if (!(dt > 0)) return;
@@ -332,7 +345,7 @@ export function createKitHost(o) {
       if (feedAt > 0 && !moved) return;
       feedAt = 1; moved = false;
       count(); feed(); tendBodies(); roam();
-      if (!testDone && o.ready()) { testDone = true; const dg = only?.dungeon ? find(mods[0], 'dungeons', only.dungeon) : null; o.say(t('dff.kit.testing', 'Testing {name}. Quit to the main menu to go back to the Creation Kit.', { name: mods[0].name })); if (dg) enter(mods[0], dg); }
+      if (!testDone && o.ready()) { testDone = true; const dg = only?.dungeon ? find(mods[0], 'dungeons', only.dungeon) : null; dbgBar?.trace(`Started test: ${mods[0].name}`); o.say(t('dff.kit.testing', 'Testing {name}. Quit to the main menu to go back to the Creation Kit.', { name: mods[0].name })); if (dg) enter(mods[0], dg); }
       if (o.ready()) run.tick();
     },
     testing: () => !!only, stopTest: () => setTest(null),

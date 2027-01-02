@@ -10,7 +10,8 @@ const phone = read('android/web/android.js');
 const doc = /** @type {any} */ ({ createElement: () => ({ kids: [], append(/** @type {any} */ x) { this.kids.push(x); } }) });
 
 test('SYSTEM PAGES: the two are on the Town tab, each with switches and buttons of its own', () => {
-  assert.deepEqual(ACTION_PANES.map(([id]) => id), ['town', 'family', 'transport', 'squad', 'gambits']);
+  assert.deepEqual(ACTION_PANES.map(([id]) => id), ['transport', 'squad', 'gambits']);
+  assert.ok(PAUSE_TAB_IDS.includes('family'), 'Family has its own pause tab');
   assert.ok(!SYSTEM_PANES.some(([id]) => ACTION_PANES.some(([a]) => a === id)), 'out of the System list');
   assert.deepEqual(PAUSE_TAB_IDS.slice(0, 4), ['quests', 'stats', 'growth', 'town']);
   for (const id of ['town', 'transport']) {
@@ -37,4 +38,10 @@ test('SYSTEM PAGES: a press with no game to hear it says so; off the phone there
 test('SYSTEM PAGES: the Action and Town buttons are off the phone screen', () => {
   assert.doesNotMatch(phone, /makeMovable\('actbtn'|n_town|openDrawer/);
   assert.match(read('src/ui/townHud.js'), /DffAndroid\)\) doc\.body\.append\(btn\)/);
+});
+test('SYSTEM PAGES: town settings and colony live in the Town tab and town settings stay out of pause System -> Settings', () => {
+  const menu = read('src/ui/enhanced/enhancedMenu.js');
+  assert.match(menu, /SYSTEM_TABS\s*=\s*Object\.freeze\(\['town',\s*'transport'\]\)/);
+  assert.match(menu, /extraTabs:\s*\[\{\s*id:\s*'colony'/);
+  assert.match(menu, /id:\s*'settings'/);
 });

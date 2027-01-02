@@ -176,6 +176,11 @@ import { berthOf, sailorAt, crewsAshore } from '../systems/livingWorld/portCrews
 import { createLivingLanes } from './livingWorld/livingLanes.js';   // AUDIT WW F7: the lanes' books, made again when the world moves
 import { createArmyColours } from './armyColours.js'; import { bannerKeyOf } from './hallBanners.js'; import { createRoadBands, roadRecord } from './roadBandsHost.js'; import { partyLabel } from './livingWorld/livingRoads.js'; import { partyAt, membersAt } from '../systems/livingWorld/trips.js'; import { enemyArmorValues } from '../combat/enemyEquipment.js'; import { createSquadDesk } from '../systems/squad/squadDesk.js'; import { known as squadKnown } from '../systems/squad/squadLaw.js'; import { createGambitBrain } from '../systems/squad/gambitBrain.js'; import { createGambitDesk, keep as keepGambits, leaderKey, marching, planOfRank, profileOf as gambitsOf, rankWord, RANKS as GAMBIT_RANKS } from '../systems/squad/gambitDesk.js'; import { createTacticsHud } from '../ui/tacticsHud.js'; import { foeTargetRecord as targetedFoe } from '../ui/hud/hudFoeTarget.js'; import { fx as kitFx } from '../combat/bunnyfall/kits/kitCore.js'; import { createStreetMind, touchWords } from '../systems/livingWorld/streetMind.js';
 import { createTownImmersion } from '../systems/livingWorld/townImmersion.js';
+import { computePhysicalState, markPlayerBloody, resetStreetGrudges, restoreStreetGrudges, snapshotStreetGrudges } from '../systems/livingWorld/streetGrudges.js';
+import { resetDfMinds, restoreDfMinds, snapshotDfMinds } from '../systems/livingWorld/dfNpcMind.js';
+import { resetDfWorldEvents, restoreDfWorldEvents, snapshotDfWorldEvents } from '../systems/livingWorld/dfWorldEvents.js';
+import { resetColonies, restoreColonies, snapshotColonies } from '../systems/livingWorld/colonyMode.js';
+import { createFocusInteractHost } from './focusInteractHost.js';
 import { createTownAtmosphereAudio } from '../audio/townAtmosphereAudio.js'; import { takeFarPress, farPressing, setMysticStreet } from '../combat/mysticReach.js';   // THE ROADS, THE SQUAD, THE STREET'S MIND (Daggerfall Ultimate)
 import { createLivingRoads } from './livingWorld/livingRoads.js';   // LW3: the parties on the road near the player
 import { createRoadTeams } from '../world/road/roadTeams.js';   // LW10: their horses and wagons
@@ -605,7 +610,7 @@ import { createFigureFolk, isFigureRes } from './worldSimHost.js';   // THE WORL
 import { createAiTalkHost } from './aiTalkHost.js';
 import { openAppearance } from './appearanceHost.js';
 import { createTownPolitics, TOWN_LAW_CRIME } from '../systems/politics/townPolitics.js';   // TOWN-POLITICS: every settlement's lord, soldiers, laws, votes and wars
-import { createHearingHost } from './hearingHost.js'; import { eliteSize } from '../systems/eliteFoes.js'; import { acuteHearingMultiplier } from '../characters/enemy/enemySounds.js'; import { createKitHost } from './kitHost.js'; import { createRadiantStreet } from '../systems/radiant/radiantStreet.js'; import { radiantTopics } from '../systems/radiant/radiantTopics.js'; import { reports as radiantReports, traitsOf as radiantTraits, fences as radiantFences } from '../systems/radiant/radiantLaw.js'; import { creatorWorld } from './creatorHost.js'; import { createTownHallWindow } from '../ui/enhanced/enhancedTownHall.js'; import { createCreatorDesk, isMadeKey } from '../systems/creator/creatorDesk.js'; import { createCatalogue } from '../systems/creator/creatorCatalogue.js'; import { decorScanDeps as creatorScanDeps } from '../systems/decor/decorScan.js';   // CREATOR
+import { createHearingHost } from './hearingHost.js'; import { eliteSize } from '../systems/eliteFoes.js'; import { acuteHearingMultiplier } from '../characters/enemy/enemySounds.js'; import { createKitHost } from './kitHost.js'; import { createRadiantStreet } from '../systems/radiant/radiantStreet.js'; import { radiantTopics } from '../systems/radiant/radiantTopics.js'; import { reports as radiantReports, traitsOf as radiantTraits, fences as radiantFences } from '../systems/radiant/radiantLaw.js'; import { creatorWorld } from './creatorHost.js'; import { createTownHallWindow, setTownPanelProvider } from '../ui/enhanced/enhancedTownHall.js'; import { createCreatorDesk, isMadeKey } from '../systems/creator/creatorDesk.js'; import { createCatalogue } from '../systems/creator/creatorCatalogue.js'; import { decorScanDeps as creatorScanDeps } from '../systems/decor/decorScan.js';   // CREATOR
 import { actionMenu, createPcPlay } from '../ui/pcPlay.js';   // PC CONTROLS
 import { menusRunning, noteWindowUp } from '../systems/menusRun.js';   // MENUS RUN
 import { createTownHud } from '../ui/townHud.js';
@@ -27164,6 +27169,28 @@ export async function bootWorld(canvas, renderer, params, status) {
     rect: () => { const q = playerTravelPixel(); if (!_musicLoc?.exterior?.exteriorData) return null; const r = locationWorldRect(_musicLoc, q.x, q.y), a = campFromNatives([r.minX, 0, r.minZ]), b = campFromNatives([r.maxX, 0, r.maxZ]);
       return { x0: Math.min(a[0], b[0]), x1: Math.max(a[0], b[0]), z0: Math.min(a[2], b[2]), z1: Math.max(a[2], b[2]) }; } } : null); setTownRiders(townPolitics ? townPolitics.riders : null);
   setTownPrices(townPolitics ? townPolitics.prices : null);
+  const _colonyContext = () => {
+    const owned = townPolitics?.ownedTowns?.() ?? [];
+    const cur = playerTravelPixel?.() ?? { x: 0, y: 0 };
+    const curKey = `${cur.x},${cur.y}`;
+    const target = owned.find((x) => x.key === curKey) ?? owned[0] ?? null;
+    const region = _questRegionIndex() ?? -1;
+    const pop = built.get(curKey)?.population;
+    const popList = pop instanceof LivingTown ? pop.peopleOf(pop.dayOf(skyMinutes())) : [];
+    const residents = popList.filter((r) => r && !r.child).map((r) => ({ id: r.id, name: r.name, job: r.job, guard: !!r.guard }));
+    return {
+      townKey: target?.key,
+      townName: target?.name,
+      ownedTowns: owned,
+      residents,
+      day: Math.floor(skyMinutes() / 1440),
+      region,
+      regionName: REGION_NAMES[region] ?? '',
+      landLord: townPolitics?.landLord?.(cur.x, cur.y) ?? null,
+      onBanditCampFounded: (info) => townPolitics?.onBanditCampFounded?.({ px: cur.x, py: cur.y, campName: info?.campName }) ?? null,
+    };
+  };
+  setTownPanelProvider(townPolitics ? () => ({ ctrl: townPolitics.panelCtrl(), attach: (h) => townPolitics.attachHall(h), colony: _colonyContext }) : null);
   setGrandStrategyModsProvider(townPolitics ? (r) => townPolitics.realm.grandStrategyMods(r) : null);
   setCurrentPoliticsRegionProvider(townPolitics ? () => (_questRegionIndex() ?? -1) : null);
   let pcPlay = null;
@@ -27193,7 +27220,7 @@ export async function bootWorld(canvas, renderer, params, status) {
   // THE CREATION KIT (scenes/kitHost.js): the mods made on the main menu, in this world - alone or among friends, never on a public server
   const _kitTownAt = (p) => { const loc = p ? locationIndex.get(`${p.x},${p.y}`) : null; return loc?.exterior?.exteriorData ? loc : null; };
   kitHost = citySolo || privateHost ? createKitHost({
-    on: () => getPref('creationKit') !== false && ownWorld(), ready: () => playerSpawned && !gamePaused() && !townTalk.overlayActive && !modes?.overlayHeld && !modes?.transitioning, mode: () => modes?.mode ?? 'exterior', blocks: () => blocks,
+    on: () => getPref('creationKit') !== false && ownWorld(), openCreator: () => creator?.open(), ready: () => playerSpawned && !gamePaused() && !townTalk.overlayActive && !modes?.overlayHeld && !modes?.transitioning, mode: () => modes?.mode ?? 'exterior', blocks: () => blocks,
     feet: () => (playerSpawned ? player.feetAt() : null), yaw: () => cam.yaw, collider: () => collider, pixel: playerTravelPixel, townAt: (p) => !!_kitTownAt(p), where: () => { const r = _questRegionIndex() ?? 17; return { regionIndex: r, regionName: REGION_NAMES[r] ?? 'Daggerfall' }; },
     middle: () => { const f = player.feetAt(), w = state.worldCoords(f), p = playerTravelPixel(), q = mapPixelToWorldCoords(p.x, p.y); return [f[0] + (q.x + 16384 - w.x) / UNITS_PER_METRE, f[2] + (q.z + 16384 - w.z) / UNITS_PER_METRE]; },
     town: () => {
@@ -27260,8 +27287,18 @@ export async function bootWorld(canvas, renderer, params, status) {
   };
   const openCommand = () => { if (!playerSpawned) return; if (!_cmdOutside()) { townTalk.say(t('dff.cmd.outside', 'You command your horse and soldiers under the open sky, on your own feet or in the saddle.'), 6); return; } _cmdOpen = !_cmdOpen; _cmdIn = 0; };
   window.addEventListener('keydown', (e) => { if (e.code === 'Command' && !e.repeat && !townTalk.overlayActive && !modes?.overlayHeld) openCommand(); });
+  let _colonyClose = /** @type {(() => void)|null} */ (null);
+  const openColonyMode = () => {
+    if (_colonyClose) { _colonyClose(); _colonyClose = null; return; }
+    import('../ui/colonyModeUi.js').then((m) => {
+      _colonyClose = m.openColonyModeUi({
+        ..._colonyContext(),
+        onClose: () => { _colonyClose = null; },
+      });
+    });
+  };
   window.addEventListener('dff-do', (e) => { const act = /** @type {any} */ (e).detail; if (!playerSpawned || typeof act !== 'string') return; e.preventDefault(); if ((modes?.mode ?? 'exterior') === 'exterior') townTalk.closeOverlay(); else modes?.closeWindow?.(modes?.topWindow?.());
-    setTimeout(() => { if (act === 'squad') openSquad(); else if (act === 'gambits') gambits?.open(); else if (act === 'command') { _cmdOpen = false; if (dwemerDesk) dwemerDesk.open = false; openCommand(); } else if (act === 'dwemer') { if (dwemerDesk) dwemerDesk.open = false; openDwemer(); } else if (act === 'gs:perfhud') import('../ui/perfHudOverlay.js').then((m) => m.togglePerfHud()); else if (act.startsWith('gs:')) townPolitics?.realm?.force?.(act.slice(3)); else if (act.startsWith('mode:')) setInteractionMode(act.slice(5)); else /** @type {any} */ (globalThis).__dffPress?.(act); }, 120); });
+    setTimeout(() => { if (act === 'squad') openSquad(); else if (act === 'gambits') gambits?.open(); else if (act === 'command') { _cmdOpen = false; if (dwemerDesk) dwemerDesk.open = false; openCommand(); } else if (act === 'dwemer') { if (dwemerDesk) dwemerDesk.open = false; openDwemer(); } else if (act === 'gs:colony') openColonyMode(); else if (act === 'gs:perfhud') import('../ui/perfHudOverlay.js').then((m) => m.togglePerfHud()); else if (act.startsWith('gs:')) townPolitics?.realm?.force?.(act.slice(3)); else if (act.startsWith('mode:')) setInteractionMode(act.slice(5)); else /** @type {any} */ (globalThis).__dffPress?.(act); }, 120); });
   window.addEventListener('dff-creator', (e) => { if (!creator || !playerSpawned) return; e.preventDefault(); if ((modes?.mode ?? 'exterior') === 'exterior') townTalk.closeOverlay(); else modes?.closeWindow?.(modes?.topWindow?.()); setTimeout(() => creator?.open(), 60); });   // the settings page's own button
   // PERK TREES (systems/perks/): the character's perks, anywhere a window may stand
   const perkDesk = createPerkDesk({ me: () => playerEntity, on: perksOn, changed: perksChanged, tell: (text) => townTalk.say(text, 6), say: (text) => perkDesk.say(text),
@@ -27381,14 +27418,25 @@ export async function bootWorld(canvas, renderer, params, status) {
     playerProfile: () => {
       const ov = String(playerEntity.racialOverride || '').toLowerCase();
       const art = (playerEntity.items ?? []).find((/** @type {any} */ it) => it && (it.isArtifact || it.esArtifact) && it.equipSlot != null);
+      const phys = computePhysicalState({
+        day: Math.floor(skyMinutes() / 1440),
+        inWater: !!playerAfloat?.(),
+        weather: String(weather ?? ''),
+        health: playerEntity.health,
+        maxHealth: playerEntity.maxHealth,
+        fatigue: playerEntity.fatigue,
+        maxFatigue: playerEntity.maxFatigue,
+        headItem: equipTableOf(playerEntity)?.[EQUIP_SLOTS.Head] ?? null,
+      });
       return {
-        dread: townPolitics?.grandStrategy?.(playerRegion ?? 17)?.rulerDread ?? 0,
+        dread: townPolitics?.grandStrategy?.(_questRegionIndex() ?? 17)?.rulerDread ?? 0,
         armed: walkMode && !weaponRig.playerWeapon.sheathed,
         artifactName: art ? itemLongName(art) : null,
         isVampire: ov.includes('vamp'),
         isLich: ov.includes('lich'),
         isWerewolf: ov.includes('were') || ov.includes('lycan'),
         inTavern: (modes?.mode ?? 'exterior') === 'interior',
+        ...phys,
       };
     },
     hour: () => (skyMinutes() % 1440) / 60,
@@ -27414,6 +27462,45 @@ export async function bootWorld(canvas, renderer, params, status) {
     gift: () => { const it = createSurvivalItem([535, 536, 537][Math.floor(Math.random() * 3)]); if (!it) return null; playerEntity.items.push(it); return itemLongName(it); },
   }) : null;
   registerPlayerKillListener('town-politics', townPolitics ? (entity) => { if (entity?.mobileType === MOBILE_TYPES.Knight_CityWatch) townPolitics?.guardSlain(); else townPolitics?.foeSlain(); } : null);
+  registerPlayerKillListener('street-blood', () => { markPlayerBloody(); });
+  registerModSaveData('dff-street-grudges', { newSaveData: () => { resetStreetGrudges(); return null; }, getSaveData: snapshotStreetGrudges, restoreSaveData: (d) => { restoreStreetGrudges(d); } });
+  registerModSaveData('dff-df-minds', {
+    newSaveData: () => { resetDfMinds(); resetDfWorldEvents(); return null; },
+    getSaveData: () => ({ minds: snapshotDfMinds(), events: snapshotDfWorldEvents() }),
+    restoreSaveData: (d) => { restoreDfMinds(d?.minds); restoreDfWorldEvents(d?.events); },
+  });
+  registerModSaveData('dff-colony-mode', {
+    newSaveData: () => { resetColonies(); return null; },
+    getSaveData: snapshotColonies,
+    restoreSaveData: (d) => { restoreColonies(d); },
+  });
+  const focusInteractHost = citySolo || privateHost ? createFocusInteractHost({
+    on: () => getPref('streetMind') !== false && ownWorld() && isEnhanced(),
+    ready: () => playerSpawned && walkMode && (modes?.mode ?? 'exterior') === 'exterior' && !gamePaused() && !townTalk.overlayActive && !modes?.overlayHeld && !townTalk.hudHidden,
+    playerPos: () => (playerSpawned ? player.feetAt() : null),
+    yaw: () => cam.yaw,
+    day: () => Math.floor(skyMinutes() / 1440),
+    weaponName: () => { const w = playerEntity?.equipTable?.RightHand; return w ? itemLongName(w) : 'fists'; },
+    townKey: () => `${playerTravelPixel?.x ?? 0},${playerTravelPixel?.y ?? 0}`,
+    gold: () => totalGoldAmount(playerEntity),
+    addGold: (n) => { addGold(playerEntity, n); surfacePlayer(); },
+    deductGold: (n) => { deductGold(playerEntity, Math.min(n, totalGoldAmount(playerEntity))); surfacePlayer(); },
+    personality: () => liveStat(playerEntity, 'personality'),
+    streetwise: () => skillValue(playerEntity, SKILLS.Streetwise),
+    etiquette: () => skillValue(playerEntity, SKILLS.Etiquette),
+    dread: () => townPolitics?.grandStrategy?.(_questRegionIndex() ?? 17)?.rulerDread ?? 0,
+    bounty: () => Math.abs(Math.min(0, playerEntity.legalRep?.[_questRegionIndex() ?? 0] ?? 0)),
+    clearMinorBounty: () => { const r = _questRegionIndex() ?? 0; if ((playerEntity.legalRep?.[r] ?? 0) < 0) { playerEntity.legalRep[r] = 0; playerEntity.crimeCommitted = 0; surfacePlayer(); } },
+    candidates: () => _livePersons.map((s) => ({ id: String(s.person?.living?.res?.id ?? s.person?.nameNPC ?? ''), name: s.person?.nameNPC ?? s.person?.living?.res?.name ?? 'Townsperson', pos: s.pos, guard: !!s.person?.guard, child: !!s.person?.living?.res?.child, person: s.person, town: s.person?.living?.town ?? null })).filter((c) => c.id),
+    activeWitness: () => { for (const b of built.values()) { const w = b.population && radiantStreet?.activeWitness?.(b.population); if (w) return { town: b.population, id: w.id }; } return null; },
+    stopWitness: (town, id) => radiantStreet?.stopWitness?.(town, id) ?? false,
+    triggerWitness: (town, id) => radiantStreet?.triggerWitness?.(town, id, streetMind?.of?.(town)?.now ?? 0) ?? false,
+    noteRegard: (id, delta) => { livingRelations.note(id, delta, livingRegardDay()); },
+    provoke: (target) => { if (target?.person && target?.pos) townFight.provoke({ person: target.person, pos: [...target.pos], yaw: target.person.facingYaw ?? target.person.yaw ?? 0 }).catch((e) => console.warn('[focus] provoke', e?.message ?? e)); },
+    say: (text, secs = 4.5) => { townTalk.say(text, secs); },
+    crime: () => { playerEntity.crimeCommitted = (playerEntity.crimeCommitted || 0) + 1; changeLegalRep(playerEntity, _questRegionIndex() ?? 0, -5); surfacePlayer(); },
+  }) : null;
+  if (focusInteractHost) window.addEventListener('keydown', focusInteractHost.onKey);
   window.addEventListener('keydown', (e) => { if (e.code === 'TownHall' && !e.repeat && playerSpawned && !townTalk.overlayActive && !modes?.overlayHeld) { if ((modes?.mode ?? 'exterior') === 'exterior') townPolitics?.open(); else townTalk.say(t('dff.town.outside', 'Go out into the street first.'), 5); } });
   // PC CONTROLS (ui/pcPlay.js): the keys of what only touch buttons opened, the action menu and the list of skills by the Akaviri circle
   const _pcFree = () => playerSpawned && !gamePaused() && !townTalk.overlayActive && !modes?.overlayHeld;
@@ -27573,17 +27660,23 @@ export async function bootWorld(canvas, renderer, params, status) {
     _dwmIn = 0.2;
     dwemerBar.draw(dwemerDesk.view());
   };
-  /** THE MODE BUTTON: steal, grab, info, dialogue, then Tactical, Command and Dwemer Mode where each may be, and round again. Answers the one it came to. */
+  /** THE MODE BUTTON: steal, grab, info, dialogue, then Tactical, Command, Dwemer, and Colony Mode (when ruling a settlement), and round again. Answers the one it came to. */
   const ringMode = () => {
     if (!playerSpawned || townTalk.overlayActive || modes?.overlayHeld) return getInteractionMode();
-    const now = dwemerDesk?.open ? 'dwemer' : _cmdOpen ? 'command' : getInteractionMode();
-    const say = (s) => { townTalk.say(s, 2.5); }, ring = ['tactical', 'command', 'dwemer'].filter((m) => (m === 'command' ? !!townPolitics && _cmdOutside() : m === 'dwemer' ? !!dwemerDesk && dwemerOn() : !isOnlinePage() || privateHost || citySolo));
-    if (now === 'dwemer') dwemerDesk.open = false; else if (now === 'command') { _cmdOpen = false; _cmdIn = 0; }
+    const now = _colonyClose ? 'colony' : dwemerDesk?.open ? 'dwemer' : _cmdOpen ? 'command' : getInteractionMode();
+    const say = (s) => { townTalk.say(s, 2.5); },
+      ring = ['tactical', 'command', 'dwemer', 'colony'].filter((m) => (
+        m === 'command' ? !!townPolitics && _cmdOutside()
+          : m === 'dwemer' ? !!dwemerDesk && dwemerOn()
+            : m === 'colony' ? (townPolitics?.ownedTowns?.().length ?? 0) > 0
+              : !isOnlinePage() || privateHost || citySolo
+      ));
+    if (now === 'colony') { _colonyClose?.(); _colonyClose = null; } else if (now === 'dwemer') dwemerDesk.open = false; else if (now === 'command') { _cmdOpen = false; _cmdIn = 0; }
     if (CYCLE_MODES.includes(now) && now !== CYCLE_MODES[CYCLE_MODES.length - 1]) return townTalk.nextMode();
     const next = CYCLE_MODES.includes(now) ? ring[0] : ring[ring.indexOf(now) + 1];
     if (now === 'tactical') setInteractionMode('grab');
     if (!next) { townTalk.setMode(CYCLE_MODES[0]); return CYCLE_MODES[0]; }
-    if (next === 'tactical') { setInteractionMode('tactical'); say(t('dff.mode.tactical', 'Tactical Mode')); } else if (next === 'command') { openCommand(); say(t('dff.mode.command', 'Command Mode')); } else { openDwemer(); say(t('dff.mode.dwemer', 'Dwemer Mode')); }
+    if (next === 'tactical') { setInteractionMode('tactical'); say(t('dff.mode.tactical', 'Tactical Mode')); } else if (next === 'command') { openCommand(); say(t('dff.mode.command', 'Command Mode')); } else if (next === 'dwemer') { openDwemer(); say(t('dff.mode.dwemer', 'Dwemer Mode')); } else { openColonyMode(); say(t('dff.mode.colony', 'Colony Mode')); }
     return next;
   };
   const openDwemer = () => { if (!playerSpawned || !dwemerDesk) return; if (!dwemerOn()) { townTalk.say(t('dff.dw.isOff', 'Dwemer powers are switched off, or this is a public server.'), 5); return; } _cmdOpen = false; dwemerDesk.open = !dwemerDesk.open; _dwmIn = 0; };
@@ -37345,6 +37438,7 @@ const _grassEyeScratch = new Float32Array(3);
     shipFlags.frame();   // SHIP-COLOURS: the flags flown this frame, and the pennants they replace
     if (creator && playerSpawned) { try { creator.frame(dt); } catch (e) { console.warn('[creator] frame', e?.message ?? e); } }   // CREATOR: in every mode
     try { hearingHost.frame(gamePaused() ? 0 : dt); } catch (e) { console.warn('[heard] frame', e?.message ?? e); }   // HEARD STEPS
+    try { focusInteractHost?.frame(gamePaused() ? 0 : dt); } catch (e) { console.warn('[focus] frame', e?.message ?? e); }
     if (kitHost && playerSpawned) { try { kitHost.frame(gamePaused() ? 0 : dt); } catch (e) { console.warn('[kit] frame', e?.message ?? e); } }   // THE CREATION KIT
     if (gambits && playerSpawned) { try { gambits.draw(); if (!gamePaused()) gambits.frame(dt); } catch (e) { console.warn('[gambits] frame', e?.message ?? e); } }   // GAMBITS
     if (squadDesk && playerSpawned && !gamePaused()) { try { squadDesk.frame(dt); } catch (e) { console.warn('[squad] frame', e?.message ?? e); } }   // THE SQUAD

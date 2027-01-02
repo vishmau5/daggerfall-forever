@@ -1,0 +1,576 @@
+// @ts-check
+// DWARF FORTRESS-INSPIRED NPC MIND, PERSONALITY, NEEDS, KIN & INSPECT SHEET (Daggerfall Ultimate):
+// 1. Thoughts, Moods & Stress Spiral (rolling 8-thought ring buffer + -100..100 stress + breakdowns)
+// 2. Deterministic Personality Facets, Values & Preferences (zero-save-cost seeded hashes)
+// 3. Unmet Needs & Emergent Daily Goal Overrides (lightweight m.want nudges)
+// 7. Family Trees, Kin Web & Blood Feuds (grieving relatives & hired avengers)
+// 8. Inspectable "Thoughts & Preferences" Narrative Sheet
+
+import { lwSeed, textSeed } from './seed.js';
+import { grudgeOf, isGrudgeBandaged, woundsOf, woundSummaryOf } from './streetGrudges.js';
+
+const MAX_THOUGHTS = 8;
+const MAX_MINDS = 96;
+const MAX_FEUDS = 32;
+
+const DRINKS = Object.freeze(['spiced ale', 'flin', 'shein wine', 'honey mead', 'nordic cider', 'bitter stout']);
+const WEAPONS = Object.freeze(['steel hammers', 'longswords', 'daggers', 'war axes', 'ash bows', 'silver maces']);
+const METALS = Object.freeze(['steel', 'silver', 'mithril', 'dwarven bronze', 'ebony', 'iron']);
+const CREATURES = Object.freeze(['wolves', 'hawks', 'horses', 'ravens', 'stags', 'hounds']);
+const WEATHERS = Object.freeze(['rainy mornings', 'crisp snow', 'clear sunshine', 'autumn fog', 'summer storms']);
+const DEITIES = Object.freeze(['Akatosh', 'Mara', 'Stendarr', 'Zenithar', 'Kynareth', 'Dibella', 'Arkay', 'Julianos']);
+const DISLIKES = Object.freeze(['elves', 'bandits', 'tax collectors', 'necromancers', 'rats', 'thunderstorms', 'drunkards', 'daedra']);
+const JOBS = Object.freeze(['blacksmith', 'merchant', 'carpenter', 'herbalist', 'baker', 'weaver', 'mason', 'tanner', 'alchemist', 'scribe', 'guard']);
+const SURNAMES = Object.freeze(['Ashford', 'Blackwood', 'Briar', 'Crowe', 'Dunmore', 'Fairfax', 'Gale', 'Hawthorne', 'Ironhand', 'Kestrel', 'Mercer', 'Oakhart', 'Redmayne', 'Stone', 'Thorne', 'Vane', 'Weyland', 'Yarrow']);
+
+/**
+ * @typedef {{
+ *   bravery: number,
+ *   greed: number,
+ *   empathy: number,
+ *   wrath: number,
+ *   piety: number,
+ *   curiosity: number,
+ *   favDrink: string,
+ *   favWeapon: string,
+ *   favMetal: string,
+ *   favCreature: string,
+ *   favWeather: string,
+ *   favDeity: string,
+ *   dislikes: string,
+ *   surname: string,
+ *   job: string,
+ * }} NpcPersonality
+ *
+ * @typedef {{ tag: string, label: string, delta: number, day: number }} NpcThought
+ *
+ * @typedef {'none'|'tantrum'|'withdrawal'|'catatonic'|'berserk'|'catharsis'} BreakdownKind
+ *
+ * @typedef {{
+ *   id: string,
+ *   stress: number,
+ *   thoughts: NpcThought[],
+ *   breakdown: BreakdownKind,
+ *   lastDay: number,
+ * }} NpcMindState
+ *
+ * @typedef {{
+ *   victimId: string,
+ *   victimName: string,
+ *   family: string,
+ *   kind: 'slain'|'robbed'|'maimed',
+ *   day: number,
+ *   avengerDueDay: number,
+ *   avengerName: string,
+ *   avengerRole: 'spouse'|'sibling'|'guildmate'|'mercenary',
+ *   resolved: boolean,
+ * }} BloodFeud
+ */
+
+/** @type {Map<string, NpcMindState>} */
+const _minds = new Map();
+/** @type {Map<string, BloodFeud>} */
+const _feuds = new Map();
+
+/** Reset all dynamic mind and blood-feud state (called on New Game / QuickLoad). */
+export function resetDfMinds() {
+  _minds.clear();
+  _feuds.clear();
+}
+
+const seedPick = (/** @type {number} */ base, /** @type {number} */ salt, /** @type {readonly string[]} */ arr) =>
+  arr[lwSeed(base, salt) % arr.length];
+
+const seedFacet = (/** @type {number} */ base, /** @type {number} */ salt) =>
+  lwSeed(base, salt) % 101;
+
+/**
+ * #2 Deterministic Personality Facets, Values & Preferences (zero save cost).
+ * @param {{ id?: string, name?: string, guard?: boolean, job?: string }|string} resOrId
+ * @returns {NpcPersonality}
+ */
+export function personalityOf(resOrId) {
+  const id = typeof resOrId === 'string' ? resOrId : String(resOrId?.id ?? resOrId?.name ?? 'anon');
+  const base = textSeed(id);
+  const guard = typeof resOrId === 'object' && !!resOrId?.guard;
+  const rawJob = typeof resOrId === 'object' && resOrId?.job ? String(resOrId.job) : '';
+  return {
+    bravery: guard ? Math.max(55, seedFacet(base, 0x11a1)) : seedFacet(base, 0x11a1),
+    greed: seedFacet(base, 0x22b2),
+    empathy: seedFacet(base, 0x33c3),
+    wrath: seedFacet(base, 0x44d4),
+    piety: seedFacet(base, 0x55e5),
+    curiosity: seedFacet(base, 0x66f6),
+    favDrink: seedPick(base, 0x7707, DRINKS),
+    favWeapon: seedPick(base, 0x8818, WEAPONS),
+    favMetal: seedPick(base, 0x9929, METALS),
+    favCreature: seedPick(base, 0xaa3a, CREATURES),
+    favWeather: seedPick(base, 0xbb4b, WEATHERS),
+    favDeity: seedPick(base, 0xcc5c, DEITIES),
+    dislikes: seedPick(base, 0xdd6d, DISLIKES),
+    surname: seedPick(base, 0xee7e, SURNAMES),
+    job: rawJob || (guard ? 'watchman' : seedPick(base, 0xff8f, JOBS)),
+  };
+}
+
+/**
+ * Readable trait adjectives for a personality (e.g., "cautious, pious").
+ * @param {NpcPersonality} p
+ * @returns {string}
+ */
+export function describePersonality(p) {
+  const traits = [];
+  if (p.bravery >= 72) traits.push('bold');
+  else if (p.bravery <= 28) traits.push('cautious');
+  if (p.wrath >= 72) traits.push('hot-tempered');
+  else if (p.empathy >= 72) traits.push('compassionate');
+  if (p.piety >= 72) traits.push('pious');
+  if (p.greed >= 72) traits.push('avaricious');
+  if (p.curiosity >= 75 && traits.length < 3) traits.push('inquisitive');
+  if (!traits.length) traits.push('level-headed');
+  return traits.slice(0, 3).join(', ');
+}
+
+/**
+ * Compare two NPCs' values and preferences to determine street clash vs. friendship.
+ * @param {any} resA
+ * @param {any} resB
+ */
+export function compatibilityOf(resA, resB) {
+  const a = personalityOf(resA);
+  const b = personalityOf(resB);
+  let score = 0;
+  let topic = '';
+  if (a.favDrink === b.favDrink) { score += 22; topic = a.favDrink; }
+  if (a.favDeity === b.favDeity) { score += 20; topic = topic || a.favDeity; }
+  if (a.favWeapon === b.favWeapon || a.favMetal === b.favMetal) { score += 15; topic = topic || a.favMetal; }
+  const wrathClash = Math.abs(a.empathy - b.empathy) + (a.wrath + b.wrath) * 0.45;
+  const pietyClash = Math.abs(a.piety - b.piety) * 0.5;
+  const greedClash = Math.abs(a.greed - b.greed) * 0.35;
+  score -= Math.round((wrathClash + pietyClash + greedClash) * 0.35);
+  return {
+    score,
+    clash: score <= -24,
+    bond: score >= 14,
+    topic: topic || a.favDrink,
+  };
+}
+
+/**
+ * Shop price discount multiplier from matching mood/personality/regard (-0.12 to +0.15).
+ * @param {any} res
+ * @param {number} [regard]
+ */
+export function personalityPriceMod(res, regard = 0) {
+  const p = personalityOf(res);
+  const mind = mindOf(res?.id);
+  let mod = 1.0;
+  if (mind?.breakdown === 'catharsis') mod -= 0.12;
+  if (p.greed >= 75) mod += 0.08;
+  if (p.empathy >= 75 && regard >= 15) mod -= 0.06;
+  return Math.max(0.8, Math.min(1.25, mod));
+}
+
+function getOrCreateMind(/** @type {string} */ id, /** @type {number} */ day) {
+  const key = String(id ?? '').trim();
+  if (!key) return null;
+  let m = _minds.get(key);
+  if (!m) {
+    m = { id: key, stress: 0, thoughts: [], breakdown: 'none', lastDay: day };
+    _minds.set(key, m);
+    if (_minds.size > MAX_MINDS) {
+      const oldest = _minds.keys().next().value;
+      if (oldest != null) _minds.delete(oldest);
+    }
+  }
+  return m;
+}
+
+/**
+ * Evaluate stress breakdown state from stress score + personality facets.
+ * @param {number} stress
+ * @param {NpcPersonality} p
+ * @returns {BreakdownKind}
+ */
+export function evalBreakdown(stress, p) {
+  if (stress <= -60) return 'catharsis';
+  if (stress < 75) return 'none';
+  if (stress >= 92 && p.wrath >= 55) return 'berserk';
+  if (p.wrath >= 62) return 'tantrum';
+  if (p.bravery <= 38) return 'catatonic';
+  return 'withdrawal';
+}
+
+/**
+ * #1 Push a thought into an NPC's rolling buffer and update their stress/breakdown.
+ * @param {any} resOrId
+ * @param {{ tag: string, label: string, delta: number, day?: number }} thought
+ * @returns {NpcMindState|null}
+ */
+export function pushThought(resOrId, { tag, label, delta, day = 0 }) {
+  const id = typeof resOrId === 'string' ? resOrId : String(resOrId?.id ?? '');
+  const m = getOrCreateMind(id, day);
+  if (!m) return null;
+  const p = personalityOf(resOrId);
+
+  // Personality facet scaling on emotional impact
+  let scaled = Number(delta) || 0;
+  if (tag === 'soaked_rain' && p.favWeather === 'rainy mornings') {
+    scaled = -8;
+    label = 'enjoyed the cool rain';
+    tag = 'loved_rain';
+  } else if (tag === 'insulted' && p.wrath >= 65) {
+    scaled = Math.round(scaled * 1.45);
+  } else if (tag === 'witnessed_death' && p.bravery <= 35) {
+    scaled = Math.round(scaled * 1.4);
+  } else if ((tag === 'prayed' || tag === 'desecrated') && p.piety >= 65) {
+    scaled = Math.round(scaled * 1.35);
+  } else if (tag === 'robbed' && p.greed >= 65) {
+    scaled = Math.round(scaled * 1.4);
+  }
+
+  // Deduplicate immediate identical tag on the same day to prevent spam
+  const last = m.thoughts[m.thoughts.length - 1];
+  if (last && last.tag === tag && last.day === day) {
+    m.stress = Math.max(-100, Math.min(100, m.stress + Math.round(scaled * 0.35)));
+    m.breakdown = evalBreakdown(m.stress, p);
+    return m;
+  }
+
+  m.thoughts.push({ tag, label, delta: scaled, day });
+  if (m.thoughts.length > MAX_THOUGHTS) m.thoughts.shift();
+  m.stress = Math.max(-100, Math.min(100, m.stress + scaled));
+  m.lastDay = day;
+  m.breakdown = evalBreakdown(m.stress, p);
+  return m;
+}
+
+/**
+ * Look up an NPC's dynamic mind state, or null if untouched.
+ * @param {string|null|undefined} id
+ * @returns {NpcMindState|null}
+ */
+export function mindOf(id) {
+  if (id == null) return null;
+  return _minds.get(String(id)) ?? null;
+}
+
+/**
+ * Readable mood label from scalar stress (-100..100).
+ * @param {number} stress
+ * @param {BreakdownKind} [breakdown]
+ */
+export function moodLabelOf(stress, breakdown = 'none') {
+  if (breakdown === 'berserk') return 'Berserk';
+  if (breakdown === 'tantrum') return 'Throwing a Tantrum';
+  if (breakdown === 'withdrawal') return 'Withdrawn (Depressed)';
+  if (breakdown === 'catatonic') return 'Panic-Stricken';
+  if (breakdown === 'catharsis') return 'Ecstatic (Catharsis)';
+  if (stress >= 55) return 'Stressed';
+  if (stress >= 25) return 'Uneasy';
+  if (stress <= -35) return 'Cheerful';
+  if (stress <= -15) return 'Content';
+  return 'Calm';
+}
+
+/**
+ * Daily decay of stress toward 0 so NPCs can recover over days.
+ * @param {number} currentDay
+ */
+export function tickMindDecay(currentDay) {
+  for (const m of _minds.values()) {
+    const dtDays = currentDay - m.lastDay;
+    if (dtDays <= 0) continue;
+    const ease = Math.min(Math.abs(m.stress), dtDays * 8);
+    m.stress += m.stress > 0 ? -ease : ease;
+    m.lastDay = currentDay;
+    m.breakdown = evalBreakdown(m.stress, personalityOf(m.id));
+  }
+}
+
+/**
+ * #3 Needs & Emergent Daily Goals: evaluate whether an NPC has an urgent unmet need
+ * that should pull them off their regular schedule via a lightweight `m.want` override.
+ * @param {any} res
+ * @param {{ hour?: number, day?: number }} [ctx]
+ * @returns {{ need: 'grieve'|'drink'|'pray'|'socialize'|'craft'|'admire'|'excitement', urgency: number, targetKind: 'temple'|'tavern'|'market'|'forge'|'square', bark: string }|null}
+ */
+export function evaluateUnmetNeed(res, ctx = {}) {
+  if (!res?.id || res.guard || res.child) return null;
+  const p = personalityOf(res);
+  const m = mindOf(res.id);
+  const hour = ctx.hour ?? 12;
+  const day = ctx.day ?? 0;
+
+  // Grieving kin overrides work to visit temple or drink at tavern
+  if (m?.thoughts.some((t) => t.tag === 'grieved_kin' && day - t.day <= 4)) {
+    const toTemple = p.piety >= 45;
+    return {
+      need: 'grieve',
+      urgency: 95,
+      targetKind: toTemple ? 'temple' : 'tavern',
+      bark: toTemple
+        ? `I cannot work today... I must light a candle at ${p.favDeity}'s altar.`
+        : `Pour me ${p.favDrink}. I need to drown this grief.`,
+    };
+  }
+  // High stress drives stressed citizens to tavern or temple
+  if (m && m.stress >= 45) {
+    if (p.piety >= 60) {
+      return {
+        need: 'pray',
+        urgency: 75,
+        targetKind: 'temple',
+        bark: `My nerves are frayed — I need a quiet prayer to ${p.favDeity}.`,
+      };
+    }
+    return {
+      need: 'drink',
+      urgency: 72,
+      targetKind: 'tavern',
+      bark: `Enough of this day — I am heading for a mug of ${p.favDrink}.`,
+    };
+  }
+  // Deterministic emergent daily urge (low frequency, ~1 in 6 hours for matching facet)
+  const slot = lwSeed(textSeed(String(res.id)), day * 31 + Math.floor(hour / 3)) % 12;
+  if (slot === 0 && p.piety >= 70 && hour >= 7 && hour <= 19) {
+    return { need: 'pray', urgency: 50, targetKind: 'temple', bark: `Time to offer a prayer to ${p.favDeity}.` };
+  }
+  if (slot === 1 && hour >= 17 && hour <= 23) {
+    return { need: 'drink', urgency: 48, targetKind: 'tavern', bark: `A cup of ${p.favDrink} would hit the spot.` };
+  }
+  if (slot === 2 && p.empathy >= 65 && hour >= 10 && hour <= 18) {
+    return { need: 'socialize', urgency: 42, targetKind: 'square', bark: 'Too quiet indoors — I want to hear the town gossip.' };
+  }
+  if (slot === 3 && p.curiosity >= 70 && hour >= 9 && hour <= 17) {
+    return { need: 'admire', urgency: 40, targetKind: 'market', bark: `Wonder if any ${p.favMetal} craftwork arrived at the stalls.` };
+  }
+  return null;
+}
+
+/**
+ * #7 Family Trees & Kin Web: deterministically group residents into family & guild ties.
+ * @param {any} res
+ * @param {Array<any>} [townResidents]
+ */
+export function kinWebOf(res, townResidents = []) {
+  const p = personalityOf(res);
+  const myId = String(res?.id ?? '');
+  const family = [];
+  const guildmates = [];
+  for (let i = 0; i < townResidents.length; i++) {
+    const o = townResidents[i];
+    if (!o || String(o.id) === myId) continue;
+    const op = personalityOf(o);
+    if (op.surname === p.surname) {
+      const rel = (lwSeed(textSeed(myId), textSeed(String(o.id))) % 2 === 0) ? 'sibling' : 'spouse';
+      family.push({ id: String(o.id), name: String(o.name || 'Relative'), relation: rel });
+    } else if (op.job === p.job && guildmates.length < 3) {
+      guildmates.push({ id: String(o.id), name: String(o.name || 'Guildmate'), relation: 'guildmate' });
+    }
+  }
+  return { surname: p.surname, job: p.job, family: family.slice(0, 4), guildmates };
+}
+
+/**
+ * #7 Record a Blood Feud when the player slays, robs, or maims a townsperson.
+ * Pushes grief thoughts onto their kin and schedules a relative or hired mercenary avenger.
+ * @param {{ victimId: string, victimName: string, kind: 'slain'|'robbed'|'maimed', day: number, townResidents?: Array<any> }} opts
+ * @returns {BloodFeud|null}
+ */
+export function recordBloodFeud({ victimId, victimName, kind, day, townResidents = [] }) {
+  const key = String(victimId ?? '').trim();
+  if (!key) return null;
+  const p = personalityOf({ id: key, name: victimName });
+  const web = kinWebOf({ id: key, name: victimName }, townResidents);
+
+  // Push grief / outrage thoughts onto known kin and guildmates
+  for (const rel of web.family) {
+    pushThought(rel.id, {
+      tag: 'grieved_kin',
+      label: kind === 'slain' ? `grieved the death of ${victimName}` : `seethed over the attack on ${victimName}`,
+      delta: kind === 'slain' ? 42 : 24,
+      day,
+    });
+  }
+  for (const gm of web.guildmates) {
+    pushThought(gm.id, {
+      tag: 'guild_outrage',
+      label: `heard ${victimName} was ${kind}`,
+      delta: kind === 'slain' ? 22 : 12,
+      day,
+    });
+  }
+
+  const avengerRel = web.family[0] ?? web.guildmates[0] ?? null;
+  const avengerRole = avengerRel ? /** @type {'spouse'|'sibling'|'guildmate'} */ (avengerRel.relation) : 'mercenary';
+  const avengerName = avengerRel
+    ? avengerRel.name
+    : `${seedPick(textSeed(key), day + 9, ['Varek', 'Soren', 'Brynn', 'Kael', 'Maren', 'Torin'])} ${p.surname}`;
+  const delay = kind === 'slain' ? 1 : 2;
+  /** @type {BloodFeud} */
+  const feud = {
+    victimId: key,
+    victimName: victimName || 'a townsperson',
+    family: p.surname,
+    kind,
+    day,
+    avengerDueDay: day + delay,
+    avengerName,
+    avengerRole,
+    resolved: false,
+  };
+  _feuds.delete(key);
+  _feuds.set(key, feud);
+  if (_feuds.size > MAX_FEUDS) {
+    const oldest = _feuds.keys().next().value;
+    if (oldest != null) _feuds.delete(oldest);
+  }
+  return feud;
+}
+
+/** Look up an active blood feud by victim ID or family surname. */
+export function feudFor(/** @type {string} */ victimIdOrSurname) {
+  const direct = _feuds.get(String(victimIdOrSurname));
+  if (direct) return direct;
+  for (const f of _feuds.values()) {
+    if (!f.resolved && f.family === victimIdOrSurname) return f;
+  }
+  return null;
+}
+
+/** Return unresolved blood feuds whose avenger is due on or before `day`. */
+export function pendingAvengers(/** @type {number} */ day) {
+  const out = [];
+  for (const f of _feuds.values()) {
+    if (!f.resolved && day >= f.avengerDueDay) out.push(f);
+  }
+  return out;
+}
+
+/** Mark a blood feud avenger confrontation as spawned/resolved. */
+export function claimAvenger(/** @type {string} */ victimId) {
+  const f = _feuds.get(String(victimId));
+  if (!f) return null;
+  f.resolved = true;
+  return f;
+}
+
+/**
+ * #8 Build the Dwarf Fortress-style Inspectable "Thoughts & Preferences" Sheet for any NPC.
+ * @param {any} res
+ * @param {{ day?: number, regard?: number, strangeMood?: any, townResidents?: Array<any> }} [ctx]
+ */
+export function buildNpcInspectSheet(res, ctx = {}) {
+  const id = String(res?.id ?? '');
+  const name = String(res?.name || 'Townsperson');
+  const day = ctx.day ?? 0;
+  const p = personalityOf(res);
+  const m = mindOf(id);
+  const stress = m?.stress ?? 0;
+  const breakdown = m?.breakdown ?? 'none';
+  const mood = moodLabelOf(stress, breakdown);
+  const traits = describePersonality(p);
+  const grudge = grudgeOf(id);
+  const wounds = woundsOf(id);
+  const bandaged = isGrudgeBandaged(id, day);
+  const web = kinWebOf(res, ctx.townResidents ?? []);
+  const feud = feudFor(id) || feudFor(p.surname);
+
+  const recentThoughts = m?.thoughts.slice(-5).reverse() ?? [];
+  const thoughtClause = recentThoughts.length
+    ? `Lately they have been ${mood.toLowerCase()} after ${recentThoughts.slice(0, 2).map((t) => t.label).join(' and ')}.`
+    : `Lately they have been ${mood.toLowerCase()} and going about their daily routine.`;
+  const scarClause = wounds.length ? ` Bears ${woundSummaryOf(id)}.` : '';
+
+  const narrative = `${name} of House ${p.surname} is a ${traits} ${p.job}. ` +
+    `They like ${p.favWeapon}, ${p.favDrink}, and ${p.favWeather}, revere ${p.favDeity}, and dislike ${p.dislikes}. ` +
+    `${thoughtClause}${scarClause}`;
+
+  return {
+    id,
+    name,
+    surname: p.surname,
+    job: p.job,
+    traits,
+    facets: {
+      bravery: p.bravery,
+      greed: p.greed,
+      empathy: p.empathy,
+      wrath: p.wrath,
+      piety: p.piety,
+      curiosity: p.curiosity,
+    },
+    preferences: {
+      drink: p.favDrink,
+      weapon: p.favWeapon,
+      metal: p.favMetal,
+      creature: p.favCreature,
+      weather: p.favWeather,
+      deity: p.favDeity,
+      dislikes: p.dislikes,
+    },
+    stress,
+    mood,
+    breakdown,
+    thoughts: recentThoughts,
+    wounds,
+    bandaged,
+    grudge,
+    regard: ctx.regard ?? 0,
+    kin: web,
+    feud,
+    strangeMood: ctx.strangeMood ?? null,
+    narrative,
+  };
+}
+
+/** Snapshot dynamic minds and blood feuds for save persistence (< 3 KB). */
+export function snapshotDfMinds() {
+  return {
+    v: 1,
+    minds: [..._minds.values()],
+    feuds: [..._feuds.values()],
+  };
+}
+
+/** Restore dynamic minds and blood feuds from save data. @param {any} data */
+export function restoreDfMinds(data) {
+  resetDfMinds();
+  const minds = Array.isArray(data?.minds) ? data.minds : [];
+  for (const row of minds.slice(-MAX_MINDS)) {
+    if (!row?.id) continue;
+    const id = String(row.id);
+    const stress = Math.max(-100, Math.min(100, Math.round(Number(row.stress) || 0)));
+    const thoughts = Array.isArray(row.thoughts)
+      ? row.thoughts.slice(-MAX_THOUGHTS).map((/** @type {any} */ t) => ({
+        tag: String(t?.tag ?? ''),
+        label: String(t?.label ?? ''),
+        delta: Math.round(Number(t?.delta) || 0),
+        day: Math.round(Number(t?.day) || 0),
+      }))
+      : [];
+    _minds.set(id, {
+      id,
+      stress,
+      thoughts,
+      breakdown: evalBreakdown(stress, personalityOf(id)),
+      lastDay: Math.round(Number(row.lastDay) || 0),
+    });
+  }
+  const feuds = Array.isArray(data?.feuds) ? data.feuds : [];
+  for (const f of feuds.slice(-MAX_FEUDS)) {
+    if (!f?.victimId) continue;
+    _feuds.set(String(f.victimId), {
+      victimId: String(f.victimId),
+      victimName: String(f.victimName ?? 'a townsperson'),
+      family: String(f.family ?? ''),
+      kind: f.kind === 'robbed' || f.kind === 'maimed' ? f.kind : 'slain',
+      day: Math.round(Number(f.day) || 0),
+      avengerDueDay: Math.round(Number(f.avengerDueDay) || 0),
+      avengerName: String(f.avengerName ?? 'Avenger'),
+      avengerRole: f.avengerRole === 'spouse' || f.avengerRole === 'sibling' || f.avengerRole === 'guildmate' ? f.avengerRole : 'mercenary',
+      resolved: !!f.resolved,
+    });
+  }
+}

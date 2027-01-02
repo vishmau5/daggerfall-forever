@@ -87,7 +87,7 @@ export const armsOf = (/** @type {number} */ r) => { const s = mix(r + 3, 0x2ab)
 /** ties { 'a-b': { n how they stand, p: a pact until, vs: whom against, w: wed until } }   ms the shows of force { r, a, b, day, n }   mv the last moves, for the page
  *  q what is on its way to the player { r, t: the deed, w, at, a: the answer once worked out }   tm { r: { n wrongs, d } }   pp { r: the player's pact with a king, until }   sd the day of the last slander */
 export const freshCourts = () => ({ ties: /** @type {Record<string, any>} */ ({}), ms: /** @type {any[]} */ ([]), mv: /** @type {any[]} */ ([]), q: /** @type {any[]} */ ([]), tm: /** @type {Record<string, any>} */ ({}), pp: /** @type {Record<string, number>} */ ({}), sd: -100 });
-const isObj = (/** @type {any} */ v) => !!v && typeof v === 'object' && !Array.isArray(v), int = Number.isInteger, KEY = /^\d+,\d+$/;
+const isObj = (/** @type {any} */ v) => !!v && typeof v === 'object' && !Array.isArray(v), int = Number.isInteger, KEY = /^-?\d+,-?\d+$/;
 export function cleanMove(/** @type {any} */ m) {
   if (!isObj(m) || !MOVES.includes(m.t) || !int(m.r) || m.r < 0 || !int(m.q) || m.q < YOU || !int(m.d)) return null;
   return { t: m.t, r: m.r, q: m.q, d: m.d, ...(int(m.vs) && m.vs >= YOU ? { vs: m.vs } : {}), ...(KEY.test(m.a) && KEY.test(m.b) && m.n > 0 ? { a: m.a, b: m.b, n: L.clamp(Math.round(m.n), 1, 9999) } : {}) };

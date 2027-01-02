@@ -3,6 +3,7 @@
 // War Exhaustion, and resolution into Enforced Demands, White Peace, or Surrender. Pure.
 import { alliesOf, areAllied } from './alliances.js';
 import { alive, dice, isPlayer } from './characters.js';
+import { chooseEnemyStrategy, evaluateCallToArms, recordAllyCall, recordAllyContribution, shouldOfferWhitePeace } from './ck3Ai.js';
 import { councilBonuses } from './council.js';
 import { opinion, remember } from './opinions.js';
 import { pass } from './state.js';
@@ -16,19 +17,20 @@ export const truce = (/** @type {RealmState} */ s, /** @type {number} */ a, /** 
 const regionsOf = (/** @type {RealmState} */ s, /** @type {string} */ id) => heldBy(s, id).filter((t) => t.tier === 'duchy').map((t) => t.region);
 const busy = (/** @type {RealmState} */ s, /** @type {Snapshot} */ snap, /** @type {number} */ r) => snap.busy.includes(r) || s.wars.some((w) => w.a === dId(r) || w.b === dId(r));
 
-/** Combined levy strength of a title plus any allied rulers on its side, scaled by Marshal bonus. */
-export function warStrength(/** @type {RealmState} */ s, /** @type {Snapshot} */ snap, /** @type {string} */ titleId, /** @type {string[]} */ allies = []) {
+/** Combined levy strength of a title plus any allied rulers on its side, scaled by Marshal bonus and per-ally commitment. */
+export function warStrength(/** @type {RealmState} */ s, /** @type {Snapshot} */ snap, /** @type {string} */ titleId, /** @type {string[]} */ allies = [], /** @type {Record<string, number>|null} */ commitments = null) {
   const holder = s.titles[titleId]?.holder;
   let total = levyOf(s, snap.men, titleId) * (holder ? councilBonuses(s, holder).marshalLevyMult : 1);
   for (const alId of allies) {
     if (!alive(s.chars[alId])) continue;
     const pt = primary(s, alId);
-    if (pt) total += levyOf(s, snap.men, pt.id) * 0.7;
+    const mult = commitments && Number.isFinite(commitments[alId]) ? commitments[alId] : 0.7;
+    if (pt) total += levyOf(s, snap.men, pt.id) * mult;
   }
   return Math.max(1, total);
 }
 
-/** A ruler looks over the border. Answers whether they march. */
+/** A ruler looks over the border using CK3 Personality & Strategic AI. Answers whether they march. */
 export function consider(/** @type {RealmState} */ s, /** @type {Snapshot} */ snap, /** @type {string} */ id, /** @type {Event[]} */ out) {
   const c = s.chars[id], rs = regionsOf(s, id);
   if (!c || !rs.length || s.wars.length >= WARS_MOST) return false;
@@ -36,7 +38,6 @@ export function consider(/** @type {RealmState} */ s, /** @type {Snapshot} */ sn
   // Anti-snowball balance: high AE or large realms pause expansion so no kingdom sweeps the Bay in year 2
   const aeNow = s.ae?.[id] ?? 0;
   const snowballPenalty = (rs.length >= 3 ? (rs.length - 2) * 14 : 0) + (aeNow >= 30 ? Math.round((aeNow - 25) * 0.6) : 0);
-  const bold = (c.traits.includes(10) ? 26 : 0) + (c.traits.includes(0) ? 10 : 0) + (c.traits.includes(9) ? 10 : 0) - (c.traits.includes(11) ? 25 : 0) - (c.traits.includes(1) ? 20 : 0) - (c.traits.includes(8) ? 8 : 0) - snowballPenalty;
   for (const r of rs) {
     if (busy(s, snap, r)) continue;
     const mine = warStrength(s, snap, dId(r));
@@ -47,39 +48,80 @@ export function consider(/** @type {RealmState} */ s, /** @type {Snapshot} */ sn
       const k = s.titles[dId(r)].liege;
       if (!cause && k && s.titles[k]?.holder === foe && opinion(s, id, foe) < -35) cause = /** @type {any} */ ('free');
       if (!cause) continue;
-      // Call defensive allies (marriage alliances + any coalition against attacker)
-      const defAllies = collectDefensiveAllies(s, id, foe);
-      const theirPower = warStrength(s, snap, d.id, defAllies);
-      const ratio = mine / theirPower, want = (6 + bold + (ratio - 1) * 22 - opinion(s, id, foe) * 0.22) * aggr;
-      if (ratio < 1.12 || dice(s, c.seed, q, 100) >= want) continue;
+      // CK3 Call-to-Arms acceptance check (no free automatic ally joins)
+      const cta = collectDefensiveAlliesDetailed(s, id, foe, snap, out);
+      const defAllies = cta.joined;
+      const theirPower = warStrength(s, snap, d.id, defAllies, cta.commitments);
+      const ratio = mine / theirPower;
+      const foeWar = s.wars.find((w) => w.a === d.id || w.b === d.id);
+      const targetExhaustion = foeWar ? Math.max(foeWar.exhaustionA ?? 0, foeWar.exhaustionB ?? 0) : 0;
+      const strat = chooseEnemyStrategy({ attacker: c, ratio, targetExhaustion, opinionScore: opinion(s, id, foe) });
+      if (strat.action === 'scheme') {
+        if (dice(s, c.seed, q + 17, 100) < 22 * aggr) {
+          out.push({ t: 'aiScheme', day: s.day, region: q, by: c.seed, on: s.chars[foe]?.seed, kind: strat.schemeKind });
+        }
+        continue;
+      }
+      const want = (6 + strat.desireBonus - snowballPenalty + (ratio - 1) * 22 - opinion(s, id, foe) * 0.22) * aggr;
+      if (ratio < strat.minRatio || dice(s, c.seed, q, 100) >= want) continue;
       const w = /** @type {War} */ ({
         a: dId(r), b: d.id, cause, since: s.day, by: id,
         score: 0, exhaustionA: 0, exhaustionB: 0, battles: 0, sieges: 0, ticking: 0,
-        ...(defAllies.length ? { alliesB: defAllies } : {}),
+        ...(defAllies.length ? { alliesB: defAllies, allyCommitments: cta.commitments, allyStances: cta.stances } : {}),
         lastTick: s.day,
       });
       s.wars.push(w);
       remember(s, foe, id, 'war', -35);
       applyActionStress(s, c, 'declareWar', out);
       for (const alId of defAllies) {
-        out.push({ t: 'allyCalled', day: s.day, region: q, warA: r, warB: q, ally: s.chars[alId]?.seed, defender: s.chars[foe]?.seed });
+        recordAllyCall(s, alId, foe);
+        out.push({ t: 'allyCalled', day: s.day, region: q, warA: r, warB: q, ally: s.chars[alId]?.seed, defender: s.chars[foe]?.seed, stance: cta.stances[alId] });
       }
-      out.push({ t: 'war', day: s.day, region: r, a: r, b: q, cause, by: c.seed, allies: defAllies.length, near: snap.near.includes(r) || snap.near.includes(q) });
+      out.push({ t: 'war', day: s.day, region: r, a: r, b: q, cause, by: c.seed, allies: defAllies.length, archetype: strat.personality.archetype, near: snap.near.includes(r) || snap.near.includes(q) });
       return true;
     }
   }
   return false;
 }
 
-/** Collects defensive marriage allies and any active coalition members defending `defenderId` against `attackerId`. */
-export function collectDefensiveAllies(/** @type {RealmState} */ s, /** @type {string} */ attackerId, /** @type {string} */ defenderId) {
-  const set = new Set(alliesOf(s, defenderId).filter((x) => x !== attackerId && alive(s.chars[x])));
+/** Evaluates defensive allies & coalition members with CK3 Call-to-Arms acceptance, commitment, and stances. */
+export function collectDefensiveAlliesDetailed(/** @type {RealmState} */ s, /** @type {string} */ attackerId, /** @type {string} */ defenderId, /** @type {Snapshot|null} */ snap = null, /** @type {Event[]|null} */ out = null) {
+  const candidates = new Set(alliesOf(s, defenderId).filter((x) => x !== attackerId && alive(s.chars[x])));
+  const coalitionMembers = new Set();
   for (const co of s.coalitions ?? []) {
     if (co.target === attackerId && co.members.includes(defenderId)) {
-      for (const m of co.members) if (m !== defenderId && m !== attackerId && alive(s.chars[m])) set.add(m);
+      for (const m of co.members) if (m !== defenderId && m !== attackerId && alive(s.chars[m])) { candidates.add(m); coalitionMembers.add(m); }
     }
   }
-  return [...set];
+  const joined = /** @type {string[]} */ ([]);
+  const refused = /** @type {string[]} */ ([]);
+  const commitments = /** @type {Record<string, number>} */ ({});
+  const stances = /** @type {Record<string, 'attach'|'siege'|'defend'>} */ ({});
+  for (const alId of candidates) {
+    if (coalitionMembers.has(alId)) {
+      joined.push(alId); commitments[alId] = 0.7; stances[alId] = 'attach';
+      continue;
+    }
+    const res = evaluateCallToArms(s, alId, defenderId, attackerId, snap);
+    if (res.accept) {
+      joined.push(alId);
+      commitments[alId] = res.commitment;
+      stances[alId] = res.stance;
+    } else {
+      refused.push(alId);
+      remember(s, defenderId, alId, 'refused_cta', -25);
+      if (res.breakAlliance && s.alliances) {
+        s.alliances = s.alliances.filter((al) => !((al.a === alId && al.b === defenderId) || (al.a === defenderId && al.b === alId)));
+      }
+      out?.push({ t: 'allyRefused', day: s.day, ally: s.chars[alId]?.seed, defender: s.chars[defenderId]?.seed, reason: res.reason });
+    }
+  }
+  return { joined, refused, commitments, stances };
+}
+
+/** Collects defensive marriage allies and any active coalition members defending `defenderId` against `attackerId`. */
+export function collectDefensiveAllies(/** @type {RealmState} */ s, /** @type {string} */ attackerId, /** @type {string} */ defenderId) {
+  return collectDefensiveAlliesDetailed(s, attackerId, defenderId).joined;
 }
 
 /** A war is over. What was fought for changes hands (`outcome`: 'enforced' | 'white_peace' | 'surrender'). */
@@ -159,8 +201,10 @@ export function advanceWar(/** @type {RealmState} */ s, /** @type {Snapshot} */ 
   w.sieges ??= 0;
   w.ticking ??= 0;
 
-  const strA = warStrength(s, snap, w.a, w.alliesA ?? []);
-  const strB = warStrength(s, snap, w.b, w.alliesB ?? []);
+  const strA = warStrength(s, snap, w.a, w.alliesA ?? [], /** @type {any} */ (w).allyCommitments ?? null);
+  const strB = warStrength(s, snap, w.b, w.alliesB ?? [], /** @type {any} */ (w).allyCommitments ?? null);
+  for (const alId of w.alliesB ?? []) recordAllyContribution(s, alId, B.id, 10);
+  for (const alId of w.alliesA ?? []) recordAllyContribution(s, alId, A.id, 10);
   const skillEdge = ((A.skills.martial ?? 8) - (B.skills.martial ?? 8)) * 2 + (councilBonuses(s, A.id).courtMageArcaneEdge - councilBonuses(s, B.id).courtMageArcaneEdge);
   const winOdds = Math.max(15, Math.min(85, 50 * (strA / Math.max(1, strB)) + skillEdge));
 
@@ -205,7 +249,11 @@ export function advanceWar(/** @type {RealmState} */ s, /** @type {Snapshot} */ 
     settle(s, w, 'b', out, 'surrender');
     return true;
   }
-  if ((w.exhaustionA >= 75 && w.exhaustionB >= 75 && Math.abs(w.score) < 60) || (age >= MAX_WAR_DAYS && Math.abs(w.score) < 35)) {
+  if (
+    (w.exhaustionA >= 75 && w.exhaustionB >= 75 && Math.abs(w.score) < 60)
+    || (shouldOfferWhitePeace(A, w.exhaustionA, w.score, A.gold) && shouldOfferWhitePeace(B, w.exhaustionB, -w.score, B.gold))
+    || (age >= MAX_WAR_DAYS && Math.abs(w.score) < 35)
+  ) {
     settle(s, w, null, out, 'white_peace');
     return true;
   }

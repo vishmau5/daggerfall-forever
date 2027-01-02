@@ -126,6 +126,8 @@ import { ARMOR_ENUM } from '../../combat/enemyEquipment.js';
 import { morrowindDataCount, morrowindDataCounted, countMorrowindArchives, morrowindMediaCounts, assetPickerOpen, textureStoreRegistered, textureStoreSettled } from '../../scenes/dataSource.js';   // MAC1: the boot door counts the store itself; AUDIT 65 XL-6: by NAME - it never reads a stored file   // MW-IMPORT: the attach door; MWFIX: and the modal it opens owns the keyboard
 import { tabActs } from '../settings/settingsActs.js';
 import { createGrandStrategyTownDeck } from '../grandStrategyTownDeck.js';
+import { renderColonyPanel } from '../colonyModeUi.js';
+import { createTownHallWindow, townPanelProvider } from './enhancedTownHall.js';
 import { CATEGORIES, keysOf, isSettingItem, optionPath, whereIs } from '../settings/settingsMap.js';   // ORG2: the one map of every option
 import { GRAPHICS_PRESETS, PRESET_ROWS, PRESET_PARTS, presetNow } from '../../systems/graphicsPresets.js';   // ORG2; MEM-AUDIT: and its parts
 import { DIFFICULTY_PRESETS, DIFFICULTY_PRESET_ROWS, difficultyPresetNow } from '../../systems/difficultyPresets.js';
@@ -377,7 +379,7 @@ const RAIL_TEXT = Object.freeze({
   squad: () => t('menu.rail.squad', 'Squad and Roads'),
   gambits: () => t('menu.rail.gambits', 'Gambits'),
 });
-/** The settings tabs that are pages of their own on the pause menu's Actions tab, and so are not in its Settings strip. */
+/** The settings tabs that are pages of their own on the pause menu's Town/Holdings tabs, and so are not in its Settings strip. */
 const SYSTEM_TABS = Object.freeze(['town', 'transport']);
 /** The modes on the Actions tab, and Build Mode in the System list: a press closes the menu and starts it (scenes/world.js `dff-do`). */
 export const SYSTEM_MODES = Object.freeze({ build: 'mode:build', tactical: 'mode:tactical', command: 'command', dwemer: 'dwemer', squad: 'squad', gambits: 'gambits' });
@@ -2072,6 +2074,7 @@ function isHiddenOption(item) {
   if (!FORK_FLAGS.ENABLE_SHOP && item === 'port:shopHidden') return true;
   if (!FORK_FLAGS.ENABLE_ONLINE_PLAY && (item === 'card:peerSprites' || item === 'feat:killfx-others' || item === 'port:peerSpellShake')) return true;
   if (!(FORK_FLAGS.ENABLE_DFO_RAIDING_PARTIES || ownWorld()) && item === 'feat:mod-world-events-raiding-parties') return true;
+  if (item === 'feat:dff-creator') return true;
   return false;
 }
 /** ORG2: every word of the query in the item's text. */
@@ -5140,7 +5143,7 @@ function featureRow(f) {
   }
   row.classList.add('feature');
   if (f.id === 'dff-perks') row.append(perksButton());
-  if (f.id === 'dff-creator') {   // CREATOR: its window from here (scenes/world.js answers while a game stands)
+  if (f.id === 'dff-creation-kit') {   // CREATION KIT: open the in-world Creator from here while a game stands
     const b = el('button', 'act rowact', t('dff.make.open', 'Open'));
     b.type = 'button';
     b.onclick = (e) => { e.stopPropagation(); if (window.dispatchEvent(new CustomEvent('dff-creator', { cancelable: true }))) b.textContent = t('dff.make.loadFirst', 'Load a game first'); };
@@ -5590,12 +5593,12 @@ let footObs = /** @type {ResizeObserver|null} */ (null);
 // GROWTH1 (2026-10-17, the owner: "give the firmament, level up page, and specializations its own tab within the pause
 // menu"): how a character grows - the Ascension, the specialisations' guide, the Firmament and the captain's stars, the
 // skies drawn in the tab (pauseGrowth, below; ui/growth/growthTab.js), after the Stats it grew out of.
-const PAUSE_TABS = Object.freeze([['quests', 'Quests'], ['stats', 'Stats'], ['growth', 'Growth'], ['town', 'Town'], ['bestiary', 'Bestiary'], ['holdings', 'Holdings'], ['apotheosis', 'Apotheosis'], ['lichdom', 'Lichdom'], ['log', 'Log'], ['tutorials', 'Tutorials'], ['system', 'System']]);
+const PAUSE_TABS = Object.freeze([['quests', 'Quests'], ['stats', 'Stats'], ['growth', 'Growth'], ['town', 'Town'], ['bestiary', 'Bestiary'], ['holdings', 'Holdings'], ['family', 'Family'], ['apotheosis', 'Apotheosis'], ['lichdom', 'Lichdom'], ['log', 'Log'], ['tutorials', 'Tutorials'], ['system', 'System']]);
 /** HOLDINGS: every tab a landing may name (mountEnhancedMenu's `at`). */
 export const PAUSE_TAB_IDS = Object.freeze(PAUSE_TABS.map(([id]) => id));
 /** LEGACY3: a tab drawn now - the Family tab while the game is played with Project Legacy (FAMILY-TAB: the mod on AND a
  *  house for the game played - ui/familyPages.js familyTabShown); a landing on it otherwise lands on System. */
-const pauseTabShown = (id) => (id !== 'lichdom' || lichdomTabShown(playerEntity));
+const pauseTabShown = (id) => (id !== 'family' || familyTabShown()) && (id !== 'lichdom' || lichdomTabShown(playerEntity));
 /** L10N4: the pause window's tab and page words in the player's language, by id - the tables keep the English ids'
  *  labels; a page another module adds (the professions', the revenants', the companions') shows its own label. */
 const PAUSE_TEXT = Object.freeze({
@@ -5632,13 +5635,13 @@ function pauseWindow() {
   for (const [id, label] of PAUSE_TABS.filter(([id]) => pauseTabShown(id))) {
     const b = el('button', id === pauseTab ? 'on' : null);
     b.append(el('span', 'px-c', '\u25c6'), document.createTextNode(pauseLabel(id, label)), el('span', 'px-c', '\u25c6'));
-    b.onclick = () => { if (pauseTab === 'growth' && id !== 'growth' && growthAsks()) return; if (id !== 'system') discardControlsStaging(); disarmFamilyPages(); disarmCollectionsPage(); if (id !== 'growth') releaseGrowthTab(); if (id !== 'bestiary') releaseBestiaryPane(); if (id !== 'log') releaseGameLogPane(); pauseTab = id; render(); };   // AUDIT CARDS-5 D5: and the Collections page's - GROWTH3: and a face on the Growth stage
+    b.onclick = () => { if (pauseTab === 'growth' && id !== 'growth' && growthAsks()) return; if (id !== 'system') discardControlsStaging(); disarmFamilyPages(); disarmCollectionsPage(); if (id !== 'town') releaseTownPane(); if (id !== 'growth') releaseGrowthTab(); if (id !== 'bestiary') releaseBestiaryPane(); if (id !== 'log') releaseGameLogPane(); pauseTab = id; render(); };   // AUDIT CARDS-5 D5: and the Collections page's - GROWTH3: and a face on the Growth stage
     tabs.append(b);
   }
   win.append(tabs);
 
   const body = el('div', 'px-body');
-  ({ town: pauseTown, quests: pauseQuests, stats: pauseStats, growth: pauseGrowth, bestiary: (b) => drawBestiaryPane(b, { entity: playerEntity, fetchBytes: hooks.fetchBytes ?? null }), holdings: pauseHoldings, apotheosis: (b) => drawApotheosisPane(b, { closePause: () => onAction('continue') }), lichdom: drawLichdomPane, log: drawGameLogPane, tutorials: drawTutorialsPane, system: pauseSystem })[pauseTab](body);   // TUT1 - GROWTH1
+  ({ town: pauseTown, quests: pauseQuests, stats: pauseStats, growth: pauseGrowth, bestiary: (b) => drawBestiaryPane(b, { entity: playerEntity, fetchBytes: hooks.fetchBytes ?? null }), holdings: pauseHoldings, family: pauseFamily, apotheosis: (b) => drawApotheosisPane(b, { closePause: () => onAction('continue') }), lichdom: drawLichdomPane, log: drawGameLogPane, tutorials: drawTutorialsPane, system: pauseSystem })[pauseTab](body);   // TUT1 - GROWTH1
   if (pauseTab === 'growth') win.classList.add('px-win-growth');   // GROWTH-BOOK: one size for every page of the tab (was GROWTH3's px-win-wide, a face up only)
   win.append(body);
   return win;
@@ -5665,16 +5668,23 @@ function pauseGrowth(body) {
 function pauseHoldings(body) {
   const wrap = el('div', 'px-journal');
   const rail = el('div', 'px-qrail');
-  const secs = holdingsSections();
-  if (!secs.some(([id]) => id === holdSec)) holdSec = secs[0]?.[0] ?? 'stable';
+  const secs = [...holdingsSections(), ...ACTION_PANES.map(([id, label]) => [id, railLabel(label)])];
+  if (!secs.some(([id]) => id === holdSec && !SYSTEM_MODES[id])) holdSec = secs[0]?.[0] ?? 'stable';
+  if (holdSec === 'transport' && category !== 'transport') { category = 'transport'; pickedFeature = null; optQuery = ''; optFilter = 'all'; }
   for (const [id, label] of secs) {
-    const b = el('button', `px-qrow${id === holdSec ? ' on' : ''}`);
+    const b = el('button', `px-qrow${id === holdSec && !SYSTEM_MODES[id] ? ' on' : ''}`);
     b.append(el('span', 'px-c', '◆'), document.createTextNode(label));
-    b.onclick = () => { holdSec = id; disarmCollectionsPage(); render(); };   // AUDIT CARDS-5 D5: an armed act never waits for the way back
+    b.onclick = SYSTEM_MODES[id] ? () => startMode(id) : () => { holdSec = id; disarmCollectionsPage(); confirming = null; sheetOpen = false; pickedKey = null; render(); };   // AUDIT CARDS-5 D5: an armed act never waits for the way back
     rail.append(b);
   }
   wrap.append(rail);
-  const detail = el('div', 'px-qdetail px-sys');   // the system page's dress, as the Stats detail wears it (PLUS4)
+  const detail = el('div', `px-qdetail px-sys${holdSec === 'transport' ? ' px-setwrap' : ''}`);   // the system page's dress, as the Stats detail wears it (PLUS4)
+  if (holdSec === 'transport') {
+    paneSettings(detail, { pause: true, page: true });
+    wrap.append(detail);
+    body.append(wrap);
+    return;
+  }
   const kit = { el, divider: pxDivider, meter: pxMeter };
   // AUDIT HOLDINGS C6: a host with no page to show (the standalone dungeon sets no provider) never draws the Stable's "you
   // own no horse" - AUDIT COLLECTIONS-II (lanes 2, 5): the rail is never empty now, the Collections page every player's
@@ -5698,17 +5708,18 @@ function pauseHoldings(body) {
 // ── LEGACY3: THE FAMILY PAGE ────────────────────────────────────
 // The journal's bones once more (PX6's rail of pages, the chosen one on the right): Project Legacy's tree, its house
 // and the Hall of Ancestors (ui/familyPages.js). Every page says why when there is no family to show.
-/** The family's pages, under its own row of the Town tab's rail. */
-function familyRail(rail) {
+function pauseFamily(body) {
+  const wrap = el('div', 'px-journal');
+  const rail = el('div', 'px-qrail');
   if (!FAMILY_PAGE_SECTIONS.some(([id]) => id === famSec)) famSec = 'tree';
   for (const [id, label] of FAMILY_PAGE_SECTIONS) {
-    const b = el('button', `px-qrow px-subrow${id === famSec ? ' on' : ''}`);
+    const b = el('button', `px-qrow${id === famSec ? ' on' : ''}`);
     b.append(el('span', 'px-c', '◆'), document.createTextNode(label));
     b.onclick = () => { famSec = id; disarmFamilyPages(); render(); };   // AUDIT LEGACY U8: an armed act never waits for the way back
     rail.append(b);
   }
-}
-function familyPage(detail) {
+  wrap.append(rail);
+  const detail = el('div', 'px-qdetail px-sys');
   // an act that takes the player out of the game (a switch's load, a birth, the mantle's Succession): the pause goes down
   // first, as the Fleet's doors do, and comes back if the act did nothing
   // AUDIT LEGACY U4: a refused act is refused on the card before the press (switchRefusal, mantleRefusal); one refused
@@ -5716,6 +5727,8 @@ function familyPage(detail) {
   const kit = { el, divider: pxDivider, door: (fn) => handoff(fn, (r) => !!r?.ok),   // AUDIT SEASON-BOOK S3
     goto: (id) => { famSec = id; disarmFamilyPages(); render(); } };   // AUDIT PLAIN-UI U8: the tree's way to How it works
   ({ tree: drawTreePage, house: drawHousePage, hall: drawHallPage, guide: drawGuidePage })[famSec](detail, render, kit);   // PLAIN-UI: How it works
+  wrap.append(detail);
+  body.append(wrap);
 }
 
 // ── PX7: THE SYSTEM PAGE ─────────────────────────────────────────
@@ -5749,34 +5762,67 @@ export const SYSTEM_PANES = Object.freeze([
   ['about', 'About'], ['exit', 'Exit'],
 ]);
 
-/** THE ACTIONS TAB (Daggerfall Ultimate; the owner: "add them in different tab where quest stats and growth is present"): what is done in the
- *  world, out of the System list - Town and Transport a page each (its buttons, ui/settings/settingsActs.js, then its switches), the rest a mode. */
+/** HOLDINGS ACTIONS (Daggerfall Ultimate): Transport, Squad and Roads, and Gambits on the Holdings rail. */
 export const ACTION_PANES = Object.freeze([
-  ['town', 'Town'], ['family', 'Family'], ['transport', 'Transport'],
+  ['transport', 'Transport'],
   ['squad', 'Squad and Roads'], ['gambits', 'Gambits'],   // each of these two closes the menu and opens its page; Command, Tactical and Dwemer Mode are on the Mode button (scenes/world.js ringMode)
 ]);
-let actSec = 'town';
+let townPane = /** @type {any} */ (null);
+let townDetach = /** @type {(() => void)|null} */ (null);
+let townSubTab = /** @type {string|null} */ (null);
+function releaseTownPane() {
+  townPane?.dispose?.(); townPane = null;
+  townDetach?.(); townDetach = null;
+}
 /** A mode's press, on either rail. */
 const startMode = (id) => { discardControlsStaging(); window.dispatchEvent(new CustomEvent('dff-do', { cancelable: true, detail: SYSTEM_MODES[id] })); };
 function pauseTown(body) {
-  const wrap = el('div', 'px-journal'), rail = el('div', 'px-qrail');
-  if (actSec === 'family' && !familyTabShown()) actSec = 'town';
-  if (actSec !== 'family' && category !== actSec) { category = actSec; pickedFeature = null; optQuery = ''; optFilter = 'all'; }   // its page is the settings' own of that name
-  for (const [id, label] of ACTION_PANES) {
-    if (id === 'family' && !familyTabShown()) continue;
-    const b = el('button', `px-qrow${id === actSec ? ' on' : ''}`);
-    b.append(el('span', 'px-c', '\u25c6'), document.createTextNode(id === 'family' ? t('pause.tab.family', 'Family') : railLabel(label)));
-    b.onclick = SYSTEM_MODES[id] ? () => startMode(id) : () => { disarmFamilyPages(); actSec = id; confirming = null; sheetOpen = false; pickedKey = null; render(); };
-    rail.append(b);
-    if (id === 'family' && actSec === 'family') familyRail(rail);
+  releaseTownPane();
+  const prov = townPanelProvider()?.();
+  if (prov?.ctrl) {
+    const win = createTownHallWindow(prov.ctrl, {
+      inline: body,
+      initialTab: townSubTab,
+      onTab: (id) => {
+        townSubTab = id;
+        if (id !== 'settings') { sheetOpen = false; pickedKey = null; pickedFeature = null; }
+      },
+      prependTab: (tabId) => (tabId === 'town' ? createGrandStrategyTownDeck() : null),
+      extraTabs: [{
+        id: 'colony',
+        label: t('dff.mode.colony', 'Colony'),
+        title: t('dff.mode.colony', 'Colony'),
+        sub: t('menu.rail.town', 'Town'),
+        draw: (box) => {
+          const wrap = el('div', 'cm-inline');
+          const c = prov.colony?.() ?? {};
+          renderColonyPanel(wrap, c);
+          box.append(wrap);
+        },
+      }, {
+        id: 'settings',
+        label: t('menu.rail.settings', 'Settings'),
+        title: t('menu.rail.settings', 'Settings'),
+        sub: t('menu.rail.town', 'Town'),
+        draw: (box) => {
+          if (category !== 'town') { category = 'town'; pickedFeature = null; optQuery = ''; optFilter = 'all'; }
+          const wrap = el('div', 'px-setwrap');
+          paneSettings(wrap, { pause: true, page: true });
+          box.append(wrap);
+        },
+      }],
+    });
+    prov.attach?.(win);
+    townPane = win;
+    townDetach = () => prov.attach?.(null);
+    win.draw();
+    return;
   }
-  const detail = el('div', `px-qdetail px-sys${actSec === 'family' ? '' : ' px-setwrap'}`);
-  if (actSec === 'family') familyPage(detail); else {
-    paneSettings(detail, { pause: true, page: true });
-    if (actSec === 'town') detail.prepend(createGrandStrategyTownDeck());
-  }
-  wrap.append(rail, detail);
-  body.append(wrap);
+  const detail = el('div', 'px-qdetail px-sys px-setwrap');
+  if (category !== 'town') { category = 'town'; pickedFeature = null; optQuery = ''; optFilter = 'all'; }
+  paneSettings(detail, { pause: true, page: true });
+  detail.querySelector?.('.list')?.prepend(createGrandStrategyTownDeck());
+  body.append(detail);
 }
 
 function pauseSystem(body) {
@@ -7509,7 +7555,8 @@ export function mountEnhancedMenu(host, {
   resetHoldingsPages(); resetFleetPage(); resetCollectionsPage();   // ...and an act's word, an open name field, an armed press never outlive the visit
   resetGrowthTab(at);   // GROWTH1: the Growth rail on its landing's page (else the Level), the guide fresh, no face up
   statsAllSkills = false;
-  sysSec = 'save'; actSec = 'town';
+  sysSec = 'save';
+  townSubTab = null;
   category = CATEGORIES[0].id;
   pickedKey = null;
   sheetOpen = false;
@@ -7526,8 +7573,7 @@ export function mountEnhancedMenu(host, {
   // HOLDINGS: the Professions page is the Stats rail's, the Stores page the Holdings rail's
   if (PROF_STATS_SECTIONS.some(([id]) => id === at)) { pauseTab = 'stats'; statsSec = at; }
   else if (PROF_HOLD_SECTIONS.some(([id]) => id === at)) { pauseTab = 'holdings'; holdSec = at; }
-  else if (FAMILY_PAGE_SECTIONS.some(([id]) => id === at)) { pauseTab = 'town'; actSec = 'family'; famSec = at; }   // THE TOWN TAB: the family's pages are on it
-  else if (at === 'family') { pauseTab = 'town'; actSec = familyTabShown() ? 'family' : 'town'; }   // LEGACY3: a Family page by name
+  else if (FAMILY_PAGE_SECTIONS.some(([id]) => id === at)) { pauseTab = 'family'; famSec = at; }   // LEGACY3: a Family page by name
   else if (growthPageAt(at)) pauseTab = 'growth';   // GROWTH1: a Growth page by name (its rail set by resetGrowthTab, above)
   else if (at === 'mailbox') postOpen = true;   // SERVER-POST: the mailbox's door (/mail, either skin) - the pause face with its window open
   else if (at === 'report') { postOpen = true; postKeep = { view: 'report' }; }   // PRIVATE-REPORT: `/bug` - the mailbox's window on its report form
@@ -7580,6 +7626,7 @@ export function mountEnhancedMenu(host, {
       releaseTutorialsPane();   // TUT1: the next visit opens on the first page
       releaseApotheosisPane();   // APOTHEOSIS: reset subtab/modal state on menu close
       releaseLichdomPane();
+      releaseTownPane();
       releaseBestiaryPane();
       releaseGameLogPane();
       stopSeason();   // SEASON-BOOK: and the season window's

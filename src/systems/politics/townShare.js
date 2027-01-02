@@ -10,7 +10,7 @@ import { coopHas, coopId, coopNameOf, coopOnJoin, coopOnWord, coopSend, coopSend
 import * as L from './townLaw.js';
 import * as V from './villageLaw.js';
 
-const KEY = /^\d+,\d+$/, BAND = /^bandit@/;
+const KEY = /^-?\d+,-?\d+$/, BAND = /^bandit@/;
 const isObj = (/** @type {any} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (/** @type {any} */ v) => (Number.isFinite(v) ? v : 0);
 const COUNTS = Object.freeze(['sf', 'vf', 'g']), APART = Object.freeze(['r', 'd', 's', 'v', 'st', 'c', ...COUNTS]);

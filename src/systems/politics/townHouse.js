@@ -15,7 +15,7 @@ import { RECRUIT_DAYS } from './growthLaw.js';
 export const freshCourt = () => ({ tr: /** @type {number[]} */ ([]), op: /** @type {Record<string, any>} */ ({}), known: /** @type {Record<string, number>} */ ({}), hooks: /** @type {Record<string, any>} */ ({}),
   claim: /** @type {Record<string, number>} */ ({}), wed: /** @type {Record<string, number>} */ ({}), plots: /** @type {any[]} */ ([]) });
 const isObj = (/** @type {any} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
-const KEY = /^\d+,\d+$/;
+const KEY = /^-?\d+,-?\d+$/;
 const traitList = (/** @type {any} */ v) => (Array.isArray(v) ? v.filter((x) => Number.isInteger(x) && x >= 0 && x < 16).slice(0, C.TRAITS_EACH) : []);
 export function cleanCourt(/** @type {any} */ v) {
   const c = freshCourt();

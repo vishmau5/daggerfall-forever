@@ -13,6 +13,8 @@ import { roomFrom, USE, TRIGGER } from '../../systems/kit/kitDungeon.js';
 import { templateByIndex } from '../../systems/item/itemTemplates.js';
 import { TEST_PRESETS } from '../../systems/testRoom.js';
 import { t } from '../../systems/textManager.js';
+import { createNodeGraph, openDialogueSimulator, openUseInfo } from './kitGraph.js';
+import { runQuestWizard, generateProceduralDungeon, listPrefabs, savePrefab, stampPrefab, checkModConflicts, buildModBundle } from './kitWizards.js';
 
 const TINTS = [null, [1.5, 0.55, 0.5], [0.6, 1.3, 0.6], [0.6, 0.75, 1.5], [1.4, 1.15, 0.5], [1.2, 0.6, 1.4], [0.45, 0.45, 0.5], [1.5, 1.5, 1.5]];
 const GRIDS = [0, 0.1, 0.4, 0.8, 1.6, 3.2, 6.4];
@@ -23,7 +25,7 @@ export function createKitEditor(o) {
   root.append(el('style', { textContent: KIT_CSS }));
   const top = el('div', { class: 'k-top' }), left = el('div', { class: 'k-left' }), main = el('div', { class: 'k-main' }), right = el('div', { class: 'k-right' }), foot = el('div', { class: 'k-foot' }), tools = el('div', { class: 'k-tools' }), step = el('div', { class: 'k-step' }), hint = el('div', { class: 'k-hint' });
   root.append(main, hint, tools, step, left, right, top, foot);
-  let mod = /** @type {any} */ (null), sel = /** @type {any} */ (null), tab = 'mod', filter = '', group = /** @type {string|null} */ (null), leftOn = true, rightOn = true, footOn = false, faults = /** @type {any[]} */ ([]), past = /** @type {string[]} */ ([]), ahead = /** @type {string[]} */ ([]), last = '', saveIn = 0, kept = true, clip = /** @type {any[]} */ ([]), hero = '', lastPart = /** @type {any} */ (null), wiring = 0;
+  let mod = /** @type {any} */ (null), sel = /** @type {any} */ (null), tab = 'mod', filter = '', group = /** @type {string|null} */ (null), leftOn = true, rightOn = true, footOn = false, graphMode = false, faults = /** @type {any[]} */ ([]), past = /** @type {string[]} */ ([]), ahead = /** @type {string[]} */ ([]), last = '', saveIn = 0, kept = true, clip = /** @type {any[]} */ ([]), hero = '', lastPart = /** @type {any} */ (null), wiring = 0;
   const chosen = /** @type {Set<number>} */ (new Set()), openKinds = new Set(['quests', 'people', 'dungeons']);
   const fill = (/** @type {any} */ at, /** @type {any[]} */ ...kids) => at.replaceChildren(...kids.flat(3).filter((x) => x != null && x !== false && x !== ''));
   const small = () => root.clientWidth < 1000;
@@ -68,7 +70,7 @@ export function createKitEditor(o) {
   function drawShelf() {
     const l = shelf();
     fill(main, el('h3', { textContent: t('dff.kit.title', 'Creation Kit') }), el('p', { textContent: t('dff.kit.intro', 'Make quests, people, items, spells, creatures and dungeons. A mod that is on plays in your offline games and in games you host.') }),
-      el('div', { class: 'k-two', style: 'margin-bottom:10px' }, btn(t('dff.kit.newMod', 'New mod'), () => { take(emptyMod(t('dff.kit.myMod', 'My mod'))); settle(); }, 'main'), btn(t('dff.kit.addMod', 'Add a mod file'), bringFile), btn(t('dff.kit.sample', 'Start from an example'), () => { take(sampleMod(o)); settle(); })),
+      el('div', { class: 'k-two', style: 'margin-bottom:10px' }, btn(t('dff.kit.newMod', 'New mod'), () => { take(emptyMod(t('dff.kit.myMod', 'My mod'))); settle(); }, 'main'), btn(t('dff.kit.addMod', 'Add a mod file'), bringFile), btn(t('dff.kit.sample', 'Start from an example'), () => { take(sampleMod(o)); settle(); }), btn(t('dff.make.title', 'Creator'), () => o.test({ id: null, creator: true })), btn('Check Conflicts', () => { const loaded = l.filter((m) => m.on).map((m) => loadMod(m.id)).filter(Boolean); const hits = checkModConflicts(loaded); F.sheet('Mod Conflicts', hits.length ? hits.map((h) => el('p', { class: 'k-bad', textContent: `${h.kind.toUpperCase()} overlap at ${h.where}: ${h.modA} vs ${h.modB}` })) : [el('p', { class: 'k-ok', textContent: `No overlaps found across ${loaded.length} enabled mod(s).` })], [btn('Close', F.shut)]); })),
       l.length ? el('h4', { textContent: t('dff.kit.mine', 'Your mods') }) : null,
       l.map((m) => el('div', { class: 'k-card' }, el('header', {}, el('b', { textContent: m.name }), el('i', { textContent: `v${m.ver}` })), el('div', { class: 'k-two' }, btn(t('dff.kit.open', 'Open'), () => { const x = loadMod(m.id); if (x) take(x); else tell(t('dff.kit.broken', 'This mod could not be read.')); }, 'main'),
         btn(m.on ? t('dff.kit.on', 'On') : t('dff.kit.off', 'Off'), () => { turnMod(m.id, !m.on); drawShelf(); }, m.on ? 'on' : ''), btn(t('dff.kit.share', 'Share'), () => share(loadMod(m.id))),
@@ -88,7 +90,7 @@ export function createKitEditor(o) {
     top.replaceChildren(btn(mod ? '\u2190' : t('dff.kit.leave', 'Main menu'), () => { if (!mod) { o.leave(); return; } if (sel && !small()) { /* straight to the shelf */ } settle(); mod = null; sel = null; setOpen(null); draw(); }, '', { 'aria-label': mod ? t('dff.kit.back', 'Back to your mods') : t('dff.kit.leave', 'Main menu') }),
       el('div', { class: 'k-name', textContent: mod ? `${mod.name}${kept ? '' : ' *'}` : t('dff.kit.title', 'Creation Kit') }),
       ...(mod ? [btn('\u21b6', () => step2(past, ahead), '', { disabled: !past.length, 'aria-label': t('dff.make.undo', 'Undo') }), btn('\u21b7', () => step2(ahead, past), '', { disabled: !ahead.length, 'aria-label': t('dff.kit.redo', 'Redo') }),
-        btn(t('dff.kit.objects', 'Objects'), () => { leftOn = !leftOn; draw(); }, leftOn ? 'on' : ''), ...(d ? [btn(t('dff.kit.props', 'Properties'), () => { rightOn = !rightOn; draw(); }, rightOn ? 'on' : '')] : []), btn(t('dff.kit.share', 'Share'), () => { settle(); share(mod); }), btn(t('dff.kit.test', '\u25b6 Test'), askTest, 'main')] : []));
+        btn(t('dff.kit.objects', 'Objects'), () => { leftOn = !leftOn; draw(); }, leftOn ? 'on' : ''), ...(d ? [btn(t('dff.kit.props', 'Properties'), () => { rightOn = !rightOn; draw(); }, rightOn ? 'on' : '')] : []), btn(t('dff.make.title', 'Creator'), () => { settle(); o.test({ id: mod.id, creator: true }); }), btn('Bundle', () => { settle(); const text = buildModBundle(mod, { thumbnail: view()?.captureThumb?.() ?? null, changelog: mod.about }); o.share(fileName(mod).replace(/\.json$/i, '.bundle.json'), text).then(() => tell('Exported mod bundle with thumbnail.')).catch(() => share(mod)); }), btn(t('dff.kit.share', 'Share'), () => { settle(); share(mod); }), btn(t('dff.kit.test', '\u25b6 Test'), askTest, 'main')] : []));
   }
   function askTest() {
     settle();
@@ -210,7 +212,19 @@ export function createKitEditor(o) {
     tools.replaceChildren(tool('look', t('dff.kit.tLook', 'Look')), tool('move', t('dff.kit.tMove', 'Move')), tool('turn', t('dff.kit.tTurn', 'Turn')),
       btn(v.grid ? t('dff.kit.grid', 'Grid {n}', { n: v.grid }) : t('dff.kit.gridOff', 'Grid off'), () => F.choose(t('dff.kit.gridTitle', 'Grid, in metres'), GRIDS.map((g) => ({ name: g ? String(g) : t('dff.kit.off', 'Off'), on: g === v.grid, pick: () => { v.grid = g; drawTools(); } })))), btn(t('dff.kit.magnet', 'Snap'), () => { v.pull = !v.pull; drawTools(); }, v.pull ? 'on' : '', { title: t('dff.kit.magnetHelp', 'Pieces join edge to edge') }),
       btn(t('dff.kit.many', 'Many'), () => { many = !many; drawTools(); }, many ? 'on' : '', { title: t('dff.kit.manyHelp', 'Touch adds to the choice') }), btn(t('dff.kit.fit', 'See all'), () => v.home()), btn('+', () => v.zoom(1 / 1.25), '', { 'aria-label': t('dff.kit.zoomIn', 'Zoom in') }), btn('\u2212', () => v.zoom(1.25), '', { 'aria-label': t('dff.kit.zoomOut', 'Zoom out') }),
-      btn(v.cut < 1e8 ? t('dff.kit.cutAt', 'Roof cut') : t('dff.kit.cut', 'Cut roof'), () => { const b = d.objs.map((/** @type {any} */ x) => x.at[1]); const hi = Math.max(...b, 2), lo = Math.min(...b, 0); if (v.cut < 1e8) { v.cut = v.cut - 2.4 < lo ? 1e9 : v.cut - 2.4; } else v.cut = hi + 1.2; drawTools(); }, v.cut < 1e8 ? 'on' : ''));
+      btn(v.cut < 1e8 ? t('dff.kit.cutAt', 'Roof cut') : t('dff.kit.cut', 'Cut roof'), () => { const b = d.objs.map((/** @type {any} */ x) => x.at[1]); const hi = Math.max(...b, 2), lo = Math.min(...b, 0); if (v.cut < 1e8) { v.cut = v.cut - 2.4 < lo ? 1e9 : v.cut - 2.4; } else v.cut = hi + 1.2; drawTools(); }, v.cut < 1e8 ? 'on' : ''),
+      btn('Lit', () => { v.lit = !v.lit; drawTools(); }, v.lit ? 'on' : '', { title: 'Preview dungeon lighting and fog' }),
+      btn('Drop', () => { const n = v.dropToFloor?.(chosen) ?? 0; if (n) { changed(); drawRight(); tell(`Dropped ${n} piece(s) to floor.`); } else tell('Select pieces above a floor first.'); }),
+      btn('Layers', () => F.choose('Layer Visibility', [
+        { name: `Architecture: ${v.layers.arch ? 'ON' : 'OFF'}`, pick: () => { v.layers.arch = !v.layers.arch; } },
+        { name: `Lights: ${v.layers.lights ? 'ON' : 'OFF'}`, pick: () => { v.layers.lights = !v.layers.lights; } },
+        { name: `Enemies: ${v.layers.foes ? 'ON' : 'OFF'}`, pick: () => { v.layers.foes = !v.layers.foes; } },
+        { name: `Triggers: ${v.layers.triggers ? 'ON' : 'OFF'}`, pick: () => { v.layers.triggers = !v.layers.triggers; } },
+      ])),
+      btn('Stamps', () => F.choose('Room Prefabs / Stamps', [
+        ...(chosen.size ? [{ name: `+ Save ${chosen.size} selected as Stamp`, pick: () => { const saved = savePrefab(`Stamp ${listPrefabs().length + 1}`, picked()); if (saved) tell(`Saved stamp "${saved.name}".`); } }] : []),
+        ...listPrefabs().map((pf) => ({ name: `Place: ${pf.name} (${pf.objs.length} pcs)`, pick: () => { const placed = stampPrefab(pf, d, v.at()); chosen.clear(); for (const p of placed) chosen.add(p.i); v.choose(chosen); changed(true); drawRight(); tell(`Stamped ${placed.length} pieces.`); } })),
+      ])));
     drawStep();
   }
   function drawStep() {
@@ -265,7 +279,7 @@ export function createKitEditor(o) {
   const dungeonForm = (/** @type {any} */ d) => [F.row(t('dff.make.name', 'Name'), F.text(d, 'name')), F.row(t('dff.kit.wayDown', 'Its door stands in'), F.place(d, 'door', false)), F.row(t('dff.kit.doorLook', 'Its door is'), F.pick(t('dff.kit.doorLook', 'Its door is'), d.dm, () => DOOR_MODELS.map((v, i) => ({ v, name: [t('dff.kit.dm0', 'Grey mausoleum'), t('dff.kit.dm1', 'Dark mausoleum'), t('dff.kit.dm2', 'Red mausoleum'), t('dff.kit.dm3', 'White mausoleum'), t('dff.kit.dm4', 'Mausoleum gate'), t('dff.kit.dm5', 'Stair down'), t('dff.kit.dm6', 'Laboratory door')][i] })), (v) => { d.dm = v; })), F.row(t('dff.kit.walls', 'Walls'), btn('\u2190', () => { d.look = (d.look + 9999) % 10000; changed(); drawRight(); }, '', { 'aria-label': t('dff.kit.prev', 'Previous') }), F.num(d, 'look', 0, 9999), btn('\u2192', () => { d.look = (d.look + 1) % 10000; changed(); drawRight(); }, '', { 'aria-label': t('dff.kit.next', 'Next') })),
     F.row(t('dff.kit.land', 'Land'), F.pick(t('dff.kit.land', 'Land'), d.clime, () => [t('dff.kit.desert', 'Desert'), t('dff.kit.mountain', 'Mountain'), t('dff.kit.woods', 'Woodland'), t('dff.kit.swamp', 'Swamp')].map((name, v) => ({ v, name })), (v) => { d.clime = v; })), F.tick({ get w() { return d.water != null ? 1 : 0; }, set w(v) { d.water = v ? -2 : null; setTimeout(drawRight, 0); } }, 'w', t('dff.kit.water', 'Water')), ...(d.water != null ? [F.row(t('dff.kit.waterAt', 'Water height'), F.num(d, 'water', -60, 60, 0.2))] : []),
     el('p', { textContent: t('dff.kit.dungeonHelp', 'Touch a piece to change it. Drag an empty part of the view to look round, two fingers to slide and zoom.') }), removeBtn('dungeons', d)];
-  const removeBtn = (/** @type {string} */ kind, /** @type {any} */ x) => el('div', { class: 'k-two', style: 'margin-top:18px' }, btn(t('dff.make.copy', 'Copy'), () => { const c = { ...structuredClone(x), id: newId(), name: `${x.name} 2`.slice(0, 60) }; if (mod[kind].length < MOST[/** @type {keyof typeof MOST} */ (kind)]) { mod[kind].push(c); changed(); open(kind, c.id); } }), btn(t('dff.make.remove', 'Remove'), () => { const by = usersOf(mod, x.id); const go = () => { F.shut(); mod[kind] = mod[kind].filter((/** @type {any} */ y) => y.id !== x.id); sel = null; settle(); draw(); }; if (!by.length) { go(); return; } F.sheet(t('dff.kit.remove1', 'Remove {name}?', { name: x.name }), [el('p', { class: 'k-body', textContent: t('dff.kit.remove2', 'It is used by {names}.', { names: by.slice(0, 6).map((b) => b.name).join(', ') }) })], [btn(t('dff.make.remove', 'Remove'), go, 'bad'), btn(t('dff.kit.keep', 'Keep it'), F.shut)]); }, 'bad'));
+  const removeBtn = (/** @type {string} */ kind, /** @type {any} */ x) => el('div', { class: 'k-two', style: 'margin-top:18px' }, btn('Use Info', () => openUseInfo({ mod, record: x, open, sheet: F.sheet, close: F.shut })), btn(t('dff.make.copy', 'Copy'), () => { const c = { ...structuredClone(x), id: newId(), name: `${x.name} 2`.slice(0, 60) }; if (mod[kind].length < MOST[/** @type {keyof typeof MOST} */ (kind)]) { mod[kind].push(c); changed(); open(kind, c.id); } }), btn(t('dff.make.remove', 'Remove'), () => { const by = usersOf(mod, x.id); const go = () => { F.shut(); mod[kind] = mod[kind].filter((/** @type {any} */ y) => y.id !== x.id); sel = null; settle(); draw(); }; if (!by.length) { go(); return; } F.sheet(t('dff.kit.remove1', 'Remove {name}?', { name: x.name }), [el('p', { class: 'k-body', textContent: t('dff.kit.remove2', 'It is used by {names}.', { names: by.slice(0, 6).map((b) => b.name).join(', ') }) })], [btn(t('dff.make.remove', 'Remove'), go, 'bad'), btn(t('dff.kit.keep', 'Keep it'), F.shut)]); }, 'bad'));
 
   // ---- THE FORMS
   const again = () => { changed(); draw(); };
@@ -325,7 +339,9 @@ export function createKitEditor(o) {
   /** A package's place: "every town" is where the person stands. */
   const homePlace = (/** @type {any} */ p, /** @type {string} */ f) => { const b = F.place(p, f, false); if (p[f].k === 'any') b.textContent = t('dff.ai.byHome', 'Where they stand, or the nearest door'); return b; };
   function questForm(/** @type {any} */ x) {
-    return [el('div', { class: 'k-f wide' }, el('label', { textContent: t('dff.kit.aboutQuest', 'What it is about') }), F.area(x, 'about', 400)), F.tick(x, 'auto', t('dff.kit.auto', 'Starts by itself')), F.tick(x, 'again', t('dff.kit.again', 'Can be done again')),
+    const bar = el('div', { class: 'k-two', style: 'margin-bottom:8px;' }, btn(graphMode ? 'Form View' : 'Graph View', () => { graphMode = !graphMode; draw(); }, graphMode ? 'on' : ''));
+    if (graphMode) return [bar, createNodeGraph({ kind: 'quests', record: x })];
+    return [bar, el('div', { class: 'k-f wide' }, el('label', { textContent: t('dff.kit.aboutQuest', 'What it is about') }), F.area(x, 'about', 400)), F.tick(x, 'auto', t('dff.kit.auto', 'Starts by itself')), F.tick(x, 'again', t('dff.kit.again', 'Can be done again')),
       el('h4', { textContent: t('dff.kit.steps', 'Steps') }),
       ...x.stages.map((/** @type {any} */ s, /** @type {number} */ i) => el('div', { class: 'k-card' }, el('header', {}, el('b', { textContent: `${i + 1}. ${GOAL_WORD[s.goal.k]()}` }), i ? btn('\u2191', () => { x.stages.splice(i - 1, 0, ...x.stages.splice(i, 1)); again(); }, '', { 'aria-label': t('dff.kit.up', 'Move up') }) : null, btn('\u2715', () => { x.stages.splice(i, 1); again(); }, 'bad', { 'aria-label': t('dff.make.remove', 'Remove') })),
         el('div', { class: 'k-f wide' }, el('label', { textContent: t('dff.kit.log', 'Journal line') }), F.area(s, 'log', 400)),
@@ -336,6 +352,11 @@ export function createKitEditor(o) {
       el('h4', { textContent: t('dff.kit.reward', 'Reward') }), F.row(t('dff.kit.goldWord', 'Gold'), F.num(x, 'gold', 0, 1e6)), F.words(x.reward, 'do')];
   }
   function talkForm(/** @type {any} */ x) {
+    const bar = el('div', { class: 'k-two', style: 'margin-bottom:8px;' },
+      btn(graphMode ? 'Form View' : 'Graph View', () => { graphMode = !graphMode; draw(); }, graphMode ? 'on' : ''),
+      btn('Preview Talk', () => openDialogueSimulator({ mod, talk: x, sheet: F.sheet, close: F.shut }), 'main'),
+    );
+    if (graphMode) return [bar, createNodeGraph({ kind: 'talks', record: x })];
     const drawn = new Set(), no = (/** @type {any} */ n) => x.nodes.indexOf(n) + 1;
     const line = (/** @type {any} */ n, root2 = false) => {
       if (drawn.has(n.id)) return el('p', { textContent: t('dff.kit.backTo', 'Goes to line {n}.', { n: no(n) }) });
@@ -348,10 +369,16 @@ export function createKitEditor(o) {
         n.opts.length < 8 ? btn(t('dff.kit.plusAnswer', '+ Answer'), () => { n.opts.push({ say: '', if: [], do: [], to: '' }); again(); }) : null);
     };
     const led = new Set(x.nodes.flatMap((/** @type {any} */ n) => n.opts.map((/** @type {any} */ a) => a.to))), roots = x.nodes.filter((/** @type {any} */ n, /** @type {number} */ i) => !i || !led.has(n.id));
-    return [el('p', { textContent: t('dff.kit.talkHelp', 'The talk opens with the first opening line whose questions are all true.') }), ...roots.map((/** @type {any} */ n) => line(n, true)), ...x.nodes.filter((/** @type {any} */ n) => !drawn.has(n.id)).map((/** @type {any} */ n) => line(n, true)), btn(t('dff.kit.plusOpening', '+ Another opening line'), () => { x.nodes.push({ id: newId(), say: '', if: [], do: [], x: 0, y: 0, opts: [] }); again(); })];
+    return [bar, el('p', { textContent: t('dff.kit.talkHelp', 'The talk opens with the first opening line whose questions are all true.') }), ...roots.map((/** @type {any} */ n) => line(n, true)), ...x.nodes.filter((/** @type {any} */ n) => !drawn.has(n.id)).map((/** @type {any} */ n) => line(n, true)), btn(t('dff.kit.plusOpening', '+ Another opening line'), () => { x.nodes.push({ id: newId(), say: '', if: [], do: [], x: 0, y: 0, opts: [] }); again(); })];
   }
   function aboutForm() {
+    const wiz = (/** @type {'fetch'|'bounty'|'escort'|'delve'} */ k) => () => { const res = runQuestWizard(mod, k, { foes: o.foes, people: () => o.data()?.people() ?? [] }); settle(); open('quests', res.quest.id); tell(`Wizard created "${res.quest.name}".`); };
     return [el('h3', { textContent: t('dff.kit.about', 'About this mod') }), F.row(t('dff.make.name', 'Name'), F.text(mod, 'name')), F.row(t('dff.kit.author', 'Made by'), F.text(mod, 'by', 40)), F.row(t('dff.kit.version', 'Version'), F.num(mod, 'ver', 1, 9999)), el('div', { class: 'k-f wide' }, el('label', { textContent: t('dff.kit.describe', 'Description') }), F.area(mod, 'about', 600)),
+      el('h4', { textContent: '1-Click Content Wizards' }),
+      el('div', { class: 'k-two', style: 'margin:6px 0;' },
+        btn('Fetch Quest', wiz('fetch'), 'main'), btn('Bounty Hunt', wiz('bounty'), 'main'), btn('Escort Quest', wiz('escort')), btn('Dungeon Delve', wiz('delve')),
+        btn('3-5 Room Dungeon', () => { const dg = generateProceduralDungeon(`Crypt ${mod.dungeons.length + 1}`, 4, o.foes()[0]?.b ?? 0); mod.dungeons.push(dg); settle(); open('dungeons', dg.id); tell(`Generated "${dg.name}".`); }),
+      ),
       el('h4', { textContent: t('dff.kit.addSome', 'Add something') }), ...KINDS.filter((k) => k !== 'builds').map((k) => el('div', { class: 'k-two', style: 'margin:6px 0;flex-wrap:nowrap' }, btn(t('dff.kit.plusNew', '+ New {what}', { what: ONE_WORD[k]() }), () => add(k), '', { style: 'flex:0 0 150px;text-align:left' }), el('span', { style: 'opacity:.75;font-size:13px', textContent: KIND_HELP[k]() })))];
   }
   /** What stands in the preview beside a form. */

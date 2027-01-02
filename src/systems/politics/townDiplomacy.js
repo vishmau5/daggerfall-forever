@@ -32,7 +32,7 @@ export function createDiplomacy(c) {
   const edge = (/** @type {string} */ k, /** @type {string|null} */ own = null) => c.edge(k, true, own);
   /** Of 100, whether a lord takes the player's hand. */
   const allyOdds = (/** @type {string} */ k) => L.clamp(L.allyChance(rep(k), o.speech(), !!tie(k)?.tr) + Math.round(c.house().opinion(k) / 4) + c.house().allyEdge() + Math.round((c.crown().trust(c.house().person(k)) - 40) / 3), 0, 95);
-  const near = (/** @type {string} */ a, /** @type {string} */ b, reach = L.MOVES_REACH) => { const x = place(a), y = place(b); return !!x && !!y && x.region === y.region && L.apart(x, y) <= reach; };
+  const near = (/** @type {string} */ a, /** @type {string} */ b, reach = L.MOVES_REACH) => { const x = place(a), y = place(b); const lim = x && x.region >= 62 ? Math.max(reach, 160) : reach; return !!x && !!y && x.region === y.region && L.apart(x, y) <= lim; };
   /** The player's towns that can reach a settlement, the nearest first. */
   const mineNear = (/** @type {string} */ k, reach = L.MOVES_REACH) => myTowns().filter((/** @type {string} */ x) => x !== k && near(x, k, reach)).sort((/** @type {string} */ a, /** @type {string} */ b) => L.apart(place(a), place(k)) - L.apart(place(b), place(k)));
   const part = (/** @type {string} */ k, /** @type {number} */ of) => ({ k, n: Math.floor(men(k) * of) });

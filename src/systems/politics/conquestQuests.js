@@ -10,7 +10,7 @@ import * as B from './townWorks.js';
 
 export const JOBS_MOST = 3, JOB_DAYS = 20, OFFER_DAYS = 6, OFFERS = 2;
 export const JOB_TYPES = Object.freeze(['clear', 'take', 'weaken', 'send']);
-const KEY = /^\d+,\d+$/, COUNTS = Object.freeze(['land', 'take', 'held', 'city']);
+const KEY = /^-?\d+,-?\d+$/, COUNTS = Object.freeze(['land', 'take', 'held', 'city']);
 const isObj = (/** @type {any} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 export const freshQuests = () => ({ at: 0, ct: /** @type {Record<string, number>} */ ({}), jobs: /** @type {any[]} */ ([]), gone: /** @type {Record<string, number>} */ ({}) });
 export function cleanQuests(/** @type {any} */ v) {

@@ -132,8 +132,10 @@ export const oddsOf = (/** @type {number} */ n, /** @type {number} */ d, edge = 
 };
 export const apart = (/** @type {Place} */ a, /** @type {Place} */ b) => Math.max(Math.abs(a.px - b.px), Math.abs(a.py - b.py));
 /** The settlements of a region a town's soldiers reach, nearest first. */
-export const reachOf = (/** @type {Place} */ from, /** @type {Place[]} */ places) =>
-  places.filter((p) => p !== from && keyOf(p) !== keyOf(from) && apart(from, p) <= MARCH_REACH).sort((a, b) => apart(from, a) - apart(from, b) || (a.px - b.px) || (a.py - b.py));
+export const reachOf = (/** @type {Place} */ from, /** @type {Place[]} */ places) => {
+  const maxReach = (from.region ?? 0) >= 62 ? 160 : MARCH_REACH;
+  return places.filter((p) => p !== from && keyOf(p) !== keyOf(from) && apart(from, p) <= maxReach).sort((a, b) => apart(from, a) - apart(from, b) || (a.px - b.px) || (a.py - b.py));
+};
 /** The war one region's lords begin on a day, or null. `rec(key)` reads a record. */
 export function warOfDay(/** @type {number} */ region, /** @type {Place[]} */ places, /** @type {number} */ day, /** @type {(key: string) => any} */ rec) {
   const roll = mix(mix(day, region + 1), 0x3a7);

@@ -390,6 +390,8 @@
         var o = {};
         if (opts && typeof opts === 'object') for (var k in opts) o[k] = opts[k];
         o.powerPreference = 'low-power';
+        // Mobile tile GPUs (Adreno/Mali): hardware MSAA doubles tile bandwidth & heat; FXAA/CAS handles edges cheaper
+        if (o.antialias !== false) o.antialias = false;
         return rawGet.call(this, type, o);
       }
       return rawGet.apply(this, arguments);
@@ -417,17 +419,17 @@
   // STEADY-30 (you asked for a fixed 30): a hot phone keeps its 30 frames a second and draws a smaller picture instead (governor.floor, below).
   // EVEN-COOL: 25 frames do not divide a 60 Hz screen - they came 33 and 50 ms apart by turns, which the eye takes for stutter. Hot
   // is an even 30 with effects and picture given up (reliefNow, governor.floor); very hot, from 42 C, an even 20.
-  var WARM_C = 37, HOT_C = 40, HOT_FPS = 30, VERY_HOT_C = 42, VERY_HOT_FPS = 20, COOLED_C = 38;
+  var WARM_C = 35, HOT_C = 38, HOT_FPS = 30, VERY_HOT_C = 40, VERY_HOT_FPS = 20, COOLED_C = 36;
   // Android 11's forecast of its own throttling, ten seconds ahead (1: held back hard; -1: not known). The battery warms minutes
   // after the chip, so this gives effects up before the frames go.
-  var WARM_ROOM = 0.85, HOT_ROOM = 0.95, headroom = -1;
+  var WARM_ROOM = 0.80, HOT_ROOM = 0.90, headroom = -1;
   var warm = false;
   var veryHot = false;
   if (getItem('dff.android.autocoolV93') !== '1') { setItem('dff.android.autocool', '1'); setItem('dff.android.autocoolV93', '1'); }   // update 93: switched back on once
   if (getItem('dff.android.cool97') !== '1') { setItem('dff.android.autocool', '1'); setItem('dff.android.cool97', '1'); }   // asked for again ("reduce heat"): on once more; the Heat tab's switch stands after
   var autoCool = getItem('dff.android.autocool') !== '0';
   var hot = false, tempC = -1, charging = false;
-  var held30 = heldPreset(), tooHot = false, TOO_HOT_C = 46;   // BALANCED-30
+  var held30 = heldPreset(), tooHot = false, TOO_HOT_C = 43;   // BALANCED-30
   function bridge() { return window.DffAndroid || null; }
   function readTemp() {
     if (document.hidden) return;
@@ -438,15 +440,16 @@
     headroom = -1; try { if (typeof b.thermalHeadroom === 'function') headroom = Number(b.thermalHeadroom()); } catch (e) { }
     if (!(headroom >= 0)) headroom = -1;
     if (!(tempC > 0) && !held && headroom < 0) return;
-    warm = warm ? tempC > WARM_C - 2 || held >= 1 || headroom > WARM_ROOM - 0.05 : tempC >= WARM_C || held >= 1 || headroom >= WARM_ROOM;
+    var chargeBoost = charging ? 2 : 0;
+    warm = warm ? (tempC + chargeBoost) > WARM_C - 2 || held >= 1 || headroom > WARM_ROOM - 0.05 : (tempC + chargeBoost) >= WARM_C || held >= 1 || headroom >= WARM_ROOM;
     hot = hot ? tempC > COOLED_C || held >= 2 || headroom > HOT_ROOM - 0.05 : tempC >= HOT_C || held >= 2 || headroom >= HOT_ROOM;
     veryHot = veryHot ? tempC > HOT_C || held >= 3 : tempC >= VERY_HOT_C || held >= 3;
     tooHot = held30 && (tooHot ? tempC > VERY_HOT_C || held >= 4 : tempC >= TOO_HOT_C || held >= 4);   // Android 10: 4 critical
   }
   readTemp();
-  setInterval(readTemp, 10000);
+  setInterval(readTemp, 8000);
 
-  var MENU_IDLE_FPS = 6, MENU_IDLE_MS = 600;
+  var MENU_IDLE_FPS = 4, MENU_IDLE_MS = 350;
   var inGameNow = false, menuUpNow = false, lastInputAt = performance.now();
   var playingNow = false;   // ANDROID-UI: a card table or a lock being picked - a game under the finger, never slowed as a menu is
   // CO-OP: my enemies are run by my phone and shown on my friend's. With a chat or a panel of mine up and the game going
@@ -754,7 +757,7 @@
   var framesThisSecond = 0, secondStart = 0, measuredFps = 0;
   // ONE-CLOCK: the shell's own looks at the game (buttons, menus, the charge bar) ran on five timers, 28 wakings a second between
   // the frames, so the processor never slept one out. They follow a drawn frame now; where none is drawn one slow timer asks.
-  var looks = [], LOOK_IDLE_MS = 300;
+  var looks = [], LOOK_IDLE_MS = 450;
   function everyMs(ms, fn) { looks.push({ ms: ms, fn: fn, at: 0 }); }
   function runLooks(now) {
     for (var i = 0; i < looks.length; i++) {
@@ -1173,7 +1176,7 @@
     ['menu', 'Menus', [
       ['Character', '', 'CharacterSheet'], ['Inventory', '', 'Inventory'],
       ['Status', '', 'Status'], ['Logbook', '', 'LogBook'], ['Notebook', '', 'NoteBook'],
-      ['Town hall', 'lord, laws, wars', 'key:TownHall'], ['Creator', 'build, people, followers', 'key:Creator'], ['Perks', 'perk trees', 'key:Perks'], ['Alchemy', 'brew, flasks, bombs', 'key:Alchemy'], ['Orders', 'horse, soldiers', 'key:Command'], ['Dwemer', 'lift, fuse, rise', 'key:Dwemer'], ['Map', '', 'AutoMap'], ['Travel map', '', 'TravelMap'], ['Travel view', '', 'TravelView'],
+      ['Town hall', 'lord, laws, wars', 'key:TownHall'], ['Perks', 'perk trees', 'key:Perks'], ['Alchemy', 'brew, flasks, bombs', 'key:Alchemy'], ['Orders', 'horse, soldiers', 'key:Command'], ['Dwemer', 'lift, fuse, rise', 'key:Dwemer'], ['Map', '', 'AutoMap'], ['Travel map', '', 'TravelMap'], ['Travel view', '', 'TravelView'],
       ['Quick save', '', 'QuickSave'], ['Quick load', '', 'QuickLoad'],
       ['Professions', '', 'Professions'], ['Screenshot', '', 'PrintScreen'], ['Menu', '', 'key:Escape'],
       ['HUD layout', 'move HUD pieces', 'key:AltLeft+KeyU'],
@@ -1680,7 +1683,19 @@
     'html.dff-menu:not(.dff-editing) #dff-fn,',
     'html.dff-menu:not(.dff-editing) #dff-custom,',
     'html.dff-menu:not(.dff-editing) #dff-pad,',
-    'html.dff-menu:not(.dff-editing) #dff-fight{display:none !important}',
+    'html.dff-menu:not(.dff-editing) #dff-fight,',
+    'html.dff-menu:not(.dff-editing) #dff-mystic-hud,',
+    'html.dff-menu:not(.dff-editing) #dff-mystic-pop,',
+    'html.dff-menu:not(.dff-editing) #dff-mystic-wheel,',
+    'html.dff-menu:not(.dff-editing) #dff-drawer,',
+    'html.dff-menu:not(.dff-editing) #dff-pop,',
+    'html.dff-menu:not(.dff-editing) #dff-slots,',
+    'html.dff-menu:not(.dff-editing) #dff-wheel,',
+    'html.dff-menu:not(.dff-editing) #dff-throw-bar,',
+    'html.dff-menu:not(.dff-editing) #dff-charge,',
+    'html.dff-menu:not(.dff-editing) #dff-hud,',
+    'html.dff-menu:not(.dff-editing) #touch-ui > .dftouch-btn,',
+    'html.dff-menu:not(.dff-editing) #touch-ui > .dff-stick{display:none !important}',
     'html:not(.dff-ingame):not(.dff-editing) #dff-fn,',
     'html:not(.dff-ingame):not(.dff-editing) #dff-custom,',
     'html:not(.dff-ingame):not(.dff-editing):not(.dff-lan) #dff-panel{display:none !important}',
@@ -2121,7 +2136,7 @@
     BlockParry: 'shield', SwingWeapon: 'sword', ReadyWeapon: 'sword', Inventory: 'bag', ActivateCenterObject: 'hand',
     Interact: 'hand', QuickDial: 'compass', 'key:Escape': 'home', 'key:Backquote': 'console', WeaponTechnique: 'star',
     TacticalPause: 'pause', InspectTarget: 'magnify', 'game:social': 'smile' };
-  var ICON_MODE = { steal: 'coin', grab: 'hand', info: 'magnify', talk: 'bubble', dialogue: 'bubble', build: 'home', tactical: 'pause' };
+  var ICON_MODE = { steal: 'coin', grab: 'hand', info: 'magnify', talk: 'bubble', dialogue: 'bubble', build: 'home', tactical: 'pause', colony: 'home' };
   function setIcon(el, name) {
     var want = iconsOn() && name && ICON_ART[name] ? name : '';
     if ((el.dataset.dffIc || '') === want) return;
@@ -2244,7 +2259,7 @@
   // every action the panel knows, by target: [name, target]
   function allActions() {
     var seen = {}, out = [['Dodge', 'dodge'], ['Racial ability', 'Ability7'], ['Abilities wheel', 'wheel:abil'], ['Quick dial (slide)', 'rose:dial'], ['Actions', 'pop:act'], ['Horse & boat', 'pop:ride'], ['Tools', 'pop:sys'], ['Quick dial wheel', 'wheel:dial'], ['Interaction mode', 'game:mode'],
-      ['Player menu', 'game:social'], ['Town hall', 'key:TownHall'], ['Creator', 'key:Creator'], ['Perks', 'key:Perks'], ['Alchemy', 'key:Alchemy'], ['Console', 'key:Backquote']];
+      ['Player menu', 'game:social'], ['Town hall', 'key:TownHall'], ['Perks', 'key:Perks'], ['Alchemy', 'key:Alchemy'], ['Console', 'key:Backquote']];
     out.forEach(function (o) { seen[o[1]] = 1; });
     TABS.forEach(function (tab) {
       if (!tab[2] || !tab[2].forEach) return;
@@ -4420,7 +4435,7 @@
     }
     function popSections(kind) {
       if (kind === 'sys') {   // update 133: the Console button's box - the tools the Tool button used to open
-        return [['Tools', [['Creator', 'build', 'key:Creator'], ['Perks', 'trees', 'key:Perks'], ['Alchemy', 'brew', 'key:Alchemy'], ['Town hall', '', 'key:TownHall'], ['Console', 'the game\'s', 'key:Backquote'], ['Commands', 'Cmd', 'tab:cmd'], ['Co-op', '', 'tab:coop'],
+        return [['Tools', [['Perks', 'trees', 'key:Perks'], ['Alchemy', 'brew', 'key:Alchemy'], ['Town hall', '', 'key:TownHall'], ['Console', 'the game\'s', 'key:Backquote'], ['Commands', 'Cmd', 'tab:cmd'], ['Co-op', '', 'tab:coop'],
           ['Layout', '', 'tab:layout'], ['Heat', 'settings', 'tab:heat'], ['Controller', 'keys', 'tab:pad'], ['Saves', '', 'tab:saves'],
           ['All tools', 'every tab', 'tab:menu']]]];
       }
@@ -5440,7 +5455,7 @@
         var gb = all[gi];
         if (!gb.dataset.dffKey) {
           var face = (gb.textContent || '').trim();
-          gb.dataset.dffKey = /^(steal|grab|info|dialogue|talk|build|tactical)$/i.test(face) ? 'g_mode' : 'g_' + face;
+          gb.dataset.dffKey = /^(steal|grab|info|dialogue|talk|build|tactical|command|dwemer|colony)$/i.test(face) ? 'g_mode' : 'g_' + face;
         }
         var gkey = gb.dataset.dffKey;
         if (movable[gkey] !== gb) { makeMovable(gkey, gb); gb.style.touchAction = 'none'; }
@@ -5451,7 +5466,7 @@
         var b = btns[i];
         // Update 84: the game's interaction-mode button (its label is the live mode: steal / grab / info / dialogue)
         // goes to the lower-left corner, off the Fatigue bar (CSS .dff-modebtn wins over the game's own placing).
-        if (/^(steal|grab|info|dialogue|talk|build|tactical)$/i.test((b.textContent || '').trim())) {
+        if (/^(steal|grab|info|dialogue|talk|build|tactical|command|dwemer|colony)$/i.test((b.textContent || '').trim())) {
           b.setAttribute('data-dff', '1');
           b.classList.add('dff-modebtn');
           continue;
@@ -5667,7 +5682,7 @@
     }
     applyIcons();
     refreshInGame();
-    everyMs(300, refreshInGame);
+    everyMs(400, refreshInGame);
 
     // Magicka regeneration. The game only restores magicka by resting; this
     // adds a steady trickle. Every 2 s it reads magicka and tops it up through

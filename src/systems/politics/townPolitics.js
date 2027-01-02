@@ -61,7 +61,7 @@ const fresh = () => ({ day: -1, rec: /** @type {Record<string, any>} */ ({}), re
   wars: /** @type {any[]} */ ([]), over: /** @type {string[]} */ ([]), news: /** @type {any[]} */ ([]), hit: -99,
   ties: /** @type {Record<string, any>} */ ({}), coal: /** @type {string[]} */ ([]), band: { n: 0 },
   house: /** @type {any} */ (null), court: freshCourt(), army: /** @type {any} */ ({ ...C.ARMY }), form: 'line', order: 'follow', esc: /** @type {{ k: string|null, n: number }|null} */ (null), born: 0, cq: freshQuests(), cr: freshCrown(), an: freshAnnals(), sg: freshSaga(), fg: freshFigures() });
-const KEY = /^\d+,\d+$/;
+const KEY = /^-?\d+,-?\d+$/;
 const cleanParts = (/** @type {any} */ v) => (Array.isArray(v) ? v.filter((x) => isObj(x) && typeof x.k === 'string' && (KEY.test(x.k) || x.k.startsWith('bandit@')) && Number.isInteger(x.n) && x.n > 0).slice(0, 24).map((x) => ({ k: x.k, n: Math.min(x.n, 500) })) : []);
 /** A war as it may be kept: who marches, on whom, and who goes with either side. */
 const cleanWar = (/** @type {any} */ w) => { const h = cleanParts(w.h), g = cleanParts(w.g), out = { ...w }; delete out.h; delete out.g; if (out.kw != null && typeof out.kw !== 'string') delete out.kw; if (out.m != null) out.m = L.clamp(Number(out.m) || 1, 0.6, 1.6); if (h.length) out.h = h; if (g.length) out.g = g; return out; };
@@ -71,7 +71,7 @@ function clean(/** @type {any} */ v) {
   if (!isObj(v)) return s;
   if (Number.isInteger(v.day)) s.day = v.day;
   if (Number.isInteger(v.hit)) s.hit = v.hit;
-  for (const [k, r] of Object.entries(v.rec ?? {})) if (/^\d+,\d+$/.test(k) && isObj(r)) s.rec[k] = V.cleanTown(r);
+  for (const [k, r] of Object.entries(v.rec ?? {})) if (KEY.test(k) && isObj(r)) s.rec[k] = V.cleanTown(r);
   for (const [k, n] of Object.entries(v.rep ?? {})) if (Number.isFinite(n)) s.rep[k] = L.clamp(Number(n), -100, 100);
   if (Array.isArray(v.wars)) s.wars = v.wars.filter((/** @type {any} */ w) => isObj(w) && typeof w.a === 'string' && typeof w.b === 'string' && Number.isInteger(w.day) && w.n > 0).map(cleanWar);
   for (const [k, x] of Object.entries(v.ties ?? {})) if (KEY.test(k) && isObj(x)) {
@@ -1172,6 +1172,7 @@ export function createTownPolitics(o) {
         doing(k, 'gift'); addRep(k, 5); o.say(t('dff.town.thanks', 'The people of {town} thank you.', { town: p.name }));
       }]);
     }
+    if (mine(k)) rows.unshift([t('dff.town.colonyMode', 'Colony Mode (Manage Settlers)'), () => { window.dispatchEvent(new CustomEvent('dff-do', { cancelable: true, detail: 'gs:colony' })); }]);
     rows.push(mine(k) ? [t('dff.town.neighbours', 'Diplomacy with the neighbours'), () => dip.neighbours()] : [t('dff.town.diplomacy', 'Diplomacy: trade, alliance, help'), () => dip.talk(k)]);
     if (vote) rows.push([t('dff.town.election', 'The election'), () => election(k)]);
     rows.unshift(...(annals?.help(k) ?? []));
@@ -1811,6 +1812,61 @@ export function createTownPolitics(o) {
     /** BEATEN, NOT DEAD (scenes/downfallHost.js): a town near where a thief may be found, its name, and whether the player stands in its street. */
     haunt: (/** @type {number} */ dice) => { const q = o.pixel?.(); if (!o.on() || !q) return null; const l = inRegion(o.region()).filter((p) => !p.wild).sort((a, b) => L.apart(a, q) - L.apart(b, q)).slice(0, 6); return l.length ? L.keyOf(l[dice % l.length]) : null; },
     townName: nameOf, inStreet: (/** @type {string} */ k) => at === k && street(), fiefs: () => (o.on() ? myTowns().length : 0),
+    ownedTowns: () => (o.on() ? myTowns().map((k) => ({ key: k, name: nameOf(k) })) : []),
+    /** Resolve the ruling lord of the land at (px, py) or the current region. */
+    landLord(/** @type {number} */ px = 0, /** @type {number} */ py = 0) {
+      if (!o.on()) return null;
+      const pick = (/** @type {string} */ k) => {
+        const p = place(k);
+        if (!p || isWild(k)) return null;
+        return {
+          townKey: k,
+          townName: p.name,
+          region: p.region,
+          regionName: o.regionName(p.region),
+          lordName: lordName(lord(k), p.region),
+          isMine: mine(k),
+          seatKey: crown.seat(p.region) ?? null,
+        };
+      };
+      if (at && !isWild(at) && !mine(at)) {
+        const h = pick(at);
+        if (h) return h;
+      }
+      const r = at ? (place(at)?.region ?? o.region()) : o.region();
+      const cand = inRegion(r).filter((p) => !isWild(L.keyOf(p)) && !mine(L.keyOf(p)));
+      if (!cand.length) {
+        const seat = crown.seat(r);
+        if (seat && !isWild(seat) && !mine(seat)) return pick(seat);
+        // Fallback across Tamriel if the current region has no direct town records
+        const anyForeign = [...byKey.values()].filter((p) => !p.wild && !isWild(L.keyOf(p)) && !mine(L.keyOf(p)));
+        if (!anyForeign.length) return null;
+        anyForeign.sort((a, b) => L.apart({ px, py }, a) - L.apart({ px, py }, b));
+        return pick(L.keyOf(anyForeign[0]));
+      }
+      cand.sort((a, b) => L.apart({ px, py }, a) - L.apart({ px, py }, b));
+      return pick(L.keyOf(cand[0]));
+    },
+    /** Founding a bandit camp in a lord's land makes the player an enemy of that lord (and regional seat). */
+    onBanditCampFounded(/** @type {{ px?: number, py?: number, campName?: string }} */ { px = 0, py = 0, campName = 'Bandit Camp' } = {}) {
+      if (!o.on()) return { hostile: false, townKey: null, townName: null, lordName: null };
+      const land = self.landLord(px, py);
+      if (!land || land.isMine) return { hostile: false, townKey: land?.townKey ?? null, townName: land?.townName ?? null, lordName: land?.lordName ?? null };
+      dip.offend(land.townKey);
+      addRep(land.townKey, -35);
+      if (land.seatKey && land.seatKey !== land.townKey && !mine(land.seatKey) && !isWild(land.seatKey)) {
+        dip.offend(land.seatKey);
+        addRep(land.seatKey, -25);
+      }
+      const msg = t('dff.colony.banditEnemy', '{lord} of {town} has declared you an enemy for raising {camp} on their land.', {
+        lord: land.lordName,
+        town: land.townName,
+        camp: campName,
+      });
+      news(msg, true);
+      o.say?.(msg);
+      return { hostile: true, townKey: land.townKey, townName: land.townName, lordName: land.lordName, region: land.region, regionName: land.regionName };
+    },
     /** A soldier of the watch slain by the player. */
     guardSlain() { if (!at || battle || share?.field(at)) return; spend(at, 1); if (share) tell(at); addRep(at, -8); },
     /** A monster or an outlaw put down inside the town or beside escort soldiers by the player. */
@@ -1953,6 +2009,8 @@ export function createTownPolitics(o) {
       strife.war.inherit(w, s); realm.clear(); realm.follow(String(w.who)); return true;
     },
     get crown() { return crown; }, get courts() { return courts; }, get growth() { return growth; },
+    panelCtrl() { if (!o.on()) return null; days(); pump(); realm?.run(); return battle ? battle_ : window_; },
+    attachHall(/** @type {any} */ h) { hall = h; },
     /** The conquest quests, for the journal, the tracker and the map (conquestQuests.js). */
     questEntries: () => (o.on() && !S().born ? quests.entries() : []),
     get town() { return at; },

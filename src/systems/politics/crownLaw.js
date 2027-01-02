@@ -67,7 +67,7 @@ export const RISES_AT = 75;
  *  dw { town: { d, g: what I came for, cb, n: the score, l: the last blow } }   truce { town: until }   ae { region: n }   tf { person: { t, f } }   lost { town: day }   gr { town: day }   vd { town: since when mine } */
 export const freshCrown = () => ({ kw: /** @type {any[]} */ ([]), kt: /** @type {Record<string, number>} */ ({}), dw: /** @type {Record<string, any>} */ ({}), truce: /** @type {Record<string, number>} */ ({}), ae: /** @type {Record<string, number>} */ ({}),
   tf: /** @type {Record<string, any>} */ ({}), lost: /** @type {Record<string, number>} */ ({}), gr: /** @type {Record<string, number>} */ ({}), vd: /** @type {Record<string, number>} */ ({}) });
-const KEY = /^\d+,\d+$/, isObj = (/** @type {any} */ v) => !!v && typeof v === 'object' && !Array.isArray(v), num = (/** @type {any} */ v, a = -100, b = 100) => L.clamp(Number(v) || 0, a, b);
+const KEY = /^-?\d+,-?\d+$/, isObj = (/** @type {any} */ v) => !!v && typeof v === 'object' && !Array.isArray(v), num = (/** @type {any} */ v, a = -100, b = 100) => L.clamp(Number(v) || 0, a, b);
 export function cleanKingWar(/** @type {any} */ w) {
   if (!isObj(w) || typeof w.id !== 'string' || !/^\d+-\d+@\d+$/.test(w.id) || ![w.a, w.b, w.d, w.nx].every(Number.isInteger) || w.id !== `${w.a}-${w.b}@${w.d}`) return null;
   return { id: w.id, a: w.a, b: w.b, d: w.d, n: num(w.n), cb: KING_CAUSES.includes(w.cb) || w.cb === 'betrayal' ? w.cb : 'border', nx: w.nx, v: num(w.v, 0, 1e6), ...(w.side === 'a' || w.side === 'b' ? { side: w.side } : {}), ...(w.ct > 0 ? { ct: num(w.ct, 0, 99) } : {}), ...(w.no ? { no: 1 } : {}), ...(w.lv ? { lv: 1 } : {}) };

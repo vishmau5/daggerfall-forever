@@ -84,6 +84,7 @@ function ensureDeckStyles() {
 }
 
 const DECK_TILES = Object.freeze([
+  { act: 'gs:colony', icon: '⚒', name: 'Colony Mode', desc: 'RimWorld/DF settlement & NPC manager' },
   { act: 'gs:domain', icon: '♜', name: 'Domain & Tech', desc: 'Holdings, Innovations & Relics' },
   { act: 'gs:replay', icon: '◷', name: 'Chronicle Replay', desc: 'Iliac Bay yearly map timelapse' },
   { act: 'gs:epilogue', icon: '✦', name: 'Campaign Epilogue', desc: 'Victory & Warp in the West' },

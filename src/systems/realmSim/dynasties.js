@@ -21,6 +21,15 @@ export const CANONICAL_HOUSES = Object.freeze(/** @type {Record<number, string>}
   18: 'House Glenpoint',
   32: 'House Northmoor',
   33: 'House Menevia',
+  62: 'House Montclair',
+  63: 'House Lhotun',
+  64: 'House Solitude',
+  65: 'House Hlaalu',
+  66: 'House Alinor',
+  67: 'House Camoran',
+  68: 'House Anequina',
+  69: 'Clan Archein',
+  70: 'House Septim',
 }));
 
 const PREFIX = Object.freeze(['Val', 'Cor', 'Mor', 'Bel', 'Ald', 'Fen', 'Gar', 'Hal', 'Kel', 'Lor', 'Mar', 'Nor', 'Ost', 'Pel', 'Ran', 'Sel', 'Tor', 'Var', 'Wes', 'Zan']);

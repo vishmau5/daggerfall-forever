@@ -62,8 +62,10 @@ export function createRealm(c) {
   function lands() {
     const out = [];
     for (const r of regions()) {
-      const seat = r < BAY ? crown().seat(r) : null, at = seat ? place(seat) : null; if (!seat || !at) continue;
-      const great = inRegion(r).filter((/** @type {any} */ p) => !p.wild && p.type <= 1 && L.keyOf(p) !== seat).sort((/** @type {any} */ a, /** @type {any} */ b) => a.type - b.type || L.menOf(b) - L.menOf(a) || a.px - b.px || a.py - b.py).slice(0, COUNTIES_MOST - 1).map(L.keyOf);
+      const seat = crown().seat(r), at = seat ? place(seat) : null; if (!seat || !at) continue;
+      const major = inRegion(r).filter((/** @type {any} */ p) => !p.wild && p.type <= 1 && L.keyOf(p) !== seat);
+      const pool = major.length || r < BAY ? major : inRegion(r).filter((/** @type {any} */ p) => !p.wild && p.type <= 2 && L.keyOf(p) !== seat);
+      const great = pool.sort((/** @type {any} */ a, /** @type {any} */ b) => a.type - b.type || L.menOf(b) - L.menOf(a) || a.px - b.px || a.py - b.py).slice(0, COUNTIES_MOST - 1).map(L.keyOf);
       out.push({ r, seat, people: o.people?.(r) ?? null, at: /** @type {[number, number]} */ ([at.px, at.py]), towns: [seat, ...great].map((k) => ({ k, p: rec(k)?.l?.p ?? (k === seat ? mix(L.seedOf(at), 0x619) : L.bornLord(L.seedOf(place(k)), L.termOf(L.seedOf(place(k)), today()))) })) });
     }
     return out;
@@ -356,7 +358,7 @@ export function createRealm(c) {
       return 'Opened CK3 Scenario & Faction Selector.';
     }
     if (what === 'epilogue') {
-      const v = s.victory ?? checkVictory(s) ?? { kind: 'hegemony', winnerId: pid(), region: o.region() >= 0 ? o.region() : 17, day: s.day, yearsElapsed: Math.max(1, Math.round((s.day - s.day0) / 365)), title: 'Chronicle of the Iliac Bay', chronicle: buildChronicleEpilogue(s, 'hegemony', pid(), o.region() >= 0 ? o.region() : 17) };
+      const v = s.victory ?? checkVictory(s) ?? { kind: 'hegemony', winnerId: pid(), region: o.region() >= 0 ? o.region() : 17, day: s.day, yearsElapsed: Math.max(1, Math.round((s.day - s.day0) / 365)), title: 'Chronicle of Tamriel', chronicle: buildChronicleEpilogue(s, 'hegemony', pid(), o.region() >= 0 ? o.region() : 17) };
       openChronicleEpilogue(v, { onReplay: () => openChronicleReplay(s.chronicle ?? [], { onInspectRegion: (r) => openDomainTechDrawer(s, r, { playerId: pid(), regionName: region, onChanged: () => keep() }) }) });
       return `Opened Chronicle Epilogue: ${v.title}.`;
     }

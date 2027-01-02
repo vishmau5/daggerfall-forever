@@ -5,7 +5,7 @@ import { t } from '../../systems/textManager.js';
 
 /** By tab: [action or key:code, its words]. */
 export const TAB_ACTS = Object.freeze({
-  town: () => [['key:TownHall', t('settings.act.town', 'Open the town page')], ['key:Creator', t('settings.act.creator', 'Open the Creator')]],
+  town: () => [['key:TownHall', t('settings.act.town', 'Open the town page')]],
   transport: () => [['Transport', t('settings.act.transport', 'Choose transport')], ['HorseMount', t('settings.act.mount', 'Mount or dismount')], ['HorseSummon', t('settings.act.summon', 'Call your horse')], ['SaddlePanel', t('settings.act.saddle', 'Saddlebags')]],
 });
 /** The buttons of tab `id`, or null: none there, or no phone to press them. */

@@ -11,8 +11,13 @@ import { createRealmMap } from '../realmMap.js';
 
 export const TOWN_INK = Object.freeze({ mine: '#e0b03a', ally: '#46b85c', neutral: '#93a3b3', hostile: '#f0862a', enemy: '#e24040', wild: '#8a5a34' });
 const STYLE_ID = 'enhanced-townhall-style';
+let _townPanelProvider = /** @type {(() => any)|null} */ (null);
+export const setTownPanelProvider = (/** @type {(() => any)|null} */ fn) => { _townPanelProvider = fn; };
+export const townPanelProvider = () => _townPanelProvider;
 const CSS = `
 #enhanced-townhall { position: fixed; inset: 0; z-index: 38; font-family: ${PIXEL_STACK}; color: #d8cfae; -webkit-font-smoothing: none; }
+.th-inline { width: 100%; height: 100%; min-height: 0; display: flex; flex-direction: column; font-family: ${PIXEL_STACK}; color: #d8cfae; -webkit-font-smoothing: none; }
+.th-inline .th-win { width: 100%; height: 100%; min-height: 0; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; }
 #enhanced-townhall .px-over { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(5,6,8,0.55);
   padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); box-sizing: border-box; }
 #enhanced-townhall .th-win.px-win { width: min(940px, 100%); height: min(600px, 100%); max-width: none; max-height: none; min-width: 0; margin: 0; padding: 0;
@@ -22,15 +27,15 @@ const CSS = `
 .th-sub { flex: 1; min-width: 0; font-size: 14px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .th-main { flex: 1; min-height: 0; display: flex; }
 .th-tabs { flex: none; width: 132px; display: flex; flex-direction: column; gap: 4px; padding: 8px; overflow-y: auto; border-right: 2px solid rgba(125,116,96,.55); background: rgba(8,9,11,.35); }
-#enhanced-townhall button { font: inherit; color: #d8cfae; cursor: pointer; border: 2px solid rgba(125,116,96,.55); background: rgba(38,42,48,.85); min-height: 44px; padding: 4px 12px;
+:is(#enhanced-townhall, .th-inline) button:not(.px-setwrap *, .cm-inline *) { font: inherit; color: #d8cfae; cursor: pointer; border: 2px solid rgba(125,116,96,.55); background: rgba(38,42,48,.85); min-height: 44px; padding: 4px 12px;
   font-size: 15px; line-height: 1.2; text-shadow: 2px 2px 0 rgba(0,0,0,.85); box-sizing: border-box; touch-action: manipulation; border-radius: 0; }
-#enhanced-townhall button:focus-visible, #enhanced-townhall button:hover { border-color: #e0b03a; outline: none; }
-#enhanced-townhall button:active { background: rgba(80,70,40,.9); }
-#enhanced-townhall button:disabled { opacity: .45; cursor: default; }
-#enhanced-townhall .th-tabs button { text-align: left; position: relative; flex: none; }
-#enhanced-townhall .th-tabs button[aria-selected=true] { color: rgb(243,239,44); border-color: #e0b03a; background: rgba(70,58,26,.8); }
+:is(#enhanced-townhall, .th-inline) button:not(.px-setwrap *, .cm-inline *):focus-visible, :is(#enhanced-townhall, .th-inline) button:not(.px-setwrap *, .cm-inline *):hover { border-color: #e0b03a; outline: none; }
+:is(#enhanced-townhall, .th-inline) button:not(.px-setwrap *, .cm-inline *):active { background: rgba(80,70,40,.9); }
+:is(#enhanced-townhall, .th-inline) button:not(.px-setwrap *, .cm-inline *):disabled { opacity: .45; cursor: default; }
+:is(#enhanced-townhall, .th-inline) .th-tabs button { text-align: left; position: relative; flex: none; }
+:is(#enhanced-townhall, .th-inline) .th-tabs button[aria-selected=true] { color: rgb(243,239,44); border-color: #e0b03a; background: rgba(70,58,26,.8); }
 .th-dot { position: absolute; right: 8px; top: 50%; margin-top: -4px; width: 8px; height: 8px; background: #e24040; }
-#enhanced-townhall .th-x { width: 48px; min-width: 48px; padding: 0; flex: none; text-align: center; justify-content: center; }
+:is(#enhanced-townhall, .th-inline) .th-x { width: 48px; min-width: 48px; padding: 0; flex: none; text-align: center; justify-content: center; }
 .th-body { flex: 1; min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; align-content: start; }
 .th-b { min-width: 0; } .th-b > .th-b + .th-b { margin-top: 8px; } .th-stick { position: sticky; top: 0; align-self: start; max-height: calc(100dvh - 104px); overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; } .th-wide { grid-column: 1 / -1; }
 .th-h { margin: 0 0 6px; font-size: 14px; letter-spacing: .04em; color: rgb(219,130,40); text-shadow: 2px 2px 0 rgba(0,0,0,.85); }
@@ -38,24 +43,26 @@ const CSS = `
 .th-stat { margin: 0 0 8px; } .th-stat > div { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; margin-bottom: 3px; }
 .th-bar { height: 10px; background: rgba(0,0,0,.55); border: 1px solid rgba(125,116,96,.7); position: relative; overflow: hidden; }
 .th-bar > i { position: absolute; top: 0; bottom: 0; left: 0; background: #8c9a5c; } .th-bar > b { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(216,207,174,.7); }
-.th-acts { display: flex; flex-wrap: wrap; gap: 8px; } #enhanced-townhall .th-acts button { flex: 1 1 auto; max-width: 100%; }
-#enhanced-townhall button.th-danger { border-color: rgba(200,70,60,.8); color: #f0a79a; } #enhanced-townhall button.th-main-act { border-color: #e0b03a; color: rgb(243,239,44); }
+.th-acts { display: flex; flex-wrap: wrap; gap: 8px; } :is(#enhanced-townhall, .th-inline) .th-acts button { flex: 1 1 auto; max-width: 100%; }
+:is(#enhanced-townhall, .th-inline) button.th-danger { border-color: rgba(200,70,60,.8); color: #f0a79a; } :is(#enhanced-townhall, .th-inline) button.th-main-act { border-color: #e0b03a; color: rgb(243,239,44); }
 .th-list { display: flex; flex-direction: column; gap: 5px; }
-#enhanced-townhall .th-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; }
-#enhanced-townhall .th-row[aria-pressed=true] { border-color: #e0b03a; background: rgba(70,58,26,.8); }
-#enhanced-townhall .th-long .th-n { white-space: normal; font-size: 13.5px; line-height: 1.25; } #enhanced-townhall .th-long .th-m { flex: 0 1 26%; }
+:is(#enhanced-townhall, .th-inline) .th-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; }
+:is(#enhanced-townhall, .th-inline) .th-row[aria-pressed=true] { border-color: #e0b03a; background: rgba(70,58,26,.8); }
+:is(#enhanced-townhall, .th-inline) .th-long .th-n { white-space: normal; font-size: 13.5px; line-height: 1.25; } :is(#enhanced-townhall, .th-inline) .th-long .th-m { flex: 0 1 26%; }
 div.th-row { min-height: 34px; padding: 4px 10px; box-sizing: border-box; background: rgba(8,9,11,.35); border: 1px solid rgba(125,116,96,.35); font-size: 15px; }
 .th-pip { flex: none; width: 12px; height: 12px; border-radius: 50%; } .th-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .th-n { flex: 1 0 45%; } .th-m { flex: 0 1 auto; min-width: 0; font-size: 13px; line-height: 1.15; text-align: right; opacity: .85; }
-.th-laws { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; } #enhanced-townhall .th-law { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; } .th-law > span:last-child { color: rgb(243,239,44); }
+.th-laws { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; } :is(#enhanced-townhall, .th-inline) .th-law { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; } .th-law > span:last-child { color: rgb(243,239,44); }
 .th-say { flex: none; padding: 8px 18px; font-size: 15px; line-height: 1.35; border-top: 2px solid rgba(224,176,58,.6); background: rgba(52,43,18,.92); color: rgb(243,239,44); max-height: 25%; overflow-y: auto; }
 .th-body:has(> .th-map) { overflow: hidden; grid-template-rows: minmax(0, 1fr); padding: 8px 10px; }
+.th-body:has(> .px-setwrap), .th-body:has(> .cm-inline) { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.th-body > .px-setwrap, .th-body > .cm-inline { flex: 1; min-height: 0; width: 100%; }
 .th-map { grid-column: 1 / -1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 32%); gap: 10px; }
 .th-mapl { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; } .th-canvas { flex: 1; min-height: 0; border: 2px solid rgba(125,116,96,.7); overflow: hidden; }
-.th-mapbar { display: flex; gap: 5px; flex: none; } #enhanced-townhall .th-mapbar button { min-height: 40px; padding: 2px 9px; font-size: 13.5px; } #enhanced-townhall .th-mapbar button[aria-pressed=true] { border-color: #e0b03a; color: rgb(243,239,44); }
+.th-mapbar { display: flex; gap: 5px; flex: none; } :is(#enhanced-townhall, .th-inline) .th-mapbar button { min-height: 40px; padding: 2px 9px; font-size: 13.5px; } :is(#enhanced-townhall, .th-inline) .th-mapbar button[aria-pressed=true] { border-color: #e0b03a; color: rgb(243,239,44); }
 .th-mapbar > i { flex: 1; } .th-side { min-width: 0; min-height: 0; overflow-y: auto; } .th-side > .th-b + .th-b { margin-top: 8px; }
 .th-slide { margin-bottom: 8px; } .th-slide > div:first-child { display: flex; justify-content: space-between; gap: 8px; font-size: 14.5px; margin-bottom: 3px; } .th-slide > div:first-child > span:last-child { color: rgb(243,239,44); }
-.th-pull { display: flex; align-items: center; gap: 8px; } #enhanced-townhall .th-pull button { flex: none; width: 48px; padding: 0; text-align: center; font-size: 19px; } .th-pull input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: #e0b03a; touch-action: pan-y; }
+.th-pull { display: flex; align-items: center; gap: 8px; } :is(#enhanced-townhall, .th-inline) .th-pull button { flex: none; width: 48px; padding: 0; text-align: center; font-size: 19px; } .th-pull input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: #e0b03a; touch-action: pan-y; }
 .th-laws.th-one { grid-template-columns: minmax(0, 1fr); } .th-field { display: block; margin-bottom: 8px; font-size: 14.5px; } .th-field > span { display: block; margin-bottom: 3px; } .th-field input { width: 100%; height: 44px; box-sizing: border-box; padding: 4px 10px; font: inherit; font-size: 16px; color: #f1ead0; background: rgba(0,0,0,.5); border: 2px solid rgba(125,116,96,.55); border-radius: 0; user-select: text; -webkit-user-select: text; } .th-field input:focus { outline: none; border-color: #e0b03a; }
 .th-tree { position: relative; min-width: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--ink, #35507a) 34%, transparent), transparent 70%), #0a0d16; } .th-tree svg, .th-fig svg { display: block; width: 100%; } .th-tree svg { position: absolute; inset: 0; height: 100%; } .th-tree line { stroke: rgba(170,180,205,.34); stroke-width: 1.5; } .th-tree line.way { stroke: #b9a261; } .th-tree line.on { stroke: #ffd96a; stroke-width: 3; } circle.far { fill: rgba(220,228,255,.5); }
 .th-sky { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; } #enhanced-townhall .th-fig { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 4px 4px 6px; font-size: 14px; line-height: 1.15; text-align: center; border: 1px solid rgba(125,116,96,.55); background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--ink, #35507a) 42%, transparent), transparent 72%), #0a0d16; } .th-fig b { font-weight: 400; color: #f1ead0; } .th-fig > span { font-size: 12px; color: #c9bf9f; } .th-fig line { stroke: rgba(170,180,205,.4); stroke-width: .7; } .th-fig line.on { stroke: #ffd96a; stroke-width: 1.4; } #enhanced-townhall circle.dim { fill: #aeb7cf; } #enhanced-townhall circle.lit { fill: #ffd96a; }
@@ -90,10 +97,12 @@ const el = (/** @type {Document} */ d, /** @type {string} */ tag, /** @type {str
  *   group { items: blocks }, stick the same, and in sight while the other column scrolls
  *   rows { items: [{ name, meta, stance, key|act, on }] }   laws { items: [{ label, value, act }] }   acts { items: [{ label, act, kind }] }
  * @param {any} ctrl
- * @param {{ doc?: Document, onClosed?: () => void }} [opts]
+ * @param {{ doc?: Document, onClosed?: () => void, inline?: HTMLElement|null, prependTab?: ((tabId: string) => HTMLElement|null)|null, extraTabs?: Array<{ id: string, label: string, title?: string, sub?: string, draw: (body: HTMLElement) => void }>, initialTab?: string|null, onTab?: ((tabId: string) => void)|null }} [opts]
  */
-export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed } = {}) {
-  let root = /** @type {HTMLElement|null} */ (null), body = /** @type {any} */ (null), done = false, tab = ctrl.tab ?? ctrl.tabs()[0]?.id ?? '';
+export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed, inline = null, prependTab = null, extraTabs = [], initialTab = null, onTab = null } = {}) {
+  const allTabs = () => [...ctrl.tabs(), ...extraTabs.map((/** @type {any} */ x) => ({ id: x.id, label: x.label, dot: false }))];
+  const validInitial = initialTab && allTabs().some((/** @type {any} */ x) => x.id === initialTab) ? initialTab : null;
+  let root = /** @type {HTMLElement|null} */ (null), body = /** @type {any} */ (null), done = false, tab = validInitial ?? ctrl.tab ?? allTabs()[0]?.id ?? '';
   let picked = /** @type {string|null} */ (ctrl.picked ?? null), sheet = /** @type {any} */ (null), said = '', saidAt = 0, busy = false, stuck = '';
   const button = (/** @type {string} */ cls, /** @type {string} */ text, /** @type {() => void} */ act) => {
     const b = /** @type {HTMLButtonElement} */ (el(doc, 'button', cls, text));
@@ -288,17 +297,21 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
   function paint(top = true) {
     if (!root || done) return;
     mapDispose?.(); mapDispose = null;
-    const view = ctrl.view(tab, picked), keep = top ? 0 : body?.scrollTop ?? 0, stick = top || stuck !== `${tab} ${view.picked}` ? 0 : body?.querySelector?.('.th-stick')?.scrollTop ?? 0;
+    const extra = extraTabs.find((/** @type {any} */ x) => x.id === tab);
+    const view = extra ? { title: extra.title ?? extra.label, sub: extra.sub ?? '', picked: null, blocks: [] } : ctrl.view(tab, picked);
+    const keep = top ? 0 : body?.scrollTop ?? 0, stick = top || stuck !== `${tab} ${view.picked}` ? 0 : body?.querySelector?.('.th-stick')?.scrollTop ?? 0;
     stuck = `${tab} ${view.picked}`;
     picked = view.picked ?? picked;
     const head = el(doc, 'header', 'th-head'), main = el(doc, 'div', 'th-main'), tabs = el(doc, 'nav', 'th-tabs');
     head.append(el(doc, 'h2', 'th-title', view.title), el(doc, 'span', 'th-sub', view.sub ?? ''));
-    const x = button('th-x', '\u2715', close);
-    x.setAttribute('aria-label', t('dff.town.close', 'Close'));
-    head.append(x);
+    if (!inline) {
+      const x = button('th-x', '\u2715', close);
+      x.setAttribute('aria-label', t('dff.town.close', 'Close'));
+      head.append(x);
+    }
     tabs.setAttribute('role', 'tablist');
-    for (const it of ctrl.tabs()) {
-      const b = button('', it.label, () => { tab = it.id; sheet = null; said = ''; paint(); });
+    for (const it of allTabs()) {
+      const b = button('', it.label, () => { tab = it.id; onTab?.(tab); sheet = null; said = ''; paint(); });
       b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(it.id === tab)); b.dataset.tab = it.id;
       if (it.dot) b.append(el(doc, 'span', 'th-dot'));
       tabs.append(b);
@@ -308,7 +321,13 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
       const mine = sheet;
       body.append(block({ type: 'text', wide: true, lines: mine.lines }));
       body.append(block({ type: 'acts', wide: true, items: [...mine.rows.map((/** @type {any} */ [label, act]) => ({ label, act })), { label: t('dff.town.backTo', 'Back'), act: () => {} }] }));
-    } else for (const b of view.blocks) body.append(block(b));
+    } else if (extra) {
+      extra.draw(body);
+    } else {
+      const lead = prependTab?.(tab);
+      if (lead) { lead.classList?.add('th-wide'); body.append(lead); }
+      for (const b of view.blocks) body.append(block(b));
+    }
     main.append(tabs, body);
     const win = /** @type {HTMLElement} */ (root.querySelector('.th-win'));
     win.replaceChildren(head, main, ...(said ? [Object.assign(el(doc, 'div', 'th-say', said), { role: 'status' })] : []));
@@ -319,6 +338,14 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
   function mount() {
     injectEnhancedStyle(doc);
     if (!doc.getElementById(STYLE_ID)) { const s = el(doc, 'style'); s.id = STYLE_ID; s.textContent = CSS; doc.head.append(s); }
+    if (inline) {
+      root = el(doc, 'div', 'th-inline');
+      const win = el(doc, 'section', 'th-win');
+      root.append(win);
+      inline.append(root);
+      paint();
+      return;
+    }
     doc.getElementById('enhanced-townhall')?.remove();
     root = el(doc, 'div');
     root.id = 'enhanced-townhall';
@@ -365,7 +392,7 @@ export function createTownHallWindow(ctrl, { doc = globalThis.document, onClosed
     /** The page as it is now; another row of it; another tab. */
     refresh() { if (!busy && !sheet) paint(false); },
     pick(/** @type {string|null} */ k) { picked = k; },
-    go(/** @type {string} */ id, /** @type {string|null} */ k = null) { tab = id; picked = k; sheet = null; if (root && !busy) paint(); },
+    go(/** @type {string} */ id, /** @type {string|null} */ k = null) { tab = id; onTab?.(tab); picked = k; sheet = null; if (root && !busy) paint(); },
     ask(/** @type {string[]} */ lines, /** @type {[string, () => void][]} */ rows) { sheet = { lines, rows }; if (!busy) paint(); },
     close, dispose: close, destroy: close,
   };

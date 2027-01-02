@@ -20,7 +20,15 @@ const MARK = /** @type {Record<string, [string, string]>} */ ({ s: ['#58b84a', '
 /** `{ renderer, canvas, pipeline, over }`: `over` the canvas laid over the game's own, which the fingers touch. @param {any} o */
 export function createKitView({ renderer, canvas, pipeline, over, room }) {
   const ctx2 = over.getContext('2d'), meshes = new Map(), pics = new Map(), batches = new Map(), remap = new Map();
-  let dg = /** @type {any} */ (null), solo = /** @type {any} */ (null), chosen = new Set(), tool = 'move', grid = 0.8, pull = true, cut = 1e9, on = true, raf = 0, lookKey = '', table = /** @type {number[]} */ ([]);
+  let dg = /** @type {any} */ (null), solo = /** @type {any} */ (null), chosen = new Set(), tool = 'move', grid = 0.8, pull = true, cut = 1e9, lit = false, on = true, raf = 0, lookKey = '', table = /** @type {number[]} */ ([]);
+  const layers = { arch: true, lights: true, foes: true, triggers: true };
+  const bookmarks = /** @type {Map<number, any>} */ (new Map());
+  const layerOn = (/** @type {any} */ x) => {
+    if (x.k === 'l') return layers.lights;
+    if (x.k === 'e') return layers.foes;
+    if (x.k === 'z') return layers.triggers;
+    return layers.arch;
+  };
   const cam = { at: [0, 0, 0], yaw: 0.6, pitch: -0.5, dist: 30 };
   let on_ = /** @type {any} */ ({ pick() {}, moved() {}, done() {}, missing() {} }), vp = /** @type {any} */ (null), ray = /** @type {any} */ (null), frameNo = 0, shown = 0;
 
@@ -87,7 +95,21 @@ export function createKitView({ renderer, canvas, pipeline, over, room }) {
     const proj = multiply(trs(f.sx, f.sy, 0, 0, 0, 0), mirrorProjectionX(perspective(FOV, w / h, 0.1, 900))), view = lookAt(eye, [eye[0] + fwd[0], eye[1] + fwd[1], eye[2] + fwd[2]], [0, 1, 0]);
     vp = multiply(proj, view);
     renderer.setWorldViewport?.(null); renderer.setClipY(cut);
-    renderer.setLighting(new Float32Array([0.95, 0.93, 0.9]), 0.55); renderer.setFog('none', 0, 0, 0, new Float32Array([0, 0, 0])); renderer.setPointLights(new Float32Array(0), null, null);
+    if (lit && dg) {
+      renderer.setLighting(new Float32Array([0.16, 0.16, 0.2]), 0.22);
+      renderer.setFog('linear', 8, 52, 0, new Float32Array([0.05, 0.05, 0.07]));
+      const pts = [];
+      for (const x of dg.objs) {
+        if (x.k === 'l' && layers.lights && pts.length < 32 * 4) {
+          pts.push(x.at[0], x.at[1], x.at[2], Math.max(2, Number(x.rad) || 9));
+        }
+      }
+      renderer.setPointLights(new Float32Array(pts), null, null);
+    } else {
+      renderer.setLighting(new Float32Array([0.95, 0.93, 0.9]), 0.55);
+      renderer.setFog('none', 0, 0, 0, new Float32Array([0, 0, 0]));
+      renderer.setPointLights(new Float32Array(0), null, null);
+    }
     renderer.beginFrame(proj, view, new Float32Array([0.35, -0.8, 0.45]), WORLD_FRAME);
     const flats = [];
     shown = 0;
@@ -95,6 +117,7 @@ export function createKitView({ renderer, canvas, pipeline, over, room }) {
       if (solo.m) { const m = mesh(solo.m); if (m) { renderer.drawMesh(m.gpu, trs(-(m.box[0] + m.box[3]) / 2, -m.box[1], -(m.box[2] + m.box[5]) / 2, 0, 0, 0), null); shown++; } }
       else if (solo.f) { const b = stand('solo', solo.f, [0, 0, 0]); if (b) { b.batch.tint = solo.tint ?? null; flats.push(b.batch); } }
     } else if (dg) for (const x of dg.objs) {
+      if (!layerOn(x)) continue;
       const id = modelOf(x);
       if (id) { const m = mesh(id); if (!m) continue; const k = matrixOf(x); if (!seenCut(transformedAabb(m.box, k))) continue; renderer.drawMesh(m.gpu, k, remap); shown++; }
       else { const p = flatOf(x); if (p) { const b = stand(`o${x.i}`, p, x.k === 'e' ? [x.at[0], x.at[1] - 0.9, x.at[2]] : x.at, x.k === 'f'); if (b && seenCut(b.box)) flats.push(b.batch); } }
@@ -129,6 +152,7 @@ export function createKitView({ renderer, canvas, pipeline, over, room }) {
     for (let i = -n; i <= n; i++) { const ink = 'rgba(190,200,215,0.13)'; line([cx + i * step, y, cz - n * step], [cx + i * step, y, cz + n * step], ink); line([cx - n * step, y, cz + i * step], [cx + n * step, y, cz + i * step], ink); }
     ctx2.font = 'bold 11px sans-serif'; ctx2.textAlign = 'center'; ctx2.textBaseline = 'middle';
     for (const x of dg.objs) {
+      if (!layerOn(x)) continue;
       const k = MARK[x.k];
       if (!k || x.at[1] > cut) continue;
       const p = onPage(x.at);
@@ -219,7 +243,34 @@ export function createKitView({ renderer, canvas, pipeline, over, room }) {
     /** One thing alone: { m } or { f, tint }. */
     solo(/** @type {any} */ x) { solo = x; dg = null; if (!x) return; cam.at = [0, x.m ? 1.5 : 0.9, 0]; cam.yaw = 0.5; cam.pitch = -0.12; cam.dist = x.m ? 9 : 4; if (x.m) { let n = 0; const fit = () => { const m = mesh(x.m); if (m && solo === x) { cam.dist = Math.max(2.5, Math.hypot(m.box[3] - m.box[0], m.box[4] - m.box[1], m.box[5] - m.box[2]) * 1.15); cam.at = [0, (m.box[4] - m.box[1]) / 2, 0]; } else if (n++ < 40 && solo === x) setTimeout(fit, 60); }; fit(); } else if (x.f) { let n = 0; const fit = () => { const z = picture(x.f[0], x.f[1]); if (z && solo === x) { cam.at = [0, z.h / 2, 0]; cam.dist = Math.max(1.2, Math.max(z.h, z.w) * 1.7); } else if (n++ < 40 && solo === x) setTimeout(fit, 60); }; fit(); } },
     choose(/** @type {Set<number>} */ s) { chosen = s; }, set tool(/** @type {string} */ v) { tool = v; }, get tool() { return tool; }, set grid(/** @type {number} */ v) { grid = v; }, get grid() { return grid; }, set pull(/** @type {boolean} */ v) { pull = v; }, get pull() { return pull; },
-    set cut(/** @type {number} */ v) { cut = v; }, get cut() { return cut; }, zoom, boxOf,
+    set cut(/** @type {number} */ v) { cut = v; }, get cut() { return cut; }, set lit(/** @type {boolean} */ v) { lit = !!v; }, get lit() { return lit; }, layers, zoom, boxOf,
+    /** Drop selected dungeon objects straight down onto the nearest floor mesh. */
+    dropToFloor(/** @type {Set<number>} */ ids = chosen) {
+      if (!dg || !ids.size) return 0;
+      let moved = 0;
+      for (const x of dg.objs) {
+        if (!ids.has(x.i)) continue;
+        const origin = [x.at[0], x.at[1] + 0.5, x.at[2]];
+        let bestT = Infinity;
+        for (const other of dg.objs) {
+          if (ids.has(other.i)) continue;
+          const id = modelOf(other);
+          if (!id) continue;
+          const m = mesh(id);
+          if (!m) continue;
+          const hit = rayMesh(origin, [0, -1, 0], m.cpu.positions, m.cpu.indices, matrixOf(other), cut);
+          if (hit != null && hit > 0.05 && hit < bestT) bestT = hit;
+        }
+        if (bestT < Infinity) {
+          x.at = [x.at[0], Math.round((origin[1] - bestT) * 1000) / 1000, x.at[2]];
+          moved++;
+        }
+      }
+      return moved;
+    },
+    saveBookmark(/** @type {number} */ slot) { bookmarks.set(slot, { at: [...cam.at], yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist }); },
+    gotoBookmark(/** @type {number} */ slot) { const b = bookmarks.get(slot); if (!b) return false; cam.at = [...b.at]; cam.yaw = b.yaw; cam.pitch = b.pitch; cam.dist = b.dist; return true; },
+    captureThumb() { try { return canvas?.toDataURL?.('image/png') ?? null; } catch { return null; } },
     /** Everything in sight. */
     home() { if (!dg?.objs.length) { cam.at = [0, 0, 0]; cam.dist = 22; return; } const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]; for (const x of dg.objs) for (let i = 0; i < 3; i++) { b[i] = Math.min(b[i], x.at[i]); b[i + 3] = Math.max(b[i + 3], x.at[i]); } cam.at = [0, 1, 2].map((i) => (b[i] + b[i + 3]) / 2); cam.dist = Math.max(14, Math.hypot(b[3] - b[0], b[5] - b[2]) * 0.95); cam.pitch = -0.75; },
     /** The chosen thing in the middle. */

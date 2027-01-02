@@ -6,6 +6,80 @@
 
 import { lwSeed, textSeed } from './seed.js';
 import { onRealmEvent } from '../realmSim/eventBus.js';
+import { grudgeOf, isGrudgeBandaged, walkSpeedMultOf, woundSummaryOf } from './streetGrudges.js';
+import { warFrontTownProfile } from '../politics/warFront.js';
+import {
+  pushThought,
+  mindOf,
+  compatibilityOf,
+  evaluateUnmetNeed,
+  pendingAvengers,
+  claimAvenger,
+  tickMindDecay,
+} from './dfNpcMind.js';
+import {
+  rumorsKnownInTown,
+  maybeStartStrangeMood,
+  listStrangeMoods,
+  tickStrangeMoods,
+} from './dfWorldEvents.js';
+
+const PHYSICAL_BARKS = Object.freeze({
+  bloody: Object.freeze([
+    'By the Eight, you are drenched in blood! Wash up before stepping into a shop.',
+    'Keep that gore off the cobblestones — go rinse yourself at the river or inn.',
+    'Gods preserve us, whose blood is that on your mail?!',
+  ]),
+  muddy: Object.freeze([
+    'Tracking half the province\'s mud across the square, are we?',
+    'Look at those boots — you have been tramping through the mire.',
+  ]),
+  masked: Object.freeze([
+    'Why hide your face in broad daylight? Honest folk show their eyes.',
+    'A covered face draws the watch\'s eye round here, stranger.',
+  ]),
+  staggered: Object.freeze([
+    'You look half-dead on your feet — find a healer or a bed.',
+    'Steady there, traveller, you are swaying like a reed.',
+  ]),
+});
+
+const GRUDGE_BARKS = Object.freeze({
+  punched: Object.freeze([
+    'Not you again... my jaw still aches from last time.',
+    'Stay back! I have not forgotten what you did to me.',
+    'Keep your fists to yourself or I am calling the watch!',
+  ]),
+  robbed: Object.freeze([
+    'Not you again! Keep your hands off my purse!',
+    'That is the cutpurse who held me up — stay away from me!',
+  ]),
+  antagonized: Object.freeze([
+    'Oh, not you again. Go pick a fight with someone else.',
+    'Keep walking — I want nothing to do with you.',
+  ]),
+  threatened: Object.freeze([
+    'Stay away from me! I kept my mouth shut, didn\'t I?!',
+    'Not you again... leave me in peace.',
+  ]),
+});
+
+/**
+ * Check whether a shopkeeper or innkeeper should warn/refuse service for physical state
+ * or a Dwarf Fortress-style stress withdrawal/meltdown.
+ * @param {{ bloody?: boolean, armed?: boolean, keeperId?: string }} [state]
+ * @returns {string|null}
+ */
+export function serviceRefusalReason(state) {
+  if (state?.armed) return 'Sheathe that weapon before asking for service.';
+  if (state?.bloody) return 'Wash the blood off your armor before I do business with you.';
+  if (state?.keeperId) {
+    const m = mindOf(state.keeperId);
+    if (m?.breakdown === 'withdrawal') return 'Leave me be... I have no heart for business today.';
+    if (m?.breakdown === 'tantrum' || m?.breakdown === 'berserk') return 'Get out of my shop before I smash the counter!';
+  }
+  return null;
+}
 
 const dist = (/** @type {number} */ ax, /** @type {number} */ az, /** @type {number} */ bx, /** @type {number} */ bz) =>
   Math.hypot(ax - bx, az - bz);
@@ -148,6 +222,8 @@ export function createTownImmersion(deps = {}) {
         convAt: 0,
         activeConv: /** @type {{ a: string, b: string, until: number, replyAt: number, replied: boolean, pairIdx: number } | null} */ (null),
         dreadAt: 0,
+        physicalAt: 0,
+        grudgeAt: 0,
         deedAt: 0,
         guardAt: 0,
         tavernAt: 0,
@@ -181,18 +257,21 @@ export function createTownImmersion(deps = {}) {
     const allDeeds = deps.deeds?.()?.length ? deps.deeds() : deedMemory;
 
     // ------------------------------------------------------------------
-    // #6 Living Guard Patrols: Night Lanterns, Shift Salutes & Alertness
+    // #6 Living Guard Patrols & Frontline War Atmosphere
     // ------------------------------------------------------------------
-    const highAlert = !!(gs && ((gs.control ?? 80) < 50 || gs.atWar));
+    const townReg = Number(town.o?.town?.region ?? -1);
+    const dayNow = Math.floor((town._now ?? 0) / 1440);
+    const warFront = townReg >= 0 ? warFrontTownProfile(townReg, gs ?? {}, dayNow) : null;
+    const highAlert = !!(warFront?.frontline || (gs && ((gs.control ?? 80) < 50 || gs.atWar)));
     const guards = rows.filter((r) => r.res?.guard);
     for (let i = 0; i < guards.length; i++) {
       const g = guards[i];
-      g.person.carryingLantern = isNight;
+      g.person.carryingLantern = isNight || !!warFront?.nightBraziers;
       g.person.highAlert = highAlert;
       const dMe = dist(g.person.pos[0], g.person.pos[2], me[0], me[2]);
       if (highAlert && dMe < 6 && now > st.guardAt) {
         st.guardAt = now + 26;
-        say(g, gs?.atWar ? 'Stay alert, citizen. The realm is at war.' : 'Keep your hands where I can see them — bandits have been bold lately.', false, 3.8);
+        say(g, warFront?.shortageNotice ?? (gs?.atWar ? 'Stay alert, citizen. The realm is at war — double patrols on the walls.' : 'Keep your hands where I can see them — bandits have been bold lately.'), false, 4.0);
       }
       // Shift-change salute between passing guards near 06:00, 14:00, or 22:00
       const hrInt = Math.floor(hour);
@@ -253,6 +332,70 @@ export function createTownImmersion(deps = {}) {
       // Reset transient idle pose before evaluating
       p.idlePose = null;
 
+      // Escalating Grudge / Fistfight Memory + #6 Persistent Scars & Limp
+      const day = Math.floor((town._now ?? 0) / 1440);
+      const grudge = grudgeOf(r.res.id);
+      p.bandaged = isGrudgeBandaged(r.res.id, day);
+      p.walkSpeedMult = walkSpeedMultOf(r.res.id);
+      p.limp = p.walkSpeedMult < 1;
+
+      // #1 Feed weather & warFront thoughts at low cadence (once per day per NPC)
+      if (coldOrWet && st.lastMindDay !== day && i < 6) {
+        pushThought(r.res, { tag: 'soaked_rain', label: 'got soaked in foul weather', delta: 9, day });
+      }
+      if (warFront?.atWar && st.lastMindDay !== day && i < 4) {
+        pushThought(r.res, { tag: 'war_fear', label: 'worried about the war on the border', delta: 12, day });
+      }
+
+      // #1 Stress Breakdowns (tantrum / berserk / catatonic / withdrawal)
+      const mind = mindOf(r.res.id);
+      if (mind && mind.breakdown !== 'none' && !m.want.has(r.res.id)) {
+        if (mind.breakdown === 'catatonic') {
+          const ang = Math.atan2(p.pos[0] - me[0], p.pos[2] - me[2]);
+          m.want.set(r.res.id, { x: p.pos[0] + Math.sin(ang) * 7, z: p.pos[2] + Math.cos(ang) * 7, look: [me[0], me[2]], run: true });
+          p.idlePose = 'cower';
+          if (dMe < 9 && now > (st.mindAt ?? 0)) { st.mindAt = now + 20; say(r, 'No, no, make it stop! I cannot take any more!', true, 3.8); }
+          continue;
+        }
+        if (mind.breakdown === 'tantrum' || mind.breakdown === 'berserk') {
+          p.idlePose = 'tantrum';
+          if (dMe < 9 && now > (st.mindAt ?? 0)) {
+            st.mindAt = now + 18;
+            say(r, mind.breakdown === 'berserk' ? 'EVERYONE OUT OF MY WAY — I WILL BREAK THIS WHOLE STREET!' : 'I have had it! Someone is going to pay for this miserable day!', true, 4.2);
+          }
+        } else if (mind.breakdown === 'withdrawal') {
+          p.idlePose = 'withdrawn';
+        }
+      }
+
+      // #3 Unmet Needs & Emergent Daily Goal Overrides
+      if (!m.want.has(r.res.id) && dMe < 16 && now > (st.needAt ?? 0)) {
+        const need = evaluateUnmetNeed(r.res, { hour, day });
+        if (need && need.urgency >= 70) {
+          st.needAt = now + 26;
+          say(r, need.bark, false, 3.8);
+          p.idlePose = need.need === 'grieve' ? 'grieve' : 'need';
+        }
+      }
+
+      if (grudge && dMe < 6.2 && !m.want.has(r.res.id)) {
+        const ang = Math.atan2(p.pos[0] - me[0], p.pos[2] - me[2]);
+        m.want.set(r.res.id, {
+          x: me[0] + Math.sin(ang) * 5.8,
+          z: me[2] + Math.cos(ang) * 5.8,
+          look: [me[0], me[2]],
+          run: false,
+        });
+        p.idlePose = 'wary';
+        if (now > st.grudgeAt) {
+          st.grudgeAt = now + 20;
+          const scars = woundSummaryOf(r.res.id);
+          const bank = GRUDGE_BARKS[grudge.kind] ?? GRUDGE_BARKS.punched;
+          say(r, scars ? `Look at this — ${scars}. I will never forget your face.` : pick(bank), false, 4.0);
+        }
+        continue;
+      }
+
       // High Dread: nearby civilians visibly back away and murmur in fear
       if (highDread && dMe < 5.2 && !m.want.has(r.res.id)) {
         const ang = Math.atan2(p.pos[0] - me[0], p.pos[2] - me[2]);
@@ -284,6 +427,23 @@ export function createTownImmersion(deps = {}) {
         } else if (prof?.artifactName) {
           st.dreadAt = now + 32;
           say(r, `Is that ${prof.artifactName}?! Gods preserve us...`, false, 4.0);
+        }
+      }
+
+      // Physical State Reactions (blood-spattered, masked/hooded, muddy, staggered)
+      if (dMe < 5.8 && now > st.physicalAt && prof) {
+        if (prof.bloody) {
+          st.physicalAt = now + 24;
+          say(r, pick(PHYSICAL_BARKS.bloody), false, 4.0);
+        } else if (prof.masked) {
+          st.physicalAt = now + 28;
+          say(r, pick(PHYSICAL_BARKS.masked), false, 3.8);
+        } else if (prof.staggered) {
+          st.physicalAt = now + 26;
+          say(r, pick(PHYSICAL_BARKS.staggered), false, 3.8);
+        } else if (prof.muddy) {
+          st.physicalAt = now + 32;
+          say(r, pick(PHYSICAL_BARKS.muddy), false, 3.6);
         }
       }
 
@@ -333,8 +493,54 @@ export function createTownImmersion(deps = {}) {
       }
     }
 
+    const curDay = Math.floor((town._now ?? 0) / 1440);
+    if (st.lastMindDay !== curDay) {
+      st.lastMindDay = curDay;
+      tickMindDecay(curDay);
+      tickStrangeMoods(curDay);
+      // #4 Occasionally spark a Strange Mood on a local artisan
+      const artisan = free.find((r) => /smith|alchem|enchant|armor|weapon/i.test(String(r.res?.job ?? '')));
+      if (artisan) {
+        maybeStartStrangeMood({
+          artisanId: artisan.res.id,
+          artisanName: artisan.res.name || 'Artisan',
+          townKey: String(town.key ?? 'local'),
+          day: curDay,
+          rnd,
+        });
+      }
+    }
+
+    // #7 Blood Feud Avenger Confrontation
+    if (now > (st.feudAt ?? 0) && free.length) {
+      const due = pendingAvengers(curDay)[0];
+      const speaker = due && free.find((r) => dist(r.person.pos[0], r.person.pos[2], me[0], me[2]) < 12);
+      if (due && speaker) {
+        st.feudAt = now + 35;
+        claimAvenger(due.victimId);
+        m.want.set(speaker.res.id, { x: me[0], z: me[2], look: [me[0], me[2]], run: true });
+        say(speaker, `House ${due.family} remembers ${due.victimName}! ${due.avengerName} sends their regards!`, true, 5.0);
+      }
+    }
+
+    // #4 Strange Mood cries & #5 Town-Local Propagated Rumors
+    if (now > (st.rumorAt ?? 0) && free.length) {
+      const townKey = String(town.key ?? 'local');
+      const activeMood = listStrangeMoods(townKey)[0];
+      const localRumors = rumorsKnownInTown(townKey);
+      const speaker = free.find((r) => dist(r.person.pos[0], r.person.pos[2], me[0], me[2]) < 11);
+      if (speaker && activeMood) {
+        st.rumorAt = now + 24;
+        say(speaker, `${activeMood.artisanName} is locked in a ${activeMood.kind} trance — shouting for ${activeMood.materialLabel}!`, false, 4.4);
+      } else if (speaker && localRumors.length) {
+        st.rumorAt = now + 26;
+        const rum = localRumors[lwSeed(textSeed(speaker.res.id), Math.floor(now)) % localRumors.length];
+        say(speaker, rum.text, false, 4.2);
+      }
+    }
+
     // ------------------------------------------------------------------
-    // #3 NPC-to-NPC Micro-Interactions (10-14s Face-to-Face Conversations)
+    // #3 NPC-to-NPC Micro-Interactions (Personality Clashes vs. Friendships)
     // ------------------------------------------------------------------
     if (st.activeConv) {
       if (now >= st.activeConv.until) {
@@ -351,8 +557,8 @@ export function createTownImmersion(deps = {}) {
           if (!m.want.has(rb.res.id)) m.want.set(rb.res.id, { x: rb.person.pos[0], z: rb.person.pos[2], look: [ra.person.pos[0], ra.person.pos[2]], run: false });
           if (!st.activeConv.replied && now >= st.activeConv.replyAt) {
             st.activeConv.replied = true;
-            const pair = CONV_PAIRS[st.activeConv.pairIdx % CONV_PAIRS.length];
-            say(rb, pair[1], false, 3.6);
+            const reply = st.activeConv.replyText ?? CONV_PAIRS[st.activeConv.pairIdx % CONV_PAIRS.length][1];
+            say(rb, reply, !!st.activeConv.clash, 3.6);
           }
         }
       }
@@ -367,13 +573,31 @@ export function createTownImmersion(deps = {}) {
           const gap = dist(ra.person.pos[0], ra.person.pos[2], rb.person.pos[0], rb.person.pos[2]);
           if (gap >= 1.4 && gap <= 4.5) {
             const pairIdx = lwSeed(textSeed(String(ra.res.id)), Math.floor(now)) % CONV_PAIRS.length;
-            st.activeConv = { a: ra.res.id, b: rb.res.id, until: now + 11, replyAt: now + 3.8, replied: false, pairIdx };
+            const compat = compatibilityOf(ra.res, rb.res);
+            const opener = compat.clash
+              ? 'You always spout nonsense! Keep your opinions to yourself!'
+              : compat.bond
+                ? `Nothing beats ${compat.topic} — glad someone else here has taste!`
+                : CONV_PAIRS[pairIdx][0];
+            const replyText = compat.clash
+              ? 'Watch your tongue before I lose my patience with you!'
+              : compat.bond
+                ? 'Aye, we should share a mug at the tavern tonight!'
+                : CONV_PAIRS[pairIdx][1];
+            if (compat.clash) {
+              pushThought(ra.res, { tag: 'street_argument', label: 'argued heatedly with a neighbour', delta: 10, day: curDay });
+              pushThought(rb.res, { tag: 'street_argument', label: 'argued heatedly with a neighbour', delta: 10, day: curDay });
+            } else if (compat.bond) {
+              pushThought(ra.res, { tag: 'good_company', label: `bonded over ${compat.topic}`, delta: -8, day: curDay });
+              pushThought(rb.res, { tag: 'good_company', label: `bonded over ${compat.topic}`, delta: -8, day: curDay });
+            }
+            st.activeConv = { a: ra.res.id, b: rb.res.id, until: now + 11, replyAt: now + 3.8, replied: false, pairIdx, clash: compat.clash, replyText };
             st.convAt = now + 24;
             ra.person.idlePose = 'converse';
             rb.person.idlePose = 'converse';
             m.want.set(ra.res.id, { x: ra.person.pos[0], z: ra.person.pos[2], look: [rb.person.pos[0], rb.person.pos[2]], run: false });
             m.want.set(rb.res.id, { x: rb.person.pos[0], z: rb.person.pos[2], look: [ra.person.pos[0], ra.person.pos[2]], run: false });
-            say(ra, CONV_PAIRS[pairIdx][0], false, 3.6);
+            say(ra, opener, compat.clash, 3.6);
             break outer;
           }
         }
